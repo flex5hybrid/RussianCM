@@ -2,7 +2,7 @@ using Content.Server.GameTicking;
 using Content.Server.Power.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Administration.Logs;
-using Content.Shared.CMU14.Photocopier.Paperwork;
+using Content.Shared._RuMC.Photocopier.Paperwork;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Database;
 using Content.Shared.Paper;
@@ -15,9 +15,9 @@ using Robust.Shared.Containers;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Prototypes;
 
-namespace Content.Server.CMU14.Photocopier.Paperwork;
+namespace Content.Server._RuMC.Photocopier.Paperwork;
 
-public sealed class CMUPaperworkCopierSystem : EntitySystem
+public sealed class RuMCPaperworkCopierSystem : EntitySystem
 {
     [Dependency] private readonly ItemSlotsSystem _itemSlotsSystem = default!;
     [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
@@ -30,30 +30,30 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
     [Dependency] private readonly StationSystem _station = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
 
-    private const string PaperSlotId = "cmu_paperwork_copier_paper";
+    private const string PaperSlotId = "RuMC_paperwork_copier_paper";
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, ComponentInit>(OnComponentInit);
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, MapInitEvent>(OnMapInit);
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, ComponentRemove>(OnComponentRemove);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, ComponentInit>(OnComponentInit);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, ComponentRemove>(OnComponentRemove);
 
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, EntInsertedIntoContainerMessage>(OnItemSlotChanged);
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, EntRemovedFromContainerMessage>(OnItemSlotChanged);
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, EntInsertedIntoContainerMessage>(OnItemSlotChanged);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, EntRemovedFromContainerMessage>(OnItemSlotChanged);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, PowerChangedEvent>(OnPowerChanged);
 
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, AfterActivatableUIOpenEvent>(OnToggleInterface);
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, CMUPaperworkCopierChoseFormMessage>(OnFormButtonPressed);
-        SubscribeLocalEvent<CMUPaperworkCopierComponent, CMUPaperworkCopierPrintMessage>(OnPrintButtonPressed);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, AfterActivatableUIOpenEvent>(OnToggleInterface);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, RuMCPaperworkCopierChoseFormMessage>(OnFormButtonPressed);
+        SubscribeLocalEvent<RuMCPaperworkCopierComponent, RuMCPaperworkCopierPrintMessage>(OnPrintButtonPressed);
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<CMUPaperworkCopierComponent, ApcPowerReceiverComponent>();
+        var query = EntityQueryEnumerator<RuMCPaperworkCopierComponent, ApcPowerReceiverComponent>();
         while (query.MoveNext(out var uid, out var copier, out var receiver))
         {
             if (!receiver.Powered)
@@ -65,7 +65,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         }
     }
 
-    private void ProcessPrintingAnimation(EntityUid uid, float frameTime, CMUPaperworkCopierComponent comp)
+    private void ProcessPrintingAnimation(EntityUid uid, float frameTime, RuMCPaperworkCopierComponent comp)
     {
         if (comp.ScanningTimeRemaining > 0)
             return;
@@ -91,7 +91,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         }
     }
 
-    private void ProcessScanningAnimation(EntityUid uid, float frameTime, CMUPaperworkCopierComponent comp)
+    private void ProcessScanningAnimation(EntityUid uid, float frameTime, RuMCPaperworkCopierComponent comp)
     {
         if (comp.ScanningTimeRemaining <= 0)
             return;
@@ -106,7 +106,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         }
     }
 
-    private void ProcessUseTimeout(EntityUid uid, float frameTime, CMUPaperworkCopierComponent comp)
+    private void ProcessUseTimeout(EntityUid uid, float frameTime, RuMCPaperworkCopierComponent comp)
     {
         if (comp.UseTimeoutRemaining <= 0)
             return;
@@ -117,23 +117,23 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
             UpdateUserInterface(uid, comp);
     }
 
-    private void OnComponentInit(EntityUid uid, CMUPaperworkCopierComponent component, ComponentInit args)
+    private void OnComponentInit(EntityUid uid, RuMCPaperworkCopierComponent component, ComponentInit args)
     {
         _itemSlotsSystem.AddItemSlot(uid, PaperSlotId, component.PaperSlot);
         UpdateAppearance(uid, component);
     }
 
-    private void OnComponentRemove(EntityUid uid, CMUPaperworkCopierComponent component, ComponentRemove args)
+    private void OnComponentRemove(EntityUid uid, RuMCPaperworkCopierComponent component, ComponentRemove args)
     {
         _itemSlotsSystem.RemoveItemSlot(uid, component.PaperSlot);
     }
 
-    private void OnMapInit(EntityUid uid, CMUPaperworkCopierComponent component, MapInitEvent args)
+    private void OnMapInit(EntityUid uid, RuMCPaperworkCopierComponent component, MapInitEvent args)
     {
         UpdateUserInterface(uid, component);
     }
 
-    private void OnItemSlotChanged(EntityUid uid, CMUPaperworkCopierComponent component, ContainerModifiedMessage args)
+    private void OnItemSlotChanged(EntityUid uid, RuMCPaperworkCopierComponent component, ContainerModifiedMessage args)
     {
         if (!component.Initialized)
             return;
@@ -144,7 +144,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         UpdateUserInterface(uid, component);
     }
 
-    private void OnPowerChanged(EntityUid uid, CMUPaperworkCopierComponent component, ref PowerChangedEvent args)
+    private void OnPowerChanged(EntityUid uid, RuMCPaperworkCopierComponent component, ref PowerChangedEvent args)
     {
         var isScanInterrupted = !args.Powered && component.ScanningTimeRemaining > 0;
         if (isScanInterrupted)
@@ -166,12 +166,12 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         UpdateUserInterface(uid, component);
     }
 
-    private void OnToggleInterface(EntityUid uid, CMUPaperworkCopierComponent component, AfterActivatableUIOpenEvent args)
+    private void OnToggleInterface(EntityUid uid, RuMCPaperworkCopierComponent component, AfterActivatableUIOpenEvent args)
     {
         UpdateUserInterface(uid, component);
     }
 
-    private void OnFormButtonPressed(EntityUid uid, CMUPaperworkCopierComponent component, CMUPaperworkCopierChoseFormMessage args)
+    private void OnFormButtonPressed(EntityUid uid, RuMCPaperworkCopierComponent component, RuMCPaperworkCopierChoseFormMessage args)
     {
         if (!_proto.TryIndex(args.PaperworkForm, out var form))
             return;
@@ -183,16 +183,16 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         UpdateUserInterface(uid, component);
     }
 
-    private void OnPrintButtonPressed(EntityUid uid, CMUPaperworkCopierComponent component, CMUPaperworkCopierPrintMessage args)
+    private void OnPrintButtonPressed(EntityUid uid, RuMCPaperworkCopierComponent component, RuMCPaperworkCopierPrintMessage args)
     {
         if (IsPowered(uid) && component.UseTimeoutRemaining <= 0 && component.ScanningTimeRemaining <= 0)
         {
             switch (args.Mode)
             {
-                case CMUPaperworkCopierMode.Copy:
+                case RuMCPaperworkCopierMode.Copy:
                     StartCopy(uid, component, args.Actor);
                     break;
-                case CMUPaperworkCopierMode.Print:
+                case RuMCPaperworkCopierMode.Print:
                     StartFormPrint(uid, component, args.Actor);
                     break;
             }
@@ -201,7 +201,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         UpdateUserInterface(uid, component);
     }
 
-    private void StartCopy(EntityUid uid, CMUPaperworkCopierComponent component, EntityUid actor)
+    private void StartCopy(EntityUid uid, RuMCPaperworkCopierComponent component, EntityUid actor)
     {
         if (!TryQueueCopy(component))
             return;
@@ -216,7 +216,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         _adminLogger.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(actor):actor} started copying a document on photocopier");
     }
 
-    private void StartFormPrint(EntityUid uid, CMUPaperworkCopierComponent component, EntityUid actor)
+    private void StartFormPrint(EntityUid uid, RuMCPaperworkCopierComponent component, EntityUid actor)
     {
         if (component.ChosenPaper is not { } form || !_proto.TryIndex(form, out var formPrototype))
             return;
@@ -225,11 +225,11 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         var text = reader.ReadToEnd();
 
         var stationName = _station.GetOwningStation(uid) is { } station ? Name(station) : null;
-        text = CMUPaperworkTextSubstitutions.ApplyBase(text, GetFormName(formPrototype), _gameTicker.RoundDuration(), stationName);
+        text = RuMCPaperworkTextSubstitutions.ApplyBase(text, GetFormName(formPrototype), _gameTicker.RoundDuration(), stationName);
 
-        var printout = new CMUPaperworkCopierPrintout(
+        var printout = new RuMCPaperworkCopierPrintout(
             text,
-            Loc.GetString("cmu-paperwork-copier-printed-document"),
+            Loc.GetString("RuMC-paperwork-copier-printed-document"),
             formPrototype.PaperPrototype,
             null,
             null);
@@ -241,7 +241,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         _adminLogger.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(actor):actor} started printing form '{GetFormName(formPrototype)}' on photocopier");
     }
 
-    private bool TryQueueCopy(CMUPaperworkCopierComponent component)
+    private bool TryQueueCopy(RuMCPaperworkCopierComponent component)
     {
         var copyEntity = component.PaperSlot.Item;
         if (copyEntity == null)
@@ -252,7 +252,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
             metadata.EntityPrototype == null)
             return false;
 
-        component.PrintingQueue.Enqueue(new CMUPaperworkCopierPrintout(
+        component.PrintingQueue.Enqueue(new RuMCPaperworkCopierPrintout(
             paper.Content,
             metadata.EntityName,
             metadata.EntityPrototype.ID,
@@ -262,25 +262,25 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         return true;
     }
 
-    private string GetFormName(CMUPaperworkFormPrototype form)
+    private string GetFormName(RuMCPaperworkFormPrototype form)
     {
         return Loc.TryGetString(form.Name, out var name) ? name : form.Name;
     }
 
-    private void UpdateAppearance(EntityUid uid, CMUPaperworkCopierComponent? component = null)
+    private void UpdateAppearance(EntityUid uid, RuMCPaperworkCopierComponent? component = null)
     {
         if (!Resolve(uid, ref component))
             return;
 
         if (component.ScanningTimeRemaining > 0)
-            _appearanceSystem.SetData(uid, CMUPaperworkCopierVisuals.VisualState, CMUPaperworkCopierVisualState.Scanning);
+            _appearanceSystem.SetData(uid, RuMCPaperworkCopierVisuals.VisualState, RuMCPaperworkCopierVisualState.Scanning);
         else if (component.PrintingTimeRemaining > 0)
-            _appearanceSystem.SetData(uid, CMUPaperworkCopierVisuals.VisualState, CMUPaperworkCopierVisualState.Printing);
+            _appearanceSystem.SetData(uid, RuMCPaperworkCopierVisuals.VisualState, RuMCPaperworkCopierVisualState.Printing);
         else
-            _appearanceSystem.SetData(uid, CMUPaperworkCopierVisuals.VisualState, CMUPaperworkCopierVisualState.Normal);
+            _appearanceSystem.SetData(uid, RuMCPaperworkCopierVisuals.VisualState, RuMCPaperworkCopierVisualState.Normal);
     }
 
-    private void UpdateUserInterface(EntityUid uid, CMUPaperworkCopierComponent? component = null)
+    private void UpdateUserInterface(EntityUid uid, RuMCPaperworkCopierComponent? component = null)
     {
         if (!Resolve(uid, ref component))
             return;
@@ -299,8 +299,8 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         var busyRemaining = Math.Max(0f, component.UseTimeoutRemaining);
         var busyTotal = Math.Max(component.JobDuration, busyRemaining);
 
-        var state = new CMUPaperworkCopierUiState(
-            powered && stage == CMUPaperworkCopierStage.Idle,
+        var state = new RuMCPaperworkCopierUiState(
+            powered && stage == RuMCPaperworkCopierStage.Idle,
             powered,
             stage,
             busyRemaining,
@@ -309,7 +309,7 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
             paperContent,
             component.ChosenPaper,
             component.AllowedFormCategories);
-        _userInterface.SetUiState(uid, CMUPaperworkCopierUiKey.Key, state);
+        _userInterface.SetUiState(uid, RuMCPaperworkCopierUiKey.Key, state);
     }
 
     private bool IsPowered(EntityUid uid)
@@ -317,20 +317,20 @@ public sealed class CMUPaperworkCopierSystem : EntitySystem
         return !TryComp<ApcPowerReceiverComponent>(uid, out var receiver) || receiver.Powered;
     }
 
-    private static CMUPaperworkCopierStage GetStage(CMUPaperworkCopierComponent component)
+    private static RuMCPaperworkCopierStage GetStage(RuMCPaperworkCopierComponent component)
     {
         if (component.ScanningTimeRemaining > 0)
-            return CMUPaperworkCopierStage.Scanning;
+            return RuMCPaperworkCopierStage.Scanning;
 
         if (component.PrintingTimeRemaining > 0 || component.PrintingQueue.Count > 0)
-            return CMUPaperworkCopierStage.Printing;
+            return RuMCPaperworkCopierStage.Printing;
 
         return component.UseTimeoutRemaining > 0
-            ? CMUPaperworkCopierStage.Cooldown
-            : CMUPaperworkCopierStage.Idle;
+            ? RuMCPaperworkCopierStage.Cooldown
+            : RuMCPaperworkCopierStage.Idle;
     }
 
-    private void SpawnPaperFromQueue(EntityUid uid, CMUPaperworkCopierComponent? component = null)
+    private void SpawnPaperFromQueue(EntityUid uid, RuMCPaperworkCopierComponent? component = null)
     {
         if (!Resolve(uid, ref component) || component.PrintingQueue.Count == 0)
             return;

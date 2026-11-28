@@ -1,17 +1,17 @@
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
-namespace Content.Shared.CMU14.Photocopier.Paperwork;
+namespace Content.Shared._RuMC.Photocopier.Paperwork;
 
-[Prototype("cmuPaperworkForm")]
-public sealed partial class CMUPaperworkFormPrototype : IPrototype
+[Prototype("RuMCPaperworkForm")]
+public sealed partial class RuMCPaperworkFormPrototype : IPrototype
 {
     [ViewVariables]
     [IdDataField]
     public string ID { get; private set; } = default!;
 
     [DataField(required: true)]
-    public CMUPaperworkFormCategory Category { get; private set; } = default!;
+    public RuMCPaperworkFormCategory Category { get; private set; } = default!;
 
     [DataField(required: true)]
     public string Name = default!;

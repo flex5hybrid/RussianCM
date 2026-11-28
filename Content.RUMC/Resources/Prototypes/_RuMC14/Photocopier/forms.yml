@@ -1,97 +1,97 @@
 #region Документы ОА
 - type: cmuPaperworkForm
-  id: CMUFormOA1
+  id: RuMCFormOA1
   name: Контракт в ВС ОА
   category: OA
   text: /Paperwork/OA/1.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA2
+  id: RuMCFormOA2
   name: Набор в состав ОА
   category: OA
   text: /Paperwork/OA/2.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA3
+  id: RuMCFormOA3
   name: Апелляция
   category: OA
   text: /Paperwork/OA/3.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA4
+  id: RuMCFormOA4
   name: Запрос развертывания
   category: OA
   text: /Paperwork/OA/4.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA5
+  id: RuMCFormOA5
   name: Отчёт об аресте
   category: OA
   text: /Paperwork/OA/5.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA6
+  id: RuMCFormOA6
   name: Переписка с провостами
   category: OA
   text: /Paperwork/OA/6.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA7
+  id: RuMCFormOA7
   name: Протокол превышения полномочий
   category: OA
   text: /Paperwork/OA/7.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA8
+  id: RuMCFormOA8
   name: Чек-лист приёма колониста
   category: OA
   text: /Paperwork/OA/8.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA9
+  id: RuMCFormOA9
   name: Психиатрическая экспертиза
   category: OA
   text: /Paperwork/OA/9.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA10
+  id: RuMCFormOA10
   name: Свидетельство о смерти
   category: OA
   text: /Paperwork/OA/10.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA11
+  id: RuMCFormOA11
   name: Старт приветствие
   category: OA
   text: /Paperwork/OA/11.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA12
+  id: RuMCFormOA12
   name: Шаблон стандарт
   category: OA
   text: /Paperwork/OA/12.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA13
+  id: RuMCFormOA13
   name: Титульники
   category: OA
   text: /Paperwork/OA/13.xml
   paperPrototype: CMUPaperFlagUA
 
 - type: cmuPaperworkForm
-  id: CMUFormOA14
+  id: RuMCFormOA14
   name: Шаблон КМП
   category: OA
   text: /Paperwork/OA/14.xml
@@ -99,98 +99,98 @@
 
 #region Документы СПН
 - type: cmuPaperworkForm
-  id: CMUFormUPP1
+  id: RuMCFormUPP1
   name: Апелляция
   category: UPP
   text: /Paperwork/UPP/1.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP2
+  id: RuMCFormUPP2
   name: Отчёт об аресте
   category: UPP
   text: /Paperwork/UPP/2.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP3
+  id: RuMCFormUPP3
   name: Переписка с РУВК
   category: UPP
   text: /Paperwork/UPP/3.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP4
+  id: RuMCFormUPP4
   name: Протокол превышения полномочий
   category: UPP
   text: /Paperwork/UPP/4.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP5
+  id: RuMCFormUPP5
   name: Запрос развертывания
   category: UPP
   text: /Paperwork/UPP/5.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP6
+  id: RuMCFormUPP6
   name: Психологическая экспертиза
   category: UPP
   text: /Paperwork/UPP/6.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP7
+  id: RuMCFormUPP7
   name: Свидетельство о смерти
   category: UPP
   text: /Paperwork/UPP/7.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP8
+  id: RuMCFormUPP8
   name: Старт приветствие
   category: UPP
   text: /Paperwork/UPP/8.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP9
+  id: RuMCFormUPP9
   name: Шаблон стандарт (Респондер)
   category: UPP
   text: /Paperwork/UPP/9.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP10
+  id: RuMCFormUPP10
   name: Шаблон стандарт
   category: UPP
   text: /Paperwork/UPP/10.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP11
+  id: RuMCFormUPP11
   name: Общая форма
   category: UPP
   text: /Paperwork/UPP/11.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP12
+  id: RuMCFormUPP12
   name: Паспорт
   category: UPP
   text: /Paperwork/UPP/12.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP13
+  id: RuMCFormUPP13
   name: Торговый пакт
   category: UPP
   text: /Paperwork/UPP/13.xml
   paperPrototype: CMUPaperFlagUPP
 
 - type: cmuPaperworkForm
-  id: CMUFormUPP14
+  id: RuMCFormUPP14
   name: Шапка 2
   category: UPP
   text: /Paperwork/UPP/14.xml
@@ -198,91 +198,91 @@
 
 #region Документы ИТМ
 - type: cmuPaperworkForm
-  id: CMUFormTWE1
+  id: RuMCFormTWE1
   name: Апелляция
   category: TWE
   text: /Paperwork/TWE/1.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE2
+  id: RuMCFormTWE2
   name: Отчёт об аресте
   category: TWE
   text: /Paperwork/TWE/2.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE3
+  id: RuMCFormTWE3
   name: Переписка с провост-маршалами
   category: TWE
   text: /Paperwork/TWE/3.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE4
+  id: RuMCFormTWE4
   name: Протокол злоупотребления служебных положением
   category: TWE
   text: /Paperwork/TWE/4.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE5
+  id: RuMCFormTWE5
   name: Запрос развертывания
   category: TWE
   text: /Paperwork/TWE/5.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE6
+  id: RuMCFormTWE6
   name: Псих экспертиза
   category: TWE
   text: /Paperwork/TWE/6.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE7
+  id: RuMCFormTWE7
   name: Свидетельство о смерти
   category: TWE
   text: /Paperwork/TWE/7.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE8
+  id: RuMCFormTWE8
   name: Старт приветствие
   category: TWE
   text: /Paperwork/TWE/8.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE9
+  id: RuMCFormTWE9
   name: Шаблон стандарт (Респондер)
   category: TWE
   text: /Paperwork/TWE/9.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE10
+  id: RuMCFormTWE10
   name: Шаблон стандарт
   category: TWE
   text: /Paperwork/TWE/10.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE11
+  id: RuMCFormTWE11
   name: Дипломатическое сообщение
   category: TWE
   text: /Paperwork/TWE/11.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE12
+  id: RuMCFormTWE12
   name: Паспорт
   category: TWE
   text: /Paperwork/TWE/12.xml
   paperPrototype: CMUPaperTWE
 
 - type: cmuPaperworkForm
-  id: CMUFormTWE13
+  id: RuMCFormTWE13
   name: Шаблон
   category: TWE
   text: /Paperwork/TWE/13.xml
@@ -290,126 +290,126 @@
 
 #region Документы ООН
 - type: cmuPaperworkForm
-  id: CMUFormUN1
+  id: RuMCFormUN1
   name: Извещание о прилёте
   category: UN
   text: /Paperwork/UN/1.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN2
+  id: RuMCFormUN2
   name: Акт о нарушении
   category: UN
   text: /Paperwork/UN/2.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN3
+  id: RuMCFormUN3
   name: Пропуск в лагерь
   category: UN
   text: /Paperwork/UN/3.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN4
+  id: RuMCFormUN4
   name: Рапорт об инциденте
   category: UN
   text: /Paperwork/UN/4.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN5
+  id: RuMCFormUN5
   name: Регистрационная карта беженца
   category: UN
   text: /Paperwork/UN/5.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN6
+  id: RuMCFormUN6
   name: Акт изъятия оружия
   category: UN
   text: /Paperwork/UN/6.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN7
+  id: RuMCFormUN7
   name: Медицинская карта
   category: UN
   text: /Paperwork/UN/7.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN8
+  id: RuMCFormUN8
   name: Протокол переговоров
   category: UN
   text: /Paperwork/UN/8.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN9
+  id: RuMCFormUN9
   name: Акт передачи задержанного
   category: UN
   text: /Paperwork/UN/9.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN10
+  id: RuMCFormUN10
   name: Разрешение на перемещение
   category: UN
   text: /Paperwork/UN/10.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN11
+  id: RuMCFormUN11
   name: Акт о состоянии лагеря
   category: UN
   text: /Paperwork/UN/11.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN12
+  id: RuMCFormUN12
   name: Извещание об убытии
   category: UN
   text: /Paperwork/UN/12.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN13
+  id: RuMCFormUN13
   name: Донесение о потерях
   category: UN
   text: /Paperwork/UN/13.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN14
+  id: RuMCFormUN14
   name: Запрос эвакуации
   category: UN
   text: /Paperwork/UN/14.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN15
+  id: RuMCFormUN15
   name: Свидетельство о смерти
   category: UN
   text: /Paperwork/UN/15.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN16
+  id: RuMCFormUN16
   name: Регистрационный бланк
   category: UN
   text: /Paperwork/UN/16.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN17
+  id: RuMCFormUN17
   name: Резолюция ООН №2901
   category: UN
   text: /Paperwork/UN/17.xml
   paperPrototype: CMUPaperUN
 
 - type: cmuPaperworkForm
-  id: CMUFormUN18
+  id: RuMCFormUN18
   name: Шаблон документа
   category: UN
   text: /Paperwork/UN/18.xml
@@ -417,252 +417,252 @@
 
 #region Документы ВеЮ
 - type: cmuPaperworkForm
-  id: CMUFormWeY1
+  id: RuMCFormWeY1
   name: Заявка на патент
   category: WeY
   text: /Paperwork/WeY/1.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY2
+  id: RuMCFormWeY2
   name: Отчёт об исследовании
   category: WeY
   text: /Paperwork/WeY/2.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY3
+  id: RuMCFormWeY3
   name: Соглашение о неразглашении
   category: WeY
   text: /Paperwork/WeY/3.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY4
+  id: RuMCFormWeY4
   name: APOLLO 1
   category: WeY
   text: /Paperwork/WeY/4.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY5
+  id: RuMCFormWeY5
   name: APOLLO 2
   category: WeY
   text: /Paperwork/WeY/5.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY6
+  id: RuMCFormWeY6
   name: Сенсорная Аномалия
   category: WeY
   text: /Paperwork/WeY/6.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY7
+  id: RuMCFormWeY7
   name: ID-карта
   category: WeY
   text: /Paperwork/WeY/7.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY8
+  id: RuMCFormWeY8
   name: Научная корреспонденция
   category: WeY
   text: /Paperwork/WeY/8.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY9
+  id: RuMCFormWeY9
   name: Жалоба на корпоративный персонал
   category: WeY
   text: /Paperwork/WeY/9.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY10
+  id: RuMCFormWeY10
   name: Запрос ЧВК
   category: WeY
   text: /Paperwork/WeY/10.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY11
+  id: RuMCFormWeY11
   name: Запрос оборудования невоенного назначения
   category: WeY
   text: /Paperwork/WeY/11.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY12
+  id: RuMCFormWeY12
   name: Отказ от претензий
   category: WeY
   text: /Paperwork/WeY/12.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY13
+  id: RuMCFormWeY13
   name: Отчёт для компании
   category: WeY
   text: /Paperwork/WeY/13.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY14
+  id: RuMCFormWeY14
   name: Перевод в департамент
   category: WeY
   text: /Paperwork/WeY/14.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY15
+  id: RuMCFormWeY15
   name: Свидетельство о смерти
   category: WeY
   text: /Paperwork/WeY/15.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY16
+  id: RuMCFormWeY16
   name: Соглашение о защите актива
   category: WeY
   text: /Paperwork/WeY/16.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY17
+  id: RuMCFormWeY17
   name: Увольнительная из-за выявления секретной информации
   category: WeY
   text: /Paperwork/WeY/17.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY18
+  id: RuMCFormWeY18
   name: Введение цербера
   category: WeY
   text: /Paperwork/WeY/18.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY19
+  id: RuMCFormWeY19
   name: ID-карта
   category: WeY
   text: /Paperwork/WeY/19.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY20
+  id: RuMCFormWeY20
   name: Подарочная карта магазина
   category: WeY
   text: /Paperwork/WeY/20.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY21
+  id: RuMCFormWeY21
   name: Эксперимент и NDA
   category: WeY
   text: /Paperwork/WeY/21.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY22
+  id: RuMCFormWeY22
   name: NDA
   category: WeY
   text: /Paperwork/WeY/22.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY23
+  id: RuMCFormWeY23
   name: Трудовой договор
   category: WeY
   text: /Paperwork/WeY/23.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY24
+  id: RuMCFormWeY24
   name: Журнал посещений
   category: WeY
   text: /Paperwork/WeY/24.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY25
+  id: RuMCFormWeY25
   name: Криминальный учет
   category: WeY
   text: /Paperwork/WeY/25.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY26
+  id: RuMCFormWeY26
   name: Отчет об инциденте
   category: WeY
   text: /Paperwork/WeY/26.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY27
+  id: RuMCFormWeY27
   name: Предупреждение
   category: WeY
   text: /Paperwork/WeY/27.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY28
+  id: RuMCFormWeY28
   name: Коды угроз
   category: WeY
   text: /Paperwork/WeY/28.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY29
+  id: RuMCFormWeY29
   name: Памятка при налёте
   category: WeY
   text: /Paperwork/WeY/29.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY30
+  id: RuMCFormWeY30
   name: Техника безопасности
   category: WeY
   text: /Paperwork/WeY/30.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY31
+  id: RuMCFormWeY31
   name: Договор купли-продажи
   category: WeY
   text: /Paperwork/WeY/31.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY32
+  id: RuMCFormWeY32
   name: Заём
   category: WeY
   text: /Paperwork/WeY/32.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY33
+  id: RuMCFormWeY33
   name: Квитанция об выплате
   category: WeY
   text: /Paperwork/WeY/33.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY34
+  id: RuMCFormWeY34
   name: Информация об отделах и корпоративных кодах
   category: WeY
   text: /Paperwork/WeY/34.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY35
+  id: RuMCFormWeY35
   name: Грифы секретности
   category: WeY
   text: /Paperwork/WeY/35.xml
   paperPrototype: CMUPaperWEYLAND
 
 - type: cmuPaperworkForm
-  id: CMUFormWeY36
+  id: RuMCFormWeY36
   name: Шаблон документа
   category: WeY
   text: /Paperwork/WeY/36.xml
@@ -670,70 +670,70 @@
 
 #region Документы КОФа
 - type: cmuPaperworkForm
-  id: CMUFormCLF1
+  id: RuMCFormCLF1
   name: Приветственное сообщение
   category: CLF
   text: /Paperwork/CLF/1.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF2
+  id: RuMCFormCLF2
   name: Общий вариант документа
   category: CLF
   text: /Paperwork/CLF/2.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF3
+  id: RuMCFormCLF3
   name: Запрос выполнения задач
   category: CLF
   text: /Paperwork/CLF/3.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF4
+  id: RuMCFormCLF4
   name: Ответное сообщение
   category: CLF
   text: /Paperwork/CLF/4.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF5
+  id: RuMCFormCLF5
   name: Агитация 1
   category: CLF
   text: /Paperwork/CLF/5.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF6
+  id: RuMCFormCLF6
   name: Агитация 2
   category: CLF
   text: /Paperwork/CLF/6.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF7
+  id: RuMCFormCLF7
   name: Агитация 3
   category: CLF
   text: /Paperwork/CLF/7.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF8
+  id: RuMCFormCLF8
   name: Агитация 4
   category: CLF
   text: /Paperwork/CLF/8.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF9
+  id: RuMCFormCLF9
   name: Агитация 5
   category: CLF
   text: /Paperwork/CLF/9.xml
   paperPrototype: CMUPaperCLF
 
 - type: cmuPaperworkForm
-  id: CMUFormCLF10
+  id: RuMCFormCLF10
   name: Агитация 6
   category: CLF
   text: /Paperwork/CLF/10.xml
@@ -741,126 +741,126 @@
 
 #region Документы колонии
 - type: cmuPaperworkForm
-  id: CMUFormColony1
+  id: RuMCFormColony1
   name: Жалобы
   category: Colony
   text: /Paperwork/Colony/1.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony2
+  id: RuMCFormColony2
   name: Отчет об инциденте
   category: Colony
   text: /Paperwork/Colony/2.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony3
+  id: RuMCFormColony3
   name: Лицензия на оружие (Маршал)
   category: Colony
   text: /Paperwork/Colony/3.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony4
+  id: RuMCFormColony4
   name: Ордер
   category: Colony
   text: /Paperwork/Colony/4.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony5
+  id: RuMCFormColony5
   name: Уведомление об угрозе
   category: Colony
   text: /Paperwork/Colony/5.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony6
+  id: RuMCFormColony6
   name: Лицензия на оружие (ПДСН)
   category: Colony
   text: /Paperwork/Colony/6.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony7
+  id: RuMCFormColony7
   name: Общий шаблон
   category: Colony
   text: /Paperwork/Colony/7.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony8
+  id: RuMCFormColony8
   name: Ордер на арест
   category: Colony
   text: /Paperwork/Colony/8.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony9
+  id: RuMCFormColony9
   name: Отчет об аресте
   category: Colony
   text: /Paperwork/Colony/9.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony10
+  id: RuMCFormColony10
   name: Звёздные соглашения
   category: Colony
   text: /Paperwork/Colony/10.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony11
+  id: RuMCFormColony11
   name: Права колонистов
   category: Colony
   text: /Paperwork/Colony/11.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony12
+  id: RuMCFormColony12
   name: Сообщение для респондера
   category: Colony
   text: /Paperwork/Colony/12.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony13
+  id: RuMCFormColony13
   name: Шаблон формы
   category: Colony
   text: /Paperwork/Colony/13.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony14
+  id: RuMCFormColony14
   name: Стандарт
   category: Colony
   text: /Paperwork/Colony/14.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony15
+  id: RuMCFormColony15
   name: Шапка 1 звезда
   category: Colony
   text: /Paperwork/Colony/15.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony16
+  id: RuMCFormColony16
   name: Шапка 2 маршал
   category: Colony
   text: /Paperwork/Colony/16.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony17
+  id: RuMCFormColony17
   name: Шапка 3 Респондер
   category: Colony
   text: /Paperwork/Colony/17.xml
   paperPrototype: CMUPaperCream
 
 - type: cmuPaperworkForm
-  id: CMUFormColony18
+  id: RuMCFormColony18
   name: Шапка 4 уведомление
   category: Colony
   text: /Paperwork/Colony/18.xml
@@ -868,154 +868,154 @@
 
 #region Общие документы
 - type: cmuPaperworkForm
-  id: CMUFormGlobal1
+  id: RuMCFormGlobal1
   name: Администрация
   category: Global
   text: /Paperwork/Global/1.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal2
+  id: RuMCFormGlobal2
   name: Трудоустройство
   category: Global
   text: /Paperwork/Global/2.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal3
+  id: RuMCFormGlobal3
   name: Газета ВеЮ
   category: Global
   text: /Paperwork/Global/3.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal4
+  id: RuMCFormGlobal4
   name: Газета КОФ
   category: Global
   text: /Paperwork/Global/4.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal5
+  id: RuMCFormGlobal5
   name: Газета ОА
   category: Global
   text: /Paperwork/Global/5.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal6
+  id: RuMCFormGlobal6
   name: Запрос медикаментов
   category: Global
   text: /Paperwork/Global/6.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal7
+  id: RuMCFormGlobal7
   name: Общий шаблон
   category: Global
   text: /Paperwork/Global/7.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal8
+  id: RuMCFormGlobal8
   name: Псих экспертиза
   category: Global
   text: /Paperwork/Global/8.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal9
+  id: RuMCFormGlobal9
   name: Свидетельство о смерти
   category: Global
   text: /Paperwork/Global/9.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal10
+  id: RuMCFormGlobal10
   name: Чек об оплате
   category: Global
   text: /Paperwork/Global/10.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal11
+  id: RuMCFormGlobal11
   name: Меню ресторана
   category: Global
   text: /Paperwork/Global/11.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal12
+  id: RuMCFormGlobal12
   name: Угроза о нечто
   category: Global
   text: /Paperwork/Global/12.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal13
+  id: RuMCFormGlobal13
   name: Черные козырьки
   category: Global
   text: /Paperwork/Global/13.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal14
+  id: RuMCFormGlobal14
   name: Код зелёный (объявление)
   category: Global
   text: /Paperwork/Global/14.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal15
+  id: RuMCFormGlobal15
   name: Код красный (объявление)
   category: Global
   text: /Paperwork/Global/15.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal16
+  id: RuMCFormGlobal16
   name: Код синий (объявление)
   category: Global
   text: /Paperwork/Global/16.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal17
+  id: RuMCFormGlobal17
   name: Старт (объявление)
   category: Global
   text: /Paperwork/Global/17.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal18
+  id: RuMCFormGlobal18
   name: Тревога ПОБ (объявление)
   category: Global
   text: /Paperwork/Global/18.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal19
+  id: RuMCFormGlobal19
   name: Тревога корабль (объявление)
   category: Global
   text: /Paperwork/Global/19.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal20
+  id: RuMCFormGlobal20
   name: Эвакуация (объявление)
   category: Global
   text: /Paperwork/Global/20.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal21
+  id: RuMCFormGlobal21
   name: Кол-во бойцов
   category: Global
   text: /Paperwork/Global/21.xml
   paperPrototype: CMUPaperBase
 
 - type: cmuPaperworkForm
-  id: CMUFormGlobal22
+  id: RuMCFormGlobal22
   name: Продиджи
   category: Global
   text: /Paperwork/Global/22.xml

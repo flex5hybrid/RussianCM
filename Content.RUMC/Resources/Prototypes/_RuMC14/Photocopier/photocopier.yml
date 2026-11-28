@@ -1,8 +1,8 @@
 - type: entity
   parent: RMCBasePhotocopier
-  id: RuCMPaperworkCopier
-  name: принтер документов
-  description: Принтер, подключенный к огромной базе данных документов. Позволяет копировать документы и печатать новые по форме.
+  id: RuMCPaperworkCopier
+  name: document printer
+  description: A printer connected to a huge database of documents. Allows you to copy documents and print new ones according to the form.
   components:
   - type: CMUPaperworkCopier
     paperSlot:
@@ -42,10 +42,9 @@
     state: bigscanner
 
 - type: entity
-  parent: RuCMPaperworkCopier
-  id: RuCMPaperworkCopierPro
-  name: принтер Вейланд-Ютани
-  description: Принтер, подключенный к огромной базе данных документов. Позволяет копировать документы и печатать новые по форме.
+  parent: RuMCPaperworkCopier
+  id: RuMCPaperworkCopierPro
+  name: printer Weyland-Yutani
   components:
   - type: Icon
     sprite: _RMC14/Structures/Machines/photocopier.rsi
@@ -58,9 +57,9 @@
       map: ["enum.CMUPhotocopierVisuals.Copying"]
 
 - type: entity
-  parent: RuCMPaperworkCopier
-  id: RuCMPaperworkCopierCLF
-  description: Взломанный принтер Вейланд-Ютани со встроенной библиотекой документов КОФа. Может печатать не только обычные формы документов, но и документы КОФа.
+  parent: RuMCPaperworkCopier
+  id: RuMCPaperworkCopierCLF
+  description: A hacked printer with a built-in CLF document library. It can print not only the usual forms of documents, but also CLF documents.
   components:
   - type: CMUPaperworkCopier
     paperSlot:

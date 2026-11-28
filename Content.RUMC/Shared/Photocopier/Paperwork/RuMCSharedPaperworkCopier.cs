@@ -1,16 +1,16 @@
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
-namespace Content.Shared.CMU14.Photocopier.Paperwork;
+namespace Content.Shared._RuMC.Photocopier.Paperwork;
 
 [Serializable, NetSerializable]
-public enum CMUPaperworkCopierUiKey : byte
+public enum RuMCPaperworkCopierUiKey : byte
 {
     Key
 }
 
 [Serializable, NetSerializable]
-public enum CMUPaperworkCopierStage : byte
+public enum RuMCPaperworkCopierStage : byte
 {
     Idle,
     Scanning,
@@ -19,32 +19,32 @@ public enum CMUPaperworkCopierStage : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class CMUPaperworkCopierUiState : BoundUserInterfaceState
+public sealed class RuMCPaperworkCopierUiState : BoundUserInterfaceState
 {
     public bool CanPrint { get; }
     public bool IsPowered { get; }
-    public CMUPaperworkCopierStage Stage { get; }
+    public RuMCPaperworkCopierStage Stage { get; }
 
     public float BusyRemaining { get; }
     public float BusyTotal { get; }
 
     public string? InsertedPaperName { get; }
     public string? InsertedPaperContent { get; }
-    public ProtoId<CMUPaperworkFormPrototype>? ChosenForm { get; }
-    public HashSet<CMUPaperworkFormCategory> AllowedFormCategories { get; }
+    public ProtoId<RuMCPaperworkFormPrototype>? ChosenForm { get; }
+    public HashSet<RuMCPaperworkFormCategory> AllowedFormCategories { get; }
 
     public bool IsPaperInserted => InsertedPaperName != null;
 
-    public CMUPaperworkCopierUiState(
+    public RuMCPaperworkCopierUiState(
         bool canPrint,
         bool isPowered,
-        CMUPaperworkCopierStage stage,
+        RuMCPaperworkCopierStage stage,
         float busyRemaining,
         float busyTotal,
         string? insertedPaperName,
         string? insertedPaperContent,
-        ProtoId<CMUPaperworkFormPrototype>? chosenForm,
-        HashSet<CMUPaperworkFormCategory> allowedFormCategories)
+        ProtoId<RuMCPaperworkFormPrototype>? chosenForm,
+        HashSet<RuMCPaperworkFormCategory> allowedFormCategories)
     {
         CanPrint = canPrint;
         IsPowered = isPowered;
@@ -59,29 +59,29 @@ public sealed class CMUPaperworkCopierUiState : BoundUserInterfaceState
 }
 
 [Serializable, NetSerializable]
-public sealed class CMUPaperworkCopierChoseFormMessage : BoundUserInterfaceMessage
+public sealed class RuMCPaperworkCopierChoseFormMessage : BoundUserInterfaceMessage
 {
-    public readonly ProtoId<CMUPaperworkFormPrototype> PaperworkForm;
+    public readonly ProtoId<RuMCPaperworkFormPrototype> PaperworkForm;
 
-    public CMUPaperworkCopierChoseFormMessage(ProtoId<CMUPaperworkFormPrototype> paperworkForm)
+    public RuMCPaperworkCopierChoseFormMessage(ProtoId<RuMCPaperworkFormPrototype> paperworkForm)
     {
         PaperworkForm = paperworkForm;
     }
 }
 
 [Serializable, NetSerializable]
-public sealed class CMUPaperworkCopierPrintMessage : BoundUserInterfaceMessage
+public sealed class RuMCPaperworkCopierPrintMessage : BoundUserInterfaceMessage
 {
-    public readonly CMUPaperworkCopierMode Mode;
+    public readonly RuMCPaperworkCopierMode Mode;
 
-    public CMUPaperworkCopierPrintMessage(CMUPaperworkCopierMode mode)
+    public RuMCPaperworkCopierPrintMessage(RuMCPaperworkCopierMode mode)
     {
         Mode = mode;
     }
 }
 
 [Serializable, NetSerializable]
-public enum CMUPaperworkCopierMode : byte
+public enum RuMCPaperworkCopierMode : byte
 {
     Copy,
     Print,
@@ -91,7 +91,7 @@ public enum CMUPaperworkCopierMode : byte
 /// Категории
 /// </summary>
 [Serializable, NetSerializable]
-public enum CMUPaperworkFormCategory : byte
+public enum RuMCPaperworkFormCategory : byte
 {
     OA,
     UPP,
@@ -103,7 +103,7 @@ public enum CMUPaperworkFormCategory : byte
     Global,
 }
 
-public static class CMUPaperworkTextSubstitutions
+public static class RuMCPaperworkTextSubstitutions
 {
     public static string ApplyBase(string text, string documentName, TimeSpan roundDuration, string? stationName)
     {

@@ -1,15 +1,15 @@
 using Robust.Shared.Serialization;
 
-namespace Content.Shared.CMU14.Photocopier.Paperwork;
+namespace Content.Shared._RuMC.Photocopier.Paperwork;
 
 [Serializable, NetSerializable]
-public enum CMUPaperworkCopierVisuals : byte
+public enum RuMCPaperworkCopierVisuals : byte
 {
     VisualState,
 }
 
 [Serializable, NetSerializable]
-public enum CMUPaperworkCopierVisualState : byte
+public enum RuMCPaperworkCopierVisualState : byte
 {
     Normal,
     Scanning,
