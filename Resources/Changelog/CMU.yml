@@ -19400,5 +19400,38 @@
   id: 1115
   time: '2026-11-27T15:47:28.0000000+00:00'
   url: https://github.com/AU-14/ColonialMarinesUniverse/pull/2705
+- author: maertayn
+  changes:
+  - message: Run YAML validation alongside CI tests, stop tests early on YAML failure,
+      and improve lane naming and timeout handling.
+    type: Code
+  - message: Reuse integration-test pairs where safe, require reasons for destructive
+      pairs, and capture better diagnostics for hangs.
+    type: Code
+  - message: 'Radio keycodes moved onto plain QWERTY keys: UNISC :4, ICSC :9, biomorphs
+      :h, colony medical :m, mycelium :n, INSFOR command :z, Prodigy :^, marine requisitions
+      :e'
+    type: Tweak
+  - message: UNISC spawn with a headset that has their net keyed in as the default
+      channel. :h speaks the worn headset's default channel when it has one, otherwise
+      it stays the biomorph/hivemind key
+    type: Add
+  - message: The mimic-only biomorph radio band. All biomorphs share the one biomorph
+      net on :h
+    type: Remove
+  id: 1116
+  time: '2026-11-28T06:00:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2707
+- author: HolySSSS
+  changes:
+  - message: new buttons with MP access, as well as lockers with MP access.
+    type: Tweak
+  - message: USS Bush Brig is completely revamped with additions of an interrogation
+      room, fixed faxes and phones, additional computers, vendors, individual buttons
+      for cells and new kitchen with fitness area for the prison.
+    type: Map
+  id: 1117
+  time: '2026-11-28T06:02:25.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2704
 Name: CMU
 Order: -1
