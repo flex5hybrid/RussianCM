@@ -1,0 +1,19 @@
+cmu-dropship-belt-empty = пусто
+cmu-dropship-belt-slot = Слот {$slot}: {$ammo}
+cmu-dropship-belt-slot-one = Слот ленты 1
+cmu-dropship-belt-slot-two = Слот ленты 2
+cmu-dropship-belt-wrong-ammo = Вставьте контейнер GAU с боеприпасами. Контейнеры ленточного питания нельзя объединять или пополнять напрямую.
+cmu-dropship-belt-full = Оба слота ленты заняты.
+cmu-dropship-belt-loaded = Контейнер GAU добавлен в последовательность подачи ленты.
+cmu-dropship-laser-ring = Лазер: широкий круг
+cmu-dropship-laser-line = Лазер: движущаяся линия
+cmu-dropship-airburst-low = Воздушный подрыв: низкий
+cmu-dropship-airburst-medium = Воздушный подрыв: средний
+cmu-dropship-airburst-high = Воздушный подрыв: высокий
+cmu-dropship-payload-preview = Осталось очередей: {$bursts} | Попаданий за залп: {$impacts}
+    Следующий боеприпас: {$ammo}
+cmu-dropship-preview-help = Жёлтый: предполагаемая зона поражения боеприпасами. Оранжевый: зона рассеивания. Укрытия и сопротивление взрывам влияют на фактический урон. Лазерные шаблоны ориентируются по направлению десантного корабля.
+cmu-dropship-hand-load-flight = Ручное заряжание во время взлёта заблокировано.
+cmu-dropship-hand-load-failed = Не удалось загрузить боеприпасы.
+cmu-dropship-load-flight = Посадите десантный корабль перед загрузкой боеприпасов.
+cmu-dropship-internal-weapon-limit = Достигнут предел количества внутренних систем вооружения десантного корабля. Снимите одну из них, прежде чем устанавливать другую.
