@@ -35,6 +35,3 @@ ent-CMUActionMountedIFF = переключить систему опознава
 cmu-door-gun-magazine-slot = Магазин
 cmu-vendor-advanced-gunship-crew-hud = продвинутый HUD лётного экипажа
 cmu-vendor-basic-gunship-crew-huds = бвзовый HUD лётного экипажа
-
-ent-CMUDropshipAttachmentEEXRappelSystem = спусковая система EEX
-    .desc = Выдвижная система для спуска морпехов с десантного корабля в режиме тактического зависания. Требует твёрдой, ровной поверхности без препятствий на уровне ниже.
