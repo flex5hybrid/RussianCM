@@ -20908,5 +20908,16 @@ Entries:
   url: https://github.com/flex5hybrid/RussianCM/pull/656
   labels:
   - S
+- author: Undervunders
+  time: '2026-11-28T13:41:15Z'
+  changes:
+  - type: Tweak
+    message: Полностью перевёл все играбельные платуны говфора + кучу всякой всячины
+  id: 1233
+  url: https://github.com/flex5hybrid/RussianCM/pull/654
+  labels:
+  - L
+  - 'C: No C#'
+  - 'C: Translations'
 Name: CMU
 Order: -1
