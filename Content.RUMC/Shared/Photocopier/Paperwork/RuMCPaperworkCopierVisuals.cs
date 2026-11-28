@@ -1,6 +1,6 @@
 using Robust.Shared.Serialization;
 
-namespace Content.Shared._RuMC.Photocopier.Paperwork;
+namespace Content.Shared.RuMC.Photocopier.Paperwork;
 
 [Serializable, NetSerializable]
 public enum RuMCPaperworkCopierVisuals : byte

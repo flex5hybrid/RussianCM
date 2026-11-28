@@ -1,10 +1,10 @@
-using Content.Shared._RuMC.Photocopier.Paperwork;
+using Content.Shared.RuMC.Photocopier.Paperwork;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Paper;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
-namespace Content.Server._RuMC.Photocopier.Paperwork;
+namespace Content.Server.RuMC.Photocopier.Paperwork;
 
 [RegisterComponent]
 public sealed partial class RuMCPaperworkCopierComponent : Component

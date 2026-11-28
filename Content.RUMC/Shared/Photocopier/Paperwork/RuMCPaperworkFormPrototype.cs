@@ -1,9 +1,9 @@
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
-namespace Content.Shared._RuMC.Photocopier.Paperwork;
+namespace Content.Shared.RuMC.Photocopier.Paperwork;
 
-[Prototype("RuMCPaperworkForm")]
+[Prototype("rumcPaperworkForm")]
 public sealed partial class RuMCPaperworkFormPrototype : IPrototype
 {
     [ViewVariables]
