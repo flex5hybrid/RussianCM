@@ -20919,5 +20919,17 @@ Entries:
   - L
   - 'C: No C#'
   - 'C: Translations'
+- author: ArturUr1
+  time: '2026-11-28T22:37:42Z'
+  changes:
+  - type: Add
+    message: Теперь есть возможность выбрать своего персонажа при заходе за сурвов
+      на режиме Distress signal
+  id: 1234
+  url: https://github.com/flex5hybrid/RussianCM/pull/659
+  labels:
+  - S
+  - 'S: CI Failure'
+  - 'C: No C#'
 Name: CMU
 Order: -1
