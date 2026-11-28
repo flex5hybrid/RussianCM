@@ -3,9 +3,3 @@ ent-AU14L64A3SniperRifle = марксманская винтовка L64A3
 
 ent-AU14MagazineSniperL64A3 = экспансивный магазин L64A3 (8,88×51мм)
     .desc = Магазин с экспансивными высокоточными патронами L10A7 калибра 8,88×51мм.
-ent-AU14CartridgeRifleL64A3Squashhead = экспансивный патрон L10A7 (8,88×51мм)
-    .desc = Винтовочный патрон калибра 8,88×51 мм.
-ent-AU14BulletRifle888x51Squashhead = пуля с раздавливающейся головной частью (8,88×51мм)
-    .desc = {ent-AU14CartridgeRifleL64A3Squashhead.desc}
-ent-AU14CartridgeRifleL64A3Squashhead = патрон L10A7 с раздавливающейся головной частью (8,88×51мм)
-    .desc = {ent-AU14CartridgeRifleL64A3Squashhead.desc}

@@ -10,8 +10,6 @@ ent-RMCBulletSniper20x102mmVulture = пуля (20×102 мм)
 
 ent-RMCVultureSpotterTripodDeployed = штатив M707
     .desc = Разложенный штатив для наблюдательной оптики M707.
-ent-RMCWeaponSniperM707Vulture = винтовка M707 'Vulture'
-ent-RMCMagazineSniperM707Vulture = магазин винтовки M707 'Vulture'
 
 ent-RMCVultureSpotter = наводчик M707
 ent-RMCVultureSpotterScope = монокуляр наводчика M707 'Vulture'
