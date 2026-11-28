@@ -335,7 +335,6 @@ settings.local.json
 # CMU14: generated performance benchmark reports.
 /BenchmarkDotNet.Artifacts/
 
-# CMU14: share the root agent instructions and ignore personal agent configs elsewhere.
+# personal agent configs
 AGENTS.md
-!/AGENTS.md
 CLAUDE.md
