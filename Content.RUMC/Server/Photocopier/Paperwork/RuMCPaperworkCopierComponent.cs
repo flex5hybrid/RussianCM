@@ -1,6 +1,5 @@
 using Content.Shared.RuMC.Photocopier.Paperwork;
 using Content.Shared.Containers.ItemSlots;
-using Content.Shared.Paper;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
@@ -45,6 +44,7 @@ public sealed partial class RuMCPaperworkCopierComponent : Component
     /// <summary>
     /// Сколько времени копируется документ
     /// </summary>
+    [ViewVariables]
     [DataField]
     public float ScanningTime = 12.1f;
 
@@ -54,6 +54,7 @@ public sealed partial class RuMCPaperworkCopierComponent : Component
     /// <summary>
     /// Сколько времени печатается
     /// </summary>
+    [ViewVariables]
     [DataField]
     public float PrintingTime = 2.3f;
 
@@ -65,6 +66,11 @@ public sealed partial class RuMCPaperworkCopierComponent : Component
 
     [DataField]
     public ProtoId<RuMCPaperworkFormPrototype>? ChosenPaper = null;
+
+    [DataField]
+    public EntProtoId CopyPaperPrototype = "Paper";
+
+    public RuMCPaperworkCopierPrintout? PendingCopy;
 }
 
 [DataDefinition]
@@ -79,18 +85,10 @@ public sealed partial class RuMCPaperworkCopierPrintout
     [DataField(required: true)]
     public EntProtoId PrototypeId { get; private set; } = default!;
 
-    [DataField]
-    public string? StampState { get; private set; }
-
-    [DataField]
-    public List<StampDisplayInfo> StampedBy { get; private set; } = new();
-
-    public RuMCPaperworkCopierPrintout(string content, string name, string prototypeId, string? stampState = null, List<StampDisplayInfo>? stampedBy = null)
+    public RuMCPaperworkCopierPrintout(string content, string name, string prototypeId)
     {
         Content = content;
         Name = name;
         PrototypeId = prototypeId;
-        StampState = stampState;
-        StampedBy = stampedBy ?? new List<StampDisplayInfo>();
     }
 }

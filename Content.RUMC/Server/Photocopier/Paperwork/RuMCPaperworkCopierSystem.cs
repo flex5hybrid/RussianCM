@@ -1,6 +1,4 @@
-using Content.Server.GameTicking;
 using Content.Server.Power.Components;
-using Content.Server.Station.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared.RuMC.Photocopier.Paperwork;
 using Content.Shared.Containers.ItemSlots;
@@ -26,13 +24,10 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
     [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private readonly IResourceManager _resourceManager = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly MetaDataSystem _metaDataSystem = default!;
 
     private const string PaperSlotId = "rumc_paperwork_copier_paper";
-    private const string PlainPaperPrototype = "Paper";
 
     public override void Initialize()
     {
@@ -101,12 +96,15 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
         comp.ScanningTimeRemaining -= frameTime;
         UpdateAppearance(uid, comp);
 
-        if (comp.ScanningTimeRemaining > 0)
-            return;
+        if (comp.ScanningTimeRemaining <= 0)
+        {
+            if (comp.PendingCopy != null)
+                comp.PrintingQueue.Enqueue(comp.PendingCopy);
 
-        _itemSlotsSystem.SetLock(uid, comp.PaperSlot, false);
-        TryQueueCopy(uid, comp);
-        UpdateUserInterface(uid, comp);
+            comp.PendingCopy = null;
+            _itemSlotsSystem.SetLock(uid, comp.PaperSlot, false);
+            UpdateUserInterface(uid, comp);
+        }
     }
 
     private void ProcessUseTimeout(EntityUid uid, float frameTime, RuMCPaperworkCopierComponent comp)
@@ -153,6 +151,9 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
         if (isScanInterrupted)
         {
             component.ScanningTimeRemaining = 0f;
+            component.PendingCopy = null;
+            component.UseTimeoutRemaining = 0f;
+            component.JobDuration = 0f;
 
             _itemSlotsSystem.SetLock(uid, component.PaperSlot, false);
             _itemSlotsSystem.TryEject(uid, component.PaperSlot, null, out var _, true);
@@ -208,7 +209,7 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
 
     private void StartCopy(EntityUid uid, RuMCPaperworkCopierComponent component, EntityUid actor)
     {
-        if (component.PaperSlot.Item == null)
+        if (!TryPrepareCopy(component))
             return;
 
         component.ScanningTimeRemaining = component.ScanningTime;
@@ -229,15 +230,10 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
         using var reader = _resourceManager.ContentFileReadText(formPrototype.Text);
         var text = reader.ReadToEnd();
 
-        var stationName = _station.GetOwningStation(uid) is { } station ? Name(station) : null;
-        text = RuMCPaperworkTextSubstitutions.ApplyBase(text, GetFormName(formPrototype), _gameTicker.RoundDuration(), stationName);
-
         var printout = new RuMCPaperworkCopierPrintout(
             text,
             Loc.GetString("rumc-paperwork-copier-printed-document"),
-            formPrototype.PaperPrototype,
-            null,
-            null);
+            formPrototype.PaperPrototype);
 
         component.PrintingQueue.Enqueue(printout);
         component.UseTimeoutRemaining += component.UseTimeout;
@@ -246,22 +242,15 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
         _adminLogger.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(actor):actor} started printing form '{GetFormName(formPrototype)}' on photocopier");
     }
 
-    private bool TryQueueCopy(EntityUid uid, RuMCPaperworkCopierComponent component)
+    private bool TryPrepareCopy(RuMCPaperworkCopierComponent component)
     {
-        var copyEntity = component.PaperSlot.Item;
-        if (copyEntity == null)
+        if (component.PaperSlot.Item is not { } paperUid || !TryComp<PaperComponent>(paperUid, out var paper))
             return false;
 
-        if (!TryComp<MetaDataComponent>(copyEntity, out var metadata) ||
-            !TryComp<PaperComponent>(copyEntity, out var paper))
-            return false;
-
-        component.PrintingQueue.Enqueue(new RuMCPaperworkCopierPrintout(
+        component.PendingCopy = new RuMCPaperworkCopierPrintout(
             paper.Content,
-            metadata.EntityName,
-            PlainPaperPrototype,
-            paper.StampState,
-            paper.StampedBy));
+            Loc.GetString("rumc-paperwork-copier-copied-document"),
+            component.CopyPaperPrototype);
 
         return true;
     }
@@ -345,19 +334,9 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
         var printout = component.PrintingQueue.Dequeue();
 
         var printed = Spawn(printout.PrototypeId, Transform(uid).Coordinates);
-        _metaDataSystem.SetEntityName(printed, Loc.GetString("rumc-paperwork-copier-printed-document"));
+        _metaData.SetEntityName(printed, printout.Name);
 
-        if (!TryComp<PaperComponent>(printed, out var paper))
-            return;
-
-        _paperSystem.SetContent((printed, paper), printout.Content);
-
-        if (printout.StampState == null)
-            return;
-
-        foreach (var stamp in printout.StampedBy)
-        {
-            _paperSystem.TryStamp((printed, paper), stamp, printout.StampState);
-        }
+        if (TryComp<PaperComponent>(printed, out var paper))
+            _paperSystem.SetContent((printed, paper), printout.Content);
     }
 }

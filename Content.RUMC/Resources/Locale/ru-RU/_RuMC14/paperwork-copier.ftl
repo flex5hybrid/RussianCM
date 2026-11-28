@@ -38,6 +38,7 @@ rumc-paperwork-copier-ui-preview-title-no-form = Бланк не выбран
 rumc-paperwork-copier-ui-preview-note = Предпросмотр приблизительный: в игре бумага выглядит чуть иначе
 
 rumc-paperwork-copier-printed-document = Распечатанный документ
+rumc-paperwork-copier-copied-document = Копия документа
 
 rumc-paperwork-copier-faction-OA = ОА
 rumc-paperwork-copier-faction-UPP = СПН
