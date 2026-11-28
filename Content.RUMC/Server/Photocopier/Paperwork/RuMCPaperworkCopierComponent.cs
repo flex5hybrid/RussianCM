@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server._RuMC.Photocopier.Paperwork;
 
 [RegisterComponent]
-public sealed partial class CMUPaperworkCopierComponent : Component
+public sealed partial class RuMCPaperworkCopierComponent : Component
 {
     /// <summary>
     /// Слот для копируемого документа
@@ -23,7 +23,7 @@ public sealed partial class CMUPaperworkCopierComponent : Component
 
     [ViewVariables]
     [DataField]
-    public Queue<CMUPaperworkCopierPrintout> PrintingQueue { get; private set; } = new();
+    public Queue<RuMCPaperworkCopierPrintout> PrintingQueue { get; private set; } = new();
 
     [ViewVariables]
     [DataField]
@@ -55,14 +55,14 @@ public sealed partial class CMUPaperworkCopierComponent : Component
     /// Категории в принтере
     /// </summary>
     [DataField(required: true)]
-    public HashSet<CMUPaperworkFormCategory> AllowedFormCategories = default!;
+    public HashSet<RuMCPaperworkFormCategory> AllowedFormCategories = default!;
 
     [DataField]
-    public ProtoId<CMUPaperworkFormPrototype>? ChosenPaper = null;
+    public ProtoId<RuMCPaperworkFormPrototype>? ChosenPaper = null;
 }
 
 [DataDefinition]
-public sealed partial class CMUPaperworkCopierPrintout
+public sealed partial class RuMCPaperworkCopierPrintout
 {
     [DataField(required: true)]
     public string Name { get; private set; } = default!;
@@ -79,7 +79,7 @@ public sealed partial class CMUPaperworkCopierPrintout
     [DataField]
     public List<StampDisplayInfo> StampedBy { get; private set; } = new();
 
-    public CMUPaperworkCopierPrintout(string content, string name, string prototypeId, string? stampState = null, List<StampDisplayInfo>? stampedBy = null)
+    public RuMCPaperworkCopierPrintout(string content, string name, string prototypeId, string? stampState = null, List<StampDisplayInfo>? stampedBy = null)
     {
         Content = content;
         Name = name;

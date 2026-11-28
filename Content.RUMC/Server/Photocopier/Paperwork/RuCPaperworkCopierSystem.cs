@@ -3,6 +3,7 @@ using Content.Server.Power.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Administration.Logs;
 using Content.Shared._RuMC.Photocopier.Paperwork;
+using Content.Server._RuMC.Photocopier.Paperwork;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Database;
 using Content.Shared.Paper;
