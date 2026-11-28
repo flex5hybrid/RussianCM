@@ -1,0 +1,265 @@
+# Rifles
+
+- type: entity
+  parent: RMCWeaponRifleAK4047
+  name: AKM-S assault rifle
+  id: RuMCWeaponRifleAKMS
+  description: An assault rifle developed from its predecessor, the AK4047. Lighter and cheaper, chambered in 7.62x39 mm.
+  components:
+  - type: Sprite
+    sprite: _RuMC14/Objects/Weapons/Guns/Rifles/akm.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: ItemMapper
+    mapLayers:
+      mag-0:
+        whitelist:
+          tags:
+          - RuMCMagazineAKM
+      mag-1:
+        whitelist:
+          tags:
+          - RuMCMagazineAKMTracer
+      #mag-2:
+      #  whitelist:
+      #    tags:
+      #    - RuMCMagazineAKM #buben
+  - type: Clothing
+    sprite: _RuMC14/Objects/Weapons/Guns/Rifles/ak7074.rsi
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: Gun
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    soundGunshot:
+      collection: RMCAK4047Shoot
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - FullAuto
+    recoilUnwielded: 4
+    scatterWielded: 4
+    scatterUnwielded: 11
+    baseFireRate: 4
+    burstScatterMult: 1
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1
+    accuracyMultiplierUnwielded: 0.6
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RuMCMagazineAKM
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RuMCMagazineAKM
+  - type: GunDamageModifier
+    multiplier: 1.2
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentExtendedCompensator
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS84xTelescopicScope
+          - RMCAttachmentS42xTelescopicMiniscope
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: RuMCAttachmentAKStockCollapsible
+        whitelist:
+          tags:
+          - RuMCAttachmentAKStockCollapsible
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentBipod
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentLaserSight
+          - RMCAttachmentU1GrenadeLauncher
+          - RMCAttachmentU7UnderbarrelShotgun
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentExtinguisher
+          - RMCAttachmentFlamer
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.84, 0
+      rmc-aslot-rail: 0, 0.1
+      rmc-aslot-stock: -0.35, 0
+      rmc-aslot-underbarrel: 0.3, -0.283
+  - type: Tag
+    tags:
+    - RMCWeaponRifleAK4047
+
+- type: entity
+  parent: RuMCWeaponRifleAKMS
+  name: AK-M assault rifle
+  id: RuMCWeaponRifleAKM
+  description: An assault rifle developed from its predecessor, the AK4047. Lighter and cheaper, chambered in 7.62x39 mm.
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: RuMCAttachmentAKStock
+        whitelist:
+          tags:
+          - RuMCAttachmentAKStock
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-stock: -0.82, -0.03
+
+# Magazines
+
+- type: entity
+  parent: CMMagazineRifleBase
+  id: RuMCMagazineAKM
+  name: AK-M magazine (7.62x39 mm)
+  description: A 30-round steel magazine loaded with 7.62x39 mm cartridges for the AK-M assault rifle.
+  components:
+  - type: Tag
+    tags:
+    - RuMCMagazineAKM
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - RuMCCartridgeRifle7x62mm
+    proto: RuMCCartridgeRifle7x62mm
+    capacity: 30
+  - type: Sprite
+    sprite: _RuMC14/Objects/Weapons/Guns/Ammunition/Magazines/Rifles/akm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    slots:
+    - suitStorage
+
+- type: entity
+  parent: RuMCMagazineAKM
+  id: RuMCMagazineAKMTracter
+  name: AK-M magazine (7.62x39 mm tracer)
+  description: A 30-round steel magazine loaded with 7.62x39 mm tracer cartridges for the AK-M assault rifle.
+  components:
+  - type: Tag
+    tags:
+    - RuMCMagazineAKMTracer
+    - RuMCMagazineAKM
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - RuMCCartridgeRifle7x62mmTracer
+    proto: RuMCCartridgeRifle7x62mmTracer
+    capacity: 30
+  - type: Sprite
+    sprite: _RuMC14/Objects/Weapons/Guns/Ammunition/Magazines/Rifles/akm.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#1F951F"
+
+# Cartridges
+
+- type: entity
+  parent: RMCCartridgeRifle545x39mm
+  id: RuMCCartridgeRifle7x62mm
+  name: cartridge (7.62x39 mm)
+  components:
+  - type: CartridgeAmmo
+    proto: RuMCBulletRifle7x62mm
+    deleteOnSpawn: false
+  - type: Tag
+    tags:
+    - RuMCCartridgeRifle7x62mm
+
+- type: entity
+  parent: RuMCCartridgeRifle7x62mm
+  id: RuMCCartridgeRifle7x62mmTracer
+  name: cartridge (7.62x39 mm tracer)
+  components:
+  - type: CartridgeAmmo
+    proto: RuMCBulletRifle7x62mmTracer
+  - type: Tag
+    tags:
+    - RuMCCartridgeRifle7x62mmTracer
+
+# Projectiles
+
+- type: entity
+  parent: CMBulletBase
+  id: RuMCBulletRifle7x62mm
+  name: bullet (7.62 mm)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/bullet_projectiles.rsi
+    layers:
+    - state: bullet
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 40
+  - type: CMArmorPiercing
+    amount: 15
+  - type: RMCProjectileDamageFalloff
+    thresholds:
+    - range: 5
+      falloff: 5
+    - range: 15
+      falloff: 9999
+  - type: RMCProjectileAccuracy
+    accuracy: 95
+    thresholds:
+    - range: 6
+      falloff: 5
+
+- type: entity
+  parent: RuMCBulletRifle7x62mm
+  id: RuMCBulletRifle7x62mmTracer
+  name: bullet (7.62 mm tracer)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    color: "#00ff66"
+    radius: 2
+    energy: 10.0
+
+# Tags
+- type: Tag
+  id: RuMCMagazineAKM
+
+- type: Tag
+  id: RuMCMagazineAKMTracer
+
+- type: Tag
+  id: RuMCCartridgeRifle7x62mm
+
+- type: Tag
+  id: RuMCCartridgeRifle7x62mmTracer

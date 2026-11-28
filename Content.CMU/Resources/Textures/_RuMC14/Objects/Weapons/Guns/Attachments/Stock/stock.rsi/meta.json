@@ -42,6 +42,18 @@
     },
     {
       "name": "stock_PLM-on"
+    },
+    {
+      "name": "ak_solid_a"
+    },
+    {
+      "name": "akms_stock"
+    },
+    {
+      "name": "akms_stock-on"
+    },
+    {
+      "name": "aks_stock-on"
     }
   ]
 }

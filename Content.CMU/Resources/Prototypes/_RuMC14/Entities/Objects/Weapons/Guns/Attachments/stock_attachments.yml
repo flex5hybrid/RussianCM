@@ -9,17 +9,17 @@
   - type: ItemCamouflage
     camouflageVariations: { }
   - type: Sprite
-    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
     state: stock_AK7074
   - type: AttachableToggleable
     active: true
     doAfterBreakOnMove: false
     doAfter: 0.5
     icon:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_AK7074
     iconActive:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_AK7074-on
     actionName: Toggle AK7074 Folding Stock
   - type: Tag
@@ -38,17 +38,17 @@
   - type: ItemCamouflage
     camouflageVariations: { }
   - type: Sprite
-    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
     state: stock_PKM
   - type: AttachableToggleable
     active: true
     doAfterBreakOnMove: false
     doAfter: 0.5
     icon:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_PKM
     iconActive:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_PKM-on
     actionName: Toggle PKM Folding Stock
   - type: Tag
@@ -67,17 +67,17 @@
   - type: ItemCamouflage
     camouflageVariations: { }
   - type: Sprite
-    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
     state: stock_Light
   - type: AttachableToggleable
     active: true
     doAfterBreakOnMove: false
     doAfter: 0.5
     icon:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_Light
     iconActive:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_Light-on
     actionName: Toggle AK13 Folding Stock
   - type: Tag
@@ -96,17 +96,17 @@
   - type: ItemCamouflage
     camouflageVariations: { }
   - type: Sprite
-    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
     state: stock_Medium
   - type: AttachableToggleable
     active: true
     doAfterBreakOnMove: false
     doAfter: 0.5
     icon:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_Medium
     iconActive:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_Medium-on
     actionName: Toggle PKP-MS Folding Stock
   - type: Tag
@@ -125,17 +125,17 @@
   - type: ItemCamouflage
     camouflageVariations: { }
   - type: Sprite
-    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
     state: stock_Mini
   - type: AttachableToggleable
     active: true
     doAfterBreakOnMove: false
     doAfter: 0.5
     icon:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_Mini
     iconActive:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_Mini-on
     actionName: Toggle PP13-M Folding Stock
   - type: Tag
@@ -154,23 +154,96 @@
   - type: ItemCamouflage
     camouflageVariations: { }
   - type: Sprite
-    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
     state: stock_PLM
   - type: AttachableToggleable
     active: true
     doAfterBreakOnMove: false
     doAfter: 0.5
     icon:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_PLM
     iconActive:
-      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/rumc_NewK_stock.rsi
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
       state: stock_PLM-on
     actionName: Toggle PLM Folding Stock
   - type: Tag
     tags:
     - RMCAttachmentStock
     - RuMCAttachmentPLMStockCollapsible
+
+- type: entity
+  parent: RMCAttachmentM54CStockCollapsible
+  id: RuMCAttachmentAKStockCollapsible
+  name: AK folding stock
+  description: The standard back end of any gun starting with AK.
+  components:
+  - type: AttachableVisuals
+    suffix: ""
+  - type: ItemCamouflage
+    camouflageVariations: { }
+  - type: Sprite
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
+    state: akms_stock
+  - type: AttachableToggleable
+    active: true
+    doAfterBreakOnMove: false
+    doAfter: 1
+    icon:
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
+      state: akms_stock
+    iconActive:
+      sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
+      state: akms_stock-on
+    actionName: Toggle AK Folding Stock
+  - type: Tag
+    tags:
+    - RMCAttachmentStock
+    - RuMCAttachmentAKStockCollapsible
+
+- type: entity
+  parent: RMCStockAttachmentBase
+  id: RuMCAttachmentAKStock
+  name: AK stock
+  description: The standard back end of any gun starting with AK.
+  components:
+  - type: AttachableVisuals
+    suffix: ""
+  - type: Sprite
+    sprite: _RuMC14/Objects/Weapons/Guns/Attachments/Stock/stock.rsi
+    state: ak_solid_a
+  - type: AttachableSpeedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+      walk: -0.059
+      sprint: -0.101
+  - type: AttachableWieldDelayMods
+    modifiers:
+      - delay: 0.4
+  - type: AttachableWeaponRangedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+      accuracyAddMult: 0.2
+      recoilFlat: -2
+      scatterFlat: -6
+    - conditions:
+        unwieldedOnly: true
+      accuracyAddMult: -0.15
+      recoilFlat: 2
+      scatterFlat: 6
+  - type: Appearance
+  - type: Tag
+    tags:
+    - RMCAttachmentStock
+    - RuMCAttachmentAKStock
+
+- type: Tag
+  id: RuMCAttachmentAKStock
+
+- type: Tag
+  id: RuMCAttachmentAKStockCollapsible
 
 - type: Tag
   id: RuMCAttachmentPLMStockCollapsible
