@@ -386,3 +386,5 @@ ent-RuMCPatchBEAR = нашивка ЧВК «Медведь»
 ent-RuMCPatchBEARHammer = нашивка ЧВК «Медведь» с молотом
     .desc = { ent-RuMCPatchBEAR.desc }
     .suffix = РуМС
+ent-RMCBeltSharp = пояc M103 для магазинов SHARP
+    .desc = Модифицированный разгрузочный пояc M103, предназначенный для размещения магазинов винтовки P9 SHARP.
