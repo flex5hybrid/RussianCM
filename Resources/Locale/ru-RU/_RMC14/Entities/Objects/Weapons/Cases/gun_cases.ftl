@@ -70,7 +70,7 @@ ent-RMCD18Case = кейс пистолета D18
 ent-RMCGunCasePistolMK80 = кейс пистолета MK80
     .desc = Кейс с пистолетом MK80. В комплекте два магазина.
 
-ent-RMCGunCasePistolSmart = набор умного пистолета SU-6
+ent-RMCGunCasePistolSmart = кейс умного пистолета SU-6
     .desc = Кейс с умным пистолетом SU-6. В комплекте кобура на пояс.
 
 ent-RMCMK481ShotgunCase = набор снаряжения тяжёлого ударника MK481

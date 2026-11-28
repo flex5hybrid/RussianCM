@@ -1,7 +1,7 @@
 ## Заклинивание оружия
 cmu-dropship-weapon-jammed = ЗАДЕРЖКА ОРУЖИЯ: {$reason}. Устраните неисправность на узле крепления с помощью мультитула.
 cmu-dropship-fault-reason-jam-feed = заклинивание затвора
-cmu-dropship-fault-reason-jam-double = задержка из-за двойной ленты
+cmu-dropship-fault-reason-jam-double = заклинивание из-за двойной подачи
 cmu-dropship-fault-reason-jam-gremlin = что-то гремит внутри затвора
 
 ## Контрольный список наземной команды
