@@ -577,6 +577,7 @@ public sealed partial class TacticalMapControl : TextureRect
         // swallow—blips are non-critical; the rest of the UI should render.
         catch (Exception ex) { Logger.GetSawmill("tacmap").Error($"[DrawBlips] Failed to run: {ex}"); }
 
+        DrawGhostLocator(handle, actualTopLeft, overlayScale, curTime); // CMU14
         DrawLines(handle, overlayScale, actualTopLeft);
         DrawPreviewLine(handle, overlayScale, actualTopLeft);
         DrawLabels(handle, overlayScale, actualTopLeft);
