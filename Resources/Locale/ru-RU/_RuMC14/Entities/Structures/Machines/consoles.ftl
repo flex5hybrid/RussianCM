@@ -22,7 +22,7 @@ ent-AU14AmbassadorConsoleCCA =  терминал посла КЦА
 ent-AU14AmbassadorConsoleUPP =  терминал посла СПН
     .desc = Консоль посла Союза Прогрессивных Народов для решения дипломатических тонкостей.  Можно запросить поддержку МКБ, милиции или гастарбайтеров.
 
-ent-CMUTechTreeConsoleShipGovfor =  терминал древа технологий ГОВФОР
+ent-CMUTechTreeConsoleShipGovfor = терминал древа технологий ГОВФОР
     .desc = Терминал, используемый для изучения и закупок технологий.
 ent-CMUTechTreeConsoleShipOpfor = терминал древа технологий ОПФОР
     .desc = {ent-CMUTechTreeConsoleShipGovfor.desc}
