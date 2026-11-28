@@ -2033,3 +2033,4 @@ RUMCTransformerUp: RUMCMachineTransformerUp
 RUMCWiremill: RUMCMachineWiremill
 RMCPhotocopier: RuMCPaperworkCopier
 RMCPhotocopierPro: RuMCPaperworkCopierPro
+RMCPhotocopierSmallHitbox: RuMCPaperworkCopier
