@@ -61,7 +61,7 @@
   id: RuMCPaperworkCopierCLF
   description: A hacked printer with a built-in CLF document library. It can print not only the usual forms of documents, but also CLF documents.
   components:
-  - type: CMUPaperworkCopier
+  - type: RuMCPaperworkCopier
     paperSlot:
       whitelist:
         components:

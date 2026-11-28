@@ -2,7 +2,7 @@ using Content.Shared.RuMC.Photocopier.Paperwork;
 using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 
-namespace Content.Client.RuMC.Photocopier.Paperwork.UI;
+namespace Content.Client.RUMC.Photocopier.Paperwork.UI;
 
 [UsedImplicitly]
 public sealed class RuMCPaperworkCopierBoundUi : BoundUserInterface

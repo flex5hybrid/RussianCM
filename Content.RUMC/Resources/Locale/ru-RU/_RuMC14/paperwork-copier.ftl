@@ -7,42 +7,42 @@ ent-RuMCPaperworkCopierCLF = принтер документов
 ent-RuMCPaperworkCopierPro = принтер Вейланд-Ютани
     .desc = Принтер, подключенный к огромной базе данных документов. Позволяет копировать документы и печатать новые по форме.
 
-RuMC-paperwork-copier-ui-title = Принтер
-RuMC-paperwork-copier-ui-footer = Внимание! Не пытайтесь узнать откуда берутся чернила.
-RuMC-paperwork-copier-ui-status-label = Состояние:
-RuMC-paperwork-copier-ui-status-ready = готов к работе
-RuMC-paperwork-copier-ui-status-scanning = сканирование документа…
-RuMC-paperwork-copier-ui-status-printing = печать…
-RuMC-paperwork-copier-ui-status-cooldown = подготовка к следующему заданиюs
-RuMC-paperwork-copier-ui-status-unpowered = нет питания
+rumc-paperwork-copier-ui-title = Принтер
+rumc-paperwork-copier-ui-footer = Внимание! Не пытайтесь узнать откуда берутся чернила.
+rumc-paperwork-copier-ui-status-label = Состояние:
+rumc-paperwork-copier-ui-status-ready = готов к работе
+rumc-paperwork-copier-ui-status-scanning = сканирование документа…
+rumc-paperwork-copier-ui-status-printing = печать…
+rumc-paperwork-copier-ui-status-cooldown = подготовка к следующему заданиюs
+rumc-paperwork-copier-ui-status-unpowered = нет питания
 
-RuMC-paperwork-copier-ui-tab-copy = Копирование
-RuMC-paperwork-copier-ui-tab-forms = Бланки
+rumc-paperwork-copier-ui-tab-copy = Копирование
+rumc-paperwork-copier-ui-tab-forms = Бланки
 
-RuMC-paperwork-copier-ui-copy-title = Приёмник документов
-RuMC-paperwork-copier-ui-copy-hint = Вставьте документ в приёмник и нажмите «Копировать документ». Пока аппарат работает, приёмник заблокирован.
-RuMC-paperwork-copier-ui-paper-inserted = В приёмнике: { $name }RuMC-paperwork-copier-ui-paper-missing = Приёмник пуст
-RuMC-paperwork-copier-ui-copy-button = Копировать документ
-RuMC-paperwork-copier-ui-copy-empty = Вставьте документ в приёмник копира, и здесь появится его содержимое.
+rumc-paperwork-copier-ui-copy-title = Приёмник документов
+rumc-paperwork-copier-ui-copy-hint = Вставьте документ в приёмник и нажмите «Копировать документ». Пока аппарат работает, приёмник заблокирован.
+rumc-paperwork-copier-ui-paper-inserted = В приёмнике: { $name }rumc-paperwork-copier-ui-paper-missing = Приёмник пуст
+rumc-paperwork-copier-ui-copy-button = Копировать документ
+rumc-paperwork-copier-ui-copy-empty = Вставьте документ в приёмник копира, и здесь появится его содержимое.
 
-RuMC-paperwork-copier-ui-search-placeholder = Поиск бланка
-RuMC-paperwork-copier-ui-results = Найдено: { $count }
-RuMC-paperwork-copier-ui-no-forms = Бланков не найдено
-RuMC-paperwork-copier-ui-print-button = Печатать бланк
-RuMC-paperwork-copier-ui-form-empty = Выберите бланк в списке слева, и здесь появится его текст.
-RuMC-paperwork-copier-ui-form-missing = Не удалось загрузить текст бланка.
+rumc-paperwork-copier-ui-search-placeholder = Поиск бланка
+rumc-paperwork-copier-ui-results = Найдено: { $count }
+rumc-paperwork-copier-ui-no-forms = Бланков не найдено
+rumc-paperwork-copier-ui-print-button = Печатать бланк
+rumc-paperwork-copier-ui-form-empty = Выберите бланк в списке слева, и здесь появится его текст.
+rumc-paperwork-copier-ui-form-missing = Не удалось загрузить текст бланка.
 
-RuMC-paperwork-copier-ui-preview-title-no-paper = Документ не вставлен
-RuMC-paperwork-copier-ui-preview-title-no-form = Бланк не выбран
-RuMC-paperwork-copier-ui-preview-note = Предпросмотр приблизительный: в игре бумага выглядит чуть иначе
+rumc-paperwork-copier-ui-preview-title-no-paper = Документ не вставлен
+rumc-paperwork-copier-ui-preview-title-no-form = Бланк не выбран
+rumc-paperwork-copier-ui-preview-note = Предпросмотр приблизительный: в игре бумага выглядит чуть иначе
 
-RuMC-paperwork-copier-printed-document = Распечатанный документ
+rumc-paperwork-copier-printed-document = Распечатанный документ
 
-RuMC-paperwork-copier-faction-OA = ОА
-RuMC-paperwork-copier-faction-UPP = СПН
-RuMC-paperwork-copier-faction-TWE = ИТМ
-RuMC-paperwork-copier-faction-UN = ООН
-RuMC-paperwork-copier-faction-WeY = Ве-Ю
-RuMC-paperwork-copier-faction-CLF = КОФ
-RuMC-paperwork-copier-faction-Colony = Колония
-RuMC-paperwork-copier-faction-Global = Общие
+rumc-paperwork-copier-faction-OA = ОА
+rumc-paperwork-copier-faction-UPP = СПН
+rumc-paperwork-copier-faction-TWE = ИТМ
+rumc-paperwork-copier-faction-UN = ООН
+rumc-paperwork-copier-faction-WeY = Ве-Ю
+rumc-paperwork-copier-faction-CLF = КОФ
+rumc-paperwork-copier-faction-Colony = Колония
+rumc-paperwork-copier-faction-Global = Общие

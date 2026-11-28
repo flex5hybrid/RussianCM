@@ -12,7 +12,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
-namespace Content.Client.RuMC.Photocopier.Paperwork.UI;
+namespace Content.Client.RUMC.Photocopier.Paperwork.UI;
 
 [GenerateTypedNameReferences]
 public sealed partial class RuMCPaperworkCopierWindow : FancyWindow
