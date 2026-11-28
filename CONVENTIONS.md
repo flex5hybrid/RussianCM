@@ -1,6 +1,6 @@
-# CMU Conventions
+# CM14 Conventions
 
-Technical conventions for CMU code, resources, and tests. Agent workflow
+Technical conventions for CM14 code, resources, and tests. Agent workflow
 and submission policy belong in the repository’s agent instructions.
 
 Use the current checkout’s project imports and engine contracts.
@@ -14,18 +14,18 @@ Administrator approval.
 
 ## Repository layout
 
-- `Content.CMU/Shared/`: CMU gameplay types and logic needed by both sides.
+- `Content.CMU/Shared/`: CM14 gameplay types and logic needed by both sides.
 - `Content.CMU/Server/`: authoritative server behavior and server services.
 - `Content.CMU/Client/`: UI, presentation, and client-specific behavior.
-- `Content.CMU/Resources/`: CMU prototypes, localization, maps, and assets.
+- `Content.CMU/Resources/`: CM14 prototypes, localization, maps, and assets.
 - `Content.Tests/`: NUnit unit tests.
 - `Content.IntegrationTests/`: NUnit integration and client/server tests.
 
-The CMU code trees are imported by the existing content projects.
+The CM14 code trees are imported by the existing content projects.
 There is no separate `Content.CMU.csproj`.
 
 Extend existing `_CMU14`, `_AU14`, and `_RMC14` features where they live.
-Use the branch’s existing CMU layout for new CMU features. Organize files
+Use the branch’s existing CM14 layout for new CM14 features. Organize files
 by feature; add subfolders when they improve navigation.
 
 Treat `RobustToolbox/`, its submodules, and `RSI.NET/` as external
@@ -33,7 +33,7 @@ dependencies. Changes require authorization covering that dependency.
 
 ## Naming and C#
 
-- New CMU prototype IDs use `CMU` plus PascalCase; localization IDs use
+- New CM14 prototype IDs use `CMU` plus PascalCase; localization IDs use
   `cmu-` plus kebab-case. Preserve established inherited identifiers.
 - Use file-scoped namespaces. Follow `.editorconfig` for `var`, braces,
   expression bodies, indentation, and line endings.
@@ -50,7 +50,7 @@ dependencies. Changes require authorization covering that dependency.
 
 ## Fork extensions and markers
 
-Prefer domain events, partials, and existing extension points for CMU
+Prefer domain events, partials, and existing extension points for CM14
 behavior. Partial extensions retain the original namespace; suppress
 namespace checks only where needed.
 
@@ -58,7 +58,7 @@ Use system inheritance when the engine’s extension pattern requires it.
 Check derived-system registration and inherited subscriptions before
 adding an override. Preserve required base behavior.
 
-Mark deliberate changes outside CMU-owned zones using `CMU14`.
+Mark deliberate changes outside CM14-owned zones using `CMU14`.
 Divergence, removal, and merge policy lives in the agent instructions.
 
 For individual field, using, or expression changes, tag inline:
@@ -78,7 +78,7 @@ New constructs use a marker such as `// CMU14 method`,
 ```
 
 YAML uses `# CMU14`; a whole prototype can mark its `type:` or `id:` line.
-Preserve existing upstream markers and identify new CMU divergence as CMU.
+Preserve existing upstream markers and mark new CM14 changes with `CMU14`.
 
 ## Components and data
 
@@ -250,8 +250,8 @@ Validate prototype changes with the repository’s YAML linter.
 
 ## Localization
 
-Localize new player-facing text through Fluent. New CMU entries belong in
-`Content.CMU/Resources/Locale/en-US/`, or the feature’s existing CMU locale
+Localize new player-facing text through Fluent. New CM14 entries belong in
+`Content.CMU/Resources/Locale/en-US/`, or the feature’s existing CM14 locale
 area. Reuse cohesive files.
 
 - Use `cmu-` IDs in kebab-case.
@@ -286,7 +286,7 @@ Use network-serializable enum keys and named layer mappings. Prefer
 Keep simulation behavior separate from database, account, webhook, and
 other services that must operate independently of simulation time.
 
-For new CMU persistence, prefer CMU tables linked to inherited tables by
+For new CM14 persistence, prefer CM14 tables linked to inherited tables by
 foreign key. Choose composite key order and indexes from query patterns.
 
 Add admin logs for relevant auditable gameplay actions using existing

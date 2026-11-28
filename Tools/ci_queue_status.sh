@@ -3,7 +3,7 @@
 # Usage: Tools/ci_queue_status.sh [owner/repo]
 set -euo pipefail
 
-REPO="${1:-AU-14/ColonialMarinesUniverse}"
+REPO="${1:-cmss13-devs/ColonialMarines14}"
 runs=$(gh run list --repo "$REPO" --workflow ci.yml --limit 20 \
   --json databaseId,status,conclusion,headBranch,displayTitle,createdAt,url)
 
