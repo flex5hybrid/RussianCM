@@ -1,5 +1,5 @@
-cmu-paperwork-copier-ui-title = Принтер Вейланд-Ютани
-cmu-paperwork-copier-ui-footer = Вейланд-Ютани. Строим лучшие миры.
+cmu-paperwork-copier-ui-title = Принтер
+cmu-paperwork-copier-ui-footer = Внимание! Не пытайтесь узнать откуда берутся чернила.
 cmu-paperwork-copier-ui-status-label = Состояние:
 cmu-paperwork-copier-ui-status-ready = готов к работе
 cmu-paperwork-copier-ui-status-scanning = сканирование документа…
