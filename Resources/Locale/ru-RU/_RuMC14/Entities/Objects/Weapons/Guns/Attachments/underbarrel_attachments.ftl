@@ -12,4 +12,4 @@ ent-RMCAttachmentL90BUnderbarrelShotgun = подствольный дробов�
 ent-AU14AttachmentM20AUnderbarrelShotgun = подствольный дробовик M20A
     .desc = Переключитесь на использование подствольного дробовика.
 ent-RMCVultureBipod = тяжёлые сошки M707
-    .desc = Тяжёлые встроенные сошки для винтовки M707 'Vulture'.
+    .desc = Тяжёлые встроенные сошки для винтовки M707 'Стервятник'.

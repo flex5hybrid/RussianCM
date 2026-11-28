@@ -20,4 +20,4 @@ ent-AU14AttachmentAG80StockCollapsible = складной приклад AG80
 ent-AU14AttachmentF44AAStockCollapsible = складной приклад F44AA
     .desc = Стандартная задняя часть любой модели оружия, начинающейся с F44AA.
 ent-RMCVultureStock = приклад M707
-    .desc = Несъёмный усиленный приклад винтовки M707 'Vulture'.
+    .desc = Несъёмный усиленный приклад винтовки M707 'Стервятник'.

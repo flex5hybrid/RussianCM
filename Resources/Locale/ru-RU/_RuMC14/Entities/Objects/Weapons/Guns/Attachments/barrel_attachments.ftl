@@ -7,7 +7,7 @@ ent-RuMCAttachmentSuppressorAH12 = интегрированный глушите
     .suffix = РуМС
 
 ent-RMCVultureBarrel = ствол M707
-    .desc = Тяжёлый несъёмный ствол для винтовки M707 'Vulture'.
+    .desc = Тяжёлый несъёмный ствол для винтовки M707 'Стервятник'.
 
 ent-CMUAttachmentSuppressorL144 = встроенный глушитель L144
     .desc = Вот бл.. сынок! Ремонт этой штуки влетит в копеечку...
