@@ -58,7 +58,7 @@ public sealed partial class CMUPathogenSporecasterSystem : EntitySystem
         if (ev.Player.AttachedEntity is not { } user || !TryComp<GhostComponent>(user, out var ghost))
             return;
 
-        var remaining = TimeSpan.FromMinutes(5) - (_timing.RealTime - ghost.TimeOfDeath);
+        var remaining = TimeSpan.FromMinutes(3) - (_timing.RealTime - ghost.TimeOfDeath);
         if (remaining <= TimeSpan.Zero)
             return;
 

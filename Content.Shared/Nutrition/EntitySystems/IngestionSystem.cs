@@ -279,6 +279,10 @@ public sealed partial class IngestionSystem : EntitySystem
             return;
         }
 
+        // CMU14: voluntary meals have a little headroom past normal fullness.
+        if (!forceFed && IsTooFullForMeal(entity, food, args.Ingest))
+            return;
+
         // Exit early if we're just trying to get verbs
         if (!args.Ingest)
         {
@@ -296,11 +300,19 @@ public sealed partial class IngestionSystem : EntitySystem
             delay *= CMUIngestionDelayMultiplier;
 
         // cmu edit start: eating your own food with a fork or spoon in hand is instant
-        if (!forceFed && TryGetUtensils(args.User, food, out var cmuUtensils) && cmuUtensils.Count > 0)
-            delay = TimeSpan.Zero;
+        // CMU14: if (!forceFed && TryGetUtensils(args.User, food, out var cmuUtensils) && cmuUtensils.Count > 0)
+        //     delay = TimeSpan.Zero;
         // cmu edit end
 
-        if (!_doAfter.TryStartDoAfter(GetEdibleDoAfterArgs(args.User, entity, food, delay)))
+        // CMU14: self-feeding from several plates still uses one mouth.
+        // if (!_doAfter.TryStartDoAfter(GetEdibleDoAfterArgs(args.User, entity, food, delay)))
+        var bite = GetEdibleDoAfterArgs(args.User, entity, food, delay);
+        if (!forceFed && IsSolidMeal(food))
+        {
+            bite.DuplicateCondition = DuplicateConditions.SameEvent;
+            bite.CancelDuplicate = false;
+        }
+        if (!_doAfter.TryStartDoAfter(bite))
             return;
 
         args.Handled = true;
@@ -327,6 +339,10 @@ public sealed partial class IngestionSystem : EntitySystem
             return;
 
         var food = args.Target.Value;
+
+        // CMU14: recheck delayed and repeated bites before removing any food.
+        if (args.User == entity.Owner && IsTooFullForMeal(entity, food, true))
+            return;
 
         var blockerEv = new IngestibleEvent();
         RaiseLocalEvent(food, ref blockerEv);
