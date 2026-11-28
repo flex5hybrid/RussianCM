@@ -54,7 +54,7 @@
     drawdepth: Objects
     layers:
     - state: bigscannerpro
-      map: ["enum.CMUPhotocopierVisuals.Copying"]
+      map: ["enum.RuMCPaperworkCopierVisuals.VisualState"]
 
 - type: entity
   parent: RuMCPaperworkCopier

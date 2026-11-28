@@ -42,13 +42,19 @@ public sealed partial class RuMCPaperworkCopierComponent : Component
     [DataField]
     public float ScanningTimeRemaining;
 
-    [ViewVariables]
+    /// <summary>
+    /// Сколько времени копируется документ
+    /// </summary>
+    [DataField]
     public float ScanningTime = 12.1f;
 
     [DataField]
     public float PrintingTimeRemaining;
 
-    [ViewVariables]
+    /// <summary>
+    /// Сколько времени печатается
+    /// </summary>
+    [DataField]
     public float PrintingTime = 2.3f;
 
     /// <summary>

@@ -13,7 +13,7 @@ rumc-paperwork-copier-ui-status-label = Состояние:
 rumc-paperwork-copier-ui-status-ready = готов к работе
 rumc-paperwork-copier-ui-status-scanning = сканирование документа…
 rumc-paperwork-copier-ui-status-printing = печать…
-rumc-paperwork-copier-ui-status-cooldown = подготовка к следующему заданиюs
+rumc-paperwork-copier-ui-status-cooldown = подготовка к следующему заданию
 rumc-paperwork-copier-ui-status-unpowered = нет питания
 
 rumc-paperwork-copier-ui-tab-copy = Копирование

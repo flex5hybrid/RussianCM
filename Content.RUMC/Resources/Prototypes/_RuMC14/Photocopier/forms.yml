@@ -959,15 +959,15 @@
   paperPrototype: CMUPaperBase
 
 - type: rumcPaperworkForm
-  id: RuMCFormGlobal21
+  id: RuMCFormGlobal14
   name: Кол-во бойцов
   category: Global
-  text: /Paperwork/Global/21.xml
+  text: /Paperwork/Global/14.xml
   paperPrototype: CMUPaperBase
 
 - type: rumcPaperworkForm
-  id: RuMCFormGlobal22
+  id: RuMCFormGlobal15
   name: Продиджи
   category: Global
-  text: /Paperwork/Global/22.xml
+  text: /Paperwork/Global/15.xml
   paperPrototype: CMUPaperBase

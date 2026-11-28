@@ -102,18 +102,3 @@ public enum RuMCPaperworkFormCategory : byte
     Colony,
     Global,
 }
-
-public static class RuMCPaperworkTextSubstitutions
-{
-    public static string ApplyBase(string text, string documentName, TimeSpan roundDuration, string? stationName)
-    {
-        text = text.Replace("DOCUMENT NAME", documentName);
-        text = text.Replace("{{HOUR.MINUTE.SECOND}}", roundDuration.ToString("hh\\:mm\\:ss"));
-        text = text.Replace("{{DAY.MONTH.YEAR}}", DateTime.UtcNow.AddHours(3).ToString("dd.MM") + ".2710");
-
-        if (stationName != null)
-            text = text.Replace("STATION XX-00", stationName);
-
-        return text;
-    }
-}

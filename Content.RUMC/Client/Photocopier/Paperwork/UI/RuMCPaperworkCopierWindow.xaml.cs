@@ -52,7 +52,6 @@ public sealed partial class RuMCPaperworkCopierWindow : FancyWindow
     public RuMCPaperworkCopierWindow(IPrototypeManager protoManager)
     {
         RobustXamlLoader.Load(this);
-        IoCManager.InjectDependencies(this);
 
         _protoManager = protoManager;
         _resources = IoCManager.Resolve<IResourceManager>();
