@@ -21,7 +21,8 @@ rumc-paperwork-copier-ui-tab-forms = Бланки
 
 rumc-paperwork-copier-ui-copy-title = Приёмник документов
 rumc-paperwork-copier-ui-copy-hint = Вставьте документ в приёмник и нажмите «Копировать документ». Пока аппарат работает, приёмник заблокирован.
-rumc-paperwork-copier-ui-paper-inserted = В приёмнике: { $name }rumc-paperwork-copier-ui-paper-missing = Приёмник пуст
+rumc-paperwork-copier-ui-paper-inserted = В приёмнике: { $name }
+rumc-paperwork-copier-ui-paper-missing = Приёмник пуст
 rumc-paperwork-copier-ui-copy-button = Копировать документ
 rumc-paperwork-copier-ui-copy-empty = Вставьте документ в приёмник копира, и здесь появится его содержимое.
 
