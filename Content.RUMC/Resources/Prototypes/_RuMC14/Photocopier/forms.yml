@@ -959,55 +959,6 @@
   paperPrototype: CMUPaperBase
 
 - type: rumcPaperworkForm
-  id: RuMCFormGlobal14
-  name: Код зелёный (объявление)
-  category: Global
-  text: /Paperwork/Global/14.xml
-  paperPrototype: CMUPaperBase
-
-- type: rumcPaperworkForm
-  id: RuMCFormGlobal15
-  name: Код красный (объявление)
-  category: Global
-  text: /Paperwork/Global/15.xml
-  paperPrototype: CMUPaperBase
-
-- type: rumcPaperworkForm
-  id: RuMCFormGlobal16
-  name: Код синий (объявление)
-  category: Global
-  text: /Paperwork/Global/16.xml
-  paperPrototype: CMUPaperBase
-
-- type: rumcPaperworkForm
-  id: RuMCFormGlobal17
-  name: Старт (объявление)
-  category: Global
-  text: /Paperwork/Global/17.xml
-  paperPrototype: CMUPaperBase
-
-- type: rumcPaperworkForm
-  id: RuMCFormGlobal18
-  name: Тревога ПОБ (объявление)
-  category: Global
-  text: /Paperwork/Global/18.xml
-  paperPrototype: CMUPaperBase
-
-- type: rumcPaperworkForm
-  id: RuMCFormGlobal19
-  name: Тревога корабль (объявление)
-  category: Global
-  text: /Paperwork/Global/19.xml
-  paperPrototype: CMUPaperBase
-
-- type: rumcPaperworkForm
-  id: RuMCFormGlobal20
-  name: Эвакуация (объявление)
-  category: Global
-  text: /Paperwork/Global/20.xml
-  paperPrototype: CMUPaperBase
-
-- type: rumcPaperworkForm
   id: RuMCFormGlobal21
   name: Кол-во бойцов
   category: Global
