@@ -29,6 +29,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeNeomorphPallor(); // CMU14
 
         SubscribeLocalEvent<VisualOrganComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
         SubscribeLocalEvent<VisualOrganComponent, OrganGotRemovedEvent>(OnOrganGotRemoved);
@@ -106,6 +107,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         _sprite.LayerSetData(target, index, ent.Comp.Data);
         ApplyYautjaSkinShader(target, index, ent.Comp.Profile.SkinColor, ent.Comp.Data.Color ?? Color.White,
             ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes), organRsi: ent.Comp.Data.RsiPath);
+        ApplyNeomorphPallor(target, ent, index, ent.Comp.Data.Color ?? Color.White); // CMU14
 
         var displacement = ent.Comp.Displacement;
         if (displacement != null && ProtoMan.Resolve(displacement, out var displacementProto))

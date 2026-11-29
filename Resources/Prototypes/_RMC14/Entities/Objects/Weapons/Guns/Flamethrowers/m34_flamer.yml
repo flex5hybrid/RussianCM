@@ -61,6 +61,7 @@
     heavy: 0.806
   - type: GunRequiresWield
   - type: RMCFlamerAmmoProvider
+    streamRange: 5 # CMU14: ordinary fuel fires in a line.
   - type: MagazineVisuals
     magState: mag
     steps: 1

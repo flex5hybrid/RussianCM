@@ -7,6 +7,7 @@ using Content.Client._RMC14.UserInterface;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.CaveSurvey;
 using Content.Shared.CMU14.TacticalMap.Reconstruction;
+using Content.Shared.Ghost.Components;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
@@ -19,6 +20,8 @@ public partial class CMUReconstructionBui(EntityUid owner, Enum uiKey) : RMCPopO
 {
     protected override TacticalMapWindow? Window { get; set; }
     protected bool UsingReconstruction { get; private set; }
+    protected bool IsPersonalGhostMap => UiKey is TacticalMapUserUi && Owner == PlayerManager.LocalEntity &&
+                                         EntMan.HasComponent<GhostComponent>(Owner);
     protected virtual void OpenClassicWindow() { }
 
     protected void ConfigurePersonalSurveyButton(Robust.Client.UserInterface.Controls.Button button)
@@ -91,6 +94,7 @@ public partial class CMUReconstructionBui(EntityUid owner, Enum uiKey) : RMCPopO
         if (!_classic)
         {
             _window = this.CreatePopOutableWindow<CMUReconstructionWindow>();
+            _window.SurveyView.ShowOperatorPosition = IsPersonalGhostMap;
             ConfigurePersonalSurveyButton(_window.OpenPersonalSurvey);
             var cache = EntMan.System<CMUReconstructionCacheSystem>();
             _window.LoadView = cache.GetView;

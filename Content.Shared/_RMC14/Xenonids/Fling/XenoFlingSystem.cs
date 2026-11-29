@@ -98,9 +98,13 @@ public sealed partial class XenoFlingSystem : EntitySystem
         if (rage >= 2)
         {
             throwRange += xeno.Comp.EnragedRange;
-            healAmount += xeno.Comp.EnragedHealAmount;
+            // CMU14: healAmount += xeno.Comp.EnragedHealAmount;
             daze = true;
         }
+
+        // CMU14: the enhanced heal has its own threshold.
+        if (rage >= xeno.Comp.EnragedHealThreshold)
+            healAmount += xeno.Comp.EnragedHealAmount;
 
         // Harm intent: fling away from xeno. Help intent: fling toward xeno.
         MapCoordinates origin;
