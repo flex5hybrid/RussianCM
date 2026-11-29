@@ -20931,5 +20931,19 @@ Entries:
   - S
   - 'S: CI Failure'
   - 'C: No C#'
+- author: Undervunders
+  time: '2026-11-29T09:15:18Z'
+  changes:
+  - type: Tweak
+    message: Перевёл Могавк, Омаху, новую систему КАС, м90 и прочее прочих
+  - type: Tweak
+    message: Перевёл спецов у всех говфоров
+  id: 1235
+  url: https://github.com/flex5hybrid/RussianCM/pull/660
+  labels:
+  - L
+  - 'S: CI Failure'
+  - 'C: No C#'
+  - 'C: Translations'
 Name: CMU
 Order: -1
