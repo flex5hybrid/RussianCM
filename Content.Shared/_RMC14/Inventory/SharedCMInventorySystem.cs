@@ -28,6 +28,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.GameStates; // CMU14
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -99,6 +100,10 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
         SubscribeLocalEvent<CMHolsterComponent, AfterAutoHandleStateEvent>(OnHolsterComponentHandleState);
         SubscribeLocalEvent<CMHolsterComponent, EntInsertedIntoContainerMessage>(OnHolsterEntInsertedIntoContainer);
         SubscribeLocalEvent<CMHolsterComponent, EntRemovedFromContainerMessage>(OnHolsterEntRemovedFromContainer);
+
+        // CMU14: a dropped item can be deleted before its owner's next network update.
+        SubscribeLocalEvent<RMCPickupDroppedItemsComponent, ComponentGetState>(OnDroppedItemsGetState);
+        SubscribeLocalEvent<RMCPickupDroppedItemsComponent, ComponentHandleState>(OnDroppedItemsHandleState);
 
         SubscribeLocalEvent<RMCItemPickupComponent, DroppedEvent>(OnItemDropped);
         SubscribeLocalEvent<RMCItemPickupComponent, RMCDroppedEvent>(OnItemDropped);

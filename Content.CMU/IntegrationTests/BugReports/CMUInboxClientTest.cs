@@ -108,6 +108,12 @@ public sealed class CMUInboxClientTest : GameTest
             hunterNet = SEntMan.GetNetEntity(hunter);
             Server.PlayerMan.SetAttachedEntity(Server.PlayerMan.Sessions.Single(), hunter);
             var hands = Server.System<SharedHandsSystem>();
+            // Both drop and deletion can happen before the owner receives any network state for the item.
+            var discarded = SEntMan.SpawnEntity("CMWeaponPistolM1984", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(hunter, discarded), Is.True);
+            Assert.That(hands.TryDrop(hunter, discarded), Is.True);
+            SEntMan.DeleteEntity(discarded);
+
             var first = SEntMan.SpawnEntity("CMWeaponPistolM1984", map.GridCoords);
             var second = SEntMan.SpawnEntity("CMWeaponPistolM1984", map.GridCoords);
             Assert.That(hands.TryPickupAnyHand(hunter, first), Is.True);
