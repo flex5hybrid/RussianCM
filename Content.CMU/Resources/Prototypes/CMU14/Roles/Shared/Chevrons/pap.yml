@@ -5,12 +5,6 @@
   abstract: true
   suffix: PAP Chevron
   description: People's Armed Police rank insignia. Wearing this makes you remember what is the goal of your work. Punch some people as armed police, right?
-  components:
-  - type: Sprite
-    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
-  - type: UniformAccessory
-    playerSprite:
-      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
 
 # ├──[ enlisted ]────────────────────────────────────────────────────┤
 
@@ -20,9 +14,11 @@
   name: militsioner chevron # рядовой, s1
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_s1
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: RMCRankSPPMlts
@@ -34,9 +30,11 @@
   name: senior militsioner chevron # ефрейтор, s2
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_s2
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: RMCRankSPPSMlts
@@ -48,9 +46,11 @@
   name: junior sergeant chevron # мл. сержант, s3
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_s3
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: RMCRankSPPMlSrg
@@ -62,9 +62,11 @@
   name: sergeant chevron # сержант, s4
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_s4
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: RMCRankSPPSrg
@@ -76,9 +78,11 @@
   name: senior sergeant chevron # ст. сержант, s5
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_s5
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: RMCRankSPPStrSrg
@@ -90,9 +94,11 @@
   name: starshina chevron # старшина, s6
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_s6
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: RMCRankSPPStrsh
@@ -106,9 +112,11 @@
   name: warrant officer chevron # прапорщик, p7
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_p7
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_p
   - type: RankChanger
     rank: RMCRankSPPPrp
@@ -120,9 +128,11 @@
   name: senior warrant officer chevron # ст. прапорщик, p8
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_p8
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_p
   - type: RankChanger
     rank: RMCRankSPPStPrp
@@ -136,9 +146,11 @@
   name: junior lieutenant chevron # мл. лейтенант, o9
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_o9
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: RMCRankSPPMlLt
@@ -150,9 +162,11 @@
   name: lieutenant chevron # лейтенант, o10
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_o10
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: RMCRankSPPLt
@@ -164,9 +178,11 @@
   name: senior lieutenant chevron # ст. лейтенант, o11
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_o11
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: RMCRankSPPStLt
@@ -178,9 +194,11 @@
   name: captain chevron # капитан, o12
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_o12
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: RMCRankSPPKpt
@@ -194,9 +212,11 @@
   name: major chevron # майор, go13
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_go13
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_go
   - type: RankChanger
     rank: RMCRankSPPMjr
@@ -208,9 +228,11 @@
   name: lieutenant colonel chevron # подполковник, go14
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_go14
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_go
   - type: RankChanger
     rank: RMCRankSPPPodp
@@ -222,9 +244,11 @@
   name: colonel chevron # полковник, go15
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_go15
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_go
   - type: RankChanger
     rank: RMCRankSPPPlk
@@ -238,9 +262,11 @@
   name: major general chevron # генерал-майор, g16
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_g16
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_g
   - type: RankChanger
     rank: RMCRankSPPGenMjr
@@ -252,9 +278,11 @@
   name: lieutenant general chevron # генерал-лейтенант, g17
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
     state: ranks_g17
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPPpolice.rsi
       state: equipped-ranks_g
   - type: RankChanger
     rank: RMCRankSPPGenLt

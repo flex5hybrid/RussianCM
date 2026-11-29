@@ -4,12 +4,6 @@
   abstract: true
   suffix: Naval Infantry Chevron
   description: Union of Progressive Peoples Naval Infantry chevron. Wearing this makes you feel proud, knowing you get extra rations compared to the proles.
-  components:
-  - type: Sprite
-    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
-  - type: UniformAccessory
-    playerSprite:
-      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
 
 # enlisted
 
@@ -19,9 +13,11 @@
   name: private chevron # рядовой, s1
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s1
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_Private
@@ -33,9 +29,11 @@
   name: efreitor chevron # ефрейтор, s2
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s2
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_Gefreiter
@@ -47,9 +45,11 @@
   name: senior efreitor chevron # старший ефрейтор — в вашей табличке нет, делит спрайт s2
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s2
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_SeniorGefreiter
@@ -61,9 +61,11 @@
   name: junior sergeant chevron # младший сержант, s3
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s3
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_Corporal
@@ -75,9 +77,11 @@
   name: sergeant chevron # сержант, s4
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s4
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_Plutonowy
@@ -89,9 +93,11 @@
   name: senior sergeant chevron # старший сержант, s5
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s5
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_Sergeant
@@ -103,9 +109,11 @@
   name: starshina chevron # старшина, s6
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s6
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_SeniorSergeant
@@ -117,9 +125,11 @@
   name: first sergeant chevron # старшина, s6
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s6
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_FirstSergeant
@@ -131,9 +141,11 @@
   name: sergeant major chevron # старшина, s6
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_s6
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_s
   - type: RankChanger
     rank: UPP_SergeantMajor
@@ -147,9 +159,11 @@
   name: warrant officer chevron # прапорщик, p7
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_p7
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_p
   - type: RankChanger
     rank: UPP_WarrantOfficer
@@ -161,9 +175,11 @@
   name: senior warrant officer chevron # старший прапорщик, p8
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_p8
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_p
   - type: RankChanger
     rank: UPP_SeniorWarrantOfficer
@@ -188,9 +204,11 @@
   name: commissar chevron
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_pvstofficer
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_pvstofficer
   - type: RankChanger
     rank: UPP_Commissar
@@ -202,9 +220,11 @@
   name: senior commissar chevron
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_pvstofficer
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_pvstofficer
   - type: RankChanger
     rank: UPP_SeniorCommissar
@@ -218,9 +238,11 @@
   name: junior lieutenant chevron # мл. лейтенант, o9
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_o9
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: UPP_JuniorLieutenant
@@ -232,9 +254,11 @@
   name: lieutenant chevron # лейтенант, o10
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_o10
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: UPP_Lieutenant
@@ -246,9 +270,11 @@
   name: senior lieutenant chevron # старший лейтенант, o11
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_o11
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: UPP_SeniorLieutenant
@@ -260,9 +286,11 @@
   name: captain chevron # капитан, o12
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_o12
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_o
   - type: RankChanger
     rank: UPP_Captain
@@ -276,9 +304,11 @@
   name: major chevron # майор, go13
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_go13
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_go
   - type: RankChanger
     rank: UPP_Major
@@ -290,9 +320,11 @@
   name: lieutenant colonel chevron # подполковник, go14
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_go14
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_go
   - type: RankChanger
     rank: UPP_JuniorColonel
@@ -304,9 +336,11 @@
   name: colonel chevron # полковник, go15
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_go15
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_go
   - type: RankChanger
     rank: UPP_Colonel
@@ -320,9 +354,11 @@
   name: major general chevron # генерал-майор, g16
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_g16
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_g
   - type: RankChanger
     rank: UPP_BrigadierGeneral
@@ -334,9 +370,11 @@
   name: lieutenant general chevron # генерал-лейтенант, g17
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_g17
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_g
   - type: RankChanger
     rank: UPP_DivisionalGeneral
@@ -348,9 +386,11 @@
   name: colonel general chevron # генерал-полковник, g18
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_g18
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_g
   - type: RankChanger
     rank: UPP_GeneralOfTheBranch
@@ -362,9 +402,11 @@
   name: marshal chevron # маршал, g19
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_g19
   - type: UniformAccessory
     playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
       state: equipped-ranks_g
   - type: RankChanger
     rank: UPP_Marshal
@@ -376,6 +418,7 @@
   name: chairman of the military council chevron
   components:
   - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
     state: ranks_WorldGeneral
   - type: UniformAccessory
     playerSprite:
