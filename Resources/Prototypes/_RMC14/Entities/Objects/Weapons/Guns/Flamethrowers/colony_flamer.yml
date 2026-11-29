@@ -54,7 +54,7 @@
     heavy: 0.806
   - type: GunRequiresWield
   - type: RMCFlamerAmmoProvider
-  - type: CMUFlamerZFalloff
+  - type: CMUFlamerZFalloff # CMU14
     falloffPerLevel: 0.45
   - type: MagazineVisuals
     magState: mag

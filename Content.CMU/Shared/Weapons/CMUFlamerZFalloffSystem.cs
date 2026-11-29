@@ -27,22 +27,18 @@ public sealed class CMUFlamerZFalloffSystem : EntitySystem
 
     public float GetMultiplier(EntityUid chain, EntityCoordinates aimed, EntityCoordinates landed)
     {
-        if (!_falloffQuery.TryComp(chain, out var falloff) ||
-            _transform.GetMap(aimed) is not { } aimedMap ||
-            _transform.GetMap(landed) is not { } landedMap ||
-            aimedMap == landedMap ||
-            !_zMapQuery.TryComp(aimedMap, out var aimedZ) ||
-            !_zMapQuery.TryComp(landedMap, out var landedZ))
-        {
+        if (!_falloffQuery.TryComp(chain, out var falloff)
+            || _transform.GetMap(aimed) is not { } aimedMap
+            || _transform.GetMap(landed) is not { } landedMap
+            || aimedMap == landedMap
+            || !_zMapQuery.TryComp(aimedMap, out var aimedZ)
+            || !_zMapQuery.TryComp(landedMap, out var landedZ))
             return 1f;
-        }
 
         var levels = aimedZ.Depth - landedZ.Depth;
         return levels <= 0 ? 1f : MathF.Max(0f, 1f - levels * falloff.FalloffPerLevel);
     }
 
     public static int Scale(int intensity, float multiplier)
-    {
-        return multiplier >= 1f ? intensity : Math.Max(1, (int) MathF.Round(intensity * multiplier));
-    }
+        => multiplier >= 1f ? intensity : Math.Max(1, (int) MathF.Round(intensity * multiplier));
 }
