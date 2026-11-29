@@ -624,6 +624,13 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
+            // CMU14: reserve the configured broadcaster as an observer on round start and late join.
+            if (EntityManager.System<Content.Server.CMU14.Cmtv.CmtvSystem>().IsCameraAccount(player.UserId))
+            {
+                JoinAsObserver(player);
+                return;
+            }
+
             if (IsThreatVoteRoundJoinBlocked(player))
                 return;
 
@@ -851,7 +858,7 @@ namespace Content.Server.GameTicking
                 character);
             RaiseLocalEvent(mob, aev, true);
 
-            _marinePresenceAnnounce.AnnounceLateJoin(lateJoin, silent, mob, jobId, jobName, jobPrototype); // RMC14
+            _marinePresenceAnnounce.AnnounceLateJoin(lateJoin, silent, mob, jobId, jobName, jobPrototype, character); // RMC14, CMU14: pass the profile for its chosen rank
         }
 
         /// <summary>

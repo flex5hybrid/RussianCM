@@ -45,6 +45,15 @@ public sealed partial class XenoRageSystem : EntitySystem
         if (xeno.Comp.RageLocked)
             return;
 
+        // CMU14: only successful gains start the interval. Hits between gains still heal.
+        if (amount > 0)
+        {
+            if (_timing.CurTime < xeno.Comp.NextRageGainAt)
+                return;
+
+            xeno.Comp.NextRageGainAt = _timing.CurTime + xeno.Comp.RageGainInterval;
+        }
+
         xeno.Comp.Rage += amount;
         xeno.Comp.Rage = Math.Min(xeno.Comp.Rage, xeno.Comp.MaxRage);
         Dirty(xeno);

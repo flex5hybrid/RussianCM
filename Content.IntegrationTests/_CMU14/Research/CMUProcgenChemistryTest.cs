@@ -2,6 +2,7 @@
 
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.CMU14.Chemistry.Reagents;
 using Content.Server.CMU14.Chemistry.Research;
 using Content.Shared._RMC14.Atmos;
@@ -111,6 +112,31 @@ public sealed class CMUProcgenChemistryTest : GameTest
                 Assert.That(loadedSet.IsProperSubsetOf(otherSet), Is.False,
                     $"legalised recipe {offer.ID} is a strict subset of hand-authored reaction {other.ID}");
             }
+        });
+    }
+
+    /// <summary>
+    /// A recipe made only of catalysts consumes nothing and never finishes reacting, so a generated
+    /// recipe must always carry at least one ingredient the batch pays for.
+    /// </summary>
+    [Test]
+    public async Task AllCatalystRecipeStillConsumesAnIngredient()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var gen = SEntMan.System<ServerReagentGeneratorSystem>();
+            var seed = NewOffer(1, 0);
+            gen.GenerateStats(ref seed); // forces Setup(): class pools and property buckets
+
+            var data = NewOffer(2, 907);
+            data.Effects["Antitoxic"] = 1;
+            data.Recipe["RMCGold"] = (1, true);
+            data.Recipe["RMCPlatinum"] = (5, true);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, new GenerateReagentEvent(data));
+
+            var reaction = SProtoMan.Index<ReactionPrototype>(data.ID);
+            Assert.That(reaction.Reactants.Values.Any(r => !r.Catalyst && r.Amount > FixedPoint2.Zero), Is.True,
+                "a generated recipe made only of catalysts consumes nothing and never finishes reacting");
         });
     }
 
@@ -253,7 +279,9 @@ public sealed class CMUProcgenChemistryTest : GameTest
 
             (CMUFuelProfile Raw, CMUFuelProfile Effective) Fill(params (string Reagent, int Amount)[] contents)
             {
-                var tank = SEntMan.SpawnEntity("RMCTankFlamer", map.GridCoords);
+                // CMU14: exercise the LC9 tank this fixture describes.
+                // var tank = SEntMan.SpawnEntity("RMCTankFlamer", map.GridCoords);
+                var tank = SEntMan.SpawnEntity("RMCTankFlamerColony", map.GridCoords);
                 var comp = SComp<RMCFlamerTankComponent>(tank);
                 Assert.That(solutions.TryGetSolution(tank, comp.SolutionId, out var soln, out _), Is.True);
                 solutions.RemoveAllSolution(soln!.Value);
@@ -386,6 +414,7 @@ public sealed class CMUProcgenChemistryTest : GameTest
     /// and a penetrating blend marks the fire so that heat resistance is ignored.
     /// </summary>
     [Test]
+    [PairConfig(nameof(PsDisconnected))]
     public async Task FlamerChainScalesTileLifetimeAndMarksPenetration()
     {
         var map = await Pair.CreateTestMap();

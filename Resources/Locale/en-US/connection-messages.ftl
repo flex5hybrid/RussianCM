@@ -23,7 +23,7 @@ ban-banned-2 = The ban reason is: "{$reason}"
 ban-banned-3 = Attempts to circumvent this ban such as creating a new account will be logged.
 
 # CMU14: capacity message
-soft-player-cap-full = We're at capacity right now, but we'd love to have you. Try again shortly, or find us at discord.gg/colonialmarines!
+soft-player-cap-full = We're at capacity right now, but we'd love to have you. Try again shortly, or find us at discord.gg/cm14!
 panic-bunker-account-denied = We're in 'panic bunker' mode, new connections not meeting certain requirements are temporarily not accepted. We'll be back soon, try again later, visit our Discord for more information.
 panic-bunker-account-denied-reason = We're in 'panic bunker' mode, new connections not meeting certain requirements are temporarily not accepted. We'll be back soon, visit our Discord for more information. Requirement: "{$reason}"
 panic-bunker-account-reason-account = Your account is too new. It must be older than {$minutes} minutes!
