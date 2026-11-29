@@ -90,8 +90,9 @@ public sealed partial class CMUFobPresentationSystem : VisualizerSystem<CMUFobPr
         if (device == CMUFobDeviceAnimation.Target)
         {
             var progress = Ease(age / Math.Max(0.1f, animation.LockDuration));
-            SpriteSystem.LayerSetScale((ent.Owner, sprite), 0, new Vector2(1.6f - progress * 0.65f));
-            SpriteSystem.LayerSetColor((ent.Owner, sprite), 0, new Color(1f, 0.65f - progress * 0.38f, 0f));
+            SpriteSystem.LayerSetScale((ent.Owner, sprite), 0, new Vector2(1.65f - progress * 0.75f));
+            SpriteSystem.LayerSetRotation((ent.Owner, sprite), 0, Angle.FromDegrees((1 - progress) * 45));
+            SpriteSystem.LayerSetColor((ent.Owner, sprite), 0, new Color(1f, 0.75f - progress * 0.55f, 0.12f));
             return;
         }
 
@@ -120,10 +121,18 @@ public sealed partial class CMUFobPresentationSystem : VisualizerSystem<CMUFobPr
         if (device == CMUFobDeviceAnimation.Terminal && SpriteSystem.LayerExists(ent.Owner, "broken"))
             SpriteSystem.LayerSetVisible((ent, sprite), "broken", false);
 
-        // Keep the authored fence animation, including its quiet intervals between arcs.
         if (device == CMUFobDeviceAnimation.Fence)
         {
             SpriteSystem.LayerSetVisible(body, true);
+            // Trace the installed section's actual connections when its coil discharges.
+            if (animation.Cue == CMUFobPresentationCue.Shock && cueAge < 0.48f
+                && SpriteSystem.TryGetLayer((ent.Owner, sprite), ent.Comp.EffectLayer, out var coil, false))
+            {
+                var pulse = Math.Max(1 - Ease(cueAge / 0.18f), Kick(cueAge - 0.19f, 0.29f) * 0.65f);
+                SpriteSystem.LayerSetColor(coil, Color.FromHex("#b8efff").WithAlpha(pulse));
+                SpriteSystem.LayerSetScale(coil, new Vector2(1 + pulse * 0.08f));
+                SpriteSystem.LayerSetVisible(coil, true);
+            }
             return;
         }
 
@@ -181,17 +190,23 @@ public sealed partial class CMUFobPresentationSystem : VisualizerSystem<CMUFobPr
             var offset = new Vector2(center.X - source.Size.X / 2f, source.Size.Y / 2f - center.Y);
             var scale = Vector2.One;
             var rotation = Angle.Zero;
+            var partTint = tint;
             var move = part.MovingPart;
             switch (device)
             {
                 case CMUFobDeviceAnimation.HeavyGun when move >= 0:
                     var stroke = move == animation.ShotSequence % 2 ? Kick(shotAge) : 0;
+                    if (move == animation.ShotSequence % 2 && shotAge < 0.28f)
+                        partTint = Color.InterpolateBetween(Color.FromHex("#ffb56a"), tint, Ease(shotAge / 0.28f));
                     if (starting)
                         stroke += Kick(age - 0.25f - move * 0.45f, 0.35f);
                     offset -= forward * (stroke * 4 + (working ? 3 * Ease(age / 0.3f) : 0));
                     break;
                 case CMUFobDeviceAnimation.Rocket when move == 0:
                     offset.Y -= (starting ? 1 - Ease(age / 0.9f) : deploy) * 5;
+                    // Raise the tube through lock-on, then drop it back into its cradle on launch.
+                    if (animation.Status == CMUFobPresentationStatus.Warning)
+                        offset.Y += 4 * Ease(age / Math.Max(0.1f, animation.LockDuration));
                     offset.Y -= Kick(shotAge, 0.45f) * 7;
                     rotation = new Angle(working ? Ease(age / 0.4f) * 0.08f : 0);
                     break;
@@ -228,7 +243,7 @@ public sealed partial class CMUFobPresentationSystem : VisualizerSystem<CMUFobPr
             SpriteSystem.LayerSetOffset(layer, yaw.RotateVec(offset / 32));
             SpriteSystem.LayerSetScale(layer, scale);
             SpriteSystem.LayerSetRotation(layer, yaw + rotation);
-            SpriteSystem.LayerSetColor(layer, tint);
+            SpriteSystem.LayerSetColor(layer, partTint);
         }
 
         DrawIndicator(ent, sprite, animation, source, yaw, age, ref index);

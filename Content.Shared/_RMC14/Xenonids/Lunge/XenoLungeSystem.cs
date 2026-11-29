@@ -20,7 +20,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics; // CMU14
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Player;
+// CMU14: using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Lunge;
@@ -53,7 +53,9 @@ public sealed partial class XenoLungeSystem : EntitySystem
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         _thrownItemQuery = GetEntityQuery<ThrownItemComponent>();
 
-        SubscribeAllEvent<XenoLungePredictedHitEvent>(OnPredictedHit);
+        // CMU14: SubscribeAllEvent<XenoLungePredictedHitEvent>(OnPredictedHit);
+        if (_net.IsServer)
+            SubscribeLocalEvent<XenoActiveLungeComponent, StopThrowEvent>(OnLungeThrowStopped);
 
         SubscribeLocalEvent<XenoLungeComponent, XenoLungeActionEvent>(OnXenoLungeAction);
         SubscribeLocalEvent<XenoLungeComponent, MeleeAttackAttemptEvent>(OnAttackAttempt);
@@ -66,32 +68,33 @@ public sealed partial class XenoLungeSystem : EntitySystem
         SubscribeLocalEvent<XenoLungeStunnedComponent, PullStoppedMessage>(OnXenoLungeStunnedPullStopped);
     }
 
-    private void OnPredictedHit(XenoLungePredictedHitEvent msg, EntitySessionEventArgs args)
-    {
-        if (_net.IsClient)
-            return;
-
-        if (args.SenderSession.AttachedEntity is not { } ent)
-            return;
-
-        if (!TryComp(ent, out XenoActiveLungeComponent? lunging))
-            return;
-
-        if (GetEntity(msg.Target) is not { Valid: true } target)
-            return;
-
-        if (!lunging.Running)
-            return;
-
-        // CMU14
-        // if (lunging.Target != target)
-        //     return;
-
-        if (!_rmcLagCompensation.ValidatePredictedHit(target, ent, args.SenderSession, msg.LastRealTick, msg.Substep)) // CMU14
-            return;
-
-        ApplyLungeHitEffects((ent, lunging), target, true, false);
-    }
+    // CMU14: The server resolves contact during the throw. Client hit reports no longer award grabs.
+    // private void OnPredictedHit(XenoLungePredictedHitEvent msg, EntitySessionEventArgs args)
+    // {
+    //     if (_net.IsClient)
+    //         return;
+    //
+    //     if (args.SenderSession.AttachedEntity is not { } ent)
+    //         return;
+    //
+    //     if (!TryComp(ent, out XenoActiveLungeComponent? lunging))
+    //         return;
+    //
+    //     if (GetEntity(msg.Target) is not { Valid: true } target)
+    //         return;
+    //
+    //     if (!lunging.Running)
+    //         return;
+    //
+    //     // CMU14
+    //     // if (lunging.Target != target)
+    //     //     return;
+    //
+    //     if (!_rmcLagCompensation.ValidatePredictedHit(target, ent, args.SenderSession, msg.LastRealTick, msg.Substep)) // CMU14
+    //         return;
+    //
+    //     ApplyLungeHitEffects((ent, lunging), target, true, false);
+    // }
 
     private void OnXenoLungeAction(Entity<XenoLungeComponent> xeno, ref XenoLungeActionEvent args)
     {
@@ -143,23 +146,31 @@ public sealed partial class XenoLungeSystem : EntitySystem
         active.TargetCoordinates = targetCoords; // CMU14
         active.Range = xeno.Comp.Range;
         active.StunTime = xeno.Comp.StunTime;
-        Dirty(xeno);
+        // CMU14: Dirty(xeno);
+        active.ContactResolved = false;
+        Dirty(xeno.Owner, active);
 
         _rmcObstacleSlamming.MakeImmune(xeno, 0.5f);
-        _throwing.TryThrow(xeno, diff, 30, animated: false);
+        // CMU14: _throwing.TryThrow(xeno, diff, 30, animated: false);
+        var launched = _throwing.TryThrow(xeno, diff, 30, animated: false);
+        active.LungeThrow = launched ? CompOrNull<ThrownItemComponent>(xeno) : null;
 
-        if (!_physicsQuery.TryGetComponent(xeno, out var physics))
+        // CMU14: cached contact edges can still describe last tick after either player moves.
+        // if (!_physicsQuery.TryGetComponent(xeno, out var physics))
+        //     return;
+        // foreach (var ent in _physics.GetContactingEntities(xeno.Owner, physics))
+        // {
+        //     if (ent != target)
+        //         continue;
+        //     if (ApplyLungeHitEffects(xeno.Owner, ent, true))
+        //         return;
+        // }
+        if (_net.IsServer && TouchingLungeTarget(xeno, target) && ApplyLungeHitEffects(xeno.Owner, target, true))
             return;
 
-        // Handle close-range or same-tile lunges
-        foreach (var ent in _physics.GetContactingEntities(xeno.Owner, physics))
-        {
-            if (ent != target)
-                continue;
-
-            if (ApplyLungeHitEffects(xeno.Owner, ent, true))
-                return;
-        }
+        // CMU14: a zero-length or rejected throw has no landing event to end the lunge.
+        if (active.LungeThrow == null)
+            RemCompDeferred<XenoActiveLungeComponent>(xeno);
     }
 
     private void OnAttackAttempt(Entity<XenoLungeComponent> ent, ref MeleeAttackAttemptEvent args)
@@ -181,26 +192,46 @@ public sealed partial class XenoLungeSystem : EntitySystem
 
     private void OnXenoLungeHit(Entity<XenoActiveLungeComponent> xeno, ref ThrowDoHitEvent args)
     {
+        // CMU14: the client predicts the dash; only the server resolves an impact or changes pulls.
+        if (_net.IsClient || !xeno.Comp.Running || xeno.Comp.ContactResolved ||
+            args.Component != xeno.Comp.LungeThrow || !args.Component.Running || args.Component.Landed ||
+            args.Component.LandTime is not { } landTime || landTime < (_physics.EffectiveCurTime ?? _timing.CurTime))
+            return;
+
         if (!_mobState.IsAlive(xeno) || HasComp<StunnedComponent>(xeno))
         {
+            xeno.Comp.ContactResolved = true; // CMU14
             RemCompDeferred<XenoActiveLungeComponent>(xeno);
             return;
         }
+
+        // CMU14: recheck a mob's actual fixtures before applying an engine contact callback.
+        if (_xeno.CanAbilityAttackTarget(xeno, args.Target) && !TouchingLungeTarget(xeno, args.Target))
+            return;
 
         ApplyLungeHitEffects(xeno.AsNullable(), args.Target, true);
     }
 
     private void OnXenoLungeLand(Entity<XenoActiveLungeComponent> ent, ref LandEvent args)
     {
-        if (!_pulling.IsPulling(ent))
+        // CMU14: LandComponent can synchronously raise LandEvent during an interceptor's hit.
+        if (ent.Comp.ContactResolved)
+            return;
+
+        // CMU14: if (!_pulling.IsPulling(ent))
+        if (ent.Comp.LungeThrow is { Deleted: false } flight && CompOrNull<ThrownItemComponent>(ent) == flight &&
+            !_pulling.IsPulling(ent))
             ApplyLungeHitEffects(ent.AsNullable(), ent.Comp.Target, false);
 
         RemCompDeferred<XenoActiveLungeComponent>(ent);
     }
 
-    private bool ApplyLungeHitEffects(Entity<XenoActiveLungeComponent?> xeno, EntityUid targetId, bool stopThrow, bool predicted = true)
+    // CMU14: private bool ApplyLungeHitEffects(Entity<XenoActiveLungeComponent?> xeno, EntityUid targetId, bool stopThrow, bool predicted = true)
+    private bool ApplyLungeHitEffects(Entity<XenoActiveLungeComponent?> xeno, EntityUid targetId, bool stopThrow)
     {
-        if (!Resolve(xeno, ref xeno.Comp, false))
+        // CMU14: if (!Resolve(xeno, ref xeno.Comp, false))
+        if (_net.IsClient || !Resolve(xeno, ref xeno.Comp, false) || !xeno.Comp.Running || xeno.Comp.ContactResolved ||
+            !_mobState.IsAlive(xeno) || HasComp<StunnedComponent>(xeno) || TerminatingOrDeleted(targetId))
             return false;
 
         if (_mobState.IsDead(targetId))
@@ -208,11 +239,23 @@ public sealed partial class XenoLungeSystem : EntitySystem
 
         // CMU14: landing without contact must not grab a target that has already moved away.
         var targetCoordinates = _transform.GetMapCoordinates(targetId);
-        if (!stopThrow && !targetCoordinates.InRange(_transform.GetMapCoordinates(xeno), 1.25f))
+        // CMU14: if (!stopThrow && !targetCoordinates.InRange(_transform.GetMapCoordinates(xeno), 1.25f))
+        if (!stopThrow && !targetCoordinates.InRange(_transform.GetMapCoordinates(xeno), LandingReach))
             return false;
 
+        // CMU14: recheck cover at contact, including the short landing fallback. A physical
+        // collision with cover still runs its block/protection handler below.
+        if (_xeno.CanAbilityAttackTarget(xeno, targetId) &&
+            !LungePathClear(_transform.GetMapCoordinates(xeno), targetCoordinates, xeno, targetId))
+            return false;
+
+        // LandComponent, StopThrow and protection events can all re-enter this system.
+        xeno.Comp.ContactResolved = true;
+        // CMU14: only stop the throw that started this lunge, including on same-tile contact.
+        // if (_physicsQuery.TryGetComponent(xeno, out var physics) &&
+        //     _thrownItemQuery.TryGetComponent(xeno, out var thrown))
         if (_physicsQuery.TryGetComponent(xeno, out var physics) &&
-            _thrownItemQuery.TryGetComponent(xeno, out var thrown))
+            _thrownItemQuery.TryGetComponent(xeno, out var thrown) && thrown == xeno.Comp.LungeThrow)
         {
             _thrownItem.LandComponent(xeno, thrown, physics, true);
 
@@ -224,12 +267,16 @@ public sealed partial class XenoLungeSystem : EntitySystem
         RaiseLocalEvent(targetId, ref ev);
 
         if (ev.Cancelled)
+        {
+            RemCompDeferred<XenoActiveLungeComponent>(xeno); // CMU14: a protected hit consumes the lunge.
             return true;
+        }
 
         if (!_xeno.CanAbilityAttackTarget(xeno, targetId) ||
             (_size.TryGetSize(targetId, out var size) && size >= RMCSizes.Big) ||
             (TryComp<XenoComponent>(targetId, out var xenoComp) && xenoComp.Tier >= 2)) //Fails if big or tier 2 or more
         {
+            RemCompDeferred<XenoActiveLungeComponent>(xeno); // CMU14: an absorbed hit consumes the lunge.
             return true;
         }
 
@@ -250,15 +297,16 @@ public sealed partial class XenoLungeSystem : EntitySystem
             Dirty(xeno, melee);
         }
 
-        if (_net.IsClient && predicted)
-        {
-            var predictedEv = new XenoLungePredictedHitEvent(GetNetEntity(targetId), _rmcLagCompensation.GetLastRealTick(null), _rmcLagCompensation.GetClientSubstep()); // CMU14
-            RaiseNetworkEvent(predictedEv);
-            if (_timing.InPrediction && _timing.IsFirstTimePredicted)
-            {
-                RaisePredictiveEvent(predictedEv);
-            }
-        }
+        // CMU14: The server applies the first contact once and replicates the pull and stun.
+        // if (_net.IsClient && predicted)
+        // {
+        //     var predictedEv = new XenoLungePredictedHitEvent(GetNetEntity(targetId), _rmcLagCompensation.GetLastRealTick(null), _rmcLagCompensation.GetClientSubstep()); // CMU14
+        //     RaiseNetworkEvent(predictedEv);
+        //     if (_timing.InPrediction && _timing.IsFirstTimePredicted)
+        //     {
+        //         RaisePredictiveEvent(predictedEv);
+        //     }
+        // }
 
         StopLunge(xeno);
 
