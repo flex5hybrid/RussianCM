@@ -471,7 +471,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
     {
         // A jeep floating away from a grid can still be dismounted into open space.
         var inSpace = Transform(vehicle).GridUid == null;
-        ReadOnlySpan<Vector2> candidates = [seatExit, new(-seatExit.X, seatExit.Y), new(0f, 1.6f), new(0f, -1.9f)];
+        Vector2[] candidates = [seatExit, new(-seatExit.X, seatExit.Y), new(0f, 1.6f), new(0f, -1.9f)];
         foreach (var offset in candidates)
         {
             exit = new EntityCoordinates(vehicle, offset);
