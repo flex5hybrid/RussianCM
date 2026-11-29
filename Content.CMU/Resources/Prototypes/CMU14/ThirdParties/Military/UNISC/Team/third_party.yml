@@ -1,7 +1,5 @@
 - type: partySpawn
   id: UNISCTeamSpawn
-- type: partySpawn
-  id: UNISCTeamSpawn
   leadersToSpawn:
     AU14JobUNISCPltOpsCO: 1
     AU14JobUNISCPltOpsOff: 1
