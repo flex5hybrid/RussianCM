@@ -962,12 +962,12 @@
   id: RuMCFormGlobal21
   name: rumc-paperwork-form-global-21
   category: Global
-  text: /Paperwork/Global/21.xml
+  text: /Paperwork/Global/14.xml
   paperPrototype: CMUPaperBase
 
 - type: rumcPaperworkForm
   id: RuMCFormGlobal22
   name: rumc-paperwork-form-global-22
   category: Global
-  text: /Paperwork/Global/22.xml
+  text: /Paperwork/Global/15.xml
   paperPrototype: CMUPaperBase
