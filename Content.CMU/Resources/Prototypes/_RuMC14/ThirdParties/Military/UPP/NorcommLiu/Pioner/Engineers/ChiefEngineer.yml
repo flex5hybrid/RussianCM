@@ -90,7 +90,7 @@
   hidden: false
 
 - type: entity
-  parent: RuMCBaseMobSpeciesOrganicUPPBEAR
+  parent: RuMCBaseMobSpeciesOrganicUPPNorcommLiu
   id: RuMCJobUPPNorcommChief
   name: ChiefEngineer
   components:

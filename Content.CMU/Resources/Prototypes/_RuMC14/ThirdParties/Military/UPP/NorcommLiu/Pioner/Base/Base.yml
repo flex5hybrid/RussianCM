@@ -24,6 +24,19 @@
     - BattleBuddy
     - PrimaryLandingZone
 
+#RuMCUPPPouchMagazineLarge
+
+- type: entity
+  parent: RuMCUPPPouchMagazineLarge
+  id: RuMCPouchMagazineNorcommLiuFull
+  suffix: RuMC, FULL, NorcommLiu
+  components:
+  - type: StorageFill
+    contents:
+    - id: RuMCMagazineAK74
+      amount: 2
+    - id: RuMCMagazineAK74Tracter
+      amount: 1
 
 - type: entity
   parent: RuMCUPPPouchConstruction

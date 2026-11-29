@@ -78,7 +78,7 @@
   hidden: false
 
 - type: entity
-  parent: RuMCBaseMobSpeciesOrganicUPPBEAR
+  parent: RuMCBaseMobSpeciesOrganicUPPNorcommLiu
   id: RuMCJobUPPNorcommTech
   name: Technician
   components:

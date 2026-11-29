@@ -92,7 +92,7 @@
   hidden: false
 
 - type: entity
-  parent: RuMCBaseMobSpeciesOrganicUPPBEAR
+  parent: RuMCBaseMobSpeciesOrganicUPPNorcommLiu
   id: RuMCJobUPPNorcommDoctor
   name: Doctor
   components:
@@ -121,6 +121,7 @@
     belt: RuMCUPPNavalInfantryBeltMedicFill
     eyes: RMCGlassesMedicalHUDGlasses
     pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
     back: RuMCUPPNavalInfantrySatchel
     ears: RuMCHeadsetNorcommLiu
     suitstorage: AU14BeltHolsterPistolUPPFull

@@ -78,7 +78,7 @@
   hidden: false
 
 - type: entity
-  parent: RuMCBaseMobSpeciesOrganicUPPBEAR
+  parent: RuMCBaseMobSpeciesOrganicUPPNorcommLiu
   id: RuMCJobUPPNorcommSpec
   name: SpecialistEngineer
   components:
@@ -107,13 +107,14 @@
     belt: AU14BeltUtilityFilled
     eyes: RMCWeldingGogglesSuperior
     pocket1: AU14PouchIFAKFill
-    pocket2: RuMCUPPPouchConstructionFill
+    pocket2: RuMCPouchMagazineNorcommLiuFull
     back: RuMCUPPNavalInfantryBackpackBig
     ears: RuMCHeadsetNorcommLiu
-    suitstorage: AU14BeltHolsterPistolUPPFull
+    suitstorage: RuMCWeaponRifleAK74U
   storage:
     back:
     - RuMCirpUPP
+    - CMSheetMetal
     - CMSheetMetal
     - AU14GrenadeHighExplosiveUPP
     - AU14GrenadeHighExplosiveUPP

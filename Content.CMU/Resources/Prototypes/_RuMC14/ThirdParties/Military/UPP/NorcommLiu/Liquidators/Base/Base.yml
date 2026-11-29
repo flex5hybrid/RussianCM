@@ -1,4 +1,10 @@
 - type: entity
+  parent: CMMobHuman
+  id: RuMCBaseMobSpeciesOrganicUPPNorcommLiu
+  suffix: RuMC, NorcommLiu
+  abstract: true
+
+- type: entity
   parent: RMCHeadsetMarine
   id: RuMCHeadsetLiquidator
   name: UPP Liquidator headset

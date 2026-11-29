@@ -92,7 +92,7 @@
   hidden: false
 
 - type: entity
-  parent: RuMCBaseMobSpeciesOrganicUPPBEAR
+  parent: RuMCBaseMobSpeciesOrganicUPPNorcommLiu
   id: RuMCJobUPPNorcommParamedic
   name: Paramedic
   components:
@@ -121,9 +121,10 @@
     belt: RuMCUPPNavalInfantryBeltMedicFill
     eyes: RMCGlassesMedicalHUDGlasses
     pocket1: AU14PouchIFAKFill
+    pocket2: RuMCPouchMagazineNorcommLiuFull
     back: RuMCUPPNavalInfantrySatchel
     ears: RuMCHeadsetNorcommLiu
-    suitstorage: AU14BeltHolsterPistolUPPFull
+    suitstorage: RuMCWeaponRifleAK74U
   storage:
     back:
     - RuMCirpUPP

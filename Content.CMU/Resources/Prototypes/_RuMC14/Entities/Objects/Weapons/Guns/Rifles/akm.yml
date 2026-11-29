@@ -1,9 +1,9 @@
 # Rifles
 
 - type: entity
-  parent: RMCWeaponRifleAK4047
-  name: AKM-S assault rifle
-  id: RuMCWeaponRifleAKMS
+  parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
+  name: AKM assault rifle
+  id: RuMCWeaponRifleAKM
   description: An assault rifle developed from its predecessor, the AK4047. Lighter and cheaper, chambered in 7.62x39 mm.
   components:
   - type: Sprite
@@ -37,7 +37,9 @@
     - SemiAuto
     - FullAuto
     soundGunshot:
-      collection: RMCAK4047Shoot
+      path: /Audio/_RuMC14/Weapons/Guns/Gunshots/ak.ogg
+      params:
+        volume: -4
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
@@ -84,10 +86,10 @@
           - RMCAttachmentS42xTelescopicMiniscope
       rmc-aslot-stock:
         locked: true
-        startingAttachable: RuMCAttachmentAKStockCollapsible
+        startingAttachable: RuMCAttachmentAKStock
         whitelist:
           tags:
-          - RuMCAttachmentAKStockCollapsible
+          - RuMCAttachmentAKStock
       rmc-aslot-underbarrel:
         whitelist:
           tags:
@@ -103,31 +105,18 @@
           - RMCAttachmentFlamer
   - type: AttachableHolderVisuals
     offsets:
-      rmc-aslot-barrel: 0.84, 0
-      rmc-aslot-rail: 0, 0.1
-      rmc-aslot-stock: -0.35, 0
+      rmc-aslot-barrel: 0.84, -0.035
+      rmc-aslot-rail: -0.15, 0.08
+      rmc-aslot-stock: -0.82, -0.03
       rmc-aslot-underbarrel: 0.3, -0.283
   - type: Tag
     tags:
     - RMCWeaponRifleAK4047
-
-- type: entity
-  parent: RuMCWeaponRifleAKMS
-  name: AK-M assault rifle
-  id: RuMCWeaponRifleAKM
-  description: An assault rifle developed from its predecessor, the AK4047. Lighter and cheaper, chambered in 7.62x39 mm.
-  components:
-  - type: AttachableHolder
-    slots:
-      rmc-aslot-stock:
-        locked: true
-        startingAttachable: RuMCAttachmentAKStock
-        whitelist:
-          tags:
-          - RuMCAttachmentAKStock
-  - type: AttachableHolderVisuals
-    offsets:
-      rmc-aslot-stock: -0.82, -0.03
+  - type: WieldableSpeedModifiers
+    base: 0.7
+    light: 0.8
+    medium: 0.83
+    heavy: 0.87
 
 # Magazines
 
