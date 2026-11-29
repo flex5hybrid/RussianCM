@@ -5,6 +5,10 @@ using Content.Server.Mind;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.CrashLand;
 using Content.Shared._RMC14.Rules;
+using Content.Shared._RMC14.Map;
+using Content.Shared.Atmos;
+using Content.Shared.Coordinates;
+using Content.Shared.Tools.Components;
 using Content.Shared._RMC14.Vents;
 using Content.Shared.CMU14.Round.Antags.Rider;
 using Content.Shared.Chat;
@@ -38,6 +42,8 @@ public sealed partial class RiderRuleSystem : EntitySystem
 
     [Dependency] private SharedCMChatSystem _chat = default!;
     [Dependency] private MindSystem _mind = default!;
+    [Dependency] private RMCMapSystem _map = default!;
+    [Dependency] private SharedVentCrawlingSystem _vents = default!;
     [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedCrashLandSystem _crashLand = default!;
@@ -135,7 +141,7 @@ public sealed partial class RiderRuleSystem : EntitySystem
     /// player: no witnesses at spawn, and emerging from the vent stays the
     /// player's call. Ship and dropship pipes never qualify.
     /// </summary>
-    private EntityUid? FindIsolatedPlanetVent()
+    internal EntityUid? FindIsolatedPlanetVent()
     {
         EntityUid? best = null;
         var bestDistance = -1f;
@@ -143,7 +149,8 @@ public sealed partial class RiderRuleSystem : EntitySystem
         var ventEnumerator = EntityQueryEnumerator<VentCrawlableComponent, TransformComponent>();
         while (ventEnumerator.MoveNext(out var ventUid, out var vent, out var ventXform))
         {
-            if (!_rmcPlanet.IsOnPlanet(ventXform))
+            // Start at a usable opening. A disconnected run of pipe can strand the hatchling.
+            if (!ventXform.Anchored || !_rmcPlanet.IsOnPlanet(ventXform) || !HasOpenExit((ventUid, vent)))
                 continue;
 
             var minDistance = float.MaxValue;
@@ -167,5 +174,39 @@ public sealed partial class RiderRuleSystem : EntitySystem
         }
 
         return best;
+    }
+
+    private bool HasOpenExit(Entity<VentCrawlableComponent> vent)
+    {
+        if (!HasComp<VentExitComponent>(vent) || TryComp<WeldableComponent>(vent, out var weld) && weld.IsWelded ||
+            _map.IsTileBlocked(vent.Owner.ToCoordinates()))
+            return false;
+
+        if (vent.Comp.MaxEntities is { } capacity && _container.TryGetContainer(vent.Owner, vent.Comp.ContainerId, out var occupants) &&
+            occupants.ContainedEntities.Count >= capacity)
+            return false;
+
+        foreach (var direction in _map.CardinalDirections)
+        {
+            var pipeDirection = PipeDirectionHelpers.ToPipeDirection(direction);
+            if (!vent.Comp.TravelDirection.HasDirection(pipeDirection))
+                continue;
+
+            // The movement system enters a connected duct before trying to emerge.
+            var adjacent = _map.GetAnchoredEntitiesEnumerator(vent.Owner, direction);
+            var connected = false;
+            while (adjacent.MoveNext(out var other))
+            {
+                if (!TryComp<VentCrawlableComponent>(other, out var pipe) ||
+                    !_vents.AreVentsConnectedInDirection(vent, (other, pipe), pipeDirection))
+                    continue;
+
+                connected = true;
+                break;
+            }
+            if (!connected)
+                return true;
+        }
+        return false;
     }
 }
