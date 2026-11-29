@@ -1,11 +1,11 @@
-ent-RuMCGunAH12Case = кейс для винтовки АШ-12
+ent-RuMCGunAH12Case = набор снаряжения подавителя АШ-12
     .desc = Оружейный кейс.
     .suffix = РуМС
 ent-RuMCGunAH12Case_alt = {ent-RuMCGunAH12Case}
     .desc = {ent-RuMCGunAH12Case.desc}
     .suffix = РуМС, Мини
 
-ent-RuMCMachineGunTachankaCase = кейс для пулемёта ДП-72
+ent-RuMCMachineGunTachankaCase = набор снаряжения пулемётчика ДП-72
     .desc = Оружейный кейс.
     .suffix = РуМС
 ent-RuMCMachineGunTachankaCase_alt = {ent-RuMCMachineGunTachankaCase}
@@ -40,6 +40,6 @@ ent-RuMCKitUPPHATRPG32 = набор тяжёлого гранатомётчик�
     .desc = Обычная коробка.
     .suffix = РуМС
 
-ent-RuMCSniperRifleSVAROGCase = кейс снайперской винтовки «СВАРОГ»
-    .desc = Кейс для снайперской винтовки «СВАРОГ».
+ent-RuMCSniperRifleSVAROGCase = кейс снайперской винтовки 'СВАРОГ'
+    .desc = Кейс для снайперской винтовки 'СВАРОГ'.
     .suffix = РуМС

@@ -1,33 +1,30 @@
 ## Заклинивание оружия
+cmu-dropship-weapon-jammed = ЗАДЕРЖКА ОРУЖИЯ: {$reason}. Устраните неисправность на узле крепления с помощью мультитула.
+cmu-dropship-fault-reason-jam-feed = заклинивание затвора
+cmu-dropship-fault-reason-jam-double = заклинивание из-за двойной подачи
+cmu-dropship-fault-reason-jam-gremlin = что-то гремит внутри затвора
 
-cmu-dropship-weapon-jammed = ЗАКЛИНИВАНИЕ ОРУЖИЯ: {$reason}. Почините установку с помощью мультитула.
-cmu-dropship-fault-reason-jam-feed = заклинило подачу
-cmu-dropship-fault-reason-jam-double = двойное заклинивание
-cmu-dropship-fault-reason-jam-gremlin = в затворе что-то гремит/болтается
-
-## Чек-лист наземной команды
-
-cmu-dropship-checklist-header = [color=cyan]ЧЕК-ЛИСТ НАЗЕМНОЙ КОМАНДЫ[/color]
+## Контрольный список наземной команды
+cmu-dropship-checklist-header = [color=cyan]СВОДКА[/color]
 cmu-dropship-checklist-mounted = Установлено: {$weapon}
-cmu-dropship-checklist-ammo = Загружено: {$ammo} ({$rounds}/{$max})
-cmu-dropship-checklist-no-ammo = Загружено: [color=orange]НЕТ[/color]
+cmu-dropship-checklist-ammo = Боеприпасы: {$ammo} ({$rounds}/{$max})
+cmu-dropship-checklist-no-ammo = Боеприпасы: [color=orange]ОТСУТСТВУЮТ[/color]
 cmu-dropship-checklist-faulted = Состояние: [color=red]НЕИСПРАВНО[/color] ({$reason})
 cmu-dropship-checklist-serviceable = Состояние: [color=lime]ИСПРАВНО[/color]
-cmu-dropship-checklist-wear = Износ: {$uses} боёв, {$landings} посадок с момента обслуживания. Шанс отказа при посадке {$landing}%, шанс заклинивания {$jam}%.
+cmu-dropship-checklist-wear = Износ: {$uses} боевых вылетов, {$landings} посадок после обслуживания. Вероятность отказа при посадке: {$landing}%, вероятность клина: {$jam}%.
 cmu-dropship-checklist-ok = [color=lime]{$text}[/color]
 cmu-dropship-checklist-bad = [color=orange]{$text}[/color]
 
 ## Сводки на консоли пилота
-
-cmu-dropship-loadout-title = ЗАГРУЗКА
+cmu-dropship-loadout-title = ВООРУЖЕНИЕ
 cmu-dropship-loadout-line = {$location} {$weapon}: {$ammo}
 cmu-dropship-loadout-ammo = {$ammo} {$rounds}/{$max}
 cmu-dropship-loadout-empty = ПУСТО
-cmu-dropship-loadout-none = ОРУЖИЕ НЕ УСТАНОВЛЕНО
+cmu-dropship-loadout-none = ВООРУЖЕНИЕ НЕ УСТАНОВЛЕНО
 cmu-dropship-preflight-title = ПРЕДПОЛЁТНАЯ ПРОВЕРКА
-cmu-dropship-preflight-booting = ЗАГРУЗКА СИСТЕМЫ УПРАВЛЕНИЯ ОГНЁМ
+cmu-dropship-preflight-booting = ЗАПУСК СИСТЕМЫ УПРАВЛЕНИЯ ОГНЁМ
 cmu-dropship-preflight-fault = НЕИСПРАВНОСТЬ {$location}: {$reason}
-cmu-dropship-preflight-empty = ПУСТАЯ УСТАНОВКА {$location}
+cmu-dropship-preflight-empty = ПУСТОЙ УЗЕЛ КРЕПЛЕНИЯ {$location}
 cmu-dropship-preflight-dry = НЕТ БОЕПРИПАСОВ {$location}
 cmu-dropship-preflight-ok = ВСЕ СИСТЕМЫ В НОРМЕ
 

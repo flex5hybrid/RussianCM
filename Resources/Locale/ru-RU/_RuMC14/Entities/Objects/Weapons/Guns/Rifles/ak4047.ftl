@@ -8,7 +8,7 @@ ent-RuMCCartridgeRifle10x24Tracer = патрон ТРС (10x24мм)
 
 ent-RuMCMagazineRifleAK4047bakelite = {ent-RMCMagazineRifleAK4047}
    .desc = {ent-RMCMagazineRifleAK4047.desc}
-ent-RuMCMagazineRifleAK4047bakeliteLarge = расширенный магазин AK-4047 (20x24мм)
+ent-RuMCMagazineRifleAK4047bakeliteLarge = расширенный магазин AK-4047 (10x24мм)
    .desc = {ent-RMCMagazineRifleAK4047.desc}
 ent-RuMCMagazineRifleAK4047APbakelite = бронебойный магазин AK-4047 (10x24мм)
    .desc = {ent-RMCMagazineRifleAK4047.desc}
