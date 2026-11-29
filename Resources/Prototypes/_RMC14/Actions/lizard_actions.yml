@@ -6,10 +6,14 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    icon:
-      sprite: _RMC14/Actions/xeno_actions.rsi
-      state: pounce
     useDelay: 9
+  # cmu edit start: action icons are a sprite layer here
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: pounce
+      map: ["enum.ActionVisuals.Icon"]
+  # cmu edit end
   - type: TargetAction
     range: 5
     checkCanAccess: false

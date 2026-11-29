@@ -103,7 +103,9 @@
     components:
     - BorgChassis
   available: false
-  icon: _RMC14/Actions/xeno_emotes.rsi/hiss.png
+  icon: # cmu edit: RSI textures need sprite + state here
+    sprite: _RMC14/Actions/xeno_emotes.rsi
+    state: hiss
   chatMessages: ["rmc-emote-giant-lizard-flick-tongue"]
   chatTriggers:
     - flicktongue

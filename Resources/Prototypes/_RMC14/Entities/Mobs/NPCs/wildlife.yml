@@ -79,14 +79,19 @@
     angle: 0
     animation: WeaponArcBite
     damage:
-      groups:
-        Brute: 22
+      # cmu edit start: no damage groups here; Brute 22 split evenly like the group would
+      types:
+        Blunt: 7.33
+        Slash: 7.33
+        Piercing: 7.34
+      # cmu edit end
   - type: Speech
     allowedEmotes: [ "Growl", "Hiss", "RMCGiantLizardFlickTongue" ]
   - type: Vocal
-    sounds:
-      Unsexed: RMCGiantLizardEmoteSounds
-    screamAction: null
+    # cmu edit start: single emote sound set and emoteAction here
+    emoteSounds: RMCGiantLizardEmoteSounds
+    emoteAction: null
+    # cmu edit end
   - type: Butcherable
     spawned:
     - id: FoodMeatLizard
@@ -233,9 +238,10 @@
     speechVerb: SmallMob
     allowedEmotes: [ "Squeak", "Scream" ]
   - type: Vocal
-    sounds:
-      Unsexed: RMCBatEmoteSounds
-    screamAction: null
+    # cmu edit start: single emote sound set and emoteAction here
+    emoteSounds: RMCBatEmoteSounds
+    emoteAction: null
+    # cmu edit end
   - type: Fixtures
     fixtures:
       fix1:
@@ -267,7 +273,12 @@
     interactSuccessSound:
       path: /Audio/Animals/fox_squeak.ogg
   - type: Bloodstream
-    bloodMaxVolume: 50
+    # cmu edit start: blood volume is set through the reference solution here
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 50
+    # cmu edit end
   - type: ReplacementAccent
     accent: mouse
   - type: MobThresholds
