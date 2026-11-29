@@ -1,0 +1,161 @@
+- type: entity
+  parent: AU14BaseArmorVest
+  id: CMUKnightSoldierCuirass
+  name: Footman's Cuirass
+  description: An ornate cuirass adorned with engraved crosses, worn by higher ranked footsoldiers of the order. Endure in his name, Soldier.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Armor/SoldierCuirass.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Armor/SoldierCuirass.rsi
+  - type: CMArmor
+    melee: 30
+    bullet: 20
+    bio: 5
+    explosionArmor: 10
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,11,1 # 6 slots
+  - type: FixedItemSizeStorage
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUKnightJaegerCoat
+  name: Confessor's coat
+  description: A sturdy raincoat draped atop of a tightly-fastened boiled leather cuirass. The Order's trainees often fashion little pieces of memorabilia and stitch it into the lower pockets of the coat to remind the confessors that their cause is virtuous, and that they mustn’t lose sight of what matters.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Armor/JaegerCoat.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Armor/JaegerCoat.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 15
+    bio: 10
+    explosionArmor: 5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,11,1 # 6 slots
+  - type: FixedItemSizeStorage
+
+- type: entity
+  parent: AU14BaseArmorVest
+  id: CMUKnightFlutedCuirass
+  name: Fluted Cuirass
+  description: An expertly smithed form-fitting steel cuirass that is much lighter and agile, but breaks with much more ease. It's thinner, but backed with silk and leather.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Armor/FlutedCuirass.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Armor/FlutedCuirass.rsi
+
+- type: entity
+  parent: AU14BaseArmorVest
+  id: CMUKnightGothicPlate
+  name: Ordinator's half-plate
+  description: A relic that is said to have survived the early years of the Order, refurbished and repurposed to slay the arch-enemy in his name. A fluted cuirass that has been reinforced with thick padding and an additional shoulder piece. You will endure.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Armor/GothicPlate.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Armor/GothicPlate.rsi
+
+- type: entity
+  parent: AU14BaseArmorVest
+  id: CMUKnightVampireHunterCoat
+  name: Armored Inquisitor's Duster
+  description: Metal plates reinforce this heavy coat, worn over the top of the finest steel plate. Death has come to your little town, sheriff. Now, you can either ignore it, or you can help me to stop it.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Armor/VampireHunterCoat.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Armor/VampireHunterCoat.rsi
+  - type: CMArmor
+    melee: 35
+    bullet: 25
+    bio: 20
+    explosionArmor: 10
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+
+- type: entity
+  parent: AU14BaseArmorVest
+  id: CMUKnightLightSoldierVest
+  name: Cuir bouilli
+  description: A lightweight vest made from boiled leather, reinforced with small metal plates. Worn by footmen.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Armor/LightSoldierVest.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Armor/LightSoldierVest.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 15
+    explosionArmor: 10
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUKnightSoldierHat
+  name: Tricorne
+  description: A leather tricorne with a silver skull emblem, worn by the footmen of the Order.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Helmets/SoldierHat.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Helmets/SoldierHat.rsi
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUKnightPrussianSallet
+  name: Ornate Sallet
+  description: Headwear commonly worn by Templars in service to the Oratorium. The helmet is made of a silver-steel alloy and has a small purity seal embedded. Purge the profane in his name.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Helmets/PrussianSallet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Helmets/PrussianSallet.rsi
+  - type: CMArmor
+    melee: 35
+    bullet: 25
+    bio: 5
+    explosionArmor: 5
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUKnightOrdinatorHelmet
+  name: Ordinator's helmet
+  description: A design suggested by a German smith, inspired by an eccentric count who insisted on sleeping in a coffin. A steel casket with thin slits that allow for deceptively clear vision. The tainted will drown in the blood you bring their way, while this high helm keeps it out of your face.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Helmets/OrdinatorHelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Helmets/OrdinatorHelmet.rsi
+  - type: CMArmor
+    melee: 40
+    bullet: 35
+    bio: 15
+    explosionArmor: 15
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUKnightWideBrimmedHunterHat
+  name: Inquisitorial hat
+  description: A wide-brimmed leather hat, adorned with a crimson-dyed feather. Death has come to your little town.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Knights/Helmets/WideBrimmedHunterHat.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Knights/Helmets/WideBrimmedHunterHat.rsi
