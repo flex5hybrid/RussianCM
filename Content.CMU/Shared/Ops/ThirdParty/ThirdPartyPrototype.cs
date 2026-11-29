@@ -89,6 +89,10 @@ public sealed partial class ThirdPartyPrototype : IPrototype, IInheritingPrototy
     [DataField]
     public bool AnnounceAsSurvivors { get; private set; }
 
+    /// <summary>Communications issued when this party is summoned by a platoon.</summary>
+    [DataField]
+    public ThirdPartyCallerCommunications? CallerCommunications { get; private set; }
+
     /// <summary>
     /// Whether the party's members also speak the colony's language (the planet's <c>CMUColonyLanguage</c>).
     /// Their own default language stays. Set on civilian parties.
@@ -129,4 +133,10 @@ public sealed partial class ThirdPartyPrototype : IPrototype, IInheritingPrototy
 
     [IdDataField]
     public string ID { get; private set; } = default!;
+}
+
+public enum ThirdPartyCallerCommunications
+{
+    Announcements,
+    Intelligence,
 }
