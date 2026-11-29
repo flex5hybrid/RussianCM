@@ -357,8 +357,13 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
 
     protected void HandleDroppedItem(Entity<RMCItemPickupComponent> item, EntityUid user)
     {
-        if (_pickupDroppedItemsQuery.TryComp(user, out var pickupDroppedItems))
+        // CMU14: if (_pickupDroppedItemsQuery.TryComp(user, out var pickupDroppedItems))
+        if (_pickupDroppedItemsQuery.TryComp(user, out var pickupDroppedItems) &&
+            !pickupDroppedItems.DroppedItems.Contains(item.Owner))
+        {
             pickupDroppedItems.DroppedItems.Add(item.Owner);
+            Dirty(user, pickupDroppedItems);
+        }
     }
 
     protected void TryPickupDroppedItems(EntityUid user)
@@ -385,7 +390,9 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
             {
                 if (_hands.TryPickupAnyHand(user, item))
                 {
-                    pickupDroppedItems.DroppedItems.Remove(item);
+                    // CMU14: pickupDroppedItems.DroppedItems.Remove(item);
+                    pickupDroppedItems.DroppedItems.RemoveAll(uid => uid == item);
+                    Dirty(user, pickupDroppedItems);
                     break;
                 }
             }
