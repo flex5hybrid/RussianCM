@@ -10,9 +10,9 @@
     - id: CMStunbaton
     - id: RMCHandcuffs
     - id: RMCHandcuffs
+    - id: RMCHandcuffs
     - id: ForensicScanner
     - id: CMClipboard
-    - id: RMCGrenadeFlashBang
 
 - type: entity
   parent: AU14BeltBrowne
@@ -28,7 +28,7 @@
     - id: CMFlash
     - id: AU14TeleBaton
     - id: ForensicScanner
-    - id: CMClipboard
+    - id: RMCWeaponTaser
 
 - type: entity
   parent: AU14BeltSecurity
@@ -42,9 +42,9 @@
     - id: CMStunbaton
     - id: RMCHandcuffs
     - id: RMCHandcuffs
-    - id: RMCGrenadeFlashBang
-    - id: CMClipboard
+    - id: RMCHandcuffs
     - id: ForensicScanner
+    - id: CMClipboard
 
 - type: entity
   parent: AU14BeltSecurityWeYa
@@ -58,6 +58,6 @@
     - id: CMStunbaton
     - id: RMCHandcuffs
     - id: RMCHandcuffs
-    - id: RMCGrenadeFlashBang
+    - id: RMCHandcuffs
     - id: CMClipboard
     - id: RMCUniversalRecorder
