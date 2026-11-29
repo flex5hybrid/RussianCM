@@ -68,6 +68,7 @@ public sealed partial class CMUHumanWalkSystem : EntitySystem
 
     public override void Initialize()
     {
+        UpdatesBefore.Add(typeof(Content.Client.CMU14.Surrender.CMUSurrenderVisualsSystem)); // RuMC edit
         // Register in the client so this visual experiment requires no server component/protocol changes.
         if (!_config.IsCVarRegistered(CVarName))
             _config.RegisterCVar(CVarName, false, CVar.CLIENTONLY | CVar.ARCHIVE);
