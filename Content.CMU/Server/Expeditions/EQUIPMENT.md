@@ -91,8 +91,8 @@ space does not override item-size limits or faction armor's native storage restr
   They stay within their leash, retain native melee self-defense, and resume ordinary orders
   and supply routes once contact expires. Trapped agents cannot manufacture an escape or ammunition.
 
-This integrates native [attachment toggles](https://github.com/AU-14/ColonialMarinesUniverse/blob/master/Content.Shared/_RMC14/Attachable/Systems/AttachableToggleableSystem.cs)
-and [aimed shots](https://github.com/AU-14/ColonialMarinesUniverse/blob/master/Content.Shared/_RMC14/Weapons/Ranged/AimedShot/SharedRMCAimedShotSystem.cs).
+This integrates native [attachment toggles](../../../Content.Shared/_RMC14/Attachable/Systems/AttachableToggleableSystem.cs)
+and [aimed shots](../../../Content.Shared/_RMC14/Weapons/Ranged/AimedShot/SharedRMCAimedShotSystem.cs).
 It does not implement every arbitrary attachment or custom ammunition type.
 
 ## Hostile armed vehicles

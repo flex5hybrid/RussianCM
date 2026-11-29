@@ -160,7 +160,8 @@ namespace Content.Shared.Interaction
         {
             _uiQuery.TryComp(ev.Target, out var aUiComp);
 
-            if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target))
+            // CMU14: if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target))
+            if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target) && !CanUseCriticalYautjaAudioPanel(ev))
             {
                 // We permit ghosts to open uis unless explicitly blocked
                 if (ev.Message is not OpenBoundInterfaceMessage

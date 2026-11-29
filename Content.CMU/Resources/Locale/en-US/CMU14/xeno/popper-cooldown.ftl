@@ -1,1 +1,1 @@
-cmu-popper-ghost-cooldown = You can join as a popper five minutes after death. { $seconds } seconds remaining.
+cmu-popper-ghost-cooldown = You can join as a popper three minutes after death. { $seconds } seconds remaining.

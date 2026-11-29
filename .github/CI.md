@@ -1,4 +1,4 @@
-# CMU CI
+# CM14 CI
 
 `workflows/ci.yml` owns the PR build, unit tests, YAML lint, asset validation,
 and gameplay jobs in one run. `Required Checks` collects test evidence and waits
