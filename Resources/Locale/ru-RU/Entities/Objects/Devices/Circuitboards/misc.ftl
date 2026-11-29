@@ -1,3 +1,2 @@
-ent-StationMapCircuitboard-name = электроника карты станций
-ent-StationMapCircuitboard-desc = Электронная плата, используемая в картах станций.
-
+ent-StationMapCircuitboard = печатная плата карты станции
+    .desc = Печатная плата, используемая в картах станций.

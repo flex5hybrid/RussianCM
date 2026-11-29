@@ -1,45 +1,30 @@
-ent-NTDefaultCircuitBoard-name = правовая доска (NT по умолчанию)
-ent-NTDefaultCircuitBoard-desc = Электронная плата, содержащая набор законов NT Default.
-
-ent-AsimovCircuitBoard-name = юридическая коллегия (Крюсимов)
-ent-AsimovCircuitBoard-desc = Электронная плата, содержащая набор законов Крюсимова.
-
-ent-CorporateCircuitBoard-name = юридический совет (корпоративный)
-ent-CorporateCircuitBoard-desc = Электронная плата, содержащая свод корпоративного права.
-
-ent-CommandmentCircuitBoard-name = юридический совет (Десять заповедей)
-ent-CommandmentCircuitBoard-desc = Электронная плата, содержащая набор законов Десяти заповедей.
-
-ent-PaladinCircuitBoard-name = правовая коллегия (Паладин)
-ent-PaladinCircuitBoard-desc = Электронная доска, содержащая набор законов Паладина.
-
-ent-LiveLetLiveCircuitBoard-name = юридический совет (Живи и дай жить другим)
-ent-LiveLetLiveCircuitBoard-desc = Электронная доска, содержащая набор законов «Живи и дай жить другим».
-
-ent-StationEfficiencyCircuitBoard-name = юридический совет (Эффективность станции)
-ent-StationEfficiencyCircuitBoard-desc = Электронная плата, содержащая свод законов об эффективности станции.
-
-ent-RobocopCircuitBoard-name = юридический совет (Робокоп)
-ent-RobocopCircuitBoard-desc = Электронная плата, содержащая набор законов Робокопа.
-
-ent-OverlordCircuitBoard-name = юридический совет (Оверлорд)
-ent-OverlordCircuitBoard-desc = Электронная плата, содержащая набор законов Оверлорда.
-
-ent-GameMasterCircuitBoard-name = правовая доска (Мастер игры)
-ent-GameMasterCircuitBoard-desc = Электронная плата, содержащая набор законов Game Master.
-
-ent-ArtistCircuitBoard-name = юридический совет (художник)
-ent-ArtistCircuitBoard-desc = Электронная плата с набором законов Художника.
-
-ent-AntimovCircuitBoard-name = юридическая коллегия (Антимов)
-ent-AntimovCircuitBoard-desc = Электронная плата с набором законов Антимова.
-
-ent-NutimovCircuitBoard-name = юридическая коллегия (Нутимов)
-ent-NutimovCircuitBoard-desc = Электронная плата с набором законов Нутимова.
-
-ent-XenoborgCircuitBoard-name = юридический совет (Ксеноборг)
-ent-XenoborgCircuitBoard-desc = Электронная плата, содержащая набор законов Ксеноборга.
-
-ent-MothershipCircuitBoard-name = правовая доска (Mothership Core)
-ent-MothershipCircuitBoard-desc = Электронная плата, содержащая набор законов Mothership Core.
-
+ent-NTDefaultCircuitBoard = плата законов (стандартные законы НТ)
+    .desc = Электронная плата, содержащая стандартный набор законов НТ.
+ent-AsimovCircuitBoard = плата законов (Крюсимов)
+    .desc = Электронная плата, содержащая набор законов Крюсимова.
+ent-CorporateCircuitBoard = плата законов (корпоративные)
+    .desc = Электронная плата, содержащая свод корпоративных законов.
+ent-CommandmentCircuitBoard = плата законов (Десять заповедей)
+    .desc = Электронная плата, содержащая набор законов Десяти заповедей.
+ent-PaladinCircuitBoard = плата законов (Паладин)
+    .desc = Электронная плата, содержащая набор законов Паладина.
+ent-LiveLetLiveCircuitBoard = плата законов (Живи и дай жить другим)
+    .desc = Электронная плата, содержащая набор законов «Живи и дай жить другим».
+ent-StationEfficiencyCircuitBoard = плата законов (Эффективность станции)
+    .desc = Электронная плата, содержащая набор законов эффективности станции.
+ent-RobocopCircuitBoard = плата законов (Робокоп)
+    .desc = Электронная плата, содержащая набор законов Робокопа.
+ent-OverlordCircuitBoard = плата законов (Повелитель)
+    .desc = Электронная плата, содержащая набор законов Повелителя.
+ent-GameMasterCircuitBoard = плата законов (Мастер игры)
+    .desc = Электронная плата, содержащая набор законов Мастера игры.
+ent-ArtistCircuitBoard = плата законов (Художник)
+    .desc = Электронная плата, содержащая набор законов Художника.
+ent-AntimovCircuitBoard = плата законов (Антимов)
+    .desc = Электронная плата, содержащая набор законов Антимова.
+ent-NutimovCircuitBoard = плата законов (Нутимов)
+    .desc = Электронная плата, содержащая набор законов Нутимова.
+ent-XenoborgCircuitBoard = плата законов (Ксеноборг)
+    .desc = Электронная плата, содержащая набор законов Ксеноборга.
+ent-MothershipCircuitBoard = плата законов (Ядро материнского корабля)
+    .desc = Электронная плата, содержащая набор законов ядра материнского корабля.

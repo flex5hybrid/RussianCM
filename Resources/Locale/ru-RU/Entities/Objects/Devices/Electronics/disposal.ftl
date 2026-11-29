@@ -1,3 +1,2 @@
-ent-MailingUnitElectronics-name = электроника почтового отделения
-ent-MailingUnitElectronics-desc = Электронная плата, используемая в почтовых отправлениях.
-
+ent-MailingUnitElectronics = электроника почтового аппарата
+    .desc = Электронная плата, используемая в почтовых аппаратах.

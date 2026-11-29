@@ -1,5 +1,7 @@
 ent-RMCBoxPizza = коробка для пиццы
   .desc = Коробка, предназначенная для пиццы.
+ent-RMCBoxPizzaRandom = коробка случайной пиццы
+    .desc = Ну, что на этот раз!?
 ent-RMCFoodPizzaHawaiianSlice = кусок гавайской пиццы
   .desc = Кусок радости/греха.
 ent-RMCFoodPizzaHawaiianFull = гавайская пицца

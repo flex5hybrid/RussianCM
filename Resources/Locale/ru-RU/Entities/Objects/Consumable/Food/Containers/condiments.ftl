@@ -1,71 +1,47 @@
-ent-BaseFoodCondimentPacket-name = пакет приправ
-ent-BaseFoodCondimentPacket-desc = Небольшая пластиковая упаковка с приправами, которую можно добавлять в еду.
-
-ent-FoodCondimentPacketAstrotame-name = Астротам
-ent-FoodCondimentPacketAstrotame-desc = Сладость тысячи сахаров, но нет калорий.
-
-ent-FoodCondimentPacketBbq-name = соус барбекю
-ent-FoodCondimentPacketBbq-desc = Салфетки для рук в комплект не входят.
-
-ent-FoodCondimentPacketCornoil-name = кукурузное масло
-ent-FoodCondimentPacketCornoil-desc = Кукурузное масло. Вкусное масло, используемое в кулинарии. Изготовлен из кукурузы.
-
-ent-FoodCondimentPacketColdsauce-name = холодный соус
-ent-FoodCondimentPacketColdsauce-desc = Колдсоус. Язык немеет при прохождении.
-
-ent-FoodCondimentPacketHorseradish-name = соус из хрена
-ent-FoodCondimentPacketHorseradish-desc = Пакетик вонючего соуса из хрена.
-
-ent-FoodCondimentPacketHotsauce-name = острый соус
-ent-FoodCondimentPacketHotsauce-desc = Теперь вы почти можете ПОПРОБОВАТЬ вкус язвы желудка!
-
-ent-FoodCondimentPacketKetchup-name = кетчуп
-ent-FoodCondimentPacketKetchup-desc = Ты уже чувствуешь себя более американцем.
-
-ent-FoodCondimentPacketMustard-name = горчица
-ent-FoodCondimentPacketMustard-desc = Приправа, приготовленная из измельченных семян горчицы.
-
-ent-FoodCondimentPacketPepper-name = черный перец
-ent-FoodCondimentPacketPepper-desc = Часто используется для придания вкуса еде или для того, чтобы заставить людей чихать.
-
-ent-FoodCondimentPacketSalt-name = соль
-ent-FoodCondimentPacketSalt-desc = Соль. Вероятно, из космических океанов.
-
-ent-FoodCondimentPacketSoy-name = соевый соус
-ent-FoodCondimentPacketSoy-desc = Соленый ароматизатор на основе сои.
-
-ent-FoodCondimentPacketSugar-name = сахар
-ent-FoodCondimentPacketSugar-desc = Вкусный космический сахар!
-
-ent-BaseFoodCondimentBottle-name = бутылка приправы
-ent-BaseFoodCondimentBottle-desc = Тонкая стеклянная бутылка, используемая для хранения приправ.
-
-ent-FoodCondimentBottleColdsauce-name = бутылка холодного соуса
-ent-FoodCondimentBottleColdsauce-desc = Язык немеет при прохождении.
-
-ent-FoodCondimentBottleEnzyme-name = универсальный фермент
-ent-FoodCondimentBottleEnzyme-desc = Используется при приготовлении различных блюд.
-
-ent-FoodCondimentBottleVinegar-name = бутылка уксуса
-ent-FoodCondimentBottleVinegar-desc = Используется в кулинарии для улучшения вкуса.
-
-ent-FoodCondimentBottleHotsauce-name = бутылка горячего соуса
-ent-FoodCondimentBottleHotsauce-desc = Теперь вы почти можете ПОПРОБОВАТЬ вкус язвы желудка!
-
-ent-FoodCondimentBottleKetchup-name = бутылка кетчупа
-ent-FoodCondimentBottleKetchup-desc = Ты уже чувствуешь себя более американцем.
-
-ent-FoodCondimentBottleBBQ-name = Бутылка соуса барбекю
-ent-FoodCondimentBottleBBQ-desc = Салфетки для рук в комплект не входят.
-
-ent-BaseFoodShaker-name = пустой шейкер
-ent-BaseFoodShaker-desc = Шейкер, используемый для хранения и дозирования специй.
-
-ent-FoodShakerSalt-name = солонка
-ent-FoodShakerSalt-desc = Соль. Вероятно, из космических океанов.
-
-ent-FoodShakerPepper-name = перечница
-ent-FoodShakerPepper-desc = Часто используется для придания вкуса еде или для того, чтобы заставить людей чихать.
-
-ent-BaseFoodCondiment-name = элемент
-
+ent-BaseFoodCondimentPacket = пакетик приправы
+    .desc = Небольшая пластиковая упаковка с приправой, которую можно добавлять в еду.
+ent-FoodCondimentPacketAstrotame = астротам
+    .desc = Сладость тысячи сахаров, но без единой калории.
+ent-FoodCondimentPacketBbq = соус барбекю
+    .desc = Салфетки для рук в комплект не входят.
+ent-FoodCondimentPacketCornoil = кукурузное масло
+    .desc = Вкусное масло для приготовления пищи. Изготовлено из кукурузы.
+ent-FoodCondimentPacketColdsauce = холодный соус
+    .desc = Колдсоус. Язык немеет, пока соус проходит по горлу.
+ent-FoodCondimentPacketHorseradish = соус из хрена
+    .desc = Пакетик вонючего соуса из хрена.
+ent-FoodCondimentPacketHotsauce = острый соус
+    .desc = Теперь вы почти можете ПОЧУВСТВОВАТЬ вкус язвы желудка!
+ent-FoodCondimentPacketKetchup = кетчуп
+    .desc = Ты уже чувствуешь себя более американцем.
+ent-FoodCondimentPacketMustard = горчица
+    .desc = Приправа из измельчённых семян горчицы.
+ent-FoodCondimentPacketPepper = чёрный перец
+    .desc = Его часто используют, чтобы придать еде вкус или заставить людей чихать.
+ent-FoodCondimentPacketSalt = соль
+    .desc = Соль. Наверное, из космических океанов.
+ent-FoodCondimentPacketSoy = соевый соус
+    .desc = Солёная приправа на основе сои.
+ent-FoodCondimentPacketSugar = сахар
+    .desc = Вкусный космический сахар!
+ent-BaseFoodCondimentBottle = бутылка для приправ
+    .desc = Тонкая стеклянная бутылка для хранения приправ.
+ent-FoodCondimentBottleColdsauce = бутылка холодного соуса
+    .desc = Язык немеет, пока соус проходит по горлу.
+ent-FoodCondimentBottleEnzyme = универсальный фермент
+    .desc = Используется при приготовлении самых разных блюд.
+ent-FoodCondimentBottleVinegar = бутылка уксуса
+    .desc = Используется в кулинарии для улучшения вкуса.
+ent-FoodCondimentBottleHotsauce = бутылка острого соуса
+    .desc = Теперь вы почти можете ПОЧУВСТВОВАТЬ вкус язвы желудка!
+ent-FoodCondimentBottleKetchup = бутылка кетчупа
+    .desc = Ты уже чувствуешь себя более американцем.
+ent-FoodCondimentBottleBBQ = бутылка соуса барбекю
+    .desc = Салфетки для рук в комплект не входят.
+ent-BaseFoodShaker = пустой шейкер
+    .desc = Шейкер для хранения и дозирования специй.
+ent-FoodShakerSalt = солонка
+    .desc = Соль. Наверное, из космических океанов.
+ent-FoodShakerPepper = перечница
+    .desc = Её часто используют, чтобы придать еде вкус или заставить людей чихать.
+ent-BaseFoodCondiment = элемент

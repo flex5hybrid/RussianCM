@@ -1,0 +1,12 @@
+ent-RMCOverwatchConsoleOpforTOCShuttle = консоль наблюдения
+    .desc = {ent-RMCOverwatchConsole.desc}
+    .suffix = ОПФОР
+ent-RMCOverwatchConsoleOpforTOCShuttleRotating = консоль наблюдения
+    .desc = {ent-RMCOverwatchConsole.desc}
+    .suffix = ОПФОР, вращающаяся
+ent-RMCOverwatchConsoleOpforTOCMap = консоль наблюдения
+    .desc = {ent-RMCOverwatchConsole.desc}
+    .suffix = ОПФОР
+ent-RMCOverwatchConsoleOpforTOCMapRotating = консоль наблюдения
+    .desc = {ent-RMCOverwatchConsole.desc}
+    .suffix = ОПФОР, вращающаяся

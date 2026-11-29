@@ -1,2 +1,1 @@
-ent-BaseMachineCircuitboard-name = машинная доска
-
+ent-BaseMachineCircuitboard = плата машины

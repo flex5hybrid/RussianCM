@@ -1,21 +1,14 @@
-ent-RipleyCentralElectronics-name = центральный модуль управления рипли
-ent-RipleyCentralElectronics-desc = Электрический центр управления мехом Рипли.
-
-ent-RipleyPeripheralsElectronics-name = модуль управления периферийными устройствами Ripley
-ent-RipleyPeripheralsElectronics-desc = Управление электрическими периферийными устройствами механизма Рипли.
-
-ent-HonkerCentralElectronics-name = Х.О.Н.К. центральный модуль управления
-ent-HonkerCentralElectronics-desc = Центр электрического управления H.O.N.K. мех.
-
-ent-HonkerPeripheralsElectronics-name = Х.О.Н.К. модуль управления периферийными устройствами
-ent-HonkerPeripheralsElectronics-desc = Управление электрической периферией H.O.N.K. мех.
-
-ent-HonkerTargetingElectronics-name = Х.О.Н.К. модуль управления оружием и прицеливания
-ent-HonkerTargetingElectronics-desc = Электрическое управление наведением для H.O.N.K. мех.
-
-ent-HamtrCentralElectronics-name = Центральный модуль управления HAMTR
-ent-HamtrCentralElectronics-desc = Электрический центр управления мех. HAMTR.
-
-ent-HamtrPeripheralsElectronics-name = Модуль управления периферийными устройствами HAMTR
-ent-HamtrPeripheralsElectronics-desc = Управление электрическими периферийными устройствами для мех. HAMTR.
-
+ent-RipleyCentralElectronics = центральный модуль управления «Рипли»
+    .desc = Центральный модуль электрического управления мехом «Рипли».
+ent-RipleyPeripheralsElectronics = модуль управления периферией «Рипли»
+    .desc = Модуль управления электрическими периферийными системами меха «Рипли».
+ent-HonkerCentralElectronics = центральный модуль управления «Х.О.Н.К.»
+    .desc = Центральный модуль электрического управления мехом «Х.О.Н.К.».
+ent-HonkerPeripheralsElectronics = модуль управления периферией «Х.О.Н.К.»
+    .desc = Модуль управления электрическими периферийными системами меха «Х.О.Н.К.».
+ent-HonkerTargetingElectronics = модуль управления оружием и наведением «Х.О.Н.К.»
+    .desc = Модуль электрического управления наведением оружия меха «Х.О.Н.К.».
+ent-HamtrCentralElectronics = центральный модуль управления «ХАМТР»
+    .desc = Центральный модуль электрического управления мехом «ХАМТР».
+ent-HamtrPeripheralsElectronics = модуль управления периферией «ХАМТР»
+    .desc = Модуль управления электрическими периферийными системами меха «ХАМТР».

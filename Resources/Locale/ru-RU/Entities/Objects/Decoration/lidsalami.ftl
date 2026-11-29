@@ -1,3 +1,2 @@
-ent-LidSalami-name = крышка салями
-ent-LidSalami-desc = Не подойдет, не подойдет.
-
+ent-LidSalami = крышка от салями
+    .desc = Не подойдёт, не подойдёт.
