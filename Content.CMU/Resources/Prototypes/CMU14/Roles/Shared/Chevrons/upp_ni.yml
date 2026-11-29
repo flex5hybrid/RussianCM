@@ -191,12 +191,6 @@
   parent: AU14ChevronUPPNIBase
   id: AU14ChevronUPPNICommissarBase
   abstract: true
-  components:
-  - type: Sprite
-    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
-  - type: UniformAccessory
-    playerSprite:
-      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
 
 - type: entity
   parent: AU14ChevronUPPNICommissarBase
@@ -205,7 +199,7 @@
   components:
   - type: Sprite
     sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
-    state: ranks_pvstofficer
+    state: ranks_Commisar
   - type: UniformAccessory
     playerSprite:
       sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
@@ -221,7 +215,7 @@
   components:
   - type: Sprite
     sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
-    state: ranks_pvstofficer
+    state: ranks_SeniorCommisar
   - type: UniformAccessory
     playerSprite:
       sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
@@ -229,6 +223,23 @@
   - type: RankChanger
     rank: UPP_SeniorCommissar
     override: true
+
+- type: entity
+  parent: AU14ChevronUPPNICommissarBase
+  id: AU14ChevronUPPNIChiefCommissar
+  name: chief commissar chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+    state: ranks_ChiefCommisar
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/UPParmy.rsi
+      state: equipped-ranks_ChiefCommisar
+  - type: RankChanger
+    rank: UPP_ChiefCommissar
+    override: true
+
 
 # officers
 

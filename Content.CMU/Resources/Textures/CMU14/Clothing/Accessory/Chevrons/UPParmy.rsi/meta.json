@@ -150,6 +150,19 @@
     },
     {
       "name": "big_WorldGeneral"
+    },
+    {
+      "name": "equipped-ranks_commissar",
+      "directions": 4
+    },
+    {
+      "name": "ranks_Commisar"
+    },
+    {
+      "name": "ranks_SeniorCommisar"
+    },
+    {
+      "name": "ranks_ChiefCommisar"
     }
   ]
 }
