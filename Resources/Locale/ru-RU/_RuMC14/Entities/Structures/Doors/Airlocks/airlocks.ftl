@@ -6,10 +6,10 @@ ent-CMAirlockGlassDebug = стеклянный шлюз
   .desc = Работает без электричества.
   .suffix = Запитан
 
-ent-CMDoubleDoorGenericSolidDebug = двойная дверь
+ent-CMDoubleDoorGenericSolidDebug = двойной шлюз
   .desc = Работает без электричества.
   .suffix = Запитан
 
-ent-CMDoubleDoorGenericGlassDebug = двойная стеклянная дверь
+ent-CMDoubleDoorGenericGlassDebug = двойной стеклянный шлюз
   .desc = Работает без электричества.
   .suffix = Запитан

@@ -5,7 +5,7 @@ ent-CMULACNArmorGarbGhillieJacket = костюм гилли GS-3
 
 ent-CMULACNArmorGarbArms = предплечья BL-1
     .desc = Элемент бронезащиты, предназначенный для крепления на броню ЛАКФ модели BL-1.
-ent-CMULACNArmorGarbCollar = горжет BL-1
+ent-CMULACNArmorGarbCollar = нашейник BL-1
     .desc = {ent-CMULACNArmorGarbArms.desc}
 ent-CMULACNArmorGarbLegs = набедренники BL-1
     .desc = {ent-CMULACNArmorGarbArms.desc}

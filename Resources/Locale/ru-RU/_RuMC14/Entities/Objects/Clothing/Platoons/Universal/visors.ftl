@@ -1,3 +1,7 @@
+ent-CMUVisorMedicalSquad = мед-визор
+    .desc = Вставной визор с HUD для стандартного шлема, выдаваемый санитарам. Объединяет медицинские показатели усовершенствованного медицинского визора с отображением отделения, трекерами, предупреждениями о гранатах и подключением к датчику движения отделения.
+ent-CMUVisorMedicalSquadIntegrated = мед-визор
+    .suffix = Встроенный
 ent-RMCVisorMedicalAdvancedIntegrated = {ent-RMCVisorMedicalAdvanced}
 ent-RMCVisorWeldingIntegrated = {ent-RMCVisorWelding}
 ent-RMCVisorSquadIntegrated = {ent-RMCVisorSquad}
@@ -18,5 +22,5 @@ ent-AU14VisorSquadRMC = {ent-RMCVisorSquad}
 ent-AU14VisorSquadIntegratedRMC = {ent-AU14VisorSquadRMC}
 ent-AU14VisorMedicalRMC = мед-визор
     .desc = Один из немногих удачных компонентов в целом провальной программы модернизации коммандос, проводившейся в середине 2170-х годов. Нашлемная система отображения данных биомониторинга входит в стандартное оснащение всех шлемов Королевской морской пехоты.
-ent-AU14VisorMedicalAdvancedIntegratedRMC = визор биомониторинга HBVS-A
+ent-AU14VisorMedicalAdvancedIntegratedRMC = продвинутый мед-визор HBVS-A
     .desc = {ent-AU14VisorMedicalRMC.desc}

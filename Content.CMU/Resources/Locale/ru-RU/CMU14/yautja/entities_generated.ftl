@@ -12,9 +12,6 @@ ent-CMUActionYautjaFoldCombistick = { cmu-yautja-combistick-fold-action-name }
 ent-CMUActionYautjaCallCombi = { cmu-yautja-combistick-call-action-name }
     .desc = { cmu-yautja-combistick-call-action-desc }
 
-ent-CMUActionYautjaCreateHealingCapsule = Создать лечебную капсулу
-    .desc = Создать капсулу для исцеления.
-
 ent-CMUActionYautjaButcher = Разделать
     .desc = Разделать труп рядом с вами ради вкусного мяса.
 

@@ -9,4 +9,5 @@ ent-MUTHURAICoreProcessor = процессор ИИ MU/TH/UR 6000
     .desc = Внешний процессор MU/TH/UR, предназначенный для обработки огромных объёмов информации.
 ent-AU14AreaGAAIMUTHUR = интерфейс ИИ MU/TH/UR 6000
 ent-AU14ChairComfyAIMUTHUR = кресло интерфейса ИИ MU/TH/UR 6000
+    .desc = Удобное кресло для взаимодействия с MU/TH/UR 6000.
     .suffix = AU14, MU/TH/UR

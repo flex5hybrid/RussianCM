@@ -12,5 +12,5 @@ ent-FARTHURAICoreProcessor = процессор ИИ FAR/TH/UR 2600
     .desc = Внешний процессор FAR/TH/UR, предназначенный для обработки огромных объёмов информации.
 ent-AU14AreaGAAIFARTHUR = интерфейс ИИ FAR/TH/UR 2600
 ent-AU14ChairComfyAIFARTHUR = кресло интерфейса ИИ FAR/TH/UR 2600
-    .desc = Удобное кресло!
+    .desc = Удобное кресло для взаимодействия с FAR/TH/UR 2600.
     .suffix = AU14, FARTHUR

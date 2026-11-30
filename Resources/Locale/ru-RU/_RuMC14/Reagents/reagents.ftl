@@ -83,10 +83,10 @@ reagent-name-pathogen-royal-plasma = Королевская спороплазм
 reagent-desc-pathogen-royal-plasma = Концентрированная спороплазма королевской касты. На границе слышимости она издаёт гул.
 reagent-name-pathogen-nutrient-plasma = Питательная спороплазма
 reagent-desc-pathogen-nutrient-plasma = Переваренная органическая масса, которую патоген циркулирует в организме в качестве запаса питательных веществ.
-reagent-name-weyu-bloodbursting-chem = Образец ВЕЮ XX-122
+reagent-name-weyu-bloodbursting-chem = Образец Ве-Ю XX-122
 reagent-desc-weyu-bloodbursting-chem = Странная масса чёрных грибковых спор.
 # Тестовые реагенты
-reagent-name-test-bloodbursting-chem = Тестовый реагент кровевзрыва
-reagent-desc-test-bloodbursting-chem = Административный/тестовый реагент. При передозировке внедряет эмбрион кровевзрывателя.
+reagent-name-test-bloodbursting-chem = Тестовый реагент кроволома
+reagent-desc-test-bloodbursting-chem = Административный/тестовый реагент. При передозировке внедряет эмбрион кроволома.
 reagent-name-test-mycotoxigenic-chem = Тестовый микотоксигенный реагент
 reagent-desc-test-mycotoxigenic-chem = Административный/тестовый реагент. При передозировке запускает превращение в бродягу.

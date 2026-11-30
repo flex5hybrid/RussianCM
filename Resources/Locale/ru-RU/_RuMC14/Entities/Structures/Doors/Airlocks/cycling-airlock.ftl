@@ -1,3 +1,3 @@
-ent-CMUAirlockCycling = шлюз-предбанник
+ent-CMUAirlockCycling = шлюз предбанника
     .desc = Один из двух шлюзов системы циклического открытия. Он не откроется, пока открыт шлюз на другом конце.
 ent-CMUCrashBreakableDoorTemplate = шаблон разрушаемого шлюза
