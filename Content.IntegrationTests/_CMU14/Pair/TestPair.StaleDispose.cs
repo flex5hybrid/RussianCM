@@ -26,7 +26,20 @@ public sealed partial class TestPair : IAsyncDisposable
     {
         // set before the base call, it hands the pair back to the pool on its way out
         _returnedBy = TestExecutionContext.CurrentContext.CurrentTest;
-        await base.CleanReturnAsync();
+        try
+        {
+            await base.CleanReturnAsync();
+        }
+        catch (Exception e)
+        {
+            // The engine's clean-return finally asserts pair state, so a teardown throw surfaces as a
+            // bare DebugAssertException and hides the real failure. Dump whatever the instances kept.
+            TestContext.Out.WriteLine($"{nameof(CleanReturnAsync)}: {e}");
+            TestContext.Out.WriteLine($"pair state: {State}, server alive: {Server.IsAlive}, client alive: {Client.IsAlive}");
+            TestContext.Out.WriteLine($"server unhandled: {Server.UnhandledException?.ToString() ?? "none"}");
+            TestContext.Out.WriteLine($"client unhandled: {Client.UnhandledException?.ToString() ?? "none"}");
+            throw;
+        }
     }
 
     public new async ValueTask DisposeAsync()

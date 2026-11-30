@@ -22,6 +22,14 @@
   priority: 40
   jobs:
   - AU14JobCivilianPrisoner
+
+# Colonists carry walking-around money for the colony's cash vendors, not a wage. The floor covers smokes, a lighter and a meal.
+- type: cmuStartingFunds
+  id: CMUStartingFundsColonist
+  min: 50
+  max: 150
+  priority: 40
+  jobs:
   - AU14JobCivilianColonist
 
 - type: cmuStartingFunds

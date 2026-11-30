@@ -73,6 +73,7 @@
 - type: startingGear
   id: CMUGearUPPLineCommandoMedic
   equipment:
+    ears: RMCHeadsetGROM
     head: CMHeadCapSPP
     jumpsuit: CMJumpsuitSPP
     outerClothing: RMCArmorSPPCommando

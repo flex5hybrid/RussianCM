@@ -4,6 +4,9 @@
   name: Prodigy Response Unit gloves
   description: Standard issue kevlon fiber gloves manufactured for and by Prodigy Security Corp. They are insulated against electrical shock.
   components:
+  - type: CMArmor
+    melee: 10
+    bullet: 5
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/pmc.rsi
   - type: Clothing
