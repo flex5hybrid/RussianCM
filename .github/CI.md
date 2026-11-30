@@ -24,15 +24,14 @@ The `mapping_and_diagnostics` shard also covers tests outside named groups.
 ## Gameplay capacity
 
 <!-- CMU14: publish how gameplay jobs share standard runner capacity. -->
-Each run can execute up to 13 gameplay shards at once. GitHub assigns the
-shards to available runners. Overlapping runs share the 20 standard slots
-with builds, validation, and other jobs, so jobs can wait for a runner when
-the account reaches its limit. In Actions, the individual jobs show what is
-running and what is waiting.
+Each run can execute up to 15 gameplay shards at once, leaving five of the
+20 standard slots outside that run's gameplay matrix. GitHub assigns the
+shards to available runners. Overlapping runs share those slots with builds,
+validation, and other jobs, so five slots are not reserved across runs.
 
 With the optional `CMU_GAMEPLAY_RUNNER=cmu-gameplay-14` setting, gameplay uses
 a separate GitHub-hosted larger runner pool with up to 14 concurrent jobs
-across runs and 13 per run.
+across runs.
 
 ## Failures and retries
 

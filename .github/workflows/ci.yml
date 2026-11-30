@@ -488,7 +488,7 @@ jobs:
       fail-fast: false
       # CMU14: cap each run while GitHub assigns runners across runs.
       # max-parallel: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 12 || 256 }}
-      max-parallel: 13
+      max-parallel: 15
       matrix: ${{ fromJSON(needs.source-guards.outputs.matrix) }}
     steps:
       - name: Set gameplay deadline

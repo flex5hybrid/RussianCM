@@ -291,19 +291,20 @@ class AdaptiveCiTests(unittest.TestCase):
         self.assertNotEqual(slots["shard0"], slots["lowest_priority"])
         self.assertEqual(sum(slot == slots["lowest_priority"] for slot in slots.values()), 1)
 
-    def test_replay_pool_admits_a_second_run_while_the_first_has_a_backlog(self):
+    def test_replay_pool_queues_a_second_run_when_the_pool_is_full(self):  # CMU14
         first = Run("first", [{"name": str(slot), "slot": slot} for slot in range(MAX_LANES)],
                     {str(slot): {"seconds": 100} for slot in range(MAX_LANES)}, Timing())
         second = Run("second", [{"name": "a", "slot": 0}, {"name": "b", "slot": 1}],
                      {"a": {"seconds": 10}, "b": {"seconds": 10}}, Timing(created=10))
         self.assertEqual(replay([first, second], "recorded"), [(None, 100), (None, 100)])
-        # Thirteen wide leaves the pool one slot, so the second run's two shards go serial.
-        self.assertEqual(replay([first, second], "pool"), [(None, 200), (None, 20)])
+        # CMU14: with a 15-shard per-run cap, the first run can fill the 14-runner pool.
+        self.assertEqual(replay([first, second], "pool"), [(None, 100), (None, 100)])
 
     def test_workflow_runs_every_planned_lane_and_outlasts_its_budget(self):
         lanes = Path(".github/workflows/ci.yml").read_text(encoding="utf-8").split("  integration-tests:", 1)[1]
         lanes = lanes.split("  required-checks:", 1)[0]
         self.assertRegex(lanes, rf"(?m)^      max-parallel: {POOL_RUN_LIMIT}$")
+        self.assertEqual(ACCOUNT_SLOTS - POOL_RUN_LIMIT, 5)  # CMU14: standard runner headroom for one run.
         self.assertEqual(MAX_LANES, 14)
         self.assertLessEqual(MAX_LANES + 1 + FREE_SLOTS, ACCOUNT_SLOTS)
         self.assertIn("vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 'cmu-gameplay-14' || 'ubuntu-latest'", lanes)
