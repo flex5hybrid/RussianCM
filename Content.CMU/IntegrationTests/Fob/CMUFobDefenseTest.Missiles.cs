@@ -40,7 +40,6 @@ public sealed partial class CMUFobDefenseTest
             SEntMan.DeleteEntity(loader);
             Assert.That(Reserve.TryActivate(_network), Is.True);
         });
-        await RunSeconds(3);
         var launched = false;
         for (var i = 0; i < 70 && !launched; i++)
         {

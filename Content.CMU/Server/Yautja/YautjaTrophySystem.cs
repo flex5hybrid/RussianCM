@@ -201,7 +201,7 @@ public sealed partial class YautjaTrophySystem : EntitySystem
     // dies of its wounds after the fight still counts for the hunter who cut it down
     private EntityUid? ResolveHonorKiller(MobStateChangedEvent args)
     {
-        if (args.Origin is { } origin)
+        if (args.Origin is { } origin && origin != args.Target)
             return origin;
 
         if (TryComp(args.Target, out CMULastDamagedByComponent? stamp) &&

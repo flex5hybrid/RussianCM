@@ -6,7 +6,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Trigger.Systems;
-using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -29,17 +28,16 @@ public sealed partial class CMUFobMissileSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<CMUFobSupportGunComponent, AmmoShotEvent>(OnShot);
         InitializeDamage();
     }
 
-    private void OnShot(Entity<CMUFobSupportGunComponent> gun, ref AmmoShotEvent args)
+    public void AssignGuidance(Entity<CMUFobSupportGunComponent> gun, List<EntityUid> projectiles)
     {
         if (!_reserve.Enabled || !gun.Comp.RequiresSensor || gun.Comp.Target is not { } target
             || gun.Comp.Mount is not { } mount || !TryComp<CMUFobGunMountComponent>(mount, out var platform)
             || platform.Network is not { } network || !_equipment.TryGetSpottingSensor(network, target, out var sensor))
             return;
-        foreach (var projectile in args.FiredProjectiles)
+        foreach (var projectile in projectiles)
         {
             if (!TryComp<CMUFobMissileComponent>(projectile, out var missile)) continue;
             missile.Target = target;

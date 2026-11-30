@@ -1,42 +1,16 @@
-using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Line;
-using Content.Shared.CMU14.Chemistry.Fuel;
-using Content.Shared.Coordinates.Helpers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 
 namespace Content.Shared.CMU14.Weapons;
 
-/// <summary>
-/// FLOW-22: a flamethrower projects its flame as an arrow-shaped cone along the whole centre line from
-/// <see cref="LineSystem.DrawLine"/>. Reach comes from the fire spec (<see cref="CMUFuelProfileSystem.NonSpecialistReach"/>
-/// already shortens it for non-specialist tanks); this only decides how wide each row is. Row widths follow
-/// <see cref="SpreadWidths"/> for spreading fuels (B-gel: 2 -> 3 -> 3 -> 4 -> 5) and <see cref="NormalWidths"/> otherwise
-/// (UT: 1 -> 2 -> 3 -> 3 -> 4), capped at <see cref="SpecialistMaxWidth"/> for specialist tanks and
-/// <see cref="StandardMaxWidth"/> for every other tank. Each added tile must be reachable from the muzzle
-/// (<see cref="LineSystem.CanReachTile"/>), so the cone never wraps round walls or doors.
-/// </summary>
+/// <summary>Widens the flamer centre line into rows of reachable burning tiles.</summary>
 public sealed partial class CMUFlameConeSystem : EntitySystem
 {
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private LineSystem _line = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-
-    /// <summary>Row widths of a spreading fuel's flame; rows past the end keep the last width.</summary>
-    public static readonly int[] SpreadWidths = { 2, 3, 3, 4, 5 };
-
-    /// <summary>Row widths of an ordinary fuel's flame; rows past the end keep the last width.</summary>
-    public static readonly int[] NormalWidths = { 1, 2, 3, 3, 4 };
-
-    public const int StandardMaxWidth = 3;
-    public const int SpecialistMaxWidth = 5;
-
-    /// <summary>Width in tiles of row <paramref name="row"/> (1-based).</summary>
-    public static int RowWidth(int row, bool fireSpread, bool specialist)
-    {
-        var widths = fireSpread ? SpreadWidths : NormalWidths;
-        var width = widths[Math.Clamp(row, 1, widths.Length) - 1];
-        return Math.Min(width, specialist ? SpecialistMaxWidth : StandardMaxWidth);
-    }
 
     /// <summary>
     /// The centre <paramref name="line"/> widened into an arrow, ordered by when each tile ignites. Side tiles ignite
@@ -47,50 +21,69 @@ public sealed partial class CMUFlameConeSystem : EntitySystem
         if (line.Count == 0)
             return line;
 
-        var origin = start.SnapToGrid(EntityManager);
+        var origin = _map.AlignToGrid(start);
         var frame = origin.EntityId;
-        var centers = new List<(Vector2 Position, TimeSpan At)>(line.Count);
-        var seen = new HashSet<Vector2>();
-        var result = new List<LineTile>(line.Count * SpecialistMaxWidth);
-        foreach (var tile in line)
+        var tileSize = TryComp<MapGridComponent>(frame, out var grid) ? grid.TileSize : 1;
+        Vector2 Offset(LineTile tile)
         {
-            var local = _transform.ToCoordinates(frame, tile.Coordinates).SnapToGrid(EntityManager);
-            centers.Add((local.Position, tile.At));
-            seen.Add(tile.Coordinates.Position);
-            result.Add(tile);
+            var offset = (_transform.ToCoordinates(frame, tile.Coordinates).Position - origin.Position) / tileSize;
+            return new Vector2(MathF.Round(offset.X), MathF.Round(offset.Y));
         }
 
-        var axis = centers[^1].Position - origin.Position;
+        var axis = Offset(line[^1]);
         if (axis.LengthSquared() < 0.01f)
-            return result;
+            return line;
 
-        // Grid step perpendicular to the flame: (±1, 0)/(0, ±1) when firing straight, a diagonal step otherwise.
-        var dir = Vector2.Normalize(axis);
-        var side = new Vector2(MathF.Round(-dir.Y), MathF.Round(dir.X));
-        if (side.LengthSquared() < 0.01f)
-            return result;
-
-        for (var row = 1; row <= centers.Count; row++)
+        var forward = Vector2.Normalize(axis);
+        var side = new Vector2(-forward.Y, forward.X);
+        var maxWidth = specialist ? (fireSpread ? 5 : 4) : 3;
+        var maxLeft = (maxWidth - 1) / 2 + 0.5f;
+        var maxRight = maxWidth / 2 + 0.5f;
+        var extent = maxWidth / 2 + 1;
+        var result = new List<LineTile>(line.Count * maxWidth);
+        var near = 0.5f;
+        for (var i = 0; i < line.Count; i++)
         {
-            var (center, at) = centers[row - 1];
-            var width = RowWidth(row, fireSpread, specialist);
-            // Alternate sides outward from the centre: 2 adds one side, 3 both, 4 one more, 5 both again.
-            for (var i = 1; i < width; i++)
+            var tile = line[i];
+            var center = Offset(tile);
+            var distance = Vector2.Dot(center, forward);
+            // Each tile centre belongs to exactly one band perpendicular to the shot. Scanning
+            // grid cells within the band fills the spaces between adjacent diagonal rows.
+            var far = i + 1 < line.Count
+                ? (distance + Vector2.Dot(Offset(line[i + 1]), forward)) * 0.5f
+                : distance + 0.5f;
+            result.Add(tile);
+
+            for (var x = -extent; x <= extent; x++)
             {
-                var offset = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1);
-                var coordinates = new EntityCoordinates(frame, center + side * offset);
-                var mapCoordinates = _transform.ToMapCoordinates(coordinates);
-                if (!seen.Add(mapCoordinates.Position))
-                    continue;
+                for (var y = -extent; y <= extent; y++)
+                {
+                    if (x == 0 && y == 0)
+                        continue;
 
-                if (!_line.CanReachTile(start, coordinates, hitBlocker: true))
-                    continue;
+                    var offset = center + new Vector2(x, y);
+                    var along = Vector2.Dot(offset, forward);
+                    var across = Vector2.Dot(offset, side);
+                    if (along < near || along >= far)
+                        continue;
 
-                result.Add(new LineTile(mapCoordinates, at));
+                    // Each edge widens one tile per three tiles forward. Stagger the two edges by
+                    // one row and start B-gel one row wider. Cardinal B rows are 2, 3, 3, 4, 5.
+                    // Evaluating these slopes at the tile centre keeps the edges solid at any angle.
+                    var left = (along + 0.5f + (fireSpread ? 1 : 0)) / 3f;
+                    var right = left + 1f / 3f;
+                    if (across < -MathF.Min(left, maxLeft) || across >= MathF.Min(right, maxRight))
+                        continue;
+
+                    var coords = origin.Offset(offset * tileSize);
+                    if (_line.CanReachTile(origin, coords, hitBlocker: true))
+                        result.Add(new LineTile(_transform.ToMapCoordinates(coords), tile.At));
+                }
             }
+
+            near = far;
         }
 
-        // Stable, so each centre tile stays ahead of the side tiles it lights.
-        return result.OrderBy(t => t.At).ToList();
+        return result;
     }
 }

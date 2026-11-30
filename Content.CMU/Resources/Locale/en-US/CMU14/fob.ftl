@@ -73,9 +73,9 @@ ent-CMUFobSupportGun = FOB support gun
 cmu-fob-gun-starting = FOB support starting in {$seconds} seconds. Keep clear of the firing arcs!
 cmu-fob-gun-acquiring = The support gun sounds a targeting warning!
 cmu-fob-gun-restart = Activate at the FOB control.
-cmu-fob-gun-examine = Tracks targets in all directions.
+cmu-fob-gun-examine = Tracks visible hostiles within six tiles. Amber segments fill as the gun locks on.
 cmu-fob-round-stock = Round allowance: { $current }/{ $max } remaining; no restock
-cmu-fob-launcher-examine = Requires a powered spotting sensor.
+cmu-fob-launcher-examine = Requires a powered spotting sensor with clear sight. Check the control terminal for sensor and cycling status.
 cmu-fob-gun-ammo = Ammunition remaining: {$count}.
 cmu-fob-gun-rotation-denied = Put the FOB reserve in standby before turning this gun.
 cmu-fob-gun-reloaded = Support gun reloaded. Target acquisition must start again.
@@ -96,7 +96,12 @@ cmu-fob-gun-condition-restartrequired = Needs a new activation
 cmu-fob-gun-condition-empty = Out of ammunition
 cmu-fob-gun-condition-standby = Standby
 cmu-fob-gun-condition-starting = Starting
-cmu-fob-gun-condition-active = Active
+cmu-fob-gun-condition-active = Scanning
+cmu-fob-gun-condition-acquiring = Acquiring target
+cmu-fob-gun-condition-engaging = Engaging target
+cmu-fob-gun-condition-cycling = Cycling launcher
+cmu-fob-gun-condition-nosensor = No powered spotting sensor
+cmu-fob-gun-condition-lockedout = Weapon disabled
 cmu-fob-equipment-standby = Support power is in standby.
 cmu-fob-equipment-starting = Support power is starting; the warning sequence is active.
 cmu-fob-equipment-active = Support power is energized. The guns can still be damaged and broken.
@@ -125,10 +130,10 @@ cmu-fob-guide-relays = [bold]Repair either relay[/bold]
     Movement, damage, incapacitation or losing the tool interrupts repair. Only one worker can repair a relay. Completing either alternative removes both markers and adds up to 6 minutes, capped by bank capacity. At a full bank the job is not consumed. There is no return-trip delivery or need to garrison the relay afterward.
     The next pair is offered 5 minutes after success. Offers expire after 8 minutes, then retry after 30 seconds. Later pairs reach farther inland. No available route means no free reserve.
 cmu-fob-guide-guns = [bold]Breachable support guns[/bold]
-    The front status panel stays visible in the dark: three green segments mean active, a red dash means off, chasing amber segments mean startup, and pulsing amber segments mean target acquisition. Amber pause bars mean reloading, a red hollow box means empty, and a red X means broken. A folded gun has no lit panel.
-    Each UH-46 heavy sentry tracks through 360 degrees within six tiles and uses a finite 30mm drum. Walls, closed doors and concealed targets prevent fire. An engineer or squad leader may rotate a gun with a screwdriver while support is off, or replace an empty drum through an interruptible reload.
+    The front status panel stays visible in the dark: three green segments mean active, a red dash means off, chasing amber segments mean startup, and amber segments fill as the weapon locks on. Amber pause bars mean reloading, a red hollow box means empty, and a red X means broken. A folded gun has no lit panel.
+    Each UH-46 heavy sentry takes 0.6 seconds to lock onto a visible target within six tiles, tracks through 360 degrees and uses a finite 30mm drum. Walls, closed doors and concealed targets prevent fire. An engineer or squad leader may rotate a gun with a screwdriver while support is off, or replace an empty drum through an interruptible reload.
     Wrench a gun to remove its module while support is off, then use a powerloader to clear it and install a module on the empty UH-02 platform. Ammunition stays inside the removed gun. Wrenching a deployed platform detaches its gun and folds the base while support is off. Move both physical parts, wrench the same platform down again, and reinstall the gun with a powerloader; its existing slot is reused even when all three slots are allocated. Platforms and terminals can be relocated within 40 tiles of the selected LZ center, outside the landing footprint. Moving them does not create more weapon slots or reserve.
-    The shipment supplies one UH-99 rocket module and two heavy guns, each with its own platform. Modules can also be exchanged on an existing platform. Any powered UE-04 sensor in this FOB can spot a target within seven tiles and clear sight, in any direction from the launcher. A three-second warning precedes every launch. Its twelve-rocket cassette is finite. Each rocket homes on the original target at twelve tiles per second. After launch, walls do not break tracking, but terrain can intercept the missile. If the target moves more than eleven tiles from the original sensor, goes under a roof, or the sensor loses power or is destroyed, tracking ends permanently and the rocket strikes the last tracked position. Losing sight during acquisition still cancels the launch. Replacing a module requires a fresh support activation.
+    The shipment supplies one UH-99 rocket module and two heavy guns, each with its own platform. Modules can also be exchanged on an existing platform. Any powered UE-04 sensor in this FOB can spot a target within seven tiles and clear sight, in any direction from the launcher. The launcher marks its target for 1.5 seconds before each launch. The console shows when the tube is cycling or a powered sensor is missing. Its twelve-rocket cassette is finite. Each rocket homes on the original target at twelve tiles per second. After launch, walls do not break tracking, but terrain can intercept the missile. If the target moves more than eleven tiles from the original sensor, goes under a roof, or the sensor loses power or is destroyed, tracking ends permanently and the rocket strikes the last tracked position. Losing sight during acquisition still cancels the launch. Replacing a module requires a fresh support activation.
     A direct rocket hit can critically injure a healthy, unshielded T3. Active shields still absorb damage. Wounded T3s and smaller xenos can be killed. Nearby splash remains much weaker than a direct hit.
     Guns take damage even when powered. Broken wrecks do not block movement or shots. Use the normal cutters, welder, cable, screwdriver and tuner repair sequence, then activate support again. Repairing or replacing equipment never refills ammunition or reserve. A broken control takes a 20-second screwdriver or lit-welder repair; it returns in standby.
 cmu-fob-guide-xenos = [bold]Attacking the FOB[/bold]
@@ -145,7 +150,7 @@ cmu-fob-crate-open = Wrench open
 cmu-fob-guide-equipment = [bold]Deployable equipment[/bold]
     Retrieve the one-time weaponry, support and monitoring crates through shipside requisitions. Bring a wrench: opening each crate takes two seconds of uninterrupted work. The support crate's included wrench is inside, so it cannot open the first shipment for you. Requisitions can also buy two additional weaponry crates at 4,000 points each and three additional support crates at 1,500 each, shared across all friendly carrier terminals for the whole round. These limits do not replenish and the kits cannot be bought piecemeal. Transport the hardware aboard the dropship. The first friendly landing selects the FOB's LZ. All deployable FOB hardware can be placed on clear ground within 40 tiles of that LZ's center, outside its reserved dropship landing footprint. Wrench down the platforms and terminal wherever you choose inside that area, then install gun modules with a powerloader. Support must be off while assembling or changing modules. There are three active weapon slots.
     The crates also supply two UE-92 illuminators, six UE-04 sensors, three stacks of ten UE-02 fence sections and one UE-11 generator. Put a fence stack down and wrench it to deploy one section; split and merge unused stacks normally. Recovered sections remain separate and retain damage. Put units on clear ground within 40 tiles of the selected LZ center and deploy with a wrench. Engineers or squad leaders operate these devices. Floodlights and generators use powerloader transport; sensors and folded fences can be carried by hand.
-    Support must be off to fold machinery. Use cutters for fences and a wrench for the other units. Sensors never obstruct movement or intercept rockets. Powered fences shock and briefly stun living creatures that touch or attack them at close range, including friendly marines. Each section can shock once every two seconds. Fences always take normal damage; destroying one opens a breach. Loss of reserve or the control disables the powered utilities.
+    Support must be off to fold machinery. Use cutters for fences and a wrench for the other units. Sensors never obstruct movement or intercept rockets. Powered fences shock and briefly stun living creatures that touch or attack them at close range, including friendly marines. A section breaks at 180 damage and can shock once every two seconds. Its mesh flashes blue-white on discharge. A lit blowtorch repairs up to 60 damage in four seconds for two units of fuel. A hit to the section interrupts the repair. Fences always take normal damage; destroying one opens a breach. Loss of reserve or the control disables the powered utilities.
     Wrench down the UE-11, then activate it with an empty hand. Ten seconds of interruptible work adds up to two minutes to the existing reserve. The FOB can use this backup charge only once, even if the generator is moved or replaced. It does not bypass startup warnings or change evacuation rules.
 
 cmu-fob-guide-feedback = [bold]Equipment feedback[/bold]
@@ -187,6 +192,11 @@ cmu-fob-equipment-stowed = Folded. Wrench to deploy.
 cmu-fob-job-unavailable = No relay mission available. Retrying route selection in {$time}. Stored reserve is unchanged.
 cmu-fob-platform-site-required = Cannot deploy this platform here.
 cmu-fob-fence-stack = electric fence sections
+cmu-fob-fence-maintenance = {$damage} damage sustained. Weld a damaged section in place. Requisitions carries spares in FOB support crates.
+cmu-fob-fence-deploy-to-repair = Deploy the fence section before welding it.
+cmu-fob-fence-undamaged = This section is intact.
+cmu-fob-fence-welder-required = Hold a lit blowtorch to mend the mesh.
+cmu-fob-fence-repaired = You finish patching the fence section.
 ent-CMUFobFenceStack = folded UE-02 fence sections
     .desc = A bundle of portable electric fence sections.
 ent-CMUFobFenceStack10 = folded UE-02 fence sections
