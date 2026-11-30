@@ -364,6 +364,8 @@
         - ReagentId: RMCNapalmUT
           Quantity: 40
   - type: RMCFlamerAmmoProvider
+  - type: CMUFlamerZFalloff # CMU14
+    falloffPerLevel: 0.45
   - type: RMCFlamerTank
     maxIntensity: 10
     maxDuration: 10

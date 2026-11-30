@@ -1,6 +1,7 @@
 // CMU14: using System.Linq;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
+using Content.Shared.CMU14.Weapons; // CMU14
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -58,6 +59,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private Content.Shared.CMU14.Chemistry.Fuel.CMUFuelProfileSystem _fuelProfile = default!; // CMU14
     [Dependency] private Content.Shared.CMU14.Weapons.CMUFlameConeSystem _flameCone = default!; // CMU14
+    [Dependency] private CMUFlamerZFalloffSystem _zFalloff = default!; // CMU14
 
     // CMU14: the magazine slot whitelist on the standard M240.
     [Dependency] private TagSystem _tags = default!;
@@ -478,6 +480,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         // CMU14 end
         chainComp.MaxIntensity = tank.Value.Comp.MaxIntensity;
         chainComp.MaxDuration = tank.Value.Comp.MaxDuration;
+        _zFalloff.CopyToChain(flamer, chain); // CMU14
 
         Dirty(chain, chainComp);
     }
@@ -844,11 +847,21 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                     continue;
                 }
 
-                if (!_zLevels.TryProjectToGround(_transform.ToCoordinates(tile.Coordinates), out var fireCoordinates))
+                var aimedCoordinates = _transform.ToCoordinates(tile.Coordinates); // CMU14
+                if (!_zLevels.TryProjectToGround(aimedCoordinates, out var fireCoordinates)) // CMU14
                 {
                     i--;
                     continue;
                 }
+
+                // CMU14 start
+                var zFalloff = _zFalloff.GetMultiplier(uid, aimedCoordinates, fireCoordinates);
+                if (zFalloff <= 0f)
+                {
+                    i--;
+                    continue;
+                }
+                // CMU14 end
 
                 var fire = Spawn(comp.Spawn, fireCoordinates);
 
@@ -862,7 +875,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                 if (comp.Intensity > 0 && comp.Duration > 0)
                 {
                     var spec = Content.Shared.CMU14.Chemistry.Fuel.CMUFuelProfileSystem.CreateSpec(
-                        Math.Min(comp.MaxIntensity, comp.Intensity),
+                        CMUFlamerZFalloffSystem.Scale(Math.Min(comp.MaxIntensity, comp.Intensity), zFalloff), // CMU14
                         Math.Min(comp.MaxDuration, comp.Duration),
                         0,
                         comp.Spawn,
@@ -873,7 +886,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                 else if (_reagent.TryIndex(comp.Reagent, out var reagent))
                 // CMU14 end
                 {
-                    var intensity = Math.Min(comp.MaxIntensity, reagent.Intensity);
+                    var intensity = CMUFlamerZFalloffSystem.Scale(Math.Min(comp.MaxIntensity, reagent.Intensity), zFalloff); // CMU14
                     var duration = Math.Min(comp.MaxDuration, reagent.Duration);
                     _rmcFlammable.SetIntensityDuration(fire, intensity, duration);
                 }

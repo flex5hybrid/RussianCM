@@ -135,8 +135,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     /// <summary>
     ///     When a player spawns (round-start or late-join), find their ID card and add them
     ///     to every department console whose DepartmentId matches one of their job departments.
-    ///     CLF guerillas are a special case: they get added directly to the Labor console
-    ///     without being a formal member of the department prototype.
+    ///     Undercover CLF jobs also register with their civilian cover department.
     /// </summary>
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
     {
@@ -162,10 +161,11 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
                 jobDepartments[dept.ID] = dept.HeadOfDepartment == jobId;
         }
 
-        // Special case: CLF guerillas get added to the Labor department console
-        // without being in the department prototype itself.
+        // Civilian cover jobs appear on the public roster and receive its ordinary wage.
         if (jobId == "AU14JobCLFGuerilla")
             jobDepartments["AU14DepartmentLabor"] = false;
+        else if (jobId == "AU14JobCLFPhysician")
+            jobDepartments["AU14DepartmentColonyMedical"] = false;
 
         if (jobDepartments.Count == 0)
             return true;

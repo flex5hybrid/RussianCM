@@ -219,6 +219,7 @@
 
 - type: thirdParty
   id: CMUUSArmyIntelPair
+  callerCommunications: Intelligence
   displayName: US Army Intelligence Pair
   partyspawn: CMUUSArmyIntelPairSpawn
   entrymethod: shuttle
@@ -228,3 +229,7 @@
   maxplayers: 400
   ghostsNeeded: 2
   roundstart: false
+
+- type: accessLevel
+  id: CMUAccessGovforIntelRoom
+  name: cmu-access-govfor-intel-room
