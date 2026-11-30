@@ -17,16 +17,28 @@ public sealed partial class TestPair
 {
     protected override async Task Cleanup()
     {
-        var reconnect = TestMap != null && Client.NetMan.IsConnected && Settings.Connected;
-        if (TestMap != null && Client.NetMan.IsConnected)
-            await Disconnect("Test map cleanup disconnect");
+        // CMU14 Cleanup Begin: report the original failure before the engine asserts the pair state.
+        try
+        {
+            // CMU14: deleted entities reach the parallel PVS job two ticks later. Let it finish before the session is disposed.
+            await RunTicksSync(3); // CMU14
+            var reconnect = TestMap != null && Client.NetMan.IsConnected && Settings.Connected;
+            if (TestMap != null && Client.NetMan.IsConnected)
+                await Disconnect("Test map cleanup disconnect");
 
-        await base.Cleanup();
+            await base.Cleanup();
 
-        if (reconnect)
-            await Connect();
+            if (reconnect)
+                await Connect();
 
-        await ResetModifiedPreferences();
+            await ResetModifiedPreferences();
+        }
+        catch (Exception e)
+        {
+            await TestOut.WriteLineAsync($"{nameof(Cleanup)}: {e}");
+            throw;
+        }
+        // CMU14 End
     }
 
     private async Task ResetModifiedPreferences()

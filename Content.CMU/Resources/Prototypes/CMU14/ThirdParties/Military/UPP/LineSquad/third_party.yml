@@ -13,6 +13,7 @@
 
 - type: thirdParty
   id: UPPLineSquad
+  allowSavedCharacters: true
   announceAsSurvivors: true
   partyspawn: UPPLineSpawn
   entrymethod: shuttle
@@ -35,6 +36,8 @@
 
 - type: thirdParty
   id: UPPLineCommandos
+  callerCommunications: Announcements
+  speaksColonyLanguage: true
   announceAsSurvivors: true
   partyspawn: UPPLineCommandoSpawn
   entrymethod: shuttle

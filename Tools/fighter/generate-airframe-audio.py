@@ -170,7 +170,7 @@ for source, files in credits.items():
         by_directory.setdefault(directory, []).append(dict(files=names, license=license_id,
             copyright=(f"{entry['author']}; public HQ recording preview. " if entry else "Original CMU synthesis. ") +
                 "CMU edits: excerpts, mono, filtering, pitch, layering, envelopes, crossfades and level matching. Rebuild with Tools/fighter/generate-airframe-audio.py.",
-            source=entry["source"] if entry else "https://github.com/AU-14/ColonialMarinesUniverse"))
+            source=entry["source"] if entry else "https://github.com/cmss13-devs/ColonialMarines14"))
 for directory, entries in by_directory.items():
     (OUT / directory / "attributions.yml").write_text(yaml.safe_dump(entries, sort_keys=False, width=130), encoding="utf-8", newline="\n")
 (args.sources / "render-stats.json").write_text(json.dumps(stats, indent=2) + "\n")
