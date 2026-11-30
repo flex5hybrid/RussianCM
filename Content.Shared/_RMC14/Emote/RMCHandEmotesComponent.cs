@@ -58,6 +58,16 @@ public sealed partial class RMCHandEmotesComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId HugEffect = "RMCEffectHug";
 
+    // CMU14: handshake emote
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier? HandshakeSound = new SoundPathSpecifier("/Audio/Effects/thudswoosh.ogg")
+    {
+        Params = AudioParams.Default.WithVariation(0.3f),
+    };
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId HandshakeEffect = "RMCEffectHandshake";
+
     [DataField, AutoNetworkedField]
     public TimeSpan LeftHangingDelay = TimeSpan.FromSeconds(10);
 
@@ -71,5 +81,6 @@ public enum RMCHandsEmoteState : byte
     Fistbump = 0,
     Highfive = 1,
     Tailswipe = 2,
-    Hug = 3
+    Hug = 3,
+    Handshake = 4 // CMU14: handshake emote
 }
