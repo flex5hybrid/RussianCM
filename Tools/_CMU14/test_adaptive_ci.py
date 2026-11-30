@@ -348,27 +348,36 @@ class AdaptiveCiTests(unittest.TestCase):
 
     def test_retry_keeps_older_master_pushes_without_retrying_test_failures(self):
         workflow = Path(".github/workflows/ci-retry-infra.yml").read_text(encoding="utf-8")
-        script = dedent(workflow.split("          script: |\n", 1)[1])
+        # script = dedent(workflow.split("          script: |\n", 1)[1])  # CMU14: stop before the watchdog job.
+        script = dedent(workflow.split("          script: |\n", 1)[1].split("\n  # CMU14: the runner", 1)[0])  # CMU14
         harness = """
 const assert = require('node:assert/strict');
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const retry = new AsyncFunction('github', 'context', 'core', process.argv[1]);
-async function scenario(event, branch, attempt, lines, expected, failedStep = 'Run gameplay groups') {
+async function scenario(event, branch, attempt, lines, expected, failedStep = 'Run gameplay groups',
+                        jobConclusion = 'failure', annotations = []) {
   const head = { id: 9, owner: { login: 'author' } };
   const run = { id: 1, event, head_branch: branch, head_sha: 'old', head_repository: head,
                 status: 'completed', conclusion: 'failure', run_attempt: attempt };
   let retried = 0;
-  const github = { paginate: (method) => method(), rest: {
+  const github = { paginate: (method, args) => method(args), rest: {
+    checks: { listAnnotations: ({ check_run_id }) => {
+      assert.equal(check_run_id, 4);
+      return annotations;
+    } },
     pulls: { list: () => [{ state: 'open', draft: false, head: { repo: head, sha: 'old' },
                             base: { ref: 'master' }, number: 2 }] },
     actions: {
       getWorkflowRun: () => ({ data: run }),
       listWorkflowRuns: () => ({ data: { workflow_runs: [{ id: 2, head_repository: head }] } }),
-      listJobsForWorkflowRunAttempt: () => [{ id: 3, name: 'Tests (first)', conclusion: 'failure',
-        steps: [{ name: failedStep, conclusion: 'failure' }] }],
-      downloadJobLogsForWorkflowRun: async () => ({
-        data: lines.map(line => '2026-11-29T00:00:00Z ' + line).join('\\n')
-      }),
+      listJobsForWorkflowRunAttempt: () => [{ id: 3, name: 'Tests (first)', conclusion: jobConclusion,
+        check_run_url: 'https://api.github.com/repos/org/repo/check-runs/4',
+        steps: [{ name: 'Run gameplay groups', conclusion: null },
+                ...(failedStep ? [{ name: failedStep, conclusion: 'failure' }] : [])] }],
+      downloadJobLogsForWorkflowRun: async () => {
+        if (lines === null) throw Object.assign(new Error('Logs unavailable'), { status: 404 });
+        return { data: lines.map(line => '2026-11-29T00:00:00Z ' + line).join('\\n') };
+      },
       reRunWorkflowFailedJobs: ({ run_id }) => { assert.equal(run_id, run.id); retried++; }
     }
   }};
@@ -386,9 +395,67 @@ async function scenario(event, branch, attempt, lines, expected, failedStep = 'R
     ["##[error]The action 'Run gameplay groups' has timed out after 30 minutes."], 0);
   await scenario('push', 'master', 1, [shutdown, '  Failed Example [1 s]'], 0);
   await scenario('push', 'master', 1, [shutdown, 'first / full: wall-clock timeout after 1800s'], 0);
+  const timeout = [{ annotation_level: 'failure', message: 'The job has exceeded the maximum execution time of 42m0s' }];
+  await scenario('push', 'master', 1, null, 1, null, 'cancelled', timeout);
+  await scenario('push', 'master', 1, null, 0, null, 'cancelled');
+  await scenario('push', 'master', 1, [], 1, null, 'timed_out');
+  await scenario('push', 'master', 1, ['  Failed Example [1 s]'], 0, null, 'cancelled', timeout);
+  await scenario('push', 'master', 1, ['first / full: wall-clock timeout after 1800s'], 0, null, 'timed_out');
+  await scenario('push', 'master', 1, [], 0, 'Run gameplay groups', 'timed_out');
+  await scenario('push', 'master', 2, null, 0, null, 'cancelled', timeout);
   await scenario('push', 'master', 2, [setup], 0);
   await scenario('push', 'staging', 1, [shutdown], 0);
   await scenario('pull_request', 'feature', 1, [shutdown], 0);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+        subprocess.run(["node", "-e", harness, script], check=True, timeout=10)
+
+    # CMU14: exercise cancellation and retry using GitHub metadata, not a real workflow.
+    def test_watchdog_restarts_only_overdue_runs_without_other_failures(self):
+        workflow = Path(".github/workflows/ci-retry-infra.yml").read_text(encoding="utf-8")
+        script = dedent(workflow.split("    - name: Cancel and retry overdue gameplay runs\n", 1)[1]
+                        .split("        script: |\n", 1)[1])
+        harness = """
+const assert = require('node:assert/strict');
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+const watchdog = new AsyncFunction('github', 'context', 'core', 'setTimeout', process.argv[1]);
+async function scenario(minutes, attempt, failed, cancelled, expectedCancel, expectedRetry, log = null) {
+  const run = { id: 1, run_attempt: attempt, event: 'push', head_branch: 'master', workflow_id: 1 };
+  const jobs = [{ id: 2, name: 'Tests (1/1) example', status: 'in_progress',
+    started_at: new Date(Date.now() - minutes * 60000).toISOString(),
+    steps: [{ name: 'Run gameplay groups', status: 'in_progress',
+      started_at: new Date(Date.now() - minutes * 60000).toISOString() }] }];
+  if (failed) jobs.push({ name: 'Unit Tests', status: 'completed', conclusion: 'failure' });
+  let cancels = 0, retries = 0;
+  const actions = {
+    listWorkflowRuns: () => [run],
+    listJobsForWorkflowRunAttempt: () => jobs,
+    cancelWorkflowRun: () => {
+      cancels++;
+      if (cancelled) Object.assign(jobs[0], { status: 'completed', conclusion: 'cancelled' });
+    },
+    downloadJobLogsForWorkflowRun: async ({ job_id }) => {
+      assert.equal(job_id, jobs[0].id);
+      if (log === null) throw Object.assign(new Error('Logs unavailable'), { status: 404 });
+      return { data: log };
+    },
+    getWorkflowRun: () => ({ data: { ...run, status: cancelled ? 'completed' : 'in_progress',
+      conclusion: cancelled ? 'cancelled' : null } }),
+    reRunWorkflow: () => { retries++; },
+  };
+  const github = { paginate: (method, args) => method(args), rest: { actions } };
+  await watchdog(github, { repo: {} }, { info() {}, warning() {} }, resolve => resolve());
+  assert.equal(cancels, expectedCancel);
+  assert.equal(retries, expectedRetry);
+}
+(async () => {
+  await scenario(34, 1, false, true, 0, 0);
+  await scenario(36, 1, false, true, 1, 1);
+  await scenario(36, 2, false, true, 1, 0);
+  await scenario(36, 1, true, true, 1, 0);
+  await scenario(36, 1, false, false, 1, 0);
+  await scenario(36, 1, false, true, 1, 0, '2026-11-30T15:30:00Z   |   Failed Example [1 s]');
+  await scenario(36, 1, false, true, 1, 0, '2026-11-30T15:36:00Z Test host hang: 5 minutes');
 })().catch(error => { console.error(error); process.exitCode = 1; });
 """
         subprocess.run(["node", "-e", harness, script], check=True, timeout=10)

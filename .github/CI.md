@@ -53,9 +53,21 @@ required verdict.
 Open the failing job for logs and artifacts. Gameplay checkpoint artifacts
 preserve progress for long-running shards if the final log is unavailable.
 
+<!-- CMU14: document which failures qualify for an automatic retry. -->
 [Retry interrupted CI](workflows/ci-retry-infra.yml) retries eligible
-infrastructure failures once. Test failures, test execution timeouts, and
-superseded PR runs are excluded. The
+infrastructure failures and GitHub-confirmed whole-job gameplay timeouts
+once. A failed gameplay step or recorded test failure blocks a whole-job
+timeout retry. Test execution timeouts and superseded PR runs are excluded.
+<!-- CMU14: scheduled cancellation is deferred until retry requests survive between scans.
+A scheduled watchdog requests cancellation if gameplay exceeds 35 minutes or
+its job exceeds 47 minutes. After GitHub confirms cancellation, it restarts the
+whole run once if no other job failed and the PR is still current. A cancellation
+that does not complete within two minutes needs manual attention. The watchdog
+runs from the default branch and needs an available standard runner.
+-->
+The retry starts only after GitHub marks CI complete. A run that remains stuck
+in cancellation needs manual attention.
+Required Checks still requires fresh passing evidence for the retried shard. The
 [queue bouncer](workflows/ci-queue-bouncer.yml) cancels obsolete PR runs.
 [CI Failure Label](workflows/ci-failure-label.yml) tracks the latest completed
 Required Checks verdict for the current PR revision.
