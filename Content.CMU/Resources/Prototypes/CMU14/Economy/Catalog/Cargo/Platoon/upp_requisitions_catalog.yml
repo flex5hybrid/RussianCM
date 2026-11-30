@@ -501,6 +501,13 @@
         crate: RMCCrateBoxShellsShotgunFlechette
       - cost: 300
         crate: RMCCrateBoxShellsShotgunBuckshot
+      # CMU14: UPP heavy (8 gauge) shell boxes, 80 shells each
+      - cost: 300
+        crate: CMUCrateBoxShellsHeavySlugs
+      - cost: 300
+        crate: CMUCrateBoxShellsHeavyFlechette
+      - cost: 300
+        crate: CMUCrateBoxShellsHeavyBuckshot
       - cost: 200
         crate: AU14CrateHJRA12ATRocket
       - cost: 200

@@ -12,10 +12,17 @@ public sealed partial class CMUGunRackVisualizerSystem : EntitySystem
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
+    // Gun1-Gun8: the existing generic wall rack only maps Gun1-Gun2; the six-slot cabinets map Gun1-Gun6.
     private static readonly CMUGunRackVisualLayers[] Layers =
     [
         CMUGunRackVisualLayers.Gun1,
         CMUGunRackVisualLayers.Gun2,
+        CMUGunRackVisualLayers.Gun3,
+        CMUGunRackVisualLayers.Gun4,
+        CMUGunRackVisualLayers.Gun5,
+        CMUGunRackVisualLayers.Gun6,
+        CMUGunRackVisualLayers.Gun7,
+        CMUGunRackVisualLayers.Gun8,
     ];
 
     public override void Initialize()
