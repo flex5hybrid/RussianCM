@@ -38,7 +38,10 @@ public sealed partial class CMUFobPresentationSystem
                     if (animation.Status == CMUFobPresentationStatus.Starting)
                         color = (int) (Math.Max(0, age) * 4) % 3 == segment ? StatusAmber : Color.FromHex("#634823");
                     else if (animation.Status == CMUFobPresentationStatus.Warning)
-                        color = StatusAmber.WithAlpha(0.65f + 0.35f * (0.5f + 0.5f * MathF.Sin(age * 8)));
+                    {
+                        var progress = Math.Clamp(age / Math.Max(0.1f, animation.LockDuration), 0, 1);
+                        color = progress * 3 >= segment ? StatusAmber : StatusPanel;
+                    }
                     DrawStatusRect(ent, sprite, animation, ref index, center + new Vector2((segment - 1) * 4, 0),
                         new Vector2(3, 3), color);
                 }

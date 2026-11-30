@@ -10,6 +10,7 @@
 - type: thirdParty
   id: WorkingJoesAPOLLO
   partyspawn: WorkingJoesAPOLLO
+  startingCash: null # synthetics are not paid
   entrymethod: shuttle
   weight:  20
   minplayers: 400 # admins spawn only
@@ -29,6 +30,7 @@
 - type: thirdParty
   id: WorkingJoesNoAPOLLO
   partyspawn: WorkingJoesNoAPOLLO
+  startingCash: null # synthetics are not paid
   entrymethod: shuttle
   weight:  20
   minplayers: 400 # admins spawn only
