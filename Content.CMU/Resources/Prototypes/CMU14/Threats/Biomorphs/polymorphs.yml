@@ -6,7 +6,7 @@
   configuration:
     entity: CMMobHuman
     forced: true
-    inventory: Drop
+    inventory: Transfer
     transferName: false
     transferDamage: true
     # Converted mimics already have a polymorph that disallows further morphs.

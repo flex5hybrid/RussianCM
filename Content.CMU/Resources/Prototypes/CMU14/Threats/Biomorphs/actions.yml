@@ -11,13 +11,32 @@
       sprite: _RMC14/Actions/xeno_actions.rsi
       state: template_active_big
 
+# --- Infection ---
+
+- type: entity
+  parent: ActionBiomorphBase
+  id: ActionBiomorphInfectionTransform
+  name: Transform
+  description: Give in to the biomorph infection. Your new form is left to chance.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: headbite
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:Content.Shared.CMU14.Threats.Mobs.Biomorph.BiomorphInfectionTransformActionEvent
+
 # --- Spider ---
 
 - type: entity
   parent: ActionBiomorphBase
   id: ActionBiomorphSpiderLeap
   name: Pounce
-  description: Pounce onto a target, knocking them down briefly.
+  description: Leap to a target tile, including across z-levels.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -31,7 +50,7 @@
     range: 6
     checkCanAccess: false
   - type: WorldTargetAction
-    event: !type:Content.Shared.CMU14.Threats.Mobs.Biomorph.Abilities.BiomorphLeapActionEvent
+    event: !type:Content.Shared.CMU14.Yautja.YautjaLeapActionEvent
 
 - type: entity
   parent: ActionBiomorphBase
@@ -285,3 +304,14 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:BiomorphMimicDrawVenomActionEvent
+- type: entity
+  parent: ActionBiomorphBase
+  id: ActionBiomorphExplode
+  name: Detonate
+  description: Sacrifice yourself to cause an explosion.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 60
+  - type: InstantAction
+    event: !type:Content.Shared.CMU14.Threats.Mobs.Biomorph.BiomorphExplodeActionEvent

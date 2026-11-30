@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Chat;
 using Content.Server.Chat.Systems;
 using Content.Server.Polymorph.Systems;
+using Content.Shared.Actions;
 using Content.Shared.CMU14.Medical.Anatomy.BodyParts.Events;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.Body.Part;
@@ -31,15 +32,16 @@ namespace Content.Server.CMU14.Threats.Mobs.Biomorph;
 
 /// <summary>
 ///     Abomination melee hits roll AbominationComponent.InfectionChance against
-///     each humanoid hit. The infection is silent: no cough, no jitter, no
-///     vomit, no drunkenness, no scream. It still kills quietly — a flat poison
-///     tick drains the host — but gives no visible warning. Any death while
-///     infected, regardless of cause, polymorphs the body into an abomination
-///     and seeds flesh kudzu at the corpse. The fear comes from the not
+///     each humanoid hit. Infection has no public symptoms; the host receives a
+///     private notification. A flat poison tick drains the host. The infected
+///     can trigger transformation with their action, which randomly turns a
+///     humanoid into a mimic or skitter. Death seeds flesh kudzu but does not
+///     transform the host. The fear comes from the not
 ///     knowing: the colony falls to its own paranoia, not to a visible disease.
 /// </summary>
 public sealed partial class BiomorphInfectionSystem : EntitySystem
 {
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private BiomorphAssimilateSystem _assimilate = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -59,6 +61,9 @@ public sealed partial class BiomorphInfectionSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<BiomorphComponent, MeleeHitEvent>(OnBiomorphMeleeHit);
+        SubscribeLocalEvent<BiomorphInfectionComponent, ComponentStartup>(OnInfectionStartup);
+        SubscribeLocalEvent<BiomorphInfectionComponent, ComponentShutdown>(OnInfectionShutdown);
+        SubscribeLocalEvent<BiomorphInfectionComponent, BiomorphInfectionTransformActionEvent>(OnTransformAction);
         SubscribeLocalEvent<BiomorphInfectionComponent, MobStateChangedEvent>(OnInfectedMobStateChanged);
         SubscribeLocalEvent<MetaDataComponent, EntityEffectEvent<CauseBiomorphInfection>>(OnExecuteCauseInfection);
         SubscribeLocalEvent<MetaDataComponent, EntityEffectEvent<CureBiomorphInfection>>(OnExecuteCureInfection);
@@ -74,7 +79,7 @@ public sealed partial class BiomorphInfectionSystem : EntitySystem
         {
             // Silent poison tick — no emote, no popup, just a quiet health
             // drain that eventually kills the host. Nobody watching can tell
-            // who is infected; the first visible sign is the corpse turning.
+            // who is infected until they choose to transform.
             if (now >= infection.NextTickAt)
             {
                 infection.NextTickAt = now + infection.TickInterval;
@@ -103,6 +108,35 @@ public sealed partial class BiomorphInfectionSystem : EntitySystem
                 }
             }
         }
+    }
+
+    private void OnInfectionStartup(Entity<BiomorphInfectionComponent> ent, ref ComponentStartup args)
+    {
+        _actions.AddAction(ent.Owner, ref ent.Comp.TransformActionEntity, ent.Comp.TransformAction);
+    }
+
+    private void OnInfectionShutdown(Entity<BiomorphInfectionComponent> ent, ref ComponentShutdown args)
+    {
+        _actions.RemoveAction(ent.Owner, ent.Comp.TransformActionEntity);
+    }
+
+    private void OnTransformAction(
+        Entity<BiomorphInfectionComponent> ent,
+        ref BiomorphInfectionTransformActionEvent args)
+    {
+        if (args.Handled || _mobState.IsDead(ent.Owner))
+            return;
+
+        args.Handled = true;
+        TransformInfected(ent.Owner, GetTransformation(ent.Owner));
+    }
+
+    private ProtoId<PolymorphPrototype> GetTransformation(EntityUid target)
+    {
+        if (!HasComp<HumanoidProfileComponent>(target))
+            return TurnIntoSpider;
+
+        return _random.Prob(0.5f) ? TurnIntoMimic : TurnIntoSkitter;
     }
 
     private void OnExecuteCauseInfection(
@@ -206,6 +240,11 @@ public sealed partial class BiomorphInfectionSystem : EntitySystem
         infection.TickDamage.DamageDict["Poison"] = 9;
         infection.AnchoredPart = PickAnchorPart(target);
         Dirty(target, infection);
+
+        if (HasComp<HumanoidProfileComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("biomorph-infection-secret"), target, target, PopupType.Medium);
+        }
     }
 
     /// <summary>
@@ -230,47 +269,27 @@ public sealed partial class BiomorphInfectionSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Once the victim dies, the threat reclaims the body regardless of
-    ///     cause and regardless of how long they were infected — the infection
-    ///     gives no warning beforehand, so the first sign anyone gets is the
-    ///     corpse turning. Flesh kudzu is seeded at the corpse coords before
-    ///     polymorph swaps the entity, and the victim's identity profile is
-    ///     pushed into the shared mimic pool so other mimics can wear their
-    ///     face. Humanoids 50/50 roll between mimic and skitter; animals always
-    ///     turn into a spider.
+    ///     Direct death seeds flesh kudzu. Critical state does not transform
+    ///     the host; transformation is initiated by the infected person's action.
     /// </summary>
     private void OnInfectedMobStateChanged(Entity<BiomorphInfectionComponent> ent, ref MobStateChangedEvent args)
     {
         if (args.NewMobState != MobState.Dead)
             return;
 
-        // Capture coords before the polymorph deletes the body.
         MapCoordinates coords = _transform.GetMapCoordinates(ent.Owner);
         if (coords.MapId != default(MapId))
             Spawn(FleshKudzuSource, coords);
+    }
 
-        // Snapshot the victim's identity FIRST while the original entity still
-        // exists — polymorph would otherwise delete/banish it before we can
-        // read its appearance + factions. Even animal victims add their
-        // (prototype-keyed) profile to the pool so mimics can wear their form.
-        BiomorphAssimilationProfile profile = _assimilate.BuildProfile(ent.Owner);
+    private void TransformInfected(EntityUid target, ProtoId<PolymorphPrototype> polymorphId)
+    {
+        // Capture the victim's identity while the original entity still exists.
+        BiomorphAssimilationProfile profile = _assimilate.BuildProfile(target);
         _assimilate.AddProfileToAllMimics(profile);
 
-        ProtoId<PolymorphPrototype> polymorphId;
-        if (HasComp<HumanoidProfileComponent>(ent.Owner))
-        {
-            // 50/50 — sometimes the host body collapses into a builder caste
-            // (skitter) instead of yet another mimic. Keeps the threat from
-            // being a pure mimic-snowball.
-            polymorphId = _random.Prob(0.5f)
-                ? TurnIntoMimic
-                : TurnIntoSkitter;
-        }
-        else
-            polymorphId = TurnIntoSpider;
+        _polymorph.PolymorphEntity(target, polymorphId);
 
-        _polymorph.PolymorphEntity(ent.Owner, polymorphId);
-
-        RemComp<BiomorphInfectionComponent>(ent.Owner);
+        RemComp<BiomorphInfectionComponent>(target);
     }
 }

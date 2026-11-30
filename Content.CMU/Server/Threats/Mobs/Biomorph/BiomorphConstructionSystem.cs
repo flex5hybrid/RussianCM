@@ -1,6 +1,10 @@
 using System.Linq;
+using Content.Shared.Actions;
 using Content.Shared.CMU14.Threats.Mobs.Biomorph.Abilities;
 using Content.Shared.Popups;
+using Content.Shared.CMU14.Threats.Mobs.Biomorph;
+using Robust.Server.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Timing;
 using BiomorphConstructionChooseActionEvent
     = Content.Shared.CMU14.Threats.Mobs.Biomorph.Abilities.BiomorphConstructionChooseActionEvent;
@@ -8,6 +12,8 @@ namespace Content.Server.CMU14.Threats.Mobs.Biomorph;
 
 public sealed partial class BiomorphConstructionSystem : EntitySystem
 {
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -62,12 +68,21 @@ public sealed partial class BiomorphConstructionSystem : EntitySystem
             return;
         }
 
-        // Flesh nests have their own 40s cooldown on top of the action's
-        // useDelay. Other structures (walls, etc.) are gated only by the action.
+        // Keep a server-side guard as well as the action's visible cooldown.
         if (choice == ent.Comp.NestProto && ent.Comp.NextNestAt is { } nestReady && _timing.CurTime < nestReady)
-        {
-            _popup.PopupEntity(Loc.GetString("biomorph-secrete-nest-cooldown"), ent, ent);
+            return;
 
+        if (choice == ent.Comp.NestProto
+            && ent.Comp.MimicNestLimited
+            && TryComp(ent.Owner, out BiomorphMimicComponent? mimic)
+            && mimic.HasBuiltFleshNest)
+        {
+            return;
+        }
+
+        if (choice == ent.Comp.NestProto && !HasGrownTendon(args.Target))
+        {
+            _popup.PopupEntity(Loc.GetString("biomorph-secrete-nest-requires-grown-tendons"), ent, ent);
             return;
         }
 
@@ -80,7 +95,26 @@ public sealed partial class BiomorphConstructionSystem : EntitySystem
         {
             ent.Comp.NextNestAt = _timing.CurTime + ent.Comp.NestCooldown;
             Dirty(ent);
+            _actions.SetCooldown(args.Action.Owner, ent.Comp.NestCooldown);
+
+            if (ent.Comp.MimicNestLimited && TryComp(ent.Owner, out BiomorphMimicComponent? mimic))
+            {
+                mimic.HasBuiltFleshNest = true;
+                Dirty(ent.Owner, mimic);
+                _actions.RemoveAction(ent.Owner, args.Action.Owner);
+            }
         }
+    }
+
+    private bool HasGrownTendon(EntityCoordinates coordinates)
+    {
+        foreach (var uid in _lookup.GetEntitiesInRange(coordinates, 0.5f))
+        {
+            if (TryComp(uid, out BiomorphFleshKudzuComponent? tendon) && tendon.Grown)
+                return true;
+        }
+
+        return false;
     }
 
     private void PushBuiState(Entity<BiomorphConstructionComponent> ent)

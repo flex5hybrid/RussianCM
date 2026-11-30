@@ -24,7 +24,10 @@ public sealed partial class BiomorphConstructionComponent : Component
     public List<EntProtoId> CanBuild = new();
 
     [DataField, AutoNetworkedField]
-    public TimeSpan NestCooldown = TimeSpan.FromSeconds(40);
+    public TimeSpan NestCooldown = TimeSpan.FromSeconds(300);
+
+    [DataField, AutoNetworkedField]
+    public bool MimicNestLimited;
 
     /// <summary>
     ///     Specific prototype that gets a per-placement cooldown — defaults to the

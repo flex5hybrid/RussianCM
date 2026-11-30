@@ -11,6 +11,7 @@ biomorph-mimic-on-cooldown = Your flesh is still settling — you can't take ano
 
 reagent-name-biomorph-venom = biomorph venom
 reagent-desc-biomorph-venom = A clotting, dark fluid wrung from rotted flesh. Causes the standard biomorph infection in anyone unlucky enough to metabolise it.
+biomorph-infection-secret = You feel... Like you wish to spread fleshly tendrils across the colony.. But you must not reveal your presence too early or you cannot spread your gift to everyone
 # reagent-physical-desc-viscous is defined upstream in reagents/meta/physical-desc.ftl — don't redefine here.
 reagent-effect-guidebook-cause-biomorph-infection = Causes [color=#a83a55]biomorph infection[/color] with a [color=red]{NATURALPERCENT($chance, 3)}%[/color] chance per metabolism tick.
 biomorph-mimic-picker-title = Mimic - Choose Form
@@ -18,6 +19,7 @@ biomorph-mimic-picker-title = Mimic - Choose Form
 biomorph-construction-picker-title = Choose Flesh Structure
 biomorph-secrete-no-choice = You haven't chosen a flesh structure yet.
 biomorph-secrete-nest-cooldown = Your insides still ache — you need more time before birthing another nest.
+biomorph-secrete-nest-requires-grown-tendons = Flesh tendons must mature for three minutes before they can support a nest.
 
 au14-job-name-biomorph-spider = Spider Biomorph
 au14-job-name-biomorph-grunt = Grunt Biomorph

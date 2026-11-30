@@ -3,6 +3,7 @@ using Content.Server.Chat.Systems;
 using Content.Server._RMC14.Language.Systems;
 using Content.Server.Polymorph.Components;
 using Content.Server.Polymorph.Systems;
+using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared._RMC14.Xenonids.Parasite;
@@ -10,9 +11,14 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Body;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.CMU14.Threats.Mobs.Biomorph;
+using Content.Shared.CMU14.Threats.Mobs.Biomorph.Abilities;
+using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
@@ -52,7 +58,7 @@ namespace Content.Server.CMU14.Threats.Mobs.Biomorph;
 ///     CMMobHuman, patches name/factions/IFF/skills/appearance, and grants the
 ///     disguised entity an explicit Revert button.
 ///     2. Disguise lasts <see cref="BiomorphMimicComponent.TransformDuration" />
-///     (default 4.5min). Expiry, crit/death, and pressing the Revert button
+///     (zero means indefinite). Expiry, crit/death, and pressing the Revert button
 ///     all funnel through <see cref="BeginRevert" />.
 ///     3. BeginRevert adds <see cref="BiomorphMimicRevertingComponent" /> which
 ///     spends a couple of seconds jittering + screaming, then polymorph-reverts
@@ -65,6 +71,8 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private NpcFactionSystem _faction = default!;
     [Dependency] private GunIFFSystem _gunIff = default!;
     [Dependency] private HumanoidProfileSystem _humanoidProfile = default!;
@@ -81,13 +89,17 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     public static readonly ProtoId<PolymorphPrototype> DisguisePolymorph = "BiomorphMimicDisguise";
     public static readonly EntProtoId RevertAction = "ActionBiomorphMimicRevert";
+    public static readonly EntProtoId HumanNestAction = "ActionBiomorphSecreteStructure";
+    public static readonly EntProtoId FleshNest = "AU14BiomorphFleshNest";
     public static readonly ProtoId<EmotePrototype> ScreamEmote = "Scream";
     public const string BiomorphRadioChannel = "Biomorph";
     public const string BiomorphMimicRadioChannel = "BiomorphMimic";
+    private static readonly TimeSpan TransformTime = TimeSpan.FromSeconds(10);
 
     public override void Initialize()
     {
         SubscribeLocalEvent<BiomorphMimicComponent, BiomorphMimicTransformActionEvent>(OnTransformAction);
+        SubscribeLocalEvent<BiomorphMimicComponent, BiomorphMimicTransformDoAfterEvent>(OnTransformDoAfter);
         SubscribeLocalEvent<BiomorphMimicTransformedComponent, BiomorphMimicRevertActionEvent>(OnRevertAction);
         SubscribeLocalEvent<BiomorphMimicTransformedComponent, MobStateChangedEvent>(OnDisguisedMobStateChanged);
 
@@ -118,10 +130,19 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
         {
             if (HasComp<BiomorphMimicRevertingComponent>(uid))
                 continue;
-            if (tracker.ExpiresAt > now)
+
+            if (!tracker.NeverExpires && tracker.ExpiresAt <= now)
+            {
+                BeginRevert(uid);
+                continue;
+            }
+
+            if (tracker.NextShakeAt > now)
                 continue;
 
-            BeginRevert(uid);
+            tracker.NextShakeAt = now + TimeSpan.FromSeconds(5);
+            DirtyField(uid, tracker, nameof(BiomorphMimicTransformedComponent.NextShakeAt));
+            _jitter.DoJitter(uid, TimeSpan.FromMilliseconds(750), true, 8, 8);
         }
 
         // Stage 2: actually polymorph-revert once the shake-and-scream timer ends.
@@ -149,6 +170,9 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
         {
             return;
         }
+
+        if (mimic.Comp.Transforming)
+            return;
 
         if (mimic.Comp.AssimilatedPool.Count == 0)
         {
@@ -179,8 +203,50 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
             return;
         }
 
-        BiomorphAssimilationProfile profile = mimic.Comp.AssimilatedPool[args.Index];
         _ui.CloseUi(mimic.Owner, BiomorphMimicUiKey.Key, args.Actor);
+
+        var doAfter = new DoAfterArgs(
+            EntityManager,
+            mimic.Owner,
+            TransformTime,
+            new BiomorphMimicTransformDoAfterEvent(args.Index),
+            mimic.Owner,
+            mimic.Owner)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = false,
+            RequireCanInteract = true,
+        };
+
+        if (!_doAfter.TryStartDoAfter(doAfter))
+            return;
+
+        mimic.Comp.Transforming = true;
+        Dirty(mimic);
+    }
+
+    private void OnTransformDoAfter(Entity<BiomorphMimicComponent> mimic,
+        ref BiomorphMimicTransformDoAfterEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        mimic.Comp.Transforming = false;
+        Dirty(mimic);
+
+        if (args.Cancelled)
+            return;
+
+        if (args.ProfileIndex < 0 || args.ProfileIndex >= mimic.Comp.AssimilatedPool.Count)
+        {
+            Log.Warning($"[mimic] Transform do-after rejected: profile index {args.ProfileIndex} out of range for pool {
+                mimic.Comp.AssimilatedPool.Count}");
+            return;
+        }
+
+        BiomorphAssimilationProfile profile = mimic.Comp.AssimilatedPool[args.ProfileIndex];
         EntityUid? result = StartDisguise(mimic, profile, mimic.Comp.TransformDuration);
         if (result == null)
             Log.Warning($"[mimic] disguise FAILED (PolymorphEntity returned null) for {ToPrettyString(mimic)}");
@@ -219,7 +285,7 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
             {
                 Entity = animalProto,
                 Forced = true,
-                Inventory = PolymorphInventoryChange.Drop,
+                Inventory = PolymorphInventoryChange.Transfer,
                 TransferName = false,
                 TransferDamage = true,
 
@@ -247,14 +313,35 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
         carried.AssimilatedPool = new(mimic.Comp.AssimilatedPool);
         carried.TransformDuration = mimic.Comp.TransformDuration;
         carried.TransformCooldown = mimic.Comp.TransformCooldown;
+        carried.HasBuiltFleshNest = mimic.Comp.HasBuiltFleshNest;
         Dirty(disguisedUid, carried);
+
+        if (profile.SourceProtoId is null && !carried.HasBuiltFleshNest)
+        {
+            var construction = EnsureComp<BiomorphConstructionComponent>(disguisedUid);
+            construction.CanBuild = [FleshNest];
+            construction.BuildChoice = FleshNest;
+            construction.MimicNestLimited = true;
+            Dirty(disguisedUid, construction);
+            _actions.AddAction(disguisedUid, HumanNestAction);
+        }
 
         var tracker = EnsureComp<BiomorphMimicTransformedComponent>(disguisedUid);
         tracker.Profile = profile;
-        tracker.ExpiresAt = _timing.CurTime + duration;
+        tracker.NeverExpires = duration <= TimeSpan.Zero;
+        tracker.ExpiresAt = tracker.NeverExpires ? TimeSpan.Zero : _timing.CurTime + duration;
+        tracker.NextShakeAt = _timing.CurTime + TimeSpan.FromSeconds(5);
         Dirty(disguisedUid, tracker);
 
         ApplyProfile(disguisedUid, profile);
+        if (profile.SourceProtoId is null && TryComp(disguisedUid, out BloodstreamComponent? bloodstream))
+        {
+            var blood = new Solution([
+                new("BiomorphVenom", _bloodstream.GetReferenceVolume((disguisedUid, bloodstream)))
+            ]);
+            _bloodstream.ChangeBloodReagents((disguisedUid, bloodstream), blood);
+        }
+
         // Changing bodies preserves the mimic's learned languages, including Primitive.
         _language.CopyLanguages(mimic.Owner, disguisedUid);
 
@@ -374,6 +461,7 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
             && TryComp(parent, out BiomorphMimicComponent? originalMimic))
         {
             originalMimic.AssimilatedPool = new(disguisedMimic.AssimilatedPool);
+            originalMimic.HasBuiltFleshNest = disguisedMimic.HasBuiltFleshNest;
             Dirty(parent, originalMimic);
 
             // Resolve the action entity at revert time — scan the original mimic's
@@ -407,6 +495,14 @@ public sealed partial class BiomorphMimicSystem : EntitySystem
     {
         if (!string.IsNullOrWhiteSpace(profile.Name))
             _metaData.SetEntityName(disguised, profile.Name);
+
+        if (profile.JobPrefix is { } prefix)
+        {
+            var jobPrefix = EnsureComp<JobPrefixComponent>(disguised);
+            jobPrefix.Prefix = prefix;
+            jobPrefix.AdditionalPrefix = profile.AdditionalJobPrefix;
+            Dirty(disguised, jobPrefix);
+        }
 
         ApplyFactions(disguised, profile.Factions);
         ApplyIffFactions(disguised, profile.IffFactions);

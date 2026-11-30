@@ -20,6 +20,12 @@ public sealed partial class BiomorphMimicComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? TransformActionEntity;
 
+    [DataField, AutoNetworkedField]
+    public bool Transforming;
+
+    [DataField, AutoNetworkedField]
+    public bool HasBuiltFleshNest;
+
     /// <summary>
     ///     Cooldown between transforms. Stamped onto the transform action entity
     ///     via SharedActionsSystem.SetCooldown when a disguise ends — the action's
@@ -28,6 +34,9 @@ public sealed partial class BiomorphMimicComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan TransformCooldown = TimeSpan.FromSeconds(300);
 
+    /// <summary>
+    ///     How long a disguise lasts. Zero disables automatic expiry.
+    /// </summary>
     [DataField, AutoNetworkedField]
     public TimeSpan TransformDuration = TimeSpan.FromSeconds(270);
 }

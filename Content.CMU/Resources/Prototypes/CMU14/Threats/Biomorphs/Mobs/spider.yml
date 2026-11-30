@@ -37,6 +37,9 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 3.68
     baseSprintSpeed: 12.65
+  # Make the spider take longer to pry doors open than other biomorphs.
+  - type: Prying
+    speedModifier: 0.1
   - type: Fixtures
     fixtures:
       fix1:
@@ -48,3 +51,4 @@
         - SmallMobMask
         layer:
         - SmallMobLayer
+        - MobLayer # Closed airlocks should block the spider despite its small size.

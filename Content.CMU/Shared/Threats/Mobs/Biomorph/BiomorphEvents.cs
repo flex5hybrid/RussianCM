@@ -6,11 +6,29 @@ namespace Content.Shared.CMU14.Threats.Mobs.Biomorph;
 
 public sealed partial class BiomorphAssimilateActionEvent : EntityTargetActionEvent;
 public sealed partial class BiomorphPlantKudzuActionEvent : InstantActionEvent;
+public sealed partial class BiomorphInfectionTransformActionEvent : InstantActionEvent;
 public sealed partial class BiomorphMimicTransformActionEvent : InstantActionEvent;
 public sealed partial class BiomorphMimicDrawVenomActionEvent : InstantActionEvent;
 
 [Serializable, NetSerializable]
 public sealed partial class BiomorphAssimilateDoAfterEvent : SimpleDoAfterEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class BiomorphMimicTransformDoAfterEvent : SimpleDoAfterEvent
+{
+    [DataField]
+    public int ProfileIndex;
+
+    public BiomorphMimicTransformDoAfterEvent(int profileIndex)
+    {
+        ProfileIndex = profileIndex;
+    }
+
+    public override DoAfterEvent Clone()
+    {
+        return new BiomorphMimicTransformDoAfterEvent(ProfileIndex);
+    }
+}
 
 /// <summary>
 ///     Sent from the mimic's profile-picker BUI to the server when the player selects a form.

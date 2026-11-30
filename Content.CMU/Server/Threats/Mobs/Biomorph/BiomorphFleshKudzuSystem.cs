@@ -8,6 +8,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Spreader;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -31,6 +32,7 @@ namespace Content.Server.CMU14.Threats.Mobs.Biomorph;
 public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private BiomorphInfectionSystem _infection = default!;
@@ -48,12 +50,15 @@ public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<BiomorphFleshKudzuComponent, MapInitEvent>(OnKudzuMapInit);
         SubscribeLocalEvent<BiomorphFleshKudzuComponent, SpreadNeighborsEvent>(OnSpreadNeighbors,
             before: [typeof(KudzuSystem)]);
     }
 
     private void OnSpreadNeighbors(Entity<BiomorphFleshKudzuComponent> ent, ref SpreadNeighborsEvent args)
     {
+        // SpreadNeighborsEvent contains only free adjacent tiles. Reject invalid
+        // destinations here instead of scanning the grid for spreadable tiles.
         for (var i = args.NeighborFreeTiles.Count - 1; i >= 0; i--)
         {
             var neighbor = args.NeighborFreeTiles[i];
