@@ -113,6 +113,50 @@ public sealed class CMUJeepDoorsTest : GameTest
             Assert.That(IsSeated(user, seat), Is.False, "Getting out through an open door should be instant."));
     }
 
+    // CMU14: a blocked door must leave the passenger on a free tile or in the seat.
+    [Test]
+    public async Task BlockedJeepExitUsesAnOpenSide()
+    {
+        var (jeep, user) = await SpawnJeep("CMUVehicleJeepCargo");
+        EntityUid seat = default;
+        EntityUid oppositeWall = default;
+        await Server.WaitAssertion(() =>
+        {
+            seat = DriverSeat(jeep);
+            SEntMan.System<CMUOpenVehicleSystem>().SetPanel((jeep, SEntMan.GetComponent<CMUOpenVehicleComponent>(jeep)),
+                CMUOpenVehicleSystem.DriverDoor, true);
+            SEntMan.System<CMUVehicleSeatSystem>().ClickSeat(seat, user);
+            Assert.That(IsSeated(user, seat), Is.True);
+            WallAt(0.95f, 0.25f);
+            oppositeWall = WallAt(-0.95f, 0.25f);
+            WallAt(0f, 1.6f);
+            WallAt(0f, -1.9f);
+        });
+        await RunSeconds(1f);
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.System<CMUVehicleSeatSystem>().ClickSeat(seat, user);
+            Assert.That(IsSeated(user, seat), Is.True);
+            SEntMan.DeleteEntity(oppositeWall);
+            SEntMan.System<CMUVehicleSeatSystem>().ClickSeat(seat, user);
+            Assert.That(IsSeated(user, seat), Is.False);
+        });
+        await RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            var transform = SEntMan.System<SharedTransformSystem>();
+            var position = transform.GetWorldPosition(user);
+            var expected = transform.ToMapCoordinates(new EntityCoordinates(jeep, -0.95f, 0.25f)).Position;
+            Assert.That((position - expected).Length(), Is.LessThan(0.2f));
+        });
+
+        EntityUid WallAt(float x, float y)
+        {
+            var point = SEntMan.System<SharedTransformSystem>().ToMapCoordinates(new EntityCoordinates(jeep, x, y));
+            return SEntMan.SpawnEntity("WallSolid", point);
+        }
+    }
+
     [Test]
     public async Task DoorComesOffAndGoesBackOnInSteps()
     {
