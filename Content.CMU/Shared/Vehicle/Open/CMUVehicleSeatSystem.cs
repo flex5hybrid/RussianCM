@@ -8,6 +8,8 @@ using Content.Shared.DoAfter;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Maps;
+using Content.Shared.Physics;
 using Content.Shared.Pulling.Events;
 using Content.Shared.Popups;
 using Content.Shared.Vehicle.Components;
@@ -36,6 +38,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CMUVehicleSeatGunsSystem _seatGuns = default!;
+    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private VehicleSystem _vehicles = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -46,6 +49,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
 
     // A rider let through a seat's door for this buckle: after the climb, or moving between seats.
     private (EntityUid Rider, EntityUid Vehicle)? _doorPass;
+    private EntityUid? _changingSeat;
 
     public override void Initialize()
     {
@@ -84,7 +88,10 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
             // Moving to a free seat inside the jeep needs no door.
             var vehicle = CompOrNull<CMUVehicleSeatComponent>(seat)?.Vehicle;
             if (vehicle != null && IsSeatedIn(user, vehicle.Value))
+            {
                 _doorPass = (user, vehicle.Value);
+                _changingSeat = user;
+            }
 
             try
             {
@@ -92,6 +99,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
             }
             finally
             {
+                _changingSeat = null;
                 _doorPass = null;
             }
         }
@@ -127,7 +135,19 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
 
     private void OnUnstrapAttempt(Entity<CMUVehicleSeatComponent> ent, ref UnstrapAttemptEvent args)
     {
-        if (args.Cancelled || args.User is not { } user || !args.Popup || !DoorBlocks(ent.Comp, args.Buckle))
+        if (args.Cancelled || args.User is not { } user)
+            return;
+
+        if (_changingSeat != args.Buckle.Owner && ent.Comp.Vehicle is { } vehicle &&
+            !TryFindExit(vehicle, ent.Comp.Exit, out _))
+        {
+            args.Cancelled = true;
+            if (args.Popup)
+                _popup.PopupClient(Loc.GetString("cmu-vehicle-seat-exit-blocked"), vehicle, user);
+            return;
+        }
+
+        if (!args.Popup || !DoorBlocks(ent.Comp, args.Buckle))
             return;
 
         args.Cancelled = true;
@@ -447,6 +467,30 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
         _exiting.RemoveAll(e => e.Rider == rider);
     }
 
+    public bool TryFindExit(EntityUid vehicle, Vector2 seatExit, out EntityCoordinates exit)
+    {
+        // A jeep floating away from a grid can still be dismounted into open space.
+        var inSpace = Transform(vehicle).GridUid == null;
+        Vector2[] candidates = [seatExit, new(-seatExit.X, seatExit.Y), new(0f, 1.6f), new(0f, -1.9f)];
+        foreach (var offset in candidates)
+        {
+            exit = new EntityCoordinates(vehicle, offset);
+            if (!_turf.TryGetTileRef(exit, out var tile) || tile.Value.Tile.IsEmpty)
+            {
+                if (inSpace)
+                    return true;
+                continue;
+            }
+
+            if (!_turf.IsTileBlocked(tile.Value.GridUid, tile.Value.GridIndices, CollisionGroup.Impassable,
+                    ignore: uid => uid == vehicle))
+                return true;
+        }
+
+        exit = default;
+        return false;
+    }
+
     // Speed is followed in fifths of top speed, so guns are refreshed only when it changes that much.
     private const int SpeedSteps = 5;
 
@@ -467,7 +511,8 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
                 continue;
             }
 
-            _transform.SetCoordinates(rider, new EntityCoordinates(vehicle, comp.Exit));
+            if (TryFindExit(vehicle, comp.Exit, out var exit))
+                _transform.SetCoordinates(rider, exit);
             _transform.AttachToGridOrMap(rider);
         }
 

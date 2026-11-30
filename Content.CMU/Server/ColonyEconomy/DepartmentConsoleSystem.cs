@@ -54,6 +54,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedIdCardSystem _idCard = default!;
     [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private CMUApolloAnnouncementSystem _apollo = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private ColonyBudgetSystem _budget = default!;
     [Dependency] private AdminConsoleSystem _adminConsole = default!;
@@ -133,8 +134,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     /// <summary>
     ///     When a player spawns (round-start or late-join), find their ID card and add them
     ///     to every department console whose DepartmentId matches one of their job departments.
-    ///     CLF guerillas are a special case: they get added directly to the Labor console
-    ///     without being a formal member of the department prototype.
+    ///     Undercover CLF jobs also register with their civilian cover department.
     /// </summary>
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
     {
@@ -160,10 +160,11 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
                 jobDepartments[dept.ID] = dept.HeadOfDepartment == jobId;
         }
 
-        // Special case: CLF guerillas get added to the Labor department console
-        // without being in the department prototype itself.
+        // Civilian cover jobs appear on the public roster and receive its ordinary wage.
         if (jobId == "AU14JobCLFGuerilla")
             jobDepartments["AU14DepartmentLabor"] = false;
+        else if (jobId == "AU14JobCLFPhysician")
+            jobDepartments["AU14DepartmentColonyMedical"] = false;
 
         if (jobDepartments.Count == 0)
             return true;
@@ -775,8 +776,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             var message = Loc.GetString("department-console-salaries-dispensed");
             var sender = Loc.GetString("department-console-salary-announcement-title");
             var announcementSound = new SoundPathSpecifier("/Audio/Announcements/announce.ogg");
-            //_chatSystem.DispatchGlobalAnnouncement(message, sender, true, announcementSound); // CMU14: xenos must not receive colony announcements
-            _chatSystem.DispatchFilteredAnnouncement(ColonyAnnouncements.Recipients(EntityManager), message, sender: sender, playSound: true, announcementSound: announcementSound); // CMU14
+            _apollo.AnnounceColony(message, sender, announcementSound);
         }
     }
 

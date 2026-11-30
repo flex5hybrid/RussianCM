@@ -2,8 +2,10 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._RMC14.Xenonids.Lunge;
 using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.IntegrationTests.CMU14.Xenomorphs;
 
@@ -84,6 +86,141 @@ public sealed class CMUWarriorLungeTest : GameTest
                 Is.LessThan(Server.System<SharedTransformSystem>().ToMapCoordinates(
                     map.GridCoords.Offset(new Vector2(2, 0.5f))).Position.X),
                 "Contact must not teleport the victim back to the position stored when the lunge began.");
+        });
+    }
+
+    [TestCase(true, false, true)]
+    [TestCase(false, false, false)]
+    [TestCase(true, true, false)]
+    public async Task CrossingPathsRequireContactAtTheSameTime(bool simultaneous, bool wall, bool shouldGrab)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var transform = Server.System<SharedTransformSystem>();
+            var origin = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+            var warrior = SEntMan.SpawnAtPosition("CMXenoWarrior", origin);
+            var victim = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(new Vector2(1.8f, 0)));
+            Lunge(warrior, victim);
+            Assert.That(SEntMan.HasComponent<ThrownItemComponent>(warrior), Is.True);
+
+            // Feed the two real solve callbacks known poses. No native collision or landing
+            // message is delivered between them, as when both bodies cross in one step.
+            var victimStart = simultaneous ? new Vector2(1.5f, -2.5f) : new Vector2(2.4f, 0f);
+            var victimEnd = origin.Offset(new Vector2(2.5f, 1.1f));
+            transform.SetCoordinates(victim, origin.Offset(victimStart));
+            if (wall)
+            {
+                Server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
+                SEntMan.SpawnAtPosition("CMWallMetal", origin.Offset(Vector2.UnitX));
+            }
+
+            const float step = 1f / 30f;
+            var before = new PhysicsUpdateBeforeSolveEvent(false, step);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref before);
+            transform.SetCoordinates(warrior, origin.Offset(new Vector2(2.4f, 0)));
+            transform.SetCoordinates(victim, victimEnd);
+            var after = new PhysicsUpdateAfterSolveEvent(false, step);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref after);
+
+            if (wall)
+            {
+                // Both bodies ended past the wall. Landing must not revive the blocked lunge.
+                var land = new LandEvent(null, false);
+                SEntMan.EventBus.RaiseLocalEvent(warrior, ref land);
+            }
+
+            Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling,
+                Is.EqualTo(shouldGrab ? victim : (EntityUid?) null));
+            Assert.That(SEntMan.HasComponent<XenoLungeStunnedComponent>(victim), Is.EqualTo(shouldGrab));
+            Assert.That(transform.GetMapCoordinates(victim), Is.EqualTo(transform.ToMapCoordinates(victimEnd)));
+        });
+    }
+
+    [Test]
+    public async Task InterceptorConsumesLungeBeforeNestedLandingOrSecondHit()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var origin = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+            var warrior = SEntMan.SpawnAtPosition("CMXenoWarrior", origin);
+            var selected = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(Vector2.UnitX));
+            var interceptor = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(new Vector2(0.6f, 0)));
+            Lunge(warrior, selected);
+            var flight = SEntMan.GetComponent<ThrownItemComponent>(warrior);
+            var staleHit = new ThrowDoHitEvent(warrior, selected, flight);
+            SEntMan.EventBus.RaiseLocalEvent(warrior, ref staleHit);
+            Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling, Is.Null);
+            var hit = new ThrowDoHitEvent(warrior, interceptor, flight);
+            SEntMan.EventBus.RaiseLocalEvent(warrior, ref hit);
+            var secondHit = new ThrowDoHitEvent(warrior, selected, flight);
+            SEntMan.EventBus.RaiseLocalEvent(warrior, ref secondHit);
+
+            Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling, Is.EqualTo(interceptor));
+            Assert.That(SEntMan.HasComponent<XenoLungeStunnedComponent>(interceptor), Is.True);
+            Assert.That(SEntMan.HasComponent<XenoLungeStunnedComponent>(selected), Is.False);
+        });
+    }
+
+    [TestCase(false, false, true)]
+    [TestCase(true, false, false)]
+    [TestCase(false, true, false)]
+    public async Task FirstSweptContactMustBeDuringTheOriginalThrow(bool expires, bool replaced, bool shouldGrab)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var origin = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+            var warrior = SEntMan.SpawnAtPosition("CMXenoWarrior", origin);
+            // Create and select the farther marine first. Both will finish in landing reach.
+            var far = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(new Vector2(2.4f, 0)));
+            var near = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(new Vector2(1.6f, 0)));
+            Lunge(warrior, far);
+            var flight = SEntMan.GetComponent<ThrownItemComponent>(warrior);
+
+            const float step = 1f / 30f;
+            if (expires)
+                flight.LandTime = SGameTiming.CurTime + TimeSpan.FromSeconds(step * 0.1f);
+
+            var before = new PhysicsUpdateBeforeSolveEvent(false, step);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref before);
+            if (replaced)
+                Assert.That(Server.System<ThrowingSystem>().TryThrow(warrior, Vector2.UnitX), Is.True);
+            Server.System<SharedTransformSystem>().SetCoordinates(warrior, origin.Offset(new Vector2(2.5f, 0)));
+            var after = new PhysicsUpdateAfterSolveEvent(false, step);
+            SEntMan.EventBus.RaiseEvent(EventSource.Local, ref after);
+
+            Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling, Is.EqualTo(shouldGrab ? near : (EntityUid?) null));
+            Assert.That(SEntMan.HasComponent<XenoLungeStunnedComponent>(near), Is.EqualTo(shouldGrab));
+            Assert.That(SEntMan.HasComponent<XenoLungeStunnedComponent>(far), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task LandingCannotReachThroughNewCover()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var origin = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+            var warrior = SEntMan.SpawnAtPosition("CMXenoWarrior", origin);
+            var victim = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(new Vector2(2f, 0)));
+            Lunge(warrior, victim);
+            var transform = Server.System<SharedTransformSystem>();
+            Server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
+            var barricade = SEntMan.SpawnAtPosition("CMBarricadeMetal", origin.Offset(Vector2.UnitX));
+            transform.SetLocalRotation(barricade, Angle.FromDegrees(90));
+            // Use the physical fixture's center, since directional barricades sit on a tile edge.
+            var center = Server.System<SharedPhysicsSystem>().GetHardAABB(barricade).Center;
+            var mapId = transform.GetMapCoordinates(warrior).MapId;
+            transform.SetMapCoordinates(warrior, new MapCoordinates(center - new Vector2(0.6f, 0), mapId));
+            transform.SetMapCoordinates(victim, new MapCoordinates(center + new Vector2(0.6f, 0), mapId));
+
+            var land = new LandEvent(null, false);
+            SEntMan.EventBus.RaiseLocalEvent(warrior, ref land);
+            Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling, Is.Null);
+            Assert.That(SEntMan.HasComponent<XenoLungeStunnedComponent>(victim), Is.False);
         });
     }
 

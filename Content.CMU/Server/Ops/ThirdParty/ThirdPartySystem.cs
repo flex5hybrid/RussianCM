@@ -4,13 +4,12 @@ using Content.Server.CMU14.Language;
 using System.Linq;
 using System.Numerics;
 using Content.Server.Access.Systems;
+using Content.Server.CMU14.Chat;
 using Content.Server.CMU14.Diagnostics.Performance;
 using Content.Server.CMU14.Dropship.MultiDeck;
 using Content.Server.CMU14.Round;
 using Content.Server.CMU14.Threats;
 using Content.Server.CMU14.VendorMarker;
-using Content.Server.Chat.Systems;
-using Content.Shared.Chat;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
 using Content.Server.CMU14.Roles; // CMU14
@@ -23,6 +22,7 @@ using Content.Shared._RMC14.Construction;
 using Content.Shared._RMC14.CrashLand;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.EntityPreset;
 using Content.Shared._RMC14.Map;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -67,7 +67,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
     [Dependency] private AccessReaderSystem _accessReader = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private MultiDeckDropshipSystem _multiDeck = default!;
-    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private CMUApolloAnnouncementSystem _apollo = default!;
     [Dependency] private Content.Server.Chat.Managers.IChatManager _chatManager = default!;
     [Dependency] private SharedDropshipSystem _sharedDropshipSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -163,8 +163,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
 
             // The ghost-menu entry alone never reaches players who do not open it.
             if (!string.IsNullOrWhiteSpace(party.AnnounceInbound))
-                _chat.DispatchGlobalAnnouncement(LocalizeAnnouncement(party.AnnounceInbound), string.Empty, false,
-                    colorOverride: Color.DarkOrange);
+                _apollo.AnnounceColony(LocalizeAnnouncement(party.AnnounceInbound), string.Empty, null,
+                    color: Color.DarkOrange, scramble: false);
         }
 
         _nextThirdPartyIndex++;
@@ -346,6 +346,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
         }
 
         // Maintain compatibility with existing code that uses these locals.
+        ThirdPartyDropshipReturnDestinationComponent? survivorReturn = null;
         bool useDropship = entryMethod.Equals("shuttle", StringComparison.OrdinalIgnoreCase);
 
         if (useDropship)
@@ -391,6 +392,11 @@ public sealed partial class ThirdPartySystem : EntitySystem
             preparation.Result!.Entities.Add(returnDestination);
             var returnDestinationComp = EnsureComp<ThirdPartyDropshipReturnDestinationComponent>(returnDestination);
             returnDestinationComp.Shuttle = mainGridUid;
+            if (roundStart && party.AnnounceAsSurvivors)
+            {
+                returnDestinationComp.RetireOnReturn = true;
+                survivorReturn = returnDestinationComp;
+            }
 
             EnsureComp<DropshipDestinationComponent>(returnDestination);
             _sharedDropshipSystem.SetDestinationShip(returnDestination, mainGridUid);
@@ -794,6 +800,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
                         reusableUnsafeLeaderMarkers, spawnedLeaders, parachuteMode, useDropship, "leader",
                         !roundStart, ref lastUsedMarker))
                     _sawmill.Warning($"[ThirdPartySystem] Failed to spawn leader {protoId}");
+                else if (!roundStart && party.AllowSavedCharacters)
+                    EnsureComp<CMUCallInCharacterComponent>(spawnedLeaders[^1]);
 
                 yield return ForceDeploymentStep.Spawned;
             }
@@ -810,6 +818,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
                         reusableUnsafeGruntMarkers, spawnedGrunts, parachuteMode, useDropship, "grunt",
                         !roundStart, ref lastUsedMarker))
                     _sawmill.Warning($"[ThirdPartySystem] Failed to spawn grunt {protoId}");
+                else if (!roundStart && party.AllowSavedCharacters)
+                    EnsureComp<CMUCallInCharacterComponent>(spawnedGrunts[^1]);
 
                 yield return ForceDeploymentStep.Spawned;
             }
@@ -832,6 +842,14 @@ public sealed partial class ThirdPartySystem : EntitySystem
             }
         }
 
+        var callingSide = summoningFaction?.ToLowerInvariant();
+        if (party.CallerCommunications is { } channels && callingSide is "govfor" or "opfor")
+        {
+            var communications = _entityManager.System<CMUThirdPartyCallerSystem>();
+            foreach (var member in spawnedLeaders.Concat(spawnedGrunts))
+                communications.IssueCommunications(member, callingSide, channels);
+        }
+
         if (party.SpeaksColonyLanguage)
         {
             var languages = _entityManager.System<CMUCharacterLanguageSystem>();
@@ -851,6 +869,17 @@ public sealed partial class ThirdPartySystem : EntitySystem
             var callerSystem = _entityManager.System<CMUThirdPartyCallerSystem>();
             foreach (var mob in spawnedLeaders.Concat(spawnedGrunts))
                 callerSystem.ApplyCaller(mob, calledBy);
+        }
+
+        // Pocket money for people. Animals and vehicles on a roster have nowhere to carry it.
+        if (party.StartingCash is { } startingCash)
+        {
+            var presets = _entityManager.System<EntityPresetSystem>();
+            foreach (var mob in spawnedLeaders.Concat(spawnedGrunts))
+            {
+                if (HasComp<HumanoidProfileComponent>(mob))
+                    presets.ApplyPreset(mob, startingCash);
+            }
         }
 
         // Spawn ents
@@ -919,7 +948,10 @@ public sealed partial class ThirdPartySystem : EntitySystem
         if (roundStart && party.AnnounceAsSurvivors) // CMU14
         {
             foreach (EntityUid survivor in spawnedLeaders.Concat(spawnedGrunts))
+            {
                 _survivorSupplement.ApplyToSurvivor(survivor);
+                survivorReturn?.SurvivorRoles.Add(survivor);
+            }
         }
 
         if (roundStart && assignedJobs != null)
@@ -942,16 +974,17 @@ public sealed partial class ThirdPartySystem : EntitySystem
         if (!string.IsNullOrWhiteSpace(party.AnnounceArrival) && party.AnnounceArrivalTitle is { } arrivalTitle)
         {
             var arrival = LocalizeAnnouncement(party.AnnounceArrival);
-            var wrapped = Loc.GetString("cmu-third-party-titled-arrival",
-                ("title", FormattedMessage.EscapeText(Loc.GetString(arrivalTitle))),
-                ("message", FormattedMessage.EscapeText(arrival)));
-            _chatManager.ChatMessageToAll(ChatChannel.Radio, arrival, wrapped, default, false, true, Color.DarkOrange);
+            _apollo.SendChat(ColonyAnnouncements.Recipients(), arrival,
+                heard => Loc.GetString("cmu-third-party-titled-arrival",
+                    ("title", FormattedMessage.EscapeText(Loc.GetString(arrivalTitle))),
+                    ("message", FormattedMessage.EscapeText(heard))),
+                "colony", color: Color.DarkOrange, scramble: false);
             _sawmill.Info($"[ThirdPartySystem] Announced arrival for third party ({party.ID}): {party.AnnounceArrival}");
         }
         else if (!string.IsNullOrWhiteSpace(party.AnnounceArrival))
         {
-            _chat.DispatchGlobalAnnouncement(LocalizeAnnouncement(party.AnnounceArrival), string.Empty, false,
-                colorOverride: Color.DarkOrange);
+            _apollo.AnnounceColony(LocalizeAnnouncement(party.AnnounceArrival), string.Empty, null,
+                color: Color.DarkOrange, scramble: false);
             _sawmill.Info($"[ThirdPartySystem] Announced arrival for third party ({party.ID}): {party.AnnounceArrival}");
         }
 
