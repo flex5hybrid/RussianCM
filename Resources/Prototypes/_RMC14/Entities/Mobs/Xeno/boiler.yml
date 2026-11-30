@@ -11,6 +11,12 @@
   name: Boiler
   description: A huge, grotesque xenonid covered in glowing, oozing acid slime.
   components:
+  - type: FighterBoilerAirDefense  # RUMC edit 800 -> 500
+    actionId: CMUActionBoilerWatchAirspace
+    plasmaCost: 200
+    acquisitionTime: 2
+    cooldown: 15
+    gunshipDamage: 500
   - type: TTS
     voice: UNDERLORD_DOTA_2
     faction: Xeno
@@ -248,7 +254,7 @@
     - ActionXenoDevolve
   - type: XenoStrain
     name: rmc-xeno-trapper-name
-    baseCaste: CMXenoBoiler # CMU14: allow returning to the unstrained caste.
+    baseCaste: RMCXenoBoiler # CMU14: allow returning to the unstrained caste. CMXenoBoiler is abstract, so the destrain choice never showed.
     description: rmc-xeno-trapper-description
     popup: rmc-xeno-trapper-popup
   - type: CMArmor
@@ -283,3 +289,4 @@
   - type: XenoAdrenalineSurge
   - type: RMCActionOrder
     id: RMCXenoBoilerSapper
+

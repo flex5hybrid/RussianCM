@@ -21,7 +21,7 @@
         crate: RMCCratePlasteelSheets
       - cost: 650
         crate: RMCCrateGlassSheets
-      - cost: 100
+      - cost: 350 # RuMC edit
         crate: RMCCrateWoodenPlanks
     - name: Engineering
       entries:
@@ -133,6 +133,10 @@
         crate: RMCCrateExplosiveClaymoreMine
       - cost: 1500
         crate: RMCCrateM6HBruteRockets
+      - cost: 1200
+        crate: CMUCrateGrenadesTearGas
+      - cost: 1300
+        crate: CMUCrateGrenadesTearGasAirburst
     - name: Food
       entries:
       - cost: 100

@@ -73,15 +73,15 @@
       entries:
       - cost: 350
         crate: RMCCrateResearchPhoron
-      - cost: 350
+      - cost: 450 # RuMC edit
         crate: RMCCrateResearchPlastic
       - cost: 900
         crate: RMCCrateEmptySandbags
-      - cost: 1200
+      - cost: 700 # RuMC edit
         crate: RMCCrateMetalSheets
       - cost: 1400
         crate: RMCCratePlasteelSheets
-      - cost: 350
+      - cost: 450 # RuMC edit
         crate: RMCCrateGlassSheets
       - cost: 350
         crate: RMCCrateWoodenPlanks
@@ -175,6 +175,10 @@
         crate: CMUCrateLabGlassware
       - cost: 350
         crate: CMUCrateBiosuitMedical
+      - cost: 850
+        crate: CMUCrateHyposprayStation
+        maxStock: 2
+        stockReplenishDelay: 7200
     - name: Supplies
       entries:
       - cost: 350
