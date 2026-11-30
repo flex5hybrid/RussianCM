@@ -22,6 +22,7 @@ using Content.Shared._RMC14.Construction;
 using Content.Shared._RMC14.CrashLand;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.EntityPreset;
 using Content.Shared._RMC14.Map;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -868,6 +869,17 @@ public sealed partial class ThirdPartySystem : EntitySystem
             var callerSystem = _entityManager.System<CMUThirdPartyCallerSystem>();
             foreach (var mob in spawnedLeaders.Concat(spawnedGrunts))
                 callerSystem.ApplyCaller(mob, calledBy);
+        }
+
+        // Pocket money for people. Animals and vehicles on a roster have nowhere to carry it.
+        if (party.StartingCash is { } startingCash)
+        {
+            var presets = _entityManager.System<EntityPresetSystem>();
+            foreach (var mob in spawnedLeaders.Concat(spawnedGrunts))
+            {
+                if (HasComp<HumanoidProfileComponent>(mob))
+                    presets.ApplyPreset(mob, startingCash);
+            }
         }
 
         // Spawn ents

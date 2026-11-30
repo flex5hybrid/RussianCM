@@ -1,4 +1,5 @@
 using Content.Shared.CMU14.Allegiance;
+using Content.Shared._RMC14.EntityPreset;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 using Robust.Shared.Utility;
@@ -115,6 +116,13 @@ public sealed partial class ThirdPartyPrototype : IPrototype, IInheritingPrototy
 
     [DataField("partyspawn", required: true)]
     public ProtoId<PartySpawnPrototype> PartySpawn { get; private set; }
+
+    /// <summary>
+    ///     Pocket money rolled for each member when the body spawns: one bill from this preset, placed in a
+    ///     pocket or the back storage. Null for parties whose role presets already carry bills or who arrive with nothing.
+    /// </summary>
+    [DataField]
+    public EntProtoId<EntityPresetComponent>? StartingCash { get; private set; } = "CMUStartingCashPreset";
 
     [DataField("announcearrival")]
     public string? AnnounceArrival { get; private set; } = "A responding force has made their entrance into the conflict.";
