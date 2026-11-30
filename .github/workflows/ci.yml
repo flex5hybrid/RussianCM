@@ -480,14 +480,9 @@ jobs:
     runs-on: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 'cmu-gameplay-14' || 'ubuntu-latest' }}
     # CMU14: allow eight minutes of setup and four for cleanup outside the 30-minute test cap.
     timeout-minutes: 42
-    # CMU14: let any available runner take a shard instead of waiting for an assigned slot.
-    # concurrency:
-    #   group: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && format('ci-gameplay-{0}-{1}', github.run_id, matrix.lane.name) || format('ci-gameplay-slot-{0}', matrix.lane.slot) }}
-    #   queue: max
     strategy:
       fail-fast: false
-      # CMU14: cap each run while GitHub assigns runners across runs.
-      # max-parallel: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 12 || 256 }}
+      # CMU14: gameplay can use up to 15 of the 20 standard slots per run.
       max-parallel: 15
       matrix: ${{ fromJSON(needs.source-guards.outputs.matrix) }}
     steps:

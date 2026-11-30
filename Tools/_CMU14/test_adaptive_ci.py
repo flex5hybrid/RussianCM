@@ -13,9 +13,9 @@ from textwrap import dedent
 import unittest
 from unittest.mock import patch
 from ci_selection import may_select, complement
-from ci_slot_replay import Run, Timing, replay
+from ci_slot_replay import DEDICATED_POOL_SLOTS, Run, Timing, replay  # CMU14
 
-from adaptive_ci import (ACCOUNT_SLOTS, FREE_SLOTS, LANE_BUDGET, LANE_LIMIT, MAX_LANES, POOL_RUN_LIMIT, assign_slots,
+from adaptive_ci import (ACCOUNT_SLOTS, LANE_BUDGET, LANE_LIMIT, POOL_RUN_LIMIT,  # CMU14
                          baseline_changes, collect, dependency_priority, plan_run,
                          execute, execute_group, group_seconds, history_inputs, priority_fixtures, save_json,
                          split_heavy)
@@ -268,7 +268,7 @@ class AdaptiveCiTests(unittest.TestCase):
 
     def test_matrix_lists_every_shard_independent_of_runner_capacity(self):
         shards = [dict(name=f"shard{index}", filter="FullyQualifiedName~Feature.")
-                  for index in range(MAX_LANES + 1)]
+                  for index in range(POOL_RUN_LIMIT + 1)]  # CMU14
         with tempfile.TemporaryDirectory() as directory, \
                 patch.dict(os.environ, {"CMU_CI_STATE": directory, "CI_GAMEPLAY_RUNNER": ""}), \
                 patch("adaptive_ci.history_inputs", return_value={}), \
@@ -276,37 +276,33 @@ class AdaptiveCiTests(unittest.TestCase):
             result = plan_run(None, shards)
             plan = json.loads((Path(directory) / "plan.json").read_text())
         lanes = result["matrix"]["lane"]
-        self.assertEqual(len({lane["name"] for lane in lanes}), MAX_LANES + 1)
+        self.assertEqual(len({lane["name"] for lane in lanes}), POOL_RUN_LIMIT + 1)  # CMU14
         self.assertEqual(plan["gameplay_admission"], "standard")
         self.assertEqual([lane["name"] for lane in lanes], [shard["name"] for shard in plan["shards"]])
         self.assertTrue(all("slot" not in lane for lane in lanes))
         self.assertEqual([lane["index"] for lane in lanes], list(range(1, len(lanes) + 1)))
         self.assertEqual({lane["total"] for lane in lanes}, {len(lanes)})
 
-    def test_balancing_does_not_put_a_low_priority_long_shard_behind_another_long_shard(self):
-        shards = [dict(name=f"shard{index}", rank=1, seconds=100 if index else 1000)
-                  for index in range(MAX_LANES)]
-        shards.append(dict(name="lowest_priority", rank=2, seconds=1000))
-        slots = assign_slots(shards, rotation=0)
-        self.assertNotEqual(slots["shard0"], slots["lowest_priority"])
-        self.assertEqual(sum(slot == slots["lowest_priority"] for slot in slots.values()), 1)
+    # CMU14 method
+    def test_replay_standard_pool_runs_fifteen_shards_and_shares_remaining_slots(self):
+        first = Run("first", [{"name": str(slot)} for slot in range(15)],
+                    {str(slot): {"seconds": 100} for slot in range(15)}, Timing(), admission="standard")
+        second = Run("second", [{"name": str(slot)} for slot in range(6)],
+                     {str(slot): {"seconds": 10} for slot in range(6)}, Timing(created=10), admission="standard")
+        self.assertEqual(replay([first, second], "recorded"), [(None, 100), (None, 20)])
 
     def test_replay_pool_queues_a_second_run_when_the_pool_is_full(self):  # CMU14
-        first = Run("first", [{"name": str(slot), "slot": slot} for slot in range(MAX_LANES)],
-                    {str(slot): {"seconds": 100} for slot in range(MAX_LANES)}, Timing())
-        second = Run("second", [{"name": "a", "slot": 0}, {"name": "b", "slot": 1}],
-                     {"a": {"seconds": 10}, "b": {"seconds": 10}}, Timing(created=10))
+        first = Run("first", [{"name": str(slot)} for slot in range(DEDICATED_POOL_SLOTS)],
+                    {str(slot): {"seconds": 100} for slot in range(DEDICATED_POOL_SLOTS)}, Timing(), admission="pool")
+        second = Run("second", [{"name": "a"}, {"name": "b"}],
+                     {"a": {"seconds": 10}, "b": {"seconds": 10}}, Timing(created=10), admission="pool")
         self.assertEqual(replay([first, second], "recorded"), [(None, 100), (None, 100)])
-        # CMU14: with a 15-shard per-run cap, the first run can fill the 14-runner pool.
-        self.assertEqual(replay([first, second], "pool"), [(None, 100), (None, 100)])
 
     def test_workflow_runs_every_planned_lane_and_outlasts_its_budget(self):
         lanes = Path(".github/workflows/ci.yml").read_text(encoding="utf-8").split("  integration-tests:", 1)[1]
         lanes = lanes.split("  required-checks:", 1)[0]
         self.assertRegex(lanes, rf"(?m)^      max-parallel: {POOL_RUN_LIMIT}$")
         self.assertEqual(ACCOUNT_SLOTS - POOL_RUN_LIMIT, 5)  # CMU14: standard runner headroom for one run.
-        self.assertEqual(MAX_LANES, 14)
-        self.assertLessEqual(MAX_LANES + 1 + FREE_SLOTS, ACCOUNT_SLOTS)
         self.assertIn("vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 'cmu-gameplay-14' || 'ubuntu-latest'", lanes)
         self.assertNotRegex(lanes, r"(?m)^\s*concurrency:")
         self.assertIn("name: Tests (${{ matrix.lane.index }}/${{ matrix.lane.total }}) ${{ matrix.lane.name }}", lanes)

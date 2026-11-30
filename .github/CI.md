@@ -23,17 +23,32 @@ The `mapping_and_diagnostics` shard also covers tests outside named groups.
 
 ## Gameplay capacity
 
-<!-- CMU14: publish how gameplay jobs share standard runner capacity. -->
-Each run can execute up to 15 gameplay shards at once, leaving five of the
-20 standard slots outside that run's gameplay matrix. GitHub assigns the
-shards to available runners. Overlapping runs share those slots with builds,
-validation, and other jobs, so five slots are not reserved across runs.
+<!-- CMU14: distinguish the per-run gameplay limit from shared runner availability. -->
+`max-parallel: 15` lets one CI run execute up to 15 gameplay shards at once.
+It does not allocate runners or guarantee that the shards start together.
+The 20 standard `ubuntu-latest` slots are shared with other runs and jobs.
+If one run is using all 15 gameplay slots, five remain for other jobs. When
+that matrix is idle, other jobs can use all 20. There is no reservation.
 
 With the optional `CMU_GAMEPLAY_RUNNER=cmu-gameplay-14` setting, gameplay uses
 a separate GitHub-hosted larger runner pool with up to 14 concurrent jobs
 across runs.
 
-## Failures and retries
+## Gameplay queue time
+
+<!-- CMU14: separate runner wait from test execution when diagnosing time to green. -->
+Gameplay becomes eligible after Build and Source Guards finish. If a shard
+is queued with no runner assigned and fewer than 15 shards are running,
+the gameplay cap is not the bottleneck. The run shows which jobs are
+waiting, but not whether the shared pool is busy or GitHub is slow to
+provision runners.
+
+To diagnose PR time to green, use the CI run for the current PR revision.
+Record when Build and Source Guards both finished, when the first and last
+shards got runners, and when Required Checks passed. Read shard execution
+time separately from runner wait. Faster tests do not reduce the wait for
+an unassigned runner; queue delay on the last job to finish delays the
+required verdict.
 
 Open the failing job for logs and artifacts. Gameplay checkpoint artifacts
 preserve progress for long-running shards if the final log is unavailable.

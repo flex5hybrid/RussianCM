@@ -104,15 +104,31 @@ def duration(text):
     return sum(float(value) * units[unit] for value, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(ms|[smh])", text))
 
 
-def logged_cases(results):
-    """Cases from console result lines, for a phase killed before VSTest wrote its TRX."""
+def logged_cases(results, fixtures=None):
+    """Cases from console result lines, for a phase killed before VSTest wrote its TRX.
+
+    The console prints only the method name. The harness prints the full fixture when a
+    test borrows a pair, so a method that maps to one fixture in this run keeps its identity.
+    """
     cases = []
     for outcome, text in results:
         match = re.match(r"(.+?) \[([^\]]*)\]$", text)
         name, clock = (match.group(1), duration(match.group(2))) if match else (text, 0.0)
-        cases.append(dict(id="", fixture="", name=name, seconds=clock,
+        seen = (fixtures or {}).get(name.split("(")[0].strip(), ())
+        fixture = next(iter(seen)) if len(seen) == 1 else ""
+        cases.append(dict(id="", fixture=fixture, name=name, seconds=clock,
                           outcome="NotExecuted" if outcome == "Skipped" else outcome))
     return cases
+
+
+GETPAIR = re.compile(r"^GetPair: Called by test ([\w.]+)\.(\w+)$")
+
+
+def note_fixture(line, fixtures):
+    # One worker, serial order: every GetPair line names the test about to run.
+    match = GETPAIR.match(line)
+    if match:
+        fixtures.setdefault(match.group(2), set()).add(match.group(1))
 
 
 # After the kill, how long the runner keeps waiting on the test process tree and its log pipe.
@@ -180,6 +196,7 @@ def run_tests(args):
     detail_lines = 0
     first_failure = None
     logged = []
+    fixtures = {}
     no_match_seen = False
     hang = ""
     hang_tests = []
@@ -208,6 +225,7 @@ def run_tests(args):
                     status = 124
                 break
             tail.append(line)
+            note_fixture(line, fixtures)
             no_match_seen |= line.lstrip().startswith("No test matches the given testcase filter")
             match = re.match(r"\s+(Passed|Failed|Skipped) (.+)", line)
             if match:
@@ -249,6 +267,7 @@ def run_tests(args):
                 line = lines.get(timeout=0.1)
                 if line is not None:
                     tail.append(line)
+                    note_fixture(line, fixtures)
                     no_match_seen |= line.lstrip().startswith("No test matches the given testcase filter")
                     match = re.match(r"\s+(Passed|Failed|Skipped) (.+)", line)
                     if match:
@@ -287,7 +306,7 @@ def run_tests(args):
     except (OSError, ET.ParseError, ValueError) as error:
         if logged:
             # Each finished test was reported on the console, so the count survives the kill.
-            observation["cases"] = logged_cases(logged)
+            observation["cases"] = logged_cases(logged, fixtures)
             count = dict.fromkeys(("error", "timeout", "aborted"), 0)
             count.update(total=len(logged), executed=sum(outcome != "Skipped" for outcome, _ in logged),
                          passed=sum(outcome == "Passed" for outcome, _ in logged),

@@ -31,13 +31,8 @@ LANE_WIGGLE = 5 * 60
 LANE_LIMIT = 30 * 60
 # A split piece this short costs more in setup and runner slots than it saves.
 MIN_SPLIT_SECONDS = 10 * 60
-# Retain the old slot budget for replaying fixed-queue runs.
 ACCOUNT_SLOTS = 20
-FREE_SLOTS = 5
-LANE_CEILING = 14
-MAX_LANES = min(LANE_CEILING, ACCOUNT_SLOTS - 1 - FREE_SLOTS)
 POOL_RUN_LIMIT = 15  # CMU14: match the workflow's per-run gameplay limit.
-SLOT_OVERHEAD = 60
 
 
 def load_json(path, default=None):
@@ -508,16 +503,6 @@ def split_heavy(shards, records, current_fixtures=None, partial_records=None):
             piece["name"] = f"{name}_{index}"
         result.extend(pieces)
     return result
-
-
-def assign_slots(shards, rotation):
-    loads = [0.0] * MAX_LANES
-    slots = {}
-    for shard in sorted(shards, key=lambda shard: (-shard["seconds"], shard["rank"], shard["name"])):
-        index = min(range(MAX_LANES), key=loads.__getitem__)
-        loads[index] += shard["seconds"] + SLOT_OVERHEAD
-        slots[shard["name"]] = (rotation + index) % MAX_LANES
-    return slots
 
 
 def plan_run(paths, shards):

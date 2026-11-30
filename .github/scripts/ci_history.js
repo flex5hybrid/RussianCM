@@ -30,6 +30,9 @@ module.exports = async ({ github, context, core }) => {
     });
     for (const run of recent.data.workflow_runs) {
       if (run.id >= context.runId || run.head_repository?.full_name !== headRepository) continue;
+      // CMU14: a cancelled run stopped early, so a lane it never started leaves no record and the
+      // run behind it holds the only evidence. Every lane it did finish also ran in that run.
+      if (run.conclusion === 'cancelled') continue;
       if (provenance.latest && (provenance.baseline || run.conclusion !== 'success')) continue;
       const found = await artifact(run);
       if (!found) continue;

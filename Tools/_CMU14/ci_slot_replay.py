@@ -10,8 +10,10 @@ import re
 import subprocess
 from pathlib import Path
 
-from adaptive_ci import ACCOUNT_SLOTS, MAX_LANES, POOL_RUN_LIMIT, assign_slots
+from adaptive_ci import ACCOUNT_SLOTS, POOL_RUN_LIMIT  # CMU14
 from ci_failure_timing import api, CASE, STAMP
+
+DEDICATED_POOL_SLOTS = 14  # CMU14: capacity of cmu-gameplay-14.
 
 
 @dataclass
@@ -22,7 +24,6 @@ class Timing:
     verdict: float = 0
     setup: float = 0
     cleanup: float = 0
-    rotation: int = 0
 
 
 @dataclass
@@ -31,27 +32,18 @@ class Run:
     shards: list
     records: dict
     timing: Timing
-    admission: str = "slots"
+    admission: str = "standard"  # CMU14
 
 
-def replay(runs, mode, pool_size=MAX_LANES):
-    slot_end = [0.0] * MAX_LANES
+def replay(runs, mode, pool_size=DEDICATED_POOL_SLOTS):  # CMU14
     pools = {"pool": [], "standard": []}
     run_end = [[0.0] * POOL_RUN_LIMIT for _ in runs]
     failure = [None] * len(runs)
     finish = [0.0] * len(runs)
-    fixed = []
     for i, run in enumerate(runs):
-        t = run.timing
-        ready = t.created + t.ready
+        ready = run.timing.created + run.timing.ready
         admission = run.admission if mode == "recorded" else mode
-        if admission in pools:
-            pools[admission].append((ready, i, 0))
-            continue
-        balanced = assign_slots(run.shards, t.rotation) if mode == "balanced" else {}
-        for j, shard in enumerate(run.shards):
-            slot = balanced.get(shard["name"], shard.get("slot", (j + t.rotation) % MAX_LANES))
-            fixed.append((ready, i, j, slot))
+        pools[admission].append((ready, i, 0))
 
     def scheduled(i, j, admitted):
         run = runs[i]
@@ -65,10 +57,8 @@ def replay(runs, mode, pool_size=MAX_LANES):
             failure[i] = at if failure[i] is None else min(at, failure[i])
         return end
 
-    for ready, i, j, slot in sorted(fixed):
-        slot_end[slot] = scheduled(i, j, max(ready, slot_end[slot]))
-
     for admission, pending in pools.items():
+        # CMU14: only the supplied gameplay jobs compete in this replay. No slots are reserved.
         pool_end = [0.0] * (ACCOUNT_SLOTS if admission == "standard" else pool_size)
         while pending:
             admitted, ready, i, j, selected = min(
@@ -143,7 +133,7 @@ def workflow_times(repo, run_id, records):
                         if job["name"].startswith("Tests ("))
     return Timing(created.timestamp(), ready, other,
                   seconds(verdict, "completed_at") - max(ready, other, last_gameplay),
-                  median(setup), median(cleanup), run["run_number"] - 1)
+                  median(setup), median(cleanup))  # CMU14
 
 
 def read_run(plan_path, history_path, repo):
@@ -155,8 +145,11 @@ def read_run(plan_path, history_path, repo):
     if not shards or any(s["name"] not in records or records[s["name"]].get("reused")
                          or records[s["name"]].get("seconds", 0) <= 0 for s in shards):
         raise ValueError(f"Run {plan['run_id']} lacks execution times for some planned gameplay groups")
+    admission = plan.get("gameplay_admission")  # CMU14
+    if admission not in ("standard", "pool"):
+        raise ValueError(f"Run {plan['run_id']} has no shared-runner admission mode")
     timing = workflow_times(repo, plan["run_id"], records) if repo else Timing()
-    return Run(plan["run_id"], shards, records, timing, plan.get("gameplay_admission", "slots"))
+    return Run(plan["run_id"], shards, records, timing, admission)
 
 
 def main():
@@ -175,11 +168,12 @@ def main():
         parser.error(str(error))
     if len({r.id for r in runs}) != len(runs):
         parser.error("each run can enter the replay once")
-    models = [("recorded admission", "recorded", MAX_LANES), ("balanced slots", "balanced", MAX_LANES)]
-    models.extend((f"shared pool with {lanes} lanes and {POOL_RUN_LIMIT} per run", "pool", lanes)
-                  for lanes in (12, 13, MAX_LANES))
-    for label, mode, pool_size in models:
-        for run, (first, end) in zip(runs, replay(runs, mode, pool_size)):
+    # CMU14: replay either current runner pool.
+    models = [("recorded admission mode at current limits", "recorded"),
+              (f"standard pool: {ACCOUNT_SLOTS} slots, {POOL_RUN_LIMIT} per run", "standard"),
+              (f"dedicated pool: {DEDICATED_POOL_SLOTS} slots, {POOL_RUN_LIMIT} per run", "pool")]
+    for label, mode in models:
+        for run, (first, end) in zip(runs, replay(runs, mode)):
             t = run.timing
             missing = any(run.records[s["name"]].get("counters", {}).get("failed")
                           and run.records[s["name"]].get("first_failure_seconds") is None for s in run.shards)
