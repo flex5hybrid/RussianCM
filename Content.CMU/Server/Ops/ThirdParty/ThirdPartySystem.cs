@@ -22,6 +22,7 @@ using Content.Shared._RMC14.Construction;
 using Content.Shared._RMC14.CrashLand;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.EntityPreset;
 using Content.Shared._RMC14.Map;
 using Content.Shared.Access;
 using Content.Shared.Access.Components;
@@ -348,6 +349,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
         }
 
         // Maintain compatibility with existing code that uses these locals.
+        ThirdPartyDropshipReturnDestinationComponent? survivorReturn = null;
         bool useDropship = entryMethod.Equals("shuttle", StringComparison.OrdinalIgnoreCase);
 
         if (useDropship)
@@ -393,6 +395,11 @@ public sealed partial class ThirdPartySystem : EntitySystem
             preparation.Result!.Entities.Add(returnDestination);
             var returnDestinationComp = EnsureComp<ThirdPartyDropshipReturnDestinationComponent>(returnDestination);
             returnDestinationComp.Shuttle = mainGridUid;
+            if (roundStart && party.AnnounceAsSurvivors)
+            {
+                returnDestinationComp.RetireOnReturn = true;
+                survivorReturn = returnDestinationComp;
+            }
 
             EnsureComp<DropshipDestinationComponent>(returnDestination);
             _sharedDropshipSystem.SetDestinationShip(returnDestination, mainGridUid);
@@ -788,6 +795,14 @@ public sealed partial class ThirdPartySystem : EntitySystem
             }
         }
 
+        var callingSide = summoningFaction?.ToLowerInvariant();
+        if (party.CallerCommunications is { } channels && callingSide is "govfor" or "opfor")
+        {
+            var communications = _entityManager.System<CMUThirdPartyCallerSystem>();
+            foreach (var member in spawnedLeaders.Concat(spawnedGrunts))
+                communications.IssueCommunications(member, callingSide, channels);
+        }
+
         if (party.SpeaksColonyLanguage)
         {
             var languages = _entityManager.System<CMUCharacterLanguageSystem>();
@@ -807,6 +822,17 @@ public sealed partial class ThirdPartySystem : EntitySystem
             var callerSystem = _entityManager.System<CMUThirdPartyCallerSystem>();
             foreach (var mob in spawnedLeaders.Concat(spawnedGrunts))
                 callerSystem.ApplyCaller(mob, calledBy);
+        }
+
+        // Pocket money for people. Animals and vehicles on a roster have nowhere to carry it.
+        if (party.StartingCash is { } startingCash)
+        {
+            var presets = _entityManager.System<EntityPresetSystem>();
+            foreach (var mob in spawnedLeaders.Concat(spawnedGrunts))
+            {
+                if (HasComp<HumanoidProfileComponent>(mob))
+                    presets.ApplyPreset(mob, startingCash);
+            }
         }
 
         // Spawn ents
@@ -875,7 +901,10 @@ public sealed partial class ThirdPartySystem : EntitySystem
         if (roundStart && party.AnnounceAsSurvivors) // CMU14
         {
             foreach (EntityUid survivor in spawnedLeaders.Concat(spawnedGrunts))
+            {
                 _survivorSupplement.ApplyToSurvivor(survivor);
+                survivorReturn?.SurvivorRoles.Add(survivor);
+            }
         }
 
         if (roundStart && assignedJobs != null)

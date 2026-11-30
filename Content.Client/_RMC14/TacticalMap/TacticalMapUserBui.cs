@@ -59,6 +59,8 @@ public sealed partial class TacticalMapUserBui(EntityUid owner, Enum uiKey) : CM
             EntMan.TryGetComponent(user.Map.Value, out AreaGridComponent? areaGrid))
         {
             Window.Wrapper.UpdateTexture((user.Map.Value, areaGrid));
+            if (IsPersonalGhostMap) // CMU14: show the observer only on their own map.
+                Window.Wrapper.Map.GhostLocator = (Owner, user.Map.Value);
         }
 
         try
