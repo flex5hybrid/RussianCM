@@ -432,8 +432,12 @@ public sealed class CMUSurrenderVisualsSystem : EntitySystem
                 removals.Add(layerIndex);
             else if (entry.Layer.Shader == entry.PoseShader)
             {
-                if (entry.OriginalShader == null && entry.OriginalPrototype is { } prototype)
+                if ((entry.OriginalShader == null || entry.OriginalShader.Disposed) && entry.OriginalPrototype is { } prototype) // RuMC edit: skip disposed shader
                     sprite.LayerSetShader(layerIndex, prototype.Id);
+                // RuMC edit start
+                else if (entry.OriginalShader?.Disposed == true)
+                    sprite.LayerSetShader(layerIndex, (ShaderInstance?) null);
+                // RuMC edit end
                 else
                     sprite.LayerSetShader(layerIndex, entry.OriginalShader, entry.OriginalPrototype?.Id);
             }
