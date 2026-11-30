@@ -7,6 +7,7 @@ using Content.Shared.CMU14.Medical.Anatomy.Organs.Stomach;
 using Content.Shared.CMU14.Medical.Core;
 using Content.Shared.GameTicking;
 using Robust.Client.GameStates;
+using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
@@ -34,7 +35,10 @@ public sealed class OrganClientStateResetTest
         await server.WaitPost(() =>
         {
             var human = server.EntMan.SpawnEntity("CMMobHuman", map.GridCoords);
-            server.PlayerMan.SetAttachedEntity(pair.Player!, human);
+            var session = pair.Player!;
+            // Keep the body in PVS without sending a controlled entity the reset would delete.
+            server.PlayerMan.SetAttachedEntity(session, null);
+            server.EntMan.System<ViewSubscriberSystem>().AddViewSubscriber(human, session);
             humanNet = server.EntMan.GetNetEntity(human);
         });
         await pair.RunUntilSynced();

@@ -8,7 +8,7 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
-      state: medic
+      state: engi
     background:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_ua

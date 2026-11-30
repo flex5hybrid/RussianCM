@@ -343,6 +343,10 @@ internal sealed partial class ChatManager : IChatManager
             wrappedMessage = Loc.GetString("chat-manager-send-ooc-patron-wrap-message", ("patronColor", $"{color}"),("playerName", player.Name), ("message", FormattedMessage.EscapeText(message)));
         }
 
+        // CMU14: mark verified Twitch subscribers in OOC.
+        if (_entityManager.System<Content.Server.CMU14.Cmtv.CmtvSystem>().IsSubscriber(player.UserId))
+            wrappedMessage = Loc.GetString("cmu-cmtv-subscriber", ("message", wrappedMessage));
+
         //TODO: player.Name color, this will need to change the structure of the MsgChatMessage
         ChatMessageToAll(ChatChannel.OOC, message, wrappedMessage, EntityUid.Invalid, hideChat: false, recordReplay: true, colorOverride: colorOverride, author: player.UserId);
         _discordLink.SendMessage(message, player.Name, ChatChannel.OOC);

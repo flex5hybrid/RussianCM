@@ -1331,6 +1331,7 @@
     soundGunshot:
       collection: RMCFlamerFL3Shoot
   - type: RMCFlamerAmmoProvider
+    streamRange: 0
     dryFireSound:
       path: /Audio/_RMC14/Weapons/Guns/Flamer/wy_flamer_dryfire.ogg
   - type: ItemSlots

@@ -90,6 +90,7 @@ public sealed partial class VisualBodySystem
             ApplyYautjaSkinShader(body.Owner, index, appearance.SkinColor, layer.Color,
                 organ.Comp2.Layer.Equals(HumanoidVisualLayers.Eyes),
                 organ.Comp2.Data.RsiPath);
+            ApplyNeomorphPallor(body.Owner, (organ.Owner, organ.Comp2), index, appearance.SkinColor); // CMU14
 
             _sprite.LayerSetVisible(body.Owner, index, visible);
         }

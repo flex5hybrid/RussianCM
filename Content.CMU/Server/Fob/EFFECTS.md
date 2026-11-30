@@ -8,11 +8,11 @@ All added feedback is gated by the round-latched, default-on FOB reserve flag. D
 | HVT-7T relay | Original coil sparks, a service panel sliding open during work, assignment/work indicator, completion sparks and confirmation tone. |
 | UE-09 terminal | Folded/off/on sprites, screen status, an opening service panel, power tones and repair feedback. |
 | UH-02 platform | Outriggers extend during deployment with hydraulics; indicator follows its installed gun. |
-| UH-46 sentry | Tracks and fires through 360 degrees. Uses the tank turret's directional-frame helper and continuous counter-rotation while the foundation stays still. Startup cycles the barrels separately; actual shots alternate barrel recoil with a 75 ms flash. Reload withdraws the barrels into a service position. |
-| UH-99 launcher | Sensor-directed launches cover any direction. The vertical tubes recoil downward into the housing, with ignition at the top and exhaust below. The real rocket draws above machinery and homes at twelve tiles per second, keeping normal terrain collision and explosion damage. Lost guidance commits it to the last tracked position. The browser preview shows the missile leaving upward from the tube mouth; it does not simulate the game guidance rules. Reload tilts the tubes into their service position. |
+| UH-46 sentry | Tracks and fires through 360 degrees. Uses the tank turret's directional-frame helper and continuous counter-rotation while the foundation stays still. Startup cycles the barrels separately; actual shots alternate barrel recoil, a 75 ms muzzle flash and a fading glow on the fired barrel. Reload withdraws the barrels into a service position. |
+| UH-99 launcher | Sensor-directed launches cover any direction. The tube rises through the targeting warning and recoils downward into the housing, with ignition at the top and exhaust below. The real rocket draws above machinery and homes at twelve tiles per second, keeping normal terrain collision and explosion damage. Lost guidance commits it to the last tracked position. The browser preview shows the missile leaving upward from the tube mouth; it does not simulate the game guidance rules. Reload tilts the tubes into their service position. |
 | UE-92 illuminator | Telescoping mast and separate lamp head during deployment, reserve-controlled illumination, beacon and switch sounds. |
 | UE-04 sensor | The powered head scans above a fixed tripod. It stops when power is lost. |
-| UE-02 fences | Original connected electric animations with quiet intervals, contact-shock arcs, sparks and electrical crack. |
+| UE-02 fences | Original connected electric animations with quiet intervals, a blue-white double pulse along the connected mesh on discharge, sparks and an electrical crack. |
 | UE-11 generator | No shaking. Charging indicator and short-range rumble; confirmation tone and depleted sprite after consumption. Cancellation stops the rumble. |
 | Supply crates and ammunition | Lid folds up over a dark interior and remains open until closed; inherited storage sounds. Successful reloads retain their seating sound without creating extra ammunition. |
 
@@ -30,7 +30,7 @@ Other guns retain their existing effects. Status lights replace the previous ful
 
 Both installed guns have a 15-by-7-pixel status panel on the front of the foundation. It stays upright
 while the turret traverses and uses unshaded layers so map lighting cannot hide it. Three solid green
-segments mean active; a red dash means off. Startup chases amber segments, acquisition pulses all three,
+segments mean active; a red dash means off. Startup chases amber segments, acquisition fills them in sequence,
 and reload shows amber pause bars. An empty gun shows a red hollow box and a broken gun a red X.
 Shape and motion distinguish the states as well as colour. Folded guns hide the panel. The panel reads
 the existing server-published state and does not change when the gun is allowed to fire.

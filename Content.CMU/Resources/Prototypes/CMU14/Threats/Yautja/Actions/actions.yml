@@ -9,6 +9,15 @@
 
 - type: entity
   parent: CMUYautjaActionBase
+  id: CMUYautjaVoiceActionBase
+  abstract: true
+  components:
+  - type: Action
+    checkCanInteract: false
+    checkConsciousness: false
+
+- type: entity
+  parent: CMUYautjaActionBase
   id: CMUActionYautjaOpenTacticalMap
   name: Open Hunting Map
   description: Track fellow hunters and prey recently caught in a hunting trap.
@@ -458,10 +467,9 @@
   name: Toggle Chain Gauntlet
   description: Toggle your chain gauntlet.
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoiceClick
   components:
-  - type: Action
   - type: Sprite
     layers:
     - sprite: CMU14/Yautja/actions.rsi
@@ -470,10 +478,9 @@
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaVoiceClickActionEvent
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoiceRoar
   components:
-  - type: Action
   - type: Sprite
     layers:
     - sprite: CMU14/Yautja/actions.rsi
@@ -482,10 +489,9 @@
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaVoiceRoarActionEvent
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoiceLaugh
   components:
-  - type: Action
   - type: Sprite
     layers:
     - sprite: CMU14/Yautja/actions.rsi
@@ -494,10 +500,9 @@
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaVoiceLaughActionEvent
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoiceGrowl
   components:
-  - type: Action
   - type: Sprite
     layers:
     - sprite: CMU14/Yautja/actions.rsi
@@ -506,10 +511,9 @@
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaVoiceGrowlActionEvent
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoicePain
   components:
-  - type: Action
   - type: Sprite
     layers:
     - sprite: CMU14/Yautja/actions.rsi
@@ -518,10 +522,9 @@
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaVoicePainActionEvent
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoiceDistract
   components:
-  - type: Action
   - type: Sprite
     layers:
     - texture: Interface/Emotes/click.png
@@ -529,10 +532,9 @@
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaVoiceDistractActionEvent
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoiceDeathCry
   components:
-  - type: Action
   - type: Sprite
     layers:
     - sprite: CMU14/Yautja/actions.rsi
@@ -541,10 +543,9 @@
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaVoiceDeathCryActionEvent
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaVoiceDeathLaugh
   components:
-  - type: Action
   - type: Sprite
     layers:
     - sprite: CMU14/Yautja/actions.rsi
@@ -756,12 +757,11 @@
       state: bracer_framed
       map: [enum.ActionVisuals.Icon]
 - type: entity
-  parent: CMUYautjaActionBase
+  parent: CMUYautjaVoiceActionBase
   id: CMUActionYautjaAudioPanel
   name: Audio Panel
   description: Open the Yautja audio panel.
   components:
-  - type: Action
   - type: InstantAction
     event: !type:Content.Shared.CMU14.Yautja.YautjaAudioPanelActionEvent
   - type: YautjaPowerAction

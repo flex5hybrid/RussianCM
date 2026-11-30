@@ -231,6 +231,35 @@ public sealed partial class CMUFobDefenseTest : InteractionTest
     }
 
     [Test]
+    public async Task HeavyGunLeadsACrossingTargetAndConsumesOneRound()
+    {
+        await SetupGuns(ammo: 1);
+        await Server.WaitAssertion(() =>
+        {
+            SetAmmo(Magazine(SEntMan.GetComponent<CMUFobGunMountComponent>(_secondMount).Gun!.Value), 0);
+            // Slow the projectile so aiming at the mob's current center would cleanly miss.
+            SEntMan.GetComponent<GunComponent>(_gun).ProjectileSpeedModified = 12;
+            SEntMan.EnsureComponent<TileFrictionModifierComponent>(_victim).Modifier = 0;
+            Transform.SetCoordinates(_victim, _gunCoords.Offset(new Vector2(5, -3)));
+            Server.System<SharedPhysicsSystem>().SetLinearVelocity(_victim, new Vector2(0, 2));
+            Assert.That(Reserve.TryActivate(_network), Is.True);
+        });
+        await RunSeconds(0.9f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Defense.GetGunStatus(_network)[0].Condition, Is.EqualTo(CMUFobGunCondition.Acquiring));
+            Assert.That(Ammo, Is.EqualTo(1));
+        });
+        await RunSeconds(1.3f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Ammo, Is.Zero);
+            Assert.That(Damage.GetTotalDamage(_victim), Is.GreaterThan(FixedPoint2.Zero));
+            Assert.That(SEntMan.GetComponent<CMUFobPresentationComponent>(_gun).ShotSequence, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
     public async Task GeometryConcealmentAndIffLossRequireFreshAcquisition()
     {
         await SetupGuns(ammo: 50);
@@ -311,22 +340,34 @@ public sealed partial class CMUFobDefenseTest : InteractionTest
         await SetupGuns(ammo: 0);
         await Server.WaitAssertion(() => Assert.That(Reserve.TryActivate(_network), Is.True));
         await RunSeconds(0.8f);
-        async Task ShootThroughGun()
+        async Task ShootThroughGun(EntityUid? aim = null)
         {
             await Server.WaitPost(() =>
             {
                 var bullet = SEntMan.SpawnAtPosition("BulletRifle10x24mm", _gunCoords.Offset(new Vector2(-2, 0)));
-                Guns.ShootProjectile(bullet, Vector2.UnitX, Vector2.Zero, null, speed: 20);
+                Transform.SetCoordinates(SPlayer, _gunCoords.Offset(new Vector2(-3, 0)));
+                if (aim is { } selected)
+                    SEntMan.EnsureComponent<TargetedProjectileComponent>(bullet).Target = selected;
+                Guns.ShootProjectile(bullet, Vector2.UnitX, Vector2.Zero, null, SPlayer, speed: 20);
             });
             await RunSeconds(0.5f);
         }
-        await ShootThroughGun();
+        await ShootThroughGun(_victim);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Damage.GetTotalDamage(_gun), Is.EqualTo(FixedPoint2.Zero), "A player's passing shot must clear the gun.");
+            Assert.That(Damage.GetTotalDamage(_victim), Is.GreaterThan(FixedPoint2.Zero));
+        });
+        await ShootThroughGun(_gun);
         var victimDamage = FixedPoint2.Zero;
         await Server.WaitAssertion(() =>
         {
             Assert.That(_network.Comp.State, Is.EqualTo(CMUFobReserveState.Active));
             Assert.That(Damage.GetTotalDamage(_gun), Is.GreaterThan(FixedPoint2.Zero));
-            Hurt(_gun, 220);
+            Damage.SetAllDamage(_gun, FixedPoint2.Zero);
+            Hurt(_gun, 299);
+            Assert.That(SEntMan.HasComponent<CMUSentryBrokenComponent>(_gun), Is.False);
+            Hurt(_gun, 1);
             Assert.That(SEntMan.HasComponent<CMUSentryBrokenComponent>(_gun), Is.True);
             victimDamage = Damage.GetTotalDamage(_victim);
         });
@@ -353,7 +394,7 @@ public sealed partial class CMUFobDefenseTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(Reserve.TryActivate(_network), Is.True);
-            Hurt(_gun, 220);
+            Hurt(_gun, 300);
             afterBreak = Ammo;
             Server.System<TagSystem>().AddTag(SPlayer, "InstantDoAfters");
         });

@@ -160,7 +160,8 @@ namespace Content.Shared.Interaction
         {
             _uiQuery.TryComp(ev.Target, out var aUiComp);
 
-            if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target))
+            // CMU14: if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target))
+            if (!_actionBlockerSystem.CanInteract(ev.Actor, ev.Target) && !CanUseCriticalYautjaAudioPanel(ev))
             {
                 // We permit ghosts to open uis unless explicitly blocked
                 if (ev.Message is not OpenBoundInterfaceMessage
@@ -1432,7 +1433,9 @@ namespace Content.Shared.Interaction
             if (wearer == user)
                 return true;
 
-            if (_strippable.IsStripHidden(slotDef, user))
+            // CMU14: covered holsters follow the same equipment access rules as hidden pockets.
+            // if (_strippable.IsStripHidden(slotDef, user))
+            if (_strippable.IsStripHidden(slotDef, user, wearer, target))
                 return false;
 
             return InRangeUnobstructed(user, wearer) && _containerSystem.IsInSameOrParentContainer(user, wearer);
