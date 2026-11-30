@@ -26,6 +26,8 @@
     soundGunshot:
       collection: RMCFlamerShoot
   - type: RMCFlamerAmmoProvider
+  - type: CMUFlamerZFalloff
+    falloffPerLevel: 0.45
   - type: RMCIgniter
     enabled: true
     locked: true

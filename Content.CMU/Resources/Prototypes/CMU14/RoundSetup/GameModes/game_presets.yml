@@ -92,7 +92,7 @@
   name: cmu-gamemode-forceonforce-name
   showInVote: true
   description: cmu-gamemode-forceonforce-desc
-  minPlayers: 100
+  minPlayers: 165
   burrowedLarvaEnabled: false
   requiresOpforVote: true
   requiresGovforVote: true

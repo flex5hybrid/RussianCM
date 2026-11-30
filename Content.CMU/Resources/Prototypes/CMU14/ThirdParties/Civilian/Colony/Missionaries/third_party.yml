@@ -12,6 +12,7 @@
 
 - type: thirdParty
   id: MissionariesParty
+  startingCash: CMUStartingCashPresetWealthy
   allowSavedCharacters: true
   speaksColonyLanguage: true
   partyspawn: MissionariesPartySpawn
@@ -36,6 +37,7 @@
 
 - type: thirdParty
   id: MissionariesPartyMedium
+  startingCash: CMUStartingCashPresetWealthy
   allowSavedCharacters: true
   speaksColonyLanguage: true
   partyspawn: MissionariesPartySpawnMid

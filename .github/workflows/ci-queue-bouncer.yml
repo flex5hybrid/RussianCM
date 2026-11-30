@@ -49,9 +49,7 @@ jobs:
             ];
             let cancelled = 0;
             for (const target of targets) {
-              // CMU14: runs waiting on a concurrency queue report status "pending",
-              // not "queued"; without it supersession never sees the queue and
-              // dead-SHA runs hold fleet slots until they execute for real
+              // CMU14: include Pending runs so closed or drafted PRs cannot start queued work later.
               for (const status of ['queued', 'pending', 'in_progress']) {
                 const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                   ...context.repo,
@@ -76,8 +74,7 @@ jobs:
                     });
                     cancelled++;
                   } catch (err) {
-                    // 409: already cancelled, or the run finished between listing and
-                    // cancelling. both are success for supersession
+                    // CMU14: a 409 can mean the run finished before cancellation reached it.
                     if (err.status !== 409)
                       throw err;
                   }
