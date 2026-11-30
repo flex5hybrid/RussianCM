@@ -56,6 +56,14 @@
     sprite: CMU14/Clothing/Knights/Armor/FlutedCuirass.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Knights/Armor/FlutedCuirass.rsi
+  - type: CMArmor
+    melee: 30
+    bullet: 30
+    bio: 15
+    explosionArmor: 5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.75
+    sprintModifier: 0.75
 
 - type: entity
   parent: AU14BaseArmorVest
@@ -67,6 +75,14 @@
     sprite: CMU14/Clothing/Knights/Armor/GothicPlate.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Knights/Armor/GothicPlate.rsi
+  - type: CMArmor
+    melee: 50
+    bullet: 45
+    bio: 30
+    explosionArmor: 25
+  - type: ClothingSpeedModifier
+    walkModifier: 0.60
+    sprintModifier: 0.60
 
 - type: entity
   parent: AU14BaseArmorVest
