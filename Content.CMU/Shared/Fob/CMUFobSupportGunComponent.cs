@@ -12,7 +12,7 @@ public sealed partial class CMUFobSupportGunComponent : Component
 {
     [DataField] public float Range = 6;
     [DataField] public Angle HalfArc = Angle.FromDegrees(60);
-    [DataField] public TimeSpan AcquisitionDelay = TimeSpan.FromSeconds(1.5);
+    [DataField] public TimeSpan AcquisitionDelay = TimeSpan.FromSeconds(0.6);
     [DataField] public TimeSpan ReloadDelay = TimeSpan.FromSeconds(7);
     [DataField] public bool RequiresSensor;
     [DataField] public EntProtoId MagazinePrototype = "CMUFob30mmMagazine";

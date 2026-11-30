@@ -10,7 +10,6 @@ using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Explosion.EntitySystems;
 using Content.Shared.Ghost.Components;
-using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
@@ -48,7 +47,7 @@ public sealed class CMUVehicleWreckSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private CMUVehicleSeatSystem _seats = default!;
 
     private readonly List<Entity<CMUVehicleWreckComponent>> _detonating = new();
     private readonly List<(EntityUid Entity, Vector2 Throw, float Speed)> _thrown = new();
@@ -403,28 +402,12 @@ public sealed class CMUVehicleWreckSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    /// The seat's own exit, or the first clear spot on the other side, behind or in front, so nobody is
-    /// set down inside a wall the jeep was parked against. The front spot clears the burning engine bay.
-    /// </summary>
-    private MapCoordinates FindExit(EntityUid jeep, Vector2 exit)
+    private MapCoordinates FindExit(EntityUid jeep, Vector2 seatExit)
     {
-        var candidates = new[] { exit, new Vector2(-exit.X, exit.Y), new Vector2(0f, 1.6f), new Vector2(0f, -1.9f) };
-        foreach (var candidate in candidates)
-        {
-            var coordinates = new EntityCoordinates(jeep, candidate);
-            if (_turf.TryGetTileRef(coordinates, out var tile) &&
-                !tile.Value.Tile.IsEmpty &&
-                !_turf.IsTileBlocked(tile.Value.GridUid,
-                    tile.Value.GridIndices,
-                    CollisionGroup.Impassable,
-                    ignore: uid => uid == jeep))
-            {
-                return _transform.ToMapCoordinates(coordinates);
-            }
-        }
-
-        return _transform.ToMapCoordinates(new EntityCoordinates(jeep, exit));
+        // A wreck must eject even when every exit is blocked.
+        return _transform.ToMapCoordinates(_seats.TryFindExit(jeep, seatExit, out var exit)
+            ? exit
+            : new EntityCoordinates(jeep, seatExit));
     }
 
     private void Eject(CMUVehicleWreckComponent wreck, EntityUid rider, MapCoordinates exit, MapCoordinates center)

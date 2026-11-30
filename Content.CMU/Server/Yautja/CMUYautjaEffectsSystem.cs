@@ -31,6 +31,7 @@ public sealed partial class CMUYautjaEffectsSystem : EntitySystem
         SubscribeNetworkEvent<CMUYautjaCasterAimEvent>(OnAim);
         SubscribeLocalEvent<YautjaStoredGearComponent, GunShotEvent>(OnShot);
         SubscribeLocalEvent<YautjaCasterProjectileRefundComponent, ProjectileHitEvent>(OnPlasmaHit);
+        SubscribeLocalEvent<EntityTerminatingEvent>(OnReferentTerminating);
     }
 
     private void OnAim(CMUYautjaCasterAimEvent ev, EntitySessionEventArgs args)
@@ -85,6 +86,53 @@ public sealed partial class CMUYautjaEffectsSystem : EntitySystem
         if (TryComp<CMUYautjaPlasmaVisualComponent>(projectile, out var visual))
             effect.Comp.PlasmaMode = visual.Mode;
         Dirty(effect);
+    }
+
+    // Referents can die while their presentation outlives them. Sending the auto network state then
+    // resolves a deleted entity and logs an error, which fails CI lanes under fresh-evidence rules.
+    private void OnReferentTerminating(ref EntityTerminatingEvent args)
+    {
+        var uid = args.Entity.Owner;
+
+        // Paused owners still hold references that must be valid when they resume.
+        var effects = AllEntityQuery<CMUYautjaEffectComponent>();
+        while (effects.MoveNext(out var owner, out var effect))
+        {
+            if (effect.Target != uid && effect.Item != uid)
+                continue;
+            if (effect.Target == uid)
+                effect.Target = null;
+            if (effect.Item == uid)
+                effect.Item = null;
+            Dirty(owner, effect);
+        }
+
+        var motions = AllEntityQuery<CMUYautjaMotionComponent>();
+        while (motions.MoveNext(out var owner, out var motion))
+        {
+            if (motion.Controller != uid)
+                continue;
+            motion.Controller = null;
+            Dirty(owner, motion);
+        }
+
+        var butchers = AllEntityQuery<CMUYautjaButcherVisualComponent>();
+        while (butchers.MoveNext(out var owner, out var butcher))
+        {
+            if (butcher.Hunter != uid)
+                continue;
+            butcher.Hunter = null;
+            Dirty(owner, butcher);
+        }
+
+        var aims = AllEntityQuery<CMUYautjaCasterAimComponent>();
+        while (aims.MoveNext(out var owner, out var aim))
+        {
+            if (aim.Caster != uid)
+                continue;
+            aim.Caster = EntityUid.Invalid;
+            Dirty(owner, aim);
+        }
     }
 
     public Entity<CMUYautjaEffectComponent> Emit(CMUYautjaEffect kind, EntityCoordinates at, float seconds,

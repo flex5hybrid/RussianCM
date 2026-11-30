@@ -53,7 +53,7 @@
   - type: CMUFobSupportGun
     halfArc: 180
     requiresSensor: true
-    acquisitionDelay: 3
+    acquisitionDelay: 1.5
     reloadDelay: 12
     magazinePrototype: CMUFobRocketMagazine
     magazineTag: CMUFobRocketMagazine
