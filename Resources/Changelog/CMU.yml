@@ -20945,5 +20945,15 @@ Entries:
   - 'S: CI Failure'
   - 'C: No C#'
   - 'C: Translations'
+- author: RomiGur
+  time: '2026-11-30T10:35:54Z'
+  changes:
+  - type: Fix
+    message: Исправлен баг отрисовки при поднятых руках и включённой анимации ходьбы
+  id: 1236
+  url: https://github.com/flex5hybrid/RussianCM/pull/661
+  labels:
+  - XS
+  - 'S: CI Failure'
 Name: CMU
 Order: -1
