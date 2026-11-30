@@ -1,4 +1,4 @@
-# CMU14: validate YAML before parallel unit/gameplay execution and a shared verdict.
+# CMU14: validate content and collect one verdict per run.
 name: CI
 
 on:
@@ -15,9 +15,11 @@ permissions:
   pull-requests: read
 
 concurrency:
-  # CMU14: new master pushes and PR revisions cancel obsolete builds and tests together.
-  group: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && format('ci-pr-{0}', github.event.pull_request.number) || ((github.event_name == 'push' && github.ref == 'refs/heads/master') && format('ci-{0}', github.ref) || format('ci-{0}-{1}', github.ref, github.run_id)) }}
-  cancel-in-progress: ${{ (github.event_name == 'pull_request' && github.event.pull_request.draft != true) || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
+  # CMU14: only PR revisions supersede each other. Every master push needs its own verdict.
+  # group: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && format('ci-pr-{0}', github.event.pull_request.number) || ((github.event_name == 'push' && github.ref == 'refs/heads/master') && format('ci-{0}', github.ref) || format('ci-{0}-{1}', github.ref, github.run_id)) }}
+  # cancel-in-progress: ${{ (github.event_name == 'pull_request' && github.event.pull_request.draft != true) || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
+  group: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-{0}-{1}', github.ref, github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true }}
 
 env:
   DOTNET_VERSION: 10.0.x
@@ -116,6 +118,7 @@ jobs:
           CI_EVENT: ${{ github.event_name }}
           CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           CI_BASE_SHA: ${{ github.event.merge_group.base_sha || github.event.before }}
+          CI_GAMEPLAY_RUNNER: ${{ vars.CMU_GAMEPLAY_RUNNER }} # CMU14: record the admission mode in the plan.
         # CMU14: the change list now comes from the tested tree, not the API artifact.
         # run: python3 Tools/_CMU14/ci.py plan --event "$CI_EVENT" --changes ci-changes.json
         run: python3 Tools/_CMU14/ci.py plan --event "$CI_EVENT"
@@ -240,13 +243,14 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: build-yaml-linter
+          overwrite: true # CMU14: rebuilds replace the linter alongside the other build artifacts.
           path: bin/Content.YAMLLinter/
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
 
       - name: Upload unit test build
-        # CMU14: planning follows the build, so all test artifacts must be available.
+        # CMU14: publish artifacts independently of the parallel test plan.
         # if: needs.source-guards.outputs.unit == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -258,7 +262,7 @@ jobs:
           compression-level: 0
 
       - name: Upload integration test build
-        # CMU14: planning follows the build.
+        # CMU14: publish artifacts independently of the parallel test plan.
         # if: needs.source-guards.outputs.gameplay == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -270,7 +274,7 @@ jobs:
           compression-level: 0
 
       - name: Upload runtime build
-        # CMU14: planning follows the build.
+        # CMU14: publish artifacts independently of the parallel test plan.
         # if: needs.source-guards.outputs.unit == 'true' || needs.source-guards.outputs.gameplay == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -286,7 +290,7 @@ jobs:
       # CMU14: unit tests and gameplay lanes share this archive to avoid repeated checkouts.
       # git archive retains tracked texture directories and excludes build output.
       - name: Pack source tree
-        # CMU14: planning follows the build.
+        # CMU14: publish artifacts independently of the parallel test plan.
         # if: needs.source-guards.outputs.unit == 'true' || needs.source-guards.outputs.gameplay == 'true'
         run: |
           git archive --format=tar.gz -o source-tree.tar.gz HEAD
@@ -294,7 +298,7 @@ jobs:
           git -C RobustToolbox archive --format=tar.gz -o ../toolbox-resources.tar.gz HEAD -- Resources
 
       - name: Upload source tree
-        # CMU14: planning follows the build.
+        # CMU14: publish artifacts independently of the parallel test plan.
         # if: needs.source-guards.outputs.unit == 'true' || needs.source-guards.outputs.gameplay == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -468,67 +472,83 @@ jobs:
           python3 .github/scripts/validate_cmu_rsis.py Resources/ Content.CMU/Resources/
 
   integration-tests:
-    # CMU14: dynamic matrix, keep the job name static; GitHub appends matrix values to it
-    name: Tests
+    # CMU14: identify each shard by its position in the plan.
+    # name: Tests
+    name: Tests (${{ matrix.lane.index }}/${{ matrix.lane.total }}) ${{ matrix.lane.name }}
     needs: [source-guards, build]
     if: needs.source-guards.outputs.gameplay == 'true'
-    runs-on: ubuntu-latest
-    # CMU14: reserve six minutes for setup, the kill grace, and uploads around the gameplay execution cap.
-    timeout-minutes: 36
+    runs-on: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 'cmu-gameplay-14' || 'ubuntu-latest' }}
+    # CMU14: allow eight minutes of setup and four for cleanup outside the 30-minute test cap.
+    timeout-minutes: 42
+    # CMU14: let any available runner take a shard instead of waiting for an assigned slot.
+    # concurrency:
+    #   group: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && format('ci-gameplay-{0}-{1}', github.run_id, matrix.lane.name) || format('ci-gameplay-slot-{0}', matrix.lane.slot) }}
+    #   queue: max
     strategy:
       fail-fast: false
-      # CMU14: cap this run at MAX_LANES from adaptive_ci.py. Other runs share runner capacity.
-      max-parallel: 14
+      # CMU14: cap each run while GitHub assigns runners across runs.
+      # max-parallel: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 12 || 256 }}
+      max-parallel: 13
       matrix: ${{ fromJSON(needs.source-guards.outputs.matrix) }}
     steps:
       - name: Set gameplay deadline
-        run: echo "CI_LANE_DEADLINE=$(($(date +%s) + 33 * 60))" >> "$GITHUB_ENV" # CMU14: leave time for result uploads
+        run: echo "CI_LANE_DEADLINE=$(($(date +%s) + 38 * 60))" >> "$GITHUB_ENV" # CMU14: leave time for result uploads
 
       # CMU14: restore the exact source tree packaged by Build for every gameplay lane.
-      # CMU14: lane identity lives here; job display names cannot carry matrix context
-      # CMU14: a stalled download once sat out the whole job cap; ~50 s is normal, so cut it off at 10 min.
+      # CMU14: the retry helper uses this step name to recognize source download timeouts.
+      # CMU14: bound the source download inside the eight-minute setup budget.
       - name: Lane ${{ matrix.lane.name }}
         uses: actions/download-artifact@v8.0.2
-        timeout-minutes: 10
+        timeout-minutes: 6
         with:
           name: source-tree
           path: .
 
-      - uses: actions/download-artifact@v8.0.2
+      # CMU14: retry only confirmed pre-test setup timeouts.
+      - name: Gameplay setup - download plan
+        uses: actions/download-artifact@v8.0.2
+        timeout-minutes: 2
         with:
           name: ci-plan
           path: .ci
 
-      - name: Restore source tree
+      - name: Gameplay setup - restore source
+        timeout-minutes: 3
         run: |
           tar -xzf source-tree.tar.gz
           tar -xzf toolbox-resources.tar.gz -C RobustToolbox
           rm source-tree.tar.gz toolbox-resources.tar.gz
 
-      - uses: actions/download-artifact@v8.0.2
+      - name: Gameplay setup - download test build
+        uses: actions/download-artifact@v8.0.2
+        timeout-minutes: 4
         with:
           name: build-integration-tests
           path: bin/Content.IntegrationTests/
 
-      - uses: actions/download-artifact@v8.0.2
+      - name: Gameplay setup - download runtime
+        uses: actions/download-artifact@v8.0.2
+        timeout-minutes: 4
         with:
           name: build-runtime
           path: bin/
 
-      - uses: actions/setup-dotnet@v6.1.0
+      - name: Gameplay setup - install .NET
+        uses: actions/setup-dotnet@v6.1.0
+        timeout-minutes: 3
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Prepare runtime content
+      - name: Gameplay setup - prepare runtime content
+        timeout-minutes: 2
         run: |
           mkdir -p bin/Resources bin/RobustToolbox/Resources
           cp -r Resources/* bin/Resources/
           cp -r RobustToolbox/Resources/* bin/RobustToolbox/Resources/
 
-      # CMU14: the runner has 16 GB and no real headroom, a memory spike used to kill it outright
-      # ("received a shutdown signal"). with swap the spike just runs slower. goes on the /mnt scratch
-      # disk when the image has one, the root disk is small
-      - name: Add swap
+      # CMU14: absorb gameplay memory spikes on the scratch disk when available.
+      - name: Gameplay setup - add swap
+        timeout-minutes: 2
         shell: bash
         run: |
           echo "--- before ---"; swapon --show; free -h; df -h / /mnt 2>/dev/null || true
@@ -556,6 +576,9 @@ jobs:
         run: python3 Tools/_CMU14/watch_yaml.py --check
 
       - name: Run gameplay groups
+        # CMU14: publish live checkpoints alongside gameplay before a hard job timeout can cut uploads.
+        id: gameplay
+        background: true
         env:
           # CMU14: preserve the prototype-loader workaround and heap limit.
           DOTNET_PROCESSOR_COUNT: "1"
@@ -565,7 +588,10 @@ jobs:
           CI_LANE: ${{ matrix.lane.name }}
           CI_YAML_TOKEN: ${{ github.token }} # CMU14: excluded from the test process environment.
         run: |
-          env -u CI_YAML_TOKEN python3 Tools/_CMU14/adaptive_ci.py execute --lane "$CI_LANE" &
+          trap 'touch .ci/gameplay-finished' EXIT
+          date +%s > .ci/gameplay-started
+          env -u CI_YAML_TOKEN python3 Tools/_CMU14/adaptive_ci.py execute --lane "$CI_LANE" \
+            > >(tee .ci/gameplay-progress.log) 2>&1 &
           runner=$!
           python3 Tools/_CMU14/watch_yaml.py "$runner" &
           watcher=$!
@@ -574,6 +600,41 @@ jobs:
           kill "$watcher" 2>/dev/null || true
           wait "$watcher" 2>/dev/null || true
           exit "$status"
+
+      # CMU14: each checkpoint has its own artifact so a failed upload cannot erase an earlier one.
+      - name: Checkpoint gameplay at 2 minutes
+        uses: ./Tools/_CMU14/gameplay-checkpoint
+        timeout-minutes: 4
+        continue-on-error: true
+        with:
+          shard: ${{ matrix.lane.name }}
+          minute: "2"
+
+      - name: Checkpoint gameplay at 12 minutes
+        uses: ./Tools/_CMU14/gameplay-checkpoint
+        timeout-minutes: 12
+        continue-on-error: true
+        with:
+          shard: ${{ matrix.lane.name }}
+          minute: "12"
+
+      - name: Checkpoint gameplay at 24 minutes
+        uses: ./Tools/_CMU14/gameplay-checkpoint
+        timeout-minutes: 14
+        continue-on-error: true
+        with:
+          shard: ${{ matrix.lane.name }}
+          minute: "24"
+
+      - name: Checkpoint gameplay at 28 minutes
+        uses: ./Tools/_CMU14/gameplay-checkpoint
+        timeout-minutes: 6
+        continue-on-error: true
+        with:
+          shard: ${{ matrix.lane.name }}
+          minute: "28"
+
+      - wait: gameplay
 
       - name: Upload gameplay observations
         if: always()
@@ -597,6 +658,7 @@ jobs:
           name: test-results-gameplay-${{ matrix.lane.name }}
           path: |
             .ci/observations/
+            .ci/gameplay-progress.log
           overwrite: true
       - name: Upload pool gravestones
         # CMU14: the pool writes a per-pair history next to the test assembly; keep it for hang forensics.
@@ -659,25 +721,31 @@ jobs:
         uses: actions/github-script@v9.0.0
         env:
           RESULTS: ${{ toJSON(needs) }}
+          PRIOR_STATUS: ${{ job.status }} # CMU14: include local checkout, evidence and upload failures.
         with:
           script: |
             const results = JSON.parse(process.env.RESULTS);
-            const selected = results['source-guards'].outputs;
+            // CMU14: every suite is required on every eligible run.
+            // const selected = results['source-guards'].outputs;
             // CMU14: build and asset validation run independently of the plan.
             // const assets = JSON.parse(selected.assets || '{}');
-            const expected = {
-              // build: selected.build === 'false' ? 'skipped' : 'success',
-              build: 'success',
-              'unit-tests': selected.unit === 'false' ? 'skipped' : 'success',
-              'integration-tests': selected.gameplay === 'false' ? 'skipped' : 'success',
-              // 'asset-validation': assets.any ? 'success' : 'skipped',
-              'asset-validation': 'success',
-            };
+            // const expected = {
+            //   build: selected.build === 'false' ? 'skipped' : 'success',
+            //   build: 'success',
+            //   'unit-tests': selected.unit === 'false' ? 'skipped' : 'success',
+            //   'integration-tests': selected.gameplay === 'false' ? 'skipped' : 'success',
+            //   'asset-validation': assets.any ? 'success' : 'skipped',
+            //   'asset-validation': 'success',
+            // };
             const failed = Object.entries(results)
               // CMU14: interrupted test jobs are a consequence of a YAML failure, not separate failures.
               .filter(([name]) => !['failure', 'timed_out', 'cancelled'].includes(results['yaml-linter'].result) || !['unit-tests', 'integration-tests'].includes(name))
-              .filter(([name, value]) => value.result !== (expected[name] || 'success'))
+              // .filter(([name, value]) => value.result !== (expected[name] || 'success'))
+              .filter(([, value]) => value.result !== 'success') // CMU14: a skipped suite is incomplete.
               .map(([name, value]) => `${name}: ${value.result}`);
+            // CMU14: a failed step in this job must also appear in its final summary.
+            if (process.env.PRIOR_STATUS !== 'success')
+              failed.push('Required Checks steps: ' + process.env.PRIOR_STATUS);
             await core.summary.addHeading('CI result')
               .addRaw(failed.length ? failed.join('\n') : 'All checks selected by the test plan passed.')
               .write();

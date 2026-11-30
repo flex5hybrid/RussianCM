@@ -10,7 +10,9 @@ module.exports = async ({ github, context, core }) => {
   const headRepository = pr?.head.repo.full_name ?? repository;
   const event = pr ? 'pull_request' : context.eventName;
   const artifact = async run => {
-    const response = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: run.id, per_page: 100 });
+    // CMU14: retrieve history even when a large matrix uploads over 100 artifacts.
+    // const response = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: run.id, per_page: 100 });
+    const response = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: run.id, name: 'ci-history', per_page: 100 });
     return response.data.artifacts.find(a => a.name === 'ci-history' && !a.expired);
   };
   const remember = (kind, run, found) => {

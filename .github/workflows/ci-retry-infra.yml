@@ -56,15 +56,18 @@ jobs:
               [pr] = matches;
             }
 
-            const { data: recent } = await github.rest.actions.listWorkflowRuns({
-              ...repo, workflow_id: run.workflow_id,
-              branch: run.head_branch, event: run.event, per_page: 100,
-            });
-            if (recent.workflow_runs.some(other => other.id > run.id &&
-                other.head_repository?.id === run.head_repository?.id &&
-                (!pr || !other.pull_requests?.length || other.pull_requests.some(match => match.number === pr.number)))) {
-              core.info('A newer CI run has superseded this run.');
-              return;
+            // CMU14: each master push keeps its own verdict, including its infrastructure retry.
+            if (run.event !== 'push' || run.head_branch !== 'master') {
+              const { data: recent } = await github.rest.actions.listWorkflowRuns({
+                ...repo, workflow_id: run.workflow_id,
+                branch: run.head_branch, event: run.event, per_page: 100,
+              });
+              if (recent.workflow_runs.some(other => other.id > run.id &&
+                  other.head_repository?.id === run.head_repository?.id &&
+                  (!pr || !other.pull_requests?.length || other.pull_requests.some(match => match.number === pr.number)))) {
+                core.info('A newer CI run has superseded this run.');
+                return;
+              }
             }
 
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
@@ -74,15 +77,16 @@ jobs:
             if (run.conclusion === 'cancelled' && !jobs.some(job =>
                 job.name === 'Required Checks' && job.conclusion === 'failure'))
               return;
-            const failed = jobs.filter(job => ['failure', 'cancelled'].includes(job.conclusion) &&
+            // CMU14: a whole-job timeout blocks retry even when a sibling has a transient failure.
+            const failed = jobs.filter(job => ['failure', 'cancelled', 'timed_out'].includes(job.conclusion) &&
               job.name !== 'Required Checks');
             if (failed.length === 0)
               return;
 
             for (const job of failed) {
               // CMU14: matrix values are appended to the display name; match the lane family by prefix
-              if (!job.name.startsWith('Tests (')) {
-                core.info('A failure outside integration tests requires attention.');
+              if (!job.name.startsWith('Tests (') || job.conclusion === 'timed_out') {
+                core.info('A failure outside integration tests or a whole-job timeout requires attention.');
                 return;
               }
 
@@ -99,9 +103,18 @@ jobs:
               const gameplayPassed = job.steps?.some(step =>
                 step.name === 'Run gameplay groups' && step.conclusion === 'success');
               const artifactOutage = gameplayPassed && /Z\s+##\[error\]Failed to (?:Create|Finalize)Artifact: /m.test(log);
+              // CMU14: a slow setup can use the one retry if no tests started.
+              const setupOverrun = job.steps?.some(step =>
+                step.name === 'Run gameplay groups' && step.conclusion === 'failure') &&
+                /Z\s+##\[error\]Gameplay setup overran before tests started\./m.test(log);
+              // CMU14: a runner-confirmed setup step timeout can use the same retry as a setup overrun.
+              const setupTimeout = job.steps?.some(step =>
+                step.conclusion === 'failure' &&
+                (step.name.startsWith('Lane ') || step.name.startsWith('Gameplay setup - ')) &&
+                log.includes(`##[error]The action '${step.name}' has timed out after `));
               // CMU14: test timeouts are actionable failures, never infrastructure retries.
-              const testFailure = /Z\s+(?:\|\s*)?Failed .+ \[|Failed:\s*[1-9]|wall-clock timeout|execution budget exhausted|exceeded.*(?:timeout|time limit)/i;
-              if (!(shutdown.test(log) || artifactOutage) || testFailure.test(log)) {
+              const testFailure = /Z\s+(?:\|\s*)?Failed .+ \[|Failed:\s*[1-9]|console log, [1-9]\d* failed|wall-clock timeout|Test host hang:|execution budget exhausted|exceeded.*(?:timeout|time limit)/i;
+              if (!(shutdown.test(log) || artifactOutage || setupOverrun || setupTimeout) || testFailure.test(log)) {
                 core.info('A test failed or no infrastructure failure signature was found.');
                 return;
               }

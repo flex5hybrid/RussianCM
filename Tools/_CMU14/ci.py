@@ -15,28 +15,6 @@ import sys
 import threading
 import time
 import xml.etree.ElementTree as ET
-from ci_selection import documentation
-
-
-def select_tests(event, paths):
-    # An incomplete diff must never reduce coverage. Resource files (including
-    # Markdown shipped as resources) and unknown paths always take the full path.
-    full = dict(build=True, unit=True, gameplay=True, reason="Full suite: code, data, or unknown changes.")
-    if event not in ("pull_request", "push", "merge_group") or not isinstance(paths, list) or not paths:
-        return full
-    if any(not isinstance(path, str) or not path for path in paths):
-        return full
-
-    relevant = [path for path in paths if not documentation(path)]
-    if not relevant:
-        return dict(build=False, unit=False, gameplay=False, reason="Documentation only: no compiled or runtime inputs changed.")
-    if all(path.endswith(".cs") and path.startswith(("Content.IntegrationTests/", "Content.CMU/IntegrationTests/"))
-           for path in relevant):
-        return dict(build=True, unit=False, gameplay=True,
-                    reason="Integration sources only: build and gameplay suite; unit inputs unchanged.")
-    # Content.IntegrationTests references Content.Tests, including its helpers.
-    # Keep both eligible here; dependency analysis can narrow fixture-only edits.
-    return full
 
 
 def plan(args):
@@ -56,9 +34,8 @@ def plan(args):
             paths = baseline_changes(base)
         except (OSError, ValueError, subprocess.SubprocessError):
             pass
-    selected = select_tests(args.event, paths)
     shards = json.loads(Path(__file__).with_name("ci-shards.json").read_text(encoding="utf-8"))
-    selected = plan_run(selected, paths, args.event, shards)
+    selected = plan_run(paths, shards)
     for key, value in selected.items():
         line = f"{key}={json.dumps(value, separators=(',', ':')) if not isinstance(value, str) else value}"
         if os.environ.get("GITHUB_OUTPUT"):
@@ -201,6 +178,7 @@ def run_tests(args):
     completed = 0
     last = "waiting for the first result"
     detail_lines = 0
+    first_failure = None
     logged = []
     no_match_seen = False
     hang = ""
@@ -212,7 +190,6 @@ def run_tests(args):
         while True:
             now = time.monotonic()
             if now - start >= args.timeout:
-                print(f"{args.name}: wall-clock timeout after {args.timeout:g}s", flush=True)
                 status = 124
                 break
             if now >= next_heartbeat:
@@ -231,9 +208,11 @@ def run_tests(args):
                     status = 124
                 break
             tail.append(line)
-            no_match_seen |= "No test matches" in line
+            no_match_seen |= line.lstrip().startswith("No test matches the given testcase filter")
             match = re.match(r"\s+(Passed|Failed|Skipped) (.+)", line)
             if match:
+                if match.group(1) == "Failed" and first_failure is None:
+                    first_failure = time.monotonic() - start
                 completed += 1
                 logged.append((match.group(1), match.group(2)))
                 last = match.group(2)[:160]
@@ -258,6 +237,8 @@ def run_tests(args):
     except KeyboardInterrupt:
         status = 130
     finally:
+        if status == 124:
+            print(f"{args.name}: wall-clock timeout after {args.timeout:g}s", flush=True)
         stop_process(process)
         # Drain after termination so a full queue cannot strand the log writer. A process that
         # outlives the kill, stuck in uninterruptible sleep or outside the process group, keeps the
@@ -268,9 +249,11 @@ def run_tests(args):
                 line = lines.get(timeout=0.1)
                 if line is not None:
                     tail.append(line)
-                    no_match_seen |= "No test matches" in line
+                    no_match_seen |= line.lstrip().startswith("No test matches the given testcase filter")
                     match = re.match(r"\s+(Passed|Failed|Skipped) (.+)", line)
                     if match:
+                        if match.group(1) == "Failed" and first_failure is None:
+                            first_failure = time.monotonic() - start
                         logged.append((match.group(1), match.group(2)))
             except queue.Empty:
                 continue
@@ -280,7 +263,7 @@ def run_tests(args):
             process.stdout.close()
 
     elapsed = time.monotonic() - start
-    observation = dict(valid=False, empty=False, seconds=elapsed, cases=[])
+    observation = dict(valid=False, empty=False, seconds=elapsed, cases=[], first_failure_seconds=first_failure)
     report = [f"### {args.name}\n", f"Elapsed: {elapsed:.1f}s; process exit: {status}.\n"]
     try:
         observation["cases"] = case_history(trx)
@@ -316,10 +299,10 @@ def run_tests(args):
             report.append("\n" + note + "\n")
         # VSTest can omit TRX entirely for a stale optional priority filter.
         # Only that explicit no-match result may fall back to the full selection.
-        no_match = status == 0 and no_match_seen
+        no_match = status == 0 and no_match_seen and not logged and not trx.exists()
         observation["empty"] = no_match
         if getattr(args, "allow_empty", False) and no_match:
-            report.append("\nOptional priority selection matched no tests; continuing with full coverage.\n")
+            report.append("\nThe runner confirmed that this optional filter matched no tests.\n")
         else:
             report.append(f"\nNo complete test evidence: {error}.\n")
             status = status or 1
