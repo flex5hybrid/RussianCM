@@ -216,7 +216,7 @@ def build_pdf():
               [(", ".join(i), ", ".join(o), ", ".join(d)) for i, o, d in sorted(entries, key=lambda row: row[1])],
               [188, 169, 183])
     doc = SimpleDocTemplate(str(PDF), pagesize=letter, invariant=1, title="RUMC industry catalog and pricing",
-                            author="Colonial Marines Universe", leftMargin=36, rightMargin=36,
+                            author="Colonial Marines 14", leftMargin=36, rightMargin=36,
                             topMargin=36, bottomMargin=38)
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     print(f"{len(prices)} prices, {sum(map(len, routes.values()))} routes: {PDF.name}")

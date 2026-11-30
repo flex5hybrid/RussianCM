@@ -20,7 +20,9 @@
 
 "C: Audio": # CMU14: shorthand label
 - changed-files:
-  - any-glob-to-any-file: '**/*.ogg'
+  - any-glob-to-any-file:
+    - '**/*.ogg'
+    - '**/*.wav'
 
 "C: No C#": # CMU14: shorthand label
 - changed-files:

@@ -37,7 +37,10 @@ fn main() {
     let mut found_errors = false;
 
     // Enumerate maps in the target directory. Scan each one.
-    for entry in WalkDir::new(arguments.maps_directory).into_iter().filter_map(Result::ok) {
+    // CMU14: missing map roots and unreadable directories must fail the check.
+    // for entry in WalkDir::new(arguments.maps_directory).into_iter().filter_map(Result::ok) {
+    for entry in WalkDir::new(arguments.maps_directory) {
+        let entry = entry.unwrap_or_else(|err| panic!("Failed to enumerate map files: {err}"));
         let path = entry.path();
 
         if path.is_file() {
