@@ -32,6 +32,7 @@ public abstract partial class SharedGasTankSystem : GasMaxPressureSystem<GasTank
         SubscribeLocalEvent<GasTankComponent, GasTankSetPressureMessage>(OnGasTankSetPressure);
         SubscribeLocalEvent<GasTankComponent, GasTankToggleInternalsMessage>(OnGasTankToggleInternals);
         SubscribeLocalEvent<GasTankComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAlternativeVerb);
+        SubscribeLocalEvent<GasTankComponent, ActionRemovedEvent>(OnToggleActionRemoved); // CMU14: a tank can outlive its deleted toggle action.
     }
 
     private void OnGasShutdown(Entity<GasTankComponent> gasTank, ref ComponentShutdown args)
@@ -70,6 +71,17 @@ public abstract partial class SharedGasTankSystem : GasMaxPressureSystem<GasTank
 
         args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
         Dirty(uid, component);
+    }
+
+    // CMU14 method
+    // Clear the networked reference before the action is deleted. A live action can still be reused.
+    private void OnToggleActionRemoved(Entity<GasTankComponent> ent, ref ActionRemovedEvent args)
+    {
+        if (ent.Comp.ToggleActionEntity != args.Action || !TerminatingOrDeleted(args.Action))
+            return;
+
+        ent.Comp.ToggleActionEntity = null;
+        Dirty(ent);
     }
 
     private void OnExamined(EntityUid uid, GasTankComponent component, ExaminedEvent args)
