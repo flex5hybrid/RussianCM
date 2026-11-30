@@ -272,6 +272,18 @@
         whitelist:
           tags:
           - RMCKatana
+  - type: MeleeWeapon #CMU14: Add in damage so scabbard actually does something when used as a weapon. Damage is 5 blunt weaker than wood baseball bat
+    wideAnimationRotation: -135
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 20
+    soundHit:
+      path: /Audio/_RMC14/Weapons/genhit3.ogg
+  - type: DamageImpactProfile
+    melee:
+      contact: Crush
+      penetration: None
   - type: ItemMapper
     mapLayers:
       sheath-katana:
