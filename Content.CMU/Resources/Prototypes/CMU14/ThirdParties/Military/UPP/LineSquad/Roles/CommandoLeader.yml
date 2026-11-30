@@ -74,6 +74,7 @@
 - type: startingGear
   id: CMUGearUPPLineCommandoLeader
   equipment:
+    ears: RMCHeadsetGROM
     head: CMHeadCapSPPBeret
     jumpsuit: CMJumpsuitSPP
     outerClothing: RMCArmorSPPCommando

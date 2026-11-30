@@ -16,6 +16,7 @@ public sealed partial class TankCookOffComponent : Component
     [DataField, AutoNetworkedField] public float RuptureDelay = 2.4f;
     [DataField] public float EjectionDistance = 4;
     [DataField] public float EjectionSpeed = 8;
+    [DataField] public TimeSpan CrewStunDuration = TimeSpan.FromSeconds(2.5);
     [DataField] public int CrewFireIntensity = 30;
     [DataField] public int CrewFireDuration = 40;
     [DataField, AutoNetworkedField] public SpriteSpecifier TurretSprite = new SpriteSpecifier.Rsi(
