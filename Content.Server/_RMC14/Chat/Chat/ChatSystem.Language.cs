@@ -276,7 +276,8 @@ public sealed partial class ChatSystem
 
             var listenerMessage = listener == source
                 ? speakerMessage
-                : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                // CMU14: : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                : _language.ObfuscateMessageForListener(YautjaSpeechListener(source, listener), speakerMessage, language, source);
             var listenerName = FormattedMessage.EscapeText(GetSpeakerNameForListener(source, listener, transformedName));
             var listenerIdentityName = FormattedMessage.EscapeText(GetSpeakerNameForListener(source, listener, transformedIdentityName));
 
@@ -284,7 +285,8 @@ public sealed partial class ChatSystem
 
             if (data.Range <= WhisperClearRange)
             {
-                var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                // CMU14: var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                var hidePopup = visibleLanguage && !_language.CanUnderstand(YautjaSpeechListener(source, listener), language);
                 var useEmoteSpeechBubble = hidePopup;
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
@@ -311,7 +313,8 @@ public sealed partial class ChatSystem
             else if (_examineSystem.InRangeUnOccluded(source, listener, WhisperMuffledRange))
             {
                 var obfuscatedMessage = ObfuscateMessageReadability(listenerMessage, 0.2f);
-                var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                // CMU14: var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                var hidePopup = visibleLanguage && !_language.CanUnderstand(YautjaSpeechListener(source, listener), language);
                 var useEmoteSpeechBubble = hidePopup;
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
@@ -565,10 +568,12 @@ public sealed partial class ChatSystem
             if (needsLos && !data.Observer && listener != source && !data.HasLOS)
                 continue;
 
-            var canUnderstand = _language.CanUnderstand(listener, language);
+            // CMU14: var canUnderstand = _language.CanUnderstand(listener, language);
+            var canUnderstand = _language.CanUnderstand(YautjaSpeechListener(source, listener), language);
             var listenerMessage = listener == source
                 ? speakerMessage
-                : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                // CMU14: : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                : _language.ObfuscateMessageForListener(YautjaSpeechListener(source, listener), speakerMessage, language, source);
             // cmu edit start: hard of hearing
             if (listener != source)
                 listenerMessage = CMUApplyHearingLoss(listener, data.Range, listenerMessage);

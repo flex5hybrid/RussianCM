@@ -60,10 +60,11 @@ shards. Each remaining method has one unit, normal gameplay or nightly assignmen
 | root | 77 | 20 | 57 |
 | unit | 1004 | 740 | 264 |
 
-## CI behavior
+<!-- CMU14: keep audit-era coverage decisions distinct from current workflow documentation. -->
+## CI behavior at the time of the audit
 
-The current partition has 31 normal gameplay groups. The 54 retained methods in
-the original `cmu_chemistry` group now run as `cmu_chemistry` (29),
+The audit's partition had 31 normal gameplay groups. It split the 54 retained
+methods in the original `cmu_chemistry` group into `cmu_chemistry` (29),
 `cmu_research_contracts` (12), and `cmu_research` (13), with two NUnit workers in
 each process. This bounds repeated generated-prototype startup work without
 relaxing pair isolation. The original shard table above remains the audit record.
@@ -82,9 +83,7 @@ Detailed test summaries and log/TRX artifact uploads run only on failure or
 cancellation. Compact observations remain for completeness, failure priority and
 future lane timing. Green runs still verify that every selected group executed.
 
-See [CI behavior and maintenance](CI.md). The per-method decision CSV and tool
-ledgers are retained in the local task audit directory
-`.codex/analysis/test-prune-20261106/`; they are review artifacts, not CI inputs.
+See [CM14 CI](CI.md) for the current workflow.
 
 ## Verification
 
