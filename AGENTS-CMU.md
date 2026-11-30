@@ -1,6 +1,6 @@
-# CMU Agent Instructions
+# CM14 Agent Instructions
 
-CMU is a C# multiplayer game based on RMC14 and RobustToolbox.
+CM14 is a C# multiplayer game based on RMC14 and RobustToolbox.
 These are repository defaults. User instructions take precedence over
 these defaults and skill guidance, subject to higher-priority instructions
 and tool permissions.
@@ -47,16 +47,16 @@ Comments explain constraints, invariants, and non-obvious decisions.
 Keep debugging history out of the code. Preserve useful errors and
 diagnostics. Support performance claims with measurements.
 
-## Respect CMU boundaries
+## Respect CM14 boundaries
 
-Place new CMU code and prototypes in the branch's CMU-owned layout:
+Place new CM14 code and prototypes in the branch's CM14-owned layout:
 `Content.CMU/` or `_CMU14`. Use `CMU`/`cmu-` identifiers. Follow existing
 feature lineage and avoid unrelated moves between fork and upstream areas.
 
 Prefer events, partials, and supported overrides for inherited behavior.
 Keep unavoidable upstream edits small.
 
-Mark deliberate changes outside CMU-owned zones with `CMU14` tags using
+Mark deliberate changes outside CM14-owned zones with `CMU14` tags using
 the syntax in `CONVENTIONS.md`. Use one tag per contiguous block and
 preserve tagged changes during merges. Mechanical upstream conformance
 is exempt. Comment out deliberate removals unless the enclosing construct
@@ -89,6 +89,6 @@ Keep each PR focused; mapping changes use one PR per map. Describe the
 resulting behavior, rationale, and verification. Leave generated changelog
 files to the bot. Use LF endings and UTF-8 without a BOM.
 
-CMU permits AI assistance except for engine-adjacent performance work.
+CM14 permits AI assistance except for engine-adjacent performance work.
 Upstream-bound contributions must satisfy the receiving project's
 contribution and AI-use policies.

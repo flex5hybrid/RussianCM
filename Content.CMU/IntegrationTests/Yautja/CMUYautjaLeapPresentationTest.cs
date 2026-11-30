@@ -84,6 +84,28 @@ public sealed class CMUYautjaLeapPresentationTest
         await pair.CleanReturnAsync();
     }
 
+    [Test]
+    public async Task PausedEffectDropsDeletedTargetBeforeResuming()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var target = entities.SpawnEntity(null, map.GridCoords);
+            var effect = entities.System<CMUYautjaEffectsSystem>().Emit(CMUYautjaEffect.Roar, map.GridCoords, 5, target);
+            var metadata = entities.System<MetaDataSystem>();
+            metadata.SetEntityPaused(effect.Owner, true);
+
+            entities.DeleteEntity(target);
+            metadata.SetEntityPaused(effect.Owner, false);
+
+            Assert.That(effect.Comp.Target, Is.Null);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     private static void Leap(IEntityManager entities, EntityUid hunter, EntityUid target)
     {
         var action = entities.System<SharedRMCActionsSystem>().GetActionsWithEvent<YautjaHuntingLeapActionEvent>(hunter).Single();

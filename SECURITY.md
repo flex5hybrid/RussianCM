@@ -3,7 +3,7 @@
 Report vulnerabilities privately!
 **Do not open a public GitHub issue OR a Discord #code-bug-report**.
 
-Join the [CMU Discord](https://discord.gg/colonialmarines) and **privately** message someone with
+Join the [CM14 Discord](https://discord.gg/cm14) and **privately** message someone with
 a code maintainer role or addressed to the host(s).
 
 In any case, **do not publicly disclose the vulnerability until we have fixed it or

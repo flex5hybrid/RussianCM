@@ -9,6 +9,7 @@
 
 - type: thirdParty
   id: CLFCellReinforcementsIntel
+  startingCash: null # the cell carries no colony cash
   allowSavedCharacters: true
   announceAsSurvivors: true
   partyspawn: CLFReinforcementsSpawnIntel
@@ -29,6 +30,7 @@
 
 - type: thirdParty
   id: CLFCellReinforcementsIntelMachineGunner
+  startingCash: null # the cell carries no colony cash
   allowSavedCharacters: true
   announceAsSurvivors: true
   partyspawn: CLFReinforcementsSpawnIntelMachineGunner
@@ -49,6 +51,7 @@
 
 - type: thirdParty
   id: CLFCellReinforcementsIntelEngineer
+  startingCash: null # the cell carries no colony cash
   allowSavedCharacters: true
   announceAsSurvivors: true
   partyspawn: CLFReinforcementsSpawnIntelEngineer
@@ -69,6 +72,7 @@
 
 - type: thirdParty
   id: CLFCellReinforcementsIntelSpecialist
+  startingCash: null # the cell carries no colony cash
   allowSavedCharacters: true
   announceAsSurvivors: true
   partyspawn: CLFReinforcementsSpawnIntelSpecialist

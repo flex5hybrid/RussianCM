@@ -134,16 +134,19 @@ rmc-xeno-eggsac-description = You trade your ability to store parasites and make
 rmc-xeno-eggsac-popup = An egg is always an adventure; the next one may be different.
 
 rmc-xeno-berserker-name = Berserker
+# CMU14: retain upstream descriptions of rage and Clothesline.
+#   - The ability to heal when you slash and gain a stack of rage that increases your armor, movement speed, and your heals per slash, to a maximum of six rage.
+#   - Clothesline to fling your target to heal yourself, even more-so if you have a rage stack that will be used up.
 rmc-xeno-berserker-description = You lose:
   - Your empower, charge, and scissor cut.
   - Some health.
   - A bit of your influence under frenzy pheromones.
   You gain:
   - Movement speed, a slight increase in armor, and gain a new set of abilities that make you a terrifying melee monster.
-  - The ability to heal when you slash and gain a stack of rage that increases your armor, movement speed, and your heals per slash, to a maximum of six rage.
+  - Slashes heal you and grant up to five rage stacks. You can gain one stack every 1.25 seconds. Rage increases your armor, movement speed, attack speed, and healing per slash.
   - Apprehend to increase your movement speed and apply a slow on the next target you slash.
   - Eviscerate to unleash a devastating windmill attack that heals you for every enemy you hit after an immobilizing wind-up.
-  - Clothesline to fling your target to heal yourself, even more-so if you have a rage stack that will be used up.
+  - Clothesline flings your target and heals you. At three or more rage stacks, it heals you for more.
 rmc-xeno-berserker-popup = Unbridled fury fills this one. You will become an extension of my rage.
 
 rmc-xeno-charger-name = Charger
