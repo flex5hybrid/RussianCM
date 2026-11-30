@@ -24,6 +24,7 @@ namespace Content.Client.Administration.UI.Tabs.AdminbusTab
 
         protected override void EnteredTree()
         {
+            base.EnteredTree(); // CMU14: 297 requires the base control lifecycle callback.
             var mapSystem = _entityManager.System<SharedMapSystem>();
 
             foreach (var mapId in mapSystem.GetAllMapIds())

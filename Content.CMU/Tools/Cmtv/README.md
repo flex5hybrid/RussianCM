@@ -16,7 +16,7 @@ Replace both values. An empty camera ID or URL disables selection. Use a dedicat
 
 The server selects among connected living characters. Dealing damage to a mob in the last 20 seconds takes priority, followed by recent movement or speech on the ground, then movement or speech elsewhere. After hijack, activity anywhere has the same priority. The selected player has ten seconds to decline. The same button hands off a live shot and excludes the account for five minutes. Major round events can temporarily take over the camera. Staff with the Fun permission can run `cmtvdirect "<character name>" [seconds]` to request a specific eligible player.
 
-To check a packaged server, connect the camera account through the SS14 launcher with stock engine 295.0.2. Join with a second account, move or speak, and decline the first warning. After the five-minute exclusion, allow a shot, move again, then hand off. The stream should follow the character only after the ten-second notice and cut away when they hand off.
+To check a packaged server, connect the camera account through the SS14 launcher with the stock engine version advertised by the candidate server. Join with a second account, move or speak, and decline the first warning. After the five-minute exclusion, allow a shot, move again, then hand off. The stream should follow the character only after the ten-second notice and cut away when they hand off.
 
 ## Connect Twitch chat
 

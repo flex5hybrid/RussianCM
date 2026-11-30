@@ -80,8 +80,9 @@ jobs:
         run: |
           git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
           git submodule update --init --depth=1 RobustToolbox
-          cd RobustToolbox
-          git fetch --unshallow --tags origin
+          # CMU14: publishing reads the version from the pinned engine's build properties.
+          # cd RobustToolbox
+          # git fetch --unshallow --tags origin
 
       # CMU14: All platforms must use the same private source revision.
       - name: Resolve private package revision

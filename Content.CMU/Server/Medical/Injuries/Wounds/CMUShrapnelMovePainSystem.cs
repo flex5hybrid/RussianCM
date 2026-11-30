@@ -28,7 +28,7 @@ public sealed class CMUShrapnelMovePainSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<CMUHumanMedicalComponent, MoveInputEvent>(OnMoveInput);
-        SubscribeLocalEvent<CMUHumanMedicalComponent, ComponentShutdown>((uid, _, _) => _nextMessage.Remove(uid));
+        SubscribeLocalEvent<CMUHumanMedicalComponent, ComponentShutdown>((uid, _, ref _) => _nextMessage.Remove(uid));
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _nextMessage.Clear());
     }
 

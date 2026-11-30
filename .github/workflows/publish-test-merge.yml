@@ -273,8 +273,9 @@ jobs:
         run: |
           git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
           git submodule update --init --depth=1 RobustToolbox
-          cd RobustToolbox
-          git fetch --unshallow --tags origin
+          # CMU14: publishing reads the version from the merged engine checkout.
+          # cd RobustToolbox
+          # git fetch --unshallow --tags origin
 
       # CMU14: matrix job retries can leave multiple artifacts with the same name.
       - name: Select latest verified packages
