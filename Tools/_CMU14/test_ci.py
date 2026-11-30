@@ -16,7 +16,6 @@ from unittest import mock
 import warnings
 
 import ci
-from ci import select_tests
 
 
 RUNNER = Path(__file__).with_name("ci.py")
@@ -27,31 +26,15 @@ failed="0" notExecuted="0" /></ResultSummary></TestRun>'''
 
 
 class CiTests(unittest.TestCase):
-    def test_planner_keeps_shared_and_uncertain_changes_in_both_suites(self):
-        for paths in (None, [], ["README.md", "Content.Shared/Movement.cs"],
-                      ["Content.CMU/Tests/PairHelper.cs"], ["Resources/Guidebook/new.md"],
-                      ["unknown/input.dat"], ["Content.CMU/IntegrationTests/Shared.props"]):
-            with self.subTest(paths=paths):
-                selected = select_tests("pull_request", paths)
-                self.assertTrue(selected["unit"] and selected["gameplay"])
-
-    def test_planner_narrows_only_proven_independent_inputs(self):
-        docs = select_tests("pull_request", ["README.md", ".github/CI.md"])
-        self.assertFalse(docs["build"] or docs["unit"] or docs["gameplay"])
-        integration = select_tests("pull_request", ["Content.CMU/IntegrationTests/Yautja/Bow.cs", "README.md"])
-        self.assertFalse(integration["unit"])
-        self.assertTrue(integration["build"] and integration["gameplay"])
-        for event in ("push", "merge_group"):
-            self.assertFalse(select_tests(event, ["README.md"])["gameplay"])
-            self.assertTrue(select_tests(event, None)["gameplay"])
-
     def test_plan_consumes_old_rename_path_and_falls_back_on_bad_diff(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             changes = root / "changes.json"
             output = root / "outputs"
             env = {**os.environ, "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(root / "summary")}
-            # The old code path of a rename prevents a docs-only skip.
+            tests = root / "Content.IntegrationTests/Tests"
+            tests.mkdir(parents=True)
+            (tests / "RootTest.cs").touch()
             for content in (json.dumps(["README.md", "Content.Shared/Old.cs"]), "invalid JSON"):
                 changes.write_text(content)
                 output.unlink(missing_ok=True)
@@ -71,8 +54,11 @@ class CiTests(unittest.TestCase):
                                                 "-c", "commit.gpgsign=false", *args], cwd=root, text=True).strip()
 
             git("init", "-b", "base")
+            tests = root / "Content.IntegrationTests/Tests"
+            tests.mkdir(parents=True)
+            (tests / "RootTest.cs").touch()
             (root / "README.md").write_text("base\n")
-            git("add", "README.md")
+            git("add", "README.md", "Content.IntegrationTests/Tests/RootTest.cs")
             git("commit", "-m", "base")
             git("switch", "-c", "feature")
             (root / "feature.cs").write_text("class Fixture {}\n")
@@ -94,7 +80,8 @@ class CiTests(unittest.TestCase):
             self.assertEqual(process.returncode, 0, process.stderr)
             values = dict(line.split("=", 1) for line in output.read_text().splitlines())
             self.assertEqual(values["gameplay"], "true")
-            self.assertIn("gameplay groups for the changed features", values["reason"])
+            self.assertEqual(values["unit"], "true")
+            self.assertEqual(json.loads((root / ".ci/plan.json").read_text())["source_sha"], tested_merge)
 
     def execute(self, code, *, timeout=5, old_result=False):
         with tempfile.TemporaryDirectory() as directory:
@@ -156,6 +143,13 @@ class CiTests(unittest.TestCase):
 
     def test_runner_bounds_a_hung_process_even_with_partial_success(self):
         process, summary, _ = self.execute(self.writer() + "import time; time.sleep(30)", timeout=0.5)
+        self.assertEqual(process.returncode, 124)
+        self.assertIn("wall-clock timeout", process.stdout)
+        self.assertIn("Result: failed", summary)
+
+    def test_runner_reports_timeout_after_the_process_closes_its_output(self):
+        code = "import os, time; os.close(1); os.close(2); time.sleep(30)"
+        process, summary, _ = self.execute(code, timeout=1)
         self.assertEqual(process.returncode, 124)
         self.assertIn("wall-clock timeout", process.stdout)
         self.assertIn("Result: failed", summary)

@@ -89,6 +89,9 @@ public sealed class CMUGuidanceTest : GameTest
         var ground = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
         {
+            // The planet lookup takes the first RMCPlanetComponent in the world. Pooled servers keep earlier tests' planets.
+            foreach (var stale in SEntMan.QueryEntities<RMCPlanetComponent>(includePaused: true).ToList())
+                SEntMan.RemoveComponent<RMCPlanetComponent>(stale);
             SEntMan.EnsureComponent<DropshipComponent>(shipMap.Grid);
             SEntMan.EnsureComponent<RMCPlanetComponent>(ground.MapUid).Offset = new Vector2i(350, -275);
             SEntMan.EnsureComponent<RMCPlanetComponent>(ground.Grid).Offset = new Vector2i(350, -275);
