@@ -78,19 +78,6 @@
       - [ AU14SlingSatchelBlue ]
       - [ AU14SlingSatchelBlack ]
       - [ CMSatchel ]
-    -
-      - [ RMCSpaceCash100 ]
-      - [ RMCSpaceCash100 ]
-      - [ RMCSpaceCash100 ]
-      - [ RMCSpaceCash10 ]
-      - [ RMCSpaceCash20 ]
-      - [ RMCSpaceCash20 ]
-      - [ RMCSpaceCash20 ]
-      - [ RMCSpaceCash200 ]
-      - [ RMCSpaceCash50 ]
-      - [ RMCSpaceCash50 ]
-      - [ RMCSpaceCash50 ]
-      - [ RMCSpaceCash50 ]
 
 - type: playTimeTracker
   id: AU14JobReturningColonistPlaytime
