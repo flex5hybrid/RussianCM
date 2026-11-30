@@ -55,7 +55,7 @@ public sealed class CMUVehicleSeatedSystem : EntitySystem
 
     private void OnShutdown(Entity<CMUVehicleSeatedComponent> ent, ref ComponentShutdown args)
     {
-        if (!TerminatingOrDeleted(ent) && TryComp(ent, out PhysicsComponent? body))
+        if (args.LifeStage < EntityLifeStage.Terminating && TryComp(ent, out PhysicsComponent? body))
             _physics.RegenerateContacts((ent, body));
     }
 

@@ -34,7 +34,7 @@ public sealed class CMUPepperSprayedSystem : EntitySystem
 
     private void OnShutdown(Entity<CMUPepperSprayedComponent> ent, ref ComponentShutdown args)
     {
-        if (!TerminatingOrDeleted(ent))
+        if (args.LifeStage < EntityLifeStage.Terminating)
             _speed.RefreshMovementSpeedModifiers(ent.Owner);
     }
 
