@@ -250,13 +250,6 @@
       components:
       - Welder
       - TrayScanner
-  - type: IgnoreContentsSize
-    items:
-      tags:
-      - CMUMedNanopaste10
-      - RMCSynthResetKey
-      - RMCCableCoil
-      - RMCWelderIndustrial
   - type: StorageFill
     contents:
     - id: CMUMedNanopaste10
