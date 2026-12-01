@@ -1,9 +1,8 @@
 [submodule "RobustToolbox"]
 	path = RobustToolbox
 	# CMU14: server patches on the stock 297.0.1 launcher protocol.
-	# CMU14: temporarily the contributor fork until the spawn menu engine PR merges; then back to cmss13-devs, cmu-297.0.1.
-	url = https://github.com/P-MCT/RobustToolbox-Fire-Colony.git
-	branch = cmu-297-spawn-menu
+	url = https://github.com/cmss13-devs/RobustToolbox.git
+	branch = cmu-297.0.1
 [submodule "RSI.NET"]
 	path = RSI.NET
 	url = https://github.com/space-wizards/RSI.NET.git
