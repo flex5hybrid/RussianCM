@@ -244,7 +244,6 @@
       tags:
       - CMTraumaKit
       - CableCoil
-      - RMCWelderIndustrial
       - RMCSynthResetKey
       components:
       - Welder
@@ -313,7 +312,6 @@
       - PillCanister
       - CMSurgicalCase
       - RMCSyringeCase
-      - CMUDefibrillatorCompactSynth
   - type: StorageFill
     contents:
     - id: CMMedicalUpgradeKitFilledCommando
