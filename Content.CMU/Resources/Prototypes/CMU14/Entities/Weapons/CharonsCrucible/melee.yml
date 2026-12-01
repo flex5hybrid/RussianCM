@@ -1,0 +1,15 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: Truncheon
+  id: CMUPoliceBaton
+  name: "Police Baton"
+  description: "A wooden truncheon for beating criminal scum."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/CMUPoliceBaton.rsi
+  - type: Clothing
+    sprite: CMU14/Weapons/CharonsCrucible/CMUPoliceBaton.rsi
+  # 25 a hit: the third hit dazes, the fourth knocks a rested human out (RMC stamina crit is below 10 of 100).
+  - type: RMCStaminaDamageOnHit
+    damage: 25

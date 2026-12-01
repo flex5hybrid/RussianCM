@@ -1,0 +1,668 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
+  id: CMUWeaponRifleWEK17
+  name: "W/EK 17 Carbine"
+  description: "A 7.6mm pulse-action carbine, developed for close quarters combat aboard starships, space stations and in dense urban environments. Designed and produced by the previously German (now independent and member to the ICSC) Ecke-and-Associates Arms Combine."
+  suffix: "Filled"
+  components:
+  - type: CMUAmmoCounter
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/w_ek_17.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/CharonsCrucible/w_ek_17.rsi
+  - type: Gun
+    shotsPerBurst: 3
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    soundGunshot:
+      path: /Audio/CMU14/CharonsCrucible/Weapons/gun_w_ek.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    recoilWielded: 1
+    recoilUnwielded: 4
+    scatterWielded: 5
+    scatterUnwielded: 20
+    baseFireRate: 5
+    burstScatterMult: 1.3
+    modifiers:
+      Burst:
+        fireDelay: 0.2
+        maxScatterModifier: 6
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 4
+      FullAuto:
+        maxScatterModifier: 9
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 4
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1
+    accuracyMultiplierUnwielded: 0.65
+  - type: WieldDelay
+    baseDelay: 0.4
+  - type: MagazineAmmoProvider
+    autoEject: true
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineRifleWEK17
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineRifleWEK17
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentSuppressor
+          - RMCAttachmentExtendedBarrel
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS42xTelescopicMiniscope
+          - RMCAttachmentS84xTelescopicScope
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentBipod
+          - RMCAttachmentU1GrenadeLauncher
+          - RMCAttachmentFlamer
+          - RMCAttachmentU7UnderbarrelShotgun
+          - RMCAttachmentExtinguisher
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: CMUAttachmentWEK17Stock
+        whitelist:
+          tags:
+          - CMUAttachmentWEK17Stock
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.8125, 0
+      rmc-aslot-rail: 0.21875, 0.0625
+      rmc-aslot-underbarrel: 0.375, -0.34375
+      rmc-aslot-stock: -0.5, -0.15625
+
+- type: entity
+  parent: RMCStockAttachmentBase
+  id: CMUAttachmentWEK17Stock
+  name: "W/EK 17 Carbine Skeletal Stock"
+  description: "A skeletal stock built into the W/EK 17 carbine. It steadies the weapon when shouldered, at the cost of handling."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/w_ek_17_stock.rsi
+    state: w_ek_17
+  - type: Tag
+    tags:
+    - RMCAttachmentStock
+    - CMUAttachmentWEK17Stock
+  - type: AttachableVisuals
+  - type: AttachableSizeMods
+    modifiers:
+    - size: 1
+  - type: AttachableWieldDelayMods
+    modifiers:
+    - delay: 0.4
+  - type: AttachableSpeedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+      walk: -0.059
+      sprint: -0.101
+  - type: AttachableWeaponMeleeMods
+    modifiers:
+    - bonusDamage:
+        types:
+          Blunt: 10
+  - type: AttachableWeaponRangedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+      accuracyAddMult: 0.25
+      recoilFlat: -3
+      scatterFlat: -8
+    - conditions:
+        unwieldedOnly: true
+      accuracyAddMult: -0.15
+      recoilFlat: 2
+      scatterFlat: 6
+
+- type: entity
+  parent: CMMagazineRifleBase
+  id: CMUMagazineRifleWEK17
+  name: "W/EK 17 Magazine (7.6mm)"
+  description: "A 7.6mm carbine magazine."
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - CMUMagazineRifleWEK17
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMUCartridgeRifle76mm
+    proto: CMUCartridgeRifle76mm
+    capacity: 60
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/w_ek_17_magazine.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-1
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Item
+    sprite: CMU14/Weapons/CharonsCrucible/w_ek_17_magazine.rsi
+  - type: Appearance
+
+- type: entity
+  parent: CMBaseCartridgeRifle
+  id: CMUCartridgeRifle76mm
+  name: "Cartridge (7.6mm)"
+  description: "A 7.6mm carbine cartridge."
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgeRifle76mm
+  - type: CartridgeAmmo
+    proto: CMUBulletRifle76mm
+
+- type: entity
+  parent: RMCBaseBullet
+  id: CMUBulletRifle76mm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 35
+  - type: RMCProjectileDamageFalloff
+    thresholds:
+    - range: 22
+      falloff: 9999
+      ignoreModifiers: true
+    - range: 6
+      falloff: 6
+  - type: CMArmorPiercing
+    amount: 5
+  - type: RMCProjectileAccuracy
+    accuracy: 115
+    thresholds:
+    - range: 14
+      falloff: 10
+
+- type: Tag
+  id: CMUMagazineRifleWEK17
+
+- type: Tag
+  id: CMUCartridgeRifle76mm
+
+- type: Tag
+  id: CMUAttachmentWEK17Stock
+
+- type: entity
+  parent: [ CMBaseWeaponSMG, RMCBaseWeaponMagazineVisuals ]
+  id: CMUWeaponSMGAM36
+  name: "A-M36 Experimental"
+  description: "An experimental directed-energy SMG developed for Lasalle Bionational's corporate security forces. Issued to high-threat response teams and select elite personnel, its high-energy laser beams are capable of occasionally igniting organic targets."
+  suffix: "Filled"
+  components:
+  - type: CMUAmmoCounter
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/a_m36.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/CharonsCrucible/a_m36.rsi
+    slots:
+    - Back
+    - suitStorage
+  - type: Gun
+    shotsPerBurst: 3
+    selectedMode: FullAuto
+    soundGunshot:
+      path: /Audio/CMU14/CharonsCrucible/Weapons/a_m36.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    recoilWielded: 0
+    recoilUnwielded: 5
+    scatterWielded: 2
+    scatterUnwielded: 14
+    baseFireRate: 6.667
+    burstScatterMult: 5
+    modifiers:
+      Burst:
+        fireDelay: 0.15
+        maxScatterModifier: 2.5
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 6
+      FullAuto:
+        maxScatterModifier: 3.5
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 4
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.25
+    accuracyMultiplierUnwielded: 1.15
+  - type: WieldDelay
+    baseDelay: 0.1
+  - type: MagazineAmmoProvider
+    autoEject: true
+    soundAutoEject:
+      path: /Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg
+      params:
+        variation: 0.2
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Charge Pack
+        startingItem: CMUMagazineSMGAM36
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/smg_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/smg_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineSMGAM36
+  - type: AttachableHolder
+    randomAttachmentChance: 1
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCM5Bayonet
+          - CMUAttachmentAM36Recycler
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS42xTelescopicMiniscope
+        random:
+          - RMCAttachmentS5MicroRedDotSight
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentLaserSight
+          - RMCAttachmentMicroLaserSight
+        random:
+          - RMCAttachmentMicroLaserSight
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.75, 0.09375
+      rmc-aslot-rail: -0.0625, 0.09375
+      rmc-aslot-underbarrel: 0.34375, -0.28125
+  - type: Tag
+    tags:
+    - RMCWeaponSMG
+    - CMUWeaponSMGAM36
+
+# Lasalle HIG loadout: the A-M36 with the recycler barrel fitted.
+- type: entity
+  parent: CMUWeaponSMGAM36
+  id: CMUWeaponSMGAM36Recycler
+  suffix: "Filled, Recycler"
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: CMUAttachmentAM36Recycler
+        whitelist:
+          tags:
+          - RMCM5Bayonet
+          - CMUAttachmentAM36Recycler
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentS5MicroRedDotSight
+        whitelist:
+          tags:
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS42xTelescopicMiniscope
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentMicroLaserSight
+        whitelist:
+          tags:
+          - RMCAttachmentLaserSight
+          - RMCAttachmentMicroLaserSight
+
+# Charge packs are power cells: the gun fires a laser bolt per fireCost of charge.
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CMUMagazineSMGAM36Base
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineSmg
+    - CMUMagazineSMGAM36
+  - type: Item
+    size: Small
+  - type: Battery
+    maxCharge: 4000
+    startingCharge: 4000
+  - type: BatteryAmmoProvider
+    proto: CMUBulletLaserAM36
+    fireCost: 100
+  - type: MagazineVisuals
+    magState: mag
+    steps: 2
+    zeroVisible: false
+    zeroOnlyOnEmpty: true
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/a_m36_magazine.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-1
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Appearance
+  - type: Clothing
+    slots:
+    - suitStorage
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+  - type: CargoSellBlacklist
+
+- type: entity
+  parent: CMUMagazineSMGAM36Base
+  id: CMUMagazineSMGAM36
+  name: "A-M36 Charge Pack"
+  description: "A one-time use, disposable high-capacity energy cell designed for the A-M36 Experimental. Good for 80 shots; it can't be recharged."
+  components:
+  - type: Battery
+    maxCharge: 8000
+    startingCharge: 8000
+  - type: CMUNonRechargeable
+
+- type: entity
+  parent: CMUMagazineSMGAM36Base
+  id: CMUMagazineSMGAM36Rechargeable
+  name: "A-M36 Rechargeable Charge Pack"
+  description: "A low-capacity energy cell for the A-M36 Experimental, good for 40 shots. Unlike the disposable packs, it can be topped up in a recharger."
+  components:
+  - type: Sprite
+    color: "#bfe3ff"
+
+- type: entity
+  parent: CMUMagazineSMGAM36Base
+  id: CMUMagazineSMGAM36Overcharged
+  name: "A-M36 Overcharged Charge Pack"
+  description: "A low-capacity A-M36 energy cell run past its rated output. 40 shots that each burn far hotter. It can be recharged."
+  components:
+  - type: BatteryAmmoProvider
+    proto: CMUBulletLaserAM36Overcharged
+    fireCost: 100
+  - type: Sprite
+    color: "#ffb08a"
+
+- type: entity
+  parent: RMCBaseBullet
+  id: CMUBulletLaserAM36
+  name: A-M36 Laser Bolt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Ammo
+    muzzleFlash: CMUMuzzleFlashEffectLaserRed
+  - type: Projectile
+    damage:
+      types:
+        Heat: 30
+  - type: RMCProjectileDamageFalloff
+    thresholds:
+    - range: 24
+      falloff: 9999
+      ignoreModifiers: true
+    - range: 6
+      falloff: 6
+  - type: CMArmorPiercing
+    amount: 10
+  - type: RMCProjectileAccuracy
+    accuracy: 110
+    thresholds:
+    - range: 5
+      falloff: 10
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/a_m36_projectile.rsi
+    layers:
+    - state: redtrac
+      shader: unshaded
+  - type: PointLight
+    radius: 1
+    energy: 1
+    color: "#ff3b3b"
+  - type: CMUBonusFireStackOnHit
+    stacks: 12
+
+- type: entity
+  parent: CMUBulletLaserAM36
+  id: CMUBulletLaserAM36Overcharged
+  name: A-M36 Overcharged Laser Bolt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Heat: 60
+  - type: CMUBonusFireStackOnHit
+    stacks: 16
+
+- type: entity
+  parent: MuzzleFlashEffect
+  id: CMUMuzzleFlashEffectLaserRed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: BelowMobs
+    offset: 0.15, 0
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      sprite: CMU14/Weapons/CharonsCrucible/a_m36_projectile.rsi
+      state: muzzle_laser
+
+- type: entity
+  abstract: true
+  parent: RMCBarrelAttachmentBase
+  id: CMUAttachmentAM36BarrelBase
+  components:
+  - type: AttachableVisuals
+
+- type: entity
+  parent: CMUAttachmentAM36BarrelBase
+  id: CMUAttachmentAM36Recycler
+  name: A-M36 Recycler
+  description: "Reclaims waste heat from the A-M36's emitter. For every four shots fired, a shot's worth of charge goes back into the charge pack."
+  components:
+  - type: Sprite
+    state: comp
+    color: "#a8ffb0"
+  - type: Tag
+    tags:
+    - RMCAttachmentBarrel
+    - CMUAttachmentAM36Recycler
+  - type: CMUChargePackRecycler
+    shotsPerRefund: 4
+    refund: 1
+
+- type: Tag
+  id: CMUWeaponSMGAM36
+
+- type: Tag
+  id: CMUMagazineSMGAM36
+
+- type: Tag
+  id: CMUAttachmentAM36Recycler
+
+# Beretta M92X (cmss13-devs/cmss13#12741): its own gun, so RMC's Beretta M92FS stays as it was. Takes the same
+# magazines, and its own magazine fits the M92FS too.
+- type: entity
+  parent: RMCWeaponPistolB92FS
+  id: CMUWeaponPistolM92X
+  name: Beretta M92X Pistol
+  description: A modern reimagining of the Beretta 92 series pistol, retaining its iconic profile well into the 22nd century. Updated with an ammunition counter and automatic magazine ejection system. Chambered in 9mm.
+  components:
+  - type: CMUAmmoCounter
+  # the M92FS has auto-eject off; the M92X is the one built with it
+  - type: MagazineAmmoProvider
+    autoEject: true
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/b92fs.rsi
+  - type: Clothing
+    sprite: CMU14/Weapons/CharonsCrucible/b92fs.rsi
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Beretta M92X Magazine (9mm)
+        startingItem: CMUMagazinePistolM92X
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mk80_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazinePistolB92FS
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCAttachmentSuppressorCompact
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBurstFireAssembly
+          - RMCAttachmentLaserSight
+          - RMCAttachmentMicroLaserSight
+
+- type: entity
+  parent: RMCMagazinePistolB92FS
+  id: CMUMagazinePistolM92X
+  name: Beretta M92X Magazine (9mm)
+  description: A 15-round 9mm magazine for the Beretta M92X, fitted with an electronic interface for ammunition tracking and automatic ejection.
+
+- type: entity
+  parent: CMUWeaponPistolM92X
+  id: CMUWeaponPistolB92FSSuppressed
+  suffix: "Suppressed, Micro Laser"
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: RMCAttachmentSuppressorCompact
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCAttachmentSuppressorCompact
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentMicroLaserSight
+        whitelist:
+          tags:
+          - RMCAttachmentBurstFireAssembly
+          - RMCAttachmentLaserSight
+          - RMCAttachmentMicroLaserSight
+
+- type: entity
+  parent: CMUBeltHolsterPistolLasalle
+  id: CMUBeltHolsterPistolLasalleB92FS
+  suffix: "Filled, M92X"
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazinePistolM92X
+      amount: 6
+    - id: CMUWeaponPistolB92FSSuppressed
+
+- type: entity
+  parent: CMUBeltHolsterPistolLasalle
+  id: CMUBeltHolsterPistolLasalleB92FSNearEmpty
+  suffix: "Filled, M92X, Near Empty"
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazinePistolM92X
+      amount: 3
+    - id: CMUWeaponPistolB92FSSuppressed
+
+- type: entity
+  parent: RMCM5Bayonet
+  id: CMUBayonetLB
+  name: "SA120 L7-B Bayonet"
+  description: "A modified SA120-pattern bayonet issued to various Lasalle Bionational security forces. It features a redesigned composite grip and a gold-tinted, high corrosion-resistant blade intended for use in extreme environments."
+  components:
+  - type: Clothing
+    slots:
+    - mask
+    - pocket
+    - suitstorage
+    sprite: CMU14/Weapons/CharonsCrucible/lb_bayonet.rsi
+  - type: Sprite
+    sprite: CMU14/Weapons/CharonsCrucible/lb_bayonet.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: CMU14/Weapons/CharonsCrucible/lb_bayonet.rsi
+  - type: AttachableVisuals
+    rsi: CMU14/Weapons/CharonsCrucible/lb_bayonet.rsi
+    prefix: lb_bayonet

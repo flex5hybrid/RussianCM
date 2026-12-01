@@ -9,6 +9,7 @@
   placement:
     mode: PlaceFree
   components:
+  - type: CMUFreePlacement
   - type: Animateable
   - type: Clickable
   - type: InteractionOutline

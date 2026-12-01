@@ -1,4 +1,5 @@
 using Content.Shared.Clothing;
+using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
@@ -79,10 +80,19 @@ public sealed partial class OuterClothingAccessoriesSystem : EntitySystem
                 ? accessoryComp.ToggledRsi
                 : accessoryComp.Rsi;
 
+            // CMU14: an accessory can follow its clothing prefix, like a bandolier's shell count
+            var state = rsi.RsiState;
+            if (accessoryComp.CMUPrefixState &&
+                TryComp(item, out ClothingComponent? clothing) &&
+                !string.IsNullOrEmpty(clothing.EquippedPrefix))
+            {
+                state = $"{clothing.EquippedPrefix}-{state}";
+            }
+
             args.Layers.Add((layer, new PrototypeLayerData
             {
                 RsiPath = rsi.RsiPath.ToString(),
-                State = rsi.RsiState,
+                State = state,
                 Visible = true,
             }));
 

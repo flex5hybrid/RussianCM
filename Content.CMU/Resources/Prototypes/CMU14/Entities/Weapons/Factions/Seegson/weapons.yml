@@ -1,0 +1,231 @@
+# Seegson weapons, ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
+  id: CMUWeaponRifleWEK17
+  name: "W/EK 17 Carbine"
+  description: "A 7.6mm pulse-action carbine, developed for close quarters combat aboard starships, space stations and in dense urban environments. Designed and produced by the previously German (now independent and member to the ICSC) Ecke-and-Associates Arms Combine."
+  suffix: "Filled"
+  components:
+  - type: CMUAmmoCounter
+  - type: Sprite
+    sprite: CMU14/Weapons/Seegson/w_ek_17.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/Seegson/w_ek_17.rsi
+  - type: Gun
+    shotsPerBurst: 3
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    soundGunshot:
+      path: /Audio/CMU14/Weapons/Seegson/gun_w_ek.ogg
+      params:
+        variation: 0.05
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    recoilWielded: 1
+    recoilUnwielded: 4
+    scatterWielded: 5
+    scatterUnwielded: 20
+    baseFireRate: 5
+    burstScatterMult: 1.3
+    modifiers:
+      Burst:
+        fireDelay: 0.2
+        maxScatterModifier: 6
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 4
+      FullAuto:
+        maxScatterModifier: 9
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 4
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1
+    accuracyMultiplierUnwielded: 0.65
+  - type: WieldDelay
+    baseDelay: 0.4
+  - type: MagazineAmmoProvider
+    autoEject: true
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineRifleWEK17
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineRifleWEK17
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentSuppressor
+          - RMCAttachmentExtendedBarrel
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS42xTelescopicMiniscope
+          - RMCAttachmentS84xTelescopicScope
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentBipod
+          - RMCAttachmentU1GrenadeLauncher
+          - RMCAttachmentFlamer
+          - RMCAttachmentU7UnderbarrelShotgun
+          - RMCAttachmentExtinguisher
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: CMUAttachmentWEK17Stock
+        whitelist:
+          tags:
+          - CMUAttachmentWEK17Stock
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.8125, 0
+      rmc-aslot-rail: 0.21875, 0.0625
+      rmc-aslot-underbarrel: 0.375, -0.34375
+      rmc-aslot-stock: -0.5, -0.15625
+
+- type: entity
+  parent: RMCStockAttachmentBase
+  id: CMUAttachmentWEK17Stock
+  name: "W/EK 17 Carbine Skeletal Stock"
+  description: "A skeletal stock built into the W/EK 17 carbine. It steadies the weapon when shouldered, at the cost of handling."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/Seegson/w_ek_17_stock.rsi
+    state: w_ek_17
+  - type: Tag
+    tags:
+    - RMCAttachmentStock
+    - CMUAttachmentWEK17Stock
+  - type: AttachableVisuals
+  - type: AttachableSizeMods
+    modifiers:
+    - size: 1
+  - type: AttachableWieldDelayMods
+    modifiers:
+    - delay: 0.4
+  - type: AttachableSpeedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+      walk: -0.059
+      sprint: -0.101
+  - type: AttachableWeaponMeleeMods
+    modifiers:
+    - bonusDamage:
+        types:
+          Blunt: 10
+  - type: AttachableWeaponRangedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+      accuracyAddMult: 0.25
+      recoilFlat: -3
+      scatterFlat: -8
+    - conditions:
+        unwieldedOnly: true
+      accuracyAddMult: -0.15
+      recoilFlat: 2
+      scatterFlat: 6
+
+- type: entity
+  parent: CMMagazineRifleBase
+  id: CMUMagazineRifleWEK17
+  name: "W/EK 17 Magazine (7.6mm)"
+  description: "A 7.6mm carbine magazine."
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - CMUMagazineRifleWEK17
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMUCartridgeRifle76mm
+    proto: CMUCartridgeRifle76mm
+    capacity: 60
+  - type: Sprite
+    sprite: CMU14/Weapons/Seegson/w_ek_17_magazine.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-1
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Item
+    sprite: CMU14/Weapons/Seegson/w_ek_17_magazine.rsi
+  - type: Appearance
+
+- type: entity
+  parent: CMBaseCartridgeRifle
+  id: CMUCartridgeRifle76mm
+  name: "Cartridge (7.6mm)"
+  description: "A 7.6mm carbine cartridge."
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgeRifle76mm
+  - type: CartridgeAmmo
+    proto: CMUBulletRifle76mm
+
+- type: entity
+  parent: RMCBaseBullet
+  id: CMUBulletRifle76mm
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 35
+  - type: RMCProjectileDamageFalloff
+    thresholds:
+    - range: 22
+      falloff: 9999
+      ignoreModifiers: true
+    - range: 6
+      falloff: 6
+  - type: CMArmorPiercing
+    amount: 5
+  - type: RMCProjectileAccuracy
+    accuracy: 115
+    thresholds:
+    - range: 14
+      falloff: 10
+
+- type: Tag
+  id: CMUMagazineRifleWEK17
+
+- type: Tag
+  id: CMUCartridgeRifle76mm
+
+- type: Tag
+  id: CMUAttachmentWEK17Stock

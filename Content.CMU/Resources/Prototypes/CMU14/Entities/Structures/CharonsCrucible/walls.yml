@@ -1,0 +1,423 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMUWallCharonsCrucibleRock
+  name: "Basalt Wall"
+  description: "A huge chunk of metal used to separate rooms."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_rock
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_rock
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    base: solaris_rock
+
+- type: entity
+  parent: CMWallMetal
+  id: CMUWallCharonsCrucible
+  name: "Colony Wall"
+  description: "Tough looking walls that have been blasted by volcanic storms since the day they were erected. A testament to human willpower."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_interior
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_interior
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    base: solaris_interior
+
+- type: entity
+  parent: RMCBaseWallReinforced
+  id: CMUWallCharonsCrucibleReinforced
+  name: "Reinforced Colony Wall"
+  description: "Tough looking walls that have been blasted by volcanic storms since the day they were erected. A testament to human willpower."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_interior_r
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_interior_r
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    base: solaris_interior_r
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMUWallCharonsCrucibleHull
+  name: "Heavy Reinforced Colony Wall"
+  description: "Tough looking walls that have been blasted by volcanic storms since the day they were erected. A testament to human willpower."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_interior_r0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi
+    state: solaris_interior_h
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    base: solaris_interior_r
+
+- type: entity
+  parent: CMWallMetal
+  id: CMUWallEngineerRuins
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMUWallEngineerRuinsHull
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: hull
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  parent: CMWallMetal
+  id: CMUWallEngineerRuinsSmooth
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth.rsi
+    state: engineer_stone
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth.rsi
+    state: engineer_stone
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMUWallEngineerRuinsSmoothHull
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth.rsi
+    state: engineer_stone0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth.rsi
+    state: hull
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  parent: CMWallMetal
+  id: CMUWallEngineerRuinsSmoothAlt
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_1.rsi
+    state: engineer_stone
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_1.rsi
+    state: engineer_stone
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMUWallEngineerRuinsSmoothAltHull
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_1.rsi
+    state: engineer_stone0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_1.rsi
+    state: hull
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  parent: CMWallMetal
+  id: CMUWallEngineerRuinsCarved
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_2.rsi
+    state: engineer_stone
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_2.rsi
+    state: engineer_stone
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMUWallEngineerRuinsCarvedHull
+  name: "Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_2.rsi
+    state: engineer_stone0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin_smooth_2.rsi
+    state: hull
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    - cmuEngineerRuinRubble
+    base: engineer_stone
+
+- type: entity
+  abstract: true
+  parent: RMCBaseWallInvincibleNoIcon
+  id: CMUWallDropshipRemedyBase
+  name: UD2-LB 'Remedy'
+  description: The burnt-out hull of a UD2-LB medical dropship.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+  - type: Icon
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy7x3
+  components:
+  - type: Sprite
+    state: 7_3
+  - type: Icon
+    state: 7_3
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy7x4
+  components:
+  - type: Sprite
+    state: 7_4
+  - type: Icon
+    state: 7_4
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy5x14Transparent
+  components:
+  - type: Sprite
+    state: 5_14
+  - type: Icon
+    state: 5_14
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy2x2
+  components:
+  - type: Sprite
+    state: 2_2
+  - type: Icon
+    state: 2_2
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy3x14Transparent
+  components:
+  - type: Sprite
+    state: 3_14
+  - type: Icon
+    state: 3_14
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy4x7
+  components:
+  - type: Sprite
+    state: 4_7
+  - type: Icon
+    state: 4_7
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy2x12Transparent
+  components:
+  - type: Sprite
+    state: 2_12
+  - type: Icon
+    state: 2_12
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy1x11
+  components:
+  - type: Sprite
+    state: 1_11
+  - type: Icon
+    state: 1_11
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy3x13Transparent
+  components:
+  - type: Sprite
+    state: 3_13
+  - type: Icon
+    state: 3_13
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy5x13
+  components:
+  - type: Sprite
+    state: 5_13
+  - type: Icon
+    state: 5_13
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy1x4
+  components:
+  - type: Sprite
+    state: 1_4
+  - type: Icon
+    state: 1_4
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy4x8
+  components:
+  - type: Sprite
+    state: 4_8
+  - type: Icon
+    state: 4_8
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy4x14Transparent
+  components:
+  - type: Sprite
+    state: 4_14
+  - type: Icon
+    state: 4_14
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy0x4
+  components:
+  - type: Sprite
+    state: 0_4
+  - type: Icon
+    state: 0_4
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy8x4
+  components:
+  - type: Sprite
+    state: 8_4
+  - type: Icon
+    state: 8_4
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy6x2
+  components:
+  - type: Sprite
+    state: 6_2
+  - type: Icon
+    state: 6_2
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy3x13
+  components:
+  - type: Sprite
+    state: 3_13
+  - type: Icon
+    state: 3_13
+
+- type: entity
+  parent: CMUWallDropshipRemedyBase
+  id: CMUWallDropshipRemedy5x13Transparent
+  components:
+  - type: Sprite
+    state: 5_13
+  - type: Icon
+    state: 5_13
+  - type: Occluder
+    enabled: false

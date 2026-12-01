@@ -78,3 +78,54 @@
   sprite:
     sprite: CMU14/Decals/blood_splatter.rsi
     state: splatter6
+
+# White copies of the RMC floor blood (CM13's own blood.dmi art), tinted per blood type: synthetic blood is #EEEEEE.
+- type: decal
+  parent: CMUBloodDroplet1
+  id: CMUBloodFloor1
+  defaultSnap: true
+  sprite:
+    sprite: CMU14/Decals/blood_floor.rsi
+    state: mfloor1
+
+- type: decal
+  parent: CMUBloodFloor1
+  id: CMUBloodFloor2
+  sprite:
+    sprite: CMU14/Decals/blood_floor.rsi
+    state: mfloor2
+
+- type: decal
+  parent: CMUBloodFloor1
+  id: CMUBloodFloor3
+  sprite:
+    sprite: CMU14/Decals/blood_floor.rsi
+    state: mfloor3
+
+- type: decal
+  parent: CMUBloodFloor1
+  id: CMUBloodFloor4
+  sprite:
+    sprite: CMU14/Decals/blood_floor.rsi
+    state: mfloor4
+
+- type: decal
+  parent: CMUBloodFloor1
+  id: CMUBloodFloor5
+  sprite:
+    sprite: CMU14/Decals/blood_floor.rsi
+    state: mfloor5
+
+- type: decal
+  parent: CMUBloodFloor1
+  id: CMUBloodFloor6
+  sprite:
+    sprite: CMU14/Decals/blood_floor.rsi
+    state: mfloor6
+
+- type: decal
+  parent: CMUBloodFloor1
+  id: CMUBloodFloor7
+  sprite:
+    sprite: CMU14/Decals/blood_floor.rsi
+    state: mfloor7

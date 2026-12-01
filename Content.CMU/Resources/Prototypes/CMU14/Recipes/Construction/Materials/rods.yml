@@ -1,0 +1,11 @@
+# Extra builds for CMRodMetal, listed on its RMCConstructionItem.
+- type: rmcConstruction
+  id: CMURodsCatwalkHybrisaLatticeBuild
+  name: structural lattice
+  prototype: RMCCatwalkHybrisaLattice
+  noRotate: true
+  cmuBuildInFront: true
+  doAfterTime: 2
+  materialCost: 5
+  skill: RMCSkillConstruction
+  requiredSkillLevel: 1
