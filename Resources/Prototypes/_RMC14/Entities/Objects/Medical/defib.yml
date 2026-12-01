@@ -171,6 +171,9 @@
   - type: Tag
     tags:
     - RMCDefibrillatorCompact
+
+- type: Tag
+  id: RMCDefibrillatorCompact
   # cmu edit end
 
 - type: entity
