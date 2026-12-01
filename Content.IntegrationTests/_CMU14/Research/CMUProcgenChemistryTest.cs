@@ -279,7 +279,9 @@ public sealed class CMUProcgenChemistryTest : GameTest
 
             (CMUFuelProfile Raw, CMUFuelProfile Effective) Fill(params (string Reagent, int Amount)[] contents)
             {
-                var tank = SEntMan.SpawnEntity("RMCTankFlamer", map.GridCoords);
+                // CMU14: exercise the LC9 tank this fixture describes.
+                // var tank = SEntMan.SpawnEntity("RMCTankFlamer", map.GridCoords);
+                var tank = SEntMan.SpawnEntity("RMCTankFlamerColony", map.GridCoords);
                 var comp = SComp<RMCFlamerTankComponent>(tank);
                 Assert.That(solutions.TryGetSolution(tank, comp.SolutionId, out var soln, out _), Is.True);
                 solutions.RemoveAllSolution(soln!.Value);

@@ -15,6 +15,8 @@ import zipfile
 from pathlib import Path
 from typing import Iterable
 
+from _CMU14.engine_version import read_engine_version  # CMU14
+
 PUBLISH_TOKEN = os.environ.get("PUBLISH_TOKEN", "")  # CMU14: read-only checks need no secret.
 VERSION = os.environ.get("PUBLISH_VERSION") or os.environ["GITHUB_SHA"]
 
@@ -118,9 +120,11 @@ def publish_release(files: list[str], fork_id: str, upload_workers: int, attempt
     for attempt in range(1, attempts + 1):
         try:
             if not start_publish(fork_id):
+                set_github_output("published", "false")  # CMU14
                 return
             publish_files(files, fork_id, upload_workers)
             finish_publish(fork_id)
+            set_github_output("published", "true")  # CMU14
             return
         except PublishError as error:
             if not error.retryable or attempt == attempts:
@@ -250,16 +254,18 @@ def get_engine_version() -> str:
     # CMU14: the metadata job resolves this once, so upload retries need no engine checkout.
     if version := os.environ.get("PUBLISH_ENGINE_VERSION"):
         return version
-    proc = subprocess.run(
-        ["git", "describe", "--tags", "--abbrev=0"],
-        stdout=subprocess.PIPE,
-        cwd="RobustToolbox",
-        check=True,
-        encoding="UTF-8",
-    )
-    tag = proc.stdout.strip()
-    assert tag.startswith("v")
-    return tag[1:]  # Cut off v prefix.
+    # CMU14: a fork or shallow checkout can omit the upstream release tag.
+    # proc = subprocess.run(
+    #     ["git", "describe", "--tags", "--abbrev=0"],
+    #     stdout=subprocess.PIPE,
+    #     cwd="RobustToolbox",
+    #     check=True,
+    #     encoding="UTF-8",
+    # )
+    # tag = proc.stdout.strip()
+    # assert tag.startswith("v")
+    # return tag[1:]
+    return read_engine_version()
 
 
 if __name__ == "__main__":

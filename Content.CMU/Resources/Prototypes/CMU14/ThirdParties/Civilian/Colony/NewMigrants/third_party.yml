@@ -11,6 +11,8 @@
 
 - type: thirdParty
   id: MigratingCivs
+  startingCash: CMUStartingCashPresetRich
+  allowSavedCharacters: true
   speaksColonyLanguage: true
   speaksCallerLanguage: true
   partyspawn: MigratingCivsSpawn
@@ -35,6 +37,8 @@
 
 - type: thirdParty
   id: MigratingCivsMedium
+  startingCash: CMUStartingCashPresetRich
+  allowSavedCharacters: true
   speaksColonyLanguage: true
   speaksCallerLanguage: true
   partyspawn: MigratingCivsMediumSpawn
@@ -59,6 +63,8 @@
 
 - type: thirdParty
   id: MigratingCivsLarge
+  startingCash: CMUStartingCashPresetRich
+  allowSavedCharacters: true
   speaksColonyLanguage: true
   speaksCallerLanguage: true
   partyspawn: MigratingCivsLargeSpawn

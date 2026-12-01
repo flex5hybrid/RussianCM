@@ -37,3 +37,11 @@ public sealed partial class CMUThirdPartyCallerComponent : Component
     [DataField]
     public bool Notified;
 }
+
+/// <summary>The faction whose announcements this summoned unit receives.</summary>
+[RegisterComponent]
+public sealed partial class CMUThirdPartyAnnouncementReceiverComponent : Component
+{
+    [DataField]
+    public string Faction = string.Empty;
+}

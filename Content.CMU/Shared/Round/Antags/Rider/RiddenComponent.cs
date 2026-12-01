@@ -38,4 +38,8 @@ public sealed partial class RiddenComponent : Component
 
     // The tongue to restore when the ride ends; mimicry may have swapped it
     public ProtoId<LanguagePrototype>? PreRideLanguage;
+
+    // The rider's tongues lent to the host's throat for the ride. Only what
+    // this ride added, so revocation never strips a native language
+    public List<ProtoId<LanguagePrototype>> GrantedLanguages = new();
 }
