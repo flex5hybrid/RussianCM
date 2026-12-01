@@ -91,6 +91,7 @@ public sealed partial class MessagingControls : TabContainer
     {
         if (_broadcastDisplayEntity.IsValid())
             _entMan.DeleteEntity(_broadcastDisplayEntity);
+        base.ExitedTree(); // CMU14: 297 requires the base control lifecycle callback.
     }
 
     private void SyncButtonState()

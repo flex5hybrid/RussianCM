@@ -20,7 +20,7 @@ public sealed class CMUVehicleDamageStateVisualSystem : EntitySystem
     public override void Initialize()
     {
         UpdatesAfter.Add(typeof(CMUOpenVehicleVisualSystem));
-        SubscribeLocalEvent<CMUVehicleDamageStatesComponent, ComponentShutdown>((uid, _, _) => _shown.Remove(uid));
+        SubscribeLocalEvent<CMUVehicleDamageStatesComponent, ComponentShutdown>((uid, _, ref _) => _shown.Remove(uid));
     }
 
     public override void FrameUpdate(float frameTime)

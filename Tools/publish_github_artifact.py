@@ -2,7 +2,9 @@
 
 import os
 import requests
-import subprocess
+# CMU14: read the version built into the pinned engine.
+# import subprocess
+from _CMU14.engine_version import read_engine_version
 
 GITHUB_TOKEN = os.environ["GITHUB_TOKEN"]
 PUBLISH_TOKEN = os.environ["PUBLISH_TOKEN"]
@@ -46,10 +48,12 @@ def get_artifact_url() -> str:
     return resp.headers["Location"]
 
 def get_engine_version() -> str:
-    proc = subprocess.run(["git", "describe","--tags", "--abbrev=0"], stdout=subprocess.PIPE, cwd="RobustToolbox", check=True, encoding="UTF-8")
-    tag = proc.stdout.strip()
-    assert tag.startswith("v")
-    return tag[1:] # Cut off v prefix.
+    # CMU14: a shallow checkout contains the same version properties as a full checkout.
+    # proc = subprocess.run(["git", "describe","--tags", "--abbrev=0"], stdout=subprocess.PIPE, cwd="RobustToolbox", check=True, encoding="UTF-8")
+    # tag = proc.stdout.strip()
+    # assert tag.startswith("v")
+    # return tag[1:] # Cut off v prefix.
+    return read_engine_version()
 
 
 if __name__ == '__main__':
