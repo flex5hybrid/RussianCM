@@ -139,7 +139,7 @@ public sealed partial class EWJoeRepentanceSystem : EntitySystem
 
     private void OnShutdown(Entity<EWJoeRepentanceComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         ClearAlert(ent);
