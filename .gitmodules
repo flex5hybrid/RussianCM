@@ -1,7 +1,8 @@
 [submodule "RobustToolbox"]
 	path = RobustToolbox
-	# CMU14: pin the stock launcher release v297.0.1 for both client and server.
-	url = https://github.com/space-wizards/RobustToolbox.git
+	# CMU14: server patches on the stock 297.0.1 launcher protocol.
+	url = https://github.com/cmss13-devs/RobustToolbox.git
+	branch = cmu-297.0.1
 [submodule "RSI.NET"]
 	path = RSI.NET
 	url = https://github.com/space-wizards/RSI.NET.git
