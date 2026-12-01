@@ -1,0 +1,224 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobPMCWhiteoutCloaker
+  chevrons:
+    CMURankWYCommandoCloaker:
+      entity: CMUChevronWYCommandoCloaker
+      requirements: []
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: PMCWhiteoutCloaker
+  roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: whiteout
+  - type: Skills
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillEndurance: 5
+      RMCSkillEngineer: 4
+      RMCSkillConstruction: 3
+      RMCSkillFirearms: 3
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 4
+      RMCSkillSurgery: 3
+      RMCSkillResearch: 1
+      RMCSkillMeleeWeapons: 2
+      RMCSkillPilot: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 5
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 3
+      RMCSkillJtac: 4
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 2
+      RMCSkillNavigations: 1
+      RMCSkillExecution: 1
+      RMCSkillSmartGun: 1
+      RMCSkillSpecialistWeapons: 2
+  - type: JobPrefix
+    prefix: cmu-whiteout-prefix-cloaker
+  - type: MarineOrders
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Language
+    preset: AU14LanguagePresetSynth
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+  - type: Synth
+    canUseGuns: true
+    generation: "rmc-species-synth-generation-first"
+  - type: CMArmor
+    immuneToAP: true
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  name: cmu-job-title-whiteout-cloaker
+  description: cmu-whiteout-description
+  playTimeTracker: CMUJobPMCWhiteoutCloaker
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
+  ranks:
+    CMURankWYCommandoCloaker: []
+  startingGear: CMUGearPMCWhiteoutCloaker
+  spawnMenuRoleName: WY Whiteout Cloaker (event)
+  greeting: cmu-whiteout-greeting
+  icon: RMCJobIconPMCWhiteout
+  joinNotifyCrew: false
+  supervisors: cmu-whiteout-leader
+  accessGroups:
+  - CMUWYCommand
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobPMCWhiteoutCloaker
+  name: Whiteout Team Cloaker Unit
+  components:
+  # Synths don't scream and keep their callsign instead of a random human name.
+  - type: RandomHumanoidAppearance
+    randomizeName: false
+  - type: EmoteOnDamage
+    emoteChance: 0
+  - type: GhostTakeoverAvailable
+  - type: RandomMetadata
+    nameSegments:
+    - RMCNamesGreek
+    - RMCNamesNumbers
+    nameFormat: name-format-ert
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-whiteout-name-cloaker
+    description: cmu-whiteout-description
+    reregister: false
+    job: CMUJobPMCWhiteoutCloaker
+    raffle:
+      settings: short
+    rules: cmu-whiteout-rules
+
+- type: startingGear
+  id: CMUGearPMCWhiteoutCloaker
+  equipment:
+    id: CMUIDCardPMCWhiteout
+    jumpsuit: CMUUniformWhiteoutInvis
+    outerClothing: CMUArmorWhiteoutInvis
+    gloves: CMUGlovesWhiteout
+    head: CMUHelmetWhiteoutInvis
+    shoes: CMUBootsWhiteoutInvis
+    belt: RMCBeltHolsterSMGPouch
+    mask: RMCMaskCoifPMC
+    ears: RMCHeadsetDistressWeYa
+    back: CMUPowerpackWhiteoutinvis
+    pocket1: RMCPouchMagazineLargePMC
+    pocket2: RMCPouchMagazineLargePMC
+    suitstorage: RMCXM43E1AntiMaterielRifle
+  storage:
+    back:
+    - RMCExplosivePlastic
+    - RMCExplosivePlastic
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - RMCTacticalPrybar
+    - CMUWhiteoutFirstAidKit
+    belt:
+    - CMUWeaponSMGM63B2Whiteout
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    outerClothing:
+    - CMUMedNanopaste10
+    - CMUMedNanopaste10
+    pocket1:
+    - RMCMagazineSniperXM43E1AntiMateriel
+    - RMCMagazineSniperXM43E1AntiMateriel
+    - RMCMagazineSniperXM43E1AntiMateriel
+    - RMCMagazineSniperXM43E1AntiMateriel
+    pocket2:
+    - RMCMagazineSniperXM43E1AntiMateriel
+    - RMCMagazineSniperXM43E1AntiMateriel
+    - RMCMagazineSniperXM43E1AntiMateriel
+    - RMCMagazineSniperXM43E1AntiMateriel
+
+- type: playTimeTracker
+  id: CMUJobPMCWhiteoutCloaker
+
+- type: entity
+  parent: RMCWeaponSMGM63B2
+  id: CMUWeaponSMGM63B2Whiteout
+  suffix: Whiteout
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RMCMagazineSMGM63HEAP
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/smg_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/smg_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMMagazineSMGM63
+          - CMMagazineSMGM63AP
+          - CMMagazineSMGM63Ext
+          - RMCMagazineSMGM63Rubber
+          - RMCMagazineSMGM63HEAP
+          - RMCMagazineSMGM63WP
+          - RMCMagazineSMGM63Incendiary
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: RMCAttachmentSuppressor
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentS6ReflexSight
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS42xTelescopicMiniscope
+      rmc-aslot-stock:
+        startingAttachable: RMCAttachmentM63Stock
+        whitelist:
+          tags:
+          - RMCAttachmentM63ArmBrace
+          - RMCAttachmentM63Stock
+          - RMCAttachmentM63StockCollapsible
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentLaserSight
+        whitelist:
+          tags:
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentLaserSight
+          - RMCAttachmentVerticalGrip
