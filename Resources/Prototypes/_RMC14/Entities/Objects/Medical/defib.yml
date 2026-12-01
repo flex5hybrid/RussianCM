@@ -183,7 +183,10 @@
       components:
         - Synth
   - type: RMCSynthItemRestriction
-
+  - type: Tag
+    tags:
+    - CMUDefibrillatorCompactSynth
+  
 # TODO RMC14: synth reset key sprites currently all use a makeshift_key placeholder.
 # Replace them with original art that does not include Alien media logos.
 - type: entity
