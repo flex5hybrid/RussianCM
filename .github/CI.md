@@ -60,7 +60,7 @@ once. A failed gameplay step or recorded test failure blocks a whole-job
 timeout retry. Test execution timeouts and superseded PR runs are excluded.
 <!-- CMU14: scheduled cancellation is deferred until retry requests survive between scans.
 A scheduled watchdog requests cancellation if gameplay exceeds 35 minutes or
-its job exceeds 47 minutes. After GitHub confirms cancellation, it restarts the
+its job exceeds 41 minutes. After GitHub confirms cancellation, it restarts the
 whole run once if no other job failed and the PR is still current. A cancellation
 that does not complete within two minutes needs manual attention. The watchdog
 runs from the default branch and needs an available standard runner.
