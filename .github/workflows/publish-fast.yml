@@ -92,7 +92,8 @@ jobs:
           github-token: ${{ secrets.CMU_PRIVATE_BUILD_TOKEN }}
           script: |
             const { data } = await github.rest.git.getRef({
-              owner: 'AU-14', repo: 'CMU-ServerBuild', ref: 'heads/main',
+              // CMU14: owner: 'AU-14', repo: 'CMU-ServerBuild', ref: 'heads/main',
+              owner: 'cmss13-devs', repo: 'CMU-ServerBuild', ref: 'heads/main',
             });
             core.setOutput('sha', data.object.sha);
 
