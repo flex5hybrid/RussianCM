@@ -1,34 +1,103 @@
 # CMU14: retry eligible infrastructure interruptions and whole-job gameplay timeouts once.
-name: Retry interrupted CI
+name: CI follow-up
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-  # CMU14: leave the watchdog off until a later scan can recover outstanding cancellation requests.
-  # schedule:
-  # - cron: '*/5 * * * *'
+  schedule:
+    - cron: '17 3 * * *' # CMU14: clear resolved failure labels once each night.
+    # CMU14: the cancellation watchdog remains disabled.
+    # - cron: '*/5 * * * *'
 
 permissions:
   actions: write
   checks: read # CMU14: identify GitHub's whole-job timeout annotation.
   pull-requests: read # CMU14: a retry must still belong to a live PR revision.
 
-concurrency:
-  # group: ci-retry-${{ github.event.workflow_run.id }} # CMU14: include scheduled watchdog scans.
-  group: ci-retry-${{ github.event.workflow_run.id || 'watchdog' }} # CMU14: serialize watchdog scans separately from completion retries.
-  cancel-in-progress: false
-
 jobs:
-  retry:
-    # CMU14: some runner interruptions are reported as cancellation.
-    if: contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.run_attempt < 2
+  follow-up:
+    name: Reconcile CI result
+    if: >-
+      github.event.schedule == '17 3 * * *' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.conclusion != 'skipped') ||
+      (contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.run_attempt < 2)
+    permissions:
+      actions: write
+      checks: read
+      pull-requests: read
+      issues: write
+    concurrency:
+      # CMU14: serialize the nightly removals with failure writes; push retries use their own group.
+      group: ${{ (github.event_name == 'schedule' || github.event.workflow_run.event == 'pull_request') && 'ci-failure-labels' || format('ci-retry-{0}', github.event.workflow_run.id) }}
+      queue: max
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      # This runs with write permission even for fork PRs. Read GitHub metadata and
-      # logs only; never check out or execute code/artifacts from the triggering run.
+      # CMU14: both steps read GitHub metadata or logs and never execute PR code.
+      - name: "Update S: CI Failure label"
+        if: github.event_name == 'schedule' || github.event.workflow_run.event == 'pull_request'
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const repo = context.repo;
+            const label = 'S: CI Failure';
+            const run = context.payload.workflow_run;
+            const nightly = context.eventName === 'schedule';
+            const eligible = pr => !pr.draft && ['master', 'staging', 'stable'].includes(pr.base.ref);
+            const source = run?.head_repository;
+            if (!nightly && (!source?.owner?.login || !run.head_branch))
+              return;
+
+            const query = nightly ? {} : {head: `${source.owner.login}:${run.head_branch}`};
+            const open = await github.paginate(github.rest.pulls.list, {...repo, state: 'open', per_page: 100, ...query});
+            const targets = open.filter(pr => eligible(pr) && pr.head.repo && (nightly
+              ? pr.labels.some(item => item.name === label)
+              : pr.head.repo.id === source.id && pr.head.sha === run.head_sha &&
+                (!run.pull_requests?.length || run.pull_requests.some(match => match.number === pr.number))));
+            if (!nightly && targets.length !== 1)
+              return;
+
+            for (const pr of targets) {
+              try {
+                const {data} = await github.rest.actions.listWorkflowRuns({
+                  ...repo, workflow_id: 'ci.yml', event: 'pull_request',
+                  branch: pr.head.ref, head_sha: pr.head.sha, per_page: 100,
+                });
+                const latest = data.workflow_runs.find(candidate => candidate.head_repository?.id === pr.head.repo.id &&
+                  candidate.head_sha === pr.head.sha && (!candidate.pull_requests?.length ||
+                  candidate.pull_requests.some(match => match.number === pr.number)));
+                if (latest?.status !== 'completed')
+                  continue;
+                // CMU14: fork runs can omit PR numbers. A shared head branch is then ambiguous.
+                if (!latest.pull_requests?.length && open.some(other => other.number !== pr.number &&
+                    other.head.repo?.id === pr.head.repo.id && other.head.ref === pr.head.ref))
+                  continue;
+                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                  ...repo, run_id: latest.id, attempt_number: latest.run_attempt, per_page: 100,
+                });
+                const verdict = jobs.find(job => job.name === 'Required Checks')?.conclusion;
+                if (verdict !== (nightly ? 'success' : 'failure'))
+                  continue;
+                const {data: current} = await github.rest.pulls.get({...repo, pull_number: pr.number});
+                if (current.state !== 'open' || !eligible(current) || current.head.sha !== pr.head.sha ||
+                    current.base.ref !== pr.base.ref || current.head.repo?.id !== pr.head.repo.id)
+                  continue;
+                const params = {...repo, issue_number: pr.number};
+                if (nightly) {
+                  await github.rest.issues.removeLabel({...params, name: label})
+                    .catch(error => { if (error.status !== 404) throw error; });
+                } else {
+                  await github.rest.issues.addLabels({...params, labels: [label]});
+                }
+              } catch (error) {
+                core.setFailed(`Could not reconcile CI for PR #${pr.number}: ${error.message}`);
+              }
+            }
+
       - name: Retry after CI has finished
+        if: >-
+          !cancelled() && contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.run_attempt < 2
         uses: actions/github-script@v9.0.0
         with:
           script: |
@@ -142,7 +211,10 @@ jobs:
 
   # CMU14: the runner cannot enforce its own deadlines if the host or agent stops responding.
   watchdog:
-    if: github.event_name == 'schedule'
+    concurrency:
+      group: ci-retry-watchdog
+      cancel-in-progress: false
+    if: github.event.schedule == '*/5 * * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:

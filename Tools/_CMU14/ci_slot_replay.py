@@ -114,7 +114,8 @@ def workflow_times(repo, run_id, records):
     def seconds(job, field):
         return (datetime.fromisoformat(job[field]) - created).total_seconds()
 
-    ready = max(seconds(jobs[name], "completed_at") for name in ("Build", "Source Guards"))
+    # CMU14: older runs had a separate Source Guards prerequisite.
+    ready = max(seconds(jobs[name], "completed_at") for name in ("Build", "Source Guards") if name in jobs)
     verdict = jobs["Required Checks"]
     other = max((seconds(job, "completed_at") for name, job in jobs.items()
                  if name in ("YAML Linter", "Unit Tests", "Asset Validation") and job["conclusion"] != "skipped"),
