@@ -626,6 +626,13 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
+            // CMU14: reserve the configured broadcaster as an observer on round start and late join.
+            if (EntityManager.System<Content.Server.CMU14.Cmtv.CmtvSystem>().IsCameraAccount(player.UserId))
+            {
+                JoinAsObserver(player);
+                return;
+            }
+
             if (IsThreatVoteRoundJoinBlocked(player))
                 return;
 

@@ -429,7 +429,7 @@ public sealed partial class EWJoeRuleSystem : GameRuleSystem<EWJoeRuleComponent>
     /// </summary>
     private void OnShutdown(Entity<EWJoeComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         var ev = new EWJoeRemovedEvent(ent);

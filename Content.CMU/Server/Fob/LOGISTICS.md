@@ -16,7 +16,7 @@ Open each transport crate with a held wrench (two seconds, interrupted by moveme
 
 Combat technicians already have powerloader training. Loading does not require an occupied Foxtrot leadership slot. Any friendly Marine can use the terminal controls. Assembly, repair and utility operation retain the owning-faction engineer/squad-leader checks. Cargo operators can transport the equipment for the engineering team. No general job skill or access grants are changed.
 
-Put a fence bundle down and use a wrench to deploy one section. Normal stack splitting/merging applies to unused sections. Placement spends a section only after the work succeeds; blocked ground, the landing footprint and out-of-range positions reject deployment. Recovered sections remain individual objects and retain their damage. Support must be off to recover them with cutters. Powered fences always remain destructible, and destruction opens a breach.
+Put a fence bundle down and use a wrench to deploy one section. Normal stack splitting/merging applies to unused sections. Placement spends a section only after the work succeeds; blocked ground, the landing footprint and out-of-range positions reject deployment. Recovered sections remain individual objects and retain their damage. Support must be off to recover them with cutters. A trained operator can weld a deployed section for four seconds to repair up to 60 damage at a cost of two fuel. Incoming damage interrupts the work. A section breaks at 180 damage.
 
 Remote transformer relays remain authored objectives outside this deployment area. They are not movable support equipment and cannot be built beside the terminal for free reserve. The two chosen alternatives still share one capped reward.
 

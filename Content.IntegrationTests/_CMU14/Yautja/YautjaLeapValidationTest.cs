@@ -191,6 +191,41 @@ public sealed class YautjaLeapValidationTest
         await pair.CleanReturnAsync();
     }
 
+    // CMU14: cross the opening on this deck, then fall if the landing tile has no floor.
+    [TestCase(4.5f, true)]
+    [TestCase(1.5f, false)]
+    public async Task HorizontalLeapCrossesARoofGap(float targetX, bool landsOnRoof)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, Connected = false });
+        var server = pair.Server;
+        EntityUid lower = default;
+        EntityUid upper = default;
+        EntityUid hunter = default;
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            SetUpZNetwork(entities, server.ResolveDependency<ITileDefinitionManager>(), out lower, out upper, holeAboveHunter: true);
+            hunter = SpawnHunter(entities, new EntityCoordinates(upper, -2.5f, 0.5f));
+            var action = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            Assert.That(Leap(entities, hunter, action, new EntityCoordinates(upper, targetX, 0.5f)), Is.True);
+        });
+        await pair.RunTicksSync(pair.SecondsToTicks(0.65f));
+        await server.WaitAssertion(() =>
+        {
+            var transform = server.EntMan.GetComponent<TransformComponent>(hunter);
+            Assert.That(transform.Coordinates.Position.X, Is.GreaterThan(-1f), "The hunter should be over the gap.");
+            Assert.That(transform.MapUid, Is.EqualTo(upper), "The horizontal throw must stay on its launch deck.");
+        });
+        await pair.RunTicksSync(pair.SecondsToTicks(2f));
+        await server.WaitAssertion(() =>
+        {
+            var transform = server.EntMan.GetComponent<TransformComponent>(hunter);
+            Assert.That(transform.MapUid, Is.EqualTo(landsOnRoof ? upper : lower));
+            Assert.That(transform.Coordinates.Position.X, Is.EqualTo(targetX).Within(0.8f));
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task UpwardLeapRisesThroughTheOpeningInsteadOfTeleporting()
     {

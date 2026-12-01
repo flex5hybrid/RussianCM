@@ -20908,6 +20908,39 @@ Entries:
   url: https://github.com/flex5hybrid/RussianCM/pull/656
   labels:
   - S
+- author: maertayn
+  changes:
+  - message: Run YAML validation alongside CI tests, stop tests early on YAML failure,
+      and improve lane naming and timeout handling.
+    type: Code
+  - message: Reuse integration-test pairs where safe, require reasons for destructive
+      pairs, and capture better diagnostics for hangs.
+    type: Code
+  - message: 'Radio keycodes moved onto plain QWERTY keys: UNISC :4, ICSC :9, biomorphs
+      :h, colony medical :m, mycelium :n, INSFOR command :z, Prodigy :^, marine requisitions
+      :e'
+    type: Tweak
+  - message: UNISC spawn with a headset that has their net keyed in as the default
+      channel. :h speaks the worn headset's default channel when it has one, otherwise
+      it stays the biomorph/hivemind key
+    type: Add
+  - message: The mimic-only biomorph radio band. All biomorphs share the one biomorph
+      net on :h
+    type: Remove
+  id: 1116
+  time: '2026-11-28T06:00:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2707
+- author: HolySSSS
+  changes:
+  - message: new buttons with MP access, as well as lockers with MP access.
+    type: Tweak
+  - message: USS Bush Brig is completely revamped with additions of an interrogation
+      room, fixed faxes and phones, additional computers, vendors, individual buttons
+      for cells and new kitchen with fitness area for the prison.
+    type: Map
+  id: 1117
+  time: '2026-11-28T06:02:25.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2704
 - author: Undervunders
   time: '2026-11-28T13:41:15Z'
   changes:
@@ -20919,6 +20952,78 @@ Entries:
   - L
   - 'C: No C#'
   - 'C: Translations'
+- author: TheHellFireo
+  changes:
+  - message: "Marines from every squad can use the FOB terminal. Hardware work requires\
+      \ Construction 3, Engineering 2, or squad-leader status. UH-46 sentries lock\
+      \ in 0.6 seconds (was 1.5), turn at 360\xB0/s (was 180\xB0/s), and lead moving\
+      \ targets by up to 1 tile. The fired barrel recoils and glows."
+    type: Tweak
+  - message: The UH-99 launcher gives a 1.5-second warning (was 3 seconds), timed
+      to finish when the tube can fire. The tube rises and the reticle tightens during
+      lock-on.
+    type: Fix
+  - message: Both Foxtrot guns break at 300 damage (was 200). Fence sections break
+      at 180 (was 120). The control terminal shows scanning, acquisition, engagement,
+      cycling, missing sensors, and lockout.
+    type: Tweak
+  - message: Weld a deployed fence for 4 seconds using 2 fuel to repair up to 60 damage.
+      Incoming damage interrupts the repair. Powered mesh flashes when it shocks a
+      creature, including a neomorph landing a claw hit.
+    type: Add
+  - message: Warrior Lunge checks both bodies in the same server physics step and
+      awards 1 grab per lunge. The landing fallback still reaches 1.25 tiles. Cover
+      blocks the grab and moving victims keep their position.
+    type: Fix
+  - message: The stock M240 with UT fuel fires a straight stream 5 tiles long and
+      1 tile wide (was a 3-row cone covering 6 tiles). B-gel keeps its cone. Diagonal
+      sprays fill their gaps, shots begin at the adjacent tile, and the last unit
+      of fuel buys 1 row at any click distance.
+    type: Fix
+  - message: Berserker gains at most 1 rage stack every 1.25 seconds. The first-to-fifth-stack
+      minimum rises from about 2.85 to 5 seconds. Clothesline heals 95 HP at 2 stacks
+      (was 220). The 220 HP heal starts at 3 stacks.
+    type: Tweak
+  - message: Poppers take 0.5 blunt damage per second off weeds (was 0). Resting pauses
+      decay, and healing requires friendly weeds. Spore-sac placement range drops
+      from 5 to 1.5 tiles. The ghost-role cooldown drops from 5 to 3 minutes.
+    type: Tweak
+  - message: From infection stage 1, exposed skin fades toward a paler tone over 4
+      seconds per stage. Conscious infected marines get a private symptom every 60
+      seconds. Treatment restores their original skin tone.
+    type: Add
+  - message: Across 9 platoon racks, ordinary gloves go from 40/40 to 5/0 strike/ballistic
+      and ordinary boots from 25/25 to 10/0. Kevlon gloves and protective-fiber shoes
+      give 10/5. Plated gloves retain 40/40 and armored commando boots retain 25/25.
+    type: Tweak
+  - message: Tank ammo explosions knock down and stun ejected crew for 2.5 seconds.
+      Crew who escape before the rupture avoid the stun.
+    type: Tweak
+  - message: Critical Yautja can emote, including laughing through the emote wheel
+      or their worn bracer during self-destruct.
+    type: Fix
+  - message: Cultists spawn with 1 charged flashlight in their second pocket. Ghosts
+      get a private position pulse on both classic and 3D tactical maps.
+    type: Add
+  - message: CMTV follows combat and round events. Players get 10 seconds to decline
+      a shot, and handing off a live camera excludes that player for 5 minutes. Twitch
+      account linking, chat commands, and subscriber badges are included.
+    type: Add
+  - message: Forks and spoons use the normal bite time (typically 2 seconds, previously
+      instant). Only 1 voluntary bite can run at once, even across different plates.
+      Marines can start another bite through 400 fullness, 20 points above their usual
+      380 threshold.
+    type: Fix
+  - message: Restored 11 combat call-ins across four ambassador consoles. UPP can
+      call GROM teams (6,000) or squads (7,000), BEAR SKALA (7,000), GROZA (9,000),
+      CHTORM (11,000), and Liquidators (7,000). UA can call VAISP (7,000) or VAIPO
+      (9,000). TWE can call the Royal Marines rapid response team (11,000) or SAS
+      (9,000). CCA can call Freelancers (4,500) from its faction-locked console. Each
+      faction gets up to 3 calls per round, 30 minutes apart.
+    type: Add
+  id: 1118
+  time: '2026-11-28T22:33:21.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2712
 - author: ArturUr1
   time: '2026-11-28T22:37:42Z'
   changes:
@@ -20945,6 +21050,14 @@ Entries:
   - 'S: CI Failure'
   - 'C: No C#'
   - 'C: Translations'
+- author: HotdogMan52
+  changes:
+  - message: Made katana scabbards deal 20 blunt so it can be used as a weapon like
+      description says
+    type: Tweak
+  id: 1119
+  time: '2026-11-30T06:23:29.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2721
 - author: RomiGur
   time: '2026-11-30T10:35:54Z'
   changes:
@@ -20955,5 +21068,64 @@ Entries:
   labels:
   - XS
   - 'S: CI Failure'
+- author: RomiGur
+  changes:
+  - message: Flamer fire falling through z-levels weakens per level
+    type: Tweak
+  id: 1120
+  time: '2026-11-30T10:51:08.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2720
+- author: TheHellFireo
+  changes:
+  - message: Undercover CLF physicians receive a colony medical headset, roster entry,
+      and salary.
+    type: Fix
+  - message: Called commandos and intelligence personnel receive their side's communications.
+      GOVFOR intelligence personnel can enter the Bush intelligence office.
+    type: Fix
+  - message: Returning survivor shuttles retire their onboard ghost roles. U.S. Army
+      survivor engineers display the engineer icon.
+    type: Fix
+  - message: Riders spawn in vents they can leave and understand nearby Yautja speech
+      while controlling a host.
+    type: Fix
+  - message: Yautja can leap across roof gaps and receive honour when prey they last
+      struck dies by its own hand.
+    type: Fix
+  - message: Quick pickup keeps weapons in the correct hands. Assembled custom grenades
+      fit compatible launchers, and the Vanguard Pierce preview shows its path across
+      barricades.
+    type: Fix
+  - message: Jeep passengers use an open exit when their door is blocked.
+    type: Fix
+  id: 1121
+  time: '2026-11-30T11:47:53.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2718
+- author: maertayn
+  changes:
+  - message: Added a handshake hand emote
+    type: Add
+  - message: A ridden host can now speak their rider's languages
+    type: Add
+  - message: CI runs every test shard, retries eligible timeouts, and adds diagnostics
+      and PR size labels
+    type: Code
+  - message: Force on Force requires 165 pop (from 100)
+    type: Tweak
+  - message: Colonists now start with 50-150 dollars on their ID card (from 25-35)
+    type: Tweak
+  - message: Third party members now roll pocket cash on spawn, 10 to 200 dollars,
+      with richer rolls for migrants and missionaries
+    type: Add
+  id: 1122
+  time: '2026-11-30T20:36:02.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2722
+- author: byondsucks
+  changes:
+  - message: Hope's Retreat can no longer be voted on distress signal.
+    type: Remove
+  id: 1123
+  time: '2026-11-30T20:55:54.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2706
 Name: CMU
 Order: -1

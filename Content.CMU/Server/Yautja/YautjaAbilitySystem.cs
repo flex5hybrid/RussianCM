@@ -300,6 +300,8 @@ public sealed partial class YautjaAbilitySystem : EntitySystem
 
         var leaping = EnsureComp<YautjaLeapingComponent>(uid);
         leaping.ThrowSpeed = settings.ThrowSpeed;
+        leaping.SameDeck = args.ZOffset == 0;
+        Dirty(uid, leaping);
         PrepareLeapCollision((uid, leaping));
         // The throw movement collides with walls; obstacle slamming must not turn that intentional leap into
         // self-inflicted blunt damage.
@@ -363,16 +365,9 @@ public sealed partial class YautjaAbilitySystem : EntitySystem
                           TryComp<YautjaLeapingComponent>(uid, out var pendingRise) &&
                           pendingRise.RiseBeforeThrow;
 
-        if (!risingFirst)
-        {
-            _throwing.TryThrow(
-                uid,
-                direction,
-                settings.ThrowSpeed,
-                uid,
-                animated: true,
-                compensateFriction: true);
-        }
+        if (!risingFirst && !_throwing.TryThrow(uid, direction, settings.ThrowSpeed, uid,
+                animated: true, compensateFriction: true))
+            FinishLeapWithoutThrow(uid);
 
         args.Handled = true;
     }

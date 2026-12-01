@@ -43,6 +43,7 @@ namespace Content.Client.Administration.UI.CustomControls
 
         protected override void EnteredTree()
         {
+            base.EnteredTree(); // CMU14: 297 requires the base control lifecycle callback.
             if (!CanPress())
             {
                 Visible = false;

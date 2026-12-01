@@ -1,5 +1,7 @@
 using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Server.CMU14.Round;
+using Content.Server.Ghost.Roles.Components;
+using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.CMU14.Dropship;
 
 namespace Content.Server._RMC14.Dropship;
@@ -51,6 +53,19 @@ public sealed partial class DropshipSystem
         // The pad only takes parties called in by its own ship's faction.
         return TryComp(grid, out CMUSummonedThirdPartyShuttleComponent? summoned) &&
                string.Equals(summoned.Faction, GetCarrierFaction(destination), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void RetireOnboardSurvivorRoles(EntityUid ship, ThirdPartyDropshipReturnDestinationComponent destination)
+    {
+        foreach (var member in destination.SurvivorRoles)
+        {
+            if (!TryComp<TransformComponent>(member, out var transform) || transform.GridUid is not { } grid)
+                continue;
+
+            if (grid == ship || TryComp<DropshipDeckComponent>(grid, out var deck) && deck.Ship == ship)
+                RemCompDeferred<GhostRoleComponent>(member);
+        }
+        destination.SurvivorRoles.Clear();
     }
 
     private bool IsFactionShipside(string faction)

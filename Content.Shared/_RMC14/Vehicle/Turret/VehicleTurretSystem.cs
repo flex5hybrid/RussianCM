@@ -309,13 +309,14 @@ public sealed partial class VehicleTurretSystem : EntitySystem
         if (!turret.UseDirectionalOffsets)
             return turret.PixelOffset;
 
-        var baseOffset = turret.PixelOffset;
-        var normalized = facing.Theta % MathHelper.TwoPi;
-        if (normalized < 0)
-            normalized += MathHelper.TwoPi;
-
-        var dir = GetDirectionalDir((float) normalized);
-        return baseOffset + GetDirectionalOffset(turret, dir);
+        // CMU14: Use the same full-precision angle that selects the rendered direction.
+        // var baseOffset = turret.PixelOffset;
+        // var normalized = facing.Theta % MathHelper.TwoPi;
+        // if (normalized < 0)
+        //     normalized += MathHelper.TwoPi;
+        // var dir = GetDirectionalDir((float) normalized);
+        // return baseOffset + GetDirectionalOffset(turret, dir);
+        return turret.PixelOffset + GetDirectionalOffset(turret, GetDirectionalDir(facing));
     }
 
     private static Vector2 GetDirectionalOffset(VehicleTurretComponent turret, Direction dir)
@@ -335,10 +336,10 @@ public sealed partial class VehicleTurretSystem : EntitySystem
         return VehicleTurretDirectionHelpers.GetRenderAlignedCardinalDir(facing);
     }
 
-    private static Direction GetDirectionalDir(float normalized)
-    {
-        return VehicleTurretDirectionHelpers.GetRenderAlignedCardinalDir(new Angle(normalized));
-    }
+    // CMU14: private static Direction GetDirectionalDir(float normalized)
+    // {
+    //     return VehicleTurretDirectionHelpers.GetRenderAlignedCardinalDir(new Angle(normalized));
+    // }
 
     private static Angle GetDirectionalAngle(Direction dir)
     {

@@ -21,14 +21,13 @@ public sealed class SporeSacPlacementRegressionTest : GameTest
         {
             var maps = SEntMan.System<SharedMapSystem>();
             var floor = new Tile(Server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
-            for (var y = 0; y <= 2; y++)
-                maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(0, y), floor);
-
-            var popper = SEntMan.SpawnEntity("CMU14XenoPopper", maps.GridTileToLocal(map.Grid, map.Grid.Comp, Vector2i.Zero));
-            var barrier = SEntMan.SpawnEntity("CMBarricadeMetal", maps.GridTileToLocal(map.Grid, map.Grid.Comp, new Vector2i(0, 1)));
+            maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(0, 1), floor);
+            var source = maps.GridTileToLocal(map.Grid, map.Grid.Comp, new Vector2i(0, 1));
+            var popper = SEntMan.SpawnEntity("CMU14XenoPopper", source);
+            var barrier = SEntMan.SpawnEntity("CMBarricadeMetal", source);
             var action = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             var actionComp = SEntMan.AddComponent<ActionComponent>(action);
-            var target = maps.GridTileToLocal(map.Grid, map.Grid.Comp, new Vector2i(0, 2));
+            var target = maps.GridTileToLocal(map.Grid, map.Grid.Comp, Vector2i.Zero);
             bool TryPlace()
             {
                 var ev = new CMUXenoSporeSacActionEvent { Performer = popper, Target = target, Action = (action, actionComp) };
@@ -44,31 +43,34 @@ public sealed class SporeSacPlacementRegressionTest : GameTest
         });
     }
 
-    // popper sits on (0,0); x tiles 1-3 are floor, a wall goes on (1,0) when asked, y = 2 is space
-    [TestCase(2, 0, false, true, TestName = "OpenFloorInSight")]
-    [TestCase(2, 0, true, false, TestName = "FloorBehindWall")]
+    [TestCase(1, 1, false, true, TestName = "OpenDiagonalFloorInSight")]
+    [TestCase(2, 0, false, true, 1f, TestName = "OpenFloorAtOneAndAHalfTiles")]
+    [TestCase(2, 0, false, false, 0.99f, TestName = "OpenFloorJustBeyondReach")]
+    [TestCase(1, 1, true, false, TestName = "FloorBehindWall")]
     [TestCase(1, 0, true, false, TestName = "OnTheWallItself")]
-    [TestCase(0, 2, false, false, TestName = "IntoSpace")]
-    public async Task PopperOnlyPlantsSacsWhereItCanReach(int x, int y, bool wall, bool expected)
+    [TestCase(0, 1, false, false, TestName = "IntoSpace")]
+    public async Task PopperOnlyPlantsSacsWhereItCanReach(int x, int y, bool wall, bool expected, float casterX = 0.75f)
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
         {
             var maps = SEntMan.System<SharedMapSystem>();
             var floor = new Tile(Server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
-            for (var i = 1; i <= 3; i++)
-                maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(i, 0), floor);
+            maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(1, 0), floor);
+            maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(2, 0), floor);
+            maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(1, 1), floor);
 
             if (wall)
-                SEntMan.SpawnEntity("WallSolid", map.GridCoords.Offset(new Vector2(1, 0)));
+                SEntMan.SpawnEntity("WallSolid", maps.GridTileToLocal(map.Grid, map.Grid.Comp, new Vector2i(1, 0)));
 
-            var popper = SEntMan.SpawnEntity("CMU14XenoPopper", map.GridCoords);
+            // Offset the caster so the diagonal ray crosses the wall tile before reaching (1,1).
+            var popper = SEntMan.SpawnEntity("CMU14XenoPopper", map.GridCoords.Offset(new Vector2(casterX, 0.5f)));
             var action = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             var actionComp = SEntMan.AddComponent<ActionComponent>(action);
             var ev = new CMUXenoSporeSacActionEvent
             {
                 Performer = popper,
-                Target = map.GridCoords.Offset(new Vector2(x, y)),
+                Target = maps.GridTileToLocal(map.Grid, map.Grid.Comp, new Vector2i(x, y)),
                 Action = (action, actionComp),
             };
             SEntMan.EventBus.RaiseLocalEvent(popper, ev);

@@ -36,6 +36,8 @@
 
 - type: thirdParty
   id: UPPLineCommandos
+  callerCommunications: Announcements
+  speaksColonyLanguage: true
   announceAsSurvivors: true
   partyspawn: UPPLineCommandoSpawn
   entrymethod: shuttle

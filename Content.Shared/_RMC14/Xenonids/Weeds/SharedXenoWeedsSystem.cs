@@ -18,6 +18,7 @@ using Content.Shared._RMC14.Xenonids.ManageHive.Boons;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared.Climbing.Components;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper; // CMU14
 using Content.Shared.Coordinates;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
@@ -802,7 +803,10 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var query = EntityQueryEnumerator<DamageOffWeedsComponent, DamageableComponent>();
         while (query.MoveNext(out var uid, out var damage, out var damageable))
         {
-            if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds) ||
+            // CMU14: Popper decay samples the floor tile on its damage interval, including when contacts are stale.
+            // if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds) ||
+            if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds &&
+                 !HasComp<CMUPathogenPopperComponent>(uid)) ||
                 HasComp<InXenoTunnelComponent>(uid))
             {
                 if (damage.DamageAt != null)
@@ -824,6 +828,10 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 continue;
 
             damage.DamageAt = time + damage.Every;
+
+            // CMU14: the Popper's small collision fixture need not touch the weed fixture on its tile.
+            if (HasComp<CMUPathogenPopperComponent>(uid) && IsOnWeeds(uid))
+                continue;
 
             if (_container.TryGetContainingContainer((uid, null), out var container) &&
                 _xenoQuery.HasComp(container.Owner))

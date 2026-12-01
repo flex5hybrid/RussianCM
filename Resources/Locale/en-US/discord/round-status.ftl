@@ -1,4 +1,4 @@
-discord-round-status-footer = CMU Status Network
+discord-round-status-footer = CM14 Status Network
 
 discord-round-status-title-starting = CMU Round Status - Starting
 discord-round-status-title-lobby = CMU Round Status - Lobby
