@@ -9,8 +9,9 @@ active runs for the same non-draft PR. Push runs finish independently.
 
 | Job | What it does |
 | --- | --- |
-| Build | Checks source and engine pins, validates assets, compiles once, runs the YAML linter and unit suite, and uploads gameplay artifacts. |
-| Gameplay shards | Start after Build passes and restore the integration assembly and runtime. |
+| Build | Checks source and engine pins, compiles once, and publishes the test plan and binaries. |
+| Validation | Starts alongside gameplay after Build. Runs the YAML linter first, then checks the CI tooling, unit tests, and assets. |
+| Gameplay shards | Restore the integration assembly and runtime after Build. Each shard reports its own test failures. |
 | Required Checks | Verifies job results and fresh evidence for every planned test group. |
 
 Documentation-only changes follow the same policy. The gameplay planner splits long
@@ -19,8 +20,11 @@ new tests outside the named groups in [the shard catalog](../Tools/_CMU14/ci-sha
 
 ## PR runner use
 
-An ordinary successful PR update uses three non-integration jobs. Build and Required
-Checks handle validation, and Labels handles PR metadata. Asset validation and unit tests use the existing Build checkout.
+An ordinary successful PR update uses four non-integration jobs: Build, Validation, Required
+Checks, and Labels. The gameplay matrix can start as soon as the binaries are ready.
+Queued shards check the YAML step on admission before downloading the runtime. Active
+gameplay checks once a minute while the linter is pending. A confirmed YAML failure stops
+gameplay and skips the remaining validation steps.
 A failing preflight stops the gameplay matrix before it requests workers.
 On a failed first attempt, the completion job updates the label and evaluates the
 infrastructure retry on the same runner. Opening an issue allocates no runner
@@ -29,7 +33,7 @@ repository-wide, and maintainers can also dispatch Labels manually.
 
 Sprite diffs and test-merge status updates on new commits share the PR labels
 job. Requesting a review or submitting a comment-only review starts no label job.
-The Rust map checker shares Build on ready map PRs targeting master. Changed-map
+The Rust map checker shares Validation on ready map PRs targeting master. Changed-map
 drafts and manual map checks keep their standalone runner.
 
 ## Nightly integration tests

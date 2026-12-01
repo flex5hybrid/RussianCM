@@ -35,7 +35,7 @@ def inspect_run(repo, run):
         for job in (j for page in pages for j in page["jobs"]):
             if job["conclusion"] not in ("failure", "cancelled", "timed_out") or job["name"] == "Required Checks":
                 continue
-            # CMU14: new runs execute the unit suite in Build; historical runs used Unit Tests.
+            # CMU14: the unit suite can run as a step in Validation or Build, or as its own historical job.
             is_test = job["name"].startswith(("Tests (", "Unit Tests")) or any(
                 step["name"] == "Unit tests" and step["conclusion"] in ("failure", "timed_out", "cancelled")
                 for step in job.get("steps", []))
