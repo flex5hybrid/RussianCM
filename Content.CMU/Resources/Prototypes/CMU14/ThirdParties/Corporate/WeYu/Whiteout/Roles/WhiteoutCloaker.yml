@@ -121,7 +121,7 @@
 - type: startingGear
   id: CMUGearPMCWhiteoutCloaker
   equipment:
-    id: CMUIDCardPMCWhiteout
+    id: CMUIDCardPMCWhiteoutCloaker
     jumpsuit: CMUUniformWhiteoutInvis
     outerClothing: CMUArmorWhiteoutInvis
     gloves: CMUGlovesWhiteout
