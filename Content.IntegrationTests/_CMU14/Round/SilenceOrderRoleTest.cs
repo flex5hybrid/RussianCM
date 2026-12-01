@@ -26,12 +26,10 @@ public sealed class SilenceOrderRoleTest : GameTest
             {
                 SEntMan.AddComponents(commander, SProtoMan.Index<JobPrototype>(jobId).RoundComponents);
 
-                var ability = SEntMan.GetComponent<AU14SilenceOrderAbilityComponent>(commander);
-                Assert.That(ability.SilenceActionEntity, Is.Not.Null, $"{jobId} was not granted the Silence action.");
-
-                var actions = SEntMan.System<SharedActionsSystem>();
-                Assert.That(actions.GetActions(commander).Any(a => a.Owner == ability.SilenceActionEntity), Is.True,
-                    $"{jobId} has the Silence action entity but it is not in their action list.");
+                // RuMC edit start: no silence action
+                Assert.That(SEntMan.HasComponent<AU14SilenceOrderAbilityComponent>(commander), Is.True,
+                    $"{jobId} was not granted the Silence order.");
+                // RuMC edit end
             }
             finally
             {
