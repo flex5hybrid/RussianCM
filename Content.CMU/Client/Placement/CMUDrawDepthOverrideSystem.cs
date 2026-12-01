@@ -1,3 +1,4 @@
+using Content.Client.CMU14.Spawning;
 using Content.Shared.CMU14.Placement;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
@@ -23,7 +24,7 @@ public sealed partial class CMUDrawDepthOverrideSystem : EntitySystem
 
     private readonly List<(string Name, int? Depth)> _options = new();
     private int? _selectedDepth;
-    private EntitySpawnWindow? _injectedWindow;
+    private Control? _injectedWindow;
 
     public override void Initialize()
     {
@@ -76,18 +77,24 @@ public sealed partial class CMUDrawDepthOverrideSystem : EntitySystem
         {
             if (child is EntitySpawnWindow window)
             {
-                Inject(window);
+                Inject(window, window.OverrideMenu);
+                break;
+            }
+
+            if (child is CMUEntitySpawnWindow cmuWindow)
+            {
+                Inject(cmuWindow, cmuWindow.OverrideMenu);
                 break;
             }
         }
     }
 
-    private void Inject(EntitySpawnWindow window)
+    private void Inject(Control window, OptionButton overrideMenu)
     {
         _injectedWindow = window;
 
         // Sits on its own row under the Replace / Erase / placement mode row.
-        if (window.OverrideMenu.Parent is not { Parent: { } column } modeRow)
+        if (overrideMenu.Parent is not { Parent: { } column } modeRow)
             return;
 
         foreach (var existing in column.Children)
