@@ -102,7 +102,7 @@ public sealed partial class EWJoeHeatSystem : EntitySystem
 
     private void OnHeatShutdown(Entity<EWJoeHeatComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         _alerts.ClearAlert(ent.Owner, ent.Comp.Alert);
