@@ -2,8 +2,8 @@
   parent: CMJobBase
   id: CMUJobPMCWhiteoutSupport
   chevrons:
-    CMURankWYCommando:
-      entity: CMUChevronWYCommando
+    CMURankWYCommandoSupport:
+      entity: CMUChevronWYCommandoSupport
       requirements: []
   roundSide: ThirdParty
   roundForce: WY
@@ -37,7 +37,7 @@
       RMCSkillExecution: 1
       RMCSkillSmartGun: 1
   - type: JobPrefix
-    prefix: cmu-whiteout-prefix
+    prefix: cmu-whiteout-prefix-support
   - type: MarineOrders
   - type: NpcFactionMember
     factions:
