@@ -55,7 +55,7 @@ public sealed partial class CCVars
         CVarDef.Create("cmu.game.vote_start_delay", 60f, CVar.SERVERONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<int> VoteStartDelayMinPlayers =
-        CVarDef.Create("cmu.game.vote_start_delay_min_players", 0, CVar.SERVERONLY | CVar.ARCHIVE); // RuMC edit 10 -> 0
+        CVarDef.Create("cmu.game.vote_start_delay_min_players", 1, CVar.SERVERONLY | CVar.ARCHIVE); // RuMC edit 10 -> 1
 
     /// <summary>
     /// Excludes the last played gamemode from new preset votes, unless it is the sole eligible option.
