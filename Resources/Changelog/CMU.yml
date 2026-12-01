@@ -21141,5 +21141,17 @@ Entries:
   - 'C: UI'
   - 'C: Audio'
   - 'C: Translations'
+- author: ArturUr1
+  time: '2026-12-01T15:48:23Z'
+  changes:
+  - type: Tweak
+    message: ФОФ появляется в голосовании за выбор режима с 80 игроков, а не 165
+  - type: Tweak
+    message: Минимальное количество игроков для начала раунда снижено с 20 до 1. В
+      пуле режимов только колонишифт и падение колонии
+  id: 1246
+  url: https://github.com/flex5hybrid/RussianCM/pull/664
+  labels:
+  - XXS
 Name: CMU
 Order: -1
