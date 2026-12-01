@@ -170,7 +170,7 @@
     slots:
       gun_magazine:
         name: Magazine
-        startingItem: CMMagazineRifleM54CAP
+        startingItem: CMMagazineRifleM54CAP # bro this is death squad
         insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
         ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_unload.ogg
         priority: 2
