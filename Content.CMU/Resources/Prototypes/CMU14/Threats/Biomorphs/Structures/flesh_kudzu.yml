@@ -46,9 +46,8 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Kudzu
-    # Growth is driven by the three-minute maturity timer below.
-    growthTickChance: 0
-    spreadChance: 1
+    growthTickChance: 0.2
+    spreadChance: 0.4
     spriteVariants: 1 # One sprite per growth stage in the RSI, so variants must stay pinned to 1.
     damageRecovery:
       types:
@@ -98,7 +97,6 @@
   - type: BiomorphFleshKudzu
     fireDamage: 10
     fireInterval: 1
-    # A mature tendon can support a flesh nest after three minutes.
     heal:
       types:
         Blunt: -6

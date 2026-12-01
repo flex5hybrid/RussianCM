@@ -25,12 +25,12 @@
       - ActionBiomorphPlantKudzu
       - ActionBiomorphSecreteStructure
   # Nest is the only build option now. BuildChoice is pre-set so the skitter
-  # doesn't need to open the picker. Cooldown is 5 minutes per skitter.
+  # doesn't need to open the picker. Cooldown is 2 minutes per skitter.
   - type: BiomorphConstruction
     canBuild:
     - AU14BiomorphFleshNest
     buildChoice: AU14BiomorphFleshNest
-    nestCooldown: 300
+    nestCooldown: 120
   - type: UserInterface
     interfaces:
       enum.BiomorphConstructionUiKey.Key:

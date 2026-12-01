@@ -1,7 +1,6 @@
 using Content.Shared.Body;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared._RMC14.Language.Prototypes;
-using Content.Shared._RMC14.Marines;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -62,12 +61,6 @@ public sealed partial class BiomorphAssimilationProfile
 
     [DataField]
     public string Name = string.Empty;
-
-    [DataField]
-    public LocId? JobPrefix;
-
-    [DataField]
-    public LocId? AdditionalJobPrefix;
 
     /// <summary>
     ///     Source humanoid (NetEntity so the profile can travel inside networked state).

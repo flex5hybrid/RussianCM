@@ -3,7 +3,6 @@ using Content.Server.Humanoid;
 using Content.Shared._RMC14.Language.Components;
 using Content.Server._RMC14.Language.Systems;
 using Content.Shared._RMC14.Language.Prototypes;
-using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.DoAfter;
@@ -212,12 +211,6 @@ public sealed partial class BiomorphAssimilateSystem : EntitySystem
             SourceProtoId = isHumanoid ? null : protoId,
             IsTribal = HasComp<TribalComponent>(target)
         };
-
-        if (TryComp(target, out JobPrefixComponent? jobPrefix))
-        {
-            profile.JobPrefix = jobPrefix.Prefix;
-            profile.AdditionalJobPrefix = jobPrefix.AdditionalPrefix;
-        }
 
         if (TryComp(target, out NpcFactionMemberComponent? npcFaction))
         {

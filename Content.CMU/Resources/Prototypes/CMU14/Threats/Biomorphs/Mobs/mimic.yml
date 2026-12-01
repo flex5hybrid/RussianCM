@@ -25,18 +25,9 @@
       - ActionBiomorphAssimilate
       - ActionBiomorphMimicTransform
   - type: BiomorphMimic
-    transformDuration: 10
+    transformDuration: 960
   - type: BiomorphAssimilate
-    doAfter: 10
-  - type: Language
-    spokenLanguages:
-    - English
-    - Primitive
-    understoodLanguages:
-    - English
-    - Primitive
-    currentLanguage: English
-    defaultLanguage: English
+    doAfter: 8
   - type: IntrinsicRadioTransmitter
     channels:
     - Biomorph

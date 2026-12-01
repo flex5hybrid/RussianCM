@@ -1,6 +1,5 @@
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
-using Content.Shared.Damage.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -15,13 +14,6 @@ namespace Content.Shared.CMU14.Threats.Mobs.Biomorph;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class BiomorphFleshKudzuComponent : Component
 {
-    /// <summary>Whether this tendon has matured enough to support a flesh nest.</summary>
-    [DataField, AutoNetworkedField]
-    public bool Grown;
-
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
-    public TimeSpan? GrowAt;
-
     /// <summary>
     ///     Probability that an emote tick fires the Crying emote specifically.
     ///     Below this roll a Crying emote + cry sound; above, picks from <see cref="Emotes" />.
@@ -105,7 +97,4 @@ public sealed partial class BiomorphFleshKudzuComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextInfectAt;
-
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
-    public TimeSpan NextGrowthHealAt;
 }

@@ -53,10 +53,9 @@
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: pylon
   # Spawning is GLOBAL — see AbominationNestSpawnSystem. Every tick the
-  # server picks one random nest in the world and spawns one caste at it.
-  # Base cadence is 360s with one nest; each extra placed nest shaves 4s
-  # off the interval, up to a total reduction of 180s. Mimics spawn 2% of
-  # the time.
+  # server picks one random nest in the world and spawns one non-mimic
+  # caste at it. Base cadence is 240s with one nest; each extra placed
+  # nest shaves 5s off the interval, floored at 60s.
   - type: BiomorphFleshNest
   - type: UserIFF
     factions:
