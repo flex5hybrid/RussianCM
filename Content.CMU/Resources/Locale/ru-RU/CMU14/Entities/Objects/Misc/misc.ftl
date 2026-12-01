@@ -12,7 +12,7 @@ ent-colonysiren = сирена колонии
     .desc = Издает пронзительный звук, когда активирован.
 
 ent-AU14TallFloodlight = высокий прожектор
-    .desc = Cтолб света средь моря тьмы.
+    .desc = Столб света средь моря тьмы.
 ent-CMULightStickWhiteSmall = светильник
     .desc = Его можно прикрепить к чему угодно!
 ent-CMULightStickWhite = светильник
