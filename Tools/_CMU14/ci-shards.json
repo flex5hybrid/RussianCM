@@ -4,12 +4,6 @@
     "filter": "FullyQualifiedName~CMU14.Yautja. & FullyQualifiedName!~CMU14.Yautja.YautjaSmokeTest."
   },
   {
-
-    "name": "post_map_init_all",
-    "filter": "FullyQualifiedName~Content.IntegrationTests.Tests.PostMapInitTest.",
-    "merged_from": ["post_map_init", "post_map_init_nongame"]
-  },
-  {
     "name": "systems_proto_lint",
     "filter": "(FullyQualifiedName~RMC14. & FullyQualifiedName!~RMC14.PlanetMapLoadTests.) | FullyQualifiedName~Content.IntegrationTests.Tests.Guidebook. | FullyQualifiedName~Content.IntegrationTests.Tests.Linter. | FullyQualifiedName~Content.IntegrationTests.Tests.Preferences. | FullyQualifiedName~Content.IntegrationTests.Tests.PrototypeTests. | FullyQualifiedName~Content.IntegrationTests.Tests.Serialization. | FullyQualifiedName~Content.IntegrationTests.Tests.Audio. | FullyQualifiedName~Content.IntegrationTests.Tests.NameIdentifier. | FullyQualifiedName~Content.IntegrationTests.Tests.Research. | FullyQualifiedName~CMU14.ColonyEconomy. | FullyQualifiedName~CMU14.Fire. | FullyQualifiedName~CMU14.ForceOnForce. | FullyQualifiedName~CMU14.Threats. | FullyQualifiedName~CMU14.DroneOperator. | FullyQualifiedName~CMU14.Evacuation. | FullyQualifiedName~CMU14.Weapons. | FullyQualifiedName~CMU14.TacticalMap. | FullyQualifiedName~CMU14.Traits. | FullyQualifiedName~CMU14.Trigger. | FullyQualifiedName~CMU14.Minds. | FullyQualifiedName~CMU14.Construction. | FullyQualifiedName~CMU14.Light.",
     "merged_from": ["rmc_proto_lint", "cmu_systems"]
@@ -49,14 +43,5 @@
     "name": "cmu_medical_storage",
     "filter": "FullyQualifiedName~CMU14.Medical. | FullyQualifiedName~CMU14.Chemistry. | FullyQualifiedName~CMU14.ZLevels. | FullyQualifiedName~Content.IntegrationTests.CMU. | FullyQualifiedName~Content.IntegrationTests.Tests.Storage. | FullyQualifiedName~Content.IntegrationTests.Tests.Strip. | FullyQualifiedName~Content.IntegrationTests.Tests.Tag. | FullyQualifiedName~Content.IntegrationTests.Tests.Utility. | FullyQualifiedName~Content.IntegrationTests.Tests.Vending. | FullyQualifiedName~Content.IntegrationTests.Tests.IconSmoothing. | FullyQualifiedName~Content.IntegrationTests._AU14 | FullyQualifiedName~Content.IntegrationTests.Tests.Chemistry. | FullyQualifiedName~Content.IntegrationTests.Tests.Construction. | FullyQualifiedName~Content.IntegrationTests.Tests.Hands. | FullyQualifiedName~Content.IntegrationTests.Tests.Lathe. | FullyQualifiedName~Content.IntegrationTests.Tests.Materials. | FullyQualifiedName~Content.IntegrationTests.Tests.Sprite. | FullyQualifiedName~Content.IntegrationTests.Tests.Engineering. | FullyQualifiedName~Content.IntegrationTests.Tests.Holosign. | FullyQualifiedName~Content.IntegrationTests.Tests.Inventory. | FullyQualifiedName~Content.IntegrationTests.Tests.Items. | FullyQualifiedName~Content.IntegrationTests.Tests.Kitchen. | FullyQualifiedName~Content.IntegrationTests.Tests.Labels. | FullyQualifiedName~Content.IntegrationTests.Tests.Light. | FullyQualifiedName~Content.IntegrationTests.Tests.Markings. | FullyQualifiedName~Content.IntegrationTests.Tests.Mousetrap. | FullyQualifiedName~Content.IntegrationTests.Tests.SmartFridge. | FullyQualifiedName~Content.IntegrationTests.Tests.Stacks. | FullyQualifiedName~Content.IntegrationTests.Tests.Tools. | FullyQualifiedName~Content.IntegrationTests.Tests.Weapons.",
     "merged_from": ["cmu_medical_spatial", "cmu_medical", "cmu_medical_anatomy", "cmu_chemistry", "cmu_spatial", "items_storage_crafting"]
-  },
-  {
-    "name": "entity_sweep_count_maps",
-    "filter": "(FullyQualifiedName~Content.IntegrationTests.Tests.EntityTest. & Name=SpawnAndDeleteEntityCountTest) | (FullyQualifiedName~Content.IntegrationTests.Tests.EntityTest. & Name=SpawnAndDeleteAllEntitiesOnDifferentMaps)",
-    "merged_from": ["entity_sweep_count", "entity_sweep_maps"]
-  },
-  {
-    "name": "entity_sweep_dirty",
-    "filter": "FullyQualifiedName~Content.IntegrationTests.Tests.EntityTest. & Name=SpawnAndDirtyAllEntities"
   }
 ]
