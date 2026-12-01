@@ -242,7 +242,6 @@
     - 0,0,13,1 # 7 slots
     whitelist:
       tags:
-      - CMUMedNanopaste10
       - CMTraumaKit
       - CableCoil
       - RMCWelderIndustrial
@@ -307,7 +306,6 @@
       - CMUDefibrillatorCompactSynth
       components:
       - Hypospray
-      - defib
   - type: IgnoreContentsSize
     items:
       tags:
