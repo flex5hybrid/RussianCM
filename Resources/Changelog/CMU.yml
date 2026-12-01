@@ -20927,7 +20927,7 @@ Entries:
   - message: The mimic-only biomorph radio band. All biomorphs share the one biomorph
       net on :h
     type: Remove
-  id: 1116
+  id: 1237
   time: '2026-11-28T06:00:55.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2707
 - author: HolySSSS
@@ -20938,7 +20938,7 @@ Entries:
       room, fixed faxes and phones, additional computers, vendors, individual buttons
       for cells and new kitchen with fitness area for the prison.
     type: Map
-  id: 1117
+  id: 1238
   time: '2026-11-28T06:02:25.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2704
 - author: Undervunders
@@ -20954,10 +20954,10 @@ Entries:
   - 'C: Translations'
 - author: TheHellFireo
   changes:
-  - message: "Marines from every squad can use the FOB terminal. Hardware work requires\
-      \ Construction 3, Engineering 2, or squad-leader status. UH-46 sentries lock\
-      \ in 0.6 seconds (was 1.5), turn at 360\xB0/s (was 180\xB0/s), and lead moving\
-      \ targets by up to 1 tile. The fired barrel recoils and glows."
+  - message: Marines from every squad can use the FOB terminal. Hardware work requires
+      Construction 3, Engineering 2, or squad-leader status. UH-46 sentries lock in
+      0.6 seconds (was 1.5), turn at 360°/s (was 180°/s), and lead moving targets
+      by up to 1 tile. The fired barrel recoils and glows.
     type: Tweak
   - message: The UH-99 launcher gives a 1.5-second warning (was 3 seconds), timed
       to finish when the tube can fire. The tube rises and the reticle tightens during
@@ -21021,7 +21021,7 @@ Entries:
       (9,000). CCA can call Freelancers (4,500) from its faction-locked console. Each
       faction gets up to 3 calls per round, 30 minutes apart.
     type: Add
-  id: 1118
+  id: 1239
   time: '2026-11-28T22:33:21.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2712
 - author: ArturUr1
@@ -21055,7 +21055,7 @@ Entries:
   - message: Made katana scabbards deal 20 blunt so it can be used as a weapon like
       description says
     type: Tweak
-  id: 1119
+  id: 1240
   time: '2026-11-30T06:23:29.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2721
 - author: RomiGur
@@ -21072,7 +21072,7 @@ Entries:
   changes:
   - message: Flamer fire falling through z-levels weakens per level
     type: Tweak
-  id: 1120
+  id: 1241
   time: '2026-11-30T10:51:08.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2720
 - author: TheHellFireo
@@ -21098,7 +21098,7 @@ Entries:
     type: Fix
   - message: Jeep passengers use an open exit when their door is blocked.
     type: Fix
-  id: 1121
+  id: 1242
   time: '2026-11-30T11:47:53.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2718
 - author: maertayn
@@ -21117,15 +21117,29 @@ Entries:
   - message: Third party members now roll pocket cash on spawn, 10 to 200 dollars,
       with richer rolls for migrants and missionaries
     type: Add
-  id: 1122
+  id: 1243
   time: '2026-11-30T20:36:02.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2722
 - author: byondsucks
   changes:
   - message: Hope's Retreat can no longer be voted on distress signal.
     type: Remove
-  id: 1123
+  id: 1244
   time: '2026-11-30T20:55:54.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2706
+- author: TheMaiji
+  time: '2026-12-01T14:56:08Z'
+  changes:
+  - type: Tweak
+    message: Синхронизирован master с upstream ColonialMarines14 до 800d175a.
+  id: 1245
+  url: https://github.com/flex5hybrid/RussianCM/pull/663
+  labels:
+  - XL
+  - 'C: Sprites'
+  - 'C: Map'
+  - 'C: UI'
+  - 'C: Audio'
+  - 'C: Translations'
 Name: CMU
 Order: -1
