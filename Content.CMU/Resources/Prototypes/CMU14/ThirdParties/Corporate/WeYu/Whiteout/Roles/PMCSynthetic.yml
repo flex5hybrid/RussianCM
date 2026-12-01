@@ -1,21 +1,25 @@
 - type: job
   parent: CMJobBase
-  id: CMUJobPMCSynthetic
+  id: CMUJobPMCWhiteoutSupport
+  chevrons:
+    CMURankWYCommando:
+      entity: CMUChevronWYCommando
+      requirements: []
   roundSide: ThirdParty
   roundForce: WY
-  roundRole: PMCSynthetic
+  roundRole: PMCWhiteoutSupport
   roundComponents:
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
-      state: pmc_syn
+      state: whiteout
   - type: Skills
     skills:
       RMCSkillCqc: 5
-      RMCSkillEndurance: 1
+      RMCSkillEndurance: 5
       RMCSkillEngineer: 4
       RMCSkillConstruction: 3
-      RMCSkillFirearms: 2
+      RMCSkillFirearms: 3
       RMCSkillOverwatch: 1
       RMCSkillMedical: 4
       RMCSkillSurgery: 3
@@ -25,14 +29,23 @@
       RMCSkillPolice: 2
       RMCSkillFireman: 5
       RMCSkillPowerLoader: 2
-      RMCSkillVehicles: 2
-      RMCSkillJtac: 3
+      RMCSkillVehicles: 3
+      RMCSkillJtac: 4
       RMCSkillIntel: 2
       RMCSkillDomestics: 2
       RMCSkillNavigations: 1
+      RMCSkillExecution: 1
+      RMCSkillSmartGun: 1
+  - type: JobPrefix
+    prefix: cmu-whiteout-prefix
+  - type: MarineOrders
   - type: NpcFactionMember
     factions:
     - AUWeYu
+  - type: Language
+    preset: AU14LanguagePresetSynth
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
   - type: MeleeWeapon
     soundHit:
       path: /Audio/_RMC14/Weapons/synthpunch1.ogg
@@ -46,21 +59,28 @@
       types:
         Blunt: 35
   - type: Synth
-  - type: JobPrefix
-    prefix: cmu-whiteout-prefix-synthetic
-  - type: Language
-    preset: AU14LanguagePresetSynth
-  - type: LanguageLearning
-    preset: AU14LanguageLearningPresetSynth
-  name: cmu-whiteout-name-synthetic
-  description: cmu-whiteout-description-synthetic
-  playTimeTracker: CMUJobPMCSynthetic
+    canUseGuns: true
+    generation: "rmc-species-synth-generation-first"
+  - type: CMArmor
+    immuneToAP: true
+  - type: PyroWhitelist
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  name: cmu-job-title-whiteout-support
+  description: cmu-whiteout-description
+  playTimeTracker: CMUJobPMCWhiteoutSupport
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
   ranks:
-    RMCRankWeYaPMCSynthetic: []
-  startingGear: CMUGearPMCSynthetic
-  spawnMenuRoleName: WY PMC Synthetic (event)
+    CMURankWYCommandoSupport: []
+  startingGear: CMUGearPMCWhiteoutSupport
+  spawnMenuRoleName: WY Whiteout Support (event)
   greeting: cmu-whiteout-greeting
-  icon: RMCJobIconPMCSynthetic
+  icon: RMCJobIconPMCWhiteout
   joinNotifyCrew: false
   supervisors: cmu-whiteout-leader
   accessGroups:
@@ -69,44 +89,72 @@
 
 - type: entity
   parent: AU14BaseMobSpeciesOrganicWeYu
-  id: CMUJobPMCSynthetic
-  name: WY PMC Synthetic
+  id: CMUJobPMCWhiteoutSupport
+  name: Whiteout Team Support Unit
   components:
-  # Synths don't scream.
+  # Synths don't scream and keep their callsign instead of a random human name.
+  - type: RandomHumanoidAppearance
+    randomizeName: false
   - type: EmoteOnDamage
     emoteChance: 0
   - type: GhostTakeoverAvailable
+  - type: RandomMetadata
+    nameSegments:
+    - RMCNamesGreek
+    - RMCNamesNumbers
+    nameFormat: name-format-ert
   - type: GhostRoleApplySpecial
     squad: CMUSquadWYSecurity
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: cmu-whiteout-name-synthetic
-    description: cmu-whiteout-description-synthetic
+    name: cmu-whiteout-name-support
+    description: cmu-whiteout-description
     reregister: false
-    job: CMUJobPMCSynthetic
+    job: CMUJobPMCWhiteoutSupport
     raffle:
       settings: short
     rules: cmu-whiteout-rules
 
 - type: startingGear
-  id: CMUGearPMCSynthetic
+  id: CMUGearPMCWhiteoutSupport
   equipment:
-    head: ArmorHelmetPMCOfficer
+    id: CMUIDCardPMCWhiteout
+    jumpsuit: CMUUniformWhiteout
+    outerClothing: CMUArmorWhiteout
+    gloves: CMUGlovesWhiteout
+    head: CMUHelmetWhiteout
+    shoes: CMUWhiteoutBootsFilled
+    mask: RMCMaskCoifPMC
     ears: RMCHeadsetDistressWeYa
-    back: RMCPMCSyntheticSmartpack
-    belt: RMCBeltMedicBagPMCFilled
-    suitstorage: RMCScabbardMacheteFilled
-    jumpsuit: RMCJumpsuitVeteranPMCSynth
-    outerClothing: RMCArmorM4PMCSynthFilled
-    shoes: RMCBootsPMCFilled
-    id: CMUIDCardPMCSynthetic
-    pocket1: RMCPouchToolsSocFilledSynthetic
-    pocket2: RMCPouchConstructionFillLowGrade
+    back: CMUPowerpackWhiteout
+    belt: RMCWeaponFL3FlamerWhiteout
+    pocket1: RMCPouchMagazineLargePMC
+    pocket2: RMCPouchMagazineLargePMC
+    suitstorage: CMUWeaponSMGM63B2Whiteout
   storage:
     back:
-    - RMCUniversalRecorder
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutRevivalKit
+    - RMCTacticalPrybar
+    - CMHealthAnalyzer
+    outerClothing:
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    pocket1:
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    pocket2:
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
 
 - type: playTimeTracker
-  id: CMUJobPMCSynthetic
+  id: CMUJobPMCWhiteout
