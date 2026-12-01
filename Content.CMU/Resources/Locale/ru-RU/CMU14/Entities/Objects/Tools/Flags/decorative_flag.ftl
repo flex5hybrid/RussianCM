@@ -1,0 +1,9 @@
+ent-CMUFlagCarriableDecorativeUA = { ent-AU14FlagCarriableUA }
+    .desc = Флаг ОА.
+    .suffix = Декоративный
+ent-CMUFlagCarriableDecorativeCLF = { ent-AU14FlagCarriableCLF }
+    .desc = Флаг Колониального Освободительного Фронта. Ты чувствуешь запах свободы
+    .suffix = Декоративный
+ent-CMUFlagCarriableDecorativeUN = { ent-RMCFlagCarriableUN }
+    .desc = Флаг ООН.
+    .suffix = Декоративный
