@@ -11,7 +11,7 @@ public sealed partial class StrippableSystem
         SubscribeLocalEvent<CMHolsterComponent, ComponentShutdown>(OnHolsterChanged);
     }
 
-    private void OnHolsterChanged(EntityUid item, CMHolsterComponent holster, EntityEventArgs args)
+    private void OnHolsterChanged<TEvent>(Entity<CMHolsterComponent> item, ref TEvent args)
     {
         if (TryComp(item, out TransformComponent? transform))
             UpdateUi(transform.ParentUid);

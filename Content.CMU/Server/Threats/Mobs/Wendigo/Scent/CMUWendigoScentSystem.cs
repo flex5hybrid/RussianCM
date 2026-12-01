@@ -60,7 +60,7 @@ public sealed partial class CMUWendigoScentSystem : EntitySystem
 
     private void OnTrackerShutdown(Entity<CMUWendigoScentTrackerComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         _alerts.ClearAlertCategory(ent.Owner, ent.Comp.AlertCategory);

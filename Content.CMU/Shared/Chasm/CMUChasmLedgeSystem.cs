@@ -15,6 +15,6 @@ public sealed partial class CMUChasmLedgeSystem : EntitySystem
                 args.Cancel();
         });
         SubscribeLocalEvent<CMUChasmLedgeGripComponent, ComponentStartup>((uid, _, _) => _blocker.UpdateCanMove(uid));
-        SubscribeLocalEvent<CMUChasmLedgeGripComponent, ComponentShutdown>((uid, _, _) => _blocker.UpdateCanMove(uid));
+        SubscribeLocalEvent<CMUChasmLedgeGripComponent, ComponentShutdown>((uid, _, ref _) => _blocker.UpdateCanMove(uid));
     }
 }

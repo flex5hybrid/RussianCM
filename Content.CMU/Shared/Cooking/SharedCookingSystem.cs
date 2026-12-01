@@ -16,9 +16,6 @@ using Robust.Shared.Containers;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
-using Robust.Shared.Serialization.Markdown;
-using Robust.Shared.Serialization.Markdown.Sequence;
-using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.CMU14.Cooking;
@@ -149,28 +146,13 @@ public abstract partial class SharedCookingSystem : EntitySystem
             return cached;
 
         var result = new HashSet<ProtoId<TagPrototype>>();
-        _tagsOfProto[id] = result;
-
-        if (_mappedTags.TryGetValue(id, out var own))
-            result.UnionWith(own);
-
-        // The abstract prototypes cannot be indexed, so the parents are read from the data of the prototype, abstract or not.
-        if (_proto.TryGetMapping(typeof(EntityPrototype), id, out var data) && data.TryGet("parent", out var parentNode))
+        foreach (var (ancestorId, _) in _proto.EnumerateAllParents<EntityPrototype>(id, includeSelf: true))
         {
-            if (parentNode is ValueDataNode single)
-            {
-                result.UnionWith(TagsOfProto(single.Value));
-            }
-            else if (parentNode is SequenceDataNode sequence)
-            {
-                foreach (var node in sequence)
-                {
-                    if (node is ValueDataNode value)
-                        result.UnionWith(TagsOfProto(value.Value));
-                }
-            }
+            if (_mappedTags.TryGetValue(ancestorId, out var tags))
+                result.UnionWith(tags);
         }
 
+        _tagsOfProto[id] = result;
         return result;
     }
 
