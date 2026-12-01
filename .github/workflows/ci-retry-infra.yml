@@ -50,7 +50,9 @@ jobs:
               if (!head?.owner?.login)
                 return;
               const candidates = await github.paginate(github.rest.pulls.list, {
-                ...repo, state: 'all', head: `${head.owner.login}:${run.head_branch}`, per_page: 100,
+                // CMU14: ...repo, state: 'all', head: `${head.owner.login}:${run.head_branch}`, per_page: 100,
+                // CMU14: fork runs carry no pull_requests, so a closed earlier PR on the same branch must not make the open one ambiguous.
+                ...repo, state: 'open', head: `${head.owner.login}:${run.head_branch}`, per_page: 100,
               });
               const matches = candidates.filter(candidate => candidate.head.repo?.id === head.id &&
                 ['master', 'staging', 'stable'].includes(candidate.base.ref) &&
@@ -166,7 +168,8 @@ jobs:
               const gameplay = job.steps?.find(step => step.name === 'Run gameplay groups');
               return (gameplay?.status === 'in_progress' && gameplay.started_at &&
                       Date.now() - Date.parse(gameplay.started_at) > 35 * 60 * 1000) ||
-                     (job.started_at && Date.now() - Date.parse(job.started_at) > 47 * 60 * 1000);
+                     // CMU14: (job.started_at && Date.now() - Date.parse(job.started_at) > 47 * 60 * 1000);
+                     (job.started_at && Date.now() - Date.parse(job.started_at) > 41 * 60 * 1000); // CMU14: job backstop 36 plus the five-minute cleanup grace.
             });
             if (!overdue)
               continue;
@@ -229,7 +232,8 @@ jobs:
                 if (!head?.owner?.login)
                   continue;
                 const candidates = await github.paginate(github.rest.pulls.list, {
-                  ...repo, state: 'all', head: `${head.owner.login}:${current.head_branch}`, per_page: 100,
+                  // CMU14: ...repo, state: 'all', head: `${head.owner.login}:${current.head_branch}`, per_page: 100,
+                  ...repo, state: 'open', head: `${head.owner.login}:${current.head_branch}`, per_page: 100, // CMU14: same ambiguity rule as the completion retry above.
                 });
                 const matches = candidates.filter(pr => pr.head.repo?.id === head.id &&
                   ['master', 'staging', 'stable'].includes(pr.base.ref) &&

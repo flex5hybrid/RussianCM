@@ -47,7 +47,7 @@ public sealed partial class CMUWendigoPackSystem : EntitySystem
 
     private void OnShutdown(Entity<CMUWendigoPackComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         if (TryComp(ent, out IntrinsicRadioTransmitterComponent? transmitter))

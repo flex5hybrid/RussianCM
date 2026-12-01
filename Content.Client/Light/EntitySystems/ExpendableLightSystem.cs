@@ -18,7 +18,8 @@ public sealed partial class ExpendableLightSystem : VisualizerSystem<ExpendableL
         SubscribeLocalEvent<ExpendableLightComponent, ComponentShutdown>(OnLightShutdown);
     }
 
-    private void OnLightShutdown(EntityUid uid, ExpendableLightComponent component, ComponentShutdown args)
+    // CMU14: private void OnLightShutdown(EntityUid uid, ExpendableLightComponent component, ComponentShutdown args)
+    private void OnLightShutdown(EntityUid uid, ExpendableLightComponent component, ref ComponentShutdown args)
     {
         component.PlayingStream = _audioSystem.Stop(component.PlayingStream);
         RemoveBurnAmbience(uid); // CMU14: release the owned, budgeted burn ambience.
