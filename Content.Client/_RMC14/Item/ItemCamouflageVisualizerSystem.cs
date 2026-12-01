@@ -50,7 +50,7 @@ public sealed partial class ItemCamouflageVisualizerSystem : VisualizerSystem<It
                         var newLayer = new PrototypeLayerData();
                         foreach (var (state, layer) in args.Layers)
                         {
-                            // CMU: reskins of camo items may ship art without a colour layer
+                            // CMU14: reskins of camo items may ship art without a colour layer
                             if (layer.RsiPath == null ||
                                 !_resource.GetResource<RSIResource>(SpriteSpecifierSerializer.TextureRoot / layer.RsiPath).RSI
                                     .TryGetState($"{state}-color", out _))
@@ -109,7 +109,7 @@ public sealed partial class ItemCamouflageVisualizerSystem : VisualizerSystem<It
                             if (speciesId != null && rsi.TryGetState(speciesState, out _))
                                 newState = speciesState;
 
-                            // CMU: reskins of camo items may ship art without a colour layer
+                            // CMU14: reskins of camo items may ship art without a colour layer
                             if (!rsi.TryGetState(newState, out _))
                                 continue;
 

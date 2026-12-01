@@ -251,7 +251,7 @@ public sealed partial class AreaInfoSystem : EntitySystem
         }
 
         // CMU14 Begin: physical ceilings can collapse independently of an area's support restrictions.
-        // An area with an authored roof is covered even where no level is built above it.
+        // CMU14: an area with an authored roof is covered even where no level is built above it.
         bool? openToSky = HasComp<CMUZLevelMapComponent>(_transform.GetMap(ent.Owner))
             ? _topDownOrdnance.IsOpenToSky(mapCoordinates) && !_area.CMUHasAuthoredRoof(coordinates)
             : null;
