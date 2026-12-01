@@ -1,6 +1,6 @@
 ent-CMUCrateHESCO = ящик HESCO
     .desc = Ящик для конструкций.
-ent-CMUCrateKramerAutocannon = ящик патрон для автопушки Kramer
+ent-CMUCrateKramerAutocannon = ящик с патронами для автопушки Kramer
     .desc = Ящик для боеприпасов.
 ent-CMUCrateKramer30mmHE = ящик 30мм фугасно-осколочных патрон для Kramer
     .desc = Ящик для боеприпасов.
