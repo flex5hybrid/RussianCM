@@ -44,7 +44,9 @@ env:
 jobs:
   prepare:
     name: Resolve PR merges
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # CMU14: Package builds run in the private builder.
+    # runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -171,7 +173,9 @@ jobs:
   package:
     name: Package ${{ matrix.name }}
     if: always() && needs.prepare.result == 'success'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # CMU14: Package builds run in the private builder.
+    # runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: prepare
     strategy:
@@ -239,7 +243,9 @@ jobs:
       issues: write
       pull-requests: write
     if: always() && needs.prepare.result == 'success' && needs.package.result == 'success'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # CMU14: Package builds run in the private builder.
+    # runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     needs:
       - prepare

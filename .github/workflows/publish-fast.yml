@@ -1,7 +1,9 @@
 name: Fast Publish
 
 concurrency:
-  group: publish
+  # CMU14: A verification run must not cancel a live release.
+  # group: publish
+  group: ${{ inputs.dry_run && 'publish-dry-run' || 'publish' }}
   cancel-in-progress: true
 
 on:
@@ -34,7 +36,9 @@ env:
 jobs:
   changelog:
     uses: ./.github/workflows/update-changelog.yml
-    if: inputs.use_changelog == true
+    # CMU14: A dry run only builds and verifies packages.
+    # if: inputs.use_changelog == true
+    if: inputs.use_changelog && !inputs.dry_run
     secrets: inherit
     permissions:
       contents: write
@@ -61,7 +65,9 @@ jobs:
     name: Prepare publish
     # CMU14: Resolve metadata without creating a partial CDN transaction during the build.
     if: inputs.dry_run || !inputs.keep_test_merges
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # CMU14: Package builds run in the private builder.
+    # runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       already-published: ${{ steps.start.outputs.already-published }}
@@ -110,7 +116,9 @@ jobs:
       always() &&
       needs.publish_start.result == 'success' &&
       (inputs.dry_run || needs.publish_start.outputs.already-published != 'true')
-    runs-on: ${{ matrix.runner }}
+    # CMU14: All three dispatch jobs use a GitHub-hosted runner.
+    # runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -118,13 +126,13 @@ jobs:
         include:
           - name: client
             platform: client
-            runner: blacksmith-4vcpu-ubuntu-2404
+            # CMU14: runner: blacksmith-4vcpu-ubuntu-2404
           - name: server-win-x64
             platform: win-x64
-            runner: blacksmith-4vcpu-ubuntu-2404
+            # CMU14: runner: blacksmith-4vcpu-ubuntu-2404
           - name: server-linux-x64
             platform: linux-x64
-            runner: blacksmith-4vcpu-ubuntu-2404
+            # CMU14: runner: blacksmith-4vcpu-ubuntu-2404
 
     steps:
       - uses: actions/checkout@v7
@@ -161,7 +169,9 @@ jobs:
       (needs.changelog.result == 'success' || needs.changelog.result == 'skipped') &&
       needs.publish_start.result == 'success' &&
       (inputs.dry_run || needs.publish_start.outputs.already-published != 'true')
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    # CMU14: Package builds run in the private builder.
+    # runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [changelog, publish_start, package]
     permissions:

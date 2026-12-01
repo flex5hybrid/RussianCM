@@ -1,7 +1,9 @@
 name: Publish
 
 concurrency:
-  group: publish
+  # CMU14: A verification run must not cancel a live release.
+  # group: publish
+  group: ${{ inputs.dry_run && 'publish-dry-run' || 'publish' }}
   cancel-in-progress: true
 
 on:
@@ -34,7 +36,9 @@ env:
 jobs:
   changelog:
     uses: ./.github/workflows/update-changelog.yml
-    if: inputs.use_changelog == true
+    # CMU14: A dry run only builds and verifies packages.
+    # if: inputs.use_changelog == true
+    if: inputs.use_changelog && !inputs.dry_run
     secrets: inherit
     permissions:
       contents: write
