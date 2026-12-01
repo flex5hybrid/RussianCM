@@ -120,7 +120,7 @@
 - type: startingGear
   id: CMUGearPMCWhiteoutSupport
   equipment:
-    id: CMUIDCardPMCWhiteout
+    id: CMUIDCardPMCWhiteoutSupport
     jumpsuit: CMUUniformWhiteout
     outerClothing: CMUArmorWhiteout
     gloves: CMUGlovesWhiteout
