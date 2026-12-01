@@ -57,11 +57,11 @@ runs:
       shell: bash
       working-directory: publish-source
       env:
-        PLATFORM: ${{ inputs.platform }}
+        CMU_PACKAGE_PLATFORM: ${{ inputs.platform }}
       run: |
-        case "$PLATFORM" in
+        case "$CMU_PACKAGE_PLATFORM" in
           client) args=(client); archive=SS14.Client.zip ;;
-          linux-x64|win-x64) args=(server --platform "$PLATFORM"); archive="SS14.Server_${PLATFORM}.zip" ;;
+          linux-x64|win-x64) args=(server --platform "$CMU_PACKAGE_PLATFORM"); archive="SS14.Server_${CMU_PACKAGE_PLATFORM}.zip" ;;
           *) exit 1 ;;
         esac
         dotnet run --project Content.Packaging -c Release -- "${args[@]}"
