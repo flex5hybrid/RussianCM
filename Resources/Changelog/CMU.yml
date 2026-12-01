@@ -19505,5 +19505,72 @@
   id: 1118
   time: '2026-11-28T22:33:21.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2712
+- author: HotdogMan52
+  changes:
+  - message: Made katana scabbards deal 20 blunt so it can be used as a weapon like
+      description says
+    type: Tweak
+  id: 1119
+  time: '2026-11-30T06:23:29.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2721
+- author: RomiGur
+  changes:
+  - message: Flamer fire falling through z-levels weakens per level
+    type: Tweak
+  id: 1120
+  time: '2026-11-30T10:51:08.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2720
+- author: TheHellFireo
+  changes:
+  - message: Undercover CLF physicians receive a colony medical headset, roster entry,
+      and salary.
+    type: Fix
+  - message: Called commandos and intelligence personnel receive their side's communications.
+      GOVFOR intelligence personnel can enter the Bush intelligence office.
+    type: Fix
+  - message: Returning survivor shuttles retire their onboard ghost roles. U.S. Army
+      survivor engineers display the engineer icon.
+    type: Fix
+  - message: Riders spawn in vents they can leave and understand nearby Yautja speech
+      while controlling a host.
+    type: Fix
+  - message: Yautja can leap across roof gaps and receive honour when prey they last
+      struck dies by its own hand.
+    type: Fix
+  - message: Quick pickup keeps weapons in the correct hands. Assembled custom grenades
+      fit compatible launchers, and the Vanguard Pierce preview shows its path across
+      barricades.
+    type: Fix
+  - message: Jeep passengers use an open exit when their door is blocked.
+    type: Fix
+  id: 1121
+  time: '2026-11-30T11:47:53.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2718
+- author: maertayn
+  changes:
+  - message: Added a handshake hand emote
+    type: Add
+  - message: A ridden host can now speak their rider's languages
+    type: Add
+  - message: CI runs every test shard, retries eligible timeouts, and adds diagnostics
+      and PR size labels
+    type: Code
+  - message: Force on Force requires 165 pop (from 100)
+    type: Tweak
+  - message: Colonists now start with 50-150 dollars on their ID card (from 25-35)
+    type: Tweak
+  - message: Third party members now roll pocket cash on spawn, 10 to 200 dollars,
+      with richer rolls for migrants and missionaries
+    type: Add
+  id: 1122
+  time: '2026-11-30T20:36:02.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2722
+- author: byondsucks
+  changes:
+  - message: Hope's Retreat can no longer be voted on distress signal.
+    type: Remove
+  id: 1123
+  time: '2026-11-30T20:55:54.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2706
 Name: CMU
 Order: -1

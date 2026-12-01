@@ -45,7 +45,8 @@ public sealed partial class BlurryVisionSystem : EntitySystem
         }
     }
 
-    private void OnBlurryShutdown(EntityUid uid, BlurryVisionComponent component, ComponentShutdown args)
+    // CMU14: private void OnBlurryShutdown(EntityUid uid, BlurryVisionComponent component, ComponentShutdown args)
+    private void OnBlurryShutdown(EntityUid uid, BlurryVisionComponent component, ref ComponentShutdown args)
     {
         if (_player.LocalEntity == uid)
         {

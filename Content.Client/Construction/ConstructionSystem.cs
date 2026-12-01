@@ -108,7 +108,8 @@ namespace Content.Client.Construction
             ConstructionRecipesChanged?.Invoke(this, EventArgs.Empty);
         }
 
-        private void HandleGhostComponentShutdown(EntityUid uid, ConstructionGhostComponent component, ComponentShutdown args)
+        // CMU14: private void HandleGhostComponentShutdown(EntityUid uid, ConstructionGhostComponent component, ComponentShutdown args)
+        private void HandleGhostComponentShutdown(EntityUid uid, ConstructionGhostComponent component, ref ComponentShutdown args)
         {
             ClearGhost(component.GhostId);
         }
