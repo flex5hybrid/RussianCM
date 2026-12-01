@@ -21153,5 +21153,18 @@ Entries:
   url: https://github.com/flex5hybrid/RussianCM/pull/664
   labels:
   - XXS
+- author: RomiGur
+  time: '2026-12-01T22:15:45Z'
+  changes:
+  - type: Tweak
+    message: Броня M2A1-B корп. безопасности ослаблена
+  - type: Tweak
+    message: Корп. безопасности может выбрать метку на battle buddy
+  - type: Tweak
+    message: Ребалансировка цен и кол-ва снаряжения INSFOR Insurgency(КОФ)
+  id: 1247
+  url: https://github.com/flex5hybrid/RussianCM/pull/665
+  labels:
+  - XS
 Name: CMU
 Order: -1
