@@ -1,11 +1,10 @@
 name: Publish Test Merge
 
-run-name: "Publish test merge +${{ inputs.pr_numbers || 'none' }} -${{ inputs.remove_pr_numbers || 'none' }} to main server"
+# CMU14: Test merges are dispatched directly and share the live release lock.
+run-name: Publish test merges${{ inputs.pr_numbers && format(' (+{0})', inputs.pr_numbers) || '' }}${{ inputs.remove_pr_numbers && format(' (-{0})', inputs.remove_pr_numbers) || '' }}
 
-# CMU14: when Publish calls this with keep_test_merges it already holds the publish group;
-# sharing the same group from a called workflow would deadlock.
 concurrency:
-  group: ${{ inputs.nested && 'publish-nested' || 'publish' }}
+  group: publish
   cancel-in-progress: false
 
 on:
@@ -19,18 +18,12 @@ on:
         description: Optional PR number(s) to leave out even though they are marked "Test Merge". They lose the mark once the publish succeeds.
         required: false
         type: string
-  # CMU14: Publish uses this to rebuild master plus the marked PRs.
-  workflow_call:
-    inputs:
-      allow_empty:
-        description: Publish the plain base branch when no PR is marked.
-        required: false
+      # CMU14: Use the public placeholders for this release when private audio is unavailable.
+      skip_private_audio:
+        description: Use public audio placeholders for this release
         type: boolean
         default: false
-      nested:
-        required: false
-        type: boolean
-        default: false
+
 permissions:
   contents: read
   issues: write
@@ -87,7 +80,6 @@ jobs:
         env:
           PR_NUMBERS: ${{ inputs.pr_numbers }}
           REMOVE_NUMBERS: ${{ inputs.remove_pr_numbers }}
-          ALLOW_EMPTY: ${{ inputs.allow_empty && 'true' || 'false' }}
         with:
           script: |
             await require('./.github/scripts/test_merge.js').collect({github, context, core});
@@ -104,7 +96,6 @@ jobs:
         shell: bash
         env:
           PRS_JSON: ${{ steps.pr.outputs.prs_json }}
-          ALLOW_EMPTY: ${{ inputs.allow_empty && 'true' || 'false' }}
         run: |
           set -euo pipefail
 
@@ -138,7 +129,7 @@ jobs:
           echo "merged_json=$merged_json" >> "$GITHUB_OUTPUT"
           echo "conflicts_json=$conflicts_json" >> "$GITHUB_OUTPUT"
 
-          if [ "$(echo "$merged_json" | jq length)" -eq 0 ] && [ "$(echo "$PRS_JSON" | jq length)" -gt 0 ] && [ "$ALLOW_EMPTY" != "true" ]; then
+          if [ "$(echo "$merged_json" | jq length)" -eq 0 ] && [ "$(echo "$PRS_JSON" | jq length)" -gt 0 ]; then
             echo "::error::Every PR in the test merge conflicted; nothing to publish."
             exit 1
           fi
@@ -211,7 +202,7 @@ jobs:
       - name: Request verified package
         if: vars.CMU_USE_PRIVATE_BUILDER == 'true'
         env:
-          AUDIO_REPO_TOKEN: ${{ secrets.AUDIO_REPO_TOKEN }}
+          AUDIO_REPO_TOKEN: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
           CMU_PRIVATE_BUILD_TOKEN: ${{ secrets.CMU_PRIVATE_BUILD_TOKEN }}
           CMU_PRIVATE_BUILD_SHA: ${{ needs.prepare.outputs.private-build-sha }}
           SOURCE_SHA: ${{ needs.prepare.outputs.base_sha }}
@@ -231,7 +222,7 @@ jobs:
         with:
           source-sha: ${{ needs.prepare.outputs.base_sha }}
           platform: ${{ matrix.platform }}
-          audio-token: ${{ secrets.AUDIO_REPO_TOKEN }}
+          audio-token: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
           patch: .test-merge/test-merge.patch
 
       - name: Upload ${{ matrix.name }} package
