@@ -111,6 +111,15 @@
     containers:
       key_slots:
       - AU14EncryptionKeyWEYU
+  # RuMC edit start
+  - type: GrantSquadLeaderTracker
+    defaultMode: DirectorPmc
+    trackerModes:
+    - DirectorPmc
+    - LeaderPmc
+    - CorporateLiaison
+    - BattleBuddy
+  # RuMC edit end
 
 - type: entity
   parent: RMCHeadsetLiaison
