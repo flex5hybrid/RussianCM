@@ -87,7 +87,7 @@
 - type: entity
   parent: AU14BaseMobSpeciesOrganicWeYu
   id: CMUJobPMCWhiteoutLeader
-  name: WY Whiteout Commando Leader
+  name: Whiteout Team Leading Unit
   components:
   # Synths don't scream and keep their callsign instead of a random human name.
   - type: RandomHumanoidAppearance
