@@ -302,7 +302,7 @@
       - CMBloodPack
       - CMSurgicalCase
       - CMMedicalUpgradeKit
-      - CMUDefibrillatorCompactSynth
+      - RMCDefibrillatorCompact
       components:
       - Hypospray
   - type: IgnoreContentsSize
