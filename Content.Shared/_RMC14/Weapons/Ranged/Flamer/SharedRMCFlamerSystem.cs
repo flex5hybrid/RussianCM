@@ -549,13 +549,11 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, range, out _, true,
             buffer: buffer, stopAtTarget: true);
         cost = tiles.Count;
+        // The tank's ConeMaxWidth decides how wide the cone gets, not whether it allows blue fire.
         if (flamer.Comp.StreamRange <= 0 || spec.FireSpread)
-            tiles = _flameCone.WidenToCone(fromCoordinates, tiles, spec.FireSpread, tank.Value.Comp.AllowBlueFire);
+            tiles = _flameCone.WidenToCone(fromCoordinates, tiles, spec.FireSpread, tank.Value.Comp.ConeMaxWidth);
 
-        tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, maxRange, out _, true, buffer: buffer);
-        tiles = _flameCone.WidenToCone(fromCoordinates, tiles, spec.FireSpread, tank.Value.Comp.ConeMaxWidth);
-
-        // Fuel pays per distance step (see ShootFlamer), and the line is already cut to what the tank affords.
+        // Fuel pays per centre tile (cost above), and the line is already cut to what the tank affords.
         // CMU14 end
         if (tiles.Count == 0)
         {

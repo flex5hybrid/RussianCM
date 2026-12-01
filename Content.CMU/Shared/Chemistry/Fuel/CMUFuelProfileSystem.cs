@@ -383,11 +383,11 @@ public sealed partial class CMUFuelProfileSystem : EntitySystem
             radius = t.Comp.IgnoreReagentRange ? t.Comp.MaxRange : Math.Min(t.Comp.MaxRange, radius);
             if (!allowBlue && IsBlueFire(behaviour))
                 behaviour = t.Comp.FallbackFire;
+            // Each tank sets the share of its reach it projects (blue fire no longer decides it).
+            radius = ScaledReach(radius, t.Comp.ReachFraction);
             // The M240 nozzle fires ordinary fuel in a line. Spreading fuels keep their cone.
             if (streamRange > 0 && !fireSpread)
                 radius = Math.Min(radius, streamRange);
-            else if (!allowBlue)
-                radius = NonSpecialistReach(radius);
         }
         else
         {

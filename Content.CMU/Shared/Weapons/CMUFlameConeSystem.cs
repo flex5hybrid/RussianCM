@@ -14,7 +14,8 @@ public sealed partial class CMUFlameConeSystem : EntitySystem
 
     /// <summary>
     /// The centre <paramref name="line"/> widened into an arrow, ordered by when each tile ignites. Side tiles ignite
-    /// together with their row's centre tile.
+    /// together with their row's centre tile. <paramref name="maxWidth"/> is the tank's
+    /// <c>RMCFlamerTankComponent.ConeMaxWidth</c>.
     /// </summary>
     public List<LineTile> WidenToCone(EntityCoordinates start, List<LineTile> line, bool fireSpread, int maxWidth)
     {
@@ -36,7 +37,9 @@ public sealed partial class CMUFlameConeSystem : EntitySystem
 
         var forward = Vector2.Normalize(axis);
         var side = new Vector2(-forward.Y, forward.X);
-        var maxWidth = specialist ? (fireSpread ? 5 : 4) : 3;
+        // The tank's ConeMaxWidth caps the cone: 3 for standard tanks. A 5-wide (specialist or vehicle) tank
+        // widens ordinary fuel to 4 and spreading fuel to 5.
+        maxWidth = Math.Max(1, Math.Min(maxWidth, fireSpread ? 5 : 4));
         var maxLeft = (maxWidth - 1) / 2 + 0.5f;
         var maxRight = maxWidth / 2 + 0.5f;
         var extent = maxWidth / 2 + 1;

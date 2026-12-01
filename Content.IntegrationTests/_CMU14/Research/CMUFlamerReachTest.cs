@@ -29,8 +29,8 @@ public sealed class CMUFlamerReachTest : GameTest
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
     /// <summary>
-    /// M240 tanks project their whole reach again (UT 5, B-gel 7) in the standard 3-wide cone. The civilian LC9 keeps
-    /// 60% (UT 3). A specialist M240-T B tank and the vehicle flamer get the 5-wide cone without allowing blue fire
+    /// M240 tanks project their whole reach again: UT as the M240's 5-tile stream, B-gel 7 rows in the standard 3-wide
+    /// cone. The civilian LC9 keeps 60% (UT 3), stream or cone. A specialist M240-T B tank and the vehicle flamer get the 5-wide cone without allowing blue fire
     /// being what decides it.
     /// </summary>
     [Test]
@@ -71,11 +71,13 @@ public sealed class CMUFlamerReachTest : GameTest
 
             Assert.Multiple(() =>
             {
-                Assert.That(m240, Is.EqualTo((5, 3)), "an M240 with UT reaches 5 rows, at most 3 wide");
+                Assert.That(m240, Is.EqualTo((5, 1)), "an M240 with UT fires a 5-tile stream");
                 Assert.That(m240BGel, Is.EqualTo((7, 3)), "an M240 with B-gel reaches 7 rows, at most 3 wide");
                 Assert.That(lc9.Rows, Is.EqualTo(3), "the LC9 colony tank projects 60% of UT's reach");
                 Assert.That(specialistB, Is.EqualTo((6, 5)), "the M240-T B tank reaches 6 rows and widens to 5");
                 Assert.That(vehicleShape.Rows, Is.EqualTo(7), "the vehicle flamer keeps its full UT reach of 7");
+                Assert.That(vehicleShape.Width, Is.EqualTo(4),
+                    "the vehicle's 5-wide tank widens UT to 4 although it does not allow blue fire");
                 Assert.That(vehicleTank.AllowBlueFire, Is.False, "the vehicle flamer no longer needs blue fire for its reach");
                 Assert.That(vehicleTank.ConeMaxWidth, Is.EqualTo(5));
             });
