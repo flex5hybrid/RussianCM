@@ -1,7 +1,9 @@
 name: Publish
 
 concurrency:
-  group: publish
+  # CMU14: A verification run must not cancel a live release.
+  # group: publish
+  group: ${{ inputs.dry_run && 'publish-dry-run' || 'publish' }}
   cancel-in-progress: true
 
 on:
@@ -20,47 +22,29 @@ on:
         type: boolean
         default: false
 
-      # CMU14: a clean publish takes test merges off the server and clears every test merge label unless this is ticked.
-      keep_test_merges:
-        description: Keep test merges? On = master plus every PR marked "Test Merge" (the marks are used up). Off = clean master, test merges come off the server and every test merge label is cleared, "Test Merge" included. Ignored on a dry run.
+      # CMU14: Use the public placeholders for this release when private audio is unavailable.
+      skip_private_audio:
+        description: Use public audio placeholders for this release
         type: boolean
         default: false
 
 env:
   DOTNET_VERSION: 10.0.x
   CONFIGURATION: Release
-  AUDIO_REPO_TOKEN: ${{ secrets.AUDIO_REPO_TOKEN }}
 
 jobs:
   changelog:
     uses: ./.github/workflows/update-changelog.yml
-    if: inputs.use_changelog == true
+    # CMU14: A dry run only builds and verifies packages.
+    # if: inputs.use_changelog == true
+    if: inputs.use_changelog && !inputs.dry_run
     secrets: inherit
     permissions:
       contents: write
 
-  # CMU14: keep_test_merges builds master plus the marked PRs through the test merge workflow instead.
-  test_merge:
-    needs: changelog
-    if: >-
-      always() &&
-      inputs.keep_test_merges && !inputs.dry_run &&
-      (needs.changelog.result == 'success' || needs.changelog.result == 'skipped')
-    uses: ./.github/workflows/publish-test-merge.yml
-    with:
-      allow_empty: true
-      nested: true
-    secrets: inherit
-    permissions:
-      contents: read
-      actions: read
-      issues: write
-      pull-requests: write
-
   publish_start:
     name: Prepare publish
     # CMU14: Resolve metadata without creating a partial CDN transaction during the build.
-    if: inputs.dry_run || !inputs.keep_test_merges
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -86,6 +70,7 @@ jobs:
 
       # CMU14: All platforms must use the same private source revision.
       - name: Resolve private package revision
+        if: vars.CMU_USE_PRIVATE_BUILDER == 'true'
         id: private
         uses: actions/github-script@v9.0.0
         with:
@@ -111,6 +96,9 @@ jobs:
       needs.publish_start.result == 'success' &&
       (inputs.dry_run || needs.publish_start.outputs.already-published != 'true')
     runs-on: ubuntu-latest
+    # CMU14: Package code only needs to read the source.
+    permissions:
+      contents: read
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -124,14 +112,19 @@ jobs:
             platform: linux-x64
 
     steps:
+      # CMU14: Load release tooling from the invoking workflow revision.
       - uses: actions/checkout@v7
         with:
-          persist-credentials: true
-          submodules: false
+          persist-credentials: false
+          sparse-checkout: |
+            Tools
+            .github/actions/build-public-package
 
       # CMU14: Client/server source and build logs stay in the private build repository.
       - name: Request verified package
+        if: vars.CMU_USE_PRIVATE_BUILDER == 'true'
         env:
+          AUDIO_REPO_TOKEN: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
           CMU_PRIVATE_BUILD_TOKEN: ${{ secrets.CMU_PRIVATE_BUILD_TOKEN }}
           CMU_PRIVATE_BUILD_SHA: ${{ needs.publish_start.outputs.private-build-sha }}
           SOURCE_SHA: ${{ github.sha }}
@@ -140,6 +133,15 @@ jobs:
           audio_args=()
           if [ -n "$AUDIO_REPO_TOKEN" ]; then audio_args+=(--require-audio); fi
           python3 Tools/request_private_package.py --source-sha "$SOURCE_SHA" --platform "$PLATFORM" "${audio_args[@]}"
+
+      # CMU14: Build from the public source unless private packaging is explicitly enabled.
+      - name: Build public package
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        uses: ./.github/actions/build-public-package
+        with:
+          source-sha: ${{ github.sha }}
+          platform: ${{ matrix.platform }}
+          audio-token: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
 
       - name: Upload ${{ matrix.name }} package
         uses: actions/upload-artifact@v7

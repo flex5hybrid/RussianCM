@@ -3,6 +3,7 @@
 
 import argparse
 from collections import defaultdict, deque
+import html
 import json
 import math
 import os
@@ -32,7 +33,7 @@ LANE_LIMIT = 30 * 60
 # A split piece this short costs more in setup and runner slots than it saves.
 MIN_SPLIT_SECONDS = 10 * 60
 ACCOUNT_SLOTS = 20
-POOL_RUN_LIMIT = 15  # CMU14: match the workflow's per-run gameplay limit.
+POOL_RUN_LIMIT = 8  # CMU14: match the workflow's per-run gameplay limit.
 
 
 def load_json(path, default=None):
@@ -611,9 +612,13 @@ def plan_run(paths, shards):
         unlisted = " & ".join(complement(expression) for expression in claimed)
         named = fallback["filter"]
         fallback["filter"] = f"({named}) | ({unlisted})" if named else unlisted
+    # CMU14: apply the nightly exclusion to named and catch-all groups before splitting.
+    nightly = Path(__file__).with_name("nightly-filter.txt").read_text(encoding="utf-8").strip()
+    regular = complement(nightly)
     for shard in shards:
         if not shard["filter"]:
             raise ValueError(f"Missing test filter for {shard['name']}")
+        shard["filter"] = f"({shard['filter']}) & {regular}"
     shards = split_heavy(shards, records, current_fixtures, partial_records)
     parents = sorted({parent_group(shard["name"]) for shard in shards if PART.fullmatch(shard["name"])})
     if parents:
@@ -637,8 +642,12 @@ def plan_run(paths, shards):
         for index, shard in enumerate(shards, 1)
     ]}
     selected["reason"] += " " + " ".join(notes)
-    write_summary("\n| Gameplay group | Estimated minutes |\n| --- | ---: |\n" +
-                  "".join(f"| {shard['name']} | {shard['seconds'] / 60:.1f} |\n" for shard in shards))
+    write_summary("### Test plan\n\n"
+                  f"Unit tests and **{len(shards)} gameplay shards**.\n\n"
+                  "<details><summary>Shard estimates and scheduling notes</summary>\n\n"
+                  "| Gameplay shard | Estimate |\n| --- | ---: |\n" +
+                  "".join(f"| `{shard['name']}` | {shard['seconds'] / 60:.1f} min |\n" for shard in shards) +
+                  "\n" + "\n".join(f"- {note}" for note in notes) + "\n\n</details>\n")
     return selected
 
 
@@ -775,34 +784,54 @@ def collect(args):
             or any(selected.get(key) is not True for key in ("build", "unit", "gameplay"))
             or not isinstance(plan.get("shards"), list)):
         print("::error::The test plan is missing or invalid; completeness cannot be verified.", flush=True)
+        write_summary("The test plan is missing or invalid. Test counts are unavailable.\n")
         return 1
     records = {p.stem: load_json(p, {}) for p in (state / "observations").glob("*.json")}
     required = {group["name"] for group in json.loads(SHARD_CATALOG.read_text())}
     planned = [group["name"] for group in plan["shards"]]
     expected = set(planned)
     missing = required - expected
+    shard_count = len(expected | required)
     issues = [f"Missing configured shard: {name}" for name in sorted(missing)]
     if len(expected) != len(planned):
         issues.append("Duplicate shard names in the test plan")
     expected.add("unit")
-    rows = []
+    totals = {"unit": 0, "gameplay": 0}
+    verified_shards = 0
     for name in sorted(expected):
         record = records.get(name)
         counters = record.get("counters", {}) if isinstance(record, dict) else {}
         executed = counters.get("executed") if isinstance(counters, dict) else None
         empty = name == "tests_unlisted" and isinstance(record, dict) and record.get("empty") is True
         if not isinstance(record, dict) or not record:
-            result = "Missing evidence"
-        elif record.get("reused") or record.get("valid") is not True or not successful_observation(record, empty):
-            result = "Failed or incomplete evidence"
-        else:
-            result = "No unassigned tests" if empty else "Passed"
-        if result in ("Missing evidence", "Failed or incomplete evidence"):
-            issues.append(f"{name}: {result.lower()}")
-        rows.append(f"| {name} | {result} | {executed if isinstance(executed, int) else '-'} |\n")
+            issues.append(f"{name}: missing evidence")
+            continue
+        if record.get("reused"):
+            issues.append(f"{name}: results belong to an earlier run")
+            continue
+        if record.get("valid") is not True or not successful_observation(record, empty):
+            reason = "incomplete or failed test results"
+            if record.get("timed_out"):
+                reason = "test execution timed out"
+            elif isinstance(counters, dict) and type(counters.get("failed")) is int and counters["failed"] > 0:
+                reason = f"failed tests: {counters['failed']:,}"
+            issues.append(f"{name}: {reason}")
+        elif name != "unit":
+            verified_shards += 1
+        if type(executed) is int and executed > 0:
+            totals["unit" if name == "unit" else "gameplay"] += executed
     complete = not issues
+    summary = ("| Unit tests run | Gameplay tests run | Gameplay shards verified |\n"
+               "| ---: | ---: | ---: |\n"
+               f"| {totals['unit']:,} | {totals['gameplay']:,} | {verified_shards} / {shard_count} |\n")
     if issues:
-        write_summary("### Test coverage evidence\n\n| Group | Result | Executed |\n| --- | --- | ---: |\n" + "".join(rows))
+        summary += "\nCounts reflect the results received.\n\n**Coverage issues**\n\n"
+        items = [f"<li>{html.escape(issue)}</li>" for issue in issues]
+        summary += "<ul>\n" + "\n".join(items[:5]) + "\n</ul>\n"
+        if len(items) > 5:
+            summary += (f"\n<details><summary>{len(items) - 5} more coverage issues</summary>\n<ul>\n"
+                        + "\n".join(items[5:]) + "\n</ul>\n</details>\n")
+    write_summary(summary)
     for issue in issues:
         print(f"::error::{issue}", flush=True)
     data = {key: plan.get(key) for key in ("schema", "source_sha", "source_tree", "head_sha", "run_id")}
