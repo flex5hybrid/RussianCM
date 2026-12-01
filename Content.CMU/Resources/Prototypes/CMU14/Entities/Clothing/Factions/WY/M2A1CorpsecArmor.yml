@@ -50,12 +50,12 @@
       - sprite: CMU14/Clothing/WY_PMC/SCSOArmor.rsi
         state: guard_armor
   - type: CMArmor
-    melee: 35
-    bullet: 40
+    melee: 30 # RuMC edit: 35 -> 30
+    bullet: 30 # RuMC edit: 40 -> 30
     explosionArmor: 25
   - type: ClothingSpeedModifier
-    walkModifier: 0.60
-    sprintModifier: 0.60
+    walkModifier: 0.64 # RuMC edit: 0.60 -> 0.64
+    sprintModifier: 0.64 # RuMC edit: 0.60 -> 0.64
 
 - type: entity
   parent: [RMCMarineHelmetBase, CMUBaseGasMaskFilterSlot]
