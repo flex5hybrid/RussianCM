@@ -74,7 +74,7 @@ public sealed class EWJoeOverclockSystem : EntitySystem
 
     private void OnShutdown(Entity<EWJoeOverclockComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         // however it ends (toggle, overheat, going down, stand-down), the action stops showing active

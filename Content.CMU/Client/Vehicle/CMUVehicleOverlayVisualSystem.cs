@@ -70,7 +70,7 @@ public sealed class CMUVehicleOverlayVisualSystem : EntitySystem
         UpdatesAfter.Add(typeof(VehicleTurretVisualSystem));
         UpdatesAfter.Add(typeof(VehicleWheelVisualizerSystem));
         UpdatesAfter.Add(typeof(RMCSpriteSystem));
-        SubscribeLocalEvent<CMUVehicleOverlayVisualsComponent, ComponentShutdown>((uid, _, _) => RemoveGlows(uid));
+        SubscribeLocalEvent<CMUVehicleOverlayVisualsComponent, ComponentShutdown>((uid, _, ref _) => RemoveGlows(uid));
     }
 
     public override void Shutdown()

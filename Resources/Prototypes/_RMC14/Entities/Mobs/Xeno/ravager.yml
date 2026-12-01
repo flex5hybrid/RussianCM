@@ -265,6 +265,7 @@
     damageMult: 1
     speed: 1.2
   - type: XenoRage
+    rageGainInterval: 1.25 # CMU14
   - type: XenoEviscerate
     damageAtRageLevels:
     - types:
@@ -294,6 +295,7 @@
     enragedRange: 1
     healAmount: 95 # CMU14 modified
     enragedHealAmount: 125 # CMU14 modified
+    enragedHealThreshold: 3 # CMU14
     paralyzeTime: 0
     slowTime: 0
     dazeTime: 4

@@ -633,6 +633,9 @@ public sealed partial class ColonyAtmWindow : BaseWindow
                 AtmHistoryKind.TransferIn => Loc.GetString("cmu-atm-history-in", ("amount", entry.Amount), ("account", entry.OtherAccount)),
                 AtmHistoryKind.Retracted => Loc.GetString("cmu-atm-history-returned", ("amount", entry.Amount)),
                 AtmHistoryKind.Purchase => Loc.GetString("cmu-atm-history-purchase", ("amount", entry.Amount)),
+                AtmHistoryKind.MarketBuy => Loc.GetString("cmu-atm-history-market-buy", ("amount", entry.Amount)),
+                AtmHistoryKind.MarketSell => Loc.GetString("cmu-atm-history-market-sell", ("amount", entry.Amount)),
+                AtmHistoryKind.MarketDividend => Loc.GetString("cmu-atm-history-market-dividend", ("amount", entry.Amount)),
                 _ => $"{entry.Amount}",
             };
             sb.Append('\n').Append(time).Append(' ').Append(line);

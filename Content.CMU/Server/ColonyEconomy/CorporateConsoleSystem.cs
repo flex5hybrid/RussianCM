@@ -31,6 +31,7 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
     [Dependency] private ColonyBudgetSystem _colonyBudget = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private Content.Server.CMU14.CorporateWork.CMUMarketsSystem _markets = default!;
     [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private SharedRuMCReinforcementSystem _reinforcements = default!; // RuMC edit
 
@@ -77,6 +78,15 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
     {
         var q = EntityQueryEnumerator<CorporateConsoleComponent>();
         return q.MoveNext(out _, out var comp) ? comp.TransitTariffPercent / 100f : 0f;
+    }
+
+    /// <summary>
+    ///     Current corporate budget, read from the first CorporateConsoleComponent found.
+    /// </summary>
+    public float GetCorporateBudget()
+    {
+        var q = EntityQueryEnumerator<CorporateConsoleComponent>();
+        return q.MoveNext(out _, out var comp) ? comp.CorporateBudget : 0f;
     }
 
     /// <summary>
@@ -212,6 +222,9 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
         while (q.MoveNext(out _, out var c))
             c.CorporateBudget += stackCount;
 
+        // Cash paid in isn't earnings; counting it would let staff pump the company's stock.
+        _markets.IgnoreCorporateIncome(stackCount);
+
         QueueDel(args.Entity);
         UpdateAllUi();
     }
@@ -236,6 +249,9 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
         var q = EntityQueryEnumerator<CorporateConsoleComponent>();
         while (q.MoveNext(out _, out var c))
             c.CorporateBudget += stackCount;
+
+        // Cash paid in isn't earnings; counting it would let staff pump the company's stock.
+        _markets.IgnoreCorporateIncome(stackCount);
 
         QueueDel(args.Used);
         UpdateAllUi();

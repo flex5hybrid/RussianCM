@@ -45,7 +45,8 @@ public sealed partial class LineSystem : EntitySystem
     }
 
     // CMU14 method: an optional caller-owned buffer is cleared and returned; other callers own a fresh list.
-    public List<LineTile> DrawLine(EntityCoordinates start, EntityCoordinates end, TimeSpan delayPer, float? range, out EntityUid? blocker, bool hitBlocker = false, bool thick = false, bool ignoreBarricades = false, List<LineTile>? buffer = null)
+    // CMU14: public List<LineTile> DrawLine(EntityCoordinates start, EntityCoordinates end, TimeSpan delayPer, float? range, out EntityUid? blocker, bool hitBlocker = false, bool thick = false, bool ignoreBarricades = false, List<LineTile>? buffer = null)
+    public List<LineTile> DrawLine(EntityCoordinates start, EntityCoordinates end, TimeSpan delayPer, float? range, out EntityUid? blocker, bool hitBlocker = false, bool thick = false, bool ignoreBarricades = false, List<LineTile>? buffer = null, bool stopAtTarget = false)
     {
         blocker = null;
         start = _mapSystem.AlignToGrid(start);
@@ -140,7 +141,8 @@ public sealed partial class LineSystem : EntitySystem
                 }
             }
 
-            if (centerBlocked)
+            // CMU14: if (centerBlocked)
+            if (centerBlocked || (stopAtTarget && center == end))
                 break;
 
             lastCoords = center;

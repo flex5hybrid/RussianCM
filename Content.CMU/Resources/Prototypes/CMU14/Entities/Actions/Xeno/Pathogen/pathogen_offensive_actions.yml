@@ -795,7 +795,7 @@
       state: plant_sac
       map: ["enum.ActionVisuals.Icon"]
   - type: TargetAction
-    range: 5
+    range: 1.5
     checkCanAccess: false
     deselectOnMiss: false
   - type: WorldTargetAction

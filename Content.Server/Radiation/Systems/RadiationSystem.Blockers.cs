@@ -26,7 +26,8 @@ public partial class RadiationSystem
         AddTile(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, RadiationBlockerComponent component, ref ComponentShutdown args)
     {
         if (component.Enabled)
             return;

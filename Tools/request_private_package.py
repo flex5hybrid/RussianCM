@@ -17,7 +17,8 @@ import uuid
 import zipfile
 from pathlib import Path
 
-REPOSITORY = "AU-14/CMU-ServerBuild"
+# CMU14: REPOSITORY = "AU-14/CMU-ServerBuild"
+REPOSITORY = "cmss13-devs/CMU-ServerBuild"
 WORKFLOW = "package-server.yml"
 API = f"https://api.github.com/repos/{REPOSITORY}"
 MAX_PACKAGE_SIZE = 4 * 1024**3
