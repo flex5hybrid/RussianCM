@@ -125,6 +125,11 @@
     useAimDirection: true
     useContainerOwner: false
 
+# CMU14: preserve the old ID used by tests and external references after the UPP rename.
+- type: entity
+  parent: VehicleUPPTankP17702
+  id: VehicleSPPTankP17702
+
 - type: entity
   parent: VehicleTankLTBCannon
   id: VehicleUPPTankRailgun
