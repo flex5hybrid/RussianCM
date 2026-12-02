@@ -21,6 +21,7 @@
       - id: RMCJumpsuitVeteranPMCHybrisaLead
       - id: RMCOuterClothingExternalWebbingBlack
       - id: RMCBootsPMCFilled
+      - id: RMCGlassesSecurityBlue
     - name: Headwear
       choices: { CMUCMBDutyHeadgear: 1 }
       entries:
@@ -41,7 +42,7 @@
     - name: Belt
       choices: { CMUCMBDutyBelt: 1 }
       entries:
-      - id: RMCBeltSecurityWeYa
+      - id: AU14BeltSecurityWeYa
       - id: AU14BeltUtilityGeneralBlack
     - name: Pistol Belt
       choices: { CMUCMBDutyeltPistol: 1 }

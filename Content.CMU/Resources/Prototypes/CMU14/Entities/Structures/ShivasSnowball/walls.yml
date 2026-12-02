@@ -1,0 +1,21 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# ShivasSnowball content that came across with it.
+
+- type: entity
+  parent: CMWallMetal
+  id: CMUWallShivaFabDark
+  name: "Prefabricated Structure Wall"
+  description: "This structure is made of metal support rods and robust poly-kevlon plastics. A derivative of the stuff used in UA ballistics vests, USCM and UPP uniforms. These walls are pulled taught and have been reinforced into a more permanent structure."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/ShivasSnowball/shiva_turfs.rsi
+    state: shiva_fab_dark
+  - type: Icon
+    sprite: CMU14/Structures/ShivasSnowball/shiva_turfs.rsi
+    state: shiva_fab_dark
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    base: shiva_fab_dark

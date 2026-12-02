@@ -50,6 +50,11 @@ namespace Content.Shared.Speech
             { "chat-speech-verb-suffix-question", "DefaultQuestion" },
             { "chat-speech-verb-suffix-stutter", "DefaultStutter" },
             { "chat-speech-verb-suffix-mumble", "DefaultMumble" },
+            // cmu edit start
+            { "cmu-chat-speech-verb-suffix-demand", "CMUDemand" },
+            { "cmu-chat-speech-verb-suffix-demand-alt", "CMUDemand" },
+            { "cmu-chat-speech-verb-suffix-sing", "CMUSing" },
+            // cmu edit end
         };
 
         [DataField]

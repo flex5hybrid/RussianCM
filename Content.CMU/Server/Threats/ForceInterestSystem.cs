@@ -138,6 +138,7 @@ public sealed partial class ForceInterestSystem : EntitySystem
 
     public bool IsPending(uint id) => _forces.ContainsKey(id);
 
+
     public ForceInterestInfo[] GetForces(ICommonSession player)
     {
         var canComplete = _admins.HasAdminFlag(player, AdminFlags.Admin);
@@ -218,7 +219,7 @@ public sealed partial class ForceInterestSystem : EntitySystem
                 continue;
             }
 
-            if (_timing.CurTime < deadline)
+            if (_timing.CurTime < deadline || _ghostRole.HasCallInWinner(entity))
                 continue;
 
             _unclaimed.Remove(entity);

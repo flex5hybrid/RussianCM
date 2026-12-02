@@ -5,6 +5,7 @@ using Content.Shared.CombatMode;
 using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
 using Content.Shared.NPC;
+using Content.Shared.Prying.Components; // CMU14
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Utility;
@@ -92,7 +93,8 @@ public sealed partial class NPCSteeringSystem
 
                     // CMU14: swarms stop at interaction range, before they can bump resin doors.
                     // if (!door.BumpOpen && (component.Flags & PathFlags.Interact) != 0x0)
-                    if ((!door.BumpOpen || IsSwarmLesser(uid)) && (component.Flags & PathFlags.Interact) != 0x0)
+                    // CMU14: only doors that open on a click; podlocks and shutters fall through to prying instead.
+                    if ((!door.BumpOpen || IsSwarmLesser(uid)) && door.ClickOpen && (component.Flags & PathFlags.Interact) != 0x0)
                     {
                         if (door.State != DoorState.Opening)
                         {
@@ -114,8 +116,17 @@ public sealed partial class NPCSteeringSystem
                     {
                         // TODO: Use the verb.
 
+                        // CMU14 Begin: NPCs that can't pry themselves use a carried prying tool and give up on doors it can't open.
+                        // if (door.State != DoorState.Opening)
+                        //     _pryingSystem.TryPry(ent, uid, out id, uid);
                         if (door.State != DoorState.Opening)
-                            _pryingSystem.TryPry(ent, uid, out id, uid);
+                        {
+                            if (HasComp<PryingComponent>(uid))
+                                _pryingSystem.TryPry(ent, uid, out id, uid);
+                            else if (!CMUTryOpenOrPryDoor(uid, (ent, door), out id))
+                                return SteeringObstacleStatus.Failed;
+                        }
+                        // CMU14 End
 
                         component.DoAfterId = id;
                         return SteeringObstacleStatus.Continuing;
@@ -214,7 +225,27 @@ public sealed partial class NPCSteeringSystem
 
             ents.Add(ent);
         }
+
+        // CMU14 Begin: a door wider than a tile (double doors) is anchored on one tile but its fixture covers the next,
+        // which the pathfinder flags as a door too. Find it from either tile, or NPCs walk into the closed half.
+        _cmuWideDoors.Clear();
+        _lookup.GetLocalEntitiesIntersecting(poly.GraphUid, poly.Box.Enlarged(-0.05f), _cmuWideDoors, LookupFlags.Static);
+        foreach (var ent in _cmuWideDoors)
+        {
+            if (!ents.Contains(ent) &&
+                _doorQuery.HasComponent(ent) &&
+                _physicsQuery.TryGetComponent(ent, out var body) &&
+                body.Hard &&
+                body.CanCollide &&
+                ((body.CollisionMask & layer) != 0x0 || (body.CollisionLayer & mask) != 0x0))
+            {
+                ents.Add(ent);
+            }
+        }
+        // CMU14 End
     }
+
+    private readonly HashSet<EntityUid> _cmuWideDoors = new(); // CMU14
 
     private enum SteeringObstacleStatus : byte
     {

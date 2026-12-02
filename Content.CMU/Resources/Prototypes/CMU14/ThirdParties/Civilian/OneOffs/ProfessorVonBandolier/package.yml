@@ -47,28 +47,30 @@
 - type: entity
   parent: AU14BaseMobSpeciesOrganicMisc
   id: AU14PartyJobProfessorVonBandolier
-  name: Professor Von Bandolier
+  name: Professor Van Bandolier
   components:
   - type: GhostTakeoverAvailable
-  - type: RandomHumanoidAppearanceWhitelisted #civilian type
+  # cmss13 van_bandolier load_name: a 55 year old pale man, light brown mullet and Full English, brown eyes.
+  - type: RandomHumanoidAppearance
+    randomizeName: false
+  - type: RandomHumanoidAppearanceWhitelisted
+    sex: Male
+    age: 55
+    allowedSkinColorsHex: [ "#FADAC3" ]
     allowedMaleHairStyles:
-    - RMCHumanHairBalding
-    - RMCHumanHairCrew
-    - RMCHumanHairLtRasczak
-    allowedFemaleHairStyles:
-    - AU14HumanHairLowPonyTail
-    - RMCHumanHairFlair2
-    - AU14HumanHairElegant
+    - RMCHumanHairMullet
     allowedHairColorsHex:
-    - "#995b2e"
-    allowedEyeColorsHex: [ "#995b2e" ]
-    beardChance: 0
+    - "#996633"
+    allowedEyeColorsHex: [ "#663300" ]
+    allowedBeardStyles:
+    - CMUHumanFacialHairFullEnglish
+    beardChance: 1
   - type: GhostRoleApplySpecial
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: Professor Von Bandolier
+    name: Professor Van Bandolier
     description: Find the biggest and most dangerous game, whether that is space alien or a man with a gun and eloquently shoot them.
     reregister: false
     job: AU14JobCivilianProfessorVonBandolier
@@ -94,25 +96,149 @@
   ghostsNeeded: 0
   roundstart: true
 
+# cmss13 /datum/equipment_preset/fun/van_bandolier load_gear. The Webley gunbelt is a Warwick MkVII one with
+# marksman loaders.
 - type: startingGear
   id: AU14GearProfessorVonBandolier
   equipment:
     id: AU14IDCardCivilianProfessorVonBandolier
+    ears: CMUHeadsetDutchsDozen
+    jumpsuit: CMUJumpsuitDutchBandolierDropPouch
     outerClothing: CMArmorDutchJacketVonBandolier
-    jumpsuit: RMCJumpsuitDutchBandolier
-    shoes: RMCBootsVanBandolier
     head: AU14HeadPithHelmet
-    gloves: RMCHandsDeluxeMarine
-    belt: AU14M276ShotgunShellLoadingRigBlackVonBandolier
-    pocket1: RMCPouchMagazinePistolLargeVonBandolier
-    pocket2: RMCPouchMedkitVonBandolier
+    gloves: CMUHandsShootingGlovesVonBandolier
+    shoes: CMUBootsVanBandolierFairbairn
+    belt: RMCBeltHolsterRevolverVonBandolier
     back: AU14WeaponRifleTwoBore
-    suitstorage: RMCBeltHolsterRevolverVonBandolier
+    pocket1: CMUPouchFirstAidVonBandolier
+    pocket2: RMCFlashlightLantern
+  inhand:
+  - CMUBoxTwoBoreShellsFilled
 
+- type: entity
+  parent: AU14WebbingDropPouch
+  id: CMUWebbingDropPouchVonBandolier
+  suffix: Filled, Professor Van Bandolier
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMRETSE
+    - id: RMCDrinkAlcoholDavenport
+    - id: CMUBalajiImperialMatchbook
+    - id: SmokingPipeFilledTobacco
+    - id: CMUGlassesSensorMateHUD
+
+- type: entity
+  parent: RMCJumpsuitDutchBandolier
+  id: CMUJumpsuitDutchBandolierDropPouch
+  suffix: Drop Pouch, Professor Van Bandolier
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingDropPouchVonBandolier
+
+- type: entity
+  parent: CMArmorDutchJacket
+  id: CMArmorDutchJacketVonBandolier
+  suffix: Filled, Professor Van Bandolier
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCBinocularsCiv
+    - id: CMUSplintItem
+    - id: CMUTwoBoreBandolierFilled
+  # A third slot that takes his Two Bore bandolier, worn over the jacket while it rides there.
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,5,1 # 3 slots
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - CMMagazineRifle
+      - RMCMagazineShotgun
+      - CMMagazineSmg
+      - CMMagazineSniper
+      - CMMagazinePistol
+      - RMCMagazineRevolver
+      - MRE
+      - PillPacket
+      - PillCanister
+      - CMSurgicalCase
+      - RMCSyringeCase
+      - RMCBoxZipties
+      - CMUTwoBoreBandolier
+  - type: OuterClothingAccessoryHolder
+  - type: ClothingSpeedModifier
+    walkModifier: 0.88
+    sprintModifier: 0.88
+  # A white shoulder lamp like cmss13 marine armour, instead of the PMC jacket's teal one.
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Dutch/bandolier.rsi
+    layers:
+    - state: icon
+    - sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/armor_overlays.rsi
+      state: lamp-off
+    - sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/armor_overlays.rsi
+      state: lamp-on
+      visible: false
+      map: [ "light" ]
+  - type: Clothing
+    equippedPrefix: off
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/armor_overlays.rsi
+        state: lamp-off
+  - type: ToggleableVisuals
+    spriteLayer: light
+    clothingVisuals:
+      outerClothing:
+      - sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/armor_overlays.rsi
+        state: lamp-on
+  - type: PointLight
+    enabled: false
+    radius: 5
+    offset: 0,-0.85
+    rotation: 90
+    softness: 5
+    autoRot: true
+    netsync: false
+    color: "#FFFFFF"
+    lightMask: EllipseWide
+
+# cmss13 /obj/item/storage/belt/gun/webley/full, with the Warwick standing in for the Webley.
+- type: entity
+  parent: RMCBeltHolsterRevolver
+  id: RMCBeltHolsterRevolverVonBandolier
+  name: Warwick MkVII Gunbelt
+  description: Finely-tooled leather, a Warwick MkVII, and six speedloaders of marksman .44. More than enough to kill anything with legs.
+  suffix: Filled, Professor Van Bandolier
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Belt/holster_revolver.rsi
+    layers:
+    - state: icon
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: warwick
+      map: [ "enum.CMHolsterLayers.Fill" ]
+      visible: false
+    - sprite: _RMC14/Objects/Clothing/Belt/holster_revolver.rsi
+      state: icon-front
+    - state: half
+      map: [ "openLayer" ]
+    - state: full
+      map: [ "closedLayer" ]
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponRevolverWarwickMkVII
+    - id: RMCSpeedLoader44Marksman
+      amount: 6
+
+# His previous kit, no longer issued; kept for the 3D worn poses and the storage fill test.
 - type: entity
   parent: AU14M276ShotgunShellLoadingRigBlack
   id: AU14M276ShotgunShellLoadingRigBlackVonBandolier
-  suffix: Filled, Professor Von Bandolier
+  suffix: Filled, Professor Van Bandolier
   components:
   - type: StorageFill
     contents:
@@ -120,20 +246,39 @@
       amount: 14
 
 - type: entity
-  parent: CMArmorDutchJacket
-  id: CMArmorDutchJacketVonBandolier
-  suffix: Filled, Professor Von Bandolier
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCShioRoyalsCase
-    - id: RMCZippoGold
-
-- type: entity
   parent: RMCPouchMedkit
   id: RMCPouchMedkitVonBandolier
-  suffix: Filled, Professor Von Bandolier
+  suffix: Filled, Professor Van Bandolier
   components:
+  - type: Storage
+    # This replaces the parent whitelist; keep its entries in sync with RMCPouchMedkit.
+    whitelist:
+      tags:
+      - DiscreteHealthAnalyzer
+      - Dropper
+      - Pill
+      - PillPacket
+      - Bottle
+      - Syringe
+      - PillCanister
+      - CMTraumaKit
+      - CMBurnKit
+      - CMOintment
+      - Brutepack
+      - CMBloodPack
+      - CMAutoInjector
+      - RMCSyringeCase
+      - CMSurgicalCase
+      - CMFireExtinguisherPortable
+      - CMRollerItem
+      - CMSurgicalLine
+      - CMSynthGraft
+      - BodyBag
+      - Hypospray
+      - CMUSplintItem
+      - HemostaticGauzePacket
+      components:
+      - Hypospray
   - type: StorageFill
     contents:
     - id: AU14HemostaticGauzePacket
@@ -147,21 +292,10 @@
 - type: entity
   parent: RMCPouchMagazinePistolLarge
   id: RMCPouchMagazinePistolLargeVonBandolier
-  suffix: Filled, Professor Von Bandolier
+  suffix: Filled, Professor Van Bandolier
   components:
   - type: StorageFill
     contents:
-    - id: RMCSpeedLoader44Marksman
-      amount: 6
-
-- type: entity
-  parent: RMCBeltHolsterRevolver
-  id: RMCBeltHolsterRevolverVonBandolier
-  suffix: Filled, Professor Von Bandolier
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCWeaponRevolverM44Marksman
     - id: RMCSpeedLoader44Marksman
       amount: 6
 
