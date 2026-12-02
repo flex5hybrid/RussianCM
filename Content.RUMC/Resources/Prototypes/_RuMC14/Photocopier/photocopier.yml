@@ -1,0 +1,77 @@
+- type: entity
+  parent: RMCBasePhotocopier
+  id: RuMCPaperworkCopier
+  name: document printer
+  description: A printer connected to a huge database of documents. Allows you to copy documents and print new ones according to the form.
+  components:
+  - type: RuMCPaperworkCopier
+    paperSlot:
+      whitelist:
+        components:
+        - Paper
+    allowedFormCategories:
+    - OA
+    - UPP
+    - TWE
+    - UN
+    - WeY
+    - Colony
+    - Global
+  - type: ActivatableUI
+    key: enum.RuMCPaperworkCopierUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.RuMCPaperworkCopierUiKey.Key:
+        type: RuMCPaperworkCopierBoundUi
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/photocopier.rsi
+    drawdepth: Objects
+    layers:
+    - state: bigscanner
+      map: ["enum.RuMCPaperworkCopierVisuals.VisualState"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.RuMCPaperworkCopierVisuals.VisualState:
+        enum.RuMCPaperworkCopierVisuals.VisualState:
+          enum.RuMCPaperworkCopierVisualState.Normal: { state: bigscanner }
+          enum.RuMCPaperworkCopierVisualState.Scanning: { state: bigscannercopying }
+          enum.RuMCPaperworkCopierVisualState.Printing: { state: bigscannercopying }
+  - type: Icon
+    sprite: _RMC14/Structures/Machines/photocopier.rsi
+    state: bigscanner
+
+- type: entity
+  parent: RuMCPaperworkCopier
+  id: RuMCPaperworkCopierPro
+  name: printer Weyland-Yutani
+  components:
+  - type: Icon
+    sprite: _RMC14/Structures/Machines/photocopier.rsi
+    state: bigscannerpro
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/photocopier.rsi
+    drawdepth: Objects
+    layers:
+    - state: bigscannerpro
+      map: ["enum.RuMCPaperworkCopierVisuals.VisualState"]
+
+- type: entity
+  parent: RuMCPaperworkCopier
+  id: RuMCPaperworkCopierCLF
+  description: A hacked printer with a built-in CLF document library. It can print not only the usual forms of documents, but also CLF documents.
+  components:
+  - type: RuMCPaperworkCopier
+    paperSlot:
+      whitelist:
+        components:
+        - Paper
+    allowedFormCategories:
+    - OA
+    - UPP
+    - TWE
+    - UN
+    - WeY
+    - CLF
+    - Colony
+    - Global

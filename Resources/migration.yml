@@ -2031,3 +2031,6 @@ RUMCThermalCentrifuge: RUMCMachineThermalCentrifuge
 RUMCTransformerDown: RUMCMachineTransformerDown
 RUMCTransformerUp: RUMCMachineTransformerUp
 RUMCWiremill: RUMCMachineWiremill
+RMCPhotocopier: RuMCPaperworkCopier
+RMCPhotocopierPro: RuMCPaperworkCopierPro
+RMCPhotocopierSmallHitbox: RuMCPaperworkCopier
