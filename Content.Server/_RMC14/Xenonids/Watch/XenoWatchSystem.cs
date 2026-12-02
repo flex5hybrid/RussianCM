@@ -1,3 +1,4 @@
+using System.Linq; // CMU14
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Shared.CMU14.Xenomorphs.Pathogen; // CMU14
@@ -50,12 +51,21 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
 
     private void OnWatchedRemove<T>(Entity<XenoWatchedComponent> ent, ref T args)
     {
-        foreach (var watching in ent.Comp.Watching)
+        // CMU14: foreach (var watching in ent.Comp.Watching)
+        foreach (var watching in ent.Comp.Watching.ToArray())
         {
             if (TerminatingOrDeleted(watching))
                 continue;
 
-            RemCompDeferred<XenoWatchingComponent>(watching);
+            // CMU14: RemCompDeferred<XenoWatchingComponent>(watching);
+            // Unwatch also releases the mirrored queen or Overmind eye.
+            if (!TryComp(watching, out XenoWatchingComponent? link) || link.Watching != ent.Owner)
+                continue;
+
+            if (TryComp(watching, out ActorComponent? actor))
+                Unwatch(watching, actor.PlayerSession);
+            else
+                RemoveWatcher(watching, watching: link);
         }
     }
 
@@ -227,7 +237,8 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         if (TryComp(watching.Watching, out XenoWatchedComponent? watched))
         {
             watched.Watching.Remove(toRemove);
-            if (watched.Watching.Count == 0)
+            // CMU14: if (watched.Watching.Count == 0)
+            if (watched.Watching.Count == 0 && !TerminatingOrDeleted(watching.Watching.Value) && watched.Running)
                 RemCompDeferred<XenoWatchedComponent>(watching.Watching.Value);
         }
 

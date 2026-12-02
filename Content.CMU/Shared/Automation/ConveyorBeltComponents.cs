@@ -15,6 +15,10 @@ public sealed partial class ConveyorBeltComponent : Component
     [DataField(required: true)]
     public EntProtoId Item;
 
+    // Whether the belt runs as soon as it is put down. A belt that starts off is turned on by a lever, a button or its right-click menu.
+    [DataField]
+    public bool StartActive = true;
+
     // Seconds between two looks at what the belt has brought to the crate in front of it.
     [DataField]
     public float Interval = 0.5f;

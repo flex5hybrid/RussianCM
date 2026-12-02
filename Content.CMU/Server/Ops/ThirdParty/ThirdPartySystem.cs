@@ -952,6 +952,10 @@ public sealed partial class ThirdPartySystem : EntitySystem
                 _survivorSupplement.ApplyToSurvivor(survivor);
                 survivorReturn?.SurvivorRoles.Add(survivor);
             }
+
+            // CMU14: lets survivor-scaled extras (colony Working Joe slots) join the party
+            var survivorsSpawned = new CMUSurvivorPartySpawnedEvent(party, spawnedLeaders.Concat(spawnedGrunts).ToList());
+            RaiseLocalEvent(ref survivorsSpawned);
         }
 
         if (roundStart && assignedJobs != null)

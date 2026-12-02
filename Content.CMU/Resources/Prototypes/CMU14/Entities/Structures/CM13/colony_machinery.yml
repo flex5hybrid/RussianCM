@@ -1,0 +1,755 @@
+# CM13 colony machinery and props that replace the Bosenmori conversion stand-ins on the CM13 maps.
+#   colony floodlight + switch  code/game/machinery/colony_floodlights.dm
+#   surveying/measuring device  code/game/objects/structures/props.dm (ice_colony)
+#   bioballistic system         code/modules/hydroponics/seed_machines/seed_editor.dm
+#   forcefield blocker          code/game/objects/structures/blocker.dm (forcefield/all)
+#   cargo train (props only)    code/modules/vehicles/cargo_train.dm
+
+# Colony floodlight (/alt art). Dark until the colony's floodlight switch is thrown; the switch needs area power.
+- type: entity
+  parent: BaseStructure
+  id: CMUColonyFloodlight
+  name: Colony Floodlight
+  description: A towering colony floodlight. It has no switch of its own; it's powered from the colony's floodlight breaker.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    noRot: true
+    sprite: CMU14/Structures/CM13/colony_floodlight.rsi
+    drawdepth: Mobs
+    offset: 0,0.5
+    layers:
+    - state: off
+      map: [ "base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUColonyFloodlightVisuals.State:
+        base:
+          Off: { state: off }
+          On: { state: on }
+          NoPower: { state: off }
+  - type: PointLight
+    enabled: false
+    radius: 7
+    energy: 1.2
+    softness: 1
+    offset: 0,0.75
+    color: "#ECFFFF"
+    lightMask: ConeQuad
+    netsync: true # CMU14: the breaker switches it server-side; unsynced, the client never saw it turn on
+  - type: CMUColonyFloodlight
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300 # CMU14: as sturdy as the AU14 tall floodlight
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: start
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Repairable
+  - type: Construction
+    graph: CMUColonyFloodlight
+    node: completed
+  - type: Corrodible
+    isCorrodible: false
+  - type: VehicleSmashable
+    selfDamageMultiplier: 0.25
+  - type: PreventAttackLightOff
+  - type: RequireProjectileTarget
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.45,0.35,0.3"
+        density: 100
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: BaseStructure
+  id: CMUColonyFloodlightBroken
+  name: Colony Floodlight
+  suffix: Damaged
+  description: A towering colony floodlight with its lamp assembly smashed in. Unscrew the maintenance hatch, pry out the damaged assembly, weld the damage, replace two lengths of cable and screw the hatch closed.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false # CMU14: a wreck you can walk and drive past, like the AU14 broken floodlight
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Sprite
+    noRot: true
+    sprite: CMU14/Structures/CM13/colony_floodlight.rsi
+    state: damaged
+    drawdepth: Mobs
+    offset: 0,0.5
+  - type: Construction
+    graph: CMUColonyFloodlight
+    node: start
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Corrodible
+    isCorrodible: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.45,0.35,0.3"
+        density: 100
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUColonyFloodlight
+  start: start
+  graph:
+  - node: start
+    entity: CMUColonyFloodlightBroken
+    edges:
+    - to: panel
+      steps:
+      - tool: Screwing
+        doAfter: 2
+  - node: panel
+    entity: CMUColonyFloodlightBroken
+    edges:
+    - to: welding
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: welding
+    entity: CMUColonyFloodlightBroken
+    edges:
+    - to: cabling
+      steps:
+      - tool: Welding
+        doAfter: 4
+  - node: cabling
+    entity: CMUColonyFloodlightBroken
+    edges:
+    - to: closing
+      steps:
+      - material: CMUThinCableLV
+        amount: 2
+        doAfter: 2
+  - node: closing
+    entity: CMUColonyFloodlightBroken
+    edges:
+    - to: completed
+      steps:
+      - tool: Screwing
+        doAfter: 2
+  - node: completed
+    entity: CMUColonyFloodlight
+
+# Colony floodlight art with the AU14 tall floodlight's behaviour: lit from round start, sturdier, anchorable and
+# weld-repairable. It's still wired to the colony breaker, so once the switch is thrown it follows it.
+- type: entity
+  parent: CMUColonyFloodlight
+  id: CMUColonyFloodlightStandalone
+  suffix: Standalone
+  description: A towering colony floodlight. It runs off its own supply, but it's still tied into the colony's floodlight breaker.
+  components:
+  - type: CMUColonyFloodlight
+    startsOn: true
+  - type: Sprite
+    noRot: true
+    sprite: CMU14/Structures/CM13/colony_floodlight.rsi
+    drawdepth: Mobs
+    offset: 0,0.5
+    layers:
+    - state: on
+      map: [ "base" ]
+  - type: PointLight
+    enabled: true
+    radius: 7
+    energy: 1.2
+    softness: 1
+    offset: 0,0.75
+    color: "#ECFFFF"
+    lightMask: ConeQuad
+    netsync: true # CMU14: the breaker can switch it off
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Repairable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: start
+  - type: Construction
+    graph: CMUColonyFloodlightStandalone
+    node: completed
+
+- type: entity
+  parent: CMUColonyFloodlightBroken
+  id: CMUColonyFloodlightStandaloneBroken
+  suffix: Standalone, Damaged
+  components:
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Construction
+    graph: CMUColonyFloodlightStandalone
+    node: start
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUColonyFloodlightStandalone
+  start: start
+  graph:
+  - node: start
+    entity: CMUColonyFloodlightStandaloneBroken
+    edges:
+    - to: panel
+      steps:
+      - tool: Screwing
+        doAfter: 2
+  - node: panel
+    entity: CMUColonyFloodlightStandaloneBroken
+    edges:
+    - to: welding
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: welding
+    entity: CMUColonyFloodlightStandaloneBroken
+    edges:
+    - to: cabling
+      steps:
+      - tool: Welding
+        doAfter: 4
+  - node: cabling
+    entity: CMUColonyFloodlightStandaloneBroken
+    edges:
+    - to: closing
+      steps:
+      - material: CMUThinCableLV
+        amount: 2
+        doAfter: 2
+  - node: closing
+    entity: CMUColonyFloodlightStandaloneBroken
+    edges:
+    - to: completed
+      steps:
+      - tool: Screwing
+        doAfter: 2
+  - node: completed
+    entity: CMUColonyFloodlightStandalone
+
+# AU14 tall floodlight art with the colony floodlight's behaviour: dark until the colony breaker is thrown.
+- type: entity
+  parent: AU14TallFloodlight
+  id: CMUTallFloodlightColony
+  suffix: Colony breaker
+  description: A pillar of light in the darkness. It has no switch of its own; it's powered from the colony's floodlight breaker.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _RMC14/Objects/Misc/Lights/floodlightbig.rsi
+    offset: "0.0,0.5"
+    drawdepth: Mobs
+    layers:
+    - state: bigflood
+      map: [ "base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUColonyFloodlightVisuals.State:
+        base:
+          Off: { state: bigflood }
+          On: { state: bigfloodon }
+          NoPower: { state: bigflood }
+  - type: PointLight
+    enabled: false
+    radius: 7
+    netsync: true # CMU14: the breaker switches it server-side
+    offset: "0,0.5"
+    color: "#ECFFFF"
+    lightMask: ConeQuad
+    energy: 1.2
+    softness: 1
+  - type: CMUColonyFloodlight
+  - type: Construction
+    graph: CMUTallFloodlightColony
+    node: completed
+
+- type: entity
+  parent: AU14FloodlightBroken
+  id: CMUTallFloodlightColonyBroken
+  suffix: Colony breaker
+  components:
+  - type: Construction
+    graph: CMUTallFloodlightColony
+    node: start
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUTallFloodlightColony
+  start: start
+  graph:
+  - node: start
+    entity: CMUTallFloodlightColonyBroken
+    edges:
+    - to: panel
+      steps:
+      - tool: Screwing
+        doAfter: 2
+  - node: panel
+    entity: CMUTallFloodlightColonyBroken
+    edges:
+    - to: welding
+      steps:
+      - tool: Prying
+        doAfter: 2
+  - node: welding
+    entity: CMUTallFloodlightColonyBroken
+    edges:
+    - to: cabling
+      steps:
+      - tool: Welding
+        doAfter: 4
+  - node: cabling
+    entity: CMUTallFloodlightColonyBroken
+    edges:
+    - to: finish
+      steps:
+      - material: CMUThinCableLV
+        amount: 2
+        doAfter: 2
+  - node: finish
+    entity: CMUTallFloodlightColonyBroken
+    edges:
+    - to: completed
+      steps:
+      - tool: Screwing
+        doAfter: 2
+  - node: completed
+    entity: CMUTallFloodlightColony
+
+# The breaker that throws every colony floodlight on the map. Mounted high on a north wall (pixel_y 28 in CM13).
+- type: entity
+  parent: BaseStructure
+  id: CMUColonyFloodlightSwitch
+  name: Colony Floodlight Switch
+  description: This switch controls the floodlights surrounding the colony. It only functions when there is power.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    noRot: true
+    sprite: CMU14/Structures/CM13/colony_floodlight_switch.rsi
+    drawdepth: WallMountedItems
+    offset: 0,0.875
+    layers:
+    - state: nopower
+      map: [ "base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUColonyFloodlightVisuals.State:
+        base:
+          Off: { state: off }
+          On: { state: on }
+          NoPower: { state: nopower }
+  - type: CMUColonyFloodlightSwitch
+  - type: ApcPowerReceiver
+    powerLoad: 5
+  - type: RMCPowerReceiver
+    idleLoad: 0
+    activeLoad: 5
+    channel: Lighting
+  - type: InteractionOutline
+  - type: Clickable
+  - type: Corrodible
+    isCorrodible: false
+
+# /obj/structure/prop/ice_colony/surveying_device: a laser measure and camera on a yellow tripod.
+- type: entity
+  parent: BaseItem
+  id: CMUPropSurveyingDevice
+  name: Surveying Device
+  description: A small laser measuring tool and camera mounted on a tripod. Comes in a stark safety yellow.
+  components:
+  # Carried around like RMC's tripod lamp, and wrecked by enough of a beating.
+  - type: Sprite
+    noRot: false
+    sprite: CMU14/Structures/CM13/ice_colony_props.rsi
+    state: surveying_device
+  - type: Item
+    size: Large
+  - type: Anchorable
+  - type: Rotatable
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMRodMetal1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: VehicleSmashable
+    selfDamageMultiplier: 0.1
+
+- type: entity
+  parent: CMUPropSurveyingDevice
+  id: CMUPropMeasuringDevice
+  name: Measuring Device
+  description: Some sort of doohickey that measures stuff.
+  components:
+  - type: Sprite
+    state: measuring_device
+
+# /obj/structure/prop/ice_colony/hula_girl: a dashboard hula girl.
+- type: entity
+  parent: CMUPropBase
+  id: CMUPropHulaGirl
+  name: Hula Girl
+  description: Apparently at one point, Hawaii had beaches.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/ice_colony_props.rsi
+    state: hula_girl
+    drawdepth: SmallObjects
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+
+# /obj/structure/machinery/botany/editor: the bioballistic delivery system that fires a gene into a seed packet.
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUMachineryBotanyEditor
+  name: Bioballistic Delivery System
+  description: A seed-genetics rig that fires an extracted trait into a packet of seeds, with a chance of destroying them.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/botany_editor.rsi
+    state: traitgun
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: RMCPowerReceiver
+    idleLoad: 0
+    activeLoad: 100
+    channel: Equipment
+
+# /obj/structure/blocker/forcefield/all: an invisible barrier that stops people, xenos and thrown things but not gunfire.
+- type: entity
+  parent: MarkerBase
+  id: CMUBlockerForcefieldAll
+  name: Forcefield
+  suffix: Blocks mobs, not projectiles
+  description: You cannot go this way.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: purple_line
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: true
+        density: 1000
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+  - type: RMCDropshipBlocked
+
+# CM13 cargo train (code/modules/vehicles/cargo_train.dm), as set dressing only: the tug and its trolleys keep their
+# art but can't be driven or hitched. Both can be pulled around, and trolleys take things on top.
+- type: entity
+  abstract: true
+  parent: BaseStructureDynamic
+  id: CMUVehicleCargoTrainBase
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: CMU14/Structures/CM13/cargo_train.rsi
+    drawdepth: Objects
+  - type: InteractionOutline
+  - type: Pullable
+  - type: Damageable
+    damageModifierSet: CMUCargoTrain
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 2
+          CMRodMetal1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMUVehicleCargoTrainBase
+  id: CMUVehicleCargoTrainTug
+  name: Cargo Train Tug
+  description: A small electric tug made for pulling cargo trolleys. This one doesn't look like it's going anywhere.
+  components:
+  - type: Sprite
+    state: engine
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.35"
+        density: 300
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUVehicleCargoTrainBase
+  id: CMUVehicleCargoTrainTrolley
+  name: Cargo Train Trolley
+  description: A flatbed cargo trolley, made to be towed behind a cargo train tug.
+  components:
+  - type: Sprite
+    state: trailer
+  - type: PlaceableSurface
+  - type: Climbable
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.4,0.45,0.3"
+        density: 200
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+
+# CM13 trains take half brute and 70% burn damage (brute_dam_coeff / fire_dam_coeff).
+- type: damageModifierSet
+  id: CMUCargoTrain
+  coefficients:
+    Blunt: 0.5
+    Slash: 0.5
+    Piercing: 0.5
+    Heat: 0.7
+    Shock: 1.2
+    Structural: 0.5
+
+# /obj/structure/xenoautopsy/jar_shelf: a shelf of specimen jars, one of ten random fills. CM13 stacks two on one
+# tile (pixel_y 6 and 22), so the upper one is a sprite-only shelf drawn above the lower.
+- type: entity
+  parent: RMCResearchThingies
+  id: CMUJarShelf
+  name: Jar Shelf
+  description: A shelf of sealed specimen jars.
+  components:
+  - type: Sprite
+    noRot: true
+    offset: 0,0.1875
+    layers:
+    - state: jarshelf_0
+      map: [ "enum.DamageStateVisualLayers.Base" ]
+  - type: RandomSprite
+    available:
+    - enum.DamageStateVisualLayers.Base:
+        jarshelf_0: ""
+        jarshelf_1: ""
+        jarshelf_2: ""
+        jarshelf_3: ""
+        jarshelf_4: ""
+        jarshelf_5: ""
+        jarshelf_6: ""
+        jarshelf_7: ""
+        jarshelf_8: ""
+        jarshelf_9: ""
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.2"
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        density: 1000
+  # Smashed, it spills a few of its jars and broken glass.
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        collection: GlassSmack
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMUSampleJar:
+            min: 1
+            max: 3
+          CMShardGlass:
+            min: 1
+            max: 2
+        offset: 0.25
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMUJarShelf
+  id: CMUJarShelfUpper
+  suffix: Upper, stacked
+  components:
+  - type: Sprite
+    offset: 0,0.6875
+    drawdepth: Overdoors
+  - type: Physics
+    canCollide: false
+
+# /obj/structure/fence/slim/blue: the slim chainlink fence (fence_alt.dmi) in its blue-grey tint.
+- type: entity
+  parent: CMFence
+  id: CMUFenceSlimBlue
+  name: Fence
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/fence_slim.rsi
+    state: fence0
+    color: "#8d93a1"
+  - type: Construction
+    graph: CMUFenceSlimBlue
+    node: fenceMetal
+
+- type: entity
+  parent: RMCFenceBroken
+  id: CMUFenceSlimBlueBroken
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/fence_slim.rsi
+    state: brokenfence0
+    color: "#8d93a1"
+  - type: Construction
+    graph: CMUFenceSlimBlue
+    node: rmcFenceBroken
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUFenceSlimBlue
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity
+    edges:
+    - to: fenceMetal
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      steps:
+      - material: CMRodMetal
+        amount: 10
+        doAfter: 2.0
+  - node: fenceMetal
+    entity: CMUFenceSlimBlue
+    edges:
+    - to: rmcFenceBroken
+      steps:
+      - tool: Cutting
+        doAfter: 1.0
+  - node: rmcFenceBroken
+    entity: CMUFenceSlimBlueBroken
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMRodMetal1
+        amount: 10
+      - !type:DeleteEntity
+      steps:
+      - tool: Cutting
+        doAfter: 5.0
+    - to: fenceMetal
+      steps:
+      - material: BarbedWire
+        amount: 2
+        doAfter: 3.0

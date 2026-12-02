@@ -1,0 +1,151 @@
+# Lasalle Bionational Working Joes for LV-376 Charon's Crucible: a hostile NPC with a random duty outfit,
+# and survivor slots (friendly or hostile)
+
+# NPC outfits
+- type: startingGear
+  id: CMUGearHostileWorkingJoeLasalleJanitor
+  equipment:
+    back: CMUBackpackWorkingJoeLasalleLoot
+    shoes: CMBootsBlack
+    gloves: RMCHandsBlack
+    jumpsuit: CMJumpsuitAverageJoe
+    belt: CMBeltUtilityFilled
+    pocket1: RMCPouchToolsFill
+
+- type: startingGear
+  id: CMUGearHostileWorkingJoeLasalleHazmat
+  equipment:
+    back: CMUBackpackWorkingJoeLasalleLoot
+    shoes: AU14BootsCBRN
+    gloves: RMCHandsVeteranCBRN
+    jumpsuit: AU14JoeHazmat
+    belt: CMBeltUtilityFilled
+    pocket1: RMCPouchToolsFill
+
+- type: startingGear
+  id: CMUGearHostileWorkingJoeLasalleFire
+  equipment:
+    shoes: CMUBootsProximityHZP12
+    gloves: CMUGlovesProximityHZP12
+    jumpsuit: CMUJoeHazmatFire
+    belt: CMBeltUtilityFilled
+    back: CMUBackpackWorkingJoeLasalleLoot
+    pocket1: RMCPouchToolsFill
+  storage:
+    back:
+    - CMFireExtinguisherPortable
+
+- type: startingGear
+  parent: CMUGearHostileWorkingJoeLasalleFire
+  id: CMUGearHostileWorkingJoeLasalleFireOveralls
+  equipment:
+    jumpsuit: CMUJoeHazmatFireOveralls
+
+- type: startingGear
+  parent: CMUGearHostileWorkingJoeLasalleFire
+  id: CMUGearHostileWorkingJoeLasalleFireOverallsPatch
+  equipment:
+    jumpsuit: CMUJoeHazmatFireOverallsPatch
+
+- type: entity
+  parent: CMUMobWorkingJoeHostile
+  id: CMUMobWorkingJoeHostileLasalle
+  name: Lasalle Working Joe
+  description: A Lasalle Bionational Working Joe still in its duty uniform. Whatever order it is following now, it is not yours.
+  suffix: CMU, Hostile NPC, Lasalle
+  components:
+  - type: Loadout
+    prototypes:
+    - CMUGearHostileWorkingJoeLasalleJanitor
+    - CMUGearHostileWorkingJoeLasalleHazmat
+    - CMUGearHostileWorkingJoeLasalleFire
+    - CMUGearHostileWorkingJoeLasalleFireOveralls
+    - CMUGearHostileWorkingJoeLasalleFireOverallsPatch
+
+# Survivor outfits: the usual colony Joe kit, swapped for the duty each uniform implies.
+- type: startingGear
+  id: CMUGearSurvivorWorkingJoeLasalleJanitor
+  parent: AU14GearColonyWorkingJoe
+
+- type: startingGear
+  id: CMUGearSurvivorWorkingJoeLasalleFire
+  equipment:
+    id: AU14IDCardColonyWorkingJoe
+    ears: AU14HeadsetWorkingJoe
+    shoes: CMUBootsProximityHZP12
+    gloves: CMUGlovesProximityHZP12
+    jumpsuit: CMUJoeHazmatFire
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelNorm
+    pocket1: RMCPouchToolsFill
+    pocket2: RMCPouchSurvivalSynthFill
+  storage:
+    belt:
+    - AU14MaintenanceJackSpecial
+    - RMCSynthResetKeySeegson
+  inhand:
+  - CMFireExtinguisherPortable
+
+- type: startingGear
+  parent: CMUGearSurvivorWorkingJoeLasalleFire
+  id: CMUGearSurvivorWorkingJoeLasalleFireOveralls
+  equipment:
+    jumpsuit: CMUJoeHazmatFireOveralls
+
+- type: startingGear
+  parent: CMUGearSurvivorWorkingJoeLasalleFire
+  id: CMUGearSurvivorWorkingJoeLasalleFireOverallsPatch
+  equipment:
+    jumpsuit: CMUJoeHazmatFireOverallsPatch
+
+- type: entity
+  parent: CMUMobWorkingJoeSurvivor
+  id: CMUMobWorkingJoeSurvivorLasalle
+  suffix: CMU, Survivor, Lasalle
+  components:
+  - type: GhostRole
+    name: cmu-ghost-role-survivor-joe-lasalle-name
+    description: cmu-ghost-role-survivor-joe-lasalle-description
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Loadout
+    prototypes:
+    - CMUGearSurvivorWorkingJoeLasalleJanitor
+    - CMUGearSurvivorWorkingJoeLasalleFire
+    - CMUGearSurvivorWorkingJoeLasalleFireOveralls
+    - CMUGearSurvivorWorkingJoeLasalleFireOverallsPatch
+
+- type: entity
+  parent: CMUMobWorkingJoeSurvivorRogue
+  id: CMUMobWorkingJoeSurvivorRogueLasalle
+  suffix: CMU, Survivor, Hostile, Lasalle
+  components:
+  - type: GhostRole
+    name: cmu-ghost-role-survivor-joe-lasalle-rogue-name
+    description: cmu-ghost-role-survivor-joe-lasalle-rogue-description
+  - type: Loadout
+    prototypes:
+    - CMUGearSurvivorWorkingJoeLasalleJanitor
+    - CMUGearSurvivorWorkingJoeLasalleFire
+    - CMUGearSurvivorWorkingJoeLasalleFireOveralls
+    - CMUGearSurvivorWorkingJoeLasalleFireOverallsPatch
+  - type: CMUSurvivorJoeSlot
+    greeting: cmu-survivor-joe-lasalle-rogue-greeting
+
+# Survivor slot sets: Lasalle parties get the Lasalle Joes, everyone else the colony ones.
+- type: cmuSurvivorJoeVariants
+  id: Default
+  friendly: CMUMobWorkingJoeSurvivor
+  friendlyHazmat: CMUMobWorkingJoeSurvivorHazmat
+  hostile: CMUMobWorkingJoeSurvivorRogue
+  hostileHazmat: CMUMobWorkingJoeSurvivorRogueHazmat
+
+- type: cmuSurvivorJoeVariants
+  id: Lasalle
+  parties:
+  - CMULasalleSurvLarge
+  - CMULasalleSurvMedium
+  - CMULasalleSurvSmall
+  friendly: CMUMobWorkingJoeSurvivorLasalle
+  hostile: CMUMobWorkingJoeSurvivorRogueLasalle

@@ -1,0 +1,420 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Hybrisa content that came across with it.
+
+- type: entity
+  parent: RMCBedBunkGreen
+  id: CMUBedPrisonBunk
+  name: "Bunk Bed"
+  description: "A sorry looking bunk-bed."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/chairs.rsi
+    state: prisonbed
+
+# CM13 /obj/structure/cargo_container: 200 health, bullets do a fifth of their damage. Breaks down into metal.
+- type: entity
+  abstract: true
+  id: CMUContainerColorableBase
+  components:
+  - type: Damageable
+    damageModifierSet: CMUCargoContainer
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 2
+            max: 4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: damageModifierSet
+  id: CMUCargoContainer
+  coefficients:
+    Piercing: 0.2
+    Heat: 0.5
+    Cold: 0
+    Poison: 0
+    Radiation: 0
+    Asphyxiation: 0
+    Bloodloss: 0
+    Cellular: 0
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableSmall
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_small
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableSmallColorAB5A46
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_small
+    color: "#AB5A46"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableSmallColor5E5E5E
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_small
+    color: "#5E5E5E"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableSmallColor818793
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_small
+    color: "#818793"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableSmallColor969285
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_small
+    color: "#969285"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableLeft
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_l
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableLeftColor9A9181
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_l
+    color: "#9A9181"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableLeftColor818E9A
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_l
+    color: "#818E9A"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableLeftColorA96D4C
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_l
+    color: "#A96D4C"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableRight
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_r
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableRightColor9A9181
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_r
+    color: "#9A9181"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableRightColorA96D4C
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_r
+    color: "#A96D4C"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: [AU14ContainerBase, CMUContainerColorableBase]
+  id: CMUContainerColorableRightColor818E9A
+  name: "Reinforced Cargo Container"
+  description: "A small reinforced industrial shipping container."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/containersextended.rsi
+    state: colorable_crate_r
+    color: "#818E9A"
+    offset: 0,0.5
+  # CM13 containersextended pieces fill one tile; only the art stands two tall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Occluder
+    polygon:
+    - -0.5,-0.5
+    - 0.5,-0.5
+    - 0.5,0.5
+    - -0.5,0.5
+
+- type: entity
+  parent: RMCCabinetBase
+  id: CMUCabinetMetal
+  name: "Metal Cabinet"
+  description: "A large metal cabinet, looks sturdy."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/CMUCabinetMetal.rsi

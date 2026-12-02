@@ -48,6 +48,8 @@
 # - AuPlanetChances # temporarily removed
   - CMUPlanetLV624
   - CMUPlanetVaradero
+  - CMUPlanetCharonsCrucible # LV-376 Charon's Crucible
+  - CMUPlanetHybrisaProspera
   rules:
   - AuVoteRule
   - PlatoonSpawn
