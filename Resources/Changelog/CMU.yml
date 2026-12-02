@@ -21166,5 +21166,16 @@ Entries:
   url: https://github.com/flex5hybrid/RussianCM/pull/665
   labels:
   - XS
+- author: ArturUr1
+  time: '2026-12-02T17:59:02Z'
+  changes:
+  - type: Tweak
+    message: Максимальный ранг корпоративного связного теперь WYC7. Достигается на
+      100 часах игры на роли.
+  id: 1248
+  url: https://github.com/flex5hybrid/RussianCM/pull/666
+  labels:
+  - 'C: No C#'
+  - XXS
 Name: CMU
 Order: -1
