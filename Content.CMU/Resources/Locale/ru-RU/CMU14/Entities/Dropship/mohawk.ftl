@@ -1,11 +1,11 @@
-cmu-mohawk-floor = палуба Могавка
+cmu-mohawk-floor = палуба
 cmu-guide-entry-mohawk-m90 = носовая турель M90
 cmu-mohawk-roof = верхняя обшивка корпуса Могавка
 ent-CMUMohawkApproachShadow = приближающийся десантный корабль
     .desc = Крупный десантный корабль снижается к этой точке.
 cmu-mohawk-ramp = посадочная рампа Могавка
-cmu-mohawk-camera-omaha = камеры Омахи
-cmu-mohawk-camera-midway = камеры Мидвея
+cmu-mohawk-camera-omaha = камеры транспортника
+cmu-mohawk-camera-midway = камеры транспортника
 cmu-mohawk-flight-interlock = Блокировка полёта не позволяет опустить рампу или лестницу.
 cmu-mohawk-landing-obstructed = На посадочной площадке недостаточно свободного пространства для всех трёх палуб.
 cmu-mohawk-controls-no-access = Доступ запрещён. Управлять рампой и лестницей могут только пилоты, инженеры и командование.

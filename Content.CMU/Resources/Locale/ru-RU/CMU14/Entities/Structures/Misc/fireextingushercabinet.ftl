@@ -1,7 +1,7 @@
 ent-AU14HybrisaExtinguisherCabinet = шкаф для огнетушителя
     .desc = Небольшой настенный шкаф для хранения огнетушителя.
 ent-CMUHybrisaExtinguisherCabinetFilled = шкаф для огнетушителя
-    .suffix = Заполненный, КМУ-14
+    .suffix = Заполненный, CMU
     .desc = Небольшой настенный шкаф для хранения огнетушителя.
 ent-AU14ExtinguisherCabinetOpen = шкаф для огнетушителя
     .suffix = Открытый

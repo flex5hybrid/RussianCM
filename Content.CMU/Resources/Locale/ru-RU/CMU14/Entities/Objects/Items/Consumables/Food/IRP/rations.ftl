@@ -13,4 +13,4 @@ ent-CMUBoxMREWeYaPMC = коробка с пайками ЧВК Ве-Ю (×12)
 ent-CMUCrateFoodMREFSR = ящик с пайками
     .desc = Ящик сухпайков.
 ent-CMUCrateFoodMREWeYaPMC = ящик с пайками ЧВК Ве-Ю
-    .desc = Ящик сухпайков ЧВК Ве-Ю
+    .desc = Ящик сухпайков ЧВК Ве-Ю.

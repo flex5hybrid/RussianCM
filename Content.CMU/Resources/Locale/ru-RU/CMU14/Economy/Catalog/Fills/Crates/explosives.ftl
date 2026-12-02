@@ -1,5 +1,5 @@
 ent-AU14CrateGrenadesHighExplosiveRMC = ящик с осколочно-фугасными гранатами 30 мм R2175/A HEDP (×6)
-    .desc = Взрывоопасный ящик
+    .desc = Взрывоопасный ящик.
     .suffix = КМП
 ent-AU14CrateGrenadesIncendiaryRMC = ящик с зажигательными гранатами 30 мм R2175/B HIDP (×6)
     .desc = {ent-AU14CrateGrenadesHighExplosiveRMC.desc}

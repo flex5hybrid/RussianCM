@@ -1,7 +1,7 @@
 ent-AU14DefibrillatorCabinet = шкаф для дефибриллятора LifePak 15
     .desc = Настенный шкаф для хранения дефибриллятора LifePak 15.
 ent-CMUDefibrillatorCabinetFilled = шкаф для дефибриллятора LifePak 15
-    .suffix = Заполненный, КМУ-14
+    .suffix = Заполненный, CMU
     .desc = Настенный шкаф для хранения дефибриллятора LifePak 15.
 ent-AU14DefibrillatorCabinetOpen = шкаф для дефибриллятора LifePak 15
     .suffix = Открытый

@@ -1,3 +1,3 @@
 ent-CMUToolboxEmergencyFilledFlashlights = { ent-RMCToolboxEmergencyFilled }
     .desc = { ent-RMCToolboxEmergencyFilled.desc }
-    .suffix = КМУ, Заполненный, Фонарики
+    .suffix = CMU, Заполненный, Фонарики

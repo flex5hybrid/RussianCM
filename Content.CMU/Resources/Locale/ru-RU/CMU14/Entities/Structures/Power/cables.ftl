@@ -1,6 +1,7 @@
 ent-CMUCableThinDecorative = силовой кабель
 ent-CMUCableThinBase = силовой кабель
-    .suffix = КМУ
+    .desc = {" "}
+    .suffix = CMU
 ent-CMUCableThinHV = тонкий высоковольтный кабель
     .desc = Тонкий высоковольтный кабель. Столь же смертоносный, но занимает вдвое меньше места.
 ent-CMUCableThinMV = тонкий кабель среднего напряжения
