@@ -139,6 +139,15 @@
     offsetWest: "0,-1.2"
     muzzleOffset: "0,0"
     useAimDirection: true
+  - type: BallisticAmmoProvider
+    cycleable: false
+    proto: VehicleCartridgeSentry762x54mmR
+    capacity: 500
+  - type: VehicleHardpointAmmo
+    magazineSize: 500
+    maxStoredMagazines: 2
+  - type: RefillableByBulletBox
+    bulletType: VehicleAmmoBoxCupola_UPP
   - type: HardpointVisual
     vehicleState: apc_minigun_0
 
@@ -161,6 +170,15 @@
     state: apc_autocannon
   - type: HardpointItem
     compatibilityId: SPPAPC
+  - type: BallisticAmmoProvider
+    cycleable: false
+    proto: VehicleCartridgeAceAutocannon
+    capacity: 40
+  - type: VehicleHardpointAmmo
+    magazineSize: 40
+    maxStoredMagazines: 2
+  - type: RefillableByBulletBox
+    bulletType: VehicleAmmoBoxAceAutocannon
   - type: GunMuzzleOffset
     useDirectionalOffsets: true
     rotateDirectionalOffsets: true

@@ -172,7 +172,7 @@
     proto: CMUCartridgeLTBCannonHEAT_UPP
     capacity: 1
   - type: RefillableByBulletBox
-    bulletType: VehicleAmmoBoxLTBCannon
+    bulletType: VehicleAmmoBox37mmCannon
 
 - type: entity
   parent: VehicleTankTowLauncher

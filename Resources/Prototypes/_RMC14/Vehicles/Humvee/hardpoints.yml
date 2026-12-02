@@ -175,7 +175,7 @@
     accuracyMultiplierUnwielded: 5
   - type: BallisticAmmoProvider
     cycleable: false
-    proto: VehicleCartridgeRERotaryCannon20x102mm
+    proto: VehicleCartridgeSentry10x28mm
     capacity: 500
   - type: VehicleHardpointAmmo
     magazineSize: 500
@@ -183,7 +183,7 @@
   - type: GunFireArc
     arc: 180
   - type: RefillableByBulletBox
-    bulletType: VehicleAmmoBoxRERotaryCannon
+    bulletType: VehicleAmmoBoxCupola
   - type: GunMuzzleOffset
     offset: "0,-0.8"
     muzzleOffset: "0,0"
@@ -213,6 +213,12 @@
     selectedMode: Burst
     availableModes:
     - Burst
+  - type: BallisticAmmoProvider
+    cycleable: false
+    proto: VehicleCartridgeRERotaryCannon20x102mm
+    capacity: 500
+  - type: RefillableByBulletBox
+    bulletType: VehicleAmmoBoxRERotaryCannon
 
 - type: entity
   parent: VehicleHumveeHardpointBase

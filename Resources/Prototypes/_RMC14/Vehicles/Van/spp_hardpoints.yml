@@ -100,13 +100,13 @@
     - FactionSPP
   - type: BallisticAmmoProvider
     cycleable: false
-    proto: VehicleCartridgeSentry756x54mm
+    proto: VehicleCartridgeSentry762x54mmR
     capacity: 500
   - type: VehicleHardpointAmmo
     magazineSize: 500
     maxStoredMagazines: 1
   - type: RefillableByBulletBox
-    bulletType: VehicleAmmoBoxCupola
+    bulletType: VehicleAmmoBoxCupola_UPP
   - type: GunMuzzleOffset
     offset: "0,0"
     muzzleOffset: "0,-0.5"

@@ -107,31 +107,49 @@
   parent: CMUCartridgeLTBCannonAPFSDS
   id: CMUCartridgeLTBCannonAPFSDS_UPP
   name: cartridge (37mm DM143 KE)
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
 
 - type: entity
   parent: CMUCartridgeLTBCannonHEAT
   id: CMUCartridgeLTBCannonHEAT_UPP
   name: cartridge (37mm DM142 MZ)
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
 
 - type: entity
   parent: CMUCartridgeLTBCannonHE
   id: CMUCartridgeLTBCannonHE_UPP
   name: cartridge (37mm DM131 HE-FLAT)
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
 
 - type: entity
   parent: VehicleCartridgeLTBCannon
   id: CMUCartridgeLTBCannonQK_UPP
   name: cartridge (37mm DM136 QK)
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
 
 - type: entity
   parent: CMUCartridgeLTBCannonCanister
   id: CMUCartridgeLTBCannonCanister_UPP
   name: cartridge (37mm DM155 FLAT)
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
 
 - type: entity
   parent: CMUCartridgeLTBCannonNapalm
   id: CMUCartridgeLTBCannonNapalm_UPP
   name: cartridge (37mm DM196 BRAND)
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: true
 
 # Impacts
 - type: entity

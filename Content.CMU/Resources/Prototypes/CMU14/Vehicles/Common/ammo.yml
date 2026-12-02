@@ -2,7 +2,7 @@
   parent: VehicleAmmoBoxBase
   id: VehicleAmmoBoxCupola
   name: 10x28mm M250V 500 round ammo crate
-  description: A 500-round crate of IFF-compatible 10x28mm rounds for cupola mounted UA and UA-adjacent 10mm GPMGs.
+  description: A 500-round crate of IFF-compatible 10x28mm rounds for vehicle-mounted 10mm GPMGs.
   components:
   - type: Sprite
     layers:
@@ -22,13 +22,13 @@
     max: 500
     bulletType: VehicleAmmoBoxCupola
     ammoProto: VehicleCartridgeSentry10x28mm
-    usedIn: Tank cupola
+    usedIn: 10mm vehicle GPMGs
 
 - type: entity
   parent: VehicleAmmoBoxBase
   id: CMUAmmoBoxCupolaTracer
   name: 10x28mm M250V-T 500 round ammo crate
-  description: Tracer ammunition for cupola-mounted vehicle cannons. Burns bright in flight to help the gunner walk fire onto target, at the cost of giving away the tank's position.
+  description: Tracer ammunition for vehicle-mounted 10mm GPMGs. Burns bright in flight to help the gunner walk fire onto target, at the cost of giving away the vehicle's position.
   components:
   - type: Sprite
     layers:
@@ -48,7 +48,7 @@
     max: 500
     bulletType: VehicleAmmoBoxCupola
     ammoProto: CMUCartridgeCupolaTracer
-    usedIn: Tank cupola
+    usedIn: 10mm vehicle GPMGs
 
 - type: entity
   parent: VehicleAmmoBoxCupola
@@ -60,21 +60,21 @@
     amount: 500
     max: 500
     bulletType: VehicleAmmoBoxCupola_UPP
-    ammoProto: VehicleCartridgeSentry756x54mm
-    usedIn: Tank cupola
+    ammoProto: VehicleCartridgeSentry762x54mmR
+    usedIn: UPP tank cupola, APC minigun, UPP van gun
 
 - type: entity
   parent: CMUAmmoBoxCupolaTracer
   id: CMUAmmoBoxCupolaTracer_UPP
   name: 7.62x54mmR 7BT24MU 500-round ammo crate
-  description: Tracer ammunition for cupola-mounted vehicle cannons. Burns bright in flight to help the gunner walk fire onto target, at the cost of giving away the tank's position.
+  description: Tracer ammunition for UPP vehicle GPMGs. Burns bright in flight to help the gunner walk fire onto target, at the cost of giving away the vehicle's position.
   components:
   - type: BulletBox
     amount: 500
     max: 500
     bulletType: VehicleAmmoBoxCupola_UPP
     ammoProto: CMUCartridgeCupolaTracer_UPP
-    usedIn: Tank cupola
+    usedIn: UPP tank cupola, APC minigun, UPP van gun
 
 - type: entity
   parent: VehicleAmmoBoxBase
@@ -221,6 +221,18 @@
     usedIn: Tank LTB cannon
 
 - type: entity
+  parent: VehicleAmmoBoxBase
+  id: VehicleAmmoBox37mmCannon
+  name: 37mm UPP railgun shell crate
+  description: A supply crate for the UPP tank's 37mm railgun.
+  components:
+  - type: BulletBox
+    amount: 1
+    max: 1
+    bulletType: VehicleAmmoBox37mmCannon
+    usedIn: UPP tank 37mm railgun
+
+- type: entity
   parent: CMUAmmoBoxLTBCannonAPFSDS
   id: CMUAmmoBoxLTBCannonAPFSDS_UPP
   name: 37mm DM143 KE round
@@ -229,9 +241,9 @@
   - type: BulletBox
     amount: 1
     max: 1
-    bulletType: VehicleAmmoBoxLTBCannon
+    bulletType: VehicleAmmoBox37mmCannon
     ammoProto: CMUCartridgeLTBCannonAPFSDS_UPP
-    usedIn: Tank LTB cannon
+    usedIn: UPP tank 37mm railgun
 
 - type: entity
   parent: CMUAmmoBoxLTBCannonHEAT
@@ -242,9 +254,9 @@
   - type: BulletBox
     amount: 1
     max: 1
-    bulletType: VehicleAmmoBoxLTBCannon
+    bulletType: VehicleAmmoBox37mmCannon
     ammoProto: CMUCartridgeLTBCannonHEAT_UPP
-    usedIn: Tank LTB cannon
+    usedIn: UPP tank 37mm railgun
 
 - type: entity
   parent: CMUAmmoBoxLTBCannonHE
@@ -255,9 +267,9 @@
   - type: BulletBox
     amount: 1
     max: 1
-    bulletType: VehicleAmmoBoxLTBCannon
+    bulletType: VehicleAmmoBox37mmCannon
     ammoProto: CMUCartridgeLTBCannonHE_UPP
-    usedIn: Tank LTB cannon
+    usedIn: UPP tank 37mm railgun
 
 - type: entity
   parent: VehicleAmmoBoxLTBCannon
@@ -268,9 +280,9 @@
   - type: BulletBox
     amount: 1
     max: 1
-    bulletType: VehicleAmmoBoxLTBCannon
+    bulletType: VehicleAmmoBox37mmCannon
     ammoProto: CMUCartridgeLTBCannonQK_UPP
-    usedIn: Tank LTB cannon
+    usedIn: UPP tank 37mm railgun
 
 - type: entity
   parent: CMUAmmoBoxLTBCannonCanister
@@ -281,9 +293,9 @@
   - type: BulletBox
     amount: 1
     max: 1
-    bulletType: VehicleAmmoBoxLTBCannon
+    bulletType: VehicleAmmoBox37mmCannon
     ammoProto: CMUCartridgeLTBCannonCanister_UPP
-    usedIn: Tank LTB cannon
+    usedIn: UPP tank 37mm railgun
 
 - type: entity
   parent: CMUAmmoBoxLTBCannonNapalm
@@ -294,9 +306,9 @@
   - type: BulletBox
     amount: 1
     max: 1
-    bulletType: VehicleAmmoBoxLTBCannon
+    bulletType: VehicleAmmoBox37mmCannon
     ammoProto: CMUCartridgeLTBCannonNapalm_UPP
-    usedIn: Tank LTB cannon
+    usedIn: UPP tank 37mm railgun
 
 - type: entity
   parent: VehicleAmmoBoxBase
@@ -450,7 +462,7 @@
     amount: 40
     max: 40
     bulletType: VehicleAmmoBoxAceAutocannon
-    usedIn: Tank ACE autocannon, APC Boyars dualcannon
+    usedIn: Tank ACE autocannon, SPP APC 12A15 autocannon, APC Boyars dualcannon
 
 - type: entity
   parent: VehicleAmmoBoxBase

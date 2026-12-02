@@ -112,6 +112,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: CartridgeAmmo
+    deleteOnSpawn: false
     proto: VehicleBulletAPCFrontalCannon10x50mm
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
@@ -152,17 +153,13 @@
   name: bullet (10x28mm)
 
 - type: entity
-  parent: VehicleBulletSentry10x50mm
-  id: VehicleBulletSentry756x54mm
-  name: bullet (7.56x54mmR)
-
-- type: entity
   parent: CMCartridgeSentry10x50mm
   id: VehicleCartridgeSentry10x50mm
   name: cartridge (10x50mm)
   categories: [ HideSpawnMenu ]
   components:
   - type: CartridgeAmmo
+    deleteOnSpawn: false
     proto: VehicleBulletSentry10x50mm
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
@@ -173,17 +170,19 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: CartridgeAmmo
+    deleteOnSpawn: false
     proto: VehicleBulletSentry10x28mm
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
 - type: entity
-  parent: VehicleCartridgeSentry10x50mm
-  id: VehicleCartridgeSentry756x54mm
-  name: cartridge (7.56x54mmR)
+  parent: RMCCartridgeLMGQYJ72
+  id: VehicleCartridgeSentry762x54mmR
+  name: cartridge (7.62x54mmR)
   categories: [ HideSpawnMenu ]
   components:
   - type: CartridgeAmmo
-    proto: VehicleBulletSentry756x54mm
+    deleteOnSpawn: false
+    proto: RMCBulletLMGQYJ72
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
 - type: entity
@@ -193,6 +192,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: CartridgeAmmo
+    deleteOnSpawn: false
     proto: VehicleBulletBoyarsDualCannon10x50mm
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
@@ -203,6 +203,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: CartridgeAmmo
+    deleteOnSpawn: false
     proto: VehicleBulletRERotaryCannon20x102mm
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
@@ -273,7 +274,7 @@
   components:
   - type: CartridgeAmmo
     proto: VehicleProjectileRocket84mmAntiArmor
-    deleteOnSpawn: false
+    deleteOnSpawn: true
 
 - type: entity
   parent: RMCProjectileRocket84mm
