@@ -43,6 +43,7 @@ public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
     [Dependency] private SharedXenoWeedsSystem _weeds = default!;
 
     private static readonly ProtoId<DamageTypePrototype> HeatDamage = "Heat";
+    private static readonly TimeSpan GrownAfter = TimeSpan.FromMinutes(3);
     private const float FireProbeRadius = 0.5f;
     private readonly HashSet<Entity<TileFireComponent>> _fireBuffer = new();
 
@@ -50,6 +51,15 @@ public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
     {
         SubscribeLocalEvent<BiomorphFleshKudzuComponent, SpreadNeighborsEvent>(OnSpreadNeighbors,
             before: [typeof(KudzuSystem)]);
+    }
+
+    private void OnKudzuMapInit(Entity<BiomorphFleshKudzuComponent> ent, ref MapInitEvent args)
+    {
+        if (ent.Comp.Grown || ent.Comp.GrowAt != null)
+            return;
+
+        ent.Comp.GrowAt = _timing.CurTime + GrownAfter;
+        Dirty(ent);
     }
 
     private void OnSpreadNeighbors(Entity<BiomorphFleshKudzuComponent> ent, ref SpreadNeighborsEvent args)
@@ -91,6 +101,21 @@ public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
         while (query.MoveNext(out EntityUid uid, out BiomorphFleshKudzuComponent? kudzu,
             out PhysicsComponent? physics))
         {
+            if (!kudzu.Grown && kudzu.GrowAt is { } grownAt && grownAt <= now)
+                Mature((uid, kudzu));
+
+            if (kudzu.NextGrowthHealAt <= now)
+            {
+                kudzu.NextGrowthHealAt = now + TimeSpan.FromSeconds(0.5);
+                if (TryComp(uid, out KudzuComponent? plant)
+                    && plant.DamageRecovery is { } recovery
+                    && TryComp(uid, out DamageableComponent? damage)
+                    && _damageable.GetTotalDamage((uid, damage)) > 1.0)
+                {
+                    _damageable.TryChangeDamage(uid, recovery, true);
+                }
+            }
+
             if (kudzu.NextHealAt <= now)
             {
                 kudzu.NextHealAt = now + kudzu.HealInterval;
@@ -136,6 +161,21 @@ public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
                 }
             }
         }
+    }
+
+    private void Mature(Entity<BiomorphFleshKudzuComponent> ent)
+    {
+        ent.Comp.Grown = true;
+        ent.Comp.GrowAt = null;
+        Dirty(ent);
+
+        if (TryComp(ent.Owner, out KudzuComponent? kudzu))
+            kudzu.GrowthLevel = 3;
+
+        if (TryComp(ent.Owner, out AppearanceComponent? appearance))
+            _appearance.SetData(ent.Owner, KudzuVisuals.GrowthLevel, 3, appearance);
+
+        RemCompDeferred<GrowingKudzuComponent>(ent.Owner);
     }
 
     private void BurnFromTileFires(Entity<BiomorphFleshKudzuComponent> ent)
