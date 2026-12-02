@@ -83,6 +83,7 @@
       path: /Audio/_RMC14/Vehicle/crooner__helicopter-turbine_tank_startup.ogg
       params:
         maxDistance: 12
+        volume: -2
     idleSound:
       path: /Audio/_RMC14/Vehicle/tank_engine_loop.wav
       params:
@@ -91,7 +92,7 @@
     driveSound:
       path: /Audio/_RMC14/Vehicle/tank_driving.ogg
       params:
-        volume: 3
+        volume: 2
         maxDistance: 12
     revSound:
       path: /Audio/_RMC14/Vehicle/tank_driving.ogg
@@ -104,6 +105,7 @@
     offSound:
       path: /Audio/_RMC14/Vehicle/crooner__helicopter-turbine_tank_shutdown.ogg
       params:
+        volume : -2
         maxDistance: 12
 
   - type: VehicleSpotlight
