@@ -953,6 +953,13 @@
 
 - type: guideEntry
   parent: RMC
+  id: CMUGuideLoreLocCharonsCrucible
+  name: cmu-guide-entry-lore-loc-charons-crucible
+  priority: 0
+  text: "/ServerInfo/Guidebook/CMU14/Lore/Locations/CMULoreLocCharonsCrucible.xml"
+
+- type: guideEntry
+  parent: RMC
   id: CMUGuideLoreLocCorsatStation
   name: cmu-guide-entry-lore-loc-corsat-station
   priority: 0
@@ -1038,6 +1045,7 @@
   - CMUGuideLoreLocBarkersLament
   - CMUGuideLoreLocBosenmoriBasho
   - CMUGuideLoreLocChancesClaim
+  - CMUGuideLoreLocCharonsCrucible
   - CMUGuideLoreLocCorsatStation
   - CMUGuideLoreLocFiorina
   - CMUGuideLoreLocFlight

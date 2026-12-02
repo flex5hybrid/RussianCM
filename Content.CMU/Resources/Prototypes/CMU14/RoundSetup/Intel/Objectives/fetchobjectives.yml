@@ -85,7 +85,7 @@
     catalog: false
 
 - type: entity
-  name: Fetch BlackBox Objective Spawn Marker
+  name: Fetch Ore Objective Spawn Marker
   parent: MarkerBase
   id: fetchoreobjectivemarker
   components:

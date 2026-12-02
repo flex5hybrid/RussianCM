@@ -1,0 +1,31 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: stack
+  id: CMUInflatableWallFoldedBlack
+  name: black inflatable wall
+  icon: { sprite: CMU14/Structures/CM13/inflatable_black.rsi, state: folded_wall }
+  spawn: CMUInflatableWallFoldedBlack1
+  maxCount: 25
+
+- type: entity
+  parent: CMUInflatableWallFoldedBlack
+  id: CMUInflatableWallFoldedBlack1
+  suffix: Black, Single
+  components:
+  - type: Stack
+    count: 1
+
+- type: stack
+  id: CMUInflatableDoorFoldedBlack
+  name: black inflatable door
+  icon: { sprite: CMU14/Structures/CM13/inflatable_black.rsi, state: folded_door }
+  spawn: CMUInflatableDoorFoldedBlack1
+  maxCount: 10
+
+- type: entity
+  parent: CMUInflatableDoorFoldedBlack
+  id: CMUInflatableDoorFoldedBlack1
+  suffix: Black, Single
+  components:
+  - type: Stack
+    count: 1

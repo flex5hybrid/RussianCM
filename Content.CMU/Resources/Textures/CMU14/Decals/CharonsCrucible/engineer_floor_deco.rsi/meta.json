@@ -1,0 +1,38 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/engineer_floor_deco.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "floor_edges_7"
+        },
+        {
+            "name": "floor_edges_5"
+        },
+        {
+            "name": "floor_edges_8"
+        },
+        {
+            "name": "corner"
+        },
+        {
+            "name": "floor_edges_2"
+        },
+        {
+            "name": "floor_edges_10"
+        },
+        {
+            "name": "corner_north"
+        },
+        {
+            "name": "corner_east"
+        },
+        {
+            "name": "corner_west"
+        }
+    ]
+}

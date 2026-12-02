@@ -1,0 +1,29 @@
+cmu-entity-spawn-window-category-tooltip = What kind of entity to list. Right-click an entry to favourite it.
+cmu-entity-spawn-window-origin-tooltip = Which codebase the prototype comes from, judged by its ID prefix.
+cmu-entity-spawn-window-show-ids = Show IDs
+cmu-entity-spawn-window-sort-name = Sort by name
+cmu-entity-spawn-window-sort-id = Sort by ID
+cmu-entity-spawn-window-count = {$count} entities
+cmu-entity-spawn-window-category-all = All entities
+cmu-entity-spawn-window-category-favourites = ★ Favourites
+cmu-entity-spawn-window-category-recent = Recently used
+cmu-entity-spawn-window-category-items = Items
+cmu-entity-spawn-window-category-clothing = Clothing
+cmu-entity-spawn-window-category-weapons = Weapons
+cmu-entity-spawn-window-category-mobs = Mobs
+cmu-entity-spawn-window-category-structures = Structures & props
+cmu-entity-spawn-window-category-machines = Machines & computers
+cmu-entity-spawn-window-category-doors = Doors & windows
+cmu-entity-spawn-window-category-walls = Walls
+cmu-entity-spawn-window-category-markers = Markers & spawners
+cmu-entity-spawn-window-category-other = Other
+cmu-entity-spawn-window-category-tagged = Tagged: {$category}
+cmu-entity-spawn-window-origin-all = Any origin
+
+cmu-tile-spawn-window-category-label = Category:
+cmu-tile-spawn-window-category-all = All tiles
+cmu-tile-spawn-window-category-none = Uncategorised
+cmu-tile-spawn-window-tooltip-categories = {$id}
+    {$categories}
+cmu-tile-spawn-window-hover = Hovered: {$name} ({$id}) at {$x}, {$y}
+cmu-tile-spawn-window-hover-none = Hovered: no grid
