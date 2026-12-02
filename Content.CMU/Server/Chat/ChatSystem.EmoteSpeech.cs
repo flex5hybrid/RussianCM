@@ -116,7 +116,7 @@ public sealed partial class ChatSystem
                 {
                     said = cantHear
                         ? unheard
-                        : _language.ObfuscateMessageForListener(listener.Value, said, language, source);
+                        : _language.ObfuscateMessageForListener(YautjaSpeechListener(source, listener.Value), said, language, source);
                 }
 
                 plain.Append('"').Append(said).Append('"');

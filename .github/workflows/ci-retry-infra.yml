@@ -1,21 +1,28 @@
-# CMU14: one retry for runner shutdowns and artifact service outages; tests and execution timeouts need attention.
+# CMU14: retry eligible infrastructure interruptions and whole-job gameplay timeouts once.
 name: Retry interrupted CI
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+  # CMU14: leave the watchdog off until a later scan can recover outstanding cancellation requests.
+  # schedule:
+  # - cron: '*/5 * * * *'
 
 permissions:
   actions: write
+  checks: read # CMU14: identify GitHub's whole-job timeout annotation.
+  pull-requests: read # CMU14: a retry must still belong to a live PR revision.
 
 concurrency:
-  group: ci-retry-${{ github.event.workflow_run.id }}
+  # group: ci-retry-${{ github.event.workflow_run.id }} # CMU14: include scheduled watchdog scans.
+  group: ci-retry-${{ github.event.workflow_run.id || 'watchdog' }} # CMU14: serialize watchdog scans separately from completion retries.
   cancel-in-progress: false
 
 jobs:
   retry:
-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 2
+    # CMU14: some runner interruptions are reported as cancellation.
+    if: contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.run_attempt < 2
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -30,46 +37,99 @@ jobs:
             const { data: run } = await github.rest.actions.getWorkflowRun({
               ...repo, run_id: triggered.id,
             });
-            if (run.status !== 'completed' || run.conclusion !== 'failure' ||
+            if (run.status !== 'completed' || run.conclusion !== triggered.conclusion ||
                 run.run_attempt !== triggered.run_attempt || run.run_attempt >= 2) {
               core.info('Run has already changed or exhausted its retries.');
               return;
             }
 
-            const { data: recent } = await github.rest.actions.listWorkflowRuns({
-              ...repo, workflow_id: run.workflow_id,
-              branch: run.head_branch, event: run.event, per_page: 100,
-            });
-            if (recent.workflow_runs.some(other => other.id > run.id &&
-                other.head_repository?.full_name === run.head_repository?.full_name)) {
-              core.info('A newer CI run has superseded this run.');
-              return;
+            // CMU14: a closed, drafted or superseded PR must never be revived by an automatic retry.
+            let pr;
+            if (run.event === 'pull_request') {
+              const head = run.head_repository;
+              if (!head?.owner?.login)
+                return;
+              const candidates = await github.paginate(github.rest.pulls.list, {
+                ...repo, state: 'all', head: `${head.owner.login}:${run.head_branch}`, per_page: 100,
+              });
+              const matches = candidates.filter(candidate => candidate.head.repo?.id === head.id &&
+                ['master', 'staging', 'stable'].includes(candidate.base.ref) &&
+                (!run.pull_requests?.length || run.pull_requests.some(match => match.number === candidate.number)));
+              if (matches.length !== 1 || matches[0].state !== 'open' || matches[0].draft ||
+                  matches[0].head.sha !== run.head_sha)
+                return;
+              [pr] = matches;
+            }
+
+            // CMU14: each master push keeps its own verdict, including its infrastructure retry.
+            if (run.event !== 'push' || run.head_branch !== 'master') {
+              const { data: recent } = await github.rest.actions.listWorkflowRuns({
+                ...repo, workflow_id: run.workflow_id,
+                branch: run.head_branch, event: run.event, per_page: 100,
+              });
+              if (recent.workflow_runs.some(other => other.id > run.id &&
+                  other.head_repository?.id === run.head_repository?.id &&
+                  (!pr || !other.pull_requests?.length || other.pull_requests.some(match => match.number === pr.number)))) {
+                core.info('A newer CI run has superseded this run.');
+                return;
+              }
             }
 
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
               ...repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100,
             });
-            const failed = jobs.filter(job => job.conclusion === 'failure' &&
+            // CMU14: a canceled workflow needs a failed verdict and an affirmative runner error in each interrupted lane.
+            if (run.conclusion === 'cancelled' && !jobs.some(job =>
+                job.name === 'Required Checks' && job.conclusion === 'failure'))
+              return;
+            const failed = jobs.filter(job => ['failure', 'cancelled', 'timed_out'].includes(job.conclusion) &&
               job.name !== 'Required Checks');
             if (failed.length === 0)
               return;
 
             for (const job of failed) {
-              if (!job.name.startsWith('Testcases / ')) {
+              // CMU14: matrix values are appended to the display name; match the lane family by prefix
+              if (!job.name.startsWith('Tests (')) {
                 core.info('A failure outside integration tests requires attention.');
                 return;
               }
 
               const { data } = await github.rest.actions.downloadJobLogsForWorkflowRun({
                 ...repo, job_id: job.id,
+              }).catch(error => {
+                if (error.status === 404 || error.status === 410)
+                  return { data: '' };
+                throw error;
               });
               const log = typeof data === 'string' ? data : Buffer.from(data).toString('utf8');
               const shutdown = /Z\s+##\[error\]The runner has received a shutdown signal\./m;
-              // CMU14: GitHub's artifact service going down fails the upload steps after green tests.
-              const artifactOutage = /Z\s+##\[error\]Failed to (?:Create|Finalize)Artifact: /m;
-              // CMU14: test timeouts are actionable failures, never infrastructure retries.
-              const testFailure = /Z\s+(?:\|\s*)?Failed .+ \[|Failed:\s*[1-9]/m;
-              if (!(shutdown.test(log) || artifactOutage.test(log)) || testFailure.test(log)) {
+              // CMU14: an upload error is retryable only if gameplay itself passed.
+              const gameplayPassed = job.steps?.some(step =>
+                step.name === 'Run gameplay groups' && step.conclusion === 'success');
+              const artifactOutage = gameplayPassed && /Z\s+##\[error\]Failed to (?:Create|Finalize)Artifact: /m.test(log);
+              // CMU14: a slow setup can use the one retry if no tests started.
+              const gameplayFailed = job.steps?.some(step =>
+                step.name === 'Run gameplay groups' && step.conclusion === 'failure');
+              const setupOverrun = gameplayFailed &&
+                /Z\s+##\[error\]Gameplay setup overran before tests started\./m.test(log);
+              // CMU14: a runner-confirmed setup step timeout can use the same retry as a setup overrun.
+              const setupTimeout = job.steps?.some(step =>
+                step.conclusion === 'failure' &&
+                (step.name.startsWith('Lane ') || step.name.startsWith('Gameplay setup - ')) &&
+                log.includes(`##[error]The action '${step.name}' has timed out after `));
+              // CMU14: a whole-job timeout can leave the gameplay step unfinished and the log missing.
+              let jobTimeout = job.conclusion === 'timed_out';
+              if (!jobTimeout && !gameplayFailed && job.check_run_url) {
+                const annotations = await github.paginate(github.rest.checks.listAnnotations, {
+                  ...repo, check_run_id: Number(job.check_run_url.split('/').pop()), per_page: 100,
+                });
+                jobTimeout = annotations.some(annotation => annotation.annotation_level === 'failure' &&
+                  /^The job has exceeded the maximum execution time of \d+[hms](?:\d+[hms])*\.?$/.test(annotation.message));
+              }
+              // CMU14: recorded test failures and test execution timeouts still block a retry.
+              const testFailure = /Z\s+(?:\|\s*)?Failed .+ \[|Failed:\s*[1-9]|console log, [1-9]\d* failed|wall-clock timeout|Test host hang:|execution budget exhausted|exceeded.*(?:timeout|time limit)|##\[error\]The action 'Run gameplay groups' has timed out/i;
+              if (testFailure.test(log) || (jobTimeout ? gameplayFailed :
+                  !(shutdown.test(log) || artifactOutage || setupOverrun || setupTimeout))) {
                 core.info('A test failed or no infrastructure failure signature was found.');
                 return;
               }
@@ -79,3 +139,127 @@ jobs:
             // Successful jobs stay completed; Required Checks runs again afterwards.
             await github.rest.actions.reRunWorkflowFailedJobs({ ...repo, run_id: run.id });
             core.info(`Requested retry ${run.run_attempt + 1} for CI run ${run.id}.`);
+
+  # CMU14: the runner cannot enforce its own deadlines if the host or agent stops responding.
+  watchdog:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+    - name: Cancel and retry overdue gameplay runs
+      uses: actions/github-script@v9.0.0
+      with:
+        script: |
+          const repo = context.repo;
+          const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+            ...repo, workflow_id: 'ci.yml', status: 'in_progress', per_page: 100,
+          });
+          const pending = [];
+          for (const run of runs) {
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+              ...repo, run_id: run.id, attempt_number: run.run_attempt, per_page: 100,
+            });
+            // Allow five minutes beyond the gameplay and job limits for cleanup.
+            const overdue = jobs.some(job => {
+              if (!job.name.startsWith('Tests (') || job.status !== 'in_progress')
+                return false;
+              const gameplay = job.steps?.find(step => step.name === 'Run gameplay groups');
+              return (gameplay?.status === 'in_progress' && gameplay.started_at &&
+                      Date.now() - Date.parse(gameplay.started_at) > 35 * 60 * 1000) ||
+                     (job.started_at && Date.now() - Date.parse(job.started_at) > 47 * 60 * 1000);
+            });
+            if (!overdue)
+              continue;
+            const hasFailure = jobs.some(job => job.status === 'completed' &&
+              ['failure', 'timed_out', 'action_required'].includes(job.conclusion) && job.name !== 'Required Checks');
+            try {
+              await github.rest.actions.cancelWorkflowRun({ ...repo, run_id: run.id });
+              pending.push({ run, hasFailure });
+              core.warning(`Requested cancellation of overdue CI run ${run.id}.`);
+            } catch (error) {
+              if (error.status !== 409)
+                throw error;
+              core.info(`CI run ${run.id} already changed before cancellation.`);
+            }
+          }
+
+          // Do not retry until GitHub confirms cancellation. A wedged cancellation cannot be restarted.
+          for (let round = 0; round < 24 && pending.length; round++) {
+            await new Promise(resolve => setTimeout(resolve, 5000));
+            for (let i = pending.length - 1; i >= 0; i--) {
+              const { run, hasFailure } = pending[i];
+              const { data: current } = await github.rest.actions.getWorkflowRun({ ...repo, run_id: run.id });
+              if (current.status !== 'completed')
+                continue;
+              pending.splice(i, 1);
+              if (current.conclusion !== 'cancelled' || current.run_attempt !== run.run_attempt ||
+                  current.run_attempt >= 2 || hasFailure)
+                continue;
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+                ...repo, run_id: current.id, attempt_number: current.run_attempt, per_page: 100,
+              });
+              if (jobs.some(job => ['failure', 'timed_out', 'action_required'].includes(job.conclusion) &&
+                  job.name !== 'Required Checks'))
+                continue;
+              // A cancelled lane can have logged a test failure before its job received a verdict.
+              const testFailure = /Z\s+(?:\|\s*)?Failed .+ \[|Failed:\s*[1-9]|console log, [1-9]\d* failed|wall-clock timeout|Test host hang:|execution budget exhausted|exceeded.*(?:timeout|time limit)|##\[error\]The action 'Run gameplay groups' has timed out/i;
+              let recordedFailure = false;
+              for (const job of jobs) {
+                if (job.conclusion !== 'cancelled' || !job.name.startsWith('Tests (') ||
+                    !job.steps?.some(step => step.name === 'Run gameplay groups' && step.started_at))
+                  continue;
+                const { data } = await github.rest.actions.downloadJobLogsForWorkflowRun({
+                  ...repo, job_id: job.id,
+                }).catch(error => {
+                  if (error.status === 404 || error.status === 410)
+                    return { data: '' };
+                  throw error;
+                });
+                const log = typeof data === 'string' ? data : Buffer.from(data).toString('utf8');
+                if (testFailure.test(log)) {
+                  core.info(`Gameplay job ${job.id} recorded a test failure or execution timeout; not restarting CI run ${current.id}.`);
+                  recordedFailure = true;
+                  break;
+                }
+              }
+              if (recordedFailure)
+                continue;
+              if (current.event === 'pull_request') {
+                const head = current.head_repository;
+                if (!head?.owner?.login)
+                  continue;
+                const candidates = await github.paginate(github.rest.pulls.list, {
+                  ...repo, state: 'all', head: `${head.owner.login}:${current.head_branch}`, per_page: 100,
+                });
+                const matches = candidates.filter(pr => pr.head.repo?.id === head.id &&
+                  ['master', 'staging', 'stable'].includes(pr.base.ref) &&
+                  (!current.pull_requests?.length || current.pull_requests.some(match => match.number === pr.number)));
+                if (matches.length !== 1 || matches[0].state !== 'open' || matches[0].draft ||
+                    matches[0].head.sha !== current.head_sha)
+                  continue;
+              }
+              if (current.event !== 'push' || current.head_branch !== 'master') {
+                const { data: recent } = await github.rest.actions.listWorkflowRuns({
+                  ...repo, workflow_id: current.workflow_id, branch: current.head_branch,
+                  event: current.event, per_page: 100,
+                });
+                if (recent.workflow_runs.some(other => other.id > current.id &&
+                    other.head_repository?.id === current.head_repository?.id))
+                  continue;
+              }
+              // Cancellation interrupts the matrix, so restart the whole run to restore required evidence.
+              try {
+                await github.rest.actions.reRunWorkflow({ ...repo, run_id: current.id });
+                core.info(`Requested one restart of CI run ${current.id}.`);
+              } catch (error) {
+                if (error.status !== 409)
+                  throw error;
+                const { data: latest } = await github.rest.actions.getWorkflowRun({ ...repo, run_id: current.id });
+                if (latest.run_attempt <= current.run_attempt)
+                  throw error;
+                core.info(`CI run ${current.id} was already restarted.`);
+              }
+            }
+          }
+          for (const { run } of pending)
+            core.warning(`Cancellation of CI run ${run.id} has not completed; restart was not requested.`);

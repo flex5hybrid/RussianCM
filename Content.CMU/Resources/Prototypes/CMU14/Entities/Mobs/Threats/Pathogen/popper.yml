@@ -52,8 +52,12 @@
     - CMU14ActionXenoPathogenDirectSporeInfect
     - CMU14ActionXenoPathogenRegurgitate
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.0
+  - type: DamageOffWeeds
+    damage:
+      types:
+        Blunt: 0.5
   - type: XenoPlasma
     plasma: 400
     maxPlasma: 400

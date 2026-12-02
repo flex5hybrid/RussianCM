@@ -89,6 +89,7 @@
       visible: true
   - type: CMUFobPresentation
     device: HeavyGun
+    turnSpeed: 360
     bodyLayer: sentry
   - type: Appearance
   - type: GenericVisualizer
@@ -153,7 +154,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 200
+        damage: 300
       behaviors:
       - !type:DoActsBehavior
         acts: [Destruction]

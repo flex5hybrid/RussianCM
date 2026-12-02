@@ -342,7 +342,8 @@ public sealed partial class CMUFuelProfileSystem : EntitySystem
     public bool TryResolveFire(Solution solution,
         CMUFireSource source,
         out CMUFireSpec spec,
-        Entity<RMCFlamerTankComponent>? tank = null)
+        Entity<RMCFlamerTankComponent>? tank = null,
+        int streamRange = 0)
     {
         spec = default;
         if (solution.Volume <= FixedPoint2.Zero)
@@ -384,8 +385,10 @@ public sealed partial class CMUFuelProfileSystem : EntitySystem
             radius = t.Comp.IgnoreReagentRange ? t.Comp.MaxRange : Math.Min(t.Comp.MaxRange, radius);
             if (!allowBlue && IsBlueFire(behaviour))
                 behaviour = t.Comp.FallbackFire;
-            // Reach is the fuel's range; only specialist tanks project all of it.
-            if (!allowBlue)
+            // The M240 nozzle fires ordinary fuel in a line. Spreading fuels keep their cone.
+            if (streamRange > 0 && !fireSpread)
+                radius = Math.Min(radius, streamRange);
+            else if (!allowBlue)
                 radius = NonSpecialistReach(radius);
         }
         else

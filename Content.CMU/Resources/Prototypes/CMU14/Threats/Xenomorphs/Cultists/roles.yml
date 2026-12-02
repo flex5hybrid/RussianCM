@@ -91,6 +91,7 @@
     back: AU14CultistSatchelBlack
     head: ClothingHeadHatHoodCulthood
     pocket1: AU14PouchIFAKFill
+    pocket2: RMCFlashlight
   inhand:
   - AU14PortableVendorCultist
   storage:

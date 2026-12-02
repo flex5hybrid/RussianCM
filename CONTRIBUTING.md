@@ -1,10 +1,10 @@
-# Contributing to CMU
+# Contributing to CM14
 
-Thanks for contributing to **CMU** (Colonial Marines Universe), a fork of [RMC14](https://github.com/RMC-14/RMC-14).
+Thanks for contributing to **CM14** (Colonial Marines 14), a fork of [RMC14](https://github.com/RMC-14/RMC-14).
 Itself a parity-based rendition of [CM-SS13](https://cm-ss13.com/) in [Space Station 14](https://github.com/space-wizards/space-station-14).
 
 Pick something our users reported in the #code-bug-report channel on Discord, the repository issues tab (less maintained),
-or join the [CMU Discord](https://discord.gg/colonialmarines) to discuss ideas and #feedback before diving in,
+or join the [CM14 Discord](https://discord.gg/cm14) to discuss ideas and #feedback before diving in,
 we have a very active community interested in helping you fill in gaps which you may have like
 sprites, maps, code/yaml or otherwise ideas crafting and brainstorming, we don't bite!
 If you'd like to create a discussion on your contribution we invite you to post a thread in #contributor-projects.
@@ -45,15 +45,15 @@ change, so contributors get nudged to re-read them.
 
 ## How the fork is layered
 
-CMU inherits code from two upstream layers, and the tree marks which layer owns what:
+CM14 inherits code from two upstream layers, and the tree marks which layer owns what:
 
 | Zone | Owner |
 | ---- | ----- |
-| `_CMU14` (or `Content.CMU/` on the Rebase branch) | CMU: new code and resources go here |
-| `_AU14` / `AU14` | Legacy CMU zone: do not extend, deprecated |
+| `Content.CMU/` | CM14 code and resources. Existing features also use `_CMU14`. |
+| `_AU14` / `AU14` | Legacy CM14 zone: do not extend, deprecated |
 | `_RMC14` / `RMC14` and everything else | Upstream (RMC14 and Space Station 14) |
 
-- **New files and new prototypes always go in the CMU zone.** Never create files in the
+- **New files and new prototypes always go in the CM14 zone.** Never create files in the
   upstream or legacy zones; modifying an existing upstream file in place is acceptable when
   the change stays limited.
 - Prefer extension over modification (partial class > upstream fields, events/systems >
@@ -62,7 +62,7 @@ CMU inherits code from two upstream layers, and the tree marks which layer owns 
 
 ## The CMU14 tag
 
-Every deliberate CMU change **outside** the CMU zones is marked with a `CMU14` tag so merges
+Every deliberate CM14 change **outside** the CM14 zones is marked with a `CMU14` tag so merges
 against upstream surface our divergence instead of silently erasing it. If you change an
 upstream or legacy file without a tag, the **PR will be sent back**!
 
@@ -84,7 +84,7 @@ Syntax and placement: [CONVENTIONS.md](CONVENTIONS.md); policy: [AGENTS-CMU.md](
 
 ## Naming
 
-New CMU prototype IDs are PascalCase with a `CMU` prefix (`CMUColonyBudget`); new
+New CM14 prototype IDs are PascalCase with a `CMU` prefix (`CMUColonyBudget`); new
 localization IDs are kebab-case with a `cmu-` prefix (`cmu-colony-budget-insufficient`).
 Do not retrofit prefixes onto inherited Wizden or RMC identifiers.
 
@@ -134,6 +134,8 @@ The short list that catches most first PRs. Full detail in [CONVENTIONS.md](CONV
 
 ## Pull requests
 
+Submit [pull requests](https://github.com/cmss13-devs/ColonialMarines14/pulls) against `master`.
+
 - **One PR per concern.** Features, bug fixes, and refactors never mix; mapping changes get
   one PR per map; file moves sit in their own commit.
 - Fill in the PR template: what the change does, why (or the balance rationale), the
@@ -142,8 +144,8 @@ The short list that catches most first PRs. Full detail in [CONVENTIONS.md](CONV
 
 Before submitting, re-check the diff:
 
-- every changed hunk outside the CMU zones carries a CMU14 tag, removals commented out;
-- new files and prototypes are in CMU zones with `CMU`/`cmu-` identifiers;
+- every changed hunk outside the CM14 zones carries a CMU14 tag, removals commented out;
+- new files and prototypes are in CM14 zones with `CMU`/`cmu-` identifiers;
 - any tests assert behavior that can break, never locked-in values or mirrored
   implementation - these get the PR sent back;
 - every API and YAML key referenced exists in the source, not in memory;
@@ -173,7 +175,7 @@ Iterate and PR again, don't be discouraged.
 AI assistance is welcome, but you own what you submit: understand the change, be able to
 explain its behavior, and follow the policy in [AGENTS-CMU.md](AGENTS-CMU.md). Changes
 bound for RMC14 or Wizden must satisfy their policies, which largely prohibit AI
-contributions - work headed upstream has to be human-authored and human-owned. CMU is
+contributions - work headed upstream has to be human-authored and human-owned. CM14 is
 deliberately the exception here: we allow AI assistance and take the good with the bad.
 
 ## License

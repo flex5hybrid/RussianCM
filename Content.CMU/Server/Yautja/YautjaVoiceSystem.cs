@@ -2,9 +2,11 @@ using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server._RMC14.Emote;
 using Content.Shared.CMU14.Yautja;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Database;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Robust.Shared.Prototypes;
@@ -15,8 +17,10 @@ namespace Content.Server.CMU14.Yautja;
 public sealed partial class YautjaVoiceSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private RMCEmoteSystem _emote = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
@@ -192,7 +196,7 @@ public sealed partial class YautjaVoiceSystem : EntitySystem
 
     private void OnAudioPanel(Entity<YautjaComponent> ent, ref YautjaAudioPanelActionEvent args)
     {
-        if (args.Handled || args.Performer != ent.Owner)
+        if (args.Handled || args.Performer != ent.Owner || !CanUseVoiceAction(ent))
             return;
 
         args.Handled = true;
@@ -202,8 +206,8 @@ public sealed partial class YautjaVoiceSystem : EntitySystem
             return;
         }
 
-        _ui.TryOpenUi(bracer.Owner, YautjaAudioPanelUIKey.Key, ent.Owner);
-        UpdateAudioPanelUi(bracer, ent);
+        if (_ui.TryOpenUi(bracer.Owner, YautjaAudioPanelUIKey.Key, ent.Owner))
+            UpdateAudioPanelUi(bracer, ent);
     }
 
     private void OnAudioPanelEmote(Entity<YautjaBracerComponent> bracer, ref YautjaAudioPanelEmoteMsg args)
@@ -249,12 +253,17 @@ public sealed partial class YautjaVoiceSystem : EntitySystem
 
     private void PlayVoice(Entity<YautjaComponent> ent, InstantActionEvent args, ProtoId<EmotePrototype> emote)
     {
-        if (args.Handled || args.Performer != ent.Owner)
+        if (args.Handled || args.Performer != ent.Owner || !CanUseVoiceAction(ent))
             return;
 
         _emote.TryEmoteWithChat(ent.Owner, emote, forceEmote: true);
         args.Handled = true;
         _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(ent.Owner):player} used Yautja voice {emote.Id}");
+    }
+
+    private bool CanUseVoiceAction(EntityUid user)
+    {
+        return (_mobState.IsCritical(user) || _blocker.CanInteract(user, null)) && _blocker.CanEmote(user);
     }
 
     private readonly record struct AudioPanelEmote(

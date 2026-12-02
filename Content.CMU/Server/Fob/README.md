@@ -98,7 +98,7 @@ burrowing, venting, container entry and map changes invalidate the current targe
 
 The reserve's ten-second startup produces an audible local warning and amber gun indication. The
 control panel displays the startup countdown. A newly acquired target gets another audible/visible
-1.5-second warning before firing; losing the target resets it. Every actual shot revalidates the
+0.6-second warning before firing; losing the target resets it. Every actual shot revalidates the
 deadline, operational local control, mount, target, IFF and geometry. Standard sentry power toggles
 and direct/manual gun requests cannot authorize a shot. Reserve continues draining if a gun breaks
 or runs out of ammunition.
@@ -108,7 +108,7 @@ network is off, or reload an empty gun with its dedicated drum through a seven-s
 interaction. Reloading uses the supplied magazine and restarts target acquisition. Ammo and reserve
 are never replenished by toggling, repairing or replacing hardware.
 
-At the standard 200-damage threshold, a gun breaks using CMU's existing sentry break/repair sequence.
+At 300 accumulated damage, a gun breaks using CMU's existing sentry break/repair sequence.
 Its wreck loses movement and projectile collision. Restoration requires the existing cutters,
 welding fuel, cable, screwdriver and tuner steps. A repaired gun remains off until a new reserve
 activation and startup warning. If corrosion or another deletion removes the weapon, its persistent
@@ -116,7 +116,7 @@ mount installs an empty broken replacement that requires that same material repa
 initial magazine grant is not repeated. Only that slot's weapon is restored; no extra weapon is minted.
 
 Original CMSS13 platforms, heavy-gun and rocket-module art replace the standard sentry placeholders.
-The UH-99 module uses the same three slots, a finite rocket cassette, a three-second acquisition warning
+The UH-99 module uses the same three slots, a finite rocket cassette, a 1.5-second acquisition warning
 and live UE-04 sensor coverage. See [equipment and logistics](CONTENT-PORT.md) for physical swapping,
 powered utilities, backup use and the delivered supply allocation.
 
