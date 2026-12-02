@@ -168,7 +168,10 @@ public sealed partial class QueenEyeSystem : EntitySystem
         if (ent.Comp.Eye is not { } eye)
             return;
 
-        RemCompDeferred<XenoWatchingComponent>(eye);
+        // CMU14: RemCompDeferred<XenoWatchingComponent>(eye);
+        _xenoWatch.ClearEyeWatch(eye);
+        if (!TerminatingOrDeleted(eye))
+            _eye.SetTarget(ent, eye);
     }
 
     private void OnQueenEyeOvipositorChanged(Entity<QueenEyeActionComponent> ent, ref XenoOvipositorChangedEvent args)
