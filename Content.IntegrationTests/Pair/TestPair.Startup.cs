@@ -22,6 +22,9 @@ public sealed partial class TestPair
 
     protected override Task<RobustIntegrationTest.ClientIntegrationInstance> GenerateClient()
     {
+        // CMU14: CMU has more tiles than a 2048 x 2048 atlas fits; the client still draws them, so allow that warning.
+        ClientLogHandler.JudgeLog += (sawmill, message) =>
+            sawmill == "clyde" && message.RenderMessage().StartsWith("Tile texture atlas is (", StringComparison.Ordinal);
         return PrototypeStartup.Start(
             () => new RobustIntegrationTest.ClientIntegrationInstance(ClientOptions()),
             async client =>
