@@ -105,9 +105,9 @@
       amount: 16
 
 - type: entity
-  parent: VehicleAmmoBoxLTBCannon
-  id: VehicleAmmoBoxLTBCannon_UPP
-  name: 37mm DM136 QK round (x16)
+  parent: RMCCrateAmmo
+  id: CMUCrateVehicleAmmoLTBCannonQK_UPP
+  name: 37mm DM136 QK round crate (x16)
   components:
   - type: StorageFill
     contents:

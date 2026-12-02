@@ -201,7 +201,7 @@
         crate: CMUCrateVehicleAmmoLTBCannonAPFSDS_UPP
         maxStock: 2
       - cost: 1900
-        crate: VehicleAmmoBoxLTBCannon_UPP
+        crate: CMUCrateVehicleAmmoLTBCannonQK_UPP
         maxStock: 2
       - cost: 1900
         crate: CMUCrateVehicleAmmoLTBCannonHEAT_UPP
