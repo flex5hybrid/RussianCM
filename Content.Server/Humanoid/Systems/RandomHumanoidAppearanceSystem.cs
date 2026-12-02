@@ -4,6 +4,7 @@ using Content.Server.Humanoid.Components;
 using Content.Shared.Body;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
+using Content.Shared.Humanoid.Prototypes; // CMU14
 using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -56,6 +57,34 @@ public sealed partial class RandomHumanoidAppearanceSystem : EntitySystem
         HumanoidCharacterProfile profile,
         RandomHumanoidAppearanceWhitelistedComponent whitelist)
     {
+        // CMU14 start: forced sex, skin and age come first, so the hair, beard and name follow the sex.
+        if (whitelist.Sex is { } sex && profile.Sex != sex &&
+            ProtoMan.TryIndex<SpeciesPrototype>(profile.Species, out var species) &&
+            species.Sexes.Contains(sex))
+        {
+            var gender = HumanoidCharacterProfile.RandomGender(sex);
+            profile = profile.WithSex(sex)
+                .WithGender(gender)
+                .WithName(HumanoidCharacterProfile.RandomName(species, gender))
+                .WithVoice(species.DefaultSoundsBySex[(int) sex]);
+        }
+
+        if (whitelist.AllowedSkinColorsHex is { Count: > 0 })
+        {
+            var skin = Color.FromHex(_random.Pick(whitelist.AllowedSkinColorsHex));
+            if (ProtoMan.TryIndex<SpeciesPrototype>(profile.Species, out var skinSpecies) &&
+                ProtoMan.TryIndex(skinSpecies.SkinColoration, out var coloration))
+            {
+                skin = coloration.Strategy.ClosestSkinColor(skin);
+            }
+
+            profile = profile.WithCharacterAppearance(profile.Appearance.WithSkinColor(skin));
+        }
+
+        if (whitelist.Age is { } age)
+            profile = profile.WithAge(age);
+        // CMU14 end
+
         List<string>? hairOptions = null;
         if (profile.Sex == Sex.Male && whitelist.AllowedMaleHairStyles is { Count: > 0 })
             hairOptions = whitelist.AllowedMaleHairStyles;

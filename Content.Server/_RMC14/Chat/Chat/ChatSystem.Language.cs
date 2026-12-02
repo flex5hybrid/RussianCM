@@ -77,6 +77,10 @@ public sealed partial class ChatSystem
         bool ignoreActionBlocker,
         ProtoId<LanguagePrototype> language)
     {
+        // cmu edit start: |tone| tags
+        var cmuTone = CMUExtractSpeechTone(ref originalMessage);
+        // cmu edit end
+
         // Apply bold/italic formatting BEFORE anything else
         var markedMessage = MarkInlineFormatting(originalMessage);
 
@@ -132,7 +136,9 @@ public sealed partial class ChatSystem
         var wrappedMessageTemplate = Loc.GetString(
             speech.Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message",
             ("entityName", "{1}" + languageIndicator),
-            ("verb", Loc.GetString(speech.SpeechVerbStrings[_random.Next(speech.SpeechVerbStrings.Count)])),
+            // cmu edit start: |tone| tags
+            ("verb", CMUApplySpeechTone(Loc.GetString(speech.SpeechVerbStrings[_random.Next(speech.SpeechVerbStrings.Count)]), cmuTone)),
+            // cmu edit end
             ("fontType", typefaceToUse),
             ("fontSize", sizeToUse),
             ("message", "{0}"));
@@ -206,6 +212,10 @@ public sealed partial class ChatSystem
         ProtoId<LanguagePrototype> language,
         bool ignoreXenos = false)
     {
+        // cmu edit start: |tone| tags
+        var cmuTone = CMUExtractSpeechTone(ref originalMessage);
+        // cmu edit end
+
         // same marker pass as normal speech, applied before whisper processing.
         var markedMessage = MarkInlineFormatting(originalMessage);
 
@@ -266,7 +276,8 @@ public sealed partial class ChatSystem
 
             var listenerMessage = listener == source
                 ? speakerMessage
-                : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                // CMU14: : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                : _language.ObfuscateMessageForListener(YautjaSpeechListener(source, listener), speakerMessage, language, source);
             var listenerName = FormattedMessage.EscapeText(GetSpeakerNameForListener(source, listener, transformedName));
             var listenerIdentityName = FormattedMessage.EscapeText(GetSpeakerNameForListener(source, listener, transformedIdentityName));
 
@@ -274,7 +285,8 @@ public sealed partial class ChatSystem
 
             if (data.Range <= WhisperClearRange)
             {
-                var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                // CMU14: var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                var hidePopup = visibleLanguage && !_language.CanUnderstand(YautjaSpeechListener(source, listener), language);
                 var useEmoteSpeechBubble = hidePopup;
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
@@ -283,8 +295,9 @@ public sealed partial class ChatSystem
                         ("entity", source),
                         ("message", StripBoldSentinels(FormattedMessage.RemoveMarkupOrThrow(listenerMessage))))
                     : Loc.GetString(
-                        "chat-manager-entity-whisper-wrap-message",
+                        CMUWhisperWrapKey(cmuTone), // cmu edit: |tone| tags
                         ("entityName", listenerName),
+                        ("tone", cmuTone ?? string.Empty), // cmu edit: |tone| tags
                         ("message", ResolveBoldSentinels(FormattedMessage.EscapeText(listenerMessage))));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -300,7 +313,8 @@ public sealed partial class ChatSystem
             else if (_examineSystem.InRangeUnOccluded(source, listener, WhisperMuffledRange))
             {
                 var obfuscatedMessage = ObfuscateMessageReadability(listenerMessage, 0.2f);
-                var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                // CMU14: var hidePopup = visibleLanguage && !_language.CanUnderstand(listener, language);
+                var hidePopup = visibleLanguage && !_language.CanUnderstand(YautjaSpeechListener(source, listener), language);
                 var useEmoteSpeechBubble = hidePopup;
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
@@ -309,8 +323,9 @@ public sealed partial class ChatSystem
                         ("entity", source),
                         ("message", StripBoldSentinels(FormattedMessage.RemoveMarkupOrThrow(obfuscatedMessage))))
                     : Loc.GetString(
-                        "chat-manager-entity-whisper-wrap-message",
+                        CMUWhisperWrapKey(cmuTone), // cmu edit: |tone| tags
                         ("entityName", listenerIdentityName),
+                        ("tone", cmuTone ?? string.Empty), // cmu edit: |tone| tags
                         ("message", ResolveBoldSentinels(FormattedMessage.EscapeText(obfuscatedMessage))));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -341,8 +356,9 @@ public sealed partial class ChatSystem
         }
 
         var replayWrappedMessage = Loc.GetString(
-            "chat-manager-entity-whisper-wrap-message",
+            CMUWhisperWrapKey(cmuTone), // cmu edit: |tone| tags
             ("entityName", name),
+            ("tone", cmuTone ?? string.Empty), // cmu edit: |tone| tags
             ("message", ResolveBoldSentinels(FormattedMessage.EscapeText(speakerMessage))));
         _replay.RecordServerMessage(
             new ChatMessage(
@@ -552,10 +568,12 @@ public sealed partial class ChatSystem
             if (needsLos && !data.Observer && listener != source && !data.HasLOS)
                 continue;
 
-            var canUnderstand = _language.CanUnderstand(listener, language);
+            // CMU14: var canUnderstand = _language.CanUnderstand(listener, language);
+            var canUnderstand = _language.CanUnderstand(YautjaSpeechListener(source, listener), language);
             var listenerMessage = listener == source
                 ? speakerMessage
-                : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                // CMU14: : _language.ObfuscateMessageForListener(listener, speakerMessage, language, source);
+                : _language.ObfuscateMessageForListener(YautjaSpeechListener(source, listener), speakerMessage, language, source);
             // cmu edit start: hard of hearing
             if (listener != source)
                 listenerMessage = CMUApplyHearingLoss(listener, data.Range, listenerMessage);

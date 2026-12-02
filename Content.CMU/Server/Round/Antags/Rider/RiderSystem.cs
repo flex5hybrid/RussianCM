@@ -364,6 +364,20 @@ public sealed partial class RiderSystem : EntitySystem
         if (_language.TryGetCurrentLanguage(host, out var hostLanguage))
             ridden.PreRideLanguage = hostLanguage;
 
+        // The rider puppets the throat: the host mouths whatever tongue the
+        // rider wears, learned or not. Spoken only, so the host gains no ears
+        foreach (var language in _language.GetSpokenLanguages(ent.Owner))
+        {
+            if (_language.CanSpeak(host, language))
+                continue;
+
+            _language.AddLanguage(host, language, addUnderstood: false);
+            ridden.GrantedLanguages.Add(language);
+        }
+
+        if (ridden.GrantedLanguages.Count > 0 && ridden.PreRideLanguage is { } preRideLanguage)
+            _language.SetLanguage((host, null), preRideLanguage);
+
         ent.Comp.Host = host;
         UpdateSedateAction(ent);
         SetHostHealthTarget(ent.Owner, host);
@@ -1413,11 +1427,19 @@ public sealed partial class RiderSystem : EntitySystem
         }
     }
 
-    // Mimicry may have left the host speaking a tongue they never chose
+    // Exit gives the host back their own voice: lent tongues are revoked
+    // and the current language returns to whatever they spoke pre-ride
     private void RestoreHostLanguage(EntityUid host)
     {
-        if (TryComp<RiddenComponent>(host, out var ridden)
-            && ridden.PreRideLanguage is { } preRide)
+        if (!TryComp<RiddenComponent>(host, out var ridden))
+            return;
+
+        foreach (var language in ridden.GrantedLanguages)
+            _language.RemoveLanguage((host, null), language, removeUnderstood: false);
+
+        ridden.GrantedLanguages.Clear();
+
+        if (ridden.PreRideLanguage is { } preRide)
             _language.SetLanguage((host, null), preRide);
     }
 

@@ -255,6 +255,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         {
             mover.CurrentSpeed *= MathF.Pow(waterFactor, frameTime * CMUTyreWaterDrag(uid)); // CMU14: tyres drag more or less in water
         }
+
+        CMULavaSlowdown(uid, mover, frameTime); // CMU14: lava drags vehicles down
     }
 
     private bool UpdatePushMovement(

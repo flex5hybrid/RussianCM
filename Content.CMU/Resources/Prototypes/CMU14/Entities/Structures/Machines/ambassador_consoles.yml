@@ -28,6 +28,8 @@
         type: AmbassadorConsoleBui
       enum.AmbassadorThirdPartyUi.Key:
         type: AmbassadorThirdPartyBui
+      enum.CMUContractsUi.Key:
+        type: CMUContractsBui
       enum.AmbassadorWorldMapUi.Key: # RUMC: the window of the world map
         type: AmbassadorWorldMapBui
       enum.AmbassadorMotherUi.Key: # RUMC: the window of the exchange with the mother faction
@@ -41,6 +43,8 @@
   - type: ContainerContainer
     containers:
       CashSlot: !type:ContainerSlot {}
+  - type: CMUContractsConsole
+    side: Ambassador
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessColonyAmbassador"]]
@@ -50,7 +54,7 @@
   id: AU14AmbassadorConsoleUPP
   parent: AU14AmbassadorConsoleBase
   name: UPP diplomatic console
-  description: A Union of Progressive Peoples diplomatic console. Can request MSS, Militsiya or migrant support.
+  description: A Union of Progressive Peoples diplomatic console. Can request GROM, BEAR, Liquidators, MSS, Militsiya or civilian support.
   suffix: UPP, GROM, BEAR
   components:
   - type: Sprite
@@ -68,6 +72,12 @@
     replenishAmount: 0 # no passive income: budget comes from city income, missions and cash
     replenishInterval: 60
     callableParties:
+      UPPGROMRRUTeam: 6000
+      UPPGROMRRUSquad: 7000
+      SKALA_PMC_BEAR: 7000
+      GROZA_PMC_BEAR: 9000
+      CHTORM_PMC_BEAR: 11000
+      Liquidators: 7000
       MSSOperationalGroup: 7000
       CMUUPPMilitsiya: 4950 # same as the CMB investigation party on the colony admin console
       Migrant_UPP: 1000 #They don’t speak English.
@@ -75,12 +85,12 @@
       CMUUnionOrganisers: 2000
 
 
-# UA Ambassador Console - Can call in US Army
+# UA Ambassador Console
 - type: entity
   id: AU14AmbassadorConsoleUA
   parent: AU14AmbassadorConsoleBase
   name: UA diplomatic console
-  description: A United Americas diplomatic console. Can request Marine Security Guard or CMB support.
+  description: A United Americas diplomatic console. Can request Marine Security Guard, CMB, VAI or civilian support.
   suffix: UA, Army
   components:
   - type: Sprite
@@ -99,6 +109,8 @@
     replenishInterval: 60
     callableParties:
       MarineSecurityGuard: 2000
+      VAISP: 7000
+      VAIPO: 9000
       CMBInvestigationParty: 3000
       CMUCMBTacticalTeam: 9000
       MigratingCivs: 1000
@@ -111,7 +123,7 @@
   id: AU14AmbassadorConsoleTWE
   parent: AU14AmbassadorConsoleBase
   name: TWE diplomatic console
-  description: A Three World Empire diplomatic console. Can request NSPA support.
+  description: A Three World Empire diplomatic console. Can request Royal Marines, SAS, NSPA or civilian support.
   suffix: TWE, PMC
   components:
   - type: Sprite
@@ -129,6 +141,8 @@
     replenishAmount: 0 # no passive income: budget comes from city income, missions and cash
     replenishInterval: 60
     callableParties:
+      RMCRRT: 11000
+      SAS: 9000
       NSPAInvestigationParty: 7000
       CMUNSPATacticalTeam: 9000
       MigratingCivs: 1000
@@ -171,12 +185,14 @@
   id: AU14AmbassadorConsoleCCA
   parent: AU14AmbassadorConsoleBase
   name: CCA diplomatic console
-  description: A Central Confederation of Africa diplomatic console.
+  description: A Central Confederation of Africa diplomatic console. Can request freelancers or civilian support.
   suffix: CCA, PMC
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Machines/computer.rsi
     state: terminal1_old
+  - type: AccessReader
+    access: [["AU14AccessAmbassadorCCA"]]
   - type: AmbassadorConsole
     factionName: Central Confederation of Africa
     languages: # the faction's own; callers' parties that speak their caller's language learn these
@@ -186,9 +202,9 @@
     replenishAmount: 0 # no passive income: budget comes from city income, missions and cash
     replenishInterval: 60
     callableParties:
+      Freelancers: 4500
       MissionariesParty: 1500
       MigratingCivs: 1000
       CMUEmbassyStaff: 2000
       CMUTradeDelegation: 2500
       CMUUnionOrganisers: 2000
-      

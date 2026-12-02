@@ -324,6 +324,10 @@ public abstract partial class CMUSharedZLevelsSystem
                 continue;
             }
 
+            // A horizontal leap can cross an opening. Resume normal fall checks on landing or interruption.
+            if (TryComp<YautjaLeapingComponent>(uid, out var leap) && leap.SameDeck && HasComp<ThrownItemComponent>(uid))
+                continue;
+
             var beforeMovement = new CMUZBeforeMovementEvent(frameTime);
             RaiseLocalEvent(uid, ref beforeMovement);
 

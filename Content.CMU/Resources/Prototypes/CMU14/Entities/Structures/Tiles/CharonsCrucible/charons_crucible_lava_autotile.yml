@@ -1,0 +1,75 @@
+# CMU14: Charon's Crucible lava smoothing. Each state lists the sides/corners where the CM13 art carries on
+# into more lava; lava tiles and lava entities pick the best fit for their neighbours (Content.CMU/Client/Tiles).
+# Generated from the art in lava.rsi. hot_lava_lattice is left out: lattice connects but never morphs.
+
+- type: cmuAutoTileSet
+  id: CMULava
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/lava.rsi
+  # Lava runs on under catwalks like in CM13, instead of edging off with a rock rim. (Rock walls keep the rim:
+  # CM13 edges its lava against them.)
+  connect:
+    tags:
+    - Catwalk
+  states:
+  - state: hot_lava
+    open: [North, East, South, West, NorthEast, SouthEast, SouthWest, NorthWest]
+  - state: hot_lava_corner_east
+    open: [North, East, South, West, NorthEast, SouthEast, NorthWest]
+  - state: hot_lava_corner_north
+    open: [North, East, South, West, NorthEast, SouthWest, NorthWest]
+  - state: hot_lava_corner_south
+    open: [North, East, South, West, NorthEast, SouthEast, SouthWest]
+  - state: hot_lava_corner_west
+    open: [North, East, South, West, SouthEast, SouthWest, NorthWest]
+  - state: hot_lava_l_piece_east
+    open: [South, West, SouthWest]
+  - state: hot_lava_l_piece_north
+    open: [East, South, SouthEast]
+  - state: hot_lava_l_piece_south
+    open: [North, West, NorthWest]
+  - state: hot_lava_l_piece_west
+    open: [North, East, NorthEast]
+  - state: hot_lava_side_east
+    open: [North, South, West, SouthWest, NorthWest]
+  - state: hot_lava_side_north
+    open: [East, South, West, SouthEast, SouthWest]
+  - state: hot_lava_side_south
+    open: [North, East, West, NorthEast, NorthWest]
+  - state: hot_lava_side_west
+    open: [North, East, South, NorthEast, SouthEast]
+  - state: hot_lava_single
+    open: []
+  - state: hot_lava_single_corners_east
+    open: [North, East, South, West, NorthEast, SouthWest]
+  - state: hot_lava_single_corners_north
+    open: [North, East, South, West, SouthEast, NorthWest]
+  - state: hot_lava_single_end_east
+    open: [West]
+  - state: hot_lava_single_end_north
+    open: [South]
+  - state: hot_lava_single_end_south
+    open: [North]
+  - state: hot_lava_single_end_west
+    open: [East]
+  - state: hot_lava_single_intersection
+    open: [North, East, South, West]
+  - state: hot_lava_single_intersection_direction_east
+    open: [North, East, South, West, SouthWest, NorthWest]
+  - state: hot_lava_single_intersection_direction_north
+    open: [North, East, South, West, SouthEast, SouthWest]
+  - state: hot_lava_single_intersection_direction_north_east_southwest
+    open: [North, East, South, West, SouthWest]
+  - state: hot_lava_single_intersection_direction_north_west_southeast
+    open: [North, East, South, West, SouthEast]
+  - state: hot_lava_single_intersection_direction_south
+    open: [North, East, South, West, NorthEast, NorthWest]
+  - state: hot_lava_single_intersection_direction_south_east_northwest
+    open: [North, East, South, West, NorthWest]
+  - state: hot_lava_single_intersection_direction_south_west_northeast
+    open: [North, East, South, West, NorthEast]
+  - state: hot_lava_single_intersection_direction_west
+    open: [North, East, South, West, NorthEast, SouthEast]
+  - state: hot_lava_single_middle_north
+    open: [East, West]
+  - state: hot_lava_single_middle_south
+    open: [North, South]

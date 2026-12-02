@@ -12567,6 +12567,8 @@ entities:
     - type: Transform
       parent: 1
       pos: -1.5,49.5
+    - type: AccessReader
+      access: [[AU14AccessGovforCommand], [CMUAccessGovforIntelRoom]]
 - proto: CMAirlockCommandGovforLocked
   entities:
   - uid: 6183

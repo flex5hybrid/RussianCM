@@ -414,6 +414,7 @@
 
 - type: thirdParty
   id: CMUTradeDelegation
+  startingCash: null # the envoy and clerks already carry bills in their starting gear
   allowSavedCharacters: true
   displayName: Trade Delegation
   partyspawn: CMUTradeDelegationSpawn

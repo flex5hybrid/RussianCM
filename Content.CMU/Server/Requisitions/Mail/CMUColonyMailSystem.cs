@@ -9,6 +9,7 @@ using Content.Shared.Chat;
 using Content.Shared.CMU14.Round.Antags.Rider;
 using Content.Shared.CMU14.Threats.Mobs.CLF;
 using Content.Shared.GameTicking;
+using Content.Shared.CMU14.Round.Antags.Rider;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Paper;
@@ -212,11 +213,11 @@ public sealed partial class CMUColonyMailSystem : EntitySystem
     private bool TryGetColonistJob(EntityUid uid, MindContainerComponent mind, out JobPrototype job)
     {
         job = default!;
-        // Stops the writhing parasite from getting mail lmao.
-        if (HasComp<RiderComponent>(uid)
-            || mind.Mind is not { } mindId
-            || !_mobState.IsAlive(uid)
-            || !_jobs.MindTryGetJob(mindId, out var foundJob))
+        // the mind keeps its colonist job when it ends up in a writhing parasite, so mail went to the parasite
+        if (mind.Mind is not { } mindId ||
+            HasComp<RiderComponent>(uid) ||
+            !_mobState.IsAlive(uid) ||
+            !_jobs.MindTryGetJob(mindId, out var foundJob))
         {
             return false;
         }

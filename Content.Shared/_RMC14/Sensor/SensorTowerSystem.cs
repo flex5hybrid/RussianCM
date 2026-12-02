@@ -244,6 +244,9 @@ public sealed partial class SensorTowerSystem : EntitySystem
             state = SensorTowerState.On;
             if (_gunIFF.TryGetFaction(user, out var faction))
                 ent.Comp.Faction = faction.ToString();
+
+            // CMU14: the break timer starts when it comes online, not from a stale or unset time that rolls at once.
+            ent.Comp.NextBreakAt = _timing.CurTime + ent.Comp.BreakEvery;
         }
         else if (state == SensorTowerState.On)
             state = SensorTowerState.Off;
@@ -404,6 +407,14 @@ public sealed partial class SensorTowerSystem : EntitySystem
         {
             if (tower.State != SensorTowerState.On)
                 continue;
+
+            // CMU14: a tower that starts online gets a full interval before its first roll.
+            if (tower.NextBreakAt == TimeSpan.Zero)
+            {
+                tower.NextBreakAt = time + tower.BreakEvery;
+                Dirty(uid, tower);
+                continue;
+            }
 
             if (time < tower.NextBreakAt)
                 continue;

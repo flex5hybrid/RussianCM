@@ -5,6 +5,7 @@
   maximumValue: 480
   thresholds:
     Overfed: 480
+    MealLimit: 400 # CMU14: allow a small amount of voluntary overeating above Okay.
     Okay: 380
     Peckish: 110
     Starving: 50

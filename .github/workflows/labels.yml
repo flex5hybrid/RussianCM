@@ -1,10 +1,13 @@
 name: Labels
 
 on:
-  issues:
-    types: [opened]
+  # CMU14: repository-wide label definitions change independently of issues and PRs.
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/labels.yml']
   pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, review_requested]
+    types: [opened, reopened, synchronize, ready_for_review]
   pull_request_review:
     types: [submitted]
 
@@ -14,12 +17,24 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: labels-${{ github.event.pull_request.number || github.event.issue.number || github.run_id }}
+  group: labels-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action }}
   cancel-in-progress: true
 
 jobs:
   labels:
     name: Sync and apply labels
+    # CMU14: skip metadata after an automatic close. A skipped close job costs no runner.
+    needs: close-master-pr
+    if: >-
+      !cancelled() && needs.close-master-pr.result != 'success' &&
+      (github.event_name != 'pull_request_review' ||
+       (contains(fromJSON('["approved","changes_requested"]'), github.event.review.state) &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)))
+    # CMU14: coalesce revisions of the same event above. Distinct events for
+    # this PR update its labels and bot comments on one runner at a time.
+    concurrency:
+      group: pr-metadata-${{ github.event.pull_request.number || github.ref }}
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,26 +46,44 @@ jobs:
               'S: Awaiting Changes': { color: 'd93f0b', description: 'Changes requested by review.' },
               'S: Approved': { color: '0e8a16', description: 'Approved by a trusted reviewer.' },
               'S: Merge Conflict': { color: 'b60205', description: 'Pull request has merge conflicts.' },
-              'S: CI Failure': { color: 'd93f0b', description: 'Required Checks failed.' }, // CMU14: owned by ci-failure-label.yml
+              'S: CI Failure': { color: 'd93f0b', description: 'Required Checks failed.' }, // CMU14: owned by the CI follow-up workflow
+              // 'S: Do Not Merge': { color: 'd93f0b', description: 'Blocked from merging.' }, // CMU14: keep the name already assigned to open pull requests.
+              'Do Not Merge': { color: 'd93f0b', description: 'Blocked from merging.' },
+
               // CMU14: shorthand label names
-              'B: Stable': { color: '5319e7', description: 'Targets the stable branch.' },
+              'B: Stable': { color: '0052cc', description: 'Targets the stable branch.' }, // CMU14: uniform family colors
               'B: Staging': { color: '1d76db', description: 'Targets the staging branch.' },
               'C: Sprites': { color: 'c5def5', description: 'Changes sprite image assets.' },
               'C: Map': { color: 'bfdadc', description: 'Changes map files.' },
               'C: UI': { color: 'd4c5f9', description: 'Changes UI/XAML files.' },
-              'C: Shaders': { color: '0052cc', description: 'Changes shader files.' },
-              'C: Audio': { color: 'fbca04', description: 'Changes audio assets.' },
-              'C: No C#': { color: 'fef2c0', description: 'Contains no C# file changes.' },
-              'C: Translations': { color: '0e8a16', description: 'Changes localization files.' },
+              'C: Shaders': { color: 'b2ebf2', description: 'Changes shader files.' },
+              'C: Audio': { color: 'ffe0b2', description: 'Changes audio assets.' },
+              'C: No C#': { color: 'e0e0e0', description: 'Contains no C# file changes.' },
+              'C: Translations': { color: 'c8e6c9', description: 'Changes localization files.' },
+              // 'C: Balance': { color: 'fbca04', description: 'Changes game balance.' }, // CMU14: preserve existing assignments.
+              'Balance': { color: 'fbca04', description: 'Changes game balance.' },
+
+              // CMU14: extended size tiers
+              'XXS': { color: 'bfdadc', description: 'Minimal pull request.' },
               'XS': { color: 'c2e0c6', description: 'Very small pull request.' },
               'S': { color: 'bfd4f2', description: 'Small pull request.' },
               'M': { color: 'd4c5f9', description: 'Medium pull request.' },
               'L': { color: 'fef2c0', description: 'Large pull request.' },
               'XL': { color: 'f9d0c4', description: 'Very large pull request.' },
-              'W: In Progress': { color: '1d76db', description: 'Work in progress.' },
-              'W: Discussion': { color: '5319e7', description: 'Needs design or discussion.' },
+              'XXL': { color: 'e99695', description: 'Huge pull request.' },
+              'XXXL': { color: 'b60205', description: 'Colossal pull request.' },
+
+              // CMU14: uniform family colors, purple ramp
+              'W: In Progress': { color: '92167c', description: 'Work in progress.' },
+              'W: Discussion': { color: 'b39ddb', description: 'Needs design or discussion.' },
               'W: Backlog': { color: 'cfd3d7', description: 'Backlog item.' },
-              'W: Next': { color: '0e8a16', description: 'Prioritized next work.' },
+              'W: Next': { color: '7e57c2', description: 'Prioritized next work.' },
+              // CMU14: keep existing priority names so issue assignments survive label sync.
+              // 'W: High': { color: '5319e7', description: 'High priority work.' },
+              // 'W: Low': { color: 'e1bee7', description: 'Complete when able, not required.' },
+              'HIgh Priority': { color: '5319e7', description: 'High priority work.' },
+              'Low Priority': { color: 'e1bee7', description: 'Complete when able, not required.' },
+
               'Toolshed': { color: '006b75', description: 'Toolshed-related issue or PR.' },
               'Dependencies': { color: '0366d6', description: 'Automated dependency updates.' },
             };
@@ -75,10 +108,23 @@ jobs:
               'Changes: No C#',
               'Changes: Translations',
               'CI Failure',
+              // CMU14: these labels can still be assigned. Deletion would strip them from every issue and PR.
+              // 'bug',
+              // 'C#',
+              // 'codex',
+              // 'help wanted',
+              // 'YAML',
+              // 'Mapping',
+              // 'Porting',
+              // 'HIgh Priority',
+              // 'Low Priority',
+              // 'Changes: Sound',
+              // 'C: Sound',
+              // 'Balance',
+              // 'Do Not Merge',
             ];
             const syncLabels =
-              context.eventName === 'issues' ||
-              (context.eventName === 'pull_request_target' && ['opened', 'reopened'].includes(context.payload.action));
+              ['push', 'workflow_dispatch'].includes(context.eventName);
 
             if (syncLabels) {
               const existing = new Map((await github.paginate(github.rest.issues.listLabelsForRepo, {
@@ -106,10 +152,8 @@ jobs:
               }
             }
 
-            const issue = context.payload.issue;
             const pr = context.payload.pull_request;
             const review = context.payload.review;
-            const issue_number = issue?.number || pr?.number;
 
             async function add(issue_number, names) {
               const labels = names.filter(Boolean);
@@ -134,22 +178,22 @@ jobs:
             }
 
             async function applySize(pr) {
-              const files = await github.paginate(github.rest.pulls.listFiles, {
-                owner,
-                repo,
-                pull_number: pr.number,
-                per_page: 100,
-              });
-              const changed = files.reduce((sum, file) => sum + file.additions + file.deletions, 0);
-              const size = changed >= 5000 ? 'XL' : changed >= 1000 ? 'L' : changed >= 100 ? 'M' : changed >= 10 ? 'S' : 'XS';
-              const sizeLabels = ['XS', 'S', 'M', 'L', 'XL'];
-              const current = await github.paginate(github.rest.issues.listLabelsOnIssue, {
-                owner,
-                repo,
-                issue_number: pr.number,
-                per_page: 100,
-              });
-              const currentNames = new Set(current.map(label => label.name));
+              // CMU14: the PR totals include changes beyond the file-list pagination limit.
+              const changed = pr.additions + pr.deletions;
+              // CMU14: size ladder, every step two to five times the one below
+              const tiers = [
+                ['XXS', 0],
+                ['XS', 20],
+                ['S', 100],
+                ['M', 250],
+                ['L', 1000],
+                ['XL', 5000],
+                ['XXL', 10000],
+                ['XXXL', 50000],
+              ];
+              const size = tiers.findLast(([, min]) => changed >= min)[0];
+              const sizeLabels = tiers.map(([name]) => name);
+              const currentNames = new Set(pr.labels.map(label => label.name));
               const staleSizes = sizeLabels.filter(label => label !== size && currentNames.has(label));
 
               if (staleSizes.length > 0) {
@@ -161,7 +205,7 @@ jobs:
               }
             }
 
-            async function applyMergeConflict(pr) {
+            async function applySizeAndMergeConflict(pr) {
               let latest;
               for (let attempt = 0; attempt < 8; attempt++) {
                 const { data } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
@@ -172,7 +216,8 @@ jobs:
                 await new Promise(resolve => setTimeout(resolve, 5000));
               }
 
-              if (!latest?.mergeable_state || latest.mergeable_state === 'unknown') {
+              await applySize(latest);
+              if (!latest.mergeable_state || latest.mergeable_state === 'unknown') {
                 core.warning('Could not determine mergeable_state after retries.');
                 return;
               }
@@ -193,8 +238,8 @@ jobs:
               }
             }
 
-            if (pr) {
-              // CMU14: shorthand label names
+            if (context.eventName === 'pull_request_target') {
+              // CMU14: PR revision events own branch, size, and conflict labels.
               if (pr.base.ref === 'stable') {
                 await add(pr.number, ['B: Stable']);
                 await remove(pr.number, ['B: Staging']);
@@ -214,8 +259,7 @@ jobs:
                 ]);
               }
 
-              await applySize(pr);
-              await applyMergeConflict(pr);
+              await applySizeAndMergeConflict(pr);
             }
 
             if (review) {
@@ -239,19 +283,76 @@ jobs:
               }
             }
 
-  path-labeler:
-    name: Apply path labels
-    if: github.event_name == 'pull_request_target'
-    needs: labels
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
+      # CMU14: only trusted base code runs here. The PR head is fetched as diff data.
       - uses: actions/checkout@v7
+        id: base
+        if: ${{ !cancelled() && github.event_name == 'pull_request_target' }}
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          sparse-checkout: .github
           persist-credentials: false
 
       - uses: actions/labeler@v7.0.0
+        if: github.event_name == 'pull_request_target'
         with:
           repo-token: ${{ github.token }}
           configuration-path: .github/labeler.yml
           sync-labels: true
+
+      - name: Update test merge status
+        if: >-
+          !cancelled() && steps.base.outcome == 'success' && github.event.action == 'synchronize' &&
+          (contains(github.event.pull_request.labels.*.name, 'Test Merge') ||
+           contains(github.event.pull_request.labels.*.name, 'TM: Live') ||
+           contains(github.event.pull_request.labels.*.name, 'TM: Conflict') ||
+           contains(github.event.pull_request.labels.*.name, 'TM: Outdated'))
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            await require('./.github/scripts/test_merge.js').onPullRequest({github, context, core});
+
+      - name: Fetch PR revision for diffs
+        id: revision
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const {data: latest} = await github.rest.pulls.get({...context.repo, pull_number: pr.number});
+            if (latest.state !== 'open' || latest.head.sha !== pr.head.sha || latest.base.ref !== pr.base.ref) return;
+            require('node:child_process').execFileSync('git', [
+              'fetch', '--quiet', '--no-tags', '--filter=blob:none', 'origin', pr.head.sha,
+            ]);
+            core.setOutput('current', 'true');
+
+      - name: Diff changed RSIs
+        if: ${{ !cancelled() && steps.revision.outputs.current == 'true' }}
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            await require('./.github/scripts/rsi_diff.js')({github, context});
+
+      - name: Check PR and post one advisory comment
+        if: >-
+          !cancelled() && steps.revision.outputs.current == 'true' &&
+          contains(fromJSON('["opened","synchronize","ready_for_review"]'), github.event.action)
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            await require('./.github/scripts/check_pr.js')({github, context, core});
+
+  close-master-pr:
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name == 'pull_request_target'
+      && (github.event.action == 'opened' || github.event.action == 'ready_for_review')
+      && (github.head_ref == 'master' || github.head_ref == 'main' || github.head_ref == 'develop' || github.head_ref == 'stable' || github.head_ref == 'staging')
+      && github.event.pull_request.head.repo.fork
+    steps:
+    - name: Close and comment
+      uses: superbrothers/close-pull-request@v3.1.2
+      with:
+        comment: "Thank you for your contribution! It appears you created a pull request from the master branch or another main development branch. This is [something you should avoid doing](https://jmeridth.com/posts/do-not-issue-pull-requests-from-your-master-branch/), and thus this pull request has been automatically closed. \n \n We suggest you follow [the SS14 git usage documentation](https://docs.spacestation14.com/en/general-development/setup/git-for-the-ss14-developer.html). \n \n You can move your current work to another branch by following [these commands](https://ohshitgit.com/#accidental-commit-master). Then, you may recreate your pull request using the new branch."

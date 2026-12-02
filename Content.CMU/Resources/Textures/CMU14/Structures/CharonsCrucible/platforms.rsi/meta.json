@@ -1,0 +1,43 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/props/platforms.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "lava_platform",
+            "directions": 4
+        },
+        {
+            "name": "lava_metalplatform",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone_wall",
+            "directions": 8
+        },
+        {
+            "name": "lava_metalplatform_stair",
+            "directions": 4
+        },
+        {
+            "name": "lava_metalplatform_stair_alt",
+            "directions": 4
+        },
+        {
+            "name": "lava_platform_deco",
+            "directions": 4
+        },
+        {
+            "name": "lava_metalplatform_deco",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone_deco",
+            "directions": 8
+        }
+    ]
+}

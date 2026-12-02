@@ -1,0 +1,82 @@
+# CMU14: run the Rust map rules on the runner that already owns this checkout.
+name: Check affected maps
+description: Build the CM14 map checker and validate the affected RMC and CMU maps.
+inputs:
+  changed-only:
+    description: Compare the tested PR merge tree to its first parent.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Select map checker targets
+      id: plan
+      shell: python
+      env:
+        CHANGED_ONLY: ${{ inputs.changed-only }}
+      run: |
+        import json
+        import os
+        import subprocess
+        from pathlib import Path
+
+        roots = ("Resources/Maps/_RMC14", "Content.CMU/Resources/Maps/CMU14")
+        targets = list(roots)
+        if os.environ["CHANGED_ONLY"] == "true":
+            try:
+                changed = subprocess.check_output([
+                    "git", "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                    "--name-only", "-z", "HEAD^1", "HEAD", "--"
+                ]).decode("utf-8").split("\0")
+                if not any(p.startswith(".github/map_checker/") or p == ".github/workflows/mapchecker.yml"
+                           for p in changed):
+                    targets = [p for p in changed if p.endswith(".yml") and
+                               any(p.startswith(root + "/") for root in roots) and Path(p).is_file()]
+            except (subprocess.CalledProcessError, UnicodeError):
+                print("Map diff unavailable; checking both map trees.", flush=True)
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+            print("targets=" + json.dumps(targets), file=output)
+
+    - name: Setup Rust
+      if: steps.plan.outputs.targets != '[]'
+      shell: bash
+      run: rustup update stable
+
+    - uses: actions/cache@v6.1.0
+      if: steps.plan.outputs.targets != '[]'
+      with:
+        path: ~/.cargo/registry
+        key: ${{ runner.os }}-map-cargo-${{ hashFiles('.github/map_checker/Cargo.lock') }}
+        restore-keys: ${{ runner.os }}-map-cargo-
+
+    - uses: actions/cache@v6.1.0
+      if: steps.plan.outputs.targets != '[]'
+      with:
+        path: .github/map_checker/target
+        key: ${{ runner.os }}-map-build-${{ hashFiles('.github/map_checker/Cargo.*', '.github/map_checker/src/**') }}
+
+    - name: Build map checker
+      if: steps.plan.outputs.targets != '[]'
+      shell: bash
+      working-directory: .github/map_checker
+      env:
+        CARGO_TERM_COLOR: always
+      run: cargo +stable build --locked --release
+
+    - name: Run map checker
+      if: steps.plan.outputs.targets != '[]'
+      shell: python
+      env:
+        MAP_TARGETS: ${{ steps.plan.outputs.targets }}
+        RUST_LOG: Info
+      run: |
+        import json
+        import os
+        import subprocess
+
+        status = 0
+        for target in json.loads(os.environ["MAP_TARGETS"]):
+            status |= subprocess.run([
+                "./.github/map_checker/target/release/map_checker",
+                "-c", ".github/map_checker/matchers.yml", "-m", target
+            ]).returncode
+        raise SystemExit(status)
