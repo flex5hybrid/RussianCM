@@ -95,6 +95,7 @@ namespace Content.Server.CMU14.Round.Antags.Rider;
 public sealed partial class RiderSystem : EntitySystem
 {
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionHostResistPrototype = "ActionHostResist";
+    private static readonly TimeSpan HostResistDelay = TimeSpan.FromMinutes(10);
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderCoaxPrototype = "ActionRiderCoax";
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderExitPrototype = "ActionRiderExit";
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderLatchPrototype = "ActionRiderLatch";
@@ -350,7 +351,6 @@ public sealed partial class RiderSystem : EntitySystem
         ridden.Rider = ent.Owner;
         ridden.RideStart = _timing.CurTime;
         ridden.Willing = willing;
-        _actions.AddAction(host, ref ridden.ResistAction, ActionHostResistPrototype);
 
         // Admin/ghost tell riding the host. Ghost layer, not Rider: manifesting
         // hands the host the Rider bit, and it must not draw markers
@@ -850,6 +850,7 @@ public sealed partial class RiderSystem : EntitySystem
         }
 
         ent.Comp.MutedUntil = _timing.CurTime + ent.Comp.MuteDuration;
+        UnlockHostResist(ent, host);
         SetMuteToggled(ent, true);
         HostPopup(host, "rider-mute-host", PopupType.MediumCaution);
         RiderPopup(ent, "rider-mute-cast");
@@ -917,6 +918,8 @@ public sealed partial class RiderSystem : EntitySystem
     private void MarkUsed(Entity<RiderComponent> ent, BaseActionEvent args)
     {
         args.Handled = true;
+        if (ent.Comp.Host is { } host)
+            UnlockHostResist(ent, host);
 
         var pressed = args.Action;
         if (pressed.Comp.UseDelay is not { } delay
@@ -1226,6 +1229,7 @@ public sealed partial class RiderSystem : EntitySystem
         _eye.RefreshVisibilityMask(host);
         _adminLogger.Add(LogType.AntagSelection, LogImpact.Low,
             $"{ToPrettyString(ent):rider} manifested to {ToPrettyString(host):host}");
+        UnlockHostResist(ent, host);
         args.Handled = true;
     }
 
@@ -1443,9 +1447,16 @@ public sealed partial class RiderSystem : EntitySystem
             _language.SetLanguage((host, null), preRide);
     }
 
+    private void UnlockHostResist(Entity<RiderComponent> rider, EntityUid host)
+    {
+        if (CompOrNull<RiddenComponent>(host) is { ResistAction: null } ridden && ridden.Rider == rider.Owner)
+            _actions.AddAction(host, ref ridden.ResistAction, ActionHostResistPrototype);
+    }
+
     private void OnHostResist(Entity<RiddenComponent> ent, ref HostResistActionEvent args)
     {
-        if (TryComp<RiderComponent>(ent.Comp.Rider, out var rider) && rider.SeizeActive)
+        if (ent.Comp.ResistAction != args.Action.Owner ||
+            TryComp<RiderComponent>(ent.Comp.Rider, out var rider) && rider.SeizeActive)
             return;
 
         ent.Comp.ResistActive = !ent.Comp.ResistActive;
@@ -1977,6 +1988,10 @@ public sealed partial class RiderSystem : EntitySystem
                 comp.RideCredited = true;
 
             var ridden = CompOrNull<RiddenComponent>(host);
+            if (ridden is { ResistAction: null } && ridden.Rider == uid &&
+                _timing.CurTime >= ridden.RideStart + HostResistDelay)
+                _actions.AddAction(host, ref ridden.ResistAction, ActionHostResistPrototype);
+
             var resisting = ridden?.ResistActive == true;
 
             var baseRegen = ridden?.Willing == true
