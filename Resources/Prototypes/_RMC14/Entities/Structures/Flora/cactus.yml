@@ -28,3 +28,63 @@
   components:
   - type: Sprite
     state: cactus_8
+
+# cmu edit start
+- type: entity
+  parent: RMCCactus
+  id: RMCCacti1
+  name: cacti
+  description: It's a small, spiky cactus.
+  components:
+  - type: Sprite
+    state: cacti_1
+
+- type: entity
+  parent: RMCCacti1
+  id: RMCCacti10
+  components:
+  - type: Sprite
+    state: cacti_10
+
+- type: entity
+  parent: RMCCacti1
+  id: RMCCacti11
+  components:
+  - type: Sprite
+    state: cacti_11
+
+- type: entity
+  parent: RMCCacti1
+  id: RMCCacti12
+  components:
+  - type: Sprite
+    state: cacti_12
+
+- type: entity
+  parent: RMCCacti1
+  id: RMCCacti2
+  components:
+  - type: Sprite
+    state: cacti_2
+
+- type: entity
+  parent: RMCCactus
+  id: RMCCacti7
+  components:
+  - type: Sprite
+    state: cacti_7
+
+- type: entity
+  parent: RMCCactus
+  id: RMCCacti8
+  components:
+  - type: Sprite
+    state: cacti_8
+
+- type: entity
+  parent: RMCCacti1
+  id: RMCCacti9
+  components:
+  - type: Sprite
+    state: cacti_9
+# cmu edit end

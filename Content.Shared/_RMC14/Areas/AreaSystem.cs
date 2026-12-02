@@ -459,8 +459,14 @@ public sealed partial class AreaSystem : EntitySystem
                     var found = false;
                     var invincibleWall = false;
                     var xenoConstruct = false;
+                    var tacMapHidden = false; // cmu edit
                     while (anchoredEnumerator.MoveNext(out var anchored))
                     {
+                        // cmu edit start: some edge-of-map walls are left off the tacmap
+                        if (HasComp<CMUTacticalMapHiddenComponent>(anchored))
+                            tacMapHidden = true;
+                        // cmu edit end
+
                         if (_minimapColorQuery.TryComp(anchored, out var minimapColor))
                         {
                             areaGrid.Colors[pos] = minimapColor.Color;
@@ -493,6 +499,14 @@ public sealed partial class AreaSystem : EntitySystem
 
                     if (areaOccupied != null)
                         areasOccupied[area] = areaOccupied.Value;
+
+                    // cmu edit start
+                    if (tacMapHidden)
+                    {
+                        areaGrid.Colors.Remove(pos);
+                        continue;
+                    }
+                    // cmu edit end
 
                     if (found)
                         continue;

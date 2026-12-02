@@ -400,3 +400,12 @@
     material: WoodWingChair
   - type: Sprite
     state: wooden_chair_wings
+
+# cmu edit start
+- type: entity
+  parent: RMCStool
+  id: RMCStoolRed
+  components:
+  - type: Sprite
+    state: stool_red
+# cmu edit end

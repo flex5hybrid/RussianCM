@@ -49,6 +49,7 @@
   - CMUPlanetLV624
   - CMUPlanetVaradero
   - CMUPlanetHybrisaProspera
+  - CMUPlanetBanerjeesCanal
   rules:
   - AuVoteRule
   - PlatoonSpawn
