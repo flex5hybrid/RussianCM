@@ -30,6 +30,10 @@ public sealed partial class CMUTacticalReconstructionSystem
     {
         if (map is not { } uid || grid == null && (TerminatingOrDeleted(uid) || !TryComp(uid, out grid)))
             return default;
+        var hidden = _maps.GetAnchoredEntities(uid, grid, tile);
+        while (hidden.MoveNext(out var hiddenCandidate))
+            if (HasComp<CMUTacticalMapHiddenComponent>(hiddenCandidate))
+                return default;
         var floor = _maps.GetTileRef(uid, grid, tile).Tile;
         var material = CMUReconMaterial.Empty;
         ushort surface = 0;
