@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import argparse
 import importlib.util
+import json
 import pathlib
 import re
 import sys
@@ -68,14 +69,24 @@ def main() -> int:
     parser.add_argument("--path-pattern", required=True)
     parser.add_argument("--validators")
     parser.add_argument("--root", default=".")
+    # CMU14: a JSON path list limits validation to a diff. JSON null requests a full scan.
+    parser.add_argument("--file-list", type=pathlib.Path)
     args = parser.parse_args()
 
     root = pathlib.Path(args.root)
     pattern = re.compile(args.path_pattern)
-    files = sorted(
-        path for path in root.rglob("*")
-        if path.is_file() and pattern.match(path.as_posix())
-    )
+    candidates = None
+    if args.file_list:
+        candidates = json.loads(args.file_list.read_text(encoding="utf-8"))
+        if candidates is not None and (not isinstance(candidates, list) or any(
+            not isinstance(name, str) or not name or pathlib.Path(name).anchor or ".." in pathlib.Path(name).parts
+            for name in candidates
+        )):
+            parser.error("--file-list must contain an array of repository-relative paths or null")
+    paths = root.rglob("*") if candidates is None else (root / name for name in candidates)
+    files = sorted(path for path in paths if pattern.match(path.as_posix()) and path.is_file())
+    if candidates is not None:
+        print(f"Validating {len(files)} changed file(s) matching {args.path_pattern}.")
 
     if not files:
         print(f"No files matched {args.path_pattern}; skipping.")

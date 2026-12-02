@@ -12,9 +12,9 @@ import watch_yaml
 
 ENV = dict(CI_YAML_TOKEN="t", GITHUB_API_URL="https://api.github.com", GITHUB_REPOSITORY="o/r",
            GITHUB_RUN_ID="1", GITHUB_RUN_ATTEMPT="1")
-FAILED = dict(name="YAML Linter", status="completed", conclusion="failure")
-PASSED = dict(name="YAML Linter", status="completed", conclusion="success")
-RUNNING = dict(name="YAML Linter", status="in_progress", conclusion=None)
+FAILED = dict(name="Validation", status="in_progress", steps=[dict(name="Run YAML Linter", conclusion="failure")])
+PASSED = dict(name="Validation", status="in_progress", steps=[dict(name="Run YAML Linter", conclusion="success")])
+RUNNING = dict(name="Validation", status="in_progress", steps=[dict(name="Run YAML Linter", conclusion=None)])
 
 
 class Reply:
@@ -50,13 +50,12 @@ class WatchYamlTests(unittest.TestCase):
         self.assertEqual(run([Reply([FAILED])], ["4242"], kill), (None, [], [mock.ANY]))
         kill.assert_called_once_with(4242, signal.SIGTERM)
 
-    def test_completed_job_without_success_stops_the_runner(self):
-        for conclusion in ("timed_out", "cancelled", "failure"):
-            with self.subTest(conclusion):
-                kill = mock.Mock()
-                job = dict(name="YAML Linter", status="completed", conclusion=conclusion)
-                run([Reply([job])], ["4242"], kill)
-                kill.assert_called_once_with(4242, signal.SIGTERM)
+    def test_other_validation_failures_do_not_stop_gameplay(self):
+        for steps in ([], PASSED["steps"], [dict(name="Run YAML Linter", conclusion="skipped")]):
+            job = dict(name="Validation", status="completed", conclusion="failure", steps=steps)
+            kill = mock.Mock()
+            run([Reply([job])], ["4242"], kill)
+            kill.assert_not_called()
 
     def test_pending_job_is_polled_until_success_without_stopping(self):
         kill = mock.Mock()

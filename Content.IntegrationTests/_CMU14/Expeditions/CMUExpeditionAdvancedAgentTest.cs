@@ -23,7 +23,14 @@ public sealed partial class CMUExpeditionAdvancedAgentTest : GameTest
     private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.NPC.Prototypes.NpcFactionPrototype> GOVFORPrototype = "GOVFOR";
 
     // fixed seed, these assert emergent fights and a fresh seed per pair made a different one miss each run
-    public override PoolSettings PoolSettings => new() { Dirty = true, ServerSeed = 1414 };
+    public override PoolSettings PoolSettings => new()
+    {
+        Dirty = true,
+        ServerSeed = 1414,
+        // The squad simulation uses entity IDs for movement direction and timing.
+        // Recycling reseeds the RNG but retains the entity allocator and simulation clock.
+        Fresh = TestContext.CurrentContext.Test.MethodName == nameof(SixGuardsCoordinateWithoutStarvationAndMeasureSearchCost),
+    };
 
     // learned tactics carry over between rounds on a recycled server, start every case from the baseline
     [SetUp]

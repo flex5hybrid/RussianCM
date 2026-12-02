@@ -582,6 +582,8 @@
     RMCSunglasses: 2 #Contraband
     AU14CivilianPrisonJumpsuit: 25
     RMCShoesBlack: 25
+    ClothingEyesBlindfold: 5 # CMU14
+    ClothingMaskMuzzle: 5 # CMU14
     CMUCircuitboardRecharger: 1 # NOTE: Temporary until mappers implement more
 
 - type: entity
