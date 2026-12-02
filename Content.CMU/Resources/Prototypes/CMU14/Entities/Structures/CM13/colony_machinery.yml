@@ -463,6 +463,9 @@
     sprite: CMU14/Structures/CM13/ice_colony_props.rsi
     state: hula_girl
     drawdepth: SmallObjects
+  - type: Physics
+    bodyType: Static
+    canCollide: false
 
 # /obj/structure/machinery/botany/editor: the bioballistic delivery system that fires a gene into a seed packet.
 - type: entity

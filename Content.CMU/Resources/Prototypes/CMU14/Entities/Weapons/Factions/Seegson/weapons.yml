@@ -221,11 +221,162 @@
     - range: 14
       falloff: 10
 
+# W/EK 17 special ammunition: armor piercing, hollow point and incendiary.
+
+- type: entity
+  parent: CMUMagazineRifleWEK17
+  id: CMUMagazineRifleWEK17AP
+  name: "W/EK 17 AP Magazine (7.6mm)"
+  description: "A 7.6mm carbine magazine loaded with armor piercing rounds. Less damage, but goes through armor."
+  suffix: AP
+  components:
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMUCartridgeRifle76mmAP
+    proto: CMUCartridgeRifle76mmAP
+  - type: Sprite
+    sprite: CMU14/Weapons/Seegson/w_ek_17_magazine.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-1
+      map: [ "enum.GunVisualLayers.Mag" ]
+    - state: ammo_band
+      color: "#1F951F"
+
+- type: entity
+  parent: CMUMagazineRifleWEK17
+  id: CMUMagazineRifleWEK17HP
+  name: "W/EK 17 Hollow Point Magazine (7.6mm)"
+  description: "A 7.6mm carbine magazine loaded with hollow point rounds. Hits unarmored targets much harder, but does nothing to get through armor."
+  suffix: HP
+  components:
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMUCartridgeRifle76mmHP
+    proto: CMUCartridgeRifle76mmHP
+  - type: Sprite
+    sprite: CMU14/Weapons/Seegson/w_ek_17_magazine.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-1
+      map: [ "enum.GunVisualLayers.Mag" ]
+    - state: ammo_band
+      color: "#BA5D00"
+
+- type: entity
+  parent: CMUMagazineRifleWEK17
+  id: CMUMagazineRifleWEK17Incendiary
+  name: "W/EK 17 Incendiary Magazine (7.6mm)"
+  description: "A 7.6mm carbine magazine loaded with incendiary rounds that set targets alight."
+  suffix: Incendiary
+  components:
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMUCartridgeRifle76mmIncendiary
+    proto: CMUCartridgeRifle76mmIncendiary
+  - type: Sprite
+    sprite: CMU14/Weapons/Seegson/w_ek_17_magazine.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-1
+      map: [ "enum.GunVisualLayers.Mag" ]
+    - state: ammo_band
+      color: "#771A10"
+
+- type: entity
+  parent: CMUCartridgeRifle76mm
+  id: CMUCartridgeRifle76mmAP
+  name: "AP Cartridge (7.6mm)"
+  description: "An armor piercing 7.6mm carbine cartridge."
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgeRifle76mmAP
+  - type: CartridgeAmmo
+    proto: CMUBulletRifle76mmAP
+
+- type: entity
+  parent: CMUCartridgeRifle76mm
+  id: CMUCartridgeRifle76mmHP
+  name: "Hollow Point Cartridge (7.6mm)"
+  description: "A hollow point 7.6mm carbine cartridge."
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgeRifle76mmHP
+  - type: CartridgeAmmo
+    proto: CMUBulletRifle76mmHP
+
+- type: entity
+  parent: CMUCartridgeRifle76mm
+  id: CMUCartridgeRifle76mmIncendiary
+  name: "Incendiary Cartridge (7.6mm)"
+  description: "An incendiary 7.6mm carbine cartridge."
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgeRifle76mmIncendiary
+  - type: CartridgeAmmo
+    proto: CMUBulletRifle76mmIncendiary
+
+- type: entity
+  parent: CMUBulletRifle76mm
+  id: CMUBulletRifle76mmAP
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 26
+  - type: CMArmorPiercing
+    amount: 40
+
+- type: entity
+  parent: CMUBulletRifle76mm
+  id: CMUBulletRifle76mmHP
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 45
+  - type: CMArmorPiercing
+    amount: 0
+
+- type: entity
+  parent: CMUBulletRifle76mm
+  id: CMUBulletRifle76mmIncendiary
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 30
+  - type: IgniteOnProjectileHit
+
 - type: Tag
   id: CMUMagazineRifleWEK17
 
 - type: Tag
   id: CMUCartridgeRifle76mm
+
+- type: Tag
+  id: CMUCartridgeRifle76mmAP
+
+- type: Tag
+  id: CMUCartridgeRifle76mmHP
+
+- type: Tag
+  id: CMUCartridgeRifle76mmIncendiary
 
 - type: Tag
   id: CMUAttachmentWEK17Stock

@@ -40,8 +40,8 @@
     heal:
       Brute: 15
       Burn: 15
-  - type: StaticPrice
-    price: 25
+  - type: StackPrice
+    price: 2.5
 
 - type: entity
   parent: CMUNanopaste
