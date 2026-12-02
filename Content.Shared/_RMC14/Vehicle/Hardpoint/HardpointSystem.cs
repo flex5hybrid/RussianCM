@@ -559,7 +559,11 @@ public sealed partial class HardpointSystem : EntitySystem
             if (frameIntegrity.NativeMaxIntegrity <= 0f)
                 return false;
 
-            totalMaxIntegrity = frameIntegrity.NativeMaxIntegrity - frameIntegrity.RepairWear;
+            // CMU14: totalMaxIntegrity = frameIntegrity.NativeMaxIntegrity - frameIntegrity.RepairWear;
+            // Wear accumulated with modules fitted can exceed the bare frame's factory capacity.
+            var nativeCapacity = frameIntegrity.NativeMaxIntegrity;
+            totalMaxIntegrity = MathF.Max(nativeCapacity - frameIntegrity.RepairWear,
+                nativeCapacity * Math.Clamp(frameIntegrity.MinimumRepairCapacityFraction, 0f, 1f));
             totalIntegrity = Math.Clamp(frameIntegrity.Integrity, 0f, totalMaxIntegrity);
         }
         // CMU14 Frame End

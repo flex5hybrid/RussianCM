@@ -437,12 +437,17 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
 
             // between 5 and 30%
             var splitAmount = spilled.Volume * _random.NextFloat(0.05f, 0.30f);
+            // CMU14: a sub-cent share transfers no liquid to this target.
+            if (splitAmount <= 0)
+                continue;
+
             var splitSolution = spilled.SplitSolution(splitAmount);
 
             if (user != null)
             {
                 AdminLogger.Add(LogType.Landed,
-                    $"{ToPrettyString(user.Value):user} threw {ToPrettyString(entity):entity} which splashed a solution {SharedSolutionContainerSystem.ToPrettyString(spilled):solution} onto {ToPrettyString(owner):target}");
+                    // CMU14: $"{ToPrettyString(user.Value):user} threw {ToPrettyString(entity):entity} which splashed a solution {SharedSolutionContainerSystem.ToPrettyString(spilled):solution} onto {ToPrettyString(owner):target}");
+                    $"{ToPrettyString(user.Value):user} threw {ToPrettyString(entity):entity} which splashed a solution {SharedSolutionContainerSystem.ToPrettyString(splitSolution):solution} onto {ToPrettyString(owner):target}");
             }
 
             targets.Add(owner);
@@ -450,8 +455,11 @@ public sealed partial class PuddleSystem : SharedPuddleSystem
             // CMU14: no popup when a thrown container splashes someone
         }
 
-        _color.RaiseEffect(spilled.GetColor(ProtoMan), targets,
-            Filter.Pvs(entity, entityManager: EntityManager));
+        // CMU14: _color.RaiseEffect(spilled.GetColor(ProtoMan), targets,
+        // CMU14:     Filter.Pvs(entity, entityManager: EntityManager));
+        if (targets.Count > 0)
+            _color.RaiseEffect(spilled.GetColor(ProtoMan), targets,
+                Filter.Pvs(entity, entityManager: EntityManager));
 
         return TrySpillAt(coordinates, spilled, out puddleUid, sound);
     }
