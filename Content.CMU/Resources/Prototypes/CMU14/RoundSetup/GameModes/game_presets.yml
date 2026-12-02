@@ -48,6 +48,7 @@
 # - AuPlanetChances # temporarily removed
   - CMUPlanetLV624
   - CMUPlanetVaradero
+  - CMUPlanetHybrisaProspera
   rules:
   - AuVoteRule
   - PlatoonSpawn
