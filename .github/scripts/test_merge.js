@@ -107,7 +107,6 @@ async function collect({ github, context, core }) {
     .filter(number => Number.isInteger(number) && number > 0);
   const explicit = parse(process.env.PR_NUMBERS);
   const removed = new Set(parse(process.env.REMOVE_NUMBERS));
-  const allowEmpty = process.env.ALLOW_EMPTY === 'true';
 
   const both = explicit.filter(number => removed.has(number));
   if (both.length > 0) {
@@ -156,7 +155,7 @@ async function collect({ github, context, core }) {
     .sort((a, b) => a.number - b.number)
     .map(pull => ({ number: pull.number, title: pull.title, url: pull.html_url, head_sha: pull.head.sha }));
 
-  if (ordered.length === 0 && !allowEmpty) {
+  if (ordered.length === 0) {
     core.setFailed(`Nothing left to test merge: label PRs "${REQUEST}" or type their numbers, or run Publish for a clean master.`);
     return;
   }

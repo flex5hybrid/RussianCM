@@ -34,7 +34,13 @@ class AdaptiveCiTests(unittest.TestCase):
                 self.assertEqual({s["name"] for s in result["matrix"]["lane"]}, {"one", "tests_unlisted"})
                 plan = json.loads((Path(directory) / "plan.json").read_text())
                 fallback = next(s for s in plan["shards"] if s["name"] == "tests_unlisted")
-                self.assertEqual(fallback["filter"], "FullyQualifiedName!~Alpha.")
+                self.assertTrue(may_select(fallback["filter"], "Beta.New"))
+                self.assertFalse(may_select(fallback["filter"], "Alpha.Existing"))
+                # CMU14: both the named and catch-all shards respect the scheduled suite.
+                for shard in plan["shards"]:
+                    for fixture in ("Content.IntegrationTests.Tests.EntityTest", "Alpha.Localization.DatasetTest",
+                                    "Alpha.GameRules.AntagGhostRoleTest", "Content.IntegrationTests.Tests.PostMapInitTest"):
+                        self.assertFalse(may_select(shard["filter"], fixture))
 
     def test_runtime_complement_preserves_method_splits_and_precedence(self):
         expression = "FullyQualifiedName~Alpha. | FullyQualifiedName~Beta. & Name!~Slow"
@@ -284,25 +290,31 @@ class AdaptiveCiTests(unittest.TestCase):
         self.assertEqual({lane["total"] for lane in lanes}, {len(lanes)})
 
     # CMU14 method
-    def test_replay_standard_pool_runs_fifteen_shards_and_shares_remaining_slots(self):
-        first = Run("first", [{"name": str(slot)} for slot in range(15)],
-                    {str(slot): {"seconds": 100} for slot in range(15)}, Timing(), admission="standard")
-        second = Run("second", [{"name": str(slot)} for slot in range(6)],
-                     {str(slot): {"seconds": 10} for slot in range(6)}, Timing(created=10), admission="standard")
-        self.assertEqual(replay([first, second], "recorded"), [(None, 100), (None, 20)])
+    def test_replay_shares_standard_slots_and_limits_each_run(self):
+        def run(name, count, duration, created=0):
+            shards = [{"name": str(slot)} for slot in range(count)]
+            records = {shard["name"]: {"seconds": duration} for shard in shards}
+            return Run(name, shards, records, Timing(created=created))
+
+        first = run("first", POOL_RUN_LIMIT + 1, 100)
+        second = run("second", POOL_RUN_LIMIT, 10, created=10)
+        self.assertEqual(replay([first, second], "standard"), [(None, 200), (None, 10)])
 
     def test_replay_pool_queues_a_second_run_when_the_pool_is_full(self):  # CMU14
-        first = Run("first", [{"name": str(slot)} for slot in range(DEDICATED_POOL_SLOTS)],
-                    {str(slot): {"seconds": 100} for slot in range(DEDICATED_POOL_SLOTS)}, Timing(), admission="pool")
+        count = DEDICATED_POOL_SLOTS // 2
+        shards = [{"name": str(slot)} for slot in range(count)]
+        records = {shard["name"]: {"seconds": 100} for shard in shards}
+        first = Run("first", shards, records, Timing(), admission="pool")
+        peer = Run("peer", shards, records, Timing(), admission="pool")
         second = Run("second", [{"name": "a"}, {"name": "b"}],
                      {"a": {"seconds": 10}, "b": {"seconds": 10}}, Timing(created=10), admission="pool")
-        self.assertEqual(replay([first, second], "recorded"), [(None, 100), (None, 100)])
+        self.assertEqual(replay([first, peer, second], "recorded"), [(None, 100), (None, 100), (None, 100)])
 
     def test_workflow_runs_every_planned_lane_and_outlasts_its_budget(self):
         lanes = Path(".github/workflows/ci.yml").read_text(encoding="utf-8").split("  integration-tests:", 1)[1]
         lanes = lanes.split("  required-checks:", 1)[0]
         self.assertRegex(lanes, rf"(?m)^      max-parallel: {POOL_RUN_LIMIT}$")
-        self.assertEqual(ACCOUNT_SLOTS - POOL_RUN_LIMIT, 5)  # CMU14: standard runner headroom for one run.
+        self.assertGreaterEqual(ACCOUNT_SLOTS - POOL_RUN_LIMIT, POOL_RUN_LIMIT)  # CMU14: room for a second run.
         self.assertIn("vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 'cmu-gameplay-14' || 'ubuntu-latest'", lanes)
         self.assertNotRegex(lanes, r"(?m)^\s*concurrency:")
         self.assertIn("name: Tests (${{ matrix.lane.index }}/${{ matrix.lane.total }}) ${{ matrix.lane.name }}", lanes)
@@ -346,10 +358,55 @@ class AdaptiveCiTests(unittest.TestCase):
             run.assert_not_called()
             self.assertIn("Gameplay setup overran before tests started.", output.getvalue())
 
+    def test_failure_labels_follow_current_verdict_and_clear_only_at_night(self):
+        workflow = Path(".github/workflows/ci-retry-infra.yml").read_text(encoding="utf-8")
+        step = workflow.split('      - name: "Update S: CI Failure label"', 1)[1]
+        script = dedent(step.split("          script: |\n", 1)[1].split("      - name: Retry after", 1)[0])
+        harness = """
+const assert = require('node:assert/strict');
+const reconcile = new (Object.getPrototypeOf(async function() {}).constructor)('github', 'context', 'core', process.argv[1]);
+const source = {id: 7, owner: {login: 'fork'}};
+const pr = {number: 1, state: 'open', base: {ref: 'master'}, head: {ref: 'topic', sha: 'abc', repo: source},
+            labels: [{name: 'S: CI Failure'}]};
+const run = {id: 8, run_attempt: 2, head_repository: source, head_sha: 'abc', head_branch: 'topic',
+             status: 'completed', pull_requests: []};
+async function check(nightly, verdict, expected, {latest = run, open = [pr], current = pr} = {}) {
+  const writes = [];
+  const github = {paginate: (fn, args) => fn(args), rest: {
+    actions: {listWorkflowRuns: () => ({data: {workflow_runs: [latest]}}),
+      listJobsForWorkflowRunAttempt: ({attempt_number}) => {
+        assert.equal(attempt_number, latest.run_attempt);
+        return [{name: 'Required Checks', conclusion: verdict}];
+      }},
+    pulls: {list: () => open, get: () => ({data: current})},
+    issues: {addLabels: p => writes.push(['add', p.issue_number]),
+             removeLabel: async p => writes.push(['remove', p.issue_number])}
+  }};
+  await reconcile(github, {repo: {}, eventName: nightly ? 'schedule' : 'workflow_run',
+                           payload: nightly ? {} : {workflow_run: run}}, {setFailed: assert.fail});
+  assert.deepEqual(writes, expected);
+}
+(async () => {
+  await check(false, 'failure', [['add', 1]]);
+  await check(false, 'success', []);
+  await check(true, 'success', [['remove', 1]]);
+  await check(true, 'failure', []);
+  await check(true, 'skipped', []);
+  await check(true, 'success', [], {latest: {...run, status: 'in_progress'}});
+  await check(true, 'success', [], {current: {...pr, head: {...pr.head, sha: 'new'}}});
+  await check(true, 'success', [], {open: [{...pr, labels: []}]});
+  const open = [pr, {...pr, number: 2, base: {ref: 'staging'}}];
+  await check(true, 'success', [], {open});
+  await check(true, 'success', [['remove', 1]], {open, latest: {...run, pull_requests: [{number: 1}]}});
+})().catch(error => {console.error(error); process.exitCode = 1;});
+"""
+        subprocess.run(["node", "-e", harness, script], check=True, timeout=10)
+
     def test_retry_keeps_older_master_pushes_without_retrying_test_failures(self):
         workflow = Path(".github/workflows/ci-retry-infra.yml").read_text(encoding="utf-8")
         # script = dedent(workflow.split("          script: |\n", 1)[1])  # CMU14: stop before the watchdog job.
-        script = dedent(workflow.split("          script: |\n", 1)[1].split("\n  # CMU14: the runner", 1)[0])  # CMU14
+        retry_step = workflow.split("      - name: Retry after CI has finished\n", 1)[1]
+        script = dedent(retry_step.split("          script: |\n", 1)[1].split("\n  # CMU14: the runner", 1)[0])
         harness = """
 const assert = require('node:assert/strict');
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -580,7 +637,15 @@ async function scenario(minutes, attempt, failed, cancelled, expectedCancel, exp
                     patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(state / "summary.md")}):
                 save_json(state / "observations/unit.json", self.result())
                 self.assertEqual(collect(SimpleNamespace(state=directory)), 1)
-                self.assertIn("gameplay | Missing evidence", (state / "summary.md").read_text(encoding="utf-8"))
+                summary = (state / "summary.md").read_text(encoding="utf-8")
+                self.assertIn("gameplay: missing evidence", summary)
+                self.assertIn("| 1 | 0 | 0 / 1 |", summary)
+                save_json(state / "observations/gameplay.json", dict(self.result(executed=25), reused=True))
+                (state / "summary.md").unlink()
+                self.assertEqual(collect(SimpleNamespace(state=directory)), 1)
+                summary = (state / "summary.md").read_text(encoding="utf-8")
+                self.assertIn("earlier run", summary)
+                self.assertIn("| 1 | 0 | 0 / 1 |", summary)
                 save_json(state / "observations/gameplay.json", self.result(status=1))
                 self.assertEqual(collect(SimpleNamespace(state=directory)), 1)
                 history = json.loads((state / "history/history.json").read_text())
@@ -588,7 +653,9 @@ async function scenario(minutes, attempt, failed, cancelled, expectedCancel, exp
                 save_json(state / "observations/gameplay.json", self.result())
                 (state / "summary.md").unlink()
                 self.assertEqual(collect(SimpleNamespace(state=directory)), 0)
-                self.assertFalse((state / "summary.md").exists())
+                summary = (state / "summary.md").read_text(encoding="utf-8")
+                self.assertIn("| 1 | 1 | 1 / 1 |", summary)
+                self.assertNotIn("Coverage issues", summary)
                 save_json(catalog, [dict(name="gameplay"), dict(name="missing_from_plan")])
                 self.assertEqual(collect(SimpleNamespace(state=directory)), 1)
                 self.assertFalse(json.loads((state / "history/history.json").read_text())["complete"])
