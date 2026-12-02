@@ -279,3 +279,17 @@ ent-AU14IDCardColonyCMBDetective = ID-карта детектива БКМ
 au14-job-name-civiliancwpsmarshal = Главный рейнджер CWPS
 au14-job-description-civiliancwpsmarshal = Вы руководите рейнджерами Колониальной службы охраны дикой природы. Командуйте своими рейнджерами, следите за соблюдением законов колонии и берегите заповедник и его обитателей. (Доступно на LV-112)
 au14-job-prefix-civiliancwpsmarshal = CWPSCR
+
+au14-job-name-civiliancorporatesynthetic = Корпоративный синтетик
+au14-job-description-civiliancorporatesynthetic = Ты — синтетик корпорации Вейланд-Ютани. Помогай персоналу компании с медицинской помощью, ремонтом и исследованиями, а также выполняй приказы корпоративного связного. Ты не способен использовать огнестрельное оружие. (ВНИМАНИЕ: ЭТА РОЛЬ ТРЕБУЕТ ВЫСОКОГО УРОВНЯ РОЛЕВОЙ ИГРЫ)
+au14-job-prefix-civiliancorporatesynthetic = SYNTH
+au14-spawn-role-name-wy-corporate-synthetic = Корпоративный синт Ве-Ю
+ent-AU14IDCardCorporateSynthetic = ID-карта корпоративного синтетика
+ent-AU14SpawnPointCorporateSynthetic = Точка спавна корпоративного синтетика
+
+rank-AU14RankCorporateSyntheticGrade1 = Утилитарный корпоративный синтетик
+    .prefix = Утил. Синт.
+rank-AU14RankCorporateSyntheticGrade2 = Ассистент корпоративный синтетик
+    .prefix = Ассист. Синт.
+rank-AU14RankCorporateSyntheticGrade3 = Административный корпоративный синтетик
+    .prefix = Админист. Синт.
