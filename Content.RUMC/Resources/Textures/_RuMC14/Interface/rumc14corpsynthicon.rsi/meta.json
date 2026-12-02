@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "We-Y Synth(Wys) made by tallant.y",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+  "states": [
+	{
+      "name": "wey_syn"
+    }
+  ]
+}
