@@ -14,3 +14,7 @@ ent-CMAutolatheMachineCircuitboard = плата автолата
   .desc = Машинная печатная плата для автолата.
 ent-CMSMESMachineCircuitboard = плата СМЭУ
   .desc = Машинная печатная плата для СМЭУ (Супер-Машинный Энергетический Узел).
+ent-RMCPortableGeneratorPacmanMachineCircuitboard = плата портативного генератора П.А.К.М.А.Н.
+  .desc = Машинная печатная плата для электрогенератора П.А.К.М.А.Н.
+ent-RMCPortableGeneratorSuperPacmanMachineCircuitboard = плата портативного генератора С.У.П.Е.Р.П.А.К.М.А.Н.
+  .desc = Машинная печатная плата для электрогенератора С.У.П.Е.Р.П.А.К.М.А.Н.

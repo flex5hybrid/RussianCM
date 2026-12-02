@@ -1,0 +1,16 @@
+ent-AU14NavalisSupportBeam = опорная балка
+ent-AU14NavalisSupportBeamAqua = опорная балка
+    .desc = Она точно закреплена?..
+    .suffix = Аквамариновая
+ent-AU14NavalisSupportBeamBlue = опорная балка
+    .desc = Она точно закреплена?..
+    .suffix = Синяя
+ent-AU14NavalisSupportBeamBrown = опорная балка
+    .desc = Она точно закреплена?..
+    .suffix = Коричневая
+ent-AU14NavalisSupportBeamGreen = опорная балка
+    .desc = Она точно закреплена?..
+    .suffix = Зелёная
+ent-AU14NavalisSupportBeamRed = опорная балка
+    .desc = Она точно закреплена?..
+    .suffix = Красная

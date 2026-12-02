@@ -80,6 +80,20 @@ runawaysynth-role-greeting =
     Вы - беглый синтетик.
     Правоохранительные органы хотят деактивировать вас — навсегда. Делайте всё необходимое, чтобы выжить.
 
+roles-antag-replicant-name = Синтетический двойник
+roles-antag-replicant-objective = Замените кого-нибудь. Проживите его жизнь. Не попадитесь.
+replicant-role-greeting =
+    Вы — синтетик-репликант
+    которой никогда не следовало покидать лабораторию. Где-то в этой колонии есть жизнь, которую вы можете присвоить: выберите цель, изучите её и станьте ею, когда никто не смотрит. Ваша карта-транспондер может носить её имя, но доступом обладает только оригинал. Оригинал не должен оставаться на свободе  подойдёт как смерть, так и заключение в камере.
+replicant-already-transformed = Пути назад нет. Теперь это ваше лицо.
+replicant-target-lost = Образ ускользает. Связь потеряна.
+replicant-transform-start = Вы начинаете копировать образ. Не двигайтесь.
+replicant-transform-finish = Копия окончательно принимает вашу внешность. Теперь вы — {$name}.
+replicant-picker-title = Принять личность
+replicant-picker-description = Выберите жизнь, которую намерены присвоить. Хорошо изучите свою цель: вам придётся отвечать за её прошлое.
+cmu-summary-detail-replicant-replaced = Они заменили {$target}.
+cmu-summary-detail-replicant-never = Они так и не приняли чужую личность.
+
 roles-antag-serialkiller-name = Серийный убийца
 roles-antag-serialkiller-objective = Убивайте и избегайте поимки.
 serialkiller-role-greeting =
@@ -110,30 +124,53 @@ cmu-antag-wy-agent-greeting =
     Вы - агент Вейланд-Ютани.
     Вы работаете на Вейланд-Ютани. В этой колонии пропали активы компании. Верните принадлежащее нам, устраните всех, кто знает слишком много, и ни при каких обстоятельствах не раскрывайте причастность компании. Используйте устройство передачи данных, когда необходимые активы окажутся при вас.
 
-cmu-bounty-hunter-empty = В реестрах колонии нет активных наград за поимку. Впрочем, кто-нибудь всегда кому-нибудь должен. Держите ухо востро.
-cmu-bounty-hunter-list = Текущие награды за поимку в реестрах колонии:
-cmu-cannibal-meal = Голод отступает... пока что. Итого: {$count}.
-cmu-corporate-beacon-insufficient = Устройство передачи данных сканирует ваши вещи: ценных предметов {$count}/{$required}. Этого недостаточно для передачи.
-cmu-corporate-beacon-transmit = Устройство передачи данных гудит, отправляя сведения в {$corporation}. Оплата уже в пути.
-cmu-petition-already-signed = Вы уже подписали эту петицию.
-cmu-petition-empty = Пока никто не подписал.
-cmu-petition-examine = Петиция о забастовке: {$count}/{$goal} подписей. Подписали: {$names}
-cmu-petition-signed = Вы подписываете петицию ({$count}/{$goal}).
-cmu-summary-detail-agent-complete = Им удалось эвакуировать украденные активы {$corporation}.
-cmu-summary-detail-agent-failed = Им не удалось выполнить контракт {$corporation}.
-cmu-summary-detail-arsonist = Они устроили пожаров в зданиях: {$count}.
+cmu-bounty-hunter-empty = В списках колонии нет активных наград за головы. Но кто-нибудь всегда кому-нибудь должен. Держите ухо востро.
+cmu-bounty-hunter-list = Текущие награды за головы в списках колонии:
+suspect-description-male = Мужчина
+suspect-description-female = Женщина
+suspect-description-young = молодой
+suspect-description-middle-aged = средних лет
+suspect-description-elder = пожилой
+suspect-description-build = телосложение
+suspect-description-hair = волосы {$color} цвета
+suspect-description-eyes = глаза {$color} цвета
+suspect-description-skin = кожа {$color} цвета
+suspect-description-reason = {$reason}. Описание свидетеля: {$description}
+suspect-description-languages = По имеющимся сведениям, говорит на языках: {$languages}.
+cmu-bounty-cover-blown = Ваша личность раскрыта. Правоохранительные органы внесли ваши данные в базу. Пора исчезнуть.
+cmu-bounty-evidence-prints = отпечатки пальцев
+cmu-bounty-evidence-dna = ДНК
+cmu-bounty-evidence-history = Совпадение по параметру «{$kind}», обнаруженному на предмете: {$item}.
+wanted-poster-verb-text = Распечатать ориентировки
+wanted-poster-printed = Распечатано ориентировок: {$count}.
+wanted-poster-none = Нет активных наград за головы для печати.
+wanted-poster-content = Бюро колониальных маршалов разыскивает {$name}.
+
+    Награда: ${$bounty}, выплачивается после поимки.
+
+    {$reason}
+
+    Сообщайте о замеченных подозреваемых в ближайшее отделение маршалов.
+cmu-cannibal-meal = Голод отступает... пока что. Съедено колонистов: {$count}.
+cmu-cannibal-diet = { CAPITALIZE(THE($food)) } вызывает у вас отвращение. Утолить такой голод может только мясо.
+cmu-corporate-beacon-insufficient = Канал передачи данных сканирует ваши вещи: {$count}/{$required} ценных предметов. Недостаточно для передачи.
+cmu-corporate-beacon-transmit = Канал передачи данных гудит, отправляя сведения корпорации {$corporation}. Ожидайте поступления оплаты.
+cmu-summary-detail-agent-complete = Они вывезли похищенные активы корпорации {$corporation}.
+cmu-summary-detail-agent-failed = Они провалили контракт с корпорацией {$corporation}.
+cmu-summary-detail-arsonist = Они устроили {$count} пожаров в зданиях.
 cmu-summary-detail-bounty-captured = Их доставили живыми, и награда была выплачена.
-cmu-summary-detail-bounty-dead = Они погибли, а награда осталась невостребованной.
-cmu-summary-detail-bounty-free = Их так и не удалось поймать.
+cmu-summary-detail-bounty-dead = Они погибли, так и не получив награду.
+cmu-summary-detail-bounty-free = Их так и не доставили властям.
 cmu-summary-detail-bounty-killed = Их убили, и награда была выплачена.
-cmu-summary-detail-cannibal = Они съели колонистов: {$count}.
+cmu-summary-detail-cannibal = Они съели {$count} колонистов.
 cmu-summary-detail-fate-dead = Они не пережили этот раунд.
-cmu-summary-detail-hunter = Им передали сведения о разыскиваемых колонистах: {$count}.
+cmu-summary-detail-hunter = Им предоставили сведения о {$count} разыскиваемых колонистах.
 cmu-summary-detail-none = Их деятельность осталась в тени.
-cmu-summary-detail-saboteur = Они уничтожили объектов инфраструктуры колонии: {$count}.
+cmu-summary-detail-saboteur = Они уничтожили {$count} объектов колониальной инфраструктуры.
 cmu-summary-detail-strike = Их петиция собрала {$count}/{$goal} подписей.
-cmu-summary-detail-vigilante = В их списке было членов мафии: {$count}.
-cmu-summary-entry = {$name} ({$user}) был {$role}. {$detail}
-cmu-summary-petition = Петиция о забастовке собрала {$count}/{$goal} подписей.
-cmu-vigilante-empty = В этой колонии нет заметного присутствия мафии. Будьте начеку — рано или поздно отбросы всё равно выползут наружу.
-cmu-vigilante-list = Члены мафии в этой колонии:
+cmu-summary-detail-vigilante = В их списке числилось {$count} членов банды.
+cmu-summary-entry = {"["}bold]{$name}[/bold] ([italic]{$user}[/italic]) играл роль [color=#d1b85d][bold]{$role}[/bold][/color]. {$detail}
+cmu-summary-header = {"["}bold][color=#d1b85d]Криминальный мир колонии:[/color][/bold]
+cmu-summary-petition = Петиция за забастовку собрала {$count}/{$goal} подписей.
+cmu-vigilante-empty = В этой колонии нет представителей банды. Будьте начеку: отребье рано или поздно объявится.
+cmu-vigilante-list = Члены банды в этой колонии:

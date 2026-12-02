@@ -1,0 +1,1 @@
+ent-CMUPaperColonyAntagCaptured = уведомление о выплате

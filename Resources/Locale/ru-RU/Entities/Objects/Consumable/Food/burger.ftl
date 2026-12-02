@@ -1,107 +1,71 @@
-ent-FoodBreadBun-name = булочка
-ent-FoodBreadBun-desc = Булочка для гамбургера. Круглый, удобно держать.
-
-ent-FoodBreadBunBottom-name = нижняя булочка
-ent-FoodBreadBunBottom-desc = Пришло время начать строить бургерную башню.
-
-ent-FoodBreadBunTop-name = верхняя булочка
-ent-FoodBreadBunTop-desc = Идеальная отделка вашей бургер-башни.
-
-ent-FoodBurgerJelly-name = желейный бургер
-ent-FoodBurgerJelly-desc = Кулинарное наслаждение..?
-
-ent-FoodBurgerAppendix-name = аппендикс бургер
-ent-FoodBurgerAppendix-desc = На вкус как аппендицит.
-
-ent-FoodBurgerBacon-name = бургер с беконом
-ent-FoodBurgerBacon-desc = Идеальное сочетание всего американского.
-
-ent-FoodBurgerBaseball-name = бейсбольный бургер
-ent-FoodBurgerBaseball-desc = Еще тепло. Пар, идущий от него, пахнет потом.
-
-ent-FoodBurgerBear-name = предъявитель
-ent-FoodBurgerBear-desc = Лучше всего подавать сырым.
-
-ent-FoodBurgerBig-name = большой кусок бургера
-ent-FoodBurgerBig-desc = Забудьте о Биг Маке. ЭТО будущее!
-
-ent-FoodBurgerBrain-name = мозговой бургер
-ent-FoodBurgerBrain-desc = Странный на вид бургер. Он выглядит почти разумным.
-
-ent-FoodBurgerCat-name = кошачий бургер
-ent-FoodBurgerCat-desc = Наконец-то эти кошки и котолюди чего-то стоят!
-
-ent-FoodBurgerCheese-name = чизбургер
-ent-FoodBurgerCheese-desc = Этот благородный бургер гордо покрыт золотистым сыром.
-
-ent-FoodBurgerChicken-name = куриный сэндвич
-ent-FoodBurgerChicken-desc = Говорят, что доходы от этого вкусного сэндвича с курицей помогают криминализировать разоружение людей на границе космоса.
-
-ent-FoodBurgerClown-name = клоун бургер
-ent-FoodBurgerClown-desc = Это забавно на вкус...
-
-ent-FoodBurgerCorgi-name = коргер
-ent-FoodBurgerCorgi-desc = Любимец начальника отдела кадров!
-
-ent-FoodBurgerCrab-name = крабовый бургер
-ent-FoodBurgerCrab-desc = Вкусная котлета в духе раздражительной булочки.
-
-ent-FoodBurgerCrazy-name = сумасшедший гамбургер
-ent-FoodBurgerCrazy-desc = Это похоже на еду, которую приготовил бы сумасшедший клоун в плаще.
-
-ent-FoodBurgerDuck-name = сэндвич с уткой
-ent-FoodBurgerDuck-desc = Сэндвич с уткой, только безумные преступники осмелятся съесть мясо такого очаровательного существа.
-
-ent-FoodBurgerEmpowered-name = усиленный бургер
-ent-FoodBurgerEmpowered-desc = Это потрясающе хорошо, если вы живете за счет электричества.
-
-ent-FoodBurgerCarp-name = бургер из филе карпа
-ent-FoodBurgerCarp-desc = Будто карп где-то кричит...
-
-ent-FoodBurgerFive-name = бургер пять тревог
-ent-FoodBurgerFive-desc = ГОРЯЧО! ГОРЯЧИЙ! ГОРЯЧИЙ!
-
-ent-FoodBurgerGhost-name = призрак бургер
-ent-FoodBurgerGhost-desc = Слишком жутко!
-
-ent-FoodBurgerHuman-name = человеческий бургер
-ent-FoodBurgerHuman-desc = Невозможно сказать, из кого это сделано...
-
-ent-FoodBurgerMcguffin-name = Макгаффин
-ent-FoodBurgerMcguffin-desc = Дешевая и жирная имитация яиц Бенедикт.
-
-ent-FoodBurgerMcrib-name = Сэндвич с ребрами барбекю
-ent-FoodBurgerMcrib-desc = Неуловимый бургер в форме ребра, доступность которого по всей галактике ограничена. Не так хорошо, как ты это помнишь.
-
-ent-FoodBurgerMime-name = мим-бургер
-ent-FoodBurgerMime-desc = Его вкус не поддается описанию.
-
-ent-FoodBurgerPlain-name = простой бургер
-ent-FoodBurgerPlain-desc = Скучный, сухой бургер.
-
-ent-FoodBurgerRat-name = крысиный бургер
-ent-FoodBurgerRat-desc = Примерно то, что и следовало ожидать...
-
-ent-FoodBurgerRobot-name = робургер
-ent-FoodBurgerRobot-desc = Салат является единственным органическим компонентом. Звуковой сигнал.
-
-ent-FoodBurgerSoy-name = сойлентовый бургер
-ent-FoodBurgerSoy-desc = После этого у вас возникает непреодолимое желание приобрести фигурки супергероев по завышенной цене.
-
-ent-FoodBurgerSpell-name = заклинание гамбургер
-ent-FoodBurgerSpell-desc = Это абсолютно Эй Натх.
-
-ent-FoodBurgerSuper-name = супер бургер
-ent-FoodBurgerSuper-desc = Это гора гамбургеров. ЕДА!
-
-ent-FoodBurgerTofu-name = бургер с тофу
-ent-FoodBurgerTofu-desc = Что... это мясо?
-
-ent-FoodBurgerXeno-name = ксенобургер
-ent-FoodBurgerXeno-desc = Пахнет едкой. На вкус как ересь.
-
-ent-FoodBurgerMothRoach-name = моло-бургер
-ent-FoodBurgerMothRoach-desc = Последняя лампа, которую он увидел, была внутри микроволновой печи.
-
-ent-FoodBurgerBase-name = элемент
-
+ent-FoodBreadBun = булочка
+    .desc = Булочка для гамбургера. Круглая, её удобно держать в руке.
+ent-FoodBreadBunBottom = нижняя булочка
+    .desc = Пора начинать строить башню из бургеров.
+ent-FoodBreadBunTop = верхняя булочка
+    .desc = Идеальное завершение вашей бургерной башни.
+ent-FoodBurgerJelly = желейный бургер
+    .desc = Кулинарное наслаждение...?
+ent-FoodBurgerAppendix = бургер с аппендиксом
+    .desc = На вкус как аппендицит.
+ent-FoodBurgerBacon = бургер с беконом
+    .desc = Идеальное сочетание всего американского.
+ent-FoodBurgerBaseball = бейсбольный бургер
+    .desc = Он ещё тёплый. Пар от него пахнет потом.
+ent-FoodBurgerBear = бургер с медвежатиной
+    .desc = Лучше всего подавать сырым.
+ent-FoodBurgerBig = огромный бургер
+    .desc = Забудьте о «Биг Маке». ВОТ оно, будущее!
+ent-FoodBurgerBrain = мозговой бургер
+    .desc = Странный на вид бургер. Кажется, у него почти есть разум.
+ent-FoodBurgerCat = кошачий бургер
+    .desc = Наконец-то эти кошки и котолюди чего-то стоят!
+ent-FoodBurgerCheese = чизбургер
+    .desc = Этот благородный бургер гордо покрыт золотистым сыром.
+ent-FoodBurgerChicken = куриный сэндвич
+    .desc = Говорят, доходы от продажи этого вкусного куриного сэндвича помогают криминализировать разоружение людей на границе космоса.
+ent-FoodBurgerClown = клоунский бургер
+    .desc = На вкус это... забавно.
+ent-FoodBurgerCorgi = коргер
+    .desc = Любимец начальника отдела кадров!
+ent-FoodBurgerCrab = крабовый бургер
+    .desc = Вкусная котлета в духе раздражительной булочки.
+ent-FoodBurgerCrazy = безумный бургер
+    .desc = Похоже на еду, которую приготовил бы безумный клоун в плаще.
+ent-FoodBurgerDuck = сэндвич с уткой
+    .desc = Только безумный преступник осмелится съесть мясо такого очаровательного существа.
+ent-FoodBurgerEmpowered = усиленный бургер
+    .desc = Невероятно вкусно, если вы питаетесь электричеством.
+ent-FoodBurgerCarp = бургер с филе карпа
+    .desc = Кажется, где-то кричит карп...
+ent-FoodBurgerFive = бургер «Пять тревог»
+    .desc = ГОРЯЧО! ГОРЯЧО! ГОРЯЧО!
+ent-FoodBurgerGhost = призрачный бургер
+    .desc = Жутковато!
+ent-FoodBurgerHuman = человеческий бургер
+    .desc = Невозможно определить, из кого он сделан...
+ent-FoodBurgerMcguffin = Макгаффин
+    .desc = Дешёвая и жирная имитация яиц «Бенедикт».
+ent-FoodBurgerMcrib = сэндвич с рёбрышками барбекю
+    .desc = Неуловимый бургер в форме ребра, доступность которого по всей галактике ограничена. Уже не такой вкусный, каким вы его помните.
+ent-FoodBurgerMime = бургер мима
+    .desc = Его вкус невозможно описать словами.
+ent-FoodBurgerPlain = обычный бургер
+    .desc = Скучный и сухой бургер.
+ent-FoodBurgerRat = крысиный бургер
+    .desc = Примерно то, чего и следовало ожидать...
+ent-FoodBurgerRobot = робургер
+    .desc = Салат — единственный органический компонент. Бип-буп.
+ent-FoodBurgerSoy = сойлентовый бургер
+    .desc = После него вам неудержимо хочется покупать фигурки супергероев по завышенным ценам.
+ent-FoodBurgerSpell = волшебный бургер
+    .desc = Это абсолютно Эй Натх.
+ent-FoodBurgerSuper = супербургер
+    .desc = Целая гора гамбургеров. ЕДА!
+ent-FoodBurgerTofu = бургер с тофу
+    .desc = Что... это мясо?
+ent-FoodBurgerXeno = ксенобургер
+    .desc = Пахнет едкой химией. На вкус — как ересь.
+ent-FoodBurgerMothRoach = моло-бургер
+    .desc = Последняя лампа, которую он увидел, была внутри микроволновки.
+ent-FoodBurgerBase = элемент

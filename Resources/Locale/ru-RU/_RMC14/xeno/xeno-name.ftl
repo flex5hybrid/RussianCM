@@ -5,14 +5,25 @@ rmc-xeno-mature = Взрослый {$baseName}
 rmc-xeno-elder = Старший {$baseName}
 rmc-xeno-ancient = Древний {$baseName}
 rmc-xeno-prime = Первородный {$baseName}
-rmc-xeno-mature-parasite = Взрослый {$baseName}
-rmc-xeno-elder-parasite = Ветеран {$baseName}
-rmc-xeno-ancient-parasite = Древний {$baseName}
-rmc-xeno-prime-parasite = Омега {$baseName}
+rmc-xeno-apex = Апекс {$baseName}
+rmc-xeno-royal = Королевский {$baseName}
+rmc-xeno-nemesis = Немезида {$baseName}
+
+rmc-xeno-mature-parasite = Неоперившийся { $baseName }
+rmc-xeno-elder-parasite = Ветеран { $baseName }
+rmc-xeno-ancient-parasite = Губительный { $baseName }
+rmc-xeno-prime-parasite = Безжалостный { $baseName }
+rmc-xeno-apex-parasite = Разрушительный {$baseName}
+rmc-xeno-royal-parasite = Катаклизмический {$baseName}
+
 rmc-xeno-mature-king = Беспощадный {$baseName}
-rmc-xeno-young-larva = Малая {$baseName}
-rmc-xeno-mature-larva = Взрослая {$baseName}
-rmc-xeno-elder-larva = Старшая {$baseName}
+rmc-xeno-young-larva = Маленькая {$baseName}
+rmc-xeno-mature-larva = Зрелая {$baseName}
+rmc-xeno-elder-larva = Большая {$baseName}
+rmc-xeno-ancient-larva = Гигантская { $baseName }
+rmc-xeno-prime-larva = Колоссальная { $baseName }
+rmc-xeno-apex-larva = Толстая {$baseName}
+rmc-xeno-royal-larva = Королевская {$baseName}
 
 # Missing entries synced from en-US
 
@@ -20,6 +31,3 @@ rmc-xeno-name-leader = Лидер
 
 rmc-xeno-name = {$baseName} ({$prefix}{$postfix})
 
-rmc-xeno-apex = Апекс {$baseName}
-
-rmc-xeno-royal = Королевский {$baseName}

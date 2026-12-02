@@ -1,4 +1,4 @@
-ent-RMCWindowSPPReinforced = окно военного класса
+ent-RMCWindowSPPReinforced = усиленное окно
   .desc = Стеклянное окно. Свет преломляется неправильно при взгляде сквозь него. Выглядит довольно прочным. Чтобы разбить его, потребуется несколько хороших ударов.
 
 ent-RMCWindowSPPHull = окно корпуса
@@ -18,3 +18,9 @@ ent-RMCWindowFrameSPPReinforcedGrey = { ent-RMCBaseWindowFrame }
 
 ent-RMCWindowFrameSPPReinforcedWhite = { ent-RMCBaseWindowFrame }
   .desc = { ent-RMCBaseWindowFrame.desc }
+
+ent-RMCWindowSPPReinforcedGrey = { ent-RMCWindowSPPReinforced }
+  .desc = { ent-RMCWindowSPPReinforced.desc }
+
+ent-RMCWindowSPPReinforcedWhite = { ent-RMCBaseWindowFrame }
+  .desc = { ent-RMCWindowSPPReinforced.desc }

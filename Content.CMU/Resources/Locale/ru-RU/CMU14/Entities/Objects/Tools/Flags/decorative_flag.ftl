@@ -1,0 +1,9 @@
+ent-CMUFlagCarriableDecorativeUA = { ent-AU14FlagCarriableUA }
+    .desc = Флаг ОА.
+    .suffix = Декоративный
+ent-CMUFlagCarriableDecorativeCLF = { ent-AU14FlagCarriableCLF }
+    .desc = {ent-AU14FlagCarriableCLF.desc}
+    .suffix = Декоративный
+ent-CMUFlagCarriableDecorativeUN = { ent-RMCFlagCarriableUN }
+    .desc = Флаг ООН.
+    .suffix = Декоративный

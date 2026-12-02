@@ -1,0 +1,10 @@
+cmu-photocopier-inserted = Аппарат принимает лист.
+cmu-photocopier-occupied = На стекле уже лежит лист.
+cmu-photocopier-copying = Свет сканера начинает скользить по листу.
+cmu-photocopier-printed = Из аппарата выходит свежая копия.
+cmu-photocopier-no-toner = Индикатор мигает красным. Тонер закончился.
+cmu-photocopier-ejected = Аппарат выплёвывает лист обратно.
+cmu-photocopier-verb-copy = Копировать
+cmu-photocopier-verb-eject = Извлечь лист
+cmu-photocopier-toner = Уровень тонера: {$toner}/{$max}.
+cmu-photocopier-paper-inside = На стекле лежит лист.

@@ -1,6 +1,4 @@
-ent-DrinkVisualizerTestCut-name = Контейнер для раствора и вырез
-ent-DrinkVisualizerTestCut-desc = Изолированный кувшин из нержавеющей стали. Лучший друг каждого с утра.
-
-ent-DrinkVisualizerTestNot-name = контейнер с раствором в разрезе
-ent-DrinkVisualizerTestNot-desc = Изолированный кувшин из нержавеющей стали. Лучший друг каждого с утра.
-
+ent-DrinkVisualizerTestCut = контейнер для раствора в разрезе
+    .desc = Изолированный кувшин из нержавеющей стали. Лучший друг каждого по утрам.
+ent-DrinkVisualizerTestNot = контейнер с раствором без разреза
+    .desc = Изолированный кувшин из нержавеющей стали. Лучший друг каждого по утрам.

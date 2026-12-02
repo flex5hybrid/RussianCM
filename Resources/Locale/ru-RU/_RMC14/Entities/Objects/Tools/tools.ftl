@@ -50,10 +50,6 @@ ent-RMCShovel = {ent-Shovel}
     .desc = {ent-Shovel.desc}
     .suffix = RMC
 
-ent-AU14ToolShovel = {ent-Shovel}
-    .desc = {ent-Shovel.desc}
-    .suffix = AU14
-
 ent-Omnitool = омнитул
     .desc = Лучший друг дрона.
 

@@ -1,0 +1,13 @@
+ent-CMUGasCrystallizer = газовый кристаллизатор 'Леденец'
+    .desc = Газовый кристаллизатор Вейланд-Ютани. На вход подаётся газ из трубопровода, на выходе получаются твёрдые листы - если, конечно, температура находится в нужном диапазоне. Рабочие прозвали его 'леденец', а памятка по безопасности начинается со слов: 'Это не конфеты'. Сырая плазма кристаллизоваться отказывается — просто лежит и осуждает вас.
+ent-CMUCrystallizerMachineCircuitboard = плата кристаллизатора 'Рок-кэнди' C-7
+    .desc = Печатная плата для газового кристаллизатора.
+ent-CMUGasThermoMachineHeater = переносной нагреватель
+ent-CMUGasThermoMachineHeaterAlt1 = переносной нагреватель
+ent-CMUGasThermoMachineHeaterAlt2 = переносной нагреватель
+ent-CMUGasThermoMachineFreezer = переносной охладитель
+ent-CMUGasThermoMachineFreezerAlt1 = переносной охладитель
+ent-CMUGasThermoMachineFreezerAlt2 = переносной охладитель
+ent-CMUGasCondenser = переносной газовый конденсатор
+ent-CMUGasCondenserAlt1 = переносной газовый конденсатор
+ent-CMUGasCondenserAlt2 = переносной газовый конденсатор

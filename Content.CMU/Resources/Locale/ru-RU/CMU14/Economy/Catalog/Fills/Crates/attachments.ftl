@@ -1,0 +1,1 @@
+ent-CMUCrateAttachmentNightVisionScope = ящик с прицелами ночного видения (×3)

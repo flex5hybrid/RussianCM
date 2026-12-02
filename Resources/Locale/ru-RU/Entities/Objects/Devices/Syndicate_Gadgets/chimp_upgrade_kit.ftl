@@ -1,3 +1,2 @@
-ent-WeaponPistolCHIMPUpgradeKit-name = ШИМПАНЗЕ. чип обновления ручной пушки
-ent-WeaponPistolCHIMPUpgradeKit-desc = Экспериментальный комплект модернизации для C.H.I.M.P.
-
+ent-WeaponPistolCHIMPUpgradeKit = комплект модернизации ручной пушки «М.А.Р.Т.Ы.Х.»
+    .desc = Экспериментальный комплект модернизации для «М.А.Р.Т.Ы.Х.».

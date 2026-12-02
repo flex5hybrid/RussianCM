@@ -1,0 +1,12 @@
+ent-MeleeDebugGibInsane = дубинка ультранасилия
+    .desc = Бей ОЧЕНЬ сильно, ага.
+    .suffix = ДЕБАГ, CMU
+ent-CMUDebugLightningStick = посох зевса
+    .desc = Безвредный удар грома, ага.
+    .suffix = ДЕБАГ, CMU
+ent-CMUDebugLightningBolt = молния Зевса
+ent-HolofanProjectorDebug = проектор голофана (ДЕБАГ)
+    .desc = Отладочная версия с бесконечным зарядом.
+ent-CMUDebugEternalCigar = та самая сигара
+    .desc = Kept you waiting, huh?
+    .suffix = ДЕБАГ, CMU

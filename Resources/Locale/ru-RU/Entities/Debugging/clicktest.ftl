@@ -1,12 +1,12 @@
-ent-ClickTestRotatingCornerVisible-name = НажмитеТестRotatingCornerVisible
+ent-ClickTestRotatingCornerVisible = НажмитеТестRotatingCornerVisible
 
-ent-ClickTestRotatingCornerVisibleNoRot-name = НажмитеТестRotatingCornerVisibleNoRot
+ent-ClickTestRotatingCornerVisibleNoRot = НажмитеТестRotatingCornerVisibleNoRot
 
-ent-ClickTestRotatingCornerInvisible-name = НажмитеТестRotatingCornerInvisible
+ent-ClickTestRotatingCornerInvisible = НажмитеТестRotatingCornerInvisible
 
-ent-ClickTestRotatingCornerInvisibleNoRot-name = НажмитеТестRotatingCornerInvisibleNoRot
+ent-ClickTestRotatingCornerInvisibleNoRot = НажмитеТестRotatingCornerInvisibleNoRot
 
-ent-ClickTestFixedCornerVisible-name = КликТестФикседКорнерВидимый
+ent-ClickTestFixedCornerVisible = КликТестФикседКорнерВидимый
 
-ent-ClickTestFixedCornerInvisible-name = НажмитеTestFixedCornerInvisible
+ent-ClickTestFixedCornerInvisible = НажмитеTestFixedCornerInvisible
 

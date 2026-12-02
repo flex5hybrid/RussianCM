@@ -23,6 +23,12 @@ ent-CMPacketGrenadeFragFilled = {ent-CMPacketGrenadeFrag}
     .desc = {ent-CMPacketGrenadeFrag.desc}
     .suffix = Заполнен
 
+ent-RMCPacketGrenadeMetalFoam = коробка металлопенных гранат MFHS
+    .desc = Содержит три гранаты MFHS с металлической пеной.
+
+ent-RMCPacketGrenadeMetalFoamFilled = {ent-RMCPacketGrenadeMetalFoam}
+    .desc = {ent-RMCPacketGrenadeMetalFoam.desc}
+    .suffix = Заполнен
 
 ent-RMCPacketGrenadeSmoke = коробка дымовых гранат HSDP
     .desc = Содержит три дымовые гранаты HSDP.

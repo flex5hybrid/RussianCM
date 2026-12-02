@@ -1,136 +1,90 @@
-ent-BaseComputerCircuitboard-name = компьютерная плата
-
-ent-AlertsComputerCircuitboard-name = Компьютерная плата атмосферных предупреждений
-ent-AlertsComputerCircuitboard-desc = Компьютерная печатная плата для компьютера атмосферных оповещений.
-
-ent-AtmosMonitoringComputerCircuitboard-name = плата мониторинга атмосферной сети
-ent-AtmosMonitoringComputerCircuitboard-desc = Компьютерная печатная плата монитора атмосферной сети.
-
-ent-PowerComputerCircuitboard-name = компьютерная плата мониторинга мощности
-ent-PowerComputerCircuitboard-desc = Компьютерная печатная плата для компьютера контроля энергопотребления.
-
-ent-MedicalRecordsComputerCircuitboard-name = Компьютерная плата для медицинских записей
-ent-MedicalRecordsComputerCircuitboard-desc = Компьютерная печатная плата для компьютера медицинских записей.
-
-ent-CriminalRecordsComputerCircuitboard-name = компьютерная плата с уголовными делами
-ent-CriminalRecordsComputerCircuitboard-desc = Печатная плата компьютера для учета судимостей.
-
-ent-StationRecordsComputerCircuitboard-name = компьютерная плата станции записи
-ent-StationRecordsComputerCircuitboard-desc = Компьютерная печатная плата для станции записи компьютера.
-
-ent-CargoRequestComputerCircuitboard-name = Компьютерная плата запроса груза
-ent-CargoRequestComputerCircuitboard-desc = Компьютерная печатная плата для компьютера запроса груза.
-
-ent-CargoRequestEngineeringComputerCircuitboard-name = Компьютерная плата инженерного запроса
-ent-CargoRequestEngineeringComputerCircuitboard-desc = Компьютерная печатная плата для компьютера инженерного запроса.
-
-ent-CargoRequestMedicalComputerCircuitboard-name = Компьютерная плата медицинского запроса
-ent-CargoRequestMedicalComputerCircuitboard-desc = Компьютерная печатная плата для компьютера медицинского назначения.
-
-ent-CargoRequestScienceComputerCircuitboard-name = компьютерная доска запроса науки
-ent-CargoRequestScienceComputerCircuitboard-desc = Компьютерная печатная плата для научного компьютера.
-
-ent-CargoRequestSecurityComputerCircuitboard-name = компьютерная плата запроса безопасности
-ent-CargoRequestSecurityComputerCircuitboard-desc = Компьютерная печатная плата для компьютера запроса безопасности.
-
-ent-CargoRequestServiceComputerCircuitboard-name = компьютерная плата запроса на обслуживание
-ent-CargoRequestServiceComputerCircuitboard-desc = Компьютерная печатная плата для компьютера запроса на обслуживание.
-
-ent-FundingAllocationComputerCircuitboard-name = компьютерная плата распределения финансирования
-ent-FundingAllocationComputerCircuitboard-desc = Компьютерная печатная плата для консоли карты распределения средств.
-
-ent-CargoSaleComputerCircuitboard-name = Компьютерная плата для продажи грузов
-ent-CargoSaleComputerCircuitboard-desc = Компьютерная печатная плата для компьютера продажи грузов.
-
-ent-CargoBountyComputerCircuitboard-name = Компьютерная плата по доставке груза
-ent-CargoBountyComputerCircuitboard-desc = Компьютерная печатная плата для компьютера по добыче груза.
-
-ent-SalvageJobBoardComputerCircuitboard-name = компьютерная доска по доске вакансий
-ent-SalvageJobBoardComputerCircuitboard-desc = Компьютерная печатная плата для бортового компьютера по разбору работ.
-
-ent-SalvageExpeditionsComputerCircuitboard-name = Компьютерная плата спасательных экспедиций
-ent-SalvageExpeditionsComputerCircuitboard-desc = Компьютерная печатная плата для компьютера спасательных экспедиций.
-
-ent-CargoShuttleConsoleCircuitboard-name = консоль грузового шаттла
-ent-CargoShuttleConsoleCircuitboard-desc = Компьютерная печатная плата консоли грузового шаттла.
-
-ent-SurveillanceCameraMonitorCircuitboard-name = плата монитора камеры наблюдения
-ent-SurveillanceCameraMonitorCircuitboard-desc = Компьютерная печатная плата для монитора камеры наблюдения.
-
-ent-SurveillanceWirelessCameraMonitorCircuitboard-name = Плата монитора беспроводной камеры наблюдения
-ent-SurveillanceWirelessCameraMonitorCircuitboard-desc = Компьютерная печатная плата для монитора беспроводной камеры наблюдения.
-
-ent-ComputerTelevisionCircuitboard-name = телевизионная доска
-ent-ComputerTelevisionCircuitboard-desc = Компьютерная печатная плата для телевизора.
-
-ent-ResearchComputerCircuitboard-name = Компьютерная плата для исследований и разработок
-ent-ResearchComputerCircuitboard-desc = Компьютерная печатная плата для пульта исследований и разработок.
-
-ent-AnalysisComputerCircuitboard-name = компьютерная плата для анализа
-ent-AnalysisComputerCircuitboard-desc = Компьютерная печатная плата для аналитической консоли.
-
-ent-TechDiskComputerCircuitboard-name = клеммная колодка технического диска
-ent-TechDiskComputerCircuitboard-desc = Компьютерная печатная плата для технологического дискового терминала.
-
-ent-CrewMonitoringComputerCircuitboard-name = компьютерная плата наблюдения за экипажем
-ent-CrewMonitoringComputerCircuitboard-desc = Компьютерная печатная плата пульта наблюдения экипажа.
-
-ent-IDComputerCircuitboard-name = Компьютерная плата удостоверения личности
-ent-IDComputerCircuitboard-desc = Компьютерная печатная плата для консоли ID-карты.
-
-ent-BodyScannerComputerCircuitboard-name = компьютерная плата сканера тела
-ent-BodyScannerComputerCircuitboard-desc = Компьютерная печатная плата для консоли сканера тела.
-
-ent-CommsComputerCircuitboard-name = компьютерная плата связи
-ent-CommsComputerCircuitboard-desc = Компьютерная печатная плата для пульта связи.
-
-ent-SyndicateCommsComputerCircuitboard-name = компьютерная плата связи синдиката
-ent-SyndicateCommsComputerCircuitboard-desc = Компьютерная печатная плата для пульта связи синдиката.
-
-ent-WizardCommsComputerCircuitboard-name = компьютерная плата мастера связи
-ent-WizardCommsComputerCircuitboard-desc = Компьютерная печатная плата для коммуникационной консоли мастера.
-
-ent-CentcommCommsComputerCircuitboard-name = компьютерная плата центральной командной связи
-ent-CentcommCommsComputerCircuitboard-desc = Компьютерная печатная плата для центрального командного пульта связи.
-
-ent-RadarConsoleCircuitboard-name = компьютерная плата радиолокационной консоли
-
-ent-SolarControlComputerCircuitboard-name = компьютерная плата управления солнечной энергией
-ent-SolarControlComputerCircuitboard-desc = Компьютерная печатная плата для пульта управления солнечной батареей.
-
-ent-SpaceVillainArcadeComputerCircuitboard-name = космический злодей аркада
-ent-SpaceVillainArcadeComputerCircuitboard-desc = Компьютерная печатная плата для аркадного кабинета космического злодея.
-
-ent-BlockGameArcadeComputerCircuitboard-name = аркадная доска для блочной игры
-ent-BlockGameArcadeComputerCircuitboard-desc = Компьютерная печатная плата для игрового автомата.
-
-ent-ParticleAcceleratorComputerCircuitboard-name = Компьютерная плата блока управления PA
-ent-ParticleAcceleratorComputerCircuitboard-desc = Компьютерная печатная плата блока управления ускорителем частиц.
-
-ent-ShuttleConsoleCircuitboard-name = консольная доска шаттла
-ent-ShuttleConsoleCircuitboard-desc = Компьютерная печатная плата для пульта шаттла.
-
-ent-SyndicateShuttleConsoleCircuitboard-name = Консольная панель шаттла синдиката
-ent-SyndicateShuttleConsoleCircuitboard-desc = Компьютерная печатная плата для консоли шаттла синдиката.
-
-ent-CloningConsoleComputerCircuitboard-name = клонирование консольной компьютерной платы
-ent-CloningConsoleComputerCircuitboard-desc = Компьютерная печатная плата для консоли клонирования.
-
-ent-ComputerIFFCircuitboard-name = Консольная плата IFF
-ent-ComputerIFFCircuitboard-desc = Позволяет управлять характеристиками IFF данного судна.
-
-ent-ComputerIFFSyndicateCircuitboard-name = консольная плата синдиката IFF
-ent-ComputerIFFSyndicateCircuitboard-desc = Позволяет управлять характеристиками IFF и скрытности этого судна.
-
-ent-ComputerMassMediaCircuitboard-name = консоль менеджера новостей
-ent-ComputerMassMediaCircuitboard-desc = Напишите свое послание миру!
-
-ent-SensorConsoleCircuitboard-name = Плата консоли мониторинга датчиков
-ent-SensorConsoleCircuitboard-desc = Компьютерная печатная плата для пульта мониторинга датчиков.
-
-ent-RoboticsConsoleCircuitboard-name = плата консоли управления робототехникой
-ent-RoboticsConsoleCircuitboard-desc = Компьютерная печатная плата для пульта управления робототехникой.
-
-ent-StationAiUploadCircuitboard-name = Консольная плата загрузки AI
-ent-StationAiUploadCircuitboard-desc = Компьютерная печатная плата для консоли загрузки AI.
-
+ent-BaseComputerCircuitboard = компьютерная печатная плата
+ent-AlertsComputerCircuitboard = печатная плата консоли атмосферных оповещений
+    .desc = Печатная плата для консоли атмосферных оповещений.
+ent-AtmosMonitoringComputerCircuitboard = печатная плата консоли мониторинга атмосферной сети
+    .desc = Печатная плата для консоли мониторинга атмосферной сети.
+ent-PowerComputerCircuitboard = печатная плата консоли энергоснабжения
+    .desc = Печатная плата для консоли мониторинга энергопотребления.
+ent-MedicalRecordsComputerCircuitboard = печатная плата консоли медицинских записей
+    .desc = Печатная плата для консоли медицинских записей.
+ent-CriminalRecordsComputerCircuitboard = печатная плата консоли криминальных записей
+    .desc = Печатная плата для консоли учёта судимостей.
+ent-StationRecordsComputerCircuitboard = печатная плата консоли станционных записей
+    .desc = Печатная плата для консоли станционных записей.
+ent-CargoRequestComputerCircuitboard = печатная плата консоли грузовых заказов
+    .desc = Печатная плата для консоли грузовых заказов.
+ent-CargoRequestEngineeringComputerCircuitboard = печатная плата консоли инженерных заказов
+    .desc = Печатная плата для консоли инженерных заказов.
+ent-CargoRequestMedicalComputerCircuitboard = печатная плата консоли медицинских заказов
+    .desc = Печатная плата для консоли медицинских заказов.
+ent-CargoRequestScienceComputerCircuitboard = печатная плата консоли научных заказов
+    .desc = Печатная плата для консоли научных заказов.
+ent-CargoRequestSecurityComputerCircuitboard = печатная плата консоли заказов службы безопасности
+    .desc = Печатная плата для консоли заказов службы безопасности.
+ent-CargoRequestServiceComputerCircuitboard = печатная плата консоли хозяйственных заказов
+    .desc = Печатная плата для консоли хозяйственных заказов.
+ent-FundingAllocationComputerCircuitboard = печатная плата консоли распределения финансирования
+    .desc = Печатная плата для консоли распределения средств.
+ent-CargoSaleComputerCircuitboard = печатная плата консоли продажи грузов
+    .desc = Печатная плата для консоли продажи грузов.
+ent-CargoBountyComputerCircuitboard = печатная плата консоли грузовых заказов
+    .desc = Печатная плата для консоли выполнения грузовых заказов.
+ent-SalvageJobBoardComputerCircuitboard = печатная плата доски заказов утилизаторов
+    .desc = Печатная плата для консоли заказов на утилизацию.
+ent-SalvageExpeditionsComputerCircuitboard = печатная плата консоли утилизаторских экспедиций
+    .desc = Печатная плата для консоли утилизаторских экспедиций.
+ent-CargoShuttleConsoleCircuitboard = печатная плата консоли грузового шаттла
+    .desc = Печатная плата для консоли грузового шаттла.
+ent-SurveillanceCameraMonitorCircuitboard = печатная плата монитора камер наблюдения
+    .desc = Печатная плата для монитора камер наблюдения.
+ent-SurveillanceWirelessCameraMonitorCircuitboard = печатная плата монитора беспроводных камер наблюдения
+    .desc = Печатная плата для монитора беспроводных камер наблюдения.
+ent-ComputerTelevisionCircuitboard = печатная плата телевизора
+    .desc = Печатная плата для телевизора.
+ent-ResearchComputerCircuitboard = печатная плата консоли исследований и разработок
+    .desc = Печатная плата для консоли исследований и разработок.
+ent-AnalysisComputerCircuitboard = печатная плата аналитической консоли
+    .desc = Печатная плата для аналитической консоли.
+ent-TechDiskComputerCircuitboard = печатная плата консоли технологических дисков
+    .desc = Печатная плата для консоли технологических дисков.
+ent-CrewMonitoringComputerCircuitboard = печатная плата консоли мониторинга экипажа
+    .desc = Печатная плата для консоли мониторинга экипажа.
+ent-IDComputerCircuitboard = печатная плата консоли ID-карт
+    .desc = Печатная плата для консоли ID-карт.
+ent-BodyScannerComputerCircuitboard = печатная плата консоли сканера тела
+    .desc = Печатная плата для консоли сканера тела.
+ent-CommsComputerCircuitboard = печатная плата консоли связи
+    .desc = Печатная плата для консоли связи.
+ent-SyndicateCommsComputerCircuitboard = печатная плата консоли связи Синдиката
+    .desc = Печатная плата для консоли связи Синдиката.
+ent-WizardCommsComputerCircuitboard = печатная плата консоли связи волшебника
+    .desc = Печатная плата для консоли связи волшебника.
+ent-CentcommCommsComputerCircuitboard = печатная плата консоли связи Центрального командования
+    .desc = Печатная плата для консоли связи Центрального командования.
+ent-RadarConsoleCircuitboard = печатная плата радиолокационной консоли
+ent-SolarControlComputerCircuitboard = печатная плата консоли управления солнечными панелями
+    .desc = Печатная плата для консоли управления солнечными панелями.
+ent-SpaceVillainArcadeComputerCircuitboard = печатная плата игрового автомата «Космический злодей»
+    .desc = Печатная плата для игрового автомата «Космический злодей».
+ent-BlockGameArcadeComputerCircuitboard = печатная плата игрового автомата «Блочная игра»
+    .desc = Печатная плата для игрового автомата.
+ent-ParticleAcceleratorComputerCircuitboard = печатная плата блока управления ускорителем частиц
+    .desc = Печатная плата для блока управления ускорителем частиц.
+ent-ShuttleConsoleCircuitboard = печатная плата консоли шаттла
+    .desc = Печатная плата для консоли шаттла.
+ent-SyndicateShuttleConsoleCircuitboard = печатная плата консоли шаттла Синдиката
+    .desc = Печатная плата для консоли шаттла Синдиката.
+ent-CloningConsoleComputerCircuitboard = печатная плата консоли клонирования
+    .desc = Печатная плата для консоли клонирования.
+ent-ComputerIFFCircuitboard = печатная плата консоли системы опознавания IFF
+    .desc = Позволяет управлять настройками системы опознавания IFF этого судна.
+ent-ComputerIFFSyndicateCircuitboard = печатная плата консоли IFF Синдиката
+    .desc = Позволяет управлять настройками системы опознавания IFF и скрытности этого судна.
+ent-ComputerMassMediaCircuitboard = печатная плата консоли управления новостями
+    .desc = Напишите своё послание миру!
+ent-SensorConsoleCircuitboard = печатная плата консоли мониторинга датчиков
+    .desc = Печатная плата для консоли мониторинга датчиков.
+ent-RoboticsConsoleCircuitboard = печатная плата консоли управления робототехникой
+    .desc = Печатная плата для консоли управления робототехникой.
+ent-StationAiUploadCircuitboard = печатная плата консоли загрузки ИИ станции
+    .desc = Печатная плата для консоли загрузки ИИ станции.

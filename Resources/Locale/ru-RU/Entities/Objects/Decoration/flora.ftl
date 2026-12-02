@@ -1,53 +1,38 @@
-ent-BaseRock-name = валун
-ent-BaseRock-desc = Тяжелая, как очень тяжелая вещь.
-
-ent-BaseTree-desc = Да, это дерево.
-
-ent-FloraStalagmite-name = сталагмит
-ent-FloraStalagmite-desc = Шипы из натурального камня.
-
-ent-FloraTree-name = дерево
-ent-FloraTree-desc = Да, это дерево.
-
-ent-FloraTreeSnow-name = заснеженное дерево
-ent-FloraTreeSnow-desc = Да, это дерево.
-
-ent-FloraTreeStump-name = пень
-ent-FloraTreeStump-desc = Да, это дерево.
-
-ent-FloraTreeLarge-name = большое дерево
-ent-FloraTreeLarge-desc = Да, это дерево.
-
-ent-FloraTreeConifer-name = заснеженное хвойное дерево
-ent-FloraTreeConifer-desc = Да, это дерево.
-
-ent-FloraTreeChristmas01-name = Рождественская елка
-ent-FloraTreeChristmas01-desc = Да, это дерево.
-
-ent-FloraTreeChristmas02-name = Рождественская елка
-ent-FloraTreeChristmas02-desc = Да, это дерево.
-
-ent-FloraTreeChristmas03-name = Рождественская елка
-ent-FloraTreeChristmas03-desc = Да, это дерево.
-
-ent-FloraTreeStumpConifer-name = пень
-ent-FloraTreeStumpConifer-desc = Да, это дерево.
-
-ent-ShadowTree-name = темное дерево
-ent-ShadowTree-desc = Листья шепчут о тебе.
-
-ent-LightTree-name = светящееся дерево
-ent-LightTree-desc = Чудесное дерево, наполненное странной энергией.
-
-ent-BaseTreeSnow-desc = Да, это дерево.
-
-ent-BaseTreeLarge-desc = Да, это дерево.
-
-ent-BaseTreeConifer-desc = Да, это дерево.
-
-ent-FloraRockSolid-name = валун
-ent-FloraRockSolid-desc = Тяжелая, как очень тяжелая вещь.
-
-ent-FloraGreyStalagmite-name = сталагмит
-ent-FloraGreyStalagmite-desc = Шипы из натурального камня.
-
+ent-BaseRock = валун
+    .desc = Тяжёлый, как очень тяжёлая вещь.
+ent-BaseTree =
+    .desc = Да, это дерево.
+ent-FloraStalagmite = сталагмит
+    .desc = Шипы из натурального камня.
+ent-FloraTree = дерево
+    .desc = Да, это дерево.
+ent-FloraTreeSnow = заснеженное дерево
+    .desc = Да, это дерево.
+ent-FloraTreeStump = пень
+    .desc = Да, это дерево.
+ent-FloraTreeLarge = большое дерево
+    .desc = Да, это дерево.
+ent-FloraTreeConifer = заснеженное хвойное дерево
+    .desc = Да, это дерево.
+ent-FloraTreeChristmas01 = рождественская ёлка
+    .desc = Да, это дерево.
+ent-FloraTreeChristmas02 = рождественская ёлка
+    .desc = Да, это дерево.
+ent-FloraTreeChristmas03 = рождественская ёлка
+    .desc = Да, это дерево.
+ent-FloraTreeStumpConifer = хвойный пень
+    .desc = Да, это дерево.
+ent-ShadowTree = тёмное дерево
+    .desc = Листья шепчут о тебе.
+ent-LightTree = светящееся дерево
+    .desc = Чудесное дерево, наполненное странной энергией.
+ent-BaseTreeSnow =
+    .desc = Да, это дерево.
+ent-BaseTreeLarge =
+    .desc = Да, это дерево.
+ent-BaseTreeConifer =
+    .desc = Да, это дерево.
+ent-FloraRockSolid = валун
+    .desc = Тяжёлый, как очень тяжёлая вещь.
+ent-FloraGreyStalagmite = серый сталагмит
+    .desc = Шипы из натурального камня.

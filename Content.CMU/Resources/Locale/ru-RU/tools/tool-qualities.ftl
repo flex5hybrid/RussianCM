@@ -44,9 +44,9 @@ tool-quality-vehicle-servicing-name = Автосервис
 tool-quality-vehicle-servicing-tool-name = Ремонтный домкрат
 
 
-tool-quality-shearing-name = Shearing
+tool-quality-shearing-name = Перерезание
 
-tool-quality-shearing-tool-name = Wirecutter
+tool-quality-shearing-tool-name = Кусачки
 
 # RUMC Begin: качества инструментов ковки (молот, щипцы, зубило)
 tool-quality-hammering-name = Ковка

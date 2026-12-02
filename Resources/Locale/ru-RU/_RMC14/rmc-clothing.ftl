@@ -14,7 +14,7 @@ rmc-dogtags-info-read = {$number}. «{$name} — {$assignment} — {$bloodtype}�
 rmc-dogtags-join = Вы соединяете жетоны.
 rmc-dogtags-single-join = Вы соединяете два жетона.
 rmc-dogtags-unknown = неизвестно
-rmc-dogtags-info-joined = солдатские жетоны
+rmc-dogtags-info-joined = армейские жетоны
   .desc = Жетоны погибших морпехов.
 rmc-unstrippable = Вы не можете снять {THE($item)} с {$owner}!
 rmc-no-visors-to-swap = Нет доступных визоров для замены!
@@ -22,6 +22,6 @@ rmc-visor-down = {CAPITALIZE(THE($visor))} опущен.
 
 # Missing entries synced from en-US
 
-rmc-dogtags-info-joined-name = информационные жетоны для собак
+rmc-dogtags-info-joined-name = армейские жетоны
 
-rmc-dogtags-info-joined-desc = Информационные жетоны павших морских пехотинцев.
+rmc-dogtags-info-joined-desc = Армейские информационные жетоны павших морпехов. Быть воином — жить вечно.
