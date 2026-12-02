@@ -1,0 +1,49 @@
+# CMU14: Charon's Crucible hot lava (CM13 /turf/open/fire_colony/hot_lava). Burns, ignites and slows mobs that wade in
+# and burns away items left in it, unless a catwalk covers the tile (cmuLava, CMULavaSystem). Glows, and keeps weeds out.
+# Lay CMUFloorCharonsCrucibleHotLava and it morphs into the right CM13 edge/corner/channel piece for its neighbours
+# (CMULava set, charons_crucible_lava_autotile.yml), animated.
+
+- type: tile
+  abstract: true
+  parent: CMUCharonsCrucibleLavaBedBase
+  id: CMUFloorCharonsCrucibleHotLavaBase
+  name: cmu-charons-crucible-tile-lava
+  minimapColor: "#d9581cd9"
+  weedsSpreadable: false
+  cmuEmission:
+    color: "#FF6A00"
+  cmuLava:
+    cover:
+      tags:
+      - Catwalk
+    multipliers:
+    - multiplier: 0
+      whitelist:
+        components:
+        - CMULavaProtection
+    - multiplier: 0.8
+      whitelist:
+        components:
+        - Yautja
+    speedMultipliers:
+    - multiplier: 0.95 # xenos wade 5% slower again than everyone else
+      whitelist:
+        components:
+        - Xeno
+
+- type: tile
+  parent: CMUFloorCharonsCrucibleHotLavaBase
+  id: CMUFloorCharonsCrucibleHotLava
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/lava_hot_lava.png
+  variants: 1
+  cmuAutoTile: CMULava
+
+- type: tile
+  parent: CMUFloorCharonsCrucibleHotLavaBase
+  id: CMUFloorCharonsCrucibleHotLavaLattice
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/lava_hot_lava_lattice.png
+  variants: 1
+  cmuAutoTileGroup: CMULava # connects to lava around it but keeps the lattice art
+  cmuAnimatedSprite:
+    sprite: /Textures/CMU14/Tiles/CharonsCrucible/lava.rsi
+    state: hot_lava_lattice

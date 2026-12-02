@@ -1,0 +1,52 @@
+# Colony Working Joe survivor slots. CMUSurvivorJoeSystem adds them to roundstart survivor parties
+# (one per cmu.survivor_joe.per_survivors survivors, at most cmu.survivor_joe.max) and picks the variant.
+# A slot nobody takes within cmu.survivor_joe.despawn_seconds despawns.
+
+- type: entity
+  parent: AU14MobWorkingJoeColony
+  id: CMUMobWorkingJoeSurvivor
+  suffix: CMU, Survivor
+  components:
+  - type: GhostRole
+    name: cmu-ghost-role-survivor-joe-name
+    description: cmu-ghost-role-survivor-joe-description
+    rules: cmu-ghost-role-survivor-joe-rules
+    job: AU14JobColonyWorkingJoe
+  - type: CMUSurvivorJoeSlot
+
+- type: entity
+  parent: CMUMobWorkingJoeSurvivor
+  id: CMUMobWorkingJoeSurvivorHazmat
+  suffix: CMU, Survivor, Hazmat
+  components:
+  - type: GhostRole
+    name: cmu-ghost-role-survivor-joe-hazmat-name
+    description: cmu-ghost-role-survivor-joe-hazmat-description
+  - type: Loadout
+    prototypes: [ AU14GearColonyWorkingJoeHazmat ]
+
+- type: entity
+  parent: CMUMobWorkingJoeSurvivor
+  id: CMUMobWorkingJoeSurvivorRogue
+  suffix: CMU, Survivor, Hostile
+  components:
+  - type: GhostRole
+    name: cmu-ghost-role-survivor-joe-rogue-name
+    description: cmu-ghost-role-survivor-joe-rogue-description
+    rules: cmu-ghost-role-survivor-joe-rogue-rules
+    mindRoles:
+    - MindRoleGhostRoleSoloAntagonist
+  - type: NpcFactionMember
+    factions:
+    - CMUHostileWorkingJoe
+
+- type: entity
+  parent: CMUMobWorkingJoeSurvivorRogue
+  id: CMUMobWorkingJoeSurvivorRogueHazmat
+  suffix: CMU, Survivor, Hostile, Hazmat
+  components:
+  - type: GhostRole
+    name: cmu-ghost-role-survivor-joe-rogue-hazmat-name
+    description: cmu-ghost-role-survivor-joe-rogue-hazmat-description
+  - type: Loadout
+    prototypes: [ AU14GearColonyWorkingJoeHazmat ]
