@@ -1,0 +1,87 @@
+- type: entity
+  id: CMUPlanetCharonsCrucible
+  name: LV-376 Charon's Crucible
+  components:
+  - type: CMUColonyLanguage
+    defaultLanguage: English
+  - type: CMUPlanetSky
+    orbitParallax: CMUParallaxLavaland
+    ambienceSound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/charons_crucible_ambience.ogg
+      params:
+        volume: -6
+    outdoorSound:
+      path: /Audio/Effects/Weather/wind_2_1.ogg
+      params:
+        volume: -16
+  - type: RMCPlanetMapPrototype
+    votename: "LV-376 Charon's Crucible"
+    mapId: CMUCharonsCrucible
+    lorePrimer: CMUPrimerPlanetCharonsCrucible
+    allegiance: Neutral
+    camouflage: Classic
+    announcement: "An automated distress signal has been received from Lasalle Bionational's Ecological Research Site on the volcanic world of LV-376, also known as 'Charon's Crucible'. All communications with the colony have since been lost. A response force has been dispatched to investigate."
+    # - Nightmare scenario: a Lasalle Bionational HIG kill team is already on site (2 in 10 rounds).
+    nightmareScenarios:
+    - scenarioName: lasalle_merc
+      scenarioProbability: 0.2
+    platoonsGovfor:
+    - USCM
+    - WEYU
+    - RMC
+    - HAZOPS
+    - VAIPO
+    platoonsOpfor:
+    - UPP
+    defaultgovfor: HAZOPS
+    defaultopfor: UPP
+    govforinship: true
+    opforinship: true
+    daycycleenabled: false
+    thirdpartyinterval: 1800
+    thirdparties:
+    - CMULasalleSurvLarge
+    - CMULasalleSurvMedium
+    - CMULasalleSurvSmall
+    - FreeCompanyRaiders
+    - NSPAInvestigationParty
+    - ProfessorVonBandolier
+    threats:
+    - XenoThreat
+    - NeomorphsThreat
+    # - XenoThreatCF # no xenocf markers
+    # - NeomorphsThreatCF # no xenocf markers
+    - CultistThreatCF
+    - WendigoThreatCF
+    jobScalingFof: DefaultGovforOpforScale
+    jobScalingIns: DefaultInsurgencyScale
+
+- type: lorePrimer
+  id: CMUPrimerPlanetCharonsCrucible
+  planetText: "LV-376, 'Charon's Crucible'. A volcanic world of basalt cliffs and rivers of lava, home to Lasalle Bionational's Ecological Research Site. A former Seegson refinery and manufacturing hub."
+  planetImage: /Textures/CMU14/Interface/LorePrimer/charons_crucible.png
+  planetLogos:
+  - /Textures/CMU14/Interface/Paper/seegson.png
+  - sprite: CMU14/Decals/Lasalle/lasalle_logo.rsi
+    state: lasalle_logo_worn
+  planetLines:
+  - "Established: 2170. Decommissioned: 2179 (Seegson collapse). Taken over: 2181. Population: 87."
+
+- type: gameMap
+  id: CMUCharonsCrucible
+  mapName: LV-376 Charon's Crucible
+  allegiance: Neutral
+  mapPath: /Maps/CMU14/Planets/CharonsCrucible/charons_crucible.yml
+  mapsAbove:
+  - /Maps/CMU14/Planets/CharonsCrucible/charons_crucible_above.yml
+  - /Maps/CMU14/Planets/CharonsCrucible/charons_crucible_above2.yml
+  minPlayers: 0
+  maxPlayers: 350
+  maxRandomOffset: 0
+  randomRotation: false
+  stations:
+    CharonsCrucible:
+      stationProto: StandardUNMCWarship
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: "LV-376 Charon's Crucible"

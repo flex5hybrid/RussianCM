@@ -1,0 +1,131 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Lasalle Bionational: faction, radio channel, ghost role body, job bases and HUD icons.
+
+- type: npcFaction
+  id: CMULasalle
+  name: Lasalle Bionational
+  hostile:
+  - THREAT
+
+- type: radioChannel
+  id: CMULasalle
+  name: chat-radio-lasalle
+  keycode: '&' # CM13 uses :3, which CMU gives to the CMB
+  frequency: 1401
+  color: "#47a0bc"
+  longRange: true
+  tower: true
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUBaseMobSpeciesOrganicLasalle
+  abstract: true
+  suffix: CMU, Lasalle
+  components:
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+
+- type: job
+  parent: CMJobBase
+  abstract: true
+  id: CMUJobLasalleSurvivorBase
+  name: cmu-job-name-lasalle-surv-colonist
+  description: cmu-lasalle-surv-description
+  roundSide: ThirdParty
+  roundForce: LASELLE
+  playTimeTracker: CMUJobLasalleSurvivor
+  greeting: cmu-lasalle-surv-greeting
+  joinNotifyCrew: false
+  supervisors: cmu-job-supervisors-lasalle
+  accessGroups:
+  - Colonist
+  hidden: false
+
+- type: job
+  parent: CMJobBase
+  abstract: true
+  id: CMUJobLasalleHIGBase
+  name: cmu-job-name-lasalle-higoperator
+  description: cmu-lasalle-hig-description
+  roundSide: ThirdParty
+  roundForce: LASELLE
+  playTimeTracker: CMUJobLasalleHIG
+  greeting: cmu-lasalle-hig-greeting
+  joinNotifyCrew: false
+  supervisors: cmu-job-supervisors-lasalle-hig
+  accessGroups:
+  - Colonist
+  hidden: false
+
+- type: playTimeTracker
+  id: CMUJobLasalleSurvivor
+  isHumanoid: true
+
+- type: playTimeTracker
+  id: CMUJobLasalleHIG
+  isHumanoid: true
+
+- type: playTimeTracker
+  id: CMUJobLasalleSurvSynthetic
+  isHumanoid: true
+
+- type: playTimeTracker
+  id: CMUJobLasalleHIGSupportSynthetic
+  isHumanoid: true
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleCom
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_com
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleEngi
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_engi
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleLeader
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_leader
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleLiaison
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_liaison
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleMedic
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_medic
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleMerc
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_merc
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleSecurity
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_security
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleSynth
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_synth

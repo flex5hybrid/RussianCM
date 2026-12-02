@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Content.Shared.Humanoid;
 using Robust.Shared.Serialization;
 
 namespace Content.Server.Humanoid.Components
@@ -36,5 +37,18 @@ namespace Content.Server.Humanoid.Components
 
         [DataField("beardChance")]
         public float BeardChance;
+
+        // CMU14 start: fixed characters (Professor Van Bandolier) need a set sex, skin tone and age.
+        /// <summary>Forces the sex (and matching gender, voice and name) before the hair is picked.</summary>
+        [DataField]
+        public Sex? Sex;
+
+        /// <summary>Skin colours to pick from; snapped to the closest tone the species allows.</summary>
+        [DataField]
+        public List<string>? AllowedSkinColorsHex;
+
+        [DataField]
+        public int? Age;
+        // CMU14 end
     }
 }

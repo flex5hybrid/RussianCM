@@ -163,6 +163,12 @@ public sealed partial class RMCConstructionSystem : EntitySystem
 
         var direction = transform.LocalRotation.GetCardinalDir();
         var coordinates = transform.Coordinates;
+        // CMU14: some builds go on the tile in front of the user
+        if (proto.CMUBuildInFront && transform.GridUid is { } buildGrid && TryComp(buildGrid, out MapGridComponent? buildGridComp))
+        {
+            var front = _map.LocalToTile(buildGrid, buildGridComp, coordinates) + direction.ToIntVec();
+            coordinates = _map.GridTileToLocal(buildGrid, buildGridComp, front);
+        }
 
         if (!proto.IgnoreBuildRestrictions && !CanBuildAt(coordinates, proto.Prototype, out var popup, direction: direction, collision: proto.RestrictedCollisionGroup, user: user))
         {

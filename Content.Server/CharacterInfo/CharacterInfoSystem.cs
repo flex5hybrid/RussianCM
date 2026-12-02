@@ -23,6 +23,7 @@ using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Utility; // CMU14: lore primer pictures
 
 namespace Content.Server.CharacterInfo;
 
@@ -145,6 +146,8 @@ public sealed partial class CharacterInfoSystem : EntitySystem
             }
         }
 
+        var (primerImage, primerLogos) = GetPlanetPrimerPictures(); // CMU14: lore primer pictures
+
         RaiseNetworkEvent(
             new CharacterInfoEvent(
                 GetNetEntity(entity),
@@ -152,7 +155,9 @@ public sealed partial class CharacterInfoSystem : EntitySystem
                 briefing,
                 job,
                 jobTitle,
-                lorePrimerLines),
+                lorePrimerLines,
+                primerImage, // CMU14: lore primer pictures
+                primerLogos), // CMU14: lore primer pictures
             args.SenderSession);
     }
 
@@ -293,6 +298,15 @@ public sealed partial class CharacterInfoSystem : EntitySystem
             primer.PlanetText is { } planetTextKey) // RuMC edit
         {
             lines.Add(LocOrText(planetTextKey)); // RuMC edit // cmu edit
+            // CMU14: further primer paragraphs
+            if (primer.PlanetLines != null)
+            {
+                foreach (var line in primer.PlanetLines)
+                {
+                    lines.Add(LocOrText(line));
+                }
+            }
+
             return;
         }
 
@@ -319,6 +333,28 @@ public sealed partial class CharacterInfoSystem : EntitySystem
         if (!string.IsNullOrWhiteSpace(platoon.Name))
             lines.Add(Loc.GetString("lore-primer-platoon-label", ("info", Loc.GetString(platoon.Name)))); // CMU14: Hardcode localization
     }
+
+    // CMU14 start: lore primer pictures
+    /// <summary>
+    /// The planet primer's picture and logos, for every mode that shows the planet primer (all but force on force).
+    /// </summary>
+    private (SpriteSpecifier? Image, List<SpriteSpecifier> Logos) GetPlanetPrimerPictures()
+    {
+        var logos = new List<SpriteSpecifier>();
+        var presetId = (_ticker.CurrentPreset?.ID ?? _ticker.Preset?.ID ?? string.Empty).ToLowerInvariant();
+        if (presetId == "forceonforce" ||
+            _auRound.GetSelectedPlanet() is not { LorePrimer: { } primerId } ||
+            !_prototypes.TryIndex(primerId, out LorePrimerPrototype? primer))
+        {
+            return (null, logos);
+        }
+
+        if (primer.PlanetLogos != null)
+            logos.AddRange(primer.PlanetLogos);
+
+        return (primer.PlanetImage, logos);
+    }
+    // CMU14 end
 
     // cmu edit start
     /// <summary>Primer fields hold either a locale key or plain text; plain text is shown as-is.</summary>

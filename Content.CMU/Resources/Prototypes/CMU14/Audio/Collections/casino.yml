@@ -1,0 +1,7 @@
+- type: soundCollection
+  id: CMUSlotMachineIdle
+  files:
+  - /Audio/CMU14/Casino/SlotMachine/idle_1.ogg
+  - /Audio/CMU14/Casino/SlotMachine/idle_2.ogg
+  - /Audio/CMU14/Casino/SlotMachine/idle_3.ogg
+  - /Audio/CMU14/Casino/SlotMachine/idle_4.ogg
