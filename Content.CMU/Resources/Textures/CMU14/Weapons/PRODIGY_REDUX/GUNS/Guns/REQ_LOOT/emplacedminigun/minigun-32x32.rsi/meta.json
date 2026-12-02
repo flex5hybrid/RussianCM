@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "Made by PatoGrone",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "minigun"
+    },
+    {
+      "name": "inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "minigun-magazine-1",
+      "directions": 4
+    },
+    {
+      "name": "minigun-overheat",
+      "directions": 4
+    }
+  ]
+}
