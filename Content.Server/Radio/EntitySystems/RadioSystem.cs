@@ -2,6 +2,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
+using Content.Server.CMU14.Radio; // cmu edit
 using Content.Server.Power.Components;
 using Content.Shared.CMU14.Yautja;
 using Content.Server._RMC14.Language.Systems;
@@ -182,7 +183,12 @@ public sealed partial class RadioSystem : SharedRadioSystem
         }
 
         var verb = Loc.GetString(speech.SpeechVerbStrings[_random.Next(speech.SpeechVerbStrings.Count)]);
-        var wrappedMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
+        // cmu edit start: radio emotes
+        var cmuEmote = CMURadioEmote.TryGetBody(message, out var cmuEmoteBody);
+        var wrappedMessage = cmuEmote
+            ? CMUWrapRadioEmote(channel, radioFontId ?? speech.FontId, radioFontSize, name, cmuEmoteBody, escapeMarkup)
+            : Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
+            // cmu edit end
             ("color", channel.Color),
             // RMC14
             ("fontType", radioFontId ?? speech.FontId),
@@ -264,6 +270,25 @@ public sealed partial class RadioSystem : SharedRadioSystem
                 actualName = _chat.GetSpeakerNameForListener(messageSource, listenerEntity, name);
                 actualMessage = _language.ObfuscateMessageForListener(listenerEntity.Value, message, currentLanguage, messageSource);
 
+                // cmu edit start: radio emotes keep the action readable and only scramble the quoted speech
+                if (cmuEmote)
+                {
+                    var emoteListener = listenerEntity.Value;
+                    var heardBody = emoteListener == messageSource
+                        ? cmuEmoteBody
+                        : CMURadioEmote.MapSpeech(cmuEmoteBody,
+                            said => _language.ObfuscateMessageForListener(emoteListener, said, currentLanguage, messageSource));
+                    actualMessage = CMURadioEmote.Mark(heardBody);
+                    actualWrappedMessage = CMUWrapRadioEmote(
+                        channel,
+                        radioFontId ?? speech.FontId,
+                        radioFontSize,
+                        FormattedMessage.EscapeText(actualName),
+                        heardBody,
+                        escapeMarkup);
+                }
+                else
+                // cmu edit end
                 actualWrappedMessage = Loc.GetString(
                     speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
                     ("color", channel.Color),
