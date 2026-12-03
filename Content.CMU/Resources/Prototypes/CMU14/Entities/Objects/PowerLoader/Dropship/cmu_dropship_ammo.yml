@@ -315,9 +315,7 @@
     maxRounds: 15
     roundsPerShot: 3
     weapon: CMUDropshipAttachmentM4332FlareLauncher
-  - type: GunshipDirectFireAmmo
-    projectile: CMUDropshipBangaloreProjectile
-    projectilesPerShot: 3
+    directFireProjectile: CMUDropshipBangaloreProjectile
   - type: DropshipFabricatorPrintable
     category: Ammo
     cost: 300

@@ -90,36 +90,39 @@
     cost: 200
 
 - type: entity
-  parent: RMCDropshipAttachmentAmmoMiniRocket
+  parent: CMUDropshipAttachmentAmmoM4332Flares
   id: CMUDropshipAttachmentAmmoRocketMiniMikeGunship
-  name: AGR-59-G 'Mini-Minny'
-  description: The AGR-59-G 'Mini-Minny' minirocket is a compact variant designed exclusively for gunship hardpoint use. It carries half the payload of standard mini-rockets but provides 12 shots with improved accuracy for door gunner operations. Only fits a gunship hardpoint rocket launcher.
+  name: AGR-59-G 'Mini-Minny' pod
+  description: Twelve compact HE rockets for the M4332 munition launcher.
   components:
   - type: Sprite
     layers:
     - state: minirocket_6
       map: [ "enum.DropshipAmmoVisuals.Fill" ]
   - type: DropshipAmmo
-    ammoType: minirocket_gunship
     rounds: 12
     maxRounds: 12
-    roundsPerShot: 1
-    fireMissionDelay: 250
-    explosion:
-      type: CMUCASMunition
-      total: 425
-      slope: 4
-      max: 20
-    impactEffects:
-    - RMCEffectExplosionParticle
-    - RMCSmokeExplosionProofSmall
-  - type: Tag
-    tags:
-    - CMUGunshipMiniMikeGunship
-    - CMUGunshipHardpointMagazine
+    directFireProjectile: CMUMiniMinnyProjectile
+    directFireRate: 4
   - type: DropshipFabricatorPrintable
-    category: Ammo
     cost: 300
+
+- type: entity
+  parent: RMCBaseProjectileRocket84mm
+  id: CMUMiniMinnyProjectile
+  name: Mini-Minny rocket
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: AmmoFixedDistance
+  - type: TriggerOnCollide
+    fixtureID: projectile
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: CMUCASMunition
+    totalIntensity: 425
+    intensitySlope: 4
+    maxIntensity: 20
+  - type: CMExplosionEffect
 
 # Fixed weapons
 

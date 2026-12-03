@@ -2,7 +2,6 @@ using System.Numerics;
 using System.Linq;
 using Content.Shared.CMU14.Dropship.Integrity;
 using Content.Shared.CMU14.Dropship.TacticalLand;
-using Content.Shared.CMU14.Explosion;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.Weapon;
@@ -53,6 +52,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, AttemptShootEvent>(OnAttemptShoot);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, TakeAmmoEvent>(OnTakeAmmo);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, GetAmmoCountEvent>(OnGetAmmoCount);
+        SubscribeLocalEvent<GunshipDirectFireWeaponComponent, AmmoShotEvent>(OnAmmoShot);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, GunShotEvent>(OnGunShot);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, ShotAttemptedEvent>(OnShotAttempted);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, GunRefreshModifiersEvent>(OnRefreshModifiers);
@@ -67,8 +67,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
 
     private void OnRefreshModifiers(Entity<GunshipDirectFireWeaponComponent> ent, ref GunRefreshModifiersEvent args)
     {
-        if (TryResolveMount(ent, out var point, out _, out _, out var ammo) &&
-            HasComp<MohawkChinGunComponent>(point) && ammo?.DirectFireRate is { } rate)
+        if (TryResolveMount(ent, out _, out _, out _, out var ammo) && ammo?.DirectFireRate is { } rate)
             args.FireRate = rate;
     }
 
@@ -297,23 +296,14 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
                 break;
 
             ammo.Rounds -= roundsPerShot;
-            var ammoConfig = CompOrNull<GunshipDirectFireAmmoComponent>(loadedAmmo);
-            var projectilePrototype = ammoConfig?.Projectile ?? ammo.DirectFireProjectile ?? ent.Comp.Projectile;
-            var projectilesPerShot = Math.Max(1, ammoConfig?.ProjectilesPerShot ?? 1);
-            var firedProjectiles = new List<EntityUid>(projectilesPerShot);
-            for (var j = 0; j < projectilesPerShot; j++)
-            {
-                var projectile = Spawn(projectilePrototype, args.Coordinates);
-                EnsureComp<Content.Shared.Gibbing.NonGibbingDamageComponent>(projectile);
-                args.Ammo.Add((projectile, _guns.EnsureShootable(projectile)));
-                firedProjectiles.Add(projectile);
-            }
+            var projectile = Spawn(ammo.DirectFireProjectile ?? ent.Comp.Projectile, args.Coordinates);
+            EnsureComp<Content.Shared.Gibbing.NonGibbingDamageComponent>(projectile);
+            args.Ammo.Add((projectile, _guns.EnsureShootable(projectile)));
             if (TryComp(point, out MohawkChinGunComponent? chin))
             {
-                foreach (var projectile in firedProjectiles)
-                    EnsureComp<MohawkChinGunProjectileComponent>(projectile);
+                EnsureComp<MohawkChinGunProjectileComponent>(projectile);
                 chin.PendingManualShot = null;
-                var iffEvent = new AmmoShotEvent { FiredProjectiles = firedProjectiles };
+                var iffEvent = new AmmoShotEvent { FiredProjectiles = [projectile] };
                 _iff.GiveAmmoIFF(point.Owner, ref iffEvent, intrinsic: true, enabled: MohawkChinGunSystem.IsIffActive(chin));
                 if (_net.IsServer)
                 {
@@ -357,31 +347,42 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
         args.Capacity = ammo.MaxRounds / roundsPerShot;
     }
 
+    private void OnAmmoShot(Entity<GunshipDirectFireWeaponComponent> ent, ref AmmoShotEvent args)
+    {
+        // Shoot has expanded ProjectileSpread by this point. Give every charge its own endpoint.
+        if (args.FiredProjectiles.Count == 0 || !HasComp<AmmoFixedDistanceComponent>(args.FiredProjectiles[0]) ||
+            args.TargetCoordinates is not { } coordinates || !TryComp(ent, out GunComponent? gun) ||
+            gun.ProjectileSpeedModified <= 0)
+            return;
+
+        var target = _transform.ToMapCoordinates(coordinates);
+        var gridVelocity = _physics.GetMapLinearVelocity(ent.Owner);
+        var grid = Transform(ent).GridUid;
+        var shipVelocity = TryComp(grid, out DropshipTacticalHoverComponent? hover)
+            ? hover.GunshipLinearVelocity
+            : gridVelocity;
+        foreach (var uid in args.FiredProjectiles)
+        {
+            if (!TryComp(uid, out PhysicsComponent? body))
+                continue;
+
+            var from = _transform.GetMapCoordinates(uid);
+            var displacement = target.Position - from.Position;
+            var direction = args.FiredProjectiles.Count > 1 ? body.LinearVelocity - gridVelocity : displacement;
+            var endpoint = from.Position;
+            if (direction.LengthSquared() > 0.0001f)
+                endpoint += Vector2.Normalize(direction) * displacement.Length();
+
+            var stop = EnsureComp<ProjectileFixedDistanceComponent>(uid);
+            stop.TargetCoordinates = new MapCoordinates(endpoint, from.MapId);
+            stop.FlyEndTime = _timing.CurTime + TimeSpan.FromSeconds(displacement.Length() / gun.ProjectileSpeedModified);
+            Dirty(uid, stop);
+            _physics.SetLinearVelocity(uid, body.LinearVelocity + shipVelocity - gridVelocity, body: body);
+        }
+    }
+
     private void OnGunShot(Entity<GunshipDirectFireWeaponComponent> ent, ref GunShotEvent args)
     {
-        if (TryComp(ent, out GunComponent? launcherGun) && launcherGun.ProjectileSpeedModified > 0)
-        {
-            var from = _transform.ToMapCoordinates(args.FromCoordinates);
-            var target = _transform.ToMapCoordinates(args.ToCoordinates);
-            var distance = Vector2.Distance(from.Position, target.Position);
-            foreach (var (projectile, _) in args.Ammo)
-            {
-                if (projectile is not { } uid || !HasComp<CMULaunchedBangaloreComponent>(uid))
-                    continue;
-
-                var direction = target.Position - from.Position;
-                if (TryComp(uid, out PhysicsComponent? body) && body.LinearVelocity.LengthSquared() > 0.0001f)
-                    direction = body.LinearVelocity;
-                if (direction.LengthSquared() <= 0.0001f)
-                    continue;
-
-                var stop = EnsureComp<ProjectileFixedDistanceComponent>(uid);
-                stop.TargetCoordinates = new MapCoordinates(from.Position + Vector2.Normalize(direction) * distance, from.MapId);
-                stop.FlyEndTime = _timing.CurTime + TimeSpan.FromSeconds(distance / launcherGun.ProjectileSpeedModified);
-                Dirty(uid, stop);
-            }
-        }
-
         if (TryComp(ent, out GunComponent? gun) && gun.ProjectileSpeedModified > 0 &&
             _containers.TryGetContainingContainer(ent.Owner, out var container) &&
             HasComp<MohawkChinGunComponent>(container.Owner))
@@ -417,7 +418,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
 
         foreach (var (projectile, _) in args.Ammo)
         {
-            if (projectile is not { } uid || !TryComp(uid, out PhysicsComponent? body))
+            if (projectile is not { } uid || HasComp<AmmoFixedDistanceComponent>(uid) || !TryComp(uid, out PhysicsComponent? body))
                 continue;
 
             _physics.SetLinearVelocity(uid, body.LinearVelocity + velocityCorrection, body: body);

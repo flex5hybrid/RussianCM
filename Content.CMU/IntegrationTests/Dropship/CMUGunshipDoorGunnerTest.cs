@@ -25,8 +25,9 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
 
-    [Test]
-    public async Task DoorGunnerActionsAreGrantedAndRemovedWithoutNetworkingServerState()
+    [TestCase("RMCML66DNestDropship", 1)]
+    [TestCase("CMUM2CDoorGunDropship", -1)]
+    public async Task DoorGunnerActionsRestoreMountAndReuseActions(string prototype, int side)
     {
         var map = await Pair.CreateTestMap();
         EntityUid gun = default;
@@ -35,10 +36,13 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
         NetEntity hangBackNet = default;
         await Server.WaitAssertion(() =>
         {
-            gun = SEntMan.SpawnEntity("CMUM2CDoorGunDropship", map.GridCoords);
+            gun = SEntMan.SpawnEntity(prototype, map.GridCoords);
             user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
             Server.PlayerMan.SetAttachedEntity(ServerSession!, user);
-            SEntMan.EnsureComponent<ActiveGunshipDoorGunnerComponent>(gun);
+            var active = SEntMan.EnsureComponent<ActiveGunshipDoorGunnerComponent>(gun);
+            active.HeldDoor = SEntMan.SpawnEntity(null, map.GridCoords);
+            active.AttachmentPoint = SEntMan.SpawnEntity(null, map.GridCoords.Offset(new Vector2(-side, 0)));
+            Server.System<SharedTransformSystem>().SetLocalRotation(gun, Angle.FromWorldVec(new Vector2(side, 0)));
             Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(user, user, gun), Is.True);
 
             var actions = SEntMan.GetComponent<GunshipDoorGunnerActionComponent>(gun);
@@ -57,17 +61,30 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
+            var xform = SEntMan.GetComponent<TransformComponent>(gun);
+            var original = xform.Coordinates;
+            var rotation = xform.LocalRotation;
             var hangOut = new GunshipDoorGunnerHangOutActionEvent { Performer = user };
             SEntMan.EventBus.RaiseLocalEvent(gun, hangOut);
             Assert.That(hangOut.Handled, Is.True);
+            Assert.That(Vector2.Distance(xform.LocalRotation.ToWorldVec(), Vector2.UnitY), Is.LessThan(0.001f));
+            Assert.That(Vector2.Distance(xform.LocalPosition, original.Position + new Vector2(side, 0)), Is.LessThan(0.001f));
             var hangBack = new GunshipDoorGunnerHangBackActionEvent { Performer = user };
             SEntMan.EventBus.RaiseLocalEvent(gun, hangBack);
             Assert.That(hangBack.Handled, Is.True);
 
-            SEntMan.System<SharedBuckleSystem>().Unbuckle(user, user);
+            Assert.That(xform.Coordinates, Is.EqualTo(original));
+            Assert.That(xform.LocalRotation, Is.EqualTo(rotation));
+            SEntMan.EventBus.RaiseLocalEvent(gun, new GunshipDoorGunnerHangOutActionEvent { Performer = user });
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            buckle.Unbuckle(user, user);
+            Assert.That(SEntMan.HasComponent<GunshipDoorGunnerHangingOutComponent>(gun), Is.False);
+            Assert.That(xform.Coordinates, Is.EqualTo(original));
+            Assert.That(xform.LocalRotation, Is.EqualTo(rotation));
+            Assert.That(buckle.TryBuckle(user, user, gun), Is.True);
             var actions = SEntMan.GetComponent<GunshipDoorGunnerActionComponent>(gun);
-            Assert.That(actions.HangOutActionEntity, Is.Null);
-            Assert.That(actions.HangBackActionEntity, Is.Null);
+            Assert.That(actions.HangOutActionEntity, Is.EqualTo(SEntMan.GetEntity(hangOutNet)));
+            Assert.That(actions.HangBackActionEntity, Is.EqualTo(SEntMan.GetEntity(hangBackNet)));
         });
     }
 

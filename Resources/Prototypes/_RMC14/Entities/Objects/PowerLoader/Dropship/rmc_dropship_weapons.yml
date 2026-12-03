@@ -51,9 +51,11 @@
 - type: entity
   parent: RMCDropshipAttachmentWeapon
   id: CMUDropshipAttachmentM4332FlareLauncher
-  # CMU14: This launcher also supports the gunship Bangalore ammunition box.
+  # CMU14: the pilot can load different munition boxes.
+  # name: M4332 Signal Flare Launcher
+  # description: A pilot-controlled forward signal-flare launcher with a limited gimbal. It can only be installed on a direct-fire attach point.
   name: M4332 Munition Launcher
-  description: A pilot-controlled forward munition launcher with a limited gimbal. It accepts signal-flare and Bangalore ammunition boxes and can only be installed on a direct-fire attach point.
+  description: A pilot-controlled forward munition launcher with a limited gimbal. It accepts signal flares, Bangalore charges, and Mini-Minny rockets and can only be installed on a direct-fire attach point.
   components:
   - type: Sprite
     sprite: CMU14/Objects/Dropship/m4332_flare_launcher.rsi
@@ -70,6 +72,7 @@
     attachableTypes:
     - RMCDropshipDirectFirePoint
   - type: DropshipWeapon
+    # CMU14: abbreviation: FLR
     abbreviation: MUN
     directFireOnly: true
     weaponAttachedSprite:
@@ -84,8 +87,10 @@
   - type: GunshipDirectFireWeapon
     projectile: RMCFlareCASBullet
     ammoPrototype: CMUDropshipAttachmentAmmoM4332Flares
+    # CMU14: alternate pilot-operated munitions.
     additionalAmmoPrototypes:
     - CMUDropshipAttachmentAmmoBangalore
+    - CMUDropshipAttachmentAmmoRocketMiniMikeGunship
     gimbalDegrees: 30
   - type: Gun
     projectileSpeed: 20

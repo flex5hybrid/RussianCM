@@ -1,3 +1,6 @@
+using Content.Shared._RMC14.Dropship;
+using Content.Shared._RMC14.Dropship.AttachmentPoint;
+using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared.CMU14.Dropship.AttachmentPoint;
 using Content.Shared.Containers.ItemSlots;
@@ -17,6 +20,7 @@ namespace Content.Server.CMU14.Dropship.AttachmentPoint;
 /// </summary>
 public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
 {
+    [Dependency] private SharedDropshipSystem _dropship = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedGunSystem _gun = default!;
@@ -28,47 +32,112 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
 
     private const string MagazineSlot = "gun_magazine";
 
-    // Catches weapons that went dry without firing, such as a freshly deployed empty launcher.
-    private static readonly TimeSpan ScanInterval = TimeSpan.FromSeconds(1);
-    private TimeSpan _nextScan;
+    private readonly HashSet<EntityUid> _pending = new();
+    private readonly List<EntityUid> _due = new();
 
     public override void Initialize()
     {
-        base.Initialize();
-
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, GunShotEvent>(OnGunShot);
+        SubscribeLocalEvent<GunshipHardpointAutoloadComponent, EntRemovedFromContainerMessage>(OnAmmoRemoved);
+        SubscribeLocalEvent<GunshipHardpointAutoloadComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<GunshipHardpointAutoloadComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<GunshipDoorGunnerAttachmentComponent, RMCEquipmentDeployedEvent>(OnDeployment);
+        SubscribeLocalEvent<GunshipUtilityAttachmentPointComponent, EntInsertedIntoContainerMessage>(OnRackInstalled);
+        SubscribeLocalEvent<GunshipAmmoRackComponent, EntInsertedIntoContainerMessage>(OnRackSupplied);
     }
 
-    private void OnGunShot(Entity<GunshipHardpointAutoloadComponent> ent, ref GunShotEvent args)
+    private void OnGunShot(Entity<GunshipHardpointAutoloadComponent> gun, ref GunShotEvent args)
+        => Schedule(gun);
+
+    private void OnAmmoRemoved(Entity<GunshipHardpointAutoloadComponent> gun, ref EntRemovedFromContainerMessage args)
+        => Schedule(gun);
+
+    private void OnMapInit(Entity<GunshipHardpointAutoloadComponent> gun, ref MapInitEvent args)
+        => Schedule(gun);
+
+    private void OnShutdown(Entity<GunshipHardpointAutoloadComponent> gun, ref ComponentShutdown args)
+        => _pending.Remove(gun);
+
+    private void OnDeployment(Entity<GunshipDoorGunnerAttachmentComponent> box, ref RMCEquipmentDeployedEvent args)
     {
-        if (ent.Comp.ReloadAt == null && _gun.GetAmmoCount(ent) <= 0)
-            ent.Comp.ReloadAt = _timing.CurTime + ent.Comp.ReloadDelay;
+        if (!TryComp(args.Equipment, out WeaponMountComponent? mount) ||
+            mount.MountedEntity is not { } weapon || !TryComp(weapon, out GunshipHardpointAutoloadComponent? gun))
+            return;
+
+        if (args.Deployed)
+            Schedule((weapon, gun));
+        else
+        {
+            _pending.Remove(weapon);
+            gun.ReloadAt = null;
+        }
+    }
+
+    private void OnRackInstalled(Entity<GunshipUtilityAttachmentPointComponent> point, ref EntInsertedIntoContainerMessage args)
+    {
+        if (HasComp<GunshipAmmoRackComponent>(args.Entity))
+            WakeDryHardpoints(point);
+    }
+
+    private void OnRackSupplied(Entity<GunshipAmmoRackComponent> rack, ref EntInsertedIntoContainerMessage args)
+    {
+        if (_rack.TryGetInstalledPoint(rack, out var point))
+            WakeDryHardpoints(point);
+    }
+
+    private void WakeDryHardpoints(EntityUid rackPoint)
+    {
+        if (!_dropship.TryGetGridDropship(rackPoint, out var ship))
+            return;
+
+        var grid = Transform(rackPoint).GridUid;
+        foreach (var point in ship.Comp.AttachmentPoints)
+        {
+            if (!TryGetUtility(point, grid, out var box) ||
+                !TryComp(box, out RMCEquipmentDeployerComponent? deployer) || !deployer.IsDeployed ||
+                !TryComp(GetEntity(deployer.DeployEntity), out WeaponMountComponent? mount) ||
+                mount.MountedEntity is not { } weapon || !TryComp(weapon, out GunshipHardpointAutoloadComponent? gun))
+                continue;
+
+            Schedule((weapon, gun));
+        }
+    }
+
+    private bool TryGetUtility(EntityUid point, EntityUid? grid, out EntityUid utility)
+    {
+        utility = default;
+        if (!TryComp(point, out DropshipUtilityPointComponent? comp) || Transform(point).GridUid != grid ||
+            !_container.TryGetContainer(point, comp.UtilitySlotId, out var slot) || slot.ContainedEntities.Count == 0)
+            return false;
+
+        utility = slot.ContainedEntities[0];
+        return true;
+    }
+
+    private void Schedule(Entity<GunshipHardpointAutoloadComponent> gun)
+    {
+        if (_pending.Contains(gun) || TerminatingOrDeleted(gun) || !IsDryDeployedWeapon(gun, out _))
+            return;
+
+        gun.Comp.ReloadAt ??= _timing.CurTime + gun.Comp.ReloadDelay;
+        _pending.Add(gun);
     }
 
     public override void Update(float frameTime)
     {
-        base.Update(frameTime);
-
-        var time = _timing.CurTime;
-        var scan = time >= _nextScan;
-        if (scan)
-            _nextScan = time + ScanInterval;
-
-        var query = EntityQueryEnumerator<GunshipHardpointAutoloadComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        _due.Clear();
+        foreach (var gun in _pending)
         {
-            if (comp.ReloadAt is { } reloadAt)
-            {
-                if (time < reloadAt)
-                    continue;
+            if (!MetaData(gun).EntityPaused && Comp<GunshipHardpointAutoloadComponent>(gun).ReloadAt <= _timing.CurTime)
+                _due.Add(gun);
+        }
 
-                comp.ReloadAt = null;
-                TryAutoload(uid);
-                continue;
-            }
-
-            if (scan && IsDryDeployedWeapon(uid, out _))
-                comp.ReloadAt = time + comp.ReloadDelay;
+        foreach (var gun in _due)
+        {
+            // A failed attempt sleeps until deployment, magazine removal or fresh supplies.
+            TryAutoload(gun);
+            _pending.Remove(gun);
+            Comp<GunshipHardpointAutoloadComponent>(gun).ReloadAt = null;
         }
     }
 
@@ -84,10 +153,13 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
             return false;
         }
 
-        var racks = EntityQueryEnumerator<GunshipAmmoRackComponent, StorageComponent>();
-        while (racks.MoveNext(out var rack, out _, out var storage))
+        if (!_dropship.TryGetGridDropship(mount, out var ship))
+            return false;
+
+        foreach (var point in ship.Comp.AttachmentPoints)
         {
-            if (!_rack.TryGetInstalledPoint(rack, out var point) || Transform(point).GridUid != grid)
+            if (!TryGetUtility(point, grid, out var rack) || !HasComp<GunshipAmmoRackComponent>(rack) ||
+                !TryComp(rack, out StorageComponent? storage))
                 continue;
 
             foreach (var ammo in storage.Container.ContainedEntities)

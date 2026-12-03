@@ -74,16 +74,6 @@ public sealed partial class GunshipDirectFireWeaponComponent : Component
     public int? RoundsPerProjectile;
 }
 
-[RegisterComponent]
-public sealed partial class GunshipDirectFireAmmoComponent : Component
-{
-    [DataField]
-    public EntProtoId? Projectile;
-
-    [DataField]
-    public int ProjectilesPerShot = 1;
-}
-
 [Serializable, NetSerializable]
 public enum GunshipDirectFireVisuals
 {

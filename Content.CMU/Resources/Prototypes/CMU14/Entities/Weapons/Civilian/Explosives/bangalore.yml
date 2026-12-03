@@ -41,10 +41,6 @@
     fillPrototype: CMProjectileShrapnel
     capacity: 20
   - type: ClusterLimitHits
-  - type: CMUStaggeredFragment
-    delayBetweenFragments: 0.1
-    useTrianglePattern: true
-    triangleSpreadAngle: 20
   - type: ContainerContainer
     containers:
       cluster-payload: !type:Container
@@ -77,6 +73,12 @@
     damage:
       types:
         Blunt: 20
+  - type: AmmoFixedDistance
+  - type: NonGibbingDamage
+  - type: ProjectileSpread
+    proto: CMUDropshipBangaloreProjectile
+    count: 3
+    spread: 20
   - type: CMULaunchedBangalore
   - type: DeleteOnTrigger
   - type: TriggerOnCollide

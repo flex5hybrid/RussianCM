@@ -1,9 +1,14 @@
+using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
-using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Weapons.Ranged;
-using Content.Shared.CMU14.Dropship.DirectFire;
-using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Buckle;
+using Content.Shared.CMU14.Dropship.TacticalLand;
+using Content.Shared.CombatMode;
+using Content.Shared.Trigger.Systems;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -15,56 +20,79 @@ public sealed class GunshipBangaloreAmmoTest : GameTest
 {
     public override PoolSettings PoolSettings => PsDisconnected;
 
-    [Test]
-    public async Task BangaloreBoxFiresThreeProjectilesForFiveShots()
+    [TestCase("CMUDropshipAttachmentAmmoBangalore", "CMUDropshipBangaloreProjectile", 5, 3)]
+    [TestCase("CMUDropshipAttachmentAmmoRocketMiniMikeGunship", "CMUMiniMinnyProjectile", 12, 1)]
+    public async Task PilotFiresMunitionBox(string ammoId, string projectileId, int shots, int projectilesPerShot)
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
         {
+            var grid = map.GridCoords.EntityId;
+            SEntMan.EnsureComponent<DropshipComponent>(grid);
+            SEntMan.EnsureComponent<DropshipTacticalHoverComponent>(grid);
+            var pilot = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            var seat = SEntMan.SpawnEntity("RMCSeatArmored", map.GridCoords);
+            Assert.That(Server.System<SharedBuckleSystem>().TryBuckle(pilot, pilot, seat), Is.True);
+            SEntMan.EnsureComponent<GunshipPilotSeatComponent>(seat).Pilot = pilot;
+            var hud = SEntMan.EnsureComponent<GunshipPilotHudComponent>(pilot);
+            hud.Dropship = grid;
+            hud.FlightControlsAvailable = true;
+            Server.System<SharedCombatModeSystem>().SetInCombatMode(pilot, true);
+
+            var point = SEntMan.SpawnEntity("CMNormandyDirectFireAttachPoint", map.GridCoords);
+            var weaponPoint = SEntMan.GetComponent<DropshipWeaponPointComponent>(point);
             var containers = Server.System<SharedContainerSystem>();
-            var point = SEntMan.SpawnEntity(null, map.GridCoords);
-            var weaponPoint = SEntMan.EnsureComponent<DropshipWeaponPointComponent>(point);
-            SEntMan.EnsureComponent<GunshipDirectFirePointComponent>(point);
-
-            var weaponContainer = containers.EnsureContainer<ContainerSlot>(point, weaponPoint.WeaponContainerSlotId);
-            var ammoContainer = containers.EnsureContainer<ContainerSlot>(point, weaponPoint.AmmoContainerSlotId);
+            var weaponSlot = containers.EnsureContainer<ContainerSlot>(point, weaponPoint.WeaponContainerSlotId);
+            var ammoSlot = containers.EnsureContainer<ContainerSlot>(point, weaponPoint.AmmoContainerSlotId);
             var weapon = SEntMan.SpawnEntity("CMUDropshipAttachmentM4332FlareLauncher", map.GridCoords);
-            var ammo = SEntMan.SpawnEntity("CMUDropshipAttachmentAmmoBangalore", map.GridCoords);
-            Assert.That(containers.Insert(weapon, weaponContainer, force: true), Is.True);
-            Assert.That(containers.Insert(ammo, ammoContainer, force: true), Is.True);
+            var ammo = SEntMan.SpawnEntity(ammoId, map.GridCoords);
+            Assert.That(containers.Insert(weapon, weaponSlot), Is.True);
+            Assert.That(containers.Insert(ammo, ammoSlot), Is.True);
+            var remote = SEntMan.EnsureComponent<RemoteWeaponOperatorComponent>(pilot);
+            remote.Platform = grid;
+            remote.SelectedWeapon = weapon;
 
-            var ammoComponent = SEntMan.GetComponent<DropshipAmmoComponent>(ammo);
-            Assert.That(ammoComponent.Rounds, Is.EqualTo(15));
-            for (var shot = 1; shot <= 5; shot++)
+            var guns = Server.System<SharedGunSystem>();
+            Assert.That(guns.TryGetGun(pilot, out var gun), Is.True);
+            Assert.That(gun.Owner, Is.EqualTo(weapon));
+            var target = map.GridCoords.Offset(new Vector2(0, 10));
+            for (var remaining = shots; remaining > 0; remaining--)
             {
-                var takeAmmo = new TakeAmmoEvent(1, [], map.GridCoords, null);
-                SEntMan.EventBus.RaiseLocalEvent(weapon, takeAmmo);
-
-                Assert.Multiple(() =>
+                Assert.That(guns.GetAmmoCount(weapon), Is.EqualTo(remaining));
+                gun.Comp.NextFire = SGameTiming.CurTime;
+                var fired = guns.AttemptShoot(gun, pilot, target);
+                Assert.That(fired, Has.Count.EqualTo(projectilesPerShot));
+                foreach (var projectile in fired!)
                 {
-                    Assert.That(takeAmmo.Ammo, Has.Count.EqualTo(3), $"Shot {shot} launches three Bangalore charges.");
-                    Assert.That(ammoComponent.Rounds, Is.EqualTo(15 - shot * 3),
-                        $"Shot {shot} consumes three rounds.");
-                });
-
-                var target = map.GridCoords.Offset(new System.Numerics.Vector2(10, 0));
-                var fired = new GunShotEvent(point, takeAmmo.Ammo, map.GridCoords, target);
-                SEntMan.EventBus.RaiseLocalEvent(weapon, ref fired);
-                foreach (var (projectile, _) in takeAmmo.Ammo)
-                {
-                    Assert.That(projectile, Is.Not.Null);
-                    Assert.That(SEntMan.TryGetComponent(projectile!.Value, out ProjectileFixedDistanceComponent? stop), Is.True);
-                    Assert.That(stop!.TargetCoordinates, Is.Not.Null);
+                    Assert.That(SEntMan.GetComponent<MetaDataComponent>(projectile).EntityPrototype?.ID, Is.EqualTo(projectileId));
+                    Assert.That(SEntMan.GetComponent<ProjectileFixedDistanceComponent>(projectile).TargetCoordinates, Is.Not.Null);
                 }
+                if (projectileId == "CMUMiniMinnyProjectile")
+                    Assert.That((gun.Comp.NextFire - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(0.25).Within(0.001));
             }
+            Assert.That(guns.GetAmmoCount(weapon), Is.Zero);
+            gun.Comp.NextFire = SGameTiming.CurTime;
+            Assert.That(guns.AttemptShoot(gun, pilot, target), Is.Null);
+        });
+    }
 
-            var afterEmpty = new TakeAmmoEvent(1, [], map.GridCoords, null);
-            SEntMan.EventBus.RaiseLocalEvent(weapon, afterEmpty);
-            Assert.Multiple(() =>
+    [TestCase("AU14Bangalore")]
+    [TestCase("CMUDropshipBangaloreProjectile")]
+    public async Task DetonationEmitsAllShrapnel(string prototype)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var charge = SEntMan.SpawnEntity(prototype, map.GridCoords);
+            Server.System<TriggerSystem>().Trigger(charge);
+            var fragments = SEntMan.EntityQueryEnumerator<ProjectileLimitHitsComponent>();
+            var count = 0;
+            while (fragments.MoveNext(out _, out var fragment))
             {
-                Assert.That(ammoComponent.Rounds, Is.Zero, "Five shots exhaust all fifteen charges.");
-                Assert.That(afterEmpty.Ammo, Is.Empty, "No sixth shot is available.");
-            });
+                if (fragment.OriginEntityId == charge.Id)
+                    count++;
+            }
+            Assert.That(count, Is.EqualTo(20));
         });
     }
 }

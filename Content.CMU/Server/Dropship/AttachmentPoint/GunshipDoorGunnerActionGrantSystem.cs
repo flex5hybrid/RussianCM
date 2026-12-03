@@ -21,6 +21,9 @@ public sealed class GunshipDoorGunnerActionGrantSystem : EntitySystem
 
     private void OnGunnerStrapped(Entity<GunshipDoorGunnerActionComponent> gun, ref StrappedEvent args)
     {
+        if (!HasComp<ActiveGunshipDoorGunnerComponent>(gun))
+            return;
+
         // Grant hang-out action to the buckled entity (the gunner)
         _actions.AddAction(args.Buckle.Owner, ref gun.Comp.HangOutActionEntity, gun.Comp.HangOutAction, gun.Owner);
         
@@ -36,8 +39,5 @@ public sealed class GunshipDoorGunnerActionGrantSystem : EntitySystem
 
         if (gun.Comp.HangBackActionEntity is { } hangBack)
             _actions.RemoveAction(args.Buckle.Owner, hangBack);
-
-        gun.Comp.HangOutActionEntity = null;
-        gun.Comp.HangBackActionEntity = null;
     }
 }

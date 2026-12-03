@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CMU14.Dropship.AttachmentPoint;
+using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Dropship.Utility.Systems;
@@ -138,8 +139,9 @@ public sealed class CMUGunshipHardpointTest : GameTest
             delay = SEntMan.GetComponent<GunshipHardpointAutoloadComponent>(weapon).ReloadDelay;
         });
 
-        // The dry-weapon scan runs every second, so allow one scan on top of the reload delay.
-        await RunSeconds((float) delay.TotalSeconds + 2f);
+        await RunSeconds((float) delay.TotalSeconds / 2);
+        await Server.WaitAssertion(() => Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.Zero));
+        await RunSeconds((float) delay.TotalSeconds / 2 + 0.2f);
 
         await Server.WaitAssertion(() =>
         {
@@ -275,6 +277,7 @@ public sealed class CMUGunshipHardpointTest : GameTest
 
     private void Install(EntityUid attachment, EntProtoId pointId, EntityCoordinates coords)
     {
+        SEntMan.EnsureComponent<DropshipComponent>(coords.EntityId);
         var point = SEntMan.SpawnAttachedTo(pointId, coords);
         var slotId = SEntMan.GetComponent<DropshipUtilityPointComponent>(point).UtilitySlotId;
         var containers = Server.System<SharedContainerSystem>();

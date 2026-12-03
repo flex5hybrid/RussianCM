@@ -40,7 +40,6 @@
     barricadeExclusionAreaSize: 0
     occupiedDrawDepth: Overdoors
     emptyDrawDepth: Overdoors
-  - type: GunshipDoorGunnerAction
 
 - type: entity
   parent: RMCMachineGunM2C

@@ -71,22 +71,13 @@ public sealed partial class GunshipDoorGunnerHeldOpenComponent : Component
     public HashSet<EntityUid> Holders = new();
 }
 
-/// <summary>
-/// Marks a door gunner who is currently hanging out of the side of the gunship.
-/// When active, the gunner is positioned forward and the gun is rotated outward.
-/// </summary>
-[RegisterComponent]
+/// <summary>The deployed mount's pose before its gunner leaned outside.</summary>
+[RegisterComponent, NetworkedComponent]
 public sealed partial class GunshipDoorGunnerHangingOutComponent : Component
 {
-    /// <summary>
-    /// Whether the gunner is currently hanging out (true) or inside (false).
-    /// </summary>
     [DataField]
-    public bool HangingOut;
+    public Robust.Shared.Map.EntityCoordinates ReturnCoordinates;
 
-    /// <summary>
-    /// Stored rotation when hanging out for restoration when going back inside.
-    /// </summary>
     [DataField]
-    public Angle? StoredRotation;
+    public Angle ReturnRotation;
 }
