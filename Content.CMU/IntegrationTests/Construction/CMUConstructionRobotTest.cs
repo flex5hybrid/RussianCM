@@ -633,10 +633,12 @@ public sealed class CMUConstructionRobotTest : InteractionTest
 
         await RunSeconds(12);
         await Server.WaitAssertion(() =>
+        {
             if (instant)
                 Assert.That(Comp<CMUConstructionRobotComponent>(robot).RepairDoAfter, Is.Null);
             Assert.That(Server.System<DamageableSystem>().GetTotalDamage(ToServer(synthetic)).Float(),
-                Is.LessThan(50)));
+                Is.LessThan(50));
+        });
     }
 
     [Test]
