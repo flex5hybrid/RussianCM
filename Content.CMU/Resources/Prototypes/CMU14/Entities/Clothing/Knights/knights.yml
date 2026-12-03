@@ -20,6 +20,10 @@
     maxItemSize: Normal
     grid:
     - 0,0,11,1 # 6 slots
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: [ ]
   - type: FixedItemSizeStorage
 
 - type: entity
