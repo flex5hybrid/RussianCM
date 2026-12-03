@@ -4,6 +4,6 @@
   source: "https://github.com/AndroBetel/PvE-CMSS13/tree/5744cf0915607c28505847a15da110a1362869bd/sound/weapons"
 
 - files: ["gun_lw317.ogg"]
-  license: "AGPL-3.0-only"
-  copyright: "LW-317 edit from CM-SS13-PVE PR 1056 of the TerraGov Marine Corps T-21 firing sound. T-21 added by Pariah919 in TGMC PR 7692, volume adjusted by ILOVEUNGA in PR 8661. Original at https://github.com/tgstation/TerraGov-Marine-Corps/blob/def3d457b8051e822f9ce231b0ba45a9ca84b926/sound/weapons/guns/fire/t21.ogg"
+  license: "Custom"
+  copyright: "AGPL-3.0-only. LW-317 edit from CM-SS13-PVE PR 1056 of the TerraGov Marine Corps T-21 firing sound. T-21 added by Pariah919 in TGMC PR 7692, volume adjusted by ILOVEUNGA in PR 8661. Original at https://github.com/tgstation/TerraGov-Marine-Corps/blob/def3d457b8051e822f9ce231b0ba45a9ca84b926/sound/weapons/guns/fire/t21.ogg"
   source: "https://github.com/cmss13-devs/cmss13-pve/blob/c327eb8bafd46faaaf3696f3f3f23af7b8ef33fe/sound/weapons/gun_lw317.ogg"
