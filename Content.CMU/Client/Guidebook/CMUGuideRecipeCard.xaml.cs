@@ -179,8 +179,7 @@ public sealed partial class CMUGuideRecipeCard : BoxContainer, ISearchableContro
         int depth,
         HashSet<string> visiting)
     {
-        var displayed = ingredient with { Amount = required };
-        var material = Material(displayed);
+        var material = Material(ingredient with { Amount = ingredient.Amount == null ? null : required });
         material.Margin = new Thickness(depth * 12, 0, 0, 0);
         parent.AddChild(material);
 
@@ -199,8 +198,7 @@ public sealed partial class CMUGuideRecipeCard : BoxContainer, ISearchableContro
         }
 
         var sources = ids.Select(_catalog.TryGet)
-            .Where(entry => entry != null)
-            .Cast<CMUGuideRecipe>()
+            .OfType<CMUGuideRecipe>()
             .Where(entry => !visiting.Contains(entry.Id))
             .OrderBy(entry => entry.CanPlan ? 0 : 1)
             .ThenBy(entry => entry.StationGroup == null ? 1 : 0)
@@ -220,21 +218,34 @@ public sealed partial class CMUGuideRecipeCard : BoxContainer, ISearchableContro
         var outputAmount = Math.Max(output?.Amount ?? 1, 0.0001);
         var batches = source.CanPlan ? Math.Ceiling(required / outputAmount) : 1;
         var alternateCount = sources.Count - 1;
-        AddPathNote(parent, Loc.GetString("cmu-industry-recipes-path-step",
-            ("method", source.Method),
-            ("batches", batches),
-            ("alternates", alternateCount)), depth + 1);
-
-        if (!source.CanPlan)
-            return;
-
-        visiting.Add(source.Id);
-        foreach (var input in source.Inputs)
+        var step = Loc.GetString("cmu-industry-recipes-path-step",
+            ("method", source.Method), ("batches", batches), ("alternates", alternateCount));
+        if (!source.CanPlan || source.Inputs.Count == 0)
         {
-            var amount = input.Amount ?? 1;
-            AddPathIngredient(parent, input, input.Kept ? amount : amount * batches, depth + 1, visiting);
+            AddPathNote(parent, step, depth + 1);
+            if (!string.IsNullOrWhiteSpace(source.Instructions))
+                AddPathNote(parent, source.Instructions, depth + 1);
+            return;
         }
-        visiting.Remove(source.Id);
+
+        // Materialize one level per expansion. Branching recipes can share the same
+        // upstream parts many times, even without any cycles.
+        var toggle = new Button { Text = step, ToggleMode = true, Margin = new Thickness((depth + 1) * 12, 0, 0, 0) };
+        var children = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true, Visible = false };
+        parent.AddChild(toggle);
+        parent.AddChild(children);
+        toggle.OnToggled += args =>
+        {
+            children.Visible = args.Pressed;
+            if (!children.Visible || children.ChildCount != 0)
+                return;
+            var ancestors = new HashSet<string>(visiting) { source.Id };
+            foreach (var input in source.Inputs)
+            {
+                var amount = input.Amount ?? 1;
+                AddPathIngredient(children, input, input.Kept ? amount : amount * batches, depth + 1, ancestors);
+            }
+        };
     }
 
     private static void AddPathNote(BoxContainer parent, string value, int depth)

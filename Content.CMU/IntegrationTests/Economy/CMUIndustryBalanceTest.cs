@@ -414,6 +414,12 @@ public sealed class CMUIndustryBalanceTest : GameTest
             Assert.That(exports.CanExport(oil), Is.False);
             Assert.That(requisitions.TryAppraiseAsrsCargo(ore, out _), Is.False);
             Assert.That(requisitions.TryAppraiseAsrsCargo(oil, out _), Is.False);
+            var barrel = SSpawnAtPosition("RUMCOilBarrel", map.GridCoords);
+            var fluid = Server.System<Content.Server.CMU14.Fluids.FluidSystem>();
+            var transferred = fluid.Remove(oil, "CMUASRSCrudeOil", 100);
+            Assert.That(transferred, Is.EqualTo(100));
+            fluid.Add(barrel, "CMUASRSCrudeOil", transferred);
+            Assert.That(requisitions.TryAppraiseAsrsCargo(barrel, out _), Is.False);
             var crate = SSpawnAtPosition("CMUASRSRandomOreShipment", map.GridCoords);
             Assert.That(SComp<RequisitionsCrateComponent>(crate).Reward, Is.Zero);
         });
