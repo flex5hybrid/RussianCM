@@ -7,36 +7,39 @@ using Robust.Shared.Map;
 namespace Content.Shared.CMU14.ZLevelBuilding;
 
 /// <summary>
-/// Asks whether a new downward excavation may start on <see cref="Map"/>. The server answers it from the dig-down
+/// Asks whether a stair may connect to its destination on <see cref="Map"/>. The server answers it from the dig-down
 /// policy (CVar and game preset). Nothing answers it on the client, so construction ghosts stay permissive and
 /// the server decides when the build starts and again when it completes.
 /// </summary>
 [ByRefEvent]
-public struct ZDigDownQueryEvent
+public struct ZStairPlacementQueryEvent
 {
     public readonly EntityUid Map;
 
     /// <summary>The map position of the stair.</summary>
     public readonly Vector2 WorldPos;
 
+    public readonly bool Up;
     public bool Allowed = true;
 
-    public ZDigDownQueryEvent(EntityUid map, Vector2 worldPos)
+    public ZStairPlacementQueryEvent(EntityUid map, Vector2 worldPos, bool up)
     {
         Map = map;
         WorldPos = worldPos;
+        Up = up;
     }
 }
 
 /// <summary>
-/// A construction condition for the recipes that dig a level down (the cavern down-stair). It refuses where the
-/// dig-down policy forbids a new excavation and the map has no stone level below yet, so no materials are spent
-/// on a stair that would lead nowhere.
+/// Checks the destination before materials are spent and again at completion.
 /// </summary>
 [UsedImplicitly]
 [DataDefinition]
-public sealed partial class ZDigDownAllowed : IConstructionCondition
+public partial class ZStairPlacementAllowed : IConstructionCondition
 {
+    [DataField]
+    public bool Up;
+
     public bool RecheckOnCompletion => true;
 
     public bool Condition(EntityUid user, EntityCoordinates location, Direction direction)
@@ -48,7 +51,7 @@ public sealed partial class ZDigDownAllowed : IConstructionCondition
             return true; // can't resolve the map - don't block.
 
         var worldPos = entMan.System<SharedTransformSystem>().ToMapCoordinates(location).Position;
-        var ev = new ZDigDownQueryEvent(mapUid, worldPos);
+        var ev = new ZStairPlacementQueryEvent(mapUid, worldPos, Up);
         entMan.EventBus.RaiseEvent(EventSource.Local, ref ev);
         return ev.Allowed;
     }
@@ -57,7 +60,11 @@ public sealed partial class ZDigDownAllowed : IConstructionCondition
     {
         return new ConstructionGuideEntry
         {
-            Localization = "cmu-construction-step-condition-zdig-down-allowed",
+            Localization = Up ? "cmu-construction-step-condition-zstair-up-allowed" : "cmu-construction-step-condition-zdig-down-allowed",
         };
     }
 }
+
+/// <summary>Down-stair condition used by existing recipes.</summary>
+[UsedImplicitly, DataDefinition]
+public sealed partial class ZDigDownAllowed : ZStairPlacementAllowed;

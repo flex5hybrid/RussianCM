@@ -61,9 +61,6 @@ public sealed class ZPlacementOptions
 
 public sealed partial class ZLevelBuildingSystem
 {
-    /// <summary>The invisible per-tile support marker, as <see cref="TileApplierSystem"/> spawns it.</summary>
-    private const string PlacementFloorSupportProto = "AU14TileFloorSupport";
-
     /// <summary>The farthest level a single placement may step to (and so create levels through).</summary>
     public const int MaxPlacementLevelOffset = 16;
 
@@ -263,15 +260,9 @@ public sealed partial class ZLevelBuildingSystem
         if (opts.Mode != ZSupportMode.Collapsible)
             return true;
 
-        // As TileApplierSystem: only a new floor on an upper level carries a support marker.
-        if (TryComp<CMUZLevelMapComponent>(map, out var zMap) && zMap.Depth > 0)
-        {
-            foreach (var (tile, _) in laid)
-            {
-                if (!PlacementTileHasFloorSupport(grid, gridComp, tile))
-                    Spawn(PlacementFloorSupportProto, _map.GridTileToLocal(grid, gridComp, tile));
-            }
-        }
+        var floors = EntityManager.System<TileApplierSystem>();
+        foreach (var (tile, _) in laid)
+            floors.MarkLaidFloor(gridEnt, tile, map);
 
         // A prototype that is already a support (a beam) keeps its own span and kind; a wall projects as a
         // player-built wall does; anything else holds only itself.
@@ -302,16 +293,5 @@ public sealed partial class ZLevelBuildingSystem
     {
         if (previous.Count > 0)
             _map.SetTiles(grid, gridComp, previous);
-    }
-
-    private bool PlacementTileHasFloorSupport(EntityUid grid, MapGridComponent gridComp, Vector2i tile)
-    {
-        foreach (var anchored in _map.GetAnchoredEntities(grid, gridComp, tile))
-        {
-            if (!TerminatingOrDeleted(anchored) && HasComp<TileFloorSupportComponent>(anchored))
-                return true;
-        }
-
-        return false;
     }
 }

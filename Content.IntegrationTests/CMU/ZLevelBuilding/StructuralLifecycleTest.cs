@@ -499,8 +499,12 @@ public sealed class StructuralLifecycleTest
             authoredAnchored = new HashSet<EntityUid>(maps.GetAnchoredEntities(map.Grid.Owner, map.Grid.Comp, authored));
             Assert.That(authoredAnchored, Does.Contain(wall));
 
-            maps.SetTile(map.Grid, playerBuilt, map.Tile.Tile);
-            entities.SpawnEntity("AU14TileFloorSupport", maps.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, playerBuilt));
+            // CMU14: exercise the real surface construction path; the upper-floor support marker is absent at Z0.
+            // CMU14: maps.SetTile(map.Grid, playerBuilt, map.Tile.Tile);
+            // CMU14: entities.SpawnEntity("AU14TileFloorSupport", maps.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, playerBuilt));
+            var openAir = server.ResolveDependency<ITileDefinitionManager>()["CMUFloorOpenAirSealed"];
+            maps.SetTile(map.Grid, playerBuilt, new Tile(openAir.TileId));
+            entities.SpawnEntity("AU14TileApplierPlating", maps.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, playerBuilt));
 
             Assert.That(entities.System<ZLevelSupportSystem>().IsAuthoredCell(map.MapUid, map.Grid, authored), Is.True);
             Assert.That(entities.System<ZLevelSupportSystem>().IsAuthoredCell(map.MapUid, map.Grid, playerBuilt), Is.False);
@@ -658,7 +662,9 @@ public sealed class StructuralLifecycleTest
             maps.SetTile(map.Grid, Vector2i.Zero, map.Tile.Tile);
             authoredTile = maps.GetTileRef(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero).Tile;
             var coords = maps.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, Vector2i.Zero);
-            mapped = entities.SpawnEntity("CMUTestMappedFixture", coords);
+            // CMU14: a load-bearing mapped wall exercises block selection as well as surface preservation.
+            // CMU14: mapped = entities.SpawnEntity("CMUTestMappedFixture", coords);
+            mapped = entities.SpawnEntity("CMUTestCaveWall", coords);
             barricade = entities.SpawnEntity("CMUTestPlayerBarricade", coords);
             entities.EnsureComponent<PlayerBuiltComponent>(barricade);
             Assert.That(support.IsAuthoredFloor(map.MapUid, map.Grid, Vector2i.Zero), Is.True);

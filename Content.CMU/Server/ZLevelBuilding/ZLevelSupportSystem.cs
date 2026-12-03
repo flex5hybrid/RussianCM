@@ -552,12 +552,15 @@ public sealed partial class ZLevelSupportSystem : EntitySystem
 
         foreach (var anchored in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile))
         {
-            if (HasComp<PlayerBuiltComponent>(anchored) || HasComp<ZEnrolledSupportComponent>(anchored))
+            if (IsConstructedStructure(anchored))
                 return false;
         }
 
         return true;
     }
+
+    public bool IsConstructedStructure(EntityUid uid)
+        => HasComp<PlayerBuiltComponent>(uid) || HasComp<ZEnrolledSupportComponent>(uid);
 
     /// <summary>
     /// True when the FLOOR of <paramref name="tile"/> is mapper-authored: the map is an authored level, the tile was not
@@ -575,7 +578,13 @@ public sealed partial class ZLevelSupportSystem : EntitySystem
             stone.GeneratedTiles.Contains(tile))
             return false;
 
-        return !HasPlayerFloorMarker(grid, tile);
+        foreach (var marker in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile))
+        {
+            if (!TerminatingOrDeleted(marker) && (HasComp<TileFloorSupportComponent>(marker) || HasComp<ZLaidFloorComponent>(marker)))
+                return false;
+        }
+
+        return true;
     }
 
     private bool IsLocalizedLevel(EntityUid? map)
@@ -602,6 +611,13 @@ public sealed partial class ZLevelSupportSystem : EntitySystem
     /// <param name="vertical">True for a column; a column is held exactly like any other support.</param>
     public bool WouldBeSupported(EntityUid map, Entity<MapGridComponent> grid, Vector2i tile, int span, bool vertical)
     {
+        Dictionary<Vector2i, int>? budgets = null;
+        return WouldBeSupported(map, grid, tile, ref budgets);
+    }
+
+    // One footprint shares this snapshot. No state is retained across construction or support changes.
+    internal bool WouldBeSupported(EntityUid map, Entity<MapGridComponent> grid, Vector2i tile, ref Dictionary<Vector2i, int>? budgets)
+    {
         if (IsGroundOrBelow(map))
             return true;
 
@@ -616,7 +632,76 @@ public sealed partial class ZLevelSupportSystem : EntitySystem
             TryGetSupportSpanBelow(below, _transform.ToMapCoordinates(_map.GridTileToLocal(grid.Owner, grid.Comp, tile)).Position, out _))
             return true;
 
-        // Reached on its own level: run the solver's flood over the current supports without changing their state.
+        budgets ??= PredictSupportBudgets(grid);
+        if (budgets.ContainsKey(tile))
+            return true;
+
+        // A new floor can receive one remaining step from any reachable adjacent support.
+        foreach (var dir in Cardinals)
+        {
+            if (budgets.GetValueOrDefault(tile + dir) > 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void FloodSupport(Entity<MapGridComponent> grid,
+        Dictionary<Vector2i, List<Entity<StructuralSupportComponent>>> byTile,
+        Dictionary<Vector2i, int> best, Queue<(Vector2i Tile, int Budget)> queue)
+    {
+        foreach (var (tile, supports) in byTile)
+        {
+            foreach (var ent in supports)
+            {
+                if (!TryGetSeedBudget(ent, grid, tile, out var budget))
+                    continue;
+
+                if (!best.TryGetValue(tile, out var existing) || existing < budget)
+                {
+                    best[tile] = budget;
+                    queue.Enqueue((tile, budget));
+                }
+            }
+        }
+
+        // Flood.
+        while (queue.TryDequeue(out var node))
+        {
+            // A stale entry (a better budget was queued later) - skip.
+            if (!best.TryGetValue(node.Tile, out var cur) || cur != node.Budget)
+                continue;
+
+            foreach (var dir in Cardinals)
+            {
+                var next = node.Tile + dir;
+                if (!byTile.TryGetValue(next, out var nextSupports))
+                    continue;
+
+                // Every colocated support participates, but crossing the tile always consumes one unit.
+                // Girders project their span to the level above in TryGetSupportSpanBelow; they deliberately
+                // do not relay support horizontally on this level.
+                var nextBudget = node.Budget - 1;
+                foreach (var nextSupport in nextSupports)
+                {
+                    if (nextSupport.Comp.IsAnchor && !nextSupport.Comp.IsVerticalSupport)
+                        nextBudget = Math.Max(nextBudget, nextSupport.Comp.CantileverSpan);
+                }
+
+                if (nextBudget < 0)
+                    continue;
+
+                if (best.TryGetValue(next, out var seen) && seen >= nextBudget)
+                    continue;
+
+                best[next] = nextBudget;
+                queue.Enqueue((next, nextBudget));
+            }
+        }
+    }
+
+    private Dictionary<Vector2i, int> PredictSupportBudgets(Entity<MapGridComponent> grid)
+    {
         var byTile = new Dictionary<Vector2i, List<Entity<StructuralSupportComponent>>>();
         if (_supportsByGrid.TryGetValue(grid.Owner, out var indexedSupports))
         {
@@ -634,60 +719,9 @@ public sealed partial class ZLevelSupportSystem : EntitySystem
             }
         }
 
-        var queue = new Queue<(Vector2i Tile, int Budget)>();
-        var best = new Dictionary<Vector2i, int>();
-        foreach (var (supportTile, supports) in byTile)
-        {
-            foreach (var ent in supports)
-            {
-                if (!TryGetSeedBudget(ent, grid, supportTile, out var budget))
-                    continue;
-
-                if (!best.TryGetValue(supportTile, out var existing) || existing < budget)
-                {
-                    best[supportTile] = budget;
-                    queue.Enqueue((supportTile, budget));
-                }
-            }
-        }
-
-        while (queue.TryDequeue(out var node))
-        {
-            if (!best.TryGetValue(node.Tile, out var cur) || cur != node.Budget)
-                continue;
-
-            foreach (var dir in Cardinals)
-            {
-                var next = node.Tile + dir;
-                var isTarget = next == tile;
-                if (!byTile.TryGetValue(next, out var nextSupports) && !isTarget)
-                    continue;
-
-                var nextBudget = node.Budget - 1;
-                if (nextSupports != null)
-                {
-                    foreach (var nextSupport in nextSupports)
-                    {
-                        if (nextSupport.Comp.IsAnchor && !nextSupport.Comp.IsVerticalSupport)
-                            nextBudget = Math.Max(nextBudget, nextSupport.Comp.CantileverSpan);
-                    }
-                }
-
-                if (nextBudget < 0)
-                    continue;
-
-                if (isTarget)
-                    return true;
-
-                if (best.TryGetValue(next, out var seen) && seen >= nextBudget)
-                    continue;
-
-                best[next] = nextBudget;
-                queue.Enqueue((next, nextBudget));
-            }
-        }
-
-        return best.ContainsKey(tile);
+        var budgets = new Dictionary<Vector2i, int>();
+        FloodSupport(grid, byTile, budgets, new Queue<(Vector2i, int)>());
+        return budgets;
     }
 
     /// <summary>
@@ -929,67 +963,7 @@ public sealed partial class ZLevelSupportSystem : EntitySystem
             return;
         }
 
-        // Seed the flood from anchors.
-        // CMU14: pooled; the collections that were allocated here (kept):
-        // CMU14: var queue = new Queue<(Vector2i Tile, int Budget)>();
-        // CMU14: var best = new Dictionary<Vector2i, int>();
-        var queue = buffers.Queue;
-        var best = buffers.Best;
-
-        foreach (var (tile, supports) in byTile)
-        {
-            foreach (var ent in supports)
-            {
-                if (!TryGetSeedBudget(ent, grid, tile, out var budget))
-                    continue;
-
-                if (!best.TryGetValue(tile, out var existing) || existing < budget)
-                {
-                    best[tile] = budget;
-                    queue.Enqueue((tile, budget));
-                }
-            }
-        }
-
-        // Flood.
-        while (queue.TryDequeue(out var node))
-        {
-            // A stale entry (a better budget was queued later) - skip.
-            if (!best.TryGetValue(node.Tile, out var cur) || cur != node.Budget)
-                continue;
-
-            if (byTile.TryGetValue(node.Tile, out var here))
-            {
-                foreach (var ent in here)
-                    ent.Comp.Supported = true;
-            }
-
-            foreach (var dir in Cardinals)
-            {
-                var next = node.Tile + dir;
-                if (!byTile.TryGetValue(next, out var nextSupports))
-                    continue;
-
-                // Every colocated support participates, but crossing the tile always consumes one unit.
-                // Girders project their span to the level above in TryGetSupportSpanBelow; they deliberately
-                // do not relay support horizontally on this level.
-                var nextBudget = node.Budget - 1;
-                foreach (var nextSupport in nextSupports)
-                {
-                    if (nextSupport.Comp.IsAnchor && !nextSupport.Comp.IsVerticalSupport)
-                        nextBudget = Math.Max(nextBudget, nextSupport.Comp.CantileverSpan);
-                }
-
-                if (nextBudget < 0)
-                    continue;
-
-                if (best.TryGetValue(next, out var seen) && seen >= nextBudget)
-                    continue;
-
-                best[next] = nextBudget;
-                queue.Enqueue((next, nextBudget));
-            }
-        }
+        FloodSupport(grid, byTile, buffers.Best, buffers.Queue);
 
         // Report and schedule/cancel collapses. Only UPPER z-levels (depth > 0) are ever collapsed by the support
         // graph - the ground and everything below it rest on real ground and are handled by cave-ins instead, so
@@ -1005,8 +979,10 @@ public sealed partial class ZLevelSupportSystem : EntitySystem
 
         foreach (var (tile, supports) in byTile)
         {
+            var supported = buffers.Best.ContainsKey(tile);
             foreach (var ent in supports)
             {
+                ent.Comp.Supported = supported;
                 // CMU14: a support that projects upward and flipped changes what the level above rests on.
                 if (!projectionChanged && previous[ent.Owner] != ent.Comp.Supported && ProjectsUpward(ent))
                     projectionChanged = true;

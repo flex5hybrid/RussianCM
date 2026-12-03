@@ -560,7 +560,7 @@ public sealed partial class ZCaveInSystem : EntitySystem
     /// <summary>The resource that comes down at this tile: that of the rock standing over it on the level above, or the stone of the default when nothing stands there.</summary>
     private EntProtoId CollapseResourceAt(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, ZBuildableMapComponent settings)
     {
-        if (FindBlockAbove(stoneMap, grid, tile) is { } block && MetaData(block).EntityPrototype is { } proto)
+        if (FindBlockAbove(stoneMap, grid, tile, out _) is { } block && MetaData(block).EntityPrototype is { } proto)
             return CollapseResourceOf(proto, settings);
 
         return settings.DefaultCollapseResource;
@@ -734,20 +734,8 @@ public sealed partial class ZCaveInSystem : EntitySystem
     // CMU14: private EntProtoId? TakeBlockAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile)
     private EntProtoId? TakeBlockAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, out bool authoredSpared)
     {
-        authoredSpared = false;
-        if (FindBlockAbove(stoneMap, grid, tile) is not { } block || MetaData(block).EntityPrototype?.ID is not { } id)
+        if (FindBlockAbove(stoneMap, grid, tile, out authoredSpared) is not { } block || MetaData(block).EntityPrototype?.ID is not { } id)
             return null;
-
-        // CMU14: an authored cell above is left alone; the tile below is still buried (GraphAudit FLOW-01).
-        var blockXform = Transform(block);
-        if (blockXform.MapUid is { } blockMap &&
-            blockXform.GridUid is { } blockGridUid &&
-            _gridQuery.TryComp(blockGridUid, out var blockGrid) &&
-            _support.IsAuthoredCell(blockMap, (blockGridUid, blockGrid), _map.TileIndicesFor(blockGridUid, blockGrid, blockXform.Coordinates)))
-        {
-            authoredSpared = true;
-            return null; // the spared cell is counted once, by RemoveSurfaceTileAbove
-        }
 
         GetCollapseStats(stoneMap.Owner).BlocksAboveTaken++; // CMU14
 
@@ -766,8 +754,9 @@ public sealed partial class ZCaveInSystem : EntitySystem
 
     // RUMC method
     /// <summary>The block that stands over this stone tile on the level above (a rock, a wall: whatever holds a roof up), or null when there is none, or it is a ship, a staircase or a wall of the border of the map.</summary>
-    private EntityUid? FindBlockAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile)
+    private EntityUid? FindBlockAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, out bool authoredSpared)
     {
+        authoredSpared = false;
         if (!TryComp<CMUZLevelMapComponent>(stoneMap.Owner, out var zMap) || zMap.MapAbove is not { } aboveMap)
             return null;
 
@@ -780,28 +769,21 @@ public sealed partial class ZCaveInSystem : EntitySystem
             return null;
 
         var aboveTile = _map.TileIndicesFor(aboveGridUid, aboveGrid, aboveCoords);
-        // CMU14: a pooled snapshot (GraphAudit ECS-04); the loop head that was here (kept):
-        // CMU14: foreach (var anchored in _map.GetAnchoredEntities(aboveGridUid, aboveGrid, aboveTile).ToList())
-        var snapshot = _entityListPool.Rent();
+        var authoredFloor = _support.IsAuthoredFloor(aboveMap, (aboveGridUid, aboveGrid), aboveTile);
         foreach (var anchored in _map.GetAnchoredEntities(aboveGridUid, aboveGrid, aboveTile))
-            snapshot.Add(anchored);
-
-        EntityUid? found = null;
-        foreach (var anchored in snapshot)
         {
-            if (!IsLoadBearing(anchored) || IsIndestructibleWall(anchored) || HasComp<CMUZLevelHighGroundComponent>(anchored))
+            if (!IsLoadBearing(anchored) || IsIndestructibleWall(anchored) ||
+                HasComp<CMUZLevelHighGroundComponent>(anchored) || MetaData(anchored).EntityPrototype == null)
                 continue;
 
-            if (MetaData(anchored).EntityPrototype is null)
+            if (authoredFloor && !_support.IsConstructedStructure(anchored))
+            {
+                authoredSpared = true;
                 continue;
+            }
 
-            found = anchored;
-            break;
+            return anchored;
         }
-
-        _entityListPool.Return(snapshot);
-        if (found != null)
-            return found;
 
         return null;
     }
@@ -1366,9 +1348,7 @@ public sealed partial class ZCaveInSystem : EntitySystem
     /// CMU14: settings resolve through the same source-map walk generation uses, so a cave two or more levels below
     /// the last level with settings reads them too; the fallback is ZLevelBuildingSystem's one cached default
     /// (GraphAudit STATE-02). The walk stops at the first level that has a <see cref="ZBuildableMapComponent"/>,
-    /// starting with the stone level itself. So when an admin denies Z-building, the default settings component
-    /// that <c>ZLevelToggleSystem</c> adds to a level without one wins the walk on that level, and its default span
-    /// shadows the source map's until building is allowed again (generation reads the same walk).
+    /// starting with the stone level itself.
     /// </summary>
     // CMU14: the version that was here (kept):
     // CMU14: private ZBuildableMapComponent GetSettings(EntityUid stoneMap)

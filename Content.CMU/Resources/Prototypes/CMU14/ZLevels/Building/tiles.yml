@@ -23,6 +23,16 @@
   - type: StructuralSupport
     cantileverSpan: 1
 
+- type: entity
+  id: CMUZLaidFloor
+  name: laid floor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: ZLaidFloor
+  - type: ZDestroyedOnCollapse
+
 # --- Applier entities (built target; each lays one tile then despawns) ---
 - type: entity
   id: AU14TileApplierPlating

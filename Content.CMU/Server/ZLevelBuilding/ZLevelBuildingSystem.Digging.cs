@@ -32,21 +32,15 @@ public sealed partial class ZLevelBuildingSystem
         return !HasComp<ZGeneratedStoneComponent>(below) && !HasWalkableFloorAt(below, worldPos);
     }
 
-    /// <summary>
-    /// Answers <see cref="ZDigDownAllowed"/>: a down-stair is allowed while digging down is, or where it is no new
-    /// excavation (see <see cref="IsNewDownExcavation"/>).
-    /// </summary>
-    private void OnDigDownQuery(ref ZDigDownQueryEvent args)
+    private void OnStairPlacementQuery(ref ZStairPlacementQueryEvent args)
     {
-        if (!IsNewDownExcavation(args.Map, args.WorldPos))
-            return;
+        var level = CompOrNull<CMUZLevelMapComponent>(args.Map);
+        var destination = args.Up ? level?.MapAbove : level?.MapBelow;
+        if (destination == null && !IsDepthWithinBuildCap((level?.Depth ?? 0) + (args.Up ? 1 : -1)))
+            args.Allowed = false;
 
-        // CMU14: the depth cap holds even where digging down is allowed.
-        var below = (TryComp<CMUZLevelMapComponent>(args.Map, out var level) ? level.Depth : 0) - 1;
-        if (CanDigDown && IsDepthWithinBuildCap(below))
-            return;
-
-        args.Allowed = false;
+        if (!args.Up && !CanDigDown && IsNewDownExcavation(args.Map, args.WorldPos))
+            args.Allowed = false;
     }
 
     /// <summary>

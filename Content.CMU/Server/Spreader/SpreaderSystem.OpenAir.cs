@@ -42,7 +42,7 @@ public sealed partial class SpreaderSystem
         return null;
     }
 
-    private ValueList<EntityCoordinates> GetAirNeighbors(TransformComponent xform)
+    private ValueList<EntityCoordinates> GetAirNeighbors(TransformComponent xform, EdgeSpreaderPrototype prototype)
     {
         ValueList<EntityCoordinates> result = [];
         if (xform.MapUid is not { } map) return result;
@@ -53,6 +53,16 @@ public sealed partial class SpreaderSystem
         {
             var direction = (AtmosDirection) (1 << i);
             var neighbor = center + (Vector2) Vector2i.Zero.Offset(direction);
+            if (prototype.CMUBlockZOpenings)
+            {
+                if (!_map.TryFindGridAt(map, neighbor, out var gridUid, out var grid))
+                    continue;
+
+                var tile = _map.WorldToTile(gridUid, grid, neighbor);
+                if (IsZOpening(gridUid, grid, tile, _map.GetTileRef(gridUid, grid, tile)))
+                    continue;
+            }
+
             if ((blocked & direction) != 0 ||
                 (GetAirBlockedDirections(map, neighbor) & i.ToOppositeDir()) != 0)
                 continue;

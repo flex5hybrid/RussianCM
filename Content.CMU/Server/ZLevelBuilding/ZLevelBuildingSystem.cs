@@ -100,7 +100,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
             _generationRemovals.Clear(); // CMU14: round-scoped uids (GraphAudit ECS-02)
         });
         _borderSync.ListsChanged += ClearReflectedBorderChunks;
-        SubscribeLocalEvent<ZDigDownQueryEvent>(OnDigDownQuery);
+        SubscribeLocalEvent<ZStairPlacementQueryEvent>(OnStairPlacementQuery);
     }
 
     public override void Shutdown()
@@ -116,7 +116,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
             return false;
 
         // RUMC: the inside of a vehicle is a separate map; nothing may be dug or built under it.
-        if (HasComp<VehicleInteriorLinkComponent>(mapUid))
+        if (HasComp<VehicleInteriorLinkComponent>(mapUid) || HasComp<ZBuildingDeniedComponent>(mapUid))
             return false;
 
         // Default-on: only a component that explicitly says enabled:false opts the map out.

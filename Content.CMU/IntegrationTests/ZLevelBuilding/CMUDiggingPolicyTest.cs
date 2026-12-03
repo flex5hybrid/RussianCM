@@ -187,6 +187,9 @@ public sealed class CMUDiggingPolicyTest : GameTest
             EntityUid top = default;
             try
             {
+                var settings = SEntMan.EnsureComponent<ZBuildableMapComponent>(upper);
+                settings.Enabled = false; // A mapper opt-out must survive the admin override.
+                settings.MaxRoofSpan = 7;
                 toggle.SetNetworkEnabled(map.MapUid, false);
                 Assert.Multiple(() =>
                 {
@@ -205,6 +208,8 @@ public sealed class CMUDiggingPolicyTest : GameTest
                     Assert.That(allowed.Condition(EntityUid.Invalid, new EntityCoordinates(top, Vector2.Zero), Direction.South), Is.False,
                         "A level attached to a denied network later must be denied too.");
                     Assert.That(building.IsEnabledOn(top), Is.False);
+                    Assert.That(SEntMan.HasComponent<ZBuildableMapComponent>(top), Is.False);
+                    Assert.That(building.GetLevelSettings(map.MapUid), Is.SameAs(settings));
                 });
 
                 // A level that leaves the denied network is no longer covered by it, and an allow would never reach it.
@@ -220,10 +225,9 @@ public sealed class CMUDiggingPolicyTest : GameTest
                 toggle.SetNetworkEnabled(map.MapUid, true);
                 Assert.Multiple(() =>
                 {
-                    Assert.That(building.IsEnabledOn(upper), Is.True);
+                    Assert.That(building.IsEnabledOn(upper), Is.False);
                     Assert.That(building.IsEnabledOn(top), Is.True);
-                    Assert.That(SEntMan.HasComponent<ZBuildableMapComponent>(upper), Is.False,
-                        "Settings added only for the denial must not shadow the source map's settings afterwards.");
+                    Assert.That(SEntMan.GetComponent<ZBuildableMapComponent>(upper), Is.SameAs(settings));
                 });
             }
             finally
@@ -261,9 +265,11 @@ public sealed class CMUDiggingPolicyTest : GameTest
                 Assert.That(building.EnsureNeighborLevel(map.MapUid, -1, map.Grid.Owner, position, out lower, out _,
                     ignorePolicy: true), Is.True, "Depth -1 is within the cap.");
 
+                var upCondition = new ZStairPlacementAllowed { Up = true };
                 var mapCount = SEntMan.Count<MapComponent>();
                 Assert.Multiple(() =>
                 {
+                    Assert.That(upCondition.Condition(EntityUid.Invalid, new EntityCoordinates(upper, position), Direction.South), Is.False);
                     Assert.That(building.EnsureNeighborLevel(upper, 1, upper, position, out _, out _), Is.False,
                         "No new level above the max depth.");
                     Assert.That(building.EnsureNeighborLevel(lower, -1, lower, position, out _, out _, ignorePolicy: true), Is.False,
@@ -274,7 +280,12 @@ public sealed class CMUDiggingPolicyTest : GameTest
                         Is.False, "The down-stair recipe refuses at the cap, although digging down is allowed.");
                     Assert.That(SEntMan.Count<MapComponent>(), Is.EqualTo(mapCount), "No map may be created past the cap.");
 
-                    // Existing levels are never affected by the cap.
+                    // Both recipe directions can still reach a pre-existing void outside a tightened limit.
+                    Server.CfgMan.SetCVar(CMUZLevelsCVars.BuildMinDepth, 0);
+                    Server.CfgMan.SetCVar(CMUZLevelsCVars.BuildMaxDepth, 0);
+                    var origin = new EntityCoordinates(map.Grid.Owner, position);
+                    Assert.That(upCondition.Condition(EntityUid.Invalid, origin, Direction.South), Is.True);
+                    Assert.That(condition.Condition(EntityUid.Invalid, origin, Direction.South), Is.True);
                     Assert.That(building.EnsureNeighborLevel(map.MapUid, 1, map.Grid.Owner, position, out var again, out _), Is.True);
                     Assert.That(again, Is.EqualTo(upper));
                 });

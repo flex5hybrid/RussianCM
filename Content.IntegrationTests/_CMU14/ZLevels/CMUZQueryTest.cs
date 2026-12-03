@@ -114,6 +114,15 @@ public sealed class CMUZQueryTest : GameTest
                 Assert.That(z.IsCeiled(upper, At(Solid), CMUZCeilingMode.FallThrough), Is.False, "Nothing is above the top level.");
             });
 
+            // CMU14: the upper deck's local tile differs from the world-space tile.
+            var deck = maps.CreateGridEntity(SComp<MapComponent>(upper).MapId);
+            Server.System<SharedTransformSystem>().SetLocalPosition(deck.Owner, new Vector2(40, 12));
+            maps.SetTile(deck, Vector2i.Zero, T("Plating"));
+            var underDeck = maps.GridTileToWorldPos(deck.Owner, deck.Comp, Vector2i.Zero);
+            Assert.That(z.IsCeiled(lower, underDeck, CMUZCeilingMode.Roof), Is.True);
+            SEntMan.SpawnEntity("RUMCPit", maps.GridTileToLocal(deck.Owner, deck.Comp, Vector2i.Zero));
+            Assert.That(z.IsCeiled(lower, underDeck, CMUZCeilingMode.Roof), Is.False);
+
             // Generated non-localized stone: its roof flags mean any level above, so only the tile above counts.
             SEntMan.EnsureComponent<ZGeneratedStoneComponent>(lower).LocalizedToAuthoredLevel = false;
             Assert.Multiple(() =>

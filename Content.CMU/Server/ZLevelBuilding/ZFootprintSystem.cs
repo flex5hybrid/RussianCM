@@ -93,13 +93,14 @@ public sealed class ZFootprintSystem : EntitySystem
 
         MapId? mapId = rules.RequireOpenSky && TryComp<MapComponent>(map, out var mapComp) ? mapComp.MapId : null;
         var checkSupport = rules.RequireSupport && TryComp<CMUZLevelMapComponent>(map, out var zMap) && zMap.Depth > 0;
+        Dictionary<Vector2i, int>? supportBudgets = null;
         var valid = true;
         for (var x = 0; x < size.X; x++)
         {
             for (var y = 0; y < size.Y; y++)
             {
                 var tile = origin + new Vector2i(x, y);
-                if (IsTileValid(map, grid, tile, rules, mapId, checkSupport))
+                if (IsTileValid(map, grid, tile, rules, mapId, checkSupport, ref supportBudgets))
                     continue;
 
                 valid = false;
@@ -113,7 +114,7 @@ public sealed class ZFootprintSystem : EntitySystem
         return valid;
     }
 
-    private bool IsTileValid(EntityUid map, Entity<MapGridComponent> grid, Vector2i tile, ZFootprintRules rules, MapId? mapId, bool checkSupport)
+    private bool IsTileValid(EntityUid map, Entity<MapGridComponent> grid, Vector2i tile, ZFootprintRules rules, MapId? mapId, bool checkSupport, ref Dictionary<Vector2i, int>? supportBudgets)
     {
         var hasTile = _map.TryGetTileRef(grid.Owner, grid.Comp, tile, out var tileRef) && !tileRef.Tile.IsEmpty;
 
@@ -138,7 +139,7 @@ public sealed class ZFootprintSystem : EntitySystem
             return false;
         }
 
-        if (checkSupport && !_support.WouldBeSupported(map, grid, tile, span: 1, vertical: false))
+        if (checkSupport && !_support.WouldBeSupported(map, grid, tile, ref supportBudgets))
             return false;
 
         if (rules.RequireCeiling == null && !rules.RequireOpenSky)

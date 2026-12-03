@@ -20,13 +20,11 @@ public sealed class ZFootprintCollapseSystem : EntitySystem
 
     private EntityQuery<MapGridComponent> _gridQuery;
 
-    // Anchored footprint owners per grid, so a tile change looks only at the owners of its own grid.
-    private readonly Dictionary<EntityUid, HashSet<EntityUid>> _ownersByGrid = new();
-
-    // Owners with a covered tile that regained a floor; their missing cells are placed in Update, outside the
-    // tile-change callback.
-    private readonly HashSet<EntityUid> _ownersToRefill = new();
-    private readonly List<EntityUid> _refilling = new();
+    // A tile update only visits owners intersecting its chunk. A refill visits just the restored cell.
+    private const int IndexChunkSize = 16;
+    private readonly Dictionary<(EntityUid Grid, Vector2i Chunk), HashSet<EntityUid>> _ownersByChunk = new();
+    private readonly HashSet<(EntityUid Owner, Vector2i Tile)> _missingCells = new();
+    private readonly List<(EntityUid Owner, Vector2i Tile)> _refilling = new();
 
     public override void Initialize()
     {
@@ -40,25 +38,30 @@ public sealed class ZFootprintCollapseSystem : EntitySystem
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
         SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ =>
         {
-            _ownersByGrid.Clear();
-            _ownersToRefill.Clear();
+            _ownersByChunk.Clear();
+            _missingCells.Clear();
         });
     }
 
     public override void Update(float frameTime)
     {
-        if (_ownersToRefill.Count == 0)
+        if (_missingCells.Count == 0)
             return;
 
         _refilling.Clear();
-        _refilling.AddRange(_ownersToRefill);
-        _ownersToRefill.Clear();
+        _refilling.AddRange(_missingCells);
+        _missingCells.Clear();
 
-        foreach (var owner in _refilling)
+        foreach (var (owner, tile) in _refilling)
         {
-            if (!TerminatingOrDeleted(owner) && TryComp<ZFootprintComponent>(owner, out var footprint))
-                PlaceMissingCells((owner, footprint));
+            if (TerminatingOrDeleted(owner) || !TryComp<ZFootprintComponent>(owner, out var footprint) ||
+                footprint.Grid is not { } gridUid || !_gridQuery.TryComp(gridUid, out var grid) || !Covers(footprint, tile))
+                continue;
+
+            PlaceCell((owner, footprint), (gridUid, grid), tile);
         }
+
+        _refilling.Clear();
     }
 
     private void OnFootprintMapInit(Entity<ZFootprintComponent> ent, ref MapInitEvent args)
@@ -95,18 +98,19 @@ public sealed class ZFootprintCollapseSystem : EntitySystem
     // A covered tile that regained a floor gets its cell back, so a later collapse there still takes the owner down.
     private void OnTileChanged(ref TileChangedEvent args)
     {
-        if (!_ownersByGrid.TryGetValue(args.Entity.Owner, out var owners))
+        if (_ownersByChunk.Count == 0)
             return;
 
         foreach (var change in args.Changes)
         {
-            if (!change.OldTile.IsEmpty || change.NewTile.IsEmpty)
+            if (!change.OldTile.IsEmpty || change.NewTile.IsEmpty ||
+                !_ownersByChunk.TryGetValue((args.Entity.Owner, Chunk(change.GridIndices)), out var owners))
                 continue;
 
             foreach (var owner in owners)
             {
                 if (TryComp<ZFootprintComponent>(owner, out var footprint) && Covers(footprint, change.GridIndices))
-                    _ownersToRefill.Add(owner);
+                    _missingCells.Add((owner, change.GridIndices));
             }
         }
     }
@@ -151,20 +155,7 @@ public sealed class ZFootprintCollapseSystem : EntitySystem
 
         ent.Comp.Grid = gridUid;
         ent.Comp.Origin = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-        if (!_ownersByGrid.TryGetValue(gridUid, out var owners))
-            _ownersByGrid[gridUid] = owners = new HashSet<EntityUid>();
-        owners.Add(ent.Owner);
-
-        PlaceMissingCells(ent);
-    }
-
-    private void PlaceMissingCells(Entity<ZFootprintComponent> ent)
-    {
-        var xform = Transform(ent);
-        if (!xform.Anchored || ent.Comp.Grid is not { } gridUid || xform.GridUid != gridUid ||
-            !_gridQuery.TryComp(gridUid, out var grid))
-            return;
-
+        UpdateIndex(ent, gridUid, add: true);
         for (var x = 0; x < ent.Comp.Size.X; x++)
         {
             for (var y = 0; y < ent.Comp.Size.Y; y++)
@@ -173,19 +164,47 @@ public sealed class ZFootprintCollapseSystem : EntitySystem
                     continue;
 
                 var tile = ent.Comp.Origin + new Vector2i(x, y);
-                if (HasOwnCell(ent, gridUid, grid, tile))
-                    continue;
+                PlaceCell(ent, (gridUid, grid), tile);
+            }
+        }
+    }
 
-                // A cell can only anchor on a real tile; a placement API validates the footprint beforehand.
-                if (!_map.TryGetTileRef(gridUid, grid, tile, out var tileRef) || tileRef.Tile.IsEmpty)
+    private void PlaceCell(Entity<ZFootprintComponent> ent, Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        if (!_map.TryGetTileRef(grid.Owner, grid.Comp, tile, out var tileRef) || tileRef.Tile.IsEmpty ||
+            HasOwnCell(ent, grid.Owner, grid.Comp, tile))
+            return;
+
+        var cellUid = Spawn(CellPrototype, _map.GridTileToLocal(grid.Owner, grid.Comp, tile));
+        EnsureComp<ZFootprintCellComponent>(cellUid).Owner = ent.Owner;
+        ent.Comp.Cells.Add(cellUid);
+    }
+
+    private static Vector2i Chunk(Vector2i tile) => SharedMapSystem.GetChunkIndices(tile, IndexChunkSize);
+
+    private void UpdateIndex(Entity<ZFootprintComponent> ent, EntityUid grid, bool add)
+    {
+        var first = Chunk(ent.Comp.Origin);
+        var last = Chunk(ent.Comp.Origin + ent.Comp.Size - Vector2i.One);
+        for (var x = first.X; x <= last.X; x++)
+        for (var y = first.Y; y <= last.Y; y++)
+        {
+            var key = (grid, new Vector2i(x, y));
+            if (add)
+            {
+                if (!_ownersByChunk.TryGetValue(key, out var owners))
                 {
-                    Log.Warning($"[zfootprint] {ToPrettyString(ent)} covers empty tile {tile}; no cell placed there.");
-                    continue;
+                    owners = new HashSet<EntityUid>();
+                    _ownersByChunk.Add(key, owners);
                 }
 
-                var cellUid = Spawn(CellPrototype, _map.GridTileToLocal(gridUid, grid, tile));
-                EnsureComp<ZFootprintCellComponent>(cellUid).Owner = ent.Owner;
-                ent.Comp.Cells.Add(cellUid);
+                owners.Add(ent.Owner);
+            }
+            else if (_ownersByChunk.TryGetValue(key, out var owners))
+            {
+                owners.Remove(ent.Owner);
+                if (owners.Count == 0)
+                    _ownersByChunk.Remove(key);
             }
         }
     }
@@ -211,14 +230,9 @@ public sealed class ZFootprintCollapseSystem : EntitySystem
 
         ent.Comp.Cells.Clear();
 
-        if (ent.Comp.Grid is { } grid && _ownersByGrid.TryGetValue(grid, out var owners))
-        {
-            owners.Remove(ent.Owner);
-            if (owners.Count == 0)
-                _ownersByGrid.Remove(grid);
-        }
+        if (ent.Comp.Grid is { } grid)
+            UpdateIndex(ent, grid, add: false);
 
         ent.Comp.Grid = null;
-        _ownersToRefill.Remove(ent.Owner);
     }
 }

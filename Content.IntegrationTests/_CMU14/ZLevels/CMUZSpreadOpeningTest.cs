@@ -20,6 +20,8 @@ public sealed class CMUZSpreadOpeningTest : GameTest
 - type: edgeSpreader
   id: CMUTestZSpreadBlockOpenings
   updatesPerSecond: 1
+  # CMU14: exercise both spread flags together.
+  spreadOnOpenAir: true
   cmuBlockZOpenings: true
 
 - type: edgeSpreader
@@ -108,11 +110,60 @@ public sealed class CMUZSpreadOpeningTest : GameTest
         return result;
     }
 
+    // CMU14: the gridless spread path returns world coordinates separately from GetNeighbors.
+    [Test]
+    public async Task GridlessSpreaderOnlyReachesAdjacentSolidDeck()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            var upper = maps.CreateMap(out var upperId, runMapInit: true);
+            var lower = maps.CreateMap(runMapInit: true);
+            _cleanup.Add(lower);
+            _cleanup.Add(upper);
+            var z = Server.System<CMUZLevelsSystem>();
+            var network = z.CreateZNetwork();
+            _cleanup.Add(network.Owner);
+            Assert.That(z.TryAddMapsIntoZNetwork(network, new() { [lower] = 0, [upper] = 1 }), Is.True);
+
+            var deck = maps.CreateGridEntity(upperId);
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            maps.SetTile(deck, new Vector2i(1, 0), new Tile(tiles["Plating"].TileId));
+            var cloud = SEntMan.SpawnEntity("CMUTestZSpreadBlockOpeningsEntity", new EntityCoordinates(upper, new Vector2(0.5f, 0.5f)));
+            var probe = SEntMan.EnsureComponent<CMUZSpreadProbeComponent>(cloud);
+            SEntMan.EnsureComponent<ActiveEdgeSpreaderComponent>(cloud);
+            SEntMan.GetComponent<SpreaderGridComponent>(upper).UpdateAccumulator = 0;
+            Server.System<SpreaderSystem>().Update(0);
+            Assert.That(probe.Neighbors, Is.EquivalentTo(new[] { new Vector2(1.5f, 0.5f) }));
+        });
+    }
+
     [TearDown]
     public async Task CleanupScenario()
     {
         for (var i = _cleanup.Count - 1; i >= 0; i--)
             await Pair.DeleteEntityTreeLeafFirst(_cleanup[i]);
         _cleanup.Clear();
+    }
+}
+
+// CMU14: captures the same free coordinates consumed by airborne smoke.
+[RegisterComponent]
+public sealed partial class CMUZSpreadProbeComponent : Component
+{
+    public readonly List<Vector2> Neighbors = new();
+}
+
+public sealed class CMUZSpreadProbeSystem : EntitySystem
+{
+    public override void Initialize()
+    {
+        SubscribeLocalEvent<CMUZSpreadProbeComponent, SpreadNeighborsEvent>(OnSpread);
+    }
+
+    private void OnSpread(Entity<CMUZSpreadProbeComponent> ent, ref SpreadNeighborsEvent args)
+    {
+        foreach (var coords in args.NeighborFreeCoordinates)
+            ent.Comp.Neighbors.Add(coords.Position);
     }
 }

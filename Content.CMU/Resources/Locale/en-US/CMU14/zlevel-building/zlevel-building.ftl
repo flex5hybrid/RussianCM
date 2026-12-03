@@ -27,3 +27,4 @@ au-zlevel-toggles-map-loaded = {$map} (loaded)
 au-zlevel-toggle-enabled = Z-level building ALLOWED on {$map}.
 au-zlevel-toggle-disabled = Z-level building DENIED on {$map}.
 cmu-construction-step-condition-zfloor-would-be-supported = On an upper level, a floor over open air must rest on a support below, or reach a supported floor within its span.
+cmu-construction-step-condition-zstair-up-allowed = The destination must be within the construction height limit.

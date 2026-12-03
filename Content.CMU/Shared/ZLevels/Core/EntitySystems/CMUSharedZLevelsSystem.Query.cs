@@ -153,33 +153,32 @@ public abstract partial class CMUSharedZLevelsSystem
 
     private bool IsRoofCeiled(EntityUid map, Vector2 worldPos)
     {
-        Entity<MapGridComponent>? upper = null;
-        if (TryMapUp(map, out var above) && _gridQuery.TryComp(above.Value.Owner, out var aboveGrid))
-            upper = (above.Value.Owner, aboveGrid);
+        var upperIsSolid = false;
+        if (TryMapUp(map, out var above) &&
+            TryResolveMovementGrid(above.Value.Owner, worldPos, out var upperUid, out var upperGrid))
+        {
+            var upperTile = _map.WorldToTile(upperUid, upperGrid, worldPos);
+            if (HasPitAt((upperUid, upperGrid), upperTile))
+                return false;
 
-        // Level maps are grids at the map origin, so one index serves this level and the one above.
-        Vector2i tile;
-        if (_gridQuery.TryComp(map, out var grid))
-            tile = _map.WorldToTile(map, grid, worldPos);
-        else if (upper is { } up)
-            tile = _map.WorldToTile(up.Owner, up.Comp, worldPos);
-        else
-            tile = new Vector2i((int) MathF.Floor(worldPos.X), (int) MathF.Floor(worldPos.Y));
+            upperIsSolid = !CMUZLevelOpeningCache.IsOpeningTile((upperUid, upperGrid), upperTile, _map, TilDefMan);
+        }
 
-        // a pit dug up from below leaves the floor tile above in place, but it's still a hole to climb through
-        if (upper is { } pitGrid && HasPitAt(pitGrid, tile))
-            return false;
-
-        // Generated cave roof flags mean coverage by ANY level above, including distant bedrock.
-        // Only the immediately adjacent ceiling determines whether a ladder fits inside a cavern.
-        var generated = TryComp<ZGeneratedStoneComponent>(map, out var stone) && !stone.LocalizedToAuthoredLevel;
-        if (!generated && TryComp<RoofComponent>(map, out var roof) && HasDirectRoofFlag(roof, tile))
+        if (upperIsSolid)
             return true;
 
-        if (upper is not { } upperGrid)
+        // Generated stone's roof bits include distant bedrock. Only its immediate ceiling counts.
+        if (TryComp<ZGeneratedStoneComponent>(map, out var stone) && !stone.LocalizedToAuthoredLevel)
             return false;
 
-        return !CMUZLevelOpeningCache.IsOpeningTile(upperGrid, tile, _map, TilDefMan);
+        if (TryResolveMovementGrid(map, worldPos, out var gridUid, out var grid) &&
+            TryComp<RoofComponent>(gridUid, out var gridRoof) &&
+            HasDirectRoofFlag(gridRoof, _map.WorldToTile(gridUid, grid, worldPos)))
+            return true;
+
+        // Roof overrides may also be stored on the map under a child grid.
+        return gridUid != map && TryComp<RoofComponent>(map, out var mapRoof) &&
+               HasDirectRoofFlag(mapRoof, new Vector2i((int) MathF.Floor(worldPos.X), (int) MathF.Floor(worldPos.Y)));
     }
 
     // Tile flags only, the same as SharedRoofSystem.IsRooved(grid, index, queryEntities: false, entityRoof: false).

@@ -15,7 +15,7 @@ public sealed partial class ZFootprintComponent : Component
 
     /// <summary>The cell markers on the covered non-origin tiles. Server runtime state.</summary>
     [ViewVariables]
-    public readonly List<EntityUid> Cells = new();
+    public readonly HashSet<EntityUid> Cells = new();
 
     /// <summary>The grid and origin tile the cells were placed for, while anchored. Server runtime state.</summary>
     [ViewVariables]
