@@ -43,11 +43,11 @@ public sealed partial class CMUIFFRemovalSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<GetVerbsEvent<Verb>>(OnGetVerbs);
+        SubscribeLocalEvent<MarineComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<MarineComponent, CMUIFFRemovalDoAfterEvent>(OnRemovalDoAfter);
     }
 
-    private void OnGetVerbs(GetVerbsEvent<Verb> args)
+    private void OnGetVerbs(EntityUid uid, MarineComponent marine, GetVerbsEvent<Verb> args)
     {
         if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract
             || args.Using is not { } knife
@@ -67,36 +67,26 @@ public sealed partial class CMUIFFRemovalSystem : EntitySystem
     private bool CanRemoveIFF(EntityUid user, EntityUid target, EntityUid knife)
     {
         var settings = Settings;
-        if (!HasComp<MarineComponent>(target)
+        if (!TryComp(target, out MarineComponent? marine)
             || HasComp<CMUIFFRemovedComponent>(target)
             || !_tags.HasTag(knife, settings.KnifeTag)
-            || !IsFriendlyIFF(target, settings)
-            || !IsHeld(user, knife))
+            || !_hands.IsHolding(user, knife)
+            || !HasEligibleIFF(target, marine, settings))
         {
             return false;
         }
 
-        return user == target || _standing.IsDown(target) || _mobState.IsIncapacitated(target)
-               || (TryComp<CuffableComponent>(target, out var cuffed) && cuffed.CuffedHandCount > 0);
+        return user == target || (_skills.HasSkill(user, settings.SurgerySkill, settings.SurgerySkillLevel)
+            && (_standing.IsDown(target) || _mobState.IsIncapacitated(target)
+                || (TryComp<CuffableComponent>(target, out var cuffed) && cuffed.CuffedHandCount > 0)));
     }
 
-    private bool IsFriendlyIFF(EntityUid target, CMUIFFRemovalPrototype settings)
+    private bool HasEligibleIFF(EntityUid target, MarineComponent marine, CMUIFFRemovalPrototype settings)
     {
         foreach (var faction in settings.EligibleFactions)
         {
-            if (_gunIFF.IsInFaction(target, faction))
-                return true;
-        }
-
-        return false;
-    }
-
-    private bool IsHeld(EntityUid user, EntityUid item)
-    {
-        foreach (var held in _hands.EnumerateHeld(user))
-        {
-            if (held == item)
-                return true;
+            if (string.Equals(marine.Faction, faction.Id, StringComparison.OrdinalIgnoreCase))
+                return _gunIFF.IsInFaction(target, faction);
         }
 
         return false;
@@ -109,15 +99,13 @@ public sealed partial class CMUIFFRemovalSystem : EntitySystem
 
         var self = user == target;
         var settings = Settings;
-        var trained = !self && _skills.HasSkill(user, settings.SurgerySkill, settings.SurgerySkillLevel);
-        var duration = self ? settings.SelfDuration : trained ? settings.SurgeryDuration : settings.UntrainedDuration;
-        var doAfter = new DoAfterArgs(EntityManager, user, duration, new CMUIFFRemovalDoAfterEvent(trained), target, target, knife)
+        var duration = self ? settings.SelfDuration : settings.SurgeryDuration;
+        var doAfter = new DoAfterArgs(EntityManager, user, duration, new CMUIFFRemovalDoAfterEvent(), target, target, knife)
         {
             BreakOnMove = true,
             BreakOnDamage = true,
             NeedHand = true,
-            ExtraCheck = () => CanRemoveIFF(user, target, knife)
-                               && (!trained || _skills.HasSkill(user, settings.SurgerySkill, settings.SurgerySkillLevel)),
+            ExtraCheck = () => CanRemoveIFF(user, target, knife),
         };
         if (!_doAfter.TryStartDoAfter(doAfter))
             return;
@@ -138,21 +126,18 @@ public sealed partial class CMUIFFRemovalSystem : EntitySystem
         var user = args.User;
         var target = ent.Owner;
         var settings = Settings;
-        if (!CanRemoveIFF(user, target, knife)
-            || (args.Trained && !_skills.HasSkill(user, settings.SurgerySkill, settings.SurgerySkillLevel)))
-        {
+        if (!CanRemoveIFF(user, target, knife))
             return;
-        }
 
         args.Handled = true;
         var self = user == target;
         EnsureComp<CMUIFFRemovedComponent>(target);
         _gunIFF.ClearUserFactions(target);
-        _npcFaction.ClearFactions(target);
+        _npcFaction.ClearFactions(target, dirty: false);
         _npcFaction.AddFaction(target, "SimpleNeutral");
         _tacticalMap.OnIFFRemoved(target);
         _overwatch.OnIFFRemoved(target);
-        var damage = self ? settings.SelfDamage : args.Trained ? settings.SurgeryDamage : settings.UntrainedDamage;
+        var damage = self ? settings.SelfDamage : settings.SurgeryDamage;
         _damage.TryChangeDamage(target, damage, ignoreResistances: true, origin: user, tool: knife);
 
         var popup = self

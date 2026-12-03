@@ -1,9 +1,9 @@
-#pragma warning disable RA0002 // Arrange a tracking cache to verify immediate IFF removal.
+#pragma warning disable RA0002 // Arrange squad and map tracking for the extraction scenario.
 
 using System;
 using System.Linq;
+using System.Numerics;
 using Content.IntegrationTests.Fixtures;
-using Content.Server._RMC14.TacticalMap;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Marines.Squads;
@@ -22,6 +22,8 @@ using Content.Shared.Standing;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
+using Robust.Shared.Utility;
 
 namespace Content.IntegrationTests.CMU14.Weapons;
 
@@ -30,14 +32,13 @@ public sealed class CMUIFFRemovalTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
-    [TestCase(true, false, 15, 10, 5)]
-    [TestCase(false, true, 10, 5, 2.5f)]
-    [TestCase(false, false, 30, 35, 15)]
+    [TestCase(true, 15, 10, 5)]
+    [TestCase(false, 10, 5, 2.5f)]
     public async Task RemovalRequiresTimeAndRemainsRemovedWithAnotherCard(
-        bool self, bool trained, float seconds, float brute, float poison)
+        bool self, float seconds, float brute, float poison)
     {
         var map = await Pair.CreateTestMap();
-        EntityUid user = default, target = default, knife = default, card = default, console = default;
+        EntityUid user = default, target = default, knife = default, card = default, console = default, teammate = default;
         await Server.WaitAssertion(() =>
         {
             user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
@@ -47,7 +48,16 @@ public sealed class CMUIFFRemovalTest : GameTest
             card = SEntMan.SpawnEntity("AU14IDCardGOVFORPlatCo", map.GridCoords);
             console = SEntMan.SpawnEntity("RMCOverwatchConsoleGovfor", map.GridCoords);
             var squad = SEntMan.SpawnEntity("SquadGovforBravo", MapCoordinates.Nullspace);
-            Server.System<SquadSystem>().AssignSquad(target, squad, null);
+            var squads = Server.System<SquadSystem>();
+            squads.AssignSquad(target, squad, null);
+            teammate = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            squads.AssignSquad(teammate, squad, null);
+            SEntMan.EnsureComponent<SquadLeaderComponent>(target);
+            Server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
+            SEntMan.EnsureComponent<TacticalMapComponent>(map.Grid.Owner);
+            SEntMan.EnsureComponent<TacticalMapIconComponent>(target).Icon =
+                new SpriteSpecifier.Rsi(new ResPath("/Textures/CMU14/Interface/au14govforjobicons.rsi"), "rifleman");
+            SEntMan.EnsureComponent<TacticalMapTrackedComponent>(target);
             var hands = Server.System<SharedHandsSystem>();
             Assert.That(hands.TryPickupAnyHand(user, knife), Is.True);
             Assert.That(Server.System<InventorySystem>().TryEquip(target, card, "id", force: true), Is.True);
@@ -58,9 +68,8 @@ public sealed class CMUIFFRemovalTest : GameTest
             {
                 iff.SetUserFaction(user, "OPFOR");
                 Assert.That(Server.System<StandingStateSystem>().Down(target, playSound: false), Is.True);
-            }
-            if (trained)
                 Server.System<SkillsSystem>().SetSkill(user, "RMCSkillSurgery", 1);
+            }
 
             var verbs = GetVerbs(user, target, knife);
             var verb = verbs.Verbs.Single(v => v.Text == "Remove IFF");
@@ -77,6 +86,9 @@ public sealed class CMUIFFRemovalTest : GameTest
                 (console, SEntMan.GetComponent<OverwatchConsoleComponent>(console)));
             Assert.That(state.Marines.Values.SelectMany(m => m).Any(m => m.Id == SEntMan.GetNetEntity(target)),
                 Is.True, "The target is visible on overwatch before IFF removal.");
+            Assert.That(state.Marines.Values.SelectMany(m => m).Single(m => m.Id == SEntMan.GetNetEntity(teammate)).LeaderDistance,
+                Is.Not.Null);
+            Assert.That(SEntMan.GetComponent<TacticalMapComponent>(map.Grid.Owner).GovforBlips, Does.ContainKey(target.Id));
         });
         await Pair.RunSeconds(1.5f);
         await Server.WaitAssertion(() =>
@@ -110,12 +122,24 @@ public sealed class CMUIFFRemovalTest : GameTest
             Assert.That(iff.IsInFaction(target, "GOVFOR"), Is.False, "A replacement ID must not restore IFF.");
             iff.AddUserFaction(target, "OPFOR");
             Assert.That(iff.IsInFaction(target, "OPFOR"), Is.False, "Later faction or ID changes must not restore IFF.");
+            Assert.That(SEntMan.GetComponent<TacticalMapComponent>(map.Grid.Owner).GovforBlips, Does.Not.ContainKey(target.Id));
+            Server.System<SharedTransformSystem>().SetCoordinates(target, map.GridCoords.Offset(new Vector2(1, 0)));
+        });
+        await Pair.RunSeconds(2);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<TacticalMapComponent>(map.Grid.Owner).GovforBlips, Does.Not.ContainKey(target.Id));
+            var state = Server.System<SharedOverwatchConsoleSystem>().GetOverwatchBuiState(
+                (console, SEntMan.GetComponent<OverwatchConsoleComponent>(console)));
+            Assert.That(state.Marines.Values.SelectMany(m => m).Single(m => m.Id == SEntMan.GetNetEntity(teammate)).LeaderDistance,
+                Is.Null, "Overwatch must stop reporting offsets to an extracted squad leader.");
         });
     }
 
     [TestCase(0)]
     [TestCase(1)]
     [TestCase(2)]
+    [TestCase(3)]
     public async Task OtherRemovalRequiresDownTargetAndIsInterrupted(int interruption)
     {
         var map = await Pair.CreateTestMap();
@@ -128,8 +152,13 @@ public sealed class CMUIFFRemovalTest : GameTest
             knife = SEntMan.SpawnEntity("RMCM5Bayonet", map.GridCoords);
             Server.System<GunIFFSystem>().SetUserFaction(target, "OPFOR");
             Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(user, knife), Is.True);
+            Server.System<SkillsSystem>().SetSkill(user, "RMCSkillSurgery", 1);
             Assert.That(GetVerbs(user, target, knife).Verbs.Any(v => v.Text == "Remove IFF"), Is.False);
+            Server.System<SkillsSystem>().SetSkill(user, "RMCSkillSurgery", 0);
             Assert.That(Server.System<StandingStateSystem>().Down(target, playSound: false), Is.True);
+            Assert.That(GetVerbs(user, target, knife).Verbs.Any(v => v.Text == "Remove IFF"), Is.False,
+                "Even with a downed target, operating on someone else requires Surgery 1.");
+            Server.System<SkillsSystem>().SetSkill(user, "RMCSkillSurgery", 1);
             GetVerbs(user, target, knife).Verbs.Single(v => v.Text == "Remove IFF").Act!();
         });
         await Pair.RunSeconds(1);
@@ -139,10 +168,12 @@ public sealed class CMUIFFRemovalTest : GameTest
                 Assert.That(Server.System<SharedHandsSystem>().TryDrop(user, knife), Is.True);
             else if (interruption == 1)
                 Server.System<SharedTransformSystem>().SetCoordinates(user, map.GridCoords.Offset(new System.Numerics.Vector2(5, 0)));
-            else
+            else if (interruption == 2)
                 Assert.That(Server.System<StandingStateSystem>().Stand(target, force: true), Is.True);
+            else
+                Server.System<SkillsSystem>().SetSkill(user, "RMCSkillSurgery", 0);
         });
-        await Pair.RunSeconds(31);
+        await Pair.RunSeconds(11);
         await Server.WaitAssertion(() =>
             Assert.That(SEntMan.HasComponent<CMUIFFRemovedComponent>(target), Is.False));
     }
@@ -159,40 +190,26 @@ public sealed class CMUIFFRemovalTest : GameTest
             var knife = SEntMan.SpawnEntity("RMCM5Bayonet", map.GridCoords);
             Server.System<GunIFFSystem>().SetUserFaction(target, "OPFOR");
             Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(user, knife), Is.True);
+            Server.System<SkillsSystem>().SetSkill(user, "RMCSkillSurgery", 1);
             Assert.That(Server.System<SharedCuffableSystem>().TryAddCuffsInstant(target, "RMCHandcuffs"), Is.Not.Null);
             Assert.That(GetVerbs(user, target, knife).Verbs.Any(v => v.Text == "Remove IFF"), Is.True);
         });
     }
 
     [Test]
-    public async Task RemovedIFFClearsAndDoesNotRecreateTacticalBlips()
+    public async Task BorrowedCardDoesNotMakeThirdPartyEligible()
     {
         var map = await Pair.CreateTestMap();
-        EntityUid target = default, trackingMap = default;
         await Server.WaitAssertion(() =>
         {
-            target = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
-            trackingMap = SEntMan.SpawnEntity(null, map.GridCoords);
-            var tracking = SEntMan.EnsureComponent<ActiveTacticalMapTrackedComponent>(target);
-            var tactical = SEntMan.EnsureComponent<TacticalMapComponent>(trackingMap);
-            tracking.Map = trackingMap;
-            tactical.GovforBlips[target.Id] = new TacticalMapBlip();
-            tactical.OpforBlips[target.Id] = new TacticalMapBlip();
-            SEntMan.EnsureComponent<CMUIFFRemovedComponent>(target);
-
-            Server.System<TacticalMapSystem>().OnIFFRemoved(target);
-            Assert.That(tactical.GovforBlips, Does.Not.ContainKey(target.Id));
-            Assert.That(tactical.OpforBlips, Does.Not.ContainKey(target.Id));
-            Assert.That(tactical.MapDirty, Is.True);
-
-            Server.System<SharedTransformSystem>().SetCoordinates(target, map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
-        });
-        await Pair.RunTicksSync(3);
-        await Server.WaitAssertion(() =>
-        {
-            var tactical = SEntMan.GetComponent<TacticalMapComponent>(trackingMap);
-            Assert.That(tactical.GovforBlips, Does.Not.ContainKey(target.Id));
-            Assert.That(tactical.OpforBlips, Does.Not.ContainKey(target.Id));
+            var user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            SEntMan.EnsureComponent<MarineComponent>(user).Faction = "weyu";
+            var card = SEntMan.SpawnEntity("AU14IDCardGOVFORPlatCo", map.GridCoords);
+            var knife = SEntMan.SpawnEntity("RMCM5Bayonet", map.GridCoords);
+            Assert.That(Server.System<InventorySystem>().TryEquip(user, card, "id", force: true), Is.True);
+            Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(user, knife), Is.True);
+            Assert.That(Server.System<GunIFFSystem>().IsInFaction(user, "GOVFOR"), Is.True);
+            Assert.That(GetVerbs(user, user, knife).Verbs.Any(v => v.Text == "Remove IFF"), Is.False);
         });
     }
 

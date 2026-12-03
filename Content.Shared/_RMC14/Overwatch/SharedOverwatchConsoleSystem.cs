@@ -151,7 +151,8 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
                 // cmu edit end
                 subs.Event<OverwatchConsoleSendMessageBuiMsg>(OnOverwatchSendMessageBui);
                 subs.Event<OverwatchConsoleSetFireteamNicknameBuiMsg>(OnOverwatchSetFireteamNicknameBui);
-                subs.Event<OverwatchConsoleOpenSquadFireteamsBuiMsg>(OnOverwatchOpenSquadFireteamsBui);
+                // CMU14: the console Fireteams tab uses the filtered console state. The old UI binds to the leader's unfiltered tracker.
+                // subs.Event<OverwatchConsoleOpenSquadFireteamsBuiMsg>(OnOverwatchOpenSquadFireteamsBui);
                 subs.Event<OverwatchConsoleSetSquadObjectiveBuiMsg>(OnOverwatchSetSquadObjectiveBui);
                 subs.Event<OverwatchConsoleClearSquadObjectiveBuiMsg>(OnOverwatchClearSquadObjectiveBui);
             });
@@ -874,17 +875,25 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             // cmu edit end
             var members = marines.GetOrNew(netUid);
 
+            HashSet<NetEntity>? removed = null; // CMU14
             foreach (var member in team.Members)
             {
-                if (!HasComp<CMUIFFRemovedComponent>(member) && // CMU14
-                    _overwatchDataQuery.CompOrNull(member)?.Marine is { } data)
+                // CMU14: exclude extracted marines from both views of the squad.
+                if (HasComp<CMUIFFRemovedComponent>(member))
+                {
+                    (removed ??= new()).Add(GetNetEntity(member));
+                    continue;
+                }
+
+                if (_overwatchDataQuery.CompOrNull(member)?.Marine is { } data)
                     members.Add(data);
             }
 
             // Include fireteam metadata (nicknames) if available
             try
             {
-                fireteams[netUid] = team.Fireteams;
+                // CMU14: fireteams[netUid] = team.Fireteams;
+                fireteams[netUid] = removed == null ? team.Fireteams : FilterOverwatchFireteams(team.Fireteams, removed);
             }
             catch
             {
@@ -969,7 +978,8 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
                     }
 
                     MapCoordinates? leaderCoords = null;
-                    if (_squad.TryGetSquadLeader(squadId, out var leader))
+                    // CMU14: if (_squad.TryGetSquadLeader(squadId, out var leader))
+                    if (_squad.TryGetSquadLeader(squadId, out var leader) && !HasComp<CMUIFFRemovedComponent>(leader))
                         leaderCoords = _transform.GetMapCoordinates(leader);
 
                     while (membersQueue.Count > 0)
@@ -981,7 +991,8 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
                         }
 
                         var member = membersQueue.Dequeue();
-                        if (TerminatingOrDeleted(member))
+                        // CMU14: if (TerminatingOrDeleted(member))
+                        if (TerminatingOrDeleted(member) || HasComp<CMUIFFRemovedComponent>(member))
                             continue;
 
                         // to ignore cryo'd marines
