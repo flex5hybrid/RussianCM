@@ -1,0 +1,86 @@
+# The Lasalle Corporate Liaison (Survivor)'s briefcase vendor, laid out like the Weyland-Yutani liaison's.
+- type: entity
+  parent: RMCPortableVendor
+  id: CMUPortableVendorLasalle
+  name: Lasalle Bionational Automated Storage Briefcase
+  description: A suitcase-sized automated storage and retrieval system. Designed to efficiently store and selectively dispense small items. This one has the Lasalle Bionational logo stamped on its side.
+  components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleSurvLiaison
+    sections:
+    - name: Incentives
+      entries:
+      - id: RMCSpaceCash1000
+        name: $1000 USD, unmarked bills
+        points: 20
+      - id: CMUResearchGrant
+        points: 15
+    - name: Smokables
+      entries:
+      - id: AU14CigarettePackBalajj
+        points: 5
+      - id: AU14CigaretteLadyFingers
+        points: 5
+      - id: AU14CigaretteKoorlander
+        points: 5
+      - id: RMCCigarCase
+        points: 5
+      - id: RMCShioRoyalsCase
+        points: 5
+      - id: RMCZippoGold
+        points: 10
+    - name: Drinkables
+      entries:
+      - id: RMCDrinkAlcoholPurpleWine
+        points: 5
+      - id: RMCDrinkCanSequoiaBeer
+        points: 5
+      - id: CMDrinkCanAle
+        points: 5
+      - id: RMCDrinkGlass
+        points: 1
+    - name: Stationary
+      entries:
+      - id: CMPenClicky
+        points: 1
+      - id: CMPaper
+        points: 1
+      - id: CMClipboard
+        points: 1
+    - name: Medical
+      entries:
+      - id: CMUPouchIFAKLasalleFill
+        points: 15
+      - id: CMUStandardAidKitLasalleDressings
+        points: 5
+    - name: Clothing
+      entries:
+      - id: RMCJumpsuitLiaisonExpensiveSuit
+        points: 5
+      - id: RMCJumpsuitLiaisonExpensiveSuitJacket
+        points: 5
+      - id: RMCJumpsuitLiaisonExpensiveSuitBrown
+        points: 5
+      - id: CMUCoatTrenchWhite
+        points: 5
+      - id: CMUCoatTrenchBlue
+        points: 5
+      - id: CMULabcoatLasalle
+        points: 5
+      - id: CMUSunglassesChrome
+        points: 5
+      - id: CMUPatchLasalle
+        points: 1
+    - name: Weapons & Ammo
+      entries:
+      - id: RMCWeaponPistolB92FS
+        points: 30
+      - id: RMCMagazinePistolB92FS
+        points: 10
+    - name: Radio keys
+      entries:
+      - id: CMEncryptionKeyColony
+        points: 5
+      - id: CMUEncryptionKeyLasalle
+        points: 5

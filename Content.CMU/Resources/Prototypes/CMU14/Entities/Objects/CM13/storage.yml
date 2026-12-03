@@ -1,0 +1,149 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  parent: CMSatchel
+  id: CMUSatchelHydroponics
+  name: "Hydroponics Satchel"
+  description: "A green satchel for plant-related work."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUSatchelHydroponics.rsi
+    layers:
+    # The closed flap sits under the fill so produce still shows over it; the open flap folds up behind the top.
+    - state: icon
+    - state: closed
+      map: [ "closedLayer" ]
+    - state: fill-0
+      map: [ "enum.StorageFillLayers.Fill" ]
+    - state: open
+      map: [ "openLayer" ]
+  # CM13 +satchel_hyd_half / +satchel_hyd_full: empty shows nothing, up to half full the half overlay, past that the
+  # full one (RoundToLevels over 4 levels gives exactly those cut-offs).
+  - type: StorageFillVisualizer
+    fillBaseName: fill
+    maxFillLevels: 4
+
+- type: entity
+  parent: RMCBoxSyringe
+  id: CMUBoxAutoinjectors
+  name: "Box of Autoinjectors"
+  description: "It's just an ordinary box."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBoxAutoinjectors.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUBoxAutoinjectors.rsi
+  - type: StorageFill
+    contents:
+    - id: RMCMedicAutoInjectorCS5
+      amount: 7
+
+- type: entity
+  parent: RMCPacketGrenadeSmoke
+  id: CMUPacketGrenadeEMP
+  name: "Box of EMP Grenades"
+  description: "A box with 5 emp grenades."
+  components:
+  # CM13 /obj/item/storage/box/emps. The packet visualizer needs its closed/open/empty layers mapped.
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUPacketGrenadeEMP.rsi
+    layers:
+    - state: icon
+      map: [ "closedLayer" ]
+    - state: icon-empty
+      map: [ "openLayer", "emptyLayer" ]
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUPacketGrenadeEMP.rsi
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,9,1 # 5 slots
+    whitelist:
+      tags:
+      - Grenade
+      - HandGrenade # SS14's EmpGrenade only carries this one
+  # EmpGrenade is the hand grenade; GrenadeEMP was the grenade launcher shell.
+  - type: StorageFill
+    contents:
+    - id: EmpGrenade
+      amount: 5
+
+- type: entity
+  parent: RMCBoxCardboard
+  id: CMUBoxLightsticks
+  name: "Box of Lightsticks"
+  description: "Contains blue lightsticks."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBoxLightsticks.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUBoxLightsticks.rsi
+  - type: StorageFill
+    contents:
+    - id: GlowstickBlue
+      amount: 7
+
+- type: entity
+  parent: RMCBoxCardboard
+  id: CMUBoxLightsticksRed
+  name: "Box of Lightsticks"
+  description: "Contains red lightsticks."
+  suffix: "Red"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBoxLightsticksRed.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUBoxLightsticksRed.rsi
+  - type: StorageFill
+    contents:
+    - id: GlowstickRed
+      amount: 7
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: CMSatchel
+  id: CMUSatchelLeatherWhite
+  name: "Leather Satchel"
+  description: "A very fancy satchel made of fine leather. Looks pretty pricey."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUSatchelLeatherWhite.rsi
+
+- type: entity
+  parent: CMSatchelSecure
+  id: CMUSatchelLeatherWhiteSecure
+  name: "Secure Leather Satchel"
+  description: "A very fancy satchel made of fine leather. Looks pretty pricey."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUSatchelLeatherWhiteSecure.rsi
+
+- type: entity
+  parent: CMBeltMarine
+  id: CMUBeltMarineTM401
+  name: "TM401 Pattern Ammo Load Rig"
+  description: "A slightly outdated rig, by modern standards - The TM401 is the standard load-bearing equipment of various corporate & military forces. It consists of a modular belt with various clips. This is the standard variant, designed for bulk ammunition-carrying operations."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBeltMarineTM401.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/CM13/CMUBeltMarineTM401.rsi
+
+- type: entity
+  parent: RMCPouchFirstAidERT
+  id: CMUPouchFirstAidWeYu
+  name: "First-Aid Pouch"
+  description: "It can contain autoinjectors, ointments, and bandages. This one has some extra stuff."
+  suffix: "Near Empty"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUPouchFirstAidWeYu.rsi
+  - type: StorageFill
+    contents:
+    - id: CMBicaridineAutoInjector
+    - id: AU14TramadolAutoInjector

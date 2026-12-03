@@ -88,7 +88,7 @@ cmu-spawn-role-clf-guerilla-fighter-reinforcements = CLF Guerilla Fighter (Reinf
 cmu-spawn-role-clf-machinegunner-reinforcements = CLF Machinegunner (Reinforcements)
 
 cmu-job-name-pizza-delivery-boy = Pizza Delivery
-cmu-job-name-professor-von-bandolier = Professor Von Bandolier
+cmu-job-name-professor-von-bandolier = Professor Van Bandolier
 cmu-job-name-timeshares-salesperson = Timeshares Salesperson
 cmu-job-name-icrc-medical-staff-cmo = ICRC CMO
 cmu-job-name-icrc-medical-staff-doctor = ICRC Doctor

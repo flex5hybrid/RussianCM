@@ -61,7 +61,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 25
+        Heat: 45
         Blunt: 3
         Asphyxiation: 5
   - type: HitscanBasicVisuals
