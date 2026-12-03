@@ -222,6 +222,22 @@
         points: 5
       - id: AU14PouchIFAKFill
         points: 10
+    - name: Order Armor
+      choices: { CMUCultistArmor: 1 }
+      entries:
+      - id: CMUKnightLightSoldierVest
+      - id: CMUKnightJaegerCoat
+      - id: CMUKnightSoldierCuirass
+      - id: CMUKnightVampireHunterCoat
+      - id: CMUKnightFlutedCuirass
+      - id: CMUKnightGothicPlate
+    - name: Order Headwear
+      choices: { CMUCultistHeadwear: 1 }
+      entries:
+      - id: CMUKnightSoldierHat
+      - id: CMUKnightWideBrimmedHunterHat
+      - id: CMUKnightPrussianSallet
+      - id: CMUKnightOrdinatorHelmet
     - name: Special
       entries:
       - id: XenoEgg
