@@ -151,6 +151,32 @@ public sealed class CMUGunshipHardpointTest : GameTest
     }
 
     [Test]
+    public async Task ResupplyingAfterFailedReloadStartsANewDelay()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid rack = default;
+        EntityUid weapon = default;
+        var delay = TimeSpan.Zero;
+        await Server.WaitAssertion(() =>
+        {
+            rack = InstallRack(map.GridCoords);
+            weapon = DeployHardpoint("CMUDropshipAttachmentDoorGunATGM", map.GridCoords);
+            delay = SEntMan.GetComponent<GunshipHardpointAutoloadComponent>(weapon).ReloadDelay;
+        });
+
+        await RunSeconds((float) delay.TotalSeconds + 0.2f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.Zero);
+            FillRack(rack, "CMUATGMMissileGunship", 1, map.GridCoords);
+        });
+        await RunSeconds((float) delay.TotalSeconds / 2);
+        await Server.WaitAssertion(() => Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.Zero));
+        await RunSeconds((float) delay.TotalSeconds / 2 + 0.2f);
+        await Server.WaitAssertion(() => Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.EqualTo(1)));
+    }
+
+    [Test]
     public async Task RackHoldsFifteenHardpointMagazines()
     {
         var map = await Pair.CreateTestMap();

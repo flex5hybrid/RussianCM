@@ -1,6 +1,6 @@
 using Content.Shared._RMC14.Dropship;
-using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.Utility.Components;
+using Content.Shared._RMC14.Dropship.Utility.Systems;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared.CMU14.Dropship.AttachmentPoint;
 using Content.Shared.Containers.ItemSlots;
@@ -20,6 +20,7 @@ namespace Content.Server.CMU14.Dropship.AttachmentPoint;
 /// </summary>
 public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
 {
+    [Dependency] private SharedRMCEquipmentDeployerSystem _deployers = default!;
     [Dependency] private SharedDropshipSystem _dropship = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -93,7 +94,7 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
         var grid = Transform(rackPoint).GridUid;
         foreach (var point in ship.Comp.AttachmentPoints)
         {
-            if (!TryGetUtility(point, grid, out var box) ||
+            if (!TryGetAttachment(point, grid, out var box) ||
                 !TryComp(box, out RMCEquipmentDeployerComponent? deployer) || !deployer.IsDeployed ||
                 !TryComp(GetEntity(deployer.DeployEntity), out WeaponMountComponent? mount) ||
                 mount.MountedEntity is not { } weapon || !TryComp(weapon, out GunshipHardpointAutoloadComponent? gun))
@@ -103,11 +104,11 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
         }
     }
 
-    private bool TryGetUtility(EntityUid point, EntityUid? grid, out EntityUid utility)
+    private bool TryGetAttachment(EntityUid point, EntityUid? grid, out EntityUid utility)
     {
         utility = default;
-        if (!TryComp(point, out DropshipUtilityPointComponent? comp) || Transform(point).GridUid != grid ||
-            !_container.TryGetContainer(point, comp.UtilitySlotId, out var slot) || slot.ContainedEntities.Count == 0)
+        if (!TryComp(point, out TransformComponent? xform) || xform.GridUid != grid ||
+            !_deployers.TryGetContainer(point, out var slot) || slot.ContainedEntities.Count == 0)
             return false;
 
         utility = slot.ContainedEntities[0];
@@ -158,7 +159,8 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
 
         foreach (var point in ship.Comp.AttachmentPoints)
         {
-            if (!TryGetUtility(point, grid, out var rack) || !HasComp<GunshipAmmoRackComponent>(rack) ||
+            if (!HasComp<GunshipUtilityAttachmentPointComponent>(point) || !TryGetAttachment(point, grid, out var rack) ||
+                !HasComp<GunshipAmmoRackComponent>(rack) ||
                 !TryComp(rack, out StorageComponent? storage))
                 continue;
 
