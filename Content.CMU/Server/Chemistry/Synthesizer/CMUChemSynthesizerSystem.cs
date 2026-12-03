@@ -40,9 +40,8 @@ namespace Content.Server.CMU14.Chemistry.Synthesizer;
 /// <para>
 /// The chamber solution has <c>canReact: false</c>, so adding reagents and heating it never reacts it; reactions only
 /// run in the single <see cref="SharedSolutionContainerSystem.UpdateChemicals"/> call of the Reacting stage, at a
-/// temperature the machine picked. Off-recipe reactions are guarded by a documented heuristic: any other reaction
-/// whose reactants are all among the chamber's reagents (plus the product) and that is eligible at the reacting
-/// temperature with this mixer faults the run as a side reaction.
+/// temperature the machine picked. The side-reaction check evaluates the metered reactants and the products with
+/// any remaining catalysts as separate solutions.
 /// </para>
 /// <para>
 /// Ignition guard (FLOW-12): the band is capped under the ignition point of every generated chemical involved, and the
@@ -82,6 +81,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
     [Dependency] private readonly SharedPuddleSystem _puddle = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedPowerStateSystem _powerState = default!;
+    [Dependency] private readonly ChemicalReactionSystem _reactions = default!;
     [Dependency] private readonly CMUThermostatPlateSystem _thermostat = default!;
     [Dependency] private readonly CMUReactionProductIndexSystem _index = default!;
     [Dependency] private readonly ServerReagentGeneratorSystem _generator = default!;
@@ -153,7 +153,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
         SubscribeLocalEvent<CMUChemSynthesizerComponent, CMUChemSynthesizerSetChainMessage>(OnSetChainMessage);
         // CMU14 FLOW-02: the only directed subscriptions of these pairs (one per server)
         SubscribeLocalEvent<CMUChemSynthesizerComponent, CMUChemSynthesizerSetContinuousMessage>(OnSetContinuousMessage);
-        SubscribeLocalEvent<CMUChemSynthesizerComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAlternativeVerbs);
+        SubscribeLocalEvent<CMUChemSynthesizerComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<CMUChemSynthesizerComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CMUChemSynthesizerComponent, CMUFluidTankRoomEvent>(OnTankRoom);
         SubscribeLocalEvent<CMUChemSynthesizerComponent, ItemSlotInsertAttemptEvent>(OnSlotInsertAttempt);
@@ -313,6 +313,9 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
             return false;
 
         if (comp.Stage is not (CMUChemSynthesizerStage.Idle or CMUChemSynthesizerStage.Fault))
+            return false;
+
+        if (!this.IsPowered(uid, EntityManager))
             return false;
 
         var ent = new Entity<CMUChemSynthesizerComponent>(uid, comp);
@@ -508,7 +511,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
     }
 
     // FLOW-02: Start while resting (a waiting machine just tries again), Stop while running or waiting.
-    private void OnGetAlternativeVerbs(Entity<CMUChemSynthesizerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    private void OnGetVerbs(Entity<CMUChemSynthesizerComponent> ent, ref GetVerbsEvent<Verb> args)
     {
         if (!args.CanAccess || !args.CanInteract)
             return;
@@ -516,23 +519,19 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
         var resting = ent.Comp.Stage is CMUChemSynthesizerStage.Idle or CMUChemSynthesizerStage.Fault;
         if (resting && this.IsPowered(ent.Owner, EntityManager))
         {
-            args.Verbs.Add(new AlternativeVerb
+            args.Verbs.Add(new Verb
             {
                 Text = Loc.GetString("cmu-chem-synth-verb-start"),
                 Act = () => TryStart(ent.Owner, ent.Comp),
-                // Below the item slots' eject verbs (priority 0), so alt-click still takes a beaker out, never starts a run.
-                Priority = -1,
             });
         }
 
         if (!resting || ent.Comp.Waiting)
         {
-            args.Verbs.Add(new AlternativeVerb
+            args.Verbs.Add(new Verb
             {
                 Text = Loc.GetString("cmu-chem-synth-verb-stop"),
                 Act = () => Stop(ent.Owner, ent.Comp),
-                // Alt-click must never stop a run and dump the chamber.
-                Priority = -2,
             });
         }
     }
@@ -769,7 +768,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
     }
 
     /// <summary>
-    /// Programs the machine for <paramref name="reagentId"/>, made by <see cref="SelectRecipe"/>. Refused for chemicals
+    /// Programs the machine for <paramref name="reagentId"/>, using its preferred supported recipe. Refused for chemicals
     /// with no recipe, recipes whose ingredients a report would hide, ingredients that are not reagents, and generated
     /// chemicals above <see cref="CMUChemSynthesizerComponent.MaxGenTierUnresearched"/> that the machine's faction has
     /// not completed. Shared by the report and sample paths; the caller does its own source checks.
@@ -782,14 +781,19 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
             return false;
         }
 
-        var reaction = SelectRecipe(recipes, reagentId);
-        if (CheckRecipe(ent, reaction, product) is { } fault)
+        // Keep the named recipe first among the ones this machine can actually run.
+        string? firstFault = null;
+        foreach (var reaction in recipes.OrderByDescending(r => r.ID == reagentId))
         {
-            SetFault(ent, fault);
-            return false;
+            var fault = CheckRecipe(ent, reaction, product) ?? CheckConditions(ent, reaction, 1, out _);
+            if (fault == null)
+                return SetProgram(ent.Owner, reaction.ID, product.ID, ent.Comp);
+
+            firstFault ??= fault;
         }
 
-        return SetProgram(ent.Owner, reaction.ID, product.ID, ent.Comp);
+        SetFault(ent, firstFault ?? FaultNoRecipe);
+        return false;
     }
 
     /// <summary>
@@ -828,7 +832,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
     /// reactants and products (an ignitable intermediate included), a mixer that supports it, and no side reaction at
     /// the band's target. Returns the fault, or null, and the target temperature.
     /// </summary>
-    private string? CheckConditions(Entity<CMUChemSynthesizerComponent> ent, ReactionPrototype reaction, out float target)
+    private string? CheckConditions(Entity<CMUChemSynthesizerComponent> ent, ReactionPrototype reaction, int batches, out float target)
     {
         var involved = new HashSet<string>();
         foreach (var reagent in reaction.Reactants.Keys)
@@ -846,13 +850,16 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
             return FaultNoBand;
 
         TryComp<ReactionMixerComponent>(ent.Owner, out var mixer);
-        if (reaction.MixingCategories != null &&
-            (mixer == null || reaction.MixingCategories.Except(mixer.ReactionTypes).Any()))
+        if (!ChemicalReactionSystem.SupportsMixer(reaction, mixer))
         {
             return FaultUnsupportedMixing;
         }
 
-        if (FindSideReaction(reaction, involved, target, mixer) != null)
+        var metered = new Solution(reaction.Reactants.Count);
+        foreach (var (id, info) in reaction.Reactants)
+            metered.AddReagent(id, info.Catalyst ? info.Amount : info.Amount * batches);
+
+        if (_reactions.HasSideReaction(reaction, metered, target, mixer))
             return FaultSideReaction;
 
         return null;
@@ -874,16 +881,6 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
         }
 
         return total;
-    }
-
-    /// <summary>
-    /// The recipe to program for <paramref name="reagentId"/>: the reaction whose id is the reagent id (procgen
-    /// chemicals; this skips alternatives such as <c>CMUGeneratedUraniumAlternative{ID}</c>), else the first in
-    /// engine order.
-    /// </summary>
-    public static ReactionPrototype SelectRecipe(IReadOnlyList<ReactionPrototype> recipes, string reagentId)
-    {
-        return recipes.FirstOrDefault(r => r.ID == reagentId) ?? recipes[0];
     }
 
     #endregion
@@ -995,7 +992,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
             return FaultChainLocked;
 
         // the final step gets the same gates as every planned one, before any intermediate uses up the inputs
-        var targetFault = CheckConditions(ent, target, out _);
+        var targetFault = CheckConditions(ent, target, batches, out _);
         if (targetFault == null && StepVolume(target, batches) > ChamberCapacity(ent))
             targetFault = FaultTooLarge;
 
@@ -1280,13 +1277,13 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
                 if (!recipe.Products.TryGetValue(reagent, out var perBatch) || perBatch <= FixedPoint2.Zero)
                     continue;
 
-                if ((CheckRecipe(ent, recipe, proto) ?? CheckConditions(ent, recipe, out _)) is { } fault)
+                var batches = (missing.Value + perBatch.Value - 1) / perBatch.Value;
+                if ((CheckRecipe(ent, recipe, proto) ?? CheckConditions(ent, recipe, batches, out _)) is { } fault)
                 {
                     ctx.Fail(stepDepth, fault, reagent);
                     continue;
                 }
 
-                var batches = (missing.Value + perBatch.Value - 1) / perBatch.Value;
                 if (batches > ent.Comp.MaxBatches || StepVolume(recipe, batches) > capacity)
                 {
                     ctx.Fail(stepDepth, FaultTooLarge, reagent);
@@ -1495,7 +1492,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
             }
         }
 
-        if (CheckConditions(ent, reaction, out var target) is { } fault)
+        if (CheckConditions(ent, reaction, batches, out var target) is { } fault)
         {
             SetFault(ent, fault);
             return;
@@ -1585,7 +1582,7 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
         }
 
         TryComp<ReactionMixerComponent>(ent.Owner, out var mixer);
-        if (FindSideReaction(reaction, involved, solution.Temperature, mixer) != null)
+        if (_reactions.HasSideReaction(reaction, solution, solution.Temperature, mixer))
         {
             FaultAndDump(ent, chamber, FaultSideReaction);
             return;
@@ -2012,60 +2009,6 @@ public sealed class CMUChemSynthesizerSystem : EntitySystem
     {
         return (temperature >= low && temperature <= high) ||
                MathF.Abs(temperature - target) <= CMUThermostatPlateSystem.TargetTolerance;
-    }
-
-    /// <summary>
-    /// Heuristic side-reaction guard, a private mirror of the temperature and mixer checks of
-    /// <c>ChemicalReactionSystem.CanReact</c>: another reaction whose reactants are all present and that is eligible
-    /// at <paramref name="temperature"/> with <paramref name="mixer"/>. Reactions that only make the programmed
-    /// products are not side reactions. Ratios and catalyst amounts are not considered (conservative).
-    /// </summary>
-    private ReactionPrototype? FindSideReaction(ReactionPrototype program, HashSet<string> present, float temperature, ReactionMixerComponent? mixer)
-    {
-        foreach (var other in _proto.EnumeratePrototypes<ReactionPrototype>())
-        {
-            if (other.ID == program.ID || other.Reactants.Count == 0)
-                continue;
-
-            if (temperature < other.MinimumTemperature || temperature > other.MaximumTemperature)
-                continue;
-
-            if (other.MixingCategories != null &&
-                (mixer == null || other.MixingCategories.Except(mixer.ReactionTypes).Any()))
-            {
-                continue;
-            }
-
-            var allPresent = true;
-            foreach (var reactant in other.Reactants.Keys)
-            {
-                if (present.Contains(reactant.Id))
-                    continue;
-
-                allPresent = false;
-                break;
-            }
-
-            if (!allPresent)
-                continue;
-
-            var sameProducts = other.Products.Count > 0;
-            foreach (var product in other.Products.Keys)
-            {
-                if (program.Products.ContainsKey(product))
-                    continue;
-
-                sameProducts = false;
-                break;
-            }
-
-            if (sameProducts)
-                continue;
-
-            return other;
-        }
-
-        return null;
     }
 
     private void Vent(Entity<CMUChemSynthesizerComponent> ent, Entity<SolutionComponent> chamber)

@@ -17,6 +17,8 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.FixedPoint;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Power.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
@@ -207,6 +209,39 @@ public sealed class CMUChemSynthesizerTest : CMUChemSynthesizerTestBase
         });
     }
 
+    [TestCase("CMImidazoline", "CMDylovene", "RMCHydrogen", "RMCCarbon", 1, 2)]
+    [TestCase("CMInaprovaline", "RMCCarbon", "RMCOxygen", "RMCSugar", 1, 3)]
+    [TestCase("LemonLime", "CMULemonLimeBeverage", "Water", null, 5, 5)]
+    public async Task SampleProgramBrewsStockRecipe(string product, string first, string second, string? third,
+        int secondAmount, int expectedYield)
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid synth = default;
+        EntityUid output = default;
+        await Server.WaitAssertion(() =>
+        {
+            synth = SpawnSynthesizer(map);
+            InsertAsPlayer(map, synth, "sample", Vial(map, product, 30));
+            SEntMan.EventBus.RaiseLocalEvent(synth, new CMUChemSynthesizerProgramFromSampleMessage());
+            Insert(synth, "input1", Beaker(map, (first, 1)));
+            Insert(synth, "input2", Beaker(map, (second, secondAmount)));
+            if (third != null)
+                Insert(synth, "input3", Beaker(map, (third, 1)));
+
+            output = Beaker(map);
+            Insert(synth, "output", output);
+            SEntMan.EventBus.RaiseLocalEvent(synth, new CMUChemSynthesizerStartMessage());
+        });
+
+        await RunSeconds(4);
+        await Server.WaitAssertion(() =>
+        {
+            var comp = SComp<CMUChemSynthesizerComponent>(synth);
+            Assert.That(Quantity(output, product), Is.EqualTo(FixedPoint2.New(expectedYield)), comp.Fault);
+            Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Idle));
+        });
+    }
+
     [Test]
     public async Task MissingInputFaultsWithoutPartialBatch()
     {
@@ -255,7 +290,7 @@ public sealed class CMUChemSynthesizerTest : CMUChemSynthesizerTestBase
 
     // FLOW-02: the right-click verb starts an idle programmed machine, stops a running one, and needs power to start.
     [Test]
-    public async Task AlternativeVerbStartsAndStops()
+    public async Task ContextMenuStartsAndStopsWhileAltClickEjectsABeaker()
     {
         var map = await Pair.CreateTestMap();
 
@@ -266,26 +301,26 @@ public sealed class CMUChemSynthesizerTest : CMUChemSynthesizerTestBase
             var verbs = SEntMan.System<SharedVerbSystem>();
             var comp = SComp<CMUChemSynthesizerComponent>(rig.Synth);
 
-            AlternativeVerb? Find(string key)
+            Verb? Find(string key)
             {
                 var text = Loc.GetString(key);
-                return verbs.GetLocalVerbs(rig.Synth, user, typeof(AlternativeVerb), force: true)
-                    .OfType<AlternativeVerb>().FirstOrDefault(v => v.Text == text);
+                return verbs.GetLocalVerbs(rig.Synth, user, typeof(Verb))
+                    .FirstOrDefault(v => v.Text == text);
             }
 
             Assert.That(Find("cmu-chem-synth-verb-stop"), Is.Null, "an idle machine offers no Stop");
             var start = Find("cmu-chem-synth-verb-start");
             Assert.That(start, Is.Not.Null);
-            // Below the slots' eject verbs (priority 0): alt-click must take a beaker out, never start or stop a run.
-            Assert.That(start!.Priority, Is.LessThan(0), "Start would be the alt-click default");
-            start!.Act!.Invoke();
+            verbs.ExecuteVerb(start!, user, rig.Synth);
             Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Metering), comp.Fault);
 
             Assert.That(Find("cmu-chem-synth-verb-start"), Is.Null, "a running machine offers no Start");
             var stop = Find("cmu-chem-synth-verb-stop");
             Assert.That(stop, Is.Not.Null);
-            Assert.That(stop!.Priority, Is.LessThan(0), "Stop would be the alt-click default and dump the chamber");
-            stop.Act!.Invoke();
+            Assert.That(Server.System<SharedInteractionSystem>().AltInteract(user, rig.Synth), Is.True);
+            Assert.That(Server.System<SharedHandsSystem>().IsHolding(user, rig.Formaldehyde), Is.True);
+            Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Metering));
+            verbs.ExecuteVerb(stop!, user, rig.Synth);
             Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Idle));
 
             var receiver = SComp<ApcPowerReceiverComponent>(rig.Synth);
@@ -881,9 +916,9 @@ public sealed class CMUChemSynthesizerTest : CMUChemSynthesizerTestBase
         });
     }
 
-    // M3: the window opens without power (it is the only way to the slots), and a start without power only pauses.
+    // The window still gives access to beakers during an outage, but Start must not queue a run.
     [Test]
-    public async Task UnpoweredMachineKeepsSlotsAndPauses()
+    public async Task UnpoweredWindowStartLeavesMachineIdle()
     {
         var map = await Pair.CreateTestMap();
         EntityUid synth = default;
@@ -904,7 +939,7 @@ public sealed class CMUChemSynthesizerTest : CMUChemSynthesizerTestBase
             Insert(synth, "input2", phenol);
             var system = Server.System<CMUChemSynthesizerSystem>();
             Assert.That(system.SetProgram(synth, PF), Is.True);
-            Assert.That(system.TryStart(synth), Is.True);
+            SEntMan.EventBus.RaiseLocalEvent(synth, new CMUChemSynthesizerStartMessage());
         });
 
         await RunSeconds(3);
@@ -915,7 +950,7 @@ public sealed class CMUChemSynthesizerTest : CMUChemSynthesizerTestBase
             Assert.That(Server.System<PowerReceiverSystem>().IsPowered(synth), Is.False);
             Assert.Multiple(() =>
             {
-                Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Metering), "an unpowered machine must not advance");
+                Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Idle), "an unpowered Start must not queue a run");
                 Assert.That(Quantity(phenol, Phenol), Is.EqualTo(FixedPoint2.New(5)), "an unpowered machine pulls nothing");
                 Assert.That(Chamber(synth).Comp.Solution.Volume, Is.EqualTo(FixedPoint2.Zero));
             });
@@ -1182,6 +1217,23 @@ public sealed class CMUChemSynthesizerProcgenTest : CMUChemSynthesizerTestBase
         });
     }
 
+    [Test]
+    public async Task HigherPriorityStockReactionBlocksCompetingGeneratedRecipe()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            const string product = "CMUSynthesizerTest-CompetingMedicine";
+            Generate(product, 1, ["RMCCarbon", "RMCOxygen", "RMCSugar"], 0f, ("Toxic", 1));
+            var synth = SpawnSynthesizer(map);
+            InsertAsPlayer(map, synth, "sample", Vial(map, product, 30));
+            SEntMan.EventBus.RaiseLocalEvent(synth, new CMUChemSynthesizerProgramFromSampleMessage());
+            var comp = SComp<CMUChemSynthesizerComponent>(synth);
+            Assert.That(comp.Fault, Is.EqualTo(CMUChemSynthesizerSystem.FaultSideReaction));
+            Assert.That(comp.Program, Is.Null);
+        });
+    }
+
     // GenTier >= 3 needs the faction to have completed the chemical; a uranium recipe programs its own reaction,
     // not the CMUGeneratedUraniumAlternative{ID} that sorts first.
     [Test]
@@ -1213,7 +1265,6 @@ public sealed class CMUChemSynthesizerProcgenTest : CMUChemSynthesizerTestBase
             var alternative = $"CMUGeneratedUraniumAlternative{uranium}";
             Assert.That(Server.System<CMUReactionProductIndexSystem>().TryGetRecipes(uranium, out var recipes), Is.True);
             Assert.That(recipes!.Select(r => r.ID), Is.SupersetOf(new[] { uranium, alternative }));
-            Assert.That(CMUChemSynthesizerSystem.SelectRecipe(recipes!, uranium).ID, Is.EqualTo(uranium));
 
             var programmed = SpawnSynthesizer(map);
             Insert(programmed, "program", Report(map, uranium, valid: true));

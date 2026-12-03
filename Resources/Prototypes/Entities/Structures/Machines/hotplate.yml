@@ -52,7 +52,7 @@
   - type: CMUThermostatPlate
     mode: HeatOnly
     minTarget: 293.15
-    maxTarget: 600
+    maxTarget: 1500 # CMU14: BrassAlloy needs 1358 K.
     energyPerSecond: 160
   - type: ActivatableUI
     key: enum.CMUThermostatPlateUiKey.Key

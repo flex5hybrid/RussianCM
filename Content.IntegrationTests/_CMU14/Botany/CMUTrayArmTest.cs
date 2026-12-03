@@ -57,6 +57,30 @@ public sealed class CMUTrayArmTest : GameTest
         });
     }
 
+    [TestCase("CMUTrayArmHarvester")]
+    [TestCase("CMUTrayArmPlanter")]
+    public async Task WallBlocksWorkUntilRemoved(string prototype)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            Floor(map, 2);
+            var arm = SpawnArm(prototype, map, 0, East, powered: true);
+            var wall = SSpawnAtPosition("WallSolid", Tile(map, 1));
+            var tray = SSpawnAtPosition("CMHydroponicsTray", Tile(map, 2));
+            if (prototype == "CMUTrayArmHarvester")
+                PlantCarrot(tray, Tile(map, 2), ripe: true);
+            else
+                Load(arm, "seed1", SpawnSeed("CabbagePlants", 42, arm));
+
+            Act();
+            Assert.That(SComp<CMUTrayArmComponent>(arm).ReachTarget, Is.EqualTo(Vector2i.Zero));
+            SEntMan.DeleteEntity(wall);
+            Act();
+            Assert.That(SComp<CMUTrayArmComponent>(arm).ReachTarget, Is.EqualTo(new Vector2i(2, 0)));
+        });
+    }
+
     [Test]
     public async Task HarvesterIgnoresUnripe()
     {

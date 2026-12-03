@@ -8,6 +8,7 @@ using Content.Shared.CMU14.Botany;
 using Content.Shared.CMU14.Electric;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Examine;
+using Content.Shared.Interaction;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
@@ -33,6 +34,7 @@ public sealed class CMUTrayArmSystem : EntitySystem
     [Dependency] private readonly CMUSeedGenesSystem _genes = default!;
     [Dependency] private readonly PlantHarvestSystem _harvest = default!;
     [Dependency] private readonly PlantHolderSystem _holder = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly CMUInserterSystem _inserter = default!;
     [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
@@ -225,7 +227,7 @@ public sealed class CMUTrayArmSystem : EntitySystem
         {
             foreach (var work in _workTiles)
             {
-                if (FindTray(gridUid, grid, work) is not { } tray || !Plant(arm, tray, out var planted))
+                if (FindTray(arm.Owner, gridUid, grid, work) is not { } tray || !Plant(arm, tray, out var planted))
                     continue;
 
                 Reach(arm, work - tile, planted, carriesOut: true);
@@ -242,7 +244,7 @@ public sealed class CMUTrayArmSystem : EntitySystem
 
         foreach (var work in _workTiles)
         {
-            if (FindTray(gridUid, grid, work) is not { } tray || Harvest(arm, tray) is not { } harvested)
+            if (FindTray(arm.Owner, gridUid, grid, work) is not { } tray || Harvest(arm, tray) is not { } harvested)
                 continue;
 
             EntProtoId? produce = null;
@@ -312,13 +314,14 @@ public sealed class CMUTrayArmSystem : EntitySystem
         Dirty(arm);
     }
 
-    private Entity<PlantTrayComponent>? FindTray(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private Entity<PlantTrayComponent>? FindTray(EntityUid arm, EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
         _inserter.FindAt(gridUid, grid, tile, _found);
         foreach (var uid in _found)
         {
             // E1: the automatic tray farms itself.
-            if (TryComp<PlantTrayComponent>(uid, out var tray) && !HasComp<AutoFeedTrayComponent>(uid))
+            if (TryComp<PlantTrayComponent>(uid, out var tray) && !HasComp<AutoFeedTrayComponent>(uid) &&
+                _interaction.InRangeUnobstructed(arm, uid, range: 0f, lagCompensate: false))
                 return (uid, tray);
         }
 

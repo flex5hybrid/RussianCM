@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using Content.Client.CMU14.Machines;
+using Content.Client.Power.Components;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared.CMU14.Chemistry.Synthesizer;
 using Content.Shared.CMU14.Fluids;
@@ -47,6 +48,7 @@ public sealed class CMUChemSynthesizerWindow : DefaultWindow
     private readonly Label _tankLabel;
     private readonly Label _batchesLabel;
     private readonly SpinBox _batches;
+    private readonly Button _start;
     private readonly Button _chain;
     private readonly CheckBox _continuous;
     private readonly BoxContainer _plan;
@@ -120,9 +122,9 @@ public sealed class CMUChemSynthesizerWindow : DefaultWindow
         _batches.ValueChanged += args => OnBatchesChanged?.Invoke(args.Value);
         controls.AddChild(_batches);
 
-        var start = new Button { Text = Loc.GetString("cmu-chem-synth-start") };
-        start.OnPressed += _ => OnStart?.Invoke();
-        controls.AddChild(start);
+        _start = new Button { Text = Loc.GetString("cmu-chem-synth-start") };
+        _start.OnPressed += _ => OnStart?.Invoke();
+        controls.AddChild(_start);
 
         var stop = new Button { Text = Loc.GetString("cmu-chem-synth-stop") };
         stop.OnPressed += _ => OnStop?.Invoke();
@@ -185,6 +187,7 @@ public sealed class CMUChemSynthesizerWindow : DefaultWindow
         _programLabel.Text = Loc.GetString("cmu-chem-synth-program", ("name", program));
 
         var running = comp.Stage is not (CMUChemSynthesizerStage.Idle or CMUChemSynthesizerStage.Fault);
+        _start.Disabled = running || (_entMan.TryGetComponent<ApcPowerReceiverComponent>(_owner, out var receiver) && !receiver.Powered);
         var stage = comp.Waiting
             ? Loc.GetString("cmu-chem-synth-stage-waiting")
             : Loc.GetString($"cmu-chem-synth-stage-{comp.Stage.ToString().ToLowerInvariant()}");

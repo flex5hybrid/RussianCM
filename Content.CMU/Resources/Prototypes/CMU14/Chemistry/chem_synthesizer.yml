@@ -63,26 +63,31 @@
   - type: ItemSlots
     slots:
       input1:
+        ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
         priority: 5
       input2:
+        ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
         priority: 4
       input3:
+        ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
         priority: 3
       output:
+        ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
         insertOnInteract: false
       waste:
+        ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser

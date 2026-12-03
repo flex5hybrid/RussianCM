@@ -170,6 +170,32 @@ public sealed class CMUReactionGatesTest : GameTest
         });
     }
 
+    [Test]
+    public async Task HotplateCanMakeBrass()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid hotplate = default;
+        await Server.WaitAssertion(() => hotplate = SpawnPoweredPlate("ChemistryHotplate", map));
+        await RunTicksSync(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            var beaker = SSpawnAtPosition("CMBeaker", map.GridCoords);
+            var solution = BeakerSolution(beaker);
+            var solutions = Server.System<SharedSolutionContainerSystem>();
+            solutions.TryAddReagent(solution, "Copper", FixedPoint2.New(6.7f));
+            solutions.TryAddReagent(solution, "Zinc", FixedPoint2.New(3.3f));
+            solutions.SetTemperature(solution, 1357f);
+            SComp<ItemPlacerComponent>(hotplate).PlacedEntities.Add(beaker);
+
+            var plates = Server.System<CMUThermostatPlateSystem>();
+            plates.SetTarget(hotplate, 1358f);
+            plates.SetEnabled(hotplate, true);
+            plates.Update(1f);
+            Assert.That(solution.Comp.Solution.GetTotalPrototypeQuantity("Brass"), Is.EqualTo(FixedPoint2.New(10)));
+        });
+    }
+
     // N5: targets outside a plate's range are clamped to it.
     [Test]
     public async Task TargetIsClamped()
@@ -187,7 +213,7 @@ public sealed class CMUReactionGatesTest : GameTest
 
             Assert.Multiple(() =>
             {
-                Assert.That(SComp<CMUThermostatPlateComponent>(hotplate).TargetTemperature, Is.EqualTo(600f).Within(0.001f));
+                Assert.That(SComp<CMUThermostatPlateComponent>(hotplate).TargetTemperature, Is.EqualTo(SComp<CMUThermostatPlateComponent>(hotplate).MaxTarget).Within(0.001f));
                 Assert.That(SComp<CMUThermostatPlateComponent>(chiller).TargetTemperature, Is.EqualTo(250f).Within(0.001f));
             });
         });

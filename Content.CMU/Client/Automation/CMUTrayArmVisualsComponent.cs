@@ -7,6 +7,10 @@ namespace Content.Client.CMU14.Automation;
 [RegisterComponent]
 public sealed partial class CMUTrayArmVisualsComponent : Component
 {
+    // The resting rig only depends on its handedness. The frame is recomputed from the grid and eye every draw.
+    public bool? RestMirrored;
+    public SpriteComponent? RigSprite;
+
     public readonly List<SpriteComponent.Layer> Layers = new();
     public readonly List<SpriteComponent.Layer> Cables = new();
 

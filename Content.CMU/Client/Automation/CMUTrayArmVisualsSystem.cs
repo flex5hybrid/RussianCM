@@ -34,6 +34,7 @@ public sealed class CMUTrayArmVisualsSystem : EntitySystem
     private const float RodInset = 2f / 32f;
     private const float RodOverlap = 6f / 32f;
 
+    private static readonly CMUTrayArmPose RestPose = CMUTrayArmAnimation.Solve(CMUTrayArmAnimation.RestClaw);
     private Texture? _rodTexture;
 
     public override void FrameUpdate(float frameTime)
@@ -59,17 +60,29 @@ public sealed class CMUTrayArmVisualsSystem : EntitySystem
                 progress = (float) (now - arm.ReachStartedAt).TotalSeconds / Math.Max(0.01f, arm.ReachDuration);
             }
 
-            // The rig draws the shoulder at the sprite origin, the centre of the arm's tile, so the tile-centre to
-            // tile-centre offset is the shoulder-to-tray offset.
+            var visuals = EnsureComp<CMUTrayArmVisualsComponent>(uid);
+            if (visuals.RigSprite != sprite)
+            {
+                visuals.RigSprite = sprite;
+                visuals.Layers.Clear();
+                visuals.Cables.Clear();
+                visuals.ItemShown = null;
+                visuals.RestMirrored = null;
+            }
+
+            var resting = progress < 0f || progress >= 1f;
+            if (resting && visuals.RestMirrored == mirrored)
+                continue;
+
             var target = frame.RotateVec(new Vector2(arm.ReachTarget.X, arm.ReachTarget.Y));
-            var pose = CMUTrayArmAnimation.GetPose(CMUTrayArmAnimation.Mirror(target, mirrored), progress);
-            DrawArm((uid, sprite), arm, pose, mirrored, progress);
+            var pose = resting ? RestPose : CMUTrayArmAnimation.GetPose(CMUTrayArmAnimation.Mirror(target, mirrored), progress);
+            DrawArm((uid, sprite), visuals, arm, pose, mirrored, progress);
+            visuals.RestMirrored = resting ? mirrored : null;
         }
     }
 
-    private void DrawArm(Entity<SpriteComponent> sprite, CMUTrayArmComponent arm, CMUTrayArmPose pose, bool mirrored, float progress)
+    private void DrawArm(Entity<SpriteComponent> sprite, CMUTrayArmVisualsComponent visuals, CMUTrayArmComponent arm, CMUTrayArmPose pose, bool mirrored, float progress)
     {
-        var visuals = EnsureComp<CMUTrayArmVisualsComponent>(sprite);
         if (visuals.Layers.Count == 0)
         {
             _rig.EnsureLayers(sprite, visuals.Layers, visuals.Cables);
