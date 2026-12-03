@@ -57,7 +57,7 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
         {
             _window = this.CreateWindow<CMSurgeryWindow>();
             _window.OnClose += () => _system.OnRefresh -= RefreshUI;
-            _window.Title = "Surgery";
+            _window.Title = Loc.GetString("rmc-surgery-window-title"); // CMU edit: hardcode remove
 
             _window.PartsButton.OnPressed += _ =>
             {
@@ -220,7 +220,8 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
 
             var msg = new FormattedMessage();
             var surgeryName = _entities.GetComponent<MetaDataComponent>(requirement).EntityName;
-            msg.AddMarkupOrThrow($"[bold]Requires: {surgeryName}[/bold]");
+            msg.AddMarkupOrThrow(Loc.GetString("rmc-surgery-requires", // CMU edit: hardcode remove
+                ("surgery", surgeryName)));
             label.Set(msg, null);
 
             _window.Steps.AddChild(label);
@@ -332,21 +333,23 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
                     stepButton.ToolTip = popup;
                     stepButton.Button.Disabled = true;
 
+                    // CMU edit start: hardcode remove
                     switch (reason)
                     {
                         case StepInvalidReason.MissingSkills:
-                            stepName.AddMarkupOrThrow(" [color=red](Missing surgery skill)[/color]");
+                            stepName.AddMarkupOrThrow(Loc.GetString("rmc-surgery-step-invalid-skill"));
                             break;
                         case StepInvalidReason.NeedsOperatingTable:
-                            stepName.AddMarkupOrThrow(" [color=red](Needs operating table)[/color]");
+                            stepName.AddMarkupOrThrow(Loc.GetString("rmc-surgery-step-invalid-table"));
                             break;
                         case StepInvalidReason.Armor:
-                            stepName.AddMarkupOrThrow(" [color=red](Remove their armor!)[/color]");
+                            stepName.AddMarkupOrThrow(Loc.GetString("rmc-surgery-step-invalid-armor"));
                             break;
                         case StepInvalidReason.MissingTool:
-                            stepName.AddMarkupOrThrow(" [color=red](Missing tool)[/color]");
+                            stepName.AddMarkupOrThrow(Loc.GetString("rmc-surgery-step-invalid-tool"));
                             break;
                     }
+                    // CMU edit end
                 }
             }
 
@@ -373,7 +376,7 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
         _window.DisabledPanel.Visible = true;
 
         var text = new FormattedMessage();
-        text.AddMarkupOrThrow("[color=red][font size=16]They need to be lying down![/font][/color]");
+        text.AddMarkupOrThrow(Loc.GetString("rmc-surgery-needs-lying-down")); // CMU edit: hardcode remove
         _window.DisabledLabel.SetMessage(text);
         _window.DisabledPanel.MouseFilter = MouseFilterMode.Stop;
     }
@@ -394,19 +397,23 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
         _window.Steps.Visible = type == ViewType.Steps;
         _window.StepsButton.Disabled = type != ViewType.Steps || _previousSurgeries.Count == 0;
 
+        // CMU edit start: hardcode remove
         if (_entities.TryGetComponent(_part, out MetaDataComponent? partMeta) &&
             _entities.TryGetComponent(_surgery?.Ent, out MetaDataComponent? surgeryMeta))
         {
-            _window.Title = $"Surgery - {partMeta.EntityName}, {surgeryMeta.EntityName}";
+            _window.Title = Loc.GetString("rmc-surgery-window-title-surgery",
+                ("part", partMeta.EntityName),
+                ("surgery", surgeryMeta.EntityName));
         }
         else if (partMeta != null)
         {
-            _window.Title = $"Surgery - {partMeta.EntityName}";
+            _window.Title = Loc.GetString("rmc-surgery-window-title-part", ("part", partMeta.EntityName));
         }
         else
         {
-            _window.Title = "Surgery";
+            _window.Title = Loc.GetString("rmc-surgery-window-title");
         }
+        // CMU edit end
     }
 
     private enum ViewType
