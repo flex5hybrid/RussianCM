@@ -4,7 +4,7 @@ name: Test Merge Status
 # no PR code is checked out.
 on:
   pull_request_target:
-    types: [synchronize, closed]
+    types: [closed] # CMU14: synchronize shares the Labels runner.
 
 permissions:
   contents: read

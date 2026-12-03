@@ -122,8 +122,19 @@
   - type: InteractionOutline
   - type: Sprite
     sprite: CMU14/Objects/Automation/conveyor.rsi
-    state: belt_slow
     drawdepth: HighFloorObjects
+    layers:
+    - state: belt_slow
+      map: [ "belt" ]
+  # Runs, reverses and stops on a lever's or button's signal.
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConveyorVisuals.State:
+        belt:
+          Off: { state: belt_slow_off }
+          Forward: { state: belt_slow }
+          Reverse: { state: belt_slow_r }
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -147,6 +158,7 @@
     - Off
   - type: ConveyorBelt
     item: RUMCConveyorBeltItem
+    startActive: false # CMU14: starts off until a lever, a button or its right-click menu runs it
 
 - type: entity
   parent: RUMCConveyorBeltTile
@@ -156,12 +168,24 @@
   components:
   - type: Sprite
     sprite: CMU14/Objects/Automation/conveyor.rsi
-    state: belt_fast
     drawdepth: HighFloorObjects
+    layers:
+    - state: belt_fast
+      map: [ "belt" ]
+  # Runs, reverses and stops on a lever's or button's signal.
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConveyorVisuals.State:
+        belt:
+          Off: { state: belt_fast_off }
+          Forward: { state: belt_fast }
+          Reverse: { state: belt_fast_r }
   - type: Conveyor
     speed: 3
   - type: ConveyorBelt
     item: RUMCConveyorBeltFastItem
+    startActive: true
 
 # ---------------------------------------------------------------- the crafts
 

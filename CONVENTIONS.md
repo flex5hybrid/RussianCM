@@ -323,7 +323,7 @@ only when assemblies reflect current sources.
 Integration test pairs: `Destructive = true` kills the pair after the test, so
 the next test boots a fresh server and client, about 48 seconds on CI. Use it
 only when the test changes prototypes or system-level state that a recycled
-pair would keep, and state the reason in a comment; Source Guards rejects the
+pair would keep, and state the reason in a comment; the CI source check rejects the
 flag without one.
 
 For prototype changes:

@@ -1,0 +1,91 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Listed only by the Charon's Crucible planet.
+
+- type: partySpawn
+  id: CMULasalleSurvSpawnLarge
+  leadersToSpawn:
+    CMUJobLasalleSurvLiaison: 1
+  gruntsToSpawn:
+    CMUJobLasalleSurvSecurity: 2
+    CMUJobLasalleSurvColonist: 2
+    CMUJobLasalleSurvMedicalTechnician: 1
+    CMUJobLasalleSurvXenoarchaeologist: 1
+    CMUJobLasalleSurvXenobiologist: 1
+    CMUJobLasalleSurvXenofloraSpecialist: 1
+    CMUJobLasalleSurvIndustrialTechnician: 1
+    CMUJobLasalleSurvSynthetic: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULasalleSurvLarge
+  announceAsSurvivors: true
+  displayName: Lasalle Bionational Survivors
+  partyspawn: CMULasalleSurvSpawnLarge
+  blacklistedGamemodes:
+    - insurgency
+    - forceonforce
+    - colonyfall
+  entrymethod: ground
+  weight: 25
+  minplayers: 100
+  maxplayers: 400
+  ghostsNeeded: 0
+  roundstart: true
+
+- type: partySpawn
+  id: CMULasalleSurvSpawnMedium
+  leadersToSpawn:
+    CMUJobLasalleSurvLiaison: 1
+  gruntsToSpawn:
+    CMUJobLasalleSurvSecurity: 1
+    CMUJobLasalleSurvColonist: 2
+    CMUJobLasalleSurvMedicalTechnician: 1
+    CMUJobLasalleSurvXenoarchaeologist: 1
+    CMUJobLasalleSurvIndustrialTechnician: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULasalleSurvMedium
+  announceAsSurvivors: true
+  displayName: Lasalle Bionational Survivors
+  partyspawn: CMULasalleSurvSpawnMedium
+  blacklistedGamemodes:
+    - insurgency
+    - forceonforce
+    - colonyfall
+  entrymethod: ground
+  weight: 25
+  minplayers: 51
+  maxplayers: 99
+  ghostsNeeded: 0
+  roundstart: true
+
+- type: partySpawn
+  id: CMULasalleSurvSpawnSmall
+  leadersToSpawn:
+    CMUJobLasalleSurvLiaison: 1
+  gruntsToSpawn:
+    CMUJobLasalleSurvSecurity: 1
+    CMUJobLasalleSurvColonist: 1
+    CMUJobLasalleSurvMedicalTechnician: 1
+    CMUJobLasalleSurvIndustrialTechnician: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULasalleSurvSmall
+  announceAsSurvivors: true
+  displayName: Lasalle Bionational Survivors
+  partyspawn: CMULasalleSurvSpawnSmall
+  blacklistedGamemodes:
+    - insurgency
+    - forceonforce
+    - colonyfall
+  entrymethod: ground
+  weight: 25
+  minplayers: 25
+  maxplayers: 50
+  ghostsNeeded: 0
+  roundstart: true

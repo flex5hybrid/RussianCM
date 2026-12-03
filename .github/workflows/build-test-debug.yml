@@ -1,7 +1,7 @@
-name: Build & Test Debug
+name: Nightly Integration Tests # CMU14
 
 on:
-  # CMU14: bulk entity sweeps, dataset validation and antag role lifecycle tests.
+  # CMU14: map loading, bulk entity sweeps, dataset validation and antag role lifecycle tests.
   workflow_dispatch:
   # CMU14: nightly on master so the tests left out of PR CI still get run
   schedule:
@@ -20,15 +20,30 @@ env:
 
 jobs:
   build:
-    name: Debug / left out of CI
-    if: github.actor != 'PJBot'
+    name: Nightly tests
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120 # CMU14: allow for the full post-map-init sweep on this runner.
 
     steps:
     - uses: actions/checkout@v7
       with:
         submodules: recursive
+
+    - uses: actions/setup-python@v7.1.0
+      with:
+        python-version: "3.13"
+
+    # CMU14: scan a clean tree before the build creates copied resources.
+    # Record schema errors at the end so independent nightly tests still run.
+    - name: Validate all maps
+      id: maps
+      continue-on-error: true
+      run: |
+        python3 -m pip install yamale -r .github/Schemas/mapfile_requirements.txt
+        python3 .github/scripts/validate_yamale.py \
+          --schema RobustToolbox/Schemas/mapfile.yml \
+          --path-pattern '.*Resources/Maps/.*' \
+          --validators RobustToolbox/Schemas/mapfile_validators.py
 
     - uses: actions/setup-dotnet@v6.1.0
       with:
@@ -67,16 +82,19 @@ jobs:
         DOTNET_gcServer: "1"
         DOTNET_GCHeapHardLimitPercent: "0x50"
       run: |
-        # CMU14: scheduled checks excluded from feature-selected PR/push groups.
-        # Keep this in sync with adaptive_ci.py POLICY and the root EntityTest skip.
-        FILTER="FullyQualifiedName~Content.IntegrationTests.Tests.EntityTest."
-        FILTER="$FILTER | FullyQualifiedName~.Localization. | FullyQualifiedName~.GameRules.AntagGhostRoleTest."
+        # CMU14: the map sweep uses one NUnit worker to bound its server/client memory use.
+        # Regular CI excludes exactly this filter from every shard.
+        FILTER=$(<Tools/_CMU14/nightly-filter.txt)
         echo "$FILTER"
         dotnet test Content.IntegrationTests/Content.IntegrationTests.csproj --no-build --configuration ${{ env.CONFIGURATION }} \
           --verbosity normal --filter "$FILTER" \
           --blame-hang-timeout 20m --blame-hang-dump-type none \
           --logger "trx;LogFileName=nightly.trx" --results-directory test_results \
-          -- NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.ExplicitMode=None NUnit.NumberOfTestWorkers=2
+          -- NUnit.ConsoleOut=0 NUnit.MapWarningTo=Failed NUnit.ExplicitMode=None NUnit.NumberOfTestWorkers=1
+
+    - name: Report map schema failure
+      if: ${{ !cancelled() && steps.maps.outcome == 'failure' }}
+      run: exit 1
 
     - name: Archive test results
       # CMU14: successful nightly runs do not need a downloadable failure report.

@@ -1,0 +1,38 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/broken_tiles.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "triple_south"
+        },
+        {
+            "name": "triple_west"
+        },
+        {
+            "name": "triple_east"
+        },
+        {
+            "name": "triple_north"
+        },
+        {
+            "name": "single"
+        },
+        {
+            "name": "angle_north"
+        },
+        {
+            "name": "angle_south"
+        },
+        {
+            "name": "double_north"
+        },
+        {
+            "name": "double_south"
+        }
+    ]
+}

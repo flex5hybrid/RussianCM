@@ -214,6 +214,7 @@ cmu-guide-entry-lore-loc-trijent = Raijin Hydroelectric (LV-670)
 cmu-guide-entry-lore-loc-barkers-lament = Barker's Lament (LV-376 'Ulixes')
 cmu-guide-entry-lore-loc-bosenmori-basho = Bosenmori Basho
 cmu-guide-entry-lore-loc-chances-claim = Chances Claim (LV-522)
+cmu-guide-entry-lore-loc-charons-crucible = Charon's Crucible (LV-376)
 cmu-guide-entry-lore-loc-corsat-station = Corsat Station
 cmu-guide-entry-lore-loc-fiorina = Fiorina Prison (Fiorina 161)
 cmu-guide-entry-lore-loc-flight = Flight
@@ -232,4 +233,5 @@ cmu-guide-entry-lore-ua-politics = Politics
 cmu-guide-entry-overwatch = Overwatch
 cmu-guide-entry-fob-security = FOB Security Squad
 cmu-guide-entry-skills = Skills
+
 cmu-guide-entry-rank-equivalencies = Rank Equivalencies
