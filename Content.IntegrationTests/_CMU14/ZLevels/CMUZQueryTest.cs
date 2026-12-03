@@ -120,6 +120,7 @@ public sealed class CMUZQueryTest : GameTest
             maps.SetTile(deck, Vector2i.Zero, T("Plating"));
             var underDeck = maps.GridTileToWorldPos(deck.Owner, deck.Comp, Vector2i.Zero);
             Assert.That(z.IsCeiled(lower, underDeck, CMUZCeilingMode.Roof), Is.True);
+            maps.SetTile(lower, lowerGrid, maps.WorldToTile(lower, lowerGrid, underDeck), T("Plating"));
             SEntMan.SpawnEntity("RUMCPit", maps.GridTileToLocal(deck.Owner, deck.Comp, Vector2i.Zero));
             Assert.That(z.IsCeiled(lower, underDeck, CMUZCeilingMode.Roof), Is.False);
 

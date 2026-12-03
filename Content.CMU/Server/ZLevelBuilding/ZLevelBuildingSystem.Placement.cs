@@ -146,11 +146,15 @@ public sealed partial class ZLevelBuildingSystem
             // A square around the footprint's centre tile that covers the whole footprint.
             var centre = origin + new Vector2i((size.X - 1) / 2, (size.Y - 1) / 2);
             var radius = Math.Max(size.X - 1 - (size.X - 1) / 2, size.Y - 1 - (size.Y - 1) / 2);
-            chunkSize = Math.Max(2, GetLevelSettings(map).ChunkSize);
-            existingChunks = GeneratedChunksAround(stone, centre, radius, chunkSize);
-            PrepareCavernConstruction(map, _map.GridTileToWorldPos(grid, gridComp, centre), radius, clearRock: false);
             if (opts.ClearCaveRock && stone.StoneGrid == grid)
-                caveRock = GetGeneratedRockIds(GetLevelSettings(map), map);
+            {
+                var settings = GetLevelSettings(map);
+                chunkSize = Math.Max(2, settings.ChunkSize);
+                existingChunks = GeneratedChunksAround(stone, centre, radius, chunkSize);
+                caveRock = GetGeneratedRockIds(settings, map);
+            }
+
+            PrepareCavernConstruction(map, _map.GridTileToWorldPos(grid, gridComp, centre), radius, clearRock: false);
         }
 
         // Resolved per call rather than injected: ZFootprintSystem depends on ZLevelSupportSystem, which depends on

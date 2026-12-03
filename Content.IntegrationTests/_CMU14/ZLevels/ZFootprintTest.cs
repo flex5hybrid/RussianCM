@@ -141,6 +141,20 @@ public sealed class ZFootprintTest : GameTest
                 Assert.That(Check(EmptyOrigin, Vector2i.One, support), Is.True,
                     "Depth 0 never collapses, so the support rule passes there.");
             });
+
+            // CMU14: across 1024 cells a single existing marker can extend one tile into empty space;
+            // hypothetical neighbors cannot become support for the rest of the footprint.
+            var corner = new Vector2i(64, 0);
+            maps.SetTile(ground, corner, plating);
+            SpawnAt("CMWallMetal", corner);
+            maps.SetTile(upper, corner, plating);
+            SEntMan.SpawnEntity("AU14TileFloorSupport", maps.GridTileToLocal(upper.Owner, upper.Comp, corner));
+            blocked.Clear();
+            Assert.That(footprint.ValidateFootprint(upper.Owner, upper, corner, new Vector2i(32, 32), support, blocked), Is.False);
+            Assert.That(blocked, Has.Count.EqualTo(1021));
+            Assert.That(blocked, Does.Not.Contain(corner));
+            Assert.That(blocked, Does.Not.Contain(corner + new Vector2i(1, 0)));
+            Assert.That(blocked, Does.Not.Contain(corner + new Vector2i(0, 1)));
         });
     }
 

@@ -1112,9 +1112,6 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     /// </param>
     private void ClearRockAt(Entity<MapGridComponent> grid, Vector2i tile, List<string> rockIds, bool generationRemoval)
     {
-        // CMU14: forget generation removals that have completed; QueueDel runs at the end of the tick.
-        _generationRemovals.RemoveWhere(removed => Deleted(removed));
-
         var anchored = _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
         foreach (var ent in anchored)
         {
@@ -1463,6 +1460,10 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
+        // QueueDel finishes at tick end. Prune once per tick, including when streaming is disabled.
+        if (_generationRemovals.Count != 0)
+            _generationRemovals.RemoveWhere(uid => Deleted(uid));
+
         if (!GloballyEnabled)
             return;
 

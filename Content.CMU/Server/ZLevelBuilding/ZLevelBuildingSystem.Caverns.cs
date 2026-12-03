@@ -19,12 +19,12 @@ public sealed partial class ZLevelBuildingSystem
         var tile = _map.TileIndicesFor(stone.StoneGrid, grid, new MapCoordinates(position, mapComp.MapId));
         var size = Math.Max(2, GetLevelSettings(map).ChunkSize);
         // CMU14: rock of a chunk that already existed is a lost support when cleared (GraphAudit ECS-02).
-        var existingChunks = GeneratedChunksAround(stone, tile, radius, size);
+        var existingChunks = clearRock ? GeneratedChunksAround(stone, tile, radius, size) : null;
         for (var x = FloorDiv(tile.X - radius, size); x <= FloorDiv(tile.X + radius, size); x++)
         for (var y = FloorDiv(tile.Y - radius, size); y <= FloorDiv(tile.Y + radius, size); y++)
             EnsureChunkAt((map, stone), map, new Vector2i(x, y) * size);
 
-        if (clearRock)
+        if (existingChunks != null)
         {
             var rocks = GetGeneratedRockIds(GetLevelSettings(map), map);
             for (var x = -radius; x <= radius; x++)
