@@ -176,7 +176,7 @@ public sealed class CMUCorporateRelationsTest
     [Test]
     public async Task WithdrawalCountdownCollectsTheDebts()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
         var map = await pair.CreateTestMap();
         var entities = server.EntMan;
