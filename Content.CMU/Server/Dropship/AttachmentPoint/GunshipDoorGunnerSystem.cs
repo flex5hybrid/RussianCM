@@ -18,6 +18,7 @@ namespace Content.Server.CMU14.Dropship.AttachmentPoint;
 /// </summary>
 public sealed partial class GunshipDoorGunnerSystem : EntitySystem
 {
+    [Dependency] private GunshipHardpointAutoloadSystem _autoload = default!;
     [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedWeaponMountSystem _mounts = default!;
@@ -35,6 +36,8 @@ public sealed partial class GunshipDoorGunnerSystem : EntitySystem
         Entity<GunshipDoorGunnerAttachmentComponent> attachment,
         ref RMCEquipmentDeployedEvent args)
     {
+        _autoload.SetDeployment(args.Equipment, args.Deployed);
+
         if (!args.Deployed)
         {
             if (TryComp(args.Equipment, out WeaponMountComponent? mount))

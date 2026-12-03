@@ -43,7 +43,6 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, EntRemovedFromContainerMessage>(OnAmmoRemoved);
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<GunshipDoorGunnerAttachmentComponent, RMCEquipmentDeployedEvent>(OnDeployment);
         SubscribeLocalEvent<GunshipUtilityAttachmentPointComponent, EntInsertedIntoContainerMessage>(OnRackInstalled);
         SubscribeLocalEvent<GunshipAmmoRackComponent, EntInsertedIntoContainerMessage>(OnRackSupplied);
     }
@@ -66,13 +65,13 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
     private void OnShutdown(Entity<GunshipHardpointAutoloadComponent> gun, ref ComponentShutdown args)
         => _pending.Remove(gun);
 
-    private void OnDeployment(Entity<GunshipDoorGunnerAttachmentComponent> box, ref RMCEquipmentDeployedEvent args)
+    public void SetDeployment(EntityUid equipment, bool deployed)
     {
-        if (!TryComp(args.Equipment, out WeaponMountComponent? mount) ||
+        if (!TryComp(equipment, out WeaponMountComponent? mount) ||
             mount.MountedEntity is not { } weapon || !TryComp(weapon, out GunshipHardpointAutoloadComponent? gun))
             return;
 
-        if (args.Deployed)
+        if (deployed)
             Schedule((weapon, gun));
         else
             Cancel((weapon, gun));
