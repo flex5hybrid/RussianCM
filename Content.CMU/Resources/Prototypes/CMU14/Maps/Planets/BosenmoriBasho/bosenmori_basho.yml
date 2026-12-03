@@ -15,7 +15,9 @@
     platoonsGovfor:
     - LACN
     - USCM
+    - HAZOPS
     - RMC
+    - CMBCIU
     platoonsOpfor:
     - UPP
     - VAIPO

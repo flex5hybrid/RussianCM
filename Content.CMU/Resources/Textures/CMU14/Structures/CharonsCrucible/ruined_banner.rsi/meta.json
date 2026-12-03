@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/props/wall_decorations/ruined_banner.dmi)",
+    "size": {
+        "x": 32,
+        "y": 48
+    },
+    "states": [
+        {
+            "name": "old_ruinbanner_2"
+        },
+        {
+            "name": "small_ruinbanner_1"
+        },
+        {
+            "name": "old_ruinbanner_1"
+        },
+        {
+            "name": "old_ruinbanner_0"
+        }
+    ]
+}

@@ -538,7 +538,7 @@ public sealed partial class EWJoeMeldingSystem : EntitySystem
 
     private void OnMeldedShutdown(Entity<RiverMeldedComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         RevokeRadio(ent, ent.Comp);

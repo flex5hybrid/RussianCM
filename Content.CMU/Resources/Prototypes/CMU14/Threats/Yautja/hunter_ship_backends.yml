@@ -281,8 +281,9 @@
   id: CMUHunterShipYautjaHydroponicsTray
   abstract: true
 
+# CM13 /obj/item/device/analyzer/plant_analyzer/yautja
 - type: entity
-  parent: HandheldHealthAnalyzer
+  parent: CMUPlantAnalyzer
   id: CMUHunterShipYautjaPlantAnalyzer
   abstract: true
   components:

@@ -46,7 +46,7 @@ public sealed partial class CmtvSystem
                 ShowHighlight(_transform.GetMapCoordinates(ev.Target), "cmu-cmtv-queen-death", 20);
         });
         SubscribeLocalEvent<ActiveFireMissionComponent, ComponentShutdown>(
-            (uid, _, _) => _shownMissions.Remove(uid));
+            (uid, _, ref _) => _shownMissions.Remove(uid));
     }
 
     private bool UpdateHighlight()

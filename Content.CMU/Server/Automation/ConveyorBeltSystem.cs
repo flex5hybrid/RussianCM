@@ -4,6 +4,7 @@ using System.Numerics;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared.CMU14.Automation;
 using Content.Shared.Conveyor;
+using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
@@ -27,6 +28,7 @@ namespace Content.Server.CMU14.Automation;
 // the belt brings.
 public sealed class ConveyorBeltSystem : EntitySystem
 {
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedEntityStorageSystem _entityStorage = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
@@ -55,23 +57,28 @@ public sealed class ConveyorBeltSystem : EntitySystem
         SubscribeLocalEvent<BeltPlacerComponent, UseInHandEvent>(OnUseInHand);
     }
 
-    // The belt is on from the start: the conveyor of the game waits for power and for a signal, and the belts here ask for neither.
+    // The belt needs no power: the conveyor of the game waits for power and for a signal, and the belts here ask only for the signal, or none at all when they start on.
     private void OnStartup(Entity<ConveyorBeltComponent> belt, ref ComponentStartup args)
     {
         if (!TryComp<ConveyorComponent>(belt, out var conveyor))
             return;
 
         conveyor.Powered = true;
-        conveyor.State = ConveyorState.Forward;
+        conveyor.State = belt.Comp.StartActive ? ConveyorState.Forward : ConveyorState.Off;
+        _appearance.SetData(belt, ConveyorVisuals.State, conveyor.State);
         Dirty(belt, conveyor);
     }
 
-    // The way a belt carries, as a vector on the map.
+    // The way a belt carries, as a vector on the map. A reversed belt carries the other way.
     public Vector2 DirectionOf(EntityUid belt)
     {
         var angle = _transform.GetWorldRotation(belt);
         if (TryComp<ConveyorComponent>(belt, out var conveyor))
+        {
             angle += conveyor.Angle;
+            if (conveyor.State == ConveyorState.Reverse)
+                angle += Math.PI;
+        }
 
         return angle.ToWorldVec();
     }
@@ -159,6 +166,27 @@ public sealed class ConveyorBeltSystem : EntitySystem
             Priority = 10,
             Act = () => TakeUp(target, user),
         });
+
+        if (!TryComp<ConveyorComponent>(belt, out var conveyor))
+            return;
+
+        var running = conveyor.State != ConveyorState.Off;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString(running ? "cmu-belt-stop" : "cmu-belt-start"),
+            Priority = 9,
+            Act = () => SetRunning(target, !running),
+        });
+    }
+
+    // Starts or stops a belt the same way a lever does, through the conveyor's own ports.
+    public void SetRunning(EntityUid belt, bool running)
+    {
+        if (!TryComp<ConveyorComponent>(belt, out var conveyor))
+            return;
+
+        var signal = new SignalReceivedEvent(running ? conveyor.ForwardPort : conveyor.OffPort);
+        RaiseLocalEvent(belt, ref signal);
     }
 
     // A belt comes up off the floor as the stack it was put down from.
@@ -218,6 +246,10 @@ public sealed class ConveyorBeltSystem : EntitySystem
     // A crate or a box on the tile in front of a belt takes what lies on the belt.
     private void FeedFront(EntityUid belt, TransformComponent xform)
     {
+        // A stopped belt hands nothing on.
+        if (TryComp<ConveyorComponent>(belt, out var conveyor) && conveyor.State == ConveyorState.Off)
+            return;
+
         var position = _transform.GetMapCoordinates(belt, xform);
         var front = new MapCoordinates(position.Position + DirectionOf(belt), position.MapId);
 

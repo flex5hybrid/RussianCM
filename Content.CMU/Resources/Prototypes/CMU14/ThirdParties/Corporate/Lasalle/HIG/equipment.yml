@@ -1,0 +1,360 @@
+# Hazard Intervention Group kit: Lasalle-issue pouches, optics, medical fills and the team leader's radio.
+
+- type: entity
+  parent: AU14PouchIFAKProdigyFill
+  id: CMUPouchIFAKLasalleFill
+  name: Lasalle First-Aid Pouch
+  description: A Lasalle Bionational individual first-aid kit, packed to the same standard as other corporate security forces in the sector.
+  suffix: Filled, Lasalle
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14HemostaticGauzePacket
+    - id: AU14Tourniquet
+    - id: CMPacketPillsTricordrazine
+    - id: AU14PacketPillsTramadol
+    - id: CMUSplintItem
+    - id: CMBicaridineAutoInjector
+    - id: CMKelotaneAutoInjector
+    - id: CMOintment10
+
+# The operations commander's IFAK: advanced trauma and burn kits in place of the gauze and ointment.
+- type: entity
+  parent: CMUPouchIFAKLasalleFill
+  id: CMUPouchIFAKLasalleCommanderFill
+  name: Lasalle Command First-Aid Pouch
+  description: A Lasalle Bionational individual first-aid kit issued to HIG operations commanders, packed with advanced trauma and burn kits.
+  suffix: Filled, Lasalle, Commander
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUpgradedTraumaKit10
+    - id: AU14Tourniquet
+    - id: CMPacketPillsTricordrazine
+    - id: AU14PacketPillsTramadol
+    - id: CMUSplintItem
+    - id: CMBicaridineAutoInjector
+    - id: CMKelotaneAutoInjector
+    - id: CMUpgradedBurnKit10
+
+- type: entity
+  parent: AU14PouchMedicalProdigyFilled
+  id: CMUPouchMedicalLasalleFilled
+  name: Lasalle Tactical Medical Pouch
+  description: A heavy Lasalle Bionational medical pouch, carried by HIG medical specialists. It holds everything needed to keep an operator on their feet.
+  suffix: Filled, Lasalle
+
+- type: entity
+  parent: AU14VisorNightVisionProdigy
+  id: CMUVisorNightVisionLasalle
+  name: Lasalle Night Vision Optic
+  description: An insertable night vision visor for a Lasalle Bionational combat helmet, issued to Hazard Intervention Group operators. It can be inserted into a recharger to recharge its internal battery.
+
+# Magazine pouch for the medical specialist: one of each A-M36 charge pack.
+- type: entity
+  parent: RMCPouchMagazineLargePMC
+  id: CMUPouchMagazineLargeLasalleAM36
+  suffix: Filled, A-M36
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineSMGAM36
+    - id: CMUMagazineSMGAM36Rechargeable
+    - id: CMUMagazineSMGAM36Overcharged
+
+- type: entity
+  parent: CMUBeltMedicBagLasalle
+  id: CMUBeltMedicBagLasalleHIGFilled
+  suffix: Filled, HIG
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCPillCanisterMeralyneBicaridine
+    - id: CMPillCanisterKelotaneDermaline
+    - id: RMCPillCanisterDexalinPlus
+    - id: CMPillCanisterInaprovaline
+    - id: CMPillCanisterDylovene
+    - id: CMPillCanisterTricordrazine
+    - id: RMCPillCanisterIron
+    - id: AU14PillCanisterTramadol
+    - id: AU14PillCanisterOxycodone
+    - id: AU14PillCanisterImidazoline
+    - id: AU14PillCanisterPulmovine
+    - id: CMU14PillCanisterAlkysine
+    - id: AU14PillCanisterOsteoCalc
+    - id: AU14PillCanisterHepatocytin
+    - id: AU14PillCanisterCardiocaine
+    - id: AU14PillCanisterEthylredoxrazine
+    - id: AU14RevivalMixAutoInjector
+      amount: 3
+    - id: AU14NaloxoneAutoInjector
+      amount: 2
+
+- type: entity
+  parent: CMUBloodCooler
+  id: CMUBloodCoolerLasalleSynth
+  suffix: Filled, Blood and Synth Blood
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMBloodPackFull
+      amount: 2
+    - id: CMUSynthBloodPackFull
+
+- type: entity
+  parent: CMUBloodCooler
+  id: CMUBloodCoolerLasalleSaline
+  suffix: Filled, Blood and Saline
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMBloodPackFull
+      amount: 2
+    - id: CMUSalineBag
+
+- type: entity
+  parent: RMCStandardAidKitPVE
+  id: CMUStandardAidKitLasalleDressings
+  suffix: Filled, Trauma Dressings
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUPlainTraumaDressing10
+      amount: 7
+
+- type: entity
+  parent: RMCStandardAidKitPVE
+  id: CMUStandardAidKitLasalleCoagulant
+  suffix: Filled, Coagulant Powder
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUCoagulantPowder
+      amount: 7
+
+- type: entity
+  parent: RMCBurnAidKitPVE
+  id: CMUBurnAidKitLasalleBurnGel
+  suffix: Filled, Burn Gel
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUBurnGel
+      amount: 7
+
+- type: entity
+  parent: RMCBruteAidKitPVE
+  id: CMUBruteAidKitLasalleTourniquets
+  suffix: Filled, Tourniquets
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14Tourniquet
+      amount: 7
+
+# Team leader's AN/PRC-117G, keyed to the Lasalle net, with a satchel's worth of storage.
+- type: entity
+  parent: ANPRCFillCard
+  id: ANPRCFillCardLasalle
+  name: Lasalle COMSEC Fill Card
+  description: >-
+    A Lasalle Bionational LB-7 cryptographic fill card. Corporate property,
+    and the paperwork for losing it is worse than whatever took it.
+  components:
+  - type: ANPRCFillCard
+    faction: lasalle
+    designation: LB-7
+
+- type: entity
+  parent: ANPRC117GRadio
+  id: ANPRC117GRadioLasalle
+  suffix: Lasalle
+  components:
+  - type: AU14CallsignConsole
+    faction: ""
+    readOnly: true
+  - type: ANPRCRadio
+    operatorFaction: lasalle
+    callsignPresets:
+    - HIG ACTUAL
+    - HIG MAIN
+    - WARDEN
+    - CINDER
+    - CHARON
+    standardNets:
+    - label: LB
+      channel: CMULasalle
+    defaultSlots:
+    - label: LB
+      channel: CMULasalle
+  - type: RTORelay
+    bridgedChannels:
+    - CMULasalle
+  - type: ANPRCPhone
+    coverageChannels:
+      lasalle: CMULasalle
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,14,1 # same as the RMCSatchelLightpackBlack5Slot
+  - type: ItemSlots
+    slots:
+      fill_card:
+        name: COMSEC fill card
+        whitelist:
+          components:
+          - ANPRCFillCard
+        startingItem: ANPRCFillCardLasalle
+      antenna:
+        name: antenna
+        whitelist:
+          components:
+          - ANPRCAntenna
+        startingItem: ANPRCWhipAntenna
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: RMCPowerCellSuper
+
+- type: entity
+  parent: ANPRC117GRadioLasalle
+  id: ANPRC117GRadioLasalleHIGFilled
+  suffix: Lasalle, Filled, HIG
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineSMGAM36
+      amount: 2
+    - id: CMUMagazineSMGAM36Rechargeable
+    - id: CMUMagazineSMGAM36Overcharged
+
+# Webbing every HIG operator but the synthetic wears. The motion detector is let past the vest's small-item limit.
+- type: entity
+  parent: CMWebbingBlack
+  id: CMUWebbingBlackHIGFilled
+  suffix: Filled, HIG
+  components:
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - MRE
+      - PillPacket
+      - PillCanister
+      - CMSurgicalCase
+      - RMCSyringeCase
+      - RMCDetector
+  - type: Webbing
+    components:
+    - type: Storage
+      maxItemSize: Small
+      grid:
+      - 0,0,9,1 # 5 slots
+      blacklist:
+        tags:
+        - CMMagazineSmg
+    - type: IgnoreContentsSize
+      items:
+        tags:
+        - MRE
+        - PillPacket
+        - PillCanister
+        - CMSurgicalCase
+        - RMCSyringeCase
+        - RMCDetector
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: ExplosionResistance
+      damageCoefficient: 0
+      worn: false
+    - type: StoreAfterFailedInteract
+  - type: StorageFill
+    contents:
+    - id: CMFireExtinguisherPortable
+    - id: RMCGrenadeWhitePhosphorus
+    - id: CMCanteen
+    - id: RMCMotionDetector
+    - id: RMCGrenadeBlastM12
+
+- type: entity
+  parent: CMUJumpsuitHIG
+  id: CMUJumpsuitHIGPatchWebbingHIG
+  suffix: Patch, Webbing, HIG
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingBlackHIGFilled
+
+# Lasalle-pattern CBRN filter fitted to the LBN-4; it lasts twice as long as a stock one.
+- type: entity
+  parent: CMUGasMaskFilterHAZOPS
+  id: CMUGasMaskFilterLasalle
+  name: LBN-4 CBRN gas mask filter
+  description: A Lasalle Bionational CBRN canister for the LBN-4 gas mask, packed with twice the sorbent of a standard filter for prolonged deployments in hazardous environments.
+  components:
+  - type: GasMaskFilter
+    neurotoxinResist: true
+    neurotoxinDamageMultiplier: 2.5
+    orbitalGasProtectionSeconds: 15
+    chemicalIrritantDamageMultiplier: 1.75
+    baseIntegrity: 200
+
+- type: entity
+  parent: RMCSynthResetKeyHyperdyneSMART
+  id: CMUSynthResetKeyLasalleSMART
+  name: SMART Lasalle synthetic reset key
+  description: A Lasalle Bionational reset key built on the Hyperdyne pattern, with a microfunction AI so anyone on the team can operate it. It must be recharged after use.
+
+- type: entity
+  parent: CMUBloodCooler
+  id: CMUBloodCoolerLasalleBlood
+  suffix: Filled, Blood
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMBloodPackFull
+      amount: 3
+
+# Lasalle presets keep the colonist random gear but without the nailgun.
+- type: entity
+  parent: RMCSurvivorPresetNoGun
+  id: CMUSurvivorPresetLasalleNoGun
+  name: Lasalle no gun preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+
+# Survivor PMC field operations leader skills, raised for the HIG commander.
+- type: entity
+  parent: RMCSkillPresetSurvivor
+  id: CMUSkillPresetLasalleHIGOperationsCommander
+  name: Lasalle HIG Operations Commander
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 2
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 1
+      RMCSkillEndurance: 3
+      RMCSkillFirearms: 2
+      RMCSkillVehicles: 1
+      RMCSkillEngineer: 3
+      RMCSkillConstruction: 3
+      RMCSkillLeadership: 4
+      RMCSkillOverwatch: 1
+      RMCSkillJtac: 4
+      RMCSkillIntel: 2
+      RMCSkillExecution: 1
+      RMCSkillPowerLoader: 1
+      RMCSkillNavigations: 1
+      RMCSkillPilot: 1

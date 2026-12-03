@@ -1,0 +1,373 @@
+# CM13's medibot (code/game/machinery/bots/medbot.dm): finds hurt humans within sight, drives over and injects
+# bicaridine / dexalin / kelotane / dylovene (or its beaker) on a three-second wind-up.
+- type: entity
+  parent: BaseMob
+  id: CMUMedibot
+  name: Medibot
+  description: A little medical robot. He looks somewhat underwhelmed.
+  suffix: CMU14
+  components:
+  - type: Sprite
+    sprite: CMU14/Mobs/CM13/medibot.rsi
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    - state: medibot1
+      map: [ "enum.CMUMedibotVisuals.State", "base" ]
+    - state: medibot1_moving
+      map: [ "moving" ]
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUMedibotVisuals.State:
+        enum.CMUMedibotVisuals.State:
+          Off: { state: medibot0 }
+          On: { state: medibot1 }
+          Injecting: { state: medibots }
+          Stunned: { state: medibota }
+  # SpriteMovement looks its layers up by string, so the base layer carries a plain "base" key as well.
+  - type: SpriteMovement
+    movementLayers:
+      base:
+        visible: false
+      moving:
+        visible: true
+    noMovementLayers:
+      base:
+        visible: true
+      moving:
+        visible: false
+  - type: RMCNightVisionVisible
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  # 250 health, no crit: like upstream's robots it's either working or dead (then broken apart at 250).
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      250: Dead
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:EmptyAllContainersBehaviour
+      - !type:SpawnEntitiesBehavior
+        offset: 0.3
+        spawn:
+          CMFirstAidKit: { min: 1, max: 1 }
+          CMHealthAnalyzer: { min: 1, max: 1 }
+          ProximitySensor: { min: 1, max: 1 }
+          EffectSparks: { min: 1, max: 1 }
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+  # Same speeds as the upstream MobMedibot (MobSiliconBase).
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 4
+  - type: NoRotateOnMove
+  # CM13 bots aren't dense; you walk over them like a mouse.
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.25
+        density: 30
+        mask: [ SmallMobMask ]
+        layer: [ SmallMobLayer ]
+  - type: Pullable
+  - type: NoSlip
+  - type: RMCImmuneToFireTileDamage
+  - type: Speech
+    speechVerb: Robotic
+    speechSounds: Pai
+  - type: Access
+    tags:
+    - CMAccessMedical
+    - CMAccessColonyMedbay
+  - type: AccessReader
+    access: [ [ "CMAccessMedical" ], [ "CMAccessColonyMedbay" ] ]
+  - type: Tag
+    tags: [ DoorBumpOpener ]
+  - type: ItemSlots
+    slots:
+      beaker:
+        name: cmu-medibot-beaker-slot
+        locked: true
+        whitelist:
+          tags:
+          - GlassBeaker
+  - type: ContainerContainer
+    containers:
+      beaker: !type:ContainerSlot
+  - type: ActivatableUI
+    key: enum.CMUMedibotUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.CMUMedibotUiKey.Key:
+        type: CMUMedibotBui
+  - type: ActivatableUIBlacklist
+    blacklist:
+      components:
+      - Xeno
+  - type: HTN
+    rootTask:
+      task: CMUMedibotCompound
+  - type: CMUMedibot
+    treatments:
+    - group: Brute
+      reagent: CMBicaridine
+    - group: Airloss
+      reagent: CMDexalin
+      extraThreshold: 15
+    - group: Burn
+      reagent: CMKelotane
+    - group: Toxin
+      reagent: CMDylovene
+
+- type: entity
+  parent: CMUMedibot
+  id: CMUMedibotToxin
+  suffix: CMU14, Toxin kit
+  components:
+  - type: Sprite
+    layers:
+    - state: medibot1
+      map: [ "enum.CMUMedibotVisuals.State", "base" ]
+    - state: medibot1_moving
+      map: [ "moving" ]
+      visible: false
+    - state: medskin_tox
+      map: [ "skin" ]
+    - state: medskin_tox_moving
+      map: [ "skinMoving" ]
+      visible: false
+  - type: SpriteMovement
+    movementLayers:
+      base:
+        visible: false
+      moving:
+        visible: true
+      skin:
+        visible: false
+      skinMoving:
+        visible: true
+    noMovementLayers:
+      base:
+        visible: true
+      moving:
+        visible: false
+      skin:
+        visible: true
+      skinMoving:
+        visible: false
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:EmptyAllContainersBehaviour
+      - !type:SpawnEntitiesBehavior
+        offset: 0.3
+        spawn:
+          CMToxinAidKit: { min: 1, max: 1 }
+          CMHealthAnalyzer: { min: 1, max: 1 }
+          ProximitySensor: { min: 1, max: 1 }
+          EffectSparks: { min: 1, max: 1 }
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  parent: CMUMedibot
+  id: CMUMedibotBurn
+  suffix: CMU14, Burn kit
+  components:
+  - type: Sprite
+    layers:
+    - state: medibot1
+      map: [ "enum.CMUMedibotVisuals.State", "base" ]
+    - state: medibot1_moving
+      map: [ "moving" ]
+      visible: false
+    - state: medskin_ointment
+      map: [ "skin" ]
+    - state: medskin_ointment_moving
+      map: [ "skinMoving" ]
+      visible: false
+  - type: SpriteMovement
+    movementLayers:
+      base:
+        visible: false
+      moving:
+        visible: true
+      skin:
+        visible: false
+      skinMoving:
+        visible: true
+    noMovementLayers:
+      base:
+        visible: true
+      moving:
+        visible: false
+      skin:
+        visible: true
+      skinMoving:
+        visible: false
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:EmptyAllContainersBehaviour
+      - !type:SpawnEntitiesBehavior
+        offset: 0.3
+        spawn:
+          CMBurnAidKit: { min: 1, max: 1 }
+          CMHealthAnalyzer: { min: 1, max: 1 }
+          ProximitySensor: { min: 1, max: 1 }
+          EffectSparks: { min: 1, max: 1 }
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  parent: CMUMedibot
+  id: CMUMedibotOxygen
+  suffix: CMU14, O2 kit
+  components:
+  - type: Sprite
+    layers:
+    - state: medibot1
+      map: [ "enum.CMUMedibotVisuals.State", "base" ]
+    - state: medibot1_moving
+      map: [ "moving" ]
+      visible: false
+    - state: medskin_o2
+      map: [ "skin" ]
+    - state: medskin_o2_moving
+      map: [ "skinMoving" ]
+      visible: false
+  - type: SpriteMovement
+    movementLayers:
+      base:
+        visible: false
+      moving:
+        visible: true
+      skin:
+        visible: false
+      skinMoving:
+        visible: true
+    noMovementLayers:
+      base:
+        visible: true
+      moving:
+        visible: false
+      skin:
+        visible: true
+      skinMoving:
+        visible: false
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:EmptyAllContainersBehaviour
+      - !type:SpawnEntitiesBehavior
+        offset: 0.3
+        spawn:
+          CMFirstAidO2Kit: { min: 1, max: 1 }
+          CMHealthAnalyzer: { min: 1, max: 1 }
+          ProximitySensor: { min: 1, max: 1 }
+          EffectSparks: { min: 1, max: 1 }
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+# CM13's "Mysterious Medibot": dexalin plus for suffocation.
+- type: entity
+  parent: CMUMedibot
+  id: CMUMedibotMysterious
+  name: Mysterious Medibot
+  description: International Medibot of mystery.
+  suffix: CMU14
+  components:
+  - type: CMUMedibot
+    treatments:
+    - group: Brute
+      reagent: CMBicaridine
+    - group: Airloss
+      reagent: CMDexalinPlus
+      extraThreshold: 15
+    - group: Burn
+      reagent: CMKelotane
+    - group: Toxin
+      reagent: CMDylovene
+
+- type: htnCompound
+  id: CMUMedibotCompound
+  branches:
+  # Find someone who needs a dose, get next to them, then inject.
+  - preconditions:
+    - !type:CMUMedibotActivePrecondition
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:CMUMedibotPickPatientOperator
+        targetKey: Target
+        targetMoveKey: TargetCoordinates
+    - !type:HTNCompoundTask
+      task: CMUMedibotGetInRange
+    - !type:HTNPrimitiveTask
+      operator: !type:CMUMedibotTreatOperator
+        targetKey: Target
+  # Like the upstream MobMedibot, it wanders about between patients instead of sitting still.
+  - tasks:
+    - !type:HTNCompoundTask
+      task: IdleCompound
+
+- type: htnCompound
+  id: CMUMedibotGetInRange
+  branches:
+  - preconditions:
+    - !type:TargetInRangePrecondition
+      invert: true
+      targetKey: Target
+      rangeKey: InteractRange
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: false
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:NoOperator
+
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnerMedibot
+  name: Medibot Spawner
+  suffix: CMU14
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: CMU14/Mobs/CM13/medibot.rsi
+      state: medibot1
+  - type: ConditionalSpawner
+    prototypes:
+    - CMUMedibot
