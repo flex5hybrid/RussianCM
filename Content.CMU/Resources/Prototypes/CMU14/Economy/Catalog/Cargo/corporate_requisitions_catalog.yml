@@ -82,13 +82,13 @@
     - name: WEYSEC Ammo
       entries:
       - cost: 550
-        crate: AU14CrateBoxMagazineRifleL90Extended
+        crate: CMUCrateBoxMagazineRifleL90Extended
         maxStock: 1
         startingStock: 1
         stockReplenishDelay: 900
         stockReplenishAmount: 1
       - cost: 250
-        crate: AU14CrateBoxMagazineRifleL90
+        crate: CMUCrateBoxMagazineRifleL90
       - cost: 50
         crate: CMUCrateNSG23Magazine
       - cost: 750

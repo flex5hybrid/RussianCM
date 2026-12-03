@@ -40,7 +40,7 @@
   components:
   - type: StorageFill
     contents:
-    - id: AU14WeaponRifleWYL90A3B
+    - id: CMUWeaponRifleWYL90A3B
       amount: 1
 
 - type: entity

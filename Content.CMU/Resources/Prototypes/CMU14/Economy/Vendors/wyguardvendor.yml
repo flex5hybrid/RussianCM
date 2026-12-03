@@ -81,7 +81,8 @@
     - name: Patrol Equipment
       takeAll: WYGuardEquipment
       entries:
-      - id: AU14WeaponRifleWYL90A3B
+      - id: CMUWeaponRifleWYL90A3B
+      - id: AU14MagazineRifleL90
       - id: RMCBeltPMC
       - id: RMCGunCasePistolM77
     - name: Non-lethal Ammunition

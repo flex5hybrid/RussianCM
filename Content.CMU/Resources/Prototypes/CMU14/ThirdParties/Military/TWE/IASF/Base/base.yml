@@ -209,7 +209,7 @@
 
 - type: entity
   parent: AU14BoxMagazineRifleL90Empty
-  id: AU14BoxMagazineRifleL90ExtendedEmpty
+  id: CMUBoxMagazineRifleL90ExtendedEmpty
   name: magazine box (L90 Extended x 12)
   components:
   - type: CMItemSlots
@@ -220,8 +220,8 @@
         - AU14MagazineRifleL90extended
 
 - type: entity
-  parent: AU14BoxMagazineRifleL90ExtendedEmpty
-  id: AU14BoxMagazineRifleL90Extended
+  parent: CMUBoxMagazineRifleL90ExtendedEmpty
+  id: CMUBoxMagazineRifleL90Extended
   suffix: Full
   components:
   - type: CMItemSlots
