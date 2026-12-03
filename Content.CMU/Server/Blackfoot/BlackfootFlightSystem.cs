@@ -7,6 +7,7 @@ using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Vehicle;
+using Content.Shared.CMU14.Vehicle;
 using Content.Shared.Actions;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Audio;
@@ -74,6 +75,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         SubscribeLocalEvent<BlackfootFlightComponent, MapInitEvent>(OnBlackfootMapInit);
         SubscribeLocalEvent<BlackfootFlightComponent, ComponentShutdown>(OnBlackfootShutdown);
         SubscribeLocalEvent<BlackfootFlightComponent, DamageChangedEvent>(OnBlackfootDamageChanged);
+        SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleFuelDepletedEvent>(OnFuelDepleted);
     }
 
     public override void Update(float frameTime)
@@ -86,7 +88,6 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
             if (_destruction.IsFalling(uid))
                 continue;
 
-            ProcessFuel((uid, flight), frameTime);
             ProcessThrusters((uid, flight));
             TryRecoverFromCrash((uid, flight));
             ProcessTransition((uid, flight));
@@ -196,6 +197,12 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
                 if (HasTowConnection(vehicle))
                 {
                     Popup(args.Performer, "Disconnect towing gear before starting the engines.", PopupType.SmallCaution);
+                    break;
+                }
+
+                if (TryComp(vehicle, out VehiclePowerSourceTankComponent? tank) && tank.Fuel <= 0)
+                {
+                    Popup(args.Performer, Loc.GetString("cmu-blackfoot-engine-out-of-fuel"), PopupType.SmallCaution);
                     break;
                 }
 
@@ -352,24 +359,6 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         FinishLanding(flight);
     }
 
-    private void ProcessFuel(Entity<BlackfootFlightComponent> flight, float frameTime)
-    {
-        if (!TryComp(flight, out BlackfootFuelPowerComponent? fuel))
-            return;
-
-        var drain = GetFuelDrain(flight.Comp, fuel) + GetFuelLeakDrain(flight, fuel);
-        if (drain <= 0f)
-            return;
-
-        fuel.Fuel = MathF.Max(0f, fuel.Fuel - drain * frameTime);
-        Dirty(flight.Owner, fuel);
-
-        if (fuel.Fuel > 0f || !fuel.CrashOnZeroFuel || !IsAirborneOrTransitioning(flight.Comp.State))
-            return;
-
-        Crash(flight);
-    }
-
     private void ProcessThrusters(Entity<BlackfootFlightComponent> flight)
     {
         if (!IsAirborneOrTransitioning(flight.Comp.State) ||
@@ -392,7 +381,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         if (_hardpoints.IsDestroyedBeyondRepair(flight.Owner))
             return;
 
-        TryComp(flight, out BlackfootFuelPowerComponent? fuel);
+        TryComp(flight, out VehiclePowerSourceTankComponent? fuel);
         if (!ShouldRecoverFromCrash(flight.Comp, fuel, HasFunctionalThrusters(flight.Owner)))
             return;
 
@@ -402,37 +391,13 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
 
     internal static bool ShouldRecoverFromCrash(
         BlackfootFlightComponent flight,
-        BlackfootFuelPowerComponent? fuel,
+        VehiclePowerSourceTankComponent? fuel,
         bool hasFunctionalThrusters)
     {
         if (flight.State != BlackfootFlightState.Crashed || !hasFunctionalThrusters)
             return false;
 
-        return fuel == null || !fuel.CrashOnZeroFuel || fuel.Fuel > 0f;
-    }
-
-    private float GetFuelDrain(BlackfootFlightComponent flight, BlackfootFuelPowerComponent fuel)
-    {
-        return flight.State switch
-        {
-            BlackfootFlightState.Idling => fuel.IdleFuelDrain,
-            BlackfootFlightState.VTOL => fuel.VTOLFuelDrain,
-            BlackfootFlightState.Flight => fuel.FlightFuelDrain,
-            _ => 0f,
-        };
-    }
-
-    private float GetFuelLeakDrain(Entity<BlackfootFlightComponent> flight, BlackfootFuelPowerComponent fuel)
-    {
-        if (fuel.FuelLeakDrain <= 0f ||
-            fuel.Fuel <= 0f ||
-            !TryComp(flight.Owner, out VehicleHardpointFailureComponent? failures) ||
-            !_hardpoints.HasHardpointFailure(flight.Owner, VehicleHardpointFailure.FuelLeak, failures))
-        {
-            return 0f;
-        }
-
-        return fuel.FuelLeakDrain;
+        return fuel == null || fuel.Fuel > 0f;
     }
 
     private bool CanStartTakeoff(Entity<BlackfootFlightComponent> flight, EntityUid pilot)
@@ -464,7 +429,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
             return false;
         }
 
-        if (TryComp(flight, out BlackfootFuelPowerComponent? fuel) &&
+        if (TryComp(flight, out VehiclePowerSourceTankComponent? fuel) &&
             fuel.Fuel < fuel.MinimumTakeoffFuel)
         {
             Popup(pilot, "The Blackfoot does not have enough fuel for takeoff.", PopupType.SmallCaution);
@@ -606,6 +571,22 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         _viewToggle.RefreshOutsideViewers(flight.Owner);
         Popup(pilot, offset > 0 ? "Blackfoot climbing one Z level." : "Blackfoot descending one Z level.");
         return true;
+    }
+
+    private void OnFuelDepleted(
+        Entity<VehiclePowerSourceTankComponent> ent,
+        ref VehicleFuelDepletedEvent args)
+    {
+        if (!TryComp(ent.Owner, out BlackfootFlightComponent? flight))
+        {
+            return;
+        }
+
+        if (flight.State == BlackfootFlightState.Idling)
+            SetState(ent.Owner, (ent.Owner, flight), BlackfootFlightState.Grounded);
+        else if (IsAirborneOrTransitioning(flight.State) &&
+                 (!TryComp(ent, out VehiclePowerSourceDrainComponent? drain) || drain.CrashOnZeroFuel))
+            Crash((ent.Owner, flight));
     }
 
     public void Crash(Entity<BlackfootFlightComponent> flight)
