@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Server.CMU14.Dropship.MultiDeck;
 using Content.Shared.CMU14.Dropship.MultiDeck;
+using Content.Shared.CMU14.Vehicle;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.CMU14.ZLevels.Vehicles;
 using Content.Shared.Movement.Components;
@@ -63,6 +64,8 @@ public sealed class MohawkRampVehicleTest
             var entities = pair.Server.EntMan;
             Assert.That(entities.GetComponent<TransformComponent>(tank).MapUid, Is.EqualTo(ground));
             landed = entities.System<SharedTransformSystem>().GetWorldPosition(tank);
+            entities.System<VehiclePowerSourceSharedSystem>().SwitchEngine(
+                (tank, entities.GetComponent<VehiclePowerSourceTankComponent>(tank)));
             if (blocker is { } obstacle)
             {
                 var lookup = entities.System<EntityLookupSystem>();
