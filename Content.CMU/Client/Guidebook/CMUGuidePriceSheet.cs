@@ -36,7 +36,7 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
     {
         var rows = _prototypes.EnumeratePrototypes<CMUIndustryPricePrototype>()
             .Where(price => price.Sellable)
-            .ToLookup(ProductName, StringComparer.CurrentCultureIgnoreCase);
+            .GroupBy(ProductName, StringComparer.CurrentCultureIgnoreCase);
         foreach (var group in rows.OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase))
         {
             var ambiguous = group.Count() > 1;
