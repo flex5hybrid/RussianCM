@@ -1263,7 +1263,7 @@
       entries:
       - id: AU14CaseSentry
       - id: AU14CaseSentryFlamer
-      - id: CMUConstructionRobotKit
+      - id: CMUConstructionRobotVendorKit
       - id: CMUPlantedFlagRoyalMarines # stopgap until a TWE planted flag sprite exists
     - name: Sentry Gun Upgrade Kit
       entries:
