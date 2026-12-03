@@ -202,7 +202,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
 
                 if (TryComp(vehicle, out VehiclePowerSourceTankComponent? tank) && tank.Fuel <= 0)
                 {
-                    Popup(args.Performer, "The Blackfoot is out of fuel.", PopupType.SmallCaution);
+                    Popup(args.Performer, Loc.GetString("cmu-blackfoot-engine-out-of-fuel"), PopupType.SmallCaution);
                     break;
                 }
 
