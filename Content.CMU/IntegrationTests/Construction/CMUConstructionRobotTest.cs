@@ -20,6 +20,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Gravity;
 using Content.Shared.Inventory;
+using Content.Shared.Lock;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
@@ -235,6 +236,26 @@ public sealed class CMUConstructionRobotTest : InteractionTest
             var nearest = Vector2.Clamp(firePosition.Position, node.Box.BottomLeft, node.Box.TopRight);
             Assert.That(Vector2.Distance(nearest, firePosition.Position), Is.GreaterThan(2.35f));
         }
+
+        // Let steering replan against a moving owner. The direct physics ray crosses the fire.
+        await Server.WaitPost(() =>
+        {
+            Comp<CMUConstructionRobotComponent>(robot).IdlePosition = null;
+            Transform.SetCoordinates(SPlayer, new EntityCoordinates(MapData.Grid.Owner, new Vector2(8.5f, 3.5f)));
+        });
+        await RunSeconds(0.75f);
+        await Server.WaitPost(() => Transform.SetCoordinates(SPlayer, end));
+        for (var i = 0; i < 60; i++)
+        {
+            await RunSeconds(0.25f);
+            var coordinates = SEntMan.GetComponent<TransformComponent>(ToServer(robot)).Coordinates;
+            Assert.That(coordinates.TryDistance(SEntMan, firePosition, out var fromFire), Is.True);
+            Assert.That(fromFire, Is.GreaterThan(2f));
+            if (coordinates.TryDistance(SEntMan, end, out var toOwner) && toOwner <= 1.2f)
+                return;
+        }
+
+        Assert.Fail("The robot should reach its moving owner using the open detour.");
     }
 
     [TestPrototypes]
@@ -371,6 +392,34 @@ public sealed class CMUConstructionRobotTest : InteractionTest
                 new CMUConstructionRobotFuelWarningMessage(robot, 101) { Actor = SPlayer });
             Assert.That(State().FuelWarningThreshold, Is.EqualTo(35));
         });
+
+        CMUConstructionRobotUiState ReadState()
+        {
+            Assert.That(Server.System<UserInterfaceSystem>().TryGetUiState<CMUConstructionRobotUiState>(
+                ToServer(visor), CMUConstructionRobotUiKey.Key, out var current), Is.True);
+            return current!;
+        }
+
+        CMUConstructionRobotUiState previous = default!;
+        await Server.WaitPost(() => previous = ReadState());
+        await RunSeconds(3);
+        await Server.WaitAssertion(() => Assert.That(ReadState(), Is.SameAs(previous),
+            "Six idle refresh intervals should produce zero replacement UI states."));
+
+        var steel = await Spawn("CMSheetMetal1", PlayerCoords);
+        await Server.WaitAssertion(() => Assert.That(Server.System<SharedStorageSystem>()
+            .Insert(ToServer(robot), ToServer(steel), out _), Is.True));
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            var current = ReadState();
+            Assert.That(current.Jobs[0].Status, Is.Not.EqualTo(previous.Jobs[0].Status));
+            previous = current;
+            Stack.SetCount((ToServer(steel), null), 2);
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() => Assert.That(ReadState().Jobs[0].Status, Is.Not.EqualTo(previous.Jobs[0].Status),
+            "Changing the count in a stored stack must refresh the missing-material status."));
     }
 
     [Test]
@@ -488,10 +537,36 @@ public sealed class CMUConstructionRobotTest : InteractionTest
                 new DamageSpecifier(SProtoMan.Index<DamageTypePrototype>("Blunt"), FixedPoint2.New(100)));
         });
 
-        await RunSeconds(7);
+        await RunSeconds(1);
         await Server.WaitAssertion(() =>
-            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(ToServer(structure)).Float(),
-                Is.LessThan(100)));
+        {
+            var component = Comp<CMUConstructionRobotComponent>(robot);
+            Assert.That(component.IsRepairing, Is.True);
+            Assert.That(component.CurrentFollowTarget, Is.Null);
+        });
+        await RunSeconds(3);
+        await Server.WaitAssertion(() => Assert.That(Server.System<DamageableSystem>()
+            .GetTotalDamage(ToServer(structure)).Float(), Is.LessThan(100)));
+        await RunSeconds(1);
+        var fuelAtRelease = Comp<CMUConstructionRobotComponent>(robot).WeldingFuel;
+        await Server.WaitAssertion(() =>
+        {
+            var component = Comp<CMUConstructionRobotComponent>(robot);
+            Assert.That(component.IsRepairing, Is.True);
+            var verbs = Server.System<SharedVerbSystem>();
+            void Verb(string key)
+            {
+                var verb = verbs.GetLocalVerbs(ToServer(robot), SPlayer, typeof(Verb))
+                    .Single(v => v.Text == Loc.GetString(key));
+                verbs.ExecuteVerb(verb, SPlayer, ToServer(robot));
+            }
+            Verb("cmu-construction-robot-verb-release");
+            Verb("cmu-construction-robot-verb-take");
+            Assert.That(component.RepairAreaCenter, Is.Null);
+            Assert.That(component.IdlePosition, Is.Null);
+        });
+        await RunSeconds(4);
+        Assert.That(Comp<CMUConstructionRobotComponent>(robot).WeldingFuel, Is.EqualTo(fuelAtRelease));
     }
 
     [Test]
@@ -520,20 +595,50 @@ public sealed class CMUConstructionRobotTest : InteractionTest
     public async Task RobotBuildsHescoWalls()
     {
         var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
-        var sandbags = await Spawn("CMSandbagFull50", TargetCoords);
         await Server.WaitPost(() =>
         {
-            Stack.SetCount((ToServer(sandbags), null), 25);
             var verbs = Server.System<SharedVerbSystem>();
             var claim = verbs.GetLocalVerbs(ToServer(robot), SPlayer, typeof(Verb))
                 .Single(verb => verb.Text == Loc.GetString("cmu-construction-robot-verb-take"));
             verbs.ExecuteVerb(claim, SPlayer, ToServer(robot));
         });
 
+        await RunTicks(5);
         await StartConstruction("AU14HescoUGVRecipe");
+        await InteractUsing("CMSandbagFull25", quantity: 25, awaitDoAfters: false);
+        await Server.WaitAssertion(() =>
+            Assert.That(Comp<Content.Shared.DoAfter.DoAfterComponent>(Player).DoAfters.Count, Is.Zero,
+                "The operator must not begin a hand build on the UGV's plan."));
+        await Spawn("CMSandbagFull25", TargetCoords);
         await RunSeconds(35);
         await CheckTargetChange();
         AssertPrototype("AU14HESCOBarrier");
+    }
+
+    [Test]
+    public async Task RobotFinishesTheMetalWallBeyondItsGirder()
+    {
+        var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
+        var metal = await Spawn("CMSheetMetal50", TargetCoords);
+        var initialFuel = Comp<CMUConstructionRobotComponent>(robot).WeldingFuel;
+        await Server.WaitPost(() =>
+        {
+            var verbs = Server.System<SharedVerbSystem>();
+            var claim = verbs.GetLocalVerbs(ToServer(robot), SPlayer, typeof(Verb))
+                .Single(verb => verb.Text == Loc.GetString("cmu-construction-robot-verb-take"));
+            verbs.ExecuteVerb(claim, SPlayer, ToServer(robot));
+        });
+
+        await StartConstruction("AU14BuildWallMetalRecipe");
+        await RunSeconds(16);
+        await CheckTargetChange();
+        AssertPrototype("CMWallMetal");
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Comp<CMUConstructionRobotComponent>(robot).WeldingFuel, Is.LessThan(initialFuel));
+            var perStage = AU14ConstructionSkillSystem.GetMaterialCost("CMSteel", 5, 4);
+            Assert.That(Comp<StackComponent>(metal).Count, Is.EqualTo(50 - 2 * perStage));
+        });
     }
 
     [Test]
@@ -590,6 +695,14 @@ public sealed class CMUConstructionRobotTest : InteractionTest
                                               stack.StackTypeId.Id == "CMSteel"), Is.True);
             }
         });
+
+        if (!expectedOpen)
+        {
+            await Server.WaitPost(() => Server.System<LockSystem>().Unlock(ToServer(crate), null));
+            await RunSeconds(12);
+            await Server.WaitAssertion(() => Assert.That(Comp<EntityStorageComponent>(crate).Open, Is.True,
+                "The existing plan must retry a crate that was unlocked after its first inspection."));
+        }
     }
 
     [Test]

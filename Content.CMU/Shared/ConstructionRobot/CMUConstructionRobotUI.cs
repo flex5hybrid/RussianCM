@@ -1,3 +1,4 @@
+using System.Linq;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.CMU14.ConstructionRobot;
@@ -96,4 +97,12 @@ public sealed class CMUConstructionRobotUiState(
     public readonly int AutoRefuelThreshold = autoRefuelThreshold;
     public readonly int FuelWarningThreshold = fuelWarningThreshold;
     public readonly List<CMUConstructionRobotJobEntry> Jobs = jobs;
+
+    public bool HasSameContents(CMUConstructionRobotUiState other)
+        => Selected == other.Selected && Following == other.Following && RepairAreaAssigned == other.RepairAreaAssigned &&
+           Viewing == other.Viewing && AvoidingHazard == other.AvoidingHazard && AvoidHazards == other.AvoidHazards &&
+           AvoidFire == other.AvoidFire && AvoidHostiles == other.AvoidHostiles && AvoidExplosives == other.AvoidExplosives &&
+           Fuel == other.Fuel && Capacity == other.Capacity && AutoRefuelThreshold == other.AutoRefuelThreshold &&
+           FuelWarningThreshold == other.FuelWarningThreshold && Robots.SequenceEqual(other.Robots) &&
+           (ReferenceEquals(Jobs, other.Jobs) || Jobs.SequenceEqual(other.Jobs));
 }

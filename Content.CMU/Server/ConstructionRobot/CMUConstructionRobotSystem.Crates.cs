@@ -168,9 +168,13 @@ public sealed partial class CMUConstructionRobotSystem
             return false;
         }
 
-        task.CheckedCrates.Add(crate);
         if (!_entityStorage.TryOpenStorage(robot.Owner, crate, silent: true))
+        {
+            task.BlockedDestinations[(robot.Owner, Transform(crate).Coordinates)] = _timing.CurTime + RetryDelay;
             return false;
+        }
+
+        task.CheckedCrates.Add(crate);
 
         AssignTask(task, robot.Owner);
         return true;

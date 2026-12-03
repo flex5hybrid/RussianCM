@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared.CMU14.ConstructionRobot;
 using Robust.Client.UserInterface;
@@ -35,132 +36,198 @@ public sealed class CMUConstructionRobotWindow : DefaultWindow
     public event Action<NetEntity, int>? OnRefuelThreshold;
     public event Action<NetEntity, int>? OnFuelWarning;
 
-    private readonly BoxContainer _content;
+    private readonly BoxContainer _robots = Column();
+    private readonly BoxContainer _content = Column();
+    private readonly Label _empty = new() { Text = Loc.GetString("cmu-construction-robot-status-no-robots") };
+    private readonly Dictionary<NetEntity, Button> _selectors = [];
+    private readonly ButtonGroup _selection = new();
+    private RobotDetails? _details;
 
     public CMUConstructionRobotWindow()
     {
         Title = Loc.GetString("cmu-construction-robot-status-title");
         SetSize = MinSize = new Vector2(420, 480);
         var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
-        _content = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            HorizontalExpand = true,
-            SeparationOverride = 6,
-        };
+        _content.AddChild(_empty);
+        _content.AddChild(_robots);
         scroll.AddChild(_content);
         Contents.AddChild(scroll);
     }
 
+    private static BoxContainer Column() => new()
+    {
+        Orientation = BoxContainer.LayoutOrientation.Vertical,
+        HorizontalExpand = true,
+        SeparationOverride = 6,
+    };
+
     public void UpdateState(CMUConstructionRobotUiState state)
     {
-        _content.RemoveAllChildren();
-        if (state.Robots.Count == 0)
+        _empty.Visible = state.Robots.Count == 0;
+        foreach (var id in _selectors.Keys.Except(state.Robots.Select(r => r.Robot)).ToArray())
         {
-            _content.AddChild(new Label { Text = Loc.GetString("cmu-construction-robot-status-no-robots") });
-            return;
+            _selectors[id].Group = null;
+            _selectors[id].Orphan();
+            _selectors.Remove(id);
         }
 
         foreach (var robot in state.Robots)
         {
-            var button = new Button { Text = robot.Name, ToggleMode = true, Pressed = state.Selected == robot.Robot };
-            button.OnPressed += _ => OnCommand?.Invoke(robot.Robot, CMUConstructionRobotCommand.Select);
-            _content.AddChild(button);
-        }
-
-        if (state.Selected is not { } selected)
-            return;
-
-        _content.AddChild(new Label
-        {
-            Text = Loc.GetString("cmu-construction-robot-status-fuel", ("fuel", state.Fuel), ("capacity", state.Capacity)),
-        });
-        var refuel = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
-        refuel.AddChild(new Label
-        {
-            Text = Loc.GetString("cmu-construction-robot-refuel-threshold", ("percent", state.AutoRefuelThreshold)),
-        });
-        var lower = new Button { Text = "-5" };
-        lower.OnPressed += _ => OnRefuelThreshold?.Invoke(selected, Math.Max(0, state.AutoRefuelThreshold - 5));
-        refuel.AddChild(lower);
-        var higher = new Button { Text = "+5" };
-        higher.OnPressed += _ => OnRefuelThreshold?.Invoke(selected, Math.Min(100, state.AutoRefuelThreshold + 5));
-        refuel.AddChild(higher);
-        _content.AddChild(refuel);
-        var warning = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
-        warning.AddChild(new Label
-        {
-            Text = Loc.GetString("cmu-construction-robot-fuel-warning-threshold", ("percent", state.FuelWarningThreshold)),
-        });
-        var warningLower = new Button { Text = "-5" };
-        warningLower.OnPressed += _ => OnFuelWarning?.Invoke(selected, Math.Max(0, state.FuelWarningThreshold - 5));
-        warning.AddChild(warningLower);
-        var warningHigher = new Button { Text = "+5" };
-        warningHigher.OnPressed += _ => OnFuelWarning?.Invoke(selected, Math.Min(100, state.FuelWarningThreshold + 5));
-        warning.AddChild(warningHigher);
-        _content.AddChild(warning);
-        if (!state.RepairAreaAssigned)
-        {
-            _content.AddChild(new Label
+            if (!_selectors.TryGetValue(robot.Robot, out var button))
             {
-                Text = Loc.GetString(state.AvoidingHazard ? "cmu-construction-robot-status-hazard" :
-                    state.Following ? "cmu-construction-robot-status-follow" : "cmu-construction-robot-status-hold"),
-            });
-            AddButton(selected, state.Following ? "cmu-construction-robot-hold-here" : "cmu-construction-robot-follow",
-                state.Following ? CMUConstructionRobotCommand.Hold : CMUConstructionRobotCommand.Follow);
+                button = new Button { ToggleMode = true, Group = _selection };
+                button.OnPressed += _ => OnCommand?.Invoke(robot.Robot, CMUConstructionRobotCommand.Select);
+                _selectors.Add(robot.Robot, button);
+                _robots.AddChild(button);
+            }
+
+            button.Text = robot.Name;
+            button.Pressed = state.Selected == robot.Robot;
         }
 
-        _content.AddChild(new Label
+        if (_details?.Robot != state.Selected)
         {
-            Text = Loc.GetString(state.RepairAreaAssigned
-                ? "cmu-construction-robot-status-repair-area-assigned"
-                : "cmu-construction-robot-status-repair-area-unassigned"),
-        });
-        if (state.RepairAreaAssigned)
-            AddButton(selected, "cmu-construction-robot-repair-area-clear", CMUConstructionRobotCommand.ClearRepairArea);
-        AddButton(selected, state.Viewing ? "cmu-construction-robot-camera-stop" : "cmu-construction-robot-camera-start",
-            CMUConstructionRobotCommand.Camera);
-        AddToggle(selected, "cmu-construction-robot-avoid", state.AvoidHazards, CMUConstructionRobotCommand.AvoidHazards);
-        AddToggle(selected, "cmu-construction-robot-avoid-fire", state.AvoidFire, CMUConstructionRobotCommand.AvoidFire);
-        AddToggle(selected, "cmu-construction-robot-avoid-hostiles", state.AvoidHostiles, CMUConstructionRobotCommand.AvoidHostiles);
-        AddToggle(selected, "cmu-construction-robot-avoid-explosives", state.AvoidExplosives, CMUConstructionRobotCommand.AvoidExplosives);
-        _content.AddChild(new Label { Text = Loc.GetString("cmu-construction-robot-jobs") });
-        AddButton(selected, "cmu-construction-robot-jobs-automatic", CMUConstructionRobotCommand.AutomaticJobOrder);
-        if (state.Jobs.Count == 0)
-            _content.AddChild(new Label { Text = Loc.GetString("cmu-construction-robot-jobs-empty") });
-        foreach (var job in state.Jobs)
-        {
-            _content.AddChild(new Label { Text = job.Status });
-            var controls = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
-            var priority = new Button { Text = Loc.GetString(job.Priority switch
-            {
-                CMUConstructionRobotJobPriority.Low => "cmu-construction-robot-priority-low",
-                CMUConstructionRobotJobPriority.High => "cmu-construction-robot-priority-high",
-                _ => "cmu-construction-robot-priority-normal",
-            }) };
-            priority.OnPressed += _ => OnJobCommand?.Invoke(selected, job.Id, CMUConstructionRobotJobCommand.Priority);
-            controls.AddChild(priority);
-            var up = new Button { Text = Loc.GetString("cmu-construction-robot-job-up") };
-            up.OnPressed += _ => OnJobCommand?.Invoke(selected, job.Id, CMUConstructionRobotJobCommand.Up);
-            controls.AddChild(up);
-            var down = new Button { Text = Loc.GetString("cmu-construction-robot-job-down") };
-            down.OnPressed += _ => OnJobCommand?.Invoke(selected, job.Id, CMUConstructionRobotJobCommand.Down);
-            controls.AddChild(down);
-            _content.AddChild(controls);
+            _details?.Orphan();
+            _details = null;
+            if (state.Selected is { } selected)
+                _content.AddChild(_details = new RobotDetails(this, selected));
         }
+
+        _details?.Update(state);
     }
 
-    private void AddButton(NetEntity robot, string text, CMUConstructionRobotCommand command)
+    private sealed class RobotDetails : BoxContainer
     {
-        var button = new Button { Text = Loc.GetString(text) };
-        button.OnPressed += _ => OnCommand?.Invoke(robot, command);
-        _content.AddChild(button);
-    }
+        public readonly NetEntity Robot;
+        private readonly CMUConstructionRobotWindow _window;
+        private readonly Label _fuel = new();
+        private readonly Label _refuel = new();
+        private readonly Label _warning = new();
+        private readonly Label _idle = new();
+        private readonly Label _area = new();
+        private readonly Button _follow;
+        private readonly Button _clearArea;
+        private readonly Button _camera;
+        private readonly Button _avoid;
+        private readonly Button _fire;
+        private readonly Button _hostiles;
+        private readonly Button _explosives;
+        private readonly BoxContainer _jobs = Column();
+        private readonly Label _emptyJobs = new() { Text = Loc.GetString("cmu-construction-robot-jobs-empty") };
+        private readonly Dictionary<int, (BoxContainer Row, Label Status, Button Priority)> _rows = [];
+        private CMUConstructionRobotUiState _state = default!;
 
-    private void AddToggle(NetEntity robot, string text, bool enabled, CMUConstructionRobotCommand command)
-    {
-        var button = new Button { Text = Loc.GetString(text), ToggleMode = true, Pressed = enabled };
-        button.OnPressed += _ => OnCommand?.Invoke(robot, command);
-        _content.AddChild(button);
+        public RobotDetails(CMUConstructionRobotWindow window, NetEntity robot)
+        {
+            _window = window;
+            Robot = robot;
+            Orientation = LayoutOrientation.Vertical;
+            SeparationOverride = 6;
+            AddChild(_fuel);
+            AddThreshold(_refuel, step => window.OnRefuelThreshold?.Invoke(Robot, Math.Clamp(_state.AutoRefuelThreshold + step, 0, 100)));
+            AddThreshold(_warning, step => window.OnFuelWarning?.Invoke(Robot, Math.Clamp(_state.FuelWarningThreshold + step, 0, 100)));
+            AddChild(_idle);
+            _follow = AddControl(this, () => Command(_state.Following ? CMUConstructionRobotCommand.Hold : CMUConstructionRobotCommand.Follow));
+            AddChild(_area);
+            _clearArea = AddControl(this, () => Command(CMUConstructionRobotCommand.ClearRepairArea), "cmu-construction-robot-repair-area-clear");
+            _camera = AddControl(this, () => Command(CMUConstructionRobotCommand.Camera));
+            _avoid = Toggle(CMUConstructionRobotCommand.AvoidHazards, "cmu-construction-robot-avoid");
+            _fire = Toggle(CMUConstructionRobotCommand.AvoidFire, "cmu-construction-robot-avoid-fire");
+            _hostiles = Toggle(CMUConstructionRobotCommand.AvoidHostiles, "cmu-construction-robot-avoid-hostiles");
+            _explosives = Toggle(CMUConstructionRobotCommand.AvoidExplosives, "cmu-construction-robot-avoid-explosives");
+            AddChild(new Label { Text = Loc.GetString("cmu-construction-robot-jobs") });
+            AddControl(this, () => Command(CMUConstructionRobotCommand.AutomaticJobOrder), "cmu-construction-robot-jobs-automatic");
+            AddChild(_emptyJobs);
+            AddChild(_jobs);
+        }
+
+        private void Command(CMUConstructionRobotCommand command) => _window.OnCommand?.Invoke(Robot, command);
+
+        private static Button AddControl(BoxContainer parent, Action pressed, string? key = null)
+        {
+            var button = new Button();
+            if (key != null)
+                button.Text = Loc.GetString(key);
+            button.OnPressed += _ => pressed();
+            parent.AddChild(button);
+            return button;
+        }
+
+        private Button Toggle(CMUConstructionRobotCommand command, string key)
+        {
+            var button = AddControl(this, () => Command(command), key);
+            button.ToggleMode = true;
+            return button;
+        }
+
+        private void AddThreshold(Label label, Action<int> change)
+        {
+            var row = new BoxContainer();
+            row.AddChild(label);
+            AddControl(row, () => change(-5)).Text = "-5";
+            AddControl(row, () => change(5)).Text = "+5";
+            AddChild(row);
+        }
+
+        public void Update(CMUConstructionRobotUiState state)
+        {
+            var previous = _state;
+            _state = state;
+            _fuel.Text = Loc.GetString("cmu-construction-robot-status-fuel", ("fuel", state.Fuel), ("capacity", state.Capacity));
+            _refuel.Text = Loc.GetString("cmu-construction-robot-refuel-threshold", ("percent", state.AutoRefuelThreshold));
+            _warning.Text = Loc.GetString("cmu-construction-robot-fuel-warning-threshold", ("percent", state.FuelWarningThreshold));
+            _idle.Visible = _follow.Visible = !state.RepairAreaAssigned;
+            _idle.Text = Loc.GetString(state.AvoidingHazard ? "cmu-construction-robot-status-hazard" :
+                state.Following ? "cmu-construction-robot-status-follow" : "cmu-construction-robot-status-hold");
+            _follow.Text = Loc.GetString(state.Following ? "cmu-construction-robot-hold-here" : "cmu-construction-robot-follow");
+            _area.Text = Loc.GetString(state.RepairAreaAssigned ? "cmu-construction-robot-status-repair-area-assigned" :
+                "cmu-construction-robot-status-repair-area-unassigned");
+            _clearArea.Visible = state.RepairAreaAssigned;
+            _camera.Text = Loc.GetString(state.Viewing ? "cmu-construction-robot-camera-stop" : "cmu-construction-robot-camera-start");
+            _avoid.Pressed = state.AvoidHazards;
+            _fire.Pressed = state.AvoidFire;
+            _hostiles.Pressed = state.AvoidHostiles;
+            _explosives.Pressed = state.AvoidExplosives;
+
+            if (previous != null && previous.Jobs.SequenceEqual(state.Jobs))
+                return;
+
+            _emptyJobs.Visible = state.Jobs.Count == 0;
+            foreach (var id in _rows.Keys.Except(state.Jobs.Select(job => job.Id)).ToArray())
+            {
+                _rows[id].Row.Orphan();
+                _rows.Remove(id);
+            }
+
+            for (var i = 0; i < state.Jobs.Count; i++)
+            {
+                var job = state.Jobs[i];
+                if (!_rows.TryGetValue(job.Id, out var row))
+                {
+                    var controls = new BoxContainer();
+                    var container = Column();
+                    var status = new Label();
+                    container.AddChild(status);
+                    container.AddChild(controls);
+                    void Send(CMUConstructionRobotJobCommand command) => _window.OnJobCommand?.Invoke(Robot, job.Id, command);
+                    var priority = AddControl(controls, () => Send(CMUConstructionRobotJobCommand.Priority));
+                    AddControl(controls, () => Send(CMUConstructionRobotJobCommand.Up), "cmu-construction-robot-job-up");
+                    AddControl(controls, () => Send(CMUConstructionRobotJobCommand.Down), "cmu-construction-robot-job-down");
+                    row = (container, status, priority);
+                    _rows.Add(job.Id, row);
+                    _jobs.AddChild(container);
+                }
+
+                row.Status.Text = job.Status;
+                row.Priority.Text = Loc.GetString(job.Priority switch
+                {
+                    CMUConstructionRobotJobPriority.Low => "cmu-construction-robot-priority-low",
+                    CMUConstructionRobotJobPriority.High => "cmu-construction-robot-priority-high",
+                    _ => "cmu-construction-robot-priority-normal",
+                });
+                if (_jobs.GetChild(i) != row.Row)
+                    row.Row.SetPositionInParent(i);
+            }
+        }
     }
 }

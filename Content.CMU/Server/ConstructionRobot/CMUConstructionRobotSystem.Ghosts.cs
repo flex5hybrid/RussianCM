@@ -23,6 +23,7 @@ public sealed partial class CMUConstructionRobotSystem
         public readonly HashSet<EntityUid> Robots = [];
         public readonly Dictionary<int, ConstructionRobotGhostTask> Ghosts = [];
         public long NextQueueOrder;
+        public long JobsRevision;
         public bool ManualQueue;
     }
 
@@ -99,6 +100,15 @@ public sealed partial class CMUConstructionRobotSystem
         _hazardRetry.Remove(robot);
         if (TryComp<CMUConstructionRobotComponent>(robot, out var component))
         {
+            component.IdlePosition = null;
+            component.RepairAreaCenter = null;
+            component.RepairTarget = null;
+            component.RepairRetryTarget = null;
+            if (component.BuildDoAfter is { } build)
+                _doAfter.Cancel(build);
+            if (component.RepairDoAfter is { } repair)
+                _doAfter.Cancel(repair);
+            component.AvoidingHazard = false;
             component.FuelWarningSent = false;
             if (component.AutoRefuelDoAfter is { } refuel)
                 _doAfter.Cancel(refuel);
@@ -184,6 +194,7 @@ public sealed partial class CMUConstructionRobotSystem
         }
 
         var rotation = prototype.CanRotate ? ev.Rotation.GetDir().ToAngle() : Angle.Zero;
+        work.JobsRevision++;
         work.Ghosts.Add(ev.GhostId, new ConstructionRobotGhostTask(owner, ev.GhostId, ev.Prototype, coordinates, rotation)
         {
             QueueOrder = work.NextQueueOrder++,
@@ -210,8 +221,11 @@ public sealed partial class CMUConstructionRobotSystem
 
     private void RemoveGhost(EntityUid owner, int ghostId)
     {
-        if (_owners.TryGetValue(owner, out var work) && work.Ghosts.Remove(ghostId, out var task)
-            && task.AssignedRobot is { } robot)
+        if (!_owners.TryGetValue(owner, out var work) || !work.Ghosts.Remove(ghostId, out var task))
+            return;
+
+        work.JobsRevision++;
+        if (task.AssignedRobot is { } robot)
         {
             ReleaseAssignedTask(robot);
             ReleaseActiveBuild(robot);
@@ -235,6 +249,7 @@ public sealed partial class CMUConstructionRobotSystem
             ReleaseActiveBuild(robot);
         }
 
+        work.JobsRevision++;
         work.Ghosts.Clear();
     }
 }

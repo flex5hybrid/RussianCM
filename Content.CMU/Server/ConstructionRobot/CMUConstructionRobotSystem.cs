@@ -76,7 +76,7 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(10);
     private static readonly ReagentId WeldingFuel = new("WeldingFuel", null);
 
-    private readonly List<(bool KnownMaterials, float Distance, ConstructionRobotGhostTask Task)> _candidates = [];
+    private readonly List<(bool KnownMaterials, float Distance, ConstructionRobotGhostTask Task, ConstructionRobotBuildPlan Plan)> _candidates = [];
     private readonly HashSet<Entity<StackComponent>> _nearby = new();
     private readonly HashSet<Entity<RequisitionsCrateComponent>> _nearbyCrates = new();
     private readonly Dictionary<EntityUid, (ICommonSession Session, ConstructionRobotGhostTask Task)> _activeBuilds = new();
@@ -373,8 +373,8 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
                     continue;
 
                 plan = ApplyConstructionSkill(robot.Owner, plan);
-                _candidates.Add((HasKnownMaterials(robot, task, plan),
-                    Vector2.DistanceSquared(position.Position, target.Position), task));
+                _candidates.Add((!manualQueue && HasKnownMaterials(robot, task, plan),
+                    Vector2.DistanceSquared(position.Position, target.Position), task, plan));
             }
 
             _candidates.Sort((left, right) =>
@@ -389,12 +389,8 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
             });
         }
 
-        foreach (var (_, distanceSquared, task) in _candidates)
+        foreach (var (_, distanceSquared, task, plan) in _candidates)
         {
-            if (!TryGetBuildPlan(task.Prototype, out var plan) || robot.Comp.WeldingFuel < plan.WeldingFuel)
-                continue;
-
-            plan = ApplyConstructionSkill(robot.Owner, plan);
             if (TryFindMissingMaterial(robot, plan, out var needed, out var missingAmount))
             {
                 if (!TryFindNearbyMaterial(robot.Owner, task, needed, robot.Comp.MaterialPickupRadius, out var material))
@@ -488,8 +484,7 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
     private bool HasKnownMaterials(Entity<CMUConstructionRobotComponent> robot, ConstructionRobotGhostTask task,
         ConstructionRobotBuildPlan plan)
     {
-        _nearby.Clear();
-        _lookup.GetEntitiesInRange(task.Coordinates, robot.Comp.MaterialPickupRadius, _nearby, LookupFlags.Uncontained);
+        var searched = false;
         foreach (var (type, amount) in plan.Materials)
         {
             var available = 0;
@@ -497,6 +492,16 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
             {
                 if (TryComp<StackComponent>(item, out var stack) && stack.StackTypeId.Id == type)
                     available += stack.Count;
+            }
+
+            if (available >= amount)
+                continue;
+
+            if (!searched)
+            {
+                _nearby.Clear();
+                _lookup.GetEntitiesInRange(task.Coordinates, robot.Comp.MaterialPickupRadius, _nearby, LookupFlags.Uncontained);
+                searched = true;
             }
 
             foreach (var (uid, stack) in _nearby)
@@ -509,6 +514,8 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
                     continue;
 
                 available += stack.Count;
+                if (available >= amount)
+                    break;
             }
 
             if (available < amount)

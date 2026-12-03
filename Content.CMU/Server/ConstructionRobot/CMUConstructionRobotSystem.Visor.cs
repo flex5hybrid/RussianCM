@@ -1,5 +1,7 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared.Stacks;
 using Content.Shared.CMU14.ConstructionRobot;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -12,12 +14,26 @@ namespace Content.Server.CMU14.ConstructionRobot;
 
 public sealed partial class CMUConstructionRobotSystem
 {
+    [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private ViewSubscriberSystem _views = default!;
 
     private readonly Dictionary<EntityUid, (EntityUid Viewer, EntityUid Robot, EntityUid? Previous, ICommonSession Session)> _visorViews = [];
+
+    private readonly Dictionary<EntityUid, VisorJobs> _visorJobs = [];
+
+    private sealed class VisorJobs
+    {
+        public required OwnerWork Owner;
+        public EntityUid Robot;
+        public long Revision = -1;
+        public int Skill;
+        public readonly Dictionary<EntityUid, (string Type, int Count)> Stacks = [];
+        public readonly Dictionary<string, ConstructionRobotBuildPlan?> Recipes = [];
+        public List<CMUConstructionRobotJobEntry> Entries = [];
+    }
 
     private void InitializeVisor()
     {
@@ -223,6 +239,7 @@ public sealed partial class CMUConstructionRobotSystem
                 return;
         }
 
+        work.JobsRevision++;
         UpdateVisor(visor, args.Actor);
     }
 
@@ -273,7 +290,10 @@ public sealed partial class CMUConstructionRobotSystem
     }
 
     private void OnVisorShutdown(Entity<CMUSmartWeldingVisorComponent> visor, ref ComponentShutdown args)
-        => StopVisorView(visor.Owner);
+    {
+        _visorJobs.Remove(visor.Owner);
+        StopVisorView(visor.Owner);
+    }
 
     private void StopRobotViews(EntityUid robot)
     {
@@ -294,7 +314,10 @@ public sealed partial class CMUConstructionRobotSystem
                 StopVisorView(uid);
 
             if (!_ui.IsUiOpen(uid, CMUConstructionRobotUiKey.Key))
+            {
+                _visorJobs.Remove(uid);
                 continue;
+            }
 
             var wearer = Transform(uid).ParentUid;
             if (!IsWearingVisor(wearer, uid))
@@ -321,30 +344,109 @@ public sealed partial class CMUConstructionRobotSystem
             }
 
             if (selected is { } selectedUid && TryComp<CMUConstructionRobotComponent>(selectedUid, out var selectedComp))
-            {
-                foreach (var task in work.Ghosts.Values.OrderByDescending(task => task.Priority).ThenBy(task => task.QueueOrder))
-                {
-                    if (!TryGetBuildPlan(task.Prototype, out var plan))
-                        continue;
-                    plan = ApplyConstructionSkill(selectedUid, plan);
-                    var name = plan.Prototype.Name ?? plan.Prototype.SetName ?? task.Prototype;
-                    var status = TryFindMissingMaterial((selectedUid, selectedComp), plan, out var type, out var amount)
-                        ? Loc.GetString("cmu-construction-robot-job-missing", ("name", name), ("amount", amount), ("material", type))
-                        : Loc.GetString("cmu-construction-robot-job-ready", ("name", name));
-                    jobs.Add(new CMUConstructionRobotJobEntry(task.GhostId, status, task.Priority));
-                }
-            }
+                jobs = GetVisorJobs(visor, work, (selectedUid, selectedComp));
         }
 
         CMUConstructionRobotComponent? state = null;
         if (selected is { } robotUid)
             TryComp(robotUid, out state);
-        _ui.SetUiState(visor.Owner, CMUConstructionRobotUiKey.Key, new CMUConstructionRobotUiState(
+        var next = new CMUConstructionRobotUiState(
             robots, selected == null ? null : GetNetEntity(selected.Value), state?.IdlePosition == null,
             state?.RepairAreaCenter != null,
             _visorViews.ContainsKey(visor), state?.AvoidingHazard ?? false, state?.AvoidHazards ?? false,
             state?.AvoidFire ?? false, state?.AvoidHostiles ?? false, state?.AvoidExplosives ?? false,
             (int) (state?.WeldingFuel ?? 0), (int) (state?.FuelCapacity ?? 0), state?.AutoRefuelThreshold ?? 0,
-            state?.FuelWarningThreshold ?? 0, jobs));
+            state?.FuelWarningThreshold ?? 0, jobs);
+        if (!_ui.TryGetUiState<CMUConstructionRobotUiState>(visor.Owner, CMUConstructionRobotUiKey.Key, out var previous) ||
+            !next.HasSameContents(previous))
+            _ui.SetUiState(visor.Owner, CMUConstructionRobotUiKey.Key, next);
+    }
+
+    private List<CMUConstructionRobotJobEntry> GetVisorJobs(EntityUid visor, OwnerWork work,
+        Entity<CMUConstructionRobotComponent> robot)
+    {
+        if (!_visorJobs.TryGetValue(visor, out var cache) || cache.Owner != work || cache.Robot != robot.Owner)
+            _visorJobs[visor] = cache = new VisorJobs { Owner = work, Robot = robot.Owner };
+
+        var skill = _skills.GetSkill(robot.Owner, "RMCSkillConstruction");
+        var changed = cache.Revision != work.JobsRevision || cache.Skill != skill;
+        var items = robot.Comp.Materials!.ContainedEntities;
+        if (!changed)
+        {
+            changed = items.Count != cache.Stacks.Count;
+            foreach (var item in items)
+            {
+                if (!TryComp<StackComponent>(item, out var stack) ||
+                    !cache.Stacks.TryGetValue(item, out var old) || old != (stack.StackTypeId.Id, stack.Count))
+                {
+                    changed = true;
+                    break;
+                }
+            }
+        }
+
+        // The live construction editor may replace a recipe without a prototype reload.
+        if (!changed)
+        {
+            foreach (var (id, oldPlan) in cache.Recipes)
+            {
+                TryGetBuildPlan(id, out var plan);
+                if (!ReferenceEquals(oldPlan, plan))
+                {
+                    changed = true;
+                    break;
+                }
+            }
+        }
+
+        if (!changed)
+            return cache.Entries;
+
+        cache.Revision = work.JobsRevision;
+        cache.Skill = skill;
+        cache.Stacks.Clear();
+        var quantities = new Dictionary<string, int>();
+        foreach (var item in items)
+        {
+            if (!TryComp<StackComponent>(item, out var stack))
+                continue;
+            var type = stack.StackTypeId.Id;
+            cache.Stacks[item] = (type, stack.Count);
+            quantities[type] = quantities.GetValueOrDefault(type) + stack.Count;
+        }
+
+        cache.Recipes.Clear();
+        var statuses = new Dictionary<string, string>();
+        var jobs = new List<CMUConstructionRobotJobEntry>(work.Ghosts.Count);
+        foreach (var task in work.Ghosts.Values.OrderByDescending(task => task.Priority).ThenBy(task => task.QueueOrder))
+        {
+            if (!cache.Recipes.ContainsKey(task.Prototype))
+            {
+                TryGetBuildPlan(task.Prototype, out var plan);
+                cache.Recipes[task.Prototype] = plan;
+                if (plan != null)
+                {
+                    var name = plan.Prototype.Name ?? plan.Prototype.SetName ?? task.Prototype;
+                    var status = Loc.GetString("cmu-construction-robot-job-ready", ("name", name));
+                    foreach (var (type, cost) in ApplyConstructionSkill(robot.Owner, plan).Materials)
+                    {
+                        var missing = cost - quantities.GetValueOrDefault(type);
+                        if (missing <= 0)
+                            continue;
+                        status = Loc.GetString("cmu-construction-robot-job-missing",
+                            ("name", name), ("amount", missing), ("material", type));
+                        break;
+                    }
+
+                    statuses.Add(task.Prototype, status);
+                }
+            }
+
+            if (statuses.TryGetValue(task.Prototype, out var text))
+                jobs.Add(new CMUConstructionRobotJobEntry(task.GhostId, text, task.Priority));
+        }
+
+        cache.Entries = jobs;
+        return jobs;
     }
 }

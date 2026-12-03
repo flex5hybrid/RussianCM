@@ -63,6 +63,10 @@
 
 - type: construction
   id: AU14HescoUGVRecipe
+  robotOnly: true
+  entityWhitelist:
+    components:
+    - CMUConstructionRobotOwner
   name: HESCO wall
   description: A fully raised and packed HESCO wall.
   graph: AU14HESCOGraph

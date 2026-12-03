@@ -423,6 +423,7 @@ public sealed partial class NPCSteeringSystem
             return;
         }
 
+        // CMU14: preserve hazard detours when the entity has already moved off the first polygon.
         if (HasComp<NPCPathAvoidanceComponent>(uid))
             return;
 

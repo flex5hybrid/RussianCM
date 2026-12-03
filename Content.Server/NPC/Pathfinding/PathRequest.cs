@@ -1,6 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Content.Server.NPC.Components;
+using Content.Server.NPC.Components; // CMU14
 using Content.Shared.NPC;
 using Robust.Shared.Map;
 using Robust.Shared.Timing;
@@ -36,7 +36,7 @@ public abstract class PathRequest
     public readonly PathFlags Flags;
     public readonly int CollisionLayer;
     public readonly int CollisionMask;
-    public NPCPathAvoidanceArea[] AvoidanceAreas = [];
+    public NPCPathAvoidanceArea[] AvoidanceAreas = []; // CMU14
 
     #endregion
 

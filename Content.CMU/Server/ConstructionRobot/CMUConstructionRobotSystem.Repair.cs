@@ -95,6 +95,7 @@ public sealed partial class CMUConstructionRobotSystem
         if (!_interaction.InRangeUnobstructed(robot.Owner, repairTarget, 1.2f))
             return true;
 
+        SetFollowTarget(robot, null, 0.8f);
         var delay = TryComp<SynthComponent>(repairTarget, out var synth)
             ? _synth.GetRepairTime((repairTarget, synth), robot.Owner)
             : StructureRepairDelay;

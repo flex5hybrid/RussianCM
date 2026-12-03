@@ -53,3 +53,4 @@ cmu-construction-robot-hud-idle = Standing by or moving
 cmu-construction-robot-hud-construction = Construction
 cmu-construction-robot-hud-repair = Repair
 cmu-construction-robot-hud-hazard = Avoiding danger
+cmu-construction-robot-plan-only = A construction UGV must build this plan.

@@ -1,4 +1,4 @@
-using System.Numerics;
+using System.Numerics; // CMU14
 using Content.Shared.Gravity;
 using Content.Shared.Maps;
 using Content.Shared.NPC;
@@ -47,6 +47,7 @@ public sealed partial class PathfindingSystem
     {
         var modifier = 1f;
 
+        // CMU14: exclude polygons intersecting a detected hazard.
         foreach (var area in request.AvoidanceAreas)
         {
             if (end.GraphUid != area.Grid)

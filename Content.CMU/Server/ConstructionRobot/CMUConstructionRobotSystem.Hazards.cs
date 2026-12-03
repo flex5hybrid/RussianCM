@@ -76,6 +76,8 @@ public sealed partial class CMUConstructionRobotSystem
             SetFollowTarget(robot, null, 0.8f);
             if (robot.Comp.BuildDoAfter is { } doAfter)
                 _doAfter.Cancel(doAfter);
+            if (robot.Comp.RepairDoAfter is { } repair)
+                _doAfter.Cancel(repair);
             if (robot.Comp.AutoRefuelDoAfter is { } refuel)
                 _doAfter.Cancel(refuel);
             ReleaseAssignedTask(robot.Owner);
