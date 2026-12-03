@@ -38,7 +38,7 @@
     roundsPerShot: 40
     fireMissionDelay: 1
     #cmu start
-    zLevelPenetration: 1
+    # zLevelPenetration: 1 # CMU14: no penetration.
     # CMU14: per-level effects removed with the field; a munition never detonates below its target.
     # applyEffectsOnPenetrationLevels: true
     #cmu end
@@ -378,7 +378,7 @@
     travelTime: 8
     fireMissionDelay: 2
     #cmu start
-    zLevelPenetration: 1
+    # zLevelPenetration: 1 # CMU14: no penetration.
     # CMU14: per-level effects removed with the field; a munition never detonates below its target.
     # applyEffectsOnPenetrationLevels: true
     #cmu end

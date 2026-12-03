@@ -81,15 +81,18 @@ public sealed partial class RangefinderSystem : EntitySystem
         if (!coordinates.IsValid(EntityManager))
             continue;
 
-        var userCoords = _transform.GetMapCoordinates(doAfter.Args.User);
-        var targetCoords = _transform.ToMapCoordinates(coordinates);
-
-        if (userCoords.MapId != targetCoords.MapId ||
-            !_examine.InRangeUnOccluded(
-                userCoords,
-                targetCoords,
-                rangefinder.Range,
-                uid => uid == doAfter.Args.User || uid == rangefinderUid))
+        // cmu edit start: a target on a level below is seen through the openings above it.
+        // var userCoords = _transform.GetMapCoordinates(doAfter.Args.User);
+        // var targetCoords = _transform.ToMapCoordinates(coordinates);
+        //
+        // if (userCoords.MapId != targetCoords.MapId ||
+        //     !_examine.InRangeUnOccluded(
+        //         userCoords,
+        //         targetCoords,
+        //         rangefinder.Range,
+        //         uid => uid == doAfter.Args.User || uid == rangefinderUid))
+        if (!CMUInLaseSight(doAfter.Args.User, _transform.ToMapCoordinates(coordinates), rangefinder.Range, rangefinderUid))
+        // cmu edit end
         {
             _doAfter.Cancel(doAfter.Id);
         }
@@ -108,15 +111,18 @@ public sealed partial class RangefinderSystem : EntitySystem
             continue;
         }
 
-        var userCoords = _transform.GetMapCoordinates(user);
-        var targetCoords = _transform.GetMapCoordinates(target);
-
-        if (userCoords.MapId != targetCoords.MapId ||
-            !_examine.InRangeUnOccluded(
-                userCoords,
-                targetCoords,
-                rangefinder.Range,
-                entity => entity == user || entity == target))
+        // cmu edit start: a target on a level below is seen through the openings above it.
+        // var userCoords = _transform.GetMapCoordinates(user);
+        // var targetCoords = _transform.GetMapCoordinates(target);
+        //
+        // if (userCoords.MapId != targetCoords.MapId ||
+        //     !_examine.InRangeUnOccluded(
+        //         userCoords,
+        //         targetCoords,
+        //         rangefinder.Range,
+        //         entity => entity == user || entity == target))
+        if (!CMUInLaseSight(user, _transform.GetMapCoordinates(target), rangefinder.Range, target))
+        // cmu edit end
         {
             RemCompDeferred<ActiveLaserDesignatorComponent>(uid);
         }
@@ -184,6 +190,10 @@ public sealed partial class RangefinderSystem : EntitySystem
             return;
         }
 
+        // cmu edit start: clicking open space aims at the nearest floor below it.
+        coordinates = CMUResolveLaseTarget(coordinates);
+        // cmu edit end
+
         if (rangefinder.Comp.Mode == RangefinderMode.Rangefinder)
         {
             TryTarget(rangefinder, user, delay, coordinates);
@@ -199,8 +209,14 @@ public sealed partial class RangefinderSystem : EntitySystem
 
         if (!_dropshipWeapon.CasDebug)
         {
-            if (!_area.CanCAS(coordinates) ||
-                (rangefinder.Comp.Mode == Designator && !_area.CanLase(coordinates)))
+            // cmu edit start: on z-network maps a designator can lase anything under a roof CAS can destroy.
+            // if (!_area.CanCAS(coordinates) ||
+            //     (rangefinder.Comp.Mode == Designator && !_area.CanLase(coordinates)))
+            if (_area.CMUIsOnZNetwork(coordinates, out _)
+                    ? !_area.CMUCanCASTarget(coordinates)
+                    : !_area.CanCAS(coordinates) ||
+                      (rangefinder.Comp.Mode == Designator && !_area.CanLase(coordinates)))
+            // cmu edit end
             {
                 msg = Loc.GetString("rmc-laser-designator-not-cas");
                 _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
@@ -416,8 +432,17 @@ public sealed partial class RangefinderSystem : EntitySystem
 
     private bool HasLineOfSight(EntityUid user, EntityCoordinates coordinates, int range)
     {
-        return coordinates.IsValid(EntityManager) &&
-               _examine.InRangeUnOccluded(user, coordinates, range);
+        // cmu edit start: a target on a level below is seen through the openings above it.
+        // return coordinates.IsValid(EntityManager) &&
+        //        _examine.InRangeUnOccluded(user, coordinates, range);
+        if (!coordinates.IsValid(EntityManager))
+            return false;
+
+        var target = _transform.ToMapCoordinates(coordinates);
+        return target.MapId == _transform.GetMapId(user)
+            ? _examine.InRangeUnOccluded(user, coordinates, range)
+            : CMUInLaseSight(user, target, range, user);
+        // cmu edit end
     }
 
     private void TryTarget(Entity<RangefinderComponent> rangefinder, EntityUid user, TimeSpan delay, EntityCoordinates coordinates)

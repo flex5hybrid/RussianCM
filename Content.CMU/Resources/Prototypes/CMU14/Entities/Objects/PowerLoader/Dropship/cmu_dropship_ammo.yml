@@ -10,7 +10,7 @@
       map: [ "enum.DropshipAmmoVisuals.Fill"]
   - type: DropshipAmmo
     travelTime: 5
-    zLevelPenetration: 1
+    zLevelPenetration: 0 # overrides the rocket parent's 2
     implosion:
       pullRange: 4
       pullDistance: 2.5
@@ -170,7 +170,7 @@
     maxRounds: 12
     roundsPerShot: 12
     bulletSpread: 17
-    zLevelPenetration: 1
+    zLevelPenetration: 0 # overrides the rocket parent's 2
     explosion:
       type: CMUCASMunition # FLOW-09: own tank blast multiplier; otherwise RMC.
       total: 110
@@ -260,7 +260,7 @@
     maxRounds: 6
     roundsPerShot: 6
     bulletSpread: 5
-    zLevelPenetration: 1
+    zLevelPenetration: 0 # overrides the rocket parent's 2
     explosion:
       type: CMUCASMunition # FLOW-09: own tank blast multiplier; otherwise RMC.
       total: 100

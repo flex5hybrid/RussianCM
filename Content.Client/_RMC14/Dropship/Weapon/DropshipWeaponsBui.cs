@@ -933,6 +933,21 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.TopRow.SetData(equip);
                 screen.LeftRow.SetData(fire);
                 screen.BottomRow.SetData(exit);
+                // cmu edit start: munitions with penetration can fire with it switched off, arriving faster.
+                if (EntMan.TryGetEntity(compScreen.Weapon, out var penWeapon) &&
+                    EntMan.TryGetComponent(penWeapon, out DropshipWeaponComponent? penWeaponComp) &&
+                    _weaponSystem.TryGetWeaponAmmo(penWeapon.Value, out var penAmmo) &&
+                    SharedDropshipWeaponSystem.CMUHasPenetration(penAmmo.Comp))
+                {
+                    var disabled = penWeaponComp.CMUPenetrationDisabled;
+                    screen.RightRow.SetData(ButtonAction(disabled ? "cmu-penetration-off" : "cmu-penetration-on",
+                        _ => SendPredictedMessage(new CMUDropshipTerminalWeaponsPenetrationMsg(first, !disabled))));
+                    screen.ScreenLabel.Text += "\n" + Loc.GetString(disabled
+                        ? "rmc-dropship-weapons-cmu-penetration-off-status"
+                        : "rmc-dropship-weapons-cmu-penetration-on-status",
+                        ("seconds", SharedDropshipWeaponSystem.CMUPenetrationOffTravelSaving.TotalSeconds));
+                }
+                // cmu edit end
                 break;
             case Cams:
                 screen.LeftRow.SetData(nightVisionOn, nightVisionOff);

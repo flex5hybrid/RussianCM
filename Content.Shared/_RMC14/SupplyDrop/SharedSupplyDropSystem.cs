@@ -258,7 +258,13 @@ public abstract partial class SharedSupplyDropSystem : EntitySystem
 
         if (!_area.CanSupplyDrop(mapCoordinates))
         {
-            _popup.PopupCursor(Loc.GetString("rmc-supply-drop-underground"), user, PopupType.MediumCaution);
+            // cmu edit start: on z-network maps the drop is refused for a roof, not for being underground.
+            // _popup.PopupCursor(Loc.GetString("rmc-supply-drop-underground"), user, PopupType.MediumCaution);
+            var reason = _area.CMUIsOnZNetwork(_transform.ToCoordinates(mapCoordinates), out _)
+                ? "cmu-supply-drop-covered"
+                : "rmc-supply-drop-underground";
+            _popup.PopupCursor(Loc.GetString(reason), user, PopupType.MediumCaution);
+            // cmu edit end
             return false;
         }
 
