@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Client.CMU14.ConstructionRobot;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Gravity;
@@ -27,6 +29,8 @@ using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Verbs;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using Robust.Shared.GameObjects;
@@ -420,6 +424,44 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         await RunSeconds(1);
         await Server.WaitAssertion(() => Assert.That(ReadState().Jobs[0].Status, Is.Not.EqualTo(previous.Jobs[0].Status),
             "Changing the count in a stored stack must refresh the missing-material status."));
+    }
+
+    [Test]
+    public async Task VisorPreservesButtonsAcrossLiveUpdates()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            using var window = new CMUConstructionRobotWindow();
+            var jobs = Enumerable.Range(0, 64).Select(id =>
+                new CMUConstructionRobotJobEntry(id, "Ready", CMUConstructionRobotJobPriority.Normal)).ToList();
+            CMUConstructionRobotUiState State(int fuel, List<CMUConstructionRobotJobEntry> entries)
+                => new([new CMUConstructionRobotEntry(Player, "UGV")], Player, true, false, false, false,
+                    true, true, true, true, fuel, 1000, 25, 25, entries);
+
+            static IEnumerable<Button> Buttons(Control control)
+            {
+                if (control is Button button)
+                    yield return button;
+                foreach (var child in control.Children)
+                foreach (var descendant in Buttons(child))
+                    yield return descendant;
+            }
+
+            window.UpdateState(State(1000, [.. jobs]));
+            var before = Buttons(window).ToArray();
+            Assert.That(before.Length, Is.GreaterThanOrEqualTo(3 * jobs.Count));
+            for (var i = 0; i < 6; i++)
+            {
+                jobs[i] = jobs[i] with { Status = "Collecting steel" };
+                window.UpdateState(State(999 - i, [.. jobs]));
+                Assert.That(Buttons(window), Is.EqualTo(before), "Live status updates must preserve pressed controls.");
+            }
+
+            jobs.Reverse();
+            window.UpdateState(State(990, jobs));
+            Assert.That(Buttons(window), Is.EquivalentTo(before), "Reordering plans must reuse their buttons.");
+            TestContext.Out.WriteLine($"64 jobs, 6 live refreshes and 1 reorder: {before.Length} buttons retained.");
+        });
     }
 
     [Test]
