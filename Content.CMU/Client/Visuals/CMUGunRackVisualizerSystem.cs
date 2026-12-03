@@ -1,95 +1,105 @@
 using System.Numerics;
 using Content.Shared.CMU14.Visuals;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Shared.Containers;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Utility;
 
 namespace Content.Client.CMU14.Visuals;
 
 public sealed partial class CMUGunRackVisualizerSystem : EntitySystem
 {
+    [Dependency] private IEyeManager _eye = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    // Gun1-Gun8: the existing generic wall rack only maps Gun1-Gun2; the six-slot cabinets map Gun1-Gun6.
-    private static readonly CMUGunRackVisualLayers[] Layers =
-    [
-        CMUGunRackVisualLayers.Gun1,
-        CMUGunRackVisualLayers.Gun2,
-        CMUGunRackVisualLayers.Gun3,
-        CMUGunRackVisualLayers.Gun4,
-        CMUGunRackVisualLayers.Gun5,
-        CMUGunRackVisualLayers.Gun6,
-        CMUGunRackVisualLayers.Gun7,
-        CMUGunRackVisualLayers.Gun8,
-    ];
+    private static readonly CMUGunRackVisualLayers[] Layers = Enum.GetValues<CMUGunRackVisualLayers>();
 
     public override void Initialize()
     {
-        base.Initialize();
-
         SubscribeLocalEvent<CMUGunRackVisualizerComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<CMUGunRackVisualizerComponent, EntInsertedIntoContainerMessage>(OnContainerChanged);
-        SubscribeLocalEvent<CMUGunRackVisualizerComponent, EntRemovedFromContainerMessage>(OnContainerChanged);
-        SubscribeLocalEvent<CMUGunRackVisualizerComponent, MoveEvent>(OnMove);
+        SubscribeLocalEvent<CMUGunRackVisualizerComponent, EntInsertedIntoContainerMessage>(OnInserted);
+        SubscribeLocalEvent<CMUGunRackVisualizerComponent, EntRemovedFromContainerMessage>(OnRemoved);
     }
 
     private void OnStartup(Entity<CMUGunRackVisualizerComponent> ent, ref ComponentStartup args)
     {
-        Refresh(ent);
-    }
-
-    private void OnContainerChanged(Entity<CMUGunRackVisualizerComponent> ent, ref EntInsertedIntoContainerMessage args)
-    {
-        if (ent.Comp.Slots.Contains(args.Container.ID))
-            Refresh(ent);
-    }
-
-    private void OnContainerChanged(Entity<CMUGunRackVisualizerComponent> ent, ref EntRemovedFromContainerMessage args)
-    {
-        if (ent.Comp.Slots.Contains(args.Container.ID))
-            Refresh(ent);
-    }
-
-    private void OnMove(Entity<CMUGunRackVisualizerComponent> ent, ref MoveEvent args)
-    {
-        if (!args.NewRotation.EqualsApprox(args.OldRotation))
-            Refresh(ent);
-    }
-
-    private void Refresh(Entity<CMUGunRackVisualizerComponent> ent)
-    {
         if (!TryComp(ent, out SpriteComponent? sprite))
             return;
 
-        // Only the south-facing state has an open front where its contents are visible.
-        var rackRotation = _transform.GetWorldRotation(ent).RoundToCardinalAngle();
-        var openingVisible = rackRotation.GetCardinalDir() == Direction.South;
-        var layerCount = Math.Min(Layers.Length, ent.Comp.Slots.Count);
-        for (var i = 0; i < Layers.Length; i++)
+        ent.Comp.OpeningVisible = IsFrontFacing(_transform.GetWorldRotation(ent), _eye.CurrentEye.Rotation);
+        for (var i = 0; i < Math.Min(ent.Comp.Slots.Count, Layers.Length); i++)
         {
-            if (!_sprite.LayerMapTryGet((ent.Owner, sprite), Layers[i], out var layer, false))
-                continue;
-
-            if (!openingVisible ||
-                i >= layerCount ||
-                !_container.TryGetContainer(ent, ent.Comp.Slots[i], out var container) ||
-                container.ContainedEntities.Count == 0 ||
-                !TryComp(container.ContainedEntities[0], out MetaDataComponent? metadata) ||
-                metadata.EntityPrototype is not { } prototype)
-            {
-                _sprite.LayerSetVisible((ent.Owner, sprite), layer, false);
-                continue;
-            }
-
-            var icon = _sprite.Frame0(new SpriteSpecifier.EntityPrototype(prototype.ID));
-            _sprite.LayerSetTexture((ent.Owner, sprite), layer, icon);
-            _sprite.LayerSetScale((ent.Owner, sprite), layer, ent.Comp.Scale);
-            _sprite.LayerSetRotation((ent.Owner, sprite), layer, Angle.FromDegrees(90));
-            _sprite.LayerSetOffset((ent.Owner, sprite), layer,
-                i < ent.Comp.Offsets.Count ? ent.Comp.Offsets[i] : Vector2.Zero);
-            _sprite.LayerSetVisible((ent.Owner, sprite), layer, true);
+            if (_container.TryGetContainer(ent, ent.Comp.Slots[i], out var container))
+                UpdateSlot((ent.Owner, ent.Comp, sprite), i, container);
         }
+    }
+
+    private void OnInserted(Entity<CMUGunRackVisualizerComponent> ent, ref EntInsertedIntoContainerMessage args)
+    {
+        OnSlotChanged(ent, args.Container);
+    }
+
+    private void OnRemoved(Entity<CMUGunRackVisualizerComponent> ent, ref EntRemovedFromContainerMessage args)
+    {
+        OnSlotChanged(ent, args.Container);
+    }
+
+    private void OnSlotChanged(Entity<CMUGunRackVisualizerComponent> ent, BaseContainer container)
+    {
+        var index = ent.Comp.Slots.IndexOf(container.ID);
+        if (index >= 0 && index < Layers.Length && TryComp(ent, out SpriteComponent? sprite))
+            UpdateSlot((ent.Owner, ent.Comp, sprite), index, container);
+    }
+
+    private void UpdateSlot(Entity<CMUGunRackVisualizerComponent, SpriteComponent> ent, int index, BaseContainer container)
+    {
+        var rack = ent.Comp1;
+        Entity<SpriteComponent?> sprite = (ent.Owner, ent.Comp2);
+        if (!_sprite.LayerMapTryGet(sprite, Layers[index], out var layer, false))
+            return;
+
+        if (container.ContainedEntities.Count == 0 ||
+            !TryComp(container.ContainedEntities[0], out MetaDataComponent? meta) ||
+            meta.EntityPrototype is not { } prototype)
+        {
+            _sprite.LayerSetTexture(sprite, layer, (Texture?) null);
+            _sprite.LayerSetVisible(sprite, layer, false);
+            return;
+        }
+
+        _sprite.LayerSetTexture(sprite, layer, _sprite.Frame0(new SpriteSpecifier.EntityPrototype(prototype.ID)));
+        _sprite.LayerSetScale(sprite, layer, rack.Scale);
+        _sprite.LayerSetRotation(sprite, layer, Angle.FromDegrees(90));
+        _sprite.LayerSetOffset(sprite, layer, index < rack.Offsets.Count ? rack.Offsets[index] : Vector2.Zero);
+        _sprite.LayerSetVisible(sprite, layer, rack.OpeningVisible);
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        var eyeRotation = _eye.CurrentEye.Rotation;
+        var query = EntityQueryEnumerator<CMUGunRackVisualizerComponent, SpriteComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var rack, out var sprite, out var xform))
+        {
+            var visible = IsFrontFacing(_transform.GetWorldRotation(xform), eyeRotation);
+            if (visible == rack.OpeningVisible)
+                continue;
+
+            rack.OpeningVisible = visible;
+            for (var i = 0; i < Math.Min(rack.Slots.Count, Layers.Length); i++)
+            {
+                if (_sprite.LayerMapTryGet((uid, sprite), Layers[i], out var layer, false))
+                    _sprite.LayerSetVisible((uid, sprite), layer, visible && sprite[layer].Texture != null);
+            }
+        }
+    }
+
+    private static bool IsFrontFacing(Angle worldRotation, Angle eyeRotation)
+    {
+        // Use the same diagonal bias as the four-direction cabinet sprite.
+        var angle = (worldRotation + eyeRotation).Reduced().FlipPositive();
+        return SpriteComponent.Layer.GetDirection(RsiDirectionType.Dir4, angle) == RsiDirection.South;
     }
 }

@@ -12,6 +12,8 @@
   name: shell box (Heavy Buckshot x 80)
   description: An olive-drab UPP ammunition crate stamped with a red star and a dark red band.
   components:
+  - type: Clothing
+    sprite: CMU14/Clothing/LACN/Storage/lacnammopack.rsi
   - type: Construction
     graph: CMUBoxShellsHeavy
     node: CMUBoxShellsHeavyBuckshotEmpty
@@ -81,6 +83,8 @@
   name: shell box (Heavy Slugs x 80)
   description: An olive-drab UPP ammunition crate stamped with a red star and a green band.
   components:
+  - type: Clothing
+    sprite: CMU14/Clothing/LACN/Storage/lacnammopack.rsi
   - type: Construction
     graph: CMUBoxShellsHeavy
     node: CMUBoxShellsHeavySlugsEmpty
@@ -150,6 +154,8 @@
   name: shell box (Heavy Flechette x 80)
   description: An olive-drab UPP ammunition crate stamped with a red star and a purple band.
   components:
+  - type: Clothing
+    sprite: CMU14/Clothing/LACN/Storage/lacnammopack.rsi
   - type: Construction
     graph: CMUBoxShellsHeavy
     node: CMUBoxShellsHeavyFlechetteEmpty

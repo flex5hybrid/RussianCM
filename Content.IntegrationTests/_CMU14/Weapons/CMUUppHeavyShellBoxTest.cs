@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Construction;
 using Content.Shared._RMC14.Construction.Prototypes;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared._RMC14.Requisitions.Components;
+using Content.Shared.Clothing;
 using Content.Shared.Construction;
 using Content.Shared.Construction.NodeEntities;
 using Content.Shared.Construction.Prototypes;
@@ -12,6 +13,7 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Stacks;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests._CMU14.Weapons;
@@ -249,6 +251,15 @@ public sealed class CMUUppHeavyShellBoxTest : GameTest
         var kind = Get(name);
         await Client.WaitAssertion(() =>
         {
+            var wearer = CEntMan.SpawnEntity("MobHuman", MapCoordinates.Nullspace);
+            foreach (var id in new[] { kind.Empty, kind.Full })
+            {
+                var box = CEntMan.SpawnEntity(id, MapCoordinates.Nullspace);
+                var worn = new GetEquipmentVisualsEvent(wearer, "back");
+                CEntMan.EventBus.RaiseLocalEvent(box, worn);
+                Assert.That(worn.Layers, Is.Not.Empty, $"{id} should be visible on the wearer's back.");
+            }
+
             var proto = Client.ProtoMan.Index<EntityPrototype>(kind.Empty);
             var factory = Client.EntMan.ComponentFactory;
             Assert.That(proto.TryGetComponent<SpriteComponent>(out var sprite, factory), Is.True);

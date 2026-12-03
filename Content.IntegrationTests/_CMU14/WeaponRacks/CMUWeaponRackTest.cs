@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client.CMU14.Visuals;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Construction.Completions;
 using Content.Shared.Construction;
@@ -11,6 +12,7 @@ using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.CMU14.Visuals;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -46,6 +48,7 @@ public sealed class CMUWeaponRackTest : GameTest
     private static readonly string[] Refused =
     [
         "CMWeaponPistolM1984",
+        "WeaponFlareGun",
         "AU14WeaponPistolM48A4",
         "CMUWeaponRevolverLACNJudge",
         "CMU14WeaponSMGMP5SD",
@@ -245,6 +248,27 @@ public sealed class CMUWeaponRackTestVisuals : GameTest
 
             Assert.That(sprites.LayerMapTryGet((rack, sprite), CMUGunRackVisualLayers.Gun3, out var emptyIndex, false), Is.True);
             Assert.That(sprite[emptyIndex].Visible, Is.False);
+
+            var eye = Client.ResolveDependency<IEyeManager>().CurrentEye;
+            var originalRotation = eye.Rotation;
+            var visualizer = Client.System<CMUGunRackVisualizerSystem>();
+            Assert.That(sprites.LayerMapTryGet((rack, sprite), CMUGunRackVisualLayers.Gun1, out var occupied, false), Is.True);
+            try
+            {
+                eye.Rotation = Angle.FromDegrees(90);
+                visualizer.FrameUpdate(0);
+                Assert.That(sprite[occupied].Visible, Is.False, "The side of the cabinet hides its contents.");
+
+                eye.Rotation = Angle.Zero;
+                visualizer.FrameUpdate(0);
+                Assert.That(sprite[occupied].Visible, Is.True, "Turning back reveals the stored gun.");
+                Assert.That(sprite[emptyIndex].Visible, Is.False, "The empty cradle must stay empty.");
+            }
+            finally
+            {
+                eye.Rotation = originalRotation;
+                visualizer.FrameUpdate(0);
+            }
         });
     }
 }
