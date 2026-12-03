@@ -1,5 +1,9 @@
 # Allegiance prototypes
 allegiance-no-matching-character = None of your characters have an allegiance that matches this platoon. Create a character with the correct allegiance or enable "Ignore Allegiance" in the lobby.
+origin-platoon-denied-default = Your character's origin can't serve in this platoon.
+origin-platoon-denied-swapped = You are joining as {$name} instead.
+origin-platoon-denied-no-character = None of your other characters can take this job, so you stay in the lobby.
+origin-ua-artificial-womb-platoon-denied = Artificial Womb (A.W.) characters can't be played in any platoon but the USCM.
 allegiance-ua-name = United Americas
 allegiance-ua-description = The United Americas. A major interstellar superpower encompassing North and South America.
 allegiance-upp-name = Union of Progressive Peoples
@@ -37,7 +41,7 @@ origin-ua-brazil-description = Born in Brazil, part of the United Americas.
 origin-ua-argentina-name = UA - Argentina
 origin-ua-argentina-description = Born in Argentina, part of the United Americas.
 origin-ua-artificial-womb-name = UA - Artificial Womb
-origin-ua-artificial-womb-description = You were grown in an artificial womb for military service. As an A.W. Soldier, you must have a weapon produced pre-2010 or the name of the weapon's creator as your last name. A.W. last names must not include numbers or symbols and must be a single word.
+origin-ua-artificial-womb-description = You were grown in an artificial womb for USCM military service. As an A.W. Soldier, you must have a weapon produced pre-2010 or the name of the weapon's creator as your last name. A.W. last names must not include numbers or symbols and must be a single word. A.W. Soldiers can only serve in the USCM.
 
 # Origins - Three World Empire
 origin-twe-japan-name = TWE - Japan
