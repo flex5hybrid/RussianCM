@@ -1,0 +1,17 @@
+# An always-on cabin light for vehicle interiors drawn from hull sprites, which have no wall to mount a fixture on.
+# Only mappers see the marker.
+- type: entity
+  parent: MarkerBase
+  id: CMUVehicleInteriorLight
+  name: Vehicle Interior Light
+  suffix: Invisible, Always powered
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: PointLight
+    color: "#FFEFD2"
+    energy: 0.9
+    radius: 4
+    softness: 1.1
+    enabled: true

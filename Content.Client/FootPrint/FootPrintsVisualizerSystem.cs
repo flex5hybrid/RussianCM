@@ -28,7 +28,8 @@ public sealed partial class FootPrintsVisualizerSystem : VisualizerSystem<FootPr
         UpdateAppearance(uid, comp, sprite);
     }
 
-    private void OnShutdown(EntityUid uid, FootPrintComponent comp, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, FootPrintComponent comp, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, FootPrintComponent comp, ref ComponentShutdown args)
     {
         if (TryComp<SpriteComponent>(uid, out var sprite)
             && _sprite.LayerMapTryGet((uid, sprite), FootPrintVisualLayers.Print, out var layer, false))

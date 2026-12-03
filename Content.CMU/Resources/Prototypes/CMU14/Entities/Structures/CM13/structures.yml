@@ -1,0 +1,358 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  parent: RMCRollerBedHospital
+  id: CMURollerBedHospitalEmpty
+  name: "Roller Bed"
+  description: "A basic cushioned leather board resting on a small frame. Not very comfortable at all, but allows the patient to rest lying down while moved to another location rapidly. Not great for surgery, but better than nothing."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/CMURollerBedHospitalEmpty.rsi
+  # Facing comes from CM13's 4-direction bigrollerempty states. The upstream RollerBed locks the transform's
+  # rotation (noRot), which also hides the rotate verbs, so it's unlocked here; the sprite itself stays upright.
+  - type: Transform
+    noRot: false
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: Item
+    sprite: _RMC14/Structures/Furniture/rollerbeds.rsi
+
+- type: entity
+  parent: RMCRollerBedHospital
+  id: CMURollerBedHospitalEmpty2
+  name: "Roller Bed"
+  description: "A basic cushioned leather board resting on a small frame. Not very comfortable at all, but allows the patient to rest lying down while moved to another location rapidly. Not great for surgery, but better than nothing."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/CMURollerBedHospitalEmpty2.rsi
+  # Facing comes from CM13's 4-direction bigrollerempty states. The upstream RollerBed locks the transform's
+  # rotation (noRot), which also hides the rotate verbs, so it's unlocked here; the sprite itself stays upright.
+  - type: Transform
+    noRot: false
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: Item
+    sprite: _RMC14/Structures/Furniture/rollerbeds.rsi
+
+- type: entity
+  parent: RMCRollerBedHospital
+  id: CMURollerBedHospitalEmpty3
+  name: "Roller Bed"
+  description: "A basic cushioned leather board resting on a small frame. Not very comfortable at all, but allows the patient to rest lying down while moved to another location rapidly. Not great for surgery, but better than nothing."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/CMURollerBedHospitalEmpty3.rsi
+  # Facing comes from CM13's 4-direction bigrollerempty states. The upstream RollerBed locks the transform's
+  # rotation (noRot), which also hides the rotate verbs, so it's unlocked here; the sprite itself stays upright.
+  - type: Transform
+    noRot: false
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: Item
+    sprite: _RMC14/Structures/Furniture/rollerbeds.rsi
+
+- type: entity
+  parent: RMCBarrelBlue
+  id: CMUBarrelBrown
+  name: "Brown Barrel"
+  description: "A brown storage barrel."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/barrels.rsi
+    state: barrel_tan
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: CMChairComfy
+  id: CMUChairComfyBlueDark
+  name: "Comfy Chair"
+  description: "A chair with leather padding and adjustable headrest. You could probably sit in one of these for ages."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/chairs.rsi
+    state: comfychair_bdark
+
+- type: entity
+  parent: CMChairComfy
+  id: CMUChairComfyStool
+  name: "Comfy Stool"
+  description: "Uh-hoh, the bar is heating up."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/chairs.rsi
+    state: stool_diner
+
+# CM13 /obj/structure/inflatable/black: deploys, deflates and pops into its black counterparts.
+- type: entity
+  parent: CMUInflatableWall
+  id: CMUInflatableWallBlack
+  name: Inflatable Wall
+  description: An inflated membrane. Do not puncture.
+  suffix: Black
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+    state: wall
+  - type: DisassembleOnAltVerb
+    prototypeToSpawn: CMUInflatableWallFoldedBlack1
+    disassembleTime: 3
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/snap.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMUInflatableWallBrokenBlack:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+- type: entity
+  parent: CMUInflatableWallBroken
+  id: CMUInflatableWallBrokenBlack
+  suffix: Black
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+    state: wall_popped
+
+- type: entity
+  parent: CMUInflatableDoor
+  id: CMUInflatableDoorBlack
+  name: Inflatable Door
+  description: An inflated membrane with a zipper. Do not puncture.
+  suffix: Black
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+    state: closed
+  - type: DisassembleOnAltVerb
+    prototypeToSpawn: CMUInflatableDoorFoldedBlack1
+    disassembleTime: 3
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/snap.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMUInflatableDoorBrokenBlack:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+- type: entity
+  parent: CMUInflatableDoorBroken
+  id: CMUInflatableDoorBrokenBlack
+  suffix: Black
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+    state: door_popped
+
+- type: entity
+  parent: BaseMaterialDoor
+  id: CMUFenceSlimBlueDoor
+  name: "Fence Door"
+  description: "A sturdy chainlink door set between two metal poles. A cheap way to section off areas while still allowing visibility through it."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/CMUFenceSlimBlueDoor.rsi
+    color: "#8d93a1"
+  # CM13 /obj/structure/fence plays fenceopen.ogg both ways (volume 25 of 100).
+  - type: Door
+    openSound:
+      path: /Audio/CMU14/Effects/fence_open.ogg
+      params:
+        volume: -6
+        variation: 0.1
+    closeSound:
+      path: /Audio/CMU14/Effects/fence_open.ogg
+      params:
+        volume: -6
+        variation: 0.1
+  # CMU14: a chainlink gate doesn't stop a vehicle; it gets flattened like the fence around it.
+  - type: VehicleSmashable
+    selfDamageMultiplier: 0.1
+
+# CM13 /obj/structure/ore_box/alt: metal ore boxes and colorable metal containers. Pullable, climbable and
+# 400 health; xenos slice them apart. Ore storage, like the upstream ore box. Break down into metal sheets.
+- type: entity
+  abstract: true
+  parent: OreBox
+  id: CMUOreBoxBase
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: CMU14/Structures/CM13/mining.rsi
+    layers:
+    - state: metal_box
+  - type: GenericVisualizer
+    visuals: {}
+  - type: Damageable
+    damageModifierSet: Metallic
+  # CM13: a xeno slices these apart in one swipe.
+  - type: CMUXenoSliceApart
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_RMC14/Structures/metalhit.ogg
+      - !type:EmptyAllContainersBehaviour
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 2
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMUOreBoxBase
+  id: CMUOreBoxMetal
+  name: "Metal Ore Box"
+  description: "A heavy metal box used for storing ore."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/mining.rsi
+    layers:
+    - state: orebox_alt_1
+  - type: Icon
+    sprite: CMU14/Structures/CM13/mining.rsi
+    state: orebox_alt_1
+
+- type: entity
+  parent: CMUOreBoxBase
+  id: CMUOreBoxMetal2
+  name: "Metal Ore Box"
+  description: "A heavy metal box used for storing ore."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/mining.rsi
+    layers:
+    - state: orebox_alt_2
+  - type: Icon
+    sprite: CMU14/Structures/CM13/mining.rsi
+    state: orebox_alt_2
+
+- type: entity
+  parent: CMUOreBoxBase
+  id: CMUOreBoxMetal3
+  name: "Metal Ore Box"
+  description: "A heavy metal box used for storing ore."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/mining.rsi
+    layers:
+    - state: orebox_alt_3
+  - type: Icon
+    sprite: CMU14/Structures/CM13/mining.rsi
+    state: orebox_alt_3
+
+- type: entity
+  parent: CMUOreBoxBase
+  id: CMUOreBoxMetal4
+  name: "Metal Ore Box"
+  description: "A heavy metal box used for storing ore."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/mining.rsi
+    layers:
+    - state: orebox_alt_4
+  - type: Icon
+    sprite: CMU14/Structures/CM13/mining.rsi
+    state: orebox_alt_4
+
+- type: entity
+  parent: CMUOreBoxBase
+  id: CMUOreBoxColorable
+  name: "Metal Ore Box"
+  description: "A heavy metal box used for storing ore."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/mining.rsi
+    layers:
+    - state: orebox_alt_colorable
+  - type: Icon
+    sprite: CMU14/Structures/CM13/mining.rsi
+    state: orebox_alt_colorable
+
+# CMU14: the metal containers work like RMC's storage cases (RMCSecureCaseDouble): pry one open with a crowbar
+# for whatever was packed inside. The ore-box storage they had before is gone.
+- type: entity
+  parent: RMCSecureCaseDouble
+  id: CMUMetalContainerColorable
+  name: "Metal Container"
+  description: "A heavy metal container used for storing various materials."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/mining.rsi
+    noRot: true
+    layers:
+    - state: metal_box
+      map: ["enum.StorageVisualLayers.Base"]
+  - type: Icon
+    sprite: CMU14/Structures/CM13/mining.rsi
+    state: metal_box
+  - type: CrateOpenable
+    spawn:
+    - id: CMSheetMetal1
+      amount: 1
+  - type: Damageable
+    damageModifierSet: Metallic
+
+- type: entity
+  parent: CMRack
+  id: CMURackLong
+  name: "Rack"
+  description: "A bunch of metal shelves stacked on top of eachother. Excellent for storage purposes, less so as cover."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/tables.rsi
+    state: longrack
+
+- type: entity
+  parent: CMRack
+  id: CMURackLongColor818793
+  name: "Rack"
+  description: "A bunch of metal shelves stacked on top of eachother. Excellent for storage purposes, less so as cover."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/tables.rsi
+    state: longrack
+    color: "#818793"
+
+- type: entity
+  parent: CMLockerFridge
+  id: CMUFridgeAlt
+  name: "Refrigerator"
+  description: "It's an immobile card-locked storage unit."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/CMUFridgeAlt.rsi
+
+- type: entity
+  parent: CMLockerFridge
+  id: CMUFridgeAlt2
+  name: "Refrigerator"
+  description: "It's an immobile card-locked storage unit."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/CMUFridgeAlt2.rsi

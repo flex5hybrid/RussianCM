@@ -6,16 +6,19 @@
   components:
   - type: CMUReconFurniture
     material: OperatingTable
+  # CMU14 edit start: CM13's four-direction sprite (the monitor swaps sides); rotate it with the rotate verb.
   - type: Transform
     anchored: true
-    noRot: true
   - type: Sprite
-    sprite: _RMC14/Objects/Medical/Surgery/operating_table.rsi
+    sprite: CMU14/Objects/Medical/Surgery/operating_table.rsi
     state: base
     noRot: true
   - type: Icon
-    sprite: _RMC14/Objects/Medical/Surgery/operating_table.rsi
+    sprite: CMU14/Objects/Medical/Surgery/operating_table.rsi
     state: base
+  - type: Rotatable
+    rotateWhileAnchored: true
+  # CMU14 edit end
   - type: Physics
     bodyType: Static
   - type: Fixtures

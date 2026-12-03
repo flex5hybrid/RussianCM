@@ -28,6 +28,8 @@ public sealed partial class PriceGunSystem : SharedPriceGunSystem
         if (entity.Comp.OnlyASRSSellable)
         {
             var message = _requisitions.TryAppraiseAsrsCargo(target, out var value)
+                // CMU14: the ASRS registry includes fractional unit prices.
+                // ? Loc.GetString("cmu-asrs-appraisal-value", ("target", Identity.Entity(target, EntityManager)), ("value", $"{value:0.##}"))
                 ? Loc.GetString("cmu-asrs-appraisal-value", ("target", Identity.Entity(target, EntityManager)), ("value", $"{value:0.####}"))
                 : Loc.GetString("cmu-asrs-appraisal-not-sellable");
             _popupSystem.PopupEntity(message, user, user);

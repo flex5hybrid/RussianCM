@@ -110,15 +110,13 @@ public sealed partial class RequisitionsSystem
     /// </summary>
     private void AddRUMCIndustryToCatalog(EntityUid consoleUid, RequisitionsComputerComponent comp)
     {
-        const string categoryName = "RUMC Industry";
-        comp.Categories = comp.Categories
-            .Where(category => !string.Equals(category.Name, categoryName, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        var categoryName = Loc.GetString("cmu-asrs-category-industry");
+        comp.Categories.RemoveAll(category => category.Name == categoryName);
 
         var entries = new List<RequisitionsEntry>();
         entries.Add(new RequisitionsEntry
         {
-            Name = "Assorted ore shipment (5 full stacks)",
+            Name = Loc.GetString("cmu-asrs-assorted-ore"),
             Crate = IndustryOreShipment,
             Cost = 0,
             MaxStock = 1,
@@ -127,7 +125,7 @@ public sealed partial class RequisitionsSystem
         });
         entries.Add(new RequisitionsEntry
         {
-            Name = "Crude oil barrel (800 units)",
+            Name = Loc.GetString("cmu-asrs-crude-barrel"),
             Crate = IndustryOilShipment,
             Cost = 0,
             MaxStock = 1,

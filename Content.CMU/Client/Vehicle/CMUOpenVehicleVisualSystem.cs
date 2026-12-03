@@ -61,7 +61,7 @@ public sealed class CMUOpenVehicleVisualSystem : EntitySystem
     public override void Initialize()
     {
         UpdatesAfter.Add(typeof(CMUVehicleOverlayVisualSystem));
-        SubscribeLocalEvent<CMUOpenVehicleComponent, ComponentShutdown>((uid, _, _) => _swings.Remove(uid));
+        SubscribeLocalEvent<CMUOpenVehicleComponent, ComponentShutdown>((uid, _, ref _) => _swings.Remove(uid));
     }
 
     public override void FrameUpdate(float frameTime)

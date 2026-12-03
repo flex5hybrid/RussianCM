@@ -91,16 +91,12 @@
 - type: entity
   parent: CMHandsBlackMarine
   id: AU14GlovesBase
-  name: armored gloves
-  description: Non-standard kevlon fiber gloves. They're insulated and heavily armored.
+  name: insulated combat gloves
+  description: Standard issue tactical gloves with insulated fibers.
   abstract: true
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/veteran.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/veteran.rsi
-  - type: CMArmor
-    melee: 40
-    bullet: 40
-    explosionArmor: 20
   - type: Insulated

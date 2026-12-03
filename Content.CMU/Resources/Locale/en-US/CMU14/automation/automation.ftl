@@ -21,6 +21,8 @@ au14-belt-side-3 = west
 au14-belt-blocked = A belt cannot go here.
 au14-belt-taken = There is a belt here already.
 au14-belt-take-up = Take up the belt
+cmu-belt-start = Start the belt
+cmu-belt-stop = Stop the belt
 
 au14-machine-filter-input = Input filter
 au14-machine-filter-output = Output filter

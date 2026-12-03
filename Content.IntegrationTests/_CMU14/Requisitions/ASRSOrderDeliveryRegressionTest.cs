@@ -108,7 +108,7 @@ public sealed class ASRSOrderDeliveryRegressionTest : GameTest
                 {
                     foundOil = true;
                     Assert.That(SEntMan.HasComponent<ASRSSellableComponent>(uid), Is.False);
-                    Assert.That(SEntMan.GetComponent<FluidTankComponent>(uid).Contents["RUMCCrudeOil"], Is.EqualTo(800));
+                    Assert.That(SEntMan.GetComponent<FluidTankComponent>(uid).Contents["CMUASRSCrudeOil"], Is.EqualTo(800));
                 }
                 if (metadata.EntityPrototype?.ID != "CMUASRSRandomOreShipment")
                     continue;

@@ -31,10 +31,17 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
     {
         var rows = _prototypes.EnumeratePrototypes<CMUIndustryPricePrototype>()
             .Where(price => price.Sellable)
-            .Select(price => (Name: ProductName(price), price.Price))
-            .OrderBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase);
-        foreach (var row in rows)
-            AddChild(new CMUGuidePriceRow(row.Name, row.Price));
+            .ToLookup(ProductName, StringComparer.CurrentCultureIgnoreCase);
+        foreach (var group in rows.OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var ambiguous = group.Count() > 1;
+            foreach (var price in group.OrderBy(price => price.ID, StringComparer.Ordinal))
+            {
+                var target = price.Stack?.Id ?? price.Entity?.Id ?? price.Reagent?.Id;
+                var name = ambiguous ? $"{group.Key} ({target})" : group.Key;
+                AddChild(new CMUGuidePriceRow(name, price.Price, price.Product));
+            }
+        }
 
         CrtLobbyTheme.Apply(this, useCrtTypography: false);
         control = this;
@@ -43,12 +50,11 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
 
     private string ProductName(CMUIndustryPricePrototype price)
     {
-        if (Loc.TryGetString(price.Product, out var localized))
-            return localized;
-
-        // Product is deliberately human-readable and distinguishes compatibility
-        // prototypes that may otherwise share the same localized entity name.
-        return price.Product;
+        if (price.Stack is { } stack)
+            return _prototypes.Index(_prototypes.Index(stack).Spawn).Name;
+        if (price.Entity is { } entity)
+            return _prototypes.Index(entity).Name;
+        return price.Reagent is { } reagent ? _prototypes.Index(reagent).LocalizedName : price.Product;
     }
 }
 
@@ -57,9 +63,9 @@ internal sealed class CMUGuidePriceRow : PanelContainer, ISearchableControl
 {
     private readonly string _searchText;
 
-    public CMUGuidePriceRow(string product, double price)
+    public CMUGuidePriceRow(string product, double price, string registryName)
     {
-        _searchText = $"{product} {price:0.####}";
+        _searchText = $"{product} {registryName} {price:0.####}";
         HorizontalExpand = true;
         Margin = new Thickness(0, 1);
         PanelOverride = new StyleBoxFlat

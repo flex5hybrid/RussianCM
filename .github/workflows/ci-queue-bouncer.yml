@@ -42,16 +42,16 @@ jobs:
             // actually records, so the listing matches
             const targets = [
               { workflow: 'ci.yml', event: 'pull_request' },
-              { workflow: 'check-pr.yml', event: 'pull_request_target' },
               { workflow: 'labels.yml', event: 'pull_request_target' },
-              { workflow: 'rsi-diff.yml', event: 'pull_request_target' },
               { workflow: 'mapchecker.yml', event: 'pull_request' },
             ];
+            // CMU14: let pending test-merge label updates finish when a live PR becomes a draft.
+            const testMerge = ['Test Merge', 'TM: Live', 'TM: Conflict', 'TM: Outdated']
+              .some(name => current.labels.some(label => label.name === name));
             let cancelled = 0;
             for (const target of targets) {
-              // CMU14: runs waiting on a concurrency queue report status "pending",
-              // not "queued"; without it supersession never sees the queue and
-              // dead-SHA runs hold fleet slots until they execute for real
+              if (target.workflow === 'labels.yml' && current.state === 'open' && testMerge) continue;
+              // CMU14: include Pending runs so closed or drafted PRs cannot start queued work later.
               for (const status of ['queued', 'pending', 'in_progress']) {
                 const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
                   ...context.repo,
@@ -76,8 +76,7 @@ jobs:
                     });
                     cancelled++;
                   } catch (err) {
-                    // 409: already cancelled, or the run finished between listing and
-                    // cancelling. both are success for supersession
+                    // CMU14: a 409 can mean the run finished before cancellation reached it.
                     if (err.status !== 409)
                       throw err;
                   }

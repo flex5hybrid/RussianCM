@@ -36,4 +36,5 @@ public sealed partial class CMUFobEquipmentDoAfterEvent : SimpleDoAfterEvent
 {
     public bool Deploy;
     public bool Generator;
+    public bool Repair;
 }

@@ -1,0 +1,59 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/props/working_joe_corpse.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "normal_working_joe_upper_half_west"
+        },
+        {
+            "name": "normal_working_joe_upper_half_north"
+        },
+        {
+            "name": "normal_working_joe_upper_half_south"
+        },
+        {
+            "name": "normal_working_joe_full_south"
+        },
+        {
+            "name": "alt_hazard_working_joe_upper_half_east"
+        },
+        {
+            "name": "synth_tube_west"
+        },
+        {
+            "name": "synth_tube_south"
+        },
+        {
+            "name": "synth_tube_north"
+        },
+        {
+            "name": "normal_working_joe_lower_half_north"
+        },
+        {
+            "name": "normal_working_joe_lower_half_west"
+        },
+        {
+            "name": "normal_working_joe_lower_half_south"
+        },
+        {
+            "name": "synth_heads_south"
+        },
+        {
+            "name": "synth_gibs"
+        },
+        {
+            "name": "normal_working_joe_full_flipped_north"
+        },
+        {
+            "name": "normal_working_joe_full_flipped_south"
+        },
+        {
+            "name": "alt_hazard_working_joe_lower_half_east"
+        }
+    ]
+}

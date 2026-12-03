@@ -1,0 +1,112 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  abstract: true
+  parent: RMCMapInsertBase
+  id: CMUMapInsertCharonsCrucibleBase
+  suffix: Insert Charon's Crucible
+  components:
+  - type: MapInsert
+    clearEntities: true
+    clearDecals: true
+    replaceAreas: true
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleMercInsert
+  name: Lasalle HIG Landing
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_insert.yml"
+      probability: 1
+      nightmareScenario: lasalle_merc
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleMercOmicron
+  name: Lasalle HIG Omicron
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_omicron.yml"
+      probability: 1
+      nightmareScenario: lasalle_merc
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleMercHydro
+  name: Lasalle HIG Hydroponics
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_hydro.yml"
+      probability: 1
+      nightmareScenario: lasalle_merc
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleMercArmory
+  name: Lasalle HIG Armory
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_armory.yml"
+      probability: 1
+      nightmareScenario: lasalle_merc
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleLavaBridgeBattle
+  name: Lava Bridge Battle
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lava_bridge_battle.yml"
+      probability: 0.25
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleLavaBridgeBattleLasalleMerc
+  name: Lava Bridge Battle (HIG Round)
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lava_bridge_battle.yml"
+      probability: 0.25
+      nightmareScenario: lasalle_merc
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleSiloField
+  name: Silo Field
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/silo_field.yml"
+      probability: 0.55
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleSiloFieldLasalleMerc
+  name: Silo Field (HIG Round)
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/silo_field.yml"
+      probability: 0.55
+      nightmareScenario: lasalle_merc
+
+- type: entity
+  parent: CMUMapInsertCharonsCrucibleBase
+  id: CMUMapInsertCharonsCrucibleArmory
+  name: Colony Armory
+  components:
+  - type: MapInsert
+    variations:
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/armory_alt.yml"
+      probability: 0.1
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/armory_explosives.yml"
+      probability: 0.1
+    - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/armory_fun.yml"
+      probability: 0.1

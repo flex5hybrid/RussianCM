@@ -1605,6 +1605,18 @@
   duration: 20
 
 - type: cmuMachineRecipe
+  id: CMUDistillationSupplyOil
+  machine: distillation
+  fluidInputs:
+    CMUASRSCrudeOil: 100
+  fluidOutputs:
+    RUMCNaphtha: 20
+    RUMCLightFuel: 40
+    RUMCHeavyFuel: 30
+    RUMCRefineryGas: 10
+  duration: 20
+
+- type: cmuMachineRecipe
   id: RUMCMRBlenderDiesel
   machine: blender
   fluidInputs:

@@ -193,7 +193,7 @@
   components:
   - type: FluidTank
     contents:
-      RUMCCrudeOil: 800
+      CMUASRSCrudeOil: 800
 
 - type: entity
   parent: RUMCOilBarrel

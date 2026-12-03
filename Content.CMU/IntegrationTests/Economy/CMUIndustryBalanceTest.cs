@@ -52,7 +52,8 @@ public sealed class CMUIndustryBalanceTest : GameTest
         {
             var protos = Server.ResolveDependency<IPrototypeManager>();
             var factory = Server.ResolveDependency<IComponentFactory>();
-            var prices = RegistryPrices(protos);
+            var prices = RegistryValues(protos, production: true);
+            var offers = RegistryValues(protos, production: false);
             var edges = Edges(protos, factory);
 
             // things that can't be sold (slag, mercury, acids) are worth nothing if no recipe makes them, otherwise
@@ -106,7 +107,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
                     continue;
 
                 cost += edge.Work;
-                var sold = edge.Out.Where(o => prices.ContainsKey(o.Key)).Sum(o => prices[o.Key] * o.Value);
+                var sold = edge.Out.Sum(o => offers.GetValueOrDefault(o.Key) * o.Value);
                 if (sold > cost + 0.011 + sold * 0.001)
                     overpriced.Add($"{edge.Id}: sells for {sold:0.###}, inputs and work cost {cost:0.###}");
             }
@@ -122,7 +123,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
         {
             var protos = Server.ResolveDependency<IPrototypeManager>();
             var factory = Server.ResolveDependency<IComponentFactory>();
-            var prices = RegistryPrices(protos);
+            var prices = RegistryValues(protos, production: true);
 
             // best credits per machine-second actually earned at each tier, counting only fully priced recipes
             var best = new SortedDictionary<int, double>();
@@ -159,7 +160,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var protos = Server.ResolveDependency<IPrototypeManager>();
-            var prices = RegistryPrices(protos);
+            var prices = RegistryValues(protos, production: false);
             foreach (var table in protos.EnumeratePrototypes<OreDepositTablePrototype>())
             {
                 var weight = table.Ores.Values.Sum();
@@ -352,6 +353,23 @@ public sealed class CMUIndustryBalanceTest : GameTest
     }
 
     [Test]
+    public async Task OpeningPricesRewardProcessing()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var prices = Server.ResolveDependency<IPrototypeManager>().EnumeratePrototypes<CMUIndustryPricePrototype>()
+                .Where(p => p.Stack != null).ToDictionary(p => p.Stack!.Value.Id);
+            Assert.That(prices["RUMCIronOre"].Price, Is.EqualTo(prices["RUMCIronOre"].ProductionValue!.Value * 0.5).Within(1e-6));
+            Assert.That(prices["RUMCKitDrive"].Price, Is.EqualTo(prices["RUMCKitDrive"].ProductionValue!.Value * 0.75).Within(1e-6));
+            foreach (var gem in new[] { "Alexandrite", "Diamond", "Emerald", "Ruby" })
+            {
+                var raw = gem == "Diamond" ? "RUMCRawDiamondCrystal" : $"RUMC{gem}Crystal";
+                Assert.That(prices[$"RUMCGem{gem}"].Price, Is.EqualTo(prices[raw].Price * 1.5).Within(1e-6), gem);
+            }
+        });
+    }
+
+    [Test]
     public async Task BoughtStacksNeverExport()
     {
         var map = await Pair.CreateTestMap();
@@ -401,17 +419,18 @@ public sealed class CMUIndustryBalanceTest : GameTest
         });
     }
 
-    private static Dictionary<string, double> RegistryPrices(IPrototypeManager protos)
+    private static Dictionary<string, double> RegistryValues(IPrototypeManager protos, bool production)
     {
         var prices = new Dictionary<string, double>();
         foreach (var price in protos.EnumeratePrototypes<CMUIndustryPricePrototype>())
         {
+            var value = production ? price.ProductionValue ?? price.Price : price.Sellable ? price.Price : 0;
             if (price.Stack is { } stack)
-                prices["stack:" + stack] = price.Price;
+                prices["stack:" + stack] = value;
             if (price.Entity is { } entity)
-                prices["entity:" + entity] = price.Price;
+                prices["entity:" + entity] = value;
             if (price.Reagent is { } reagent)
-                prices["fluid:" + reagent] = price.Price;
+                prices["fluid:" + reagent] = value;
         }
 
         return prices;
