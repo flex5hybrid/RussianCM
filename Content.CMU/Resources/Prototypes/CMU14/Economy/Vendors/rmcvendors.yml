@@ -1566,8 +1566,6 @@
         amount: 6
       - id: RMCAttachmentExtendedCompensator
         amount: 5
-      - id: RMCAttachmentShotgunChoke
-        amount: 4
     - name: Rail Attachments
       entries:
       - id: CMUAttachmentNightVisionScope
@@ -1605,8 +1603,6 @@
       - id: RMCAttachmentBurstFireAssembly
         amount: 6
       - id: RMCAttachmentLaserSight
-        amount: 8
-      - id: RMCAttachmentMicroLaserSight
         amount: 8
       - id: RMCAttachmentMiniFlamethrower
         amount: 6

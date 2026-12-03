@@ -1342,11 +1342,13 @@
         amount: 15
       - id: RMCAttachmentVerticalGrip
         amount: 15
-      - id: RMCAttachmentBipod
+      - id: CMULACNAttachmentBipod
         amount: 8
       - id: RMCAttachmentUnderbarrelExtinguisher
         amount: 10
-      - id: RMCAttachmentU7UnderbarrelShotgun
+      - id: CMULACNAttachmentUnderbarrelGrenadeLauncher
+        amount: 25
+      - id: CMULACNAttachmentUnderbarrelShotgun
         amount: 6
       - id: RMCAttachmentAngledGrip
         amount: 10
@@ -1355,8 +1357,6 @@
       - id: RMCAttachmentBurstFireAssembly
         amount: 6
       - id: RMCAttachmentLaserSight
-        amount: 8
-      - id: RMCAttachmentMicroLaserSight
         amount: 8
       - id: RMCAttachmentMiniFlamethrower
         amount: 6

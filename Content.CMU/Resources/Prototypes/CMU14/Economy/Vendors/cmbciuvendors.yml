@@ -1354,8 +1354,6 @@
         amount: 8
       - id: RMCAttachmentUnderbarrelExtinguisher
         amount: 10
-      - id: RMCAttachmentU7UnderbarrelShotgun
-        amount: 6
       - id: RMCAttachmentAngledGrip
         amount: 10
       - id: RMCAttachmentGyroscopicStabilizer
@@ -1364,16 +1362,6 @@
         amount: 6
       - id: RMCAttachmentLaserSight
         amount: 8
-      - id: RMCAttachmentMicroLaserSight
-        amount: 8
-      - id: RMCAttachmentMiniFlamethrower
-        amount: 6
-    - name: Stock Attachments
-      entries:
-      - id: RMCAttachmentM54CStockCollapsible
-        amount: 30
-      - id: RMCAttachmentM44MagnumSharpshooterStock
-        amount: 2
     - name: Load Bearing Equipment
       entries:
       - id: RMCOuterClothingExternalWebbingBlack
