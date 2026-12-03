@@ -25,14 +25,13 @@
     slots:
       gun_magazine:
         name: Magazine
-        startingItem: RMCMagazineSmartGun
+        startingItem: CMUMagazineMinigunProdigyDrum
         insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_reload.ogg
         ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_unload.ogg
         priority: 2
         whitelist:
           tags:
           - RMCMagazineSmartGun #For some reason when this is removed mags literally becomes unusable :confused:
-          - CMUMagazineMinigunProdigyBox
           - CMUMagazineMinigunProdigyDrum
       cell_slot:
         name: power-cell-slot-component-slot-name-default
@@ -58,20 +57,6 @@
       icon:
         sprite: _RMC14/Actions/marine_smart_gun_actions.rsi
         state: ammo_swap_ap
-
-- type: entity
-  parent: RMCMagazineSmartGun
-  id: CMUMagazineMinigunProdigyBox
-  name: "GAU-79X box magazine  (10x30mm)"
-  components:
-  - type: BallisticAmmoProvider
-    whitelist:
-      tags:
-      - CMCartridgeSmartGun10x30mm
-    proto: CMCartridgeSmartGun10x30mm
-    capacity: 1000
-  - type: Sprite
-    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/minigunbox.rsi
 
 - type: entity
   parent: RMCMagazineSmartGun

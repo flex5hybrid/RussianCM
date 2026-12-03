@@ -8,7 +8,8 @@
   },
   "states": [
     {
-      "name": "dshk"
+      "name": "dshk",
+      "directions": 4
     },
     {
       "name": "inhand-left",

@@ -21,3 +21,11 @@ emplacement-mount-RuMCMachineGunUTES-C-description-mounted = A deployable UPP 12
 emplacement-mount-CMUATGMLauncher-name = MGM-120B FOGO-ATGM
 emplacement-mount-CMUATGMLauncher-description = Forward Observer Guided Operation Antitank Guided Missile. Built by the ISCS and distributed amongst the sector to fight against the growing number of long range vehicle heavy insurgencies. This Wire Guided ATGM has served as a staple for the local Neroid military forces ever since.
 emplacement-mount-CMUATGMLauncher-description-mounted = A deployed wire-guided anti-tank missile launcher. The gunner fires it; a second crewman with the linked finder steers the missile onto the target. Slow to set up, slower to reload, and it hits like a freight train.
+
+emplacement-mount-CMUMachineGunProdigyGAU-name = GAU-79X deployable minigun
+emplacement-mount-CMUMachineGunProdigyGAU-description = The disassembled GAU-79X minigun, with its tripod folded up and unable to fire.
+emplacement-mount-CMUMachineGunProdigyGAU-description-mounted = A deployable minigun with a high rate of fire. It is designed to be mounted on a tripod or vehicle, and is capable of sustained fire against infantry and light vehicles.
+
+emplacement-mount-CMUMachineGunProdigyDShK-name = DShK-M heavy machine gun
+emplacement-mount-CMUMachineGunProdigyDShK-description = The disassembled DShK-M heavy machine gun, with its tripod folded up and unable to fire.
+emplacement-mount-CMUMachineGunProdigyDShK-description-mounted = A deployable 12.7x108mm heavy machine gun. It is designed to be mounted on a tripod or vehicle, and is capable of sustained fire against infantry and light vehicles.

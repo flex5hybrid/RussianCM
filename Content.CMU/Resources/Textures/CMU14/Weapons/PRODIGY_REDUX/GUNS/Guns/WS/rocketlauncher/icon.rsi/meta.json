@@ -14,7 +14,10 @@
       "name": "base"
     },
     {
-      "name": "mag-0"
+      "name": "mag-0-0"
+    },
+    {
+      "name": "mag-0-1"
     }
   ]
 }
