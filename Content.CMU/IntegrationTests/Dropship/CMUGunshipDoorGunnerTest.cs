@@ -10,6 +10,7 @@ using Content.Shared._RMC14.Weapons.Ranged.Battery;
 using Content.Shared.CMU14.Dropship.AttachmentPoint;
 using Content.Shared.CMU14.Emplacements;
 using Content.Shared.Buckle;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
@@ -63,17 +64,10 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
             Assert.That(actions.HangBackActionEntity, Is.Not.Null);
             hangOutNet = SEntMan.GetNetEntity(actions.HangOutActionEntity!.Value);
             hangBackNet = SEntMan.GetNetEntity(actions.HangBackActionEntity!.Value);
-        });
 
-        await Pair.RunUntilSynced();
-        await Client.WaitAssertion(() =>
-        {
-            Assert.That(CEntMan.EntityExists(CEntMan.GetEntity(hangOutNet)), Is.True);
-            Assert.That(CEntMan.EntityExists(CEntMan.GetEntity(hangBackNet)), Is.True);
-        });
-
-        await Server.WaitAssertion(() =>
-        {
+            var buckle = SEntMan.System<SharedBuckleSystem>();
+            var operatorBuckle = SEntMan.GetComponent<BuckleComponent>(user);
+            Assert.That(operatorBuckle.BuckledTo, Is.EqualTo(gun));
             var xform = SEntMan.GetComponent<TransformComponent>(gun);
             var original = xform.Coordinates;
             var rotation = xform.LocalRotation;
@@ -88,16 +82,25 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
 
             Assert.That(xform.Coordinates, Is.EqualTo(original));
             Assert.That(xform.LocalRotation, Is.EqualTo(rotation));
-            SEntMan.EventBus.RaiseLocalEvent(gun, new GunshipDoorGunnerHangOutActionEvent { Performer = user });
-            var buckle = SEntMan.System<SharedBuckleSystem>();
-            buckle.Unbuckle(user, user);
+            var again = new GunshipDoorGunnerHangOutActionEvent { Performer = user };
+            SEntMan.EventBus.RaiseLocalEvent(gun, again);
+            Assert.That(again.Handled, Is.True);
+            Assert.That(operatorBuckle.BuckledTo, Is.EqualTo(gun), "Hanging out must leave the operator buckled.");
+            buckle.Unbuckle((user, operatorBuckle), null);
+            Assert.That(operatorBuckle.BuckledTo, Is.Null);
             Assert.That(SEntMan.HasComponent<GunshipDoorGunnerHangingOutComponent>(gun), Is.False);
             Assert.That(xform.Coordinates, Is.EqualTo(original));
             Assert.That(xform.LocalRotation, Is.EqualTo(rotation));
             Assert.That(buckle.TryBuckle(user, user, gun), Is.True);
-            var actions = SEntMan.GetComponent<GunshipDoorGunnerActionComponent>(gun);
             Assert.That(actions.HangOutActionEntity, Is.EqualTo(SEntMan.GetEntity(hangOutNet)));
             Assert.That(actions.HangBackActionEntity, Is.EqualTo(SEntMan.GetEntity(hangBackNet)));
+        });
+
+        await Pair.RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(CEntMan.EntityExists(CEntMan.GetEntity(hangOutNet)), Is.True);
+            Assert.That(CEntMan.EntityExists(CEntMan.GetEntity(hangBackNet)), Is.True);
         });
     }
 

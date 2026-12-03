@@ -19,7 +19,8 @@ public sealed class GunshipDoorGunnerHangOutSystem : EntitySystem
 
     private void OnHangOut(Entity<ActiveGunshipDoorGunnerComponent> mount, ref GunshipDoorGunnerHangOutActionEvent args)
     {
-        if (args.Handled || mount.Comp.HeldDoor == null || HasComp<GunshipDoorGunnerHangingOutComponent>(mount))
+        if (args.Handled || mount.Comp.HeldDoor == null || HasComp<GunshipDoorGunnerHangingOutComponent>(mount) ||
+            !TryComp(args.Performer, out BuckleComponent? buckle) || buckle.BuckledTo != mount.Owner)
             return;
 
         var xform = Transform(mount);
