@@ -13,8 +13,6 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.Markdown.Sequence;
-using Robust.Shared.Serialization.Markdown.Value;
 
 namespace Content.Client.CMU14.Construction.CustomConstruction;
 
@@ -39,14 +37,7 @@ public sealed class MassEntitySelectorWindow : DefaultWindow
     private readonly Label _countLabel;
     private readonly Button _confirm;
 
-    // (id, display name, lowercased "name id" haystack) for fast filtering; built once.
-    private readonly List<(string Id, string Name, string Haystack)> _all = new();
-
-    // entity id -> every ancestor prototype id (abstract included).
-    private readonly Dictionary<string, HashSet<string>> _parentsCache = new();
-
-    // parent id -> how many selectable entities inherit from it; drives the dropdown labels/ordering.
-    private readonly Dictionary<string, int> _parentCounts = new();
+    private readonly EntityParentIndex _index;
 
     // Dropdown option index -> parent id ("" = all parents). Rebuilt whenever the parent search changes.
     private readonly List<string> _parentOptionIds = new();
@@ -68,6 +59,7 @@ public sealed class MassEntitySelectorWindow : DefaultWindow
     public MassEntitySelectorWindow()
     {
         _prototype = IoCManager.Resolve<IPrototypeManager>();
+        _index = EntityParentIndex.Build(_prototype);
 
         Title = Loc.GetString("construction-mass-selector-title");
         MinSize = new Vector2(560, 680);
@@ -161,7 +153,6 @@ public sealed class MassEntitySelectorWindow : DefaultWindow
         panel.AddChild(root);
         Contents.AddChild(panel);
 
-        BuildIndex();
         PopulateParentDropdown(string.Empty);
         Refresh();
 
@@ -208,7 +199,7 @@ public sealed class MassEntitySelectorWindow : DefaultWindow
     }
 
     /// <summary>The index the current mode browses: entity prototypes or tile definitions.</summary>
-    private List<(string Id, string Name, string Haystack)> CurrentIndex() => _tileMode ? _allTiles : _all;
+    private List<(string Id, string Name, string Haystack)> CurrentIndex() => _tileMode ? _allTiles : _index.All;
 
     private void BuildTileIndex()
     {
@@ -242,101 +233,6 @@ public sealed class MassEntitySelectorWindow : DefaultWindow
         return preview;
     }
 
-    private void BuildIndex()
-    {
-        foreach (var proto in _prototype.EnumeratePrototypes<EntityPrototype>())
-        {
-            if (proto.Abstract || proto.HideSpawnMenu)
-                continue;
-
-            var name = string.IsNullOrEmpty(proto.Name) ? proto.ID : proto.Name;
-            _all.Add((proto.ID, name, $"{name} {proto.ID}".ToLowerInvariant()));
-        }
-
-        _all.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.InvariantCultureIgnoreCase));
-
-        // Ancestor chains (abstract prototypes included) for the parent dropdown/filter. EnumerateAllParents
-        // is the abstract-inclusive API; a per-entity failure must never kill the window, so it's guarded.
-        foreach (var (id, _, _) in _all)
-        {
-            var parents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            try
-            {
-                foreach (var (parentId, _) in _prototype.EnumerateAllParents<EntityPrototype>(id, includeSelf: false))
-                {
-                    parents.Add(parentId);
-                }
-            }
-            catch (Exception e)
-            {
-                Logger.GetSawmill("au14.massedit").Warning($"EnumerateAllParents failed for {id}: {e.Message}");
-            }
-            _parentsCache[id] = parents;
-        }
-
-        // Fallback: if the enumeration produced nothing at all (engine internals unavailable client-side),
-        // rebuild the ancestor graph straight from the raw prototype YAML mappings ("parent:" nodes), which
-        // exist for abstract prototypes too.
-        if (_parentsCache.Values.All(p => p.Count == 0))
-            BuildParentIndexFromMappings();
-
-        foreach (var parents in _parentsCache.Values)
-        {
-            foreach (var parentId in parents)
-            {
-                _parentCounts[parentId] = _parentCounts.GetValueOrDefault(parentId) + 1;
-            }
-        }
-    }
-
-    /// <summary>Walk "parent:" nodes in the raw prototype mappings to build the full ancestor set per entity.</summary>
-    private void BuildParentIndexFromMappings()
-    {
-        var directCache = new Dictionary<string, List<string>>();
-
-        List<string> GetDirect(string id)
-        {
-            if (directCache.TryGetValue(id, out var cached))
-                return cached;
-
-            var list = new List<string>();
-            if (_prototype.TryGetMapping(typeof(EntityPrototype), id, out var mapping) &&
-                mapping.TryGet("parent", out var parentNode))
-            {
-                switch (parentNode)
-                {
-                    case ValueDataNode value when !string.IsNullOrWhiteSpace(value.Value):
-                        list.Add(value.Value);
-                        break;
-                    case SequenceDataNode sequence:
-                        foreach (var child in sequence)
-                        {
-                            if (child is ValueDataNode v && !string.IsNullOrWhiteSpace(v.Value))
-                                list.Add(v.Value);
-                        }
-                        break;
-                }
-            }
-
-            directCache[id] = list;
-            return list;
-        }
-
-        foreach (var (id, _, _) in _all)
-        {
-            var parents = _parentsCache[id];
-            var queue = new Queue<string>(GetDirect(id));
-            while (queue.TryDequeue(out var parentId))
-            {
-                if (!parents.Add(parentId))
-                    continue;
-
-                foreach (var grand in GetDirect(parentId))
-                    queue.Enqueue(grand);
-            }
-        }
-    }
-
     /// <summary>Rebuild the parent dropdown from the parent search text. "All parents" is always option 0.</summary>
     private void PopulateParentDropdown(string filter)
     {
@@ -348,7 +244,7 @@ public sealed class MassEntitySelectorWindow : DefaultWindow
 
         var needle = filter.Trim();
         var index = 1;
-        foreach (var (parentId, count) in _parentCounts
+        foreach (var (parentId, count) in _index.ParentCounts
                      .Where(kv => needle.Length == 0 || kv.Key.Contains(needle, StringComparison.OrdinalIgnoreCase))
                      .OrderByDescending(kv => kv.Value)
                      .ThenBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
@@ -378,8 +274,7 @@ public sealed class MassEntitySelectorWindow : DefaultWindow
         if (_tileMode)
             return true; // no parent filtering for tiles
 
-        if (_parentFilterId.Length > 0 &&
-            (!_parentsCache.TryGetValue(entry.Id, out var parents) || !parents.Contains(_parentFilterId)))
+        if (_parentFilterId.Length > 0 && !_index.HasAncestor(entry.Id, _parentFilterId))
         {
             return false;
         }

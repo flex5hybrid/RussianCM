@@ -154,6 +154,16 @@ namespace Content.Server.Database
             modelBuilder.Entity<Profile>()
                 .Property(p => p.HelmetFlavorText)
                 .HasDefaultValue(string.Empty);
+
+            // CMU14 Synthetic Profile Fields Begin
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.SyntheticGeneration)
+                .HasDefaultValue(1);
+
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.SyntheticModelSuffix)
+                .HasDefaultValue(string.Empty);
+            // CMU14 End
             // cmu edit end
 
             modelBuilder.Entity<Profile>()
@@ -606,6 +616,7 @@ namespace Content.Server.Database
                 .Property(h => h.Type)
                 .HasDefaultValue(HwidType.Legacy);
             ModelBan.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<RuMCModerationOutbox>(); // RuMC edit
             ModelCustomVoteLog.OnModelCreating(modelBuilder);
         }
 
@@ -687,6 +698,7 @@ namespace Content.Server.Database
         public string? GamemodeAntagPreferences { get; set; }
         public string? GamemodeThreatPreferences { get; set; }
         [Column("yautja_profile")] public string? YautjaProfile { get; set; }
+        [Column("selected_donor_cape")] public string? SelectedDonorCape { get; set; }
         public string ShortExamine { get; set; } = string.Empty;
         public string FullDescription { get; set; } = string.Empty;
         public string MedicalRecord { get; set; } = string.Empty;
@@ -701,6 +713,8 @@ namespace Content.Server.Database
         public string Religion { get; set; } = string.Empty;
         public string ArmorFlavorText { get; set; } = string.Empty;
         public string HelmetFlavorText { get; set; } = string.Empty;
+        public int SyntheticGeneration { get; set; } = 1; // CMU14
+        public string SyntheticModelSuffix { get; set; } = string.Empty; // CMU14
         // cmu edit end
         public bool HideMetaInformation { get; set; }
     }

@@ -1,9 +1,6 @@
-ent-WeaponEnergyTurretStationMachineCircuitboardBase-name = Плата машины сторожевой башни
-ent-WeaponEnergyTurretStationMachineCircuitboardBase-desc = Машинная печатная плата для сторожевой башни.
-
-ent-WeaponEnergyTurretAIMachineCircuitboard-name = Плата машины сторожевой башни
-ent-WeaponEnergyTurretAIMachineCircuitboard-desc = Машинная печатная плата для сторожевой башни.
-
-ent-WeaponEnergyTurretSecurityMachineCircuitboard-name = Плата машины сторожевой башни
-ent-WeaponEnergyTurretSecurityMachineCircuitboard-desc = Машинная печатная плата для сторожевой башни.
-
+ent-WeaponEnergyTurretStationMachineCircuitboardBase = печатная плата стационарной сторожевой башни
+    .desc = Печатная плата для сборки сторожевой башни.
+ent-WeaponEnergyTurretAIMachineCircuitboard = печатная плата сторожевой башни для ИИ
+    .desc = Печатная плата для сборки сторожевой башни.
+ent-WeaponEnergyTurretSecurityMachineCircuitboard = печатная плата сторожевой башни службы безопасности
+    .desc = Печатная плата для сборки сторожевой башни.

@@ -3,7 +3,7 @@
   # Руководство для новых игроков
 
   - Вы можете использовать клавишу осмотра [color=yellow][bold][keybind="ExamineEntity"][/bold][/color], чтобы осматривать любые сущности, упомянутые в руководстве.
-  - Обязательно настройте управление под себя и обратите внимание на специальные клавиши CMU! Игрокам CM13 это особенно поможет освоиться.
+  - Обязательно настройте управление под себя и обратите внимание на специальные клавиши CM14! Игрокам CM13 это особенно поможет освоиться.
 
   ## Морпехи
   - [textlink="Ваш первый день в роли стрелка!" link="RMCGuideRoleRifleman"]
@@ -16,7 +16,7 @@
   <Box>Изменить назначение клавиш можно в любой момент здесь:</Box>
   <Box Orientation="Vertical"><CommandButton Text="ui-options-tab-controls" Command="options 2"/></Box>
 
-  ## Специальные клавиши CMU
+  ## Специальные клавиши CM14
   - [color=yellow][bold][keybind="CMUniqueAction"][/bold][/color]: Особое действие оружия (передёрнуть затвор дробовика, открыть гранатомёт).
   - [color=yellow][bold][keybind="CMXenoWideSwing"][/bold][/color]: Широкая атака ксенонида в ближнем бою.
   - [color=yellow][bold][keybind="RMCActivateAttachableUnderbarrel"][/bold][/color]: Активировать подствольный модуль.

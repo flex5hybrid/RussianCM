@@ -62,6 +62,8 @@
 
 - type: thirdParty
   id: PizzaDeliveryBoyThirdParty
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: PizzaDeliveryBoySpawn
   entrymethod: shuttle
   weight: 2

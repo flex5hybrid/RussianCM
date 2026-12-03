@@ -5,6 +5,7 @@
   name: Popper
   description: A crawling bag of spores. What nightmare are you living in?
   components:
+  - type: CMUPathogenPopper
   - type: GhostRole
     name: cmu-job-name-pathogen-popper
   - type: Sprite
@@ -51,8 +52,12 @@
     - CMU14ActionXenoPathogenDirectSporeInfect
     - CMU14ActionXenoPathogenRegurgitate
   - type: XenoRegen
-    healOffWeeds: true
+    healOffWeeds: false
     restHealMultiplier: 1.0
+  - type: DamageOffWeeds
+    damage:
+      types:
+        Blunt: 0.5
   - type: XenoPlasma
     plasma: 400
     maxPlasma: 400
@@ -81,6 +86,20 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 4.0
     baseSprintSpeed: 7.5
+  - type: SlowOnPull
+    slowdowns:
+    - multiplier: 0.2
+      whitelist:
+        components:
+        - Marine
+    - multiplier: 0.1
+      whitelist:
+        components:
+        - XenoLight
+    - multiplier: 0.1
+      whitelist:
+        components:
+        - XenoHeavy
   - type: MeleeWeapon
     attackRate: 1.0
     damage:
@@ -123,7 +142,6 @@
   - type: CMUXenoDirectSporeInfect
     plasmaCost: 50
     embryoSpawn: CMU14XenoBloodburster
-    protectionBypassChance: 0.2
   - type: CMUSporeCloudOnDeath
     cloudPrototype: CMUPathogenSporeCloud
   # popper still counts toward victory, so the kill objective needs its own minion flag

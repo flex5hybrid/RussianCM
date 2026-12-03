@@ -74,7 +74,8 @@
     roundsPerShot: 1
     travelTime: 12
     zLevelPenetration: 4
-    applyEffectsOnPenetrationLevels: true
+    breachRadius: 2
+    penetratesRock: true
     weapon: CMUDropshipAttachmentJDAMBombClamp
     explosion:
       total: 10000
@@ -84,7 +85,7 @@
     - AU14EffectExplosionParticleJDAM
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 5500
+    cost: 2500
 
 - type: entity
   parent: CMUDropshipAmmoJDAMBase
@@ -108,7 +109,8 @@
     roundsPerShot: 1
     travelTime: 11
     zLevelPenetration: 4
-    applyEffectsOnPenetrationLevels: true
+    breachRadius: 2
+    penetratesRock: true
     weapon: CMUDropshipAttachmentJDAMBombClamp
     explosion:
       total: 10000
@@ -123,7 +125,7 @@
     - AU14SmokeExplosionProofJDAM
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 6500
+    cost: 2500
 
 - type: entity
   parent: CMUDropshipAmmoJDAMBase
@@ -147,8 +149,8 @@
     roundsPerShot: 1
     travelTime: 12
     zLevelPenetration: 5
-    applyEffectsOnPenetrationLevels: true
-    targetLowestZLevel: true  # Targets lowest z-level with tiles
+    breachRadius: 2
+    penetratesRock: true
     weapon: CMUDropshipAttachmentJDAMBombClamp
     armorPiercing: 100
     explosion:
@@ -159,7 +161,7 @@
     - AU14EffectExplosionParticleJDAM
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 7500
+    cost: 2500
 
 - type: entity
   parent: CMUDropshipAmmoJDAMBase
@@ -184,7 +186,6 @@
     bulletSpread: 17
     travelTime: 10
     zLevelPenetration: 2
-    applyEffectsOnPenetrationLevels: true
     weapon: CMUDropshipAttachmentJDAMBombClamp
     explosion:
       total: 110
@@ -195,7 +196,7 @@
     - RMCSmokeExplosionProofSmall
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 4000
+    cost: 2000
 
 - type: entity
   parent: CMUDropshipAmmoJDAMBase
@@ -219,7 +220,6 @@
     roundsPerShot: 1
     travelTime: 11
     zLevelPenetration: 2
-    applyEffectsOnPenetrationLevels: true
     weapon: CMUDropshipAttachmentJDAMBombClamp
     explosion:
       total: 4000
@@ -234,6 +234,6 @@
     - AU14SmokeExplosionProofJDAM
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 7500
+    cost: 2500
 
 # endregion

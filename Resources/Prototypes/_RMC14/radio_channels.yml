@@ -63,7 +63,7 @@
 - type: radioChannel
   id: MarineRequisition
   name: chat-radio-marine-requisition
-  keycode: "?" #u in cm13
+  keycode: "e"
   localizedKeycode: "п"
   frequency: 148.5
   color: "#b17324"
@@ -125,7 +125,7 @@
   id: MarineDelta
   name: chat-radio-marine-delta
   keycode: "Ɖ" #d in cm13
-  localizedKeycode: "д"
+  localizedKeycode: "ð" # RuMC edit
   frequency: 149.4
   color: "#038ae1"
   longRange: true

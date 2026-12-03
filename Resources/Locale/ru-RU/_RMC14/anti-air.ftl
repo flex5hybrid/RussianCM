@@ -1,0 +1,16 @@
+rmc-anti-air-window-title = Консоль системы ПВО IX-50 MGAD
+rmc-anti-air-zone-none = Зона не выбрана
+rmc-anti-air-clear = Сбросить наведение
+rmc-anti-air-zone-selected = {$zone} (выбрана)
+rmc-anti-air-status-operational = Полностью исправна
+rmc-anti-air-status-disabled = Отключена
+rmc-anti-air-status-engaged = Активна
+rmc-anti-air-status-disengaged = Неактивна
+rmc-anti-air-status = [bold]Подсистема зенитной пушки IX-50 MGAD[/bold] | Статус: {$status} | Наведение: {$zone}
+rmc-anti-air-console-disabled = Система IX-50 MGAD отключена.
+rmc-anti-air-ares-target-set = Наведение MGAD установлено на зону {$zone}.
+rmc-anti-air-ares-target-cleared = Наведение MGAD сброшено.
+rmc-anti-air-hijack-deterred = Вражеский летательный аппарат, направлявшийся в зону {$zone}, успешно отогнан.
+rmc-anti-air-dropship-jostles = Корабль яростно содрогается от сотрясающих его взрывов!
+rmc-anti-air-dropship-turns = Вы чувствуете, как корабль резко поворачивает, корректируя курс!
+rmc-overwatch-anti-air-status = Подсистема зенитной пушки IX-50 MGAD: {$status} | Наведение: {$zone} | {$engagement}

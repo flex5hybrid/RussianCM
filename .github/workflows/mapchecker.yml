@@ -16,70 +16,20 @@ on:
       - "Content.CMU/Resources/Maps/CMU14/**/*.yml"
       # Also run if the mapchecker itself or its config is changed.
       - ".github/map_checker/**"
+      - ".github/workflows/mapchecker.yml"
   workflow_dispatch:
 
-env:
-  CARGO_TERM_COLOR: always
-  RUST_LOG: Info # Avoid spamming the console.
-
+# CMU14: ready PRs run this check inside Build. Drafts and manual runs retain an entry point.
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-
-      - name: Setup Rust
-        run: rustup update stable && rustup default stable
-
-      - name: Cache Cargo registry
-        uses: actions/cache@v6.1.0
         with:
-          path: ~/.cargo/registry
-          key: ${{ runner.os }}-cargo-registry-${{ hashFiles('**/Cargo.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-registry-
-
-      - name: Cache Cargo build
-        uses: actions/cache@v6.1.0
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/map_checker
         with:
-          path: .github/map_checker/target
-          key: ${{ runner.os }}-cargo-build-${{ hashFiles('**/Cargo.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-build-
-
-      - name: Build
-        run: cd .github/map_checker && cargo b --release
-
-      - name: Check map trees
-        shell: bash
-        run: |
-          set +e
-
-          names=("_RMC14" "CMU14")
-          paths=("Resources/Maps/_RMC14" "Content.CMU/Resources/Maps/CMU14")
-          pids=()
-          status=0
-
-          mkdir -p /tmp/map-checker
-
-          for i in "${!names[@]}"; do
-            ./.github/map_checker/target/release/map_checker \
-              -c .github/map_checker/matchers.yml \
-              -m "${paths[$i]}" \
-              > "/tmp/map-checker/${names[$i]}.log" 2>&1 &
-            pids+=("$!")
-          done
-
-          for i in "${!names[@]}"; do
-            name="${names[$i]}"
-            if ! wait "${pids[$i]}"; then
-              echo "::error title=Map checker failed::$name"
-              status=1
-            fi
-
-            echo "===== $name ====="
-            cat "/tmp/map-checker/$name.log"
-          done
-
-          exit "$status"
+          changed-only: ${{ github.event_name == 'pull_request' }}

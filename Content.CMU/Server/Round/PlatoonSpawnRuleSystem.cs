@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server.Camera;
 using Content.Server.CMU14.Dropship.MultiDeck;
+using Content.Server.CMU14.ForceOnForce;
 using Content.Server.CMU14.Ops.ForceOnForce;
 using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.Camera;
@@ -37,6 +38,8 @@ namespace Content.Server.CMU14.Round;
 
 public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawnRuleComponent>
 {
+    private static readonly ResPath ExchangeMohawkPath = new("/Maps/CMU14/Dropships/Mohawk/midway_deployment.yml");
+
     [Dependency] private AccessReaderSystem _accessReader = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;
@@ -316,15 +319,14 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                 _mapSystem.InitializeMap(gridMapId);
                 PrepareLoadedShuttleGrid(grid, faction, planetComp, DropshipDestinationComponent.DestinationType.Dropship);
 
-                // The dynamic gunship's navigation computer can trade the parked ship
-                // back for the platoon's standard Mohawk before its first takeoff.
-                if (mapId.Filename == "dynamic_gunship.yml" &&
-                    HasComp<DropshipComponent>(grid) &&
-                    TryGetPlatoonMohawkPath(platoon, out var mohawkPath))
+                // Dynamic gunships and the Osprey exchange for the Midway, regardless
+                // of the platoon's regular round-start Mohawk.
+                if (mapId.Filename is "dynamic_gunship.yml" or "osprey.yml" &&
+                    HasComp<DropshipComponent>(grid))
                 {
                     var exchange = EnsureComp<CMUDropshipMohawkExchangeComponent>(grid);
                     exchange.Faction = faction;
-                    exchange.MohawkPath = mohawkPath;
+                    exchange.MohawkPath = ExchangeMohawkPath;
                 }
 
                 SpawnShuttleConsoleMarkers(
@@ -375,21 +377,6 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         }
     }
 
-    private static bool TryGetPlatoonMohawkPath(PlatoonPrototype platoon, out ResPath path)
-    {
-        foreach (var candidate in platoon.CompatibleDropships)
-        {
-            if (candidate.ToString().Contains("/Dropships/Mohawk/", StringComparison.OrdinalIgnoreCase))
-            {
-                path = candidate;
-                return true;
-            }
-        }
-
-        path = default;
-        return false;
-    }
-
     /// <summary>
     /// Loads the replacement shuttle for a gunship-for-Mohawk exchange onto its own
     /// initialized map without launching it, so a bad map aborts the exchange early.
@@ -435,7 +422,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                 continue;
 
             var navComp = _entityManager.GetComponent<DropshipNavigationComputerComponent>(navComputer);
-            if (_sharedDropshipSystem.FlyTo((navComputer, navComp), destination, null))
+            if (_sharedDropshipSystem.FlyTo((navComputer, navComp), destination, null, fleetTransfer: true))
                 launched = true;
         }
 
@@ -449,6 +436,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         DropshipDestinationComponent.DestinationType type)
     {
         SetPhonesFactionOnGrid(grid, faction);
+        EnsureComp<PlatoonAircraftComponent>(grid);
 
         if (faction == "opfor")
             _factionSwap.ConvertGovforEntitiesToOpfor(grid, Transform(grid));
@@ -588,7 +576,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
 
         var navComp = _entityManager.GetComponent<DropshipNavigationComputerComponent>(navComputer.Value);
         var navEntity = new Entity<DropshipNavigationComputerComponent>(navComputer.Value, navComp);
-        if (!_sharedDropshipSystem.FlyTo(navEntity, destination.Value, null))
+        if (!_sharedDropshipSystem.FlyTo(navEntity, destination.Value, null, fleetTransfer: true))
             return false;
         usedDestinations.Add(destination.Value);
         return true;
@@ -784,16 +772,14 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
     }
 
     /// <summary>
-    ///     Tags the round's voted ship for one side with its faction, using the grids
-    ///     its game map loaded with. Ships have no faction of their own; shipside
-    ///     systems resolve everything through ShipFactionComponent.
+    ///     Tags all decks of one side's ship with its faction, starting from the main deck.
     /// </summary>
     private void TagShipFaction(string faction)
     {
         var shipId = faction == "govfor"
             ? _auRoundSystem.ResolveGovforShip(null)
             : _auRoundSystem.ResolveOpforShip(null);
-        if (string.IsNullOrEmpty(shipId) || !_auRoundSystem.TryGetLoadedShipGrids(shipId, out var grids))
+        if (string.IsNullOrEmpty(shipId) || !_auRoundSystem.TryGetLoadedShipGrids(shipId, faction, out var grids))
             return;
 
         // The game-map event contains the main deck; the z-level loader loads the remaining decks separately.

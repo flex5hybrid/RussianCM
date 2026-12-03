@@ -115,6 +115,9 @@
   name: L6 pattern combat gloves
   description: Standard issue tactical gloves used by the Royal Crown Marines.
   components:
+  - type: CMArmor # CMU14: issued L6 gloves share the platoon pattern
+    melee: 5
+    bullet: 0
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/royal_marine.rsi
   - type: Clothing
@@ -131,3 +134,10 @@
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/cbrn.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/cbrn.rsi
+  - type: CMArmor # CMU14: cmss13 armor_bio GIGAHIGHPLUS, the gloves had no bio at all
+    # CMU14    melee: 40
+    # CMU14    bullet: 40
+    melee: 5
+    bullet: 0
+    bio: 75
+    explosionArmor: 20

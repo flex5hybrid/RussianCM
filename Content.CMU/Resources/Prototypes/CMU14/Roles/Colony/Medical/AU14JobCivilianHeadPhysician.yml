@@ -41,7 +41,6 @@
     inverted: true
     traits:
     - NonResuscitable
-    - NoEnglish
     - CMUAlcoholic
     - CMUDrugAddict
     - CMUFearOfBlood
@@ -102,6 +101,7 @@
   - CivJacketAU14
   - MedGlovesAU14
   - CivFootwearAU14
+  - CMUStockings
   - MedMaskAU14
   - MedBeltAU14
   - CMUSurgicalWebbing

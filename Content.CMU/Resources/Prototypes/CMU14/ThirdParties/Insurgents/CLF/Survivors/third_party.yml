@@ -10,6 +10,7 @@
 
 - type: thirdParty
   id: CLFSurvsBig
+  startingCash: null # the cell carries no colony cash
   announceAsSurvivors: true
   partyspawn: CLFSurvsSpawnBig
   blacklistedGamemodes:
@@ -22,6 +23,7 @@
   maxplayers: 400
   ghostsNeeded: 0
   roundstart: true
+  allowSavedCharacters: true # RuMC edit
 
 - type: partySpawn
   id: CLFSurvsSpawnMedium
@@ -35,6 +37,7 @@
 
 - type: thirdParty
   id: CLFSurvsMedium
+  startingCash: null # the cell carries no colony cash
   announceAsSurvivors: true
   partyspawn: CLFSurvsSpawnMedium
   blacklistedGamemodes:
@@ -47,6 +50,7 @@
   maxplayers: 100
   ghostsNeeded: 0
   roundstart: true
+  allowSavedCharacters: true # RuMC edit
 
 - type: partySpawn
   id: CLFSurvsSpawnSmall
@@ -60,6 +64,7 @@
 
 - type: thirdParty
   id: CLFSurvsSmall
+  startingCash: null # the cell carries no colony cash
   announceAsSurvivors: true
   partyspawn: CLFSurvsSpawnSmall
   blacklistedGamemodes:
@@ -72,3 +77,4 @@
   maxplayers: 50
   ghostsNeeded: 0
   roundstart: true
+  allowSavedCharacters: true # RuMC edit

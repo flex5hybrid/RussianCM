@@ -405,6 +405,7 @@
       entries:
       - id: AU14HAZOPSBatteryMinigunGAU19Backpack
       - id: RMCScabbardMacheteSGFilled
+      - id: RMCPowerCellSmartgun # spare for the GAU-19/H, same as the USCM smartgunner rack
     - name: Firearm System
       choices: { CMUPlatoonMG: 1 }
       entries:
@@ -416,6 +417,8 @@
         amount: 8
       - id: CMUMagazineRifleM250
         amount: 8
+      - id: RMCPowerCellSmartgun
+        amount: 6
 
 - type: entity
   parent: ColMarTechBase
@@ -465,8 +468,6 @@
       choices: { CMUSpecialAmmo: 2 }
       entries:
       - id: CMMagazineRifleM54CAP
-      - id: RMCMagazineRifleM54CIncendiary
-      - id: RMCMagazineRifleM54CHEAP
       - id: RMCMagazineRifleM54CWP
 
 - type: entity
@@ -520,6 +521,11 @@
       - id: CMU14PyroSpecEquipmentCaseHAZOPS
         giveSquadRoleName: au14-job-name-specialist-pyro
         givePrefix: au14-job-prefix-specialist-pyro
+        isAppendSquadRoleName: false
+        isAppendPrefix: true
+      - id: CMUCaseM60GaussGun
+        giveSquadRoleName: au14-job-name-specialist-gauss
+        givePrefix: au14-job-prefix-specialist-gauss
         isAppendSquadRoleName: false
         isAppendPrefix: true
 
@@ -796,6 +802,8 @@
         amount: 5
       - id: RMCM2CCase
         amount: 1
+      - id: CMUWeaponRifleM250
+        amount: 2
     - name: primary ammunition
       entries:
       - id: AU14MagazineXMP5A6
@@ -806,12 +814,16 @@
         amount: 100
       - id: CMMagazineRifleM54C
         amount: 100
+      - id: CMU14MagazineRifleM54CRubber
+        amount: 20
       - id: CMMagazineRifleM54CAP
         amount: 15
       - id: RMCMagazineRifleM54CWP
         amount: 5
       - id: CMMagazineRifleM4SPR
         amount: 60
+      - id: CMU14MagazineRifleM4SPRRubber
+        amount: 20
       - id: CMMagazineRifleM4SPRAP
         amount: 15
       - id: CMMagazineRifleM4SPRExt
@@ -832,6 +844,8 @@
         amount: 200
       - id: CMMagazinePistolM1984
         amount: 100
+      - id: CMU14MagazinePistolM1984Rubber
+        amount: 20
       - id: RMCMagazinePistolM1984AP
         amount: 15
       - id: RMCMagazinePistolM1984HP
@@ -855,6 +869,10 @@
       - id: RMCBoxBulletsRifle
         amount: 5
       - id: CMUBoxBulletsPistol9MM
+        amount: 5
+      - id: CMU14BoxBulletsRifle10x24mmRubber
+        amount: 5
+      - id: CMU14BoxBulletsPistol9MMRubber
         amount: 5
     - name: explosives
       entries:
@@ -960,6 +978,10 @@
         amount: 4
       - id: RMCOuterClothingExternalWebbing
         amount: 4
+    - name: Protective Clothing
+      entries:
+      - id: AU14CBRNSuit
+        amount: 8
     - name: Pouches
       entries:
       - id: RMCPouchMagazineLarge

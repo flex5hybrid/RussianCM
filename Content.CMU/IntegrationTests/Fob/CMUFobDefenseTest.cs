@@ -5,6 +5,7 @@ using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.CMU14.Fob;
 using Content.Server.GameTicking.Events;
+using Content.Shared.BarricadeBlock;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Sentry;
@@ -85,7 +86,12 @@ public sealed partial class CMUFobDefenseTest : InteractionTest
     private async Task SetupGuns(int ammo = 20, bool portablePlatforms = false)
     {
         await SetTile(Plating, TargetCoords);
-        await SpawnTarget("CMUFobControl");
+        // Keep the terminal off the gun's tile so collision probes measure the gun alone.
+        NetCoordinates controlCoords = default;
+        await Server.WaitPost(() => controlCoords = SEntMan.GetNetCoordinates(
+            SEntMan.GetCoordinates(TargetCoords).Offset(new Vector2(0, 2))));
+        await SetTile(Plating, controlCoords);
+        await SpawnTarget("CMUFobControl", controlCoords);
         NetCoordinates second = default;
         await Server.WaitPost(() => second = SEntMan.GetNetCoordinates(SEntMan.GetCoordinates(TargetCoords).Offset(new Vector2(0, 8))));
         await SetTile(Plating, second);
@@ -225,6 +231,35 @@ public sealed partial class CMUFobDefenseTest : InteractionTest
     }
 
     [Test]
+    public async Task HeavyGunLeadsACrossingTargetAndConsumesOneRound()
+    {
+        await SetupGuns(ammo: 1);
+        await Server.WaitAssertion(() =>
+        {
+            SetAmmo(Magazine(SEntMan.GetComponent<CMUFobGunMountComponent>(_secondMount).Gun!.Value), 0);
+            // Slow the projectile so aiming at the mob's current center would cleanly miss.
+            SEntMan.GetComponent<GunComponent>(_gun).ProjectileSpeedModified = 12;
+            SEntMan.EnsureComponent<TileFrictionModifierComponent>(_victim).Modifier = 0;
+            Transform.SetCoordinates(_victim, _gunCoords.Offset(new Vector2(5, -3)));
+            Server.System<SharedPhysicsSystem>().SetLinearVelocity(_victim, new Vector2(0, 2));
+            Assert.That(Reserve.TryActivate(_network), Is.True);
+        });
+        await RunSeconds(0.9f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Defense.GetGunStatus(_network)[0].Condition, Is.EqualTo(CMUFobGunCondition.Acquiring));
+            Assert.That(Ammo, Is.EqualTo(1));
+        });
+        await RunSeconds(1.3f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Ammo, Is.Zero);
+            Assert.That(Damage.GetTotalDamage(_victim), Is.GreaterThan(FixedPoint2.Zero));
+            Assert.That(SEntMan.GetComponent<CMUFobPresentationComponent>(_gun).ShotSequence, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
     public async Task GeometryConcealmentAndIffLossRequireFreshAcquisition()
     {
         await SetupGuns(ammo: 50);
@@ -274,27 +309,65 @@ public sealed partial class CMUFobDefenseTest : InteractionTest
     }
 
     [Test]
+    public async Task HeavyGunShootsOverBarricadeWithinFourTiles()
+    {
+        await SetupGuns(ammo: 20);
+        await Server.WaitAssertion(() =>
+        {
+            var secondGun = SEntMan.GetComponent<CMUFobGunMountComponent>(_secondMount).Gun!.Value;
+            SetAmmo(Magazine(secondGun), 0);
+
+            var cover = SEntMan.SpawnAtPosition("CMBarricadeMetal", _gunCoords.Offset(new Vector2(4, 0)));
+            // Ordinary shots always stop here, so a hit proves the gun cleared the barricade.
+            SEntMan.GetComponent<BarricadeBlockComponent>(cover).Blocking = 100;
+            Transform.SetWorldRotation(cover, Vector2.UnitX.ToWorldAngle());
+            Transform.SetCoordinates(_victim, _gunCoords.Offset(new Vector2(6, 0)));
+            Assert.That(Reserve.TryActivate(_network), Is.True);
+        });
+
+        await RunSeconds(1.8f);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Gun.Target, Is.EqualTo(_victim), "The fixed FOB gun must acquire targets over a nearby, aligned barricade.");
+            Assert.That(Ammo, Is.LessThan(20), "The FOB gun must fire through the barricade.");
+            Assert.That(Damage.GetTotalDamage(_victim), Is.GreaterThan(FixedPoint2.Zero));
+        });
+    }
+
+    [Test]
     public async Task PoweredGunTakesProjectileDamageAndItsWreckAllowsShotsAndMovementThrough()
     {
         await SetupGuns(ammo: 0);
         await Server.WaitAssertion(() => Assert.That(Reserve.TryActivate(_network), Is.True));
         await RunSeconds(0.8f);
-        async Task ShootThroughGun()
+        async Task ShootThroughGun(EntityUid? aim = null)
         {
             await Server.WaitPost(() =>
             {
                 var bullet = SEntMan.SpawnAtPosition("BulletRifle10x24mm", _gunCoords.Offset(new Vector2(-2, 0)));
-                Guns.ShootProjectile(bullet, Vector2.UnitX, Vector2.Zero, null, speed: 20);
+                Transform.SetCoordinates(SPlayer, _gunCoords.Offset(new Vector2(-3, 0)));
+                if (aim is { } selected)
+                    SEntMan.EnsureComponent<TargetedProjectileComponent>(bullet).Target = selected;
+                Guns.ShootProjectile(bullet, Vector2.UnitX, Vector2.Zero, null, SPlayer, speed: 20);
             });
             await RunSeconds(0.5f);
         }
-        await ShootThroughGun();
+        await ShootThroughGun(_victim);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Damage.GetTotalDamage(_gun), Is.EqualTo(FixedPoint2.Zero), "A player's passing shot must clear the gun.");
+            Assert.That(Damage.GetTotalDamage(_victim), Is.GreaterThan(FixedPoint2.Zero));
+        });
+        await ShootThroughGun(_gun);
         var victimDamage = FixedPoint2.Zero;
         await Server.WaitAssertion(() =>
         {
             Assert.That(_network.Comp.State, Is.EqualTo(CMUFobReserveState.Active));
             Assert.That(Damage.GetTotalDamage(_gun), Is.GreaterThan(FixedPoint2.Zero));
-            Hurt(_gun, 220);
+            Damage.SetAllDamage(_gun, FixedPoint2.Zero);
+            Hurt(_gun, 299);
+            Assert.That(SEntMan.HasComponent<CMUSentryBrokenComponent>(_gun), Is.False);
+            Hurt(_gun, 1);
             Assert.That(SEntMan.HasComponent<CMUSentryBrokenComponent>(_gun), Is.True);
             victimDamage = Damage.GetTotalDamage(_victim);
         });
@@ -321,7 +394,7 @@ public sealed partial class CMUFobDefenseTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(Reserve.TryActivate(_network), Is.True);
-            Hurt(_gun, 220);
+            Hurt(_gun, 300);
             afterBreak = Ammo;
             Server.System<TagSystem>().AddTag(SPlayer, "InstantDoAfters");
         });

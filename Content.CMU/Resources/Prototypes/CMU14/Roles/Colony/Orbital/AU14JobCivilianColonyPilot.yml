@@ -35,7 +35,6 @@
     - CMUHardOfHearing
     - CMUClaustrophobic
     - CMUFearOfBlood
-    - NoEnglish
   ranks:
     AU14RankFlightCaptain:
     - !type:RoleTimeRequirement
@@ -58,7 +57,6 @@
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-orbital
   accessGroups:
-  - auwy
   - Colonist
   roleWeight: 0.25
 

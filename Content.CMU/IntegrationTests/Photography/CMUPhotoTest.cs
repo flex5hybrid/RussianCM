@@ -1,7 +1,13 @@
 using System.IO;
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CMU14.Photography;
+using Content.Server.Fax;
 using Content.Shared.CMU14.Photography;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.Fax;
+using Content.Shared.Fax.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Robust.Shared.GameObjects;
@@ -98,82 +104,49 @@ public sealed class CMUPhotoTest : GameTest
     }
 
     [Test]
-    [Description("A ghost standing in the frame is recorded on the print, faintly, and kept out of its caption; ghosts outside the frame and admin ghosts are not.")]
-    public async Task GhostsInTheFrameAreCaught()
+    public async Task FaxPreservesUnsignedShotAfterOriginalIsRemoved()
     {
         var map = await Pair.CreateTestMap();
         var session = ServerSession!;
-
-        EntityUid user = default, inside = default;
+        EntityUid sender = default, receiver = default;
+        var photoId = 0;
         await Server.WaitAssertion(() =>
         {
-            user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
-            Server.PlayerMan.SetAttachedEntity(session, user);
-            inside = SEntMan.SpawnEntity("MobObserver", map.GridCoords.Offset(new System.Numerics.Vector2(1, 0)));
-            SEntMan.SpawnEntity("MobObserver", map.GridCoords.Offset(new System.Numerics.Vector2(6, 0)));
-            SEntMan.SpawnEntity("AdminObserver", map.GridCoords);
+            sender = SEntMan.SpawnEntity("CMUPortableFaxDeployed", map.GridCoords);
+            receiver = SEntMan.SpawnEntity("CMFax", map.GridCoords);
+            SComp<FaxMachineComponent>(receiver).PrintingTime = 0.01f;
+            Server.System<FaxSystem>().Refresh(sender);
         });
-
-        await Server.WaitRunTicks(5);
+        await Server.WaitRunTicks(10);
 
         await Server.WaitAssertion(() =>
         {
-            var photos = SEntMan.System<CMUPhotoSystem>();
+            var user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            Server.PlayerMan.SetAttachedEntity(session, user);
             var camera = SpawnCamera(map.GridCoords);
             camera.Comp.PrintDelay = TimeSpan.Zero;
-            Assert.That(camera.Comp.Size, Is.EqualTo(3), "The test frames a 3x3 area.");
-
+            camera.Comp.Signature = string.Empty;
+            var photos = Server.System<CMUPhotoSystem>();
             var request = photos.RequestCapture(session, user, camera, map.GridCoords);
-            Assert.That(photos.TryAcceptCapture(session, request, Png(camera.Comp.Size * CMUPhotoLimits.TilePixels), out var print));
+            camera.Comp.Signature = null;
+            Assert.That(photos.TryAcceptCapture(session, request, Png(camera.Comp.Size * CMUPhotoLimits.TilePixels),
+                out var print), Is.True);
+            photoId = SComp<CMUPhotoComponent>(print).Id;
 
-            var photo = SEntMan.GetComponent<CMUPhotoComponent>(print);
-            Assert.That(photo.Ghosts, Has.Count.EqualTo(1), "Only the player ghost inside the frame should be caught.");
-            var ghost = photo.Ghosts[0];
-            Assert.Multiple(() =>
-            {
-                Assert.That(ghost.Prototype.Id, Is.EqualTo("MobObserver"));
-                Assert.That(ghost.Opacity, Is.InRange(CMUPhotoLimits.GhostMinOpacity, CMUPhotoLimits.GhostMaxOpacity));
-                Assert.That(ghost.Offset.X, Is.EqualTo(1).Within(0.01f), "The ghost was recorded in the wrong place.");
-                Assert.That(ghost.Offset.Y, Is.EqualTo(0).Within(0.01f), "The ghost was recorded in the wrong place.");
-                Assert.That(photo.Contents, Does.Not.Contain(SEntMan.GetComponent<MetaDataComponent>(inside).EntityName),
-                    "A ghost was named in the caption.");
-            });
+            Assert.That(Server.System<ItemSlotsSystem>().TryInsert(sender, "Paper", print, user), Is.True);
+            var fax = Server.System<FaxSystem>();
+            fax.SetDestination(sender, SComp<DeviceNetworkComponent>(receiver).Address);
+            fax.Send(sender, SComp<FaxMachineComponent>(sender), new FaxSendMessage { Actor = user });
+            SEntMan.DeleteEntity(print);
         });
-    }
-
-    [Test]
-    [Description("The print comes out of the camera a moment after the shutter, not in the same tick.")]
-    public async Task PrintComesOutAfterTheShutter()
-    {
-        var map = await Pair.CreateTestMap();
-        var session = ServerSession!;
-
-        EntityUid user = default;
-        await Server.WaitAssertion(() =>
-        {
-            user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
-            Server.PlayerMan.SetAttachedEntity(session, user);
-
-            var photos = SEntMan.System<CMUPhotoSystem>();
-            var camera = SpawnCamera(map.GridCoords);
-            camera.Comp.PrintDelay = TimeSpan.FromSeconds(0.5);
-            var request = photos.RequestCapture(session, user, camera, map.GridCoords);
-
-            Assert.That(photos.TryAcceptCapture(session, request, Png(camera.Comp.Size * CMUPhotoLimits.TilePixels), out var print),
-                "A good capture was refused.");
-            Assert.That(print, Is.EqualTo(EntityUid.Invalid), "The print came out with the shutter instead of after it.");
-        });
-
-        await Server.WaitRunTicks(60);
+        await Server.WaitRunTicks(15);
 
         await Server.WaitAssertion(() =>
         {
-            var hands = SEntMan.System<SharedHandsSystem>();
-            var held = false;
-            foreach (var item in hands.EnumerateHeld(user))
-                held |= SEntMan.HasComponent<CMUPhotoComponent>(item);
-
-            Assert.That(held, "The delayed print never came out into the photographer's hand.");
+            var received = Server.System<EntityLookupSystem>()
+                .GetEntitiesInRange<CMUPhotoComponent>(map.GridCoords, 1f).Single().Comp;
+            Assert.That(received.Id, Is.EqualTo(photoId));
+            Assert.That(received.Photographer, Is.Empty);
         });
     }
 
@@ -211,28 +184,6 @@ public sealed class CMUPhotoTest : GameTest
                 Assert.That(photos.PendingCaptures, Is.EqualTo(pending + camera.Comp.MaxShots),
                     "An empty camera still took a photo.");
             });
-        });
-    }
-
-    [Test]
-    [Description("A shot the photographer's client could not capture gives its film back.")]
-    public async Task UncapturedShotKeepsItsFilm()
-    {
-        var map = await Pair.CreateTestMap();
-        var session = ServerSession!;
-
-        await Server.WaitAssertion(() =>
-        {
-            var photos = SEntMan.System<CMUPhotoSystem>();
-            var user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
-            Server.PlayerMan.SetAttachedEntity(session, user);
-            var camera = SpawnCamera(map.GridCoords);
-
-            camera.Comp.Shots = 3;
-            var request = photos.RequestCapture(session, user, camera, map.GridCoords);
-            camera.Comp.Shots--;
-            Assert.That(photos.TryAcceptCapture(session, request, Array.Empty<byte>(), out _), Is.False);
-            Assert.That(camera.Comp.Shots, Is.EqualTo(3), "The film for a picture that was never taken was used up.");
         });
     }
 

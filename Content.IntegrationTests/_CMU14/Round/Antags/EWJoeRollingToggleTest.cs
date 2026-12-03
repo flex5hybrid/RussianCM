@@ -4,6 +4,7 @@ using Content.Server.CMU14.Round.Antags;
 using Content.Server.CMU14.Round.Antags.EarlyWarning;
 using Content.Server.CMU14.Round.Antags.EarlyWarning.Abilities;
 using Content.Server.Antag.Components;
+using Content.Server.Antag; // CMU14
 using Content.Server.GameTicking;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared.Actions.Components;
@@ -32,71 +33,35 @@ namespace Content.IntegrationTests._CMU14.Round.Antags;
 public sealed class EWJoeRollingToggleTest
 {
     private const string ColonyJoe = "AU14MobWorkingJoeColony";
-    private const string HostSpawn = "AU14SpawnPointColonyWorkingJoe";
-    private const string GenericSpawn = "SpawnPointLatejoin";
+
     private const string GhostSpawner = "CMUSpawnPointGhostEWJoe";
 
+    // CMU14: administrator verbs must respect a rule that disables itself while being added.
     [Test]
-    public async Task RollsOnThreeModesAndDistressBringsItsOwnColonyJoe()
+    public async Task AdminAssignmentDoesNotRestartADisabledRule()
     {
-        Assert.Multiple(() =>
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
         {
-            Assert.That(ColonyAntagsRuleSystem.AntagRulePrototypes[EWJoeRuleSystem.AntagId], Is.EqualTo(0.35f), "Colony Fall and Insurgency");
-            Assert.That(DistressAntagsRuleSystem.AntagRulePrototypes[EWJoeRuleSystem.DistressAntagId], Is.EqualTo(0.35f), "Distress Signal");
+            Connected = true,
+            DummyTicker = false,
+            Dirty = true,
         });
-
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var server = pair.Server;
-        var entities = server.EntMan;
-        var testMap = await pair.CreateTestMap();
-
         await server.WaitAssertion(() =>
         {
-            var prototypes = server.ResolveDependency<IPrototypeManager>();
-            Assert.That(prototypes.Index<AntagPrototype>("EWJoeRole").BlacklistedGamemodes, Does.Not.Contain("DistressSignal"),
-                "Distress Signal no longer refuses the antag");
-
-            // the host spot: a colony Joe spawn point when the planet has one, else any spawn point there
-            var rule = entities.System<EWJoeRuleSystem>();
-            var maps = entities.System<SharedMapSystem>();
-            var xforms = entities.System<SharedTransformSystem>();
-            maps.CreateMap(out var empty);
-            Assert.That(rule.FindHostSpot(empty), Is.Null, "no spawn point, no spot");
-            var other = entities.SpawnEntity(GenericSpawn, testMap.GridCoords);
-            Assert.That(rule.FindHostSpot(testMap.MapId), Is.EqualTo(xforms.GetMapCoordinates(other)), "any spawn point will do");
-            var joeSpot = entities.SpawnEntity(HostSpawn, EWJoeTestHelpers.TileEast(entities, testMap, 2));
-            Assert.That(rule.FindHostSpot(testMap.MapId), Is.EqualTo(xforms.GetMapCoordinates(joeSpot)), "a colony Joe spawn point first");
-            entities.DeleteEntity(other);
-            maps.DeleteMap(empty);
-        });
-
-        // Distress Signal's own rule offers the antag as a ghost role: taking it puts a player in a colony Joe that is
-        // the Early Warning Joe. (Where the spawner goes is FindHostSpot on the planet; the test pool runs no round.)
-        await server.WaitAssertion(() =>
-        {
-            var ticker = entities.System<GameTicker>();
-            var ruleEntity = ticker.AddGameRule(EWJoeRuleSystem.DistressAntagId);
-            Assert.That(entities.GetComponent<EWJoeRuleComponent>(ruleEntity).HostOnPlanet);
-
-            var spawner = entities.SpawnEntity(GhostSpawner, EWJoeTestHelpers.TileEast(entities, testMap, 3));
-            var antagSpawner = entities.GetComponent<GhostRoleAntagSpawnerComponent>(spawner);
-            antagSpawner.Rule = ruleEntity;
-            antagSpawner.Definition = EWJoeRuleSystem.DistressHostId;
-
-            var player = server.PlayerMan.Sessions.First();
-            var take = new TakeGhostRoleEvent(player);
-            entities.EventBus.RaiseLocalEvent(spawner, ref take);
-            Assert.That(take.TookRole, "the role was taken");
-            var body = player.AttachedEntity;
-            Assert.That(body, Is.Not.Null);
-            Assert.Multiple(() =>
+            server.CfgMan.SetCVar(CCVars.CMUEWJoeEnabled, false);
+            var antags = server.EntMan.System<AntagSelectionSystem>();
+            antags.ForceMakeAntag<GameRuleComponent>(pair.Player!, EWJoeRuleSystem.AntagId, EWJoeRuleSystem.AntagId);
+            var rules = server.EntMan.EntityQueryEnumerator<EWJoeRuleComponent>();
+            var found = false;
+            while (rules.MoveNext(out var uid, out _))
             {
-                Assert.That(entities.GetComponent<MetaDataComponent>(body!.Value).EntityPrototype?.ID, Is.EqualTo(ColonyJoe), "a colony Working Joe");
-                Assert.That(entities.HasComponent<EWJoeComponent>(body.Value), "it is the Early Warning Joe");
-                Assert.That(entities.GetComponent<EWJoeComponent>(body.Value).GrantedActions, Is.Not.Empty, "set up with its level-0 kit");
-            });
+                found = true;
+                Assert.That(server.EntMan.HasComponent<EndedGameRuleComponent>(uid), Is.True);
+                Assert.That(server.EntMan.HasComponent<AntagSelectionComponent>(uid), Is.False);
+            }
+            Assert.That(found, Is.True, "The admin path must actually attempt to create the rejected rule.");
         });
-
         await pair.CleanReturnAsync();
     }
 

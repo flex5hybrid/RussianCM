@@ -111,6 +111,15 @@
     containers:
       key_slots:
       - AU14EncryptionKeyWEYU
+  # RuMC edit start
+  - type: GrantSquadLeaderTracker
+    defaultMode: DirectorPmc
+    trackerModes:
+    - DirectorPmc
+    - LeaderPmc
+    - CorporateLiaison
+    - BattleBuddy
+  # RuMC edit end
 
 - type: entity
   parent: RMCHeadsetLiaison
@@ -185,7 +194,7 @@
     containers:
       key_slots:
       - AU14EncryptionKeyTWEAmb
-      - AU14EncryptionKeyAdmin
+      - AU14EncryptionKeyOrbital
 
 - type: entity
   parent: AU14EncryptionKey
@@ -222,7 +231,7 @@
       key_slots:
       - AU14EncryptionKeyUAAmb
       - AU14EncryptionKeyUAAmbVAI
-      - AU14EncryptionKeyAdmin
+      - AU14EncryptionKeyOrbital
 
 - type: entity
   parent: AU14EncryptionKey
@@ -247,7 +256,7 @@
     containers:
       key_slots:
       - AU14EncryptionKeyUPPAmb
-      - AU14EncryptionKeyAdmin
+      - AU14EncryptionKeyOrbital
 
 - type: entity
   parent: AU14EncryptionKey
@@ -272,7 +281,7 @@
     containers:
       key_slots:
       - AU14EncryptionKeyICSCAmb
-      - AU14EncryptionKeyAdmin
+      - AU14EncryptionKeyOrbital
 
 - type: entity
   parent: AU14EncryptionKey
@@ -297,7 +306,7 @@
     containers:
       key_slots:
       - AU14EncryptionKeyCCAAmb
-      - AU14EncryptionKeyAdmin
+      - AU14EncryptionKeyOrbital
 
 
 - type: entity

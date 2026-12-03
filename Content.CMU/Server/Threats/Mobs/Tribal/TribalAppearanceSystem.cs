@@ -44,7 +44,7 @@ public sealed partial class TribalAppearanceSystem : EntitySystem
 
     private void OnShutdown(Entity<TribalComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent.Owner))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         if (HasComp<HideableHumanoidLayersComponent>(ent.Owner))

@@ -8,7 +8,9 @@ ui-options-tab-controls = Controls
 ui-options-tab-audio = Audio
 ui-options-tab-network = Network
 ui-options-tab-misc = General
-ui-options-tab-cmu = CMU
+# cmu edit start
+ui-options-tab-cmu = CM14
+# cmu edit end
 
 ui-options-apply = Save & apply
 ui-options-reset-all = Reset changed
@@ -143,12 +145,18 @@ ui-options-header-text-chat = Chat
 ui-options-header-text-other = Text input other
 
 ui-options-hotkey-keymap = Use US QWERTY Keys
+# RuMC edit start - Remove stamina walk
+# ui-options-hotkey-toggle-walk = Toggle movement pace
+# RuMC edit end
 ui-options-hotkey-toggle-walk = Toggle Walk
 
 ui-options-function-move-up = Move Up
 ui-options-function-move-left = Move Left
 ui-options-function-move-down = Move Down
 ui-options-function-move-right = Move Right
+# RuMC edit start - Remove stamina walk
+# ui-options-function-walk = Movement pace (walk/sprint)
+# RuMC edit end
 ui-options-function-walk = Walk
 
 ui-options-function-camera-rotate-left = Rotate left
@@ -363,7 +371,9 @@ cmd-options-help = Usage: options [tab]
 
 ## Accessibility menu
 
-ui-options-accessability-header-cmu = CMU Specific
+# cmu edit start
+ui-options-accessability-header-cmu = CM14 Specific
+# cmu edit end
 ui-options-accessability-header-visuals = Visuals
 ui-options-accessability-header-content = Content
 ui-options-accessability-header-announcements = Announcements

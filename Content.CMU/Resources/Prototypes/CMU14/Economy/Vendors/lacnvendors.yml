@@ -1098,7 +1098,7 @@
       takeAll: CMStandard
       entries:
       - id: CMGlassesSecurity
-      - id: CMBeltSecurityMPFilled
+      - id: AU14BeltSecurityFilled
       - id: RMCBoxZiptie
       - id: AU14GuidebookLawMarine
       - id: AU14GuidebookSOP
@@ -1128,10 +1128,12 @@
     - name: Pouches
       choices: { RMCPouch: 2 }
       entries:
-      - id: RMCPouchGeneralMedium
+      - id: RMCPouchGeneralLarge
       - id: AU14PouchIFAKFill
       - id: RMCPouchMagazinePistol
       - id: RMCPouchPistol
+      - id: RMCPouchShotgunLarge
+      - id: AU14PouchPoliceEquipmentMP
     - name: Record Keeping
       takeAll: CMRecordKeeping
       entries:
@@ -1139,10 +1141,17 @@
       - id: RMCUniversalRecorder
       - id: CMHandLabeler
       - id: RMCDigitalClock
+      - id: CMUPhotoCamera
     - name: Inmate Restraining Gear
       entries:
       - id: AU14ClothingOuterStraitjacket
         amount: 5 # TODO: bandaid - remove after mappers have placed this
+    - name: Armbands
+      entries: 
+      - id: CMU14USCMMPBrassard
+        amount: 5
+      - id: RMCMPArmband
+        amount: 5
 
 - type: entity
   parent: ColMarTechCargo
@@ -1192,6 +1201,8 @@
       entries:
       - id: AU14WeaponRifleKramerMagazineStandard
         amount: 200
+      - id: CMU14MagazineRifleKramerRubber
+        amount: 20
       - id: AU14WeaponRifleKramerMagazineAP
         amount: 15
       - id: CMUWeaponRifleKramerMagazineHP
@@ -1216,6 +1227,8 @@
       entries:
       - id: CMMagazinePistolM1984
         amount: 200
+      - id: CMU14MagazinePistolM1984Rubber
+        amount: 20
       - id: RMCMagazinePistolM1984AP
         amount: 15
       - id: RMCMagazinePistolM1984HP
@@ -1235,6 +1248,10 @@
       - id: RMCBoxBulletsRifle
         amount: 5
       - id: CMUBoxBulletsPistol9MM
+        amount: 5
+      - id: CMU14BoxBulletsRifle10x24mmRubber
+        amount: 5
+      - id: CMU14BoxBulletsPistol9MMRubber
         amount: 5
     - name: explosives
       entries:
@@ -1681,6 +1698,8 @@
       entries:
       - id: AU14CaseSentry
       - id: AU14CaseSentryFlamer
+      - id: CMUConstructionRobotKit
+      - id: CMUPlantedFlag
       - id: RMCM271A2BruteLauncherRigFilled
     - name: Sentry Gun Upgrade Kit
       entries:

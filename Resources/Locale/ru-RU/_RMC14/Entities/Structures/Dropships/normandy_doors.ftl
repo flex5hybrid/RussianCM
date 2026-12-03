@@ -1,10 +1,16 @@
-ent-CMNormandyDoorStarboard = Люк экипажа Нормандии
-
-ent-CMNormandyDoorPort = Люк экипажа Нормандии
-
-ent-CMNormandyDoorAft = Нормандия грузовая дверь
-
-ent-CMNormandyDoor = Люк экипажа Нормандии
-
-ent-CMNormandyCockpit = кабина
-
+ent-CMNormandyDoor = бортовой шлюз
+    .desc = Бортовой шлюз десантного корабля.
+ent-CMNormandyDoorSinglePort = бортовой шлюз
+    .desc = Бортовой шлюз десантного корабля.
+    .suffix = Одинарный, левый борт
+ent-CMNormandyDoorSingleStarboard = бортовой шлюз
+    .desc = Бортовой шлюз десантного корабля.
+    .suffix = Одинарный, правый борт
+ent-CMNormandyDoorAft = грузовой шлюз
+    .desc = Грузовой шлюз десантного корабля.
+ent-CMNormandyDoorPort = бортовой шлюз
+    .desc = Грузовой шлюз десантного корабля.
+ent-CMNormandyDoorStarboard = шлюз
+    .desc = Бортовой шлюз десантного корабля.
+ent-CMNormandyCockpit = шлюз кокпита
+    .desc = Бортовой шлюз десантного корабля.

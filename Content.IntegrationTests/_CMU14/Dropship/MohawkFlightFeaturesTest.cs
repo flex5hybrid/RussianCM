@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids.Maturing;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Doors.Components;
 using Content.Shared.Interaction;
 using Content.Shared.ParaDrop;
@@ -15,6 +16,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -27,7 +29,7 @@ public sealed class MohawkFlightFeaturesTest
     [TestCase("midway")]
     public async Task ParadropTargetingOpensSideExitsAndClosesThemWhenTargetIsLost(string variant)
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, Connected = true });
         EntityUid ship = default;
         EntityUid target = default;
         EntityUid passenger = default;
@@ -37,12 +39,18 @@ public sealed class MohawkFlightFeaturesTest
             var entities = pair.Server.EntMan;
             ship = LoadShip(entities, variant);
             pair.Server.ResolveDependency<IConfigurationManager>().SetCVar(RMCCVars.RMCDropshipCASDebug, true);
-            ground = entities.System<SharedMapSystem>().CreateMap();
-            target = entities.SpawnEntity(null, new EntityCoordinates(ground, 20, 20));
+            var maps = entities.System<SharedMapSystem>();
+            ground = maps.CreateMap();
+            var grid = entities.EnsureComponent<MapGridComponent>(ground);
+            var plating = new Tile(pair.Server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
+            maps.SetTile(ground, grid, new Vector2i(20, 20), plating);
+            target = entities.SpawnEntity(null, new EntityCoordinates(ground, 20.5f, 20.5f));
             entities.AddComponent<DropshipTargetComponent>(target);
             entities.AddComponent<DropshipDestinationComponent>(target);
-            passenger = entities.SpawnEntity("CMMobHuman", new EntityCoordinates(ship, 0.5f, 0.5f));
-            entities.EnsureComponent<ParaDroppableComponent>(passenger);
+            var cabin = new EntityCoordinates(ship, 0.5f, 0.5f);
+            passenger = entities.SpawnEntity("CMMobHuman", cabin);
+            var parachute = entities.SpawnEntity("RMCParachute", cabin);
+            Assert.That(entities.System<InventorySystem>().TryEquip(passenger, parachute, "back"), Is.True);
             var nav = OnShip<DropshipNavigationComputerComponent>(entities, ship);
             Assert.That(entities.System<SharedDropshipSystem>().FlyTo((nav.Owner, nav), target, null,
                 startupTime: 0.5f, hyperspaceTime: 30f), Is.True);
@@ -51,6 +59,7 @@ public sealed class MohawkFlightFeaturesTest
         await pair.Server.WaitAssertion(() =>
         {
             var entities = pair.Server.EntMan;
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, passenger);
             var terminal = OnShip<DropshipTerminalWeaponsComponent>(entities, ship, t => !t.Comp.Gunnery);
 #pragma warning disable RA0002 // Supply a selected target without the unrelated laser-designator setup.
             terminal.Comp.Target = target;
@@ -85,48 +94,19 @@ public sealed class MohawkFlightFeaturesTest
             foreach (var door in AllOnShip<DoorComponent>(entities, ship)
                          .Where(d => d.Comp.Location is DoorLocation.Port or DoorLocation.Starboard))
                 Assert.That(door.Comp.State, Is.EqualTo(DoorState.Closed));
-            entities.DeleteEntity(passenger);
-            entities.DeleteEntity(ship);
-            entities.DeleteEntity(ground);
         });
-        await pair.CleanReturnAsync();
-    }
-
-    [TestCase("omaha")]
-    [TestCase("midway")]
-    public async Task QueenCanUseTheHijackPointFromTheCabinAboveAColony(string variant)
-    {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await pair.RunSeconds(4);
         await pair.Server.WaitAssertion(() =>
         {
             var entities = pair.Server.EntMan;
-            var config = pair.Server.ResolveDependency<IConfigurationManager>();
-            config.SetCVar(RMCCVars.RMCDropshipInitialDelayMinutes, 0f);
-            config.SetCVar(RMCCVars.RMCDropshipHijackInitialDelayMinutes, 0);
-            var ship = LoadShip(entities, variant);
-            var lower = entities.GetComponent<MultiDeckDropshipComponent>(ship).Decks[-1];
-            var ground = entities.GetComponent<TransformComponent>(lower).MapUid!.Value;
-            entities.AddComponent<RMCPlanetComponent>(ground);
-            var carrier = entities.System<SharedMapSystem>().CreateMap();
-            entities.AddComponent<ShipFactionComponent>(carrier);
-            var marker = entities.SpawnEntity(null, new EntityCoordinates(carrier, 10, 10));
-            entities.AddComponent<DropshipHijackDestinationComponent>(marker);
-            var nav = OnShip<DropshipNavigationComputerComponent>(entities, ship);
-            var queen = entities.SpawnEntity("CMXenoQueen", entities.GetComponent<TransformComponent>(nav.Owner).Coordinates.Offset(new(0, -1)));
-            entities.EnsureComponent<XenoMaturingComponent>(queen);
-#pragma warning disable RA0002 // Skip the tested-elsewhere three-second console lockout do-after.
-            nav.Comp.LockedOutUntil = pair.Server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMinutes(1);
-#pragma warning restore RA0002
-            var attempt = new ActivateInWorldEvent(queen, nav.Owner, true);
-            entities.EventBus.RaiseLocalEvent(nav.Owner, attempt);
-            var ui = entities.System<SharedUserInterfaceSystem>();
-            Assert.That(ui.IsUiOpen(nav.Owner, DropshipHijackerUiKey.Key, queen), Is.True,
-                "The cabin is one Z level above the RMCPlanet map; it must still permit a planetside queen hijack.");
-            var state = (DropshipHijackerBuiState) entities.GetComponent<UserInterfaceComponent>(nav.Owner).States[DropshipHijackerUiKey.Key];
-            Assert.That(state.CanHijack, Is.True, "The single hijack action must enable when the server has a valid carrier destination.");
-            Assert.That(state.CanDeclineHijack, Is.True);
+            Assert.That(entities.EntityExists(passenger), Is.True, "The parachutist must survive the entire descent.");
+            Assert.That(entities.System<MobStateSystem>().IsAlive(passenger), Is.True);
+            Assert.That(entities.GetComponent<TransformComponent>(passenger).MapUid, Is.EqualTo(ground));
+            Assert.That(pair.Player!.AttachedEntity, Is.EqualTo(passenger));
+            Assert.That(entities.System<ActionBlockerSystem>().CanMove(passenger), Is.True);
+            entities.DeleteEntity(passenger);
             entities.DeleteEntity(ship);
-            entities.DeleteEntity(carrier);
+            entities.DeleteEntity(ground);
         });
         await pair.CleanReturnAsync();
     }

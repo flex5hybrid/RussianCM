@@ -55,7 +55,7 @@ public sealed partial class CCVars
         CVarDef.Create("cmu.game.vote_start_delay", 60f, CVar.SERVERONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<int> VoteStartDelayMinPlayers =
-        CVarDef.Create("cmu.game.vote_start_delay_min_players", 10, CVar.SERVERONLY | CVar.ARCHIVE);
+        CVarDef.Create("cmu.game.vote_start_delay_min_players", 1, CVar.SERVERONLY | CVar.ARCHIVE); // RuMC edit 10 -> 1
 
     /// <summary>
     /// Excludes the last played gamemode from new preset votes, unless it is the sole eligible option.
@@ -103,8 +103,8 @@ public sealed partial class CCVars
         CVarDef.Create("cmu.game.ship_mre_lock", true, CVar.ARCHIVE | CVar.REPLICATED | CVar.SERVER);
 
     /// <summary>
-    /// The preset an admin locked the gamemode vote to, empty when unlocked. Archived so the lock survives
-    /// server restarts and round recycling.
+    /// The comma-separated presets an admin locked the gamemode vote to, empty when unlocked. Archived so the lock
+    /// survives server restarts and round recycling.
     /// </summary>
     public static readonly CVarDef<string> GamemodeLockPreset =
         CVarDef.Create("cmu.game.gamemode_lock_preset", "", CVar.SERVER | CVar.ARCHIVE);

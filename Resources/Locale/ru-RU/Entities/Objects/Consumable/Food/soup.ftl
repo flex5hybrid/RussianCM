@@ -1,134 +1,89 @@
-ent-FoodSoupPea-name = гороховый суп
-ent-FoodSoupPea-desc = Скромный гороховый суп.
-
-ent-FoodSaladAesir-name = Асирский салат
-ent-FoodSaladAesir-desc = Наверное, слишком невероятно, чтобы смертные могли в полной мере насладиться им.
-
-ent-FoodSaladHerb-name = салат из трав
-ent-FoodSaladHerb-desc = Вкусный салат с яблоками сверху.
-
-ent-FoodSaladValid-name = действительный салат
-ent-FoodSaladValid-desc = Это просто салат с зеленью, фрикадельками и ломтиками жареного картофеля. В этом нет ничего подозрительного.
-
-ent-FoodSaladColeslaw-name = салат из капусты
-ent-FoodSaladColeslaw-desc = Нашинкованная капуста и красный лук заправлены винегретом.
-
-ent-FoodSaladCaesar-name = салат цезарь
-ent-FoodSaladCaesar-desc = Простой, но ароматный салат из лука, салата, гренок и кусочков сыра, заправленный маслом. В комплекте идет кусочек лаваша!
-
-ent-FoodSaladKimchi-name = салат кимчи
-ent-FoodSaladKimchi-desc = На самом деле это просто острый салат.
-
-ent-FoodSaladFruit-name = фруктовый салат
-ent-FoodSaladFruit-desc = Ваш стандартный фруктовый салат.
-
-ent-FoodSaladJungle-name = салат из джунглей
-ent-FoodSaladJungle-desc = Экзотические фрукты в миске.
-
-ent-FoodSaladCitrus-name = цитрусовый салат
-ent-FoodSaladCitrus-desc = Цитрусовый перебор!
-
-ent-FoodSaladEden-name = салат Эдема
-ent-FoodSaladEden-desc = Салат, полный неиспользованного потенциала.
-
-ent-FoodRiceBoiled-name = отварной рис
-ent-FoodRiceBoiled-desc = Теплая миска риса.
-
-ent-FoodRiceEgg-name = рис, жареный в яйце
-ent-FoodRiceEgg-desc = Чашка риса с жареным яйцом.
-
-ent-FoodRicePork-name = рис и свинина
-ent-FoodRicePork-desc = Ну, похоже на свинину...
-
-ent-FoodRicePudding-name = рисовый пудинг
-ent-FoodRicePudding-desc = Все любят рисовый пудинг!
-
-ent-FoodRiceGumbo-name = черноглазый гамбо
-ent-FoodRiceGumbo-desc = Пикантное и пикантное блюдо из мяса и риса.
-
-ent-FoodOatmeal-name = овсянка
-ent-FoodOatmeal-desc = Хорошая тарелка овсянки.
-
-ent-FoodJellyDuff-name = космическая свобода, дафф
-ent-FoodJellyDuff-desc = Желатиновое желе из кулинарной книги Альфреда Хаббарда.
-
-ent-FoodJellyAmanita-name = мухомор желе
-ent-FoodJellyAmanita-desc = Это зло, не трогайте его!
-
-ent-FoodSoupMeatball-name = суп с фрикадельками
-ent-FoodSoupMeatball-desc = У тебя есть яйца, малыш, ЯИЦЫ!
-
-ent-FoodSoupSlime-name = суп из слизи
-ent-FoodSoupSlime-desc = Если воды нет, ее можно заменить слезами.
-
-ent-FoodSoupTomatoBlood-name = томатный суп
-ent-FoodSoupTomatoBlood-desc = Медью пахнет... это кость?
-
-ent-FoodSoupWingFangChu-name = крыло клык чу
-ent-FoodSoupWingFangChu-desc = Пикантное блюдо из крыльев инопланетян в соевом соусе.
-
-ent-FoodSoupClown-name = слезы клоуна
-ent-FoodSoupClown-desc = Не очень смешно.
-
-ent-FoodSoupVegetable-name = овощной суп
-ent-FoodSoupVegetable-desc = Настоящее веганское блюдо.
-
-ent-FoodSoupNettle-name = суп из крапивы
-ent-FoodSoupNettle-desc = Подумать только, ботаник забил бы тебя до смерти одним из них.
-
-ent-FoodSoupMystery-name = таинственный суп
-ent-FoodSoupMystery-desc = Загадка в том, почему вы это не едите?
-
-ent-FoodSoupChiliHot-name = миска острого чили
-ent-FoodSoupChiliHot-desc = Техасский перец чили «пять тревог»!
-
-ent-FoodSoupChiliCold-name = холодный перец чили
-ent-FoodSoupChiliCold-desc = Эта слякоть почти жидкая!
-
-ent-FoodSoupChiliClown-name = карнавал чили кон
-ent-FoodSoupChiliClown-desc = Вкусное рагу из мяса, перца чили и соленых клоунских слез.
-
-ent-FoodSoupMonkey-name = обезьяний восторг
-ent-FoodSoupMonkey-desc = Восхитительный суп с кусочками обезьяньего мяса, приготовленными на медленном огне, в бульоне с легким банановым привкусом.
-
-ent-FoodSoupTomato-name = томатный суп
-ent-FoodSoupTomato-desc = Выпивая это, чувствуешь себя вампиром! Томатный вампир...
-
-ent-FoodSoupEyeball-name = суп из глазного яблока
-ent-FoodSoupEyeball-desc = Оно смотрит на тебя...
-
-ent-FoodSoupMiso-name = суп мисо
-ent-FoodSoupMiso-desc = Соленый рыбный суп, лучше всего есть с раменом.
-
-ent-FoodSoupMushroom-name = грибной суп
-ent-FoodSoupMushroom-desc = Вкусный и сытный грибной суп.
-
-ent-FoodSoupBeet-name = свекольный суп
-ent-FoodSoupBeet-desc = Подождите, а как это еще раз написать?
-
-ent-FoodSoupBeetRed-name = суп из красной свеклы
-ent-FoodSoupBeetRed-desc = Довольно деликатес.
-
-ent-FoodSoupStew-name = тушить
-ent-FoodSoupStew-desc = Вкусное и теплое рагу. Здоровый и сильный.
-
-ent-FoodSoupPotato-name = сладкий картофельный суп
-ent-FoodSoupPotato-desc = Вкусный сладкий картофель в виде супа.
-
-ent-FoodSoupOnion-name = французский луковый суп
-ent-FoodSoupOnion-desc = Достаточно хорошо, чтобы заставить взрослого мима плакать.
-
-ent-FoodSoupBisque-name = бисквит
-ent-FoodSoupBisque-desc = Классическое блюдо от Space France.
-
-ent-FoodSoupElectron-name = электронный суп
-ent-FoodSoupElectron-desc = Гастрономическая диковинка неземного происхождения.
-
-ent-FoodSoupBungo-name = банго карри
-ent-FoodSoupBungo-desc = Пряное овощное карри, приготовленное из скромных фруктов бунго, Exotic!
-
-ent-FoodSoupEscargot-name = улитка
-ent-FoodSoupEscargot-desc = Нежная и насыщенная тарелка с улитками, приятного аппетита!
-
-ent-FoodBowlBase-name = элемент
-
+ent-FoodSoupPea = гороховый суп
+    .desc = Простой гороховый суп.
+ent-FoodSaladAesir = салат асов
+    .desc = Наверное, он слишком невероятен, чтобы смертные могли в полной мере насладиться им.
+ent-FoodSaladHerb = салат из трав
+    .desc = Вкусный салат, украшенный яблоками.
+ent-FoodSaladValid = годный салат
+    .desc = Всего лишь салат с зеленью, фрикадельками и ломтиками жареного картофеля. Ничего подозрительного.
+ent-FoodSaladColeslaw = салат коул-слоу
+    .desc = Нашинкованная капуста и красный лук под заправкой винегрет.
+ent-FoodSaladCaesar = салат «Цезарь»
+    .desc = Простой, но ароматный салат из лука, листьев салата, гренок и кусочков сыра, заправленный маслом. В комплекте идёт кусочек лаваша!
+ent-FoodSaladKimchi = салат кимчи
+    .desc = На самом деле это просто острый салат.
+ent-FoodSaladFruit = фруктовый салат
+    .desc = Обычный фруктовый салат.
+ent-FoodSaladJungle = салат из джунглей
+    .desc = Экзотические фрукты в миске.
+ent-FoodSaladCitrus = цитрусовый салат
+    .desc = Цитрусовый перебор!
+ent-FoodSaladEden = салат «Эдем»
+    .desc = Салат, полный нераскрытого потенциала.
+ent-FoodRiceBoiled = отварной рис
+    .desc = Миска тёплого риса.
+ent-FoodRiceEgg = рис с жареным яйцом
+    .desc = Порция риса с жареным яйцом.
+ent-FoodRicePork = рис со свининой
+    .desc = Ну, вроде бы свинина...
+ent-FoodRicePudding = рисовый пудинг
+    .desc = Все любят рисовый пудинг!
+ent-FoodRiceGumbo = гамбо с чёрноглазым горохом
+    .desc = Пряное и пикантное блюдо из мяса и риса.
+ent-FoodOatmeal = овсянка
+    .desc = Хорошая тарелка овсянки.
+ent-FoodJellyDuff = космический джелли-дафф
+    .desc = Желейный десерт из кулинарной книги Альфреда Хаббарда.
+ent-FoodJellyAmanita = желе из мухоморов
+    .desc = Это зло. Не трогайте!
+ent-FoodSoupMeatball = суп с фрикадельками
+    .desc = У тебя есть яйца, малыш, ЯЙЦА!
+ent-FoodSoupSlime = суп из слизи
+    .desc = Если нет воды, её можно заменить слезами.
+ent-FoodSoupTomatoBlood = томатный суп
+    .desc = Пахнет медью... Это кость?
+ent-FoodSoupWingFangChu = суп «Крыло Фан-Чу»
+    .desc = Пряное блюдо из крыльев инопланетян в соевом соусе.
+ent-FoodSoupClown = слёзы клоуна
+    .desc = Совсем не смешно.
+ent-FoodSoupVegetable = овощной суп
+    .desc = Настоящее веганское блюдо.
+ent-FoodSoupNettle = суп из крапивы
+    .desc = Подумать только, ботаник мог бы забить тебя до смерти одним из таких.
+ent-FoodSoupMystery = загадочный суп
+    .desc = Загадка в том, почему ты его ещё не ешь.
+ent-FoodSoupChiliHot = миска острого чили
+    .desc = Техасский чили «Пять тревог»!
+ent-FoodSoupChiliCold = холодный чили
+    .desc = Эта жижа почти жидкая!
+ent-FoodSoupChiliClown = карнавальный чили кон карне
+    .desc = Вкусное рагу из мяса, перца чили и солёных клоунских слёз.
+ent-FoodSoupMonkey = обезьяний восторг
+    .desc = Восхитительный суп с томлёными кусочками обезьяньего мяса в бульоне с лёгким банановым привкусом.
+ent-FoodSoupTomato = томатный суп
+    .desc = Пьёшь это — и чувствуешь себя вампиром! Томатным вампиром...
+ent-FoodSoupEyeball = суп из глазных яблок
+    .desc = Оно смотрит на тебя...
+ent-FoodSoupMiso = суп мисо
+    .desc = Солёный рыбный суп, который лучше всего есть с раменом.
+ent-FoodSoupMushroom = грибной суп
+    .desc = Вкусный и сытный грибной суп.
+ent-FoodSoupBeet = свекольный суп
+    .desc = Погодите, а как это вообще пишется?
+ent-FoodSoupBeetRed = красный свекольный суп
+    .desc = Настоящий деликатес.
+ent-FoodSoupStew = рагу
+    .desc = Вкусное и согревающее рагу. Залог здоровья и силы.
+ent-FoodSoupPotato = суп из батата
+    .desc = Вкусный батат в виде супа.
+ent-FoodSoupOnion = французский луковый суп
+    .desc = Достаточно хорош, чтобы заставить взрослого мима плакать.
+ent-FoodSoupBisque = биск
+    .desc = Классическое блюдо из космической Франции.
+ent-FoodSoupElectron = электронный суп
+    .desc = Гастрономическая диковинка неземного происхождения.
+ent-FoodSoupBungo = карри из бунго
+    .desc = Пряное овощное карри из скромного фрукта бунго. Экзотика!
+ent-FoodSoupEscargot = эскарго
+    .desc = Нежная и насыщенная порция улиток. Приятного аппетита!
+ent-FoodBowlBase = элемент

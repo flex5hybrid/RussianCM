@@ -22,7 +22,8 @@ public sealed partial class HeadstandSystem : EntitySystem
         }
     }
 
-    private void OnHeadstandRemoved(EntityUid uid, HeadstandComponent component, ComponentShutdown args)
+    // CMU14: private void OnHeadstandRemoved(EntityUid uid, HeadstandComponent component, ComponentShutdown args)
+    private void OnHeadstandRemoved(EntityUid uid, HeadstandComponent component, ref ComponentShutdown args)
     {
         if (!TryComp<SpriteComponent>(uid, out var sprite))
             return;

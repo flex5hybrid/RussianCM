@@ -10,256 +10,256 @@ ent-CMNormandyWall65 = точка крепления оружия на прав�
 ent-CMNormandyWall61 = точка крепления оружия левого крыла
   .desc = Место, где можно установить тяжелое оборудование с помощью погрузчика.
 
-ent-CMBaseNormandyWall = стена Нормандии
+ent-CMBaseNormandyWall = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall1 = стена Нормандии
+ent-CMNormandyWall1 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall2 = стена Нормандии
+ent-CMNormandyWall2 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall3 = стена Нормандии
+ent-CMNormandyWall3 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall4 = стена Нормандии
+ent-CMNormandyWall4 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall5 = стена Нормандии
+ent-CMNormandyWall5 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall6 = стена Нормандии
+ent-CMNormandyWall6 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall7 = стена Нормандии
+ent-CMNormandyWall7 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall8 = стена Нормандии
+ent-CMNormandyWall8 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall9 = стена Нормандии
+ent-CMNormandyWall9 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall10 = стена Нормандии
+ent-CMNormandyWall10 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall11 = стена Нормандии
+ent-CMNormandyWall11 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall12 = стена Нормандии
+ent-CMNormandyWall12 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall13 = стена Нормандии
+ent-CMNormandyWall13 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall14 = стена Нормандии
+ent-CMNormandyWall14 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall15 = стена Нормандии
+ent-CMNormandyWall15 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall16 = стена Нормандии
+ent-CMNormandyWall16 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall17 = стена Нормандии
+ent-CMNormandyWall17 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall18 = стена Нормандии
+ent-CMNormandyWall18 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall19 = стена Нормандии
+ent-CMNormandyWall19 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall20 = стена Нормандии
+ent-CMNormandyWall20 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall21 = стена Нормандии
+ent-CMNormandyWall21 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall22 = стена Нормандии
+ent-CMNormandyWall22 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall23 = стена Нормандии
+ent-CMNormandyWall23 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall24 = стена Нормандии
+ent-CMNormandyWall24 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall25 = стена Нормандии
+ent-CMNormandyWall25 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall26 = стена Нормандии
+ent-CMNormandyWall26 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall27 = стена Нормандии
+ent-CMNormandyWall27 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall28 = стена Нормандии
+ent-CMNormandyWall28 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall29 = стена Нормандии
+ent-CMNormandyWall29 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall30 = стена Нормандии
+ent-CMNormandyWall30 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall31 = стена Нормандии
+ent-CMNormandyWall31 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall32 = стена Нормандии
+ent-CMNormandyWall32 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall33 = стена Нормандии
+ent-CMNormandyWall33 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall34 = стена Нормандии
+ent-CMNormandyWall34 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall35 = стена Нормандии
+ent-CMNormandyWall35 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall36 = стена Нормандии
+ent-CMNormandyWall36 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall37 = стена Нормандии
+ent-CMNormandyWall37 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall38 = стена Нормандии
+ent-CMNormandyWall38 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall39 = стена Нормандии
+ent-CMNormandyWall39 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall40 = стена Нормандии
+ent-CMNormandyWall40 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall41 = стена Нормандии
+ent-CMNormandyWall41 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall42 = стена Нормандии
+ent-CMNormandyWall42 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall43 = стена Нормандии
+ent-CMNormandyWall43 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall44 = стена Нормандии
+ent-CMNormandyWall44 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall45 = стена Нормандии
+ent-CMNormandyWall45 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall46 = стена Нормандии
+ent-CMNormandyWall46 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall46a = стена Нормандии
+ent-CMNormandyWall46a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall47 = стена Нормандии
+ent-CMNormandyWall47 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall48 = стена Нормандии
+ent-CMNormandyWall48 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall49 = стена Нормандии
+ent-CMNormandyWall49 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall49a = стена Нормандии
+ent-CMNormandyWall49a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall50 = стена Нормандии
+ent-CMNormandyWall50 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall51 = стена Нормандии
+ent-CMNormandyWall51 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall52 = стена Нормандии
+ent-CMNormandyWall52 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall53 = стена Нормандии
+ent-CMNormandyWall53 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall54 = стена Нормандии
+ent-CMNormandyWall54 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall55 = стена Нормандии
+ent-CMNormandyWall55 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall56 = стена Нормандии
+ent-CMNormandyWall56 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall57 = стена Нормандии
+ent-CMNormandyWall57 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall58 = стена Нормандии
+ent-CMNormandyWall58 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall59 = стена Нормандии
+ent-CMNormandyWall59 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall60 = стена Нормандии
+ent-CMNormandyWall60 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall62 = стена Нормандии
+ent-CMNormandyWall62 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall63 = стена Нормандии
+ent-CMNormandyWall63 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall64 = стена Нормандии
+ent-CMNormandyWall64 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall66 = стена Нормандии
+ent-CMNormandyWall66 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall67 = стена Нормандии
+ent-CMNormandyWall67 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall68 = стена Нормандии
+ent-CMNormandyWall68 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall69 = стена Нормандии
+ent-CMNormandyWall69 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall70 = стена Нормандии
+ent-CMNormandyWall70 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall71 = стена Нормандии
+ent-CMNormandyWall71 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall72 = стена Нормандии
+ent-CMNormandyWall72 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall73 = стена Нормандии
+ent-CMNormandyWall73 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall74 = стена Нормандии
+ent-CMNormandyWall74 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall75 = стена Нормандии
+ent-CMNormandyWall75 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall76 = стена Нормандии
+ent-CMNormandyWall76 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall77 = стена Нормандии
+ent-CMNormandyWall77 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall78 = стена Нормандии
+ent-CMNormandyWall78 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall79 = стена Нормандии
+ent-CMNormandyWall79 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall80 = стена Нормандии
+ent-CMNormandyWall80 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall81 = стена Нормандии
+ent-CMNormandyWall81 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall82 = стена Нормандии
+ent-CMNormandyWall82 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall83 = стена Нормандии
+ent-CMNormandyWall83 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
 ent-CMNormandyWall85 = точка подключения электронной системы
@@ -268,84 +268,99 @@ ent-CMNormandyWall85 = точка подключения электронной 
 ent-CMNormandyWall85Flipped = точка подключения электронной системы
   .desc = Место, где можно установить тяжелое оборудование с помощью погрузчика.
 
-ent-CMNormandyWall86 = стена Нормандии
+ent-CMNormandyWall86 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall86a = стена Нормандии
+ent-CMNormandyWall86a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall86b = стена Нормандии
+ent-CMNormandyWall86b = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall87 = стена Нормандии
+ent-CMNormandyWall87 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall88 = стена Нормандии
+ent-CMNormandyWall88 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall89 = стена Нормандии
+ent-CMNormandyWall89 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall89a = стена Нормандии
+ent-CMNormandyWall89a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall89b = стена Нормандии
+ent-CMNormandyWall89b = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall90 = стена Нормандии
+ent-CMNormandyWall90 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall91 = стена Нормандии
+ent-CMNormandyWall91 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall92 = стена Нормандии
+ent-CMNormandyWall92 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall93 = стена Нормандии
+ent-CMNormandyWall93 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall94 = стена Нормандии
+ent-CMNormandyWall94 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall95 = стена Нормандии
+ent-CMNormandyWall95 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall95a = стена Нормандии
+ent-CMNormandyWall95a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall96 = стена Нормандии
+ent-CMNormandyWall96 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall97 = стена Нормандии
+ent-CMNormandyWall97 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall97a = стена Нормандии
+ent-CMNormandyWall97a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall98 = стена Нормандии
+ent-CMNormandyWall98 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall99 = стена Нормандии
+ent-CMNormandyWall99 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall99a = стена Нормандии
+ent-CMNormandyWall99a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall100 = стена Нормандии
+ent-CMNormandyWall100 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall101 = стена Нормандии
+ent-CMNormandyWall101 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall101a = стена Нормандии
+ent-CMNormandyWall101a = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall102 = стена Нормандии
+ent-CMNormandyWall102 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall103 = стена Нормандии
+ent-CMNormandyWall103 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
-ent-CMNormandyWall104 = стена Нормандии
+ent-CMNormandyWall104 = стена
   .desc = Огромный кусок металла, используемый для разделения комнат.
 
+ent-CMNormandyWall105 = двигатель корабля
+  .desc = Мощный двигатель корабля, обеспечивающий тягу и стабильную работу силовой установки.
+  .suffix = 105, верхняя часть
+
+ent-CMNormandyWall106 = двигатель корабля
+  .desc = Мощный двигатель корабля, обеспечивающий тягу и стабильную работу силовой установки.
+  .suffix = 106, нижняя часть
+
+ent-CMNormandyWall107 = двигатель корабля
+  .desc = Мощный двигатель корабля, обеспечивающий тягу и стабильную работу силовой установки.
+  .suffix = 107, средняя левая часть
+
+ent-CMNormandyWall108 = двигатель корабля
+  .desc = Мощный двигатель корабля, обеспечивающий тягу и стабильную работу силовой установки.
+  .suffix = 108, средняя правая часть

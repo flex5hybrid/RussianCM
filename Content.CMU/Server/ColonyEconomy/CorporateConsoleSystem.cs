@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis; // RuMC edit
 using Content.Server.CMU14.Chat;
 using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Server.CMU14.Round;
-using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Server.Stack;
 using Content.Shared._RuMC14.Reinforcements; // RuMC edit
@@ -23,7 +22,7 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
     private static readonly EntProtoId CashPrototype = "RMCSpaceCash";
 
     [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private CMUApolloAnnouncementSystem _apollo = default!;
     [Dependency] private ThirdPartySystem _thirdParty = default!;
     [Dependency] private AuRoundSystem _auRound = default!;
     [Dependency] private IPrototypeManager _proto = default!;
@@ -32,6 +31,7 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
     [Dependency] private ColonyBudgetSystem _colonyBudget = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private Content.Server.CMU14.CorporateWork.CMUMarketsSystem _markets = default!;
     [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
     [Dependency] private SharedRuMCReinforcementSystem _reinforcements = default!; // RuMC edit
 
@@ -81,6 +81,15 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
     }
 
     /// <summary>
+    ///     Current corporate budget, read from the first CorporateConsoleComponent found.
+    /// </summary>
+    public float GetCorporateBudget()
+    {
+        var q = EntityQueryEnumerator<CorporateConsoleComponent>();
+        return q.MoveNext(out _, out var comp) ? comp.CorporateBudget : 0f;
+    }
+
+    /// <summary>
     ///     Adds <paramref name="amount"/> to the corporate budget on every
     ///     CorporateConsoleComponent so all terminals stay in sync.
     /// </summary>
@@ -118,12 +127,9 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
         if (Math.Abs(oldTariff - clamped) > 0.01f)
         {
             var sound = new Robust.Shared.Audio.SoundPathSpecifier("/Audio/Announcements/announce.ogg");
-            _chat.DispatchFilteredAnnouncement(
-                ColonyAnnouncements.Recipients(EntityManager),
+            _apollo.AnnounceColony(
                 Loc.GetString("corporate-console-tariff-announcement", ("percent", $"{clamped:F0}")),
-                sender: Loc.GetString("corporate-console-announcement-sender"),
-                playSound: true,
-                announcementSound: sound);
+                Loc.GetString("corporate-console-announcement-sender"), sound);
         }
 
         UpdateAllUi();
@@ -136,19 +142,21 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
             return;
 
         var thirdPartyId = msg.ThirdPartyId;
-        _reinforcements.Request(msg.Actor,
+        var actor = msg.Actor; // CMU14: the caller is named in the admin log and told to the party
+        _reinforcements.Request(actor,
             Loc.GetString("rumc-reinforcement-side-corporate"),
-            call => CallThirdParty(uid, thirdPartyId, call));
+            call => CallThirdParty(uid, actor, thirdPartyId, call));
     }
 
-    private void CallThirdParty(EntityUid uid, string thirdPartyId, RuMCReinforcementCall call)
+    private void CallThirdParty(EntityUid uid, EntityUid actor, string thirdPartyId, RuMCReinforcementCall call)
     {
         if (!TryComp(uid, out CorporateConsoleComponent? comp) ||
             !TryGetThirdPartyCall(comp, thirdPartyId, out var cost, out var partyProto, out var spawnProto))
             return;
         // RuMC edit end
 
-        _thirdParty.SpawnThirdParty(partyProto, spawnProto, false, call: call); // RuMC edit
+        _thirdParty.SpawnThirdParty(partyProto, spawnProto, false, call: call, // RuMC edit: call
+            caller: new ThirdPartyCaller(Name(actor), Loc.GetString("cmu-third-party-caller-corporate"), Actor: actor, Console: uid));
 
         // Deduct from ALL corporate consoles (they share one budget)
         var nextCallIn = _timing.CurTime + comp.CallInCooldown;
@@ -214,6 +222,9 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
         while (q.MoveNext(out _, out var c))
             c.CorporateBudget += stackCount;
 
+        // Cash paid in isn't earnings; counting it would let staff pump the company's stock.
+        _markets.IgnoreCorporateIncome(stackCount);
+
         QueueDel(args.Entity);
         UpdateAllUi();
     }
@@ -238,6 +249,9 @@ public sealed partial class CorporateConsoleSystem : EntitySystem
         var q = EntityQueryEnumerator<CorporateConsoleComponent>();
         while (q.MoveNext(out _, out var c))
             c.CorporateBudget += stackCount;
+
+        // Cash paid in isn't earnings; counting it would let staff pump the company's stock.
+        _markets.IgnoreCorporateIncome(stackCount);
 
         QueueDel(args.Used);
         UpdateAllUi();

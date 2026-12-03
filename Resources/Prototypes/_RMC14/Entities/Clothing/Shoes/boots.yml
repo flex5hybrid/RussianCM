@@ -78,8 +78,10 @@
   - type: CMItemSlots
   - type: UsableWhileDevoured
   - type: CMArmor
-    melee: 25
-    bullet: 25
+    # CMU14    melee: 25
+    # CMU14    bullet: 25
+    melee: 10
+    bullet: 0
     explosionArmor: 20
 
 - type: entity
@@ -248,6 +250,8 @@
   name: polished shoes
   description: The height of fashion, but these look to be woven with protective fiber.
   components:
+  - type: CMArmor # CMU14: protective fiber
+    bullet: 5
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/jackboots.rsi
   - type: Clothing
@@ -264,6 +268,10 @@
   id: RMCBootsPMCCommando
   name: PMC commando boots
   description: A pair of heavily armored, acid-resistant boots.
+  components: # CMU14: armored commando boots
+  - type: CMArmor
+    melee: 25
+    bullet: 25
 
 - type: entity
   parent: [RMCItemSlotM5Bayonet, RMCBootsPMCCommando]
@@ -288,6 +296,10 @@
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/cbrn.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/cbrn.rsi
+  - type: CMArmor # CMU14: cmss13 armor_bio GIGAHIGHPLUS, the boots had no bio at all
+    melee: 15 # CMU14: puncture-resistant MOPP boots
+    bullet: 0
+    bio: 75
 
 # - type: entity
 #   parent: ClothingShoesBase

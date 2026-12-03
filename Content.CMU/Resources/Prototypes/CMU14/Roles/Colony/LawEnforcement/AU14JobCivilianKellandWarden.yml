@@ -40,7 +40,6 @@
   - !type:TraitsRequirement
     inverted: true
     traits:
-    - NoEnglish
     - CMUBadLeg
   icon: "AU14JobIconColonyKellandWarden"
   hasIcon: false
@@ -49,7 +48,6 @@
   supervisors: au14-job-supervisors-civiliankellandwarden
   accessGroups:
   - Colonist
-  - auwy
   - AUPrisonStaff
   roleWeight: 0.25
 
@@ -83,6 +81,7 @@
   groups:
   - CivSatchelAU14
   - CivFootwearAU14
+  - CMUStockings
   - CivJumpsuitAU14
   - PaperworkRMC
   - RecreationalRMC

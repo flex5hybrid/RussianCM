@@ -1,0 +1,12 @@
+ent-CMUCrateHESCO = ящик HESCO
+    .desc = Ящик для конструкций.
+ent-CMUCrateKramerAutocannon = ящик с патронами для автопушки Kramer
+    .desc = Ящик для боеприпасов.
+ent-CMUCrateKramer30mmHE = ящик 30мм фугасно-осколочных патрон для Kramer
+    .desc = Ящик для боеприпасов.
+ent-CMUCrateKramer30mmHEAP = ящик 30мм бронебойно-фугасных патрон для Kramer
+    .desc = Ящик для боеприпасов.
+ent-CMUCrateZHNK72 = ящик с ЗЖНК-72
+    .desc = Ящик для вооружения.
+ent-CMUCrateZHNK72Speedloaders = ящик револьверных барабанов ЗЖНК-72
+    .desc = Ящик для боеприпасов.

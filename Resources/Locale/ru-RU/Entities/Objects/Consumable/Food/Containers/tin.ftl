@@ -1,33 +1,22 @@
-ent-FoodTinBase-name = олово
-ent-FoodTinBase-desc = Банка с чем-то, плотно запечатанная.
-
-ent-FoodTinBaseTrash-name = пустая банка
-ent-FoodTinBaseTrash-desc = Пустая банка. Из этого можно получить немного металла.
-
-ent-FoodTinPeaches-name = консервированные персики
-ent-FoodTinPeaches-desc = Просто красивая банка спелых персиков, плавающих в собственном соку.
-
-ent-FoodTinPeachesTrash-name = консервированные персики
-ent-FoodTinPeachesTrash-desc = Пустая банка. Из этого можно получить немного металла.
-
-ent-FoodTinPeachesMaint-name = уход за персиками
-ent-FoodTinPeachesMaint-desc = Просто красивая банка спелых персиков, плавающих в собственном соку.
-
-ent-FoodTinPeachesMaintTrash-name = уход за персиками
-ent-FoodTinPeachesMaintTrash-desc = Пустая банка. Из этого можно получить немного металла.
-
-ent-FoodTinBeans-name = банка фасоли
-ent-FoodTinBeans-desc = Музыкальный фрукт в чуть менее музыкальном контейнере.
-
-ent-FoodTinBeansTrash-name = банка фасоли
-ent-FoodTinBeansTrash-desc = Пустая банка. Из этого можно получить немного металла.
-
-ent-FoodTinMRE-name = консервы мясные
-ent-FoodTinMRE-desc = Стандартная банка для мяса с удобным язычком.
-
-ent-FoodTinMRETrash-name = консервы мясные
-ent-FoodTinMRETrash-desc = Пустая банка. Из этого можно получить немного металла.
-
-ent-FoodTinPeachesMaintOpen-name = уход за персиками
-ent-FoodTinPeachesMaintOpen-desc = Просто красивая банка спелых персиков, плавающих в собственном соку.
-
+ent-FoodTinBase = консервная банка
+    .desc = Банка с чем-то внутри, плотно запечатанная.
+ent-FoodTinBaseTrash = пустая банка
+    .desc = Пустая банка. Из неё можно получить немного металла.
+ent-FoodTinPeaches = консервированные персики
+    .desc = Просто красивая банка спелых персиков, плавающих в собственном соку.
+ent-FoodTinPeachesTrash = пустая банка из-под персиков
+    .desc = Пустая банка. Из неё можно получить немного металла.
+ent-FoodTinPeachesMaint = консервированные персики для техобслуживания
+    .desc = Просто красивая банка спелых персиков, плавающих в собственном соку.
+ent-FoodTinPeachesMaintTrash = пустая банка из-под персиков для техобслуживания
+    .desc = Пустая банка. Из неё можно получить немного металла.
+ent-FoodTinBeans = консервированная фасоль
+    .desc = Музыкальный фрукт в чуть менее музыкальной упаковке.
+ent-FoodTinBeansTrash = пустая банка из-под фасоли
+    .desc = Пустая банка. Из неё можно получить немного металла.
+ent-FoodTinMRE = мясные консервы
+    .desc = Стандартная банка с мясом и удобным язычком для открывания.
+ent-FoodTinMRETrash = пустая банка из-под мясных консервов
+    .desc = Пустая банка. Из неё можно получить немного металла.
+ent-FoodTinPeachesMaintOpen = открытая банка персиков для техобслуживания
+    .desc = Просто красивая банка спелых персиков, плавающих в собственном соку.

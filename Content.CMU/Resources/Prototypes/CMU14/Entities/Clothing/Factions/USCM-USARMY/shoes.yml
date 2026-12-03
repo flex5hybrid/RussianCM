@@ -31,7 +31,3 @@
   components:
   - type: Item
     size: Small
-  - type: CMArmor
-    melee: 25
-    bullet: 25
-    explosionArmor: 20

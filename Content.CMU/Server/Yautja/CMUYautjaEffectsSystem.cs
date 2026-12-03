@@ -19,19 +19,26 @@ public sealed partial class CMUYautjaEffectsSystem : EntitySystem
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private BloodstreamSystem _blood = default!;
+    [Dependency] private YautjaCasterSystem _caster = default!;
+
+    // only a fallback for a client that stops sending: stowing or swapping the caster already clears the sight in
+    // Update. 0.4s used to be shorter than other clients' lag + interp buffer, so watchers saw the sight blink
+    private static readonly TimeSpan AimLifetime = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan AimMinInterval = TimeSpan.FromSeconds(.09);
 
     public override void Initialize()
     {
         SubscribeNetworkEvent<CMUYautjaCasterAimEvent>(OnAim);
         SubscribeLocalEvent<YautjaStoredGearComponent, GunShotEvent>(OnShot);
         SubscribeLocalEvent<YautjaCasterProjectileRefundComponent, ProjectileHitEvent>(OnPlasmaHit);
+        SubscribeLocalEvent<EntityTerminatingEvent>(OnReferentTerminating);
     }
 
     private void OnAim(CMUYautjaCasterAimEvent ev, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } user ||
             !TryGetEntity(ev.Caster, out var caster) ||
-            _hands.GetActiveItem(user) != caster || !HasComp<YautjaCasterComponent>(caster) ||
+            _hands.GetActiveItem(user) != caster || !_caster.CanAimSight(user, caster.Value) ||
             !float.IsFinite(ev.Position.X) || !float.IsFinite(ev.Position.Y))
             return;
 
@@ -43,12 +50,12 @@ public sealed partial class CMUYautjaEffectsSystem : EntitySystem
         if (aim.ExpiresAt <= _timing.CurTime)
             aim.StartedAt = _timing.CurTime;
         // A client may update a sight ten times a second, but cannot direct another player's caster.
-        if (aim.ExpiresAt - _timing.CurTime > TimeSpan.FromSeconds(.31))
+        if (aim.ExpiresAt - _timing.CurTime > AimLifetime - AimMinInterval)
             return;
         var delta = ev.Position.Position - origin.Position;
         aim.Position = origin.Position + delta / MathF.Max(1, delta.Length() / 20);
         aim.Caster = caster.Value;
-        aim.ExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(.4);
+        aim.ExpiresAt = _timing.CurTime + AimLifetime;
         Dirty(user, aim);
     }
 
@@ -79,6 +86,53 @@ public sealed partial class CMUYautjaEffectsSystem : EntitySystem
         if (TryComp<CMUYautjaPlasmaVisualComponent>(projectile, out var visual))
             effect.Comp.PlasmaMode = visual.Mode;
         Dirty(effect);
+    }
+
+    // Referents can die while their presentation outlives them. Sending the auto network state then
+    // resolves a deleted entity and logs an error, which fails CI lanes under fresh-evidence rules.
+    private void OnReferentTerminating(ref EntityTerminatingEvent args)
+    {
+        var uid = args.Entity.Owner;
+
+        // Paused owners still hold references that must be valid when they resume.
+        var effects = AllEntityQuery<CMUYautjaEffectComponent>();
+        while (effects.MoveNext(out var owner, out var effect))
+        {
+            if (effect.Target != uid && effect.Item != uid)
+                continue;
+            if (effect.Target == uid)
+                effect.Target = null;
+            if (effect.Item == uid)
+                effect.Item = null;
+            Dirty(owner, effect);
+        }
+
+        var motions = AllEntityQuery<CMUYautjaMotionComponent>();
+        while (motions.MoveNext(out var owner, out var motion))
+        {
+            if (motion.Controller != uid)
+                continue;
+            motion.Controller = null;
+            Dirty(owner, motion);
+        }
+
+        var butchers = AllEntityQuery<CMUYautjaButcherVisualComponent>();
+        while (butchers.MoveNext(out var owner, out var butcher))
+        {
+            if (butcher.Hunter != uid)
+                continue;
+            butcher.Hunter = null;
+            Dirty(owner, butcher);
+        }
+
+        var aims = AllEntityQuery<CMUYautjaCasterAimComponent>();
+        while (aims.MoveNext(out var owner, out var aim))
+        {
+            if (aim.Caster != uid)
+                continue;
+            aim.Caster = EntityUid.Invalid;
+            Dirty(owner, aim);
+        }
     }
 
     public Entity<CMUYautjaEffectComponent> Emit(CMUYautjaEffect kind, EntityCoordinates at, float seconds,
@@ -191,7 +245,8 @@ public sealed partial class CMUYautjaEffectsSystem : EntitySystem
         var aims = EntityQueryEnumerator<CMUYautjaCasterAimComponent>();
         while (aims.MoveNext(out var uid, out var aim))
         {
-            if (_timing.CurTime >= aim.ExpiresAt || _hands.GetActiveItem(uid) != aim.Caster)
+            if (_timing.CurTime >= aim.ExpiresAt || _hands.GetActiveItem(uid) != aim.Caster ||
+                !_caster.CanAimSight(uid, aim.Caster))
                 RemCompDeferred<CMUYautjaCasterAimComponent>(uid);
         }
     }

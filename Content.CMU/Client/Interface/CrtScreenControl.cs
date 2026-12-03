@@ -49,6 +49,9 @@ public sealed partial class CrtScreenControl : Control
 
     public Color Phosphor { get; set; } = Color.FromHex("#46FF8E");
 
+    /// <summary>Draws the effect even when the CRT theme is switched off; the effect-intensity setting still applies.</summary>
+    public bool Force { get; set; }
+
     /// <summary>
     ///     Per-instance overrides; null falls through to the cvar. A menu wants a much quieter
     ///     effect than a prop terminal does - no bulge, no tearing, just the surface texture - while
@@ -129,7 +132,7 @@ public sealed partial class CrtScreenControl : Control
         && Source.Visible
         && Visible
         && PixelSize.X > 0 && PixelSize.Y > 0
-        && StyleNano.CrtUiEnabled
+        && (Force || StyleNano.CrtUiEnabled)
         && _cfg.GetCVar(CCVars.CMUCrtEffectIntensity) > 0f
         && _cfg.GetCVar(CCVars.CMUCrtMenuEffect);
 

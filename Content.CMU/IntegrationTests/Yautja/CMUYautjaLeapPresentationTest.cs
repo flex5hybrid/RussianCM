@@ -19,7 +19,6 @@ namespace Content.IntegrationTests.CMU14.Yautja;
 [TestFixture]
 public sealed class CMUYautjaLeapPresentationTest
 {
-    [TestCase(4f)]
     [TestCase(7f)]
     public async Task LeapReplicatesAnAirborneArcThenStrikesAndRestoresTheSprite(float distance)
     {
@@ -86,32 +85,24 @@ public sealed class CMUYautjaLeapPresentationTest
     }
 
     [Test]
-    public async Task InterruptedFlightCanLeapAgainAndBeDeletedInFlight()
+    public async Task PausedEffectDropsDeletedTargetBeforeResuming()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
-        var entities = pair.Server.EntMan;
-        EntityUid hunter = default;
-        EntityUid target = default;
-        await pair.Server.WaitAssertion(() =>
+        var server = pair.Server;
+        await server.WaitAssertion(() =>
         {
-            hunter = entities.SpawnEntity("CMMobHuman", map.GridCoords);
-            target = entities.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(4, 0)));
-            entities.EnsureComponent<YautjaComponent>(hunter);
-            entities.EnsureComponent<YautjaBadBloodComponent>(hunter);
-            entities.System<YautjaHonorboundAbilitiesSystem>().GrantActions((hunter, entities.GetComponent<YautjaComponent>(hunter)));
-            Leap(entities, hunter, target);
-            entities.System<ThrownItemSystem>().StopThrow(hunter, entities.GetComponent<ThrownItemComponent>(hunter));
+            var entities = server.EntMan;
+            var target = entities.SpawnEntity(null, map.GridCoords);
+            var effect = entities.System<CMUYautjaEffectsSystem>().Emit(CMUYautjaEffect.Roar, map.GridCoords, 5, target);
+            var metadata = entities.System<MetaDataSystem>();
+            metadata.SetEntityPaused(effect.Owner, true);
+
+            entities.DeleteEntity(target);
+            metadata.SetEntityPaused(effect.Owner, false);
+
+            Assert.That(effect.Comp.Target, Is.Null);
         });
-        await pair.RunTicksSync(1);
-        await pair.Server.WaitAssertion(() =>
-        {
-            Assert.That(entities.HasComponent<YautjaHuntingLeapingComponent>(hunter), Is.False);
-            Leap(entities, hunter, target);
-            Assert.That(entities.HasComponent<ThrownItemComponent>(hunter), Is.True);
-            entities.DeleteEntity(hunter);
-        });
-        await pair.RunTicksSync(2);
         await pair.CleanReturnAsync();
     }
 

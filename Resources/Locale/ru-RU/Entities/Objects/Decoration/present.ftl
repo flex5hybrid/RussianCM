@@ -1,24 +1,16 @@
-ent-PresentBase-name = настоящий
-ent-PresentBase-desc = Маленькая коробочка с невероятными сюрпризами внутри.
-
-ent-PresentTrash-name = оберточная бумага
-ent-PresentTrash-desc = Аккуратно сложили, заклеили скотчем и завязали бантиком. Затем торжественно разорвали на части и бросили на пол.
-
-ent-Present-name = настоящий
-ent-Present-desc = Маленькая коробочка с невероятными сюрпризами внутри.
-
-ent-PresentRandomUnsafe-name = настоящий
-ent-PresentRandomUnsafe-desc = Маленькая коробочка с невероятными сюрпризами внутри.
-
-ent-PresentRandomInsane-name = настоящий
-ent-PresentRandomInsane-desc = Маленькая коробочка с невероятными сюрпризами внутри.
-
-ent-PresentRandom-name = настоящий
-ent-PresentRandom-desc = Маленькая коробочка с невероятными сюрпризами внутри.
-
-ent-PresentRandomCoal-name = настоящий
-ent-PresentRandomCoal-desc = Маленькая коробочка с невероятными сюрпризами внутри.
-
-ent-PresentRandomCash-name = настоящий
-ent-PresentRandomCash-desc = Маленькая коробочка с невероятными сюрпризами внутри.
-
+ent-PresentBase = подарок
+    .desc = Маленькая коробочка с невероятными сюрпризами внутри.
+ent-PresentTrash = обёрточная бумага
+    .desc = Её аккуратно сложили, заклеили скотчем и украсили бантиком. А потом торжественно разорвали на части и бросили на пол.
+ent-Present = подарок
+    .desc = Маленькая коробочка с невероятными сюрпризами внутри.
+ent-PresentRandomUnsafe = подозрительный подарок
+    .desc = Маленькая коробочка с невероятными сюрпризами внутри.
+ent-PresentRandomInsane = безумный подарок
+    .desc = Маленькая коробочка с невероятными сюрпризами внутри.
+ent-PresentRandom = случайный подарок
+    .desc = Маленькая коробочка с невероятными сюрпризами внутри.
+ent-PresentRandomCoal = подарок с углём
+    .desc = Маленькая коробочка с невероятными сюрпризами внутри.
+ent-PresentRandomCash = подарок с деньгами
+    .desc = Маленькая коробочка с невероятными сюрпризами внутри.

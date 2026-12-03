@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Content.Shared._RMC14.DonorCapes;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.NamedItems;
 using Content.Shared._RMC14.Xenonids.Name;
@@ -56,6 +57,9 @@ namespace Content.Shared.Preferences
 
         public const int MinWeight = 90;
         public const int MaxWeight = 300;
+        public const int MinSyntheticGeneration = 1; // CMU14
+        public const int MaxSyntheticGeneration = 3; // CMU14 and RuMC edit
+        public const int SyntheticModelSuffixMaxLength = 12; // CMU14
 
         /// <summary>
         /// Job preferences for initial spawn.
@@ -238,6 +242,9 @@ namespace Content.Shared.Preferences
         public SharedRMCNamedItems NamedItems { get; private set; } = new();
 
         [DataField]
+        public ProtoId<RMCDonorCapePrototype>? SelectedDonorCape { get; private set; }
+
+        [DataField]
         public bool PlaytimePerks { get; private set; } = true;
 
         [DataField]
@@ -272,6 +279,12 @@ namespace Content.Shared.Preferences
         /// </summary>
         [DataField]
         public bool Synthetic { get; private set; } = false;
+
+        [DataField]
+        public int SyntheticGeneration { get; private set; } = MinSyntheticGeneration; // CMU14
+
+        [DataField]
+        public string SyntheticModelSuffix { get; private set; } = string.Empty; // CMU14
 
         [DataField]
         public string ShortExamine { get; private set; } = string.Empty;
@@ -342,7 +355,10 @@ namespace Content.Shared.Preferences
             int weight = 160,
             BuildType build = BuildType.Average,
             bool hideMetaInformation = false,
-            YautjaCharacterProfile? yautjaProfile = null)
+            YautjaCharacterProfile? yautjaProfile = null,
+            int syntheticGeneration = MinSyntheticGeneration, // CMU14
+            string syntheticModelSuffix = "", // CMU14
+            ProtoId<RMCDonorCapePrototype>? selectedDonorCape = null) // RuMC14
         {
             Name = name;
             FlavorText = flavortext;
@@ -369,6 +385,8 @@ namespace Content.Shared.Preferences
             Origin = origin;
             Platoon = platoon;
             Synthetic = synthetic;
+            SyntheticGeneration = Math.Clamp(syntheticGeneration, MinSyntheticGeneration, MaxSyntheticGeneration); // CMU14
+            SyntheticModelSuffix = ClampSyntheticModelSuffix(syntheticModelSuffix); // CMU14
             _threatPreferences = threatPreferences ?? new();
             _gamemodeJobPriorities = NormalizeGamemodeJobPriorities(gamemodeJobPriorities);
             _gamemodeAntagPreferences = NormalizeGamemodeSetPreferences(gamemodeAntagPreferences);
@@ -384,6 +402,7 @@ namespace Content.Shared.Preferences
             Weight = weight;
             Build = build;
             HideMetaInformation = hideMetaInformation;
+            SelectedDonorCape = selectedDonorCape;
         }
 
         private static string NormalizePreferenceGamemode(string? gamemode) // CMU14 Method
@@ -527,7 +546,10 @@ namespace Content.Shared.Preferences
                 other.Weight,
                 other.Build,
                 other.HideMetaInformation,
-                other.YautjaProfile)
+                other.YautjaProfile,
+                other.SyntheticGeneration, // CMU14
+                other.SyntheticModelSuffix, // CMU14
+                other.SelectedDonorCape) // RuMC14
         {
             TTSVoice = other.TTSVoice;
             // CMU14: Force on Force roles, hijacking, announcements and identification.
@@ -905,6 +927,32 @@ namespace Content.Shared.Preferences
             {
                 Synthetic = synthetic
             };
+        }
+
+        // CMU14 method
+        public HumanoidCharacterProfile WithSyntheticGeneration(int generation)
+        {
+            return new(this)
+            {
+                SyntheticGeneration = Math.Clamp(generation, MinSyntheticGeneration, MaxSyntheticGeneration)
+            };
+        }
+
+        // CMU14 method
+        public HumanoidCharacterProfile WithSyntheticModelSuffix(string suffix)
+        {
+            return new(this)
+            {
+                SyntheticModelSuffix = ClampSyntheticModelSuffix(suffix)
+            };
+        }
+
+        // CMU14 method
+        private static string ClampSyntheticModelSuffix(string suffix)
+        {
+            return suffix.Length > SyntheticModelSuffixMaxLength
+                ? suffix[..SyntheticModelSuffixMaxLength]
+                : suffix;
         }
 
         public HumanoidCharacterProfile WithShortExamine(string shortExamine)
@@ -1309,6 +1357,7 @@ namespace Content.Shared.Preferences
             if (!Loadouts.SequenceEqual(other.Loadouts)) return false;
             if (FlavorText != other.FlavorText) return false;
             if (NamedItems != other.NamedItems) return false;
+            if (SelectedDonorCape != other.SelectedDonorCape) return false;
             if (ArmorPreference != other.ArmorPreference) return false;
             if (PlaytimePerks != other.PlaytimePerks) return false;
             if (XenoPrefix != other.XenoPrefix) return false;
@@ -1339,6 +1388,8 @@ namespace Content.Shared.Preferences
                 YautjaProfile.FlavorText != other.YautjaProfile.FlavorText)
                 return false;
             if (Synthetic != other.Synthetic) return false;
+            if (SyntheticGeneration != other.SyntheticGeneration) return false; // CMU14
+            if (SyntheticModelSuffix != other.SyntheticModelSuffix) return false; // CMU14
             if (ShortExamine != other.ShortExamine) return false;
             if (FullDescription != other.FullDescription) return false;
             if (MedicalRecord != other.MedicalRecord) return false;
@@ -1399,6 +1450,14 @@ namespace Content.Shared.Preferences
             var configManager = collection.Resolve<IConfigurationManager>();
             var prototypeManager = collection.Resolve<IPrototypeManager>();
             var compFactory = collection.Resolve<IComponentFactory>();
+
+            // RuMC14: drop capes that no longer exist. Subscription tier is checked when the cape is granted,
+            // so a temporarily lost subscription keeps the player's choice.
+            if (SelectedDonorCape is { } donorCape &&
+                !prototypeManager.HasIndex<RMCDonorCapePrototype>(donorCape))
+            {
+                SelectedDonorCape = null;
+            }
 
             if (!prototypeManager.TryIndex(Species, out var speciesPrototype) || speciesPrototype.RoundStart == false)
             {
@@ -1628,10 +1687,14 @@ namespace Content.Shared.Preferences
             }
 
             // Validate allegiance
-            if (Allegiance != null && !prototypeManager.HasIndex<AllegiancePrototype>(Allegiance.Value))
+            // cmu edit start: drop allegiances that can no longer be picked at round start
+            if (Allegiance != null &&
+                (!prototypeManager.TryIndex<AllegiancePrototype>(Allegiance.Value, out var allegiance) ||
+                 !allegiance.RoundStart))
             {
                 Allegiance = null;
             }
+            // cmu edit end
 
             // Validate origin
             if (Origin != null && !prototypeManager.HasIndex<OriginPrototype>(Origin.Value))
@@ -1653,6 +1716,8 @@ namespace Content.Shared.Preferences
             if (!Enum.IsDefined(FoFSide)) FoFSide = ForceOnForceSide.Either;
             if (!Enum.IsDefined(FoFFallback)) FoFFallback = ForceOnForceFallback.StayInLobby;
             if (!Enum.IsDefined(BloodType)) BloodType = CMUBloodTypes.DefaultTypes[0]; // CMU14
+            SyntheticGeneration = Math.Clamp(SyntheticGeneration, MinSyntheticGeneration, MaxSyntheticGeneration); // CMU14
+            SyntheticModelSuffix = ClampSyntheticModelSuffix(SyntheticModelSuffix); // CMU14
             // cmu edit start
             if (!prototypeManager.HasIndex(Religion)) Religion = Content.Shared.CMU14.Religion.CMUReligionPrototype.Atheist;
             ArmorFlavorText = Content.Shared.CMU14.GearFlavor.CMUGearFlavorText.Clamp(ArmorFlavorText);
@@ -1669,6 +1734,8 @@ namespace Content.Shared.Preferences
             _threatPreferences.Clear();
             _threatPreferences.UnionWith(threats);
             _gamemodeThreatPreferences = gamemodeThreatPreferences;
+
+            MigrateGlobalLoadout(prototypeManager); // CMU14: migrate pins before job validation removes them.
 
             // Checks prototypes exist for all loadouts and dump / set to default if not.
             var toRemove = new ValueList<string>();
@@ -1865,6 +1932,7 @@ namespace Content.Shared.Preferences
             hashCode.Add(HelmetFlavorText);
             // cmu edit end
             hashCode.Add(NamedItems);
+            hashCode.Add(SelectedDonorCape);
             hashCode.Add(PlaytimePerks);
             hashCode.Add(XenoPrefix);
             hashCode.Add(XenoPostfix);
@@ -1872,6 +1940,8 @@ namespace Content.Shared.Preferences
             hashCode.Add(Origin);
             hashCode.Add(Platoon);
             hashCode.Add(Synthetic);
+            hashCode.Add(SyntheticGeneration); // CMU14
+            hashCode.Add(SyntheticModelSuffix); // CMU14
             hashCode.Add(ShortExamine);
             hashCode.Add(FullDescription);
             hashCode.Add(MedicalRecord);
@@ -1916,6 +1986,7 @@ namespace Content.Shared.Preferences
         public RoleLoadout GetLoadoutOrDefault(string id, ICommonSession? session, ProtoId<SpeciesPrototype>? species,
             IEntityManager entManager, IPrototypeManager protoManager)
         {
+            MigrateGlobalLoadout(protoManager); // CMU14: also preserve legacy selections before the profile is saved.
             if (_loadouts.TryGetValue(id, out var loadout))
             {
                 TryMigrateLoadout(loadout, id, protoManager, session, this);
@@ -1955,6 +2026,13 @@ namespace Content.Shared.Preferences
         {
             var profile = Clone();
             profile.NamedItems = named;
+            return profile;
+        }
+
+        public HumanoidCharacterProfile WithSelectedDonorCape(ProtoId<RMCDonorCapePrototype>? cape)
+        {
+            var profile = Clone();
+            profile.SelectedDonorCape = cape;
             return profile;
         }
 

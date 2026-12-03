@@ -59,6 +59,8 @@
     - name: Headgear
       excludeSquadSpecializations: [ UPPSpecVDV, UPPSpecRecon ]
       entries:
+      - id: AU14UPPConscriptHelmetmask
+        amount: 40
       - id: ArmorHelmetSPP
         amount: 2
       - id: AU14UPPNavalInfantryHelmet
@@ -1270,6 +1272,8 @@
       entries:
       - id: AU14CaseSentry
       - id: AU14CaseSentryFlamer
+      - id: CMUConstructionRobotKit
+      - id: CMUPlantedFlagUPP
       - id: RMCM271A2BruteLauncherRigFilled
     - name: Sentry Gun Upgrade Kit
       entries:
@@ -1405,7 +1409,7 @@
       takeAll: CMStandard
       entries:
       - id: CMGlassesSecurity
-      - id: CMBeltSecurityMPFilled
+      - id: AU14BeltSecurityFilled
       - id: RMCBoxZiptie
       - id: AU14GuidebookLawMarine
       - id: AU14GuidebookSOP
@@ -1448,6 +1452,8 @@
       - id: RuMCUPPPouchIFAKFill
       - id: RuMCUPPPouchMagazinePistol
       - id: RuMCUPPPouchPistolAlt
+      - id: RuMCUPPPouchShotgunLarge
+      - id: AU14PouchPoliceEquipmentMP
     - name: Record Keeping
       takeAll: CMRecordKeeping
       entries:
@@ -1455,10 +1461,15 @@
       - id: RMCUniversalRecorder
       - id: CMHandLabeler
       - id: RMCDigitalClock
+      - id: CMUPhotoCamera
     - name: Inmate Restraining Gear
       entries:
       - id: AU14ClothingOuterStraitjacket
         amount: 5 # TODO: bandaid - remove after mappers have placed this
+    - name: Armbands
+      entries: 
+      - id: RMCMPArmband
+        amount: 5
 
 - type: entity
   parent: ColMarTechCargo
@@ -1524,6 +1535,8 @@
         amount: 40
       - id: AU14MagazineRifleAG80
         amount: 200
+      - id: CMU14MagazineRifleAG80Rubber
+        amount: 20
       - id: AU14MagazineRifleAG80AP
         amount: 10
       - id: AU14MagazineRifleAG80Ext
@@ -1609,6 +1622,8 @@
       - id: RuMCBoxBulletsRifleType71
         amount: 5
       - id: RuMCBoxBulletsPistol762x25mm
+        amount: 5
+      - id: CMU14BoxBulletsRifleAG80Rubber
         amount: 5
       #RuMCBoxBulletsRifleAG80AP
       #RuMCBoxBulletsRifle10x24mmAP

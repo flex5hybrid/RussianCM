@@ -1,4 +1,4 @@
-discord-round-status-footer = Статус RuMC
+discord-round-status-footer = Статус CM14
 
 discord-round-status-title-starting = Статус раунда RuMC - Запуск
 discord-round-status-title-lobby = Статус раунда RuMC - Лобби

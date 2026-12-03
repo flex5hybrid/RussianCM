@@ -299,6 +299,8 @@
 
 - type: thirdParty
   id: NewsCrewThirdParty
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: NewsCrewSpawn
   displayName: TV News Crew
   entrymethod: shuttle

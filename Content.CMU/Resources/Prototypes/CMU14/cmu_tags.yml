@@ -2,10 +2,16 @@
   id: CMUGasMaskFilter
 
 - type: Tag
+  id: CMUGasMaskFilterWY
+
+- type: Tag
   id: CMUGrain
 
 - type: Tag
   id: CMUYautjaToolbelt
+
+- type: Tag
+  id: CMUYautjaHarpoon
 
 - type: Tag
   id: CMUYautjaHerbalMedicine

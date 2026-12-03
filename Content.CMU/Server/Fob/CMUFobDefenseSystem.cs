@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Xenonids.Burrow;
 using Content.Shared.CMU14.Fob;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning.Abilities;
 using Content.Shared.CMU14.Sentry;
+using Content.Shared.CMU14.Weapons.ATGM;
 using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs;
@@ -12,21 +13,24 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Server.CMU14.Fob;
 
-/// <summary>Two deployed, finite-ammunition defenses per bank. Every shot rechecks reserve and counterplay.</summary>
+/// <summary>Deployed, finite-ammunition defenses per bank. Every shot rechecks reserve and counterplay.</summary>
 public sealed partial class CMUFobDefenseSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CMUFobCollisionSystem _collision = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private CMUFobInteractionSystem _controls = default!;
     [Dependency] private CMUFobEquipmentSystem _equipment = default!;
@@ -34,6 +38,7 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
     [Dependency] private SharedGunSystem _guns = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CMUFobMissileSystem _missiles = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private CMUFobReserveSystem _reserve = default!;
@@ -51,9 +56,13 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
     {
         SubscribeLocalEvent<CMUFobDefenseNetworkComponent, CMUFobReserveChangedEvent>(OnReserveChanged);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUFobFireAuthorizationEvent>(OnAuthorizeFire);
+        // Guidance captures the selected target before a successful launch releases the lock.
+        SubscribeLocalEvent<CMUFobSupportGunComponent, AmmoShotEvent>(OnGunFired);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUSentryBrokenEvent>(OnBroken);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUSentryRepairedEvent>(OnRepaired);
         SubscribeLocalEvent<CMUFobSupportGunComponent, CMUSentryStateUpdatedEvent>(OnSentryStateUpdated);
+        SubscribeLocalEvent<CMUFobSupportGunComponent, MapInitEvent>(OnGunMapInit);
+        SubscribeLocalEvent<CMUFobSupportGunComponent, AnchorStateChangedEvent>(OnGunAnchorChanged);
         SubscribeLocalEvent<CMUFobSupportGunComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CMUFobSupportGunComponent, Content.Shared.Damage.Systems.DamageChangedEvent>(OnGunDamage);
         InitializeInteractions();
@@ -100,6 +109,7 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
         EnsureComp<CMUFobInstructionsComponent>(uid);
         var gun = Comp<CMUFobSupportGunComponent>(uid);
         gun.Mount = mount;
+        SetCollision(uid, true);
         _appearance.SetData(uid, CMUFobGunVisuals.Installed, true);
         _targeting.TryApplyDefaultFaction(uid, network.Comp.Faction);
 
@@ -178,7 +188,8 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
             || Math.Abs(Angle.ShortestDistance(mount.Facing, delta.ToWorldAngle()).Theta) > gun.Comp.HalfArc.Theta)
             return false;
         return _interaction.InRangeUnobstructed(gun.Owner, target, gun.Comp.Range,
-            CollisionGroup.Impassable | CollisionGroup.BulletImpassable);
+            CollisionGroup.Impassable | CollisionGroup.BulletImpassable,
+            predicate: blocker => _targeting.CanTargetAcrossBarricade(gun.Owner, blocker));
     }
 
     private void OnAuthorizeFire(Entity<CMUFobSupportGunComponent> gun, ref CMUFobFireAuthorizationEvent args)
@@ -187,12 +198,34 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
             && gun.Comp.Target is { } target && _timing.CurTime >= gun.Comp.ReadyAt && ValidTarget(gun, target);
     }
 
+    private void OnGunFired(Entity<CMUFobSupportGunComponent> gun, ref AmmoShotEvent args)
+    {
+        // Give launched missiles their sensor track before releasing the gun's target.
+        _missiles.AssignGuidance(gun, args.FiredProjectiles);
+        if (_firing != gun.Owner || args.FiredProjectiles.Count == 0)
+            return;
+
+        _effects.Play(gun, CMUFobPresentationCue.Shot);
+        if (TryGetMount(gun, out _, out var network))
+            _reserve.RecordGunUse(network, shots: args.FiredProjectiles.Count);
+        if (gun.Comp.RequiresSensor)
+            ClearTarget(gun);
+        else if (gun.Comp.WarningMarker != null)
+            ClearWarning(gun);
+    }
+
     private void ClearTarget(Entity<CMUFobSupportGunComponent> gun)
     {
-        if (gun.Comp.WarningMarker is { } marker && !TerminatingOrDeleted(marker)) QueueDel(marker);
-        gun.Comp.WarningMarker = null;
+        ClearWarning(gun);
         gun.Comp.Target = null;
         gun.Comp.ReadyAt = TimeSpan.Zero;
+    }
+
+    private void ClearWarning(Entity<CMUFobSupportGunComponent> gun)
+    {
+        if (gun.Comp.WarningMarker is { } marker && !TerminatingOrDeleted(marker))
+            QueueDel(marker);
+        gun.Comp.WarningMarker = null;
         _appearance.SetData(gun, CMUFobGunVisuals.Warning, false);
     }
 
@@ -264,14 +297,17 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
     private void OnSentryStateUpdated(Entity<CMUFobSupportGunComponent> gun, ref CMUSentryStateUpdatedEvent args)
         => SetCollision(gun, !HasComp<CMUSentryBrokenComponent>(gun));
 
+    private void OnGunMapInit(Entity<CMUFobSupportGunComponent> gun, ref MapInitEvent args)
+        => SetCollision(gun, !HasComp<CMUSentryBrokenComponent>(gun));
+
+    private void OnGunAnchorChanged(Entity<CMUFobSupportGunComponent> gun, ref AnchorStateChangedEvent args)
+        => SetCollision(gun, !HasComp<CMUSentryBrokenComponent>(gun));
+
     private void SetCollision(EntityUid uid, bool intact)
     {
-        if (!TryComp<FixturesComponent>(uid, out var fixtures) || !fixtures.Fixtures.TryGetValue("sentry", out var fixture))
-            return;
-        var collision = intact ? (int) (CollisionGroup.MidImpassable | CollisionGroup.BulletImpassable) : 0;
-        _physics.SetHard(uid, fixture, intact);
-        _physics.SetCollisionLayer(uid, "sentry", fixture, collision, manager: fixtures);
-        _physics.SetCollisionMask(uid, "sentry", fixture, collision, manager: fixtures);
+        var installed = TryComp<CMUFobSupportGunComponent>(uid, out var gun) && gun.Mount != null
+            && Transform(uid).Anchored;
+        _collision.SetBlocking(uid, intact && installed, CollisionGroup.MidImpassable | CollisionGroup.BulletImpassable);
     }
 
     private void OnExamined(Entity<CMUFobSupportGunComponent> gun, ref ExaminedEvent args)
@@ -279,10 +315,23 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
         args.PushMarkup(Loc.GetString(!_reserve.Enabled ? "cmu-fob-disabled"
             : gun.Comp.Mount == null ? "cmu-fob-module-install"
             : gun.Comp.RequiresRestart ? "cmu-fob-gun-restart"
-            : gun.Comp.HalfArc.Degrees >= 180 ? "cmu-fob-gun-examine" : "cmu-fob-launcher-examine"));
+            : gun.Comp.RequiresSensor ? "cmu-fob-launcher-examine" : "cmu-fob-gun-examine"));
         args.PushMarkup(Loc.GetString("cmu-fob-gun-ammo", ("count", _guns.GetAmmoCount(gun))));
         if (_reserve.Enabled && TryGetMount(gun, out _, out var network))
             args.PushMarkup(_reserve.GetPublicState(network));
+    }
+
+    private MapCoordinates GetAimPoint(Entity<CMUFobSupportGunComponent> gun, EntityUid target)
+    {
+        var position = _transform.GetMapCoordinates(target);
+        if (gun.Comp.RequiresSensor)
+            return position;
+
+        // The heavy module fires an unguided round. Aim ahead by at most one tile.
+        var distance = Vector2.Distance(position.Position, _transform.GetWorldPosition(gun));
+        var lead = CMUGuidedMissileMath.ComputeLead(_physics.GetMapLinearVelocity(target) - _physics.GetMapLinearVelocity(gun),
+            distance, Comp<GunComponent>(gun).ProjectileSpeedModified, 1f);
+        return new MapCoordinates(position.Position + lead, position.MapId);
     }
 
     private void UpdatePresentation(Entity<CMUFobSupportGunComponent> gun)
@@ -297,11 +346,11 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
             : bank.Comp.State == CMUFobReserveState.Starting ? CMUFobPresentationStatus.Starting
             : _guns.GetAmmoCount(gun) <= 0 ? CMUFobPresentationStatus.Empty
             : !CanFire(gun) ? CMUFobPresentationStatus.Off
-            : gun.Comp.Target != null && _timing.CurTime < gun.Comp.ReadyAt ? CMUFobPresentationStatus.Warning
+            : gun.Comp.WarningMarker != null ? CMUFobPresentationStatus.Warning
             : CMUFobPresentationStatus.Active;
         _effects.SetStatus(gun, status);
         var aim = gun.Comp.Target is { } target
-            ? _transform.GetWorldPosition(target) - _transform.GetWorldPosition(gun) : Vector2.Zero;
+            ? GetAimPoint(gun, target).Position - _transform.GetWorldPosition(gun) : Vector2.Zero;
         _appearance.SetData(gun, CMUFobPresentationVisuals.Aim, aim.LengthSquared() > 0 ? Vector2.Normalize(aim) : Vector2.Zero);
         if (valid)
             _effects.SetStatus(mount, status);
@@ -346,22 +395,32 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
             }
 
             SetMode(uid, SentryMode.On);
-            if (gun.Target is { } old && !ValidTarget(ent, old))
+            if (gun.Target is { } old && (!ValidTarget(ent, old)
+                || gun.WarningMarker is { } expired && TerminatingOrDeleted(expired)))
                 ClearTarget(ent);
             if (gun.Target == null)
             {
+                // Begin the rocket warning only when its full countdown can end in a launch.
+                if (gun.RequiresSensor && weapon.NextFire > _timing.CurTime + gun.AcquisitionDelay)
+                {
+                    UpdatePresentation(ent);
+                    continue;
+                }
+
                 _candidates.Clear();
                 if (gun.RequiresSensor && TryGetMount(ent, out _, out var sensorNetwork))
                     _equipment.GetSensorCandidates(sensorNetwork, _candidates);
                 else
                     _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(uid), gun.Range, _candidates);
                 var nearest = float.MaxValue;
+                var origin = _transform.GetWorldPosition(uid);
                 foreach (var candidate in _candidates)
                 {
-                    if (candidate.Owner == uid || !ValidTarget(ent, candidate))
+                    if (candidate.Owner == uid || TerminatingOrDeleted(candidate))
                         continue;
-                    var distance = Vector2.DistanceSquared(_transform.GetWorldPosition(uid), _transform.GetWorldPosition(candidate));
-                    if (distance >= nearest)
+
+                    var distance = Vector2.DistanceSquared(origin, _transform.GetWorldPosition(candidate));
+                    if (distance >= nearest || !ValidTarget(ent, candidate))
                         continue;
                     nearest = distance;
                     gun.Target = candidate;
@@ -373,6 +432,9 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
                     continue;
                 }
                 gun.ReadyAt = _timing.CurTime + gun.AcquisitionDelay;
+                // A target switch can start a fresh lock without leaving Warning for a frame.
+                _appearance.SetData(uid, CMUFobPresentationVisuals.StatusSince, _timing.CurTime);
+                _appearance.SetData(uid, CMUFobPresentationVisuals.LockDuration, (float) gun.AcquisitionDelay.TotalSeconds);
                 gun.WarningMarker = SpawnAtPosition("CMUFobTargetWarning", Transform(gun.Target.Value).Coordinates);
                 _effects.SetStatus(gun.WarningMarker.Value, CMUFobPresentationStatus.Warning);
                 _appearance.SetData(gun.WarningMarker.Value, CMUFobPresentationVisuals.LockDuration, (float) gun.AcquisitionDelay.TotalSeconds);
@@ -384,22 +446,13 @@ public sealed partial class CMUFobDefenseSystem : EntitySystem
             if (gun.WarningMarker is { } marker && !TerminatingOrDeleted(marker))
                 _transform.SetCoordinates(marker, Transform(gun.Target!.Value).Coordinates);
             UpdatePresentation(ent);
-            if (_timing.CurTime < gun.ReadyAt)
+            if (_timing.CurTime < gun.ReadyAt || _timing.CurTime < weapon.NextFire)
                 continue;
-            _appearance.SetData(uid, CMUFobGunVisuals.Warning, false);
-            if (gun.WarningMarker is { } completedMarker && !TerminatingOrDeleted(completedMarker))
-                QueueDel(completedMarker);
-            gun.WarningMarker = null;
             try
             {
                 _firing = uid;
-                var before = _guns.GetAmmoCount(uid);
-                _guns.AttemptShoot(uid, (uid, weapon), Transform(gun.Target.Value).Coordinates, gun.Target.Value);
-                if (before > _guns.GetAmmoCount(uid))
-                    _effects.Play(uid, CMUFobPresentationCue.Shot);
-                if (TryGetMount(ent, out _, out var network))
-                    _reserve.RecordGunUse(network, shots: before - _guns.GetAmmoCount(uid));
-                if (gun.RequiresSensor && before > _guns.GetAmmoCount(uid)) ClearTarget(ent);
+                var target = gun.Target.Value;
+                _guns.AttemptShoot(uid, (uid, weapon), _transform.ToCoordinates(GetAimPoint(ent, target)), target);
                 UpdatePresentation(ent);
             }
             finally

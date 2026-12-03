@@ -370,7 +370,9 @@ public sealed partial class ChatSystem
             return false;
 
         return listener == source ||
+               HasComp<GhostComponent>(listener) || // CMU14: ghosts with ghost hearing toggled off still understand nearby speech
                HasComp<YautjaComponent>(listener) ||
+               TryGetListeningRider(listener, out _) || // CMU14: the controlled Rider hears local Yautja speech.
                HasComp<YautjaThrallComponent>(listener) ||
                HasComp<YautjaHellhoundComponent>(listener) || // CMU14: hellhounds understand their handlers
                HasComp<YautjaHivebrokenXenoComponent>(listener);

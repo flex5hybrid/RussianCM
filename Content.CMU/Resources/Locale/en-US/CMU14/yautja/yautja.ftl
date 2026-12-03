@@ -237,6 +237,23 @@ cmu-yautja-mark-thrall = Thrall
 cmu-yautja-mark-student = Student
 cmu-yautja-mark-blooded = Blooded
 cmu-yautja-mark-unknown = Unknown
+cmu-yautja-mark-examine-unknown-hunter = an unknown hunter
+cmu-yautja-mark-examine-prey = [color=orange]{CAPITALIZE(THE($target))} is being hunted by {$hunter}.[/color]
+cmu-yautja-mark-examine-dishonored = [color=red]{CAPITALIZE(THE($target))} was marked as dishonorable by {$hunter}{ $hasReason ->
+    [yes] {" "}for '{$reason}'.
+   *[no] .
+}[/color]
+cmu-yautja-mark-examine-honored = [color=green]{CAPITALIZE(THE($target))} was honored by {$hunter}{ $hasReason ->
+    [yes] {" "}for '{$reason}'.
+   *[no] .
+}[/color]
+cmu-yautja-mark-examine-thrall = [color=green]{CAPITALIZE(THE($target))} was thralled by {$hunter}{ $hasReason ->
+    [yes] {" "}for '{$reason}'.
+   *[no] .
+}[/color]
+cmu-yautja-mark-examine-gear-carrier = [color=red]{CAPITALIZE(THE($target))} was marked as carrying gear by {$hunter}.[/color]
+cmu-yautja-mark-examine-student = [color=green]{CAPITALIZE(THE($target))} is being taught by {$hunter}.[/color]
+cmu-yautja-mark-examine-blooded = [color=green]{CAPITALIZE(THE($target))} was blooded by {$hunter}.[/color]
 cmu-yautja-mark-view-recent = Nearby Targets
 cmu-yautja-mark-view-history = Marked History
 cmu-yautja-mark-view-recent-detail = Recently seen targets must be nearby when you place their first mark.
@@ -361,6 +378,7 @@ cmu-yautja-trap-recover-verb = Recover hunting trap
 cmu-yautja-trap-triggered = You get caught in the {$trap}!
 cmu-yautja-cleanser-denied = You have no idea what this even does.
 cmu-yautja-cleanser-invalid = You cannot dissolve that.
+cmu-yautja-cleanser-verb = Dissolve
 cmu-yautja-cleanser-already = {CAPITALIZE(THE($target))} is already covered in dissolving gel.
 cmu-yautja-cleanser-anchored = {CAPITALIZE(THE($target))} cannot be moved by any means, why dissolve it?
 cmu-yautja-cleanser-held = You cannot dissolve the {$target} while it is being held.
@@ -574,6 +592,7 @@ cmu-yautja-hunt-console-blooding-message = Available youngblood groups to awaken
 cmu-yautja-hunt-console-blooding-cancelled = You choose not to awaken any youngbloods.
 cmu-yautja-hunt-console-cooldown = You may begin another hunt in: {$time}.
 cmu-yautja-hunt-console-spawn-failed = The hunting preserve cannot awaken any suitable prey.
+cmu-yautja-preserve-hive-name = Preserve Hive
 cmu-yautja-hunt-console-hunt-ground-started = A hunting-ground prey call has been opened.
 cmu-yautja-hunt-console-blooding-started = A youngblood blooding call has been opened.
 cmu-yautja-hunt-console-hunt-ground-broadcast = {$hunter} has chosen to hunt {$hunt} in the hunting grounds.
@@ -581,6 +600,9 @@ cmu-yautja-hunt-console-blooding-broadcast = {$hunter} has awakened {$hunt} for 
 cmu-yautja-hunt-prey-ghost-name = Hunted Prey
 cmu-yautja-hunt-prey-ghost-description = Enter the Yautja hunting ground as event prey.
 cmu-yautja-hunt-prey-ghost-rules = You are event prey in a Yautja hunt. Follow staff direction and keep the hunt interesting.
+cmu-yautja-prey-optics-jammed-examine = [color=#a0a0a0]Strange glyphs are burned into the lenses. Its night vision is dead.[/color]
+cmu-yautja-prey-optics-jammed-dead = You try {THE($item)}, but the night vision stays black, crawling with strange glyphs. Something fried it.
+cmu-yautja-prey-optics-jammed-arrival = Your night vision optics flicker and die, leaving only strange glyphs behind. Something out here doesn't want you seeing in the dark.
 cmu-yautja-youngblood-ghost-name = Youngblood Yautja
 cmu-yautja-youngblood-ghost-description = Join the hunt as a youngblood Yautja undergoing blooding.
 cmu-yautja-youngblood-ghost-rules = You are a youngblood Yautja. Follow senior hunters and staff direction during the hunt.
@@ -657,7 +679,6 @@ cmu-yautja-youngblood-gear-denied = You have not earned the right to use that br
 cmu-yautja-visor-denied = You have no idea how to work this thing!
 cmu-yautja-visor-wear-mask = You must wear the {$mask}!
 cmu-yautja-visor-no-bracer = You must be wearing your bracers, as they have the power source.
-cmu-yautja-visor-eyes-blocked = You need to remove your glasses first. Why are you even wearing these?
 cmu-yautja-visor-low-power = Your bracers lack sufficient power to operate the visor.
 cmu-yautja-bracer-lock-yautja = The bracer clamps securely around your forearm and beeps in a comfortable, familiar way.
 cmu-yautja-bracer-lock-nonyautja = The bracer clamps painfully around your forearm and beeps angrily. It won't come off!
@@ -967,6 +988,9 @@ cmu-yautja-combistick-fold = You collapse {$item} for storage.
 cmu-yautja-combistick-extend = You extend {$item}.
 cmu-yautja-chained-weapon-untangle-start = {$user} starts to untangle the chain on {$item}...
 cmu-yautja-chained-weapon-catch = You easily catch {$item}.
+cmu-yautja-chained-weapon-not-charged = Your {$item} refuses to leave your hand. You must charge it with blood from prey before throwing it.
+cmu-yautja-chained-weapon-charged = Your {$item}'s reservoir fills up with your opponent's blood! You may now throw it!
+cmu-yautja-chained-weapon-chain-lost = The chain of {$item} pulls loose from your bracer.
 cmu-yautja-hunt-teleporter-denied = You better not try to use this, you might lose half of your body in the process!
 cmu-yautja-hunt-teleporter-young-denied = You have not been shown how to use this teleporter.
 cmu-yautja-hunt-teleporter-no-destination = The hunting ground relay has no configured destinations.
@@ -1031,8 +1055,11 @@ cmu-yautja-chain-gauntlet-start = You raise {$item} in front of your face and st
 cmu-yautja-chain-gauntlet-already = You're already charging.
 cmu-yautja-chain-gauntlet-chain-wrapped = You wrap {$chain} around {$item}.
 cmu-yautja-chain-gauntlet-chain-existing = This one already has chains on it!
+cmu-yautja-chain-gauntlet-unwrap-verb = Unwrap chain
+cmu-yautja-chain-gauntlet-chain-unwrapped = You unwrap {$chain} from {$item}.
 cmu-yautja-chain-gauntlet-help-message = {$user} grabs {$target} by the back of the head and slams them on the ground!
 cmu-yautja-chain-gauntlet-execution-message = {$user} grabs {$target} and slowly lifts them above their head before smashing them down!
+cmu-yautja-chain-gauntlet-disarm-message = {$user} hits {$target} with an extremely strong punch, sending them flying!
 cmu-yautja-cleaving-glaive-skull-denied = Why would you want to do this!?.
 cmu-yautja-cleaving-glaive-skull-existing = You already have a {$skull} mounted on {$glaive}.
 cmu-yautja-cleaving-glaive-skull-mounted = You mount {$skull} to {$glaive}.
@@ -1208,13 +1235,9 @@ cmu-yautja-hunt-call-elite-mixed-small = Elite Multi Faction (small)
 cmu-yautja-hunt-call-elite-mixed-group = Elite Multi Faction (group)
 cmu-yautja-hunt-call-elite-mixed-large = Elite Multi Faction (large)
 cmu-yautja-hunt-call-elite-mixed-larger = Elite Multi Faction (larger)
-cmu-yautja-blooding-call-solo = Solo Youngblood (one member)
-cmu-yautja-blooding-call-solo-experienced = Solo Youngblood (one experienced member)
-cmu-yautja-blooding-call-three-inexperienced = Inexperienced Youngblood party (two to three members)
-cmu-yautja-blooding-call-three-intermediate = Intermediate Youngblood party (two to three members)
-cmu-yautja-blooding-call-three-experienced = Experienced Youngblood party (two to three members)
-cmu-yautja-blooding-call-three-mixed = Mixed-experience Youngblood party (two to three members)
-cmu-yautja-blooding-call-pack = Youngblood hunting pack (four to six members)
+cmu-yautja-blooding-call-solo = Solo Youngblood
+cmu-yautja-blooding-call-three = Youngblood party
+cmu-yautja-blooding-call-pack = Youngblood hunting pack
 cmu-yautja-arrow-name-inert-dynamic = inert dynamic arrow
 cmu-yautja-arrow-name-explosive-dynamic = explosive dynamic arrow
 cmu-yautja-arrow-name-emp-dynamic = EMP dynamic arrow
@@ -1242,11 +1265,7 @@ cmu-yautja-admin-youngblood-unknown-call = Unknown Youngblood call id: {$id}
 cmu-yautja-admin-youngblood-create-failed = Unable to create the Youngblood call.
 cmu-yautja-admin-youngblood-created = Created Youngblood call {$id} without eligibility checks.
 cmu-yautja-admin-youngblood-call-id = <call id>
-cmu-yautja-youngblood-raffle-unavailable = This Youngblood raffle or your eligibility data is not available yet. Please try again shortly.
-cmu-yautja-youngblood-raffle-restricted = You cannot join this Youngblood raffle with an adult Yautja whitelist or a Youngblood role ban.
-cmu-yautja-youngblood-raffle-maximum = Your Youngblood playtime exceeds the eligibility range for this call (limit: {$hours} hours).
-cmu-yautja-youngblood-raffle-minimum = This call requires at least {$hours} hours of Youngblood experience.
-cmu-yautja-youngblood-raffle-experience = This call requires at least {$hours} hours in squad roles and {$hours} hours as a xeno.
+cmu-yautja-youngblood-raffle-restricted = You cannot join this Youngblood raffle with an adult Yautja whitelist.
 cmu-yautja-lobby-tab = Yautja
 cmu-yautja-lobby-category-appearance = Appearance
 cmu-yautja-lobby-category-equipment = Equipment
@@ -1269,7 +1288,7 @@ cmu-yautja-lobby-summary-cape = Cape: { $value }
 cmu-yautja-lobby-summary-bracer = Bracer: { $value }
 cmu-yautja-lobby-summary-caster = Shoulder caster: { $value }
 cmu-yautja-lobby-locked-rank = Requires rank: { $rank }
-cmu-yautja-lobby-locked-leader-ancient = Requires Leader or Ancient rank
+cmu-yautja-lobby-locked-leader-ancient = Requires Clan Leader or Ancient rank
 cmu-yautja-lobby-bracer-material = Bracer style
 cmu-yautja-lobby-armor-material = Armor material
 cmu-yautja-lobby-armor-style = Armor style
@@ -1287,13 +1306,14 @@ cmu-yautja-dread-color-auburn = Auburn
 cmu-yautja-dread-color-ash = Ash
 cmu-yautja-dread-color-bone = Bone
 cmu-yautja-lobby-quills = Quills
-cmu-yautja-lobby-legacy = Legacy set
-cmu-yautja-lobby-locked-legacy = Requires Legacy whitelist
+cmu-yautja-lobby-ancient-sets = Ancient sets
+cmu-yautja-lobby-locked-ancient = Requires the Ancient (Council) whitelist
 cmu-yautja-lobby-status = Status
 cmu-yautja-lobby-status-normal = Normal
-cmu-yautja-lobby-status-council = Council
-cmu-yautja-lobby-status-leader = Leader
-cmu-yautja-lobby-unique = Unique set
+cmu-yautja-lobby-status-council = Ancient (Council)
+cmu-yautja-lobby-status-leader = Clan Leader
+cmu-yautja-lobby-leader-sets = Leader sets
+cmu-yautja-lobby-no-set = No set
 cmu-yautja-lobby-sets = Sets
 cmu-yautja-lobby-tech = Tech
 cmu-yautja-lobby-armor = Armor
@@ -1371,3 +1391,14 @@ cmu-yautja-cape-mount-remove = Unfasten cape
 cmu-yautja-cape-mount-removed = You unfasten {THE($cape)}.
 cmu-yautja-cape-mount-examine = {CAPITALIZE(THE($cape))} is fastened to it.
 cmu-yautja-cape-mount-hint = It can be fastened to clan armor to keep your back free.
+cmu-yautja-pounce-body-slam-self = {CAPITALIZE(THE($yautja))} body slams us!
+cmu-yautja-pounce-body-slam-others = {CAPITALIZE(THE($yautja))} body slams {THE($xeno)}!
+ent-CMUActionYautjaJoinHunt = Join the Hunt
+    .desc = Join the ongoing hunt as a Yautja. Only once per round.
+cmu-yautja-ghost-join-hunt-title = Join the Hunt
+cmu-yautja-ghost-join-hunt-confirm = Confirm joining the hunt. You will join as a {$rank} Yautja.
+cmu-yautja-ghost-join-hunt-not-whitelisted = You are not whitelisted! You may apply on the forums to be whitelisted as a Yautja.
+cmu-yautja-ghost-join-hunt-no-hunt = There is no Hunt this round! Maybe the next one.
+cmu-yautja-ghost-join-hunt-already = You already were a Yautja! Give someone else a chance.
+cmu-yautja-ghost-join-hunt-full = There are no hunter slots left. Leaders, Councillors and Ancients do not count towards them.
+cmu-yautja-ghost-join-hunt-failed = You could not join the hunt.

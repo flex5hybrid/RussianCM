@@ -2,6 +2,7 @@ using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Stun;
 using Content.Shared.CMU14.Yautja;
+using Content.Shared.CMU14.Weapons.Melee; // CMU14
 using Content.Shared.Administration.Logs;
 using Content.Shared.Alert;
 using Content.Shared.Database;
@@ -31,6 +32,10 @@ namespace Content.Shared._RMC14.Stamina;
 public sealed partial class RMCStaminaSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> TaserTag = "Taser";
+// RuMC edit start - Remove stamina walk
+//     private const double SprintReserveFraction = 0.4;
+//     private const double SprintRecoveryFraction = 0.55;
+// RuMC edit end
 
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -47,6 +52,7 @@ public sealed partial class RMCStaminaSystem : EntitySystem
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private RMCSizeStunSystem _sizeStun = default!;
     [Dependency] private TagSystem _tag = default!;
+    [Dependency] private CMUSynthBatonSystem _synthBaton = default!; // CMU14
 
     public override void Initialize()
     {
@@ -99,7 +105,13 @@ public sealed partial class RMCStaminaSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return;
 
+// RuMC edit start - Remove stamina walk
+//         var combatStamina = Math.Clamp(ent.Comp.Current + ent.Comp.SprintExertion - amount, 0, ent.Comp.Max);
+// RuMC edit end
         ent.Comp.Current = Math.Clamp(ent.Comp.Current - amount, 0, ent.Comp.Max);
+// RuMC edit start - Remove stamina walk
+//         ent.Comp.SprintExertion = Math.Max(0, combatStamina - ent.Comp.Current);
+// RuMC edit end
 
         if (visual && amount > 0 && _timing.IsFirstTimePredicted)
         {
@@ -113,9 +125,39 @@ public sealed partial class RMCStaminaSystem : EntitySystem
         SetStaminaAlert((ent, ent.Comp));
     }
 
+// RuMC edit start - Remove stamina walk
+//     internal bool CanSprint(RMCStaminaComponent stamina)
+//     {
+//         stamina.SprintExhausted = stamina.SprintExhausted
+//             ? stamina.Current < stamina.Max * SprintRecoveryFraction
+//             : stamina.Current <= stamina.Max * SprintReserveFraction;
+//         return !stamina.SprintExhausted;
+//     }
+//
+//     internal void SpendForSprint(Entity<RMCStaminaComponent> ent, double amount)
+//     {
+//         var previous = ent.Comp.Current;
+//         var reserve = ent.Comp.Max * SprintReserveFraction;
+//         if (previous <= reserve || amount <= 0)
+//             return;
+//
+//         var combatStamina = previous + ent.Comp.SprintExertion;
+//         ent.Comp.Current = Math.Max(reserve, previous - amount);
+//         ent.Comp.SprintExertion = combatStamina - ent.Comp.Current;
+//         ent.Comp.NextRegen = _timing.CurTime + ent.Comp.RestPeriod;
+//         if (Math.Ceiling(previous) != Math.Ceiling(ent.Comp.Current) || ent.Comp.Current == reserve)
+//             Dirty(ent);
+//         if (GetStaminaLevel(ent.Comp, previous) != GetStaminaLevel(ent.Comp, ent.Comp.Current))
+//             SetStaminaAlert(ent);
+//     }
+//
+// RuMC edit end
     private void ProcessEffects(Entity<RMCStaminaComponent> ent)
     {
         ent.Comp.NextCheck = _timing.CurTime + ent.Comp.TimeBetweenChecks;
+// RuMC edit start - Remove stamina walk
+//         var newLevel = GetStaminaLevel(ent.Comp, ent.Comp.Current + ent.Comp.SprintExertion);
+// RuMC edit end
 
         int newLevel = 0;
 
@@ -184,10 +226,14 @@ public sealed partial class RMCStaminaSystem : EntitySystem
 
         var stamQuery = GetEntityQuery<RMCStaminaComponent>();
         var toHit = new List<(EntityUid Entity, RMCStaminaComponent Component)>();
+        var synths = _synthBaton.GetShockTargets(ent, args.HitEntities); // CMU14
 
         // Split stamina damage between all eligible targets.
         foreach (var hit in args.HitEntities)
         {
+            if (synths?.Contains(hit) == true) // CMU14
+                continue;
+
             if (IsYautjaTaserImmune(ent.Owner, hit))
                 continue;
 
@@ -197,17 +243,22 @@ public sealed partial class RMCStaminaSystem : EntitySystem
             toHit.Add((hit, stam));
         }
 
-        if (toHit.Count == 0)
+        // CMU14: include synthetics in charge use and the wide-swing damage split.
+        // if (toHit.Count == 0)
+        var hitCount = toHit.Count + (synths?.Count ?? 0);
+        if (hitCount == 0)
             return;
 
         if (TryComp<StaminaDamageOnHitRequiresChargeComponent>(ent.Owner, out var requiresCharge))
             _battery.TryUseCharge(ent.Owner, requiresCharge.RequiredCharge);
 
         var damage = ent.Comp.Damage;
+        _synthBaton.ShockTargets(ent, synths); // CMU14
 
         foreach (var (hit, comp) in toHit)
         {
-            DoStaminaDamage(hit, damage / toHit.Count, true);
+            // CMU14: DoStaminaDamage(hit, damage / toHit.Count, true);
+            DoStaminaDamage(hit, damage / hitCount, true);
             if (_net.IsServer)
                 _jitter.DoJitter(hit, ent.Comp.JitterDuration, true, 7, 5);
             _adminLogger.Add(LogType.Stamina, $"{ToPrettyString(hit):target} was dealt {damage} stamina damage from {args.User} with {args.Weapon}.");
@@ -226,6 +277,9 @@ public sealed partial class RMCStaminaSystem : EntitySystem
 
     private void OnCollide(Entity<RMCStaminaDamageOnCollideComponent> ent, EntityUid target)
     {
+        if (_synthBaton.TryHandleCollision(ent, target)) // CMU14
+            return;
+
         if (IsYautjaTaserImmune(ent.Owner, target))
             return;
 
@@ -245,8 +299,22 @@ public sealed partial class RMCStaminaSystem : EntitySystem
 
     private void SetStaminaAlert(Entity<RMCStaminaComponent> ent)
     {
+// RuMC edit start - Remove stamina walk
+//         var level = GetStaminaLevel(ent.Comp, ent.Comp.Current);
+// RuMC edit end
         _alerts.ShowAlert((ent.Owner, null),
             ent.Comp.StaminaAlert,
+// RuMC edit start - Remove stamina walk
+//             (short)((ent.Comp.TierThresholds.Length - 1) - level));
+//     }
+//
+//     private static int GetStaminaLevel(RMCStaminaComponent stamina, double current)
+//     {
+//         var level = 0;
+//         while (level < stamina.TierThresholds.Length && current + 0.000001 < stamina.TierThresholds[level])
+//             level++;
+//         return level;
+// RuMC edit end
             (short)((ent.Comp.TierThresholds.Length - 1) - ent.Comp.Level));
     }
 }

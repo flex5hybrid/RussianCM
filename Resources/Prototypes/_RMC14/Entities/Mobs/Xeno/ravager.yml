@@ -75,7 +75,7 @@
     plasmaRegenOnWeeds: 5
   - type: CMArmor
     xenoArmor: 25
-    explosionArmor: 80
+    explosionArmor: 85 # RuMC edit
   - type: XenoClaws
     clawType: VerySharp
   - type: DrawableSolution
@@ -100,9 +100,9 @@
     attackRate: 1.05
     damage:
       types:
-        Blunt: 15
-        Slash: 15
-        Piercing: 15
+        Blunt: 19.5 # RuMC edit
+        Slash: 19.5 # RuMC edit
+        Piercing: 19.5 # RuMC edit
   - type: XenoTailStab
     tailDamage:
       types:
@@ -247,6 +247,7 @@
   - type: XenoShield
   - type: XenoStrain
     name: rmc-xeno-berserker-name
+    baseCaste: CMXenoRavager # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-berserker-description
     popup: rmc-xeno-berserker-popup
   - type: XenoPlasma
@@ -264,6 +265,7 @@
     damageMult: 1
     speed: 1.2
   - type: XenoRage
+    rageGainInterval: 1.25 # CMU14
   - type: XenoEviscerate
     damageAtRageLevels:
     - types:
@@ -293,6 +295,7 @@
     enragedRange: 1
     healAmount: 95 # CMU14 modified
     enragedHealAmount: 125 # CMU14 modified
+    enragedHealThreshold: 3 # CMU14
     paralyzeTime: 0
     slowTime: 0
     dazeTime: 4
@@ -336,6 +339,7 @@
     explosionArmor: 100
   - type: XenoStrain
     name: rmc-xeno-hedgehog-name
+    baseCaste: CMXenoRavager # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-hedgehog-description
     popup: rmc-xeno-hedgehog-popup
   - type: XenoPlasma
@@ -368,15 +372,15 @@
     attackRate: 0.9
     damage:
       types:
-        Blunt: 11.66
-        Slash: 11.67
-        Piercing: 11.67
+        Blunt: 15.66 # RuMC edit
+        Slash: 15.67 # RuMC edit
+        Piercing: 15.67 # RuMC edit
   - type: XenoTailStab
     tailDamage:
       types:
-        Blunt: 16
-        Slash: 16
-        Piercing: 16
+        Blunt: 17 # RuMC edit
+        Slash: 17 # RuMC edit
+        Piercing: 17 # RuMC edit
   - type: XenoClaws
     clawType: VerySharp
   - type: XenoSpikeShield

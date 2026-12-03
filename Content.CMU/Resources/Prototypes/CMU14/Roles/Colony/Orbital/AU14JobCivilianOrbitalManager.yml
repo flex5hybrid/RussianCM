@@ -40,7 +40,6 @@
     inverted: true
     traits:
     - NonResuscitable
-    - NoEnglish
     - CMUAlcoholic
     - CMUDrugAddict
   ranks:
@@ -57,7 +56,6 @@
   supervisors: au14-job-supervisors-orbitalmanager
   accessGroups:
   - auadmin
-  - auwy
   - Colonist
   - CMCargoTech
   - auorbitalmanagement
@@ -96,6 +94,7 @@
   groups:
   - CivSatchelAU14
   - CMUCorporateSkirts
+  - CMUStockings
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14

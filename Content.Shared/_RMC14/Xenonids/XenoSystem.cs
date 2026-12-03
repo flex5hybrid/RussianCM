@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared.CMU14.Blackfoot;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper; // CMU14
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Damage;
@@ -637,6 +638,9 @@ public sealed partial class XenoSystem : EntitySystem
 
                 var affectable = _affectableQuery.CompOrNull(uid);
                 var onWeeds = affectable != null && affectable.OnXenoWeeds && affectable.OnFriendlyWeeds;
+                // CMU14: a stationary Popper can have stale contacts when mycelium grows or disappears beneath it.
+                if (HasComp<CMUPathogenPopperComponent>(uid))
+                    onWeeds = _weeds.IsOnFriendlyWeeds(uid);
 
                 if (affectable == null || !onWeeds)
                 {

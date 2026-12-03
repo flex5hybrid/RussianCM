@@ -5,6 +5,8 @@ using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.GameTicking;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Stunnable;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
@@ -22,6 +24,7 @@ public sealed partial class TankCookOffSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private RMCCameraShakeSystem _shake = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
 
     private readonly HashSet<EntityUid> _pending = new();
 
@@ -31,7 +34,14 @@ public sealed partial class TankCookOffSystem : EntitySystem
         SubscribeLocalEvent<TankCookOffComponent, VehicleFrameIntegrityChangedEvent>(OnFrameChanged);
         SubscribeLocalEvent<TankCookOffComponent, DamageChangedEvent>(OnDamageChanged);
         SubscribeLocalEvent<TankCookOffComponent, ExplosionReceivedEvent>(OnExplosionReceived);
+        SubscribeLocalEvent<MobStateComponent, CMUVehicleOccupantEjectedEvent>(OnOccupantEjected);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRestart);
+    }
+
+    private void OnOccupantEjected(Entity<MobStateComponent> occupant, ref CMUVehicleOccupantEjectedEvent args)
+    {
+        if (args.CookOff && TryComp(args.Vehicle, out TankCookOffComponent? tank))
+            _stun.TryParalyze(occupant, tank.CrewStunDuration, refresh: true);
     }
 
     // hull is just the sum of the modules and each one eats a tiny multiplier, so even an OB never got
@@ -59,6 +69,16 @@ public sealed partial class TankCookOffSystem : EntitySystem
             ent.Comp.Enabled && !HasComp<ActiveTankCookOffComponent>(ent) &&
             _random.Prob(Math.Clamp(projectile.CriticalChance ?? ent.Comp.CriticalChance, 0, 1)))
             Start(ent);
+    }
+
+    /// <summary>Starts an ammunition cook-off from an outside source, such as a lunge mine. False if it was disabled or already burning.</summary>
+    public bool TryStartCookOff(Entity<TankCookOffComponent> ent)
+    {
+        if (!ent.Comp.Enabled || HasComp<ActiveTankCookOffComponent>(ent))
+            return false;
+
+        Start(ent);
+        return true;
     }
 
     private void Start(Entity<TankCookOffComponent> ent)

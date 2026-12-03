@@ -9,6 +9,10 @@
 
 - type: thirdParty
   id: Migrant_UPP
+  startingCash: null # bills roll in the role presets
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
+  speaksCallerLanguage: true
   announceAsSurvivors: true
   partyspawn: RuMCMigrantSpawn
   whitelistedGamemodes:

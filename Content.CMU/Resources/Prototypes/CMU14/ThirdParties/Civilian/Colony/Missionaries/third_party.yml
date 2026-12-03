@@ -12,6 +12,9 @@
 
 - type: thirdParty
   id: MissionariesParty
+  startingCash: CMUStartingCashPresetWealthy
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: MissionariesPartySpawn
   entrymethod: shuttle
   weight: 20
@@ -19,6 +22,8 @@
   maxplayers: 69
   roundstart: false
   ghostsNeeded: 2
+  blacklistedGamemodes:
+  - DistressSignal
   ghostsCallable: true
 
 - type: partySpawn
@@ -32,6 +37,9 @@
 
 - type: thirdParty
   id: MissionariesPartyMedium
+  startingCash: CMUStartingCashPresetWealthy
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: MissionariesPartySpawnMid
   entrymethod: shuttle
   weight: 20
@@ -39,4 +47,6 @@
   maxplayers: 150
   roundstart: false
   ghostsNeeded: 4
+  blacklistedGamemodes:
+  - DistressSignal
   ghostsCallable: true

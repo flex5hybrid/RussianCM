@@ -57,15 +57,15 @@
   - type: MeleeWeapon
     damage:
       types:
-        Blunt: 7.5
-        Slash: 7.5
-        Piercing: 7.5
+        Blunt: 10 # RuMC edit
+        Slash: 10 # RuMC edit
+        Piercing: 10 # RuMC edit
   - type: XenoTailStab
     tailDamage:
       types:
-        Blunt: 10
-        Slash: 10
-        Piercing: 10
+        Blunt: 12 # RuMC edit
+        Slash: 12 # RuMC edit
+        Piercing: 12 # RuMC edit
   - type: Xeno
     role: CMXenoDrone
     hudOffset: -0.1,0.15
@@ -235,6 +235,7 @@
     restHealMultiplier: 1.05
   - type: XenoStrain
     name: rmc-xeno-gardener-name
+    baseCaste: CMXenoDrone # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-gardener-description
     popup: rmc-xeno-gardener-popup
   - type: XenoFruitPlanter
@@ -314,6 +315,7 @@
     pheroSuffix: strong
   - type: XenoStrain
     name: rmc-xeno-healer-name
+    baseCaste: CMXenoDrone # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-healer-description
     popup: rmc-xeno-healer-popup
   - type: XenoFruitPlanter

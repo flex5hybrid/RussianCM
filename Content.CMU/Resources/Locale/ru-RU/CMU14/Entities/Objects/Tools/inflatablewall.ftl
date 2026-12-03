@@ -1,0 +1,12 @@
+ent-CMUInflatableWallFolded = надувная стена
+    .desc = Сложенная мембрана, которая при активации быстро расширяется, принимая форму большого куба.
+    .suffix = Полный комплект
+ent-CMUInflatableWallFolded1 = { ent-CMUInflatableWallFolded }
+    .desc = Сложенная мембрана, которая при активации быстро расширяется, принимая форму большого куба.
+    .suffix = Одиночный
+ent-CMUInflatableDoorFolded = надувная дверь
+    .desc = Сложенная мембрана, которая при активации быстро расширяется, образуя простую дверь.
+    .suffix = Полный комплект
+ent-CMUInflatableDoorFolded1 = { ent-CMUInflatableDoorFolded }
+    .desc = { ent-CMUInflatableDoorFolded.desc }
+    .suffix = Одиночный

@@ -1,5 +1,6 @@
 - type: gamePreset
   id: ColonyFall
+  allowDiggingDown: false
   alias:
   - colonyfall
   name: cmu-gamemode-colonyfall-name
@@ -7,7 +8,6 @@
   maxPlayers: 65
   description: cmu-gamemode-colonyfall-desc
   burrowedLarvaEnabled: false
-  strandedYautjaEnabled: false
   thirdPartyAutoSpawn: true
   thirdPartyInterval: 2250
   thirdPartyRatio: 0.25
@@ -41,19 +41,21 @@
   minPlayers: 20
   excludedPlatoons:
   - LACN
+  allowDiggingDown: false
   alias:
   - distresssignal
   name: cmu-gamemode-distresssignal-name
   showInVote: true
   description: cmu-gamemode-distresssignal-desc
   requiresGovforVote: true
+  strandedYautjaEnabled: true
   thirdPartyForceShuttle: true
   dropshipFabricatorStartingPoints: 18000
   supportedPlanets:
 # - CMUPlanetStableGarrisonRedux # Govfor can hunker-down in Garrison; can be rushed by threats
 # - CMUPlanetStableGarrisonDistress # govfor spawns planetside
 # - AUPlanetShepherdsPride # lot of forests/chokes
-  - CMUPlanetHopesRetreat
+# - CMUPlanetHopesRetreat # temporarily removed
   - AUPlanetBosenmoriBasho
 # - AUPlanetLV759 # Hybrisa Metro # missing threat spawns, scenario fails
   - AUPlanetLV327 # Port Nereid
@@ -90,6 +92,8 @@
   thirdPartyRatio: 0.15
   maxThirdParties: 3
   dropshipFabricatorStartingPoints: 7500
+  # a cell lives or dies on not being found; radio DF made every transmission a giveaway
+  anprcDirectionFinding: false
   supportedPlanets:
   - SharedPlanetPool
   rules:
@@ -103,15 +107,17 @@
 
 - type: gamePreset
   id: ForceOnForce
+  allowDiggingDown: false
   alias:
   - forceonforce
   name: cmu-gamemode-forceonforce-name
   showInVote: true
   description: cmu-gamemode-forceonforce-desc
-  minPlayers: 100
+  minPlayers: 80 # RuMC edit 165 -> 80
   burrowedLarvaEnabled: false
   requiresOpforVote: true
   requiresGovforVote: true
+  strandedYautjaEnabled: true
   thirdPartyAutoSpawn: true
   thirdPartyInterval: 1800
   thirdPartyRatio: 0.10
@@ -128,6 +134,7 @@
   - AddOpfor
   - AddOpforAuxiliaryStaff
   - AddColonist
+  - FoFAntags
   - FoFTimeLimitRule
 
 - type: gamePreset

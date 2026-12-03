@@ -26,7 +26,6 @@ cmu-yautja-rank-hunter = Охотник
 cmu-yautja-rank-blooded = Окровавленный
 cmu-yautja-rank-elite = Элита
 cmu-yautja-rank-elder = Старейшина
-cmu-yautja-lobby-locked-legacy = Требуется Legacy whitelist
 cmu-yautja-lobby-status = Статус
 cmu-yautja-lobby-status-normal = Обычный
 cmu-yautja-lobby-status-council = Совет
@@ -257,48 +256,6 @@ cmu-yautja-bracer-menu-add-tracked-item = Добавить предмет
 cmu-yautja-bracer-menu-remove-tracked-item = Удалить предмет
 cmu-yautja-bracer-menu-tracker-empty = На этой карте не найдено незаявленных технологий яутжа.
 cmu-yautja-bracer-menu-tracker-entry-detail = {$distance}м / азимут {$bearing}град
-cmu-yautja-tracker-unknown-area = Неизвестно
-
-cmu-yautja-bracer-ui-tab-hunt = Охота
-cmu-yautja-bracer-ui-tab-thrall = Раб
-cmu-yautja-bracer-ui-tab-fabricator = Фабрикатор
-cmu-yautja-bracer-ui-tab-bracer = Наруч
-cmu-yautja-bracer-ui-marks-detail = Нанести или просмотреть охотничьи метки.
-cmu-yautja-bracer-ui-translator-detail = Передать сообщение, понятное добыче.
-cmu-yautja-bracer-ui-youngblood-detail = Дистанционно казнить молодого охотника, нарушившего кодекс чести.
-cmu-yautja-bracer-ui-link-detail = Связать свой наруч с наручем раба.
-cmu-yautja-bracer-ui-message-detail = Отправить сообщение на наруч раба.
-cmu-yautja-bracer-ui-thrall-lock-detail = Заблокировать или разблокировать наруч раба.
-cmu-yautja-bracer-ui-stun-detail = Ударить раба током через его наруч.
-cmu-yautja-bracer-ui-thrall-destruct-detail = Взорвать наруч раба. После подтверждения отмена невозможна.
-cmu-yautja-bracer-ui-no-thrall = Нет раба
-cmu-yautja-bracer-ui-fabricator-hint = Предмет появится в активной руке. Освободите её заранее.
-cmu-yautja-bracer-ui-lock-detail = Заблокированный наруч невозможно снять.
-cmu-yautja-bracer-ui-id-detail = Выдвинуть или убрать ID-чип наруча.
-cmu-yautja-bracer-ui-destruct-detail = Перед запуском потребуется подтверждение.
-cmu-yautja-bracer-ui-shown = Видно
-cmu-yautja-bracer-ui-hidden = Скрыто
-cmu-yautja-bracer-ui-on = Вкл.
-cmu-yautja-bracer-ui-off = Выкл.
-cmu-yautja-bracer-ui-blast-big = Большой
-cmu-yautja-bracer-ui-blast-small = Малый
-cmu-yautja-bracer-ui-id-tag = ID {$state}
-cmu-yautja-bracer-ui-core-armed = Ядро активировано {$time}
-cmu-yautja-bracer-ui-core-standby = Ядро в режиме ожидания
-cmu-yautja-bracer-ui-cost = {$cost} ед. энергии
-cmu-yautja-bracer-ui-offline = Недоступно
-cmu-yautja-bracer-ui-cycling = Подготовка {$time}
-cmu-yautja-bracer-ui-low-power = Нужно {$cost} ед. энергии
-cmu-yautja-bracer-ui-tracker-summary = Сигналов: {$count}
-cmu-yautja-bracer-ui-tracker-group = Сигналов: {$count}, {$names}
-cmu-yautja-bracer-ui-tracker-hand = Предмет в активной руке
-cmu-yautja-bracer-ui-nearest = Ближайший сигнал: {$distance} м, {$direction}, {$area}
-cmu-yautja-bracer-ui-nearest-none = Сигналов нет
-cmu-yautja-bracer-ui-bucket-grounds = Угодья
-cmu-yautja-bracer-ui-bucket-orbit = Орбита
-cmu-yautja-bracer-ui-bucket-low-orbit = Низ. орб.
-cmu-yautja-bracer-ui-bucket-fallen = Погибшие
-cmu-yautja-bracer-ui-bucket-tech = Техника
 
 cmu-yautja-tracker-unknown-area = Неизвестно
 cmu-yautja-bracer-ui-tab-hunt = Охота
@@ -350,6 +307,23 @@ cmu-yautja-mark-thrall = Раб
 cmu-yautja-mark-student = Ученик
 cmu-yautja-mark-blooded = Окровавленный
 cmu-yautja-mark-unknown = Неизвестно
+cmu-yautja-mark-examine-unknown-hunter = неизвестный охотник
+cmu-yautja-mark-examine-prey = [color=orange]На {$target} охотится {$hunter}.[/color]
+cmu-yautja-mark-examine-dishonored = [color=red]{$hunter} отметил(а) {$target} как бесчестного{ $hasReason ->
+    [yes] {" "}за «{$reason}».
+   *[no] .
+}[/color]
+cmu-yautja-mark-examine-honored = [color=green]{$hunter} почтил(а) {$target}{ $hasReason ->
+    [yes] {" "}за «{$reason}».
+   *[no] .
+}[/color]
+cmu-yautja-mark-examine-thrall = [color=green]{$hunter} сделал(а) {$target} траллом{ $hasReason ->
+    [yes] {" "}за «{$reason}».
+   *[no] .
+}[/color]
+cmu-yautja-mark-examine-gear-carrier = [color=red]{$hunter} отметил(а) {$target} как носителя снаряжения.[/color]
+cmu-yautja-mark-examine-student = [color=green]{$target} обучается у {$hunter}.[/color]
+cmu-yautja-mark-examine-blooded = [color=green]{$hunter} посвятил(а) {$target} кровью.[/color]
 
 cmu-yautja-recall-none = Ни один ваш умный диск не отвечает на зов.
 cmu-yautja-recall-success = {$item} рывком возвращается к вам.
@@ -454,6 +428,7 @@ cmu-yautja-trap-recover-verb = Забрать охотничью ловушку
 cmu-yautja-trap-triggered = Вы попались в {$trap}!
 cmu-yautja-cleanser-denied = Вы понятия не имеете, что делает этот гель.
 cmu-yautja-cleanser-invalid = Вы не можете это растворить.
+cmu-yautja-cleanser-verb = Растворить
 cmu-yautja-cleanser-already = Этот предмет уже покрыт растворяющим гелем.
 cmu-yautja-cleanser-anchored = Этот предмет невозможно сдвинуть никаким способом.
 cmu-yautja-cleanser-held = Нельзя растворить {$target}, пока его держат.
@@ -650,15 +625,11 @@ cmu-yautja-power-examine-charge = Текущий заряд: [bold]{$charge}/{$m
 cmu-yautja-spike-launcher-examine-spikes = Текущий боезапас: [bold]{$count}/{$capacity}[/bold] шипов.
 cmu-yautja-plasma-weapon-examine-charge = Текущий заряд: [bold]{$charge}/{$max}[/bold].
 
-cmu-yautja-blooding-call-three-inexperienced = Группа неопытных молодых охотников (от двух до трёх участников)
+cmu-yautja-blooding-call-solo = Одиночный молодой хищник
+cmu-yautja-blooding-call-three = Группа молодых хищников
+cmu-yautja-blooding-call-pack = Стая молодых хищников
+cmu-yautja-youngblood-raffle-restricted = С вайтлистом взрослого яутжа нельзя участвовать в розыгрыше молодого хищника.
 
-cmu-yautja-blooding-call-three-intermediate = Группа молодых охотников среднего опыта (от двух до трёх участников)
-
-cmu-yautja-blooding-call-three-experienced = Группа опытных молодых охотников (от двух до трёх участников)
-
-cmu-yautja-blooding-call-three-mixed = Группа молодых охотников разного опыта (от двух до трёх участников)
-
-cmu-yautja-blooding-call-pack = Охотничья стая молодых охотников (от четырёх до шести участников)
 ent-CMUActionYautjaLeap = прыжок
     .desc = Быстро прыгнуть в ближайшее место.
 
@@ -671,3 +642,14 @@ cmu-yautja-cape-mount-remove = Отстегнуть плащ
 cmu-yautja-cape-mount-removed = Вы отстёгиваете {$cape}.
 cmu-yautja-cape-mount-examine = К нему пристёгнут {$cape}.
 cmu-yautja-cape-mount-hint = Его можно пристегнуть к клановой броне, чтобы освободить спину.
+cmu-yautja-pounce-body-slam-self = {$yautja} отбрасывает нас ударом тела!
+cmu-yautja-pounce-body-slam-others = {$yautja} отбрасывает {$xeno} ударом тела!
+ent-CMUActionYautjaJoinHunt = Присоединиться к охоте
+    .desc = Присоединиться к идущей охоте в роли яутжи. Только раз за раунд.
+cmu-yautja-ghost-join-hunt-title = Присоединиться к охоте
+cmu-yautja-ghost-join-hunt-confirm = Подтвердите вступление в охоту. Вы присоединитесь как яутжа ранга «{$rank}».
+cmu-yautja-ghost-join-hunt-not-whitelisted = Вы не в вайтлисте! Подать заявку на вайтлист яутжи можно на форуме.
+cmu-yautja-ghost-join-hunt-no-hunt = В этом раунде нет охоты! Может, в следующем.
+cmu-yautja-ghost-join-hunt-already = Вы уже были яутжей! Дайте шанс другим.
+cmu-yautja-ghost-join-hunt-full = Свободных мест охотников нет. Лидеры, советники и древние в лимит не входят.
+cmu-yautja-ghost-join-hunt-failed = Не удалось присоединиться к охоте.

@@ -64,6 +64,8 @@
 
 - type: thirdParty
   id: TimeSharesSalesman
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: TimeSharesSalesmanSpawn
   entrymethod: shuttle
   weight: 5

@@ -9,6 +9,9 @@
 
 - type: thirdParty
   id: ReturningCivs
+  startingCash: null # bills roll in the role presets
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: ReturningCivsSpawn
   entrymethod: shuttle #todo au14 entrymethod intel spawn/shipside
   weight: 30
@@ -32,6 +35,9 @@
 
 - type: thirdParty
   id: ReturningCivsMedium
+  startingCash: null # bills roll in the role presets
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: ReturningCivsMediumSpawn
   entrymethod: shuttle #todo au14 entrymethod intel spawn/shipside
   weight: 30
@@ -55,6 +61,9 @@
 
 - type: thirdParty
   id: ReturningCivsLarge
+  startingCash: null # bills roll in the role presets
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: ReturningCivsLargeSpawn
   entrymethod: shuttle #todo au14 entrymethod intel spawn/shipside
   weight: 30

@@ -18,6 +18,7 @@ using Content.Shared._RMC14.Xenonids.ManageHive.Boons;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared.Climbing.Components;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper; // CMU14
 using Content.Shared.Coordinates;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
@@ -249,6 +250,15 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     private void OnWallWeedsRemove<T>(Entity<XenoWallWeedsComponent> ent, ref T args)
     {
+        // CMU14: the covering can disappear independently of the wall or window it covers.
+        if (_net.IsServer &&
+            ent.Comp.Weedable is { } owner && !TerminatingOrDeleted(owner) &&
+            TryComp<XenoWeedableComponent>(owner, out var weedable) && weedable.Entity == ent.Owner)
+        {
+            weedable.Entity = null;
+            Dirty(owner, weedable);
+        }
+
         if (ent.Comp.Weeds is not { } weedsUid ||
             !TryComp(weedsUid, out XenoWeedsComponent? weeds))
             return;
@@ -261,7 +271,11 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     private void OnWeedableAnchorStateChanged(Entity<XenoWeedableComponent> weedable, ref AnchorStateChangedEvent args)
     {
         if (_net.IsServer && !args.Anchored)
+        { // CMU14: release the reference before deferred deletion and state serialization.
             QueueDel(weedable.Comp.Entity);
+            weedable.Comp.Entity = null;
+            Dirty(weedable);
+        }
     }
 
     private void OnWeedableRemove<T>(Entity<XenoWeedableComponent> weedable, ref T args)
@@ -321,7 +335,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
             contactHive = _hive.GetHive(contacting);
             if (_slowResinQuery.TryComp(contacting, out var slowResin))
             {
-                if (!ignoreWeedSlowdown && (stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !_hive.IsAllyOfHive(ent, contactHive))
+                // CMU14: CMUIgnoreResinSlowdown skips sticky resin's outsider slow (always < 1). fast resin below is untouched
+                if (!ignoreWeedSlowdown && !HasComp<Content.Shared.CMU14.Xenos.CMUIgnoreResinSlowdownComponent>(ent) && (stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !_hive.IsAllyOfHive(ent, contactHive))
                 {
                     if (HasComp<RMCArmorSpeedTierUserComponent>(contacting))
                         speedResin += slowResin.OutsiderSpeedModifierArmor;
@@ -788,7 +803,10 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var query = EntityQueryEnumerator<DamageOffWeedsComponent, DamageableComponent>();
         while (query.MoveNext(out var uid, out var damage, out var damageable))
         {
-            if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds) ||
+            // CMU14: Popper decay samples the floor tile on its damage interval, including when contacts are stale.
+            // if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds) ||
+            if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds &&
+                 !HasComp<CMUPathogenPopperComponent>(uid)) ||
                 HasComp<InXenoTunnelComponent>(uid))
             {
                 if (damage.DamageAt != null)
@@ -810,6 +828,10 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 continue;
 
             damage.DamageAt = time + damage.Every;
+
+            // CMU14: the Popper's small collision fixture need not touch the weed fixture on its tile.
+            if (HasComp<CMUPathogenPopperComponent>(uid) && IsOnWeeds(uid))
+                continue;
 
             if (_container.TryGetContainingContainer((uid, null), out var container) &&
                 _xenoQuery.HasComp(container.Owner))

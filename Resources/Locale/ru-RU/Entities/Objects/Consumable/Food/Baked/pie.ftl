@@ -1,79 +1,52 @@
-ent-FoodPieSliceBase-name = элемент
-ent-FoodPieSliceBase-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPieApple-name = яблочный пирог
-ent-FoodPieApple-desc = Пирог со сладкой, сладкой любовью... или яблоком.
-
-ent-FoodPieAppleSlice-name = кусок яблочного пирога
-ent-FoodPieAppleSlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPieBaklava-name = пахлава
-ent-FoodPieBaklava-desc = Восхитительный полезный перекус из ореховых коржей с тонким хлебом.
-
-ent-FoodPieBaklavaSlice-name = кусочек пахлавы
-ent-FoodPieBaklavaSlice-desc = Порция восхитительного полезного перекуса из ореховых коржей с тонким хлебом.
-
-ent-FoodPieBananaCream-name = банановый пирог с кремом
-ent-FoodPieBananaCream-desc = Как дома, на планете клоунов! ГУДОК!
-
-ent-FoodPieBananaCreamSlice-name = кусочек бананового пирога с кремом
-ent-FoodPieBananaCreamSlice-desc = Как дома, на планете клоунов! ГУДОК!
-
-ent-FoodPieClafoutis-name = ягодный клафути
-ent-FoodPieClafoutis-desc = Никаких черных птиц, это хороший знак.
-
-ent-FoodPieClafoutisSlice-name = кусочек ягодного клафути
-ent-FoodPieClafoutisSlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPieCherry-name = вишневый пирог
-ent-FoodPieCherry-desc = Вкус настолько приятный, что взрослый мужчина заплачет.
-
-ent-FoodPieCherrySlice-name = кусочек вишневого пирога
-ent-FoodPieCherrySlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPieMeat-name = мясной пирог
-ent-FoodPieMeat-desc = Старинный парикмахерский рецепт, очень вкусно!
-
-ent-FoodPieMeatSlice-name = кусок мясного пирога
-ent-FoodPieMeatSlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPiePumpkin-name = тыквенный пирог
-ent-FoodPiePumpkin-desc = Кто-то должен превратить это в латте!
-
-ent-FoodPiePumpkinSlice-name = кусочек тыквенного пирога
-ent-FoodPiePumpkinSlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPieXeno-name = ксено пирог
-
-ent-FoodPieXenoSlice-name = кусок ксено-пирога
-ent-FoodPieXenoSlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPieFrosty-name = морозный пирог
-ent-FoodPieFrosty-desc = На вкус синий и холодный.
-
-ent-FoodPieFrostySlice-name = кусок морозного пирога
-ent-FoodPieFrostySlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodTartMime-name = мимский пирог
-ent-FoodTartMime-desc = " "
-
-ent-FoodTartMimeSlice-name = кусочек пирога с мимом
-ent-FoodTartMimeSlice-desc = Кусочек пирога. Вкусный!
-
-ent-FoodPieAmanita-name = пирог мухомор
-ent-FoodPieAmanita-desc = Сладкий и вкусный ядовитый пирог.
-
-ent-FoodPiePlump-name = пухлый пирог
-ent-FoodPiePlump-desc = Могу поспорить, вам нравятся вещи, сделанные из пухлых шлемов!
-
-ent-FoodTartGrape-name = виноградный пирог
-ent-FoodTartGrape-desc = Вкусный десерт, напоминающий о вине, которое вы не делали.
-
-ent-FoodTartGapple-name = золотой яблочный штрейзель
-ent-FoodTartGapple-desc = Вкусный десерт, который не пройдет через металлоискатель.
-
-ent-FoodTartCoco-name = шоколадный пирог с лавой
-ent-FoodTartCoco-desc = Вкусный десерт из шоколада с жидкой сердцевиной.
-
-ent-FoodPieBase-name = элемент
-
+ent-FoodPieSliceBase = элемент
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPieApple = яблочный пирог
+    .desc = Пирог со сладкой-сладкой любовью... или яблоком.
+ent-FoodPieAppleSlice = кусок яблочного пирога
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPieBaklava = пахлава
+    .desc = Восхитительный и полезный перекус из тонких слоёв теста с ореховой начинкой.
+ent-FoodPieBaklavaSlice = кусочек пахлавы
+    .desc = Порция восхитительного и полезного перекуса из тонких слоёв теста с ореховой начинкой.
+ent-FoodPieBananaCream = банановый пирог с кремом
+    .desc = Прямо как дома, на планете клоунов! ХОНК!
+ent-FoodPieBananaCreamSlice = кусочек бананового пирога с кремом
+    .desc = Прямо как дома, на планете клоунов! ХОНК!
+ent-FoodPieClafoutis = ягодный клафути
+    .desc = Никаких чёрных птиц — добрый знак.
+ent-FoodPieClafoutisSlice = кусочек ягодного клафути
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPieCherry = вишнёвый пирог
+    .desc = Настолько вкусный, что взрослый мужчина расплачется.
+ent-FoodPieCherrySlice = кусочек вишнёвого пирога
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPieMeat = мясной пирог
+    .desc = Старый рецепт цирюльника. Очень вкусно!
+ent-FoodPieMeatSlice = кусок мясного пирога
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPiePumpkin = тыквенный пирог
+    .desc = Кто-нибудь, приготовьте из этого латте!
+ent-FoodPiePumpkinSlice = кусочек тыквенного пирога
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPieXeno = ксенопирог
+ent-FoodPieXenoSlice = кусок ксенопирога
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPieFrosty = морозный пирог
+    .desc = На вкус синий и холодный.
+ent-FoodPieFrostySlice = кусок морозного пирога
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodTartMime = мимский пирог
+    .desc = " "
+ent-FoodTartMimeSlice = кусочек мимского пирога
+    .desc = Кусочек пирога. Вкусный!
+ent-FoodPieAmanita = пирог с мухоморами
+    .desc = Сладкий и вкусный ядовитый пирог.
+ent-FoodPiePlump = пухлый пирог
+    .desc = Спорим, вам нравятся вещи, сделанные из пухлых шлемов!
+ent-FoodTartGrape = виноградный тарт
+    .desc = Вкусный десерт, напоминающий о вине, которое вы не делали сами.
+ent-FoodTartGapple = золотой яблочный штрейзель
+    .desc = Вкусный десерт, который не пройдёт через металлоискатель.
+ent-FoodTartCoco = шоколадный тарт с жидкой начинкой
+    .desc = Вкусный шоколадный десерт с жидкой сердцевиной.
+ent-FoodPieBase = элемент

@@ -1,27 +1,18 @@
-ent-NotekeeperCartridge-name = картридж для блокнота
-ent-NotekeeperCartridge-desc = Программа для ведения заметок.
-
-ent-NanoTaskCartridge-name = Картридж NanoTask
-ent-NanoTaskCartridge-desc = Программа, позволяющая вести список дел, которые нужно сделать.
-
-ent-NewsReaderCartridge-name = новостной картридж
-ent-NewsReaderCartridge-desc = Программа для чтения новостей.
-
-ent-CrewManifestCartridge-name = картридж с декларацией экипажа
-ent-CrewManifestCartridge-desc = Программа для внесения в список ваших коллег по экипажу.
-
-ent-NetProbeCartridge-name = Картридж NetProbe
-ent-NetProbeCartridge-desc = Программа для получения адреса и частоты сетевых устройств.
-
-ent-LogProbeCartridge-name = Картридж LogProbe
-ent-LogProbeCartridge-desc = Программа для получения логов доступа с устройств.
-
-ent-WantedListCartridge-name = Картридж из списка разыскиваемых
-ent-WantedListCartridge-desc = Программа для получения списка разыскиваемых лиц.
-
-ent-MedTekCartridge-name = МедТек картридж
-ent-MedTekCartridge-desc = Программа, предоставляющая инструменты медицинской диагностики.
-
-ent-AstroNavCartridge-name = Картридж АстроНав
-ent-AstroNavCartridge-desc = Программа для навигации, предоставляющая координаты GPS.
-
+ent-NotekeeperCartridge = картридж блокнота
+    .desc = Программа для ведения заметок.
+ent-NanoTaskCartridge = картридж NanoTask
+    .desc = Программа для ведения списка задач.
+ent-NewsReaderCartridge = картридж новостного приложения
+    .desc = Программа для чтения новостей.
+ent-CrewManifestCartridge = картридж списка экипажа
+    .desc = Программа для просмотра списка членов экипажа.
+ent-NetProbeCartridge = картридж NetProbe
+    .desc = Программа для получения адресов и частот сетевых устройств.
+ent-LogProbeCartridge = картридж LogProbe
+    .desc = Программа для получения журналов доступа с устройств.
+ent-WantedListCartridge = картридж списка разыскиваемых
+    .desc = Программа для получения списка разыскиваемых лиц.
+ent-MedTekCartridge = картридж MedTek
+    .desc = Программа с инструментами медицинской диагностики.
+ent-AstroNavCartridge = картридж AstroNav
+    .desc = Навигационная программа, предоставляющая GPS-координаты.

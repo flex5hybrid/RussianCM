@@ -34,27 +34,30 @@
 - type: colonyWorldGood
   id: RUMCGoodSteel
   name: rumc-good-steel-name
-  stack: Steel
+  stack: CMSteel
   buyPrice: 40
   sellPrice: 24
+  unmarkedSellPriceCap: 10
   capacity: 80
   lot: 10
 
 - type: colonyWorldGood
   id: RUMCGoodWood
   name: rumc-good-wood-name
-  stack: WoodPlank
+  stack: RMCWood
   buyPrice: 24
   sellPrice: 15
+  unmarkedSellPriceCap: 1
   capacity: 80
   lot: 10
 
 - type: colonyWorldGood
   id: RUMCGoodGlass
   name: rumc-good-glass-name
-  stack: Glass
+  stack: CMGlass
   buyPrice: 30
   sellPrice: 19
+  unmarkedSellPriceCap: 5
   capacity: 70
   lot: 10
 
@@ -71,9 +74,10 @@
 - type: colonyWorldGood
   id: RUMCGoodPlastic
   name: rumc-good-plastic-name
-  stack: Plastic
+  stack: RMCPlastic
   buyPrice: 34
   sellPrice: 22
+  unmarkedSellPriceCap: 12
   capacity: 60
   lot: 10
   soldBy: [ TradeHub ]
