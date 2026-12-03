@@ -68,7 +68,7 @@
   - type: GrenadeSpecWhitelist
   - type: ScoutWhitelist
   - type: SniperWhitelist
-  name: cmu-job-title-whiteout-support
+  name: cmu-whiteout-name-support
   description: cmu-whiteout-description
   playTimeTracker: CMUJobPMCWhiteoutSupport
   requirements:
