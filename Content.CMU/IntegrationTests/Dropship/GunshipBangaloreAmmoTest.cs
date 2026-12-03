@@ -59,7 +59,7 @@ public sealed class GunshipBangaloreAmmoTest : GameTest
             for (var remaining = shots; remaining > 0; remaining--)
             {
                 Assert.That(guns.GetAmmoCount(weapon), Is.EqualTo(remaining));
-                gun.Comp.NextFire = SGameTiming.CurTime;
+                guns.SetNextFire(gun, SGameTiming.CurTime);
                 var fired = guns.AttemptShoot(gun, pilot, target);
                 Assert.That(fired, Has.Count.EqualTo(projectilesPerShot));
                 foreach (var projectile in fired!)
@@ -71,7 +71,7 @@ public sealed class GunshipBangaloreAmmoTest : GameTest
                     Assert.That((gun.Comp.NextFire - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(0.25).Within(0.001));
             }
             Assert.That(guns.GetAmmoCount(weapon), Is.Zero);
-            gun.Comp.NextFire = SGameTiming.CurTime;
+            guns.SetNextFire(gun, SGameTiming.CurTime);
             Assert.That(guns.AttemptShoot(gun, pilot, target), Is.Null);
         });
     }

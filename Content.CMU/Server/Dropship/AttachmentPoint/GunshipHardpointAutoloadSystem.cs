@@ -39,6 +39,7 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, GunShotEvent>(OnGunShot);
+        SubscribeLocalEvent<GunshipHardpointAutoloadComponent, EntInsertedIntoContainerMessage>(OnAmmoInserted);
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, EntRemovedFromContainerMessage>(OnAmmoRemoved);
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<GunshipHardpointAutoloadComponent, ComponentShutdown>(OnShutdown);
@@ -49,6 +50,12 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
 
     private void OnGunShot(Entity<GunshipHardpointAutoloadComponent> gun, ref GunShotEvent args)
         => Schedule(gun);
+
+    private void OnAmmoInserted(Entity<GunshipHardpointAutoloadComponent> gun, ref EntInsertedIntoContainerMessage args)
+    {
+        if (_pending.Contains(gun) && _gun.GetAmmoCount(gun) > 0)
+            Cancel(gun);
+    }
 
     private void OnAmmoRemoved(Entity<GunshipHardpointAutoloadComponent> gun, ref EntRemovedFromContainerMessage args)
         => Schedule(gun);
@@ -68,10 +75,13 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
         if (args.Deployed)
             Schedule((weapon, gun));
         else
-        {
-            _pending.Remove(weapon);
-            gun.ReloadAt = null;
-        }
+            Cancel((weapon, gun));
+    }
+
+    private void Cancel(Entity<GunshipHardpointAutoloadComponent> gun)
+    {
+        _pending.Remove(gun);
+        gun.Comp.ReloadAt = null;
     }
 
     private void OnRackInstalled(Entity<GunshipUtilityAttachmentPointComponent> point, ref EntInsertedIntoContainerMessage args)
@@ -137,8 +147,7 @@ public sealed partial class GunshipHardpointAutoloadSystem : EntitySystem
         {
             // A failed attempt sleeps until deployment, magazine removal or fresh supplies.
             TryAutoload(gun);
-            _pending.Remove(gun);
-            Comp<GunshipHardpointAutoloadComponent>(gun).ReloadAt = null;
+            Cancel((gun, Comp<GunshipHardpointAutoloadComponent>(gun)));
         }
     }
 
