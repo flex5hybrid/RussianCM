@@ -3,6 +3,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._RMC14.Requisitions;
 using Content.Server.CMU14.ColonyEconomy;
+using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.CCVar;
@@ -52,7 +53,8 @@ public sealed class CMUIndustryBalanceTest : GameTest
         {
             var protos = Server.ResolveDependency<IPrototypeManager>();
             var factory = Server.ResolveDependency<IComponentFactory>();
-            var prices = RegistryPrices(protos);
+            var prices = RegistryValues(protos, production: true);
+            var offers = RegistryValues(protos, production: false);
             var edges = Edges(protos, factory);
 
             // things that can't be sold (slag, mercury, acids) are worth nothing if no recipe makes them, otherwise
@@ -106,7 +108,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
                     continue;
 
                 cost += edge.Work;
-                var sold = edge.Out.Where(o => prices.ContainsKey(o.Key)).Sum(o => prices[o.Key] * o.Value);
+                var sold = edge.Out.Sum(o => offers.GetValueOrDefault(o.Key) * o.Value);
                 if (sold > cost + 0.011 + sold * 0.001)
                     overpriced.Add($"{edge.Id}: sells for {sold:0.###}, inputs and work cost {cost:0.###}");
             }
@@ -122,7 +124,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
         {
             var protos = Server.ResolveDependency<IPrototypeManager>();
             var factory = Server.ResolveDependency<IComponentFactory>();
-            var prices = RegistryPrices(protos);
+            var prices = RegistryValues(protos, production: true);
 
             // best credits per machine-second actually earned at each tier, counting only fully priced recipes
             var best = new SortedDictionary<int, double>();
@@ -159,7 +161,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var protos = Server.ResolveDependency<IPrototypeManager>();
-            var prices = RegistryPrices(protos);
+            var prices = RegistryValues(protos, production: false);
             foreach (var table in protos.EnumeratePrototypes<OreDepositTablePrototype>())
             {
                 var weight = table.Ores.Values.Sum();
@@ -309,6 +311,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
             var exports = Server.System<CMUIndustryExportSystem>();
             var tank = SSpawnAtPosition("RUMCOilBarrel", map.GridCoords);
             var fluids = SComp<FluidTankComponent>(tank);
+            SEntMan.EnsureComponent<ASRSSellableComponent>(tank);
 
             // food reagents are everywhere for free; poured into a tank they're worth nothing
             fluids.Contents["Nutriment"] = 100;
@@ -316,11 +319,55 @@ public sealed class CMUIndustryBalanceTest : GameTest
             exports.CollectExports(tank, collected);
             Assert.That(collected, Is.Empty);
 
+            fluids.Contents.Clear();
             fluids.Contents["RUMCDiesel"] = 100;
             collected.Clear();
             exports.CollectExports(tank, collected);
-            Assert.That(collected, Has.Count.EqualTo(1));
-            Assert.That(collected[0].Value, Is.EqualTo(100 * exports.GetFluidUnitPrice("RUMCDiesel")).Within(1e-4));
+            var fuel = collected.Single(entry => entry.Key == "fluid:RUMCDiesel");
+            Assert.That(fuel.Value, Is.EqualTo(100 * exports.GetFluidUnitPrice("RUMCDiesel")).Within(1e-4));
+
+            fluids.Contents["RUMCEthylene"] = 1;
+            collected.Clear();
+            exports.CollectExports(tank, collected);
+            Assert.That(collected, Is.Empty, "A mixed tank must not export even its allowed liquid.");
+        });
+    }
+
+    [Test]
+    public async Task SellableFluidPricesMatchTheCanonicalRegistry()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var protos = Server.ResolveDependency<IPrototypeManager>();
+            var exports = Server.System<CMUIndustryExportSystem>();
+            var reagents = Server.System<RMCReagentSystem>();
+            foreach (var price in protos.EnumeratePrototypes<CMUIndustryPricePrototype>())
+            {
+                if (price.Reagent is not { } reagent)
+                    continue;
+
+                Assert.That(exports.GetFluidUnitPrice(reagent.Id),
+                    Is.EqualTo(price.Sellable ? price.Price : 0).Within(0.0001), price.Product);
+                if (price.Sellable)
+                    Assert.That(reagents.Index(reagent).PricePerUnit, Is.EqualTo(price.Price).Within(0.0001), price.Product);
+            }
+        });
+    }
+
+    [Test]
+    public async Task OpeningPricesRewardProcessing()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var prices = Server.ResolveDependency<IPrototypeManager>().EnumeratePrototypes<CMUIndustryPricePrototype>()
+                .Where(p => p.Stack != null).ToDictionary(p => p.Stack!.Value.Id);
+            Assert.That(prices["RUMCIronOre"].Price, Is.EqualTo(prices["RUMCIronOre"].ProductionValue!.Value * 0.5).Within(1e-6));
+            Assert.That(prices["RUMCKitDrive"].Price, Is.EqualTo(prices["RUMCKitDrive"].ProductionValue!.Value * 0.75).Within(1e-6));
+            foreach (var gem in new[] { "Alexandrite", "Diamond", "Emerald", "Ruby" })
+            {
+                var raw = gem == "Diamond" ? "RUMCRawDiamondCrystal" : $"RUMC{gem}Crystal";
+                Assert.That(prices[$"RUMCGem{gem}"].Price, Is.EqualTo(prices[raw].Price * 1.5).Within(1e-6), gem);
+            }
         });
     }
 
@@ -341,20 +388,57 @@ public sealed class CMUIndustryBalanceTest : GameTest
             SEntMan.EnsureComponent<ASRSSellableComponent>(kit);
             exports.CollectExports(kit, collected);
             Assert.That(collected, Has.Count.EqualTo(1));
+
+            var machine = SSpawnAtPosition("RUMCMachineSifter", map.GridCoords);
+            SEntMan.EnsureComponent<ASRSSellableComponent>(machine);
+            Assert.That(exports.CanExport(machine), Is.False, "Capital machinery is not an export product.");
+
+            var casing = SSpawnAtPosition("RUMCMachineHullItem", map.GridCoords);
+            SEntMan.EnsureComponent<ASRSSellableComponent>(casing);
+            Assert.That(exports.CanExport(casing), Is.True, "A priced machine component is not capital machinery.");
+            collected.Clear();
+            exports.CollectExports(casing, collected);
+            Assert.That(collected, Has.Count.EqualTo(1));
         });
     }
 
-    private static Dictionary<string, double> RegistryPrices(IPrototypeManager protos)
+    [Test]
+    public async Task FreeIndustrySuppliesCannotBeSoldUnprocessed()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var exports = Server.System<CMUIndustryExportSystem>();
+            var requisitions = Server.System<RequisitionsSystem>();
+            var ore = SSpawnAtPosition("RUMCAluminumOre1", map.GridCoords);
+            var oil = SSpawnAtPosition("CMUASRSCrudeOilBarrel", map.GridCoords);
+            Assert.That(exports.CanExport(ore), Is.False);
+            Assert.That(exports.CanExport(oil), Is.False);
+            Assert.That(requisitions.TryAppraiseAsrsCargo(ore, out _), Is.False);
+            Assert.That(requisitions.TryAppraiseAsrsCargo(oil, out _), Is.False);
+            var barrel = SSpawnAtPosition("RUMCOilBarrel", map.GridCoords);
+            var fluid = Server.System<Content.Server.CMU14.Fluids.FluidSystem>();
+            var transferred = fluid.Remove(oil, "CMUASRSCrudeOil", 100);
+            Assert.That(transferred, Is.EqualTo(100));
+            fluid.Add(barrel, "CMUASRSCrudeOil", transferred);
+            Assert.That(requisitions.TryAppraiseAsrsCargo(barrel, out _), Is.False);
+            var crate = SSpawnAtPosition("CMUASRSRandomOreShipment", map.GridCoords);
+            Assert.That(SComp<RequisitionsCrateComponent>(crate).Reward, Is.Zero);
+        });
+    }
+
+    private static Dictionary<string, double> RegistryValues(IPrototypeManager protos, bool production)
     {
         var prices = new Dictionary<string, double>();
         foreach (var price in protos.EnumeratePrototypes<CMUIndustryPricePrototype>())
         {
+            var value = production ? price.ProductionValue ?? price.Price : price.Sellable ? price.Price : 0;
             if (price.Stack is { } stack)
-                prices["stack:" + stack] = price.Price;
+                prices["stack:" + stack] = value;
             if (price.Entity is { } entity)
-                prices["entity:" + entity] = price.Price;
+                prices["entity:" + entity] = value;
             if (price.Reagent is { } reagent)
-                prices["fluid:" + reagent] = price.Price;
+                prices["fluid:" + reagent] = value;
         }
 
         return prices;

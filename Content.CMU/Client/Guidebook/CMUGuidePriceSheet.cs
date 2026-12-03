@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Client.Guidebook.Controls;
 using Content.Client.Guidebook.Richtext;
 using Content.Client.Lobby.UI;
+using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared.CMU14.ColonyEconomy;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
@@ -18,9 +19,13 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
 {
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
+    [Dependency] private readonly IEntitySystemManager _systems = default!;
+    private readonly RMCReagentSystem _reagents;
+
     public CMUGuidePriceSheet()
     {
         IoCManager.InjectDependencies(this);
+        _reagents = _systems.GetEntitySystem<RMCReagentSystem>();
         Orientation = LayoutOrientation.Vertical;
         HorizontalExpand = true;
         SeparationOverride = 2;
@@ -30,10 +35,18 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
     public bool TryParseTag(Dictionary<string, string> args, [NotNullWhen(true)] out Control? control)
     {
         var rows = _prototypes.EnumeratePrototypes<CMUIndustryPricePrototype>()
-            .Select(price => (Name: ProductName(price), price.Price))
-            .OrderBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase);
-        foreach (var row in rows)
-            AddChild(new CMUGuidePriceRow(row.Name, row.Price));
+            .Where(price => price.Sellable)
+            .GroupBy(ProductName, StringComparer.CurrentCultureIgnoreCase);
+        foreach (var group in rows.OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var ambiguous = group.Count() > 1;
+            foreach (var price in group.OrderBy(price => price.ID, StringComparer.Ordinal))
+            {
+                var target = price.Stack?.Id ?? price.Entity?.Id ?? price.Reagent?.Id;
+                var name = ambiguous ? $"{group.Key} ({target})" : group.Key;
+                AddChild(new CMUGuidePriceRow(name, price.Price, price.Product));
+            }
+        }
 
         CrtLobbyTheme.Apply(this, useCrtTypography: false);
         control = this;
@@ -44,7 +57,9 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
     {
         if (price.Stack is { } stack)
             return _prototypes.Index(_prototypes.Index(stack).Spawn).Name;
-        return price.Entity is { } entity ? _prototypes.Index(entity).Name : price.Product;
+        if (price.Entity is { } entity)
+            return _prototypes.Index(entity).Name;
+        return price.Reagent is { } reagent ? _reagents.Index(reagent).LocalizedName : price.Product;
     }
 }
 
@@ -53,9 +68,9 @@ internal sealed class CMUGuidePriceRow : PanelContainer, ISearchableControl
 {
     private readonly string _searchText;
 
-    public CMUGuidePriceRow(string product, double price)
+    public CMUGuidePriceRow(string product, double price, string registryName)
     {
-        _searchText = $"{product} {price:0.##}";
+        _searchText = $"{product} {registryName} {price:0.####}";
         HorizontalExpand = true;
         Margin = new Thickness(0, 1);
         PanelOverride = new StyleBoxFlat
@@ -82,7 +97,7 @@ internal sealed class CMUGuidePriceRow : PanelContainer, ISearchableControl
         });
         row.AddChild(new Label
         {
-            Text = Loc.GetString("cmu-industry-price-sheet-value", ("price", price.ToString("0.##"))),
+            Text = Loc.GetString("cmu-industry-price-sheet-value", ("price", price.ToString("0.####"))),
             HorizontalAlignment = HAlignment.Right,
             FontColorOverride = Color.FromHex("#65d6a6"),
         });
