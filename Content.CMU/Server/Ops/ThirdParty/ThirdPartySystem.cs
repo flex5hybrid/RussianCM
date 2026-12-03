@@ -320,12 +320,12 @@ public sealed partial class ThirdPartySystem : EntitySystem
             : string.IsNullOrWhiteSpace(party.EntryMethod) ? "ground" : party.EntryMethod;
         // Presets can force shuttle entry; ground spawn puts parties inside enemy lines unprepared.
         // Admin overrides keep precedence.
-        // Planets can keep their round-start survivors on the ground markers they place for them. A map
-        // without any third-party markers still sends them by shuttle, since the ground spawn would abort.
+        // Planets can keep their round-start survivors on the ground markers they place for them. A party
+        // the map has no usable markers for still comes by shuttle, since the ground spawn would abort.
         var groundEntryForbidden = _auRoundSystem.SelectedPreset is { ThirdPartyForceShuttle: true }
             && !(roundStart
                 && _auRoundSystem.GetSelectedPlanet() is { RoundStartThirdPartiesOnGround: true }
-                && HasThirdPartyGroundMarkers());
+                && HasUsableGroundMarkers(spawnProto));
         if (groundEntryForbidden
             && !overrideDropship.HasValue
             && string.Equals(entryMethod, "ground", StringComparison.OrdinalIgnoreCase))
@@ -1200,18 +1200,6 @@ public sealed partial class ThirdPartySystem : EntitySystem
             return null;
 
         return govfor ? "govfor" : "opfor";
-    }
-
-    private bool HasThirdPartyGroundMarkers()
-    {
-        var query = EntityQueryEnumerator<ThreatSpawnMarkerComponent>();
-        while (query.MoveNext(out var marker))
-        {
-            if (marker.ThirdParty && marker.ThreatMarkerType != ThreatMarkerType.Entity)
-                return true;
-        }
-
-        return false;
     }
 
     private bool TrySpawnAtMarker(string protoId,

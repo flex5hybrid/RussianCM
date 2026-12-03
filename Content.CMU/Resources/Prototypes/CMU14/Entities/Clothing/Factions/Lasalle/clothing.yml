@@ -381,8 +381,9 @@
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesLasalleSecurity.rsi
 
+# The PMC gloves' armour and insulation without their punch damage.
 - type: entity
-  parent: RMCHandsVeteranPMC
+  parent: RMCHandsVeteran
   id: CMUGlovesHIG
   name: "HIG Combat Gloves"
   description: "A pair of reinforced black combat gloves with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
@@ -391,6 +392,10 @@
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 5
+    explosionArmor: 5
 
 - type: entity
   parent: RMCBootsCorporate

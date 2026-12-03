@@ -73,7 +73,9 @@ public sealed partial class CMURoundExtrasSystem : EntitySystem
 
         _distressSignal.ActiveNightmareScenario = scenario;
 
-        var inserts = EntityQueryEnumerator<MapInsertComponent>();
+        // The planet map is still paused here (the ticker initializes it after RoundStarting), and the
+        // plain enumerator skips paused entities, so it would find no inserts at all.
+        var inserts = EntityManager.AllEntityQueryEnumerator<MapInsertComponent>();
         while (inserts.MoveNext(out var uid, out var insert))
             _mapInsert.ProcessMapInsert((uid, insert));
 
@@ -92,7 +94,8 @@ public sealed partial class CMURoundExtrasSystem : EntitySystem
         if (_auRound.SelectedPreset?.ID is not { } preset || !XenoCleanupPresets.Contains(preset))
             return;
 
-        var structures = EntityQueryEnumerator<DeletedByWeedKillerComponent>();
+        // Paused planet map: see the insert pass.
+        var structures = EntityManager.AllEntityQueryEnumerator<DeletedByWeedKillerComponent>();
         while (structures.MoveNext(out var uid, out _))
         {
             // Stored experiment eggs are cargo, not mapped hive structures.
