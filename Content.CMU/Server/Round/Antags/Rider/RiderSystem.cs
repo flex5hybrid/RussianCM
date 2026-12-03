@@ -254,7 +254,7 @@ public sealed partial class RiderSystem : EntitySystem
         SubscribeLocalEvent<RiderSedationComponent, CMUMedicalWorkDueEvent>(OnSedationCue);
         SubscribeLocalEvent<RiderSedationComponent, StatusEffectAppliedEvent>(OnSedationApplied);
         SubscribeLocalEvent<RiderSedationComponent, StatusEffectRemovedEvent>(OnSedationRemoved);
-        SubscribeLocalEvent<MobStateComponent, TryingToSleepEvent>(OnTryingToSleep);
+        SubscribeLocalEvent<StatusEffectContainerComponent, TryingToSleepEvent>(OnTryingToSleep, after: [typeof(MobStateSystem)]);
         SubscribeLocalEvent<RiderComponent, RiderSedateTargetActionEvent>(OnSedateTarget);
         SubscribeLocalEvent<RiderComponent, RiderSedateDoAfterEvent>(OnSedateDoAfter);
         SubscribeLocalEvent<RiderComponent, RiderSedateHostActionEvent>(OnSedateHost);
@@ -1817,7 +1817,7 @@ public sealed partial class RiderSystem : EntitySystem
         ent.Comp.WakeOnRemoval = !alreadySleeping;
     }
 
-    private void OnTryingToSleep(Entity<MobStateComponent> ent, ref TryingToSleepEvent args)
+    private void OnTryingToSleep(Entity<StatusEffectContainerComponent> ent, ref TryingToSleepEvent args)
     {
         // A separate cause can put the victim to sleep again during these six seconds.
         if (!args.Cancelled && _statusEffects.TryGetStatusEffect(ent, SedationEffect, out var effect)
