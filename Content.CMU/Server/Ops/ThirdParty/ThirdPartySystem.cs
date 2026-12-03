@@ -320,7 +320,9 @@ public sealed partial class ThirdPartySystem : EntitySystem
             : string.IsNullOrWhiteSpace(party.EntryMethod) ? "ground" : party.EntryMethod;
         // Presets can force shuttle entry; ground spawn puts parties inside enemy lines unprepared.
         // Admin overrides keep precedence.
-        var groundEntryForbidden = _auRoundSystem.SelectedPreset is { ThirdPartyForceShuttle: true };
+        // Planets can keep their round-start survivors on the ground markers they place for them.
+        var groundEntryForbidden = _auRoundSystem.SelectedPreset is { ThirdPartyForceShuttle: true }
+            && !(roundStart && _auRoundSystem.GetSelectedPlanet() is { RoundStartThirdPartiesOnGround: true });
         if (groundEntryForbidden
             && !overrideDropship.HasValue
             && string.Equals(entryMethod, "ground", StringComparison.OrdinalIgnoreCase))

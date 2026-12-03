@@ -11,6 +11,9 @@
     sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
   - type: Item
     sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
+  - type: SolutionContainerVisuals # the CM13 art has a single fill state, not the minitank's five
+    maxFillLevels: 1
+    fillBaseName: minitank
 
 - type: entity
   parent: CMBedsheetBlue

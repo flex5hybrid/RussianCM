@@ -147,6 +147,11 @@ public sealed partial class RMCPlanetMapPrototypeComponent : Component
     [DataField("thirdpartyinterval"), AutoNetworkedField]
     public int? ThirdPartyInterval =14000;
 
+    // CMU14: round-start parties with ground entry spawn at the planet's markers even when the preset forces
+    // third parties onto shuttles. For planets whose survivors are placed on the map.
+    [DataField("roundstartthirdpartiesonground")]
+    public bool RoundStartThirdPartiesOnGround;
+
     /// <summary>
     /// Optional job scaling prototype for human job slots in ForceOnForce mode.
     /// </summary>

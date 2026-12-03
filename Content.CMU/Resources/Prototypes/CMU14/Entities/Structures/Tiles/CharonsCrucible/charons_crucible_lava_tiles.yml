@@ -1,5 +1,5 @@
 # CMU14: Charon's Crucible hot lava (CM13 /turf/open/fire_colony/hot_lava). Burns, ignites and slows mobs that wade in
-# and burns away items left in it, unless a catwalk covers the tile (cmuLava, CMULavaSystem). Glows, and keeps weeds out.
+# and burns away items left in it, unless a catwalk or scab resin covers the tile (cmuLava, CMULavaSystem). Glows, and keeps weeds out.
 # Lay CMUFloorCharonsCrucibleHotLava and it morphs into the right CM13 edge/corner/channel piece for its neighbours
 # (CMULava set, charons_crucible_lava_autotile.yml), animated.
 
@@ -13,9 +13,11 @@
   cmuEmission:
     color: "#FF6A00"
   cmuLava:
-    cover:
+    cover: # catwalks, and scab resin crusted over the lava
       tags:
       - Catwalk
+      components:
+      - ResinFloorPatch
     multipliers:
     - multiplier: 0
       whitelist:
