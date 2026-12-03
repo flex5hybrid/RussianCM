@@ -38,6 +38,7 @@
     - TribalsThreatCF
     - ApeThreatCF
     thirdpartyinterval: 1800
+    roundstartthirdpartiesonground: true # round-start survivors start at the map's third-party markers
     thirdparties:
     - FreeCompanyRaidersSurv
     - ProdigySurvLarge
