@@ -27,3 +27,11 @@ cmu-laptop-verb-off = Turn off
 cmu-laptop-examine-closed = The lid is closed.
 cmu-laptop-examine-off = It is open, the screen is dark.
 cmu-laptop-examine-on = The screen is stuck on some sort of boot-loop in terrible garish green.
+
+cmu-weldpack-refilled = Welder refilled!
+cmu-weldpack-welder-full = The welder is already full!
+cmu-weldpack-empty = {CAPITALIZE(THE($pack))} is out of fuel.
+cmu-weldpack-close = That was close!
+cmu-weldpack-stupid = That was stupid of you.
+cmu-weldpack-examine-damaged = {CAPITALIZE(THE($pack))} appears to have been damaged, as the self sealing liner has been exposed.
+cmu-weldpack-examine-intact = No punctures are seen on {THE($pack)} upon closer inspection.

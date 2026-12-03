@@ -96,7 +96,7 @@
     sprite: CMU14/Structures/CM13/inflatable_black.rsi
     state: wall
   - type: DisassembleOnAltVerb
-    prototypeToSpawn: CMUInflatableWallFoldedBlack1
+    prototypeToSpawn: CMUInflatableWallDeflatingBlack
     disassembleTime: 3
   - type: Destructible
     thresholds:
@@ -109,7 +109,7 @@
           path: /Audio/Effects/snap.ogg
       - !type:SpawnEntitiesBehavior
         spawn:
-          CMUInflatableWallBrokenBlack:
+          CMUInflatableWallPoppingBlack:
             min: 1
             max: 1
       - !type:DoActsBehavior
@@ -135,7 +135,7 @@
     sprite: CMU14/Structures/CM13/inflatable_black.rsi
     state: closed
   - type: DisassembleOnAltVerb
-    prototypeToSpawn: CMUInflatableDoorFoldedBlack1
+    prototypeToSpawn: CMUInflatableDoorDeflatingBlack
     disassembleTime: 3
   - type: Destructible
     thresholds:
@@ -148,7 +148,7 @@
           path: /Audio/Effects/snap.ogg
       - !type:SpawnEntitiesBehavior
         spawn:
-          CMUInflatableDoorBrokenBlack:
+          CMUInflatableDoorPoppingBlack:
             min: 1
             max: 1
       - !type:DoActsBehavior
@@ -162,6 +162,43 @@
   - type: Sprite
     sprite: CMU14/Structures/CM13/inflatable_black.rsi
     state: door_popped
+
+# Black pop and deflate animations (CMUInflatableEffectBase in Atmos/inflatable_wall.yml).
+- type: entity
+  parent: CMUInflatableWallPopping
+  id: CMUInflatableWallPoppingBlack
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+  - type: SpawnOnDespawn
+    prototype: CMUInflatableWallBrokenBlack
+
+- type: entity
+  parent: CMUInflatableWallDeflating
+  id: CMUInflatableWallDeflatingBlack
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+  - type: SpawnOnDespawn
+    prototype: CMUInflatableWallFoldedBlack1
+
+- type: entity
+  parent: CMUInflatableDoorPopping
+  id: CMUInflatableDoorPoppingBlack
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+  - type: SpawnOnDespawn
+    prototype: CMUInflatableDoorBrokenBlack
+
+- type: entity
+  parent: CMUInflatableDoorDeflating
+  id: CMUInflatableDoorDeflatingBlack
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+  - type: SpawnOnDespawn
+    prototype: CMUInflatableDoorFoldedBlack1
 
 - type: entity
   parent: BaseMaterialDoor
