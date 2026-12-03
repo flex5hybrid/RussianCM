@@ -17,8 +17,8 @@ public sealed class CMULW317MagazineTest : GameTest
         {
             var guns = Server.System<SharedGunSystem>();
             var rifle = SSpawnAtPosition("CMUWeaponRifleLW317", map.GridCoords);
-            var startingMag = Server.System<ItemSlotsSystem>().GetItemOrNull(rifle, SharedGunSystem.MagazineSlot);
-            Assert.That(startingMag, Is.Not.Null);
+            var slots = Server.System<ItemSlotsSystem>();
+            Assert.That(slots.TryEject((rifle, null), SharedGunSystem.MagazineSlot, null, out var startingMag), Is.True);
             var standard = startingMag!.Value;
             var ap = SSpawnAtPosition("CMUMagazineSMGLW317AP", map.GridCoords);
 
