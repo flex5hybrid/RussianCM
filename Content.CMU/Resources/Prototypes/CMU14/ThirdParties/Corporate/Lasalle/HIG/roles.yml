@@ -314,6 +314,10 @@
   name: HIG Operator (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 3
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -332,6 +336,10 @@
   name: HIG Medical Specialist (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 2
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -350,6 +358,10 @@
   name: HIG Technical Specialist (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 3
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -368,6 +380,10 @@
   name: HIG Team Leader (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 1
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -386,6 +402,10 @@
   name: HIG Support Synthetic (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 4
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -404,6 +424,10 @@
   name: HIG Operations Commander (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 0
   - type: GhostRole
     makeSentient: true
     allowSpeech: true

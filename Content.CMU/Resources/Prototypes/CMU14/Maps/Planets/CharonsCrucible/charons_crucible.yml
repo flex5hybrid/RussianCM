@@ -24,7 +24,7 @@
     # - Nightmare scenario: a Lasalle Bionational HIG kill team is already on site (35% of rounds).
     nightmareScenarios:
     - scenarioName: lasalle_merc
-      scenarioProbability: 0.35
+      scenarioProbability: 0.25
     platoonsGovfor:
     - USCM
     - WEYU

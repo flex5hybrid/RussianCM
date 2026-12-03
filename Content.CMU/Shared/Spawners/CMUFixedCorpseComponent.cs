@@ -19,9 +19,24 @@ public sealed partial class CMUFixedCorpseComponent : Component
     [DataField]
     public LocId? Name;
 
+    /// <summary>Description the corpse gets instead of its species' living one.</summary>
+    [DataField]
+    public LocId? Description;
+
     /// <summary>Keeps the corpse off every tactical map, so set dressing doesn't show up as a blip.</summary>
     [DataField]
     public bool HideFromTacticalMap = true;
+
+    /// <summary>
+    /// Never comes back: made unrevivable for good (defibrillators and reset keys refuse it, Working Joe reboots and
+    /// Yautja thrall raising are refused too), and an admin rejuvenate doesn't clear it.
+    /// </summary>
+    [DataField]
+    public bool Permanent;
+
+    /// <summary>Shown when a defibrillator, reset key or reboot is refused a <see cref="Permanent"/> corpse.</summary>
+    [DataField]
+    public LocId PermanentReason = "cmu-permanent-corpse-unrevivable";
 }
 
 /// <summary>

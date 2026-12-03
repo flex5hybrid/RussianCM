@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/03/2026 04:44:08
-  entityCount: 29812
+  entityCount: 29836
 maps:
 - 1
 grids:
@@ -475,6 +475,8 @@ entities:
   entities:
   - uid: 1
     components:
+    - type: CMUFobMap
+      sites: [488, 487]
     - type: MetaData
       name: Mapping LV-376 Charon's Crucible
     - type: Transform
@@ -93189,6 +93191,50 @@ entities:
   entities:
   - uid: 487
     components:
+    - type: CMUFobSite
+      id: Lasalle
+      utilityExclusions:
+      - "39.65,27.65,52.35,49.35"
+      - "39.15,30.15,51.85,46.85"
+      - "39.15,30.15,51.85,48.85"
+      - "77.65,55.65,90.35,77.35"
+      relays:
+      - anchor: 42626
+        tier: Near
+        approach: North
+      - anchor: 42627
+        tier: Near
+        approach: North
+      - anchor: 42628
+        tier: Near
+        approach: East
+      - anchor: 42629
+        tier: Near
+        approach: East
+      - anchor: 42630
+        tier: Intermediate
+        approach: North
+      - anchor: 42631
+        tier: Intermediate
+        approach: North
+      - anchor: 42632
+        tier: Intermediate
+        approach: East
+      - anchor: 42633
+        tier: Intermediate
+        approach: East
+      - anchor: 42634
+        tier: Far
+        approach: North
+      - anchor: 42635
+        tier: Far
+        approach: North
+      - anchor: 42636
+        tier: Far
+        approach: East
+      - anchor: 42637
+        tier: Far
+        approach: East
     - type: MetaData
       name: 'LZ-2: Lasalle Bionational - Landing Zone'
     - type: Transform
@@ -93196,6 +93242,50 @@ entities:
       pos: 45.5,38.5
   - uid: 488
     components:
+    - type: CMUFobSite
+      id: Seegson
+      utilityExclusions:
+      - "190.65,46.65,203.35,68.35"
+      - "190.15,49.15,202.85,65.85"
+      - "190.15,49.15,202.85,67.85"
+      - "147.65,58.65,160.35,80.35"
+      relays:
+      - anchor: 42614
+        tier: Near
+        approach: North
+      - anchor: 42615
+        tier: Near
+        approach: North
+      - anchor: 42616
+        tier: Near
+        approach: West
+      - anchor: 42617
+        tier: Near
+        approach: West
+      - anchor: 42618
+        tier: Intermediate
+        approach: North
+      - anchor: 42619
+        tier: Intermediate
+        approach: North
+      - anchor: 42620
+        tier: Intermediate
+        approach: West
+      - anchor: 42621
+        tier: Intermediate
+        approach: West
+      - anchor: 42622
+        tier: Far
+        approach: North
+      - anchor: 42623
+        tier: Far
+        approach: North
+      - anchor: 42624
+        tier: Far
+        approach: West
+      - anchor: 42625
+        tier: Far
+        approach: West
     - type: MetaData
       name: 'LZ-1: Seegson - Landing Zone'
     - type: Transform
@@ -132990,6 +133080,176 @@ entities:
     - type: Transform
       parent: 1
       pos: 48.5,126.59375
+- proto: CMUFobRelayMarker
+  entities:
+  - uid: 42614
+    components:
+    - type: Transform
+      parent: 1
+      pos: 131.5,97.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-central-valley-east
+  - uid: 42615
+    components:
+    - type: Transform
+      parent: 1
+      pos: 145.5,111.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-synthetic-storage
+  - uid: 42616
+    components:
+    - type: Transform
+      parent: 1
+      pos: 103.5,45.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-southwest-clearing
+  - uid: 42617
+    components:
+    - type: Transform
+      parent: 1
+      pos: 107.5,73.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-southern-clearing-north
+  - uid: 42618
+    components:
+    - type: Transform
+      parent: 1
+      pos: 93.5,119.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-central-valley-north
+  - uid: 42619
+    components:
+    - type: Transform
+      parent: 1
+      pos: 106.5,132.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-habitation-north
+  - uid: 42620
+    components:
+    - type: Transform
+      parent: 1
+      pos: 77.5,97.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-central-valley-west
+  - uid: 42621
+    components:
+    - type: Transform
+      parent: 1
+      pos: 103.5,10.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-southern-caves
+  - uid: 42622
+    components:
+    - type: Transform
+      parent: 1
+      pos: 41.5,135.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-western-valleys-north
+  - uid: 42623
+    components:
+    - type: Transform
+      parent: 1
+      pos: 58.5,152.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-greenhouse-north
+  - uid: 42624
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,89.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-southwestern-valleys
+  - uid: 42625
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,103.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-western-valleys-south
+  - uid: 42626
+    components:
+    - type: Transform
+      parent: 1
+      pos: 26.5,112.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-western-valley-ridge
+  - uid: 42627
+    components:
+    - type: Transform
+      parent: 1
+      pos: 57.5,109.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-greenhouse-south
+  - uid: 42628
+    components:
+    - type: Transform
+      parent: 1
+      pos: 119.5,25.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-excavation-site
+  - uid: 42629
+    components:
+    - type: Transform
+      parent: 1
+      pos: 127.5,49.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-southern-clearing-east
+  - uid: 42630
+    components:
+    - type: Transform
+      parent: 1
+      pos: 59.5,183.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-northern-caves
+  - uid: 42631
+    components:
+    - type: Transform
+      parent: 1
+      pos: 89.5,151.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-northern-clearing
+  - uid: 42632
+    components:
+    - type: Transform
+      parent: 1
+      pos: 147.5,101.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-central-valley-northeast
+  - uid: 42633
+    components:
+    - type: Transform
+      parent: 1
+      pos: 135.5,112.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-synthetic-storage-west
+  - uid: 42634
+    components:
+    - type: Transform
+      parent: 1
+      pos: 158.5,157.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-power-management
+  - uid: 42635
+    components:
+    - type: Transform
+      parent: 1
+      pos: 147.5,168.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-northeastern-valleys
+  - uid: 42636
+    components:
+    - type: Transform
+      parent: 1
+      pos: 171.5,142.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-northeastern-clearing
+  - uid: 42637
+    components:
+    - type: Transform
+      parent: 1
+      pos: 193.5,122.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-eastern-valleys
 - proto: CMUFoodSnackBurritoPackagedUnbranded
   entities:
   - uid: 12045
