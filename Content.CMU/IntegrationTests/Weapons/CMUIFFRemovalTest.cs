@@ -41,23 +41,26 @@ public sealed class CMUIFFRemovalTest : GameTest
         EntityUid user = default, target = default, knife = default, card = default, console = default, teammate = default;
         await Server.WaitAssertion(() =>
         {
-            user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
-            target = self ? user : SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            var maps = Server.System<SharedMapSystem>();
+            for (var x = 1; x <= 5; x++)
+                maps.SetTile(map.Grid, new Vector2i(x, 0), map.Tile.Tile);
+
+            SEntMan.EnsureComponent<TacticalMapComponent>(map.Grid.Owner);
+            var initial = map.GridCoords.Offset(new Vector2(1.5f, 0.5f));
+            target = SEntMan.SpawnEntity("CMMobHuman", initial);
+            user = self ? target : SEntMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(3.5f, 0.5f)));
             SEntMan.EnsureComponent<MarineComponent>(target).Faction = "govfor";
-            knife = SEntMan.SpawnEntity("RMCM5Bayonet", map.GridCoords);
-            card = SEntMan.SpawnEntity("AU14IDCardGOVFORPlatCo", map.GridCoords);
-            console = SEntMan.SpawnEntity("RMCOverwatchConsoleGovfor", map.GridCoords);
+            knife = SEntMan.SpawnEntity("RMCM5Bayonet", SEntMan.GetComponent<TransformComponent>(user).Coordinates);
+            card = SEntMan.SpawnEntity("AU14IDCardGOVFORPlatCo", initial);
+            console = SEntMan.SpawnEntity("RMCOverwatchConsoleGovfor", map.GridCoords.Offset(new Vector2(5.5f, 0.5f)));
             var squad = SEntMan.SpawnEntity("SquadGovforBravo", MapCoordinates.Nullspace);
             var squads = Server.System<SquadSystem>();
             squads.AssignSquad(target, squad, null);
-            teammate = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            teammate = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(4.5f, 0.5f)));
             squads.AssignSquad(teammate, squad, null);
             SEntMan.EnsureComponent<SquadLeaderComponent>(target);
-            Server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
-            SEntMan.EnsureComponent<TacticalMapComponent>(map.Grid.Owner);
             SEntMan.EnsureComponent<TacticalMapIconComponent>(target).Icon =
                 new SpriteSpecifier.Rsi(new ResPath("/Textures/CMU14/Interface/au14govforjobicons.rsi"), "rifleman");
-            SEntMan.EnsureComponent<TacticalMapTrackedComponent>(target);
             var hands = Server.System<SharedHandsSystem>();
             Assert.That(hands.TryPickupAnyHand(user, knife), Is.True);
             Assert.That(Server.System<InventorySystem>().TryEquip(target, card, "id", force: true), Is.True);
@@ -70,7 +73,20 @@ public sealed class CMUIFFRemovalTest : GameTest
                 Assert.That(Server.System<StandingStateSystem>().Down(target, playSound: false), Is.True);
                 Server.System<SkillsSystem>().SetSkill(user, "RMCSkillSurgery", 1);
             }
-
+        });
+        await Pair.RunTicksSync(2);
+        await Server.WaitAssertion(() =>
+        {
+            // Humans already have a tracker. Walking after the job icon is assigned refreshes
+            // the live contact without waiting for the periodic full-map scan.
+            Server.System<SharedTransformSystem>().SetCoordinates(target, map.GridCoords.Offset(new Vector2(2.5f, 0.5f)));
+        });
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            var blips = SEntMan.GetComponent<TacticalMapComponent>(map.Grid.Owner).GovforBlips;
+            Assert.That(blips, Does.ContainKey(target.Id));
+            Assert.That(blips[target.Id].Indices, Is.EqualTo(new Vector2i(2, 0)));
             var verbs = GetVerbs(user, target, knife);
             var verb = verbs.Verbs.Single(v => v.Text == "Remove IFF");
             verb.Act!();
@@ -123,7 +139,7 @@ public sealed class CMUIFFRemovalTest : GameTest
             iff.AddUserFaction(target, "OPFOR");
             Assert.That(iff.IsInFaction(target, "OPFOR"), Is.False, "Later faction or ID changes must not restore IFF.");
             Assert.That(SEntMan.GetComponent<TacticalMapComponent>(map.Grid.Owner).GovforBlips, Does.Not.ContainKey(target.Id));
-            Server.System<SharedTransformSystem>().SetCoordinates(target, map.GridCoords.Offset(new Vector2(1, 0)));
+            Server.System<SharedTransformSystem>().SetCoordinates(target, map.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
         });
         await Pair.RunSeconds(2);
         await Server.WaitAssertion(() =>
