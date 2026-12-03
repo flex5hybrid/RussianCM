@@ -303,7 +303,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
             {
                 EnsureComp<MohawkChinGunProjectileComponent>(projectile);
                 chin.PendingManualShot = null;
-                var iffEvent = new AmmoShotEvent { FiredProjectiles = [projectile] };
+                var iffEvent = new AmmoShotEvent { FiredProjectiles = new List<EntityUid> { projectile } };
                 _iff.GiveAmmoIFF(point.Owner, ref iffEvent, intrinsic: true, enabled: MohawkChinGunSystem.IsIffActive(chin));
                 if (_net.IsServer)
                 {
