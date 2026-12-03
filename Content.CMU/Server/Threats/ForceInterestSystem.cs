@@ -2,6 +2,8 @@ using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.CMU14.Diagnostics.Performance;
+using Content.Server.CMU14.Threats.Shuttle;
+using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
 using Content.Shared.Database;
@@ -227,6 +229,15 @@ public sealed partial class ForceInterestSystem : EntitySystem
 
             if (_timing.CurTime < deadline || _ghostRole.HasCallInWinner(entity))
                 continue;
+
+            // The freighter may spend the entire claim window waiting for a pad. Its departure cleans up
+            // unclaimed passengers on every deck; a body carried ashore follows the normal expiry.
+            if (Transform(entity).GridUid is { } grid)
+            {
+                var ship = TryComp(grid, out DropshipDeckComponent? deck) && deck.Ship.IsValid() ? deck.Ship : grid;
+                if (TryComp(ship, out CMUThreatShuttleComponent? shuttle) && shuttle.State != CMUThreatShuttleState.Departed)
+                    continue;
+            }
 
             _unclaimed.Remove(entity);
             QueueDel(entity);
