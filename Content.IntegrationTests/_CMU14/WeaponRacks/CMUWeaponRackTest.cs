@@ -10,6 +10,8 @@ using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.CMU14.Visuals;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -60,7 +62,7 @@ public sealed class CMUWeaponRackTest : GameTest
         "CMUMinigunGAU19MDropshipLoaded",
         "RMCSmartGun",
         "AU14WeaponLauncherL164A3",
-        "CMUMagazineSMGSeegson",
+        "CMMagazineSMGM63",
     ];
 
     [Test]
@@ -170,40 +172,6 @@ public sealed class CMUWeaponRackTest : GameTest
             Assert.That(comp.Node, Is.EqualTo(recipe.TargetNode));
         });
     }
-
-    /// <summary>
-    ///     The cabinet has empty + six real-gun layers + a frame mask, mapped for CMUGunRackVisualizer.
-    ///     The existing 2-slot generic wall rack still loads and only maps Gun1-Gun2.
-    /// </summary>
-    [Test]
-    public async Task RackSpritesHaveTheRightLayersAndGenericEmptyStillLoads()
-    {
-        await Client.WaitAssertion(() =>
-        {
-            var protoMan = Client.ProtoMan;
-            var factory = Client.EntMan.ComponentFactory;
-
-            var gunLayers = new[]
-            {
-                CMUGunRackVisualLayers.Gun1, CMUGunRackVisualLayers.Gun2, CMUGunRackVisualLayers.Gun3,
-                CMUGunRackVisualLayers.Gun4, CMUGunRackVisualLayers.Gun5, CMUGunRackVisualLayers.Gun6,
-            };
-            var proto = protoMan.Index<EntityPrototype>(Rack);
-            Assert.That(proto.TryGetComponent<SpriteComponent>(out var sprite, factory), Is.True);
-            Assert.That(sprite!.AllLayers.Count(), Is.EqualTo(8)); // empty + 6 guns + mask
-            foreach (var layer in gunLayers)
-                Assert.That(sprite.LayerMapTryGet(layer, out _), Is.True, $"{Rack} {layer}");
-            Assert.That(sprite.LayerMapTryGet(CMUGunRackVisualLayers.Gun7, out _), Is.False);
-
-            var generic = protoMan.Index<EntityPrototype>("CMUGunRackGenericEmpty");
-            Assert.That(generic.TryGetComponent<SpriteComponent>(out var genericSprite, factory), Is.True);
-            Assert.That(generic.TryGetComponent<CMUGunRackVisualizerComponent>(out var visualizer, factory), Is.True);
-            Assert.That(visualizer!.Slots, Has.Count.EqualTo(2));
-            Assert.That(genericSprite!.LayerMapTryGet(CMUGunRackVisualLayers.Gun1, out _), Is.True);
-            Assert.That(genericSprite.LayerMapTryGet(CMUGunRackVisualLayers.Gun2, out _), Is.True);
-            Assert.That(genericSprite.LayerMapTryGet(CMUGunRackVisualLayers.Gun3, out _), Is.False);
-        });
-    }
 }
 
 /// <summary>
@@ -220,15 +188,32 @@ public sealed class CMUWeaponRackTestVisuals : GameTest
     {
         var map = await Pair.CreateTestMap();
         NetEntity rackNet = default;
+        NetEntity wallRackNet = default;
 
         await Server.WaitAssertion(() =>
         {
-            var slots = Server.System<ItemSlotsSystem>();
+            var hands = Server.System<SharedHandsSystem>();
+            var interaction = Server.System<SharedInteractionSystem>();
+            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords.Offset(new Vector2(1, 0)));
             var rack = SEntMan.SpawnEntity("CMUWeaponRack", map.GridCoords);
-            // Guns are drawn only when the open front faces south (same as CMUGunRackGenericEmpty).
-            Server.System<SharedTransformSystem>().SetWorldRotation(rack, Angle.FromWorldVec(new Vector2(0, -1)));
-            Assert.That(slots.TryInsert(rack, "item_1", SEntMan.SpawnEntity("RMCWeaponRifleM54C", map.GridCoords), null), Is.True);
-            Assert.That(slots.TryInsert(rack, "item_2", SEntMan.SpawnEntity("RMCWeaponRifleType71", map.GridCoords), null), Is.True);
+            Server.System<SharedTransformSystem>().SetWorldRotation(rack, Angle.Zero);
+            var slots = SEntMan.GetComponent<ItemSlotsComponent>(rack);
+            var flare = SEntMan.SpawnEntity("WeaponFlareGun", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(user, flare), Is.True);
+            interaction.InteractUsing(user, flare, rack, map.GridCoords);
+            Assert.That(hands.IsHolding(user, flare), Is.True, "The compact pistol should stay in the player's hand.");
+            Assert.That(slots.Slots.Values.Any(slot => slot.HasItem), Is.False);
+            Assert.That(hands.TryDrop(user, flare), Is.True);
+
+            foreach (var prototype in new[] { "RMCWeaponRifleM54C", "RMCWeaponRifleType71" })
+            {
+                var gun = SEntMan.SpawnEntity(prototype, map.GridCoords);
+                Assert.That(hands.TryPickupAnyHand(user, gun), Is.True);
+                Assert.That(interaction.InteractUsing(user, gun, rack, map.GridCoords), Is.True);
+                Assert.That(slots.Slots.Values.Any(slot => slot.Item == gun), Is.True);
+            }
+
+            wallRackNet = SEntMan.GetNetEntity(SEntMan.SpawnEntity("CMUGunRackGenericEmpty", map.GridCoords.Offset(new Vector2(-1, 0))));
             rackNet = SEntMan.GetNetEntity(rack);
         });
 
@@ -239,6 +224,23 @@ public sealed class CMUWeaponRackTestVisuals : GameTest
             var sprites = Client.System<SpriteSystem>();
             var rack = CEntMan.GetEntity(rackNet);
             var sprite = CEntMan.GetComponent<SpriteComponent>(rack);
+            Assert.That(sprite.AllLayers.Count(), Is.EqualTo(8)); // empty + six gun slots + mask
+            var cabinetLayers = new[]
+            {
+                CMUGunRackVisualLayers.Gun1, CMUGunRackVisualLayers.Gun2, CMUGunRackVisualLayers.Gun3,
+                CMUGunRackVisualLayers.Gun4, CMUGunRackVisualLayers.Gun5, CMUGunRackVisualLayers.Gun6,
+            };
+            foreach (var layer in cabinetLayers)
+                Assert.That(sprites.LayerMapTryGet((rack, sprite), layer, out _, false), Is.True, layer.ToString());
+            Assert.That(sprites.LayerMapTryGet((rack, sprite), CMUGunRackVisualLayers.Gun7, out _, false), Is.False);
+
+            var wallRack = CEntMan.GetEntity(wallRackNet);
+            var wallSprite = CEntMan.GetComponent<SpriteComponent>(wallRack);
+            Assert.That(CEntMan.GetComponent<CMUGunRackVisualizerComponent>(wallRack).Slots, Has.Count.EqualTo(2));
+            Assert.That(sprites.LayerMapTryGet((wallRack, wallSprite), CMUGunRackVisualLayers.Gun1, out _, false), Is.True);
+            Assert.That(sprites.LayerMapTryGet((wallRack, wallSprite), CMUGunRackVisualLayers.Gun2, out _, false), Is.True);
+            Assert.That(sprites.LayerMapTryGet((wallRack, wallSprite), CMUGunRackVisualLayers.Gun3, out _, false), Is.False);
+
             foreach (var (layer, label) in new[] { (CMUGunRackVisualLayers.Gun1, "Mk2"), (CMUGunRackVisualLayers.Gun2, "Type71") })
             {
                 Assert.That(sprites.LayerMapTryGet((rack, sprite), layer, out var index, false), Is.True, label);

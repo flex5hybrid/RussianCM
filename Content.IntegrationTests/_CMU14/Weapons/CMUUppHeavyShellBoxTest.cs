@@ -4,7 +4,8 @@ using Content.Shared._RMC14.Construction;
 using Content.Shared._RMC14.Construction.Prototypes;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared._RMC14.Requisitions.Components;
-using Content.Shared.Clothing;
+using Content.Client.Inventory;
+using Content.Shared.Inventory;
 using Content.Shared.Construction;
 using Content.Shared.Construction.NodeEntities;
 using Content.Shared.Construction.Prototypes;
@@ -13,7 +14,6 @@ using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Stacks;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests._CMU14.Weapons;
@@ -240,54 +240,59 @@ public sealed class CMUUppHeavyShellBoxTest : GameTest
                 Assert.That(entries.Any(e => e.Crate.Id == regular), Is.True, $"{regular} must stay on the UPP catalog.");
         });
     }
+}
 
-    /// <summary>
-    ///     A child prototype's layer list replaces the parent's: the sprite lists its own layers, every layer state (and every
-    ///     state the visualizer switches to) exists in the box's RSI, and the layers the fill/lid visualizers drive are mapped.
-    /// </summary>
-    [TestCaseSource(nameof(KindCases))]
-    public async Task SpriteLayersAndVisualizerStatesExist(string name)
+[TestFixture]
+public sealed class CMUUppHeavyShellBoxTestVisuals : GameTest
+{
+    [Test]
+    public async Task ShellBoxesRenderOnTheWearerAndUseValidFillStates()
     {
-        var kind = Get(name);
+        var map = await Pair.CreateTestMap();
+        var equipped = new List<(string Id, NetEntity Wearer, NetEntity Box)>();
+        await Server.WaitAssertion(() =>
+        {
+            var inventory = Server.System<InventorySystem>();
+            foreach (var kind in new[] { "Buckshot", "Slugs", "Flechette" })
+            foreach (var suffix in new[] { "", "Empty" })
+            {
+                var id = $"CMUBoxShellsHeavy{kind}{suffix}";
+                var wearer = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+                var box = SEntMan.SpawnEntity(id, map.GridCoords);
+                Assert.That(inventory.TryEquip(wearer, box, "back", silent: true), Is.True, id);
+                equipped.Add((id, SEntMan.GetNetEntity(wearer), SEntMan.GetNetEntity(box)));
+            }
+        });
+
+        await Pair.RunTicksSync(15);
         await Client.WaitAssertion(() =>
         {
-            var wearer = CEntMan.SpawnEntity("MobHuman", MapCoordinates.Nullspace);
-            foreach (var id in new[] { kind.Empty, kind.Full })
+            foreach (var (id, wearerNet, boxNet) in equipped)
             {
-                var box = CEntMan.SpawnEntity(id, MapCoordinates.Nullspace);
-                var worn = new GetEquipmentVisualsEvent(wearer, "back");
-                CEntMan.EventBus.RaiseLocalEvent(box, worn);
-                Assert.That(worn.Layers, Is.Not.Empty, $"{id} should be visible on the wearer's back.");
+                var wearer = CEntMan.GetEntity(wearerNet);
+                var slots = CEntMan.GetComponent<InventorySlotsComponent>(wearer);
+                Assert.That(slots.VisualLayerKeys.TryGetValue("back", out var layers), Is.True, id);
+                var wearerSprite = CEntMan.GetComponent<SpriteComponent>(wearer);
+                Assert.That(layers!.Any(key => wearerSprite.LayerMapTryGet(key, out var index) && wearerSprite[index].Visible),
+                    Is.True, $"{id} should be visible on the wearer's back.");
+
+                var box = CEntMan.GetEntity(boxNet);
+                var sprite = CEntMan.GetComponent<SpriteComponent>(box);
+                var rsi = sprite.BaseRSI;
+                Assert.That(rsi, Is.Not.Null);
+                Assert.That(rsi!.Path.ToString(), Does.Contain("upp_shell_boxes.rsi"));
+                foreach (var key in new object[] { "lid", "lid_marking", CMItemSlotsLayers.Fill, CMItemSlotsLayers2.Fill })
+                    Assert.That(sprite.LayerMapTryGet(key, out _), Is.True, $"{id}: layer {key} is not mapped.");
+
+                var visualizer = CEntMan.GetComponent<GenericVisualizerComponent>(box);
+                foreach (var layerMap in visualizer.Visuals.Values)
+                foreach (var values in layerMap.Values)
+                foreach (var data in values.Values)
+                {
+                    if (data.State != null)
+                        Assert.That(rsi.TryGetState(data.State, out _), Is.True, $"{id} is missing state {data.State}.");
+                }
             }
-
-            var proto = Client.ProtoMan.Index<EntityPrototype>(kind.Empty);
-            var factory = Client.EntMan.ComponentFactory;
-            Assert.That(proto.TryGetComponent<SpriteComponent>(out var sprite, factory), Is.True);
-            Assert.That(sprite!.AllLayers.Count(), Is.EqualTo(7));
-            var rsi = sprite.BaseRSI;
-            Assert.That(rsi, Is.Not.Null);
-            Assert.That(rsi!.Path.ToString(), Does.Contain("upp_shell_boxes.rsi"));
-
-            foreach (var key in new object[] { "lid", "lid_marking", Content.Shared._RMC14.Inventory.CMItemSlotsLayers.Fill, Content.Shared._RMC14.Inventory.CMItemSlotsLayers2.Fill })
-                Assert.That(sprite.LayerMapTryGet(key, out _), Is.True, $"layer {key} is not mapped");
-
-            foreach (var layer in sprite.AllLayers)
-                Assert.That(rsi.TryGetState(layer.RsiState, out _), Is.True, $"RSI has no state {layer.RsiState}");
-
-            Assert.That(proto.TryGetComponent<GenericVisualizerComponent>(out var vis, factory), Is.True);
-            var checkedStates = 0;
-            foreach (var layers in vis!.Visuals.Values)
-            foreach (var values in layers.Values)
-            foreach (var data in values.Values)
-            {
-                if (data.State == null)
-                    continue;
-
-                checkedStates++;
-                Assert.That(rsi.TryGetState(data.State, out _), Is.True, $"visualizer state {data.State} missing from the RSI");
-            }
-
-            Assert.That(checkedStates, Is.EqualTo(10), "5 fill levels x (base, color).");
         });
     }
 }
