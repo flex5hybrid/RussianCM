@@ -1,0 +1,38 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: soundCollection
+  id: CMUCharonsCrucibleLavaRiver
+  files:
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_1.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_2.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_3.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_4.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_5.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_6.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_7.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_8.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_9.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_10.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_11.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_12.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_13.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_14.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_15.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_16.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_17.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_18.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_19.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_20.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_21.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_22.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_23.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_24.ogg
+  - /Audio/CMU14/CharonsCrucible/Ambience/LavaRiver/lava_25.ogg
+
+- type: soundCollection
+  id: CMUCharonsCrucibleCave
+  files:
+  - /Audio/CMU14/CharonsCrucible/Soundscape/cave_groan.ogg
+  - /Audio/CMU14/CharonsCrucible/Soundscape/cave_impact.ogg
+  - /Audio/CMU14/CharonsCrucible/Soundscape/rocksfalling3.ogg
+  - /Audio/CMU14/CharonsCrucible/Soundscape/rocksfalling4.ogg

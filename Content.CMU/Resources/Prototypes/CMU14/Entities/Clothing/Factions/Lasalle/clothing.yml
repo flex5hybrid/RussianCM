@@ -1,0 +1,467 @@
+# Lasalle Bionational clothing, ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: RMCJumpsuitCivilian
+  id: CMUJumpsuitLasalle
+  name: "Lasalle Bionational Uniform"
+  description: "A heavy-duty uniform commonly worn by Lasalle Bionational workers & civilians."
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalle.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilian
+  id: CMUJumpsuitLasalleDrysuit
+  name: "Lasalle Bionational Uniform"
+  description: "A heavy-duty uniform commonly worn by Lasalle Bionational workers & civilians."
+  suffix: "Drysuit"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleDrysuit.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleDrysuit.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilian
+  id: CMUJumpsuitLasalleGrey
+  name: "Lasalle Bionational Uniform"
+  description: "A heavy-duty uniform commonly worn by Lasalle Bionational workers & civilians."
+  suffix: "Grey"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleGrey.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleGrey.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilian
+  id: CMUJumpsuitLasalleGreyDrysuit
+  name: "Lasalle Bionational Uniform"
+  description: "A heavy-duty uniform commonly worn by Lasalle Bionational workers & civilians."
+  suffix: "Grey, Drysuit"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleGreyDrysuit.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleGreyDrysuit.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilian
+  id: CMUJumpsuitLasalleYellow
+  name: "Lasalle Bionational Uniform"
+  description: "A heavy-duty uniform commonly worn by Lasalle Bionational workers & civilians."
+  suffix: "Yellow"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleYellow.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleYellow.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilian
+  id: CMUJumpsuitLasalleYellowDrysuit
+  name: "Lasalle Bionational Uniform"
+  description: "A heavy-duty uniform commonly worn by Lasalle Bionational workers & civilians."
+  suffix: "Yellow, Drysuit"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleYellowDrysuit.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleYellowDrysuit.rsi
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMCNoWebbing
+  id: CMUJumpsuitHIG
+  name: "HIG Combat Jumpsuit"
+  description: "A fitted black combat jumpsuit designed for Lasalle Bionational - Hazard Intervention Group operators. It bears the insignia of Lasalle Bionational."
+  components:
+  - type: RMCClothingFoldable
+    types: [] # CM13 has no jacket or rolled-sleeve sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitHIG.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    bio: 40
+    explosionArmor: 10
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMCNoWebbing
+  id: CMUJumpsuitLasalleSecurity
+  name: "Lasalle Bionational Corporate Security Uniform"
+  description: "An armored uniform worn by Lasalle Bionational corporate security members."
+  components:
+  - type: RMCClothingFoldable
+    types: [] # CM13 has no jacket or rolled-sleeve sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleSecurity.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilianScientist
+  id: CMUJumpsuitLasalleScientist
+  name: "Research Duty Uniform"
+  description: "A sterile sleeveless research uniform, commonly issued to research and scientific personnel operating in corporate laboratory facilities."
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientist.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientist.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilianScientist
+  id: CMUJumpsuitLasalleScientistBlue
+  name: "Research Duty Uniform"
+  description: "A sterile sleeveless research uniform, commonly issued to research and scientific personnel operating in corporate laboratory facilities."
+  suffix: "Blue"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientistBlue.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientistBlue.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilianScientist
+  id: CMUJumpsuitLasalleScientistGreen
+  name: "Research Duty Uniform"
+  description: "A sterile sleeveless research uniform, commonly issued to research and scientific personnel operating in corporate laboratory facilities."
+  suffix: "Green"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientistGreen.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientistGreen.rsi
+
+- type: entity
+  parent: RMCJumpsuitCivilianScientist
+  id: CMUJumpsuitLasalleScientistPurple
+  name: "Research Duty Uniform"
+  description: "A sterile sleeveless research uniform, commonly issued to research and scientific personnel operating in corporate laboratory facilities."
+  suffix: "Purple"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientistPurple.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUJumpsuitLasalleScientistPurple.rsi
+
+- type: entity
+  parent: RMCSuitBioGeneral
+  id: CMUSuitBioLasalle
+  name: "LBN-4 Containment Suit"
+  description: "A sealed hazard-response suit manufactured for Lasalle Bionational personnel operating in hazardous environments. It has lightweight armor plating."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUSuitBioLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUSuitBioLasalle.rsi
+  # Covers the whole body but the head, hands and feet included.
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    explosionArmor: 10
+    coveredZones:
+    - Chest
+    - GroinPelvis
+    - LeftArm
+    - RightArm
+    - LeftHand
+    - RightHand
+    - LeftLeg
+    - RightLeg
+    - LeftFoot
+    - RightFoot
+  - type: ClothingSpeedModifier
+    walkModifier: 0.88
+    sprintModifier: 0.88
+  # Pockets like the black webbing vest: five slots, up to normal-sized items.
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,9,1 # 5 slots
+  - type: FixedItemSizeStorage
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+
+- type: entity
+  parent: RMCLabcoat
+  id: CMULabcoatLasalle
+  name: "Sealed Research Coat"
+  description: "A high-quality lab coat worn by Lasalle Bionational science personnel. Constructed from durable synthetic materials for work in hazardous research environments."
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasalle.rsi
+
+- type: entity
+  parent: RMCLabcoat
+  id: CMULabcoatLasalleBlue
+  name: "Sealed Research Coat"
+  description: "A high-quality lab coat worn by Lasalle Bionational science personnel. Constructed from durable synthetic materials for work in hazardous research environments."
+  suffix: "Blue"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasalleBlue.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasalleBlue.rsi
+
+- type: entity
+  parent: RMCLabcoat
+  id: CMULabcoatLasalleGreen
+  name: "Sealed Research Coat"
+  description: "A high-quality lab coat worn by Lasalle Bionational science personnel. Constructed from durable synthetic materials for work in hazardous research environments."
+  suffix: "Green"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasalleGreen.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasalleGreen.rsi
+
+- type: entity
+  parent: RMCLabcoat
+  id: CMULabcoatLasallePurple
+  name: "Sealed Research Coat"
+  description: "A high-quality lab coat worn by Lasalle Bionational science personnel. Constructed from durable synthetic materials for work in hazardous research environments."
+  suffix: "Purple"
+  components:
+  - type: Foldable
+    isLocked: true # CM13 has no jacket, rolled-sleeve or open-coat sprites for this
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasallePurple.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMULabcoatLasallePurple.rsi
+
+- type: entity
+  parent: RMCArmorM4PMCNoLight
+  id: CMUArmorHIG
+  name: "M3-LB Combat Armor"
+  description: "A heavily modified, proprietary Lasalle Bionational variant of the Armat Systems M3 armor platform. Issued exclusively to Lasalle Bionational - Hazard Intervention Group operatives. Designed for hazardous intervention and high-threat operations."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUArmorHIG.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 25
+    bio: 50
+
+- type: entity
+  parent: RMCArmorM4PMCNoLight
+  id: CMUArmorHIGSynth
+  name: "M3-LB Synthetic Combat Armor"
+  description: "A heavily modified Lasalle Bionational variant of the Armat Systems M3 armor platform. Designed exclusively for Lasalle Bionational - Hazard Intervention Group synthetic support units, its armor inserts have been removed in favor of reduced weight and unrestricted mobility."
+  suffix: "Synthetic"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUArmorHIGSynth.rsi
+
+- type: entity
+  parent: RMCArmorM4PMCNoLight
+  id: CMUArmorLasalleSecurity
+  name: "M1 Pattern Corporate Security Armor"
+  description: "A basic vest with a Lasalle Bionational logo on the right breast. This is commonly worn by low-level guards protecting Lasalle Bionational facilities."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUArmorLasalleSecurity.rsi
+
+- type: entity
+  parent: RMCHoodBioGeneral
+  id: CMUHoodBioLasalle
+  name: "LBN-4 Containment Helmet"
+  description: "A sealed hazard-response helmet manufactured for Lasalle Bionational personnel operating in hazardous environments. It has lightweight armor plating."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUHoodBioLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUHoodBioLasalle.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    bio: 100
+    explosionArmor: 10
+
+- type: entity
+  parent: ArmorHelmetPMC
+  id: CMUHelmetHIG
+  name: "HIG Combat Helmet"
+  description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group operators. It is reinforced and has an integrated visor. Designed for high-risk operations in hostile environments."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIG.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIG.rsi
+
+- type: entity
+  parent: ArmorHelmetPMC
+  id: CMUHelmetHIGCommander
+  name: "HIG Operations Commander Combat Helmet"
+  description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group operations commanders. It's double blue command markings and intergrated telemetry beacon clearly distinguish the wearer from the other members of an intervention team."
+  suffix: "Commander"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGCommander.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGCommander.rsi
+
+- type: entity
+  parent: ArmorHelmetPMC
+  id: CMUHelmetHIGEngineer
+  name: "HIG Technical Specialist Combat Helmet"
+  description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group technical specialists. It's enlarged visor provides improved visibility, it also has an integrated deployable welding visor."
+  suffix: "Engineer"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGEngineer.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGEngineer.rsi
+
+- type: entity
+  parent: ArmorHelmetPMC
+  id: CMUHelmetHIGLeader
+  name: "HIG Team Leader Combat Helmet"
+  description: "A fully enclosed combat helmet issued to Lasalle Bionational - Hazard Intervention Group team leaders. It's single blue command markings and intergrated telemetry beacon clearly distinguish the wearer from the other members of an intervention team."
+  suffix: "Leader"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGLeader.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGLeader.rsi
+
+- type: entity
+  parent: ArmorHelmetPMCCorporate
+  id: CMUHelmetLasalleSecurity
+  name: "Lasalle Bionational Security Helmet"
+  description: "A full face helmet worn by Lasalle Bionatonal corporate security assets."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetLasalleSecurity.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUHelmetLasalleSecurity.rsi
+
+- type: entity
+  parent: CMHandsBrown
+  id: CMUGlovesLasalleSecurity
+  name: "Brown Combat Gloves"
+  description: "Standard issue tactical gloves used by corporate security."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUGlovesLasalleSecurity.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUGlovesLasalleSecurity.rsi
+
+- type: entity
+  parent: RMCHandsVeteranPMC
+  id: CMUGlovesHIG
+  name: "HIG Combat Gloves"
+  description: "A pair of reinforced black combat gloves with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
+
+- type: entity
+  parent: RMCBootsCorporate
+  id: CMUBootsLasalleSecurity
+  name: "Brown Combat Boots"
+  description: "These synth-leather boots seem high quality when first worn, but quickly detoriate, especially in the environments the corporate security members these are issued to operate in. Still, better than nothing."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUBootsLasalleSecurity.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUBootsLasalleSecurity.rsi
+
+- type: entity
+  parent: RMCBootsPMC
+  id: CMUBootsHIG
+  name: "HIG Combat Boots"
+  description: "A pair of reinforced black combat boots with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
+
+- type: entity
+  parent: RMCBootsPMCFilled
+  id: CMUBootsHIGFilled
+  name: "HIG Combat Boots"
+  description: "A pair of reinforced black combat boots with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
+  suffix: "Filled"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUBootsHIGFilled.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUBootsHIGFilled.rsi
+
+- type: entity
+  parent: CMMaskGas
+  id: CMUMaskGasLasalle
+  name: "LBN-4 Gas Mask"
+  description: "A lightly reinforced gasmask developed by Lasalle Bionational for hazardous security and industrial operations."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUMaskGasLasalle.rsi
+    state: icon
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUMaskGasLasalle.rsi
+  - type: CMArmor
+    bio: 20
+  - type: ItemSlots
+    slots:
+      filter: # the whole slot again: a child's slot replaces the parent's
+        name: filter
+        startingItem: CMUGasMaskFilterLasalle
+        insertSound: /Audio/Items/screwdriver.ogg
+        ejectSound: /Audio/Items/screwdriver.ogg
+        whitelist:
+          tags:
+          - CMUGasMaskFilter
+
+- type: entity
+  parent: RMCPatchBase
+  id: CMUPatchLasalle
+  name: "Lasalle Bionational Corporation Patch"
+  description: "A patch bearing the insignia of Lasalle Bionational Corporation. Known for cutting-edge biological research and controversial experiments, it's emblem represents progress pursued at any cost."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUPatchLasalle.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Lasalle/CMUPatchLasalle.rsi
+      state: patch

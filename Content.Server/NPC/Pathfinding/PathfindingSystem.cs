@@ -54,6 +54,7 @@ namespace Content.Server.NPC.Pathfinding
         [Dependency] private SharedPhysicsSystem _physics = default!;
         [Dependency] private ProfManager _prof = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
+        [Dependency] private Content.Shared.CMU14.CharonsCrucible.CMUInLavaSystem _cmuLava = default!; // CMU14
 
         [Dependency] private EntityQuery<AccessReaderComponent> _accessReaderQuery = default!;
         [Dependency] private EntityQuery<DestructibleComponent> _destructibleQuery = default!;
@@ -568,6 +569,11 @@ namespace Content.Server.NPC.Pathfinding
             {
                 flags |= PathFlags.Interact;
             }
+
+            // CMU14 Begin
+            if (blackboard.TryGetValue<bool>(NPCBlackboard.NavAvoidHazards, out var avoid, EntityManager) && avoid)
+                flags |= PathFlags.AvoidHazards;
+            // CMU14 End
 
             return flags;
         }

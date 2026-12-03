@@ -1,0 +1,57 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  parent: RMCBoxMagazinePistolBase
+  id: CMUBoxMagazinePistolB92FSEmpty
+  name: "Magazine Box (Beretta M92X x 16)"
+  components:
+  - type: Sprite
+    layers:
+    - state: pistol_box
+      color: "#37474f"
+    - state: pistol_ammo_full
+      map: [ "enum.CMItemSlotsLayers.Fill" ]
+      color: "#ffc000"
+    - state: pistol_box_marking
+      color: "#c9a227"
+    - state: pistol_lid
+      map: [ "lid" ]
+      color: "#37474f"
+    - state: pistol_lid_marking
+      map: [ "lid_marking" ]
+      color: "#c9a227"
+  - type: CMItemSlots
+    count: 16
+    slot:
+      whitelist:
+        tags:
+        - RMCMagazinePistolB92FS
+
+- type: entity
+  parent: CMUBoxMagazinePistolB92FSEmpty
+  id: CMUBoxMagazinePistolB92FS
+  suffix: "Full"
+  components:
+  - type: CMItemSlots
+    startingItem: CMUMagazinePistolM92X
+    count: 16
+    slot:
+      whitelist:
+        tags:
+        - RMCMagazinePistolB92FS
+
+- type: entity
+  parent: RMCWeaponPistolHoldout
+  id: CMUWeaponPistolHoldoutCustom
+  name: "W62 'Whisper' Custom Pistol"
+  description: "A small plinker in .22LR made by Spearhead. Designed for target shooting or quietly dealing with interplanetary vermin. This one is custom fitted with ivory grip plates and a bluesteel finish."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/CM13/whisper_custom.rsi
+  - type: Clothing
+    sprite: CMU14/Weapons/CM13/whisper_custom.rsi
+  # the Whisper is built quiet: suppressed report without a barrel attachment
+  - type: Gun
+    soundGunshot:
+      collection: CMSilencedShoot

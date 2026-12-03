@@ -1,5 +1,5 @@
 - type: entity
-  name: Fetch Unobtanium obj
+  name: Harvest Pyrotrinium Objective
   parent: MarkerBase
   id: fetchcrystalobjective
   components:
@@ -16,9 +16,10 @@
     repeating: false
     objectiveLevel: 3
     customPoints: 100
-    objectiveDescription: "Harvest the Rare Crystal deposits scattered across the jungle"
+    objectiveDescription: "Recover refined pyrotrinium from the Lasalle mining operation"
+  # Charon's Crucible has 20 sheets of pyrotrinium lying around its mines and labs; a stack counts for its size.
   - type: FetchObjective
-    targetPrototype: SteelOre
-    spawnMarkerId: fetchoreobjectivemarker
-    fetchCount: 500
+    targetPrototype: CMUSheetPyrotrinium
+    fetchCount: 15
     useAnyEntity: true
+    catalog: false

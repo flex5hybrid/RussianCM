@@ -1,0 +1,306 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  abstract: true
+  parent: RMCPropBase
+  id: CMUPropBase
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Objects
+
+- type: entity
+  abstract: true
+  parent: CMUPropBase
+  id: CMUPropDenseBase
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+# CM13 props with mouse_opacity off (vehicle chassis art) take no clicks.
+
+- type: entity
+  abstract: true
+  id: CMUPropUnclickableBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    noRot: true
+    drawdepth: Objects
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUMachineryFuelcellRecyclerFull
+  name: "Fuel Cell Recycler"
+  description: "A large machine with whirring fans and two cylindrical holes in the top. Used to regenerate fuel cells."
+  components:
+  # non-dense decor: no fixtures, so it never collides
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/fusion_eng.rsi
+    state: recycler
+    offset: 0.0625,0.0625
+
+# CM13 /obj/structure/blackgoocontainer (hybrisa_props.dm), made frailer for CMU (30 damage, no metal resistances): slashable, crumbles when destroyed, and any
+# blade stabbed into it breaks it outright.
+- type: entity
+  abstract: true
+  id: CMUBlackgoocontainerBase
+  components:
+  - type: InteractionOutline
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PopupBehavior
+        popup: cmu-blackgoo-container-crumbles
+        popupType: SmallCaution
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/_RMC14/Xeno/burrowoff.ogg
+          params:
+            volume: -6
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: CMUStabFragile
+  - type: VehicleSmashable
+    selfDamageMultiplier: 0.1
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUBlackgoocontainerBase ]
+  id: CMUBlackgoocontainer
+  name: "Strange Container"
+  description: "A strange alien container. It exudes an aura of otherworldly mystery, its sleek surface bearing no hint of its previous contents. It appears to be completely empty."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/black_goo_stuff.rsi
+    state: blackgoocontainer1
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.22,-0.44,0.22,0.3" # CMU14: the canister as drawn, not the whole tile
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUMachineryComputerObjective
+  name: "Secure Console"
+  description: "A locked-down data terminal. Its research files are encrypted, but could be pulled off with some time."
+  components:
+  # non-dense: no fixtures, so it never collides. The low yield scientific data objective hacks it
+  # (Maps/Planets/CharonsCrucible/objectives.yml).
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/computer.rsi
+    state: medlaptop
+  - type: InteractionOutline
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUShuttlePartDropshipClfTransparentLeftEngine
+  name: "UD-9M 'Dogbite'"
+  description: "The UD-9M 'Dogbite' is a repurposed utility dropship, originally designed for short-haul cargo operations across colonial systems. Stolen and heavily modified by the Colonial Liberation Front, it's now a rugged smuggler and strike craft, capable of dropping a full fireteam through tight patrol nets. Its hull is scarred with gunfire, rust, and graffiti — a patchwork of rebellion held together by grit and stolen parts."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/dropship_clf.rsi
+    state: leftengine_1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUShuttlePartDropshipClfTransparentRightEngine
+  name: "UD-9M 'Dogbite'"
+  description: "The UD-9M 'Dogbite' is a repurposed utility dropship, originally designed for short-haul cargo operations across colonial systems. Stolen and heavily modified by the Colonial Liberation Front, it's now a rugged smuggler and strike craft, capable of dropping a full fireteam through tight patrol nets. Its hull is scarred with gunfire, rust, and graffiti — a patchwork of rebellion held together by grit and stolen parts."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/dropship_clf.rsi
+    state: rightengine_1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUMachineryBotanyExtractor
+  name: "Lysis-Isolation Centrifuge"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/hydroponics.rsi
+    state: traitcopier
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUBlackgoocontainerBase ]
+  id: CMUBlackgoocontainerBlackgoocontainer2
+  name: "Strange Container"
+  description: "A strange alien container. It exudes an aura of otherworldly mystery, its sleek surface bearing no hint of its previous contents. It appears to be completely empty."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/black_goo_stuff.rsi
+    state: blackgoocontainer2
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.22,-0.44,0.22,0.28" # CMU14: the canister as drawn, not the whole tile
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+# CM13 /obj/structure/machinery/processor: one ingredient at a time, switched on by hand, needs area power.
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUMachineryProcessor
+  name: "Food Processor"
+  description: An industrial food processor. Put an ingredient in, then switch it on.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/kitchen.rsi
+    layers:
+    - state: processor
+      map: [ "enum.CMUFoodProcessorVisuals.Processing" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUFoodProcessorVisuals.Processing:
+        enum.CMUFoodProcessorVisuals.Processing:
+          True: { state: processor_on }
+          False: { state: processor }
+  - type: ContainerContainer
+    containers:
+      processor: !type:Container
+  - type: Anchorable
+  - type: ApcPowerReceiver
+    powerLoad: 50
+  - type: RMCPowerReceiver
+    channel: Equipment
+    idleLoad: 5
+    activeLoad: 50
+  - type: CMUFoodProcessor
+    recipes:
+    - inputs: [ FoodMeatXeno ]
+      output: CMUFoodMeatXenoProcessed
+      skills:
+        RMCSkillDomestics: 2
+      skillPopup: cmu-food-processor-unskilled
+    - inputs: [ FoodMeatFish ]
+      output: CMUFoodMeatFishProcessed
+      skills:
+        RMCSkillDomestics: 2
+      skillPopup: cmu-food-processor-unskilled
+    - inputs: [ FoodMeatRawBase ]
+      output: FoodMeatMeatball
+    - inputs: [ FoodPotato ]
+      output: CMUFoodRawSticks
+    - inputs: [ FoodCarrot ]
+      output: FoodMealFriesCarrot
+    - inputs: [ FoodSoybeans ]
+      output: CMUFoodSoydope
+    - inputs: [ WheatBushel ]
+      output: ReagentContainerFlourSmall
+    - inputs: [ ReagentContainerFlourSmall ]
+      output: CMUFoodSpaghettiRaw
+    - inputs: [ FoodCocoaPod ]
+      output: FoodSnackChocolateBar
+    # CMU14: upstream crops and doughs the CM13 processor never saw; grains mill down, doughs press flat.
+    - inputs: [ FoodCorn ]
+      output: ReagentContainerCornmealSmall
+    - inputs: [ RiceBushel ]
+      output: ReagentContainerRiceSmall
+    - inputs: [ Sugarcane ]
+      output: ReagentContainerSugarSmall
+    - inputs: [ FoodDoughTortilla ]
+      output: FoodDoughTortillaFlat
+    - inputs: [ FoodDough ]
+      output: FoodDoughFlat
+
+- type: entity
+  parent: BaseItem
+  id: CMUPropServerEquipmentLaptopClosed
+  name: "Laptop"
+  description: "Laptops, porta-comps, and reel-back computers, all of these and more available at your local Wey-Mart electronics section!"
+  components:
+  # picked up like any item; use it in hand or on the table to work the lid
+  - type: Item
+    size: Normal
+  - type: Sprite
+    noRot: true
+    drawdepth: SmallObjects
+    sprite: CMU14/Structures/CM13/server_equipment.rsi
+    layers:
+    - state: laptop_closed
+      map: [ "enum.CMULaptopPropVisuals.State" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CMULaptopPropVisuals.State:
+        enum.CMULaptopPropVisuals.State:
+          Closed: { state: laptop_closed }
+          Off: { state: laptop_off }
+          On: { state: laptop_on }
+  # CM13 laptop: use to open or close the lid, alt-use to switch an open one on or off.
+  - type: CMULaptopProp
+  - type: PointLight
+    enabled: false
+    radius: 1.5
+    energy: 0.8
+    color: "#3ee86a"
+  - type: InteractionOutline
+
+# /obj/structure/prop/server_equipment/laptop: open with the screen off.
+- type: entity
+  parent: CMUPropServerEquipmentLaptopClosed
+  id: CMUPropServerEquipmentLaptop
+  suffix: Open
+  components:
+  - type: Sprite
+    layers:
+    - state: laptop_off
+      map: [ "enum.CMULaptopPropVisuals.State" ]
+  - type: CMULaptopProp
+    open: true
+
+# /obj/structure/prop/server_equipment/laptop/on: open and stuck on its boot-loop.
+- type: entity
+  parent: CMUPropServerEquipmentLaptopClosed
+  id: CMUPropServerEquipmentLaptopOn
+  suffix: "Open, On"
+  description: "The screen is stuck on some sort of boot-loop in terrible garish green. All the text is in Rusoek, a creole language spawned out of the borders of UA and UPP space from some Korean settlements."
+  components:
+  - type: Sprite
+    layers:
+    - state: laptop_on
+      map: [ "enum.CMULaptopPropVisuals.State" ]
+  - type: CMULaptopProp
+    open: true
+    on: true

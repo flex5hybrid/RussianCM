@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/strata_decals.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "grime2_south"
+        },
+        {
+            "name": "grime2_west"
+        },
+        {
+            "name": "grime2_east"
+        },
+        {
+            "name": "grime1_east"
+        },
+        {
+            "name": "grime1_west"
+        },
+        {
+            "name": "grime1_south"
+        },
+        {
+            "name": "grime3_east"
+        },
+        {
+            "name": "grime4_south"
+        }
+    ]
+}

@@ -29,4 +29,7 @@ public enum PathFlags : byte
     /// Can we open stuff that requires interaction (e.g. click-open doors).
     /// </summary>
     Interact = 1 << 4,
+
+    // CMU14: treat hazard tiles (uncovered lava) as impassable.
+    AvoidHazards = 1 << 5,
 }

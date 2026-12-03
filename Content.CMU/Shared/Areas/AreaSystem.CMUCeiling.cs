@@ -36,6 +36,15 @@ public sealed partial class AreaSystem
         return CMUGeometricCeilingTier(_transform.ToMapCoordinates(coordinates));
     }
 
+    /// <summary>
+    /// Whether the area here is graded with a roof (tier 1 or higher), so it is covered even when the
+    /// level above is never built over it.
+    /// </summary>
+    public bool CMUHasAuthoredRoof(EntityCoordinates coordinates)
+        => TryGetArea(coordinates, out var area, out _)
+           && area.Value.Comp.CeilingGraded
+           && CeilingTierOf(area.Value.Comp) > 0;
+
     public int CMUGeometricCeilingTier(MapCoordinates coordinates)
     {
         if (!_map.TryGetMap(coordinates.MapId, out var mapUid) || mapUid is not { } map)
