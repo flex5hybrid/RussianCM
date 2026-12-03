@@ -39,6 +39,7 @@
   - type: NpcFactionMember
     factions:
     - CMUHostileWorkingJoe
+  - type: SynthNoAntagGuns # its antag role would otherwise unlock guns; it fights with fists and tools
 
 - type: entity
   parent: CMUMobWorkingJoeSurvivorRogue

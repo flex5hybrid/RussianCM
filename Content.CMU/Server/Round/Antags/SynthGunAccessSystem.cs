@@ -55,7 +55,7 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
 
     /// <summary>
     /// Lifts the gun restriction of a synth whose mind holds an antagonist role, except an Early Warning
-    /// Joe's, and restores it once that is no longer so. Only a restriction this system lifted is restored.
+    /// Joe's or one marked <see cref="SynthNoAntagGunsComponent"/>, and restores it once that is no longer so. Only a restriction this system lifted is restored.
     /// </summary>
     public void Refresh(EntityUid body)
     {
@@ -65,6 +65,7 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
         // a Joe that is standing down (its component going away) is a Joe no more
         var joe = TryComp(body, out EWJoeComponent? ewJoe) && ewJoe.LifeStage < ComponentLifeStage.Stopping;
         var antag = !joe
+            && !HasComp<SynthNoAntagGunsComponent>(body)
             && _mind.TryGetMind(body, out var mindId, out _)
             && !(ewJoe == null && _role.MindHasRole<EWJoeRoleComponent>(mindId))
             && _role.MindIsAntagonist(mindId);
