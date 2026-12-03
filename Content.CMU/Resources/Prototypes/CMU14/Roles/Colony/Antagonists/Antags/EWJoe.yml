@@ -216,8 +216,8 @@
     - type: EWJoeSteady
     - type: ColonyBounty
       bounty: 1500
-      reason: Rogue synthetic unit - malfunctioning, hostile, do not approach alone
-      recordName: Rogue Working Joe (Unknown)
+      reason: cmu-bounty-reason-rogue-joe
+      recordName: cmu-bounty-record-rogue-joe
       capturedFaxPaper: CMUPaperColonyAntagCaptured
   # D8: level 4 always offers a console, and leaving it requires a finished assimilation.
   # E5: Consecrate and Unwind. Playtest 3: the Z-Level Leap is the yautja leap (up, down or across),
