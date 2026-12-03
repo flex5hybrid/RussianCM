@@ -16,9 +16,9 @@
     - USCM
     - RMC
     - WEYU
+    - CMBCIU
     platoonsOpfor:
     - UPP
-    - CMBCIU
     - HAZOPS
     - VAIPO
     defaultgovfor: RMC

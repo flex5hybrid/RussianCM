@@ -16,11 +16,11 @@
     - USCM
     - RMC
     - HAZOPS
-    - VAIPO
+    - CMBCIU
     platoonsOpfor:
     - UPP
     - WEYU
-    - CMBCIU
+    - VAIPO
     defaultgovfor: HAZOPS
     defaultopfor: WEYU
     govforinship: true
