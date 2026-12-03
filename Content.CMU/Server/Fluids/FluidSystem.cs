@@ -126,6 +126,11 @@ public sealed partial class FluidSystem : EntitySystem
         return _tankQuery.TryComp(owner, out var tank) ? tank.Get(kind) : 0f;
     }
 
+    public static bool AcceptsPipeKind(FluidPort port, string? kind)
+    {
+        return kind == null || port.Kind == null || port.Kind == kind || (!port.Output && port.AlternateInputKind == kind);
+    }
+
     // How much more of the fluid fits: the tank has room and the machine does not already keep as much of it as it wants to.
     public float Room(Entity<FluidTankComponent> tank, string kind, float? limit = null)
     {
@@ -516,16 +521,20 @@ public sealed partial class FluidSystem : EntitySystem
                     }
                     else
                     {
-                        var kind = port.Kind ?? pipe.Kind;
-                        if (kind == null || pipe.Kind != kind)
+                        var kind = pipe.Kind;
+                        if (kind == null || !AcceptsPipeKind(port, kind))
                             continue;
 
-                        var moved = Math.Min(Math.Min(rate, pipe.Amount), Room((uid, tank), kind, port.Limit));
+                        var limit = port.Limit;
+                        if (limit != null && port.Kind != null && port.AlternateInputKind != null)
+                            limit -= tank.Get(kind == port.Kind ? port.AlternateInputKind : port.Kind);
+
+                        var moved = Math.Min(Math.Min(rate, pipe.Amount), Room((uid, tank), kind, limit));
                         if (moved <= 0f)
                             continue;
 
                         pipe.Amount -= moved;
-                        Add(uid, kind, moved, port.Limit);
+                        Add(uid, kind, moved, limit);
                         Settle(pipe, kind);
                     }
                 }

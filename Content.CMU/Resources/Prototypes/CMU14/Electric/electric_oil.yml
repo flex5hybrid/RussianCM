@@ -416,6 +416,7 @@
       rate: 30
     - id: crude_in
       kind: RUMCCrudeOil
+      alternateInputKind: CMUASRSCrudeOil
       rate: 30
       limit: 300
     - id: resin_in

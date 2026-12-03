@@ -119,6 +119,33 @@ public sealed class CMUIndustryPipeworkTest : GameTest
     }
 
     [Test]
+    public async Task RefineryCrudeInletAcceptsBothGradesWithinItsLimit()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var coords = map.GridCoords.Offset(new Vector2(0, 1));
+            Server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(0, 1), map.Tile.Tile);
+            var tower = SSpawnAtPosition("RUMCMachineDistillationTower", map.GridCoords);
+            var pipe = SSpawnAtPosition("RUMCBrassPipe", coords);
+            var user = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var driver = SSpawnAtPosition("CMScrewdriver", map.GridCoords);
+            Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(user, driver), Is.True);
+            var pipeComp = SComp<FluidPipeComponent>(pipe);
+            pipeComp.Kind = "CMUASRSCrudeOil";
+            pipeComp.Amount = 20;
+            var links = Server.System<FluidLinkSystem>();
+            Assert.That(links.TryConnect((tower, SComp<FluidPortsComponent>(tower)), "crude_in", pipe, user), Is.True);
+            var fluids = Server.System<FluidSystem>();
+            fluids.Add(tower, "RUMCCrudeOil", 295);
+            fluids.Update(0.5f);
+            Assert.That(fluids.GetAmount(tower, "CMUASRSCrudeOil"), Is.EqualTo(5));
+            Assert.That(pipeComp.Amount, Is.EqualTo(15));
+            Assert.That(fluids.GetAmount(tower, "RUMCCrudeOil"), Is.EqualTo(295));
+        });
+    }
+
+    [Test]
     public async Task AdjacentTanksStaySeparateUntilTheirPortsAreConnected()
     {
         var map = await Pair.CreateTestMap();
