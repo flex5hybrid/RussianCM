@@ -71,11 +71,13 @@ public sealed class CMUFlamerFootprintTest : GameTest
     [TestCase(10)]
     public async Task LastUnitOfGelPaysForOneWideRow(int targetX)
     {
-        var fires = await Shoot("RMCWeaponFlamerUnloaded", "RMCTankFlamerBGel", 0.95f, new(targetX, 0), 1, 4, 1);
+        // CMU14: M240 tanks project B-gel's whole reach of 7 (RMCFlamerTankComponent.ReachFraction).
+        var fires = await Shoot("RMCWeaponFlamerUnloaded", "RMCTankFlamerBGel", 0.95f, new(targetX, 0), 1, 7, 1);
         Assert.That(fires, Is.EquivalentTo(new Vector2i[] { new(1, 0), new(1, 1) }));
     }
 
-    [TestCase("RMCWeaponFlamerUnloaded", "RMCTankFlamerBGel", 4, new int[] { 2, 3, 3, 3 })]
+    [TestCase("RMCWeaponFlamerUnloaded", "RMCTankFlamerBGel", 7, new int[] { 2, 3, 3, 3, 3, 3, 3 })] // CMU14: full B-gel reach
+    [TestCase("RMCWeaponFlamerUnloaded", "RMCTankFlamerColony", 3, new int[] { 1, 1, 1 })] // CMU14: LC9 keeps 60% in the stream
     [TestCase("RMCWeaponFlamerSpec", "RMCTankFlamerLargeB", 6, new int[] { 2, 3, 3, 4, 5, 5 })]
     [TestCase("RMCWeaponFlamerSpec", "RMCTankFlamerLarge", 5, new int[] { 1, 2, 3, 3, 4 })]
     public async Task ConeWidths(string gun, string tank, int reach, int[] widths)
