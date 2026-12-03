@@ -335,6 +335,7 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
         var visor = await Spawn("CMUSmartWeldingVisor", PlayerCoords);
         var other = await Spawn("InteractionTestMob", PlayerCoords);
+        await Client.WaitPost(() => CEntMan.EnsureComponent<Content.Client.Inventory.InventorySlotsComponent>(CPlayer));
         await Server.WaitAssertion(() =>
         {
             SEntMan.EnsureComponent<InventoryComponent>(SPlayer);
@@ -411,16 +412,19 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         await Server.WaitAssertion(() => Assert.That(ReadState(), Is.SameAs(previous),
             "Six idle refresh intervals should produce zero replacement UI states."));
 
-        var steel = await Spawn("CMSheetMetal1", PlayerCoords);
-        await Server.WaitAssertion(() => Assert.That(Server.System<SharedStorageSystem>()
-            .Insert(ToServer(robot), ToServer(steel), out _), Is.True));
+        var steel = EntityUid.Invalid;
+        await Server.WaitAssertion(() =>
+        {
+            steel = SEntMan.SpawnAtPosition("CMSheetMetal1", SEntMan.GetCoordinates(PlayerCoords));
+            Assert.That(Server.System<SharedStorageSystem>().Insert(ToServer(robot), steel, out _), Is.True);
+        });
         await RunSeconds(1);
         await Server.WaitAssertion(() =>
         {
             var current = ReadState();
             Assert.That(current.Jobs[0].Status, Is.Not.EqualTo(previous.Jobs[0].Status));
             previous = current;
-            Stack.SetCount((ToServer(steel), null), 2);
+            Stack.SetCount((steel, null), 2);
         });
         await RunSeconds(1);
         await Server.WaitAssertion(() => Assert.That(ReadState().Jobs[0].Status, Is.Not.EqualTo(previous.Jobs[0].Status),
@@ -430,6 +434,7 @@ public sealed class CMUConstructionRobotTest : InteractionTest
     [Test]
     public async Task VisorPreservesButtonsAcrossLiveUpdates()
     {
+        var retained = 0;
         await Client.WaitAssertion(() =>
         {
             using var window = new CMUConstructionRobotWindow();
@@ -461,8 +466,9 @@ public sealed class CMUConstructionRobotTest : InteractionTest
             jobs.Reverse();
             window.UpdateState(State(990, jobs));
             Assert.That(Buttons(window), Is.EquivalentTo(before), "Reordering plans must reuse their buttons.");
-            TestContext.Out.WriteLine($"64 jobs, 6 live refreshes and 1 reorder: {before.Length} buttons retained.");
+            retained = before.Length;
         });
+        TestContext.Out.WriteLine($"64 jobs, 6 live refreshes and 1 reorder: {retained} buttons retained.");
     }
 
     [Test]

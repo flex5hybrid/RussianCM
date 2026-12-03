@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server._RMC14.Synth;
+using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.CMU14.ConstructionRobot;
 using Content.Shared.Damage.Components;
@@ -130,7 +131,8 @@ public sealed partial class CMUConstructionRobotSystem
                 _repairDamage.GetPositiveDamage((target, damageable), synth.WelderDamageGroup).GetTotal() <= FixedPoint2.Zero)
                 return false;
         }
-        else if (robot.Comp.RepairAreaCenter == null || !_repairTags.HasTag(target, StructureTag) ||
+        else if (robot.Comp.RepairAreaCenter == null ||
+                 !(HasComp<BarricadeComponent>(target) || _repairTags.HasTag(target, StructureTag)) ||
                  _repairDamage.GetTotalDamage((target, damageable)) <= FixedPoint2.Zero)
         {
             return false;
