@@ -1879,8 +1879,7 @@ public sealed class CMUChemSynthesizerChainTest : CMUChemSynthesizerTestBase
 
         await Server.WaitAssertion(() =>
         {
-            // unpowered, so a started machine stays in Metering
-            var synth = SSpawnAtPosition(Synthesizer, map.GridCoords);
+            var synth = SpawnSynthesizer(map);
             var system = Server.System<CMUChemSynthesizerSystem>();
             var comp = SComp<CMUChemSynthesizerComponent>(synth);
 
