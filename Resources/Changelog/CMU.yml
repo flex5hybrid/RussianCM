@@ -19748,5 +19748,18 @@
   id: 1133
   time: '2026-12-02T07:09:50.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2727
+- author: ararajdadasdasda
+  changes:
+  - message: cmb ciu to ridge
+    type: Add
+  - message: swap ciu and vaipo on neroid
+    type: Add
+  - message: CIU on charons crucible
+    type: Add
+  - message: CIU to trijent as a govfor
+    type: Add
+  id: 1134
+  time: '2026-12-03T06:28:23.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2739
 Name: CMU
 Order: -1
