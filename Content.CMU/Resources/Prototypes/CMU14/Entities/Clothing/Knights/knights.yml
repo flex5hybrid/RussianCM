@@ -134,7 +134,7 @@
     sprite: CMU14/Clothing/Knights/Helmets/SoldierHat.rsi
 
 - type: entity
-  parent: RMCMarineHelmetBase
+  parent: RMCHelmetBase
   id: CMUKnightPrussianSallet
   name: Ornate Sallet
   description: Headwear commonly worn by Templars in service to the Oratorium. The helmet is made of a silver-steel alloy and has a small purity seal embedded. Purge the profane in his name.
@@ -150,7 +150,7 @@
     explosionArmor: 5
 
 - type: entity
-  parent: RMCMarineHelmetBase
+  parent: RMCHelmetBase
   id: CMUKnightOrdinatorHelmet
   name: Ordinator's helmet
   description: A design suggested by a German smith, inspired by an eccentric count who insisted on sleeping in a coffin. A steel casket with thin slits that allow for deceptively clear vision. The tainted will drown in the blood you bring their way, while this high helm keeps it out of your face.
