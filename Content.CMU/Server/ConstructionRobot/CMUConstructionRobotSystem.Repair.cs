@@ -107,11 +107,14 @@ public sealed partial class CMUConstructionRobotSystem
             BlockDuplicate = true,
         };
 
-        if (!_doAfter.TryStartDoAfter(doAfter, out var doAfterId))
-            return true;
-
+        // Instant DoAfters raise their completion event inside TryStartDoAfter.
         robot.Comp.IsRepairing = true;
-        robot.Comp.RepairDoAfter = doAfterId;
+        if (!_doAfter.TryStartDoAfter(doAfter, out robot.Comp.RepairDoAfter))
+        {
+            robot.Comp.IsRepairing = false;
+            robot.Comp.RepairDoAfter = null;
+        }
+
         return true;
     }
 
@@ -121,21 +124,17 @@ public sealed partial class CMUConstructionRobotSystem
             !TryComp(target, out DamageableComponent? damageable))
             return false;
 
-        var synthetic = TryComp<SynthComponent>(target, out var synth);
-        if (synthetic)
+        if (TryComp<SynthComponent>(target, out var synth))
         {
             if (synth.WelderDamageToRepair == null ||
                 _repairDamage.GetPositiveDamage((target, damageable), synth.WelderDamageGroup).GetTotal() <= FixedPoint2.Zero)
                 return false;
         }
-        else if (_repairDamage.GetTotalDamage((target, damageable)) <= FixedPoint2.Zero)
+        else if (robot.Comp.RepairAreaCenter == null || !_repairTags.HasTag(target, StructureTag) ||
+                 _repairDamage.GetTotalDamage((target, damageable)) <= FixedPoint2.Zero)
         {
             return false;
         }
-
-        if ((robot.Comp.RepairAreaCenter == null && !synthetic) ||
-            (robot.Comp.RepairAreaCenter != null && !synthetic && !_repairTags.HasTag(target, StructureTag)))
-            return false;
 
         if (robot.Comp.RepairAreaCenter is { } center &&
             GetDistance(target, center) > robot.Comp.RepairAreaRadius)

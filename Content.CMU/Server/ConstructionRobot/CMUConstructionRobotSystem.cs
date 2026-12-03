@@ -718,13 +718,12 @@ public sealed partial class CMUConstructionRobotSystem : EntitySystem
         _activeBuilds.Add(robot.Owner, (session, task));
         robot.Comp.IsBuilding = true;
         SetFollowTarget(robot, null, 0.8f);
-        if (!_doAfter.TryStartDoAfter(doAfter, out var doAfterId))
+        if (!_doAfter.TryStartDoAfter(doAfter, out robot.Comp.BuildDoAfter))
         {
             robot.Comp.IsBuilding = false;
+            robot.Comp.BuildDoAfter = null;
             ReleaseActiveBuild(robot.Owner);
         }
-        else
-            robot.Comp.BuildDoAfter = doAfterId;
     }
 
     private void OnRobotBuild(

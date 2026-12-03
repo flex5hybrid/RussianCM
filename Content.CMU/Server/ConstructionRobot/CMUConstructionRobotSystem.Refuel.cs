@@ -86,14 +86,14 @@ public sealed partial class CMUConstructionRobotSystem
             BreakOnDamage = true,
             BlockDuplicate = true,
         };
-        if (_doAfter.TryStartDoAfter(doAfter, out var id))
-        {
-            robot.Comp.IsAutoRefueling = true;
-            robot.Comp.AutoRefuelDoAfter = id;
-            robot.Comp.AutoRefuelOperator = robot.Comp.Operator;
+        robot.Comp.IsAutoRefueling = true;
+        robot.Comp.AutoRefuelOperator = robot.Comp.Operator;
+        if (_doAfter.TryStartDoAfter(doAfter, out robot.Comp.AutoRefuelDoAfter))
             return true;
-        }
 
+        robot.Comp.IsAutoRefueling = false;
+        robot.Comp.AutoRefuelDoAfter = null;
+        robot.Comp.AutoRefuelOperator = null;
         robot.Comp.AutoRefuelTarget = null;
         robot.Comp.AutoRefuelRetries[tank] = _timing.CurTime + RetryDelay;
         return false;

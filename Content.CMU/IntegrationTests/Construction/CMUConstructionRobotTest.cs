@@ -28,6 +28,7 @@ using Content.Shared.Stacks;
 using Content.Shared.Storage;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
+using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -611,8 +612,9 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         Assert.That(Comp<CMUConstructionRobotComponent>(robot).WeldingFuel, Is.EqualTo(fuelAtRelease));
     }
 
-    [Test]
-    public async Task RobotRepairsSyntheticsWithoutAnAssignedArea()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task RobotRepairsSyntheticsWithoutAnAssignedArea(bool instant)
     {
         var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
         var synthetic = await Spawn("AU14MobWorkingJoeGOVFOR", TargetCoords);
@@ -622,6 +624,8 @@ public sealed class CMUConstructionRobotTest : InteractionTest
             var claim = verbs.GetLocalVerbs(ToServer(robot), SPlayer, typeof(Verb))
                 .Single(verb => verb.Text == Loc.GetString("cmu-construction-robot-verb-take"));
             verbs.ExecuteVerb(claim, SPlayer, ToServer(robot));
+            if (instant)
+                Server.System<TagSystem>().AddTag(ToServer(robot), "InstantDoAfters");
             Server.System<DamageableSystem>().SetDamage(
                 (ToServer(synthetic), Comp<DamageableComponent>(synthetic)),
                 new DamageSpecifier(SProtoMan.Index<DamageTypePrototype>("Blunt"), FixedPoint2.New(50)));
@@ -629,6 +633,8 @@ public sealed class CMUConstructionRobotTest : InteractionTest
 
         await RunSeconds(12);
         await Server.WaitAssertion(() =>
+            if (instant)
+                Assert.That(Comp<CMUConstructionRobotComponent>(robot).RepairDoAfter, Is.Null);
             Assert.That(Server.System<DamageableSystem>().GetTotalDamage(ToServer(synthetic)).Float(),
                 Is.LessThan(50)));
     }
@@ -657,14 +663,17 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         AssertPrototype("AU14HESCOBarrier");
     }
 
-    [Test]
-    public async Task RobotFinishesTheMetalWallBeyondItsGirder()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task RobotFinishesTheMetalWallBeyondItsGirder(bool instant)
     {
         var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
         var metal = await Spawn("CMSheetMetal50", TargetCoords);
         var initialFuel = Comp<CMUConstructionRobotComponent>(robot).WeldingFuel;
         await Server.WaitPost(() =>
         {
+            if (instant)
+                Server.System<TagSystem>().AddTag(ToServer(robot), "InstantDoAfters");
             var verbs = Server.System<SharedVerbSystem>();
             var claim = verbs.GetLocalVerbs(ToServer(robot), SPlayer, typeof(Verb))
                 .Single(verb => verb.Text == Loc.GetString("cmu-construction-robot-verb-take"));
@@ -677,6 +686,7 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         AssertPrototype("CMWallMetal");
         await Server.WaitAssertion(() =>
         {
+            Assert.That(Comp<CMUConstructionRobotComponent>(robot).BuildDoAfter, Is.Null);
             Assert.That(Comp<CMUConstructionRobotComponent>(robot).WeldingFuel, Is.LessThan(initialFuel));
             var perStage = AU14ConstructionSkillSystem.GetMaterialCost("CMSteel", 5, 4);
             Assert.That(Comp<StackComponent>(metal).Count, Is.EqualTo(50 - 2 * perStage));
@@ -856,10 +866,11 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         });
     }
 
+    [TestCase(400, 50, 1000, true)]
     [TestCase(400, 50, 1000)]
     [TestCase(500, 50, 500)]
     [TestCase(100, 0, 100)]
-    public async Task AutoRefuelUsesConfiguredThreshold(int initialFuel, int threshold, int expectedFuel)
+    public async Task AutoRefuelUsesConfiguredThreshold(int initialFuel, int threshold, int expectedFuel, bool instant = false)
     {
         var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
         var tank = await Spawn("RMCTankReagentFuel", TargetCoords);
@@ -868,6 +879,8 @@ public sealed class CMUConstructionRobotTest : InteractionTest
             var component = Comp<CMUConstructionRobotComponent>(robot);
             component.WeldingFuel = initialFuel;
             component.AutoRefuelThreshold = threshold;
+            if (instant)
+                component.RefuelDelay = System.TimeSpan.Zero;
             var verbs = Server.System<SharedVerbSystem>();
             var claim = verbs.GetLocalVerbs(ToServer(robot), SPlayer, typeof(Verb))
                 .Single(verb => verb.Text == Loc.GetString("cmu-construction-robot-verb-take"));
@@ -877,7 +890,10 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         await RunSeconds(17);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(Comp<CMUConstructionRobotComponent>(robot).WeldingFuel, Is.EqualTo(expectedFuel));
+            var component = Comp<CMUConstructionRobotComponent>(robot);
+            Assert.That(component.WeldingFuel, Is.EqualTo(expectedFuel));
+            Assert.That(component.IsAutoRefueling, Is.False);
+            Assert.That(component.AutoRefuelDoAfter, Is.Null);
             var solutions = Server.System<SharedSolutionContainerSystem>();
             Assert.That(solutions.TryGetSolution(ToServer(tank), "tank", out _, out var solution), Is.True);
             Assert.That(solution!.GetReagentQuantity(new ReagentId("WeldingFuel", null)).Float(),
