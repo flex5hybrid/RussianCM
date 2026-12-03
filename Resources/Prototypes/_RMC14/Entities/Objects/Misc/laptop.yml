@@ -77,7 +77,6 @@
         enum.ToggleableVisuals.Layer:
           True: { state: laptop_on }
           False: { state: laptop_off }
-    sprite: _RMC14/Objects/Misc/laptop.rsi
   - type: Item
     size: Normal
     sprite: _RMC14/Objects/Misc/laptop.rsi

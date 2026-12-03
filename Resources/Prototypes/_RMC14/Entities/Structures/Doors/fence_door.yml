@@ -25,9 +25,9 @@
     clickOpen: true
     canCrush: false
     openSound:
-      path: /Audio/_RMC14/Structures/fenceopen.ogg
+      path: /Audio/Effects/fence_rattle1.ogg
     closeSound:
-      path: /Audio/_RMC14/Structures/fenceopen.ogg
+      path: /Audio/Effects/fence_rattle2.ogg
   - type: Fixtures
     fixtures:
       fix1:
@@ -41,8 +41,9 @@
         - MidImpassable
         - LowImpassable
   - type: Damageable
-    damageContainer: StructuralMarine
     damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
   - type: Destructible
     thresholds:
     - trigger:
@@ -58,13 +59,13 @@
       - !type:PlaySoundBehavior
         sound:
           path: /Audio/Items/wirecutter.ogg
-      - !type:ChangeConstructionNodeBehavior
-        node: gateBroken
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          RMCFenceDoorBroken:
+            min: 1
+            max: 1
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
-  - type: Construction
-    graph: CMFence
-    node: gate
   - type: MinimapColor
     color: "#8d2294ad"
   - type: IconSmooth
@@ -89,9 +90,6 @@
     layers:
     - state: closed
       map: ["enum.DoorVisualLayers.Base"]
-  - type: Construction
-    graph: CMFence
-    node: gateDark
   - type: Destructible
     thresholds:
     - trigger:
@@ -114,4 +112,43 @@
             max: 1
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMBaseStructureCorrodible
+  id: RMCFenceDoorBroken
+  name: broken fence door
+  description: A mangled chainlink door hanging off its poles. It's not stopping anyone anymore.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/fence_doors/fence_door.rsi
+    state: broken
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    canCollide: false
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: MinimapColor
+    color: "#8d2294ad"
+
+- type: entity
+  parent: RMCFenceDoorBroken
+  id: RMCFenceDoorBrokenDark
+  suffix: Dark
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/fence_doors/dark_fence_door.rsi
+    state: broken
 # cmu edit end

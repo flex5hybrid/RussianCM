@@ -32,8 +32,9 @@
         layer:
         - MachineLayer
   - type: Damageable
-    damageContainer: StructuralMarine
     damageModifierSet: null
+  - type: Injurable
+    damageContainer: StructuralMarine
   - type: Corrodible
     isCorrodible: true
   - type: Destructible
