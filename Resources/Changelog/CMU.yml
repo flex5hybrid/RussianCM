@@ -21177,5 +21177,12 @@ Entries:
   labels:
   - 'C: No C#'
   - XXS
+- author: Undervunders
+  time: '2026-12-03T17:41:43Z'
+  changes:
+  - type: Tweak
+    message: Перевёл реворк корпоратов
+  id: 1249
+  url: https://github.com/flex5hybrid/RussianCM/pull/668
 Name: CMU
 Order: -1
