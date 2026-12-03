@@ -69,7 +69,7 @@
   - type: ScoutWhitelist
   - type: SniperWhitelist
   - type: PyroWhitelist
-  name: cmu-job-title-whiteout-cloaker
+  name: cmu-whiteout-name-cloaker
   description: cmu-whiteout-description
   playTimeTracker: CMUJobPMCWhiteoutCloaker
   requirements:
