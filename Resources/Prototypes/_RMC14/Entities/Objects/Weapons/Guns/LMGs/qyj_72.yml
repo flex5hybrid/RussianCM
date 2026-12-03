@@ -95,7 +95,7 @@
           - RMCAttachmentRailFlashlight
           - RMCAttachmentMagneticHarness
       rmc-aslot-underbarrel:
-        locked: true
+        locked: true # CMU14: keep the factory bipod mounted.
         startingAttachable: RMCAttachmentBipod
         whitelist:
           tags:
