@@ -1,0 +1,447 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: VehicleVanBase
+  id: CMUVehicleRT01
+  name: RT-01 Transport
+  description: An aging eight-wheeled heavy transport built to haul personnel and equipment across a variety of terrain. Entrance on the back and sides.
+  components:
+  # Built for Charon's Crucible: drives over lava without burning.
+  - type: CMULavaProtection
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01.rsi
+    layers:
+    - map: [ base ]
+      state: rt01_base
+    - map: [ damaged_frame ]
+      state: damaged_frame
+      visible: false
+    - map: [ rmc-wheels ]
+      state: wheels_1
+  - type: VehicleSound
+    runningSound:
+      path: /Audio/CMU14/Vehicles/RT01/rt_01_driving.ogg
+      params:
+        volume: -4
+    runningSoundCooldown: 4.9
+    hornSound: /Audio/CMU14/Vehicles/RT01/rt_01_horn.ogg
+    hornCooldown: 3.3
+  - type: VehicleOvercharge
+    overchargeSound:
+      path: /Audio/CMU14/Vehicles/RT01/rt_01_overdrive_activate.ogg
+      params:
+        volume: -2
+  # The RT-01 is wider than the van (62 px against 44 px of hull art).
+  - type: Fixtures
+    fixtures:
+      world:
+        shape:
+          !type:PhysShapeAabb
+          bounds: -0.85,-1.2,0.85,1.5
+        density: 1000
+        mask:
+        - Impassable
+        - HighImpassable
+        - LowImpassable
+        - LargeMobLayer
+        layer:
+        - LargeMobLayer
+      mob:
+        shape:
+          !type:PhysShapeAabb
+          bounds: -0.85,-1.2,0.85,1.5
+        density: 1000
+        mask:
+        - MidImpassable
+        - BarricadeImpassable
+        - LargeMobLayer
+        layer:
+        - LargeMobLayer
+  # CM13 hardpoints_allowed: only the RT-01 wheel set fits.
+  - type: HardpointSlots
+    vehicleFamily: Van
+    slots:
+    - id: wheel-1
+      disableEject: true
+      hardpointType: Wheel
+      slotType: Wheel
+      compatibilityId: RT01
+      insertDelay: 1.5
+      whitelist:
+        components:
+        - VehicleWheelItem
+  - type: VehicleEnter
+    interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/rt01_interior.yml
+    entryPoints:
+    - offset: 1.25,-0.5
+      radius: 0.6
+      interiorCoords: 2.5,-0.5
+    - offset: -1.25,-0.5
+      radius: 0.6
+      interiorCoords: 2.5,-1.4
+    - offset: 0,2
+      radius: 0.75
+      interiorCoords: 0.25,-1
+
+- type: entity
+  parent: CMUVehicleRT01
+  id: CMUVehicleRT01Fixed
+  suffix: Wheels
+  components:
+  - type: ItemSlots
+    slots:
+      wheel-1:
+        startingItem: CMUVanWheelsRT01
+        disableEject: true
+        whitelist:
+          components:
+          - VehicleWheelItem
+
+- type: entity
+  parent: CMUVehicleRT01
+  id: CMUVehicleRT01Decrepit
+  suffix: Wrecked
+  description: An aging eight-wheeled heavy transport built to haul personnel and equipment across a variety of terrain. Entrance on the back and sides. This one has been run into the ground.
+  components:
+  - type: ItemSlots
+    slots:
+      wheel-1:
+        startingItem: CMUVanWheelsRT01Broken
+        disableEject: true
+        whitelist:
+          components:
+          - VehicleWheelItem
+
+- type: entity
+  parent: CMUVanWheelsRT01
+  id: CMUVanWheelsRT01Broken
+  suffix: Broken
+  components:
+  - type: HardpointIntegrity
+    integrity: 1 # 0 means "unset" and is refilled to max on spawn
+
+- type: entity
+  parent: VehicleVanWallBase
+  id: CMUVehicleRT01InteriorDoor
+  name: RT-01 Side Door
+  description: I can get out of here if I go through this.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: door
+    drawdepth: BelowMobs
+  - type: Clickable
+  - type: InteractionOutline
+
+- type: entity
+  parent: VehicleVanExteriorDoorUnique
+  id: CMUVehicleRT01ExteriorDoor
+  name: RT-01 Side Door
+  description: I can get out of here if I go through this.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: door_ex
+
+- type: entity
+  parent: VehicleVanInteriorBase
+  id: CMUVehicleRT01BackDoor
+  name: RT-01 Back Door
+  description: I can get out of here if I go through this.
+  placement:
+    mode: PlaceFree
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: back_door
+    drawdepth: BelowMobs
+  - type: Clickable
+  - type: InteractionOutline
+  - type: RemoveComponents
+    components:
+    - type: InteractionTransparency
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01Viewport
+  name: Viewport
+  description: Hey, I can see my base from here!
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: viewport
+    color: "#FFFFFF64"
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01ViewportBack
+  name: Viewport
+  description: Hey, I can see my base from here!
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: viewport_back
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01ViewportBack1
+  name: Viewport
+  description: Hey, I can see my base from here!
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: viewport_back_1
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01ViewportBack2
+  name: Viewport
+  description: Hey, I can see my base from here!
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: viewport_back_2
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01WindshieldTop
+  name: Windshield
+  description: When it was cleaned last time? There is a squashed bug in the corner.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: windshield_viewport_top
+    color: "#FFFFFF50"
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01WindshieldBottom
+  name: Windshield
+  description: When it was cleaned last time? There is a squashed bug in the corner.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: windshield_viewport_bottom
+    color: "#FFFFFF50"
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01WindshieldFront
+  name: Windshield
+  description: When it was cleaned last time? There is a squashed bug in the corner.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: windshield_viewport_front
+    color: "#FFFFFF50"
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01WindshieldSide
+  name: Windshield
+  description: When it was cleaned last time? There is a squashed bug in the corner.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: windshield_viewport_side
+    color: "#FFFFFF32"
+
+- type: entity
+  parent: VehicleViewportSimple
+  id: CMUVehicleRT01WindshieldSideTop
+  name: Windshield
+  description: When it was cleaned last time? There is a squashed bug in the corner.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_general.rsi
+    state: windshield_viewport_side_top
+    color: "#FFFFFF50"
+
+- type: entity
+  parent: RMCSeatVanDriver
+  id: CMUVehicleSeatDriver
+  name: Driver's Seat
+  description: Comfortable seat for a driver.
+  placement:
+    mode: PlaceFree
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: vehicle_seat
+
+- type: entity
+  parent: RMCSeatVanDriver
+  id: CMUVehicleSeatDriverAlt
+  name: Driver's Seat
+  description: Comfortable seat for a driver.
+  placement:
+    mode: PlaceFree
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: alt_vehicle_seat
+
+- type: entity
+  parent: RMCSeatVanDriver
+  id: CMUVehicleSeatDriverAlt2
+  name: Driver's Seat
+  description: Comfortable seat for a driver.
+  placement:
+    mode: PlaceFree
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: alt2_vehicle_seat
+
+- type: entity
+  parent: RMCSeatVanDriver
+  id: CMUVehicleSeatDriverAlt3
+  name: Driver's Seat
+  description: Comfortable seat for a driver.
+  placement:
+    mode: PlaceFree
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: alt3_vehicle_seat
+
+- type: entity
+  parent: VehicleVanBack1
+  id: CMUVehicleCLFVanBack1
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanBack2
+  id: CMUVehicleCLFVanBack2
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanBack3
+  id: CMUVehicleCLFVanBack3
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanBackground2
+  id: CMUVehicleCLFVanBackground2
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanExterior2
+  id: CMUVehicleCLFVanExterior2
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanExteriorDoorUnique
+  id: CMUVehicleCLFVanExteriorDoorUnique
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanFront1
+  id: CMUVehicleCLFVanFront1
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanFront2
+  id: CMUVehicleCLFVanFront2
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanFront3
+  id: CMUVehicleCLFVanFront3
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanFrontRoof1
+  id: CMUVehicleCLFVanFrontRoof1
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanFrontRoof2
+  id: CMUVehicleCLFVanFrontRoof2
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanInteriorDoor
+  id: CMUVehicleCLFVanInteriorDoor
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanRoof2
+  id: CMUVehicleCLFVanRoof2
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanWindshieldBottom
+  id: CMUVehicleCLFVanWindshieldBottom
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+- type: entity
+  parent: VehicleVanWindshieldTop
+  id: CMUVehicleCLFVanWindshieldTop
+  suffix: INSFOR
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/Interiors/clf_van.rsi
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: RMCVanWheel
+  id: CMUVanWheelsRT01
+  name: "RT-01 Wheels"
+  description: "Integral to the movement of the RT-01 Transport vehicle."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/CMUVanWheelsRT01.rsi
+    state: icon
+  - type: Item
+    size: Large
+  - type: HardpointItem
+    hardpointType: Wheel
+    vehicleFamily: Van
+    slotType: Wheel
+    compatibilityId: RT01
+    damageMultiplier: 0.15
+    repairRate: 0.0165

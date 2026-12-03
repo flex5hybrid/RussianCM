@@ -19,72 +19,17 @@ on:
       - ".github/workflows/mapchecker.yml"
   workflow_dispatch:
 
-env:
-  CARGO_TERM_COLOR: always
-  RUST_LOG: Info # Avoid spamming the console.
-
+# CMU14: ready PRs run this check inside Build. Drafts and manual runs retain an entry point.
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # CMU14: compare the complete PR diff, including renames.
-
-      - name: Setup Rust
-        run: rustup update stable && rustup default stable
-
-      - name: Cache Cargo registry
-        uses: actions/cache@v6.1.0
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ./.github/map_checker
         with:
-          path: ~/.cargo/registry
-          key: ${{ runner.os }}-cargo-registry-${{ hashFiles('**/Cargo.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-registry-
-
-      - name: Cache Cargo build
-        uses: actions/cache@v6.1.0
-        with:
-          path: .github/map_checker/target
-          key: ${{ runner.os }}-cargo-build-${{ hashFiles('**/Cargo.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-build-
-
-      - name: Build
-        run: cd .github/map_checker && cargo b --release
-
-      # CMU14: check changed map files; checker/config changes and manual runs check both trees.
-      - name: Check affected maps
-        shell: python
-        env:
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          import os
-          import re
-          import subprocess
-          from pathlib import Path
-
-          roots = ("Resources/Maps/_RMC14", "Content.CMU/Resources/Maps/CMU14")
-          targets = list(roots)
-          base, head = os.environ["CI_BASE_SHA"], os.environ["CI_HEAD_SHA"]
-          if all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (base, head)):
-              try:
-                  changed = subprocess.check_output([
-                      "git", "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
-                      "--name-only", "-z", f"{base}...{head}", "--"
-                  ]).decode("utf-8").split("\0")
-                  if not any(p.startswith(".github/map_checker/") or
-                             p == ".github/workflows/mapchecker.yml" for p in changed):
-                      targets = [p for p in changed if p.endswith(".yml") and
-                                 any(p.startswith(root + "/") for root in roots) and Path(p).is_file()]
-              except (subprocess.CalledProcessError, UnicodeError):
-                  print("Map diff unavailable; checking both map trees.", flush=True)
-          status = 0
-          for target in targets:
-              status |= subprocess.run([
-                  "./.github/map_checker/target/release/map_checker",
-                  "-c", ".github/map_checker/matchers.yml", "-m", target
-              ]).returncode
-          raise SystemExit(status)
+          changed-only: ${{ github.event_name == 'pull_request' }}

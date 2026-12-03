@@ -1,7 +1,9 @@
 using Content.Shared._RMC14.Intel.Detector;
 using Content.Shared.CMU14.Round.Objectives.Components;
 using Content.Shared.CMU14.Round.Objectives.Type;
+using Content.Shared.Stacks;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.CMU14.Round.Objectives.Type;
 
@@ -17,6 +19,7 @@ public sealed partial class ObjFetchSystem : ObjectiveSystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _xformSys = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     public override void Initialize()
     {
@@ -56,6 +59,13 @@ public sealed partial class ObjFetchSystem : ObjectiveSystem
 
         if (claimed == 0)
         {
+            // gathered during the round (mined ore, refined sheets): new ones are claimed as they appear
+            if (fetchComp.UseAnyEntity)
+            {
+                fetchComp.HasSpawned = true;
+                return;
+            }
+
             if (fetchComp.LateActivation)
             {
                 _logs.Info($"[OBJ-FETCH] Late activated fetch objective '{ToPrettyString(uid)}' ('{comp.Id}') on map {objMap}" +
@@ -120,7 +130,8 @@ public sealed partial class ObjFetchSystem : ObjectiveSystem
     /// <summary>Checks the same unclaimed sources that activation will consume.</summary>
     public bool HasAvailableSources(EntityUid objectiveUid, FetchObjectiveComponent comp)
     {
-        if (comp.HasSpawned || comp.LateActivation)
+        // gathered during the round, so nothing has to be on the map yet
+        if (comp.HasSpawned || comp.LateActivation || comp.UseAnyEntity)
             return true;
 
         if (comp.Catalog)
@@ -284,10 +295,38 @@ public sealed partial class ObjFetchSystem : ObjectiveSystem
 
         var analyzerFaction = TryComp(analyzerUid, out FetchAnalyzerComponent? a) ? a.Faction.ToLowerInvariant() : string.Empty;
         if (!TryPickFetchObjective(proto, existing, analyzerFaction, out var objUid, out var creditFaction, out var wrongFaction))
-            return wrongFaction ? FetchAnalyzeResult.WrongFaction : FetchAnalyzeResult.NotObjective;
+        {
+            // Handed in an objective item whose objective wasn't picked this round (a large pyrotrinium crystal):
+            // start that objective now and count it, like an item that turns up mid-round.
+            if (wrongFaction || !TryLateActivateForItem(itemUid, proto) ||
+                !TryPickFetchObjective(proto, CompOrNull<FetchItemComponent>(itemUid), analyzerFaction, out objUid, out creditFaction, out wrongFaction))
+            {
+                return wrongFaction ? FetchAnalyzeResult.WrongFaction : FetchAnalyzeResult.NotObjective;
+            }
+        }
 
         CreditFetch(itemUid, objUid, creditFaction);
         return FetchAnalyzeResult.Fetched;
+    }
+
+    /// <summary>
+    ///     Activates the minor or major fetch objective that wants <paramref name="itemProto"/>, if one exists and
+    ///     isn't running. Win objectives are left to round setup.
+    /// </summary>
+    private bool TryLateActivateForItem(EntityUid itemUid, string itemProto)
+    {
+        if (!ObjCtrl.SelectionComplete || !ObjCtrl.TryGetFetchObjectiveForItem(itemProto, out var objectiveProto))
+            return false;
+
+        if (!_prototypes.TryIndex<EntityPrototype>(objectiveProto, out var proto) ||
+            !proto.TryComp<CMUObjectiveComponent>(out var objective, EntityManager.ComponentFactory) ||
+            objective.ObjectiveLevel >= 3)
+        {
+            return false;
+        }
+
+        ObjCtrl.LateSpawnFetchObjectiveForItem(itemUid, objectiveProto);
+        return true;
     }
 
     public int ScanForFetchItems(EntityUid analyzerUid, List<EntityUid>? fetched = null)
@@ -399,7 +438,11 @@ public sealed partial class ObjFetchSystem : ObjectiveSystem
         item.ObjectiveUid = objUid;
         item.Fetched = true;
         fetchComp.AmountFetchedPerFaction.TryAdd(creditFaction, 0);
-        fetchComp.AmountFetchedPerFaction[creditFaction]++;
+        fetchComp.AmountFetchedPerFaction[creditFaction] += FetchAmount(itemUid);
+
+        // a stack counts for its whole size, so the analyzer takes it: splitting a scanned stack can't pay out twice
+        if (HasComp<StackComponent>(itemUid))
+            QueueDel(itemUid);
 
         if (ShouldCompleteForFaction(auComp, creditFaction, fetchComp.AmountFetchedPerFaction[creditFaction], fetchComp.FetchCount))
         {
@@ -407,6 +450,10 @@ public sealed partial class ObjFetchSystem : ObjectiveSystem
             ObjCtrl.CompleteObjectiveForFaction(objUid, auComp, creditFaction, sawmill: _logs);
         }
     }
+
+    /// <summary>How much an item counts towards a fetch: its stack size, or 1.</summary>
+    private int FetchAmount(EntityUid item)
+        => TryComp(item, out StackComponent? stack) ? Math.Max(1, stack.Count) : 1;
 
     private void OnFetchItemDestroyed(EntityUid uid, FetchItemComponent comp, ref EntityTerminatingEvent args)
     {
@@ -416,12 +463,16 @@ public sealed partial class ObjFetchSystem : ObjectiveSystem
                 || !TryComp(comp.ObjectiveUid, out CMUObjectiveComponent? auComp))
             return;
 
+        // more can always be gathered, and stacks merging or being used up delete claimed entities all the time
+        if (fetchComp.UseAnyEntity)
+            return;
+
         int unfetched = 0;
         var q = EntityQueryEnumerator<FetchItemComponent>();
         while (q.MoveNext(out var ent, out var other))
         {
             if (ent != uid && other.ObjectiveUid == comp.ObjectiveUid && !other.Fetched)
-                unfetched++;
+                unfetched += FetchAmount(ent);
         }
 
         var factions = auComp.FactionNeutral ? auComp.Factions : [auComp.Faction];

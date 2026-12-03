@@ -138,7 +138,7 @@
     sprite: CMU14/Clothing/Civilian/Uniforms/WeYuEngineer.rsi
 
 - type: entity
-  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  parent: RMCMarineUniformBase
   id: AU14JoeHazmat
   name: Working Joe hazardous uniform
   description: A reinforced uniform used for Synthetic labor in hazardous areas. Tomorrow, Together. Its vital tracker and tracking beacon appear to be enabled.
@@ -149,6 +149,16 @@
     bio: 20
     explosionArmor: 15
     melee: 10
+  - type: HideLayerClothing
+    layers:
+      Head: INNERCLOTHING
+      Eyes: INNERCLOTHING
+      Hair: INNERCLOTHING
+      FacialHair: INNERCLOTHING
+      Snout: INNERCLOTHING
+      SnoutCover: INNERCLOTHING
+      HeadTop: INNERCLOTHING
+      HeadSide: INNERCLOTHING
 
 - type: entity
   parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]

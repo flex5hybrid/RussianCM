@@ -209,9 +209,11 @@ public sealed partial class VehicleSupplyWindow : FancyWindow
             return overlay.BaseOffset;
 
         var angle = dir.ToAngle();
-        var normalized = angle.Theta % MathHelper.TwoPi;
+        // CMU14: var normalized = angle.Theta % MathHelper.TwoPi;
+        var normalized = angle.Theta % MathF.Tau;
         if (normalized < 0f)
-            normalized += MathHelper.TwoPi;
+            // CMU14: normalized += MathHelper.TwoPi;
+            normalized += MathF.Tau;
 
         var segment = MathHelper.PiOver2;
         var index = (int) Math.Floor(normalized / segment) & 3;

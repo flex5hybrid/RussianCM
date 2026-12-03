@@ -1,0 +1,104 @@
+# Lasalle Bionational, LV-376 Charon's Crucible. Variants of the AU14 chevrons for the Lasalle staff with a rank
+# to show: the Hazard Intervention Group and corporate security.
+- type: entity
+  parent: RMCArmbandBase
+  id: AU14ChevronLasalleBase
+  abstract: true
+  suffix: Lasalle Chevron
+  description: Lasalle Bionational rank insignia. The company logo is stitched smaller than the rank, which is the only modest thing about Lasalle.
+
+- type: entity
+  parent: AU14ChevronLasalleBase
+  id: AU14ChevronLasalleOperator
+  name: HIG Operator Chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+    state: ranks_enlisted
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+      state: equipped-ranks_enlisted
+  - type: RankChanger
+    rank: RMCRankWeYaOperator
+    override: true
+
+- type: entity
+  parent: AU14ChevronLasalleBase
+  id: AU14ChevronLasalleMedicalSpecialist
+  name: HIG Medical Specialist Chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+    state: ranks_nco
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+      state: equipped-ranks_nco
+  - type: RankChanger
+    rank: RMCRankWeYaMedicalSpecialist
+    override: true
+
+- type: entity
+  parent: AU14ChevronLasalleBase
+  id: AU14ChevronLasalleCorporateTechnician
+  name: HIG Corporate Technician Chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+    state: ranks_nco
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+      state: equipped-ranks_nco
+  - type: RankChanger
+    rank: RMCRankWeYaCorporateTechnician
+    override: true
+
+- type: entity
+  parent: AU14ChevronLasalleBase
+  id: AU14ChevronLasalleTeamLeader
+  name: HIG Team Leader Chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+    state: ranks_snco
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+      state: equipped-ranks_snco
+  - type: RankChanger
+    rank: RMCRankWeYaTeamLeader
+    override: true
+
+- type: entity
+  parent: AU14ChevronLasalleBase
+  id: AU14ChevronLasalleFieldOperationsLeader
+  name: HIG Field Operations Leader Chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+    state: ranks_officer
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+      state: equipped-ranks_officer
+  - type: RankChanger
+    rank: RMCRankWeYaFieldOperaionsLeader
+    override: true
+
+- type: entity
+  parent: AU14ChevronLasalleBase
+  id: AU14ChevronLasalleSecurityOfficer
+  name: Lasalle Security Officer Chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+    state: ranks_enlisted
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+      state: equipped-ranks_enlisted
+  - type: RankChanger
+    rank: RMCRankCivilianOfficer
+    override: true

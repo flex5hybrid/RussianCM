@@ -1,0 +1,244 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  parent: CMWebbingBlack
+  id: CMUWebbingWaistcoat
+  name: "Tactical Waistcoat"
+  description: "A stylish black waistcoat with plenty of discreet pouches, to be both utilitarian and fashionable without compromising looks."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUWebbingWaistcoat.rsi
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: RMCCBRNSuit
+  id: CMUCBRNSuitAdvanced
+  name: "M3 MOPP Suit"
+  description: "M3 MOPP suits are specially designed and engineered to protect the wearer from unshielded exposure to any Chemical, Biological, Radiological, or Nuclear (CBRN) threats in the field. The suit has a recommended lifespan of twenty-four hours once contact with a toxic environment is made, but depending on the severity this can be shortened to eight hours or less."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUCBRNSuitAdvanced.rsi
+
+- type: entity
+  parent: AU14JoeHazmat
+  id: CMUJoeHazmatFire
+  name: "Working Joe Hazardous Uniform"
+  description: "A reinforced uniform used for Synthetic labor in hazardous areas. Tomorrow, Together."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WorkingJoe/CMUJoeHazmatFire.rsi
+  # CM13 /obj/item/clothing/under/rank/synthetic/joe/fire: low melee, bullet and bomb armor, full bio protection.
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    bio: 100
+    explosionArmor: 10
+  # fire_intensity_resistance = BURN_LEVEL_TIER_1: shrugs off the weakest fires, not a direct flamer hit.
+  - type: ClothingGrantComponents
+    components:
+    - type: RMCImmuneToIgnition
+      intensityResistance: 10
+      immuneToDirectHits: false
+  # CANTSTRIP
+  - type: RMCUnstrippable
+  # The hood comes down with the alt-verb (CM13's rolled-down "_d" sprite) and goes back up the same way.
+  - type: RMCClothingFoldable
+    types:
+    - name: cmu-joe-hood-verb
+      prefix: hood
+      priority: 0
+      revealLayers:
+      - Head
+      - Eyes
+      - Hair
+      - FacialHair
+      - Snout
+      - SnoutCover
+      - HeadTop
+      - HeadSide
+
+- type: entity
+  parent: AU14JoeHazmat
+  id: CMUJoeHazmatFireOveralls
+  name: "Working Joe Hazardous Uniform"
+  description: "A reinforced uniform used for Synthetic labor in hazardous areas. Comes with an additional layer for liquid hazards. Tomorrow, Together."
+  suffix: "Overalls"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WorkingJoe/CMUJoeHazmatFireOveralls.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    bio: 100
+    explosionArmor: 10
+  - type: ClothingGrantComponents
+    components:
+    - type: RMCImmuneToIgnition
+      intensityResistance: 10
+      immuneToDirectHits: false
+  - type: RMCUnstrippable
+  # The liquid-hazard layer: unacidable.
+  - type: Corrodible
+    isCorrodible: false
+  - type: RMCClothingFoldable
+    types:
+    - name: cmu-joe-hood-verb
+      prefix: hood
+      priority: 0
+      revealLayers:
+      - Head
+      - Eyes
+      - Hair
+      - FacialHair
+      - Snout
+      - SnoutCover
+      - HeadTop
+      - HeadSide
+
+- type: entity
+  parent: RMCCoatBureauTrenchCoatGrey
+  id: CMUCoatTrenchBlue
+  name: "Blue Trench Coat"
+  description: "A worn, blue, old style trench-coat. When a bum sees a dick coming, he don't stick around."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUCoatTrenchBlue.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUCoatTrenchBlue.rsi
+
+- type: entity
+  parent: RMCCoatBureauTrenchCoatGrey
+  id: CMUCoatTrenchWhite
+  name: "White Trench Coat"
+  description: "A worn, white, old style trench-coat. When a bum sees a dick coming, he don't stick around."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUCoatTrenchWhite.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUCoatTrenchWhite.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUHatScienceCoif
+  name: "Sterile Coif"
+  description: "A close-fitting sterile head covering, protecting the wearer from hazardous materials, intended for laboratory and cleanroom environments."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoif.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoif.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUHatScienceCoifBlue
+  name: "Sterile Coif"
+  description: "A close-fitting sterile head covering, protecting the wearer from hazardous materials, intended for laboratory and cleanroom environments."
+  suffix: "Blue"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoifBlue.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoifBlue.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUHatScienceCoifGreen
+  name: "Sterile Coif"
+  description: "A close-fitting sterile head covering, protecting the wearer from hazardous materials, intended for laboratory and cleanroom environments."
+  suffix: "Green"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoifGreen.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoifGreen.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUHatScienceCoifPurple
+  name: "Sterile Coif"
+  description: "A close-fitting sterile head covering, protecting the wearer from hazardous materials, intended for laboratory and cleanroom environments."
+  suffix: "Purple"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoifPurple.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUHatScienceCoifPurple.rsi
+
+- type: entity
+  parent: CMHandsLatex
+  id: CMUGlovesChemical
+  name: "Chemical Handling Gloves"
+  description: "A pair of thick protective gloves intended for handling hazardous materials, volatile compounds, and biological contaminants."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUGlovesChemical.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUGlovesChemical.rsi
+  # Same protection as AU14GlovesCBRNUPP.
+  - type: Insulated
+  - type: FingerprintMask
+  - type: CMArmor
+    bio: 75
+
+- type: entity
+  parent: CMHandsLatex
+  id: CMUGlovesChemicalYellow
+  name: "Chemical Handling Gloves"
+  description: "A pair of thick protective gloves intended for handling hazardous materials, volatile compounds, and biological contaminants."
+  suffix: "Yellow"
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUGlovesChemicalYellow.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUGlovesChemicalYellow.rsi
+  # Same protection as AU14GlovesCBRNUPP.
+  - type: Insulated
+  - type: FingerprintMask
+  - type: CMArmor
+    bio: 75
+
+- type: entity
+  parent: RMCShoesWhite
+  id: CMUShoesSterile
+  name: "Sterile Work Shoes"
+  description: "A pair of silver-white industrial work shoes designed for laboratory and cleanroom use."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUShoesSterile.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUShoesSterile.rsi
+
+- type: entity
+  parent: RMCGlassesReagentHUDGlasses
+  id: CMUGlassesReagentHUDBlue
+  name: "Reagent Scanner HUD Goggles"
+  description: "These goggles are probably of use to someone who isn't holding a rifle and actively seeking to lower their combat life expectancy."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUGlassesReagentHUDBlue.rsi
+    layers:
+    - state: icon-on # starts switched on, like the ItemToggle
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUGlassesReagentHUDBlue.rsi
+    equippedPrefix: on
+  - type: Item
+    storedRotation: 0
+    heldPrefix: on
+
+- type: entity
+  parent: RMCSunglassesBig
+  id: CMUSunglassesChrome
+  name: "BiMex Chromeline Shades"
+  description: "Large stylish chrome-framed shades favored by corporate personnel for their sharp appearance and practical eye protection."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CM13/CMUSunglassesChrome.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CM13/CMUSunglassesChrome.rsi
