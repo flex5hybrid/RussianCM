@@ -1,183 +1,143 @@
-using System.Collections.Generic;
-using System.Numerics;
-using Content.Shared.CMU14.Blackfoot;
-using Content.Shared.CMU14.ZLevels.Core;
-using Content.Shared.CMU14.ZLevels.Core.Components;
-using Content.Shared._RMC14.Areas;
+using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Actions;
-using Content.Shared.ActionBlocker;
-using Content.Shared.Audio;
-using Content.Shared.Containers.ItemSlots;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Systems;
-using Content.Shared.Maps;
-using Content.Shared.Physics;
-using Content.Shared.Popups;
-using Content.Shared.Vehicle;
+using Content.Shared.CMU14.Blackfoot;
+using Content.Shared.CMU14.Vehicle.Open;
+using Content.Shared.DoAfter;
 using Content.Shared.Vehicle.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
-using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
-using Content.Shared.CMU14.Vehicle.Open;
 using Robust.Shared.Network;
-using Content.Shared.DoAfter;
-using Content.Shared.CMU14.Vehicle;
-using Content.Shared._RMC14.Power;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.CMU14.Vehicle;
 
 public sealed partial class VehiclePowerSourceSharedSystem : EntitySystem
 {
-
-public override void Initialize()
-{
-    SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleRefuelAttemptEvent>(RefuelFueltank);
-    SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleRefuelDoAfterEvent>(OnRefuelComplete);
-}
-
-    private const string ThrustersSlotId = "thrusters";
-    private static readonly AudioParams InteriorEngineLoopParams = AudioParams.Default
-        .WithLoop(true)
-        .WithVolume(-2f);
-
-    private const CollisionGroup FootprintBlockMask =
-        CollisionGroup.Impassable |
-        CollisionGroup.MidImpassable |
-        CollisionGroup.HighImpassable |
-        CollisionGroup.DropshipImpassable;
-
     [Dependency] private SharedActionsSystem _actions = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private AreaSystem _area = default!;
-    [Dependency] private SharedAmbientSoundSystem _ambient = default!;
-    [Dependency] private HardpointSystem _hardpoints = default!;
-    [Dependency] private ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private TurfSystem _turf = default!;
-    [Dependency] private VehicleViewToggleSystem _viewToggle = default!;
-    [Dependency] private CMUVehicleEngineSwitchSystem _engineSwitch = default!;
-    [Dependency] private VehicleMovementModeSystem _movementModeSystem = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private VehicleSystem _rmcVehicles = default!;
-    [Dependency] private Content.Shared.Vehicle.Systems.VehicleSystem _vehicleSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private CMUVehicleEngineSwitchSystem _engineSwitch = default!;
+    [Dependency] private HardpointSystem _hardpoints = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private Content.Shared.Vehicle.Systems.VehicleSystem _vehicleSystem = default!;
 
-    public void ProcessFuel(Entity<VehiclePowerSourceTankComponent> our_fueltank, float frameTime)
+    public override void Initialize()
     {
-
-        if (!TryComp(our_fueltank, out VehiclePowerSourceDrainComponent? fuel_drain) ||
-            !TryComp(our_fueltank, out VehicleMovementStateComponent? vehicle_movement_state) ||
-            !TryComp(our_fueltank, out VehiclePowerSourceStatesComponent? power_source_states))
-        {
-            return;
-        }
-
-        var total_drain = GetFuelDrain(fuel_drain, vehicle_movement_state) * GetFuelLeakDrain(power_source_states, fuel_drain, our_fueltank);
-        if (total_drain <= 0f)
-            return;
-        if(our_fueltank.Comp.Fuel <= 0f)
-            {
-            SwitchEngine(our_fueltank);
-            var ev = new VehicleFuelDepletedEvent();
-            RaiseLocalEvent(our_fueltank.Owner, ref ev);
-            Dirty(our_fueltank.Owner, our_fueltank.Comp);
-            return;
-            }
-
-        our_fueltank.Comp.Fuel = MathF.Max(0f, our_fueltank.Comp.Fuel - total_drain * frameTime);
-        Dirty(our_fueltank.Owner, our_fueltank.Comp);
+        SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleRefuelAttemptEvent>(RefuelFueltank);
+        SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleRefuelDoAfterEvent>(OnRefuelComplete);
     }
 
-    private float GetFuelDrain(VehiclePowerSourceDrainComponent our_drain, VehicleMovementStateComponent our_states)
+    public void ProcessFuel(Entity<VehiclePowerSourceTankComponent> tank, float frameTime)
     {
-        return our_states.VehicleMove switch
+        if (tank.Comp.Fuel <= 0 || !TryComp(tank, out VehiclePowerSourceDrainComponent? drain))
+            return;
+
+        var rate = GetEngineDrain(tank, drain);
+        if (TryComp(tank, out VehiclePowerSourceStatesComponent? status))
         {
-            VehicleMoveState.Idle => our_drain.IdleFuelDrain,
-            VehicleMoveState.Reduced => our_drain.ReducedFuelDrain,
-            VehicleMoveState.Active => our_drain.ActiveFuelDrain,
-            VehicleMoveState.Overdrive => our_drain.OverdriveFuelDrain,
-            _ => 0f,
+            rate *= status.PowerSourceTankState switch
+            {
+                VehiclePowerSourceTankState.Patched => drain.LeakPatched,
+                VehiclePowerSourceTankState.Leaking => drain.LeakLeaking,
+                VehiclePowerSourceTankState.Torn => drain.LeakTorn,
+                VehiclePowerSourceTankState.Ruptured => drain.LeakRuptured,
+                VehiclePowerSourceTankState.Gone => drain.LeakGone,
+                _ => drain.LeakNormal,
+            };
+        }
+
+        if (_hardpoints.HasHardpointFailure(tank.Owner, VehicleHardpointFailure.FuelLeak))
+            rate += drain.FuelLeakDrain;
+
+        var rateChanged = rate != tank.Comp.LastDrainRate;
+        tank.Comp.LastDrainRate = rate;
+        if (rate <= 0 && !rateChanged)
+            return;
+
+        var previousFuel = tank.Comp.Fuel;
+        tank.Comp.Fuel = MathF.Max(0f, previousFuel - rate * frameTime);
+        PublishLevels(tank, previousFuel, tank.Comp.Battery, rateChanged);
+        if (tank.Comp.Fuel > 0)
+            return;
+
+        if (TryComp(tank, out VehicleMovementModeComponent? mode) && mode.Enabled)
+            SwitchEngine(tank);
+
+        var ev = new VehicleFuelDepletedEvent();
+        RaiseLocalEvent(tank.Owner, ref ev);
+    }
+
+    private float GetEngineDrain(EntityUid vehicle, VehiclePowerSourceDrainComponent drain)
+    {
+        if (TryComp(vehicle, out BlackfootFlightComponent? flight))
+        {
+            return flight.State switch
+            {
+                BlackfootFlightState.Idling or BlackfootFlightState.TakingOff => drain.IdleFuelDrain,
+                BlackfootFlightState.Flight => drain.ActiveFuelDrain,
+                BlackfootFlightState.VTOL or BlackfootFlightState.Landing => drain.OverdriveFuelDrain,
+                _ => 0f,
+            };
+        }
+
+        if (!TryComp(vehicle, out VehicleMovementModeComponent? mode) || !mode.Enabled)
+            return 0f;
+
+        if (!TryComp(vehicle, out GridVehicleMoverComponent? mover) || !mover.IsMoving || mover.IsPushMove)
+            return drain.IdleFuelDrain;
+
+        return mode.MoveMode switch
+        {
+            VehicleMovementStateList.SlowestStandard or VehicleMovementStateList.SlowStandard => drain.ReducedFuelDrain,
+            VehicleMovementStateList.Standard or VehicleMovementStateList.FastStandard => drain.ActiveFuelDrain,
+            _ => drain.OverdriveFuelDrain,
         };
     }
 
-    private float GetFuelLeakDrain(VehiclePowerSourceStatesComponent our_status, VehiclePowerSourceDrainComponent our_drain, VehiclePowerSourceTankComponent our_fueltank)
+    // Simulate every tick. Publish displayed percentage changes, endpoints and rate transitions
+    // immediately, and sample the exact amount once a second for gauges between those changes.
+    public void PublishLevels(Entity<VehiclePowerSourceTankComponent> tank, float previousFuel,
+        float previousBattery, bool force = false)
     {
-        if (our_fueltank.Fuel <= 0f)
-        {
-            return 1f;
-        }
+        if (!force && _timing.CurTime < tank.Comp.NextLevelUpdate &&
+            !DisplayChanged(previousFuel, tank.Comp.Fuel, tank.Comp.MaxFuel) &&
+            !DisplayChanged(previousBattery, tank.Comp.Battery, tank.Comp.MaxBattery))
+            return;
 
-        switch (our_status.PowerSourceTankState)
-        {
-            case VehiclePowerSourceTankState.Normal:
-                return our_drain.LeakNormal;
-            case VehiclePowerSourceTankState.Patched:
-                return our_drain.LeakPatched;
-            case VehiclePowerSourceTankState.Leaking:
-                return our_drain.LeakLeaking;
-            case VehiclePowerSourceTankState.Torn:
-                return our_drain.LeakTorn;
-            case VehiclePowerSourceTankState.Ruptured:
-                return our_drain.LeakRuptured;
-            case VehiclePowerSourceTankState.Gone:
-                return our_drain.LeakGone;
-            default:
-                return 1f;
-        }
+        tank.Comp.NextLevelUpdate = _timing.CurTime + TimeSpan.FromSeconds(1);
+        Dirty(tank);
     }
 
-    public void SwitchEngine(Entity<VehiclePowerSourceTankComponent> our_fueltank)
+    private static bool DisplayChanged(float previous, float current, float max)
     {
-        if (_net.IsClient)
+        return previous != current && (previous <= 0 || current <= 0 || previous >= max || current >= max ||
+            max > 0 && MathF.Round(previous / max * 100f) != MathF.Round(current / max * 100f));
+    }
+
+    public void SwitchEngine(Entity<VehiclePowerSourceTankComponent> tank)
+    {
+        if (_net.IsClient || !TryComp(tank, out VehicleComponent? vehicle) ||
+            !TryComp(tank, out VehicleMovementModeComponent? mode))
             return;
 
-        if (!TryComp(our_fueltank.Owner, out VehicleComponent? vehicleComponent))
+        var enabled = !mode.Enabled && tank.Comp.Fuel > 0 &&
+            !(TryComp(tank, out HardpointIntegrityComponent? hull) && hull.MaxIntegrity > 0 && hull.Integrity <= 0);
+        if (mode.Enabled == enabled)
             return;
 
-        if (!TryComp(our_fueltank.Owner, out VehicleMovementModeComponent? mode))
-            return;
-
-        if (!TryComp(our_fueltank.Owner, out VehiclePowerSourceTankComponent? fueltank))
-            return;
-
-        if(fueltank.Fuel > 0)
-            mode.Enabled = !mode.Enabled;
-        else
-            mode.Enabled = false;
-
-        if (vehicleComponent.Operator is { } driver &&
+        mode.Enabled = enabled;
+        Dirty(tank.Owner, mode);
+        if (vehicle.Operator is { } driver &&
             TryComp(driver, out VehicleMovementActionHolderComponent? holder) &&
             holder.Action3 is { } engineAction)
-        {
-            _actions.SetToggled(engineAction, mode.Enabled);
-        }
+            _actions.SetToggled(engineAction, enabled);
 
-        if(TryComp(our_fueltank.Owner, out VehicleMovementStateComponent? move_state))
-        {
-            if(mode.Enabled)
-                move_state.VehicleMove = VehicleMoveState.Idle;
-            else
-                move_state.VehicleMove = VehicleMoveState.Disabled;
-            Dirty(our_fueltank.Owner, move_state);
-        }
-        Dirty(our_fueltank.Owner, mode);
-        if (TryComp(our_fueltank.Owner, out CMUVehicleEngineSoundComponent? sound))
-            {
-            if(mode.Enabled)
-                _engineSwitch.SetSwitched((our_fueltank.Owner, sound), true);
-            else
-                _engineSwitch.SetSwitched((our_fueltank.Owner, sound), false);
-            }
-        _vehicleSystem.RefreshCanRun((our_fueltank.Owner, vehicleComponent));
+        if (TryComp(tank, out CMUVehicleEngineSoundComponent? sound))
+            _engineSwitch.SetSwitched((tank.Owner, sound), enabled);
+
+        _vehicleSystem.RefreshCanRun((tank.Owner, vehicle));
     }
 
     private void RefuelFueltank(Entity<VehiclePowerSourceTankComponent> fueltank, ref VehicleRefuelAttemptEvent args)

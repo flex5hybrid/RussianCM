@@ -198,7 +198,7 @@
   - type: VehicleHardpointVisuals
   - type: VehiclePowerSourceTank
   - type: VehiclePowerSourceDrain
-  - type: VehicleMovementState
+  # CMU14: fuel drain follows the current mover and gear.
   - type: VehiclePowerSourceStates
   - type: VehicleMovementMode
   - type: VehicleMovementModeModifiers

@@ -29,10 +29,7 @@ public override void Initialize()
     [Dependency] private VehicleSystem _rmcVehicles = default!;
 
     [Dependency] private SharedActionsSystem _actions = default!;
-    [Dependency] private Content.Shared.Vehicle.Systems.VehicleSystem _vehicleSystem = default!;
 
-    [Dependency] private VehicleWeaponsSystem _vehicleWeapons = default!;
-    [Dependency] private CMUVehicleEngineSwitchSystem _vehicleOpenEngineSwitch = default!;
     [Dependency] private VehiclePowerSourceSharedSystem _FuelSystem = default!;
 
     private void SwitchEngine(Entity<VehicleMovementActionHolderComponent> holder, ref VehicleStartUpShutDownEvent args)
@@ -59,82 +56,33 @@ public override void Initialize()
 
     private void ShiftUp(Entity<VehicleMovementActionHolderComponent> holder, ref VehicleGearShiftUpEvent args)
     {
-        if (_net.IsClient || args.Handled || args.Performer != holder.Owner)
-            return;
-
-        if (!_rmcVehicles.TryResolveControlledVehicle(args.Performer, out var vehicle))
-            return;
-
-        if (!TryComp(vehicle, out VehicleComponent? vehicleComp) || vehicleComp.Operator != holder.Owner)
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementSpeedGearComponent? movement_gear_mod))
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementModeModifiersComponent? speed_data))
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementModeComponent? vehicle_move_mode))
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementStateComponent? vehicle_move_state))
-            return;
-
-        if (vehicle_move_mode.MoveMode >= VehicleMovementStateList.Overdrive2)
-            return;
-
-        vehicle_move_mode.MoveMode =
-            (VehicleMovementStateList)((int) vehicle_move_mode.MoveMode + 1);
-
-        movement_gear_mod.GearSpeedMultiplier = GetOurSpeed(speed_data, vehicle_move_mode);
-        if(vehicle_move_mode.Enabled)
-        {
-            SetFuelDrain(vehicle_move_mode, vehicle_move_state);
-            Dirty(vehicle, vehicle_move_mode);
-            Dirty(vehicle, movement_gear_mod);
-            Dirty(vehicle, vehicle_move_state);
-            _vehicleWeapons.RefreshWeaponsUi(vehicle);
-        }
+        ShiftGear(holder.Owner, args, 1);
     }
 
     private void ShiftDown(Entity<VehicleMovementActionHolderComponent> holder, ref VehicleGearShiftDownEvent args)
     {
-        if (_net.IsClient || args.Handled || args.Performer != holder.Owner)
+        ShiftGear(holder.Owner, args, -1);
+    }
+
+    private void ShiftGear(EntityUid driver, InstantActionEvent args, int direction)
+    {
+        if (_net.IsClient || args.Handled || args.Performer != driver ||
+            !_rmcVehicles.TryResolveControlledVehicle(driver, out var vehicle) ||
+            !TryComp(vehicle, out VehicleComponent? vehicleComp) || vehicleComp.Operator != driver ||
+            !TryComp(vehicle, out VehicleMovementSpeedGearComponent? speed) ||
+            !TryComp(vehicle, out VehicleMovementModeModifiersComponent? modifiers) ||
+            !TryComp(vehicle, out VehicleMovementModeComponent? mode))
             return;
 
-        if (!_rmcVehicles.TryResolveControlledVehicle(args.Performer, out var vehicle))
+        var gear = (int) mode.MoveMode + direction;
+        if (gear < (int) VehicleMovementStateList.SlowestStandard || gear > (int) VehicleMovementStateList.Overdrive2)
             return;
 
-        if (!TryComp(vehicle, out VehicleComponent? vehicleComp) || vehicleComp.Operator != holder.Owner)
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementSpeedGearComponent? movement_gear_mod))
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementModeModifiersComponent? speed_data))
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementModeComponent? vehicle_move_mode))
-            return;
-
-        if (!TryComp(vehicle, out VehicleMovementStateComponent? vehicle_move_state))
-            return;
-
-        if (vehicle_move_mode.MoveMode <= VehicleMovementStateList.SlowestStandard)
-            return;
-
-        vehicle_move_mode.MoveMode =
-            (VehicleMovementStateList)((int) vehicle_move_mode.MoveMode - 1);
-
-        movement_gear_mod.GearSpeedMultiplier = GetOurSpeed(speed_data, vehicle_move_mode);
-        if(vehicle_move_mode.Enabled)
-        {
-            SetFuelDrain(vehicle_move_mode, vehicle_move_state);
-            Dirty(vehicle, vehicle_move_mode);
-            Dirty(vehicle, movement_gear_mod);
-            Dirty(vehicle, vehicle_move_state);
-            _vehicleWeapons.RefreshWeaponsUi(vehicle);
-        }
+        args.Handled = true;
+        mode.MoveMode = (VehicleMovementStateList) gear;
+        speed.GearSpeedMultiplier = GetOurSpeed(modifiers, mode);
+        Dirty(vehicle, mode);
+        Dirty(vehicle, speed);
     }
 
     private float GetOurSpeed(VehicleMovementModeModifiersComponent our_data, VehicleMovementModeComponent our_state)
@@ -149,21 +97,6 @@ public override void Initialize()
             VehicleMovementStateList.Overdrive => our_data.Overdrive,
             VehicleMovementStateList.Overdrive2 => our_data.Overdrive2,
             _ => 0f,
-        };
-    }
-
-    private void SetFuelDrain(VehicleMovementModeComponent our_mode, VehicleMovementStateComponent our_state)
-    {
-        our_state.VehicleMove = our_mode.MoveMode switch
-        {
-            VehicleMovementStateList.SlowestStandard => VehicleMoveState.Reduced,
-            VehicleMovementStateList.SlowStandard => VehicleMoveState.Reduced,
-            VehicleMovementStateList.Standard => VehicleMoveState.Active,
-            VehicleMovementStateList.FastStandard => VehicleMoveState.Active,
-            VehicleMovementStateList.FastestStandard => VehicleMoveState.Overdrive,
-            VehicleMovementStateList.Overdrive => VehicleMoveState.Overdrive,
-            VehicleMovementStateList.Overdrive2 => VehicleMoveState.Overdrive,
-            _ => VehicleMoveState.Disabled,
         };
     }
 

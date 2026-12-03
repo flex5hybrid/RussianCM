@@ -189,9 +189,6 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         if (!TryGetPilotedBlackfoot(ent, args.Performer, out var vehicle, out var flight))
             return;
 
-        if(!TryComp(vehicle, out VehicleMovementStateComponent? movementState) || !TryComp(vehicle, out VehicleMovementModeComponent? mode))
-            return;
-
         args.Handled = true;
 
         switch (flight.Comp.State)
@@ -203,20 +200,18 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
                     break;
                 }
 
+                if (TryComp(vehicle, out VehiclePowerSourceTankComponent? tank) && tank.Fuel <= 0)
+                {
+                    Popup(args.Performer, "The Blackfoot is out of fuel.", PopupType.SmallCaution);
+                    break;
+                }
+
                 SetState(vehicle, flight, BlackfootFlightState.Idling);
                 Popup(args.Performer, "Blackfoot engines idling.");
-                movementState.VehicleMove = VehicleMoveState.Idle;
-                mode.Enabled = true;
-                Dirty(vehicle, mode);
-                Dirty(vehicle, movementState);
                 break;
             case BlackfootFlightState.Idling:
                 SetState(vehicle, flight, BlackfootFlightState.Grounded);
                 Popup(args.Performer, "Blackfoot engines offline.");
-                movementState.VehicleMove = VehicleMoveState.Disabled;
-                mode.Enabled = false;
-                Dirty(vehicle, mode);
-                Dirty(vehicle, movementState);
                 break;
             default:
                 Popup(args.Performer, "The engines cannot be toggled in the current flight state.", PopupType.SmallCaution);
@@ -258,9 +253,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
 
     private void OnFlightModeToggle(Entity<BlackfootPilotActionComponent> ent, ref BlackfootFlightModeToggleActionEvent args)
     {
-        if (!TryGetPilotedBlackfoot(ent, args.Performer, out var vehicle, out var flight))
-            return;
-        if(!TryComp(vehicle, out VehicleMovementStateComponent? movementState) || !TryComp(vehicle, out VehicleMovementModeComponent? mode))
+        if (!TryGetPilotedBlackfoot(ent, args.Performer, out _, out var flight))
             return;
 
         args.Handled = true;
@@ -271,19 +264,11 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
                 flight.Comp.MovementMode = BlackfootMovementMode.Flight;
                 SetState(flight.Owner, flight, BlackfootFlightState.Flight);
                 Popup(args.Performer, "Blackfoot flight mode engaged.");
-                mode.Enabled = true;
-                Dirty(vehicle, mode);
-                movementState.VehicleMove = VehicleMoveState.Active;
-                Dirty(vehicle, movementState);
                 break;
             case BlackfootFlightState.Flight:
                 flight.Comp.MovementMode = BlackfootMovementMode.VTOL;
                 SetState(flight.Owner, flight, BlackfootFlightState.VTOL);
                 Popup(args.Performer, "Blackfoot VTOL mode engaged.");
-                mode.Enabled = true;
-                Dirty(vehicle, mode);
-                movementState.VehicleMove = VehicleMoveState.Overdrive;
-                Dirty(vehicle, movementState);
                 break;
             default:
                 Popup(args.Performer, "Flight mode can only be changed while airborne.", PopupType.SmallCaution);
@@ -519,12 +504,6 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
             return;
         }
 
-        if(!TryComp(flight, out VehicleMovementStateComponent? movementState))
-            return;
-
-        movementState.VehicleMove = VehicleMoveState.Overdrive;
-        Dirty(flight, movementState);
-
         flight.Comp.MovementMode = BlackfootMovementMode.VTOL;
         SetState(flight.Owner, flight, BlackfootFlightState.VTOL);
         SpawnShadow(flight);
@@ -594,16 +573,20 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         return true;
     }
 
-    private void OnFuelDepleted( // basically just a wrapper ig. kinda used as a universal event calling vehicle-specific procs
+    private void OnFuelDepleted(
         Entity<VehiclePowerSourceTankComponent> ent,
         ref VehicleFuelDepletedEvent args)
     {
-        if (!TryComp(ent.Owner, out BlackfootFlightComponent? flight) || !IsAirborneOrTransitioning(flight.State))
+        if (!TryComp(ent.Owner, out BlackfootFlightComponent? flight))
         {
             return;
         }
 
-        Crash((ent.Owner, flight));
+        if (flight.State == BlackfootFlightState.Idling)
+            SetState(ent.Owner, (ent.Owner, flight), BlackfootFlightState.Grounded);
+        else if (IsAirborneOrTransitioning(flight.State) &&
+                 (!TryComp(ent, out VehiclePowerSourceDrainComponent? drain) || drain.CrashOnZeroFuel))
+            Crash((ent.Owner, flight));
     }
 
     public void Crash(Entity<BlackfootFlightComponent> flight)

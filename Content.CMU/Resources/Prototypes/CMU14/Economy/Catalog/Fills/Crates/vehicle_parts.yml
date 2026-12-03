@@ -213,7 +213,7 @@
   parent: RMCCrateBase
   id: CMUCrateVehiclePartHumveeCannon
   name: 10mm M56V humvee GPMG
-  description: A fixed forward cannon for a humvee hardpoint.
+  description: A fixed forward GPMG supplied from 10x28mm cupola ammo bins.
   components:
   - type: StorageFill
     contents:
@@ -223,8 +223,8 @@
 - type: entity
   parent: RMCCrateBase
   id: CMUCrateVehiclePartHumveeLauncher
-  name: 86mm M271A1 humvee launcher
-  description: An 86mm ATGM launcher for a humvee.
+  name: M271A1 humvee grenade launcher
+  description: A six-shot grenade launcher for a humvee, supplied from vehicle grenade launcher ammo crates.
   components:
   - type: StorageFill
     contents:

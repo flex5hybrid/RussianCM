@@ -1,13 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using Content.Shared.DoAfter;
-using Content.Shared.Tools;
-using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
-using Content.Shared._RMC14.Vehicle;
-using Robust.Shared.Maths;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared.CMU14.Vehicle;
@@ -17,6 +8,9 @@ public sealed partial class VehiclePowerSourceTankComponent : Component
 {
     [DataField, AutoNetworkedField]
     public float Fuel = 2000f;
+
+    public TimeSpan NextLevelUpdate;
+    public float LastDrainRate;
 
     [DataField, AutoNetworkedField]
     public float MaxFuel = 2000f;
@@ -59,6 +53,9 @@ public sealed partial class VehiclePowerSourceDrainComponent : Component
     [DataField, AutoNetworkedField]
     public float LeakNormal = 1f;
 
+    [DataField]
+    public float FuelLeakDrain = 2.5f;
+
     [DataField, AutoNetworkedField]
     public float LeakPatched = 1.05f;
 
@@ -76,24 +73,6 @@ public sealed partial class VehiclePowerSourceDrainComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool CrashOnZeroFuel = true;
-}
-
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class VehicleMovementStateComponent : Component
-{
-    [DataField, AutoNetworkedField]
-    public VehicleMoveState VehicleMove = VehicleMoveState.Disabled;
-
-}
-
-[Serializable, NetSerializable]
-public enum VehicleMoveState : byte
-{
-    Disabled,
-    Idle,
-    Reduced,
-    Active,
-    Overdrive,
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

@@ -393,6 +393,7 @@ public sealed partial class BlackfootTowComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class BlackfootLandingPadComponent : Component
 {
+    public TimeSpan NextServiceDisplay;
     [DataField, AutoNetworkedField]
     public BlackfootLandingPadState State = BlackfootLandingPadState.Folded;
 

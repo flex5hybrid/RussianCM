@@ -20298,7 +20298,7 @@
     {
       "id": "CMU3DReduxVehicleUPPTankCupolaMounted",
       "label": "VehicleUPPTankCupolaMounted",
-      "file": "CMU3DReduxVehicleUPPTankCupolaMounted.glb",
+      "file": "CMU3DReduxVehicleSPPTankCupolaMounted.glb",
       "status": "draft",
       "parts": 5,
       "triangles": 216,
@@ -20308,7 +20308,7 @@
     {
       "id": "CMU3DReduxVehicleUPPTankHJ35TLauncherMounted",
       "label": "VehicleUPPTankHJ35TLauncherMounted",
-      "file": "CMU3DReduxVehicleUPPTankHJ35TLauncherMounted.glb",
+      "file": "CMU3DReduxVehicleSPPTankHJ35TLauncherMounted.glb",
       "status": "draft",
       "parts": 6,
       "triangles": 280,
@@ -20318,7 +20318,7 @@
     {
       "id": "CMU3DReduxVehicleUPPTankP17702Mounted",
       "label": "VehicleUPPTankP17702Mounted",
-      "file": "CMU3DReduxVehicleUPPTankP17702Mounted.glb",
+      "file": "CMU3DReduxVehicleSPPTankP17702Mounted.glb",
       "status": "draft",
       "parts": 5,
       "triangles": 216,
@@ -20328,7 +20328,7 @@
     {
       "id": "CMU3DReduxVehicleUPPTankRailgunMounted",
       "label": "VehicleUPPTankRailgunMounted",
-      "file": "CMU3DReduxVehicleUPPTankRailgunMounted.glb",
+      "file": "CMU3DReduxVehicleSPPTankRailgunMounted.glb",
       "status": "draft",
       "parts": 5,
       "triangles": 216,

@@ -51,11 +51,15 @@
   - type: ItemSlots
     slots:
       turret-cannon:
+        # CMU14: startingItem: VehicleSPPTankP17702
+        startingItem: VehicleUPPTankP17702
         disableEject: true
         whitelist:
           components:
           - HardpointItem
       turret-launcher:
+        # CMU14: startingItem: VehicleSPPTankCupola
+        startingItem: VehicleUPPTankCupola
         disableEject: true
         whitelist:
           components:

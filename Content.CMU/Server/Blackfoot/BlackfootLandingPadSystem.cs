@@ -8,6 +8,7 @@ using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Server.CMU14.Blackfoot;
 
@@ -19,6 +20,8 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
         CollisionGroup.HighImpassable |
         CollisionGroup.DropshipImpassable;
 
+    [Dependency] private VehiclePowerSourceSharedSystem _fuel = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -197,6 +200,10 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
             return;
         }
 
+        var wasRefueling = pad.Comp.Refueling;
+        var wasRecharging = pad.Comp.Recharging;
+        var previousFuel = fuelPower.Fuel;
+        var previousBattery = fuelPower.Battery;
         var changed = false;
         var fuelPumpLinked = !pad.Comp.RequireFuelPump || TryGetFuelPump(pad, out _);
         if (pad.Comp.Refueling && !fuelPumpLinked)
@@ -226,9 +233,16 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
         if (!changed)
             return;
 
-        Dirty(aircraft, fuelPower);
-        Dirty(pad);
-        PushLinkedComputerStates(pad);
+        var serviceChanged = wasRefueling != pad.Comp.Refueling || wasRecharging != pad.Comp.Recharging;
+        _fuel.PublishLevels((aircraft, fuelPower), previousFuel, previousBattery, serviceChanged);
+        if (serviceChanged)
+            Dirty(pad);
+
+        if (serviceChanged || _timing.CurTime >= pad.Comp.NextServiceDisplay)
+        {
+            pad.Comp.NextServiceDisplay = _timing.CurTime + TimeSpan.FromSeconds(1);
+            PushLinkedComputerStates(pad);
+        }
     }
 
     private void UpdatePadLight(Entity<BlackfootLandingPadLightComponent> light)
