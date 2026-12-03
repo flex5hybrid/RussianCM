@@ -32,6 +32,9 @@ public sealed partial class RMCMagneticSystem : EntitySystem
 
         SubscribeLocalEvent<InventoryComponent, RMCMagnetizeItemEvent>(_inventory.RelayEvent);
 
+        // CMU14: unlink both ends when the pouch or the tethered item leaves the world.
+        SubscribeLocalEvent<RMCSlingPouchComponent, ComponentShutdown>(OnSlingShutdown);
+        SubscribeLocalEvent<RMCSlingPouchItemComponent, ComponentShutdown>(OnSlingItemShutdown);
         SubscribeLocalEvent<RMCSlingPouchComponent, EntInsertedIntoContainerMessage>(OnSlingStore);
         SubscribeLocalEvent<RMCSlingPouchComponent, GetVerbsEvent<AlternativeVerb>>(OnSlingGetVerbs);
         SubscribeLocalEvent<RMCSlingPouchComponent, InventoryRelayedEvent<RMCMagnetizeItemEvent>>(OnSlingDrop);

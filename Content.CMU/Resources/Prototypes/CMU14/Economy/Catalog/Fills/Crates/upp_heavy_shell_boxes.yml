@@ -1,0 +1,31 @@
+# Requisitions crates for the UPP heavy shell boxes (sold in the UPP requisitions catalog, upp_requisitions_catalog.yml).
+
+- type: entity # CMU14
+  parent: RMCCrateAmmo
+  id: CMUCrateBoxShellsHeavyBuckshot
+  name: Shell box (80x heavy buckshot shells)
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUBoxShellsHeavyBuckshot
+      amount: 1
+
+- type: entity # CMU14
+  parent: RMCCrateAmmo
+  id: CMUCrateBoxShellsHeavySlugs
+  name: Shell box (80x heavy slug shells)
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUBoxShellsHeavySlugs
+      amount: 1
+
+- type: entity # CMU14
+  parent: RMCCrateAmmo
+  id: CMUCrateBoxShellsHeavyFlechette
+  name: Shell box (80x heavy flechette shells)
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUBoxShellsHeavyFlechette
+      amount: 1

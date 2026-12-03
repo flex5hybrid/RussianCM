@@ -1,7 +1,7 @@
 - type: entity
   parent: CMBaseCartridgeRifle
   id: VehicleCartridgeLTBCannon
-  name: cartridge (LTB cannon, HESH)
+  name: cartridge (86mm M342 HESH)
   components:
   - type: Sprite
     sprite: CMU14/Structures/vehicles/ammo/vehicles.rsi
@@ -30,6 +30,7 @@
     - state: base
       map: ["enum.AmmoVisualLayers.Base"]
   - type: CartridgeAmmo
+    deleteOnSpawn: false
     proto: RMCProjectileAceAutocannonFlak
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
@@ -44,6 +45,7 @@
     - state: base
       map: ["enum.AmmoVisualLayers.Base"]
   - type: CartridgeAmmo
+    deleteOnSpawn: true
     proto: RMCProjectileElectrolaser
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
@@ -52,12 +54,8 @@
   id: VehicleCartridgeDragonFlame
   name: cartridge (DRGN flame)
   components:
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Ammunition/Casings/large_casing.rsi
-    layers:
-    - state: base
-      map: ["enum.AmmoVisualLayers.Base"]
   - type: CartridgeAmmo
+    deleteOnSpawn: true
     proto: VehicleProjectileDragonFlame
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
@@ -72,21 +70,23 @@
     - state: base
       map: ["enum.AmmoVisualLayers.Base"]
   - type: CartridgeAmmo
+    deleteOnSpawn: true
     proto: VehicleProjectileTankFlamer
     muzzleFlash: MuzzleFlashEffectVehicleOver
 
 - type: entity
   parent: CMCartridge10x20mmAP
   id: VehicleCartridgeLTAAAP
-  name: cartridge (10x20mm-APC)
+  name: cartridge (20x125mm-APC)
   components:
   - type: CartridgeAmmo
+    deleteOnSpawn: false
     proto: VehicleBulletLTAAAP
 
 # Projectiles
 - type: entity
   id: VehicleLTBCannonImpact
-  name: LTB HESH cannon impact
+  name: 86mm M342 HESH cannon impact
   categories: [ HideSpawnMenu ]
   components:
   - type: TriggerOnSpawn
@@ -204,6 +204,7 @@
   - type: CMArmorPiercing
     amount: 15
   - type: IgnorePredictionHide
+
 - type: entity
   parent: RMCBaseBullet
   id: VehicleProjectileDragonFlame
@@ -253,7 +254,7 @@
 - type: entity
   parent: Bullet10x20mmAP
   id: VehicleBulletLTAAAP
-  name: bullet (10x20mm-APC)
+  name: bullet (20x105mm-APC)
   categories: [ HideSpawnMenu ]
   components:
   - type: PreventCollideWithDead # CMU14: corpses must not absorb the tank minigun's following shots.
@@ -370,3 +371,4 @@
   - type: TileFireOnTrigger
     range: 2
     spawn: RMCTileFireBlue
+

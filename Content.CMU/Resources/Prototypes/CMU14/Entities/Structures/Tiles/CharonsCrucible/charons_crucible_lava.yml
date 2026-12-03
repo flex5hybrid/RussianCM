@@ -1,0 +1,148 @@
+# Lava from LV-376 Charon's Crucible (cmss13-devs/cmss13#12741). Hot lava itself is a tile
+# (CMUFloorCharonsCrucibleHotLava, charons_crucible_lava_tiles.yml); this file holds the catwalks laid over it,
+# and the other lava-side props. Glowing basalt is a tile too (CMUCharonsCrucibleBasaltGlowing*, cmuEmission).
+
+- type: entity
+  abstract: true
+  id: CMUCharonsCrucibleLavaVisualBase
+  name: Lava
+  description: Molten rock. The heat coming off it is unbearable.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: Sprite
+    drawdepth: BelowFloor
+    sprite: CMU14/Tiles/CharonsCrucible/lava.rsi
+    state: hot_lava
+  - type: Icon
+    sprite: CMU14/Tiles/CharonsCrucible/lava.rsi
+    state: hot_lava
+  - type: Transform
+    anchored: true
+  - type: SyncSprite
+  - type: Clickable
+  - type: TileEmission
+    color: "#FF6A00"
+  - type: MinimapColor
+    color: "#d9581cd9"
+  - type: BlockWeeds
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: CMUCharonsCrucibleLavaVisualBase
+  id: CMUCharonsCrucibleCatwalk
+  suffix: Catwalk
+  name: Lava Catwalk
+  description: A grated catwalk over a lava flow.
+  components:
+  - type: Sprite
+    state: catwalk
+  - type: Icon
+    state: catwalk
+  - type: Tag
+    tags:
+    - Catwalk
+    - HideContextMenu
+
+- type: entity
+  parent: CMUCharonsCrucibleLavaVisualBase
+  id: CMUCharonsCrucibleCatwalkAlt
+  suffix: Catwalk
+  name: Lava Catwalk
+  description: A grated catwalk over a lava flow.
+  components:
+  - type: Sprite
+    state: catwalk_alt
+  - type: Icon
+    state: catwalk_alt
+  - type: Tag
+    tags:
+    - Catwalk
+    - HideContextMenu
+
+- type: entity
+  parent: CMUCharonsCrucibleLavaVisualBase
+  id: CMUCharonsCrucibleCatwalkGlass
+  suffix: Catwalk
+  name: Lava Catwalk
+  description: A grated catwalk over a lava flow.
+  components:
+  - type: Sprite
+    state: catwalk_glass
+  - type: Icon
+    state: catwalk_glass
+  - type: Tag
+    tags:
+    - Catwalk
+    - HideContextMenu
+
+- type: entity
+  parent: CMUCharonsCrucibleLavaVisualBase
+  id: CMUCharonsCrucibleCatwalkGlassLattice
+  suffix: Catwalk
+  name: Lava Catwalk
+  description: A grated catwalk over a lava flow.
+  components:
+  - type: Sprite
+    state: catwalk_glass_lattice
+  - type: Icon
+    state: catwalk_glass_lattice
+  - type: Tag
+    tags:
+    - Catwalk
+    - HideContextMenu
+
+- type: entity
+  parent: CMUCharonsCrucibleLavaVisualBase
+  id: CMUCharonsCrucibleCatwalkGlassLatticeAlt
+  suffix: Catwalk
+  name: Lava Catwalk
+  description: A grated catwalk over a lava flow.
+  components:
+  - type: Sprite
+    state: catwalk_glass_lattice_alt
+  - type: Icon
+    state: catwalk_glass_lattice_alt
+  - type: Tag
+    tags:
+    - Catwalk
+    - HideContextMenu
+
+- type: entity
+  parent: CMUCharonsCrucibleLavaVisualBase
+  id: CMUCharonsCrucibleCatwalkGlassSolid
+  suffix: Catwalk
+  name: Lava Catwalk
+  description: A grated catwalk over a lava flow.
+  components:
+  - type: Sprite
+    state: catwalk_glass_solid
+  - type: Icon
+    state: catwalk_glass_solid
+  - type: Tag
+    tags:
+    - Catwalk
+    - HideContextMenu
+
+- type: entity
+  id: CMUEffectLavaItemBurning
+  categories: [ HideSpawnMenu ]
+  name: Flames
+  components:
+  - type: Sprite
+    sprite: _RMC14/Effects/fire.rsi
+    state: red_1
+    drawdepth: Effects
+    scale: 0.6, 0.6
+    noRot: true
+  - type: PointLight
+    color: "#FF6A00"
+    radius: 1.5
+    energy: 1
+  - type: Tag
+    tags:
+    - HideContextMenu

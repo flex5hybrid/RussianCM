@@ -202,24 +202,23 @@
     - name: Vehicle Ammo
       entries:
       - cost: 1900
-        crate: CMUCrateVehicleAmmoLTBCannonMixed
+        crate: CMUCrateVehicleAmmoLTBCannonAPFSDS_UPP
+        maxStock: 2
+      - cost: 1900
+        crate: CMUCrateVehicleAmmoLTBCannonQK_UPP
+        maxStock: 2
+      - cost: 1900
+        crate: CMUCrateVehicleAmmoLTBCannonHEAT_UPP
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 1900
-        crate: CMUCrateVehicleAmmoLTBCannonAPFSDS
+        crate: CMUCrateVehicleAmmoLTBCannonHE_UPP
         maxStock: 2
       - cost: 1900
-        crate: CMUCrateVehicleAmmoLTBCannonHEAT
-        maxStock: 2
-        stockReplenishDelay: 300
-      - cost: 1900
-        crate: CMUCrateVehicleAmmoLTBCannonHE
+        crate: CMUCrateVehicleAmmoLTBCannonCanister_UPP
         maxStock: 2
       - cost: 1900
-        crate: CMUCrateVehicleAmmoLTBCannonCanister
-        maxStock: 2
-      - cost: 1900
-        crate: CMUCrateVehicleAmmoLTBCannonNapalm
+        crate: CMUCrateVehicleAmmoLTBCannonNapalm_UPP
         maxStock: 2
       - cost: 1800
         crate: RMCCrateVehicleAmmoLTAAAP
@@ -250,11 +249,11 @@
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 1025
-        crate: CMUCrateVehicleAmmoCupolaMixed
+        crate: CMUCrateVehicleAmmoCupolaMixed_UPP
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 1050
-        crate: CMUCrateVehicleAmmoCupolaTracer
+        crate: CMUCrateVehicleAmmoCupolaTracer_UPP
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 1200
@@ -501,6 +500,13 @@
         crate: RMCCrateBoxShellsShotgunFlechette
       - cost: 300
         crate: RMCCrateBoxShellsShotgunBuckshot
+      # CMU14: UPP heavy (8 gauge) shell boxes, 80 shells each
+      - cost: 300
+        crate: CMUCrateBoxShellsHeavySlugs
+      - cost: 300
+        crate: CMUCrateBoxShellsHeavyFlechette
+      - cost: 300
+        crate: CMUCrateBoxShellsHeavyBuckshot
       - cost: 200
         crate: AU14CrateHJRA12ATRocket
       - cost: 200

@@ -2,6 +2,7 @@ using Content.Shared.Objectives;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Utility; // CMU14: lore primer pictures
 
 namespace Content.Shared.CharacterInfo;
 
@@ -25,6 +26,8 @@ public sealed class CharacterInfoEvent : EntityEventArgs
     public readonly Dictionary<string, List<ObjectiveInfo>> Objectives;
     public readonly string? Briefing;
     public readonly List<string> LorePrimerLines;
+    public readonly SpriteSpecifier? LorePrimerImage; // CMU14: lore primer pictures
+    public readonly List<SpriteSpecifier> LorePrimerLogos; // CMU14: lore primer pictures
 
     public CharacterInfoEvent(
         NetEntity netEntity,
@@ -32,7 +35,9 @@ public sealed class CharacterInfoEvent : EntityEventArgs
         string? briefing,
         ProtoId<JobPrototype>? job,
         string jobTitle,
-        List<string> lorePrimerLines)
+        List<string> lorePrimerLines,
+        SpriteSpecifier? lorePrimerImage = null, // CMU14: lore primer pictures
+        List<SpriteSpecifier>? lorePrimerLogos = null) // CMU14: lore primer pictures
     {
         NetEntity = netEntity;
         Objectives = objectives;
@@ -40,5 +45,7 @@ public sealed class CharacterInfoEvent : EntityEventArgs
         Job = job;
         JobTitle = jobTitle;
         LorePrimerLines = lorePrimerLines;
+        LorePrimerImage = lorePrimerImage; // CMU14: lore primer pictures
+        LorePrimerLogos = lorePrimerLogos ?? new(); // CMU14: lore primer pictures
     }
 }

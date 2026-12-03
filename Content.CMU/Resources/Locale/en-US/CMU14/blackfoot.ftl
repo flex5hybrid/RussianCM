@@ -1,4 +1,5 @@
 cmu-blackfoot-look-outside = Look outside
+cmu-blackfoot-engine-out-of-fuel = The Blackfoot is out of fuel.
 cmu-blackfoot-rear-door-control-unlinked = This control is not linked to a Blackfoot rear door.
 cmu-blackfoot-rear-door-opened = Rear door opened.
 cmu-blackfoot-rear-door-closed = Rear door closed.
