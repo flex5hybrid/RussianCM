@@ -317,8 +317,14 @@ public sealed class CMUChemSynthesizerTest : CMUChemSynthesizerTestBase
             Assert.That(Find("cmu-chem-synth-verb-start"), Is.Null, "a running machine offers no Start");
             var stop = Find("cmu-chem-synth-verb-stop");
             Assert.That(stop, Is.Not.Null);
+            var hands = Server.System<SharedHandsSystem>();
+            Assert.That(hands.GetEmptyHandCount(user), Is.Positive);
+            var alternatives = verbs.GetLocalVerbs(rig.Synth, user, typeof(AlternativeVerb));
+            Assert.That(alternatives.FirstOrDefault()?.IconEntity, Is.EqualTo(SEntMan.GetNetEntity(rig.Formaldehyde)),
+                string.Join(", ", alternatives.Select(v => $"{v.Text} ({v.Priority})")));
             Assert.That(Server.System<SharedInteractionSystem>().AltInteract(user, rig.Synth), Is.True);
-            Assert.That(Server.System<SharedHandsSystem>().IsHolding(user, rig.Formaldehyde), Is.True);
+            Assert.That(Server.System<ItemSlotsSystem>().GetItemOrNull(rig.Synth, "input1"), Is.Null);
+            Assert.That(hands.IsHolding(user, rig.Formaldehyde), Is.True);
             Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Metering));
             verbs.ExecuteVerb(stop!, user, rig.Synth);
             Assert.That(comp.Stage, Is.EqualTo(CMUChemSynthesizerStage.Idle));

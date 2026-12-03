@@ -62,31 +62,34 @@
   - type: CMUChemSynthesizer
   - type: ItemSlots
     slots:
+      # A beaker's alt-click eject comes before the fluid ports' disconnect verb (priority 9).
       input1:
         ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
-        priority: 5
+        priority: 14
       input2:
         ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
-        priority: 4
+        priority: 13
       input3:
         ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
-        priority: 3
+        priority: 12
       output:
+        priority: 11
         ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
           - FitsInDispenser
         insertOnInteract: false
       waste:
+        priority: 10
         ejectVerbText: cmu-chem-recipe-machine-eject-vessel
         whitelist:
           components:
@@ -96,7 +99,7 @@
         whitelist:
           components:
           - ResearchReport
-        priority: 6
+        priority: 15
       sample: # ARCH-07: programs from the vial with the window's button; never touched by inserters
         whitelist:
           components:

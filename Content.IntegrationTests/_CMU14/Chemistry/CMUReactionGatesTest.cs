@@ -178,21 +178,30 @@ public sealed class CMUReactionGatesTest : GameTest
         await Server.WaitAssertion(() => hotplate = SpawnPoweredPlate("ChemistryHotplate", map));
         await RunTicksSync(5);
 
+        EntityUid beaker = default;
         await Server.WaitAssertion(() =>
         {
-            var beaker = SSpawnAtPosition("CMBeaker", map.GridCoords);
+            beaker = SSpawnAtPosition("CMBeaker", map.GridCoords);
             var solution = BeakerSolution(beaker);
             var solutions = Server.System<SharedSolutionContainerSystem>();
-            solutions.TryAddReagent(solution, "Copper", FixedPoint2.New(6.7f));
-            solutions.TryAddReagent(solution, "Zinc", FixedPoint2.New(3.3f));
+            Assert.That(solutions.TryAddReagent(solution, "Copper", FixedPoint2.New(6.7f)), Is.True);
+            Assert.That(solutions.TryAddReagent(solution, "Zinc", FixedPoint2.New(3.3f)), Is.True);
             solutions.SetTemperature(solution, 1357f);
             SComp<ItemPlacerComponent>(hotplate).PlacedEntities.Add(beaker);
 
             var plates = Server.System<CMUThermostatPlateSystem>();
             plates.SetTarget(hotplate, 1358f);
             plates.SetEnabled(hotplate, true);
-            plates.Update(1f);
-            Assert.That(solution.Comp.Solution.GetTotalPrototypeQuantity("Brass"), Is.EqualTo(FixedPoint2.New(10)));
+            Assert.That(SComp<CMUThermostatPlateComponent>(hotplate).TargetTemperature, Is.EqualTo(1358f));
+            Assert.That(SEntMan.HasComponent<CMUActiveThermostatPlateComponent>(hotplate), Is.True);
+        });
+        await RunSeconds(1);
+        await Server.WaitAssertion(() =>
+        {
+            var contents = BeakerSolution(beaker).Comp.Solution;
+            Assert.That(contents.GetTotalPrototypeQuantity("Brass"), Is.EqualTo(FixedPoint2.New(10)),
+                $"The beaker held {contents} at {contents.Temperature} K " +
+                $"(heat capacity {contents.GetHeatCapacity(SProtoMan)}, reactions enabled {contents.CanReact}).");
         });
     }
 
