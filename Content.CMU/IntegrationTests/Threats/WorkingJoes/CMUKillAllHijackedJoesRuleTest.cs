@@ -1,5 +1,11 @@
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe.Hijack;
+using Content.Server.CMU14.Threats.Rules;
+using Content.Server.CMU14.Threats.Shuttle;
 using Content.Server.GameTicking;
+using Content.Shared._RMC14.Dropship;
+using Content.Shared.CMU14.Dropship.MultiDeck;
+using Content.Shared.Shuttles.Components;
+using Content.Shared.Shuttles.Systems;
 using Content.Shared._RMC14.Rules;
 using Content.Shared.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 using Content.Shared.Gibbing;
@@ -44,6 +50,7 @@ public sealed class CMUKillAllHijackedJoesRuleTest
             Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound), "one unit is still alive on the planet");
 
             entities.System<GibbingSystem>().Gib(last);
+            Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound), "check the final state on the next update");
         });
 
         await pair.RunTicksSync(pair.SecondsToTicks(6));
@@ -87,6 +94,43 @@ public sealed class CMUKillAllHijackedJoesRuleTest
                 "the unit stranded off the planet is eliminated");
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task APassengerOnAnotherDeckSurvivesWaitingAndInboundFlight()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var planet = await pair.CreateTestMap();
+        var cabin = await pair.CreateTestMap();
+        var upperDeck = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var victory = entities.System<CMUKillAllHijackedJoesRuleSystem>();
+            entities.EnsureComponent<RMCPlanetComponent>(planet.MapUid);
+            var pad = entities.SpawnEntity("CMDropshipDestination", planet.GridCoords);
+            var unit = entities.SpawnEntity(HijackedJoe, upperDeck.GridCoords);
+            var ship = cabin.Grid.Owner;
+            entities.EnsureComponent<DropshipDeckComponent>(upperDeck.Grid).Ship = ship;
+            var shipment = entities.EnsureComponent<CMUThreatShuttleComponent>(ship);
+#pragma warning disable RA0002 // Drive the states at which the win condition samples the flight.
+            shipment.LaunchPending = true;
+            Assert.That(victory.IsEliminated(unit), Is.False, "the freighter is still waiting for a landing zone");
+
+            shipment.LaunchPending = false;
+            shipment.State = CMUThreatShuttleState.Departed;
+            var dropship = entities.EnsureComponent<DropshipComponent>(ship);
+            dropship.Destination = pad;
+            entities.EnsureComponent<FTLComponent>(ship).State = FTLState.Travelling;
+            Assert.That(victory.IsEliminated(unit), Is.False, "a flight between colony landing zones");
+
+            dropship.Destination = entities.SpawnEntity("CMDropshipDestination", cabin.GridCoords);
+            Assert.That(victory.IsEliminated(unit), Is.True, "a flight heading away from the colony");
+#pragma warning restore RA0002
+            entities.RemoveComponent<FTLComponent>(ship);
+        });
         await pair.CleanReturnAsync();
     }
 

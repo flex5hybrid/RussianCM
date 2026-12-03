@@ -3,6 +3,7 @@ using Content.Server.CMU14.Threats.GrandMachine;
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
+using Content.Shared._RMC14.Synth;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning.Melding;
 using Content.Shared.CMU14.Threats.Mobs.SubvertedSynth;
@@ -28,6 +29,32 @@ public sealed class HijackedJoeConversionTest
     private const string ColonyJoe = "AU14MobWorkingJoeColony";
     private const string Human = "CMMobHuman";
     private const string SeegsonKey = "RMCSynthResetKeySeegson";
+
+    [Test]
+    public async Task AConvertedArmedSyntheticRecoversItsOriginalGunAccessOnlyAfterRepair()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var hijack = entities.System<CMUHijackedJoeSystem>();
+            var user = entities.SpawnEntity(HijackedJoe, map.GridCoords);
+            var target = entities.SpawnEntity("AU14JobIPIELawyerSynth", map.GridCoords);
+            var synth = entities.GetComponent<SynthComponent>(target);
+            Assert.That(synth.CanUseGuns, Is.True);
+            entities.System<MobStateSystem>().ChangeMobState(target, MobState.Dead);
+
+            Assert.That(hijack.Convert(user, target), Is.True);
+            Assert.That(synth.CanUseGuns, Is.False);
+            hijack.Cure((target, entities.GetComponent<CMUHijackedJoeComponent>(target)), "repair");
+            Assert.That(synth.CanUseGuns, Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task OfferConvertsAResetKeyCuresAndRefusedTargetsStayAlone()

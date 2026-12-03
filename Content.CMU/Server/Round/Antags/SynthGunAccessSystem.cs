@@ -25,6 +25,8 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
         SubscribeLocalEvent<SynthComponent, MindAddedMessage>(OnSynthMindAdded);
         // the Early Warning Joe never fires guns, even if its role arrived before its component
         SubscribeLocalEvent<EWJoeComponent, ComponentStartup>(OnJoeStartup);
+        SubscribeLocalEvent<CMUJoeThreatUnitComponent, ComponentStartup>(OnShipmentStartup);
+        SubscribeLocalEvent<CMUJoeThreatUnitComponent, ComponentShutdown>(OnShipmentShutdown);
     }
 
     private void OnGunAccessStartup(Entity<SynthGunAccessComponent> ent, ref ComponentStartup args)
@@ -32,10 +34,33 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
         // the specifier's grant is permanent; it is no longer one this system may take back
         RemComp<SynthAntagGunsGrantedComponent>(ent);
 
+        if (TryComp<CMUJoeThreatUnitComponent>(ent, out var shipment))
+        {
+            shipment.RestoreGunAccess = true;
+            return;
+        }
+
         if (!TryComp<SynthComponent>(ent, out var synth) || synth.CanUseGuns)
             return;
 
         SetGuns((ent, synth), true);
+    }
+
+    private void OnShipmentStartup(Entity<CMUJoeThreatUnitComponent> ent, ref ComponentStartup args)
+    {
+        if (!TryComp(ent, out SynthComponent? synth) || !synth.CanUseGuns)
+            return;
+
+        // Temporary antagonist access is recalculated from the remaining roles after a cure.
+        ent.Comp.RestoreGunAccess = !HasComp<SynthAntagGunsGrantedComponent>(ent);
+        RemComp<SynthAntagGunsGrantedComponent>(ent);
+        SetGuns((ent, synth), false);
+    }
+
+    private void OnShipmentShutdown(Entity<CMUJoeThreatUnitComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(ent) && ent.Comp.RestoreGunAccess && TryComp(ent, out SynthComponent? synth))
+            SetGuns((ent, synth), true);
     }
 
     private void OnRoleChanged(RoleEvent args)
@@ -66,7 +91,7 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
         // a Joe that is standing down (its component going away) is a Joe no more
         var joe = TryComp(body, out EWJoeComponent? ewJoe) && ewJoe.LifeStage < ComponentLifeStage.Stopping;
         // hijacked Working Joes and the shipment's threat units kill quietly, without guns
-        var shipment = HasComp<CMUHijackedJoeComponent>(body) || HasComp<CMUJoeThreatUnitComponent>(body);
+        var shipment = HasComp<CMUJoeThreatUnitComponent>(body);
         var antag = !joe
             && !shipment
             && _mind.TryGetMind(body, out var mindId, out _)

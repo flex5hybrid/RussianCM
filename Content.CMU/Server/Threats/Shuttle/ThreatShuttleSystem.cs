@@ -68,11 +68,11 @@ public sealed class ThreatShuttleSystem : EntitySystem
         var destination = CompOrNull<DropshipComponent>(args.Entity)?.Destination;
         if (destination is not { } zone || HasComp<ThirdPartyDropshipReturnDestinationComponent>(zone))
         {
-            // Back at (or never left) its deep-space pad: nothing to open, and the launch is over.
+            // An interrupted first flight still needs a landing. A return after landing is already Departed.
             if (comp.State == CMUThreatShuttleState.InFlight)
             {
                 comp.State = CMUThreatShuttleState.Loaded;
-                comp.LaunchPending = false;
+                comp.LaunchPending = true;
             }
 
             return;
@@ -101,7 +101,7 @@ public sealed class ThreatShuttleSystem : EntitySystem
                     // The flight ended without landing anywhere we recognise; the console stays usable.
                     Log.Warning($"Threat ship {ToPrettyString(uid)} did not reach {ToPrettyString(comp.Destination)} in time.");
                     comp.State = CMUThreatShuttleState.Loaded;
-                    comp.LaunchPending = false;
+                    comp.LaunchPending = true;
                     break;
                 case CMUThreatShuttleState.Landed when IsLeaving(uid):
                     _departureCleanup.Add(uid);
@@ -134,8 +134,7 @@ public sealed class ThreatShuttleSystem : EntitySystem
         comp.RetryAt = now + (now >= comp.LaunchDeadline ? LateRetryInterval : comp.RetryInterval);
         if (HasComp<FTLComponent>(ship))
         {
-            // Already flying (the crew launched it themselves); landing is handled on arrival.
-            comp.LaunchPending = false;
+            // A manual flight will complete through OnFTLCompleted. A cooldown at home just delays the retry.
             return;
         }
 

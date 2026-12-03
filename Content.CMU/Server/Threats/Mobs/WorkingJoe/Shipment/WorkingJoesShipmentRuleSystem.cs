@@ -44,6 +44,7 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
         base.Initialize();
 
         SubscribeLocalEvent<ThreatDeployedEvent>(OnThreatDeployed);
+        SubscribeLocalEvent<EWJoeLevelChangedEvent>(OnJoeLevelChanged);
         SubscribeLocalEvent<CMUPendingEWJoeComponent, MindAddedMessage>(OnPendingMindAdded);
     }
 
@@ -121,7 +122,9 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
         _adminLogger.Add(LogType.AntagSelection, LogImpact.High,
             $"Working Joes shipment deployed: {rolled} rolled Early Warning Joe(s), {promoted.Count} promoted, {pending} pending leader(s), target {rule.EWJoeTarget}");
 
-        GrantConversion();
+        var joes = EntityQueryEnumerator<EWJoeComponent>();
+        while (joes.MoveNext(out var uid, out _))
+            GrantConversion(uid);
     }
 
     /// <summary>Early Warning Joes the antag rules rolled this round; admin-made and threat-made ones do not count.</summary>
@@ -143,15 +146,18 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
     /// and speaks on the Grand Machine channel the hijacked Joes use. A natural Joe otherwise only gets that channel
     /// with its first thrall; the channel set is a set, so a later grant by melding changes nothing.
     /// </summary>
-    private void GrantConversion()
+    private void GrantConversion(EntityUid uid)
     {
-        var query = EntityQueryEnumerator<EWJoeComponent>();
-        while (query.MoveNext(out var uid, out _))
-        {
-            EnsureComp<CMUJoeConversionComponent>(uid);
-            if (!_radio.HasChannel(uid))
-                _radio.GrantChannel(uid);
-        }
+        EnsureComp<CMUJoeConversionComponent>(uid);
+        if (!_radio.HasChannel(uid))
+            _radio.GrantChannel(uid);
+    }
+
+    // Initial setup applies the first level for every Early Warning Joe, including later admin assignments.
+    private void OnJoeLevelChanged(ref EWJoeLevelChangedEvent ev)
+    {
+        if (!HasComp<CMUJoeConversionComponent>(ev.Joe) && GameTicker.IsGameRuleActive<CMUWorkingJoesShipmentRuleComponent>())
+            GrantConversion(ev.Joe);
     }
 
     private void Promote(EntityUid body, int level)
@@ -200,6 +206,5 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
         }
 
         Promote(ent, level);
-        GrantConversion();
     }
 }

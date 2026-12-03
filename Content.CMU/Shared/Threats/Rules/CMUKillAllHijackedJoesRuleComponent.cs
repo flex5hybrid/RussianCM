@@ -18,4 +18,8 @@ public sealed partial class CMUKillAllHijackedJoesRuleComponent : Component
     /// <summary>Whether any unit was ever counted, so a shipment cured to the last Joe still ends the round.</summary>
     [ViewVariables]
     public bool HadUnits;
+
+    /// <summary>Next reconciliation of deaths, cures, deletions and travel between maps.</summary>
+    [ViewVariables]
+    public TimeSpan NextCheck;
 }

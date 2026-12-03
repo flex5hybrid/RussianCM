@@ -6,4 +6,9 @@ namespace Content.Shared.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 /// the planet. A cure removes it. Not networked.
 /// </summary>
 [RegisterComponent]
-public sealed partial class CMUJoeThreatUnitComponent : Component;
+public sealed partial class CMUJoeThreatUnitComponent : Component
+{
+    /// <summary>Restore the synthetic's own firearm access when it leaves the shipment.</summary>
+    [DataField]
+    public bool RestoreGunAccess;
+}

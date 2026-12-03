@@ -447,6 +447,7 @@ public sealed partial class CMUHijackedJoeSystem : EntitySystem
             RemCompDeferred<GhostTakeoverAvailableComponent>(ent);
         }
 
+        RemComp<CMUPendingEWJoeComponent>(ent);
         RemComp<CMUJoeThreatUnitComponent>(ent);
         RemComp<CMUJoeConversionComponent>(ent);
         RemCompDeferred<CMUHijackedJoeComponent>(ent);

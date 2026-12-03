@@ -1,5 +1,6 @@
 using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Server.CMU14.RoundStatistics;
+using Content.Server.CMU14.Threats.Shuttle;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Shuttles.Components;
@@ -9,6 +10,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Content.Shared.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 using Content.Shared.CMU14.Threats.Rules;
+using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -29,8 +31,6 @@ public sealed partial class CMUKillAllHijackedJoesRuleSystem : GameRuleSystem<CM
 
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(5);
 
-    private TimeSpan _nextCheck;
-
     public override void Initialize()
     {
         base.Initialize();
@@ -41,8 +41,12 @@ public sealed partial class CMUKillAllHijackedJoesRuleSystem : GameRuleSystem<CM
 
     private void OnUnitMobStateChanged(Entity<CMUJoeThreatUnitComponent> ent, ref MobStateChangedEvent args)
     {
-        if (args.NewMobState == MobState.Dead)
-            CheckVictoryCondition();
+        if (args.NewMobState != MobState.Dead)
+            return;
+
+        var rules = QueryActiveRules();
+        while (rules.MoveNext(out _, out _, out var rule, out _))
+            rule.NextCheck = TimeSpan.Zero;
     }
 
     /// <summary>
@@ -50,71 +54,50 @@ public sealed partial class CMUKillAllHijackedJoesRuleSystem : GameRuleSystem<CM
     /// </summary>
     private void OnUnitRemove(Entity<CMUJoeThreatUnitComponent> ent, ref ComponentRemove args)
     {
-        if (!GameTicker.IsGameRuleActive<CMUKillAllHijackedJoesRuleComponent>())
-            return;
-
-        if (!TerminatingOrDeleted(ent))
-        {
-            var rules = QueryActiveRules();
-            while (rules.MoveNext(out _, out _, out var rule, out _))
-            {
-                rule.Units.Remove(ent);
-            }
-        }
-
-        CheckVictoryCondition();
-    }
-
-    protected override void ActiveTick(EntityUid uid, CMUKillAllHijackedJoesRuleComponent component,
-        GameRuleComponent gameRule, float frameTime)
-    {
-        base.ActiveTick(uid, component, gameRule, frameTime);
-
-        if (Timing.CurTime < _nextCheck)
-            return;
-
-        _nextCheck = Timing.CurTime + CheckEvery;
-        CheckVictoryCondition();
-    }
-
-    private void CheckVictoryCondition()
-    {
-        if (GameTicker.RunLevel != GameRunLevel.InRound)
-            return;
-
         var rules = QueryActiveRules();
         while (rules.MoveNext(out _, out _, out var rule, out _))
         {
-            var units = EntityQueryEnumerator<CMUJoeThreatUnitComponent>();
-            while (units.MoveNext(out var uid, out var unit))
-            {
-                // a unit being cured is still here while its removal runs
-                if (unit.LifeStage >= ComponentLifeStage.Stopping && !TerminatingOrDeleted(uid))
-                    continue;
+            rule.HadUnits = true;
+            if (TerminatingOrDeleted(ent))
+                rule.Units.Add(ent);
+            else
+                rule.Units.Remove(ent);
 
-                rule.Units.Add(uid);
-            }
-
-            if (rule.Units.Count > 0)
-                rule.HadUnits = true;
-            else if (!rule.HadUnits)
-                continue;
-
-            var eliminated = 0;
-            foreach (var uid in rule.Units)
-            {
-                if (IsEliminated(uid))
-                    eliminated++;
-            }
-
-            var required = Math.Clamp(rule.Percent, 1, 100);
-            if (!ThreatRuleHelper.MeetsRequiredPercent(eliminated, rule.Units.Count, required))
-                continue;
-
-            _roundStats.RecordThreatDefeatedRule("CMUKillAllHijackedJoesRule");
-            GameTicker.EndRound(Loc.GetString("cmu-working-joes-colony-wins"));
-            return;
+            rule.NextCheck = TimeSpan.Zero;
         }
+    }
+
+    protected override void ActiveTick(EntityUid uid, CMUKillAllHijackedJoesRuleComponent rule,
+        GameRuleComponent gameRule, float frameTime)
+    {
+        base.ActiveTick(uid, rule, gameRule, frameTime);
+
+        if (GameTicker.RunLevel != GameRunLevel.InRound || Timing.CurTime < rule.NextCheck)
+            return;
+
+        // One reconciliation for all deaths/removals since the last tick. Poll for moves and missed events too.
+        rule.NextCheck = Timing.CurTime + CheckEvery;
+        var units = EntityQueryEnumerator<CMUJoeThreatUnitComponent>();
+        while (units.MoveNext(out var unitUid, out _))
+            rule.Units.Add(unitUid);
+
+        if (rule.Units.Count > 0)
+            rule.HadUnits = true;
+        else if (!rule.HadUnits)
+            return;
+
+        var eliminated = 0;
+        foreach (var unit in rule.Units)
+        {
+            if (IsEliminated(unit))
+                eliminated++;
+        }
+
+        if (!ThreatRuleHelper.MeetsRequiredPercent(eliminated, rule.Units.Count, Math.Clamp(rule.Percent, 1, 100)))
+            return;
+
+        _roundStats.RecordThreatDefeatedRule("CMUKillAllHijackedJoesRule");
+        GameTicker.EndRound(Loc.GetString("cmu-working-joes-colony-wins"));
     }
 
     /// <summary>
@@ -133,22 +116,21 @@ public sealed partial class CMUKillAllHijackedJoesRuleSystem : GameRuleSystem<CM
         if (_rmcPlanet.IsOnPlanetLevel(xform))
             return false;
 
-        // a ship flying between landing zones is coming back; only one parked off the planet, or flying home,
-        // takes its passengers out of the round
-        return !IsInTransitToPlanet(xform.GridUid);
-    }
+        if (xform.GridUid is not { } grid)
+            return true;
 
-    private bool IsInTransitToPlanet(EntityUid? grid)
-    {
-        if (grid is not { } ship
-            || !TryComp(ship, out FTLComponent? ftl)
-            || ftl.State is not (FTLState.Starting or FTLState.Travelling or FTLState.Arriving))
-        {
+        // Only the primary grid owns the flight state, even when passengers are on another deck.
+        var ship = TryComp(grid, out DropshipDeckComponent? deck) && deck.Ship.IsValid() ? deck.Ship : grid;
+        if (TryComp(ship, out CMUThreatShuttleComponent? shipment)
+            && shipment.State == CMUThreatShuttleState.Loaded && shipment.LaunchPending)
             return false;
-        }
 
-        return TryComp(ship, out DropshipComponent? dropship)
-            && dropship.Destination is { } destination
-            && !HasComp<ThirdPartyDropshipReturnDestinationComponent>(destination);
+        return !TryComp(ship, out FTLComponent? ftl)
+            || ftl.State is not (FTLState.Starting or FTLState.Travelling or FTLState.Arriving)
+            || !TryComp(ship, out DropshipComponent? dropship)
+            || dropship.Destination is not { } destination
+            || HasComp<ThirdPartyDropshipReturnDestinationComponent>(destination)
+            || !TryComp(destination, out TransformComponent? landing)
+            || !_rmcPlanet.IsOnPlanetLevel(landing);
     }
 }

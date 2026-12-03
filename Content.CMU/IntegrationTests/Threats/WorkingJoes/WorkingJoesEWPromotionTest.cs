@@ -3,6 +3,8 @@ using Content.Server.CMU14.Threats.GrandMachine;
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe.Shipment;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
+using Content.Server.GameTicking;
+using Content.Server.CMU14.Round.Antags.EarlyWarning;
 using Content.Shared.Actions.Components;
 using Content.Shared.CMU14.Combat.CQC;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
@@ -116,6 +118,24 @@ public sealed class WorkingJoesEWPromotionTest
             });
         });
 
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AJoePromotedAfterShipmentDeploymentCanConvert()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, DummyTicker = false });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var body = Seated(entities, entities.System<MindSystem>(), ColonyJoe, map.GridCoords);
+            Assert.That(entities.System<GameTicker>().StartGameRule(Rule), Is.True);
+            Assert.That(entities.System<EWJoeRuleSystem>().PromoteToEWJoe(body, 0, EWJoeSource.Admin), Is.True);
+            Assert.That(entities.HasComponent<CMUJoeConversionComponent>(body));
+            Assert.That(entities.System<GrandMachineRadioSystem>().HasChannel(body));
+        });
         await pair.CleanReturnAsync();
     }
 

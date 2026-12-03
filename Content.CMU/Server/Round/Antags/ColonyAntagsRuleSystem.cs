@@ -83,6 +83,9 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
 
         foreach (var (antag, chance) in AntagRulePrototypes)
         {
+            if (antag == EarlyWarning.EWJoeRuleSystem.AntagId && GameTicker.CurrentPreset?.ID != "ColonyFall")
+                continue;
+
             var effective = chance;
             if (demand != null && !DemandExemptRules.Contains(antag))
                 effective = MathF.Min(chance + boost * demand.GetValueOrDefault(antag), MathF.Max(chance, cap));
@@ -103,7 +106,8 @@ public sealed partial class ColonyAntagsRuleSystem : GameRuleSystem<ColonyAntags
         var filters = new Dictionary<string, List<ProtoId<AntagPrototype>>>();
         foreach (var rule in AntagRulePrototypes.Keys)
         {
-            if (!_prototypeManager.TryIndex<EntityPrototype>(rule, out var proto)
+            if (DemandExemptRules.Contains(rule)
+                || !_prototypeManager.TryIndex<EntityPrototype>(rule, out var proto)
                 || !proto.TryGetComponent<AntagSelectionComponent>(out var selection))
                 continue;
 

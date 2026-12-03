@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.Administration.Managers;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
@@ -23,6 +24,37 @@ public sealed class WorkingJoesZeroGatesTest
     private const string Leader = "CMUMobHijackedJoeLeader";
     private const string HijackedJob = "CMUJobHijackedJoe";
     private const string ColonyJoeJob = "AU14JobColonyWorkingJoe";
+
+    [Test]
+    public async Task AHijackedJobBanAppliesToVotedSeats()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var player = pair.Player!;
+        var bans = server.ResolveDependency<IBanManager>();
+        const string seat = "AU14JobThreatMember";
+        await server.WaitAssertion(() =>
+        {
+            var ghosts = server.EntMan.System<GhostRoleSystem>();
+            Assert.That(ghosts.CanJoinForceRole(player, Member, seat), Is.True);
+            var ban = new CreateRoleBanInfo("Test shipment seat eligibility").AddJob(HijackedJob);
+            ban.AddUser(player.UserId, player.Name);
+            bans.CreateRoleBan(ban);
+        });
+        await PoolManager.WaitUntil(server, async () =>
+        {
+            var applied = false;
+            await server.WaitPost(() => applied = bans.GetJobBans(player.UserId)?.Contains(HijackedJob) == true);
+            return applied;
+        });
+        await server.WaitAssertion(() =>
+        {
+            var ghosts = server.EntMan.System<GhostRoleSystem>();
+            Assert.That(ghosts.CanJoinForceRole(player, Member, seat), Is.False);
+            Assert.That(ghosts.CanJoinForceRole(player, Leader, seat), Is.False, "ungated fallback leader");
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task ANonWhitelistedPlayerTakesAHijackedJoe()
