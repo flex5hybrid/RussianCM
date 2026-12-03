@@ -1,29 +1,29 @@
-ent-ChessBoard-name = шахматная доска
-ent-ChessBoard-desc = Шахматная доска. Детали включены!
+ent-ChessBoard = шахматная доска
+   .desc = Шахматная доска. Детали включены!
 
-ent-ChessBoardTabletop-name = шахматная доска
+ent-ChessBoardTabletop = шахматная доска
 
-ent-WhiteKing-name = белый король
+ent-WhiteKing = белый король
 
-ent-WhiteQueen-name = белая королева
+ent-WhiteQueen = белая королева
 
-ent-WhiteRook-name = белая ладья
+ent-WhiteRook = белая ладья
 
-ent-WhiteBishop-name = белый слон
+ent-WhiteBishop = белый слон
 
-ent-WhiteKnight-name = белый рыцарь
+ent-WhiteKnight = белый рыцарь
 
-ent-WhitePawn-name = белая пешка
+ent-WhitePawn = белая пешка
 
-ent-BlackKing-name = черный король
+ent-BlackKing = черный король
 
-ent-BlackQueen-name = черная королева
+ent-BlackQueen = черная королева
 
-ent-BlackRook-name = черная ладья
+ent-BlackRook = черная ладья
 
-ent-BlackBishop-name = черный слон
+ent-BlackBishop = черный слон
 
-ent-BlackKnight-name = черный рыцарь
+ent-BlackKnight = черный рыцарь
 
-ent-BlackPawn-name = черная пешка
+ent-BlackPawn = черная пешка
 

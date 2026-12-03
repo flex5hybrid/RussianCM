@@ -20,12 +20,15 @@ ent-RMCComputerIntel = консоль разведки
 
 ent-RMCComputerIntelCLF = консоль разведки КОФ
     .desc = {ent-RMCComputerIntel.desc}
+    .suffix = ИНСФОР
 
-ent-RMCComputerIntelGovfor = консоль разведки ГОВФОР
+ent-RMCComputerIntelGovfor = консоль разведки
     .desc = {ent-RMCComputerIntel.desc}
+    .suffix = ГОВФОР
 
-ent-RMCComputerIntelOpfor = консоль разведки ОПФОР
+ent-RMCComputerIntelOpfor = консоль разведки
     .desc = {ent-RMCComputerIntel.desc}
+    .suffix = ОПФОР
 
 
 ent-RMCTechTreeConsole = консоль технологий

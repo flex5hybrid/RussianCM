@@ -1,3 +1,2 @@
-ent-HolopadMachineCircuitboard-name = плата голопада
-ent-HolopadMachineCircuitboard-desc = Машинная печатная плата для голопада.
-
+ent-HolopadMachineCircuitboard = печатная плата голопада
+    .desc = Печатная плата для голопада.

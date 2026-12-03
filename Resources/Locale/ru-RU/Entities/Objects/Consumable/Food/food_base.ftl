@@ -1,6 +1,3 @@
-ent-EdibleBase-name = элемент
-
-ent-FoodBase-name = элемент
-
-ent-FoodInjectableBase-name = элемент
-
+ent-EdibleBase = элемент
+ent-FoodBase = элемент
+ent-FoodInjectableBase = элемент

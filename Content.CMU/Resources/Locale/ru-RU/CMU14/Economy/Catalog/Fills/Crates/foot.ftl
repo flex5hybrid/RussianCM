@@ -1,0 +1,15 @@
+ent-AU14CrateFoodMRERMC = ящик сухпайков ИТМ
+    .desc = Обычный ящик.
+    .suffix = ИТМ
+ent-AU14CrateFoodMREUPP = ящик сухпайков СПН
+    .desc = Обычный ящик.
+    .suffix = СПН
+ent-AU14CrateHydroponicsEquipment = ящик с оборудованием для гидропоники
+    .desc = Обычный ящик.
+    .suffix = Заполненный
+ent-AU14CrateHydroponics = ящик для гидропоники
+    .desc = Обычный ящик.
+    .suffix = Заполненный
+ent-AU14CrateHydroSeeds = ящик с семенами
+    .desc = Обычный ящик.
+    .suffix = Заполненный

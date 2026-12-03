@@ -34,7 +34,7 @@ ent-RMCHippieGlasses = круглые очки с диоптриями
 ent-RMCHipsterGlasses = очки с диоптриями
     .desc = Скучные очки, делают вас умным и потенциально респектабельным.
 
-ent-RMCGlassesAviators = авиаторы
+ent-RMCGlassesAviators = очки-авиаторы
     .desc = Пара солнцезащитных очков с затемнением.
 ent-RMCGlassesAviatorsSilver = {ent-RMCGlassesAviators}
     .desc = {ent-RMCGlassesAviators.desc}

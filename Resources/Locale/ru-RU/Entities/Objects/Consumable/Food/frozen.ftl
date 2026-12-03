@@ -1,53 +1,35 @@
-ent-FoodFrozenSandwich-name = сэндвич с мороженым
-ent-FoodFrozenSandwich-desc = Портативное мороженое в собственной упаковке.
-
-ent-FoodFrozenSandwichStrawberry-name = сэндвич с клубничным мороженым
-ent-FoodFrozenSandwichStrawberry-desc = Портативное мороженое в собственной упаковке сорта клубника.
-
-ent-FoodFrozenFreezy-name = космическое замораживание
-ent-FoodFrozenFreezy-desc = Лучшее мороженое в космосе.
-
-ent-FoodFrozenSundae-name = мороженое с фруктами
-ent-FoodFrozenSundae-desc = Классический десерт.
-
-ent-FoodFrozenCornuto-name = корнуто
-ent-FoodFrozenCornuto-desc = Неаполитанское ванильно-шоколадное мороженое. Он грозит посыпкой карамелизированных орехов.
-
-ent-FoodFrozenPopsicleOrange-name = апельсиновый кремик
-ent-FoodFrozenPopsicleOrange-desc = Классический апельсиновый крем-крем. Солнечное замороженное лакомство.
-
-ent-FoodFrozenPopsicleBerry-name = ягодный кремик
-ent-FoodFrozenPopsicleBerry-desc = Яркий ягодный кремсик. Ягодное хорошее замороженное лакомство.
-
-ent-FoodFrozenPopsicleJumbo-name = гигантское мороженое
-ent-FoodFrozenPopsicleJumbo-desc = Роскошное мороженое, покрытое насыщенным шоколадом. Он меньше, чем вы помните.
-
-ent-FoodFrozenSnowconeBase-name = сладкий снежник
-ent-FoodFrozenSnowconeBase-desc = Это просто стружка льда и простой сироп, минимум усилий.
-
-ent-FoodFrozenSnowcone-name = безвкусный снежник
-ent-FoodFrozenSnowcone-desc = Это просто стружка льда. Все равно интересно жевать.
-
-ent-FoodFrozenSnowconeBerry-name = ягодный снежник
-ent-FoodFrozenSnowconeBerry-desc = Ягодный сироп сбрызнул снежок в бумажном стаканчике.
-
-ent-FoodFrozenSnowconeFruit-name = фруктовый салат снежная шишка
-ent-FoodFrozenSnowconeFruit-desc = Восхитительная смесь цитрусовых сиропов, сбрызнутая снежком в бумажном стаканчике.
-
-ent-FoodFrozenSnowconeClown-name = клоунский конус
-ent-FoodFrozenSnowconeClown-desc = Смех лился над снежком в бумажном стаканчике.
-
-ent-FoodFrozenSnowconeMime-name = мимический снежный конус
-ent-FoodFrozenSnowconeMime-desc = ...
-
-ent-FoodFrozenSnowconeRainbow-name = Радужный снежный конус
-ent-FoodFrozenSnowconeRainbow-desc = Очень красочный снежок в бумажном стаканчике.
-
-ent-FoodFrozenSnowconeTrash-name = бумажный конус
-ent-FoodFrozenSnowconeTrash-desc = Мятый бумажный рожок, используемый для ледяного лакомства. Бесполезно.
-
-ent-FoodFrozenPopsicleTrash-name = палочка для мороженого
-ent-FoodFrozenPopsicleTrash-desc = Однажды провели вкусное угощение. Теперь здесь бесплодно.
-
-ent-FoodFrozenBase-name = элемент
-
+ent-FoodFrozenSandwich = сэндвич с мороженым
+    .desc = Порция мороженого в собственной съедобной оболочке.
+ent-FoodFrozenSandwichStrawberry = сэндвич с клубничным мороженым
+    .desc = Порция клубничного мороженого в собственной съедобной оболочке.
+ent-FoodFrozenFreezy = космический замороженный десерт
+    .desc = Лучшее мороженое в космосе.
+ent-FoodFrozenSundae = мороженое с фруктами
+    .desc = Классический десерт.
+ent-FoodFrozenCornuto = корнетто
+    .desc = Неаполитанское ванильно-шоколадное мороженое. Так и просится посыпка из карамелизированных орехов.
+ent-FoodFrozenPopsicleOrange = апельсиновый кремовый лёд
+    .desc = Классическое апельсиновое сливочное мороженое на палочке. Солнечное замороженное лакомство.
+ent-FoodFrozenPopsicleBerry = ягодный кремовый лёд
+    .desc = Яркое ягодное сливочное мороженое на палочке. Восхитительное ягодное лакомство.
+ent-FoodFrozenPopsicleJumbo = гигантское мороженое на палочке
+    .desc = Роскошное мороженое, покрытое густым слоем шоколада. Оно меньше, чем вы помните.
+ent-FoodFrozenSnowconeBase = сладкий снежный конус
+    .desc = Всего лишь ледяная стружка и простой сироп. Минимум усилий!
+ent-FoodFrozenSnowcone = снежный конус без сиропа
+    .desc = Всего лишь ледяная стружка. Всё равно забавно жевать.
+ent-FoodFrozenSnowconeBerry = ягодный снежный конус
+    .desc = Ледяная стружка в бумажном стаканчике, политая ягодным сиропом.
+ent-FoodFrozenSnowconeFruit = фруктовый снежный конус
+    .desc = Восхитительная смесь цитрусовых сиропов на ледяной стружке в бумажном стаканчике.
+ent-FoodFrozenSnowconeClown = клоунский снежный конус
+    .desc = Смех разносится над ледяной стружкой в бумажном стаканчике.
+ent-FoodFrozenSnowconeMime = снежный конус мима
+    .desc = ...
+ent-FoodFrozenSnowconeRainbow = радужный снежный конус
+    .desc = Очень красочная ледяная стружка в бумажном стаканчике.
+ent-FoodFrozenSnowconeTrash = бумажный стаканчик
+    .desc = Смятый бумажный стаканчик, из которого ели ледяное лакомство. Теперь он бесполезен.
+ent-FoodFrozenPopsicleTrash = палочка от мороженого
+    .desc = Когда-то на ней было вкусное лакомство. Теперь от него ничего не осталось.
+ent-FoodFrozenBase = элемент

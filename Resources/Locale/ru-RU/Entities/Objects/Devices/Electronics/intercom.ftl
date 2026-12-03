@@ -1,3 +1,2 @@
-ent-IntercomElectronics-name = домофонная электроника
-ent-IntercomElectronics-desc = Плата электроники, используемая в домофонах.
-
+ent-IntercomElectronics = электроника интеркома
+    .desc = Электронная плата, используемая в интеркомах.

@@ -1,0 +1,8 @@
+ent-CMUCrateMagazineSVAROG = ящик с магазинами для «СВАРОГ» (×5)
+ent-CMUCrateMagazineSVAROGIncen = ящик с зажигательными магазинами для «СВАРОГ» (×5)
+ent-CMUCrateMagazineSVAROGFlak = ящик с зенитными магазинами для «СВАРОГ» (×5)
+ent-AU14CrateMagazineL64A3 = ящик с магазинами с разрывными пулями для марксманской винтовки L64A3 (×5)
+ent-CMUCrateMagazineL144SH = ящик с магазинами с разрывными пулями для винтовки L144 LRR (×5)
+ent-CMUCrateMagazineL144 = ящик с магазинами для винтовки L144 LRR (×5)
+ent-AU14CrateMagazineType88 = ящик с магазинами для марксманской винтовки Type 88 (×5)
+ent-AU14CrateMagazineType23Mixed = ящик со смешанными боеприпасами для дробовика Type 23 (×2 коробки с тяжёлой картечью, ×2 коробки с тяжёлыми флешеттами, ×2 коробки с тяжёлыми пулевыми патронами)

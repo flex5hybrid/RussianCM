@@ -4,8 +4,10 @@ chat-radio-govforalpha = АЛФА
 chat-radio-govforbravo =  БРАВ
 chat-radio-govforcharlie =  ЧАРЛ
 chat-radio-govforintel =  ОБЕСПЕЧ
+chat-radio-govfor-medical =  МЕД
 chat-radio-govforjtac = ДИСПЕТЧ
 chat-radio-govformp = ВОЕНПОЛ
+chat-radio-govforfoxtrot = ФОКС
 
 chat-radio-opforcommand = ОПКМД
 chat-radio-opforhighcommand = ОПВК
@@ -13,8 +15,10 @@ chat-radio-opforalpha = СИЕР
 chat-radio-opforbravo =  ТАНГ
 chat-radio-opforcharlie =  ЮНИФ
 chat-radio-opforintel =  ИНТЛ
+cmu-radio-opfor-medical = МЕД
 chat-radio-opforjtac = ОРБТ
 chat-radio-opformp = ЦСТД
+chat-radio-opforvictor = ВИКТ 
 
 chat-radio-colony = КОЛОНИЯ
 chat-radio-alert = АЛРТ

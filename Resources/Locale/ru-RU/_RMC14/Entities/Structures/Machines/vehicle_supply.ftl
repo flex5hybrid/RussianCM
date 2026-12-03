@@ -3,3 +3,5 @@ ent-VehicleSupplyConsole = консоль снабжения техникой
 
 ent-AU14VehicleSupplyConsoleUSCMLimited = {ent-VehicleSupplyConsole}
     .desc = {ent-VehicleSupplyConsole.desc}
+
+ent-VehicleLift = грузовой лифт техники

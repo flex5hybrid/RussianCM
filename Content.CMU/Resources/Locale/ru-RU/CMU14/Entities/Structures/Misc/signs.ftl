@@ -1,0 +1,14 @@
+ent-AU14LandingSignBase = вывеска
+    .desc = Вывеска.
+ent-AU14LandingSignStableSpacePort = вывеска космопорта Альбасетире
+    .desc = Большая вывеска с надписью 'Космопорт Альбасетире'.
+ent-AU14LandingSignStableColony = вывеска колонии Альбасетире
+    .desc = Большая вывеска с надписью 'Добро пожаловать в Гарнизон-1 — Внешний рубеж Альбасетире'.
+ent-AU14LandingSignBaseMilitary = вывеска
+    .desc = Вывеска.
+ent-AU14LandingSignStableMilitary = вывеска объединённой базы Шефера
+    .desc = Большая вывеска с надписью 'Объединённая база Шефера'.
+ent-AU14LandingSignStableMilitaryDirty = вывеска объединённой базы Шефера
+    .desc = Большая вывеска с надписью 'Объединённая база Шефера'.
+ent-CMU14DangerMines = предупреждение о минном поле
+    .desc = Вывеска с надписью 'ОПАСНО! МИНЫ!'.
