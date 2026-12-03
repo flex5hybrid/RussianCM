@@ -113,14 +113,15 @@ cmu-rider-sustain-host-with-bleeding-stopped =
     You feel your wounds closing up...
 
 ent-CMUActionRiderSedateTarget = Sedate
-    .desc = Inject a nearby target with a non-toxic sleep chemical. The effects take 5 seconds to metabolize.
+    .desc = Sting a nearby human. Hold still for one second, or two through armor. After ten seconds they fall asleep for up to six seconds.
 ent-CMUActionRiderSedateHost = Sedate
-    .desc = Inject your host with a non-toxic sleep chemical. The effects take 5 seconds to metabolize. Costs 40 grip.
+    .desc = Sting your host for 40 grip. After ten seconds they fall asleep for up to six seconds.
 cmu-rider-sedate-failed = You can't deliver the dose.
 cmu-rider-sedate-human-only = Your stinger fails to penetrate them. You can only inject humans.
-cmu-rider-sedate-armor = Your stinger penetrates through their armor...
-cmu-rider-sedate-target-armor = You feel something penetrating your armour!
-cmu-rider-sedate-target-prick = You feel a sharp prick on your skin.
+cmu-rider-sedate-target-armor = A stinger is working through your armor! Pull away!
+cmu-rider-sedate-target-sting = A stinger catches your skin! Pull away!
+cmu-rider-sedate-delivered = A sting burns through you. You have ten seconds before you fall asleep!
+cmu-rider-sedate-drowsy = Your pulse thumps in your ears and your eyelids grow heavy. In five seconds the sting will put you to sleep!
 
 rider-flavor-hitchhiker = Tonight you are a hitchhiker: still be riding someone when the round ends. Patience is the whole game.
 rider-flavor-leapfrog = Tonight you are a leapfrog: ride three different hosts who were awake and steerable before the round ends. Sleepers do not count.

@@ -6,7 +6,6 @@ using Content.Server.Storage.EntitySystems;
 using Content.Shared._RMC14.Requisitions;
 using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.Chat;
-using Content.Shared.CMU14.Round.Antags.Rider;
 using Content.Shared.CMU14.Threats.Mobs.CLF;
 using Content.Shared.GameTicking;
 using Content.Shared.CMU14.Round.Antags.Rider;

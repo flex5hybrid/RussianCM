@@ -68,10 +68,14 @@ using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Rounding;
 using Content.Shared.Radio;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
@@ -147,6 +151,10 @@ public sealed partial class RiderSystem : EntitySystem
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private DialogSystem _dialog = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SleepingSystem _sleeping = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CMUMedicalSchedulerSystem _medicalScheduler = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private CMUMedicalBodyIndexSystem _medicalIndex = default!;
     [Dependency] private SharedCMUOpenStumpSystem _stumps = default!;
@@ -160,6 +168,11 @@ public sealed partial class RiderSystem : EntitySystem
     private static readonly TimeSpan SustainTickInterval = TimeSpan.FromSeconds(1);
     private const int SustainTickCount = 30;
     private const int SustainHealPerTick = 2;
+    private static readonly CMUMedicalWorkKey SedationCue = new("rider.sedation-cue");
+    private static readonly SoundSpecifier SedationPulse = new SoundPathSpecifier("/Audio/Effects/soft_thump.ogg");
+    private static readonly EntProtoId SedationEffect = "CMURiderSedation";
+    private static readonly TimeSpan SedationWarning = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan SedationSleep = TimeSpan.FromSeconds(6);
     private const float SedateHostGripCost = 40f;
 
     private static readonly TimeSpan SurgeRecentDamageWindow = TimeSpan.FromSeconds(30);
@@ -238,6 +251,10 @@ public sealed partial class RiderSystem : EntitySystem
         SubscribeLocalEvent<RiderComponent, RiderSurgeActionEvent>(OnSurgeAction);
         SubscribeLocalEvent<RiderComponent, RiderCoaxActionEvent>(OnCoaxAction);
         SubscribeLocalEvent<RiderComponent, RiderSustainActionEvent>(OnSustainAction);
+        SubscribeLocalEvent<RiderSedationComponent, CMUMedicalWorkDueEvent>(OnSedationCue);
+        SubscribeLocalEvent<RiderSedationComponent, StatusEffectAppliedEvent>(OnSedationApplied);
+        SubscribeLocalEvent<RiderSedationComponent, StatusEffectRemovedEvent>(OnSedationRemoved);
+        SubscribeLocalEvent<MobStateComponent, TryingToSleepEvent>(OnTryingToSleep);
         SubscribeLocalEvent<RiderComponent, RiderSedateTargetActionEvent>(OnSedateTarget);
         SubscribeLocalEvent<RiderComponent, RiderSedateDoAfterEvent>(OnSedateDoAfter);
         SubscribeLocalEvent<RiderComponent, RiderSedateHostActionEvent>(OnSedateHost);
@@ -637,6 +654,8 @@ public sealed partial class RiderSystem : EntitySystem
                 RiderPopup(ent, "rider-grip-low");
                 return;
             }
+
+            UnlockHostResist(ent, host);
 
             // A starving rider cannot hold the throat: one word clicks over
             // into RiderCant, and sharp ears learn what that means
@@ -1606,7 +1625,7 @@ public sealed partial class RiderSystem : EntitySystem
 
         var hostRecentlyHurt = TryComp(host, out RiderHostDamageComponent? damage)
             && _timing.CurTime - damage.LastDamageAt <= SurgeRecentDamageWindow;
-        var doseScale = hostRecentlyHurt ? 1f : RideIntensity(ent);
+        var doseScale = hostRecentlyHurt || _combatMode.IsInCombatMode(host) ? 1f : 0.5f;
         if (!_solutions.TryGetSolution(host, "bloodstream", out var soln)
             || !PourMix(soln.Value, SurgeMix, doseScale))
             return;
@@ -1696,7 +1715,7 @@ public sealed partial class RiderSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!CanSedateHuman(target, args.Performer))
+        if (!CanSedate(target, args.Performer))
             return;
 
         var isRiding = ent.Comp.Host != null;
@@ -1706,27 +1725,25 @@ public sealed partial class RiderSystem : EntitySystem
             return;
         }
 
-        if (!isRiding
-            && _inventory.TryGetSlotEntity(target, "outerClothing", out var vest)
-            && (HasComp<ArmorComponent>(vest) || HasComp<CMArmorComponent>(vest) || HasComp<CMHardArmorComponent>(vest)))
+        if (!isRiding)
         {
-            var sting = new DoAfterArgs(EntityManager, args.Performer, 2f, new RiderSedateDoAfterEvent(),
+            var armored = _inventory.TryGetSlotEntity(target, "outerClothing", out var vest)
+                && (HasComp<ArmorComponent>(vest) || HasComp<CMArmorComponent>(vest) || HasComp<CMHardArmorComponent>(vest));
+            var sting = new DoAfterArgs(EntityManager, args.Performer, armored ? 2f : 1f, new RiderSedateDoAfterEvent(),
                 ent.Owner, target: target, used: args.Action.Owner)
             {
                 BreakOnMove = true,
                 BreakOnDamage = true,
             };
             if (_doAfter.TryStartDoAfter(sting))
-                HostPopup(target, "cmu-rider-sedate-target-armor");
+                HostPopup(target, armored ? "cmu-rider-sedate-target-armor" : "cmu-rider-sedate-target-sting", PopupType.MediumCaution);
             return;
         }
 
-        if (!InjectSedate(ent, target, args.Performer))
+        if (!DeliverSedate(ent, target, args.Performer))
             return;
 
-        if (isRiding)
-            DeductGrip(ent, SedateHostGripCost, felt: false);
-
+        DeductGrip(ent, SedateHostGripCost, felt: false);
         MarkUsed(ent, args);
     }
 
@@ -1734,49 +1751,84 @@ public sealed partial class RiderSystem : EntitySystem
     {
         if (args.Cancelled || args.Handled || args.Target is not { } target || args.Used is not { } used
             || ent.Comp.Host != null || args.User != ent.Owner
-            || !TryComp<ActionComponent>(used, out var action)
+            || ent.Comp.SedateAction != used || !TryComp<ActionComponent>(used, out var action)
             || action.Cooldown is { } cooldown && cooldown.End > _timing.CurTime
-            || MetaData(used).EntityPrototype?.ID is not { } prototype
-            || !ActionCopies(ent, prototype).Any(copy => copy.Owner == used)
-            || !CanSedateHuman(target, args.User)
-            || !InjectSedate(ent, target, args.User))
+            || !CanSedate(target, args.User) || !DeliverSedate(ent, target, args.User))
             return;
 
         args.Handled = true;
-        _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-armor"), args.User, args.User);
         if (action.UseDelay is { } delay)
-        {
-            foreach (var copy in ActionCopies(ent, prototype))
-                _actions.SetCooldown(copy.Owner, delay);
-        }
+            _actions.SetCooldown(used, delay);
     }
 
-    private bool CanSedateHuman(EntityUid target, EntityUid user)
+    private bool CanSedate(EntityUid target, EntityUid user)
     {
-        if (TryComp<HumanoidProfileComponent>(target, out var profile)
-            && profile.Species == "Human" && !HasComp<SynthComponent>(target))
+        if (!TryComp<HumanoidProfileComponent>(target, out var profile)
+            || profile.Species != "Human" || HasComp<SynthComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-human-only"), user, user);
+            return false;
+        }
+
+        if (HasComp<MobStateComponent>(target) && !_mobState.IsDead(target)
+            && !_statusEffects.HasStatusEffect(target, SedationEffect))
             return true;
 
-        _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-human-only"), user, user);
+        _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-failed"), user, user);
         return false;
     }
 
-    private bool InjectSedate(Entity<RiderComponent> ent, EntityUid target, EntityUid user)
+    private bool DeliverSedate(Entity<RiderComponent> ent, EntityUid target, EntityUid user)
     {
-        var dose = FixedPoint2.New(15);
-        if (!HasComp<MobStateComponent>(target) || _mobState.IsDead(target)
-            || !_solutions.TryGetSolution(target, "bloodstream", out var solution, out var contents)
-            || contents.AvailableVolume < dose
-            || !_solutions.TryAddReagent(solution.Value, "Nocturine", dose))
+        if (!_statusEffects.TryAddStatusEffectDuration(target, SedationEffect, out var effect, SedationSleep, SedationWarning))
         {
             _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-failed"), user, user);
             return false;
         }
 
+        _medicalScheduler.Schedule(effect.Value, SedationCue, _timing.CurTime + SedationWarning / 2);
+        HostPopup(target, "cmu-rider-sedate-delivered", PopupType.LargeCaution);
         _adminLogger.Add(LogType.ChemicalReaction, LogImpact.Low,
-            $"{ToPrettyString(ent):rider} injected Nocturine into {ToPrettyString(target):target}");
-        HostPopup(target, "cmu-rider-sedate-target-prick");
+            $"{ToPrettyString(ent):rider} delivered a sedating sting to {ToPrettyString(target):target}");
         return true;
+    }
+
+    private void OnSedationCue(Entity<RiderSedationComponent> ent, ref CMUMedicalWorkDueEvent args)
+    {
+        if (args.Key != SedationCue || !TryComp<StatusEffectComponent>(ent, out var status)
+            || status.AppliedTo is not { } victim || GetHostSession(victim) is not { AttachedEntity: { } viewer } session)
+            return;
+
+        _audio.PlayGlobal(SedationPulse, session);
+        _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-drowsy"), viewer, session, PopupType.LargeCaution);
+    }
+
+    private void OnSedationApplied(Entity<RiderSedationComponent> ent, ref StatusEffectAppliedEvent args)
+    {
+        if (_mobState.IsDead(args.Target))
+            return;
+
+        var alreadySleeping = HasComp<SleepingComponent>(args.Target);
+        if (!_sleeping.TrySleeping(args.Target))
+            return;
+
+        // Adding this at onset leaves the victim free to act and wake normally during the warning.
+        EnsureComp<ForcedSleepingStatusEffectComponent>(ent);
+        ent.Comp.WakeOnRemoval = !alreadySleeping;
+    }
+
+    private void OnTryingToSleep(Entity<MobStateComponent> ent, ref TryingToSleepEvent args)
+    {
+        // A separate cause can put the victim to sleep again during these six seconds.
+        if (!args.Cancelled && _statusEffects.TryGetStatusEffect(ent, SedationEffect, out var effect)
+            && TryComp<RiderSedationComponent>(effect, out var sedation))
+            sedation.WakeOnRemoval = false;
+    }
+
+    private void OnSedationRemoved(Entity<RiderSedationComponent> ent, ref StatusEffectRemovedEvent args)
+    {
+        if (ent.Comp.WakeOnRemoval && !TerminatingOrDeleted(args.Target) && HasComp<SleepingComponent>(args.Target))
+            _sleeping.TryWaking(args.Target);
     }
 
     private void OnSustainAction(Entity<RiderComponent> ent, ref RiderSustainActionEvent args)
