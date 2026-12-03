@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Client.Guidebook.Controls;
 using Content.Client.Guidebook.Richtext;
 using Content.Client.Lobby.UI;
+using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared.CMU14.ColonyEconomy;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
@@ -18,9 +19,13 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
 {
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
+    [Dependency] private readonly IEntitySystemManager _systems = default!;
+    private readonly RMCReagentSystem _reagents;
+
     public CMUGuidePriceSheet()
     {
         IoCManager.InjectDependencies(this);
+        _reagents = _systems.GetEntitySystem<RMCReagentSystem>();
         Orientation = LayoutOrientation.Vertical;
         HorizontalExpand = true;
         SeparationOverride = 2;
@@ -54,7 +59,7 @@ public sealed class CMUGuidePriceSheet : BoxContainer, IDocumentTag
             return _prototypes.Index(_prototypes.Index(stack).Spawn).Name;
         if (price.Entity is { } entity)
             return _prototypes.Index(entity).Name;
-        return price.Reagent is { } reagent ? _prototypes.Index(reagent).LocalizedName : price.Product;
+        return price.Reagent is { } reagent ? _reagents.Index(reagent).LocalizedName : price.Product;
     }
 }
 

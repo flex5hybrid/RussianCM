@@ -3,6 +3,7 @@ using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._RMC14.Requisitions;
 using Content.Server.CMU14.ColonyEconomy;
+using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.CCVar;
@@ -339,6 +340,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
         {
             var protos = Server.ResolveDependency<IPrototypeManager>();
             var exports = Server.System<CMUIndustryExportSystem>();
+            var reagents = Server.System<RMCReagentSystem>();
             foreach (var price in protos.EnumeratePrototypes<CMUIndustryPricePrototype>())
             {
                 if (price.Reagent is not { } reagent)
@@ -347,7 +349,7 @@ public sealed class CMUIndustryBalanceTest : GameTest
                 Assert.That(exports.GetFluidUnitPrice(reagent.Id),
                     Is.EqualTo(price.Sellable ? price.Price : 0).Within(0.0001), price.Product);
                 if (price.Sellable)
-                    Assert.That(protos.Index(reagent).PricePerUnit, Is.EqualTo(price.Price).Within(0.0001), price.Product);
+                    Assert.That(reagents.Index(reagent).PricePerUnit, Is.EqualTo(price.Price).Within(0.0001), price.Product);
             }
         });
     }
