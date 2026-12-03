@@ -8,6 +8,11 @@
   components:
   # Built for Charon's Crucible: drives over lava without burning.
   - type: CMULavaProtection
+  # Chassis gives it 1000 on its own and wheels add their 500 on top.
+  - type: HardpointIntegrity
+    maxIntegrity: 1000
+    integrity: 1000
+    bypassEntryOnZero: true
   - type: Sprite
     sprite: CMU14/Vehicles/RT01/rt01.rsi
     layers:
@@ -57,7 +62,6 @@
         - LargeMobLayer
         layer:
         - LargeMobLayer
-  # CM13 hardpoints_allowed: only the RT-01 wheel set fits.
   - type: HardpointSlots
     vehicleFamily: Van
     slots:
@@ -70,6 +74,18 @@
       whitelist:
         components:
         - VehicleWheelItem
+    - id: chassis
+      disableEject: true
+      hardpointType: Chassis
+      compatibilityId: RT01
+  - type: ItemSlots
+    slots:
+      chassis:
+        startingItem: CMUVehicleRT01Chassis
+        disableEject: true
+        whitelist:
+          components:
+          - HardpointItem
   - type: VehicleEnter
     interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/rt01_interior.yml
     entryPoints:
@@ -90,6 +106,12 @@
   components:
   - type: ItemSlots
     slots:
+      chassis:
+        startingItem: CMUVehicleRT01Chassis
+        disableEject: true
+        whitelist:
+          components:
+          - HardpointItem
       wheel-1:
         startingItem: CMUVanWheelsRT01
         disableEject: true
@@ -105,6 +127,12 @@
   components:
   - type: ItemSlots
     slots:
+      chassis:
+        startingItem: CMUVehicleRT01Chassis
+        disableEject: true
+        whitelist:
+          components:
+          - HardpointItem
       wheel-1:
         startingItem: CMUVanWheelsRT01Broken
         disableEject: true
@@ -445,3 +473,26 @@
     compatibilityId: RT01
     damageMultiplier: 0.15
     repairRate: 0.0165
+  - type: HardpointIntegrity # adds to the RT-01 chassis
+    maxIntegrity: 500
+    integrity: 500
+
+# The RT-01's built-in frame: its base health, which the wheels add to. It cannot be removed.
+- type: entity
+  parent: BaseItem
+  id: CMUVehicleRT01Chassis
+  name: RT-01 chassis
+  description: The welded frame of an RT-01 Transport.
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01.rsi
+    state: rt01_base
+  - type: Item
+    size: Ginormous
+  - type: HardpointItem
+    hardpointType: Chassis
+    vehicleFamily: Van
+    compatibilityId: RT01
+  - type: HardpointIntegrity
+    maxIntegrity: 1000
+    integrity: 1000

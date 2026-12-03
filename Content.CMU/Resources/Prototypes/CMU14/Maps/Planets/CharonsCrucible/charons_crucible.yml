@@ -47,6 +47,11 @@
     - FreeCompanyRaiders
     - NSPAInvestigationParty
     - ProfessorVonBandolier
+    # either at round start or 30 minutes in.
+    rarethirdparties:
+    - party: ProfessorVonBandolier
+      chance: 0.2
+      arrivals: [ 0s, 30m ]
     threats:
     - XenoThreat
     - NeomorphsThreat

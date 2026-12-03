@@ -121,11 +121,13 @@ public sealed partial class ThirdPartySystem : EntitySystem
         _scheduledForces.Clear();
         _queuedParties.Clear();
         _automaticForces.Clear();
+        _rareArrivals.Clear();
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateRareArrivals();
         if (!_spawningActive || _thirdPartyList == null)
             return;
         if (_nextThirdPartyIndex >= _thirdPartyList.Count)
@@ -1135,6 +1137,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
         ThirdPartyAssignmentCounts assignmentCounts = ThirdPartySystem.CountThirdPartyAssignments(assignedJobs);
         _sawmill.Info(
             $"[ThirdPartySystem] Starting third-party queue: {scheduleContext}, selected={_thirdPartyList.Count}, roundstart={roundstartCount}, interval={_spawnInterval}, assignedJobs={assignedJobs?.Count ?? 0}, assignedThirdPartyLeaders={assignmentCounts.Leaders}, assignedThirdPartyMembers={assignmentCounts.Members}.");
+
+        StartRareArrivals();
 
         if (_thirdPartyList.Count == 0)
         {

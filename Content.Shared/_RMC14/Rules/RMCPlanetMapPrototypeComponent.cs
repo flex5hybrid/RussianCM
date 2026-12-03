@@ -152,6 +152,10 @@ public sealed partial class RMCPlanetMapPrototypeComponent : Component
     [DataField("roundstartthirdpartiesonground")]
     public bool RoundStartThirdPartiesOnGround;
 
+    // CMU14: parties Distress Signal rolls in on a chance, on top of the round-start survivors it schedules.
+    [DataField("rarethirdparties")]
+    public List<RareThirdPartyArrival> RareThirdParties = new();
+
     /// <summary>
     /// Optional job scaling prototype for human job slots in ForceOnForce mode.
     /// </summary>
