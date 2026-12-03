@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.Utility.Components;
+using Content.Shared._RMC14.Dropship.Utility.Systems;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Weapons.Ranged.Battery;
@@ -12,6 +13,7 @@ using Content.Shared.Buckle;
 using Content.Shared.CombatMode;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Containers;
@@ -25,8 +27,8 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
 
-    [TestCase("RMCML66DNestDropship", 1)]
-    [TestCase("CMUM2CDoorGunDropship", -1)]
+    [TestCase("RMCDropshipAttachmentDoorGun", 1)]
+    [TestCase("CMUDropshipAttachmentDoorGunM2C", -1)]
     public async Task DoorGunnerActionsRestoreMountAndReuseActions(string prototype, int side)
     {
         var map = await Pair.CreateTestMap();
@@ -36,13 +38,24 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
         NetEntity hangBackNet = default;
         await Server.WaitAssertion(() =>
         {
-            gun = SEntMan.SpawnEntity(prototype, map.GridCoords);
-            user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            var maps = Server.System<SharedMapSystem>();
+            for (var x = 1; x <= 4; x++)
+                maps.SetTile(map.Grid, new Vector2i(side * x, 0), map.Tile.Tile);
+
+            var origin = new EntityCoordinates(map.Grid, 0.5f, 0.5f);
+            var doorId = side > 0 ? "CMNormandyDoorSingleStarboard" : "CMNormandyDoorSinglePort";
+            var door = SEntMan.SpawnAttachedTo(doorId, origin.Offset(new Vector2(side, 0)));
+            Server.System<SharedDoorSystem>().SetBoltsDown((door, SEntMan.GetComponent<DoorBoltComponent>(door)), false);
+            var point = SEntMan.SpawnAttachedTo("CMUGunshipHardpointAttachmentPoint", origin);
+            var slotId = SEntMan.GetComponent<DropshipUtilityPointComponent>(point).UtilitySlotId;
+            var containers = Server.System<SharedContainerSystem>();
+            var box = SEntMan.SpawnAttachedTo(prototype, origin);
+            Assert.That(containers.Insert(box, containers.EnsureContainer<ContainerSlot>(point, slotId)), Is.True);
+            Assert.That(Server.System<SharedRMCEquipmentDeployerSystem>().TryDeploy(box, true), Is.True);
+            gun = SEntMan.GetEntity(SEntMan.GetComponent<RMCEquipmentDeployerComponent>(box).DeployEntity!.Value);
+            Assert.That(SEntMan.GetComponent<ActiveGunshipDoorGunnerComponent>(gun).HeldDoor, Is.EqualTo(door));
+            user = SEntMan.SpawnAttachedTo("CMMobHuman", SEntMan.GetComponent<TransformComponent>(gun).Coordinates);
             Server.PlayerMan.SetAttachedEntity(ServerSession!, user);
-            var active = SEntMan.EnsureComponent<ActiveGunshipDoorGunnerComponent>(gun);
-            active.HeldDoor = SEntMan.SpawnEntity(null, map.GridCoords);
-            active.AttachmentPoint = SEntMan.SpawnEntity(null, map.GridCoords.Offset(new Vector2(-side, 0)));
-            Server.System<SharedTransformSystem>().SetLocalRotation(gun, Angle.FromWorldVec(new Vector2(side, 0)));
             Assert.That(SEntMan.System<SharedBuckleSystem>().TryBuckle(user, user, gun), Is.True);
 
             var actions = SEntMan.GetComponent<GunshipDoorGunnerActionComponent>(gun);
