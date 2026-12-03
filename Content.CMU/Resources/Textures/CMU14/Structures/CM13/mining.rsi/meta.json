@@ -1,0 +1,29 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/props/mining.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "orebox_alt_1"
+        },
+        {
+            "name": "orebox_alt_2"
+        },
+        {
+            "name": "orebox_alt_3"
+        },
+        {
+            "name": "orebox_alt_4"
+        },
+        {
+            "name": "orebox_alt_colorable"
+        },
+        {
+            "name": "metal_box"
+        }
+    ]
+}

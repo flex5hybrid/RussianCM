@@ -1,6 +1,8 @@
 cmu-xeno-parasite-shaken-loose = {CAPITALIZE(THE($parasite))} loses its grip and slides off {THE($victim)}!
 cmu-xeno-parasite-constricts = As you reach for {THE($parasite)}, its tail tightens around {THE($victim)}'s neck. You pull your hand back, deciding that's not a good idea.
 
+cmu-neomorph-infection-symptom = A dry rasp catches in your chest. For a moment, every breath tastes of mildew.
+
 cmu-xeno-parasite-hugged-1 = Something wet and leathery slaps onto your face and clamps down!
 cmu-xeno-parasite-hugged-2 = Spindly legs wrap around your head and a tail cinches around your throat!
 cmu-xeno-parasite-hugged-3 = The world goes dark as something forces itself over your face!

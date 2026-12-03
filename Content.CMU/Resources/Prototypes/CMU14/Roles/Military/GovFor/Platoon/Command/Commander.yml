@@ -41,6 +41,14 @@
   - type: JobPrefix
     prefix: au14-job-prefix-govforplatco
   - type: AU14SilenceOrderAbility
+  - type: CMUBuildOrderAbility
+    options:
+    - CMBarricadeMetal
+    - CMBarricadeBurn
+    - CMBarricadeBrute
+    - CMBarricadeExplosive
+    - CMBarricadeFolding
+    - CMBarricadeSandbag
   - type: AU14CallToAttentionAbility
     canCall: false
     attentionFocusPriority: 300
@@ -74,23 +82,16 @@
   - !type:TraitsRequirement
     inverted: true
     traits:
-    - SocialAnxiety
-    - SocialAnxietyHeavy
-    - FrontalLisp
     - NonResuscitable
     - Epilepsy
     - CMUHeartCondition
     - CMUHemophilia
-    - CMUHardOfHearing
     - CMUClaustrophobic
     - CMUFearOfBlood
-    - CMUWeakThrow
-    - SlowRunner
     - Anemic
     - Asthmatic
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:

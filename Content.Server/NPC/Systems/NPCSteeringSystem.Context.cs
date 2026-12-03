@@ -216,6 +216,7 @@ public sealed partial class NPCSteeringSystem
                     // We're still coming to a stop so wait for the do_after.
                     if (body.LinearVelocity.LengthSquared() > 0.01f)
                     {
+                        CMUHoldAtObstacle(steering); // CMU14: actually brake instead of circling on the blended heading.
                         return true;
                     }
 
@@ -234,6 +235,7 @@ public sealed partial class NPCSteeringSystem
                         steering.Status = SteeringStatus.NoPath;
                         return false;
                     case SteeringObstacleStatus.Continuing:
+                        CMUHoldAtObstacle(steering); // CMU14: stand still so move-breaking do-afters (prying) aren't cancelled.
                         CheckPath(uid, steering, xform, needsPath, targetDistance);
                         return true;
                     default:

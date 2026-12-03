@@ -92,7 +92,7 @@ public sealed class EWJoeOpticalZoomSystem : EntitySystem
 
     private void OnShutdown(Entity<EWJoeOpticalZoomComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent) || !ent.Comp.Zoomed || _net.IsClient)
+        if (args.LifeStage >= EntityLifeStage.Terminating || !ent.Comp.Zoomed || _net.IsClient)
             return;
 
         if (TryComp(ent, out ContentEyeComponent? eye))

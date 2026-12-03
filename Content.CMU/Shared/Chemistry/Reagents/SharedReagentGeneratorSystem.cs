@@ -180,7 +180,7 @@ public abstract partial class SharedReagentGeneratorSystem : EntitySystem
             $"  metabolisms:\n" +
             $"    Bloodstream:\n" +
             $"      metabolismRate: {metabRate.ToString()}\n" +
-            $"      effects:\n{effectyml}";
+            (args.Effects.Count == 0 ? "      effects: []\n" : $"      effects:\n{effectyml}");
         //_sawmill.Info(yamlstr);
         ChemYamls[args.ID] = yamlstr;
         _protoMan.LoadString(yamlstr, true);

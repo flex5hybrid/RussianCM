@@ -106,6 +106,7 @@
   - CMUGuideEngHazards
   - CMUGuideEngFortify
   - CMUGuideEngSentries
+  - CMUGuideEngPlantedFlags
   - CMUGuideEngBreach
   - CMUGuideEngVehicles
   - CMUGuideEngSynths
@@ -166,6 +167,13 @@
   name: cmu-guide-entry-eng-sentries
   priority: 6
   text: "/ServerInfo/Guidebook/CMU14/Guides/CMUEngSentries.xml"
+
+- type: guideEntry
+  parent: RMC
+  id: CMUGuideEngPlantedFlags
+  name: cmu-guide-entry-eng-planted-flags
+  priority: 6
+  text: "/ServerInfo/Guidebook/CMU14/Guides/CMUEngPlantedFlags.xml"
 
 - type: guideEntry
   parent: RMC
@@ -953,6 +961,13 @@
 
 - type: guideEntry
   parent: RMC
+  id: CMUGuideLoreLocCharonsCrucible
+  name: cmu-guide-entry-lore-loc-charons-crucible
+  priority: 0
+  text: "/ServerInfo/Guidebook/CMU14/Lore/Locations/CMULoreLocCharonsCrucible.xml"
+
+- type: guideEntry
+  parent: RMC
   id: CMUGuideLoreLocCorsatStation
   name: cmu-guide-entry-lore-loc-corsat-station
   priority: 0
@@ -1038,6 +1053,7 @@
   - CMUGuideLoreLocBarkersLament
   - CMUGuideLoreLocBosenmoriBasho
   - CMUGuideLoreLocChancesClaim
+  - CMUGuideLoreLocCharonsCrucible
   - CMUGuideLoreLocCorsatStation
   - CMUGuideLoreLocFiorina
   - CMUGuideLoreLocFlight

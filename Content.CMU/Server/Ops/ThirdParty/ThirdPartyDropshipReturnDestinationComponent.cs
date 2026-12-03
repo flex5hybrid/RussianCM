@@ -5,6 +5,12 @@ public sealed partial class ThirdPartyDropshipReturnDestinationComponent : Compo
 {
     [DataField(required: true)]
     public EntityUid Shuttle;
+
+    [DataField]
+    public bool RetireOnReturn;
+
+    [DataField]
+    public HashSet<EntityUid> SurvivorRoles = new();
 }
 
 [RegisterComponent]

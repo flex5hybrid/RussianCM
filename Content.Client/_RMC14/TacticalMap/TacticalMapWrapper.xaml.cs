@@ -840,6 +840,12 @@ public sealed partial class TacticalMapWrapper : Control
 
     private bool TryFindPlayerBlip(out Vector2i playerIndices)
     {
+        if (Map.GetGhostTile() is { } ghostTile) // CMU14: follow the same private position as the ring.
+        {
+            playerIndices = ghostTile;
+            return true;
+        }
+
         playerIndices = default;
 
         if (!TryGetCachedPlayerData(out int playerNetId, out TacticalMapUserComponent userComp))

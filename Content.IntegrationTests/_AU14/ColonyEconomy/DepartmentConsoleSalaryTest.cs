@@ -19,6 +19,9 @@ public sealed class DepartmentConsoleSalaryTest
     [TestCase("AU14JobCivilianNurse", "AUDepartmentConsoleMedical")]
     [TestCase("AU14JobCivilianEthicsAndWellnessAdvisor", "AUDepartmentConsoleMedical")]
     [TestCase("AU14JobCivilianEmergencyResponseOfficer", "AUDepartmentConsoleMedical")]
+    // CMU14: the physician cover participates in the ordinary medical payroll and its fallback.
+    [TestCase("AU14JobCLFPhysician", "AUDepartmentConsoleMedical")]
+    [TestCase("AU14JobCLFPhysician", "AUDepartmentConsoleCivilian")]
     [TestCase("AU14JobCivilianNurse", "AUDepartmentConsoleCivilian")]
     public async Task ColonyMedicalRoleReceivesSalaryAfterSpawnRegistration(string jobId, string consoleId)
     {
@@ -42,6 +45,15 @@ public sealed class DepartmentConsoleSalaryTest
             try
             {
                 Assert.That(idCardSystem.TryFindIdCard(medicalWorker, out var idCard), Is.True);
+
+                // CMU14: the covert physician wears the same visible radio as colony medical.
+                if (jobId == "AU14JobCLFPhysician")
+                {
+                    Assert.That(server.System<Content.Shared.Inventory.InventorySystem>()
+                        .TryGetSlotEntity(medicalWorker, "ears", out var radio), Is.True);
+                    Assert.That(entityManager.GetComponent<MetaDataComponent>(radio!.Value).EntityPrototype?.ID,
+                        Is.EqualTo("CMUHeadsetColonyMedical"));
+                }
 
                 var department = entityManager.GetComponent<DepartmentConsoleComponent>(console);
                 department.DepartmentBudget = department.DefaultSalary;

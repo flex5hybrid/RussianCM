@@ -1,0 +1,480 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Uniforms with their CM13 accessories, filled containers and loadout presets.
+
+- type: entity
+  parent: CMUJumpsuitLasalle
+  id: CMUJumpsuitLasallePatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: CMUJumpsuitLasalleDrysuit
+  id: CMUJumpsuitLasalleDrysuitPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: CMUJumpsuitLasalleGrey
+  id: CMUJumpsuitLasalleGreyPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: CMUJumpsuitLasalleGreyDrysuit
+  id: CMUJumpsuitLasalleGreyDrysuitPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: CMUJumpsuitLasalleYellow
+  id: CMUJumpsuitLasalleYellowPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: CMUJumpsuitLasalleYellowDrysuit
+  id: CMUJumpsuitLasalleYellowDrysuitPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: CMWebbingHolster
+  id: CMUWebbingHolsterM77Filled
+  suffix: Filled, M77
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponPistolM77
+    - id: CMMagazinePistolM77AP
+      amount: 2
+
+- type: entity
+  parent: RMCJumpsuitLiaisonExpensiveSuitJacketOnly
+  id: CMUJumpsuitLiaisonExpensiveSuitJacketOnlyHolster
+  suffix: Holster
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingHolsterM77Filled
+
+- type: entity
+  parent: CMUJumpsuitLasalleSecurity
+  id: CMUJumpsuitLasalleSecurityPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: RMCPouchMagazine
+  id: CMUPouchMagazineWEK17Filled
+  suffix: Filled, WEK17
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineRifleWEK17
+      amount: 3
+
+- type: entity
+  parent: CMUJoeHazmatFireOveralls
+  id: CMUJoeHazmatFireOverallsPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: CMUJumpsuitLasalleSecurity
+  id: CMUJumpsuitLasalleSecurityPatchDropPouch
+  suffix: Patch, DropPouch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingDropPouchBlack
+
+- type: entity
+  parent: CMUJumpsuitHIG
+  id: CMUJumpsuitHIGPatch
+  suffix: Patch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+
+- type: entity
+  parent: RMCWebbingDropPouchBlack
+  id: CMUWebbingDropPouchBlackLasalleFilled
+  suffix: Filled, Lasalle
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMScalpelManager
+    - id: CMCanteen
+    - id: RMCZipties
+
+- type: entity
+  parent: CMUJumpsuitHIG
+  id: CMUJumpsuitHIGPatchDropPouch
+  suffix: Patch, DropPouch
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingDropPouchBlackLasalleFilled
+
+- type: entity
+  parent: CMWebbingBlack
+  id: CMUWebbingBlackAM36Filled
+  suffix: Filled, AM36
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineSMGAM36
+      amount: 3
+
+- type: entity
+  parent: CMUJumpsuitHIG
+  id: CMUJumpsuitHIGPatchWebbing
+  suffix: Patch, Webbing
+  components:
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - CMUPatchLasalle
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingBlackAM36Filled
+
+- type: entity
+  parent: RMCPouchConstruction
+  id: CMUPouchConstructionBarbedWireFilled
+  suffix: Filled, Barbed Wire
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMSheetPlasteel50
+    - id: CMSheetMetal50
+    - id: BarbedWire15
+
+- type: entity
+  parent: CMUJumpsuitLasalle
+  id: CMUJumpsuitLasalleWebbingWaistcoat
+  suffix: WebbingWaistcoat
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingWaistcoat
+
+- type: entity
+  parent: [RMCSurvivorPresetCivilianRareItem, RMCSurvivorPresetCivilian]
+  id: CMUSurvivorPresetLasalleSurvColonist
+  name: Lasalle Colonist Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    randomOutfits:
+    - [ CMUJumpsuitLasallePatch, RMCShoesJackboots, RMCHandsBlack, CMUPouchSurvivalLasalle ]
+    - [ CMUJumpsuitLasalleDrysuitPatch, RMCShoesJackboots, RMCHandsBlack, CMUPouchSurvivalLasalle ]
+    - [ CMUJumpsuitLasalleGreyPatch, RMCShoesJackboots, RMCHandsBlack, CMUPouchSurvivalLasalle ]
+    - [ CMUJumpsuitLasalleGreyDrysuitPatch, RMCShoesJackboots, RMCHandsBlack, CMUPouchSurvivalLasalle ]
+    - [ CMUJumpsuitLasalleGreyPatch, RMCArmorBulletproof, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, CMUMaskGasLasalle, CMUPouchSurvivalLasalle ]
+    - [ CMUJumpsuitLasallePatch, CMUSuitProximityHZP12, CMUBootsProximityHZP12, CMUGlovesProximityHZP12, CMUMaskGasLasalle, CMUPouchSurvivalLasalle, CMFireExtinguisherPortable ]
+    - [ CMUJumpsuitLasallePatch, CMUArmorSeegsonSecurity, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, CMUSunglassesChrome, CMUPouchSurvivalLasalle ]
+    tryRandomOutfitsInhand: true
+
+- type: entity
+  parent: RMCSurvivorPresetDoctor
+  id: CMUSurvivorPresetLasalleSurvMedicalTechnician
+  name: Lasalle Medical Technician Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    randomOutfits:
+    - [ ]
+    - [ ]
+    - [ ]
+    - [ ]
+    - [ RMCPouchAutoinjectorFill ]
+    - [ RMCPouchAutoinjectorFill ]
+    - [ RMCPouchAutoinjectorFill ]
+    - [ RMCPouchAutoinjectorFill ]
+    - [ RMCPouchAutoinjectorFill ]
+    - [ RMCPouchMedkit, RMCBeltMedicalDefibAnalyzerFilled ]
+    tryRandomOutfitsInhand: true
+
+- type: entity
+  parent: RMCSurvivorPresetScientist
+  id: CMUSurvivorPresetLasalleSurvXenoarchaeologist
+  name: Lasalle Xenoarchaeologist Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    randomOutfits:
+    - [ CMULabcoatLasallePurple, CMUGlovesChemical, CMUHatScienceCoifPurple ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemical, CMUHatScienceCoifPurple ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemical, CMUHatScienceCoifPurple ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemical, CMUHatScienceCoifPurple ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemical, CMUHatScienceCoifPurple ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemical, CMUHatScienceCoifPurple ]
+    - [ CMUSuitBioLasalle, CMUGlovesChemical, CMUHoodBioLasalle, CMUMaskGasLasalle ]
+    - [ CMUSuitBioLasalle, CMUGlovesChemical, CMUHoodBioLasalle, CMUMaskGasLasalle ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemicalYellow, CMUHatScienceCoifPurple ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemicalYellow, CMUHatScienceCoifPurple ]
+    - [ CMULabcoatLasallePurple, CMUGlovesChemicalYellow, CMUHatScienceCoifPurple ]
+    tryRandomOutfitsInhand: true
+
+- type: entity
+  parent: RMCSurvivorPresetScientist
+  id: CMUSurvivorPresetLasalleSurvXenobiologist
+  name: Lasalle Xenobiologist Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    randomOutfits:
+    - [ CMUHatScienceCoifBlue ]
+    - [ CMUHatScienceCoifBlue ]
+    - [ CMUHatScienceCoifBlue ]
+    - [ CMUHatScienceCoifBlue ]
+    - [ CMUHatScienceCoifBlue ]
+    - [ CMUHatScienceCoifBlue ]
+    - [ CMUHatScienceCoifBlue ]
+    - [ ]
+    - [ ]
+    - [ ]
+    tryRandomOutfitsInhand: true
+
+- type: entity
+  parent: RMCSurvivorPresetCivilian
+  id: CMUSurvivorPresetLasalleSurvIndustrialTechnician
+  name: Lasalle Industrial Technician Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    randomOutfits:
+    - [ CMUJumpsuitLasalleYellowPatch, RMCHazardVestBlue, RMCShoesJackboots, CMHandsInsulated, RMCHardhatBlue, CMUPouchSurvivalLasalle, CMBeltUtilityFilled ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, RMCHazardVestBlue, RMCShoesJackboots, CMHandsInsulated, RMCHardhatBlue, CMUPouchSurvivalLasalle, RMCPouchConstruction, CMBeltUtilityFilled ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, RMCHazardVestBlack, CMUBootsLasalleSecurity, RMCHandsVeteranInsulated, RMCWeldingGoggles, CMUPouchSurvivalLasalle, RMCPouchConstruction, CMBeltUtilityFilled ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, CMUSuitProximityHZP12, CMUBootsProximityHZP12, CMUGlovesProximityHZP12, RMCWeldingGoggles, CMUPouchSurvivalLasalle, CMBeltUtilityFilled, CMFireExtinguisherPortable ]
+    tryRandomOutfitsInhand: true
+
+- type: entity
+  parent: RMCSurvivorPresetCivilian
+  id: CMUSurvivorPresetLasalleSurvLiaison
+  name: Lasalle Corporate Liaison Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    randomOutfits:
+    - [ RMCJumpsuitLiaisonExpensiveSuit, CMUCoatTrenchWhite, CMUSatchelLeatherWhiteSecure, RMCShoesLaceup, CMUSunglassesChrome, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ RMCJumpsuitLiaisonExpensiveSuit, CMUCoatTrenchWhite, CMUSatchelLeatherWhiteSecure, RMCShoesLaceup, CMUSunglassesChrome, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ RMCJumpsuitLiaisonExpensiveSuitJacket, CMUCoatTrenchBlue, RMCSatchelBlackSecure, RMCShoesFancyLeather, CMUSunglassesChrome, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ RMCJumpsuitLiaisonExpensiveSuitJacket, CMUCoatTrenchBlue, RMCSatchelBlackSecure, RMCShoesFancyLeather, CMUSunglassesChrome, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ RMCJumpsuitLiaisonExpensiveSuitBrown, CMUCoatTrenchWhite, CMUSatchelLeatherWhiteSecure, RMCShoesLaceup, RMCHandsLeatherBlack, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ RMCJumpsuitLiaisonExpensiveSuitBrown, CMUCoatTrenchWhite, CMUSatchelLeatherWhiteSecure, RMCShoesLaceup, RMCHandsLeatherBlack, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ RMCJumpsuitLiaisonExpensiveSuitBrownJacket, CMUCoatTrenchWhite, CMUSatchelLeatherWhiteSecure, RMCBootsCorporate, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ RMCJumpsuitLiaisonExpensiveSuitBrownJacket, CMUCoatTrenchWhite, CMUSatchelLeatherWhiteSecure, RMCBootsCorporate, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    - [ CMUJumpsuitLiaisonExpensiveSuitJacketOnlyHolster, CMUCoatTrenchBlue, RMCSatchelBlackSecure, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, CMUSunglassesChrome, CMUPouchSurvivalLasalle, CMPenClicky, CMClipboard, RMCSpaceCash1000, CMSheetMetal20, CMUResearchGrant ]
+    tryRandomOutfitsInhand: true
+
+- type: entity
+  parent: RMCSurvivorPresetCivilian
+  id: CMUSurvivorPresetLasalleSurvSecurity
+  name: Lasalle Corporate Security Guard Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    primaryWeaponChance: 0
+
+- type: entity
+  id: CMUSurvivorPresetLasalleSurvSynthetic
+  name: Lasalle Colony Synthetic Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomOutfits:
+    - [ CMUJumpsuitLasallePatch, RMCSatchelNorm, RMCShoesJackboots, RMCHandsBlack, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleDrysuitPatch, RMCSatchelNorm, RMCShoesJackboots, RMCHandsBlack, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleGreyPatch, RMCSatchelNorm, RMCShoesJackboots, RMCHandsBlack, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleGreyDrysuitPatch, RMCSatchelNorm, RMCShoesJackboots, RMCHandsBlack, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleGreyPatch, RMCSatchelNorm, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJoeHazmatFireOverallsPatch, RMCSatchelNorm, CMUBootsProximityHZP12, CMUGlovesProximityHZP12, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMFireExtinguisherPortable ]
+    - [ CMUJumpsuitLasallePatch, CMUArmorSeegsonSecurity, RMCSatchelNorm, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, CMUSunglassesChrome, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleYellowPatch, RMCHazardVestBlue, CMSatchelEngineer, RMCShoesJackboots, CMHandsInsulated, RMCHardhatBlue, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchToolsFill, CMBeltUtilityFilled, CMSheetMetal40, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleYellowPatch, RMCHazardVestBlue, CMSatchelEngineer, RMCShoesJackboots, CMHandsInsulated, RMCHardhatBlue, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchToolsFill, CMBeltUtilityFilled, CMSheetMetal40, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, RMCHazardVestBlue, CMSatchelEngineer, RMCShoesJackboots, CMHandsInsulated, RMCHardhatBlue, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchConstruction, CMBeltUtilityFilled, CMSheetMetal40, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, RMCHazardVestBlue, CMSatchelEngineer, RMCShoesJackboots, CMHandsInsulated, RMCHardhatBlue, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchConstruction, CMBeltUtilityFilled, CMSheetMetal40, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, RMCHazardVestBlack, CMSatchelEngineer, CMUBootsLasalleSecurity, RMCHandsVeteranInsulated, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchConstruction, CMBeltUtilityFilled, CMSheetMetal40, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, RMCHazardVestBlack, CMSatchelEngineer, CMUBootsLasalleSecurity, RMCHandsVeteranInsulated, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchConstruction, CMBeltUtilityFilled, CMSheetMetal40, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, CMUSuitProximityHZP12, CMSatchelEngineer, CMUBootsProximityHZP12, CMUGlovesProximityHZP12, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchToolsFill, CMBeltUtilityFilled, CMSheetMetal40, CMFireExtinguisherPortable, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleYellowDrysuitPatch, CMUSuitProximityHZP12, CMSatchelEngineer, CMUBootsProximityHZP12, CMUGlovesProximityHZP12, CMHeadsetColony, CMUPouchSurvivalLasalle, RMCPouchToolsFill, CMBeltUtilityFilled, CMSheetMetal40, CMFireExtinguisherPortable, RMCMaintenanceJack ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchAutoinjectorFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchAutoinjectorFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchAutoinjectorFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchAutoinjectorFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchAutoinjectorFill ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchMedkit, RMCBeltMedicalDefibAnalyzerFilled ]
+    - [ CMUJumpsuitLasalleScientist, CMULabcoatLasalle, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoif, CMMaskSterile, RMCGlassesMedicalHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchMedkit, RMCBeltMedicalDefibAnalyzerFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleSecurityPatchDropPouch, RMCHazardVestBlack, RMCSatchelLightpackBlack, CMUBootsLasalleSecurity, CMUGlovesLasalleSecurity, RMCGlassesSecurityBlue, CMUHeadsetDistressLasalle, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, CMUBeltMarineTM401, AU14TeleBaton, CMUResearchGrant, RMCScabbardMacheteFilled ]
+    - [ CMUJumpsuitLasalleScientistPurple, CMULabcoatLasallePurple, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoifPurple, RMCGlassesReagentHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCMotionDetector ]
+    - [ CMUJumpsuitLasalleScientistPurple, CMULabcoatLasallePurple, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoifPurple, RMCGlassesReagentHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCMotionDetector ]
+    - [ CMUJumpsuitLasalleScientistPurple, CMULabcoatLasallePurple, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoifPurple, RMCGlassesReagentHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCGrenadeCustomMetalFoam ]
+    - [ CMUJumpsuitLasalleScientistPurple, CMULabcoatLasallePurple, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoifPurple, RMCGlassesReagentHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCGrenadeCustomWeedkiller ]
+    - [ CMUJumpsuitLasalleScientistPurple, CMULabcoatLasallePurple, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUHatScienceCoifPurple, RMCGlassesReagentHUDGlasses, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCThermalTarpV2Folded ]
+    - [ CMUJumpsuitLasalleScientistBlue, CMULabcoatLasalleBlue, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUGlassesReagentHUDBlue, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCMotionDetector ]
+    - [ CMUJumpsuitLasalleScientistBlue, CMULabcoatLasalleBlue, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUGlassesReagentHUDBlue, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCGrenadeCustomMetalFoam ]
+    - [ CMUJumpsuitLasalleScientistBlue, CMULabcoatLasalleBlue, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUGlassesReagentHUDBlue, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCGrenadeCustomWeedkiller ]
+    - [ CMUJumpsuitLasalleScientistBlue, CMULabcoatLasalleBlue, CMUSatchelLeatherWhite, CMUShoesSterile, CMUGlovesChemical, CMUGlassesReagentHUDBlue, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCThermalTarpV2Folded ]
+    - [ CMUJumpsuitLasalleScientistGreen, CMULabcoatLasalleGreen, CMUSatchelHydroponics, CMUShoesSterile, CMUGlovesChemicalYellow, CMUHatScienceCoifGreen, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCStoragePlantBag, RMCMotionDetector ]
+    - [ CMUJumpsuitLasalleScientistGreen, CMULabcoatLasalleGreen, CMUSatchelHydroponics, CMUShoesSterile, CMUGlovesChemicalYellow, CMUHatScienceCoifGreen, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCStoragePlantBag, RMCGrenadeCustomMetalFoam ]
+    - [ CMUJumpsuitLasalleScientistGreen, CMULabcoatLasalleGreen, CMUSatchelHydroponics, CMUShoesSterile, CMUGlovesChemicalYellow, CMUHatScienceCoifGreen, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCStoragePlantBag, RMCGrenadeCustomWeedkiller ]
+    - [ CMUJumpsuitLasalleScientistGreen, CMULabcoatLasalleGreen, CMUSatchelHydroponics, CMUShoesSterile, CMUGlovesChemicalYellow, CMUHatScienceCoifGreen, CMHeadsetColony, RMCPouchSurvivalSynthFill, RMCPouchToolsFill, RMCStoragePlantBag, RMCThermalTarpV2Folded ]
+    tryRandomOutfitsInhand: true
+
+- type: entity
+  parent: RMCSurvivorPresetNoGun
+  id: CMUSurvivorPresetLasalleHIG
+  name: Lasalle HIG Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    primaryWeapons:
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ CMUWeaponSMGAM36, CMUMagazineSMGAM36, CMUMagazineSMGAM36 ]
+    - [ WeaponShotgunM890, CMShellShotgunBuckshot, CMShellShotgunBuckshot, CMShellShotgunBuckshot ]
+    - [ WeaponShotgunM890, CMShellShotgunBuckshot, CMShellShotgunBuckshot, CMShellShotgunBuckshot ]
+    primaryWeaponChance: 1
+
+# HIG specialists carry the A-M36 (Medic and Team Leader with the recycler barrel); their charge packs come with their gear.
+- type: entity
+  parent: RMCSurvivorPresetNoGun
+  id: CMUSurvivorPresetLasalleHIGTechnicalSpecialist
+  name: Lasalle HIG Technical Specialist Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ CMUMagazineSMGAM36Overcharged ]
+    primaryWeapons:
+    - [ CMUWeaponSMGAM36 ]
+    primaryWeaponChance: 1
+
+- type: entity
+  parent: RMCSurvivorPresetNoGun
+  id: CMUSurvivorPresetLasalleHIGRecycler
+  name: Lasalle HIG Medical Specialist and Team Leader Preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGear:
+    - [ RMCGrenadeMolotov ]
+    - [ CMPackFlare ]
+    - [ RMCFireAxe ]
+    - [ RMCWelderIndustrial ]
+    - [ CMAdvFirstAidKitFilled ]
+    primaryWeapons:
+    - [ CMUWeaponSMGAM36Recycler ]
+    primaryWeaponChance: 1
+
+# Medical technician's research uniform with a filled surgical webbing.
+- type: entity
+  parent: CMUJumpsuitLasalleScientist
+  id: CMUJumpsuitLasalleScientistSurgicalWebbing
+  suffix: Surgical Webbing
+  components:
+  - type: WebbingClothing
+    startingWebbing: CMWebbingSurgicalGreen

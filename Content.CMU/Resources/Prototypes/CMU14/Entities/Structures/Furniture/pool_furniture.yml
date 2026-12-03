@@ -4,8 +4,9 @@
   name: pool table
   description: A felt-lined table for playing pool.
   placement:
-    mode: SnapgridCenter
+    mode: PlaceFree
   components:
+  - type: CMUFreePlacement
   - type: Sprite
     sprite: CMU14/Structures/Furniture/pool_table.rsi
     state: table
@@ -54,8 +55,9 @@
   name: pool stick holder
   description: A wooden holder with room for six pool sticks.
   placement:
-    mode: SnapgridCenter
+    mode: PlaceFree
   components:
+  - type: CMUFreePlacement
   - type: Transform
     anchored: true
   - type: Anchorable

@@ -80,8 +80,14 @@
       filter: !type:ContainerSlot
   - type: ItemSlots
     slots:
-      filter:
+      filter: # the whole slot again: a child's slot replaces the parent's
+        name: filter
         startingItem: CMUGasMaskFilterWY
+        insertSound: /Audio/Items/screwdriver.ogg
+        ejectSound: /Audio/Items/screwdriver.ogg
+        whitelist:
+          tags:
+          - CMUGasMaskFilterWY
   - type: Sprite
     sprite: CMU14/Clothing/WY_PMC/M2A1CorpHelmet.rsi
   - type: Clothing

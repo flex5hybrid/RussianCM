@@ -3,7 +3,7 @@ import sys
 import shutil
 from pathlib import Path
 
-# Run this from the ColonialMarinesUniverse repo root
+# Run this from the CM14 repository root
 # It looks for ColonialMarinesAudio next to it (by moving one directory up)
 # Overwrites placeholder/silent .ogg/.mp3 file(s) at the matching path on the public repo
 #

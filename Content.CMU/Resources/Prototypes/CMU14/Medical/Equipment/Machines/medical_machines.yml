@@ -126,7 +126,9 @@
   components:
   - type: Transform
     anchored: true
-    noRot: true
+  # The sprite has all four directions; face it any way, west included.
+  - type: Rotatable
+    rotateWhileAnchored: true
   - type: CMUBodyScannerPod
   - type: Sprite
     sprite: CMU14/Structures/Machines/Medical/bodyscanner.rsi
@@ -312,7 +314,7 @@
   parent: CMBeakerLarge
   id: CMULimbPrinterMatrixBeaker
   name: biogenic matrix beaker
-  suffix: CMU, Filled
+  suffix: CM14, Filled
   components:
   - type: Label
     currentLabel: reagent-name-cmu-biogenic-matrix
