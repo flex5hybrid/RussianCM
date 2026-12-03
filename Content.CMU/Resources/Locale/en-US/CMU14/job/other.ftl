@@ -80,6 +80,7 @@ au14-job-name-unisc-rifleman = UNISC Rifleman
 au14-job-name-unisc-corpsman = UNISC Corpsman
 au14-job-name-unisc-hospital-corpsman = UNISC Hospital Corpsman
 au14-unisc-description = United Nations Interstellar Space Corps personnel (peacekeepers).
+cmu-ghost-role-description-unisc-operations-officer = Coordinate the UNISC platoon's peacekeeping operations and relay orders to its squad leaders.
 chat-radio-unisc = UNISOF
 
 rmc-squad-info-GROMCommandingOfficer = GROM Commanding Officer

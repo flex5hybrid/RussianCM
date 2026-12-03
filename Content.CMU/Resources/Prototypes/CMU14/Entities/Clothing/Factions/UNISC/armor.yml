@@ -4,6 +4,7 @@
   name: heavy UNISC armor
   description: Armor.
   components:
+  - type: OuterClothingAccessoryHolder
   - type: Sprite
     sprite: CMU14/Clothing/UNISC/mediumarmor.rsi
 
@@ -13,6 +14,7 @@
   name: medium UNISC armor
   description: Armor.
   components:
+  - type: OuterClothingAccessoryHolder
   - type: Sprite
     sprite: CMU14/Clothing/UNISC/lightarmor.rsi
 
@@ -22,6 +24,7 @@
   name: light UNISC armor
   description: Armor.
   components:
+  - type: OuterClothingAccessoryHolder
   - type: Sprite
     sprite: CMU14/Clothing/UNISC/lightarmoralt.rsi
 
@@ -31,6 +34,7 @@
   name: M56 UNISC Combat Harness
   description: An M56 Combat Harness specially made for Smartgunners.
   components:
+  - type: OuterClothingAccessoryHolder
   - type: Sprite
     sprite: CMU14/Clothing/UNISC/smartgunarmor.rsi
   - type: Storage
