@@ -250,6 +250,47 @@
     event: !type:RiderLatchActionEvent
 
 - type: entity
+  parent: MobStatusEffectDebuff
+  id: CMURiderSedation
+  name: parasite sedation
+  components:
+  - type: RiderSedation
+
+- type: entity
+  abstract: true
+  id: CMUActionRiderSedate
+  components:
+  - type: Action
+    useDelay: 150
+    temporary: true
+    itemIconStyle: NoItem
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/rider.rsi
+      state: sedate
+      map: ["enum.ActionVisuals.Icon"]
+
+- type: entity
+  parent: CMUActionRiderSedate
+  id: CMUActionRiderSedateTarget
+  name: Sedate
+  description: Sting a nearby human. Hold still for one second, or two through armor. After ten seconds they fall asleep for up to six seconds.
+  components:
+  - type: TargetAction
+    range: 1.5
+  - type: EntityTargetAction
+    event: !type:RiderSedateTargetActionEvent
+
+- type: entity
+  parent: CMUActionRiderSedate
+  id: CMUActionRiderSedateHost
+  name: Sedate
+  description: Sting your host for 40 grip. After ten seconds they fall asleep for up to six seconds.
+  components:
+  - type: InstantAction
+    event: !type:RiderSedateHostActionEvent
+
+- type: entity
   id: ActionRiderPunish
   name: Punish
   description: Make them hurt. Costs 15 grip.

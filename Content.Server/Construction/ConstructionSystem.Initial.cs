@@ -545,6 +545,14 @@ namespace Content.Server.Construction
                 return;
             }
 
+            // CMU14: robot-only plans can be placed by an operator, but only fulfilled by the UGV.
+            if (constructionPrototype.RobotOnly)
+            {
+                if (args.SenderSession.AttachedEntity is { } operatorUid)
+                    _popup.PopupEntity(Loc.GetString("cmu-construction-robot-plan-only"), operatorUid, operatorUid);
+                return;
+            }
+
             var coordinates = GetCoordinates(ev.Location);
             // CMU14: the builder is told to the event (the zoning of the city asks who builds).
             var attempt = new RMCConstructionAttemptEvent(coordinates, constructionPrototype, User: args.SenderSession.AttachedEntity);

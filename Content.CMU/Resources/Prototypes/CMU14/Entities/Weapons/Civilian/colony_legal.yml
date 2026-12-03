@@ -79,7 +79,121 @@
   - type: BallisticAmmoProvider
     capacity: 9
 
+- type: entity
+  parent: RMCMagazineRifleL42A
+  id: CMUMagazineRifleL42AColony
+  suffix: Colony
+  components:
+  - type: BallisticAmmoProvider
+    capacity: 9
+
+- type: entity
+  parent: RMCMagazinePistolB92FS
+  id: CMUMagazinePistolB92FSColony
+  suffix: Colony
+  components:
+  - type: BallisticAmmoProvider
+    capacity: 9
+
 # ---- Guns ----
+
+- type: entity
+  parent: RMCWeaponRifleL42A
+  id: CMUWeaponRifleL42AColony
+  suffix: Colony
+  components:
+  - type: Gun
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    baseFireRate: 3
+    modifiers:
+      SemiAuto:
+        fireDelay: 0
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineRifleL42AColony
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/l42_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/l42_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineRifleL42A
+          - RMCMagazineRifleL42AAP
+          - RMCMagazineRifleL42AExtended
+          - RMCMagazineRifleL42AWP
+          - RMCMagazineRifleL42AIncendiary
+  # The deployed bipod reduces shot delay below the colony rifle's minimum.
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentExtendedCompensator
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS84xTelescopicScope
+          - RMCAttachmentB8SmartScope
+          - RMCAttachmentS42xTelescopicMiniscope
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentLaserSight
+          - RMCAttachmentVerticalGrip
+
+- type: entity
+  parent: RMCWeaponPistolB92FS
+  id: CMUWeaponPistolB92FSColony
+  suffix: Colony
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Beretta M92FS Magazine (9mm)
+        startingItem: CMUMagazinePistolB92FSColony
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mk80_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazinePistolB92FS
+  # The colony pistol cannot be converted to burst fire.
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentLaserSight
 
 - type: entity
   parent: AU14WeaponRifleAR10

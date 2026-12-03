@@ -31,7 +31,7 @@ public sealed partial class ZBuildAllowed : IConstructionCondition
             return true; // can't resolve the map - don't block.
 
         // RUMC: nothing is built under the inside of a vehicle.
-        if (entMan.HasComponent<VehicleInteriorLinkComponent>(mapUid))
+        if (entMan.HasComponent<VehicleInteriorLinkComponent>(mapUid) || entMan.HasComponent<ZBuildingDeniedComponent>(mapUid))
             return false;
 
         return !entMan.TryGetComponent(mapUid, out ZBuildableMapComponent? zb) || zb.Enabled;

@@ -4,6 +4,9 @@
   id: WeaponFlareGun
   description: A compact, single-shot pistol that fires shotgun shells. Comes with a safety feature that prevents the user from fitting lethal shells inside.
   components:
+  - type: Tag # CMU14: the compact flare pistol is a sidearm.
+    tags:
+    - Sidearm
   - type: Sprite
     sprite: Objects/Weapons/Guns/Shotguns/flaregun.rsi
     layers:
