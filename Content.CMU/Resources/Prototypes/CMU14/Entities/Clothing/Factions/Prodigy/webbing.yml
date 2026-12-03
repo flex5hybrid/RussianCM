@@ -1,0 +1,97 @@
+- type: entity
+  parent: AU14WebbingUtility
+  id: CMUProdigyWebbingGeneralPouch
+  name: Prodigy general uniform pouch
+  description: A modular utility pouch that attaches to Prodigy Security Forces uniforms.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/generaluniformpouch.rsi
+    state: icon
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/generaluniformpouch.rsi
+      state: equipped
+
+- type: entity
+  parent: RMCWebbingDropPouch
+  id: CMUProdigyWebbingDropPouchBlack
+  name: Prodigy black drop pouch
+  description: A black drop pouch that attaches to Prodigy Security Forces uniforms to carry loose items.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/blackdroppouch.rsi
+    state: icon
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/blackdroppouch.rsi
+      state: equipped
+
+- type: entity
+  parent: RMCWebbingDropPouch
+  id: CMUProdigyWebbingDropPouchGreen
+  name: Prodigy green drop pouch
+  description: An olive-green drop pouch that attaches to Prodigy Security Forces uniforms to carry loose items.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/greendroppouch.rsi
+    state: icon
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/greendroppouch.rsi
+      state: equipped
+
+- type: entity
+  parent: AU14WebbingMagazine
+  id: CMUProdigyWebbingMagazineLegPouchBlack
+  name: Prodigy black magazine leg pouch
+  description: A black leg-mounted magazine pouch that attaches to Prodigy Security Forces uniforms.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/blackmagazinelegpouch.rsi
+    state: icon
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/blackmagazinelegpouch.rsi
+      state: equipped
+
+- type: entity
+  parent: AU14WebbingMagazine
+  id: CMUProdigyWebbingMagazineLegPouchGreen
+  name: Prodigy green magazine leg pouch
+  description: An olive-green leg-mounted magazine pouch that attaches to Prodigy Security Forces uniforms.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/greenmagazinelegpouch.rsi
+    state: icon
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/greenmagazinelegpouch.rsi
+      state: equipped
+
+- type: entity
+  parent: AU14WebbingUtility
+  id: CMUProdigyWebbingSidearmLegPouchBlack
+  name: Prodigy black sidearm leg pouch
+  description: A black leg-mounted sidearm pouch that attaches to Prodigy Security Forces uniforms.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/blacksidearmlegpouch.rsi
+    state: icon
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/blacksidearmlegpouch.rsi
+      state: equipped
+
+- type: entity
+  parent: AU14WebbingUtility
+  id: CMUProdigyWebbingSidearmLegPouchGreen
+  name: Prodigy green sidearm leg pouch
+  description: An olive-green leg-mounted sidearm pouch that attaches to Prodigy Security Forces uniforms.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/greensidearmlegpouch.rsi
+    state: icon
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/greensidearmlegpouch.rsi
+      state: equipped

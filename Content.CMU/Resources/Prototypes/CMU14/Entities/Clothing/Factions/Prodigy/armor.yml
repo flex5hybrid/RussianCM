@@ -123,3 +123,199 @@
       Snow: CMU14/Clothing/ProdigySecurityForces/ArmedRepairTeam/PARTArmors/partarmor2.rsi
       Classic: CMU14/Clothing/ProdigySecurityForces/ArmedRepairTeam/PARTArmors/partarmor2.rsi
       Urban: CMU14/Clothing/ProdigySecurityForces/ArmedRepairTeam/PARTArmors/partarmor2.rsi
+
+# PRODIGY_REDUX Armor & Outerclothing
+
+- type: entity
+  parent: AU14BaseArmorLight
+  id: CMUProdigyArmorVest
+  name: Prodigy tactical armor vest
+  description: Standard-issue Prodigy Security Forces ballistic armor vest, offering light protection and modular attachment points.
+  components:
+  - type: ClothingSpeedModifier
+    walkModifier: 0.825
+    sprintModifier: 0.825
+  - type: CMArmor
+    melee: 20
+    bullet: 15
+    bio: 10
+    explosionArmor: 15
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/armorvest.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingArmorVest, RMCBaseArmor]
+  id: CMUProdigyArmorPointman
+  name: Prodigy pointman armor
+  description: Heavy reinforced ballistic armor designed for Prodigy Corporation pointmen leading breaching operations.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/pointmanarmorvest.rsi
+  - type: RMCArmorSpeedTier
+    speedTier: heavy
+  - type: ClothingSpeedModifier
+    walkModifier: 0.64
+    sprintModifier: 0.64
+  - type: CMArmor
+    melee: 35
+    bullet: 40
+    bio: 25
+    explosionArmor: 35
+  - type: CMHardArmor
+
+- type: entity
+  parent: AU14BaseArmor
+  id: CMUProdigyArmorGhillie
+  name: Prodigy ghillie armor
+  description: A lightweight ghillie camouflage suit used by Prodigy Corporation snipers and recon specialists.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliearmor.rsi
+  - type: CMArmor
+    bio: 25
+  - type: RMCArmorSpeedTier
+    speedTier: light
+  - type: ClothingSpeedModifier
+    walkModifier: 0.725
+    sprintModifier: 0.725
+  - type: GhillieSuit
+    whitelist:
+      components:
+      - SniperWhitelist
+      - SpotterWhitelist
+  - type: ItemCamouflage
+    camouflageVariations:
+      Jungle: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliearmor.rsi
+      Desert: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/desert/ghilliearmor.rsi
+      Snow: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/snow/ghilliearmor.rsi
+      Classic: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliearmor.rsi
+      Urban: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliearmor.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyCoatCO
+  name: Prodigy commanding officer greatcoat
+  description: A distinguished greatcoat worn by Prodigy Corporation Commanding Officers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/officers/CO/fancycoat.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/officers/CO/fancycoat.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyBomberJacket
+  name: Prodigy bomber jacket
+  description: A warm, rugged bomber jacket issued to Prodigy Corporation personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigybomberjacket.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigybomberjacket.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyExternalWebbing
+  name: Prodigy external webbing rig
+  description: An exterior chest webbing rig issued by Prodigy Corporation, with pouches for magazines and gear.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyexternalwebbing.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyexternalwebbing.rsi
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,5,1
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyOuterShirt
+  name: Prodigy field overshirt
+  description: A durable field overshirt worn by Prodigy Corporation personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyshirt.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyshirt.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyUtilityVest
+  name: Prodigy utility vest
+  description: A lightweight utility vest with extra pockets for Prodigy Corporation personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyvest.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/general outerclothing/prodigyvest.rsi
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,5,1
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyEngineerJacket
+  name: Prodigy engineer jacket
+  description: A reinforced work jacket issued to Prodigy Corporation engineering personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigyengineerjacket.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigyengineerjacket.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyEngineerVest
+  name: Prodigy engineer hazard vest
+  description: A high-visibility hazard vest worn by Prodigy Corporation engineering personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigyengineervest.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigyengineervest.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyLabApron
+  name: Prodigy lab apron
+  description: A protective apron worn by Prodigy Corporation medical and research staff.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigylabapron.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigylabapron.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyMedicalJacket
+  name: Prodigy medical jacket
+  description: A sterile field jacket issued to Prodigy Corporation medical personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigymedicaljacket.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigymedicaljacket.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyMedicalVest
+  name: Prodigy medical vest
+  description: A high-visibility medical vest worn by Prodigy Corporation medical personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigymedicalvest.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigymedicalvest.rsi
+
+- type: entity
+  parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
+  id: CMUProdigyScientistCoat
+  name: Prodigy scientist lab coat
+  description: A crisp lab coat worn by Prodigy Corporation scientists and researchers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigyscientist.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/outerclothing/prodigyscientist.rsi
