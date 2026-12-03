@@ -86,6 +86,16 @@
         whitelist:
           components:
           - HardpointItem
+  - type: ContainerContainer
+    containers:
+      wheel-1: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
+      chassis: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
   - type: VehicleEnter
     interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/rt01_interior.yml
     entryPoints:
