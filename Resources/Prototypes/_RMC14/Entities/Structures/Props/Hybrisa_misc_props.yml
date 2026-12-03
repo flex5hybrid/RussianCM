@@ -16,6 +16,8 @@
   id: RMCPropFactoryConveyerOffset
   suffix: Offset
   components:
+  - type: Physics
+    canCollide: false
   - type: Sprite
     sprite: _RMC14/Structures/hybrisa_misc_props/64x64.rsi
     state: factory_conveyer
@@ -31,6 +33,8 @@
   components:
   - type: Transform
     anchored: false
+  - type: Physics
+    canCollide: false
   - type: Sprite
     sprite: _RMC14/Structures/hybrisa_misc_props/64x64.rsi
     state: factory_roboticarm

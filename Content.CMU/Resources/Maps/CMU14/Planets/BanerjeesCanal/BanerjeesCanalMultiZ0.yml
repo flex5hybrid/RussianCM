@@ -179386,7 +179386,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 35.5,17.5
-- proto: RMCCableCoil
+- proto: CMUCableThinLVStack # CMU14: replaced RMCCableCoil, thin LV cable
   entities:
   - uid: 3183
     components:
@@ -179403,7 +179403,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -22.435328,-10.64167
-- proto: RMCCableCoil20
+- proto: CMUCableThinLVStack20 # CMU14: replaced RMCCableCoil20, thin LV cable
   entities:
   - uid: 615
     components:
@@ -179440,7 +179440,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -69.4427,-58.6323
-- proto: RMCCableCoil30
+- proto: CMUCableThinLVStack # CMU14: replaced RMCCableCoil30, thin LV cable
   entities:
   - uid: 17290
     components:
@@ -417767,21 +417767,21 @@ entities:
     - type: Transform
       parent: 1
       pos: -120.5,-12.5
-- proto: RMCTacticalMapTable
+- proto: CMUTacticalMapTableGovfor
   entities:
   - uid: 7171
     components:
     - type: Transform
       parent: 1
       pos: -91.5,-24.5
-- proto: RMCTacticalMapTableLarge
+- proto: CMUTacticalMapTableLargeGovfor
   entities:
   - uid: 3553
     components:
     - type: Transform
       parent: 1
       pos: -29.5,16.5
-- proto: RMCTacticalMapTableLargeSquare
+- proto: CMUTacticalMapTableLargeSquareGovfor
   entities:
   - uid: 5577
     components:

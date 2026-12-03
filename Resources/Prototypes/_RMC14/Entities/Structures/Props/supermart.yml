@@ -8,6 +8,8 @@
   components:
   - type: Transform
     anchored: false
+  - type: Physics
+    canCollide: false
   - type: Sprite
     sprite: _RMC14/Structures/supermart.rsi
     state: supermarketbasketempty
