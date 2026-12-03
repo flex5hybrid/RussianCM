@@ -802,6 +802,11 @@
   - RMCBoxShellsBeanbagEmptyBuild
   - RMCBoxShellsIncendiaryEmptyBuild
   - RMCBoxShellsIncendiaryBuckshotEmptyBuild
+  # CMU14: UPP heavy (8 gauge) shell boxes, recipes in CMU14/Recipes/Construction/upp_heavy_shell_box_crafting.yml
+  - RMCDividerConstruction
+  - CMUBoxShellsHeavyBuckshotEmptyBuild
+  - CMUBoxShellsHeavySlugsEmptyBuild
+  - CMUBoxShellsHeavyFlechetteEmptyBuild
 
 - type: rmcConstruction
   parent: RMCCardboardBuildBase
