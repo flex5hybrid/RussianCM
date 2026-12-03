@@ -192,6 +192,11 @@
   name: turnstile
   description: A railing to prevent marines from stepping out of line.
   components:
+    # CMU14: retain the original cover for turnstiles.
+    - type: BarricadeBlock
+      blocking: 30
+    - type: DirectionalBulletBlocker
+      blockChance: 0.4
     - type: Anchorable
     - type: Sprite
       sprite: _RMC14/Structures/Walls/Barricades/barricade.rsi
@@ -238,6 +243,11 @@
   name: handrail
   description: A railing, for your hands. Woooow.
   components:
+    # CMU14: variants and boxing ring ropes inherit the original handrail cover.
+    - type: BarricadeBlock
+      blocking: 30
+    - type: DirectionalBulletBlocker
+      blockChance: 0.4
     # cmu edit start: a railing, so walking into it vaults it, unlike other barricades
     - type: CMUVaultOnBumpRailing
     # cmu edit end

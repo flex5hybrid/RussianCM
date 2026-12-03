@@ -98,6 +98,12 @@
   name: HESCO barricade
   description: A sandbag wall. Provides better protection than a makeshift sandbag barricade, but requires specialized equipment to set up.
   components:
+  # CMU14: match the all-angle cover of the kit-built AU14HescoShortComplete.
+  - type: BarricadeBlock
+    blocking: 75
+  - type: DirectionalBulletBlocker
+    frontBlockAngle: 360
+    blockChance: 1
   - type: BarricadeSandbag
   - type: Climbable
   - type: MeleeSound
