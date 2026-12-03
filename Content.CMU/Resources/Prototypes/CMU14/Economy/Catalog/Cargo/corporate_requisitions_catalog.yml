@@ -37,6 +37,48 @@
         crate: CMUCrateHyposprayStation
         maxStock: 2
         stockReplenishDelay: 7200
+    # RuMC edit start
+    - name: Corporate Terminals
+      entries:
+      # Консоли приезжают сразу на грузовую платформу, без ящика.
+      # У каждой консоли один слот, который восстанавливается через 15 минут после покупки.
+      - cost: 50
+        crate: CMUCorporateAuditTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateLogisticsTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateTransmissionsTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateMarketsTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateClaimsTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateCommsTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateHiringTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateClearanceTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+      - cost: 50
+        crate: CMUCorporateNegotiationTerminal
+        maxStock: 1
+        stockReplenishDelay: 900
+    # RuMC edit end
     - name: Civilian Goods
       entries:
       - cost: 400
