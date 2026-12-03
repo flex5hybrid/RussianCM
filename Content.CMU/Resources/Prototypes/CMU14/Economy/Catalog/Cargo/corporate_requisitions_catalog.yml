@@ -94,7 +94,7 @@
     - name: WEYSEC Ammo
       entries:
       - cost: 500
-        crate: CMUBoxBulletsPistol9MMAP
+        crate: CMUBoxBulletsPistol9MMSH
       - cost: 80
         crate: RMCCrateBoxMagazinePistolMK80
       - cost: 50

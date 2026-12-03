@@ -212,9 +212,9 @@
       - cost: 430
         crate: RMCWeaponShotgunSyracuse
       - cost: 150
-        crate: RMCWeaponPistolB92FS
+        crate: CMUWeaponPistolB92FSColony
       - cost: 330
-        crate: RMCWeaponRifleL42A
+        crate: CMUWeaponRifleL42AColony
       - cost: 1000
         maxStock: 2
         stockReplenishDelay: 600
@@ -274,9 +274,9 @@
       - cost: 240
         crate: AU14CrateBox357HP
       - cost: 30
-        crate: RMCMagazinePistolB92FS
+        crate: CMUMagazinePistolB92FSColony
       - cost: 90
-        crate: RMCMagazineRifleL42A
+        crate: CMUMagazineRifleL42AColony
       - cost: 200
         crate: AU14CrateBox357
       - cost: 200
