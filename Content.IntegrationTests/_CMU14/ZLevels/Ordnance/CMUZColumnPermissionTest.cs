@@ -59,6 +59,8 @@ public sealed class CMUZColumnPermissionTest
                 map.SetTile(surface, Vector2i.Zero, plating);
                 map.SetTile(surface, new Vector2i(10, 10), plating);
                 map.SetTile(sky, new Vector2i(10, 10), plating);
+                // A spare tile far away keeps the sky grid alive once the roof over (10, 10) is breached.
+                map.SetTile(sky, new Vector2i(60, 60), plating);
 
                 Assert.That(zLevels.TryAddMapsIntoZNetwork(network, new Dictionary<EntityUid, int>
                 {

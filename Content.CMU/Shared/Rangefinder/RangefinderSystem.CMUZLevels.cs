@@ -1,6 +1,7 @@
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.ZLevels.Ordnance;
+using Content.Shared._RMC14.Rules;
 using Robust.Shared.Map;
 
 namespace Content.Shared._RMC14.Rangefinder;
@@ -96,4 +97,34 @@ public sealed partial class RangefinderSystem
                    range,
                    uid => uid == viewer || uid == ignored);
     }
+
+    /// <summary>
+    /// Whether the target is on a planet: its grid or map is one, or any level of its z-network is.
+    /// </summary>
+    public bool CMUIsLaseSurface(EntityCoordinates target)
+    {
+        if (HasComp<RMCPlanetComponent>(_transform.GetGrid(target)))
+            return true;
+
+        if (_transform.GetMap(target) is not { } map)
+            return false;
+
+        if (HasComp<RMCPlanetComponent>(map))
+            return true;
+
+        if (!CMUZLevels.TryGetZNetwork(map, out var network))
+            return false;
+
+        foreach (var (_, member) in CMUZLevels.GetOrderedNetworkMaps(network.Value))
+        {
+            if (HasComp<RMCPlanetComponent>(member))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>The target itself when it is on the user's level, otherwise the user.</summary>
+    private EntityCoordinates CMUPopupAt(EntityCoordinates target, EntityUid user)
+        => _transform.GetMapId(target) == _transform.GetMapId(user) ? target : Transform(user).Coordinates;
 }

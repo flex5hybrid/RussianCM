@@ -182,17 +182,22 @@ public sealed partial class RangefinderSystem : EntitySystem
         if (delay < rangefinder.Comp.MinimumDelay)
             delay = rangefinder.Comp.MinimumDelay;
 
-        var grid = _transform.GetGrid(coordinates);
-        if (!HasComp<RMCPlanetComponent>(grid))
+        // cmu edit start: clicking open space aims at the nearest floor below it, and any level of a planet's
+        // z-network is surface.
+        // var grid = _transform.GetGrid(coordinates);
+        // if (!HasComp<RMCPlanetComponent>(grid))
+        var clicked = coordinates;
+        coordinates = CMUResolveLaseTarget(coordinates);
+        if (!CMUIsLaseSurface(coordinates))
+        // cmu edit end
         {
             msg = Loc.GetString("rmc-laser-designator-not-surface");
-            _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+            // cmu edit start
+            // _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+            _popup.PopupCoordinates(msg, clicked, user, PopupType.SmallCaution);
+            // cmu edit end
             return;
         }
-
-        // cmu edit start: clicking open space aims at the nearest floor below it.
-        coordinates = CMUResolveLaseTarget(coordinates);
-        // cmu edit end
 
         if (rangefinder.Comp.Mode == RangefinderMode.Rangefinder)
         {
@@ -203,7 +208,10 @@ public sealed partial class RangefinderSystem : EntitySystem
         if (HasComp<ActiveLaserDesignatorComponent>(rangefinder))
         {
             msg = Loc.GetString("rmc-laser-designator-already-targeting");
-            _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+            // cmu edit start: shown where the user can see it when the target is on another level.
+            // _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+            _popup.PopupCoordinates(msg, CMUPopupAt(coordinates, user), user, PopupType.SmallCaution);
+            // cmu edit end
             return;
         }
 
@@ -219,7 +227,10 @@ public sealed partial class RangefinderSystem : EntitySystem
             // cmu edit end
             {
                 msg = Loc.GetString("rmc-laser-designator-not-cas");
-                _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+                // cmu edit start: shown where the user can see it when the target is on another level.
+                // _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+                _popup.PopupCoordinates(msg, CMUPopupAt(coordinates, user), user, PopupType.SmallCaution);
+                // cmu edit end
                 return;
             }
         }
@@ -229,7 +240,10 @@ public sealed partial class RangefinderSystem : EntitySystem
             EntityManager.System<Content.Shared.CMU14.Dropship.Cas.CMUCasFalloutSystem>().IsObscured(_transform.ToMapCoordinates(coordinates)))
         {
             msg = Loc.GetString("cmu-cas-fallout-designator-obscured");
-            _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+            // cmu edit start: shown where the user can see it when the target is on another level.
+            // _popup.PopupCoordinates(msg, coordinates, user, PopupType.SmallCaution);
+            _popup.PopupCoordinates(msg, CMUPopupAt(coordinates, user), user, PopupType.SmallCaution);
+            // cmu edit end
             return;
         }
 
@@ -254,7 +268,10 @@ public sealed partial class RangefinderSystem : EntitySystem
         if (rangefinder.Comp.Mode == Designator)
         {
             var msg = Loc.GetString("rmc-laser-designator-acquired");
-            _popup.PopupCoordinates(msg, coords, user, PopupType.Medium);
+            // cmu edit start: shown where the user can see it when the target is on another level.
+            // _popup.PopupCoordinates(msg, coords, user, PopupType.Medium);
+            _popup.PopupCoordinates(msg, CMUPopupAt(coords, user), user, PopupType.Medium);
+            // cmu edit end
         }
 
         _audio.PlayPredicted(rangefinder.Comp.AcquireSound, rangefinder, user);
@@ -467,7 +484,10 @@ public sealed partial class RangefinderSystem : EntitySystem
         if (_doAfter.TryStartDoAfter(doAfter))
         {
             var msg = Loc.GetString("rmc-laser-designator-start");
-            _popup.PopupCoordinates(msg, coordinates, user, PopupType.Medium);
+            // cmu edit start: shown where the user can see it when the target is on another level.
+            // _popup.PopupCoordinates(msg, coordinates, user, PopupType.Medium);
+            _popup.PopupCoordinates(msg, CMUPopupAt(coordinates, user), user, PopupType.Medium);
+            // cmu edit end
             _audio.PlayPredicted(rangefinder.Comp.TargetSound, rangefinder, user);
 
             rangefinder.Comp.DoAfter = ev.DoAfter;
