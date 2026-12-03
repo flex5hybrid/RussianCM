@@ -1,0 +1,9 @@
+- files: ["space.png", "stars.png", "specs.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation at icons/effects/parallax.dmi (https://github.com/tgstation/tgstation), as layered in the 'Space Station 13 Parallax - Lavaland' wallpaper by Nano (Steam Workshop 2747735374)."
+  source: "https://github.com/tgstation/tgstation/blob/master/icons/effects/parallax.dmi"
+
+- files: ["planet.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from tgstation at icons/effects/parallax.dmi, state 'planet' (https://github.com/tgstation/tgstation). Modified by CMU14: the ice moon painted out."
+  source: "https://github.com/tgstation/tgstation/blob/master/icons/effects/parallax.dmi"

@@ -1,0 +1,455 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: startingGear
+  id: CMUGearCorpseLasalleHIG
+  equipment:
+    jumpsuit: CMUJumpsuitHIGPatch
+    outerClothing: CMUArmorHIG
+    back: RMCSatchelLightpackBlack5Slot
+    shoes: CMUBootsHIG
+    gloves: CMUGlovesHIG
+    mask: CMUMaskGasLasalle
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: CMUPouchSurvivalLasalle
+    pocket2: CMUPouchFirstAidWeYu
+    belt: CMUBeltHolsterPistolLasalleB92FSNearEmpty
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMSheetMetal20
+    - CMUMagazineSMGAM36
+    outerClothing:
+    - CMUMREFSR
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleHIG
+  species: Human # LaSalle staff are human; no random species
+  components:
+  # Map corpses: dead the moment they spawn, never up for grabs as a ghost role.
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleHIG ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleHIG
+  name: Corpse Spawner - Lasalle HIG Operator
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleHIG
+
+- type: randomHumanoidSettings
+  parent: CMUCorpseLasalleHIG
+  id: CMUCorpseLasalleHIGBurst
+  components:
+  - type: VictimBurst
+
+- type: entity
+  parent: CMUSpawnerCorpseLasalleHIG
+  id: CMUSpawnerCorpseLasalleHIGBurst
+  name: Corpse Spawner - Lasalle HIG Operator
+  suffix: Charon's Crucible, Burst
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleHIGBurst
+
+- type: startingGear
+  id: CMUGearCorpseWorkingJoe1
+  equipment:
+    jumpsuit: CMJumpsuitAverageJoe
+    back: RMCSatchelLightpack5Slot
+    shoes: CMBootsBlack
+    id: AU14IDCardColonyWorkingJoe
+  storage:
+    back:
+    - RMCSynthResetKeySeegson
+
+- type: startingGear
+  id: CMUGearCorpseWorkingJoe2
+  equipment:
+    jumpsuit: CMJumpsuitAverageJoe
+    back: RMCSatchelLightpack5Slot
+    shoes: CMBootsBlack
+    id: AU14IDCardColonyWorkingJoe
+  storage:
+    back:
+    - RMCSynthRepairKitFilled
+
+- type: startingGear
+  id: CMUGearCorpseWorkingJoe3
+  equipment:
+    jumpsuit: CMJumpsuitAverageJoe
+    back: RMCSatchelLightpack5Slot
+    shoes: CMBootsBlack
+    id: AU14IDCardColonyWorkingJoe
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseWorkingJoe
+  species: WorkingJoe
+  randomizeName: false
+  components:
+  - type: CMUFixedCorpse
+    name: au14-job-name-workingjoe
+  - type: Loadout
+    prototypes: [ CMUGearCorpseWorkingJoe1, CMUGearCorpseWorkingJoe2, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3 ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseWorkingJoe
+  name: Corpse Spawner - Working Joe
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseWorkingJoe
+
+- type: startingGear
+  id: CMUGearCorpseWorkingJoeFireproof1
+  equipment:
+    jumpsuit: CMUJoeHazmatFire
+    back: RMCSatchelLightpack5Slot
+    shoes: CMUBootsProximityHZP12
+    gloves: CMUGlovesProximityHZP12
+    id: AU14IDCardColonyWorkingJoe
+  storage:
+    back:
+    - CMFireExtinguisherPortable
+
+- type: startingGear
+  id: CMUGearCorpseWorkingJoeFireproof2
+  equipment:
+    jumpsuit: CMUJoeHazmatFireOveralls
+    back: RMCSatchelLightpack5Slot
+    shoes: CMUBootsProximityHZP12
+    gloves: CMUGlovesProximityHZP12
+    id: AU14IDCardColonyWorkingJoe
+  storage:
+    back:
+    - CMFireExtinguisherPortable
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseWorkingJoeFireproof
+  species: WorkingJoe
+  randomizeName: false
+  components:
+  - type: CMUFixedCorpse
+    name: au14-job-name-workingjoe
+  - type: Loadout
+    prototypes: [ CMUGearCorpseWorkingJoeFireproof1, CMUGearCorpseWorkingJoeFireproof2 ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseWorkingJoeFireproof
+  name: Corpse Spawner - Fireproof Working Joe
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseWorkingJoeFireproof
+
+- type: startingGear
+  id: CMUGearCorpseUPPSpy
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleWebbingWaistcoat
+    back: RMCSatchelNorm
+    shoes: RMCBootsSPPBlackFilled
+    gloves: RMCHandsBlack
+    eyes: CMUSunglassesChrome
+    ears: RUMCHeadsetUnitUPP
+    pocket1: RMCPouchFirstAidPMCFill
+    pocket2: RMCPouchDocumentSmall
+    id: AU14IDCardColonyColonist
+  storage:
+    back:
+    - RMCWeaponPistolNP92
+    - RMCExplosiveBreachingCharge
+    - RMCMagazinePistolNP92
+    - RMCMagazinePistolNP92
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseUPPSpy
+  components:
+  - type: Loadout
+    prototypes: [ CMUGearCorpseUPPSpy ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseUPPSpy
+  name: Corpse Spawner - Suspicious Colonist
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseUPPSpy
+
+# Lasalle Bionational colony staff, dressed like the Lasalle survivor roles (CMUJobLasalleSurv*). Corpses carry
+# their work gear but not the survivors' rifles.
+
+- type: startingGear
+  id: CMUGearCorpseLasalleColonist1
+  equipment:
+    jumpsuit: CMUJumpsuitLasallePatch
+    shoes: RMCShoesJackboots
+    gloves: RMCHandsBlack
+    back: RMCSatchelNorm
+    ears: CMHeadsetColony
+    pocket1: CMUPouchSurvivalLasalle
+    id: AU14IDCardColonyColonist
+
+- type: startingGear
+  id: CMUGearCorpseLasalleColonist2
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleGreyDrysuitPatch
+    shoes: RMCShoesJackboots
+    gloves: RMCHandsBlack
+    back: RMCSatchelNorm
+    ears: CMHeadsetColony
+    id: AU14IDCardColonyColonist
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleColonist
+  species: Human
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleColonist1, CMUGearCorpseLasalleColonist2 ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleColonist
+  name: Corpse Spawner - Lasalle Colonist
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleColonist
+
+- type: startingGear
+  id: CMUGearCorpseLasalleMedicalTechnician
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientist
+    outerClothing: CMULabcoatLasalle
+    back: CMUSatchelLeatherWhite
+    shoes: CMUShoesSterile
+    gloves: CMUGlovesChemical
+    head: CMUHatScienceCoif
+    mask: CMMaskSterile
+    eyes: RMCGlassesMedicalHUDGlasses
+    ears: CMHeadsetColony
+    id: CMUIDCardLasalleLiaison
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleMedicalTechnician
+  species: Human 
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleMedicalTechnician ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleMedicalTechnician
+  name: Corpse Spawner - Lasalle Medical Technician
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleMedicalTechnician
+
+- type: startingGear
+  id: CMUGearCorpseLasalleXenoarchaeologist
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientistPurple
+    back: RMCSatchelLightpackBlack5Slot
+    shoes: CMUShoesSterile
+    eyes: RMCGlassesReagentHUDGlasses
+    ears: CMHeadsetColony
+    id: CMUIDCardLasalleLiaison
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleXenoarchaeologist
+  species: Human 
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleXenoarchaeologist ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleXenoarchaeologist
+  name: Corpse Spawner - Lasalle Xenoarchaeologist
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleXenoarchaeologist
+
+- type: startingGear
+  id: CMUGearCorpseLasalleXenobiologist
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientistBlue
+    outerClothing: CMULabcoatLasalleBlue
+    back: CMUSatchelLeatherWhite
+    shoes: CMUShoesSterile
+    gloves: CMUGlovesChemical
+    eyes: CMUGlassesReagentHUDBlue
+    ears: CMHeadsetColony
+    id: CMUIDCardLasalleLiaison
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleXenobiologist
+  species: Human
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleXenobiologist ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleXenobiologist
+  name: Corpse Spawner - Lasalle Xenobiologist
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleXenobiologist
+
+- type: startingGear
+  id: CMUGearCorpseLasalleXenofloraSpecialist
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientistGreen
+    outerClothing: CMULabcoatLasalleGreen
+    back: CMUSatchelHydroponics
+    shoes: CMUShoesSterile
+    gloves: CMUGlovesChemicalYellow
+    head: CMUHatScienceCoifGreen
+    ears: CMHeadsetColony
+    id: CMUIDCardLasalleLiaison
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleXenofloraSpecialist
+  species: Human
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleXenofloraSpecialist ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleXenofloraSpecialist
+  name: Corpse Spawner - Lasalle Xenoflora Specialist
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleXenofloraSpecialist
+
+- type: startingGear
+  id: CMUGearCorpseLasalleIndustrialTechnician1
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleYellowPatch
+    outerClothing: RMCHazardVestBlue
+    back: CMSatchelEngineer
+    shoes: RMCShoesJackboots
+    gloves: CMHandsInsulated
+    head: RMCHardhatBlue
+    ears: CMHeadsetColony
+    belt: CMBeltUtilityFilled
+    id: AU14IDCardColonyColonist
+
+- type: startingGear
+  id: CMUGearCorpseLasalleIndustrialTechnician2
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleYellowDrysuitPatch
+    outerClothing: CMUSuitProximityHZP12
+    back: CMSatchelEngineer
+    shoes: CMUBootsProximityHZP12
+    gloves: CMUGlovesProximityHZP12
+    ears: CMHeadsetColony
+    id: AU14IDCardColonyColonist
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleIndustrialTechnician
+  species: Human
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleIndustrialTechnician1, CMUGearCorpseLasalleIndustrialTechnician2 ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleIndustrialTechnician
+  name: Corpse Spawner - Lasalle Industrial Technician
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleIndustrialTechnician
+
+- type: startingGear
+  id: CMUGearCorpseLasalleLiaison
+  equipment:
+    jumpsuit: RMCJumpsuitLiaisonExpensiveSuit
+    outerClothing: CMUCoatTrenchWhite
+    back: CMUSatchelLeatherWhiteSecure
+    shoes: RMCShoesLaceup
+    eyes: CMUSunglassesChrome
+    ears: CMUHeadsetDistressLasalle
+    pocket1: CMPenClicky
+    id: CMUIDCardLasalleLiaison
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleLiaison
+  species: Human
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleLiaison ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleLiaison
+  name: Corpse Spawner - Lasalle Corporate Liaison
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleLiaison
+
+- type: startingGear
+  id: CMUGearCorpseLasalleSecurity
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleSecurityPatch
+    outerClothing: CMUArmorLasalleSecurity
+    back: RMCSatchelLightpackBlack5Slot
+    shoes: CMUBootsLasalleSecurity
+    gloves: CMUGlovesLasalleSecurity
+    head: CMUHelmetLasalleSecurity
+    mask: CMUMaskGasLasalle
+    ears: CMUHeadsetDistressLasalle
+    pocket1: CMUPouchSurvivalLasalle
+    belt: CMUBeltMarineTM401
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMUMagazineRifleWEK17
+
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: CMUCorpseLasalleSecurity
+  species: Human
+  components:
+  - type: CMUSpawnDead
+  - type: Loadout
+    prototypes: [ CMUGearCorpseLasalleSecurity ]
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: CMUSpawnerCorpseLasalleSecurity
+  name: Corpse Spawner - Lasalle Security
+  suffix: Charon's Crucible
+  components:
+  - type: CorpseSpawner
+    spawn: CMUCorpseLasalleSecurity

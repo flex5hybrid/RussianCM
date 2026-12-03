@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/props/natural/vegetation/alien_tree.dmi)",
+    "size": {
+        "x": 96,
+        "y": 128
+    },
+    "states": [
+        {
+            "name": "tree7"
+        },
+        {
+            "name": "tree5"
+        },
+        {
+            "name": "tree6"
+        },
+        {
+            "name": "tree8"
+        },
+        {
+            "name": "tree2"
+        },
+        {
+            "name": "tree4"
+        },
+        {
+            "name": "tree3"
+        },
+        {
+            "name": "tree1"
+        }
+    ]
+}

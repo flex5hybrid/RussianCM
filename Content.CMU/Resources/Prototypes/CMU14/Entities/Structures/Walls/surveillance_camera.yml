@@ -28,6 +28,7 @@
   - type: CameraNetworkMember
     networks: [CMUSurveillanceCameraColonyGOVFOR]
     sourceKinds: Rmc
+  - type: CMUWallCameraEye
 
 - type: entity
   parent: SurveillanceCameraBase
@@ -54,6 +55,7 @@
   - type: CameraNetworkMember
     networks: [CMUSurveillanceCameraColonyWEYU]
     sourceKinds: Rmc
+  - type: CMUWallCameraEye
 
 - type: entity
   parent: SurveillanceCameraBase
@@ -80,6 +82,7 @@
   - type: CameraNetworkMember
     networks: [CMUSurveillanceCameraColonyCMB]
     sourceKinds: Rmc
+  - type: CMUWallCameraEye
 
 - type: entity
   parent: RMCMonitorCameraAlmayer
@@ -151,3 +154,132 @@
     networks: [CMUSurveillanceCameraColonyCMB]
     supportedSources: Rmc
   - type: CMUCameraFeedStatic
+
+# Same camera wearing the RMC wall camera sprite.
+- type: entity
+  parent: CMUSurveillanceCameraColonyCMB
+  id: CMUSurveillanceCameraColonyCMBWallmount
+  suffix: Colony, CMB, RMC sprite
+  placement:
+    mode: PlaceFree # CMU14: mappers can set it anywhere on the wall art
+  components:
+  - type: Transform
+    anchored: false # CMU14: anchoring would snap it back to the tile centre
+  - type: Sprite
+    drawdepth: WallMountedItems
+    offset: 0,0 # CMU14: the RMC camera art is centred; the upstream offset pushed it half a tile down
+    sprite: _RMC14/Structures/Wallmounts/camera.rsi
+    layers:
+    - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
+      state: camera
+      cycle: true
+  - type: SurveillanceCameraVisuals
+    sprites:
+      Active: camera
+      Disabled: camera
+      InUse: camera1
+
+# Same camera wearing the RMC wall camera sprite.
+  - type: Fixtures
+    fixtures:
+      light:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask:
+        - GhostImpassable
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.41,-0.1,0,0.16" # CMU14: the RMC camera as drawn
+        density: 190
+        mask:
+        - None
+        layer:
+        - TabletopMachineLayer
+
+- type: entity
+  parent: CMUSurveillanceCameraColonyGOVFOR
+  id: CMUSurveillanceCameraColonyGOVFORWallmount
+  suffix: Colony, Govfor, RMC sprite
+  placement:
+    mode: PlaceFree # CMU14: mappers can set it anywhere on the wall art
+  components:
+  - type: Transform
+    anchored: false # CMU14: anchoring would snap it back to the tile centre
+  - type: Sprite
+    drawdepth: WallMountedItems
+    offset: 0,0 # CMU14: the RMC camera art is centred; the upstream offset pushed it half a tile down
+    sprite: _RMC14/Structures/Wallmounts/camera.rsi
+    layers:
+    - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
+      state: camera
+      cycle: true
+  - type: SurveillanceCameraVisuals
+    sprites:
+      Active: camera
+      Disabled: camera
+      InUse: camera1
+
+# Same camera wearing the RMC wall camera sprite.
+  - type: Fixtures
+    fixtures:
+      light:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask:
+        - GhostImpassable
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.41,-0.1,0,0.16" # CMU14: the RMC camera as drawn
+        density: 190
+        mask:
+        - None
+        layer:
+        - TabletopMachineLayer
+
+- type: entity
+  parent: CMUSurveillanceCameraColonyWEYU
+  id: CMUSurveillanceCameraColonyWEYUWallmount
+  suffix: Colony, We-Yu, RMC sprite
+  placement:
+    mode: PlaceFree # CMU14: mappers can set it anywhere on the wall art
+  components:
+  - type: Transform
+    anchored: false # CMU14: anchoring would snap it back to the tile centre
+  - type: Sprite
+    drawdepth: WallMountedItems
+    offset: 0,0 # CMU14: the RMC camera art is centred; the upstream offset pushed it half a tile down
+    sprite: _RMC14/Structures/Wallmounts/camera.rsi
+    layers:
+    - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
+      state: camera
+      cycle: true
+  - type: SurveillanceCameraVisuals
+    sprites:
+      Active: camera
+      Disabled: camera
+      InUse: camera1
+  - type: Fixtures
+    fixtures:
+      light:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask:
+        - GhostImpassable
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.41,-0.1,0,0.16" # CMU14: the RMC camera as drawn
+        density: 190
+        mask:
+        - None
+        layer:
+        - TabletopMachineLayer
+

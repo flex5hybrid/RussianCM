@@ -493,7 +493,7 @@ public sealed partial class EWJoeScourSystem : EntitySystem
 
     private void OnScourShutdown(Entity<EWJoeScourComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         foreach (var kind in ent.Comp.Expiries.Keys.ToArray())

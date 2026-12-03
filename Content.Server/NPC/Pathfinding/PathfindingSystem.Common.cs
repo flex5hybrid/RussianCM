@@ -52,6 +52,14 @@ public sealed partial class PathfindingSystem
             return 0f;
         }
 
+        // CMU14 Begin: hazard tiles are walls to an NPC told to avoid them.
+        if ((end.Data.Flags & PathfindingBreadcrumbFlag.Hazard) != 0x0 &&
+            (request.Flags & PathFlags.AvoidHazards) != 0x0)
+        {
+            return 0f;
+        }
+        // CMU14 End
+
         if ((request.CollisionLayer & end.Data.CollisionMask) != 0x0 ||
             (request.CollisionMask & end.Data.CollisionLayer) != 0x0)
         {

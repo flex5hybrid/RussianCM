@@ -315,6 +315,8 @@
       entries:
       - cost: 350
         crate: RMCTelevision
+      - cost: 300
+        crate: CMUSlotMachinePrivateFlatpack
 
 # Vehicle ammo, armaments and modules. Every ASRS has them except the colony's, which only gets the jeep kits; military
 # platoons bring their own vehicle tabs on top.

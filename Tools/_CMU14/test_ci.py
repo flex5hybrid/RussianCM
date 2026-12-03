@@ -45,6 +45,16 @@ class CiTests(unittest.TestCase):
                 self.assertEqual(values["gameplay"], "true")
                 self.assertGreater(len(json.loads(values["matrix"])["lane"]), 0)
 
+    def test_map_scan_falls_back_when_the_diff_or_validation_inputs_change(self):
+        changes = ["Resources/Maps/old name.yml", "Content.CMU/Resources/Maps/new name.yml", "README.md"]
+        self.assertEqual(ci.map_candidates(changes), changes)
+        self.assertEqual(ci.map_candidates([]), [])
+        for files in (None, {"files": changes}, ["RobustToolbox"], ["RobustToolbox/Schemas/mapfile.yml"],
+                      [".github/scripts/validate_yamale.py"], [".github/workflows/ci.yml"],
+                      ["Resources/Maps/.gitattributes"]):
+            with self.subTest(files=files):
+                self.assertIsNone(ci.map_candidates(files))
+
     def test_pr_plan_uses_the_tested_merge_tree_after_the_head_branch_advances(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -82,6 +92,7 @@ class CiTests(unittest.TestCase):
             self.assertEqual(values["gameplay"], "true")
             self.assertEqual(values["unit"], "true")
             self.assertEqual(json.loads((root / ".ci/plan.json").read_text())["source_sha"], tested_merge)
+            self.assertEqual(json.loads((root / ".ci/map-candidates.json").read_text()), ["feature.cs"])
 
     def execute(self, code, *, timeout=5, old_result=False):
         with tempfile.TemporaryDirectory() as directory:
@@ -96,7 +107,7 @@ class CiTests(unittest.TestCase):
                 sys.executable, "-u", "-c", code,
             ], cwd=root, env=env, capture_output=True, text=True, timeout=15)
             summary = root / "summary.md"
-            return result, summary.read_text() if summary.exists() else "", (root / "test.log").read_text()
+            return result, summary.read_text(encoding="utf-8") if summary.exists() else "", (root / "test.log").read_text()
 
     def writer(self, outcome="Completed", count=1):
         xml = TRX.format(outcome=outcome, count=count)
@@ -123,7 +134,7 @@ class CiTests(unittest.TestCase):
             with self.subTest(code=code):
                 process, summary, _ = self.execute(code, old_result=old)
                 self.assertNotEqual(process.returncode, 0)
-                self.assertIn("Result: failed", summary)
+                self.assertIn("<h3>Regression</h3>", summary)
 
     def test_runner_surfaces_failure_without_executing_log_commands(self):
         failure = TRX.format(outcome="Failed", count=1).replace('outcome="Passed"', 'outcome="Failed"')
@@ -145,14 +156,14 @@ class CiTests(unittest.TestCase):
         process, summary, _ = self.execute(self.writer() + "import time; time.sleep(30)", timeout=0.5)
         self.assertEqual(process.returncode, 124)
         self.assertIn("wall-clock timeout", process.stdout)
-        self.assertIn("Result: failed", summary)
+        self.assertIn("Regression timed out</h3>", summary)
 
     def test_runner_reports_timeout_after_the_process_closes_its_output(self):
         code = "import os, time; os.close(1); os.close(2); time.sleep(30)"
         process, summary, _ = self.execute(code, timeout=1)
         self.assertEqual(process.returncode, 124)
         self.assertIn("wall-clock timeout", process.stdout)
-        self.assertIn("Result: failed", summary)
+        self.assertIn("Regression timed out</h3>", summary)
 
     @unittest.skipUnless(os.name == "posix", "Linux process-group behavior runs in CI")
     def test_timeout_kills_descendants_that_hold_the_log_pipe_open(self):
@@ -161,7 +172,7 @@ class CiTests(unittest.TestCase):
                 "]); time.sleep(30)")
         process, summary, _ = self.execute(code, timeout=0.5)
         self.assertEqual(process.returncode, 124)
-        self.assertIn("Result: failed", summary)
+        self.assertIn("Regression timed out</h3>", summary)
 
     @unittest.skipUnless(os.name == "posix", "Linux process-group behavior runs in CI")
     def test_cut_returns_when_a_descendant_escapes_the_process_group_and_holds_the_pipe(self):

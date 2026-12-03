@@ -19505,5 +19505,261 @@
   id: 1118
   time: '2026-11-28T22:33:21.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2712
+- author: HotdogMan52
+  changes:
+  - message: Made katana scabbards deal 20 blunt so it can be used as a weapon like
+      description says
+    type: Tweak
+  id: 1119
+  time: '2026-11-30T06:23:29.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2721
+- author: RomiGur
+  changes:
+  - message: Flamer fire falling through z-levels weakens per level
+    type: Tweak
+  id: 1120
+  time: '2026-11-30T10:51:08.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2720
+- author: TheHellFireo
+  changes:
+  - message: Undercover CLF physicians receive a colony medical headset, roster entry,
+      and salary.
+    type: Fix
+  - message: Called commandos and intelligence personnel receive their side's communications.
+      GOVFOR intelligence personnel can enter the Bush intelligence office.
+    type: Fix
+  - message: Returning survivor shuttles retire their onboard ghost roles. U.S. Army
+      survivor engineers display the engineer icon.
+    type: Fix
+  - message: Riders spawn in vents they can leave and understand nearby Yautja speech
+      while controlling a host.
+    type: Fix
+  - message: Yautja can leap across roof gaps and receive honour when prey they last
+      struck dies by its own hand.
+    type: Fix
+  - message: Quick pickup keeps weapons in the correct hands. Assembled custom grenades
+      fit compatible launchers, and the Vanguard Pierce preview shows its path across
+      barricades.
+    type: Fix
+  - message: Jeep passengers use an open exit when their door is blocked.
+    type: Fix
+  id: 1121
+  time: '2026-11-30T11:47:53.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2718
+- author: maertayn
+  changes:
+  - message: Added a handshake hand emote
+    type: Add
+  - message: A ridden host can now speak their rider's languages
+    type: Add
+  - message: CI runs every test shard, retries eligible timeouts, and adds diagnostics
+      and PR size labels
+    type: Code
+  - message: Force on Force requires 165 pop (from 100)
+    type: Tweak
+  - message: Colonists now start with 50-150 dollars on their ID card (from 25-35)
+    type: Tweak
+  - message: Third party members now roll pocket cash on spawn, 10 to 200 dollars,
+      with richer rolls for migrants and missionaries
+    type: Add
+  id: 1122
+  time: '2026-11-30T20:36:02.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2722
+- author: byondsucks
+  changes:
+  - message: Hope's Retreat can no longer be voted on distress signal.
+    type: Remove
+  id: 1123
+  time: '2026-11-30T20:55:54.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2706
+- author: P-MCT
+  changes:
+  - message: XM6283-185E Experimental Gauss Gun is now going through field testing
+      for HAZOP weapons specialists. It's a slow self-charging particle accelerator
+      with a charged shot that can ricochets off walls, but don't hold that charge
+      for too long. Who knows what could happen.
+    type: Add
+  - message: HAZOPS requisitions now stock M250s and MOPP suits.
+    type: Tweak
+  - message: The XM20A2 now takes a bayonet, a rail flashlight and a sling.
+    type: Tweak
+  id: 1124
+  time: '2026-12-01T04:15:20.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2583
+- author: twinklezzzz
+  changes:
+  - message: Weyland-Yutani corporate rework
+    type: Add
+  - message: Corporate work terminals, contracts (lease, licences, loans, work orders,
+      withdrawal) and stock markets that react to the round.
+    type: Add
+  - message: Live specimen capture with sedation and a secure specimen crate; people
+      can be forced into the crate too.
+    type: Add
+  - message: Tranquilizer slugs that carry 5u of any chemical, and Somnazine, a Company-only
+      sedative.
+    type: Add
+  - message: 'New corporate third parties: Corporate Security Team, Riot Control Team,
+      Internal Affairs Team, Asset Recovery Team and Biohazard Containment Unit.'
+    type: Add
+  - message: Colony roles no longer carry WY access; every WY third party uses the
+      WY distress headset.
+    type: Tweak
+  id: 1125
+  time: '2026-12-01T04:16:11.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2631
+- author: IntelligenceOfficerArthur
+  changes:
+  - message: Platoon Commanders can place construction ghosts that everyone on their
+      side within 30 tiles sees as a blueprint.
+    type: Add
+  - message: 'Platoon Commanders get a Highlight target action (5 second red ring)
+      and a PUSH arrow: say "push" and north, south, east or west.'
+    type: Add
+  - message: The M3A4 target lock visor has a CRT scanline HUD with ammunition-low
+      and seek-medical-help warnings, works while moving, and gives shoot-to-kill
+      advice.
+    type: Add
+  - message: A locked target takes 50 percent more damage from the locker's bullets
+      for 20 seconds.
+    type: Tweak
+  - message: The Colony Garrison Liaison Office can pay the colony's main budget;
+      the Budget Console can pay a garrison back.
+    type: Tweak
+  - message: The base Peregrine handcannon now accepts the high impact and armor-piercing
+      magazines.
+    type: Fix
+  - message: The target lock visor action now appears when the helmet is already worn.
+    type: Fix
+  - message: New BuildOrders systems for commander blueprints, highlight and PUSH.
+    type: Code
+  id: 1126
+  time: '2026-12-01T04:16:23.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2643
+- author: HolySSSS
+  changes:
+  - message: Military Police vendors were updated to have new items and better pouches.
+    type: Tweak
+  - message: all security belts (corporate & pattern security rig, browne) have 8
+      slots now and tweaked whitelists of items that fit in them.
+    type: Tweak
+  - message: WeYu Security (not the Govfor PMC) vendors got the new 8 slot security
+      belts.
+    type: Tweak
+  - message: roles and loadouts that have security belts now have the 8-slot security
+      belts.
+    type: Tweak
+  - message: Military Police now get to have Police Equipment Pouches.
+    type: Tweak
+  id: 1127
+  time: '2026-12-01T04:17:20.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2662
+- author: rokudara-sen
+  changes:
+  - message: Cleaned up CMU14 markers and file formatting from a few recent merges.
+    type: Code
+  id: 1128
+  time: '2026-12-01T04:18:20.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2688
+- author: 8ballr
+  changes:
+  - message: Gave SecTech vendors 5 blindfolds and 5 muzzles.
+    type: Tweak
+  id: 1129
+  time: '2026-12-01T04:19:16.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2716
+- author: TheHellFireo
+  changes:
+  - message: Consolidated PR checks and moved bulk integration coverage to scheduled
+      nightly CI.
+    type: Code
+  id: 1130
+  time: '2026-12-01T13:36:05.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2725
+- author: troytroy400
+  changes:
+  - message: Subtle emotes. /subtle <action> is only seen by people within 2 tiles
+      who can see you, with no speech bubble.
+    type: Add
+  - message: Radio emotes. Put * or @ after a radio prefix to send an action over
+      the net, like ;*crackles to life. "Can anyone hear me?"
+    type: Add
+  - message: Tone tags. Start a line with a short tone in bars, like |quietly| Hold
+      on., to read as "says quietly".
+    type: Add
+  - message: Lines ending in ?! or !? now uses "demands" instead of "says" and lines
+      ending in ~ now use "sings".
+    type: Add
+  - message: Added body bag packs for corpsmen.
+    type: Add
+  - message: Added fauna from CM13.
+    type: Add
+  id: 1131
+  time: '2026-12-02T01:40:26.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2715
+- author: troytroy400
+  changes:
+  - message: Added Hybrisa Prospera (LV-759), a major city distress signal map from
+      CM13.
+    type: Map
+  - message: Updated certain sprites to be lore accurate.
+    type: Tweak
+  id: 1132
+  time: '2026-12-02T03:59:51.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2734
+- author: P-MCT
+  changes:
+  - message: Added Charon's Crucible (LV-376), A volcanic world of basalt cliffs and
+      rivers of lava, home to Lasalle Bionational's Ecological Research Site and the
+      old Seegson aerodrome it was built beside
+    type: Map
+  - message: Added Lasalle Bionational and their respective factional gear, including
+      hostile survivors, and a weapon called the A-M36 energy SMG.
+    type: Add
+  - message: Hostile working joe NPCs with functionality to properly chase you, repair
+      one another, and even reboot downed joes dependent if they have the appropriate
+      gear.
+    type: Add
+  - message: Survivor based working joes with variations dependeing "Special Order
+      939" is active or not, with new joe storage bag spawners (mapper-placeable)
+      for Colony, GOVFOR, OPFOR, DS.
+    type: Add
+  - message: Slot machines, as well as privately owned slotmachines for all you casino
+      owners out there.
+    type: Add
+  - message: Medibot, food processor (with incomplete recipes), plant analyzer, 20xx
+      blaster autorevolvers,
+    type: Add
+  - message: New tile sets, decals, sounds/ambience, weather, props including engineer
+      themed.
+    type: Add
+  - message: Equipment edits and new functionality to Professer Van Bandolier, his
+      newly minted two bore rifle now needs proper handling if he hopes to hunt all
+      the new game in the sector.
+    type: Add
+  - message: Expanded functionality to the entity spawner, decal spawner, and tile
+      spawner. The entity spawner has categories, favourites (right-click), recently
+      used, an origin filter, ID display and sorting, plus sprite depth/layering;
+      the tile spawner has categories, multi-word search, and shows the name/ID of
+      the tile you hover over.
+    type: Add
+  - message: New interiors for the colony van, the CLF van, and the pizza van.
+    type: Tweak
+  id: 1133
+  time: '2026-12-02T07:09:50.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2727
+- author: ararajdadasdasda
+  changes:
+  - message: cmb ciu to ridge
+    type: Add
+  - message: swap ciu and vaipo on neroid
+    type: Add
+  - message: CIU on charons crucible
+    type: Add
+  - message: CIU to trijent as a govfor
+    type: Add
+  id: 1134
+  time: '2026-12-03T06:28:23.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2739
 Name: CMU
 Order: -1
