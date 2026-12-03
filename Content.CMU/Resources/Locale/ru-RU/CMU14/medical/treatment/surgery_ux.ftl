@@ -128,20 +128,20 @@ cmu-medical-amputation-cured-infection = Вместе с конечностью 
 # ---- Категории хирургических инструментов ----------------------------
 cmu-medical-surgery-tool-category-scalpel = Скальпель
 cmu-medical-surgery-tool-category-hemostat = Гемостат
-cmu-medical-surgery-tool-category-retractor = Ранорасширитель
+cmu-medical-surgery-tool-category-retractor = Ретрактор
 cmu-medical-surgery-tool-category-cautery = Прижигатель
 cmu-medical-surgery-tool-category-bone_saw = Костная пила
 cmu-medical-surgery-tool-category-bone_setter = Костоправ
 cmu-medical-surgery-tool-category-bone_gel = Костный гель
 cmu-medical-surgery-tool-category-bone_graft = Костный трансплантат
-cmu-medical-surgery-tool-category-fix_o_vein = Фикс-О-Вейн
+cmu-medical-surgery-tool-category-fix_o_vein = Фиксатор вен
 cmu-medical-surgery-tool-category-organ_clamp = Зажим для органов
 cmu-medical-surgery-tool-category-scalpel_or_burn_kit = Скальпель или набор для обработки ожогов
 cmu-medical-surgery-tool-category-severed_limb = Подходящая конечность
 cmu-medical-surgery-tool-category-blowtorch = Зажжённая горелка
 cmu-medical-surgery-tool-category-cable_coil = Моток кабеля
 cmu-medical-surgery-tool-category-yautja_medicomp_stabilizer = Стабилизирующий гель
-cmu-medical-surgery-tool-category-yautja_medicomp_healing_gun = Лечебное ружьё
+cmu-medical-surgery-tool-category-yautja_medicomp_healing_gun = Лечебный пистолет
 cmu-medical-surgery-tool-category-yautja_medicomp_clamp = Зажим для ран
 # ---- Названия этапов операций ----------------------------------------
 cmu-medical-surgery-step-realign-simple-label = Совместить края простого перелома
