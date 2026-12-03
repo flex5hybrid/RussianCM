@@ -82,7 +82,7 @@ cmu-atm-take-card-start = Вы начинаете вытаскивать кар�
 cmu-atm-take-card-start-others = {CAPITALIZE(THE($user))} начинает вытаскивать карту из банкомата!
 
 # Самодиагностика колониального банкомата при включении
-cmu-atm-boot-title = ФИНАНСОВЫЕ СИСТЕМЫ КОЛОНИИ В-Ю
+cmu-atm-boot-title = ФИНАНСОВЫЕ СИСТЕМЫ КОЛОНИИ ВЕ-Ю
 cmu-atm-boot-bios = BIOS 2.7 (C) 2179 W-Y CORP.
 cmu-atm-boot-memory = ПАМЯТЬ 640K
 cmu-atm-boot-keypad = КЛАВИАТУРА
@@ -106,7 +106,7 @@ cmu-atm-nav-title = Банкомат колонии
 cmu-atm-nav-pin = Ваша карта №{ $account } — PIN-код { $pin }
 cmu-atm-nav-no-card = У вас нет собственной карты
 cmu-atm-nav-pin-unknown = Чтение карты...
-cmu-atm-nav-pop-out = Извлечь
+cmu-atm-nav-pop-out = Отдельное окно
 
 # Экраны банкомата и сообщения о транзакциях
 cmu-atm-busy = Банкоматом уже кто-то пользуется.
@@ -218,12 +218,31 @@ cmu-corporate-support = Корпоративная поддержка
 cmu-corporate-support-hint = Запросить корпоративную охрану, синтетиков или подрядчиков за счёт корпоративного бюджета.
 cmu-corporate-footer = Доходы от тарифа поступают в корпоративный бюджет с каждой сданной посылки.
 
-# Экран бюджетной консоли
+# Экран управления бюджетом
 cmu-budget-heading = БЮДЖЕТ КОЛОНИИ
-cmu-budget-subheading = КАЗНАЧЕЙСТВО КОЛОНИИ // АДМИНИСТРАЦИЯ
+cmu-budget-subheading = КАЗНА КОЛОНИИ // АДМИНИСТРАЦИЯ
 cmu-budget-treasury = Казна
-cmu-budget-withdrawal-allowance = Лимит снятия наличных: { $remaining } / { $limit }
-cmu-budget-withdrawal-reset = Лимит обновится через { $minutes } мин { $seconds } с.
-cmu-budget-withdrawal-ready = Доступен полный лимит снятия наличных.
+cmu-budget-withdrawal-allowance = Лимит наличных: { $remaining } / { $limit }
+cmu-budget-withdrawal-reset = Обновление лимита через { $minutes } мин. { $seconds } сек.
+cmu-budget-withdrawal-ready = Доступен полный лимит на снятие наличных.
 cmu-budget-payroll = Выплата зарплат
-cmu-budget-payroll-hint = Немедленно выплачивает зарплаты сотрудникам всех отделов из бюджетов
+cmu-budget-payroll-hint = Немедленно выплачивает зарплаты сотрудникам всех отделов из бюджетов соответствующих отделов.
+cmu-budget-dispense = ВЫПЛАТИТЬ ВСЕ ЗАРПЛАТЫ
+cmu-budget-dispense-confirm = ПОДТВЕРДИТЬ ВЫПЛАТУ
+cmu-budget-departments = Отделы
+cmu-budget-department-count = { $count ->
+    [one] 1 ОТДЕЛ
+   *[other] { $count } ОТДЕЛОВ
+}
+cmu-budget-transfer-amount = СУММА ПЕРЕВОДА
+cmu-budget-transfer = ПЕРЕВЕСТИ
+cmu-budget-garrisons = Гарнизоны
+cmu-budget-garrisons-hint = Гарнизоны могут перечислять средства колонии через свои офисы связных, однако решение о возмещении средств остаётся за колонией. Используется указанная выше сумма.
+cmu-budget-pay-garrison = ОПЛАТИТЬ
+cmu-budget-transfer-treasury = КАЗНА → ОТДЕЛ
+cmu-budget-transfer-asrs = АСХВ → ОТДЕЛ
+cmu-budget-asrs-balance = Доступно в АСХВ колонии: { $amount }
+cmu-budget-department-budget = БЮДЖЕТ: { $amount }
+cmu-budget-total = Средства отделов
+cmu-budget-footer = Средства можно переводить в бюджет отдела из казны колонии или АСХВ колонии.
+cmu-colony-department-truck-access-denied = Этот грузовик доступен только инженерно-техническому и логистическому персоналу колонии.

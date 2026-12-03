@@ -1,7 +1,7 @@
 ## Товарные рынки: корпоративный терминал и гражданское приложение для торговли
 
 cmu-markets-title = Рынки Вейланд-Ютани
-cmu-markets-title-civilian = Брокерская платформа 'КолониНэт'
+cmu-markets-title-civilian = Брокерская платформа 'Колони.вю'
 cmu-markets-watchlist = Список наблюдения
 cmu-markets-order = Ордер
 cmu-markets-units = Количество
@@ -11,7 +11,7 @@ cmu-markets-estimate = Покупка ≈ ${$buy} · Продажа ≈ ${$sell}
 cmu-markets-position = Позиция
 cmu-markets-position-held = {$held} {$symbol} по цене ${$average} за единицу
 cmu-markets-position-none = У вас нет активов {$symbol}.
-cmu-markets-pnl = убыток: {$amount ->
+cmu-markets-pnl = прибыль/убыток: {$amount ->
     [0] $0
    *[other] ${$amount}
 }
@@ -91,4 +91,5 @@ cmu-markets-news-gap = [color=#46ff8e]▲ {$symbol}[/color] {$company} стре�
 cmu-markets-setback-licence = лишилась лицензии на исследования в колонии.
 cmu-markets-setback-withdrawal = покидает колонию.
 cmu-markets-setback-casualties = понесла многочисленные потери на своём колониальном объекте.
-cmu-markets-news-casualty = [color=#ffb454]● {$symbol}[/color] {$company} подтвердила первые случаи гибели сотрудников в кол
+cmu-markets-news-casualty = [color=#ffb454]● {$symbol}[/color] {$company} подтвердила первые случаи гибели сотрудников в колонии
+cmu-markets-news-earnings = [color=#46ff8e]▲ {$symbol}[/color] {$company} сообщает о высокой прибыли от деятельности своей колонии.

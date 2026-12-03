@@ -105,8 +105,14 @@ cmu-ambassador-open-third-party = ОТКРЫТЬ МЕНЮ ПОДДЕРЖКИ
 cmu-ambassador-third-party-hint = Запросить наёмников, спецназ или другую внешнюю помощь за счёт бюджета посольства.
 cmu-ambassador-footer = О дипломатических действиях объявляется по всей колонии.
 
-# Экран поддержки третьих сторон
-cmu-third-party-heading = ПОДДЕРЖКА ТРЕТЬИХ СТОРОН
-cmu-third-party-subheading = ДОСТУПНЫЙ БЮДЖЕТ { $budget }
+# Экран вызова сторонней поддержки
+cmu-third-party-heading = СТОРОННЯЯ ПОДДЕРЖКА
+cmu-third-party-subheading = ДОСТУПНЫЙ БЮДЖЕТ: { $budget }
 cmu-third-party-calls = ОСТАЛОСЬ ЗАПРОСОВ: { $left }
-cmu-third-party-request
+cmu-third-party-request = ЗАПРОСИТЬ ПОДДЕРЖКУ
+cmu-third-party-confirm = ПОДТВЕРДИТЬ ЗАПРОС
+cmu-third-party-pick = ВЫБЕРИТЕ СТОРОНУ
+cmu-third-party-cost = СТОИМОСТЬ: { $cost }
+cmu-third-party-called = ВЫЗВАНА
+cmu-third-party-short = НЕДОСТАТОЧНО СРЕДСТВ
+cmu-third-party-footer = Каждую сторону можно вызвать только один раз. Поддержка прибудет не сразу.
