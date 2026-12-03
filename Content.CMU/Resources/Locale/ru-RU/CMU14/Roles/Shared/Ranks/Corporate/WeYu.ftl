@@ -59,13 +59,13 @@ rank-AU14RankWeYuPilot = Пилот
     .prefix = Пилот
 
 rank-CMU14RankWYCommando = Оперативник
-    .prefix = WHO
+    .prefix = Опер.
 rank-CMU14RankWYCommandoGunner = Оперативник-пулемётчик
-    .prefix = WHG
+    .prefix = Опер.
 rank-CMU14RankWYCommandoDogCatcher = Оперативник-зверолов
-    .prefix = WHD
+    .prefix = Опер.
 rank-CMU14RankWYCommandoLeader = Старший оперативник
-    .prefix = WHL
+    .prefix = Ведущий опер.
 
 rank-CMU14RankWYPMCOperator = Оператор
     .prefix = Опер.
