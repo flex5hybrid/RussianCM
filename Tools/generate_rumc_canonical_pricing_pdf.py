@@ -45,7 +45,7 @@ def load_price_registry():
         key = targets[0]
         if key in labels:
             raise ValueError(f"Multiple prices for {key}")
-        labels[key] = row["product"]
+        labels[key] = row["product"].removesuffix(" (per unit)")
     return [row for row in prices if row.get("sellable", True)], labels
 
 
@@ -64,9 +64,9 @@ def recipe_row(recipe, labels):
         target.extend(quantities(data, labels, proto_kind))
 
     if kind == "cmuMachineRecipe":
-        for key, proto_kind in (("inputs", "stack"), ("itemInputs", "entity"), ("fluidInputs", "fluid")):
+        for key, proto_kind in (("inputs", "stack"), ("itemInputs", "entity"), ("fluidInputs", "reagent")):
             collect(inputs, recipe.get(key, {}), proto_kind)
-        for key, proto_kind in (("outputs", "stack"), ("itemOutputs", "entity"), ("fluidOutputs", "fluid")):
+        for key, proto_kind in (("outputs", "stack"), ("itemOutputs", "entity"), ("fluidOutputs", "reagent")):
             collect(outputs, recipe.get(key, {}), proto_kind)
         details.extend("Keep " + item for item in quantities(recipe.get("catalysts", {}), labels, "stack"))
         if "circuit" in recipe:
@@ -81,7 +81,7 @@ def recipe_row(recipe, labels):
         station = {"cmuAlloyRecipe": "Electric smelter", "cmuPressRecipe": "Press",
                    "cmuSteamSmeltRecipe": "Steam smelter"}[kind]
         collect(inputs, recipe.get("inputs", recipe.get("materials", {})))
-        collect(inputs, recipe.get("fluids", {}), "fluid")
+        collect(inputs, recipe.get("fluids", {}), "reagent")
         collect(outputs, {recipe["result"]: recipe.get("resultAmount", 1)})
         if recipe.get("shape"):
             details.append("Mold: " + recipe["shape"])
@@ -91,8 +91,8 @@ def recipe_row(recipe, labels):
             details.append(f"{recipe.get('slag', 15)} slag on slag-producing models")
     elif kind == "cmuCondenserRecipe":
         station = "Condenser"
-        collect(inputs, {recipe["liquid"]: recipe.get("liquidAmount", 10)}, "fluid")
-        collect(inputs, {recipe["coolant"]: recipe.get("coolantAmount", 5)}, "fluid")
+        collect(inputs, {recipe["liquid"]: recipe.get("liquidAmount", 10)}, "reagent")
+        collect(inputs, {recipe["coolant"]: recipe.get("coolantAmount", 5)}, "reagent")
         if "material" in recipe:
             collect(inputs, {recipe["material"]: recipe.get("materialAmount", 1)})
         collect(outputs, {recipe["result"]: recipe.get("resultAmount", 1)})
@@ -154,7 +154,7 @@ def load_routes(labels):
                     elif comp["type"] in {"Mold", "SmeltingPot"}:
                         for recipe in comp.get("recipes", []):
                             if comp["type"] == "Mold":
-                                inputs = quantities(recipe["ingredients"], labels, "fluid")
+                                inputs = quantities(recipe["ingredients"], labels, "reagent")
                                 outputs = quantities({recipe["output"]: recipe.get("outputCount", 1)}, labels, "entity")
                             else:
                                 inputs = quantities({recipe.get("input", "scrap electronics"): recipe.get("inputAmount", 1)}, labels, "stack")
@@ -201,7 +201,7 @@ def build_pdf():
         "or item type. An ordinary purchased or hand-crafted item does not acquire an export mark "
         "by sharing its name with an industrial product. The machine and crafting routes follow the price list.",
         styles["BodyText"]))
-    price_rows = [(p["product"], p.get("stack") or p.get("entity") or p["reagent"], f"{p['price']:g}")
+    price_rows = [(p["product"], p.get("stack") or p.get("entity") or p["reagent"], str(p["price"]))
                   for p in sorted(prices, key=lambda p: p["product"].casefold())]
     table(["Product", "Prototype ID", "Credits / unit"], price_rows, [212, 250, 78], 2)
     story.append(PageBreak())
