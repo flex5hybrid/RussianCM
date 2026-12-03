@@ -20,6 +20,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.IntegrationTests.CMU14.Dropship;
 
@@ -97,6 +98,15 @@ public sealed class CMUGunshipDoorGunnerTest : GameTest
         });
 
         await Pair.RunUntilSynced();
+        await Server.WaitAssertion(() =>
+        {
+            var contacts = Server.System<SharedPhysicsSystem>().GetContactingEntities(user);
+            var names = new List<string>();
+            foreach (var other in contacts)
+                names.Add(SEntMan.GetComponent<MetaDataComponent>(other).EntityPrototype?.ID ?? other.ToString());
+            Assert.That(SEntMan.GetComponent<BuckleComponent>(user).BuckledTo, Is.EqualTo(gun),
+                $"The operator must remain seated. Contacts: {string.Join(", ", names)}");
+        });
         await Client.WaitAssertion(() =>
         {
             Assert.That(CEntMan.EntityExists(CEntMan.GetEntity(hangOutNet)), Is.True);

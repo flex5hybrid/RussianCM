@@ -123,7 +123,10 @@ public sealed partial class GunshipDoorGunnerSystem : EntitySystem
         heldOpen.Holders.Remove(gunner.Owner);
         heldOpen.Holders.RemoveWhere(holder => TerminatingOrDeleted(holder));
         if (heldOpen.Holders.Count > 0)
+        {
+            Dirty(door, heldOpen);
             return;
+        }
 
         heldOpen.HeldOpen = false;
         Dirty(door, heldOpen);

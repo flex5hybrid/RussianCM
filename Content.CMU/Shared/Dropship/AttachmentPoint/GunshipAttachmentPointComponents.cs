@@ -68,6 +68,7 @@ public sealed partial class GunshipDoorGunnerHeldOpenComponent : Component
     [DataField, AutoNetworkedField]
     public bool HeldOpen;
 
+    [DataField, AutoNetworkedField]
     public HashSet<EntityUid> Holders = new();
 }
 
