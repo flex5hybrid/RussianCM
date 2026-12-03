@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "license": "CC-BY-SA-4.0",
-  "copyright": "Taken from cmss13, at https://github.com/cmss13-devs/cmss13-pve/blob/master/icons/obj/items/weapons/guns/guns_by_faction/upp.dmi",
+  "license": "CC-BY-SA-3.0",
+  "copyright": "LW-317 sprites by Dimdimich for CM-SS13-PVE (https://github.com/cmss13-devs/cmss13-pve/pull/1056). Worn sprites extracted from icons/mob/humans/onmob/back.dmi and suit_slot.dmi at commit c327eb8bafd46faaaf3696f3f3f23af7b8ef33fe.",
   "size": {
     "x": 32,
     "y": 32
@@ -16,7 +16,7 @@
     {
       "name": "LW-317ICON"
     },
-	{
+    {
       "name": "LW-317_MAG"
     },
     {
@@ -25,6 +25,14 @@
     },
     {
       "name": "LW-317_INHAND_RIGHT",
+      "directions": 4
+    },
+    {
+      "name": "equipped-BACKPACK",
+      "directions": 4
+    },
+    {
+      "name": "equipped-SUITSTORAGE",
       "directions": 4
     }
   ]
