@@ -138,3 +138,17 @@
   number: 7
   requiredPriority: 1
 
+# Classic ghost sprite, free for everyone. Keeps MobObserver's own sprite instead of copying the body.
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostClassic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-classic
+  name: rmc-donor-ghost-classic-name
+  entity: RMCDonorGhostClassic
+  icon: { sprite: Mobs/Ghosts/ghost_human.rsi, state: animated }
+  free: true

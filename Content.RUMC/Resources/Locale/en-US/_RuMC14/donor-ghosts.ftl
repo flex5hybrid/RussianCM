@@ -1,8 +1,9 @@
 rmc-donor-ghosts-tab = Ghosts
-rmc-donor-ghosts-description = How your ghost looks after death or when observing. Every ghost of your subscription tier and below is available.
-rmc-donor-ghosts-none = Default
+rmc-donor-ghosts-description = How your ghost looks after death or when observing. "Like character" keeps the look of your body or selected character. The classic ghost is free; the rest depend on your subscription tier.
+rmc-donor-ghosts-none = Like character
 rmc-donor-ghosts-locked = Requires subscription tier: {$tier}
 rmc-donor-ghosts-required = From tier: {$tier}
+rmc-donor-ghosts-free = Available to everyone
 
 rmc-donor-ghosts-tier-1 = Uprising Leader
 rmc-donor-ghosts-tier-2 = Cell Commander
@@ -19,3 +20,4 @@ rmc-donor-ghost-flamer-name = Flamer
 rmc-donor-ghost-instructor-name = Instructor
 rmc-donor-ghost-clf-name = CLF Fighter
 rmc-donor-ghost-commander-name = Commander
+rmc-donor-ghost-classic-name = Classic

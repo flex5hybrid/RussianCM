@@ -37,7 +37,9 @@ public sealed class DonorGhostTab : BoxContainer
         SeparationOverride = 8;
 
         AddChild(_tierLabel);
-        AddChild(new Label { Text = Loc.GetString("rmc-donor-ghosts-description"), FontColorOverride = Color.Gray });
+        var description = new RichTextLabel { HorizontalExpand = true };
+        description.SetMessage(Loc.GetString("rmc-donor-ghosts-description"), defaultColor: Color.Gray);
+        AddChild(description);
 
         var grid = new GridContainer { Columns = 4, HorizontalExpand = true };
         var scroll = new ScrollContainer { HorizontalExpand = true, VerticalExpand = true };
@@ -49,14 +51,17 @@ public sealed class DonorGhostTab : BoxContainer
         grid.AddChild(_noneButton);
 
         var ghosts = prototypes.EnumeratePrototypes<RMCDonorGhostPrototype>()
-            .OrderByDescending(g => g.RequiredPriority)
+            .OrderByDescending(g => g.Free)
+            .ThenByDescending(g => g.RequiredPriority)
             .ThenBy(g => g.Number);
         foreach (var ghost in ghosts)
         {
             var button = BuildButton(
                 Loc.GetString(ghost.Name),
                 ghost,
-                Loc.GetString("rmc-donor-ghosts-required", ("tier", TierName(ghost.RequiredPriority))));
+                ghost.Free
+                    ? Loc.GetString("rmc-donor-ghosts-free")
+                    : Loc.GetString("rmc-donor-ghosts-required", ("tier", TierName(ghost.RequiredPriority))));
             button.OnPressed += _ => Select(ghost.ID);
             _buttons.Add((ghost, button));
             grid.AddChild(button);
@@ -150,7 +155,7 @@ public sealed class DonorGhostTab : BoxContainer
         var anySelected = false;
         foreach (var (ghost, button) in _buttons)
         {
-            var access = DonorCapeAccess.HasAccess(tier, ghost.RequiredPriority);
+            var access = ghost.HasAccess(tier);
             button.Disabled = !access;
             button.Pressed = access && ghost.ID == selected;
             anySelected |= button.Pressed;

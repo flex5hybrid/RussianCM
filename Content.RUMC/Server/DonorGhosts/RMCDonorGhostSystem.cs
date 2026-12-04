@@ -38,7 +38,7 @@ public sealed class RMCDonorGhostSystem : EntitySystem
         if (string.IsNullOrWhiteSpace(id) || !_prototypes.TryIndex(id, out skin))
             return false;
 
-        if (DonorCapeAccess.HasAccess(_linkAccount.GetConnectedPatron(userId)?.Tier, skin.RequiredPriority))
+        if (skin.HasAccess(_linkAccount.GetConnectedPatron(userId)?.Tier))
             return true;
 
         skin = null;

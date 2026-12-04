@@ -27,4 +27,15 @@ public sealed partial class RMCDonorGhostPrototype : IPrototype
 
     [DataField]
     public int RequiredPriority { get; private set; } = 7;
+
+    /// <summary>
+    ///     Available to every player, sponsor or not.
+    /// </summary>
+    [DataField]
+    public bool Free { get; private set; }
+
+    public bool HasAccess(Content.Shared._RMC14.LinkAccount.SharedRMCPatronTier? tier)
+    {
+        return Free || Content.Shared._RMC14.DonorCapes.DonorCapeAccess.HasAccess(tier, RequiredPriority);
+    }
 }
