@@ -36,7 +36,7 @@ public sealed partial class CMUZLevelBlurOverlay : Overlay
         if (args.Viewport.Eye is not ScalingViewport.ZEye zeye)
             return false;
 
-        if (!ShouldBlurPass(zeye))
+        if (!ShouldBlurPass(zeye) || GetStrength(zeye) <= 0f)
             return false;
 
         if (args.MapId == MapId.Nullspace)
@@ -53,8 +53,12 @@ public sealed partial class CMUZLevelBlurOverlay : Overlay
     private bool IsBlurEnabled()
     {
         return _config.GetCVar(CMUZLevelsCVars.BlurEnabled) &&
-               _config.GetCVar(CMUZLevelsCVars.BlurStrength) > 0f;
+               (_config.GetCVar(CMUZLevelsCVars.BlurStrength) > 0f ||
+                _config.GetCVar(CMUZLevelsCVars.OrdnanceCameraBlurStrength) > 0f);
     }
+
+    private float GetStrength(ScalingViewport.ZEye zEye)
+        => ScalingViewport.GetZLevelBlurStrength(_config, zEye.UseOrdnanceCameraBlur);
 
     protected override void Draw(in OverlayDrawArgs args)
     {
@@ -74,7 +78,10 @@ public sealed partial class CMUZLevelBlurOverlay : Overlay
         var blurShader = GetBlurShader();
         blurShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         blurShader.SetParameter("BLUR_COLOR", ambientColor);
-        blurShader.SetParameter("BLUR_RADIUS", Math.Clamp(_config.GetCVar(CMUZLevelsCVars.BlurStrength), 0f, MaxBlurStrength));
+        var strength = args.Viewport.Eye is ScalingViewport.ZEye zEye
+            ? GetStrength(zEye)
+            : _config.GetCVar(CMUZLevelsCVars.BlurStrength);
+        blurShader.SetParameter("BLUR_RADIUS", Math.Clamp(strength, 0f, MaxBlurStrength));
 
         var worldHandle = args.WorldHandle;
         worldHandle.UseShader(blurShader);

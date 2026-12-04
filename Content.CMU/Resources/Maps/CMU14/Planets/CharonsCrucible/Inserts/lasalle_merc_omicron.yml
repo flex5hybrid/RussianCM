@@ -1,0 +1,4270 @@
+meta:
+  format: 7
+  category: Grid
+  engineVersion: v290.0.0
+  forkId: ""
+  forkVersion: ""
+  time: 11/30/2026 07:41:28
+  entityCount: 472
+maps: []
+grids:
+- 1
+orphans:
+- 1
+nullspace:
+- 107
+- 108
+- 109
+- 110
+- 111
+- 112
+tilemap:
+  0: Space
+  1: CMFloorCorsatBasicOfficePlate
+  2: CMFloorPlating
+  3: CMFloorSteelPrisonRampSouth
+  4: CMFloorStrata2
+  5: CMFloorStrata3
+  6: CMFloorStrataMultitile1
+  7: CMFloorStrataMultitile5
+  8: CMFloorStrataOrangeCover
+  9: CMUCharonsCrucibleAsteroidDirectionsEast
+  10: CMUCharonsCrucibleAsteroidDirectionsNortheast
+  11: CMUCharonsCrucibleAsteroidDirectionsWest
+  12: CMUCharonsCrucibleBasaltBasalt0
+  13: CMUCharonsCrucibleBrock
+  14: CMUCharonsCrucibleLavaBed
+  15: CMUFloorCharonsCrucible
+  16: CMUFloorCharonsCrucibleGrille
+  17: CMUFloorCharonsCrucibleWarningGrate
+  18: CMUFloorPlatingCharonsCrucibleGrateWest
+  19: CMUFloorPlatingCharonsCrucibleWarningGrateEast
+  20: CMUFloorPlatingCharonsCrucibleWarnplate
+  21: CMUFloorPlatingCharonsCrucibleWarnplateEast
+  22: CMUFloorPlatingCharonsCrucibleWarnplateNorth
+  23: CMUFloorPlatingCharonsCrucibleWarnplateNortheast
+  24: CMUFloorPlatingCharonsCrucibleWarnplateNorthwest
+  25: CMUFloorPlatingCharonsCrucibleWarnplateSoutheast
+  26: CMUFloorPlatingCharonsCrucibleWarnplateSouthwest
+  27: CMUFloorPlatingCharonsCrucibleWarnplateWest
+  68: CMUFloorPlatingCorsatCharonsCrucible
+  28: CMUFloorStrataAltgreen3East
+  29: CMUFloorStrataAltgreen3West
+  30: CMUFloorStrataDeco
+  31: CMUFloorStrataFakeCatwalk
+  32: CMUFloorStrataLightblue3
+  33: CMUFloorStrataLightblue3East
+  34: CMUFloorStrataLightblue3North
+  35: CMUFloorStrataLightblue3Northeast
+  36: CMUFloorStrataLightblue3West
+  37: CMUFloorStrataLightblue4
+  38: CMUFloorStrataLightblue4East
+  39: CMUFloorStrataLightblue4North
+  40: CMUFloorStrataLightblue4West
+  41: CMUFloorStrataMedbay3
+  42: CMUFloorStrataMedbay3East
+  43: CMUFloorStrataMedbay3North
+  44: CMUFloorStrataMedbay4North
+  45: CMUFloorStrataMedbay4West
+  46: CMUFloorStrataSand3
+  47: CMUFloorStrataSand3East
+  48: CMUFloorStrataSand3North
+  49: CMUFloorStrataSand3Northwest
+  50: CMUFloorStrataSand3West
+  51: CMUFloorStrataSand4
+  52: CMUFloorStrataSand4East
+  53: CMUFloorStrataSand4North
+  54: CMUFloorStrataSand4West
+  55: CMUFloorStrataSmooth
+  56: CMUFloorStrataSmoothDir
+  57: CMUFloorStrataSmoothDirEast
+  58: CMUFloorStrataSmoothDirNorth
+  59: CMUFloorStrataSmoothDirNortheast
+  60: CMUFloorStrataSmoothDirNorthwest
+  61: CMUFloorStrataSmoothDirSoutheast
+  62: CMUFloorStrataSmoothDirSouthwest
+  63: CMUFloorStrataSmoothDirWest
+  64: CMUFloorStrataSmoothU
+  65: CMUFloorStrataSmoothUEast
+  66: CMUFloorStrataSmoothUNorth
+  67: CMUFloorStrataSmoothUWest
+entities:
+- proto: ""
+  entities:
+  - uid: 1
+    components:
+    - type: MetaData
+      name: grid
+    - type: Transform
+      parent: invalid
+    - type: MapGrid
+      chunks:
+        0,0:
+          ind: 0,0
+          tiles: DwAAAAAAAA8AAAAAAAACAAAAAAAAAgAAAAAAAEQAAAAAAABEAAAAAAAARAAAAAAAAAIAAAAAAAACAAAAAAAABQAAAAAAAAUAAAAAAAACAAAAAAAAAgAAAAAAAEQAAAAAAABEAAAAAAAARAAAAAAAABIAAAAAAAABAAAAAAAAAgAAAAAAACYAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAoAAAAAAAAAgAAAAAAAAUAAAAAAAAFAAAAAAAAAgAAAAAAACYAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAAAIAAAAAAAAmAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAKAAAAAAAACIAAAAAAAAiAAAAAAAAIgAAAAAAACIAAAAAAAAmAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAJAAAAAAAAA4AAAAAAAACAAAAAAAADgAAAAAAACEAAAAAAAA/AAAAAAAAPQAAAAAAAD0AAAAAAAA+AAAAAAAAJAAAAAAAAA4AAAAAAAACAAAAAAAADgAAAAAAAAYAAAAAAAAFAAAAAAAAAgAAAAAAACQAAAAAAAAOAAAAAAAAAgAAAAAAAA4AAAAAAAAhAAAAAAAAPAAAAAAAADcAAAAAAAA3AAAAAAAAOwAAAAAAACQAAAAAAAAOAAAAAAAAAgAAAAAAAA4AAAAAAAAGAAAAAAAABQAAAAAAAAIAAAAAAAAlAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAAJwAAAAAAADgAAAAAAAA6AAAAAAAAOgAAAAAAADkAAAAAAAAlAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAABQAAAAAAAAUAAAAAAAACAAAAAAAAJQAAAAAAACIAAAAAAAAiAAAAAAAAIgAAAAAAACcAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAJQAAAAAAACIAAAAAAAAiAAAAAAAAIgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAABEAAAAAAAARAAAAAAAAEQAAAAAAAACAAAAAAAAAgAAAAAAAAUAAAAAAAAFAAAAAAAAAgAAAAAAAAIAAAAAAABEAAAAAAAARAAAAAAAAEQAAAAAAAApAAAAAAAALQAAAAAAAAIAAAAAAAAjAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAAIgAAAAAAACcAAAAAAAABAAAAAAAAAQAAAAAAACUAAAAAAAAiAAAAAAAAIgAAAAAAACIAAAAAAAAiAAAAAAAABQAAAAAAAAUAAAAAAAACAAAAAAAAIQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAACsAAAAAAAAsAAAAAAAAAgAAAAAAACEAAAAAAAABAAAAAAAAGgAAAAAAABQAAAAAAAAUAAAAAAAAGQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAhAAAAAAAAAQAAAAAAABsAAAAAAAAQAAAAAAAAEAAAAAAAABUAAAAAAAABAAAAAAAAJgAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAANAAAAAAAAC4AAAAAAAA2AAAAAAAAIQAAAAAAAAEAAAAAAAAbAAAAAAAAEAAAAAAAABAAAAAAAAAVAAAAAAAAAQAAAAAAACQAAAAAAAA0AAAAAAAALgAAAAAAAC4AAAAAAAAuAAAAAAAALgAAAAAAAAUAAAAAAAAfAAAAAAAALwAAAAAAACEAAAAAAAABAAAAAAAAGAAAAAAAABYAAAAAAAAWAAAAAAAAFwAAAAAAAAEAAAAAAAAkAAAAAAAAMgAAAAAAAAQAAAAAAAAfAAAAAAAAHgAAAAAAAB8AAAAAAAAzAAAAAAAAMAAAAAAAADUAAAAAAAAhAAAAAAAAAQAAAAAAABEAAAAAAAABAAAAAAAAAQAAAAAAABEAAAAAAAABAAAAAAAAJAAAAAAAADMAAAAAAAAxAAAAAAAAHwAAAAAAAB4AAAAAAAAfAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAIQAAAAAAAAEAAAAAAAARAAAAAAAAAQAAAAAAAAEAAAAAAAARAAAAAAAAAQAAAAAAACQAAAAAAAACAAAAAAAAMwAAAAAAAEAAAAAAAABCAAAAAAAAMAAAAAAAAA==
+          version: 7
+        0,1:
+          ind: 0,1
+          tiles: KQAAAAAAAC0AAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAABEAAAAAAAARAAAAAAAAEQAAAAAAABEAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAARAAAAAAAAAUAAAAAAAAFAAAAAAAARAAAAAAAAAYAAAAAAAAqAAAAAAAAAgAAAAAAAC4AAAAAAAA2AAAAAAAAEQAAAAAAAAEAAAAAAAABAAAAAAAAEQAAAAAAADQAAAAAAAAuAAAAAAAALgAAAAAAAC4AAAAAAAAEAAAAAAAABAAAAAAAAC4AAAAAAAAGAAAAAAAAQQAAAAAAAAUAAAAAAABBAAAAAAAALwAAAAAAABEAAAAAAAABAAAAAAAAAQAAAAAAABEAAAAAAAAyAAAAAAAAHwAAAAAAAB4AAAAAAAAfAAAAAAAAHgAAAAAAAB8AAAAAAAAeAAAAAAAABgAAAAAAAEMAAAAAAAAFAAAAAAAAQwAAAAAAAC8AAAAAAAARAAAAAAAAAQAAAAAAAAEAAAAAAAARAAAAAAAAMgAAAAAAAB8AAAAAAAAeAAAAAAAAHwAAAAAAAB4AAAAAAAAfAAAAAAAAHgAAAAAAACsAAAAAAAAsAAAAAAAAAgAAAAAAADAAAAAAAAA1AAAAAAAAEQAAAAAAAAEAAAAAAAABAAAAAAAAEQAAAAAAADMAAAAAAAAwAAAAAAAAMQAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAEQAAAAAAABEAAAAAAAARAAAAAAAAEQAAAAAAAACAAAAAAAAAgAAAAAAADMAAAAAAAAwAAAAAAAABwAAAAAAAAcAAAAAAAAwAAAAAAAAAgAAAAAAAAwAAAAAAAAMAAAAAAAAAgAAAAAAAAsAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAACQAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAB0AAAAAAAAcAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        1,0:
+          ind: 1,0
+          tiles: AgAAAAAAAAIAAAAAAAALAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgAAAAAAAACAAAAAAAACwAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAARAAAAAAAAAsAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIQAAAAAAAEQAAAAAAAALAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACEAAAAAAABEAAAAAAAACwAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnAAAAAAAARAAAAAAAAAsAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJwAAAAAAAAIAAAAAAAALAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAACwAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiAAAAAAAARAAAAAAAABMAAAAAAAATAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAEQAAAAAAAAPAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAABEAAAAAAAADwAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAARAAAAAAAABMAAAAAAAATAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANgAAAAAAAAIAAAAAAAALAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC8AAAAAAAACAAAAAAAACwAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvAAAAAAAAAgAAAAAAAAsAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAAIAAAAAAAALAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        1,1:
+          ind: 1,1
+          tiles: AgAAAAAAAAIAAAAAAAACAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC4AAAAAAAA2AAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAABAAAAAAAAAgAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAQAAAAAAAAIAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAANQAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAIAAAAAAAACAAAAAAAADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: Broadphase
+    - type: Physics
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+    - type: Fixtures
+      fixtures: {}
+    - type: OccluderTree
+    - type: SpreaderGrid
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: GridPathfinding
+    - type: Gravity
+      inherent: True
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+      enabled: True
+    - type: ExplosionAirtightGrid
+    - type: RadiationGridResistance
+    - type: GridAtmosphere
+      version: 2
+      data:
+        chunkSize: 4
+    - type: GasTileOverlay
+    - type: AreaGrid
+      labels: {}
+      colors: {}
+      areas:
+        0,0: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        1,0: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        2,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,0: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,0: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,0: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,1: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        1,1: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        2,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,1: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,1: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,1: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,2: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        1,2: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        2,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,2: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,2: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,2: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,3: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,3: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,3: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,4: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,4: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,4: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,5: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,5: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,5: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,6: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,6: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,6: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        3,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        4,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        5,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        6,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        7,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        8,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        9,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        10,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        11,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        12,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        13,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        14,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        15,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        16,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        17,7: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+        18,7: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,7: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        3,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,8: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,8: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,8: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        3,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,9: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,9: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,9: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        3,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,10: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,10: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,10: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        1,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+        2,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        3,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,11: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,11: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,11: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        1,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        2,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        3,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,12: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,12: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,12: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        1,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        2,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        3,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,13: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,13: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,13: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        1,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        2,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        3,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,14: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,14: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,14: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        2,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        3,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,15: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,15: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        19,15: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        2,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        3,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,16: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        19,16: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+        0,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        2,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        3,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        19,17: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        0,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        2,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        3,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        19,18: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        0,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        2,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        3,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        19,19: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        0,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        2,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        3,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        19,20: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        0,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        2,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        3,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        5,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        6,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        7,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        8,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        9,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        10,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        19,21: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        0,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+        1,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        2,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        3,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        4,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        5,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        6,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        7,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        8,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        9,22: CMUAreaCharonsCrucibleExteriorValleySouthwest
+        10,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        11,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        12,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        13,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        14,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        15,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        16,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        17,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        18,22: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+        19,22: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+      areaEntities: {}
+    - type: ChunkContainer
+      chunkEntities:
+      - 107
+      - 108
+      - 109
+      - 110
+      - 111
+      - 112
+    - type: TileHistory
+      chunkHistory: {}
+    - type: ImplicitRoof
+- proto: AU14CMDefibrillator
+  entities:
+  - uid: 9
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,20.5
+- proto: CMUJobLasalleHIGOperator
+  entities:
+  - uid: 782
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,19.5
+  - uid: 783
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,19.5
+  - uid: 784
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,10.5
+  - uid: 785
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,5.5
+- proto: CMUJobLasalleHIGTeamLeader
+  entities:
+  - uid: 786
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,14.5
+- proto: CMUJobLasalleHIGTechnicalSpecialist
+  entities:
+  - uid: 787
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,13.5
+- proto: ChunkEntity
+  entities:
+  - uid: 107
+    components:
+    - type: ChunkEntity
+      root: 1
+    - type: DecalChunk
+      maxDecalId: 387
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMUCharonsCrucibleDecalLasalleBioWorn
+            color: '#FFFFFFFF'
+          decals:
+            122: 8,3.59375
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerEast
+            color: '#FFFFFFFF'
+          decals:
+            113: 7,1
+            114: 7,2
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerNorth
+            color: '#FFFFFFFF'
+          decals:
+            117: 7,5
+            118: 7,6
+            119: 8,8
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerSouth
+            color: '#FFFFFFFF'
+          decals:
+            32: 3,5
+            33: 3,6
+            34: 11,8
+            35: 12,5
+            36: 12,6
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerWest
+            color: '#FFFFFFFF'
+          decals:
+            19: 3,1
+            20: 3,2
+            21: 10,11
+            22: 12,1
+            23: 12,2
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornEast
+            color: '#FFFFFFFF'
+          decals:
+            24: 3,3
+            25: 3,4
+            26: 10,12
+            27: 10,13
+            28: 10,14
+            29: 10,15
+            30: 12,3
+            31: 12,4
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornNorth
+            color: '#FFFFFFFF'
+          decals:
+            75: 4,1
+            76: 4,2
+            77: 5,1
+            78: 5,2
+            79: 6,1
+            80: 6,2
+            81: 11,11
+            82: 12,11
+            83: 13,1
+            84: 13,2
+            85: 13,11
+            86: 14,1
+            87: 14,2
+            88: 14,11
+            89: 15,1
+            90: 15,2
+            91: 15,11
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornSouth
+            color: '#FFFFFFFF'
+          decals:
+            49: 3,8
+            50: 4,5
+            51: 4,6
+            52: 4,8
+            53: 5,5
+            54: 5,6
+            55: 5,8
+            56: 6,5
+            57: 6,6
+            58: 6,8
+            59: 7,8
+            60: 12,8
+            61: 13,5
+            62: 13,6
+            63: 13,8
+            64: 14,5
+            65: 14,6
+            66: 14,8
+            67: 15,5
+            68: 15,6
+            69: 15,8
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleWest
+            color: '#FFFFFFFF'
+          decals:
+            0: 0,2
+            1: 1,2
+            6: 9,1
+            7: 9,8
+            8: 10,1
+            9: 10,8
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornWest
+            color: '#FFFFFFFF'
+          decals:
+            37: 3,8
+            38: 3,9
+            39: 3,10
+            40: 3,11
+            41: 3,12
+            42: 3,13
+            43: 3,14
+            44: 3,15
+            45: 7,3
+            46: 7,4
+        - node:
+            id: CMUDecalCM13Clutter
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            146: 11,13
+        - node:
+            id: CMUDecalLargeStainEast
+            color: '#342A31FF'
+          decals:
+            101: 4.1875,14.25
+            102: 5,10
+            105: 9.1875,10.25
+            106: 14,8
+        - node:
+            id: CMUDecalLargeStainWest
+            color: '#342A31FF'
+          decals:
+            93: 4,11
+            96: 8,8
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            158: 1,0
+            159: 1,0
+            160: 9,0
+            161: 9,0
+            162: 10,0
+            163: 10,0
+            164: 10,0
+            165: 10,0
+            171: 1,1
+            172: 5,1
+            173: 5,1
+            174: 9,1
+            175: 10,1
+            182: 0,2
+            183: 0,2
+            184: 1,2
+            185: 1,2
+            186: 3,2
+            187: 4,2
+            188: 5,2
+            189: 6,2
+            190: 7,2
+            191: 10,2
+            192: 13,2
+            193: 14,2
+            194: 14,2
+            195: 15,2
+            201: 3,3
+            202: 3,3
+            203: 7,3
+            204: 8,3
+            205: 10,3
+            206: 10,3
+            207: 15,3
+            213: 0,4
+            214: 4,4
+            215: 7,4
+            216: 8,4
+            217: 9,4
+            218: 11,4
+            219: 12,4
+            220: 13,4
+            227: 1,5
+            228: 3,5
+            229: 4,5
+            230: 4,5
+            231: 5,5
+            232: 7,5
+            233: 8,5
+            234: 10,5
+            235: 12,5
+            236: 13,5
+            237: 13,5
+            238: 14,5
+            239: 15,5
+            245: 1,6
+            246: 5,6
+            247: 6,6
+            248: 7,6
+            249: 9,6
+            250: 9,6
+            251: 10,6
+            252: 11,6
+            253: 12,6
+            254: 12,6
+            255: 13,6
+            256: 15,6
+            262: 10,7
+            263: 10,7
+            268: 3,8
+            269: 3,8
+            270: 4,8
+            271: 5,8
+            272: 6,8
+            273: 8,8
+            274: 9,8
+            275: 10,8
+            276: 10,8
+            277: 12,8
+            278: 13,8
+            279: 15,8
+            280: 15,8
+            286: 3,9
+            287: 7,9
+            288: 8,9
+            289: 9,9
+            290: 9,9
+            291: 10,9
+            292: 11,9
+            293: 12,9
+            294: 13,9
+            295: 14,9
+            304: 3,10
+            305: 4,10
+            306: 6,10
+            307: 6,10
+            308: 6,10
+            309: 7,10
+            310: 8,10
+            311: 9,10
+            312: 10,10
+            313: 11,10
+            314: 12,10
+            315: 12,10
+            316: 13,10
+            317: 13,10
+            318: 14,10
+            319: 14,10
+            320: 15,10
+            327: 4,11
+            328: 5,11
+            329: 5,11
+            330: 5,11
+            331: 6,11
+            332: 7,11
+            333: 9,11
+            334: 10,11
+            335: 14,11
+            340: 1,12
+            341: 2,12
+            342: 6,12
+            343: 6,12
+            344: 8,12
+            345: 10,12
+            346: 11,12
+            347: 13,12
+            352: 0,13
+            353: 3,13
+            354: 7,13
+            355: 7,13
+            356: 10,13
+            357: 11,13
+            358: 11,13
+            359: 14,13
+            366: 0,14
+            367: 2,14
+            368: 3,14
+            369: 6,14
+            370: 7,14
+            371: 10,14
+            372: 11,14
+            373: 12,14
+            374: 14,14
+            378: 3,15
+            379: 4,15
+            380: 4,15
+            381: 6,15
+            382: 7,15
+            383: 7,15
+            384: 12,15
+            385: 13,15
+            386: 13,15
+            387: 14,15
+        - node:
+            id: CMUHybrisaDecalHybrisaWorkersDecalSouth
+            color: '#E8B867FF'
+          decals:
+            123: 13,15
+        - node:
+            id: RMCDecalBloodXenonidFloor1
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            148: 11,3
+        - node:
+            id: RMCDecalBloodXenonidFloor2
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            149: 10,4
+        - node:
+            id: RMCDecalBloodXenonidFloor4
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            152: 14,10
+        - node:
+            id: RMCDecalBloodXenonidFloor7
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            157: 12,12
+        - node:
+            id: RMCDecalOilFloor1
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            135: 12,14
+        - node:
+            id: RMCDecalOilFloor3
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            138: 5,10
+  - uid: 108
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 1,0
+    - type: DecalChunk
+      maxDecalId: 392
+      decals:
+        version: 1
+        nodes:
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerEast
+            color: '#FFFFFFFF'
+          decals:
+            115: 16,1
+            116: 16,2
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerNorth
+            color: '#FFFFFFFF'
+          decals:
+            120: 16,5
+            121: 16,6
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornNorth
+            color: '#FFFFFFFF'
+          decals:
+            92: 16,11
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornSouth
+            color: '#FFFFFFFF'
+          decals:
+            70: 16,8
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleNorth
+            color: '#FFFFFFFF'
+          decals:
+            125: 16.78125,8
+            126: 16.78125,9
+            127: 16.78125,10
+            128: 16.78125,11
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornWest
+            color: '#FFFFFFFF'
+          decals:
+            47: 16,3
+            48: 16,4
+        - node:
+            id: CMUDecalCleanableDirtAltDirt
+            color: '#FFFFFFFF'
+          decals:
+            133: 18,7
+        - node:
+            id: CMUDecalLargeStainEast
+            color: '#342A31FF'
+          decals:
+            107: 16,10
+            108: 18.3125,4.4375
+            109: 18,8
+            110: 18.75,15.5
+            112: 18.90625,11.4375
+        - node:
+            id: CMUDecalLargeStainWest
+            color: '#342A31FF'
+          decals:
+            97: 17,10
+            98: 18.5625,1.9375
+            99: 18.71875,6.28125
+            100: 18.96875,13.90625
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            166: 18,0
+            167: 18,0
+            168: 19,0
+            169: 19,0
+            170: 19,0
+            176: 18,1
+            177: 18,1
+            178: 18,1
+            179: 19,1
+            180: 19,1
+            181: 19,1
+            196: 16,2
+            197: 18,2
+            198: 18,2
+            199: 19,2
+            200: 19,2
+            208: 16,3
+            209: 18,3
+            210: 19,3
+            211: 19,3
+            212: 19,3
+            221: 16,4
+            222: 16,4
+            223: 18,4
+            224: 18,4
+            225: 19,4
+            226: 19,4
+            240: 16,5
+            241: 18,5
+            242: 18,5
+            243: 19,5
+            244: 19,5
+            257: 16,6
+            258: 18,6
+            259: 18,6
+            260: 19,6
+            261: 19,6
+            264: 18,7
+            265: 18,7
+            266: 19,7
+            267: 19,7
+            281: 16,8
+            282: 17,8
+            283: 17,8
+            284: 17,8
+            285: 18,8
+            296: 16,9
+            297: 16,9
+            298: 17,9
+            299: 17,9
+            300: 17,9
+            301: 19,9
+            302: 19,9
+            303: 19,9
+            321: 16,10
+            322: 16,10
+            323: 16,10
+            324: 17,10
+            325: 17,10
+            326: 19,10
+            336: 17,11
+            337: 17,11
+            338: 18,11
+            339: 19,11
+            348: 18,12
+            349: 18,12
+            350: 19,12
+            351: 19,12
+            360: 16,13
+            361: 18,13
+            362: 18,13
+            363: 19,13
+            364: 19,13
+            365: 19,13
+            375: 18,14
+            376: 19,14
+            377: 19,14
+            388: 16,15
+            389: 18,15
+            390: 18,15
+            391: 19,15
+            392: 19,15
+        - node:
+            id: RMCDecalBloodXenonidFloor5
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            154: 18.34375,10.375
+        - node:
+            id: RMCDecalBloodXenonidFloor6
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            156: 18.96875,10.75
+  - uid: 109
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 0,1
+    - type: DecalChunk
+      maxDecalId: 466
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceSouth
+            color: '#FFFFFFFF'
+          decals:
+            18: 1,22
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleWest
+            color: '#FFFFFFFF'
+          decals:
+            2: 5,20.78125
+            3: 6,20.78125
+            4: 7,20.78125
+            5: 8,20.78125
+            10: 13,17
+            11: 13,21.75
+            12: 14,17
+            13: 14,21.75
+        - node:
+            id: CMUDecalCM13Clutter
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            147: 8,18
+        - node:
+            id: CMUDecalLargeStainEast
+            color: '#342A31FF'
+          decals:
+            103: 7,17
+            104: 7,20
+        - node:
+            id: CMUDecalLargeStainWest
+            color: '#342A31FF'
+          decals:
+            94: 4,19
+            95: 5,21
+        - node:
+            zIndex: 1
+            id: CMUDecalMedicalDecalsDocstripingdirEast
+            color: '#D3D3D3FF'
+          decals:
+            72: 3.03125,18
+            73: 3.03125,19
+        - node:
+            zIndex: 1
+            id: CMUDecalMedicalDecalsTriagedecaldirEast
+            color: '#D3D3D3FF'
+          decals:
+            16: 0.9375,18
+            17: 0.9375,19
+        - node:
+            zIndex: 1
+            id: CMUDecalMedicalDecalsTriagedecaldirNorth
+            color: '#D3D3D3FF'
+          decals:
+            71: 3,17
+        - node:
+            zIndex: 1
+            id: CMUDecalMedicalDecalsTriagedecaldirSouth
+            color: '#D3D3D3FF'
+          decals:
+            74: 3,20
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            393: 5,16
+            394: 6,16
+            395: 7,16
+            396: 8,16
+            397: 14,16
+            400: 3,17
+            401: 3,17
+            402: 5,17
+            403: 5,17
+            404: 6,17
+            405: 7,17
+            406: 13,17
+            410: 1,18
+            411: 2,18
+            412: 2,18
+            413: 3,18
+            414: 3,18
+            415: 4,18
+            416: 5,18
+            417: 6,18
+            418: 13,18
+            421: 1,19
+            422: 2,19
+            423: 2,19
+            424: 3,19
+            425: 3,19
+            426: 4,19
+            427: 4,19
+            428: 6,19
+            429: 7,19
+            430: 7,19
+            431: 7,19
+            432: 12,19
+            433: 13,19
+            434: 15,19
+            437: 3,20
+            438: 6,20
+            439: 7,20
+            440: 9,20
+            441: 10,20
+            442: 11,20
+            443: 11,20
+            444: 13,20
+            445: 15,20
+            448: 6,21
+            449: 11,21
+            450: 12,21
+            451: 13,21
+            452: 13,21
+            453: 14,21
+            454: 14,21
+            457: 4,22
+            458: 5,22
+            459: 5,22
+            460: 6,22
+            461: 7,22
+            462: 7,22
+            463: 8,22
+            464: 8,22
+            465: 9,22
+            466: 13,22
+        - node:
+            id: CMUHybrisaDecalHybrisaTrashTrash3
+            color: '#FFFFFFFF'
+          decals:
+            124: 14.84375,17.46875
+        - node:
+            id: RMCDecalBloodXenonidFloor2
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            150: 6,19
+        - node:
+            id: RMCDecalBloodXenonidFloor3
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            151: 13,19
+        - node:
+            id: RMCDecalBloodXenonidFloor4
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            153: 13.65625,19.3125
+        - node:
+            id: RMCDecalBloodXenonidFloor5
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            155: 14,20
+  - uid: 110
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 1,1
+    - type: DecalChunk
+      maxDecalId: 467
+      decals:
+        version: 1
+        nodes:
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleNorth
+            color: '#FFFFFFFF'
+          decals:
+            129: 17.75,18
+            130: 17.75,19
+            131: 17.75,20
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleWest
+            color: '#FFFFFFFF'
+          decals:
+            14: 16,21.75
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            398: 19,16
+            399: 19,16
+            407: 16,17
+            408: 16,17
+            409: 17,17
+            419: 17,18
+            420: 18,18
+            435: 18,19
+            436: 18,19
+            446: 16,20
+            447: 18,20
+            455: 16,21
+            456: 17,21
+            467: 16,22
+        - node:
+            id: CMUHybrisaDecalHybrisaTrashTrash5
+            color: '#FFFFFFFF'
+          decals:
+            132: 16.5625,17.34375
+  - uid: 111
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -1,0
+    - type: DecalChunk
+      maxDecalId: 15
+      decals:
+        version: 1
+        nodes:
+        - node:
+            zIndex: 1
+            id: CMUDecalMedicalDecalsTriagedecaldirWest
+            color: '#D3D3D3FF'
+          decals:
+            15: -0.0625,13
+  - uid: 112
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 1,-1
+    - type: DecalChunk
+      maxDecalId: 111
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMUDecalLargeStainEast
+            color: '#342A31FF'
+          decals:
+            111: 17.40625,-0.5
+- proto: CigaretteSpent
+  entities:
+  - uid: 614
+    components:
+    - type: Transform
+      parent: 1
+      rot: 0.5235987755982988 rad
+      pos: 4.8213744,2.231348
+    - type: CMULastHolder
+  - uid: 615
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 4.5,2.5
+  - uid: 616
+    components:
+    - type: Transform
+      parent: 1
+      rot: 0.5235987755982988 rad
+      pos: 9.9514,3.888749
+    - type: CMULastHolder
+  - uid: 617
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,6.5
+  - uid: 618
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 14.5,6.5
+  - uid: 619
+    components:
+    - type: Transform
+      parent: 1
+      rot: 0.5235987755982988 rad
+      pos: 12.5,9.5
+  - uid: 620
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.0471975511965976 rad
+      pos: 19.5,9.5
+  - uid: 621
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.0471975511965976 rad
+      pos: 5.5,11.5
+  - uid: 622
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,14.5
+  - uid: 623
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,14.5
+  - uid: 624
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,14.5
+  - uid: 625
+    components:
+    - type: Transform
+      parent: 1
+      rot: 2.0943951023931953 rad
+      pos: 18.5,14.5
+  - uid: 626
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.0471975511965976 rad
+      pos: 11.5,19.5
+  - uid: 627
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 8.519786,19.923803
+    - type: CMULastHolder
+  - uid: 628
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.0471975511965976 rad
+      pos: 9.5,20.5
+  - uid: 629
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 13.5,20.5
+- proto: CMAirlockMaint
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 16.5,22.5
+- proto: CMApcHighCapacity
+  entities:
+  - uid: 3
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,12.5
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 1.5,16.5
+- proto: CMApcNoPower
+  entities:
+  - uid: 79
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,4.5
+- proto: CMBodyBag
+  entities:
+  - uid: 6
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,6.5
+- proto: CMCautery
+  entities:
+  - uid: 7
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: CMCircularSaw
+  entities:
+  - uid: 8
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: CMDisposalUnit
+  entities:
+  - uid: 10
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,17.5
+- proto: CMHemostat
+  entities:
+  - uid: 11
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: CMLockerMedicalWhite
+  entities:
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,20.5
+- proto: CMMaskSterile
+  entities:
+  - uid: 13
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,10.5
+- proto: CMMop
+  entities:
+  - uid: 14
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.21875,22.1875
+- proto: CMMorgue
+  entities:
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,5.5
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,6.5
+- proto: CMOperatingTable
+  entities:
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,9.5
+- proto: CMPackFlare
+  entities:
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 19
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+- proto: CMPosterNoSmoking
+  entities:
+  - uid: 20
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,21.5
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,21.5
+- proto: CMPottedPlant19
+  entities:
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.15625,22.0625
+- proto: CMPottedPlant3
+  entities:
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.65625,22.15625
+- proto: CMRack
+  entities:
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,13.5
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,20.5
+- proto: CMRetractor
+  entities:
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: CMScalpel
+  entities:
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: CMSemioticAnalysis_lab
+  entities:
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5625,22.5
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5625,22.5
+- proto: CMSemioticMedical
+  entities:
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.75,15.5
+- proto: CMSemioticNorth
+  entities:
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.9375,22.5
+- proto: CMSemioticRestrictedarea
+  entities:
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.9375,22.5
+- proto: CMSink
+  entities:
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.53125,11.1875
+- proto: CMTableAlmayer
+  entities:
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,16.5
+- proto: CMUAirtightSeal
+  entities:
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 10.5,0.5
+      anchored: True
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 10.5,7.5
+      anchored: True
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 14.5,22.5
+      anchored: True
+  - uid: 101
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,16.5
+      anchored: True
+- proto: CMUAutopsyScanner
+  entities:
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: CMUBarrelBrown
+  entities:
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.34375,15.75
+- proto: CMUBeltMarineTM401
+  entities:
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+- proto: CMUBodyScannerConsole
+  entities:
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,8.5
+- proto: CMUBoxMagazinePistolB92FS
+  entities:
+  - uid: 55
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+- proto: CMUCashVendorSnackSimple
+  entities:
+  - uid: 56
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,22.5
+- proto: CMUChairComfyBlueDark
+  entities:
+  - uid: 57
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 4.5,1.5
+  - uid: 58
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 5.5,1.5
+  - uid: 59
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 6.5,1.5
+  - uid: 60
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 13.5,1.5
+  - uid: 61
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 14.5,1.5
+  - uid: 62
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 15.5,1.5
+  - uid: 63
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,6.5
+  - uid: 64
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,6.5
+  - uid: 65
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,6.5
+  - uid: 66
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,6.5
+  - uid: 67
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,6.5
+  - uid: 68
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,6.5
+- proto: CMUCharonsCrucibleCatwalkGlassLatticeAlt
+  entities:
+  - uid: 81
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,3.5
+  - uid: 82
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,3.5
+  - uid: 83
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,3.5
+  - uid: 84
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,3.5
+  - uid: 85
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,4.5
+  - uid: 86
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,4.5
+  - uid: 87
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,4.5
+  - uid: 88
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,4.5
+- proto: CMUCharonsCrucibleFloraAlienSparsegrass1
+  entities:
+  - uid: 89
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,22.5
+    - type: Fixtures
+      fixtures: {}
+- proto: CMUCharonsCrucibleFloraAlienSparsegrass2
+  entities:
+  - uid: 90
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,22.5
+    - type: Fixtures
+      fixtures: {}
+- proto: CMUCharonsCrucibleTransmitterSaveStationColonyNet
+  entities:
+  - uid: 95
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,15.5
+    - type: Fixtures
+      fixtures: {}
+- proto: CMUClosetBionational
+  entities:
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,18.5
+  - uid: 70
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,19.5
+  - uid: 71
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,20.5
+- proto: CMUClosetFireAdvancedFilled
+  entities:
+  - uid: 72
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,14.5
+  - uid: 73
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,15.5
+- proto: CMUColonyFloodlight
+  entities:
+  - uid: 103
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,22.5
+- proto: CMUContainerColorableSmallColor5E5E5E
+  entities:
+  - uid: 74
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,11.5
+- proto: CMUContainerColorableSmallColor969285
+  entities:
+  - uid: 75
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,9.5
+  - uid: 76
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,13.5
+- proto: CMUDoubleDoorCharonsCrucibleGlassTeal
+  entities:
+  - uid: 44
+    components:
+    - type: MetaData
+      name: Lasalle Bionational - Omicron Facility - Departure Lounge
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.5,0.5
+  - uid: 45
+    components:
+    - type: MetaData
+      name: Lasalle Bionational - Omicron Facility - Departure Lounge
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.5,7.5
+  - uid: 49
+    components:
+    - type: MetaData
+      name: Lasalle Bionational - Omicron Facility - Facility Passthrough
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,22.5
+  - uid: 102
+    components:
+    - type: MetaData
+      name: Lasalle Bionational - Omicron Facility - Facility Passthrough
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,16.5
+- proto: CMUFenceSlimBlue
+  entities:
+  - uid: 657
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,0.5
+  - uid: 658
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,0.5
+- proto: CMUFlashlightLanternTactical
+  entities:
+  - uid: 96
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,13.5
+  - uid: 97
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,13.5
+- proto: CMUFuelCanAlt1
+  entities:
+  - uid: 98
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.53125,13.40625
+- proto: CMUGasPipeBend
+  entities:
+  - uid: 412
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,2.5
+  - uid: 424
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,2.5
+  - uid: 432
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 10.5,10.5
+  - uid: 435
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,10.5
+  - uid: 457
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 16.5,18.5
+  - uid: 460
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,20.5
+  - uid: 462
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,20.5
+- proto: CMUGasPipeStraight
+  entities:
+  - uid: 413
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 4.5,2.5
+  - uid: 414
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.5,2.5
+  - uid: 415
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,2.5
+  - uid: 416
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.5,2.5
+  - uid: 417
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 8.5,2.5
+  - uid: 418
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 9.5,2.5
+  - uid: 419
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,2.5
+  - uid: 420
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 12.5,2.5
+  - uid: 421
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,2.5
+  - uid: 422
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,2.5
+  - uid: 423
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,2.5
+  - uid: 425
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,3.5
+  - uid: 426
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,4.5
+  - uid: 427
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,5.5
+  - uid: 428
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,6.5
+  - uid: 429
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,7.5
+  - uid: 430
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,8.5
+  - uid: 431
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,9.5
+  - uid: 433
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,10.5
+  - uid: 434
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 12.5,10.5
+  - uid: 436
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,11.5
+  - uid: 437
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,12.5
+  - uid: 438
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,13.5
+  - uid: 439
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,14.5
+  - uid: 440
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,15.5
+  - uid: 441
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,16.5
+  - uid: 442
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,17.5
+  - uid: 443
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,18.5
+  - uid: 444
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 1.5,18.5
+  - uid: 445
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,18.5
+  - uid: 446
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,18.5
+  - uid: 447
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 4.5,18.5
+  - uid: 448
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.5,18.5
+  - uid: 449
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,18.5
+  - uid: 450
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.5,18.5
+  - uid: 451
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 8.5,18.5
+  - uid: 452
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 9.5,18.5
+  - uid: 453
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 10.5,18.5
+  - uid: 454
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 12.5,18.5
+  - uid: 455
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,18.5
+  - uid: 456
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,18.5
+  - uid: 458
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,19.5
+  - uid: 459
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,19.5
+  - uid: 461
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 12.5,20.5
+  - uid: 463
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,21.5
+  - uid: 464
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,22.5
+- proto: CMUGasPipeTJunction
+  entities:
+  - uid: 409
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 10.5,2.5
+  - uid: 410
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 11.5,18.5
+  - uid: 411
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,18.5
+- proto: CMUHybrisaPropHybrisaMiscMachineryScreensBluemultimonitorsmallOn
+  entities:
+  - uid: 93
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,7.5
+    - type: PointLight
+      radius: 5.5
+      energy: 3
+      color: '#00F4FFFF'
+    - type: Fixtures
+      fixtures: {}
+  - uid: 94
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,7.5
+    - type: PointLight
+      radius: 5.5
+      energy: 3
+      color: '#00F4FFFF'
+    - type: Fixtures
+      fixtures: {}
+- proto: CMUMachineryWeatherSiren
+  entities:
+  - uid: 91
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 18.25,0.71875
+  - uid: 92
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 18.25,15.71875
+- proto: CMUMagazinePistolM92X
+  entities:
+  - uid: 694
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.40625,5.40625
+  - uid: 695
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.40625,13.40625
+  - uid: 696
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,15.5
+  - uid: 697
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.40625,19.40625
+- proto: CMUMagazineSMGAM36
+  entities:
+  - uid: 471
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 475
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 477
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,14.5
+- proto: CMUMagazineSMGAM36Rechargeable
+  entities:
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 52
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 77
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+- proto: CMUMetalContainerColorableColor718075
+  entities:
+  - uid: 478
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.625,17.5625
+  - uid: 479
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.375,17.5625
+- proto: CMUNanopaste
+  entities:
+  - uid: 54
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.78125,11
+- proto: CMUPodDoorAlmayerDarkOpen
+  entities:
+  - uid: 480
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,0.5
+  - uid: 481
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,0.5
+  - uid: 482
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,0.5
+  - uid: 483
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,0.5
+  - uid: 484
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,0.5
+  - uid: 485
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,0.5
+  - uid: 486
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,2.5
+    - type: RMCPodDoor
+      id: lz2_flight_control
+  - uid: 487
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,3.5
+    - type: RMCPodDoor
+      id: lz2_flight_control
+  - uid: 488
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,4.5
+    - type: RMCPodDoor
+      id: lz2_flight_control
+  - uid: 489
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,5.5
+    - type: RMCPodDoor
+      id: lz2_flight_control
+  - uid: 490
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,18.5
+    - type: RMCPodDoor
+      id: hospital
+  - uid: 491
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,19.5
+    - type: RMCPodDoor
+      id: hospital
+- proto: CMUWallCharonsCrucible
+  entities:
+  - uid: 492
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,0.5
+  - uid: 493
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,0.5
+  - uid: 494
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,0.5
+  - uid: 495
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,0.5
+  - uid: 496
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,0.5
+  - uid: 497
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,0.5
+  - uid: 498
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,0.5
+  - uid: 499
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,0.5
+  - uid: 500
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,1.5
+  - uid: 501
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,1.5
+  - uid: 502
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,1.5
+  - uid: 503
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,1.5
+  - uid: 504
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,2.5
+  - uid: 505
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,3.5
+  - uid: 506
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,3.5
+  - uid: 507
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,3.5
+  - uid: 508
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,4.5
+  - uid: 509
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,5.5
+  - uid: 510
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,6.5
+  - uid: 511
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,6.5
+  - uid: 512
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,7.5
+  - uid: 513
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,7.5
+  - uid: 514
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,7.5
+  - uid: 515
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,7.5
+  - uid: 516
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,7.5
+  - uid: 517
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,7.5
+  - uid: 518
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,7.5
+  - uid: 519
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,7.5
+  - uid: 520
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,7.5
+  - uid: 521
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,7.5
+  - uid: 522
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,8.5
+  - uid: 523
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,9.5
+  - uid: 524
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,10.5
+  - uid: 525
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,11.5
+  - uid: 526
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,11.5
+  - uid: 527
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,11.5
+  - uid: 528
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,12.5
+  - uid: 529
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,13.5
+  - uid: 530
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,14.5
+  - uid: 531
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,15.5
+  - uid: 532
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,15.5
+  - uid: 533
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,15.5
+  - uid: 534
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,15.5
+  - uid: 535
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,15.5
+  - uid: 536
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,16.5
+  - uid: 537
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,16.5
+  - uid: 538
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,16.5
+  - uid: 539
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,16.5
+  - uid: 540
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,16.5
+  - uid: 541
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,16.5
+  - uid: 542
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,16.5
+  - uid: 543
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,16.5
+  - uid: 544
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,16.5
+  - uid: 545
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,17.5
+  - uid: 546
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,17.5
+  - uid: 547
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,17.5
+  - uid: 548
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,18.5
+  - uid: 549
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,19.5
+  - uid: 550
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,20.5
+  - uid: 551
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,20.5
+  - uid: 552
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,21.5
+  - uid: 553
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,21.5
+  - uid: 554
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,21.5
+  - uid: 555
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,21.5
+  - uid: 556
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,21.5
+  - uid: 557
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,21.5
+  - uid: 558
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,21.5
+  - uid: 559
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,21.5
+  - uid: 560
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5,21.5
+  - uid: 561
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,22.5
+  - uid: 562
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,22.5
+  - uid: 563
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,22.5
+  - uid: 564
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,22.5
+  - uid: 565
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,22.5
+  - uid: 566
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,22.5
+  - uid: 567
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,22.5
+  - uid: 568
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,22.5
+- proto: CMUWallCharonsCrucibleReinforced
+  entities:
+  - uid: 569
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,3.5
+  - uid: 570
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,3.5
+  - uid: 571
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,4.5
+  - uid: 572
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,4.5
+- proto: CMUWarningConeBlue
+  entities:
+  - uid: 573
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5625,2.8125
+- proto: CMUWarningConeOrange
+  entities:
+  - uid: 574
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.1875,7.59375
+  - uid: 575
+    components:
+    - type: Transform
+      parent: 1
+      pos: 19.5625,8.03125
+  - uid: 576
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.3125,10.6875
+  - uid: 577
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.65625,12.125
+  - uid: 578
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.625,12.9375
+  - uid: 579
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,13.5
+  - uid: 580
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.03125,14.25
+  - uid: 581
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.4375,15.5
+  - uid: 582
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.78125,15.71875
+  - uid: 583
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.125,15.8125
+- proto: CMUWarningConeRed
+  entities:
+  - uid: 584
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.125,17.53125
+  - uid: 585
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.625,21.5625
+  - uid: 586
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.46875,22.03125
+- proto: CMUWeldpack
+  entities:
+  - uid: 587
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,12.5
+- proto: CMUWindowCharonsCrucibleTeal
+  entities:
+  - uid: 588
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,0.5
+  - uid: 589
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,0.5
+  - uid: 590
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,0.5
+  - uid: 591
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,0.5
+  - uid: 592
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,0.5
+  - uid: 593
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,0.5
+  - uid: 594
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,2.5
+  - uid: 595
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,3.5
+  - uid: 596
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,4.5
+  - uid: 597
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,5.5
+  - uid: 598
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,7.5
+  - uid: 599
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,7.5
+  - uid: 600
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,7.5
+  - uid: 601
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,7.5
+  - uid: 602
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,7.5
+  - uid: 603
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,7.5
+- proto: CMUWindowCharonsCrucibleTealReinforced
+  entities:
+  - uid: 604
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,16.5
+  - uid: 605
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,16.5
+- proto: CMUXenoParasiteCorpse
+  entities:
+  - uid: 700
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,3.5
+  - uid: 701
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,10.5
+  - uid: 702
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,19.5
+- proto: CMVendorChemistry
+  entities:
+  - uid: 606
+    components:
+    - type: MetaData
+      name: Chemical Storage Unit
+    - type: Transform
+      parent: 1
+      pos: 1.5,16.5
+- proto: CMVentPump
+  entities:
+  - uid: 607
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,1.5
+  - uid: 608
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,1.5
+  - uid: 609
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,20.5
+- proto: CMWebbingBlack
+  entities:
+  - uid: 610
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 611
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 612
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+  - uid: 613
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+- proto: RMCBarrelWhite
+  entities:
+  - uid: 630
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.46875,12.5625
+- proto: RMCBasePropCasing11
+  entities:
+  - uid: 631
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.0471975511965976 rad
+      pos: 8.5,2.5
+  - uid: 632
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.0471975511965976 rad
+      pos: 11.5,4.5
+  - uid: 633
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 8.775503,6.158637
+    - type: CMULastHolder
+  - uid: 634
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.0471975511965976 rad
+      pos: 8.5,6.5
+  - uid: 635
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.0471975511965976 rad
+      pos: 7.5,9.5
+  - uid: 636
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 12.835955,10.421955
+    - type: CMULastHolder
+  - uid: 637
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.0471975511965976 rad
+      pos: 12.5,10.5
+  - uid: 638
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.5,12.5
+  - uid: 639
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.0471975511965976 rad
+      pos: 9.848363,12.218768
+    - type: CMULastHolder
+  - uid: 640
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 9.5,12.5
+  - uid: 641
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.0471975511965976 rad
+      pos: 8.5,13.5
+  - uid: 642
+    components:
+    - type: Transform
+      parent: 1
+      rot: -2.0943951023931953 rad
+      pos: 8.57753,13.219463
+    - type: CMULastHolder
+  - uid: 643
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 6.1852536,17.213974
+    - type: CMULastHolder
+  - uid: 644
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.0471975511965976 rad
+      pos: 5.5,17.5
+  - uid: 645
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,19.5
+  - uid: 646
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,19.5
+  - uid: 647
+    components:
+    - type: Transform
+      parent: 1
+      rot: 0.5235987755982988 rad
+      pos: 12.455307,20.549238
+    - type: CMULastHolder
+- proto: RMCBoxBeaker
+  entities:
+  - uid: 648
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.4375,16.65625
+- proto: RMCBoxLatexGloves
+  entities:
+  - uid: 649
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.6875,8.8125
+- proto: RMCBoxPillCanister
+  entities:
+  - uid: 650
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,20.5
+- proto: RMCBoxSyringe
+  entities:
+  - uid: 651
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.75,16.53125
+- proto: RMCColourableRugGrey
+  entities:
+  - uid: 652
+    components:
+    - type: MetaData
+      name: Rubber Mat
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.96875,8.34375
+- proto: RMCCouchEndLowerBlack
+  entities:
+  - uid: 50
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 4.5,3.5
+  - uid: 78
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,3.5
+  - uid: 100
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,3.5
+  - uid: 104
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,3.5
+- proto: RMCCouchEndUpperBlack
+  entities:
+  - uid: 5
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,4.5
+  - uid: 99
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,4.5
+  - uid: 105
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 4.5,4.5
+  - uid: 106
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,4.5
+- proto: RMCCrateAmmoAlt
+  entities:
+  - uid: 653
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,12.59375
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 51
+          - 52
+          - 53
+          - 77
+          - 19
+          - 698
+          - 613
+          - 612
+          - 611
+          - 610
+          - 475
+          - 471
+          - 55
+          - 37
+          - 36
+          - 18
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+- proto: RMCDoubleDoorHybrisaMecical
+  entities:
+  - uid: 80
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,19.5
+  - uid: 654
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 2.5,18.5
+- proto: RMCExtinguisherCabinetAltFilled
+  entities:
+  - uid: 655
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,15.5
+  - uid: 656
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,21.5
+- proto: RMCItemPoolBuckshot
+  entities:
+  - uid: 659
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,17.5
+- proto: RMCLampTripodGrey
+  entities:
+  - uid: 660
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,2.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 661
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,5.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 662
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,6.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 663
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,15.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+- proto: RMCLightFixtureBlueOffset
+  entities:
+  - uid: 664
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 18.5,1.5
+  - uid: 665
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 18.5,6.5
+  - uid: 666
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 18.5,13.5
+- proto: RMCLightFixtureOffset
+  entities:
+  - uid: 667
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 16.5,1.5
+  - uid: 668
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,2
+  - uid: 669
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,6
+  - uid: 670
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 16.5,6.5
+  - uid: 671
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,8.5
+  - uid: 672
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,8.5
+  - uid: 673
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,8.5
+  - uid: 674
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,10
+  - uid: 675
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 16.5,14.5
+  - uid: 676
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 3.5,15.5
+  - uid: 677
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 10.5,15.5
+  - uid: 678
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,16.5
+  - uid: 679
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,17.5
+  - uid: 680
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,17.5
+  - uid: 681
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 18.5,19.5
+  - uid: 682
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,20.5
+  - uid: 683
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 3.5,20.5
+  - uid: 684
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 10.5,20.5
+- proto: RMCLightFixtureSmallOffset
+  entities:
+  - uid: 685
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,4.5
+- proto: RMCMachinePropSmallVent
+  entities:
+  - uid: 686
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.75,3.21875
+  - uid: 687
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.28125,3.21875
+  - uid: 688
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,7.21875
+  - uid: 689
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,7.21875
+- proto: RMCMachinePropSmallVent2
+  entities:
+  - uid: 690
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,3.34375
+  - uid: 691
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,3.34375
+- proto: RMCMachinePropSmallVent3
+  entities:
+  - uid: 692
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.3125,11.4375
+  - uid: 693
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.6875,11.4375
+- proto: RMCMotionDetector
+  entities:
+  - uid: 698
+    components:
+    - type: Transform
+      parent: 653
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 653
+- proto: RMCNanoMed
+  entities:
+  - uid: 699
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,15.5
+- proto: RMCPlatformHybrisaEdge
+  entities:
+  - uid: 703
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,22.5
+  - uid: 704
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,22.5
+- proto: RMCPodDoorAlmayer
+  entities:
+  - uid: 705
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,21.5
+    - type: RMCPodDoor
+      id: pass_3
+  - uid: 706
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,21.5
+    - type: RMCPodDoor
+      id: pass_3
+  - uid: 707
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,21.5
+    - type: RMCPodDoor
+      id: pass_3
+  - uid: 708
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,21.5
+    - type: RMCPodDoor
+      id: pass_3
+- proto: RMCPodDoorAlmayerOpen
+  entities:
+  - uid: 709
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,8.5
+    - type: RMCPodDoor
+      id: pass_1
+  - uid: 710
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,9.5
+    - type: RMCPodDoor
+      id: pass_1
+  - uid: 711
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,10.5
+    - type: RMCPodDoor
+      id: pass_1
+  - uid: 712
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 17.5,11.5
+    - type: RMCPodDoor
+      id: pass_1
+  - uid: 713
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,16.5
+    - type: RMCPodDoor
+      id: pass_2
+  - uid: 714
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,16.5
+    - type: RMCPodDoor
+      id: pass_2
+  - uid: 715
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,16.5
+    - type: RMCPodDoor
+      id: pass_2
+  - uid: 716
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,16.5
+    - type: RMCPodDoor
+      id: pass_2
+- proto: RMCPodDoorButton
+  entities:
+  - uid: 717
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.25,12.5
+    - type: RMCDoorButton
+      id: pass_1
+    - type: Fixtures
+      fixtures: {}
+  - uid: 718
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.75,12.5
+    - type: RMCDoorButton
+      id: pass_1
+    - type: Fixtures
+      fixtures: {}
+  - uid: 719
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,16.4375
+    - type: RMCDoorButton
+      id: pass_2
+    - type: Fixtures
+      fixtures: {}
+  - uid: 720
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,16.90625
+    - type: RMCDoorButton
+      id: pass_2
+    - type: Fixtures
+      fixtures: {}
+  - uid: 721
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,21.4375
+    - type: RMCDoorButton
+      id: pass_3
+    - type: Fixtures
+      fixtures: {}
+  - uid: 722
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,21.90625
+    - type: RMCDoorButton
+      id: pass_3
+    - type: Fixtures
+      fixtures: {}
+- proto: RMCRadiatorRed
+  entities:
+  - uid: 723
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,7.3125
+  - uid: 724
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,21.3125
+- proto: RMCSecureCaseAmmoMini
+  entities:
+  - uid: 725
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.28125,12.6875
+  - uid: 726
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.65625,13.90625
+- proto: RMCSecureCaseDouble
+  entities:
+  - uid: 727
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,1.5
+  - uid: 728
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.46875,9.65625
+  - uid: 729
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.46875,12.5
+  - uid: 730
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.71875,17.5
+- proto: RMCSecureCaseMedicalSmall
+  entities:
+  - uid: 731
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.28125,14.71875
+- proto: RMCSecureCaseMini
+  entities:
+  - uid: 732
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.25,1.46875
+  - uid: 733
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.0625,2.96875
+  - uid: 734
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.4375,5.09375
+  - uid: 735
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.09375,6.8125
+  - uid: 736
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.3125,10.625
+  - uid: 737
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.28125,12.4375
+  - uid: 738
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.6875,12.4375
+  - uid: 739
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.71875,13.65625
+  - uid: 740
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.25,15.125
+  - uid: 741
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.71875,15.8125
+  - uid: 742
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10,17.59375
+- proto: RMCSecureCaseSmall
+  entities:
+  - uid: 743
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,2.5
+  - uid: 744
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.53125,10.90625
+- proto: RMCShutterHybrisaWindow
+  entities:
+  - uid: 745
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,0.5
+  - uid: 746
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,0.5
+  - uid: 747
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,0.5
+  - uid: 748
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,0.5
+  - uid: 749
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,0.5
+  - uid: 750
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,0.5
+  - uid: 751
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 17.5,2.5
+  - uid: 752
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 17.5,3.5
+  - uid: 753
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 17.5,4.5
+  - uid: 754
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 17.5,5.5
+- proto: RMCSpawnerIntelClose
+  entities:
+  - uid: 4
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,18.5
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,20.5
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,20.5
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,20.5
+  - uid: 763
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,14.5
+  - uid: 764
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,15.5
+  - uid: 765
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,17.5
+  - uid: 766
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,18.5
+  - uid: 767
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,19.5
+  - uid: 768
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,20.5
+  - uid: 769
+    components:
+    - type: Transform
+      parent: 1
+      pos: 18.5,20.5
+- proto: RMCSpawnerIntelScience
+  entities:
+  - uid: 770
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+- proto: RMCSprayBottleSpaceCleaner
+  entities:
+  - uid: 771
+    components:
+    - type: MetaData
+      name: Surgery Cleaner
+      desc: Someone has crossed out the Space from Space Cleaner and written in Surgery. 'Do not remove under punishment of death!!!' is scrawled on the back.
+    - type: Transform
+      parent: 1
+      pos: 1.5,8.5
+- proto: RMCStool
+  entities:
+  - uid: 772
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.25,15.96875
+- proto: RMCSurgicalTray
+  entities:
+  - uid: 773
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.53125,10.65625
+- proto: RMCTablePrison
+  entities:
+  - uid: 774
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+  - uid: 775
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,8.5
+  - uid: 776
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,10.5
+- proto: RMCTankReagentFuel
+  entities:
+  - uid: 778
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,9.5
+- proto: RMCTrashCart
+  entities:
+  - uid: 779
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,17.59375
+- proto: RMCWallMeterRed
+  entities:
+  - uid: 780
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,16.5
+  - uid: 781
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,22.5
+...

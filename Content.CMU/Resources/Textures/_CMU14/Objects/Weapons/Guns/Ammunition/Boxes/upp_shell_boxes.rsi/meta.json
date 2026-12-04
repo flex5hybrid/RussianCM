@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original pixel art drawn for CMU (UPP heavy shell boxes), Codex",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "box"
+    },
+    {
+      "name": "lid"
+    },
+    {
+      "name": "star"
+    },
+    {
+      "name": "band"
+    },
+    {
+      "name": "lid_band"
+    },
+    {
+      "name": "fill_full_base"
+    },
+    {
+      "name": "fill_full_color"
+    },
+    {
+      "name": "fill_high_base"
+    },
+    {
+      "name": "fill_high_color"
+    },
+    {
+      "name": "fill_medium_base"
+    },
+    {
+      "name": "fill_medium_color"
+    },
+    {
+      "name": "fill_low_base"
+    },
+    {
+      "name": "fill_low_color"
+    }
+  ]
+}

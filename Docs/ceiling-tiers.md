@@ -1,5 +1,34 @@
 # CMU ceiling tiers
 
+<!-- cmu edit start -->
+> **Z-network maps do not use tiers.** On a map that belongs to a z-level network, the level stack is the
+> only authority for aerial actions; area flags, `ceilingGraded` and the tier ladder below are ignored there.
+> Hive core and pylon protection (`RoofingEntity`) still vetoes. Everything below applies to single-level
+> maps only.
+>
+> | Action | Rule on a z-network map |
+> | --- | --- |
+> | Paradrop, medevac, Fulton, supply drop, mortar placement, air shots | Clear sky: every level above is an opening (empty or see-through tile). |
+> | CAS targeting and fire (laser designators, signal flares, coordinates, fighters) | Clear sky, or a roof CAS can destroy: the topmost level without an opening must not be an indestructible tile. |
+> | Lasing down | A designator or rangefinder aimed at open space targets the nearest floor below, if every level between the user and that floor is open there and the beam reaches the opening on the user's level. Nobody lases up. |
+> | Mortar fire, CAS fire | Mortar fire is always allowed; CAS fire as above. Each shell or projectile falls from the top at its own landing tile (after scatter/spread) and strikes the first level without an opening: a roof, plating under a rock wall, the ground over a cave, or a floor below the target level where that level is open. One volley can land on several levels. |
+> | Orbital bombardment | Always allowed. Unchanged: transit blasts on each solid level, terminal impact on the lowest. |
+>
+> A level blocks when its tile is not see-through, or is a roof (`cmuBlocksLookUp`, so destroyable roofs
+> count even though they render see-through), or holds an anchored solid structure. Mortar shells have no
+> penetration. CAS penetration is off by default; the weapons console's PEN-ON/PEN-OFF button on the
+> selected weapon turns it on for munitions that have it, and with it off they arrive 2 seconds sooner.
+> CAS, mortar and OB warnings (popups, sounds, CAS target markers) reach every level of the network, and
+> their sounds (mortar fire and whistle, OB travel, CAS warning/impact, every explosion) are heard on every
+> level through roofs, as is explosion screenshake.
+>
+> CAS (penetration on): a breaching munition opens the first roof it meets if that roof is within its `zLevelPenetration`
+> (counted up from the target) and the target is not underground; otherwise the roof takes the hit. A
+> `penetratesRock` munition passes as many sealed levels as its `zLevelPenetration` and hits the target.
+> Mortar cameras and CAS target eyes look down from the topmost surface of the column. The area-info alert
+> and the rangefinder report "(hits roof above)" when a strike would land higher than the spot.
+<!-- cmu edit end -->
+
 Ceiling restrictions are cumulative. A higher tier blocks everything blocked by
 lower tiers. This applies to all area prototypes, including existing maps.
 

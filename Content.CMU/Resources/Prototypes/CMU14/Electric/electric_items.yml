@@ -510,6 +510,13 @@
   boilingPoint: 300.0
   meltingPoint: 20.0
 
+# Supply oil keeps its identity when transferred; only its refined products can be sold.
+- type: reagent
+  id: CMUASRSCrudeOil
+  parent: RUMCCrudeOil
+  name: cmu-reagent-name-asrs-crude-oil
+  pricePerUnit: 0
+
 - type: reagent
   id: RUMCNaphtha
   pricePerUnit: 0.239

@@ -1,0 +1,68 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/hybrisa_decals.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "Z_E4"
+        },
+        {
+            "name": "Z_S3"
+        },
+        {
+            "name": "trash_3"
+        },
+        {
+            "name": "trash_1"
+        },
+        {
+            "name": "Z_N2"
+        },
+        {
+            "name": "trash_4"
+        },
+        {
+            "name": "trash_5"
+        },
+        {
+            "name": "trash_16"
+        },
+        {
+            "name": "trash_14"
+        },
+        {
+            "name": "tiremarks_west"
+        },
+        {
+            "name": "tiremarks_south"
+        },
+        {
+            "name": "tiremarks_northwest"
+        },
+        {
+            "name": "Z_W1"
+        },
+        {
+            "name": "trash_9"
+        },
+        {
+            "name": "trash_10"
+        },
+        {
+            "name": "trash_2"
+        },
+        {
+            "name": "trash_13"
+        },
+        {
+            "name": "trash_7"
+        },
+        {
+            "name": "trash_6"
+        }
+    ]
+}

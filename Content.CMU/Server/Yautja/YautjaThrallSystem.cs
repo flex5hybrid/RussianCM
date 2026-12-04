@@ -799,6 +799,7 @@ public sealed partial class YautjaThrallSystem : EntitySystem
 
         // rejuvenate doesn't regrow parts, so butchered corpses without a head came back alive
         if (HasComp<YautjaThrallComponent>(target)
+            || TryComp(target, out Content.Shared.CMU14.Spawners.CMUFixedCorpseComponent? fixedCorpse) && fixedCorpse.Permanent // spawned corpses stay dead
             || !HasComp<HumanoidProfileComponent>(target)
             || !_mob.IsDead(target)
             || !_body.BodyHasPartType(target, BodyPartType.Head)

@@ -454,6 +454,9 @@ public sealed partial class PathfindingSystem
 
                 var tile = _maps.GetTileRef(grid.Owner, grid.Comp, tilePos);
                 var flags = tile.Tile.IsEmpty ? PathfindingBreadcrumbFlag.Space : PathfindingBreadcrumbFlag.None;
+                // CMU14: uncovered lava is a hazard tile.
+                if (_cmuLava.TryGetLava(grid, tilePos, out _))
+                    flags |= PathfindingBreadcrumbFlag.Hazard;
                 // var isBorder = x < 0 || y < 0 || x == ChunkSize - 1 || y == ChunkSize - 1;
 
                 tileEntities.Clear();
@@ -474,8 +477,15 @@ public sealed partial class PathfindingSystem
 
                     var xform = Transform(ent);
 
+                    // CMU14 Begin: a double door is anchored on one tile but its fixture covers the next as well. Count it
+                    // on every tile it covers (the sub-tile point test below still decides exactly where), or that tile
+                    // reads as open floor and NPCs walk into the closed door instead of opening or prying it.
+                    // if (xform.ParentUid != grid.Owner ||
+                    //     _maps.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) != tilePos)
                     if (xform.ParentUid != grid.Owner ||
-                        _maps.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) != tilePos)
+                        _maps.LocalToTile(grid.Owner, grid.Comp, xform.Coordinates) != tilePos &&
+                        !(xform.Anchored && _doorQuery.HasComponent(ent)))
+                    // CMU14 End
                     {
                         continue;
                     }

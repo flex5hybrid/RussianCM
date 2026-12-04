@@ -78,6 +78,7 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
     {
         var fuel = ent.Comp;
         fuel.Sticky = fuel.Hot = fuel.Electrical = fuel.Volatile = fuel.Corrosive = 0;
+        fuel.DirectHitBonus = 0;
         fuel.Glow = Color.FromHex("#ff8e32");
         if (!fuel.Ruined && TryGetFuel(ent, out _, out var solution) && solution.Comp.Solution.Volume > 0)
         {
@@ -104,6 +105,10 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
                         break;
                 }
             }
+            // Every special fuel adds 25% at full concentration. Blue X gets the other 75%.
+            var blueFraction = contents.GetTotalPrototypeQuantity("RMCNapalmX").Float() / contents.Volume.Float();
+            fuel.DirectHitBonus = 0.25f * fuel.SpecialFraction + 0.75f * blueFraction;
+
             // Mixed fuels retain every drawback; the most concentrated family supplies the warning colour.
             var dominant = 0f;
             Tint(fuel.Sticky, "#65ff64");

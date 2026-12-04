@@ -17,8 +17,16 @@
         crate: CMUReplacementColonyIDs
       - cost: 500
         crate: CMUColonyIDConsoleFlatpack
+      - cost: 5
+        crate: CMStampApproved
+      - cost: 5
+        crate: CMStampDenied
     - name: Engineering
       entries:
+      - cost: 250
+        crate: CMWelder
+      - cost: 2500
+        crate: WeldingFuelTankFull
       - cost: 370
         crate: RMCCrateSandbagsConstructionKit
       - cost: 1200
@@ -52,10 +60,6 @@
       - cost: 350
         crate: CMUGeneratorPortableDragon
       - cost: 350
-        crate: RMCCratePacmanParts
-      - cost: 375
-        crate: RMCCrateSuperPacmanParts
-      - cost: 350
         crate: RMCCrateHighCapacityPowerCell
       - cost: 400
         crate: AU14CrateBoxFusionCells
@@ -69,6 +73,21 @@
         crate: AU14CrateBoxFloorTilesWood
       - cost: 350
         crate: CMUCrateBiosuitGeneral # Yellow engineering colors
+    # CMU14 (ARCH-04): every machine board, and every crate that only holds one, is sold here.
+    - name: Machine Boards
+      entries:
+      - cost: 60
+        crate: CMUChemSynthesizerMachineCircuitboard
+      - cost: 35
+        crate: CMUTrayArmHarvesterMachineCircuitboard
+      - cost: 35
+        crate: CMUTrayArmPlanterMachineCircuitboard
+      - cost: 40
+        crate: SeedExtractorMachineCircuitboard
+      - cost: 350
+        crate: RMCCratePacmanParts
+      - cost: 375
+        crate: RMCCrateSuperPacmanParts
     - name: Materials
       entries:
       - cost: 350
@@ -201,6 +220,12 @@
         crate: CMUCrateM20AColony
       - cost: 650
         crate: CMUWeaponShotgunM37A1Colony
+      - cost: 430
+        crate: RMCWeaponShotgunSyracuse
+      - cost: 150
+        crate: CMUWeaponPistolB92FSColony
+      - cost: 330
+        crate: CMUWeaponRifleL42AColony
       - cost: 1000
         maxStock: 2
         stockReplenishDelay: 600
@@ -243,6 +268,10 @@
         stockReplenishDelay: 1800
     - name: Ammunition
       entries:
+      - cost: 500
+        crate: RMCBoxBulletsRifle
+      - cost: 500
+        crate: CMUBoxBulletsRifle556x45MM
       - cost: 100
         crate: CMUCrateM20AColonyMagazine
       - cost: 240
@@ -255,6 +284,10 @@
         crate: CMUCrateBoxKramerColonyMagazines
       - cost: 240
         crate: AU14CrateBox357HP
+      - cost: 30
+        crate: CMUMagazinePistolB92FSColony
+      - cost: 90
+        crate: CMUMagazineRifleL42AColony
       - cost: 200
         crate: AU14CrateBox357
       - cost: 200
@@ -293,6 +326,8 @@
       entries:
       - cost: 350
         crate: RMCTelevision
+      - cost: 300
+        crate: CMUSlotMachinePrivateFlatpack
 
 # Vehicle ammo, armaments and modules. Every ASRS has them except the colony's, which only gets the jeep kits; military
 # platoons bring their own vehicle tabs on top.

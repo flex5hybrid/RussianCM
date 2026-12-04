@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Vehicle;
+using Content.Shared.CMU14.Vehicle;
 using Content.Shared.CMU14.Vehicle.Open;
 using Content.Shared.Vehicle;
 using Content.Shared.Vehicle.Components;
@@ -17,6 +18,7 @@ public sealed class CMUVehicleEngineSoundSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private CMUVehicleEngineSwitchSystem _engine = default!;
     [Dependency] private CMUVehicleFuelSystem _fuel = default!;
+    [Dependency] private VehiclePowerSourceSharedSystem _tankFuel = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     public override void Update(float frameTime)
@@ -25,14 +27,20 @@ public sealed class CMUVehicleEngineSoundSystem : EntitySystem
         var query = EntityQueryEnumerator<CMUVehicleEngineSoundComponent, VehicleComponent, GridVehicleMoverComponent>();
         while (query.MoveNext(out var uid, out var engine, out var vehicle, out var mover))
         {
-            if (vehicle.Operator != engine.Driver)
+            var manualEngine = TryComp(uid, out VehicleMovementModeComponent? mode);
+            if (!manualEngine && vehicle.Operator != engine.Driver)
             {
                 engine.Driver = vehicle.Operator;
                 if (vehicle.Operator != null)
                     _engine.SetSwitched((uid, engine), true);
             }
 
-            var canRun = engine.Switched && CanRun((uid, vehicle));
+            if (manualEngine && mode!.Enabled && IsStalled(uid) &&
+                TryComp(uid, out VehiclePowerSourceTankComponent? tank))
+                _tankFuel.SwitchEngine((uid, tank));
+
+            // Tanks keep idling when the driver locks the controls for maintenance.
+            var canRun = manualEngine ? mode!.Enabled : engine.Switched && CanRun((uid, vehicle));
             if (!engine.On)
             {
                 // Switched on without a key, fuel or a working engine, it doesn't catch.

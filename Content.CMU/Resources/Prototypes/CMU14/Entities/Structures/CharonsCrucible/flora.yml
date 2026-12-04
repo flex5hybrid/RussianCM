@@ -1,0 +1,649 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienChilliBushNoLightChilliBush1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: chilli_bush_6
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienFullgrass1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: fullgrass_1
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienBluegrass2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: bluegrass_2
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienSparsegrass1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: sparsegrass_1
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienSparsegrass2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: sparsegrass_2
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienChilliBush2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: chilli_bush_2
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#00F4FF"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom5
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_5
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienChilliBushNoLight
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: chilli_bush_5
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienChilliBush4
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: chilli_bush_4
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#00F4FF"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom8
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_8
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree7
+  name: "Ashrose Tree Stump"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree7
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienFullgrass3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: fullgrass_3
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree5
+  name: "Ashrose Tree"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree5
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienFullgrass2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: fullgrass_2
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienBluegrass3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: bluegrass_3
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienSparsegrass3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: sparsegrass_3
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienChilliBush3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: chilli_bush_3
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#00F4FF"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienRedBulb1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: red_bulb_1
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#794AA4"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_1
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_3
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree6
+  name: "Dead Ashrose Tree"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree6
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienRedBulb5
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: red_bulb_5
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#794AA4"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienBluegrass4
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: bluegrass_4
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienRedBulb4
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: red_bulb_4
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#794AA4"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom7
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_7
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienRedBulb6
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: red_bulb_6
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#794AA4"
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree8
+  name: "Ashrose Tree Stump"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree8
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienOrangeMushroom7
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: o_mushroom_7
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom4
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_4
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienChilliBush1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: chilli_bush_1
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#00F4FF"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienRedBulb3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: red_bulb_3
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#794AA4"
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienRedBulb2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: red_bulb_2
+    drawdepth: FloorObjects
+    offset: 0,0
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#794AA4"
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree2
+  name: "Ashrose Tree"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree2
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienBluegrass1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: bluegrass_1
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom6
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_6
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienLeafyBush1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: leafybush_1
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienPurpleMushroom2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: p_mushroom_2
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree4
+  name: "Ashrose Tree"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree4
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree3
+  name: "Ashrose Tree"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree3
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienCupPlant1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: cup_plant_1
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienLeafyBush3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: leafybush_3
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienLeafyBush2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: leafybush_2
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienOrangeMushroom1
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: o_mushroom_1
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienOrangeMushroom6
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: o_mushroom_6
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienOrangeMushroom3
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: o_mushroom_3
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienCupPlant2
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: cup_plant_2
+    drawdepth: FloorObjects
+    offset: 0,0
+
+- type: entity
+  parent: RMCBaseTree
+  id: CMUCharonsCrucibleFloraTreeAlienTree1
+  name: "Ashrose Tree"
+  description: "Commonly known as the 'Ashrose Tree', this tall xenoflora is adapted to hostile environments and is nearly impervious to heat. Scientifically classified as 'pyroflora rosea thermalis'."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_tree.rsi
+    state: tree1
+    drawdepth: Overdoors
+    offset: 0,1.5 # CMU14: trunk centred on the entity (was 0.5,1.5)
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.45,0.3,0.05" # CMU14: the trunk
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: RMCBaseGrass
+  id: CMUCharonsCrucibleFloraAlienOrangeMushroom4
+  name: "Plant"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/alien_flora.rsi
+    state: o_mushroom_4
+    drawdepth: FloorObjects
+    offset: 0,0

@@ -2,12 +2,14 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.Weapons; // CMU14
+using Content.Shared.CMU14.DroneOperator; // CMU14
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Fluids;
 using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Map;
+using Content.Shared._RMC14.OnCollide; // CMU14
 using Content.Shared._RMC14.Weapons.Common;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Actions;
@@ -46,6 +48,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private LineSystem _line = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedOnCollideSystem _onCollide = default!; // CMU14
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
     [Dependency] private SharedRMCSpraySystem _rmcSpray = default!;
@@ -459,13 +462,16 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         // CMU14: charge once per reachable centre tile, including when all tiles ignite at the same time.
         // var cost = tiles.Select(tile => tile.At).Distinct().Count();
 
+        var directHitBonus = CompOrNull<CMUFlamerDroneFuelComponent>(flamer)?.DirectHitBonus ?? 0f; // CMU14: snapshot before draining the tank.
         solution.Value.Comp.Solution.RemoveSolution(flamer.Comp.CostPer * cost);
         _solution.UpdateChemicals(solution.Value);
 
         if (_net.IsClient)
             return;
 
-        var chain = Spawn();
+        // CMU14: flames from one shot share direct hits across the spray.
+        // var chain = Spawn();
+        var chain = _onCollide.SpawnChain();
         var chainComp = EnsureComp<RMCFlamerChainComponent>(chain);
         // CMU14 start - size the fire from the tank fire spec (FLOW-22: caps already applied)
         chainComp.Spawn = spec.BehaviourEntity;
@@ -473,6 +479,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         chainComp.Origin = fromCoordinates;
         chainComp.Reagent = primaryProfile.PrimaryReagent;
         chainComp.Intensity = spec.Intensity;
+        chainComp.DirectHitBonus = directHitBonus;
         chainComp.Duration = spec.Duration;
         chainComp.FirePenetrating = spec.PenetrationLevel >= 1;
         chainComp.PenetrationLevel = spec.PenetrationLevel;
@@ -549,9 +556,11 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, range, out _, true,
             buffer: buffer, stopAtTarget: true);
         cost = tiles.Count;
+        // The tank's ConeMaxWidth decides how wide the cone gets, not whether it allows blue fire.
         if (flamer.Comp.StreamRange <= 0 || spec.FireSpread)
-            tiles = _flameCone.WidenToCone(fromCoordinates, tiles, spec.FireSpread, tank.Value.Comp.AllowBlueFire);
+            tiles = _flameCone.WidenToCone(fromCoordinates, tiles, spec.FireSpread, tank.Value.Comp.ConeMaxWidth);
 
+        // Fuel pays per centre tile (cost above), and the line is already cut to what the tank affords.
         // CMU14 end
         if (tiles.Count == 0)
         {
@@ -864,6 +873,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                 // CMU14 end
 
                 var fire = Spawn(comp.Spawn, fireCoordinates);
+                _onCollide.SetChain(fire, uid); // CMU14
 
                 // check for any fires on the same tile other than the one we just spawned, and delete them
                 if (_rmcMap.HasAnchoredEntityEnumerator<TileFireComponent>(fireCoordinates, out var oldTileFire)

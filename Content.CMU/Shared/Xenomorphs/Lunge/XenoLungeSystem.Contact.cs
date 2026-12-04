@@ -20,10 +20,20 @@ public sealed partial class XenoLungeSystem
 
     public void TryFinishSweptLunge(Entity<XenoActiveLungeComponent> warrior, ThrownItemComponent flight, EntityUid target)
     {
-        if (_net.IsServer && IsCurrentLunge(warrior, flight) && !TerminatingOrDeleted(target) &&
-            _xeno.CanAbilityAttackTarget(warrior, target) &&
-            _transform.GetMapCoordinates(warrior).InRange(_transform.GetMapCoordinates(target), LandingReach))
-            ApplyLungeHitEffects(warrior.AsNullable(), target, true);
+        if (!IsCurrentLunge(warrior, flight) || TerminatingOrDeleted(target) ||
+            !_xeno.CanAbilityAttackTarget(warrior, target) ||
+            !_transform.GetMapCoordinates(warrior).InRange(_transform.GetMapCoordinates(target), LandingReach))
+            return;
+
+        if (_net.IsClient)
+        {
+            // Only the locally controlled Warrior is sampled during prediction. Its velocity
+            // can be replayed. The marine's pull, stun and position belong to the server.
+            _physics.SetLinearVelocity(warrior, System.Numerics.Vector2.Zero);
+            return;
+        }
+
+        ApplyLungeHitEffects(warrior.AsNullable(), target, true);
     }
 
     public bool LungePathClear(MapCoordinates from, MapCoordinates to, EntityUid warrior, EntityUid target)
