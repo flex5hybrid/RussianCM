@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.Weapons; // CMU14
+using Content.Shared.CMU14.DroneOperator; // CMU14
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -461,6 +462,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         // CMU14: charge once per reachable centre tile, including when all tiles ignite at the same time.
         // var cost = tiles.Select(tile => tile.At).Distinct().Count();
 
+        var directHitBonus = CompOrNull<CMUFlamerDroneFuelComponent>(flamer)?.DirectHitBonus ?? 0f; // CMU14: snapshot before draining the tank.
         solution.Value.Comp.Solution.RemoveSolution(flamer.Comp.CostPer * cost);
         _solution.UpdateChemicals(solution.Value);
 
@@ -477,6 +479,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         chainComp.Origin = fromCoordinates;
         chainComp.Reagent = primaryProfile.PrimaryReagent;
         chainComp.Intensity = spec.Intensity;
+        chainComp.DirectHitBonus = directHitBonus;
         chainComp.Duration = spec.Duration;
         chainComp.FirePenetrating = spec.PenetrationLevel >= 1;
         chainComp.PenetrationLevel = spec.PenetrationLevel;
