@@ -22,3 +22,14 @@
     interfaces:
       enum.CriminalRecordsConsoleKey.Key:
         type: CMUCriminalRecordsConsoleBui
+
+- type: entity
+  parent: CMURecordsTablet
+  id: CMUOrbitalRecordsTablet
+  name: orbital criminal records tablet
+  description: A handheld terminal issued to the orbital court for reviewing criminal charges and case histories.
+  components:
+  - type: CriminalRecordsConsole
+    cmuReadOnly: true
+  - type: AccessReader
+    access: [["AU14AccessOrbitalLaw"]]

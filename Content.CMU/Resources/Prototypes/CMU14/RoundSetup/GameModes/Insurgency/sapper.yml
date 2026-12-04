@@ -51,6 +51,9 @@
   requirements:
   - !type:OverallPlaytimeRequirement
     time: 18000 # 5 hours
+  - !type:DepartmentTimeRequirement
+    department: AU14DepartmentColonialLiberationFront
+    time: 18000 # 5 hours
   basePlaytimeTracker: true
   ranks:
     RMCRankCivilian: []
@@ -60,8 +63,11 @@
   requireAdminNotify: false
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-clflrs
+  access:
+  - CMAccessRequisitions
   accessGroups:
   - Colonist
+  - auengi
   roleWeight: 0.25
 
 - type: startingGear

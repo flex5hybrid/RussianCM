@@ -4,6 +4,7 @@
   jobBlacklistGroup:
   - AllGovforCommandStaff
   - AllOpforCommandStaff
+  - AllCLFJobs
   - AllColonyDepartmentHeadJobs
   briefing:
     text: rider-role-greeting

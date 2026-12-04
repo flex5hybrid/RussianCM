@@ -66,7 +66,6 @@ insfor-sapper-workbench-material-cost = { $name } { $count }
 au14-switch-on = You flip the switch. The trigger group stops caring.
 au14-switch-off = You flip the switch back off.
 au14-switch-jammed = The action seizes - the gun is jammed!
-au14-switch-exploded = The gun tears itself apart in your hands!
 au14-switch-jammed-shoot = The gun is jammed! Rack it clear first.
 au14-switch-rack-verb = Rack the gun (clear jam)
 au14-switch-rack-fail = You rack the action, but the casing stays wedged in.

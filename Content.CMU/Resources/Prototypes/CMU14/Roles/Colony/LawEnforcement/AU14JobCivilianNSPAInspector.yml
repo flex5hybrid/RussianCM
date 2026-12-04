@@ -48,7 +48,6 @@
     traits:
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons: # highest rank the player has the law enforcement leadership playtime for
