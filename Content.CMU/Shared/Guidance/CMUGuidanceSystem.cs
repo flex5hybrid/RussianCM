@@ -14,7 +14,6 @@ using Content.Shared.Verbs;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.CMU14.Guidance;
@@ -29,7 +28,6 @@ public sealed class CMUGuidanceSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private RMCPlanetSystem _planet = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
@@ -40,7 +38,7 @@ public sealed class CMUGuidanceSystem : EntitySystem
     private int _nextReportId;
     private readonly List<GroundReport> _reports = [];
     private sealed record GroundReport(EntityUid Source, string Faction, MapCoordinates Target,
-        Vector2i Coordinates, Vector2i Deviation, TimeSpan ExpiresAt, CMUGuidanceReport Report);
+        Vector2i Coordinates, TimeSpan ExpiresAt, CMUGuidanceReport Report);
 
     public override void Initialize()
     {
@@ -107,6 +105,9 @@ public sealed class CMUGuidanceSystem : EntitySystem
         coordinates = default;
         if (!UsesGps(ammo) || !TryComp(ammo, out CMUMunitionGuidanceComponent? guidance) ||
             guidance.ReportExpiresAt <= _timing.CurTime || guidance.Coordinates is not { } target || !float.IsFinite(target.X) || !float.IsFinite(target.Y))
+            return false;
+        if (_net.IsServer && (!TryComp<CMUCasReportReferenceComponent>(ammo, out var reference) ||
+            !_reports.Any(report => report.Report.Id == reference.ReportId && !TerminatingOrDeleted(report.Source))))
             return false;
         var maps = EntityQueryEnumerator<MapComponent>();
         while (maps.MoveNext(out var uid, out var map))
@@ -192,14 +193,9 @@ public sealed class CMUGuidanceSystem : EntitySystem
             return false;
         }
         var coordinates = target.Position.Floored() + offset;
-        var previous = _reports.FirstOrDefault(report => report.Target.MapId == target.MapId &&
-            report.Coordinates == coordinates && report.ExpiresAt > _timing.CurTime &&
-            report.Faction.Equals(faction, StringComparison.OrdinalIgnoreCase));
-        var deviation = previous?.Deviation ??
-            new Vector2i(_random.Next(-GpsDeviation, GpsDeviation + 1), _random.Next(-GpsDeviation, GpsDeviation + 1));
         _reports.RemoveAll(report => report.Source == rangefinder.Owner);
         var state = new CMUGuidanceReport(++_nextReportId, Name(user), Name(map), coordinates.X, coordinates.Y);
-        _reports.Add(new GroundReport(rangefinder, faction, target, coordinates, deviation,
+        _reports.Add(new GroundReport(rangefinder, faction, target, coordinates,
             _timing.CurTime + ReportLifetime, state));
         _popup.PopupEntity(Loc.GetString("cmu-guidance-ground-report-sent", ("x", coordinates.X), ("y", coordinates.Y)),
             rangefinder, user);
@@ -227,7 +223,7 @@ public sealed class CMUGuidanceSystem : EntitySystem
         var report = _reports.FirstOrDefault(report => report.Report.Id == id && CanUseReport(user, report));
         if (report == null)
             return false;
-        coordinates = new MapCoordinates(report.Target.Position.Floored() + report.Deviation, report.Target.MapId);
+        coordinates = new MapCoordinates(report.Target.Position.Floored(), report.Target.MapId);
         return true;
     }
 
@@ -349,7 +345,7 @@ public sealed class CMUGuidanceSystem : EntitySystem
                     Error(ent, args.Actor, "cmu-guidance-invalid-gps");
                     return;
                 }
-                guidance.Coordinates = new MapCoordinates(coordinates.Position + report.Deviation, coordinates.MapId);
+                guidance.Coordinates = coordinates;
                 guidance.PlanetCoordinates = report.Coordinates;
                 guidance.ReportExpiresAt = report.ExpiresAt;
                 EnsureComp<CMUCasReportReferenceComponent>(uid).ReportId = report.Report.Id;

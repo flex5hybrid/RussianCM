@@ -3179,6 +3179,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             AddComp(inFlight, new AmmoInFlightComponent
             {
                 Target = tile,
+                BulletSpread = 0, // CMU14: both rounds hit the committed tile.
                 MarkerAt = now + point.Comp.AirburstTravelTime,
                 MarkerDuration = point.Comp.AirburstMarkerDuration,
                 ShotsLeft = 2,

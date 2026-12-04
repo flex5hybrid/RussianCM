@@ -23,7 +23,8 @@ public abstract partial class SharedDropshipWeaponSystem
             reason = "cmu-cas-pass-cooling";
         else if (mark is not { } id || TerminatingOrDeleted(id) || HasComp<CMUCommittedCasMarkComponent>(id) ||
                  HasComp<CMUCasFalloutComponent>(id) || HasComp<CMUAircraftFlareComponent>(id) ||
-                 TryComp(id, out DropshipTargetComponent? signal) && !signal.IsTargetableByWeapons)
+                 !HasComp<CMUCasReportReferenceComponent>(id) &&
+                 (!TryComp(id, out DropshipTargetComponent? signal) || !signal.IsTargetableByWeapons))
             reason = "cmu-cas-new-mark";
         else if (TryComp(id, out CMUCasReportReferenceComponent? reference) &&
                  !EntityManager.System<CMUGuidanceSystem>().TryConsumeReport(reference.ReportId))

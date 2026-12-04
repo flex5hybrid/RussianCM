@@ -10,7 +10,7 @@ These are the changes in this branch. Prices are fabricator points. A pass belon
 | Default starting points and income per 10 minutes | 17,500 and 1,200 | 12,000 and 300 |
 | Lethal release | Independent firing paths | 30 s per aircraft. At most two lethal mounts with one step each, or one heavy release. A fresh designation is required for the next pass. |
 | Ground warning | Regular mission markers could be immediate | 4 s regular, 8 s heavy. Markers identify impact sites and authored fire or breach footprints. An amber outline on the impact deck shows the unobstructed blast radius. Walls can reduce the affected area. |
-| RTO call range / GPS report life / coordinate scatter | 30 tiles / 300 s / up to 15 tiles per axis | 15 tiles / 20 s / 0. The rangefinder requires line of sight. RTO requests use manual control. Aircraft illumination cannot designate another attack. |
+| RTO call range / GPS report life / coordinate scatter | 30 tiles / 300 s / up to 15 tiles per axis | 15 tiles / 20 s / 0. The rangefinder requires line of sight. RTO requests use manual control. Aircraft illumination and onboard fighter lasers serve as observation points. A ground report can authorize one release across all copies. |
 | M90 Squall | 1,200 rounds per box | 100 for 1,000 points. One airborne burst spends 10 on five tiles. The four specialty feeds remain available for landed use. |
 | GBU-89D/AP and clamp | 2,500 + 450, five levels of reach, breach radius 2, explosion intensity 6,000 | 3,000 + 450. One eligible roof layer, radius 1 (up to nine tiles), zero explosive payload. Ordinary rounds lose rock penetration and breaching. |
 | Dinner Spread / clamp cluster | 12 / 36 submunitions | Six committed sites per release. Dinner Spread costs 1,200, up from 400. |

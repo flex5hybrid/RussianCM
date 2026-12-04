@@ -356,7 +356,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             Send(mount, new MohawkChinGunFlareMessage(SEntMan.GetNetEntity(flare)));
             var prop = SEntMan.SpawnEntity("CMWrench", ground.GridCoords.Offset(new Vector2(0, 3)));
             Send(mount, new MohawkChinGunTrackMessage(SEntMan.GetNetCoordinates(SEntMan.GetComponent<TransformComponent>(prop).Coordinates)));
-            Assert.That(mount.Chin.TrackedTarget, Is.EqualTo(prop), "Explosive ammunition can mark a nonliving entity without a faction.");
+            Assert.That(mount.Chin.TrackedTarget, Is.Null, "Airborne operators cannot track an entity with either feed.");
             SEntMan.RemoveComponent<FTLComponent>(map.Grid);
             SEntMan.RemoveComponent<DropshipInFlyByComponent>(map.Grid);
         });
@@ -750,6 +750,12 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
         var groundMap = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
         {
+            var maps = Server.System<SharedMapSystem>();
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            var groundGrid = new Entity<MapGridComponent>(groundMap.Grid, SEntMan.GetComponent<MapGridComponent>(groundMap.Grid));
+            for (var x = -4; x <= 4; x++)
+            for (var y = -4; y <= 4; y++)
+                maps.SetTile(groundGrid, new Vector2i(x, y), new Tile(tiles["FloorSteel"].TileId));
             var mount = Create(shipMap.Grid, true);
             mount.Ammo.BulletSpread = 0;
             var chinSystem = Server.System<MohawkChinGunSystem>();
@@ -782,6 +788,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             var flights = SEntMan.QueryEntities<AmmoInFlightComponent>().Select(entity => entity.Comp).ToArray();
             Assert.That(flights.Select(flight => flight.Target).Distinct().Count(), Is.EqualTo(5));
             Assert.That(flights.All(flight => flight.ShotsLeft == 2 && flight.MarkerDuration == TimeSpan.FromSeconds(4)), Is.True);
+            Assert.That(flights.All(flight => flight.CMUOffsets.Count == 2 && flight.CMUOffsets.All(offset => offset == Vector2.Zero)), Is.True);
             Assert.That(flights.All(flight => flight.MarkerAt == clock.CurTime + TimeSpan.FromSeconds(2)), Is.True);
             mount.Gun.NextFire = TimeSpan.Zero;
             Assert.That(weapons.TryFireChinGunAirburst((mount.Point, mount.Chin), mount.Weapon, mount.Actor,
@@ -791,9 +798,13 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
                 flight.MarkerAt = clock.CurTime;
             weapons.Update(0);
             Assert.That(flights.All(flight => flight.SpawnedMarker && flight.ShotsLeft == 2), Is.True);
-            var victim = SEntMan.SpawnEntity("CMMobHuman", flights[0].Target);
+            var centerFlight = flights[2];
+            var victim = SEntMan.SpawnEntity("CMMobHuman", centerFlight.Target);
+            Assert.That(centerFlight.Damage, Is.Not.Null);
             SEntMan.GetComponent<NpcFactionMemberComponent>(victim).Factions.Clear();
             SEntMan.GetComponent<NpcFactionMemberComponent>(victim).Factions.Add("OPFOR");
+            Assert.That(chinSystem.IsSafeAirburst(mount.Point, Server.System<SharedTransformSystem>().GetMapCoordinates(victim),
+                centerFlight.FriendlyImpactRadius), Is.True, "A hostile standing on the warned tile is eligible for impact.");
             foreach (var flight in flights)
                 flight.MarkerAt = clock.CurTime - TimeSpan.FromSeconds(4);
             weapons.Update(0);

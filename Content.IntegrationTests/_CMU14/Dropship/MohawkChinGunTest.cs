@@ -261,11 +261,11 @@ public sealed class MohawkChinGunTest
             Assert.That(payload.Rounds, Is.EqualTo(97));
             transform.SetCoordinates(hostile, new EntityCoordinates(map, 1.5f, 10));
             Scan();
-            Assert.That(payload.Rounds, Is.EqualTo(1196), "Reacquiring the authorized entity must resume fire.");
+            Assert.That(payload.Rounds, Is.EqualTo(96), "Reacquiring the authorized entity must resume fire.");
             chin.AuthorizedUntil = TimeSpan.Zero;
             Scan();
             Assert.That(chin.TrackingFireConfirmed, Is.False);
-            Assert.That(payload.Rounds, Is.EqualTo(1196), "Expired authorization must not fire.");
+            Assert.That(payload.Rounds, Is.EqualTo(96), "Expired authorization must not fire.");
             Track(hostile);
             entities.EventBus.RaiseLocalEvent(console, new MohawkChinGunClearTrackingMessage
                 { Actor = actor, UiKey = DropshipTerminalWeaponsUi.Key });
@@ -300,7 +300,7 @@ public sealed class MohawkChinGunTest
 
             transform.SetCoordinates(hostile, new EntityCoordinates(map, 1.5f, 9));
             Scan();
-            Assert.That(payload.Rounds, Is.EqualTo(1196), "An active manual gunner must suppress close defense.");
+            Assert.That(payload.Rounds, Is.EqualTo(96), "An active manual gunner must suppress close defense.");
             ui.CloseUi(console, DropshipTerminalWeaponsUi.Key, actor);
             Scan();
             Assert.That(chin.Operator, Is.Null);
@@ -308,16 +308,16 @@ public sealed class MohawkChinGunTest
             Assert.That(turret.SelectTarget((point, chin), chin.CloseDefenseRange), Is.EqualTo(hostile),
                 "The exact boundary threat must remain an eligible AI target.");
             Scan();
-            Assert.That(payload.Rounds, Is.EqualTo(1196),
+            Assert.That(payload.Rounds, Is.EqualTo(96),
                 "Unmanned close defense must not fire without activating AI free fire.");
             chin.FreeFireEnabled = true;
             Scan();
-            Assert.That(payload.Rounds, Is.EqualTo(1196),
+            Assert.That(payload.Rounds, Is.EqualTo(96),
                 "Activating AI cannot bypass the seated-gunner authorization requirement.");
             chin.FreeFireEnabled = false;
             transform.SetCoordinates(hostile, new EntityCoordinates(map, 1.5f, 9.01f));
             Scan();
-            Assert.That(payload.Rounds, Is.EqualTo(1196), "Targets outside close-defense range require authorization.");
+            Assert.That(payload.Rounds, Is.EqualTo(96), "Targets outside close-defense range require authorization.");
             entities.DeleteEntity(map);
         });
         await pair.CleanReturnAsync();
