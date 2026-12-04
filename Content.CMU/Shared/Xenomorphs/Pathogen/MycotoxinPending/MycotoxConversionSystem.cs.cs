@@ -34,7 +34,7 @@ public sealed partial class MycotoxConversionSystem : EntitySystem
         var target = ent.Owner;  
   
         // same exclusions as CMUXenoMycotoxinInjectSystem.ValidateTarget  
-        if (HasComp<XenoComponent>(target) ||  
+        if (HasComp<CMUBloodburstedHostComponent>(target) || HasComp<XenoComponent>(target) ||
             HasComp<VictimInfectedComponent>(target) ||  
             HasComp<CMUPathogenWalkerComponent>(target))  
         {  

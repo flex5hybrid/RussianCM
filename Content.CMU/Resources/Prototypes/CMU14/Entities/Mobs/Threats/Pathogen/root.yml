@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      1000: Critical
-      1100: Dead
+      550: Critical
+      650: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -129,7 +129,7 @@
         Blunt: 30
   - type: XenoFling
     range: 5
-    healAmount: 125
+    healAmount: 50
     paralyzeTime: 3
     slowTime: 5
     dazeTime: 4
@@ -137,9 +137,7 @@
     damage:  
       types:  
         Blunt: 50
-  - type: XenoGuardian
-    linkDuration: 10
-  - type: GuardianCritSave
+  - type: CMURootReserve
   - type: RMCSize
     size: Big
   - type: RMCXenoDamageVisuals

@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      560: Critical
-      660: Dead
+      500: Critical
+      600: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -88,7 +88,7 @@
     canBeDevolvedByOther: false
   - type: XenoHide
   - type: XenoPheromones
-    pheromonesMultiplier: 3
+    pheromonesMultiplier: 2
   - type: Fixtures
     fixtures:
       fix1:

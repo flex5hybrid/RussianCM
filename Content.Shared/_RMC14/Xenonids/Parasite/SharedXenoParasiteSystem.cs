@@ -1104,6 +1104,10 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (_net.IsClient)
             return;
 
+        // CMU14: only a completed backburst spends this host for walker recruitment.
+        if (ent.Comp.BurstsFromBack)
+            EnsureComp<Content.Shared.CMU14.Xenomorphs.Pathogen.Walker.CMUBloodburstedHostComponent>(ent.Owner);
+
         var burstComp = EnsureComp<VictimBurstComponent>(ent.Owner);
         burstComp.BurstsFromBack = ent.Comp.BurstsFromBack;
         Dirty(ent.Owner, burstComp);

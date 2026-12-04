@@ -141,7 +141,7 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 4.0
-    baseSprintSpeed: 4.5
+    baseSprintSpeed: 5
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6

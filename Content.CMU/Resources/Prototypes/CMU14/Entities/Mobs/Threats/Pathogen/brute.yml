@@ -46,7 +46,6 @@
     actionIds:
     - CMU14ActionXenoPathogenRest
     - CMU14ActionXenoPathogenWatch
-    - CMU14ActionXenoPathogenPheromones
     - CMU14ActionXenoPathogenStomp
     - CMU14ActionXenoPathogenDefensiveShield
     - CMU14ActionXenoPathogenDislocate
@@ -144,8 +143,6 @@
   - type: RMCSize
     size: Big
   - type: XenoDevour
-  - type: XenoPheromones
-    pheromonesMultiplier: 3
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi

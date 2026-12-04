@@ -17,8 +17,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      475: Critical
-      575: Dead
+      425: Critical
+      525: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -65,7 +65,7 @@
   - type: TunnelRenamer
   - type: XenoBurrow
   - type: XenoConstruction
-    buildDelay: 1
+    buildDelay: 2
     canBuild:
     - CMU14XenoMyceliumWall
     - CMU14XenoMyceliumMembrane
@@ -94,9 +94,9 @@
     targetCameraShakeStrength: 1
     damage:
       types:
-        Blunt: 13.33
-        Slash: 13.33
-        Piercing: 13.34
+        Blunt: 16.66
+        Slash: 16.67
+        Piercing: 16.67
   - type: XenoRegen
     healOffWeeds: true
     restHealMultiplier: 1.0

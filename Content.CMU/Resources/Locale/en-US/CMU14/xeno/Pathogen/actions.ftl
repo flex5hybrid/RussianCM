@@ -61,3 +61,10 @@ cmu-xeno-infection-burst-now-xeno-back = We rip {POSS-ADJ($victim)} spine out th
 cmu-pathogen-words-of-the-overmind-header = The thoughts of the Overmind echo through the Confluence...
 
 cmu-neo-capture-struggle = {CAPITALIZE(THE($marine))} struggles against {THE($neo)}'s grip!
+
+cmu-root-reserve-name = Mycelial reserve
+cmu-root-reserve-desc = Absorbs damage to linked allies and nearby critical neomorphs. Recovers 10 points per second after 10 seconds without taking or absorbing damage.
+cmu-root-reserve-empty = Your mycelial reserve is empty.
+cmu-walker-host-not-critical = This host must be critical or dead before you can inject it.
+cmu-walker-host-spent = A bloodburster has already emerged from this host.
+cmu-weed-path-severed = These weeds have no living connection to a friendly node.

@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      600: Critical
+      700: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -246,7 +246,7 @@
   - type: XenoLifesteal  
     basePercentage: 0.065  
     maxPercentage: 0.085  
-    minHeal: 30  
+    minHeal: 20
     maxHeal: 60
   - type: RMCGibOnDeath
     gibChance: 0.1

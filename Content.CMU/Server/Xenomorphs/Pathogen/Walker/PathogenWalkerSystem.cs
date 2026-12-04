@@ -94,7 +94,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         var target = ev.Target;
         var injector = ev.Injector;
 
-        if (HasComp<CMUPathogenWalkerComponent>(target))
+        if (HasComp<CMUPathogenWalkerComponent>(target) || HasComp<CMUBloodburstedHostComponent>(target))
             return;
 
         if (HasComp<SynthComponent>(target) || HasComp<YautjaComponent>(target))
