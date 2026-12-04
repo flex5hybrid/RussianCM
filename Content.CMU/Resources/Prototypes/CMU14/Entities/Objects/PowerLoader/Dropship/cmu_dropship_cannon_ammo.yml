@@ -82,7 +82,6 @@
     bulletSpread: 3
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 1
     weapon: CMUDropshipAttachmentBOFORS
     explosion:
       total: 120
@@ -158,7 +157,6 @@
     bulletSpread: 6
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 1
     weapon: CMUDropshipAttachmentBOFORS
     explosion:
       total: 40
@@ -235,7 +233,6 @@
     bulletSpread: 3
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 1
     weapon: CMUDropshipAttachmentBOFORS
     explosion:
       total: 30

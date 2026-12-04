@@ -642,6 +642,7 @@ public sealed class CMUWorkingJoeHostileTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
+            // Exactly one tile is the Joe's melee planning boundary. It should swing without wandering first.
             joe = entMan.SpawnEntity("CMUMobWorkingJoeHostile", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
             human = entMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
             entMan.System<SharedTransformSystem>().AnchorEntity(human);
@@ -772,6 +773,11 @@ public sealed class CMUWorkingJoeHostileTest
             joe = entMan.SpawnEntity("CMUMobWorkingJoeHostile", map.GridCoords.Offset(new Vector2(-5.5f, 0.5f)));
             var human = entMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(5.5f, 0.5f)));
             entMan.System<SharedTransformSystem>().AnchorEntity(human);
+            // Start an active chase. A closed fence blocks sight, and the human starts outside idle vision.
+            entMan.System<NpcFactionSystem>().AggroEntity(joe, human);
+            entMan.GetComponent<HTNComponent>(joe).Blackboard.SetValue("Target", human);
+            // This case exercises ordinary colonist access. The rare admin jack can force powered doors.
+            entMan.GetComponent<CMUHostileWorkingJoeComponent>(joe).PendingWeapon = null;
         });
 
         var opened = false;

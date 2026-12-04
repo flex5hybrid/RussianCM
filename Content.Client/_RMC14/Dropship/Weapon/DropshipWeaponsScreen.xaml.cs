@@ -13,5 +13,8 @@ public sealed partial class DropshipWeaponsScreen : Control
         RobustXamlLoader.Load(this);
         Viewport.ViewportSize = new Vector2i(500, 500);
         Viewport.Eye = new FixedEye();
+        // cmu edit start: CAS target feeds use their own z-level blur strength.
+        Viewport.UseOrdnanceCameraBlur = true;
+        // cmu edit end
     }
 }

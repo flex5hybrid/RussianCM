@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._RMC14.Xenonids.Lunge; // CMU14
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Movement;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems; // CMU14
@@ -87,6 +88,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         SubscribeLocalEvent<WorldTargetActionComponent, ActionSetTargetEvent>(OnWorldSetTarget);
 
         SubscribeAllEvent<RequestPerformActionEvent>(OnActionRequest);
+        SubscribeAllEvent<CMUWarriorLungeRequest>(OnWarriorLungeRequest); // CMU14
     }
 
     private void OnActionMapInit(Entity<ActionComponent> ent, ref MapInitEvent args)

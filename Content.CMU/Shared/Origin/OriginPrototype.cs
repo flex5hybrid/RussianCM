@@ -1,6 +1,7 @@
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Content.Shared._RMC14.Language.Prototypes;
+using Content.Shared.CMU14.util;
 
 namespace Content.Shared.CMU14.Origin;
 
@@ -66,5 +67,19 @@ public sealed partial class OriginPrototype : IPrototype
     /// </summary>
     [DataField]
     public bool RoundStart { get; private set; } = true;
+
+    /// <summary>
+    /// If set, characters with this origin can only spawn into jobs belonging to one of these platoons.
+    /// Jobs outside any platoon (colonists and the like) are refused too. Empty means no restriction.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<PlatoonPrototype>> Platoons { get; private set; } = new();
+
+    /// <summary>
+    /// Told to the player when this origin is refused a job because of <see cref="Platoons"/>.
+    /// Unset uses a generic message.
+    /// </summary>
+    [DataField]
+    public LocId? PlatoonDenial { get; private set; }
 }
 

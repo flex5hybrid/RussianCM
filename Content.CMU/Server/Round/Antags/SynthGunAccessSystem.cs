@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Synth;
 using Content.Shared.CMU14.Round.Antags;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
+using Content.Shared.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Roles;
@@ -24,6 +25,8 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
         SubscribeLocalEvent<SynthComponent, MindAddedMessage>(OnSynthMindAdded);
         // the Early Warning Joe never fires guns, even if its role arrived before its component
         SubscribeLocalEvent<EWJoeComponent, ComponentStartup>(OnJoeStartup);
+        SubscribeLocalEvent<CMUJoeThreatUnitComponent, ComponentStartup>(OnShipmentStartup);
+        SubscribeLocalEvent<CMUJoeThreatUnitComponent, ComponentShutdown>(OnShipmentShutdown);
     }
 
     private void OnGunAccessStartup(Entity<SynthGunAccessComponent> ent, ref ComponentStartup args)
@@ -31,10 +34,33 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
         // the specifier's grant is permanent; it is no longer one this system may take back
         RemComp<SynthAntagGunsGrantedComponent>(ent);
 
+        if (TryComp<CMUJoeThreatUnitComponent>(ent, out var shipment))
+        {
+            shipment.RestoreGunAccess = true;
+            return;
+        }
+
         if (!TryComp<SynthComponent>(ent, out var synth) || synth.CanUseGuns)
             return;
 
         SetGuns((ent, synth), true);
+    }
+
+    private void OnShipmentStartup(Entity<CMUJoeThreatUnitComponent> ent, ref ComponentStartup args)
+    {
+        if (!TryComp(ent, out SynthComponent? synth) || !synth.CanUseGuns)
+            return;
+
+        // Temporary antagonist access is recalculated from the remaining roles after a cure.
+        ent.Comp.RestoreGunAccess = !HasComp<SynthAntagGunsGrantedComponent>(ent);
+        RemComp<SynthAntagGunsGrantedComponent>(ent);
+        SetGuns((ent, synth), false);
+    }
+
+    private void OnShipmentShutdown(Entity<CMUJoeThreatUnitComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(ent) && ent.Comp.RestoreGunAccess && TryComp(ent, out SynthComponent? synth))
+            SetGuns((ent, synth), true);
     }
 
     private void OnRoleChanged(RoleEvent args)
@@ -55,7 +81,7 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
 
     /// <summary>
     /// Lifts the gun restriction of a synth whose mind holds an antagonist role, except an Early Warning
-    /// Joe's or one marked <see cref="SynthNoAntagGunsComponent"/>, and restores it once that is no longer so. Only a restriction this system lifted is restored.
+    /// Joe's or a Working Joes shipment body's, and restores it once that is no longer so. Only a restriction this system lifted is restored.
     /// </summary>
     public void Refresh(EntityUid body)
     {
@@ -64,8 +90,10 @@ public sealed partial class SynthGunAccessSystem : EntitySystem
 
         // a Joe that is standing down (its component going away) is a Joe no more
         var joe = TryComp(body, out EWJoeComponent? ewJoe) && ewJoe.LifeStage < ComponentLifeStage.Stopping;
+        // hijacked Working Joes and the shipment's threat units kill quietly, without guns
+        var shipment = HasComp<CMUJoeThreatUnitComponent>(body);
         var antag = !joe
-            && !HasComp<SynthNoAntagGunsComponent>(body)
+            && !shipment
             && _mind.TryGetMind(body, out var mindId, out _)
             && !(ewJoe == null && _role.MindHasRole<EWJoeRoleComponent>(mindId))
             && _role.MindIsAntagonist(mindId);

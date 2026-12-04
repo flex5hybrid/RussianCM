@@ -93,7 +93,10 @@ public sealed partial class DropshipZLevelBreachSystem : EntitySystem
         var tileIndices = _map.WorldToTile(gridUid, grid, coordinates.Position);
         if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) ||
             tileRef.Tile.IsEmpty ||
-            CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile) ||
+            // cmu edit start: destroyable roofs render see-through but are still roofs to carve.
+            // CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile) ||
+            CMUZLevelOpeningCache.IsSkyOpeningTile(tileRef.Tile, _tile) ||
+            // cmu edit end
             _tile[tileRef.Tile.TypeId] is not ContentTileDefinition tileDefinition ||
             tileDefinition.Indestructible)
         {
