@@ -78,10 +78,17 @@ public sealed class CMUInsurgencyDoorRepairTest : InteractionTest
             Target = SEntMan.GetNetEntity(frame.Owner);
         });
         await Interact();
-        await InteractUsing("CMSheetMetal", 1);
+        await InteractUsing("CMSheetMetal", 20);
         await Server.WaitAssertion(() =>
             Assert.That(SEntMan.GetComponent<CMUInsurgencyDoorFrameComponent>(STarget!.Value).Plated, Is.False));
-        var sheets = await PlaceInHands("CMSheetMetal", 3);
+        var shortStack = await PlaceInHands("CMSheetPlasteel", 19);
+        await Interact();
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<CMUInsurgencyDoorFrameComponent>(STarget!.Value).Plated, Is.False);
+            Assert.That(SEntMan.GetComponent<StackComponent>(ToServer(shortStack)).Count, Is.EqualTo(19));
+        });
+        var sheets = await PlaceInHands("CMSheetPlasteel", 21);
         await Interact();
         await Interact();
         await Server.WaitAssertion(() =>

@@ -178,7 +178,7 @@ public sealed partial class CMUInsurgencyDoorRepairSystem : EntitySystem
             !xform.Anchored && !_transform.AnchorEntity((frame.Owner, xform, MetaData(frame)), frame.Comp.Site))
             return;
 
-        if (TryComp<StackComponent>(args.Used, out var stack) && stack.StackTypeId == "CMSteel")
+        if (TryComp<StackComponent>(args.Used, out var stack) && stack.StackTypeId == "CMPlasteel")
         {
             args.Handled = true;
             if (!frame.Comp.Plated && _stacks.TryUse((args.Used, stack), frame.Comp.SheetsRequired))
