@@ -71,6 +71,7 @@
   description: A high-capacity laser battery used to power laser beam weapons, tuned to a green wavelength that spreads intense green fire over a wide area. Can be loaded into the LWU-6B Laser Cannon.
   components:
   - type: DropshipAmmo
+    damage: null # CMU14: specialty batteries keep their own fire and blast profiles.
     ammoType: laser_battery_green
     roundsPerShot: 10
     shotsPerVolley: 10
@@ -89,6 +90,7 @@
   description: A high-capacity laser battery used to power laser beam weapons, tuned to a blue wavelength that concentrates blue fire on a small area. Can be loaded into the LWU-6B Laser Cannon.
   components:
   - type: DropshipAmmo
+    damage: null # CMU14: specialty batteries keep their own fire and blast profiles.
     ammoType: laser_battery_blue
     roundsPerShot: 20
     shotsPerVolley: 20
@@ -107,6 +109,7 @@
   description: An experimental low-capacity laser battery used to power laser beam weapons, packing as much charge as possible into the tiny battery to release a searing white-hot blast. Can be loaded into the LWU-6B Laser Cannon.
   components:
   - type: DropshipAmmo
+    damage: null # CMU14: specialty batteries keep their own fire and blast profiles.
     ammoType: laser_battery_white
     roundsPerShot: 50
     shotsPerVolley: 50
@@ -125,6 +128,7 @@
   description: An overclocked laser battery that fires three simultaneous laser pulses, igniting three separate impact areas. Select a wide ring or sweeping line in the weapons console. Both patterns hold enough charge for five shots. Can be loaded into the LWU-6B Laser Cannon.
   components:
   - type: DropshipAmmo
+    damage: null # CMU14: specialty batteries keep their own fire and blast profiles.
     ammoType: laser_battery_rapid
     ammoSpriteType: laser_battery
     roundsPerShot: 20
