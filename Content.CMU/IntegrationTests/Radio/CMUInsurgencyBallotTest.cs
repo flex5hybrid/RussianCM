@@ -47,7 +47,7 @@ public sealed class CMUInsurgencyBallotTest : GameTest
         {
             var atnr = SProtoMan.Index<CMUInsurgencyFactionPrototype>("CMUInsforATNR");
             var active = Server.System<InsurgencyFactionApplySystem>().GetActiveFaction();
-            Assert.That(active?.Metadata.Title, Is.EqualTo(atnr.Definition.Metadata.Title));
+            Assert.That(active?.Metadata.Title, Is.EqualTo(FactionMetadata.Localize(atnr.Definition.Metadata.Title)));
         });
     }
 }

@@ -214,7 +214,8 @@ public sealed partial class CMUBodyScannerReadoutSystem : EntitySystem
 
             if (TryComp<FractureComponent>(part, out var fracture) && fracture.Severity != FractureSeverity.None)
             {
-                details.Add(Loc.GetString("cmu-body-scanner-part-fracture", ("severity", fracture.Severity)));
+                details.Add(Loc.GetString("cmu-body-scanner-part-fracture",
+                    ("severity", fracture.Severity.GetLocalizedName())));
                 severity = MaxSeverity(severity, CMUBodyScannerScanSeverity.Warning);
             }
 

@@ -33,8 +33,8 @@
     requiredItems: 2
   - type: ColonyBounty
     bounty: 1675
-    reason: Weyland-Yutani black operations - asset recovery
-    recordName: WY Field Operative (Unknown)
+    reason: cmu-bounty-reason-wy-operative
+    recordName: cmu-bounty-record-wy-operative
     capturedFaxPaper: CMUPaperColonyAntagCaptured
   - type: SynthGunAccess
   mindRoles:
@@ -108,8 +108,8 @@
     wyCounterIntel: true
   - type: ColonyBounty
     bounty: 1625
-    reason: Corporate espionage - theft of Weyland-Yutani research
-    recordName: Laselle Operative (Unknown)
+    reason: cmu-bounty-reason-laselle-operative
+    recordName: cmu-bounty-record-laselle-operative
     includeLanguages: true
     capturedFaxPaper: CMUPaperColonyAntagCaptured
   - type: SynthGunAccess

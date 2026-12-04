@@ -103,8 +103,9 @@ public sealed partial class HealthScannerSystem : EntitySystem
 
         if (delay > TimeSpan.Zero)
         {
-            var name = Loc.GetString("zzzz-the", ("ent", target));
-            _popup.PopupEntity($"You start fumbling around with {name}...", target, args.User);
+            // CMU edit start: hardcode remove
+            _popup.PopupEntity(Loc.GetString("rmc-health-analyzer-fumbling", ("target", target)), target, args.User);
+            // CMU edit end
         }
 
         _doAfter.TryStartDoAfter(doAfter);
@@ -172,7 +173,9 @@ public sealed partial class HealthScannerSystem : EntitySystem
             !HasComp<MobStateComponent>(target) ||
             !HasComp<MobThresholdsComponent>(target))
         {
-            _popup.PopupEntity("You can't analyze that!", target, user);
+            // CMU edit start: hardcode remove
+            _popup.PopupEntity(Loc.GetString("rmc-health-analyzer-cannot-analyze"), target, user);
+            // CMU edit end
             return false;
         }
 

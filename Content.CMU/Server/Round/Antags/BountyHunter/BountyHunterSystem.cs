@@ -56,8 +56,11 @@ public sealed partial class BountyHunterSystem : EntitySystem
 
                 var name = _stationRecords.TryGetRecord<GeneralStationRecord>(new StationRecordKey(key, station.Value), out var general)
                     ? general.Name
-                    : "Unknown";
-                lines.Add($"- {name}: {record.Bounty} credits ({record.Reason})");
+                    : Loc.GetString("cmu-bounty-hunter-unknown-name");
+                lines.Add(Loc.GetString("cmu-bounty-hunter-entry",
+                    ("name", name),
+                    ("bounty", record.Bounty),
+                    ("reason", record.Reason ?? string.Empty)));
             }
         }
 
