@@ -14,6 +14,16 @@ public sealed partial class CMUCommittedCasMarkComponent : Component;
 [RegisterComponent]
 public sealed partial class CMUAircraftFlareComponent : Component;
 
+/// <summary>Presentation-only CAS entities are omitted from the ground context menu.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class CMUCasVisualEffectComponent : Component;
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class CMUCasFootprintComponent : Component
+{
+    [DataField, AutoNetworkedField] public int TileRadius;
+}
+
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CMUCasBlastWarningComponent : Component
 {

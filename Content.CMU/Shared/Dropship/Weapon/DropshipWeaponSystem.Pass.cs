@@ -77,9 +77,12 @@ public abstract partial class SharedDropshipWeaponSystem
         }
     }
 
-    private void CMUMarkFootprint(AmmoInFlightComponent flight)
+    private EntityUid CMUMarkFootprint(AmmoInFlightComponent flight)
     {
-        var shown = new HashSet<EntityCoordinates> { flight.Target.SnapToGrid(EntityManager) };
+        var shown = new HashSet<EntityCoordinates>();
+        var target = flight.Target.SnapToGrid(EntityManager);
+        var lifetime = (float) flight.MarkerDuration.TotalSeconds;
+        EntityUid? targetMarker = null;
         var radius = Math.Max(flight.BreachRadius, Math.Max(flight.Fire?.Range ?? 0,
             Math.Max(flight.Fire?.CardinalRange ?? 0, flight.Fire?.OrdinalRange ?? 0)));
         var blastSites = new HashSet<MapCoordinates>();
@@ -94,24 +97,27 @@ public abstract partial class SharedDropshipWeaponSystem
                 var origin = new MapCoordinates(_transform.ToMapCoordinates(center).Position, flight.CMUSurfaces[i]);
                 if (blastSites.Add(origin))
                 {
-                    var warning = Spawn(null, origin);
+                    var warning = Spawn("CMUCasEffectAnchor", origin);
                     var circle = EnsureComp<CMUCasBlastWarningComponent>(warning);
                     circle.Radius = blastRadius;
                     Dirty(warning, circle);
-                    EnsureComp<TimedDespawnComponent>(warning).Lifetime = (float)flight.MarkerDuration.TotalSeconds;
+                    EnsureComp<TimedDespawnComponent>(warning).Lifetime = lifetime;
                 }
             }
-            for (var x = -radius; x <= radius; x++)
-            for (var y = -radius; y <= radius; y++)
-            {
-                var site = center.Offset(new Vector2(x, y));
-                if (!shown.Add(site))
-                    continue;
-                var marker = Spawn(DropshipTargetMarker, site);
-                var lifetime = (float)flight.MarkerDuration.TotalSeconds;
-                EnsureComp<TimedDespawnComponent>(marker).Lifetime = lifetime;
-                CMUSpawnColumnMarkers(site, lifetime);
-            }
+            if (!shown.Add(center))
+                continue;
+            var marker = CMUSpawnColumnWarning(center, radius, lifetime);
+            if (center == target)
+                targetMarker = marker;
         }
+        if (shown.Count == 0)
+            return CMUSpawnColumnWarning(target, radius, lifetime);
+
+        // Keep the existing audio origin even when all submunitions land off-center.
+        if (targetMarker is { } existing)
+            return existing;
+        var audioAnchor = Spawn("CMUCasEffectAnchor", target);
+        EnsureComp<TimedDespawnComponent>(audioAnchor).Lifetime = lifetime;
+        return audioAnchor;
     }
 }

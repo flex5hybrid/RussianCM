@@ -18,6 +18,12 @@
     duration: 8
 
 - type: entity
+  id: CMUCasEffectAnchor
+  name: CAS effect
+  components:
+  - type: CMUCasVisualEffect
+
+- type: entity
   id: CMUBreachDaylight
   name: daylight through broken lattice
   components:
@@ -28,3 +34,4 @@
     layers:
     - texture: CMU14/Tiles/Roofs/outerhull_dir_16.png
   - type: CMUBreachLight
+  - type: CMUCasVisualEffect

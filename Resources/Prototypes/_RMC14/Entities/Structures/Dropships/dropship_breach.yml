@@ -19,3 +19,4 @@
   - type: TimedDespawn
     lifetime: 0.48
   - type: DropshipZLevelBreach
+  - type: CMUCasVisualEffect # CMU14

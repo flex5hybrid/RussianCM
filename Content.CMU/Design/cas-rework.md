@@ -9,7 +9,7 @@ These are the changes in this branch. Prices are fabricator points. A pass belon
 | Distress / Force on Force / Insurgency starting points | 18,000 / 25,000 / 7,500 | 12,000 / 18,000 / 7,500 |
 | Default starting points and income per 10 minutes | 17,500 and 1,200 | 12,000 and 300 |
 | Lethal release | Independent firing paths | 30 s per aircraft. At most two lethal mounts with one step each, or one heavy release. A fresh designation is required for the next pass. |
-| Ground warning | Regular mission markers could be immediate | 4 s regular, 8 s heavy. Markers identify impact sites and authored fire or breach footprints. An amber outline on the impact deck shows the unobstructed blast radius. Walls can reduce the affected area. |
+| Ground warning | Regular mission markers could be immediate | 4 s regular, 8 s heavy. Four amber corner brackets mark each committed footprint on every deck in the column. A 3×3 breach has one set of brackets. An amber circle on the impact deck shows the unobstructed blast radius. Walls can reduce the affected area. |
 | RTO call range / GPS report life / coordinate scatter | 30 tiles / 300 s / up to 15 tiles per axis | 15 tiles / 20 s / 0. The rangefinder requires line of sight. RTO requests use manual control. Aircraft illumination and onboard fighter lasers serve as observation points. A ground report can authorize one release across all copies. |
 | M90 Squall | 1,200 rounds per box | 100 for 1,000 points. One airborne burst spends 10 on five tiles. The four specialty feeds remain available for landed use. |
 | GBU-89D/AP and clamp | 2,500 + 450, five levels of reach, breach radius 2, explosion intensity 6,000 | 3,000 + 450. One eligible roof layer, radius 1 (up to nine tiles), zero explosive payload. Ordinary rounds lose rock penetration and breaching. |
@@ -24,6 +24,8 @@ These are the changes in this branch. Prices are fabricator points. A pass belon
 ### What players should see
 
 Area Info distinguishes an open column, an intervening roof and protected ground. On an eligible roof the AP hit leaves native 32-pixel tiles with an irregular center and exposed lattice along the rim. The impact sheds chips for 0.48 seconds. A second hit on the neighboring tile can widen the opening. At an outside corner it clips to existing roof. Two orthogonal supporting walls below retain the intervening diagonal corner. A projected light patch on the deck below follows the opening and clears when the roof is repaired.
+
+Right-clicking a breach lists ordinary objects at that location. The warning, falling chips and projected daylight are omitted from both the player and extended context menus.
 
 ![Game tile atlas arranged as a single strike, adjacent strikes and an outside roof corner](cas-breach-preview.png)
 

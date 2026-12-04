@@ -128,7 +128,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private EntityQuery<RMCWallExplosionDeletableComponent> _wallDeletableQuery;
 
-    private static readonly EntProtoId DropshipTargetMarker = "RMCLaserDropshipTarget";
+    // CMU14: ground warnings use the committed footprint.
+    // private static readonly EntProtoId DropshipTargetMarker = "RMCLaserDropshipTarget";
     private const string SpotlightState = "spotlights_";
     private const float DefaultMarkerDuration = 1;
 
@@ -1985,12 +1986,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
                 if (flight.MarkerWarning)
                 {
-                    flight.WarningMarker = Spawn(DropshipTargetMarker, flight.Target);
-                    var despawn = EnsureComp<TimedDespawnComponent>(flight.WarningMarker.Value);
-                    despawn.Lifetime = (float)(flight.MarkerAt - _timing.CurTime).TotalSeconds;
-                    // cmu edit start: shown on every level of the column.
-                    CMUSpawnColumnMarkers(flight.Target, despawn.Lifetime);
-                    // cmu edit end
+                    // CMU14: use the same unlit warning on every visible deck.
+                    // flight.WarningMarker = Spawn(DropshipTargetMarker, flight.Target);
+                    // var despawn = EnsureComp<TimedDespawnComponent>(flight.WarningMarker.Value);
+                    // despawn.Lifetime = (float)(flight.MarkerAt - _timing.CurTime).TotalSeconds;
+                    var lifetime = (float) (flight.MarkerAt - _timing.CurTime).TotalSeconds;
+                    flight.WarningMarker = CMUSpawnColumnWarning(flight.Target.SnapToGrid(EntityManager), 0, lifetime);
                 }
             }
 
@@ -2001,14 +2002,13 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             {
                 flight.SpawnedMarker = true;
                 // CMU14: mark each committed cluster site on all levels.
-                CMUMarkFootprint(flight);
-                flight.Marker = Spawn(DropshipTargetMarker, flight.Target);
+                // flight.Marker = Spawn(DropshipTargetMarker, flight.Target);
+                flight.Marker = CMUMarkFootprint(flight);
                 Dirty(uid, flight);
 
                 // cmu edit start: the impact marker on every level of the column, its sound on every level.
                 // _audio.PlayPvs(flight.SoundMarker, flight.Marker.Value);
                 _zLevels.ProjectOrdnanceAudioAcrossZ(_audio.PlayPvs(flight.SoundMarker, flight.Marker.Value));
-                CMUSpawnColumnMarkers(flight.Target, (float) flight.MarkerDuration.TotalSeconds);
                 // cmu edit end
 
                 if (_net.IsServer)
