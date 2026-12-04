@@ -2,7 +2,7 @@ using Content.Client.Rotation;
 using Content.Shared._RMC14.Buckle;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
-using Content.Shared.Movement.Systems;
+// CMU14: using Content.Shared.Movement.Systems;
 using Content.Shared.Rotation;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -79,6 +79,7 @@ internal sealed partial class BuckleSystem : SharedBuckleSystem
         }
     }
 
+    /* CMU14: Moved the buckle veto into SharedBuckleSystem.
     [SubscribeLocalEvent]
     private void OnMobCollide(Entity<BuckleComponent> ent, ref AttemptMobCollideEvent args)
     {
@@ -87,6 +88,7 @@ internal sealed partial class BuckleSystem : SharedBuckleSystem
             args.Cancelled = true;
         }
     }
+    */
 
     /// <summary>
     /// Lower the draw depth of the buckled entity without needing for the strap entity to rotate/move.
