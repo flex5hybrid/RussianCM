@@ -1,0 +1,4 @@
+cmu-insurgency-door-damaged = The door is damaged. A lit blowtorch can repair it.
+cmu-door-frame-needs-sheets = Fit {$count} metal sheets to the frame before welding.
+cmu-door-frame-plated = The plating is in place. Finish the repair with a lit blowtorch.
+cmu-door-frame-restored = The mounting rails lock into place. {$door} is operational again.

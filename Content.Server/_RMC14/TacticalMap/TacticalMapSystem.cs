@@ -2447,6 +2447,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
         }
 
         var time = _timing.CurTime;
+        UpdateVehicleLocators(time); // CMU14: refresh open personal maps between faction publications.
         if (time > _nextForceMapUpdate)
         {
             _nextForceMapUpdate = time + _forceMapUpdateEvery;

@@ -80,6 +80,11 @@ public sealed class CMUGunshipCrewIFFTest : GameTest
             Assert.That(Shot().Cancelled, Is.True, "An unobstructed shot into the linked hull must be cancelled.");
             Toggle();
             Assert.That(Shot().Cancelled, Is.False, "The wearer can disable the interlock.");
+            Cycle(helmet, user);
+            Assert.That(SEntMan.HasComponent<CMUGunshipCrewIFFComponent>(user), Is.False);
+            Cycle(helmet, user);
+            Assert.That(SEntMan.HasComponent<CMUGunshipCrewIFFComponent>(user), Is.True);
+            Assert.That(Shot().Cancelled, Is.False, "Cycling back must remember the disabled interlock.");
             Toggle();
             Assert.That(Shot().Cancelled, Is.True);
 

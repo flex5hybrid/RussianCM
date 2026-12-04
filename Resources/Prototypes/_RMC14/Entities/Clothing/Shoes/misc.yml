@@ -77,6 +77,11 @@
   id: RMCShoesPrisoner
   name: prisoner shoes
   description: A pair of orange shoes worn by prisoners as directed by Marine Law.
+  components: # CMU14: prisoner shoes are harmless when thrown.
+  - type: RemoveComponents
+    components:
+    - type: DamageOtherOnHit
+      damage: {}
 
 # Galoshes
 - type: entity

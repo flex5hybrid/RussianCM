@@ -2,6 +2,9 @@ using Content.Server.Atmos.Components;
 using Content.Shared.CCVar;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Map;
+using Content.Shared._RMC14.Sprite;
+using Content.Shared.CMU14.Atmos;
+using Content.Shared.CMU14.Fire;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.Doors.Components;
 using Content.Shared.Maps;
@@ -35,6 +38,11 @@ public sealed partial class CMUSpreadingFireSystem : EntitySystem
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private SharedRMCFlammableSystem _flammable = default!;
+    [Dependency] private SharedRMCSpriteSystem _sprites = default!;
+
+    private static readonly EntProtoId WarningPrototype = "CMUFireSpreadWarning";
+    private static readonly EntProtoId ObjectSpreadFire = "AU14SpreadTileFire";
+    public static readonly TimeSpan WarningDuration = TimeSpan.FromSeconds(1.5);
 
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
@@ -50,7 +58,6 @@ public sealed partial class CMUSpreadingFireSystem : EntitySystem
     private EntityQuery<BlockTileFireComponent> _blockQuery;
     private EntityQuery<DoorComponent> _doorQuery;
     private EntityQuery<TileFireComponent> _tileFireQuery;
-    private readonly List<EntityUid> _pendingSpreads = new();
 
     public override void Initialize()
     {
@@ -70,7 +77,6 @@ public sealed partial class CMUSpreadingFireSystem : EntitySystem
     {
         var time = _timing.CurTime;
         var depth = _config.GetCVar(CCVars.CMUFireSpreadDepth);
-        _pendingSpreads.Clear();
         var query = EntityQueryEnumerator<TileFireComponent>();
         while (query.MoveNext(out var uid, out var fire))
         {
@@ -92,27 +98,14 @@ public sealed partial class CMUSpreadingFireSystem : EntitySystem
                 continue;
             }
 
-            if (time < spread.NextSpread)
+            var igniteAt = time + WarningDuration;
+            if (igniteAt < spread.NextSpread)
                 continue;
 
-            spread.NextSpread = time + spread.SpreadEvery;
-
-            // Children get their NextSpread set at spawn without a MapInitEvent for this
-            // component, so both spawned-from-prototype and spread children meet here.
-            if (spread.Depth <= 1 || fire.Id == null)
-                continue;
-
-            _pendingSpreads.Add(uid);
-        }
-
-        // Spawning adds TileFire components and invalidates the enumerator above.
-        // Check each destination at spawn time so competing parents cannot ignite it twice.
-        foreach (var uid in _pendingSpreads)
-        {
-            if (TerminatingOrDeleted(uid) ||
-                !TryComp(uid, out TileFireComponent? fire) ||
-                !TryComp(uid, out CMUSpreadingFireComponent? spread) ||
-                fire.Id is not { } spawn)
+            // Reserve the destination ahead of the usual ignition tick. After a late update,
+            // always leave enough time for players to see the warning.
+            spread.NextSpread = igniteAt + spread.SpreadEvery;
+            if (spread.Depth <= 1 || fire.Id == null || fire.SpawnedAt + fire.Duration <= igniteAt)
                 continue;
 
             var coordinates = Transform(uid).Coordinates;
@@ -120,25 +113,80 @@ public sealed partial class CMUSpreadingFireSystem : EntitySystem
             for (var i = 0; i < Directions.Length; i++)
             {
                 var target = coordinates.Offset(Directions[(start + i) % Directions.Length].ToVec());
-                if (!_zLevels.TryProjectToGround(target, out var spawnAt)
-                    || !CanBurn(spawnAt))
+                if (TryWarn(uid, target, igniteAt))
+                    break;
+            }
+        }
+
+        // Creating the child can now safely add another TileFire component.
+        UpdateWarnings(time);
+    }
+
+    private void UpdateWarnings(TimeSpan time)
+    {
+        var warnings = EntityQueryEnumerator<CMUFireSpreadWarningComponent, TransformComponent>();
+        while (warnings.MoveNext(out var marker, out var warning, out var xform))
+        {
+            if (EntityManager.IsQueuedForDeletion(marker))
+                continue;
+
+            var source = warning.Source;
+            if (TerminatingOrDeleted(source) || EntityManager.IsQueuedForDeletion(source) || !xform.Anchored ||
+                (time >= warning.IgniteAt && !CanBurn(xform.Coordinates, marker)))
+            {
+                QueueDel(marker);
+                continue;
+            }
+
+            var target = xform.Coordinates;
+            if (TryComp(source, out TileFireComponent? parent))
+            {
+                if (!HasComp<CMUAllowFireSpreadComponent>(source) ||
+                    !TryComp(source, out CMUSpreadingFireComponent? spread) || spread.Depth <= 1 ||
+                    parent.Id is not { } proto || parent.SpawnedAt + parent.Duration <= warning.IgniteAt)
+                {
+                    QueueDel(marker);
+                    continue;
+                }
+
+                if (time < warning.IgniteAt)
                     continue;
 
-                var child = Spawn(spawn, target);
-
-                // Spread fire burns as strong as its parent and goes out with it.
-                if (TryComp(child, out TileFireComponent? childFire))
-                    _flammable.MatchTileFire((child, childFire), (uid, fire));
-
+                var child = SpawnAtPosition(proto, target);
+                _flammable.MatchTileFire((child, Comp<TileFireComponent>(child)), (source, parent));
                 var childSpread = EnsureComp<CMUSpreadingFireComponent>(child);
                 childSpread.Depth = spread.Depth - 1;
                 childSpread.NextSpread = time + childSpread.SpreadEvery;
-                break;
             }
+            else if (TryComp(source, out FlamabilityComponent? burning) && burning.OnFire)
+            {
+                if (time < warning.IgniteAt)
+                    continue;
+
+                SpawnAtPosition(ObjectSpreadFire, target);
+            }
+
+            QueueDel(marker);
         }
     }
 
-    private bool CanBurn(EntityCoordinates target)
+    public bool TryWarn(EntityUid source, EntityCoordinates target, TimeSpan igniteAt)
+    {
+        if (!_zLevels.TryProjectToGround(target, out var ground) || !CanBurn(ground))
+            return false;
+
+        var uid = SpawnAtPosition(WarningPrototype, ground);
+        var warning = Comp<CMUFireSpreadWarningComponent>(uid);
+        warning.Source = source;
+        warning.IgniteAt = igniteAt;
+        var color = TryComp(source, out CMUFireTierComponent? tier) ? tier.Color
+            : TryComp(source, out RMCIgniteOnCollideComponent? ignite) ? ignite.BurnColor
+            : Color.Orange; // The burning-object overlay.
+        _sprites.SetColor(uid, color);
+        return true;
+    }
+
+    private bool CanBurn(EntityCoordinates target, EntityUid? ownWarning = null)
     {
         if (!_rmcMap.TryGetTileDef(target, out var tile) ||
             tile.ID == ContentTileDefinition.SpaceID)
@@ -148,7 +196,8 @@ public sealed partial class CMUSpreadingFireSystem : EntitySystem
         while (anchored.MoveNext(out var ent))
         {
             if (_tileFireQuery.HasComp(ent)
-                || _blockQuery.HasComp(ent))
+                || _blockQuery.HasComp(ent)
+                || (ent != ownWarning && HasComp<CMUFireSpreadWarningComponent>(ent)))
                 return false;
 
             if (TryComp(ent, out AirtightComponent? airtight)
