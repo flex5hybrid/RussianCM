@@ -1,7 +1,9 @@
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Weapons.Ranged.Flamer;
+using Content.Shared.Atmos.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
@@ -37,6 +39,52 @@ public sealed class CMUFlamerFootprintTest : GameTest
             Assert.That(flamer.TryGetEffectiveFuel((tank, SComp<RMCFlamerTankComponent>(tank)), out _, out var fuel), Is.True);
             Assert.That(fuel.Radius, Is.EqualTo(5));
         });
+    }
+
+    [TestCase("RMCWeaponFlamer")]
+    [TestCase("CMUFlamerDrone")]
+    public async Task EachShotHitsATargetOnlyOnceAcrossTiles(string gunId)
+    {
+        var start = new EntityCoordinates(_map.Grid, 0.5f, 0.5f);
+        var end = new EntityCoordinates(_map.Grid, 3.5f, 0.5f);
+        EntityUid gun = default, center = default, boundary = default;
+        await Server.WaitAssertion(() =>
+        {
+            gun = SSpawnAtPosition(gunId, start);
+            if (gunId == "CMUFlamerDrone")
+            {
+                var containers = Server.System<SharedContainerSystem>();
+                var slot = containers.GetContainer(gun, SComp<RMCFlamerAmmoProviderComponent>(gun).ContainerId);
+                Assert.That(containers.Insert(SSpawnAtPosition("CMUFlamerDroneFuelTank", start), slot), Is.True);
+            }
+
+            center = SSpawnAtPosition("RMCTargetHuman", new EntityCoordinates(_map.Grid, 1.5f, 0.5f));
+            boundary = SSpawnAtPosition("RMCTargetHuman", new EntityCoordinates(_map.Grid, 3f, 0.5f));
+            // Measure only the direct impact, independent of the targets' periodic burn ticks.
+            SEntMan.RemoveComponent<FlammableComponent>(center);
+            SEntMan.RemoveComponent<FlammableComponent>(boundary);
+        });
+
+        FixedPoint2 firstHit = default;
+        for (var shot = 1; shot <= 2; shot++)
+        {
+            await Server.WaitAssertion(() => Server.System<SharedRMCFlamerSystem>().ShootFlamer(
+                (gun, SComp<RMCFlamerAmmoProviderComponent>(gun)), (gun, SComp<GunComponent>(gun)), null, start, end));
+            await Server.WaitRunTicks(30);
+            await Server.WaitAssertion(() =>
+            {
+                var damage = Server.System<DamageableSystem>();
+                if (shot == 1)
+                {
+                    firstHit = damage.GetTotalDamage(center);
+                    Assert.That(firstHit, Is.GreaterThan(FixedPoint2.Zero));
+                }
+
+                Assert.That(damage.GetTotalDamage(center), Is.EqualTo(firstHit * shot));
+                Assert.That(damage.GetTotalDamage(boundary), Is.EqualTo(firstHit * shot),
+                    "Overlapping the last two tiles should deal one direct hit per shot.");
+            });
+        }
     }
 
     [TestCase(0.50f, 10, 100, 5)]
