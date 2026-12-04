@@ -20266,5 +20266,13 @@
   id: 1161
   time: '2026-12-04T07:24:23.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2742
+- author: TheHellFireo
+  changes:
+  - message: Special UGV fuels increase wear on the drone itself. Targets take the
+      same impact as from a handheld flamer using the same fuel and tank.
+    type: Fix
+  id: 1162
+  time: '2026-12-04T12:25:39.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2756
 Name: CMU
 Order: -1
