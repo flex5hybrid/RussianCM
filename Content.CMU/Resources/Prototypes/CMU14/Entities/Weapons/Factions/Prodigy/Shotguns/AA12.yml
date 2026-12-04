@@ -112,7 +112,6 @@
   - type: Tag
     tags:
     - CMMagazineRifle
-    - CMUWeaponProdigyAA12Buckshot
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
@@ -141,7 +140,6 @@
   - type: Tag
     tags:
     - CMMagazineRifle
-    - CMUWeaponProdigyAA12Slugs
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
@@ -170,7 +168,6 @@
   - type: Tag
     tags:
     - CMMagazineRifle
-    - CMUWeaponProdigyAA12Flechette
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
@@ -199,7 +196,6 @@
   - type: Tag
     tags:
     - CMMagazineRifle
-    - CMUWeaponProdigyAA12Explosive
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
