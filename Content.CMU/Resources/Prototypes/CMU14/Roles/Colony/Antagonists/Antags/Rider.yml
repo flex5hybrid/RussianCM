@@ -465,13 +465,13 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryMetaParasiteExtraction
   surgery: CMUSurgeryParasiteExtraction
-  displayName: Parasite Extraction
+  displayName: cmu-medical-surgery-name-parasite-extraction
   validParts: [Head]
   category: general
   minSkill: 2
   steps:
   - stepId: CMSurgeryStepRemoveParasite
-    label: Extract Parasite
+    label: cmu-medical-surgery-step-extract-parasite-label
     toolCategory: hemostat
 
 - type: alert

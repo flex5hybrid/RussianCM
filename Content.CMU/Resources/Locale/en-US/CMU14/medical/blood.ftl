@@ -14,6 +14,7 @@ cmu-iv-pressure-bag-removed = You take the pressure bag off { THE($iv) }.
 cmu-iv-pressure-bag-remove-verb = Remove pressure bag
 cmu-iv-pressure-bag-examine = A [color=lightblue]pressure bag[/color] is squeezing the bag, making the drip run faster.
 
+cmu-health-analyzer-blood = Blood:
 cmu-health-analyzer-blood-type = Blood ({ $type }):
 cmu-health-analyzer-saline = { $percent }% saline
 cmu-health-analyzer-advice-blood-types = [color=red][font="Emoji"]🩸[/font][/color] Compatible blood: { $blood }. Compatible plasma: { $plasma }.

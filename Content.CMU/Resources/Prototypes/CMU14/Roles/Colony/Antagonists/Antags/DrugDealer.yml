@@ -19,8 +19,8 @@
   - type: DrugDealer
   - type: ColonyBounty
     bounty: 1225
-    reason: Distribution of controlled substances - wanted alive for prosecution
-    recordName: Narcotics Dealer (Unknown)
+    reason: cmu-bounty-reason-drug-dealer
+    recordName: cmu-bounty-record-drug-dealer
     includeLanguages: true
     deadCounts: false
     capturedFaxPaper: CMUPaperColonyAntagCaptured

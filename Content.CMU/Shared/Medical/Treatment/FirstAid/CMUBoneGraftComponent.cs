@@ -6,5 +6,5 @@ namespace Content.Shared.CMU14.Medical.Treatment.FirstAid;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CMUBoneGraftComponent : Component, ICMSurgeryToolComponent
 {
-    public string ToolName => "a bone graft";
+    public LocId ToolName => "cmu-surgery-tool-bone-graft";
 }
