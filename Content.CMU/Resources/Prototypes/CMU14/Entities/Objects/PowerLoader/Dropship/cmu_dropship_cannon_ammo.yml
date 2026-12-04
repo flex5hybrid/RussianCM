@@ -97,7 +97,7 @@
   parent: CMUDropshipAmmoBOFORSMag
   id: CMUDropshipAmmoBOFORSMagAP
   name: 40mm BOFORS AP magazine
-  description: A 20-round magazine of 40mm armor-piercing BOFORS shells with explosive fillers. Penetrates cover before detonating a focused blast. Loaded by hand into the L/60 40mm BOFORS Autocannon.
+  description: A 20-round magazine of 40mm armor-piercing BOFORS shells with explosive fillers. Delivers a focused blast against exposed armor. Loaded by hand into the L/60 40mm BOFORS Autocannon.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/dropship_ammo.rsi
