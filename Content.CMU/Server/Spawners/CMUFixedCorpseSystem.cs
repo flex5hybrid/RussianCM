@@ -10,6 +10,7 @@ using Content.Shared.Humanoid.Markings;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Preferences;
+using Content.Shared.Traits.Assorted;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._RMC14.TacticalMap;
 using Robust.Shared.Prototypes;
@@ -65,7 +66,21 @@ public sealed partial class CMUFixedCorpseSystem : EntitySystem
         if (ent.Comp.Name is { } name)
             _metaData.SetEntityName(ent, Loc.GetString(name));
 
+        if (ent.Comp.Description is { } description)
+            _metaData.SetEntityDescription(ent, Loc.GetString(description));
+
         Kill(ent, ent.Comp.KillDamage);
+
+        if (ent.Comp.Permanent)
+        {
+            // Analyzable keeps it through an admin rejuvenate (CMUUnrevivableRejuvenateSystem), and scanners show it.
+            var unrevivable = EnsureComp<UnrevivableComponent>(ent);
+            unrevivable.Analyzable = true;
+            unrevivable.Cloneable = false;
+            unrevivable.FromRevivalTimer = false;
+            unrevivable.ReasonMessage = ent.Comp.PermanentReason;
+            Dirty(ent, unrevivable);
+        }
 
         if (ent.Comp.HideFromTacticalMap)
             HideFromTacticalMap(ent);

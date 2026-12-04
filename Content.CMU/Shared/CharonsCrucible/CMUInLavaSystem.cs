@@ -21,6 +21,8 @@ public sealed partial class CMUInLavaSystem : EntitySystem
         SubscribeLocalEvent<CMUInLavaComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<CMUInLavaComponent, AfterAutoHandleStateEvent>(OnHandleState);
         SubscribeLocalEvent<CMUInLavaComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+
+        InitializeFloorTiles();
     }
 
     private void OnStartup(Entity<CMUInLavaComponent> ent, ref ComponentStartup args)
