@@ -1,989 +1,1153 @@
 # Canonical ASRS credits per unit. Price matching uses stack or entity prototype IDs.
-# The in-game price sheet and the PDF generator read this registry.
+# The in-game price sheet and ASRS appraisal read this registry.
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMMultitool
   entity: CMMultitool
   product: "access tuner"
-  price: 40.05
+  productionValue: 40.05
+  price: 30.0375
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGemAlexandrite
   stack: RUMCGemAlexandrite
   product: "alexandrite"
-  price: 4.03
+  productionValue: 4.03
+  price: 2.715
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAlexandriteCrystal
   stack: RUMCAlexandriteCrystal
   product: "alexandrite crystal"
-  price: 3.62
+  productionValue: 3.62
+  price: 1.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLensAlexandrite
   stack: RUMCLensAlexandrite
   product: "alexandrite lens"
-  price: 4.34
+  productionValue: 4.34
+  price: 3.255
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAlexandritePowder
   stack: RUMCAlexandritePowder
   product: "alexandrite powder"
-  price: 1.28
+  productionValue: 1.28
+  price: 0.96
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRMCAluminum
   stack: RMCAluminum
   product: "aluminum"
-  price: 5.78
+  productionValue: 5.78
+  price: 4.335
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAluminumIngot
   stack: RUMCAluminumIngot
   product: "aluminum ingot"
-  price: 3.44
+  productionValue: 3.44
+  price: 2.58
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAluminumOre
   stack: RUMCAluminumOre
   product: "aluminum ore"
-  price: 0.93
+  productionValue: 0.93
+  price: 0.465
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAluminumPowder
   stack: RUMCAluminumPowder
   product: "aluminum powder"
-  price: 0.69
+  productionValue: 0.69
+  price: 0.5175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAluminumSheet
   stack: RUMCAluminumSheet
   product: "aluminum sheet"
-  price: 8.11
+  productionValue: 8.11
+  price: 6.0825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUAntiseptic
   stack: CMUAntiseptic
   product: "antiseptic"
-  price: 1.37
+  productionValue: 1.37
+  price: 1.0275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUAntisepticGauze
   stack: CMUAntisepticGauze
   product: "antiseptic gauze"
-  price: 3.23
+  productionValue: 3.23
+  price: 2.4225
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUAntisepticTraumaDressing
   stack: CMUAntisepticTraumaDressing
   product: "antiseptic trauma dressing"
-  price: 7.51
+  productionValue: 7.51
+  price: 5.6325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineAnvil
   entity: RUMCMachineAnvil
   product: "anvil"
   price: 32.65
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodApple
   entity: FoodApple
   product: "apple"
-  price: 3.58
+  productionValue: 3.58
+  price: 2.685
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCHydroApron
   entity: RMCHydroApron
   product: "apron"
-  price: 18
+  productionValue: 18
+  price: 13.5
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAsbestosCrystal
   stack: RUMCAsbestosCrystal
   product: "asbestos crystal"
-  price: 1.62
+  productionValue: 1.62
+  price: 0.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCAsbestosPowder
   stack: RUMCAsbestosPowder
   product: "asbestos powder"
-  price: 0.72
+  productionValue: 0.72
+  price: 0.54
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineElectricAssembler
   entity: RUMCMachineElectricAssembler
   product: "assembler"
   price: 193.56
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineAutoclave
   entity: RUMCMachineAutoclave
   product: "autoclave"
   price: 118.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineAutoHydroponicsTray
   entity: RUMCMachineAutoHydroponicsTray
   product: "automatic hydroponics tray"
   price: 100.28
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitAutomation
   stack: RUMCKitAutomation
   product: "automation kit"
-  price: 46.64
+  productionValue: 46.64
+  price: 34.98
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBackpack
   entity: CMBackpack
   product: "backpack"
-  price: 74.15
+  productionValue: 74.15
+  price: 55.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodBanana
   entity: FoodBanana
   product: "banana"
-  price: 5.58
+  productionValue: 5.58
+  price: 4.185
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackBarbedWire
   stack: BarbedWire
   product: "barbed wire"
-  price: 0.928
+  productionValue: 0.928
+  price: 0.696
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCBarrelBase
   entity: RMCBarrelBase
   product: "barrel"
-  price: 24.28
+  productionValue: 24.28
+  price: 18.21
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoveBarrel
   entity: RUMCStoveBarrel
   product: "barrel stove"
-  price: 30.31
+  productionValue: 30.31
+  price: 22.7325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineBatteryBank
   entity: RUMCMachineBatteryBank
   product: "battery bank"
   price: 221.55
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineBatteryBuffer
   entity: RUMCMachineBatteryBuffer
   product: "battery buffer"
   price: 333.49
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBeaker
   entity: CMBeaker
   product: "beaker"
-  price: 4.13
+  productionValue: 4.13
+  price: 3.0975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBed
   entity: CMBed
   product: "bed"
-  price: 13.41
+  productionValue: 13.41
+  price: 10.0575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodBerries
   entity: FoodBerries
   product: "berries"
-  price: 2.79
+  productionValue: 2.79
+  price: 2.0925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBerylliumCrystal
   stack: RUMCBerylliumCrystal
   product: "beryllium crystal"
-  price: 1.87
+  productionValue: 1.87
+  price: 0.935
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBerylliumPowder
   stack: RUMCBerylliumPowder
   product: "beryllium powder"
-  price: 0.88
+  productionValue: 0.88
+  price: 0.66
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCBinoculars
   entity: RMCBinoculars
   product: "binoculars"
-  price: 27.74
+  productionValue: 27.74
+  price: 20.805
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackFloorCarpetBlack
   stack: FloorCarpetBlack
   product: "black carpet tile"
-  price: 6.51
+  productionValue: 6.51
+  price: 4.8825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBootsBlack
   entity: CMBootsBlack
   product: "black combat boots"
-  price: 12.15
+  productionValue: 12.15
+  price: 9.1125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCHandsLeatherBlack
   entity: RMCHandsLeatherBlack
   product: "black leather gloves"
-  price: 10.44
+  productionValue: 10.44
+  price: 7.83
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBlackStone
   stack: RUMCBlackStone
   product: "black stone fragment"
-  price: 0.2
+  productionValue: 0.2
+  price: 0.1
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBlackStonePowder
   stack: RUMCBlackStonePowder
   product: "black stone powder"
-  price: 0.2
+  productionValue: 0.2
+  price: 0.15
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCMaskScarfBlack
   entity: RMCMaskScarfBlack
   product: "black tactical wrap"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMWelder
   entity: CMWelder
   product: "blowtorch"
-  price: 27.35
+  productionValue: 27.35
+  price: 20.5125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCBarrelBlue
   entity: RMCBarrelBlue
   product: "blue barrel"
-  price: 24.28
+  productionValue: 24.28
+  price: 18.21
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBedsheetBlue
   entity: CMBedsheetBlue
   product: "blue bedsheet"
-  price: 23.74
+  productionValue: 23.74
+  price: 17.805
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackFloorCarpetBlue
   stack: FloorCarpetBlue
   product: "blue carpet tile"
-  price: 6.51
+  productionValue: 6.51
+  price: 4.8825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBranch
   stack: RUMCBranch
   product: "branch"
-  price: 0.3
+  productionValue: 0.3
+  price: 0.225
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineBrassCondenser
   entity: RUMCMachineBrassCondenser
   product: "brass condenser"
   price: 69.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassGasPipeBend
   entity: RUMCBrassGasPipeBend
   product: "brass gas pipe (RUMCBrassGasPipeBend)"
-  price: 12.82
+  productionValue: 12.82
+  price: 9.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassGasPipeFourway
   entity: RUMCBrassGasPipeFourway
   product: "brass gas pipe (RUMCBrassGasPipeFourway)"
-  price: 25.65
+  productionValue: 25.65
+  price: 19.2375
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassGasPipeHalf
   entity: RUMCBrassGasPipeHalf
   product: "brass gas pipe (RUMCBrassGasPipeHalf)"
-  price: 12.82
+  productionValue: 12.82
+  price: 9.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassGasPipeStraight
   entity: RUMCBrassGasPipeStraight
   product: "brass gas pipe (RUMCBrassGasPipeStraight)"
-  price: 12.82
+  productionValue: 12.82
+  price: 9.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassGasPipeTJunction
   entity: RUMCBrassGasPipeTJunction
   product: "brass gas pipe (RUMCBrassGasPipeTJunction)"
-  price: 23.32
+  productionValue: 23.32
+  price: 17.49
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBrassIngot
   stack: RUMCBrassIngot
   product: "brass ingot"
-  price: 3.76
+  productionValue: 3.76
+  price: 2.82
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassMoldIngots
   entity: RUMCBrassMoldIngots
   product: "brass ingot mold for three"
-  price: 1.98
+  productionValue: 1.98
+  price: 1.485
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassMoldEmpty
   entity: RUMCBrassMoldEmpty
   product: "brass mold"
-  price: 7.32
+  productionValue: 7.32
+  price: 5.49
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBrassParts
   stack: RUMCBrassParts
   product: "brass parts"
-  price: 8.21
+  productionValue: 8.21
+  price: 6.1575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassPickaxe
   entity: RUMCBrassPickaxe
   product: "brass pickaxe"
-  price: 32.65
+  productionValue: 32.65
+  price: 24.4875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassPipe
   entity: RUMCBrassPipe
   product: "brass pipe"
-  price: 12.82
+  productionValue: 12.82
+  price: 9.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassPipeDown
   entity: RUMCBrassPipeDown
   product: "brass pipe going down"
-  price: 12.82
+  productionValue: 12.82
+  price: 9.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCBrassSheet
   stack: RUMCBrassSheet
   product: "brass sheet"
-  price: 6.43
+  productionValue: 6.43
+  price: 4.8225
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassMoldSheet
   entity: RUMCBrassMoldSheet
   product: "brass sheet mold"
-  price: 1.98
+  productionValue: 1.98
+  price: 1.485
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassShovel
   entity: RUMCBrassShovel
   product: "brass shovel"
-  price: 20.98
+  productionValue: 20.98
+  price: 15.735
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBrassSword
   entity: RUMCBrassSword
   product: "brass sword"
-  price: 32.65
+  productionValue: 32.65
+  price: 24.4875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBedsheetBrown
   entity: CMBedsheetBrown
   product: "brown bedsheet"
-  price: 23.74
+  productionValue: 23.74
+  price: 17.805
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBootsBrown
   entity: CMBootsBrown
   product: "brown combat boots"
-  price: 12.15
+  productionValue: 12.15
+  price: 9.1125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityBucket
   entity: Bucket
   product: "bucket"
-  price: 13.03
+  productionValue: 13.03
+  price: 9.7725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodGrass
   entity: FoodGrass
   product: "bundle of grass"
-  price: 3.12
+  productionValue: 3.12
+  price: 2.34
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUBurnGel
   stack: CMUBurnGel
   product: "burn gel"
-  price: 0.75
+  productionValue: 0.75
+  price: 0.5625
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUBurnGelGauze
   stack: CMUBurnGelGauze
   product: "burn gel gauze"
-  price: 3.13
+  productionValue: 3.13
+  price: 2.3475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUBurnTraumaDressing
   stack: CMUBurnTraumaDressing
   product: "burn trauma dressing"
-  price: 7.35
+  productionValue: 7.35
+  price: 5.5125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodCabbage
   entity: FoodCabbage
   product: "cabbage"
-  price: 6.25
+  productionValue: 6.25
+  price: 4.6875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCCanisterBase
   entity: RMCCanisterBase
   product: "canister"
-  price: 22.38
+  productionValue: 22.38
+  price: 16.785
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineCannery
   entity: RUMCMachineCannery
   product: "cannery"
   price: 132.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMCanteen
   entity: CMCanteen
   product: "canteen"
-  price: 11.98
+  productionValue: 11.98
+  price: 8.985
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMStockPartCapacitor
   entity: CMStockPartCapacitor
   product: "capacitor"
-  price: 16.59
+  productionValue: 16.59
+  price: 12.4425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCHeadCapCargo
   entity: RMCHeadCapCargo
   product: "cargo cap"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodCarrot
   entity: FoodCarrot
   product: "carrot"
-  price: 6.77
+  productionValue: 6.77
+  price: 5.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodMushroom
   entity: FoodMushroom
   product: "chanterelle cluster"
-  price: 5.31
+  productionValue: 5.31
+  price: 3.9825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCJumpsuitChaplain
   entity: RMCJumpsuitChaplain
   product: "chaplain's jumpsuit"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineCharger
   entity: RUMCMachineCharger
   product: "charger"
   price: 69.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityBarrelChemEmpty
   entity: BarrelChemEmpty
   product: "chemical barrel"
-  price: 33.93
+  productionValue: 33.93
+  price: 25.4475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineChemicalBath
   entity: RUMCMachineChemicalBath
   product: "chemical bath"
   price: 111.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineChemicalReactor
   entity: RUMCMachineChemicalReactor
   product: "chemical reactor"
   price: 158.58
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodCherry
   entity: FoodCherry
   product: "cherry"
-  price: 2.14
+  productionValue: 2.14
+  price: 1.605
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodChiliPepper
   entity: FoodChiliPepper
   product: "chili pepper"
-  price: 6.51
+  productionValue: 6.51
+  price: 4.8825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCForgeChisel
   entity: RUMCForgeChisel
   product: "chisel"
-  price: 8.16
+  productionValue: 8.16
+  price: 6.12
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCChromeOre
   stack: RUMCChromeOre
   product: "chrome ore"
-  price: 1.02
+  productionValue: 1.02
+  price: 0.51
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCChromeSheet
   stack: RUMCChromeSheet
   product: "chrome sheet"
-  price: 8.17
+  productionValue: 8.17
+  price: 6.1275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCChromedSheet
   stack: RUMCChromedSheet
   product: "chrome-plated steel sheet"
-  price: 14.29
+  productionValue: 14.29
+  price: 10.7175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCChromeIngot
   stack: RUMCChromeIngot
   product: "chromium ingot"
-  price: 3.5
+  productionValue: 3.5
+  price: 2.625
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCChromePowder
   stack: RUMCChromePowder
   product: "chromium powder"
-  price: 0.67
+  productionValue: 0.67
+  price: 0.5025
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCinnabarCrystal
   stack: RUMCCinnabarCrystal
   product: "cinnabar crystal"
-  price: 1.62
+  productionValue: 1.62
+  price: 0.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCinnabarPowder
   stack: RUMCCinnabarPowder
   product: "cinnabar powder"
-  price: 0.82
+  productionValue: 0.82
+  price: 0.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineCircuitAssembler
   entity: RUMCMachineCircuitAssembler
   product: "circuit assembler"
   price: 160.91
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCClay
   stack: RUMCClay
   product: "clay"
-  price: 0.2
+  productionValue: 0.2
+  price: 0.15
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSmeltery
   entity: RUMCMachineSmeltery
   product: "clay smeltery"
   price: 37.31
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMClosetBase
   entity: CMClosetBase
   product: "closet"
-  price: 34.58
+  productionValue: 34.58
+  price: 25.935
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCloth
   stack: Cloth
   product: "cloth"
-  price: 4.96
+  productionValue: 4.96
+  price: 3.72
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUCoagulantPowder
   stack: CMUCoagulantPowder
   product: "coagulant powder"
-  price: 0.77
+  productionValue: 0.77
+  price: 0.5775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCoal
   stack: Coal
   product: "coal"
-  price: 2.41
+  productionValue: 2.41
+  price: 1.205
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCellCobalt
   entity: RUMCCellCobalt
   product: "cobalt cell"
-  price: 93.83
+  productionValue: 93.83
+  price: 70.3725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCobaltIngot
   stack: RUMCCobaltIngot
   product: "cobalt ingot"
-  price: 3.53
+  productionValue: 3.53
+  price: 2.6475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCobaltOre
   stack: RUMCCobaltOre
   product: "cobalt ore"
-  price: 1.02
+  productionValue: 1.02
+  price: 0.51
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCobaltPowder
   stack: RUMCCobaltPowder
   product: "cobalt powder"
-  price: 0.72
+  productionValue: 0.72
+  price: 0.54
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCobaltSheet
   stack: RUMCCobaltSheet
   product: "cobalt sheet"
-  price: 8.2
+  productionValue: 8.2
+  price: 6.15
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodCocoaPod
   entity: FoodCocoaPod
   product: "cocoa pod"
-  price: 1.86
+  productionValue: 1.86
+  price: 1.395
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCRopeCoil
   entity: RUMCRopeCoil
   product: "coil of rope"
-  price: 4.66
+  productionValue: 4.66
+  price: 3.495
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCokeCoal
   stack: RUMCCokeCoal
   product: "coke"
-  price: 0.81
+  productionValue: 0.81
+  price: 0.405
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineColonyApc
   entity: RUMCMachineColonyApc
   product: "colony APC"
   price: 51.3
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMHeadsetColony
   entity: CMHeadsetColony
   product: "colony headset"
-  price: 28.27
+  productionValue: 28.27
+  price: 21.2025
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCColtanCrystal
   stack: RUMCColtanCrystal
   product: "coltan crystal"
-  price: 1.87
+  productionValue: 1.87
+  price: 0.935
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCColtanPowder
   stack: RUMCColtanPowder
   product: "coltan powder"
-  price: 0.92
+  productionValue: 0.92
+  price: 0.69
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineFabricator
   entity: RUMCMachineFabricator
   product: "complex assembly bench"
   price: 237.87
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUCompressionGauze
   stack: CMUCompressionGauze
   product: "compression gauze"
-  price: 3.4
+  productionValue: 3.4
+  price: 2.55
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUCompressionTraumaDressing
   stack: CMUCompressionTraumaDressing
   product: "compression trauma dressing"
-  price: 7.75
+  productionValue: 7.75
+  price: 5.8125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineCompressor
   entity: RUMCMachineCompressor
   product: "compressor"
   price: 118.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackAU14ConcreteBag
   stack: AU14ConcreteBag
   product: "concrete bags"
-  price: 2.74
+  productionValue: 2.74
+  price: 2.055
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineConcreteMixer
   entity: RUMCMachineConcreteMixer
   product: "concrete mixer"
   price: 132.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineCondenser
   entity: RUMCMachineCondenser
   product: "condenser"
   price: 118.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCConveyorBelt
   stack: RUMCConveyorBelt
   product: "conveyor belt"
-  price: 81.62
+  productionValue: 81.62
+  price: 61.215
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCookingPot
   entity: RUMCCookingPot
   product: "cooking pot"
-  price: 23.32
+  productionValue: 23.32
+  price: 17.49
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCopperIngot
   stack: RUMCCopperIngot
   product: "copper ingot"
-  price: 2.92
+  productionValue: 2.92
+  price: 2.19
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCopperOre
   stack: RUMCCopperOre
   product: "copper ore"
-  price: 0.41
+  productionValue: 0.41
+  price: 0.205
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCopperPowder
   stack: RUMCCopperPowder
   product: "copper powder"
-  price: 0.55
+  productionValue: 0.55
+  price: 0.4125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCCopperSheet
   stack: RUMCCopperSheet
   product: "copper sheet"
-  price: 5.26
+  productionValue: 5.26
+  price: 3.945
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCotton
   stack: Cotton
   product: "cotton"
-  price: 5.72
+  productionValue: 5.72
+  price: 4.29
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCottonBol
   entity: CottonBol
   product: "cotton boll"
-  price: 5.72
+  productionValue: 5.72
+  price: 4.29
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMCrowbar
   entity: CMCrowbar
   product: "crowbar"
-  price: 12.02
+  productionValue: 12.02
+  price: 9.015
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCrucible
   entity: RUMCCrucible
   product: "crucible"
-  price: 13.99
+  productionValue: 13.99
+  price: 10.4925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGemDiamond
   stack: RUMCGemDiamond
   product: "diamond"
-  price: 5.07
+  productionValue: 5.07
+  price: 2.715
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCRawDiamondPowder
   stack: RUMCRawDiamondPowder
   product: "diamond dust"
-  price: 1.7
+  productionValue: 1.7
+  price: 1.275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLensDiamond
   stack: RUMCLensDiamond
   product: "diamond lens"
-  price: 4.86
+  productionValue: 4.86
+  price: 3.645
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineDistillationTower
   entity: RUMCMachineDistillationTower
   product: "distillation tower"
   price: 265.86
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitDrive
   stack: RUMCKitDrive
   product: "drive kit"
-  price: 22.76
+  productionValue: 22.76
+  price: 17.07
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityAU14WebbingDropPouch
   entity: AU14WebbingDropPouch
   product: "drop pouch"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackDurathread
   stack: Durathread
   product: "durathread"
-  price: 16.79
+  productionValue: 16.79
+  price: 12.5925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCJumpsuitDutch
   entity: RMCJumpsuitDutch
   product: "Dutch's Dozen uniform"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodCorn
   entity: FoodCorn
   product: "ear of corn"
-  price: 10.93
+  productionValue: 10.93
+  price: 8.1975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodEggplant
   entity: FoodEggplant
   product: "eggplant"
-  price: 6.51
+  productionValue: 6.51
+  price: 4.8825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricCrowbar
   entity: RUMCElectricCrowbar
   product: "Electric Crowbar"
-  price: 45.23
+  productionValue: 45.23
+  price: 33.9225
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineElectricDrill
   entity: RUMCMachineElectricDrill
   product: "electric drill"
   price: 132.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricHammer
   entity: RUMCElectricHammer
   product: "Electric Hammer"
-  price: 65.39
+  productionValue: 65.39
+  price: 49.0425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricPickaxe
   entity: RUMCElectricPickaxe
   product: "Electric Pickaxe"
-  price: 100.13
+  productionValue: 100.13
+  price: 75.0975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricScrewdriver
   entity: RUMCElectricScrewdriver
   product: "Electric Screwdriver"
-  price: 39.73
+  productionValue: 39.73
+  price: 29.7975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricShovel
   entity: RUMCElectricShovel
   product: "Electric Shovel"
-  price: 72.1
+  productionValue: 72.1
+  price: 54.075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineElectricSmelter
   entity: RUMCMachineElectricSmelter
   product: "electric smelter"
   price: 160.91
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricWelder
   entity: RUMCElectricWelder
   product: "electric welder"
-  price: 64.09
+  productionValue: 64.09
+  price: 48.0675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricWirecutters
   entity: RUMCElectricWirecutters
   product: "Electric Wirecutters"
-  price: 54.21
+  productionValue: 54.21
+  price: 40.6575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCElectricWrench
   entity: RUMCElectricWrench
   product: "Electric Wrench"
-  price: 51.29
+  productionValue: 51.29
+  price: 38.4675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityPowerPanel
   entity: PowerPanel
   product: "electrical panel"
-  price: 46.64
+  productionValue: 46.64
+  price: 34.98
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineElectrolyzer
   entity: RUMCMachineElectrolyzer
   product: "electrolyzer"
   price: 90.95
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineMagneticSeparator
   entity: RUMCMachineMagneticSeparator
   product: "electromagnetic separator"
   price: 93.28
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitElectronics
   stack: RUMCKitElectronics
   product: "electronics kit"
-  price: 3.32
+  productionValue: 3.32
+  price: 2.49
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGemEmerald
   stack: RUMCGemEmerald
   product: "emerald"
-  price: 5.07
+  productionValue: 5.07
+  price: 2.715
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCEmeraldCrystal
   stack: RUMCEmeraldCrystal
   product: "emerald crystal"
-  price: 3.62
+  productionValue: 3.62
+  price: 1.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLensEmerald
   stack: RUMCLensEmerald
   product: "emerald lens"
-  price: 4.86
+  productionValue: 4.86
+  price: 3.645
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCEmeraldPowder
   stack: RUMCEmeraldPowder
   product: "emerald powder"
-  price: 1.7
+  productionValue: 1.7
+  price: 1.275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMDefibrillatorEmpty
   entity: CMDefibrillatorEmpty
   product: "emergency defibrillator"
-  price: 54.28
+  productionValue: 54.28
+  price: 40.71
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMoldEmpty
   entity: RUMCMoldEmpty
   product: "empty mold"
-  price: 2.66
+  productionValue: 2.66
+  price: 1.995
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMSandbagEmpty
   stack: CMSandbagEmpty
   product: "empty sandbags"
-  price: 1.8
+  productionValue: 1.8
+  price: 1.35
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineExtractor
   entity: RUMCMachineExtractor
   product: "extractor"
   price: 118.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineExtruder
   entity: RUMCMachineExtruder
   product: "extruder"
   price: 139.92
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCConveyorBeltFast
   stack: RUMCConveyorBeltFast
   product: "fast conveyor belt"
-  price: 102.61
+  productionValue: 102.61
+  price: 76.9575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitFasteners
   stack: RUMCKitFasteners
   product: "fasteners kit"
-  price: 1.37
+  productionValue: 1.37
+  price: 1.0275
   unmarkedPriceCap: 1
 
 - type: cmuIndustryPrice
@@ -991,1813 +1155,2114 @@
   entity: RUMCMachineFertilizerMixer
   product: "fertilizer mixer"
   price: 111.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGoldWire
   stack: RUMCGoldWire
   product: "fine gold wire"
-  price: 3.65
+  productionValue: 3.65
+  price: 2.7375
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSilverWire
   stack: RUMCSilverWire
   product: "fine silver wire"
-  price: 3.46
+  productionValue: 3.46
+  price: 2.595
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCFireAxe
   entity: RMCFireAxe
   product: "fire axe"
-  price: 29.91
+  productionValue: 29.91
+  price: 22.4325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFireExtinguisher
   entity: FireExtinguisher
   product: "fire extinguisher"
-  price: 26.29
+  productionValue: 26.29
+  price: 19.7175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBurnAidKit
   entity: CMBurnAidKit
   product: "fire first-aid kit"
-  price: 19.63
+  productionValue: 19.63
+  price: 14.7225
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityMedkit
   entity: Medkit
   product: "first aid kit"
-  price: 19.63
+  productionValue: 19.63
+  price: 14.7225
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMFlare
   entity: CMFlare
   product: "flare"
-  price: 3.68
+  productionValue: 3.68
+  price: 2.76
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCFlashlight
   entity: RMCFlashlight
   product: "flashlight"
-  price: 19.31
+  productionValue: 19.31
+  price: 14.4825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCFlintStriker
   entity: RUMCFlintStriker
   product: "flint striker"
-  price: 3.49
+  productionValue: 3.49
+  price: 2.6175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCFluidBarrel
   entity: RUMCFluidBarrel
   product: "fluid barrel"
-  price: 46.64
+  productionValue: 46.64
+  price: 34.98
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineFluidSolidifier
   entity: RUMCMachineFluidSolidifier
   product: "fluid solidifier"
   price: 111.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityLightTube
   entity: LightTube
   product: "fluorescent light tube"
-  price: 4.97
+  productionValue: 4.97
+  price: 3.7275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCFluoriteCrystal
   stack: RUMCFluoriteCrystal
   product: "fluorite crystal"
-  price: 1.62
+  productionValue: 1.62
+  price: 0.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCFluoritePowder
   stack: RUMCFluoritePowder
   product: "fluorite powder"
-  price: 0.78
+  productionValue: 0.78
+  price: 0.585
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCForgeTongs
   entity: RUMCForgeTongs
   product: "forge tongs"
-  price: 13.99
+  productionValue: 13.99
+  price: 10.4925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCFryingPan
   entity: RUMCFryingPan
   product: "frying pan"
-  price: 15.15
+  productionValue: 15.15
+  price: 11.3625
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineFuelBlender
   entity: RUMCMachineFuelBlender
   product: "fuel blender"
   price: 160.91
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCFuelCanister
   entity: RUMCFuelCanister
   product: "fuel canister"
-  price: 44.31
+  productionValue: 44.31
+  price: 33.2325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityWeldingFuelTank
   entity: WeldingFuelTank
   product: "fuel tank"
-  price: 30.78
+  productionValue: 30.78
+  price: 23.085
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMSandbagFull
   stack: CMSandbagFull
   product: "full sandbags"
-  price: 5.932
+  productionValue: 5.932
+  price: 4.449
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineGalvanicBath
   entity: RUMCMachineGalvanicBath
   product: "galvanic bath"
   price: 111.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGalvanizedSheet
   stack: RUMCGalvanizedSheet
   product: "galvanized steel sheet"
-  price: 12.43
+  productionValue: 12.43
+  price: 9.3225
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodGarlic
   entity: FoodGarlic
   product: "garlic"
-  price: 6.77
+  productionValue: 6.77
+  price: 5.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineGasTurbine
   entity: RUMCMachineGasTurbine
   product: "gas turbine"
   price: 177.24
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMGlass
   stack: CMGlass
   product: "glass (CMGlass)"
-  price: 4.72
+  productionValue: 4.72
+  price: 3.54
   unmarkedPriceCap: 5
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackGlass
   stack: Glass
   product: "glass (Glass)"
-  price: 4.66
+  productionValue: 4.66
+  price: 3.495
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackGold
   stack: Gold
   product: "gold bar"
-  price: 8.92
+  productionValue: 8.92
+  price: 6.69
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityGoldRingDiamond
   entity: GoldRingDiamond
   product: "gold diamond ring"
-  price: 15.49
+  productionValue: 15.49
+  price: 11.6175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityGoldRingGem
   entity: GoldRingGem
   product: "gold gem ring"
-  price: 14.45
+  productionValue: 14.45
+  price: 10.8375
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGoldIngot
   stack: RUMCGoldIngot
   product: "gold ingot"
-  price: 4.2
+  productionValue: 4.2
+  price: 3.15
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGoldOre
   stack: RUMCGoldOre
   product: "gold ore"
-  price: 1.64
+  productionValue: 1.64
+  price: 0.82
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackGoldOre
   stack: GoldOre
   product: "gold ore (GoldOre)"
-  price: 1.64
+  productionValue: 1.64
+  price: 0.82
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGoldPowder
   stack: RUMCGoldPowder
   product: "gold powder"
-  price: 0.99
+  productionValue: 0.99
+  price: 0.7425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityGoldRing
   entity: GoldRing
   product: "gold ring"
-  price: 8.87
+  productionValue: 8.87
+  price: 6.6525
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGoldSheet
   stack: RUMCGoldSheet
   product: "gold sheet"
-  price: 6.53
+  productionValue: 6.53
+  price: 4.8975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodGrape
   entity: FoodGrape
   product: "grapes"
-  price: 5.72
+  productionValue: 5.72
+  price: 4.29
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBedsheetGray
   entity: CMBedsheetGray
   product: "gray bedsheet"
-  price: 23.74
+  productionValue: 23.74
+  price: 17.805
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBedsheetGreen
   entity: CMBedsheetGreen
   product: "green bedsheet"
-  price: 23.74
+  productionValue: 23.74
+  price: 17.805
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackFloorCarpetGreen
   stack: FloorCarpetGreen
   product: "green carpet tile"
-  price: 6.51
+  productionValue: 6.51
+  price: 4.8825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineGrinder
   entity: RUMCMachineGrinder
   product: "grinder"
   price: 104.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackGunpowder
   stack: Gunpowder
   product: "gunpowder"
-  price: 2.69
+  productionValue: 2.69
+  price: 2.0175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCHammer
   entity: RUMCHammer
   product: "hammer"
-  price: 9.32
+  productionValue: 9.32
+  price: 6.99
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCHandSaw
   entity: RUMCHandSaw
   product: "hand saw"
-  price: 16.76
+  productionValue: 16.76
+  price: 12.57
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCToolHatchet
   entity: RMCToolHatchet
   product: "hatchet"
-  price: 19.54
+  productionValue: 19.54
+  price: 14.655
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMMaskCoif
   entity: CMMaskCoif
   product: "heat absorbent coif"
-  price: 13.03
+  productionValue: 13.03
+  price: 9.7725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitHeating
   stack: RUMCKitHeating
   product: "heating kit"
-  price: 29.26
+  productionValue: 29.26
+  price: 21.945
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUHemostaticGauze
   stack: CMUHemostaticGauze
   product: "hemostatic gauze"
-  price: 3.03
+  productionValue: 3.03
+  price: 2.2725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUHemostaticTraumaDressing
   stack: CMUHemostaticTraumaDressing
   product: "hemostatic trauma dressing"
-  price: 7.36
+  productionValue: 7.36
+  price: 5.52
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityAU14HescoKit
   entity: AU14HescoKit
   product: "HESCO kit"
-  price: 38.63
+  productionValue: 38.63
+  price: 28.9725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCableShaftHV
   entity: RUMCCableShaftHV
   product: "high voltage cable shaft"
-  price: 25.65
+  productionValue: 25.65
+  price: 19.2375
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityPowerCellHigh
   entity: PowerCellHigh
   product: "high-capacity power cell"
-  price: 56.71
+  productionValue: 56.71
+  price: 42.5325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitHydraulics
   stack: RUMCKitHydraulics
   product: "hydraulics kit"
-  price: 24.35
+  productionValue: 24.35
+  price: 18.2625
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCHydroArmband
   entity: RMCHydroArmband
   product: "hydroponics armband"
-  price: 7.29
+  productionValue: 7.29
+  price: 5.4675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityPowerCellHyper
   entity: PowerCellHyper
   product: "hyper-capacity power cell"
-  price: 73.43
+  productionValue: 73.43
+  price: 55.0725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityLightBulb
   entity: LightBulb
   product: "incandescent light bulb"
-  price: 4.97
+  productionValue: 4.97
+  price: 3.7275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBackpackEngineer
   entity: CMBackpackEngineer
   product: "industrial backpack"
-  price: 74.15
+  productionValue: 74.15
+  price: 55.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCIngotMold
   entity: RUMCIngotMold
   product: "ingot mold"
-  price: 37.31
+  productionValue: 37.31
+  price: 27.9825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMoldIngots
   entity: RUMCMoldIngots
   product: "ingot mold for three"
-  price: 1.98
+  productionValue: 1.98
+  price: 1.485
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBowlIron
   entity: RUMCBowlIron
   product: "iron bowl"
-  price: 6.99
+  productionValue: 6.99
+  price: 5.2425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCIronIngot
   stack: RUMCIronIngot
   product: "iron ingot"
-  price: 2.89
+  productionValue: 2.89
+  price: 2.1675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCIronOre
   stack: RUMCIronOre
   product: "iron ore"
-  price: 0.41
+  productionValue: 0.41
+  price: 0.205
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackIronOre
   stack: IronOre
   product: "iron ore (IronOre)"
-  price: 3.49
+  productionValue: 3.49
+  price: 1.745
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackSteelOre
   stack: SteelOre
   product: "iron ore (SteelOre)"
-  price: 0.41
+  productionValue: 0.41
+  price: 0.205
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCPlateIron
   entity: RUMCPlateIron
   product: "iron plate"
-  price: 6.99
+  productionValue: 6.99
+  price: 5.2425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCIronPowder
   stack: RUMCIronPowder
   product: "iron powder"
-  price: 0.52
+  productionValue: 0.52
+  price: 0.39
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCJackhammer
   entity: RUMCJackhammer
   product: "Jackhammer"
-  price: 168.88
+  productionValue: 168.88
+  price: 126.66
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBootsJungle
   entity: CMBootsJungle
   product: "jungle boots"
-  price: 12.15
+  productionValue: 12.15
+  price: 9.1125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCMaskKeffiyehBlack
   entity: RMCMaskKeffiyehBlack
   product: "keffiyeh"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoveOven
   entity: RUMCStoveOven
   product: "kitchen stove with an oven"
-  price: 104.94
+  productionValue: 104.94
+  price: 78.705
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBeakerLarge
   entity: CMBeakerLarge
   product: "large beaker"
-  price: 13.88
+  productionValue: 13.88
+  price: 10.41
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCPouchGeneralLarge
   entity: RMCPouchGeneralLarge
   product: "large general pouch"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineLaserEngraver
   entity: RUMCMachineLaserEngraver
   product: "laser engraver"
   price: 135.26
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineLathe
   entity: RUMCMachineLathe
   product: "lathe"
   price: 111.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLaxaniteCrystal
   stack: RUMCLaxaniteCrystal
   product: "laxanite crystal"
-  price: 2.29
+  productionValue: 2.29
+  price: 1.145
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLaxanitePowder
   stack: RUMCLaxanitePowder
   product: "laxanite powder"
-  price: 0.97
+  productionValue: 0.97
+  price: 0.7275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLaytoiteCrystal
   stack: RUMCLaytoiteCrystal
   product: "laytoite crystal"
-  price: 2.29
+  productionValue: 2.29
+  price: 1.145
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLaytoitePowder
   stack: RUMCLaytoitePowder
   product: "laytoite powder"
-  price: 0.97
+  productionValue: 0.97
+  price: 0.7275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLeadIngot
   stack: RUMCLeadIngot
   product: "lead ingot"
-  price: 3.44
+  productionValue: 3.44
+  price: 2.58
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLeadOre
   stack: RUMCLeadOre
   product: "lead ore"
-  price: 0.93
+  productionValue: 0.93
+  price: 0.465
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLeadPowder
   stack: RUMCLeadPowder
   product: "lead powder"
-  price: 0.69
+  productionValue: 0.69
+  price: 0.5175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLeadSheet
   stack: RUMCLeadSheet
   product: "lead sheet"
-  price: 5.78
+  productionValue: 5.78
+  price: 4.335
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCellLeadAcid
   entity: RUMCCellLeadAcid
   product: "lead-acid cell"
-  price: 40.11
+  productionValue: 40.11
+  price: 30.0825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLeather
   stack: RUMCLeather
   product: "leather"
-  price: 1.71
+  productionValue: 1.71
+  price: 1.2825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCShoesLeather
   entity: RMCShoesLeather
   product: "leather shoes"
-  price: 12.15
+  productionValue: 12.15
+  price: 9.1125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodLemon
   entity: FoodLemon
   product: "lemon"
-  price: 3.58
+  productionValue: 3.58
+  price: 2.685
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodLime
   entity: FoodLime
   product: "lime"
-  price: 3.58
+  productionValue: 3.58
+  price: 2.685
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodLingzhi
   entity: FoodLingzhi
   product: "lingzhi"
-  price: 6.77
+  productionValue: 6.77
+  price: 5.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitChipIC
   stack: RUMCKitChipIC
   product: "logic chips kit"
-  price: 6.89
+  productionValue: 6.89
+  price: 5.1675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCableShaftLV
   entity: RUMCCableShaftLV
   product: "low voltage cable shaft"
-  price: 10.49
+  productionValue: 10.49
+  price: 7.8675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitChipULPIC
   stack: RUMCKitChipULPIC
   product: "low-power chips kit"
-  price: 6.89
+  productionValue: 6.89
+  price: 5.1675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCBeltUtilityGeneral
   entity: RMCBeltUtilityGeneral
   product: "M276 G8-A general utility pouch"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBeltMarine
   entity: CMBeltMarine
   product: "M276 pattern ammo load rig"
-  price: 74.15
+  productionValue: 74.15
+  price: 55.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBeltMedicBag
   entity: CMBeltMedicBag
   product: "M276 pattern lifesaver bag"
-  price: 74.15
+  productionValue: 74.15
+  price: 55.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBeltUtility
   entity: CMBeltUtility
   product: "M276 pattern toolbelt rig"
-  price: 74.15
+  productionValue: 74.15
+  price: 55.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCMotionDetectorCompact
   entity: RMCMotionDetectorCompact
   product: "M717 pocket motion detector"
-  price: 34.01
+  productionValue: 34.01
+  price: 25.5075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityAU14ToolMachete
   entity: AU14ToolMachete
   product: "machete"
-  price: 21.49
+  productionValue: 21.49
+  price: 16.1175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCMachineHull
   stack: RUMCMachineHull
   product: "machine casing parts"
-  price: 33.69
+  productionValue: 33.69
+  price: 25.2675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCPouchMagazine
   entity: RMCPouchMagazine
   product: "magazine pouch"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCMagneticRod
   stack: RUMCMagneticRod
   product: "magnetic rod"
-  price: 6.39
+  productionValue: 6.39
+  price: 4.7925
   unmarkedPriceCap: 3
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCFoodMango
   entity: RMCFoodMango
   product: "mango"
-  price: 3.58
+  productionValue: 3.58
+  price: 2.685
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMRadioHandheld
   entity: CMRadioHandheld
   product: "marine radiophone"
-  price: 43.7
+  productionValue: 43.7
+  price: 32.775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMWrench
   entity: CMWrench
   product: "marine wrench"
-  price: 11.05
+  productionValue: 11.05
+  price: 8.2875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRMCSheetCardboard
   stack: RMCSheetCardboard
   product: "materials-cardboard"
-  price: 1.75
+  productionValue: 1.75
+  price: 1.3125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMStockPartMatterBin
   entity: CMStockPartMatterBin
   product: "matter bin"
-  price: 30.19
+  productionValue: 30.19
+  price: 22.6425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityToolboxMechanical
   entity: ToolboxMechanical
   product: "mechanical toolbox"
-  price: 23.39
+  productionValue: 23.39
+  price: 17.5425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBackpackMedical
   entity: CMBackpackMedical
   product: "medical backpack"
-  price: 74.15
+  productionValue: 74.15
+  price: 55.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCableShaftMV
   entity: RUMCCableShaftMV
   product: "medium voltage cable shaft"
-  price: 18.65
+  productionValue: 18.65
+  price: 13.9875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityPowerCellMedium
   entity: PowerCellMedium
   product: "medium-capacity power cell"
-  price: 35.46
+  productionValue: 35.46
+  price: 26.595
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitChipRAM
   stack: RUMCKitChipRAM
   product: "memory chips kit"
-  price: 6.89
+  productionValue: 6.89
+  price: 5.1675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMSteel
   stack: CMSteel
   product: "metal"
-  price: 4.73
+  productionValue: 4.73
+  price: 3.5475
   unmarkedPriceCap: 4
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMStockPartMicroLaser
   entity: CMStockPartMicroLaser
   product: "micro-laser"
-  price: 22.8
+  productionValue: 22.8
+  price: 17.1
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMStockPartManipulatorMicro
   entity: CMStockPartManipulatorMicro
   product: "micro-manipulator"
-  price: 37.28
+  productionValue: 37.28
+  price: 27.96
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityPowerCellMicroreactor
   entity: PowerCellMicroreactor
   product: "microreactor power cell"
-  price: 53.21
+  productionValue: 53.21
+  price: 39.9075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineMixer
   entity: RUMCMachineMixer
   product: "mixer"
   price: 111.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityNettle
   entity: Nettle
   product: "nettle"
-  price: 10.93
+  productionValue: 10.93
+  price: 8.1975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityOatBushel
   entity: OatBushel
   product: "oat bushel"
-  price: 4.68
+  productionValue: 4.68
+  price: 3.51
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCOilBarrel
   entity: RUMCOilBarrel
   product: "oil barrel"
-  price: 65.3
+  productionValue: 65.3
+  price: 48.975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCOilTank
   entity: RUMCOilTank
   product: "oil tank"
-  price: 128.26
+  productionValue: 128.26
+  price: 96.195
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodOnion
   entity: FoodOnion
   product: "onion"
-  price: 6.51
+  productionValue: 6.51
+  price: 4.8825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodOrange
   entity: FoodOrange
   product: "orange"
-  price: 3.58
+  productionValue: 3.58
+  price: 2.685
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUPlainGauze
   stack: CMUPlainGauze
   product: "packed gauze"
-  price: 2.01
+  productionValue: 2.01
+  price: 1.5075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUPlainTraumaDressing
   stack: CMUPlainTraumaDressing
   product: "packed trauma kit"
-  price: 5.66
+  productionValue: 5.66
+  price: 4.245
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackPaper
   stack: Paper
   product: "paper"
-  price: 2.63
+  productionValue: 2.63
+  price: 1.9725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodPeanut
   entity: FoodPeanut
   product: "peanut"
-  price: 6.25
+  productionValue: 6.25
+  price: 4.6875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPhosphorusCrystal
   stack: RUMCPhosphorusCrystal
   product: "phosphorus crystal"
-  price: 1.62
+  productionValue: 1.62
+  price: 0.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPhosphorusPowder
   stack: RUMCPhosphorusPowder
   product: "phosphorus powder"
-  price: 0.78
+  productionValue: 0.78
+  price: 0.585
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityAU14ToolPickaxe
   entity: AU14ToolPickaxe
   product: "pickaxe"
-  price: 27.98
+  productionValue: 27.98
+  price: 20.985
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCPiePlate
   entity: RUMCPiePlate
   product: "pie plate"
-  price: 12.82
+  productionValue: 12.82
+  price: 9.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodPineapple
   entity: FoodPineapple
   product: "pineapple"
-  price: 3.58
+  productionValue: 3.58
+  price: 2.685
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCPlanterPlot
   entity: RUMCPlanterPlot
   product: "plank bed"
-  price: 5.83
+  productionValue: 5.83
+  price: 4.3725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlantFiber
   stack: RUMCPlantFiber
   product: "plant fiber"
-  price: 0.46
+  productionValue: 0.46
+  price: 0.345
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMPlasteel
   stack: CMPlasteel
   product: "plasteel (CMPlasteel)"
-  price: 9.55
+  productionValue: 9.55
+  price: 7.1625
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackPlasteel
   stack: Plasteel
   product: "plasteel (Plasteel)"
-  price: 10.49
+  productionValue: 10.49
+  price: 7.8675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlasteelIngot
   stack: RUMCPlasteelIngot
   product: "plasteel ingot"
-  price: 6.53
+  productionValue: 6.53
+  price: 4.8975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlasteelSheet
   stack: RUMCPlasteelSheet
   product: "plasteel sheet"
-  price: 11.86
+  productionValue: 11.86
+  price: 8.895
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackPlastic
   stack: Plastic
   product: "plastic (Plastic)"
-  price: 151.59
+  productionValue: 151.59
+  price: 113.6925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRMCPlastic
   stack: RMCPlastic
   product: "plastic (RMCPlastic)"
-  price: 44.98
+  productionValue: 44.98
+  price: 33.735
   unmarkedPriceCap: 12
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlasticPellets
   stack: RUMCPlasticPellets
   product: "plastic pellets"
-  price: 10.24
+  productionValue: 10.24
+  price: 7.68
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlastitanIngot
   stack: RUMCPlastitanIngot
   product: "plastitan ingot"
-  price: 11.96
+  productionValue: 11.96
+  price: 8.97
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlastitanSheet
   stack: RUMCPlastitanSheet
   product: "plastitan sheet"
-  price: 17.96
+  productionValue: 17.96
+  price: 13.47
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlatinumIngot
   stack: RUMCPlatinumIngot
   product: "platinum ingot"
-  price: 4.47
+  productionValue: 4.47
+  price: 3.3525
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlatinumOre
   stack: RUMCPlatinumOre
   product: "platinum ore"
-  price: 2.01
+  productionValue: 2.01
+  price: 1.005
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackPlatinumOre
   stack: PlatinumOre
   product: "platinum ore (PlatinumOre)"
-  price: 9.32
+  productionValue: 9.32
+  price: 4.66
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlatinumPowder
   stack: RUMCPlatinumPowder
   product: "platinum powder"
-  price: 0.95
+  productionValue: 0.95
+  price: 0.7125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCPlatinumSheet
   stack: RUMCPlatinumSheet
   product: "platinum sheet"
-  price: 9.14
+  productionValue: 9.14
+  price: 6.855
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodMushroomPlump
   entity: FoodMushroomPlump
   product: "plump-helmet"
-  price: 5.85
+  productionValue: 5.85
+  price: 4.3875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachinePolarizer
   entity: RUMCMachinePolarizer
   product: "polarizer"
   price: 83.95
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachinePolymerizer
   entity: RUMCMachinePolymerizer
   product: "polymerizer"
   price: 186.57
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodPoppy
   entity: FoodPoppy
   product: "poppy"
-  price: 6.77
+  productionValue: 6.77
+  price: 5.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodPotato
   entity: FoodPotato
   product: "potato"
-  price: 6.77
+  productionValue: 6.77
+  price: 5.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMPottedPlant0
   entity: CMPottedPlant0
   product: "potted plant 0"
-  price: 4.13
+  productionValue: 4.13
+  price: 3.0975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMPottedPlant1
   entity: CMPottedPlant1
   product: "potted plant 1"
-  price: 4.13
+  productionValue: 4.13
+  price: 3.0975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMPottedPlant10
   entity: CMPottedPlant10
   product: "potted plant 10"
-  price: 4.13
+  productionValue: 4.13
+  price: 3.0975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMPottedPlant2
   entity: CMPottedPlant2
   product: "potted plant 2"
-  price: 4.13
+  productionValue: 4.13
+  price: 3.0975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMAPCElectronics
   entity: CMAPCElectronics
   product: "power control module"
-  price: 29.28
+  productionValue: 29.28
+  price: 21.96
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCPowerDrill
   entity: RUMCPowerDrill
   product: "Power Drill"
-  price: 91.59
+  productionValue: 91.59
+  price: 68.6925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitChipCPU
   stack: RUMCKitChipCPU
   product: "processor chips kit"
-  price: 6.89
+  productionValue: 6.89
+  price: 5.1675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCProspector
   entity: RUMCProspector
   product: "Prospector"
-  price: 66.24
+  productionValue: 66.24
+  price: 49.68
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodPumpkin
   entity: FoodPumpkin
   product: "pumpkin"
-  price: 10.93
+  productionValue: 10.93
+  price: 8.1975
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachinePyrolysisOven
   entity: RUMCMachinePyrolysisOven
   product: "pyrolysis oven"
   price: 130.6
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitQualityBoards
   stack: RUMCKitQualityBoards
   product: "quality boards kit"
-  price: 14.29
+  productionValue: 14.29
+  price: 10.7175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitQualityParts
   stack: RUMCKitQualityParts
   product: "quality structure parts kit"
-  price: 57.61
+  productionValue: 57.61
+  price: 43.2075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCQuartzCrystal
   stack: RUMCQuartzCrystal
   product: "quartz crystal"
-  price: 1.14
+  productionValue: 1.14
+  price: 0.57
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCQuartzPowder
   stack: RUMCQuartzPowder
   product: "quartz powder"
-  price: 0.62
+  productionValue: 0.62
+  price: 0.465
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCRackParts
   entity: RMCRackParts
   product: "rack parts"
-  price: 13.03
+  productionValue: 13.03
+  price: 9.7725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCRake
   entity: RUMCRake
   product: "rake"
-  price: 16.35
+  productionValue: 16.35
+  price: 12.2625
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityClothingHeadRastaHat
   entity: ClothingHeadRastaHat
   product: "rasta hat"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCRawRubber
   stack: RUMCRawRubber
   product: "raw rubber"
-  price: 3.91
+  productionValue: 3.91
+  price: 2.9325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineRecycler
   entity: RUMCMachineRecycler
   product: "recycler"
   price: 132.93
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityClothingHeadBandRed
   entity: ClothingHeadBandRed
   product: "red bandana"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCBarrelRed
   entity: RMCBarrelRed
   product: "red barrel"
-  price: 24.28
+  productionValue: 24.28
+  price: 18.21
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBedsheetRed
   entity: CMBedsheetRed
   product: "red bedsheet"
-  price: 23.74
+  productionValue: 23.74
+  price: 17.805
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackFloorCarpetRed
   stack: FloorCarpetRed
   product: "red carpet tile"
-  price: 6.51
+  productionValue: 6.51
+  price: 4.8825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodOnionRed
   entity: FoodOnionRed
   product: "red onion"
-  price: 9.76
+  productionValue: 9.76
+  price: 7.32
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackDiamond
   stack: Diamond
   product: "refined diamond"
-  price: 10.49
+  productionValue: 10.49
+  price: 7.8675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackAU14ReinforcedConcreteBag
   stack: AU14ReinforcedConcreteBag
   product: "reinforced concrete bags"
-  price: 7.09
+  productionValue: 7.09
+  price: 5.3175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMGlassReinforced
   stack: CMGlassReinforced
   product: "reinforced glass"
-  price: 12.42
+  productionValue: 12.42
+  price: 9.315
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRiceBushel
   entity: RiceBushel
   product: "rice bushel"
-  price: 4.68
+  productionValue: 4.68
+  price: 3.51
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMRodMetal
   stack: CMRodMetal
   product: "rods"
-  price: 3.7
+  productionValue: 3.7
+  price: 2.775
   unmarkedPriceCap: 2
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCRawDiamondCrystal
   stack: RUMCRawDiamondCrystal
   product: "rough diamond crystal"
-  price: 3.62
+  productionValue: 3.62
+  price: 1.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCRubberSheet
   stack: RUMCRubberSheet
   product: "rubber sheet"
-  price: 3.24
+  productionValue: 3.24
+  price: 2.43
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCGemRuby
   stack: RUMCGemRuby
   product: "ruby"
-  price: 5.07
+  productionValue: 5.07
+  price: 2.715
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCRubyCrystal
   stack: RUMCRubyCrystal
   product: "ruby crystal"
-  price: 3.62
+  productionValue: 3.62
+  price: 1.81
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCLensRuby
   stack: RUMCLensRuby
   product: "ruby lens"
-  price: 4.86
+  productionValue: 4.86
+  price: 3.645
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCRubyPowder
   stack: RUMCRubyPowder
   product: "ruby powder"
-  price: 1.7
+  productionValue: 1.7
+  price: 1.275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSaltpeterCrystal
   stack: RUMCSaltpeterCrystal
   product: "saltpeter crystal"
-  price: 1.32
+  productionValue: 1.32
+  price: 0.66
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSaltpeterPowder
   stack: RUMCSaltpeterPowder
   product: "saltpeter powder"
-  price: 0.79
+  productionValue: 0.79
+  price: 0.5925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSand
   stack: RUMCSand
   product: "sand"
-  price: 1.03
+  productionValue: 1.03
+  price: 0.7725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCSatchelNorm
   entity: RMCSatchelNorm
   product: "satchel"
-  price: 74.15
+  productionValue: 74.15
+  price: 55.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMStockPartScanningModule
   entity: CMStockPartScanningModule
   product: "scanning module"
-  price: 24.16
+  productionValue: 24.16
+  price: 18.12
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCJumpsuitCivilianScientist
   entity: RMCJumpsuitCivilianScientist
   product: "scientist's utility jumpsuit"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMScrewdriver
   entity: CMScrewdriver
   product: "screwdriver"
-  price: 10.08
+  productionValue: 10.08
+  price: 7.56
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUSealingGauze
   stack: CMUSealingGauze
   product: "sealing gauze"
-  price: 3.29
+  productionValue: 3.29
+  price: 2.4675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUSealingTraumaDressing
   stack: CMUSealingTraumaDressing
   product: "sealing trauma dressing"
-  price: 7.59
+  productionValue: 7.59
+  price: 5.6925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSharpStake
   stack: RUMCSharpStake
   product: "sharpened stake"
-  price: 1.16
+  productionValue: 1.16
+  price: 0.87
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMoldSheet
   entity: RUMCMoldSheet
   product: "sheet mold"
-  price: 1.98
+  productionValue: 1.98
+  price: 1.485
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityAU14ToolShovel
   entity: AU14ToolShovel
   product: "shovel (AU14ToolShovel)"
-  price: 19.82
+  productionValue: 19.82
+  price: 14.865
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCShovel
   entity: RMCShovel
   product: "shovel (RMCShovel)"
-  price: 18.24
+  productionValue: 18.24
+  price: 13.68
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSifter
   entity: RUMCMachineSifter
   product: "sifter"
   price: 104.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSiliconIngot
   stack: RUMCSiliconIngot
   product: "silicon ingot"
-  price: 9.84
+  productionValue: 9.84
+  price: 7.38
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSiliconWafer
   stack: RUMCSiliconWafer
   product: "silicon wafer"
-  price: 3.79
+  productionValue: 3.79
+  price: 2.8425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntitySilverRingDiamond
   entity: SilverRingDiamond
   product: "silver diamond ring"
-  price: 15.11
+  productionValue: 15.11
+  price: 11.3325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntitySilverRingGem
   entity: SilverRingGem
   product: "silver gem ring"
-  price: 14.07
+  productionValue: 14.07
+  price: 10.5525
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSilverIngot
   stack: RUMCSilverIngot
   product: "silver ingot"
-  price: 3.82
+  productionValue: 3.82
+  price: 2.865
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSilverOre
   stack: RUMCSilverOre
   product: "silver ore"
-  price: 1.32
+  productionValue: 1.32
+  price: 0.66
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackSilverOre
   stack: SilverOre
   product: "silver ore (SilverOre)"
-  price: 10.49
+  productionValue: 10.49
+  price: 5.245
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSilverPowder
   stack: RUMCSilverPowder
   product: "silver powder"
-  price: 0.79
+  productionValue: 0.79
+  price: 0.5925
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntitySilverRing
   entity: SilverRing
   product: "silver ring"
-  price: 8.48
+  productionValue: 8.48
+  price: 6.36
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSilverSheet
   stack: RUMCSilverSheet
   product: "silver sheet"
-  price: 6.15
+  productionValue: 6.15
+  price: 4.6125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSolarPanelSilver
   entity: RUMCMachineSolarPanelSilver
   product: "silver solar panel"
   price: 97.95
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCCellSilverZinc
   entity: RUMCCellSilverZinc
   product: "silver-zinc cell"
-  price: 41.51
+  productionValue: 41.51
+  price: 31.1325
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitSimpleCircuits
   stack: RUMCKitSimpleCircuits
   product: "simple circuits set"
-  price: 11.82
+  productionValue: 11.82
+  price: 8.865
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSlag
   stack: RUMCSlag
   product: "slag"
-  price: 3.87
+  productionValue: 3.87
+  price: 2.9025
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityPowerCellSmallNuclear
   entity: PowerCellSmallNuclear
   product: "small-capacity nuclear power cell"
-  price: 32.95
+  productionValue: 32.95
+  price: 24.7125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityPowerCellSmall
   entity: PowerCellSmall
   product: "small-capacity power cell"
-  price: 19.34
+  productionValue: 19.34
+  price: 14.505
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCForgeHammer
   entity: RUMCForgeHammer
   product: "smithing hammer"
-  price: 19.82
+  productionValue: 19.82
+  price: 14.865
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMSoap
   entity: CMSoap
   product: "soap"
-  price: 2.47
+  productionValue: 2.47
+  price: 1.8525
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSolarPanel
   entity: RUMCMachineSolarPanel
   product: "solar panel"
   price: 51.3
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSolidFuelPress
   entity: RUMCMachineSolidFuelPress
   product: "solid-fuel press"
   price: 76.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodSoybeans
   entity: FoodSoybeans
   product: "soybeans"
-  price: 6.25
+  productionValue: 6.25
+  price: 4.6875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSteamCracker
   entity: RUMCMachineSteamCracker
   product: "steam cracker"
   price: 200.56
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSteamDrill
   entity: RUMCMachineSteamDrill
   product: "steam drill"
   price: 69.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSteamExtractor
   entity: RUMCMachineSteamExtractor
   product: "steam extractor"
   price: 76.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSteamGrinder
   entity: RUMCMachineSteamGrinder
   product: "steam grinder"
   price: 69.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSteamPress
   entity: RUMCMachineSteamPress
   product: "steam press"
   price: 69.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineSteamSmelter
   entity: RUMCMachineSteamSmelter
   product: "steam smelter"
   price: 69.96
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackSteel
   stack: Steel
   product: "steel"
-  price: 5.83
+  productionValue: 5.83
+  price: 4.3725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCSteelPipe
   entity: RUMCSteelPipe
   product: "steel pipe"
-  price: 12.82
+  productionValue: 12.82
+  price: 9.615
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCSteelPipeDown
   entity: RUMCSteelPipeDown
   product: "steel pipe going down"
-  price: 18.65
+  productionValue: 18.65
+  price: 13.9875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCIronRod
   stack: RUMCIronRod
   product: "steel rod"
-  price: 2.83
+  productionValue: 2.83
+  price: 2.1225
   unmarkedPriceCap: 2
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRMCTileSteel
   stack: RMCTileSteel
   product: "steel tile"
-  price: 1.85
+  productionValue: 1.85
+  price: 1.3875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCJumpsuitSteward
   entity: RMCJumpsuitSteward
   product: "steward utilities"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoneAxe
   entity: RUMCStoneAxe
   product: "stone axe"
-  price: 5.83
+  productionValue: 5.83
+  price: 4.3725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoneChisel
   entity: RUMCStoneChisel
   product: "stone chisel"
-  price: 5.83
+  productionValue: 5.83
+  price: 4.3725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCStone
   stack: RUMCStone
   product: "stone fragment"
-  price: 0.15
+  productionValue: 0.15
+  price: 0.075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoneHammer
   entity: RUMCStoneHammer
   product: "stone hammer"
-  price: 10.49
+  productionValue: 10.49
+  price: 7.8675
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStonePickaxe
   entity: RUMCStonePickaxe
   product: "stone pickaxe"
-  price: 8.16
+  productionValue: 8.16
+  price: 6.12
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCStonePowder
   stack: RUMCStonePowder
   product: "stone powder"
-  price: 0.25
+  productionValue: 0.25
+  price: 0.1875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoneShovel
   entity: RUMCStoneShovel
   product: "stone shovel"
-  price: 6.99
+  productionValue: 6.99
+  price: 5.2425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineStoneSmeltery
   entity: RUMCMachineStoneSmeltery
   product: "stone smeltery"
   price: 37.31
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoneTongs
   entity: RUMCStoneTongs
   product: "stone tongs"
-  price: 8.16
+  productionValue: 8.16
+  price: 6.12
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityClothingHeadHatStrawHat
   entity: ClothingHeadHatStrawHat
   product: "straw hat"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntitySugarcane
   entity: Sugarcane
   product: "sugarcane"
-  price: 3.47
+  productionValue: 3.47
+  price: 2.6025
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCSulfurPowder
   stack: RUMCSulfurPowder
   product: "sulfur powder"
-  price: 3.17
+  productionValue: 3.17
+  price: 2.3775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodSunflower
   entity: FoodSunflower
   product: "sunflower"
-  price: 6.77
+  productionValue: 6.77
+  price: 5.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRMCMaskSmockBlack
   entity: RMCMaskSmockBlack
   product: "tactical smock"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineTannery
   entity: RUMCMachineTannery
   product: "tannery"
   price: 139.92
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMJumpsuitMaintTech
   entity: CMJumpsuitMaintTech
   product: "Technician Uniform"
-  price: 103.93
+  productionValue: 103.93
+  price: 77.9475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCableHV
   stack: CableHV
   product: "thick HV cable coil"
-  price: 4.1
+  productionValue: 4.1
+  price: 3.075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCableMV
   stack: CableMV
   product: "thick MV cable coil"
-  price: 2.56
+  productionValue: 2.56
+  price: 1.92
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBootsThigh
   entity: CMBootsThigh
   product: "thigh boots"
-  price: 17.35
+  productionValue: 17.35
+  price: 13.0125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUThinCableHV
   stack: CMUThinCableHV
   product: "thin HV cable coil"
-  price: 109.61
+  productionValue: 109.61
+  price: 82.2075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUThinCableLV
   stack: CMUThinCableLV
   product: "thin LV cable coil"
-  price: 1.78
+  productionValue: 1.78
+  price: 1.335
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUThinCableMV
   stack: CMUThinCableMV
   product: "thin MV cable coil"
-  price: 60.63
+  productionValue: 60.63
+  price: 45.4725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTinCan
   stack: RUMCTinCan
   product: "tin can"
-  price: 4.1
+  productionValue: 4.1
+  price: 3.075
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodTinBeans
   entity: FoodTinBeans
   product: "tin of beans"
-  price: 10.77
+  productionValue: 10.77
+  price: 8.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodTinMRE
   entity: FoodTinMRE
   product: "tinned meat"
-  price: 10.77
+  productionValue: 10.77
+  price: 8.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodTinPeaches
   entity: FoodTinPeaches
   product: "tinned peaches"
-  price: 10.77
+  productionValue: 10.77
+  price: 8.0775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUTissueSealant
   stack: CMUTissueSealant
   product: "tissue sealant"
-  price: 1.7
+  productionValue: 1.7
+  price: 1.275
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTitaniumIngot
   stack: RUMCTitaniumIngot
   product: "titanium ingot"
-  price: 10.37
+  productionValue: 10.37
+  price: 7.7775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTitaniumOre
   stack: RUMCTitaniumOre
   product: "titanium ore"
-  price: 1.64
+  productionValue: 1.64
+  price: 0.82
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTitaniumPowder
   stack: RUMCTitaniumPowder
   product: "titanium powder"
-  price: 0.86
+  productionValue: 0.86
+  price: 0.645
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTitaniumSheet
   stack: RUMCTitaniumSheet
   product: "titanium sheet"
-  price: 15.71
+  productionValue: 15.71
+  price: 11.7825
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodTomato
   entity: FoodTomato
   product: "tomato"
-  price: 9.76
+  productionValue: 9.76
+  price: 7.32
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackCMUTraumaFoam
   stack: CMUTraumaFoam
   product: "trauma foam"
-  price: 2.34
+  productionValue: 2.34
+  price: 1.755
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTrimoridCrystal
   stack: RUMCTrimoridCrystal
   product: "trimorid crystal"
-  price: 2.29
+  productionValue: 2.29
+  price: 1.145
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTrimoridPowder
   stack: RUMCTrimoridPowder
   product: "trimorid powder"
-  price: 1.02
+  productionValue: 1.02
+  price: 0.765
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTungstenIngot
   stack: RUMCTungstenIngot
   product: "tungsten ingot"
-  price: 9.93
+  productionValue: 9.93
+  price: 7.4475
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTungstenOre
   stack: RUMCTungstenOre
   product: "tungsten ore"
-  price: 1.02
+  productionValue: 1.02
+  price: 0.51
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTungstenPowder
   stack: RUMCTungstenPowder
   product: "tungsten powder"
-  price: 0.72
+  productionValue: 0.72
+  price: 0.54
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCTungstenSheet
   stack: RUMCTungstenSheet
   product: "tungsten sheet"
-  price: 15.27
+  productionValue: 15.27
+  price: 11.4525
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMHeadCapSPPUshankaCivilian
   entity: CMHeadCapSPPUshankaCivilian
   product: "UPP UL8c ushanka"
-  price: 39.41
+  productionValue: 39.41
+  price: 29.5575
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCUraniumOre
   stack: RUMCUraniumOre
   product: "uranium ore (RUMCUraniumOre)"
-  price: 2.29
+  productionValue: 2.29
+  price: 1.145
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackUraniumOre
   stack: UraniumOre
   product: "uranium ore (UraniumOre)"
-  price: 13.99
+  productionValue: 13.99
+  price: 6.995
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCUraniumPowder
   stack: RUMCUraniumPowder
   product: "uranium powder"
-  price: 1.02
+  productionValue: 1.02
+  price: 0.765
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBootsUrban
   entity: CMBootsUrban
   product: "urban boots"
-  price: 12.15
+  productionValue: 12.15
+  price: 9.1125
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodWatermelon
   entity: FoodWatermelon
   product: "watermelon"
-  price: 23.43
+  productionValue: 23.43
+  price: 17.5725
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCWeaponSteelSheet
   stack: RUMCWeaponSteelSheet
   product: "weapon steel sheet"
-  price: 12.77
+  productionValue: 12.77
+  price: 9.5775
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCWeaponSteelIngot
   stack: RUMCWeaponSteelIngot
   product: "weapon-grade steel ingot"
-  price: 7.44
+  productionValue: 7.44
+  price: 5.58
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityWheatBushel
   entity: WheatBushel
   product: "wheat bushel"
-  price: 4.68
+  productionValue: 4.68
+  price: 3.51
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMBedsheetWhite
   entity: CMBedsheetWhite
   product: "white bedsheet"
-  price: 23.74
+  productionValue: 23.74
+  price: 17.805
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityFoodWhiteBeet
   entity: FoodWhiteBeet
   product: "white beet"
-  price: 6.25
+  productionValue: 6.25
+  price: 4.6875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityCMWirecutter
   entity: CMWirecutter
   product: "wirecutter"
-  price: 11.45
+  productionValue: 11.45
+  price: 8.5875
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCMachineWiremill
   entity: RUMCMachineWiremill
   product: "wiremill"
   price: 104.94
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCKitWiring
   stack: RUMCKitWiring
   product: "wiring kit"
-  price: 2.64
+  productionValue: 2.64
+  price: 1.98
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackWoodPlank
   stack: WoodPlank
   product: "wood"
-  price: 1.16
+  productionValue: 1.16
+  price: 0.87
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCStoveWood
   entity: RUMCStoveWood
   product: "wood kitchen stove"
-  price: 69.96
+  productionValue: 69.96
+  price: 52.47
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCWoodenAxe
   entity: RUMCWoodenAxe
   product: "wooden axe"
-  price: 3.49
+  productionValue: 3.49
+  price: 2.6175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCBowlWooden
   entity: RUMCBowlWooden
   product: "wooden bowl"
-  price: 1.98
+  productionValue: 1.98
+  price: 1.485
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCWoodenPickaxe
   entity: RUMCWoodenPickaxe
   product: "wooden pickaxe"
-  price: 4.66
+  productionValue: 4.66
+  price: 3.495
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRMCWood
   stack: RMCWood
   product: "wooden plank"
-  price: 0.6
+  productionValue: 0.6
+  price: 0.45
   unmarkedPriceCap: 1
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCPlanterBin
   entity: RUMCPlanterBin
   product: "wooden planter"
-  price: 8.16
+  productionValue: 8.16
+  price: 6.12
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCPlateWooden
   entity: RUMCPlateWooden
   product: "wooden plate"
-  price: 1.98
+  productionValue: 1.98
+  price: 1.485
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCWoodenShovel
   entity: RUMCWoodenShovel
   product: "wooden shovel"
-  price: 3.49
+  productionValue: 3.49
+  price: 2.6175
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityRUMCPlanterTub
   entity: RUMCPlanterTub
   product: "wooden tub"
-  price: 6.99
+  productionValue: 6.99
+  price: 5.2425
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceEntityWrench
   entity: Wrench
   product: "wrench"
-  price: 18.66
+  productionValue: 18.66
+  price: 13.995
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCZincIngot
   stack: RUMCZincIngot
   product: "zinc ingot"
-  price: 2.98
+  productionValue: 2.98
+  price: 2.235
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCZincOre
   stack: RUMCZincOre
   product: "zinc ore"
-  price: 0.44
+  productionValue: 0.44
+  price: 0.22
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCZincPowder
   stack: RUMCZincPowder
   product: "zinc powder"
-  price: 0.58
+  productionValue: 0.58
+  price: 0.435
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceStackRUMCZincSheet
   stack: RUMCZincSheet
   product: "zinc sheet"
-  price: 5.31
+  productionValue: 5.31
+  price: 3.9825
 
 # Liquids, per unit, in tanks or canisters. Only these pay.
 
@@ -2818,6 +3283,7 @@
   reagent: RUMCEthylene
   product: "ethylene (per unit)"
   price: 0.728
+  sellable: false
 
 - type: cmuIndustryPrice
   id: CMUIndustryPriceReagentRUMCNaphtha
@@ -2842,3 +3308,12 @@
   reagent: RUMCRefineryGas
   product: "refinery gas (per unit)"
   price: 0.095
+  sellable: false
+
+
+- type: cmuIndustryPrice
+  id: CMUIndustryPriceSupplyCrudeOil
+  reagent: CMUASRSCrudeOil
+  product: "ASRS crude oil feedstock"
+  price: 0.055
+  sellable: false

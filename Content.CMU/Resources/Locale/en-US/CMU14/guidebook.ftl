@@ -93,6 +93,7 @@ cmu-guide-entry-research-chemistry = Chemistry
 cmu-guide-entry-research-rdt = The Research Data Terminal
 cmu-guide-entry-research-xrf = The XRF Scanner
 cmu-guide-entry-research-simulator = The Synthesis Simulator
+cmu-guide-entry-research-synthesizer = The Chemical Synthesizer
 cmu-guide-entry-research-hydroponics = Hydroponics
 
 # Antagonists
@@ -110,6 +111,7 @@ cmu-guide-entry-objective-points = Points
 cmu-guide-entry-intel = Intel
 cmu-guide-entry-eng-gear = Engineering Equipment
 cmu-guide-entry-eng-construction = Construction
+cmu-guide-entry-eng-construction-ugv = Construction UGV
 cmu-guide-entry-eng-power = Power
 cmu-guide-entry-eng-atmos = Atmospherics
 cmu-guide-entry-eng-hazards = Fire and Radiation

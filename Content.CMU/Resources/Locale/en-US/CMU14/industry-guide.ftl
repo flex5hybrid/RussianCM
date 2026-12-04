@@ -8,7 +8,7 @@ cmu-guide-entry-industry-electric = Power & Oil
 cmu-guide-entry-industry-machines = Machine Controls & Quick Reference
 cmu-guide-entry-industry-products = Food, Goods & Trade
 cmu-guide-entry-industry-recipes = Recipes & Material Sources
-cmu-guide-entry-industry-machine-recipes = RUMC Machine Recipes
+cmu-guide-entry-industry-machine-recipes = Production Recipes & Paths
 cmu-guide-entry-industry-prices = ASRS Sell Prices
 cmu-industry-price-sheet-value = { $price } credits / unit
 cmu-industry-recipes-station = Choose a RUMC machine or production station
@@ -93,3 +93,13 @@ cmu-industry-source-unknown = Other acquisition
 cmu-industry-source-unknown-help = No production or gathering source is recorded for this item in the industry finder. Check its right-click Help entry for other ways to obtain or use it.
 cmu-industry-station-casting = Casting molds
 cmu-industry-station-forge = Furnaces and crucibles
+cmu-industry-recipes-full-path = Full production path
+cmu-industry-recipes-path-route = One batch via {$method}
+cmu-industry-recipes-path-step = ↳ {$method} — {$batches} batch(es){ $alternates ->
+    [0] {""}
+   *[other] {" "}({$alternates} alternate route(s) are listed in Recipes / Sources)
+}
+cmu-industry-recipes-path-external = ↳ Obtain this outside the recorded RUMC production graph.
+cmu-industry-recipes-path-cycle = ↳ This route loops back to an earlier material; use another listed route.
+cmu-industry-recipes-path-depth = ↳ Path continues; open the ingredient's guide entry for the remaining stages.
+cmu-reagent-name-asrs-crude-oil = ASRS crude oil feedstock

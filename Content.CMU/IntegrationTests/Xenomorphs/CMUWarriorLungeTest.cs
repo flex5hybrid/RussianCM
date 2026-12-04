@@ -6,6 +6,7 @@ using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.CMU14.Xenomorphs;
 
@@ -13,6 +14,78 @@ namespace Content.IntegrationTests.CMU14.Xenomorphs;
 public sealed class CMUWarriorLungeTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
+
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task LateLaunchUsesInputPositionOnlyAcrossClearGround(bool tank, bool stale)
+    {
+        var map = await Pair.CreateTestMap();
+        var start = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+        var later = start.Offset(new Vector2(0, 0.65f));
+        EntityUid warrior = default;
+        EntityUid victim = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            for (var x = -3; x <= 6; x++)
+            for (var y = -3; y <= 3; y++)
+                maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
+            warrior = SEntMan.SpawnAtPosition("CMXenoWarrior", start.Offset(new Vector2(0, -0.1f)));
+            victim = SEntMan.SpawnAtPosition("CMMobHuman", start.Offset(new Vector2(3, 0)));
+            Server.System<SharedTransformSystem>().SetCoordinates(warrior, start);
+        });
+        await Pair.RunTicksSync(2);
+        GameTick input = default;
+        await Server.WaitPost(() =>
+        {
+            input = SGameTiming.CurTick;
+            Server.System<SharedTransformSystem>().SetCoordinates(warrior, later);
+        });
+        await Pair.RunTicksSync(stale ? 12 : 1);
+        await Server.WaitAssertion(() =>
+        {
+            var transform = Server.System<SharedTransformSystem>();
+            if (tank)
+            {
+                // Only the edge of the hull overlaps the Warrior's old footprint.
+                SEntMan.SpawnAtPosition("VehicleTank", start.Offset(new Vector2(0, -1.7f)));
+            }
+
+            var live = transform.GetMapCoordinates(warrior);
+            var expected = tank || stale ? live : transform.ToMapCoordinates(start);
+            Lunge(warrior, victim, input);
+            var active = SEntMan.GetComponent<XenoActiveLungeComponent>(warrior);
+            Assert.That(active.Origin.Position.X, Is.EqualTo(expected.Position.X).Within(0.01f));
+            Assert.That(active.Origin.Position.Y, Is.EqualTo(expected.Position.Y).Within(0.01f));
+            Assert.That(transform.GetMapCoordinates(warrior), Is.EqualTo(active.Origin));
+        });
+    }
+
+    [Test]
+    public async Task StrafingWarriorLaunchesAlongTheAimLine()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid warrior = default;
+        EntityUid victim = default;
+        await Server.WaitAssertion(() =>
+        {
+            var origin = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+            warrior = SEntMan.SpawnAtPosition("CMXenoWarrior", origin);
+            victim = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(new Vector2(4f, 0)));
+            var physics = Server.System<SharedPhysicsSystem>();
+            physics.SetLinearVelocity(warrior, new Vector2(0, 6));
+            Lunge(warrior, victim);
+
+            var velocity = physics.GetMapLinearVelocity(warrior);
+            Assert.That(velocity.X, Is.Positive);
+            Assert.That(velocity.Y, Is.EqualTo(0f).Within(0.001f),
+                "Walking sideways must not add a second direction to the lunge impulse.");
+        });
+        await Pair.RunSeconds(0.5f);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling, Is.EqualTo(victim)));
+    }
 
     [Test]
     public async Task LungeReachesVictimOnTranslatedRotatedGrid()
@@ -224,11 +297,12 @@ public sealed class CMUWarriorLungeTest : GameTest
         });
     }
 
-    private void Lunge(EntityUid warrior, EntityUid victim)
+    private void Lunge(EntityUid warrior, EntityUid victim, GameTick? input = null)
     {
         var ev = new XenoLungeActionEvent
         {
             Entity = victim,
+            LaunchTick = input,
             Target = SEntMan.GetComponent<TransformComponent>(victim).Coordinates,
         };
         SEntMan.EventBus.RaiseLocalEvent(warrior, ev);

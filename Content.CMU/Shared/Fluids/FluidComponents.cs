@@ -118,6 +118,10 @@ public sealed partial class FluidPort
     [DataField]
     public string? Kind;
 
+    // An alternate grade accepted by a filtered inlet. Both grades share its limit.
+    [DataField]
+    public string? AlternateInputKind;
+
     // An output port gives the machine's fluid to the pipe, an input port takes it from the pipe.
     [DataField]
     public bool Output;

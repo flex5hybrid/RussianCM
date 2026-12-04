@@ -11,6 +11,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.CMU14.Callsigns;
 using Content.Shared.CMU14.Overwatch;
 using Content.Shared.CMU14.Squads;
+using Content.Shared.CMU14.Weapons.Ranged.IFF;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Inventory;
@@ -91,6 +92,19 @@ public sealed class CMUOverwatchTest : GameTest
                 Assert.That(Fireteam(alpha), Is.Null, "a marine can be taken out of their fireteam");
                 Assert.That(Fireteam(outsider), Is.Null, "the console only manages the squad it is showing");
             });
+
+            SEntMan.EnsureComponent<CMUIFFRemovedComponent>(alpha);
+            SEntMan.EnsureComponent<CMUIFFRemovedComponent>(bravo);
+            Send(new CMUOverwatchAssignFireteamBuiMsg(SEntMan.GetNetEntity(alpha), 1));
+            Send(new CMUOverwatchFireteamLeaderBuiMsg(SEntMan.GetNetEntity(bravo), true));
+            var state = Server.System<SharedOverwatchConsoleSystem>().GetOverwatchBuiState(
+                (console, SComp<OverwatchConsoleComponent>(console)));
+            var fireteams = state.Fireteams[SEntMan.GetNetEntity(squad)];
+            Assert.That(fireteams.Unassigned, Does.Not.ContainKey(SEntMan.GetNetEntity(alpha)));
+            Assert.That(fireteams.Fireteams[0]?.Members, Does.Not.ContainKey(SEntMan.GetNetEntity(bravo)));
+            Assert.That(Fireteam(alpha), Is.Null);
+            Assert.That(Fireteam(bravo), Is.EqualTo(0), "Hiding a member must preserve the actual squad assignment.");
+            Assert.That(SEntMan.HasComponent<FireteamLeaderComponent>(bravo), Is.False);
         });
     }
     [Test]

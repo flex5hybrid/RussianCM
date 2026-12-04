@@ -147,8 +147,14 @@ namespace Content.Server.GameTicking
             if (jobId != null)
                 _prototypeManager.TryIndex(jobId, out jobProto);
 
+            // cmu edit start: origins limited to certain platoons (e.g. Artificial Womb is USCM only)
+            PlatoonPrototype? platoon = GetPlatoonForJob(jobId);
+
             bool MeetsSynthetic(HumanoidCharacterProfile profile) =>
-                jobProto == null || _allegianceSystem.DoesCharacterMeetJobSynthetic(profile, jobProto, userId);
+                jobProto == null
+                || (_allegianceSystem.DoesCharacterMeetJobSynthetic(profile, jobProto, userId)
+                    && _allegianceSystem.DoesCharacterMeetOriginPlatoon(profile, platoon));
+            // cmu edit end
 
             // Synthetic eligibility is a hard requirement â€” unlike allegiance/origin, it is
             // not subject to the "Ignore Allegiance" opt-out.
@@ -165,7 +171,8 @@ namespace Content.Server.GameTicking
                     && _allegianceSystem.DoesCharacterMeetJobOrigin(profile, jobProto);
             }
 
-            PlatoonPrototype? platoon = GetPlatoonForJob(jobId);
+            // cmu edit start: platoon is resolved above, before MeetsSynthetic
+            // cmu edit end
 
             // No platoon for this job = no allegiance restriction
             if (platoon == null)
@@ -196,6 +203,31 @@ namespace Content.Server.GameTicking
 
             return match ?? null;
         }
+
+        // cmu edit start: tell the player their character's origin can't serve in this job's platoon
+        /// <summary>
+        ///     If the selected character's origin may not serve in the job's platoon, tells the player so, along
+        ///     with which character they join as instead, or that they stay in the lobby. Returns whether it did.
+        /// </summary>
+        private bool NotifyOriginPlatoonDenied(ICommonSession session,
+            HumanoidCharacterProfile selectedProfile,
+            HumanoidCharacterProfile? resolvedProfile,
+            string? jobId)
+        {
+            if (jobId == null || !_prototypeManager.HasIndex<JobPrototype>(jobId))
+                return false;
+
+            if (_allegianceSystem.GetOriginPlatoonDenial(selectedProfile, GetPlatoonForJob(jobId)) is not { } denial)
+                return false;
+
+            string followUp = resolvedProfile == null
+                ? Loc.GetString("origin-platoon-denied-no-character")
+                : Loc.GetString("origin-platoon-denied-swapped", ("name", resolvedProfile.Name));
+
+            _chatManager.DispatchServerMessage(session, $"{Loc.GetString(denial)} {followUp}");
+            return true;
+        }
+        // cmu edit end
 
         private List<EntityUid> GetSpawnableStations()
         {
@@ -449,8 +481,17 @@ namespace Content.Server.GameTicking
                 HumanoidCharacterProfile selectedProfile = profiles[player];
                 HumanoidCharacterProfile? resolvedProfile = ResolveProfileForAllegiance(player, selectedProfile, job);
 
+                // cmu edit start: say why an origin limited to certain platoons was refused
+                bool originDenied = NotifyOriginPlatoonDenied(playerSession, selectedProfile, resolvedProfile, job);
+                // cmu edit end
+
                 if (resolvedProfile == null)
                 {
+                    // cmu edit start
+                    if (originDenied)
+                        continue;
+                    // cmu edit end
+
                     // No matching character for this platoon's allegiance â€” keep player in lobby
                     _chatManager.DispatchServerMessage(playerSession,
                         Loc.GetString("allegiance-no-matching-character"));
@@ -592,8 +633,17 @@ namespace Content.Server.GameTicking
             // Allegiance check: resolve the correct character profile for this job/platoon
             HumanoidCharacterProfile? resolvedProfile = ResolveProfileForAllegiance(player.UserId, character, jobId);
 
+            // cmu edit start: say why an origin limited to certain platoons was refused
+            bool originDenied = NotifyOriginPlatoonDenied(player, character, resolvedProfile, jobId);
+            // cmu edit end
+
             if (resolvedProfile == null)
             {
+                // cmu edit start
+                if (originDenied)
+                    return;
+                // cmu edit end
+
                 // No matching character for this platoon's allegiance â€” keep player in lobby
                 _chatManager.DispatchServerMessage(player,
                     Loc.GetString("allegiance-no-matching-character"));
