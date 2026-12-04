@@ -6,17 +6,17 @@
   components:
   - type: CMUAmmoCounter
   - type: Sprite
-    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/AA12.rsi/icon.rsi
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/AA12/icon.rsi
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
     - state: mag-0
       map: [ "enum.GunVisualLayers.Mag" ]
   - type: Item
-    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/AA12.rsi/32x32.rsi
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/AA12/32x32.rsi
     size: Large
   - type: Clothing
-    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/AA12.rsi/32x32.rsi
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/AA12/32x32.rsi
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot
