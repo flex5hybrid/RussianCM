@@ -1,0 +1,140 @@
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostWorker
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi
+    layers:
+    - state: worker
+      shader: unshaded
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-worker
+  name: rmc-donor-ghost-worker-name
+  entity: RMCDonorGhostWorker
+  icon: { sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi, state: worker }
+  number: 1
+  requiredPriority: 7
+
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostMedic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi
+    layers:
+    - state: medic
+      shader: unshaded
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-medic
+  name: rmc-donor-ghost-medic-name
+  entity: RMCDonorGhostMedic
+  icon: { sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi, state: medic }
+  number: 2
+  requiredPriority: 6
+
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostSoldier
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi
+    layers:
+    - state: soldier
+      shader: unshaded
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-soldier
+  name: rmc-donor-ghost-soldier-name
+  entity: RMCDonorGhostSoldier
+  icon: { sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi, state: soldier }
+  number: 3
+  requiredPriority: 5
+
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostFlamer
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi
+    layers:
+    - state: flamer
+      shader: unshaded
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-flamer
+  name: rmc-donor-ghost-flamer-name
+  entity: RMCDonorGhostFlamer
+  icon: { sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi, state: flamer }
+  number: 4
+  requiredPriority: 4
+
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostInstructor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi
+    layers:
+    - state: instructor
+      shader: unshaded
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-instructor
+  name: rmc-donor-ghost-instructor-name
+  entity: RMCDonorGhostInstructor
+  icon: { sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi, state: instructor }
+  number: 5
+  requiredPriority: 3
+
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostClf
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi
+    layers:
+    - state: clf
+      shader: unshaded
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-clf
+  name: rmc-donor-ghost-clf-name
+  entity: RMCDonorGhostClf
+  icon: { sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi, state: clf }
+  number: 6
+  requiredPriority: 2
+
+- type: entity
+  parent: MobObserver
+  id: RMCDonorGhostCommander
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi
+    layers:
+    - state: commander
+      shader: unshaded
+  - type: RMCDonorGhostSkin
+
+- type: rmcDonorGhost
+  id: rmc-donor-ghost-commander
+  name: rmc-donor-ghost-commander-name
+  entity: RMCDonorGhostCommander
+  icon: { sprite: _RuMC14/DonorGhosts/donor_ghosts.rsi, state: commander }
+  number: 7
+  requiredPriority: 1
+
