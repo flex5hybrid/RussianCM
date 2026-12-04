@@ -73,7 +73,8 @@ public sealed partial class CMUGunSafetySystem : EntitySystem
             if (ent.Comp.Unload)
                 Unload(gun);
 
-            SetSafety(gun, true, playSound: false);
+            if (ent.Comp.Safety)
+                SetSafety(gun, true, playSound: false);
         }
     }
 
