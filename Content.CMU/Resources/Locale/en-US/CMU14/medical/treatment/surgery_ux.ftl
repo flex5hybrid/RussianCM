@@ -225,6 +225,10 @@ cmu-medical-surgery-step-stabilize-wounds-label = Stabilize wounds
 cmu-medical-surgery-step-tend-wounds-label = Tend wounds
 cmu-medical-surgery-step-clamp-wounds-label = Clamp wounds
 cmu-medical-surgery-step-extract-parasite-label = Extract Parasite
+cmu-medical-surgery-step-cut-chassis-label = Cut Chassis Open
+cmu-medical-surgery-step-strip-wiring-label = Strip Damaged Wiring
+cmu-medical-surgery-step-reattach-synth-limb-label = Reattach Synth Limb
+cmu-medical-surgery-step-weld-chassis-label = Weld Chassis Shut
 
 # ---- Surgery names ---------------------------------------------------
 
@@ -255,6 +259,7 @@ cmu-medical-surgery-name-debride-eschar = Debride Eschar
 cmu-medical-surgery-name-close-stump = Close Stump
 cmu-medical-surgery-name-tend-wounds = Tend wounds
 cmu-medical-surgery-name-parasite-extraction = Parasite Extraction
+cmu-medical-surgery-name-reattach-synth-limb = Reattach Synth Limb
 
 # ---- Autodoc ---------------------------------------------------------
 
