@@ -4,8 +4,8 @@ meta:
   engineVersion: v290.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/04/2026 19:46:11
-  entityCount: 8397
+  time: 12/04/2026 22:17:39
+  entityCount: 8425
 maps:
 - 1
 grids:
@@ -1740,6 +1740,53 @@ entities:
     - type: ExplosionAirtightGrid
     - type: ChunkContainer
       chunkEntities: []
+- proto: CMChairWood
+  entities:
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -1.5,15.5
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -1.5,16.5
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 1
+      pos: 48.5,33.5
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 49.5,35.5
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -43.5,2.5
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 1
+      pos: -42.5,0.5
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: -67.5,-118.5
+  - uid: 44
+    components:
+    - type: Transform
+      parent: 1
+      pos: -66.5,-120.5
 - proto: CMDropshipDestinationThirdPartyWhitelist
   entities:
   - uid: 332498
@@ -1749,6 +1796,70 @@ entities:
     - type: Transform
       parent: 1
       pos: 39.5,54.5
+- proto: CMFireExtinguisher
+  entities:
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,15.5
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 1
+      pos: -68.5,-120.5
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 1
+      pos: -42.5,2.5
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 1
+      pos: 48.5,35.5
+- proto: CMTableWoodenPoor
+  entities:
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,16.5
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,15.5
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 1
+      pos: 49.5,32.5
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 1
+      pos: 48.5,32.5
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 1
+      pos: -43.5,3.5
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 1
+      pos: -42.5,3.5
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 1
+      pos: -68.5,-117.5
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 1
+      pos: -67.5,-117.5
 - proto: CMWallJungle
   entities:
   - uid: 325046
@@ -22613,6 +22724,66 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: -40.5,5.5
+- proto: RMCBinocularsCiv
+  entities:
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,15.5
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 1
+      pos: 49.5,32.5
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 1
+      pos: -43.5,3.5
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 1
+      pos: -68.5,-117.5
+- proto: RMCFlashlightLantern
+  entities:
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,16.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 1
+      pos: 48.5,32.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 1
+      pos: -42.5,3.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 45
+    components:
+    - type: Transform
+      parent: 1
+      pos: -67.5,-117.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
 - proto: RMCFogWallPermanent
   entities:
   - uid: 323893
