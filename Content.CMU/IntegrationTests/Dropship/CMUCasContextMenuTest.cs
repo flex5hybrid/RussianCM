@@ -32,6 +32,7 @@ public sealed class CMUCasContextMenuTest : InteractionTest
                 ShotsPerVolley = 1,
                 BulletSpread = 0,
                 BreachRadius = 1,
+                MarkerAt = SGameTiming.CurTime,
                 MarkerDuration = TimeSpan.FromSeconds(8),
             });
         });
