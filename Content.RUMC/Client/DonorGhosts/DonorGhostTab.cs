@@ -68,13 +68,21 @@ public sealed class DonorGhostTab : BoxContainer
     {
         base.EnteredTree();
         _linkAccount.Updated += Refresh;
+        _config.OnValueChanged(RMCDonorGhostCVars.Enabled, OnEnabledChanged, true);
         Refresh();
     }
 
     protected override void ExitedTree()
     {
         _linkAccount.Updated -= Refresh;
+        _config.UnsubValueChanged(RMCDonorGhostCVars.Enabled, OnEnabledChanged);
         base.ExitedTree();
+    }
+
+    // The server can turn sponsor ghosts off; then the tab disappears and everyone keeps the regular ghost.
+    private void OnEnabledChanged(bool enabled)
+    {
+        TabContainer.SetTabVisible(this, enabled);
     }
 
     private void Select(string id)

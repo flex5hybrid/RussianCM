@@ -28,6 +28,9 @@ public sealed class RMCDonorGhostSystem : EntitySystem
     public bool TryGetSkin(NetUserId? user, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out RMCDonorGhostPrototype? skin)
     {
         skin = null;
+        if (!_netConfig.GetCVar(RMCDonorGhostCVars.Enabled))
+            return false;
+
         if (user is not { } userId || !_player.TryGetSessionById(userId, out var session))
             return false;
 
