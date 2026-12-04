@@ -131,7 +131,11 @@
     xenoArmor: 30
   - type: XenoClaws
     clawType: VerySharp
+  - type: CMUNeoCapture
+    struggleSpeed: 0.5
+    struggleDuration: 1.5
   - type: Tackle
+    marineStunDuration: 7
     min: 2
     max: 3
     chance: 0.35

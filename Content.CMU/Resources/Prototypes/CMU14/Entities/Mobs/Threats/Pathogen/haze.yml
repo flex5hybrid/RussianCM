@@ -171,7 +171,11 @@
         Piercing: 10
   - type: CMArmor
     explosionArmor: 10
+  - type: CMUNeoCapture
+    struggleSpeed: 0.35
+    struggleDuration: 1.5
   - type: Tackle
+    marineStunDuration: 5
     min: 2
     max: 6
     chance: 0.30

@@ -1,5 +1,6 @@
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Hands;
+using Content.Shared._RMC14.Marines; // CMU14
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Xenonids.Collision;
@@ -150,6 +151,10 @@ public sealed partial class TackleSystem : EntitySystem
             stun = _random.Next(tackle.StunMin, tackle.StunMax);
 
         stun *= 2;
+        // CMU14 Begin: castes can tune marine capture time independently of other targets.
+        if (tackle.MarineStunDuration is { } marineStun && HasComp<MarineComponent>(target) && !IsRegularYautja(target))
+            stun = marineStun;
+        // CMU14 End
         _stun.TryParalyze(target, stun, true);
     }
 

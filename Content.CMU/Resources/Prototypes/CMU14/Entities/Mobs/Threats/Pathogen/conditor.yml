@@ -145,7 +145,11 @@
   - type: CMArmor
     explosionArmor: 10
     xenoArmor: 15
+  - type: CMUNeoCapture
+    struggleSpeed: 0.3
+    struggleDuration: 2
   - type: Tackle
+    marineStunDuration: 5
     min: 2
     max: 6
     chance: 0.3

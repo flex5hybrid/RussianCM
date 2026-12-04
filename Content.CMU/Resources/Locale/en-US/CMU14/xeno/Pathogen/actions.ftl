@@ -59,3 +59,5 @@ cmu-xeno-infection-burst-now-xeno-back = We rip {POSS-ADJ($victim)} spine out th
 # Queen word
 
 cmu-pathogen-words-of-the-overmind-header = The thoughts of the Overmind echo through the Confluence...
+
+cmu-neo-capture-struggle = {CAPITALIZE(THE($marine))} struggles against {THE($neo)}'s grip!

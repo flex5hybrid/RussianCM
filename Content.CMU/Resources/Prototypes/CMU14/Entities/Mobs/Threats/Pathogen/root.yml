@@ -78,7 +78,11 @@
         Blunt: 16
         Slash: 16
         Piercing: 16
+  - type: CMUNeoCapture
+    struggleSpeed: 0.4
+    struggleDuration: 1.5
   - type: Tackle
+    marineStunDuration: 6
     chance: 0.45
     stunMin: 5
     stunMax: 6
