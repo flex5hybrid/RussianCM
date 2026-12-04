@@ -240,7 +240,10 @@ public sealed partial class MortarSystem : SharedMortarSystem
         if (!_map.TryGetTileRef(gridUid, grid, tile, out var tileRef))
             return true;
 
-        if (CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile))
+        // cmu edit start: destroyable roofs render see-through but are still roofs to carve.
+        // if (CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile))
+        if (CMUZLevelOpeningCache.IsSkyOpeningTile(tileRef.Tile, _tile))
+        // cmu edit end
             return true;
 
         if (!CanReplaceMortarCarveTile(tileRef.Tile))
@@ -288,7 +291,10 @@ public sealed partial class MortarSystem : SharedMortarSystem
         ContentTileDefinition fringeDef)
     {
         if (!_map.TryGetTileRef(gridUid, grid, tile, out var tileRef) ||
-            CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile) ||
+            // cmu edit start
+            // CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile) ||
+            CMUZLevelOpeningCache.IsSkyOpeningTile(tileRef.Tile, _tile) ||
+            // cmu edit end
             !CanReplaceMortarCarveTile(tileRef.Tile))
         {
             return;

@@ -14,6 +14,8 @@
   conditions:
   - !type:TileNotBlocked
   - !type:ZBuildAllowed
+  - !type:ZStairPlacementAllowed
+    up: true
 
 - type: construction
   id: CMUCavernStairDown
@@ -31,6 +33,7 @@
   conditions:
   - !type:TileNotBlocked
   - !type:ZBuildAllowed
+  - !type:ZDigDownAllowed
 
 - type: construction
   id: CMUCavernLadder

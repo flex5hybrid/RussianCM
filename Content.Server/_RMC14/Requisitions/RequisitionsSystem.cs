@@ -648,8 +648,16 @@ public sealed partial class RequisitionsSystem : SharedRequisitionsSystem
 
             var regularBefore = shipment.Regular;
             var exportsBefore = shipment.Exports.Count;
-            if (TryCollectAsrsCargo(entity, shipment))
-                soldAny |= shipment.Regular > regularBefore || shipment.Exports.Count > exportsBefore || !_sellCargoRewards;
+            // CMU14: declined cargo stays on the platform, including occupied crates.
+            // if (TryCollectAsrsCargo(entity, shipment))
+            //     soldAny |= shipment.Regular > regularBefore || shipment.Exports.Count > exportsBefore || !_sellCargoRewards;
+            if (!TryCollectAsrsCargo(entity, shipment))
+                continue;
+
+            soldAny |= shipment.Regular > regularBefore || shipment.Exports.Count > exportsBefore || !_sellCargoRewards;
+
+            if (HasComp<RequisitionsCrateComponent>(entity))
+                QueueShipmentContentsForDeletion(entity);
 
             QueueDel(entity);
         }

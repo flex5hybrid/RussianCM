@@ -8,6 +8,11 @@
   components:
   # Built for Charon's Crucible: drives over lava without burning.
   - type: CMULavaProtection
+  # 1500 bare. A fitted vehicle's health is its parts' total, so the wheels carry the same 1500.
+  - type: HardpointIntegrity
+    maxIntegrity: 1500
+    integrity: 1500
+    bypassEntryOnZero: true
   - type: Sprite
     sprite: CMU14/Vehicles/RT01/rt01.rsi
     layers:
@@ -57,7 +62,6 @@
         - LargeMobLayer
         layer:
         - LargeMobLayer
-  # CM13 hardpoints_allowed: only the RT-01 wheel set fits.
   - type: HardpointSlots
     vehicleFamily: Van
     slots:
@@ -70,6 +74,12 @@
       whitelist:
         components:
         - VehicleWheelItem
+  - type: ContainerContainer
+    containers:
+      wheel-1: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
   - type: VehicleEnter
     interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/rt01_interior.yml
     entryPoints:
@@ -445,3 +455,6 @@
     compatibilityId: RT01
     damageMultiplier: 0.15
     repairRate: 0.0165
+  - type: HardpointIntegrity # the RT-01's health while fitted (its hull takes its parts' total)
+    maxIntegrity: 1500
+    integrity: 1500

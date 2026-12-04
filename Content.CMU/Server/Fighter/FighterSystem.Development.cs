@@ -115,7 +115,7 @@ public sealed partial class FighterSystem
         {
             var position = aircraft.Comp.Home + new Vector2(0, offset);
             var coordinates = new EntityCoordinates(aircraft.Comp.TerrainMap, position);
-            if (!_areas.CanCAS(coordinates)) continue;
+            if (!_areas.CMUCanCASTarget(coordinates)) continue;
             var flare = Spawn("CMUFighterTrialFlare", coordinates);
             EntityManager.System<ExpendableLightSystem>().TryActivate((flare, Comp<ExpendableLightComponent>(flare)));
             _payloads.MakeDropshipTarget(flare, $"TEST-{++count}", weapons.Faction);

@@ -276,9 +276,7 @@
       preconditions:
       - !type:KeyExistsPrecondition
         key: Target
-      - !type:TargetInRangePrecondition
-        targetKey: Target
-        rangeKey: MeleeRange
+      # MoveTo accepts a target exactly at MeleeRange. The melee system checks reach again on each swing.
       services:
       - !type:UtilityService
         id: MeleeService

@@ -54,6 +54,19 @@ public sealed partial class WorkingJoeRebootSystem : EntitySystem
         if (!_mobState.IsDead(ent.Owner))
             return;
 
+        // a spawned set-dressing corpse is gone for good; same refusal, its own reason
+        if (TryComp(ent.Owner, out Content.Shared.CMU14.Spawners.CMUFixedCorpseComponent? corpse) && corpse.Permanent)
+        {
+            args.Verbs.Add(new()
+            {
+                Text = Loc.GetString("working-joe-reboot-verb"),
+                Disabled = true,
+                Message = Loc.GetString(corpse.PermanentReason),
+                Priority = 2
+            });
+            return;
+        }
+
         // an Early Warning Joe stays down (D3); the verb stays visible but refuses, so the player learns why
         if (HasComp<Content.Shared.CMU14.Round.Antags.EarlyWarning.EWJoeComponent>(ent.Owner))
         {
@@ -103,7 +116,8 @@ public sealed partial class WorkingJoeRebootSystem : EntitySystem
         args.Handled = true;
 
         // the verb refuses an Early Warning Joe; a reboot already under way when the body became one stops here
-        if (!_mobState.IsDead(ent.Owner) || HasComp<Content.Shared.CMU14.Round.Antags.EarlyWarning.EWJoeComponent>(ent.Owner))
+        if (!_mobState.IsDead(ent.Owner) || HasComp<Content.Shared.CMU14.Round.Antags.EarlyWarning.EWJoeComponent>(ent.Owner)
+            || TryComp(ent.Owner, out Content.Shared.CMU14.Spawners.CMUFixedCorpseComponent? fixedCorpse) && fixedCorpse.Permanent)
             return;
 
         RemComp<UnrevivableComponent>(ent.Owner);

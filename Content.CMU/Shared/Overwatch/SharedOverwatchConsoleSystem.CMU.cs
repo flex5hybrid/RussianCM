@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._RMC14.Tracker.SquadLeader;
 using Content.Shared.CMU14.Preferences;
 using Content.Shared.Damage.Components;
@@ -11,6 +12,31 @@ public abstract partial class SharedOverwatchConsoleSystem
 {
     [Dependency] private DamageableSystem _cmuDamageable = default!;
     [Dependency] private MobThresholdSystem _cmuThresholds = default!;
+
+    private static FireteamData FilterOverwatchFireteams(FireteamData source, HashSet<NetEntity> removed)
+    {
+        var hideLeader = source.SquadLeaderId is { } leader && removed.Contains(leader);
+        var fireteams = new SquadLeaderTrackerFireteam?[source.Fireteams.Length];
+        for (var i = 0; i < fireteams.Length; i++)
+        {
+            if (source.Fireteams[i] is not { } team)
+                continue;
+
+            fireteams[i] = team with
+            {
+                Leader = team.Leader is { } lead && removed.Contains(lead.Id) ? null : team.Leader,
+                Members = team.Members?.Where(pair => !removed.Contains(pair.Key)).ToDictionary(),
+            };
+        }
+
+        return source with
+        {
+            SquadLeader = hideLeader ? null : source.SquadLeader,
+            SquadLeaderId = hideLeader ? null : source.SquadLeaderId,
+            Unassigned = source.Unassigned.Where(pair => !removed.Contains(pair.Key)).ToDictionary(),
+            Fireteams = fireteams,
+        };
+    }
 
     private OverwatchMarine CMUAddMarineDetails(EntityUid member, OverwatchMarine marine)
     {

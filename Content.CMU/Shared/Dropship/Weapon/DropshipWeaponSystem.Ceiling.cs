@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Areas;
+using Content.Shared.CMU14.ZLevels.Core.Components;
 using Robust.Shared.Map;
 
 namespace Content.Shared._RMC14.Dropship.Weapon;
@@ -12,6 +13,11 @@ public abstract partial class SharedDropshipWeaponSystem
     /// </summary>
     private bool CMUCanFireAtColumn(EntityCoordinates coordinates, int zLevelPenetration, int breachRadius, bool penetratesRock)
     {
+        // On a z-network map a roof CAS can destroy does not refuse: the strike lands on the topmost level
+        // without an opening (CMUTryResolveRoofStrike). Indestructible roofs, hive cores and pylons refuse.
+        if (_area.CMUIsOnZNetwork(coordinates, out _))
+            return CasDebug || _area.CMUCanCASTarget(coordinates);
+
         if (CasDebug || _area.CanCAS(coordinates, out var roofed))
             return true;
 
@@ -77,8 +83,41 @@ public abstract partial class SharedDropshipWeaponSystem
     }
 
     /// <summary>
-    /// Breach-first: a breaching munition over a derived tier 3 roof takes the payload on the first
-    /// sealed level and opens it. Nothing falls through on that sequence. Rock never opens.
+    /// The topmost level above the target that is not an opening, counted from 1 at the level directly above.
+    /// Ordnance falls from the top, so this is the ceiling it meets first.
+    /// </summary>
+    private bool CMUTryFindTopSealedLevel(MapCoordinates target, out int level, out MapCoordinates sealedLevel)
+    {
+        level = 0;
+        sealedLevel = default;
+        if (!_map.TryGetMap(target.MapId, out var mapUid) || mapUid is not { } map)
+            return false;
+
+        for (var offset = 1; _zLevels.TryMapOffset((map, null), offset, out _, out var above); offset++)
+        {
+            var candidate = new MapCoordinates(target.Position, above.MapId);
+            if (_topDownOrdnance.IsOpening(candidate))
+                continue;
+
+            level = offset;
+            sealedLevel = candidate;
+        }
+
+        return level > 0;
+    }
+
+    private bool CMUIsUnderground(MapCoordinates target)
+    {
+        return _map.TryGetMap(target.MapId, out var mapUid) &&
+               mapUid is { } map &&
+               TryComp(map, out CMUZLevelMapComponent? zMap) &&
+               zMap.Depth < 0;
+    }
+
+    /// <summary>
+    /// Breach-first: a breaching munition takes the payload on the first ceiling it meets and opens it, if
+    /// that ceiling is within its reach. Nothing falls through on that sequence. Rock (anything over an
+    /// underground target) and indestructible tiles never open.
     /// </summary>
     private bool CMUTryResolveBreach(AmmoInFlightComponent flight, EntityCoordinates landing, MapCoordinates target, out MapCoordinates breachAt)
     {
@@ -86,11 +125,93 @@ public abstract partial class SharedDropshipWeaponSystem
         if (flight.BreachRadius <= 0)
             return false;
 
+        if (_area.CMUIsOnZNetwork(landing, out _))
+        {
+            return !CMUIsUnderground(target) &&
+                   !CMUCanPassColumn(target, flight.ZLevelPenetration, flight.PenetratesRock) &&
+                   CMUTryFindTopSealedLevel(target, out var level, out breachAt) &&
+                   level <= flight.ZLevelPenetration &&
+                   !_topDownOrdnance.IsIndestructible(breachAt);
+        }
+
         var tier = _area.CMUTryGetCeilingTier(landing, out var authored);
         if (authored || tier >= AreaSystem.CMUTierBlocksOrbitalBombardment)
             return false;
 
         return CMUTryFindFirstSealedLevel(target, out _, out breachAt);
+    }
+
+    /// <summary>Rock-penetrating munitions pass every sealed level within their rating and hit the target.</summary>
+    private bool CMUCanPassColumn(MapCoordinates target, int zLevelPenetration, bool penetratesRock)
+        => penetratesRock && CMUCountSealedLevelsAbove(target) <= zLevelPenetration;
+
+    /// <summary>
+    /// On a z-network map each projectile resolves its own column at its own landing tile: it falls from the
+    /// top and detonates on the first level without an opening. That can be a roof above the target's level,
+    /// the target's level, or a floor below it when the target's level is open at that tile. A rock-penetrator
+    /// passes the sealed levels above the target within its rating. Returns false when it lands at the target.
+    /// </summary>
+    public bool CMUTryResolveRoofStrike(AmmoInFlightComponent flight, EntityCoordinates landing, MapCoordinates target, out MapCoordinates strikeAt)
+    {
+        strikeAt = target;
+        if (!_area.CMUIsOnZNetwork(landing, out _))
+            return false;
+
+        if (!CMUCanPassColumn(target, flight.ZLevelPenetration, flight.PenetratesRock) &&
+            CMUTryFindTopSealedLevel(target, out _, out strikeAt))
+        {
+            return true;
+        }
+
+        strikeAt = target;
+        return CMUTryFindFloorBelow(target, out strikeAt);
+    }
+
+    /// <summary>
+    /// When the target's level is open at this tile, the first level below it that is not an opening.
+    /// </summary>
+    private bool CMUTryFindFloorBelow(MapCoordinates target, out MapCoordinates floor)
+    {
+        floor = target;
+        if (!_topDownOrdnance.IsOpening(target) ||
+            !_map.TryGetMap(target.MapId, out var mapUid) || mapUid is not { } map)
+        {
+            return false;
+        }
+
+        for (var offset = -1; _zLevels.TryMapOffset((map, null), offset, out _, out var below); offset--)
+        {
+            var candidate = new MapCoordinates(target.Position, below.MapId);
+            if (_topDownOrdnance.IsOpening(candidate))
+                continue;
+
+            floor = candidate;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Whether a munition would reach the target, or breach the roof over it, rather than only strike a
+    /// roof it cannot open. Used to pick targets.
+    /// </summary>
+    private bool CMUCanReachTarget(EntityCoordinates coordinates, int zLevelPenetration, int breachRadius, bool penetratesRock)
+    {
+        if (!_area.CMUIsOnZNetwork(coordinates, out var target))
+            return true;
+
+        if (_area.CMUCASRoofVeto(coordinates))
+            return false;
+
+        if (_topDownOrdnance.IsOpenToSky(target) || CMUCanPassColumn(target, zLevelPenetration, penetratesRock))
+            return true;
+
+        return breachRadius > 0 &&
+               !CMUIsUnderground(target) &&
+               CMUTryFindTopSealedLevel(target, out var level, out var roof) &&
+               level <= zLevelPenetration &&
+               !_topDownOrdnance.IsIndestructible(roof);
     }
 
     /// <summary>
