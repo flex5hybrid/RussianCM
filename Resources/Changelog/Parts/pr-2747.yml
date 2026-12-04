@@ -1,0 +1,8 @@
+author: TheHellFireo
+category: CMU
+changes:
+- message: Character setup and chat now build hidden job and filter lists when you
+    open them, reducing work during character previews.
+  type: Fix
+time: '2026-12-04T01:15:46.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2747
