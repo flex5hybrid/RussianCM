@@ -78,7 +78,7 @@
   parent: RMCFloorHybrisaBasicBase
   id: RMCFloorHybrisaCarpetColorable
   name: cmu-tile-hybrisa-carpet-colorable
-  sprite: /Textures/CMU14/HunterShip/turf/floors/hybrisafloors.rsi/carpet_colorable.png
+  sprite: /Textures/CMU14/Tiles/Hybrisa/carpet_colorable.png # CMU14: standalone PNG; raw textures inside an RSI log a warning
 
 - type: tile
   parent: RMCFloorHybrisaBasicBase

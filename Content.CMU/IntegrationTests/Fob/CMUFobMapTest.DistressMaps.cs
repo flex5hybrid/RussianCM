@@ -35,6 +35,8 @@ public sealed partial class CMUFobMapTest
     [TestCase("ShivasSnowball/ShivasSnowballMultiZ0.yml", "Valley")]
     [TestCase("LV624/LV624MultiZ0.yml", "Robotics")]
     [TestCase("LV624/LV624MultiZ0.yml", "Nexus")]
+    [TestCase("CharonsCrucible/charons_crucible.yml", "Seegson")]
+    [TestCase("CharonsCrucible/charons_crucible.yml", "Lasalle")]
     public async Task DistressSiteSupportsPhysicalDeploymentAndRelayProgression(string surface, string selected)
     {
         Entity<CMUFobSiteComponent> site = default;

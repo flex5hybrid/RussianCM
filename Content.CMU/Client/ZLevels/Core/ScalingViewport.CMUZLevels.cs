@@ -82,6 +82,18 @@ public sealed partial class ScalingViewport
     /// <summary>Allows focused camera feeds to render depth passes without distance blur.</summary>
     public bool ApplyZLevelBlur { get; set; } = true;
 
+    /// <summary>
+    /// CAS target and mortar camera feeds blur lower levels by <see cref="CMUZLevelsCVars.OrdnanceCameraBlurStrength"/>
+    /// instead of the general z-level blur strength.
+    /// </summary>
+    public bool UseOrdnanceCameraBlur { get; set; }
+
+    internal float GetZLevelBlurStrength()
+        => GetZLevelBlurStrength(_cfg, UseOrdnanceCameraBlur);
+
+    internal static float GetZLevelBlurStrength(IConfigurationManager cfg, bool ordnanceCamera)
+        => cfg.GetCVar(ordnanceCamera ? CMUZLevelsCVars.OrdnanceCameraBlurStrength : CMUZLevelsCVars.BlurStrength);
+
     private bool TryFindEmptyTiles(
         EntityUid mapUid,
         IClydeViewport viewport,
@@ -151,6 +163,7 @@ public sealed partial class ScalingViewport
 
         using var renderState = new CMUZViewportRenderState(viewport);
         _zEye.ApplyZLevelBlur = ApplyZLevelBlur;
+        _zEye.UseOrdnanceCameraBlur = UseOrdnanceCameraBlur;
         viewport.ClearColor = Color.Black;
         ClearZLevelCompositeState();
         _zRenderPlan.Reset(LowerRenderGracePending());
@@ -612,7 +625,7 @@ public sealed partial class ScalingViewport
         // aperture, plus one for texture filtering; repeated lower passes accumulate this support.
         var pixels = 1f;
         if (_cfg.GetCVar(CMUZLevelsCVars.BlurEnabled))
-            pixels += Math.Clamp(_cfg.GetCVar(CMUZLevelsCVars.BlurStrength), 0f, 2f);
+            pixels += Math.Clamp(GetZLevelBlurStrength(), 0f, 2f);
 
         var origin = viewport.LocalToWorld(Vector2.Zero).Position;
         var xStep = viewport.LocalToWorld(Vector2.UnitX).Position - origin;
@@ -822,6 +835,7 @@ public sealed partial class ScalingViewport
         target.BlurCurrentLevel = source.BlurCurrentLevel;
         target.IsFinalPass = source.IsFinalPass;
         target.ApplyZLevelBlur = source.ApplyZLevelBlur;
+        target.UseOrdnanceCameraBlur = source.UseOrdnanceCameraBlur;
     }
 
     private void DrawZLevelComposites(IRenderHandle handle, UIBox2i drawBox)
@@ -1258,6 +1272,7 @@ public sealed partial class ScalingViewport
         /// <summary>Last pass drawn onto the viewport.</summary>
         public bool IsFinalPass;
         public bool ApplyZLevelBlur = true;
+        public bool UseOrdnanceCameraBlur;
 
         public IReadOnlyList<Box2> VisibleEntityIndicatorBounds => _visibleEntityIndicatorBounds;
         public bool DrawVisibleEntityIndicators { get; private set; }

@@ -717,8 +717,11 @@ namespace Content.Server.Atmos.EntitySystems
                 ? XenoBurnTickScale(rmcFire.Intensity, flammable.FireStacks, rmcFire.Duration) * protectionMultiplier * flammable.Damage / 2 // CMU14
                 : rmcFire.Intensity / 5f * flammable.Damage;
 
-            if (_steppingOnFireQuery.HasComp(uid))
-                damage *= 2;
+            // CMU14: the direct-hit reduction lasts for this continuous contact with fire.
+            // if (_steppingOnFireQuery.HasComp(uid))
+            //     damage *= 2;
+            if (_steppingOnFireQuery.TryComp(uid, out var stepping))
+                damage *= 2f * stepping.StandingDamageScale;
 
             var immunity = new RMCGetFireImmunityEvent(null);
             RaiseLocalEvent(uid, ref immunity);

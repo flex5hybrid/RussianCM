@@ -1,0 +1,185 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+# CM13 /obj/structure/transmitter/save_station/colony_net: a working wall phone on the colony network. Colony phones
+# only list each other and neutral phones, and marine phones cannot see them, like CM13's colonist-only network.
+# Each map instance is named after its CM13 phone_id.
+- type: entity
+  parent: RMCRotaryPhoneWallmount
+  id: CMUCharonsCrucibleTransmitterSaveStationColonyNet
+  name: "Telephone Receiver"
+  description: "It is a wall mounted telephone. The fine text reads: To log your details with the mainframe please insert your keycard into the slot below. Unfortunately the slot is jammed. You can still use the phone, however."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/phone.rsi
+    snapCardinals: false
+    layers:
+    - state: savestation_phone
+      map: [ "base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.RotaryPhoneLayers.Layer:
+        base:
+          Base: { state: savestation_phone }
+          Ring: { state: savestation_phone_ring }
+          Ear: { state: savestation_phone_ear }
+  - type: RotaryPhone
+    category: Colony-Net Emergency Line
+    faction: Colony
+    canDnd: true
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignFlagSimpleAncientTornDesat2
+  name: "Ancient Torn Banner"
+  description: "An ancient torn banner, who knows how long this has been hanging here..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/ruined_banner.rsi
+    state: old_ruinbanner_2
+    offset: 0,0.25
+  - type: CMURippable
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleMachineryNewscasterSeegson
+  name: "Newscaster"
+  description: "A standard newsfeed handler for use in commercial space stations. All the news you absolutely have no use for, in one place!"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/terminals.rsi
+    state: altnewscaster_normal
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyTwentyoneColorB47952
+  name: "Twenty-One Semiotic"
+  description: "Semiotic Standard denoting the number twenty-one."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 21
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignFlagSimpleAncientTorn1
+  name: "Ancient Torn Banner"
+  description: "An ancient torn banner, who knows how long this has been hanging here..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/ruined_banner.rsi
+    state: small_ruinbanner_1
+    offset: 0,0.25
+  - type: CMURippable
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignFlagSimpleAncientTornDesat1
+  name: "Ancient Torn Banner"
+  description: "An ancient torn banner, who knows how long this has been hanging here..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/ruined_banner.rsi
+    state: old_ruinbanner_1
+    offset: 0,0.25
+  - type: CMURippable
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignFlagSimpleAncientTornDesat
+  name: "Ancient Torn Banner"
+  description: "An ancient torn banner, who knows how long this has been hanging here..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/ruined_banner.rsi
+    state: old_ruinbanner_0
+    offset: 0,0.25
+  - type: CMURippable
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyTwentythreeColorB47952
+  name: "Twenty-Three Semiotic"
+  description: "Semiotic Standard denoting the number twenty-three."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 23
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyTwentytwoColorB47952
+  name: "Twenty-Two Semiotic"
+  description: "Semiotic Standard denoting the number twenty-two."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 22
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyEighteenColorB47952
+  name: "Eighteen Semiotic"
+  description: "Semiotic Standard denoting the number eighteen."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 18
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyTwentyColorB47952
+  name: "Twenty Semiotic"
+  description: "Semiotic Standard denoting the number twenty."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 20
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetySeventeenColorB47952
+  name: "Seventeen Semiotic"
+  description: "Semiotic Standard denoting the number seventeen."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 17
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyTwentyfiveColorB47952
+  name: "Twenty-Five Semiotic"
+  description: "Semiotic Standard denoting the number twenty-five."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 25
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyNineteenColorB47952
+  name: "Nineteen Semiotic"
+  description: "Semiotic Standard denoting the number nineteen."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 19
+    color: "#B47952"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUCharonsCrucibleSignSafetyTwentyfourColorB47952
+  name: "Twenty-Four Semiotic"
+  description: "Semiotic Standard denoting the number twenty-four."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/semiotic_standard.rsi
+    state: 24
+    color: "#B47952"

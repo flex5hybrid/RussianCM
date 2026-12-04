@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Server.Destructible;
+using Content.Server.NPC.Components; // CMU14
 using Content.Server.NPC.Systems;
 using Content.Shared.Access.Components;
 using Content.Shared.Administration;
@@ -54,6 +55,7 @@ namespace Content.Server.NPC.Pathfinding
         [Dependency] private SharedPhysicsSystem _physics = default!;
         [Dependency] private ProfManager _prof = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
+        [Dependency] private Content.Shared.CMU14.CharonsCrucible.CMUInLavaSystem _cmuLava = default!; // CMU14
 
         [Dependency] private EntityQuery<AccessReaderComponent> _accessReaderQuery = default!;
         [Dependency] private EntityQuery<DestructibleComponent> _destructibleQuery = default!;
@@ -532,7 +534,12 @@ namespace Content.Server.NPC.Pathfinding
                 (layer, mask) = _physics.GetHardCollision(entity, fixtures);
             }
 
-            return new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            // CMU14: snapshot this NPC's avoidance areas for the pathfinding worker.
+            // return new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            var request = new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            if (TryComp<NPCPathAvoidanceComponent>(entity, out var avoidance))
+                request.AvoidanceAreas = avoidance.Areas;
+            return request;
         }
 
         public PathFlags GetFlags(EntityUid uid)
@@ -568,6 +575,11 @@ namespace Content.Server.NPC.Pathfinding
             {
                 flags |= PathFlags.Interact;
             }
+
+            // CMU14 Begin
+            if (blackboard.TryGetValue<bool>(NPCBlackboard.NavAvoidHazards, out var avoid, EntityManager) && avoid)
+                flags |= PathFlags.AvoidHazards;
+            // CMU14 End
 
             return flags;
         }

@@ -55,6 +55,11 @@
   - type: Corrodible
     isCorrodible: false
   - type: InteractionOutline
+  # Always-on front work light (no switch). Radius matches the paddy wagons;
+  # offset sits the light on the hood of this 96x96 carrier (local -Y is facing).
+  - type: PointLight
+    radius: 6
+    offset: 0, -0.85
   - type: Sprite
     drawdepth: Mobs
     sprite: CMU14/Structures/vehicles/cargo_carrier.rsi

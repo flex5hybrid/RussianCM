@@ -1,0 +1,54 @@
+# Extra builds for CMRodMetal, listed on its RMCConstructionItem.
+- type: rmcConstruction
+  id: CMURodsCatwalkHybrisaLatticeBuild
+  name: structural lattice
+  prototype: RMCCatwalkHybrisaLattice
+  noRotate: true
+  cmuBuildInFront: true
+  doAfterTime: 2
+  materialCost: 5
+  skill: RMCSkillConstruction
+  requiredSkillLevel: 1
+
+# The same structural lattice from the construction menu (Flooring), for 5 rods.
+- type: constructionGraph
+  id: CMULatticeGraph
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: built
+      completed:
+      - !type:SnapToGrid
+      steps:
+      - material: CMRodMetal
+        amount: 5
+        doAfter: 2
+  - node: built
+    entity: CMUCatwalkHybrisaLatticeBuildable
+
+- type: entity
+  parent: RMCCatwalkHybrisaLattice
+  id: CMUCatwalkHybrisaLatticeBuildable
+  suffix: buildable
+  components:
+  - type: Construction
+    graph: CMULatticeGraph
+    node: built
+
+- type: construction
+  id: CMULatticeRecipe
+  name: structural lattice
+  description: A metal lattice to walk on. Bridges gaps and crusts over lava.
+  graph: CMULatticeGraph
+  startNode: start
+  targetNode: built
+  category: Flooring
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: true
+  isCM: true
+  spawnlist: AU14
+  conditions:
+  - !type:TileNotBlocked

@@ -22,6 +22,7 @@ public sealed partial class AllegianceSystem : EntitySystem
     [Dependency] private IServerNetManager _netManager = default!;
     [Dependency] private JobWhitelistManager _jobWhitelist = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     /// <summary>
     /// Tracks which players have toggled "Ignore Allegiance".
@@ -63,6 +64,9 @@ public sealed partial class AllegianceSystem : EntitySystem
         if (job != null && !DoesCharacterMeetJobSynthetic(profile, job, userId))
             return false;
 
+        if (!DoesCharacterMeetOriginPlatoon(profile, platoon))
+            return false;
+
         if (job is { IgnoreAllegiance: true })
             return true;
 
@@ -94,6 +98,10 @@ public sealed partial class AllegianceSystem : EntitySystem
             return false;
 
         if (job != null && !DoesCharacterMeetJobSynthetic(profile, job, userId))
+            return false;
+
+        // Colony jobs belong to no platoon.
+        if (job != null && !DoesCharacterMeetOriginPlatoon(profile, null))
             return false;
 
         if (job is { IgnoreAllegiance: true })
@@ -158,6 +166,38 @@ public sealed partial class AllegianceSystem : EntitySystem
     }
 
     /// <summary>
+    /// Checks whether a character's origin may serve in the given platoon. Origins with a
+    /// <see cref="OriginPrototype.Platoons"/> list only spawn into those platoons; a null platoon
+    /// (a job outside any platoon) is refused for them. This is a hard requirement, not subject to
+    /// "Ignore Allegiance".
+    /// </summary>
+    public bool DoesCharacterMeetOriginPlatoon(HumanoidCharacterProfile profile, PlatoonPrototype? platoon)
+    {
+        if (profile.Origin is not { } originId ||
+            !_prototypes.TryIndex(originId, out var origin) ||
+            origin.Platoons.Count == 0)
+        {
+            return true;
+        }
+
+        return platoon != null && origin.Platoons.Contains(platoon.ID);
+    }
+
+    /// <summary>
+    /// The message explaining why this character's origin can't serve in the platoon, or null if it can.
+    /// </summary>
+    public LocId? GetOriginPlatoonDenial(HumanoidCharacterProfile profile, PlatoonPrototype? platoon)
+    {
+        if (DoesCharacterMeetOriginPlatoon(profile, platoon))
+            return null;
+
+        if (profile.Origin is { } originId && _prototypes.TryIndex(originId, out var origin) && origin.PlatoonDenial is { } denial)
+            return denial;
+
+        return "origin-platoon-denied-default";
+    }
+
+    /// <summary>
     /// Whether the given character is synthetic for job-matching purposes: the profile
     /// must have Synthetic set, AND the player must still hold the live synthetic job
     /// whitelist. Re-checking the live whitelist (rather than trusting the saved profile
@@ -197,7 +237,7 @@ public sealed partial class AllegianceSystem : EntitySystem
         // If the platoon has no allegiance, the selected character is fine
         if (platoon.Allegiance == null)
         {
-            if (characters.TryGetValue(selectedIndex, out var selected))
+            if (characters.TryGetValue(selectedIndex, out var selected) && DoesCharacterMeetOriginPlatoon(selected, platoon))
                 return selected;
         }
 

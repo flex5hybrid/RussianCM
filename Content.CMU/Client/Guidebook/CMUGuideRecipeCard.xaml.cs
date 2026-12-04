@@ -19,6 +19,8 @@ namespace Content.Client.CMU14.Guidebook;
 [UsedImplicitly, GenerateTypedNameReferences]
 public sealed partial class CMUGuideRecipeCard : BoxContainer, ISearchableControl, IPrototypeRepresentationControl
 {
+    private const int MaxPathDepth = 12;
+
     [Dependency] private IEntityManager _entities = default!;
 
     private readonly CMUGuideRecipeCatalog _catalog;
@@ -54,6 +56,35 @@ public sealed partial class CMUGuideRecipeCard : BoxContainer, ISearchableContro
             if (args.Pressed)
                 PopulateRows(RecipesBody, recipes);
         };
+
+        PathContainer.Visible = recipes.Count > 0;
+        var pathBuilt = false;
+        PathHeading.OnToggled += args =>
+        {
+            if (!args.Pressed || pathBuilt)
+                return;
+            pathBuilt = true;
+            if (recipes.Count == 1)
+            {
+                AddProductionPath(PathBody, recipes[0]);
+                return;
+            }
+
+            foreach (var recipe in recipes)
+            {
+                var toggle = new Button { Text = recipe.Method, ToggleMode = true };
+                var route = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true, Visible = false };
+                PathBody.AddChild(toggle);
+                PathBody.AddChild(route);
+                toggle.OnToggled += selected =>
+                {
+                    route.Visible = selected.Pressed;
+                    if (route.Visible && route.ChildCount == 0)
+                        AddProductionPath(route, recipe);
+                };
+            }
+        };
+
         SourcesContainer.Visible = sources.Count > 0;
         SourceHeading.OnToggled += args =>
         {
@@ -116,6 +147,112 @@ public sealed partial class CMUGuideRecipeCard : BoxContainer, ISearchableContro
             Margin = new Thickness(0, 5),
         });
         parent.AddChild(row);
+    }
+
+    private void AddProductionPath(BoxContainer parent, CMUGuideRecipe recipe)
+    {
+        var route = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            Margin = new Thickness(0, 4),
+            SeparationOverride = 3,
+        };
+        route.AddChild(Text(Loc.GetString("cmu-industry-recipes-path-route", ("method", recipe.Method)), HAlignment.Left));
+
+        var visiting = new HashSet<string> { recipe.Id };
+        foreach (var input in recipe.Inputs)
+            AddPathIngredient(route, input, input.Amount ?? 1, 0, visiting);
+
+        route.AddChild(new PanelContainer
+        {
+            StyleClasses = { "LowDivider" },
+            Margin = new Thickness(0, 5),
+        });
+        parent.AddChild(route);
+    }
+
+    private void AddPathIngredient(
+        BoxContainer parent,
+        CMUGuideIngredient ingredient,
+        double required,
+        int depth,
+        HashSet<string> visiting)
+    {
+        var material = Material(ingredient with { Amount = ingredient.Amount == null ? null : required });
+        material.Margin = new Thickness(depth * 12, 0, 0, 0);
+        parent.AddChild(material);
+
+        if (depth >= MaxPathDepth)
+        {
+            AddPathNote(parent, Loc.GetString("cmu-industry-recipes-path-depth"), depth + 1);
+            return;
+        }
+
+        var canonical = _catalog.Canonical(ingredient.Material);
+        var ids = _catalog.Sources(ingredient.Material) ?? _catalog.Sources(canonical);
+        if (ids == null)
+        {
+            AddPathNote(parent, Loc.GetString("cmu-industry-recipes-path-external"), depth + 1);
+            return;
+        }
+
+        var sources = ids.Select(_catalog.TryGet)
+            .OfType<CMUGuideRecipe>()
+            .Where(entry => !visiting.Contains(entry.Id))
+            .OrderBy(entry => entry.CanPlan ? 0 : 1)
+            .ThenBy(entry => entry.StationGroup == null ? 1 : 0)
+            .ThenBy(entry => entry.Inputs.Count)
+            .ThenBy(entry => entry.Method, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(entry => entry.Id, StringComparer.Ordinal)
+            .ToList();
+
+        if (sources.Count == 0)
+        {
+            AddPathNote(parent, Loc.GetString("cmu-industry-recipes-path-cycle"), depth + 1);
+            return;
+        }
+
+        var source = sources[0];
+        var output = source.Outputs.FirstOrDefault(candidate => _catalog.Canonical(candidate.Material) == canonical);
+        var outputAmount = Math.Max(output?.Amount ?? 1, 0.0001);
+        var batches = source.CanPlan ? Math.Ceiling(required / outputAmount) : 1;
+        var alternateCount = sources.Count - 1;
+        var step = Loc.GetString("cmu-industry-recipes-path-step",
+            ("method", source.Method), ("batches", batches), ("alternates", alternateCount));
+        if (!source.CanPlan || source.Inputs.Count == 0)
+        {
+            AddPathNote(parent, step, depth + 1);
+            if (!string.IsNullOrWhiteSpace(source.Instructions))
+                AddPathNote(parent, source.Instructions, depth + 1);
+            return;
+        }
+
+        // Materialize one level per expansion. Branching recipes can share the same
+        // upstream parts many times, even without any cycles.
+        var toggle = new Button { Text = step, ToggleMode = true, Margin = new Thickness((depth + 1) * 12, 0, 0, 0) };
+        var children = new BoxContainer { Orientation = LayoutOrientation.Vertical, HorizontalExpand = true, Visible = false };
+        parent.AddChild(toggle);
+        parent.AddChild(children);
+        toggle.OnToggled += args =>
+        {
+            children.Visible = args.Pressed;
+            if (!children.Visible || children.ChildCount != 0)
+                return;
+            var ancestors = new HashSet<string>(visiting) { source.Id };
+            foreach (var input in source.Inputs)
+            {
+                var amount = input.Amount ?? 1;
+                AddPathIngredient(children, input, input.Kept ? amount : amount * batches, depth + 1, ancestors);
+            }
+        };
+    }
+
+    private static void AddPathNote(BoxContainer parent, string value, int depth)
+    {
+        var note = Text(value, HAlignment.Left);
+        note.Margin = new Thickness(depth * 12, 0, 0, 0);
+        parent.AddChild(note);
     }
 
     private BoxContainer MaterialColumn(IEnumerable<CMUGuideIngredient> ingredients, HAlignment alignment)

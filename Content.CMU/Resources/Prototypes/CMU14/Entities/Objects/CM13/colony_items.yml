@@ -1,0 +1,160 @@
+# CM13 colony items that replace the Bosenmori conversion stand-ins.
+
+# /obj/item/device/autopsy_scanner: reads the wounds on a body.
+- type: entity
+  parent: CMHealthAnalyzer
+  id: CMUAutopsyScanner
+  name: Autopsy Scanner
+  description: Extracts information on wounds.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/colony_items.rsi
+    state: autopsy_scanner
+  - type: Item
+    size: Small
+
+# /obj/item/stack/nanopaste: repair nanites, 15 brute and 15 burn off a synthetic per use.
+- type: stack
+  id: CMUNanopaste
+  name: Nanopaste
+  icon: { sprite: CMU14/Objects/CM13/colony_items.rsi, state: nanopaste }
+  spawn: CMUNanopaste1
+  maxCount: 10
+
+- type: entity
+  parent: BaseItem
+  id: CMUNanopaste
+  name: Nanopaste
+  description: A tube of paste containing swarms of repair nanites. Very effective in repairing robotic machinery.
+  suffix: Full
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/colony_items.rsi
+    state: nanopaste
+  - type: Item
+    size: Small
+  - type: Stack
+    stackType: CMUNanopaste
+    count: 10
+  - type: CMUNanopaste
+    heal:
+      Brute: 15
+      Burn: 15
+  - type: StackPrice
+    price: 2.5
+
+- type: entity
+  parent: CMUNanopaste
+  id: CMUNanopaste1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+
+# /obj/item/implantcase: an empty glass implant case.
+- type: entity
+  parent: BaseItem
+  id: CMUImplantCase
+  name: Glass Case
+  description: A case for holding an implant. This one is empty.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/colony_items.rsi
+    state: implantcase
+  - type: Item
+    size: Tiny
+
+# /obj/item/device/radio/listening_bug/radio_linked/wy: a bug that relays nearby speech to Weyland-Yutani.
+- type: entity
+  parent: BaseItem
+  id: CMUListeningBugWeYu
+  name: Listening Device
+  description: A small, and disguisable, listening device. Switch it on and it relays everything said near it to a Weyland-Yutani frequency.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/colony_items.rsi
+    state: listening_bug
+  - type: Item
+    size: Tiny
+  - type: RadioMicrophone
+    broadcastChannel: radioWEYU
+    listenRange: 4
+    enabled: false
+  - type: TelecomExempt
+
+# /obj/item/prop/colony/game: a dead handheld game console.
+- type: entity
+  parent: BaseItem
+  id: CMUPropPortableGameKit
+  name: Portable Game Kit
+  description: A ThinkPad Systems Game-Bro Handheld (TSGBH, shortened). It can play chess, checkers, tri-d chess, and it also runs Byond! Except this one is out of batteries.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/colony_items.rsi
+    state: game_kit
+  - type: Item
+    size: Small
+
+# A dead facehugger for lab benches and specimen tables: a plain prop, not a xeno mob, that looks and reads like a
+# dead CMXenoParasite (CM13 /obj/item/clothing/mask/facehugger after die(): facehugger_dead, "is not moving").
+- type: entity
+  parent: BaseItem
+  id: CMUXenoParasiteCorpse
+  name: Facehugger
+  description: It has some sort of a tube at the end of its tail. It is not moving.
+  suffix: Dead, Prop
+  components:
+  - type: Sprite
+    sprite: CMU14/Mobs/Xenos/Parasite/parasite.rsi
+    state: dead
+    drawdepth: SmallObjects
+  - type: Item
+    size: Small
+
+# /obj/item/storage/bag/ore: the CM13 mining satchel, working as the upstream ore bag (magnet pickup on the belt,
+# area insert, dumps into ore boxes).
+- type: entity
+  parent: OreBag
+  id: CMUOreBagMiningSatchel
+  name: Mining Satchel
+  description: This little bugger can be used to store and transport ores. Magnetises any nearby ores when attached to a belt.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/ore_satchel.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Objects/CM13/ore_satchel.rsi
+    quickEquip: false
+    slots:
+    - belt
+    - pocket
+  - type: Item
+    size: Normal
+
+# CM13 /obj/item/tool/kitchen/tray: a metal tray to lay food on. Makes a racket when it hits something.
+- type: entity
+  parent: BaseItem
+  id: CMUKitchenTray
+  name: Tray
+  description: A metal tray to lay food on.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUKitchenTray.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,2,1
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 5
+    soundHit:
+      collection: TrayHit
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 10
+  - type: EmitSoundOnLand
+    sound:
+      collection: TrayHit

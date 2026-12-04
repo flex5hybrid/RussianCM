@@ -1,0 +1,143 @@
+- type: entity
+  parent: CMBaseWeaponRifle
+  id: CMUWeaponRifleLW317
+  name: LW-317 Carbine
+  description: Light Weapon, Type 317. Originating from Norcomm before the CANC's absorption, the Type 317 served the CANC's arsenals for close quarters battle. Also preferred for its ease of use among former CANC soldiers. Chambered in 6x38mm. Iron sights replace this unit's integrated 2x scope.
+  components:
+  - type: Icon
+    sprite: CMU14/Weapons/Guns/UPP/LW-317.rsi
+    state: LW-317ICON
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/UPP/LW-317.rsi
+    layers:
+    - state: LW-317_UNLOADED
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.AmmoVisuals.MagLoaded:
+        enum.GunVisualLayers.Base:
+          True: { state: LW-317_LOADED }
+          False: { state: LW-317_UNLOADED }
+  - type: Item
+    sprite: CMU14/Weapons/Guns/UPP/LW-317.rsi
+    inhandVisuals:
+      left:
+      - state: LW-317_INHAND_LEFT
+      right:
+      - state: LW-317_INHAND_RIGHT
+  - type: Clothing
+    sprite: CMU14/Weapons/Guns/UPP/LW-317.rsi
+  - type: Gun
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    shotsPerBurst: 2
+    soundGunshot:
+      path: /Audio/CMU14/Weapons/DogWar/gun_lw317.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    baseFireRate: 4
+    burstFireRateMultiplier: 15
+    scatterWielded: 6
+    burstScatterMult: 1
+    modifiers:
+      FullAuto:
+        maxScatterModifier: 12
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.3
+    accuracyMultiplierUnwielded: 0.65
+  - type: GunDamageModifier
+    multiplier: 1.1
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentExtendedCompensator
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS84xTelescopicScope
+          - RMCAttachmentS42xTelescopicMiniscope
+          - RMCAttachmentB8SmartScope
+      cmu-aslot-sling:
+        startingAttachable: AU14AttachmentTwoPointSling
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.75, 0.03
+      rmc-aslot-rail: -0.07, 0.18
+  - type: RMCWeaponDamageFalloff
+    falloffMultiplier: 1
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        priority: 2
+        startingItem: CMUMagazineSMGLW317
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/l42_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/l42_unload.ogg
+        whitelist:
+          tags:
+          - CMUMagazineSMGLW317
+          - CMUMagazineSMGLW317AP
+
+- type: entity
+  parent: CMMagazineRifleBase
+  id: CMUMagazineSMGLW317
+  name: "LW-317 magazine (6x38mm)"
+  description: "A 55-round magazine for the LW-317. This magazine is stamped with a worn golden star."
+  components:
+  - type: Icon
+    sprite: CMU14/Weapons/Guns/UPP/LW-317.rsi
+    state: LW-317_MAG
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/UPP/LW-317.rsi
+    layers:
+    - state: LW-317_MAG
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - CMUMagazineSMGLW317
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMUCartridgeRifle6x38Ball
+    proto: CMUCartridgeRifle6x38
+    capacity: 55
+
+- type: entity
+  parent: CMUMagazineSMGLW317
+  id: CMUMagazineSMGLW317AP
+  name: "LW-317 AP magazine (6x38mm)"
+  description: "A 55-round AP magazine for the LW-317, compatible with 6x38mm."
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - CMUMagazineSMGLW317AP
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMUCartridgeRifle6x38AP
+    proto: CMUCartridgeRifle6x38AP
+
+- type: Tag
+  id: CMUMagazineSMGLW317
+
+- type: Tag
+  id: CMUMagazineSMGLW317AP

@@ -108,7 +108,7 @@ public sealed partial class FighterSystem
             return false;
         var position = _transform.GetWorldPosition(uid);
         if (!aircraft.Battlefield.Contains(position)) return false;
-        flare = new(GetNetEntity(uid), target.Abbreviation, position, _areas.CanCAS(Transform(uid).Coordinates));
+        flare = new(GetNetEntity(uid), target.Abbreviation, position, _areas.CMUCanCASTarget(Transform(uid).Coordinates));
         return true;
     }
 
@@ -336,7 +336,7 @@ public sealed partial class FighterSystem
         if (!aircraft.Comp.Battlefield.Contains(position))
             return false;
         target = new FighterTarget(GetNetEntity(ammo), $"{Loc.GetString("cmu-guidance-gps")}: {Name(ammo)}",
-            position, _areas.CanCAS(coordinates), Gps: true);
+            position, _areas.CMUCanCASTarget(coordinates), Gps: true);
         return true;
     }
 }

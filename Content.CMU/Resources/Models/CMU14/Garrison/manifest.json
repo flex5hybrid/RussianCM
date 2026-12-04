@@ -20029,13 +20029,13 @@
       ]
     },
     {
-      "id": "CMU3DReduxTWEVehicleTankArtilleryModuleMounted",
-      "label": "TWEVehicleTankArtilleryModuleMounted",
-      "file": "CMU3DReduxTWEVehicleTankArtilleryModuleMounted.glb",
+      "id": "CMU3DReduxVehicleTankArtilleryModuleTWEMounted",
+      "label": "VehicleTankArtilleryModuleTWEMounted",
+      "file": "CMU3DReduxVehicleTankArtilleryModuleTWEMounted.glb",
       "status": "draft",
       "parts": 2,
       "triangles": 24,
-      "sha256": "e1029e10cfbd32e3d9bb6208485d791fb02740b4ccb28727e740033201497634",
+      "sha256": "0244303dcac4dd337bf7455e44a05dfd6d901d4f94300765df3a7afea3729a70",
       "sourcePrototypes": []
     },
     {
@@ -20296,43 +20296,43 @@
       ]
     },
     {
-      "id": "CMU3DReduxVehicleSPPTankCupolaMounted",
-      "label": "VehicleSPPTankCupolaMounted",
-      "file": "CMU3DReduxVehicleSPPTankCupolaMounted.glb",
+      "id": "CMU3DReduxVehicleUPPTankCupolaMounted",
+      "label": "VehicleUPPTankCupolaMounted",
+      "file": "CMU3DReduxVehicleUPPTankCupolaMounted.glb",
       "status": "draft",
       "parts": 5,
       "triangles": 216,
-      "sha256": "a7067c3295817fb94c0bc5027afa797ebec3ab0af8dd54cfd0eeb659c14f9f53",
+      "sha256": "c4c12b98de4aeeb09f17617d58555549356d08ac774da445868843b9c6c19df2",
       "sourcePrototypes": []
     },
     {
-      "id": "CMU3DReduxVehicleSPPTankHJ35TLauncherMounted",
-      "label": "VehicleSPPTankHJ35TLauncherMounted",
-      "file": "CMU3DReduxVehicleSPPTankHJ35TLauncherMounted.glb",
+      "id": "CMU3DReduxVehicleUPPTankHJ35TLauncherMounted",
+      "label": "VehicleUPPTankHJ35TLauncherMounted",
+      "file": "CMU3DReduxVehicleUPPTankHJ35TLauncherMounted.glb",
       "status": "draft",
       "parts": 6,
       "triangles": 280,
-      "sha256": "2bd6a58d95529447b019298a4299e6c00a242426f114e427beb4fbb82358c9f8",
+      "sha256": "072502a1076bd31a814ffc2dfea54dc8bb141fa418fba83bf25a89ad84dfac15",
       "sourcePrototypes": []
     },
     {
-      "id": "CMU3DReduxVehicleSPPTankP17702Mounted",
-      "label": "VehicleSPPTankP17702Mounted",
-      "file": "CMU3DReduxVehicleSPPTankP17702Mounted.glb",
+      "id": "CMU3DReduxVehicleUPPTankP17702Mounted",
+      "label": "VehicleUPPTankP17702Mounted",
+      "file": "CMU3DReduxVehicleUPPTankP17702Mounted.glb",
       "status": "draft",
       "parts": 5,
       "triangles": 216,
-      "sha256": "f97d9f7974f8daca8649da87c51f81a78d4a468a17b560bcfd743dab81d37731",
+      "sha256": "e20430d2d848ce076b2b6e0d3ca98e15c61868b5585ae20a7934ef67a17dad8a",
       "sourcePrototypes": []
     },
     {
-      "id": "CMU3DReduxVehicleSPPTankRailgunMounted",
-      "label": "VehicleSPPTankRailgunMounted",
-      "file": "CMU3DReduxVehicleSPPTankRailgunMounted.glb",
+      "id": "CMU3DReduxVehicleUPPTankRailgunMounted",
+      "label": "VehicleUPPTankRailgunMounted",
+      "file": "CMU3DReduxVehicleUPPTankRailgunMounted.glb",
       "status": "draft",
       "parts": 5,
       "triangles": 216,
-      "sha256": "3559976146d0ed84bab7f99cb28945f38ff8b0f768659d4927d997f7fe563fa2",
+      "sha256": "fef8bb0783771c7c8ddc2fb315136e9ebf4b35505624738e33b043fd0040c32e",
       "sourcePrototypes": []
     },
     {

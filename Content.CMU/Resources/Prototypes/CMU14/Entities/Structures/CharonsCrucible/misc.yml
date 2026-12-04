@@ -1,0 +1,16 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+# A real catwalk like RMCCatwalkHybrisaElevator: walkable footsteps, the Catwalk tag that makes the lava under it safe,
+# and it can be broken.
+- type: entity
+  parent: CMCatwalk
+  id: CMUCharonsCrucibleLavaCatwalkAlt
+  name: Lava Catwalk
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/lava_catwalk_alt.rsi
+    state: catwalk
+    drawdepth: FloorObjects
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/lava_catwalk_alt.rsi
+    state: catwalk

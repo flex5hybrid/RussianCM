@@ -1,0 +1,20 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Almayer content that came across with it.
+
+- type: entity
+  parent: RMCPodDoorAlmayer
+  id: CMUPodDoorAlmayerDark
+  name: "Lockdown"
+  suffix: Dark
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Almayer/blastdoors_shutters.rsi
+
+- type: entity
+  parent: RMCPodDoorAlmayerOpen
+  id: CMUPodDoorAlmayerDarkOpen
+  name: "Lockdown"
+  suffix: Dark, Open
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Almayer/blastdoors_shutters.rsi

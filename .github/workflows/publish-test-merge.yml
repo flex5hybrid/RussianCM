@@ -22,7 +22,7 @@ on:
       skip_private_audio:
         description: Use public audio placeholders for this release
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
