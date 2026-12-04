@@ -124,7 +124,8 @@ public sealed partial class ForceInterestSystem : EntitySystem
         {
             foreach (var player in interested)
             {
-                if (CanJoin(pending, player))
+                // A force that skips the gate keeps every volunteer: its deployment decides who is eligible.
+                if (!requireInterest || CanJoin(pending, player))
                     pending.Interested.Add(player);
             }
         }
@@ -203,7 +204,10 @@ public sealed partial class ForceInterestSystem : EntitySystem
         var changed = false;
         foreach (var (id, force) in _forces.ToArray())
         {
-            changed |= force.Interested.RemoveWhere(player => !CanJoin(force, player)) > 0;
+            // A force that skips the gate is not in the interest window, so a volunteer dropped here (a reconnect
+            // during the spawn delay is enough) could never sign up again. Its deployment checks eligibility.
+            if (force.RequireInterest)
+                changed |= force.Interested.RemoveWhere(player => !CanJoin(force, player)) > 0;
             if (_deployment != null || !force.Ready || force.RetryAt > _timing.CurTime)
                 continue;
 
