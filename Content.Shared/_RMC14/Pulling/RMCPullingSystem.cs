@@ -307,7 +307,8 @@ public sealed partial class RMCPullingSystem : EntitySystem
         {
             if (_whitelist.IsWhitelistPass(slowdown.Whitelist, puller.Pulling.Value))
             {
-                args.ModifySpeed(slowdown.Multiplier, slowdown.Multiplier);
+                // CMU14: args.ModifySpeed(slowdown.Multiplier, slowdown.Multiplier);
+                args.ModifySpeed(slowdown.Multiplier, slowdown.SprintMultiplier ?? slowdown.Multiplier); // CMU14
                 return;
             }
         }

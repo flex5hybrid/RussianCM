@@ -145,6 +145,7 @@
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
+      sprintMultiplier: 0.54 # 5 × 0.54 = the old 4.5 × 0.6 before common pull modifiers.
       whitelist:
         components:
         - Marine

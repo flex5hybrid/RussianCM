@@ -15,6 +15,34 @@ public sealed class CMUNeoCaptureTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
 
+    [TestCase("CMU14XenoHaze", 2.4f, 2.7f)]
+    [TestCase("CMU14XenoHazeHealer", 2.7f, 3f)]
+    public async Task HazeKeepsItsOriginalSettledMarineCarry(string caste, float walk, float sprint)
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid haze = default;
+        await Server.WaitAssertion(() =>
+        {
+            haze = SEntMan.SpawnEntity(caste, map.GridCoords);
+            var marine = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            SEntMan.EnsureComponent<MarineComponent>(marine);
+            var movement = SComp<MovementSpeedModifierComponent>(haze);
+            Assert.That(movement.CurrentSprintSpeed, Is.EqualTo(5f).Within(0.001f));
+            Assert.That(Server.System<SharedStunSystem>().TryParalyze(marine, TimeSpan.FromSeconds(10), true), Is.True);
+            Assert.That(Server.System<PullingSystem>().TryStartPull(haze, marine), Is.True);
+            var pulling = SComp<PullerComponent>(haze);
+            Assert.That(movement.CurrentSprintSpeed, Is.EqualTo(1.75f * pulling.SprintSpeedModifier).Within(0.001f));
+        });
+        await Pair.RunSeconds(2);
+        await Server.WaitAssertion(() =>
+        {
+            var movement = SComp<MovementSpeedModifierComponent>(haze);
+            var pulling = SComp<PullerComponent>(haze);
+            Assert.That(movement.CurrentWalkSpeed, Is.EqualTo(walk * pulling.WalkSpeedModifier).Within(0.001f));
+            Assert.That(movement.CurrentSprintSpeed, Is.EqualTo(sprint * pulling.SprintSpeedModifier).Within(0.001f));
+        });
+    }
+
     [Test]
     public async Task HandoffPausesProgressAndAFreeMarineCanStruggleAgain()
     {
