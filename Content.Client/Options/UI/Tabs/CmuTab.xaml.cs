@@ -78,6 +78,9 @@ public sealed partial class CmuTab : Control
         Control.AddOptionCheckBox(Content.Shared._Mono.CCVar.MonoCVars.AreaEchoHighResolution, AreaEchoHighResolutionCheckBox);
         // cmu edit end
         Control.AddOptionPercentSlider(CMUZLevelsCVars.BlurStrength, ZLevelBlurSlider, scale: OldZLevelBlurStrength);
+        // cmu edit start: separate z-level blur for CAS target and mortar camera feeds.
+        Control.AddOptionPercentSlider(CMUZLevelsCVars.OrdnanceCameraBlurStrength, OrdnanceCameraZLevelBlurSlider, scale: OldZLevelBlurStrength);
+        // cmu edit end
         Control.AddOptionPercentSlider(CMUZLevelsCVars.FaintUpperAlpha, FaintLookUpOpacitySlider, 0.05f, 0.80f);
 
         Control.Initialize();

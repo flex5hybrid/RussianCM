@@ -49,6 +49,12 @@ public sealed partial class CMUZLevelsCVars : CVars
     public static readonly CVarDef<float> BlurStrength =
         CVarDef.Create("cmu.zlevels.blur_strength", 1.0f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>
+    /// Blur between z-levels on CAS target and mortar camera feeds, in place of <see cref="BlurStrength"/>.
+    /// </summary>
+    public static readonly CVarDef<float> OrdnanceCameraBlurStrength =
+        CVarDef.Create("cmu.zlevels.ordnance_camera_blur_strength", 0.25f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<bool> WeatherLowerLayers =
         CVarDef.Create("cmu.zlevels.weather_lower_layers", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
