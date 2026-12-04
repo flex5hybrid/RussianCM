@@ -311,9 +311,9 @@
     - HiveRecoveryNodeXenoConstructionNode
     - HivePlasmaTreeXenoConstructionNode
   - type: XenoPlasma
-    plasma: 700
-    maxPlasma: 700
-    plasmaRegenOnWeeds: 5.5
+    plasma: 850
+    maxPlasma: 850
+    plasmaRegenOnWeeds: 9.5
     plasmaTransferDelay: 0.5
   - type: XenoPheromones
     pheromonesMultiplier: 3
