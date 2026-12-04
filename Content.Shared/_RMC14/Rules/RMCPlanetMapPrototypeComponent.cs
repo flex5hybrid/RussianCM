@@ -156,6 +156,15 @@ public sealed partial class RMCPlanetMapPrototypeComponent : Component
     [DataField("rarethirdparties")]
     public List<RareThirdPartyArrival> RareThirdParties = new();
 
+    // CMU14: survivor Working Joes on this planet (CMUSurvivorJoeSystem). False turns them off here; null follows
+    // cmu.survivor_joe.enabled, which stays the master switch either way.
+    [DataField("survivorjoes")]
+    public bool? SurvivorJoes;
+
+    // CMU14: chance each survivor Working Joe slot is hostile on this planet; null uses cmu.survivor_joe.hostile_chance.
+    [DataField("survivorjoehostilechance")]
+    public float? SurvivorJoeHostileChance;
+
     /// <summary>
     /// Optional job scaling prototype for human job slots in ForceOnForce mode.
     /// </summary>
