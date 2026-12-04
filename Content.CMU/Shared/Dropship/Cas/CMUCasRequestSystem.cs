@@ -270,6 +270,7 @@ public sealed class CMUCasRequestSystem : EntitySystem
             return false;
         }
         var mark = Spawn("CMUCasRadioMark", coordinates);
+        EnsureComp<CMUCasReportReferenceComponent>(mark).ReportId = reportId;
         var abbreviation = _weapons.GetUserAbbreviation(rto, _weapons.ComputeNextId());
         _weapons.MakeDropshipTarget(mark, abbreviation, faction);
         _metaData.SetEntityName(mark, Loc.GetString("cmu-cas-gps-mark-name", ("id", abbreviation)));

@@ -59,7 +59,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
         var mount = SEntMan.GetComponent<DropshipWeaponPointComponent>(point);
         var containers = Server.System<SharedContainerSystem>();
         var weapon = containers.GetContainer(point, mount.WeaponContainerSlotId).ContainedEntities.Single();
-        var crate = SEntMan.SpawnEntity(cratePrototype ?? (airborne ? "CMUMohawkM90Ammo" : "CMUMohawkM90AmmoKinetic"), coords);
+        var crate = SEntMan.SpawnEntity(cratePrototype ?? "CMUMohawkM90AmmoKinetic", coords);
         Assert.That(containers.Insert(crate, containers.GetContainer(point, mount.AmmoContainerSlotId)), Is.True);
         if (airborne)
         {
@@ -151,12 +151,12 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             mount.Gun.NextFire = TimeSpan.Zero;
             Trigger(mount, true, new EntityCoordinates(map.MapUid, 1.5f, 21.01f));
             system.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200), "Out-of-range fire must be rejected even with IFF disabled.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100), "Out-of-range fire must be rejected even with IFF disabled.");
             Assert.That(SEntMan.QueryEntities<ProjectileComponent>(), Is.Empty);
             Trigger(mount, true, edge);
             system.Update(0);
             Trigger(mount, false);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1199));
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(99));
             projectile = SEntMan.QueryEntities<ProjectileComponent>().Single().Owner;
             var stop = SEntMan.GetComponent<Content.Shared._RMC14.Weapons.Ranged.ProjectileFixedDistanceComponent>(projectile);
             Assert.That(stop.TargetCoordinates, Is.EqualTo(transform.ToMapCoordinates(edge)));
@@ -195,7 +195,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             var rear = Bearing(180, 7);
             Trigger(mount, true, rear);
             system.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200), "Manual fire cannot aim behind the mount.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100), "Manual fire cannot aim behind the mount.");
             Send(mount, new MohawkChinGunFreeFireMessage());
             var target = Hostile(rear);
             Assert.That(system.IsWithinArc((mount.Point, mount.Chin), mount.Weapon, rear), Is.False);
@@ -205,12 +205,12 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(target)));
             system.Update(0);
             Assert.That(mount.Chin.ApprovedAutomaticTarget, Is.Null);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200), "Close threats do not grant a rear-firing exception.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100), "Close threats do not grant a rear-firing exception.");
         });
     }
 
     [Test]
-    public async Task AutonomousFlybyScansEveryFlareChoosesPayloadAndRetainsTarget()
+    public async Task AirborneMountKeepsItsSelectedFlareAndRejectsAutomaticHandoff()
     {
         var shipMap = await Pair.CreateTestMap();
         var groundMap = await Pair.CreateTestMap();
@@ -234,53 +234,18 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
                 return flare;
             }
             var quiet = Flare(Vector2.Zero);
-            var active = Flare(new Vector2(40, 0));
-            var far = Flare(new Vector2(80, 0));
+            Flare(new Vector2(40, 0));
             Send(mount, new MohawkChinGunFlareMessage(SEntMan.GetNetEntity(quiet)));
-            var first = Hostile(groundMap.GridCoords.Offset(new Vector2(40, 1)));
-            Server.System<Content.Shared.Mobs.Systems.MobThresholdSystem>()
-                .SetMobStateThreshold(first, 100, Content.Shared.Mobs.MobState.Dead);
+            var hostile = Hostile(groundMap.GridCoords.Offset(new Vector2(40, 1)));
             Send(mount, new MohawkChinGunFreeFireMessage());
-            void Scan()
-            {
-                mount.Chin.NextScan = TimeSpan.Zero;
-                mount.Gun.NextFire = TimeSpan.Zero;
-                Server.System<MohawkChinGunSystem>().Update(0);
-            }
-            Scan();
-            Assert.That(mount.Terminal.Target, Is.EqualTo(active), "The AI must leave a quiet manually selected flare.");
-            Assert.That(mount.Chin.AutomaticTarget, Is.EqualTo(first));
-            Assert.That(mount.Chin.ActiveFeed, Is.Zero, "A soft isolated target favors rapid kinetic fire.");
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200), "Scanning selects a feed but never authorizes fire.");
-            Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(first)));
-            Scan();
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1199));
-            var second = Hostile(groundMap.GridCoords.Offset(new Vector2(40, 2)));
-            var third = Hostile(groundMap.GridCoords.Offset(new Vector2(41, 1)));
-            Scan();
-            Assert.That(mount.Chin.AutomaticTarget, Is.EqualTo(first), "A larger cluster must not cause target thrashing.");
-            Assert.That(mount.Chin.ActiveFeed, Is.EqualTo(1), "Clustered threats favor the loaded area-effect payload.");
-            Assert.That(heavy.Rounds, Is.EqualTo(399));
-            Assert.That(mount.Chin.AlternateFeeds, Is.False, "Different payloads use the selected tactical feed.");
-            var friend = Hostile(groundMap.GridCoords.Offset(new Vector2(40, 5)));
-            var faction = SEntMan.GetComponent<NpcFactionMemberComponent>(friend);
-            faction.Factions.Clear();
-            faction.Factions.Add("GOVFOR");
-            Scan();
-            Assert.That(mount.Chin.ActiveFeed, Is.Zero, "Nearby friendlies rule out the wider explosive payload.");
-            Assert.That(heavy.Rounds, Is.EqualTo(399));
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1198));
-            foreach (var target in new[] { first, second, third })
-                SEntMan.GetComponent<Content.Shared.Mobs.Components.MobStateComponent>(target).CurrentState = Content.Shared.Mobs.MobState.Critical;
-            var next = Hostile(groundMap.GridCoords.Offset(new Vector2(80, 1)));
-            Scan();
-            Assert.That(mount.Terminal.Target, Is.EqualTo(far));
-            Assert.That(mount.Chin.AutomaticTarget, Is.EqualTo(next),
-                "Critical targets release the retained lock and permit acquisition under another flare.");
-            SEntMan.RemoveComponent<FlareSignalComponent>(far);
-            Scan();
+            Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(hostile)));
+            mount.Chin.NextScan = TimeSpan.Zero;
+            Server.System<MohawkChinGunSystem>().Update(0);
+            Assert.That(mount.Terminal.Target, Is.EqualTo(quiet));
+            Assert.That(mount.Chin.FreeFireEnabled, Is.False);
             Assert.That(mount.Chin.AutomaticTarget, Is.Null);
-            Assert.That(mount.Terminal.Target, Is.Null, "An expired flare cannot remain an engagement anchor.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100));
+            Assert.That(heavy.Rounds, Is.EqualTo(400));
             SEntMan.RemoveComponent<FTLComponent>(shipMap.Grid);
             SEntMan.RemoveComponent<DropshipInFlyByComponent>(shipMap.Grid);
         });
@@ -369,7 +334,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             mount.Gun.NextFire = TimeSpan.Zero;
             Send(mount, new MohawkChinGunConfirmTrackingMessage(SEntMan.GetNetEntity(living)));
             turret.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200), "A friendly mark must not bypass firing safety.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100), "A friendly mark must not bypass firing safety.");
             SEntMan.GetComponent<Content.Shared.Mobs.Components.MobStateComponent>(living).CurrentState = Content.Shared.Mobs.MobState.Dead;
             Send(mount, new MohawkChinGunTrackMessage(SEntMan.GetNetCoordinates(coordinates)));
             Assert.That(mount.Chin.TrackedTarget, Is.Null, "Squall cannot mark corpses.");
@@ -413,17 +378,14 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             var containers = Server.System<SharedContainerSystem>();
             Assert.That(containers.Insert(explosive, containers.GetContainer(mount.Point, point.SecondAmmoContainerSlotId!)), Is.True);
             Send(mount, new MohawkChinGunFeedMessage(1));
-            Assert.That(mount.Chin.ActiveFeed, Is.Zero, "Groundside operators cannot select airborne-only ammunition.");
-            mount.Chin.ActiveFeed = 1;
-            Trigger(mount, true, shipMap.GridCoords.Offset(new Vector2(1.5f, 15)));
-            Server.System<MohawkChinGunSystem>().Update(0);
-            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(explosive).Rounds, Is.EqualTo(400),
-                "Stale feed selections cannot bypass the groundside firing restriction.");
+            Assert.That(mount.Chin.ActiveFeed, Is.EqualTo(1), "The landed gunner can select a specialty feed.");
+            Assert.That(Server.System<MohawkChinGunSystem>().IsAmmoUsable(mount.Point,
+                SEntMan.GetComponent<DropshipAmmoComponent>(explosive)), Is.True);
             mount.Chin.ActiveFeed = 0;
             Trigger(mount, true, shipMap.GridCoords.Offset(new Vector2(1.5f, 15)));
             Server.System<MohawkChinGunSystem>().Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1199));
-            Assert.That(mount.Ammo.MaxRounds, Is.EqualTo(1200));
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(99));
+            Assert.That(mount.Ammo.MaxRounds, Is.EqualTo(100));
             Assert.That(mount.Gun.NextFire - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(1f / 10)).Within(TimeSpan.FromMilliseconds(1)));
         });
         await Server.WaitAssertion(() =>
@@ -449,30 +411,20 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             var rounds = mount.Ammo.Rounds;
             Assert.That(weapons.TryFireChinGunAirburst((mount.Point, mount.Chin), mount.Weapon, mount.Actor,
                 groundMap.GridCoords, mount.Terminal), Is.True, "Squall supports delayed flyby impacts.");
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(rounds - 1));
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(rounds - 10));
             mount.Gun.NextFire = TimeSpan.Zero;
             Trigger(mount, true, groundMap.GridCoords);
             chinGun.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(rounds - 2), "Manual airborne fire consumes kinetic ammunition.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(rounds - 10), "A second trigger cannot spend the same designation.");
             Hostile(groundMap.GridCoords.Offset(new Vector2(0, 4)));
             Send(mount, new MohawkChinGunFreeFireMessage());
             mount.Chin.NextScan = TimeSpan.Zero;
             chinGun.Update(0);
-            Assert.That(SEntMan.QueryEntities<AmmoInFlightComponent>().Count(), Is.EqualTo(2));
+            Assert.That(SEntMan.QueryEntities<AmmoInFlightComponent>().Count(), Is.EqualTo(5));
             Assert.That(SEntMan.QueryEntities<CMUSpentCasingComponent>(), Is.Empty, "Squall never ejects casings.");
-            Assert.That(mount.Gun.NextFire - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(1f / 10)).Within(TimeSpan.FromMilliseconds(1)));
-            Send(mount, new MohawkChinGunControlMessage());
-            Send(mount, new MohawkChinGunFeedMessage(1));
-            Send(mount, new MohawkChinGunFlareMessage(SEntMan.GetNetEntity(flare)));
-            mount.Gun.NextFire = TimeSpan.Zero;
-            Assert.That(weapons.TryFireChinGunAirburst((mount.Point, mount.Chin), mount.Weapon, mount.Actor,
-                groundMap.GridCoords, mount.Terminal), Is.True);
-            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(explosive).Rounds, Is.EqualTo(399),
-                "Manual feed choices must remain available during a flyby.");
-            Assert.That(mount.Gun.NextFire - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(1f / 3)).Within(TimeSpan.FromMilliseconds(1)));
-            Send(mount, new MohawkChinGunFeedMessage(0));
-            Assert.That(mount.Chin.ActiveFeed, Is.Zero, "Flyby operators may select Squall.");
-            Assert.That(SEntMan.QueryEntities<AmmoInFlightComponent>().Count(ent => ent.Comp.Explosion != null), Is.EqualTo(1));
+            Assert.That(chinGun.IsAmmoUsable(mount.Point,
+                SEntMan.GetComponent<DropshipAmmoComponent>(explosive)), Is.False);
+            Assert.That(SEntMan.QueryEntities<AmmoInFlightComponent>().All(ent => ent.Comp.Explosion == null), Is.True);
             SEntMan.RemoveComponent<FTLComponent>(shipMap.Grid);
             SEntMan.RemoveComponent<DropshipInFlyByComponent>(shipMap.Grid);
         });
@@ -529,9 +481,9 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
         await Server.WaitAssertion(() =>
         {
             if (planet && enabled)
-                Assert.That(mount.Ammo.Rounds, Is.LessThan(1200));
+                Assert.That(mount.Ammo.Rounds, Is.LessThan(100));
             else
-                Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200),
+                Assert.That(mount.Ammo.Rounds, Is.EqualTo(100),
                     "Neither an unactivated turret nor a shipside turret may fire automatically.");
         });
     }
@@ -550,11 +502,11 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             Send(mount, new MohawkChinGunFreeFireMessage());
             turret.Update(0);
             Assert.That(mount.Chin.AutomaticTarget, Is.EqualTo(target));
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200));
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100));
             Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(target)));
             Assert.That(mount.Chin.AutomaticFireAuthorizedUntil - SGameTiming.CurTime, Is.EqualTo(TimeSpan.FromSeconds(30)));
             turret.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1199), "A seated gunner's approval must permit fire.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(99), "A seated gunner's approval must permit fire.");
             if (reason == "expiry")
                 mount.Chin.AutomaticFireAuthorizedUntil = SGameTiming.CurTime;
             else if (reason == "unseat")
@@ -563,14 +515,14 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
                 Server.System<SharedUserInterfaceSystem>().CloseUi(mount.Console, DropshipTerminalWeaponsUi.Key, mount.Actor);
             mount.Gun.NextFire = TimeSpan.Zero;
             turret.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1199));
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(99));
             Assert.That(mount.Chin.ApprovedAutomaticTarget, Is.Null);
             Assert.That(mount.Terminal.ChinGunAiApproved, Is.False);
             if (reason != "expiry")
                 return;
             Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(target)));
             turret.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1198), "Renewing an expired approval must resume firing.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(98), "Renewing an expired approval must resume firing.");
         });
     }
 
@@ -598,7 +550,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
         {
             var chin = mount.Chin;
             Assert.That(chin.AutomaticTarget, Is.Not.Null);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200), "Scanning must wait for explicit target authorization.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100), "Scanning must wait for explicit target authorization.");
             Send(mount, new MohawkChinGunFreeFireMessage());
             Assert.That(chin.FreeFireEnabled, Is.False);
             Assert.That((chin.FreeFireReadyAt - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(300).Within(0.001));
@@ -685,10 +637,10 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             Send(mount, new MohawkChinGunFreeFireMessage());
             mount.Gun.NextFire = TimeSpan.Zero;
             Server.System<MohawkChinGunSystem>().Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1200), "Acquisition alone must not fire.");
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100), "Acquisition alone must not fire.");
             Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(target)));
             Server.System<MohawkChinGunSystem>().Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1199));
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(99));
             started = SGameTiming.CurTime;
             startingRounds = mount.Ammo.Rounds;
         });
@@ -702,7 +654,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
     }
 
     [Test]
-    public async Task FlybyFreeFireUsesRegisteredFlarePriorityAndFriendlyClearance()
+    public async Task FlybyCannotTrackOrAuthorizeFireAgainstAnEntity()
     {
         var shipMap = await Pair.CreateTestMap();
         var groundMap = await Pair.CreateTestMap();
@@ -718,55 +670,16 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             SEntMan.AddComponent<FlareSignalComponent>(flare);
             weapons.MakeDropshipTarget(flare, "TEST");
             Send(mount, new MohawkChinGunFlareMessage(SEntMan.GetNetEntity(flare)));
-            var terminal = mount.Terminal;
-            var nearest = Hostile(groundMap.GridCoords.Offset(new Vector2(0, 1)));
-            var healthiest = Hostile(groundMap.GridCoords.Offset(new Vector2(0, 5)));
-            var outside = Hostile(groundMap.GridCoords.Offset(new Vector2(0, 11)));
-            chin.TargetPriority = MohawkTargetPriority.HighestHealth;
-            Server.System<Content.Shared.Damage.Systems.DamageableSystem>().TryChangeDamage(nearest,
-                new Content.Shared.Damage.DamageSpecifier { DamageDict = new() { ["Blunt"] = 20 } }, true);
+            var hostile = Hostile(groundMap.GridCoords.Offset(new Vector2(0, 1)));
+            Assert.That(system.CanTrack((mount.Point, chin), hostile), Is.False);
             Send(mount, new MohawkChinGunFreeFireMessage());
-            Assert.That(chin.FreeFireEnabled, Is.True);
-            Assert.That(terminal.Target, Is.EqualTo(flare), "Releasing manual control preserves the AI flare context.");
-            Assert.That(system.IsInFlareArea((mount.Point, chin), SEntMan.GetComponent<TransformComponent>(outside).Coordinates), Is.False);
-            Assert.That(system.SelectTarget((mount.Point, chin)), Is.EqualTo(healthiest));
+            Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(hostile)));
             chin.NextScan = TimeSpan.Zero;
             system.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(400));
-            Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(healthiest)));
-            chin.NextScan = TimeSpan.Zero;
-            system.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(399));
-            var payload = SEntMan.QueryEntities<AmmoInFlightComponent>().Single().Comp;
-            var impact = payload.Target.Position;
-            Assert.That(Vector2.Distance(impact, new Vector2(0.5f, 5.5f)), Is.LessThanOrEqualTo(0.01f),
-                "Highest-health priority, not nearest or outside-flare health, selects the AI target.");
-            var friend = SEntMan.SpawnEntity("CMMobHuman", new EntityCoordinates(groundMap.Grid, impact));
-            var faction = SEntMan.GetComponent<NpcFactionMemberComponent>(friend);
-            faction.Factions.Clear();
-            faction.Factions.Add("GOVFOR");
-            mount.Gun.NextFire = TimeSpan.Zero;
-            chin.NextScan = TimeSpan.Zero;
-            system.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(399),
-                "Free fire must not override friendly impact clearance.");
-            chin.TargetPriority = MohawkTargetPriority.Distance;
-            SEntMan.GetComponent<Content.Shared.Mobs.Components.MobStateComponent>(healthiest).CurrentState = Content.Shared.Mobs.MobState.Critical;
-            mount.Gun.NextFire = TimeSpan.Zero;
-            chin.NextScan = TimeSpan.Zero;
-            system.Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(399), "A replacement AI lock needs fresh approval.");
-            Assert.That(chin.ApprovedAutomaticTarget, Is.Null);
-            Send(mount, new MohawkChinGunApproveAiMessage(SEntMan.GetNetEntity(healthiest)));
-            Assert.That(chin.ApprovedAutomaticTarget, Is.Null, "A stale approval cannot authorize the replacement target.");
-            Send(mount, new MohawkChinGunFreeFireMessage());
             Assert.That(chin.FreeFireEnabled, Is.False);
-            Assert.That((chin.FreeFireReadyAt - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(300).Within(0.001));
-            terminal.Target = flare;
-            chin.FreeFireReadyAt = SGameTiming.CurTime;
-            Send(mount, new MohawkChinGunFreeFireMessage());
-            Assert.That(chin.FreeFireEnabled, Is.True,
-                "AI can scan registered flares without manual flare selection.");
+            Assert.That(chin.ApprovedAutomaticTarget, Is.Null);
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(100));
+            Assert.That(SEntMan.QueryEntities<AmmoInFlightComponent>(), Is.Empty);
             SEntMan.RemoveComponent<FTLComponent>(shipMap.Grid);
             SEntMan.RemoveComponent<DropshipInFlyByComponent>(shipMap.Grid);
         });
@@ -786,7 +699,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             mount = Create(map.Grid, false);
             Trigger(mount, true, target);
             Server.System<MohawkChinGunSystem>().Update(0);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(1199));
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(99));
             started = SGameTiming.CurTime;
         });
         await Pair.RunSeconds(0.2f);
@@ -798,7 +711,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
             Assert.That(mount.Chin.Operator, Is.EqualTo(mount.Actor));
             Assert.That(mount.Chin.HeldAim, Is.Not.Null);
             Assert.That(mount.Chin.HeldFireUntil, Is.GreaterThan(SGameTiming.CurTime));
-            Assert.That(mount.Ammo.Rounds, Is.LessThan(1198), "Holding and renewing should fire repeatedly at ten rounds per second.");
+            Assert.That(mount.Ammo.Rounds, Is.LessThan(98), "Holding and renewing should fire repeatedly at ten rounds per second.");
             stoppedRounds = mount.Ammo.Rounds;
             Trigger(mount, false);
         });
@@ -831,7 +744,7 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
     }
 
     [Test]
-    public async Task FlybyFlareShotsConsumeOneRoundAndProduceDelayedImpacts()
+    public async Task FlybyBurstCommitsTenRoundsToFiveWarnedTilesAndConsumesTheMark()
     {
         var shipMap = await Pair.CreateTestMap();
         var groundMap = await Pair.CreateTestMap();
@@ -865,62 +778,26 @@ public sealed class MohawkTriggerAndAirburstTest : GameTest
                 shipMap.GridCoords, mount.Terminal), Is.False);
             Assert.That(weapons.TryFireChinGunAirburst((mount.Point, mount.Chin), mount.Weapon, mount.Actor,
                 groundMap.GridCoords, mount.Terminal), Is.True);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(399));
-            Assert.That(SEntMan.QueryEntities<ProjectileComponent>(), Is.Empty,
-                "Flyby gunnery must not spawn a physically travelling 90mm projectile.");
-            var flight = SEntMan.QueryEntities<AmmoInFlightComponent>().Single();
-            Assert.That(flight.Comp.MarkerAt - clock.CurTime,
-                Is.EqualTo(TimeSpan.FromSeconds(2)));
-            Assert.That(flight.Comp.ShotsLeft, Is.EqualTo(1));
-            Assert.That(flight.Comp.ShotsPerVolley, Is.EqualTo(1));
-            Assert.That(flight.Comp.Explosion, Is.Not.Null);
-            Assert.That(mount.Gun.NextFire - clock.CurTime,
-                Is.EqualTo(TimeSpan.FromSeconds(1f / 3)).Within(TimeSpan.FromMilliseconds(1)));
-            Assert.That(weapons.TryFireChinGunAirburst((mount.Point, mount.Chin), mount.Weapon, mount.Actor,
-                groundMap.GridCoords, mount.Terminal), Is.False, "Cooldown must block another immediate shot.");
-            weapons.Update(0);
-            Assert.That(flight.Comp.ShotsLeft, Is.EqualTo(1), "No impact may occur before its travel delay.");
-            var victim = SEntMan.SpawnEntity("CMMobHuman", flight.Comp.Target);
-            var faction = SEntMan.GetComponent<NpcFactionMemberComponent>(victim);
-            faction.Factions.Clear();
-            faction.Factions.Add("OPFOR");
-            flight.Comp.MarkerAt = clock.CurTime;
-            weapons.Update(0);
-            Assert.That(flight.Comp.SpawnedMarker, Is.True);
-            Assert.That(flight.Comp.Marker, Is.Not.Null, "The final second must visibly warn players.");
-            Assert.That(flight.Comp.ShotsLeft, Is.EqualTo(1));
-            Assert.That(SEntMan.GetComponent<DamageableComponent>(victim).Damage.GetTotal().Float(), Is.Zero);
-            flight.Comp.MarkerAt = clock.CurTime - TimeSpan.FromSeconds(0.99);
-            weapons.Update(0);
-            Assert.That(flight.Comp.ShotsLeft, Is.EqualTo(1), "The warning lasts a full second.");
-            flight.Comp.MarkerAt = clock.CurTime - TimeSpan.FromSeconds(1);
-            weapons.Update(0);
-            Assert.That(flight.Comp.ShotsLeft, Is.EqualTo(0));
-            Assert.That(SEntMan.GetComponent<DamageableComponent>(victim).Damage.GetTotal().Float(), Is.GreaterThan(0),
-                "The delayed shot must apply its captured impact payload.");
-
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(90));
+            var flights = SEntMan.QueryEntities<AmmoInFlightComponent>().Select(entity => entity.Comp).ToArray();
+            Assert.That(flights.Select(flight => flight.Target).Distinct().Count(), Is.EqualTo(5));
+            Assert.That(flights.All(flight => flight.ShotsLeft == 2 && flight.MarkerDuration == TimeSpan.FromSeconds(4)), Is.True);
+            Assert.That(flights.All(flight => flight.MarkerAt == clock.CurTime + TimeSpan.FromSeconds(2)), Is.True);
             mount.Gun.NextFire = TimeSpan.Zero;
-            var friendly = SEntMan.SpawnEntity("CMMobHuman", groundMap.GridCoords);
-            var friendlyFaction = SEntMan.GetComponent<NpcFactionMemberComponent>(friendly);
-            friendlyFaction.Factions.Clear();
-            friendlyFaction.Factions.Add("GOVFOR");
             Assert.That(weapons.TryFireChinGunAirburst((mount.Point, mount.Chin), mount.Weapon, mount.Actor,
                 groundMap.GridCoords, mount.Terminal), Is.False);
-            Assert.That(mount.Ammo.Rounds, Is.EqualTo(399), "Unsafe shots must not consume a shell.");
-            SEntMan.DeleteEntity(friendly);
-            SEntMan.DeleteEntity(victim);
-            Assert.That(weapons.TryFireChinGunAirburst((mount.Point, mount.Chin), mount.Weapon, mount.Actor,
-                groundMap.GridCoords, mount.Terminal), Is.True);
-            var pending = SEntMan.QueryEntities<AmmoInFlightComponent>().Single(e => e.Comp.ShotsLeft == 1);
-            var lateFriendly = SEntMan.SpawnEntity("CMMobHuman", pending.Comp.Target);
-            var lateFaction = SEntMan.GetComponent<NpcFactionMemberComponent>(lateFriendly);
-            lateFaction.Factions.Clear();
-            lateFaction.Factions.Add("GOVFOR");
-            pending.Comp.MarkerAt = TimeSpan.Zero;
+            Assert.That(mount.Ammo.Rounds, Is.EqualTo(90));
+            foreach (var flight in flights)
+                flight.MarkerAt = clock.CurTime;
             weapons.Update(0);
-            Assert.That(pending.Comp.ShotsLeft, Is.EqualTo(0));
-            Assert.That(SEntMan.GetComponent<DamageableComponent>(lateFriendly).Damage.GetTotal().Float(), Is.EqualTo(0),
-                "A friendly entering the impact area during travel must cancel the payload.");
+            Assert.That(flights.All(flight => flight.SpawnedMarker && flight.ShotsLeft == 2), Is.True);
+            var victim = SEntMan.SpawnEntity("CMMobHuman", flights[0].Target);
+            SEntMan.GetComponent<NpcFactionMemberComponent>(victim).Factions.Clear();
+            SEntMan.GetComponent<NpcFactionMemberComponent>(victim).Factions.Add("OPFOR");
+            foreach (var flight in flights)
+                flight.MarkerAt = clock.CurTime - TimeSpan.FromSeconds(4);
+            weapons.Update(0);
+            Assert.That(SEntMan.GetComponent<DamageableComponent>(victim).Damage.GetTotal().Float(), Is.GreaterThan(0));
             Assert.That(SEntMan.QueryEntities<ProjectileComponent>(), Is.Empty);
             Server.ResolveDependency<IConfigurationManager>().SetCVar(RMCCVars.RMCDropshipCASDebug, false);
             SEntMan.RemoveComponent<FTLComponent>(mount.Ship);

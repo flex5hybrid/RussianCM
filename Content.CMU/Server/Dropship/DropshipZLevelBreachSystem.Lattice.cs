@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Areas;
 using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.ZLevels.Roof;
@@ -10,6 +11,8 @@ namespace Content.Server._RMC14.Dropship.Weapon;
 
 public sealed partial class DropshipZLevelBreachSystem
 {
+    [Dependency] private AreaSystem _casAreas = default!;
+    [Dependency] private SharedTransformSystem _coordinates = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private CMUSharedZLevelsSystem _decks = default!;
     [Dependency] private CMUTopDownOrdnanceSystem _ordnance = default!;
@@ -73,6 +76,11 @@ public sealed partial class DropshipZLevelBreachSystem
                 if (!_map.TryGetTileRef(gridUid, grid, pos, out var tileRef) || tileRef.Tile.IsEmpty)
                     continue;
 
+                var world = _map.GridTileToWorld(gridUid, grid, pos);
+                var roof = new MapCoordinates(world.Position, impact.MapId);
+                if (_ordnance.HasSolidStructure(roof) || _casAreas.CMUCASRoofVeto(_coordinates.ToCoordinates(roof)) ||
+                    lowerMap is { } deck && _casAreas.CMUCASRoofVeto(_coordinates.ToCoordinates(new MapCoordinates(world.Position, deck))))
+                    continue;
                 var previous = tileRef.Tile;
                 var slot = (Math.Sign(y) + 1) * 3 + Math.Sign(x) + 1;
                 if (previous.TypeId == torn)

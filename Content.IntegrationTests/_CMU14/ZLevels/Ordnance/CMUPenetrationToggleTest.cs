@@ -28,24 +28,11 @@ public sealed class CMUPenetrationToggleTest
                 var on = new DropshipWeaponComponent { CMUPenetrationDisabled = false };
                 var off = new DropshipWeaponComponent();
                 Assert.That(off.CMUPenetrationDisabled, Is.True, "penetration is off by default");
-                var travel = jdamAmmo.TravelTime;
-
-                Assert.That(SharedDropshipWeaponSystem.CMUHasPenetration(jdamAmmo), Is.False);
-                Assert.That(SharedDropshipWeaponSystem.CMUHasPenetration(plainAmmo), Is.False);
-
                 Assert.That(SharedDropshipWeaponSystem.CMUEffectiveReach(on, jdamAmmo),
                     Is.EqualTo((jdamAmmo.ZLevelPenetration, jdamAmmo.BreachRadius, jdamAmmo.PenetratesRock)));
                 Assert.That(SharedDropshipWeaponSystem.CMUEffectiveReach(off, jdamAmmo), Is.EqualTo((1, 1, false)));
 
-                Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(on, jdamAmmo, travel), Is.EqualTo(travel));
-                Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(off, jdamAmmo, travel),
-                    Is.EqualTo(travel));
-                Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(off, jdamAmmo, TimeSpan.FromSeconds(1)),
-                    Is.EqualTo(TimeSpan.FromSeconds(1)));
-
-                // Nothing to switch off: the toggle changes neither reach nor speed.
-                Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(off, plainAmmo, plainAmmo.TravelTime),
-                    Is.EqualTo(plainAmmo.TravelTime));
+                Assert.That(SharedDropshipWeaponSystem.CMUEffectiveReach(off, plainAmmo), Is.EqualTo((0, 0, false)));
             }
             finally
             {

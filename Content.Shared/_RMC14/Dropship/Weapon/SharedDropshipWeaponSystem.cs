@@ -188,7 +188,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropshipWeaponSettingsMessage>(OnWeaponSettings);
                 subs.Event<DropshipTerminalWeaponsNightVisionMsg>(OnWeaponsNightVisionMsg);
                 // cmu edit start
-                subs.Event<CMUDropshipTerminalWeaponsPenetrationMsg>(OnWeaponsPenetrationMsg);
+                // CMU14: retired the PEN toggle. Reach and travel time are fixed by the load.
                 // cmu edit end
                 subs.Event<DropshipTerminalWeaponsExitMsg>(OnWeaponsExitMsg);
                 subs.Event<DropshipTerminalWeaponsCancelMsg>(OnWeaponsCancelMsg);
@@ -3350,11 +3350,11 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
 
         var time = _timing.CurTime;
-        // cmu edit start: penetration switched off flies faster.
+        // CMU14: use the loaded travel time on every direct release.
         // var travelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.TravelTime;
         var travelTime = strikeType == DropshipWeaponStrikeType.FireMission
             ? TimeSpan.Zero
-            : CMUEffectiveTravelTime(weaponComp, ammo.Comp, ammo.Comp.TravelTime);
+            : ammo.Comp.TravelTime;
         var reach = CMUEffectiveReach(weaponComp, ammo.Comp);
         // cmu edit end
         var targetSpread = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.TargetSpread / 2 : ammo.Comp.TargetSpread;

@@ -231,6 +231,16 @@ public sealed class CMUGuidanceSystem : EntitySystem
         return true;
     }
 
+    public bool TryConsumeReport(int id)
+    {
+        var report = _reports.FirstOrDefault(row => row.Report.Id == id);
+        if (report == null || report.ExpiresAt <= _timing.CurTime || TerminatingOrDeleted(report.Source))
+            return false;
+        _reports.Remove(report);
+        RefreshOpenControls();
+        return true;
+    }
+
     public override void Update(float frameTime)
     {
         if (!_net.IsClient && _reports.RemoveAll(report =>
@@ -342,6 +352,7 @@ public sealed class CMUGuidanceSystem : EntitySystem
                 guidance.Coordinates = new MapCoordinates(coordinates.Position + report.Deviation, coordinates.MapId);
                 guidance.PlanetCoordinates = report.Coordinates;
                 guidance.ReportExpiresAt = report.ExpiresAt;
+                EnsureComp<CMUCasReportReferenceComponent>(uid).ReportId = report.Report.Id;
             }
         }
         guidance.Mode = args.Mode;

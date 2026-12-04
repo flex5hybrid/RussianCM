@@ -566,7 +566,7 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
             }
 
             var freeFire = IsFreeFireActive(chin);
-            if ((!IsGroundedOnPlanet(uid) && !(freeFire && IsAirborne(uid))) ||
+            if (!IsGroundedOnPlanet(uid) ||
                 !TryGetWeapon(uid, out var weapon) || !TryComp(weapon, out GunComponent? gun) ||
                 !TryComp(weapon, out GunshipDirectFireWeaponComponent? direct))
                 continue;
@@ -579,16 +579,11 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
             if (_timing.CurTime >= chin.NextScan || selected is { } retained && !IsAutomaticTarget(point, retained))
             {
                 chin.NextScan = _timing.CurTime + TimeSpan.FromMilliseconds(freeFire ? 100 : 250);
-                if (IsAirborne(uid))
-                    continue; // Airborne bursts require a seated gunner and a fixed ground mark.
-                else
-                {
-                    if (!ChooseAutomaticFeed(point, null))
-                        continue;
-                    selected = SelectAutomaticTarget(point, freeFire ? null : chin.CloseDefenseRange);
-                    if (selected is { } groundTarget)
-                        ChooseAutomaticFeed(point, groundTarget);
-                }
+                if (!ChooseAutomaticFeed(point, null))
+                    continue;
+                selected = SelectAutomaticTarget(point, freeFire ? null : chin.CloseDefenseRange);
+                if (selected is { } groundTarget)
+                    ChooseAutomaticFeed(point, groundTarget);
             }
             else if (selected == null)
                 continue;
@@ -605,11 +600,7 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
                     chin.DefensiveFire = true;
                     try
                     {
-                        if (IsAirborne(uid) && chin.FreeFireConsole is { } freeConsole &&
-                            TryComp(freeConsole, out DropshipTerminalWeaponsComponent? terminal))
-                            _weapons.TryFireChinGunAirburst(point, weapon, weapon, Transform(hostile).Coordinates, terminal);
-                        else
-                            FireGroundAt(weapon, weapon, gun, Transform(hostile).Coordinates, hostile);
+                        FireGroundAt(weapon, weapon, gun, Transform(hostile).Coordinates, hostile);
                     }
                     finally
                     {
@@ -796,6 +787,11 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
             {
                 EndFreeFire(point);
                 SyncFreeFireDisplay(point);
+                return;
+            }
+            if (IsAirborne(point))
+            {
+                _popup.PopupEntity(Loc.GetString("cmu-m90-flyby-manual"), console, args.Actor);
                 return;
             }
             if (!chin.Calibrated || !chin.IffConfigured)

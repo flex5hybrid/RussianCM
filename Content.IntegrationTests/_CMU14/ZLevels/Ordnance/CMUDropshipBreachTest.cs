@@ -122,6 +122,25 @@ public sealed class CMUDropshipBreachTest
                     Assert.That(ordnance.IsOpening(new MapCoordinates(center + Vector2.UnitX * 3, mapIds[1])), Is.False);
                     map.SetTile(grids[1], east, new Tile(tileDefinitions["Plating"].TileId));
                     Assert.That(ordnance.IsOpening(new MapCoordinates(center + Vector2.UnitX, mapIds[1])), Is.False);
+
+                    // At an outside corner the footprint must clip to this roof. Both lower wall
+                    // supports preserve the diagonal. Repair must also clear the projected daylight.
+                    grids[0] = map.CreateGridEntity(mapIds[0]);
+                    var corner = new Vector2i(-Plate, -Plate);
+                    for (var x = 0; x <= 1; x++)
+                    for (var y = 0; y <= 1; y++)
+                        map.SetTile(grids[0], corner + new Vector2i(x, y), new Tile(tileDefinitions["Plating"].TileId));
+                    var cornerCenter = (Vector2)corner + center;
+                    entMan.SpawnEntity("WallSolid", new MapCoordinates(cornerCenter + Vector2.UnitX, mapIds[0]));
+                    entMan.SpawnEntity("WallSolid", new MapCoordinates(cornerCenter + Vector2.UnitY, mapIds[0]));
+                    breaches.CarveBreach(new MapCoordinates(cornerCenter, mapIds[1]), 1);
+                    Assert.That(map.GetTileRef(grids[1].Owner, grids[1].Comp, corner).Tile.TypeId, Is.EqualTo(tileDefinitions["CMUTornRoof"].TileId));
+                    Assert.That(map.GetTileRef(grids[1].Owner, grids[1].Comp, corner + Vector2i.One).Tile.TypeId, Is.EqualTo(tileDefinitions["Plating"].TileId));
+                    Assert.That(map.GetTileRef(grids[1].Owner, grids[1].Comp, corner - Vector2i.One).Tile.IsEmpty, Is.True);
+                    var shadows = entMan.GetComponent<CMUBreachShadowsComponent>(grids[1]);
+                    Assert.That(shadows.Shadows.ContainsKey(corner), Is.True);
+                    map.SetTile(grids[1], corner, new Tile(tileDefinitions["Plating"].TileId));
+                    Assert.That(shadows.Shadows.ContainsKey(corner), Is.False);
                 }
             }
             finally

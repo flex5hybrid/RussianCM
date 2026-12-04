@@ -9,7 +9,7 @@ These are the changes in this branch. Prices are fabricator points. A pass belon
 | Distress / Force on Force / Insurgency starting points | 18,000 / 25,000 / 7,500 | 12,000 / 18,000 / 7,500 |
 | Default starting points and income per 10 minutes | 17,500 and 1,200 | 12,000 and 300 |
 | Lethal release | Independent firing paths | 30 s per aircraft. At most two lethal mounts with one step each, or one heavy release. A fresh designation is required for the next pass. |
-| Ground warning | Regular mission markers could be immediate | 4 s regular, 8 s heavy. Markers identify impact sites and authored fire or breach footprints. Explosive splash can extend beyond a marked site. |
+| Ground warning | Regular mission markers could be immediate | 4 s regular, 8 s heavy. Markers identify impact sites and authored fire or breach footprints. An amber outline on the impact deck shows the unobstructed blast radius. Walls can reduce the affected area. |
 | RTO call range / GPS report life / coordinate scatter | 30 tiles / 300 s / up to 15 tiles per axis | 15 tiles / 20 s / 0. The rangefinder requires line of sight. RTO requests use manual control. Aircraft illumination cannot designate another attack. |
 | M90 Squall | 1,200 rounds per box | 100 for 1,000 points. One airborne burst spends 10 on five tiles. The four specialty feeds remain available for landed use. |
 | GBU-89D/AP and clamp | 2,500 + 450, five levels of reach, breach radius 2, explosion intensity 6,000 | 3,000 + 450. One eligible roof layer, radius 1 (up to nine tiles), zero explosive payload. Ordinary rounds lose rock penetration and breaching. |
@@ -24,6 +24,23 @@ These are the changes in this branch. Prices are fabricator points. A pass belon
 ### What players should see
 
 Area Info distinguishes an open column, an intervening roof and protected ground. On an eligible roof the AP hit leaves native 32-pixel tiles with an irregular center and exposed lattice along the rim. The impact sheds chips for 0.48 seconds. A second hit on the neighboring tile can widen the opening. At an outside corner it clips to existing roof. Two orthogonal supporting walls below retain the intervening diagonal corner. A projected light patch on the deck below follows the opening and clears when the roof is repaired.
+
+![Game tile atlas arranged as a single strike, adjacent strikes and an outside roof corner](cas-breach-preview.png)
+
+The illustration uses the shipped tile textures. It is assembled outside the game.
+
+### Retained loads in this branch
+
+| Mount | How the crew can use each load |
+|---|---|
+| M90 | Squall is the airborne suppression load. HEAP, Gale, Ember and Tempest retain their landed role. |
+| GAU-21 | Multipurpose, anti-tank, Hornet, Lance, Cinder and the mixed-belt carrier stay available. Remote attacks use the common pass and cover rules. |
+| LWU-6B | The standard battery receives the precision-pulse change above. Verdant, Glacier, Daybreak and Rapidfire remain specialty batteries. |
+| LAU-229 | HE, HEAT and pressure remain. Incendiary, cluster incendiary, smoke and weedkiller receive the changes above. Flare illuminates for observation. |
+| LAU-444 and legacy racks | Widowmaker, Keeper II, Napalm, Harpoon II, Dragon’s Breath, Overpressure, Double Widow, Cutlass and Skeet Shooter retain their existing availability. Banshee and Dinner Spread are repriced. Both launcher Postman variants hit the surface. Octuple Widow retains its existing supply restrictions. |
+| JDAM clamp | HE, incendiary and napalm remain surface loads. AP opens a single roof. CL retains six impact sites. |
+| BOFORS and M137 | HE, AP, airburst, HEAT and incendiary BOFORS magazines remain. HE, HE-FRAG, HEAT, HE airburst and GPS howitzer rounds remain. The changed rack and shell prices are listed above. |
+| Lexington and door stations | M4332 signal flares provide observation. Bangalore and Mini-Minny are restricted to landed use. M56D, M2C, UTES-C, GAU-19/M, Mk86 frag, Hornet and smoke, and FOGO-ATGM retain their local direct-fire roles. |
 
 ### Original weapon-by-weapon proposal
 

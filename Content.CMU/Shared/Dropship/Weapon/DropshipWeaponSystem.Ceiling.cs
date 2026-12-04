@@ -13,7 +13,8 @@ public abstract partial class SharedDropshipWeaponSystem
     /// </summary>
     private bool CMUCanFireAtColumn(EntityCoordinates coordinates, int zLevelPenetration, int breachRadius, bool penetratesRock)
     {
-        if (_area.CMUIsCasShelter(coordinates))
+        if (_area.CMUIsCasShelter(coordinates) ||
+            breachRadius > 0 && !CMUTryFindBreachableRoof(coordinates, _transform.ToMapCoordinates(coordinates), out _))
             return false;
 
         // On a z-network map a roof CAS can destroy does not refuse: the strike lands on the topmost level
@@ -128,6 +129,12 @@ public abstract partial class SharedDropshipWeaponSystem
         if (flight.BreachRadius <= 0)
             return false;
 
+        return CMUTryFindBreachableRoof(landing, target, out breachAt);
+    }
+
+    private bool CMUTryFindBreachableRoof(EntityCoordinates landing, MapCoordinates target, out MapCoordinates breachAt)
+    {
+        breachAt = default;
         if (!_area.CMUIsOnZNetwork(landing, out _) || CMUIsUnderground(target) ||
             !_map.TryGetMap(target.MapId, out var mapUid) || mapUid is not { } map)
             return false;
@@ -141,7 +148,8 @@ public abstract partial class SharedDropshipWeaponSystem
             found = true;
             breachAt = surface;
         }
-        return found && !_topDownOrdnance.IsIndestructible(breachAt);
+        return found && !_topDownOrdnance.IsIndestructible(breachAt) && !_topDownOrdnance.HasSolidStructure(breachAt) &&
+               !_area.CMUCASRoofVeto(_transform.ToCoordinates(breachAt));
     }
 
     /// <summary>Rock-penetrating munitions pass every sealed level within their rating and hit the target.</summary>

@@ -1,5 +1,7 @@
 using Content.Shared.CMU14.Dropship.Cas;
 using Content.Shared.Popups;
+using Content.Shared.CMU14.Guidance;
+using Content.Shared.Explosion.EntitySystems;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
@@ -23,6 +25,9 @@ public abstract partial class SharedDropshipWeaponSystem
                  HasComp<CMUCasFalloutComponent>(id) || HasComp<CMUAircraftFlareComponent>(id) ||
                  TryComp(id, out DropshipTargetComponent? signal) && !signal.IsTargetableByWeapons)
             reason = "cmu-cas-new-mark";
+        else if (TryComp(id, out CMUCasReportReferenceComponent? reference) &&
+                 !EntityManager.System<CMUGuidanceSystem>().TryConsumeReport(reference.ReportId))
+            reason = "cmu-cas-new-mark";
         if (reason != null)
         {
             if (operatorUid is { } user)
@@ -30,7 +35,7 @@ public abstract partial class SharedDropshipWeaponSystem
             return false;
         }
         pass.ReadyAt = _timing.CurTime + TimeSpan.FromSeconds(30);
-        if (mark is { } target)
+        if (mark is { } target && !HasComp<CMUCasReportReferenceComponent>(target))
             EnsureComp<CMUCommittedCasMarkComponent>(target);
         return true;
     }
@@ -76,9 +81,25 @@ public abstract partial class SharedDropshipWeaponSystem
         var shown = new HashSet<EntityCoordinates> { flight.Target.SnapToGrid(EntityManager) };
         var radius = Math.Max(flight.BreachRadius, Math.Max(flight.Fire?.Range ?? 0,
             Math.Max(flight.Fire?.CardinalRange ?? 0, flight.Fire?.OrdinalRange ?? 0)));
-        foreach (var offset in flight.CMUOffsets)
+        var blastSites = new HashSet<MapCoordinates>();
+        var blastRadius = flight.Explosion is { Total: > 0, Slope: > 0, Max: > 0 } blast
+            ? 0.5f + SharedExplosionSystem.CalculateBlastRadius(blast.Total, blast.Slope, blast.Max)
+            : 0f;
+        for (var i = 0; i < flight.CMUOffsets.Count; i++)
         {
-            var center = flight.Target.Offset(offset).SnapToGrid(EntityManager);
+            var center = flight.Target.Offset(flight.CMUOffsets[i]).SnapToGrid(EntityManager);
+            if (blastRadius > 0 && flight.CMUSurfaces[i] != MapId.Nullspace)
+            {
+                var origin = new MapCoordinates(_transform.ToMapCoordinates(center).Position, flight.CMUSurfaces[i]);
+                if (blastSites.Add(origin))
+                {
+                    var warning = Spawn(null, origin);
+                    var circle = EnsureComp<CMUCasBlastWarningComponent>(warning);
+                    circle.Radius = blastRadius;
+                    Dirty(warning, circle);
+                    EnsureComp<TimedDespawnComponent>(warning).Lifetime = (float)flight.MarkerDuration.TotalSeconds;
+                }
+            }
             for (var x = -radius; x <= radius; x++)
             for (var y = -radius; y <= radius; y++)
             {

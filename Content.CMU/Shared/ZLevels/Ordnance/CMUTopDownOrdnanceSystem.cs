@@ -285,7 +285,9 @@ public sealed partial class CMUTopDownOrdnanceSystem : EntitySystem
             !_map.TryGetTileRef(gridUid, grid, _map.WorldToTile(gridUid, grid, coordinates.Position), out var tile))
             return false;
         var def = (ContentTileDefinition)_tile[tile.Tile.TypeId];
-        return def.CMUBlocksLookUp || def.ID == "CMUTornRoof";
+        // Center variants contain the open hole. A second breacher can catch a surviving rim,
+        // but passes through the center toward the next intact roof.
+        return def.ID == "CMUTornRoof" ? tile.Tile.Variant / 3 != 4 : def.CMUBlocksLookUp;
     }
 
     private bool TryResolveSingleSurface(
