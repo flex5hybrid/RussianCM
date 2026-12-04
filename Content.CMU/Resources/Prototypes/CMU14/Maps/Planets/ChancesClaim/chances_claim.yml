@@ -18,6 +18,7 @@
     - RMC
     - CMBCIU
     - HAZOPS
+    - ProdigySF
     platoonsOpfor:
     - LACN
     - UPP

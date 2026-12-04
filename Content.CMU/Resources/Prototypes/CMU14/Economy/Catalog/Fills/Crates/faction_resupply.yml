@@ -51,3 +51,44 @@
     contents:
     - id: RMCSpeedLoaderZHNK72
       amount: 4
+
+- type: entity
+  parent: RMCCrateAmmo
+  id: CMUCrateAA12Mixed
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUWeaponProdigyAA12Buckshot
+      amount: 2
+    - id: CMUWeaponProdigyAA12Explosive
+      amount: 2
+    - id: CMUWeaponProdigyAA12Slugs
+      amount: 2
+    - id: CMUWeaponProdigyAA12Flechette
+      amount: 2
+
+- type: entity
+  parent: RMCCrateAmmo
+  id: CMUCratePSXMixed
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineSniperProdigyFlak
+      amount: 2
+    - id: CMUMagazineSniperProdigy
+      amount: 2
+    - id: CMUMagazineSniperProdigyIncendiary
+      amount: 2
+
+- type: entity
+  parent: RMCCrateAmmo
+  id: CMUCratePZXMixed
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMURocket110mm
+      amount: 2
+    - id: CMURocket110mmAntiArmor
+      amount: 2
+    - id: CMURocket110mmWhitePhosphorus
+      amount: 1

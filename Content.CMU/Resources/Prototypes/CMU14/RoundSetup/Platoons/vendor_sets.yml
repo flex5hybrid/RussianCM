@@ -210,9 +210,11 @@
     VehicleCrew: AU14VehicleCrewmanVendorRMC
 
 - type: platoonVendorSet
-  id: Prodigy
+  id: ProdigySF
   parent: AU14BasePlatoonVendorSet
   vendors:
+    combattech: CMU14ComtechGearRackProdigy
+    MessFood: CMUNutriCoVendorPMC
     Rifleman: AU14prodigyequipmentvendor
     Clothing: AU14prodigyclothingequipmentvendor
     ShipsideUniform: AU14ProdigyShipsideUniformVendor
