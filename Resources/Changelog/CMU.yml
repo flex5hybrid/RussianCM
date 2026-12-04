@@ -20025,5 +20025,188 @@
   id: 1148
   time: '2026-12-03T22:14:52.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2519
+- author: ChumpShrimpson
+  changes:
+  - message: LW-317, the main firearm for the currently in progress Neroid Republican
+      Army.
+    type: Add
+  id: 1149
+  time: '2026-12-03T23:03:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2603
+- author: Vencallium
+  changes:
+  - message: Reduced raw RUMC ore and crystal export values to 50% of their previous
+      payouts and processed/other tangible products to 75%.
+    type: Tweak
+  - message: Made sifted diamond, ruby, emerald, and alexandrite more valuable than
+      their raw crystals.
+    type: Tweak
+  - message: Added an expandable full production path to each RUMC recipe card, including
+      batch quantities, chosen methods, alternate routes, external sources, and cycle/depth
+      protection.
+    type: Add
+  - message: Expanded the RUMC recipe guide to hand crafting, tool processing, casting,
+      and every other plannable industry route.
+    type: Add
+  - message: Preserved canonical stack/entity price mappings so ASRS appraisal pays
+      real RUMC outputs instead of resolving to zero.
+    type: Fix
+  - message: Standardized crude oil, naphtha, light fuel, heavy fuel, and diesel appraisal
+      values across containers and ASRS sales.
+    type: Fix
+  - message: Rejected water, process gases, arbitrary reagents, and mixed-liquid tanks/canisters
+      from industry export even when a sellable marker is present.
+    type: Fix
+  - message: Improved the price sheet and tank/examine displays to show small fractional
+      values accurately.
+    type: Fix
+  - message: Removed all RUMC capital machinery from the sellable product registry.
+    type: Remove
+  id: 1150
+  time: '2026-12-03T23:08:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2648
+- author: Operator-Exi
+  changes:
+  - message: Added the chemical synthesizer, a machine that brews a programmed chemical
+      step by step at the right temperature. Program it from a full research report
+      or a 30u vial sample, and feed it with beakers, pipes or inserters.
+    type: Add
+  - message: The chemical synthesizer can plan up to three steps of intermediate chemicals
+      at faction clearance 3.
+    type: Add
+  - message: The chemical synthesizer can be started and stopped from its right-click
+      menu, and has a Run continuously mode that keeps making as many batches as its
+      reactants allow, then waits for more.
+    type: Add
+  - message: Added harvester and planter arms. They face left or right, work the 3x3
+      block of hydroponics trays on that side, and are animated reaching for each
+      tray.
+    type: Add
+  - message: Planter arms have a seed filter, set by holding a seed packet and using
+      the arm's right-click menu.
+    type: Add
+  - message: Hotplates and chemistry chillers are now thermostat plates with on/off,
+      a target temperature and their own window.
+    type: Add
+  - message: Added chemical synthesizer, harvester arm and planter arm machine boards.
+    type: Add
+  - message: Every ASRS now has a Machine Boards tab with the synthesizer, harvester
+      arm, planter arm and seed extractor boards. The generator board crates moved
+      there from Engineering.
+    type: Add
+  - message: Apples can mutate into poison apples, and berries into death and poison
+      berries.
+    type: Add
+  - message: Added guidebook entries for the chemical synthesizer and the harvester
+      and planter arms, and corrected the botany mutation guide.
+    type: Add
+  - message: Added Russian translations for the new chemistry and botany machines.
+    type: Add
+  - message: The seed extractor now works in batches of 8 produce, with a window,
+      power pausing and inserter support. Plant bags can be dumped into it.
+    type: Tweak
+  - message: The chemical synthesizer, harvester arm, planter arm, seed extractor
+      and cryo pod are built on and taken apart into the RMC machine frame instead
+      of the upstream one.
+    type: Tweak
+  - message: Inserters can load and unload the chemical synthesizer's beakers.
+    type: Tweak
+  - message: The automatic hydroponics tray now plants seed packets loaded into it.
+    type: Tweak
+  - message: Chem grenades holding generated explosive chemicals now explode, and
+      fuel that does not catch fire no longer explodes a second time.
+    type: Tweak
+  - message: 'Alcohol fires are smaller: their radius is halved, from 4 to 2.'
+    type: Tweak
+  - message: Phenol-formaldehyde no longer needs methane as a catalyst. Reason being
+      is that it was being self-consumed due to a reaction code overlap and starved
+      the reaction.
+    type: Tweak
+  - message: Plant heat mutations now use correct temperature ranges, and unviable
+      mutations are rarer.
+    type: Tweak
+  - message: Plant chemical mutations now draw from CM chemicals.
+    type: Tweak
+  - message: Disabled the Meatkudzu and gas-consuming or gas-exuding plant mutations.
+    type: Remove
+  - message: The seed extractor machine board now uses steel, glass and thin LV cable.
+    type: Fix
+  - message: A destroyed chemical synthesizer now breaks apart properly instead of
+      leaving a wreck beside itself.
+    type: Fix
+  - message: Added WindowMachineComponent.AutomationOutputSlots, slots a player may
+      fill but an inserter may empty.
+    type: Code
+  - message: Added CMUArmRigSystem, a reusable articulated robotic-arm rig, and CMUTrayFarmingSystem.TryPlantSeed.
+    type: Code
+  id: 1151
+  time: '2026-12-03T23:23:32.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2565
+- author: ChumpShrimpson
+  changes:
+  - message: Added the L90A3/B, the WYSEC officer's new standard issue rifle
+    type: Add
+  - message: Reduced the P90's cost on the ASRS
+    type: Tweak
+  - message: Removed the Free P90s from the emergency section of the WYSEC vendors
+    type: Remove
+  - message: Added the L90A3 to the ASRS and appropriate magazines. Extended magazine
+      boxes have been limited to 1 every 15 minutes.
+    type: Add
+  - message: Added the M305 Magazine rig to WYSEC vendors
+    type: Add
+  id: 1152
+  time: '2026-12-04T00:15:36.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2684
+- author: TheHellFireo
+  changes:
+  - message: Verify the construction UGV's finished barricade when testing access
+      to supply crates.
+    type: Code
+  id: 1153
+  time: '2026-12-04T00:16:33.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2748
+- author: KeiKiyomi
+  changes:
+  - message: Added printable Mk86 and FOGO-ATGM gunship hardpoints, specialized ammunition,
+      and an autoloading ammunition rack.
+    type: Add
+  - message: The pilot-operated launcher can fire Bangalore explosives; each box contains
+      5 shots, and each shot fires 3 Bangalores.
+    type: Add
+  - message: The pilot operated launcher can now load and fire a 12 round magazine
+      of HE "Mini-Minnies" one round every .25 seconds. Does half the damage of an
+      HE Mini Mike
+    type: Add
+  - message: ATGM gunners can guide missiles with their cursor; the finder is optional
+      only on the dropship.
+    type: Tweak
+  id: 1154
+  time: '2026-12-04T00:46:31.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2445
+- author: TheHellFireo
+  changes:
+  - message: Hostile Working Joes can attack a target that is standing exactly one
+      tile away.
+    type: Fix
+  id: 1155
+  time: '2026-12-04T01:07:09.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2749
+- author: TheHellFireo
+  changes:
+  - message: Character setup and chat now build hidden job and filter lists when you
+      open them, reducing work during character previews.
+    type: Fix
+  id: 1156
+  time: '2026-12-04T01:15:46.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2747
+- author: TheHellFireo
+  changes:
+  - message: Warrior Lunge accounts for short input delays and sideways movement,
+      and the Warrior predicts stopping when it reaches a marine.
+    type: Fix
+  id: 1157
+  time: '2026-12-04T01:18:26.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2750
 Name: CMU
 Order: -1
