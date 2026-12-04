@@ -69,10 +69,10 @@
       state: equipped
 
 - type: entity
-  parent: AU14WebbingUtility
+  parent: CMWebbingHolster
   id: CMUProdigyWebbingSidearmLegPouchBlack
   name: Prodigy black sidearm leg pouch
-  description: A black leg-mounted sidearm pouch that attaches to Prodigy Security Forces uniforms.
+  description: A black leg-mounted sidearm holster and pouch that attaches to Prodigy Security Forces uniforms.
   components:
   - type: Sprite
     sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/blacksidearmlegpouch.rsi
@@ -83,10 +83,10 @@
       state: equipped
 
 - type: entity
-  parent: AU14WebbingUtility
+  parent: CMWebbingHolster
   id: CMUProdigyWebbingSidearmLegPouchGreen
   name: Prodigy green sidearm leg pouch
-  description: An olive-green leg-mounted sidearm pouch that attaches to Prodigy Security Forces uniforms.
+  description: An olive-green leg-mounted sidearm holster and pouch that attaches to Prodigy Security Forces uniforms.
   components:
   - type: Sprite
     sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/uniform attachments/greensidearmlegpouch.rsi

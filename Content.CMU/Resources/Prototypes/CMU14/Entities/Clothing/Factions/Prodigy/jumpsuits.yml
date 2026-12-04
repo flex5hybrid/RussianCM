@@ -110,14 +110,14 @@
   description: Standard-issue Prodigy Security Forces combat fatigues, reinforced with ripstop fabric and light Kevlar weave.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/jungle-woods/standarduniform.rsi
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi
   - type: Appearance
   - type: ItemCamouflage
     camouflageVariations:
       Jungle: CMU14/Clothing/PRODIGY_REDUX/infantry/jungle-woods/standarduniform.rsi
       Desert: CMU14/Clothing/PRODIGY_REDUX/infantry/desert/standarduniform.rsi
       Snow: CMU14/Clothing/PRODIGY_REDUX/infantry/snow/standarduniform.rsi
-      Classic: CMU14/Clothing/PRODIGY_REDUX/infantry/jungle-woods/standarduniform.rsi
+      Classic: CMU14/Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi
       Urban: CMU14/Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi
   - type: Tag
     tags:

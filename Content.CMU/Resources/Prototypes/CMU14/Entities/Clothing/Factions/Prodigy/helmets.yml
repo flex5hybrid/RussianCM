@@ -37,58 +37,23 @@
 # PRODIGY_REDUX Helmets
 
 - type: entity
-  parent: RMCMarineHelmetBase
+  parent: [RMCMarineHelmetBase, RMCMarineHelmetWithLightBase]
   id: CMUProdigyHelmetWithLightBase
   abstract: true
   components:
-  - type: ItemTogglePointLight
-  - type: RMCSuitLight
-  - type: PointLight
-    enabled: false
-    radius: 5
-    offset: 0,-0.85
-    rotation: 90
-    softness: 5
-    autoRot: true
-    netsync: false
-    color: "#FFFFFF"
-    lightMask: EllipseWide
-  - type: PointLightRotation
-    rotation: 90
-  - type: HandheldLight
-    addPrefix: false
-    blinkingBehaviourId: blinking
-    radiatingBehaviourId: radiating
-    turnOffSound:
-      path: /Audio/_RMC14/Handling/suitlight_crank.ogg
-    turnOnSound:
-      path: /Audio/_RMC14/Machines/suitlight_on.ogg
-  - type: LightBehaviour
-    behaviours:
-    - !type:FadeBehaviour
-      id: radiating
-      interpolate: Linear
-      maxDuration: 2.0
-      startValue: 3.0
-      endValue: 2.0
-      isLooped: true
-      property: Radius
-      enabled: false
-      reverseWhenFinished: true
-    - !type:PulseBehaviour
-      id: blinking
-      interpolate: Nearest
-      maxDuration: 1.0
-      startValue: 0.1
-      endValue: 2.0
-      isLooped: true
-      property: Radius
-      enabled: false
-  - type: Battery
-    maxCharge: 600
-    startingCharge: 600
-  - type: BatterySelfRecharger
-    autoRechargeRate: 2
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: icon
+      visible: false
+      map: [ "light" ]
+  - type: Clothing
+    equippedPrefix: off
+  - type: ToggleableVisuals
+    spriteLayer: light
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
 
 - type: entity
   parent: CMUProdigyHelmetWithLightBase
@@ -113,7 +78,7 @@
     sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/commshelmet.rsi
 
 - type: entity
-  parent: RMCMarineHelmetBase
+  parent: CMUProdigyHelmetWithLightBase
   id: CMUProdigyHelmetCT
   name: Prodigy combat technician helmet
   description: A reinforced Prodigy combat helmet marked for combat technicians and engineers.
@@ -146,7 +111,7 @@
     sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/SLhelmet.rsi
 
 - type: entity
-  parent: RMCMarineHelmetBase
+  parent: CMUProdigyHelmetWithLightBase
   id: CMUProdigyHelmetFaceshield
   name: Prodigy faceshield helmet
   description: A heavy Prodigy combat helmet equipped with a ballistic faceshield for pointmen and breaching teams.
@@ -179,7 +144,7 @@
       Urban: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliehelmet.rsi
 
 - type: entity
-  parent: RMCMarineHelmetBase
+  parent: CMUProdigyHelmetWithLightBase
   id: CMUProdigyHelmetMP
   name: Prodigy military police helmet
   description: A ballistic helmet issued to Prodigy Corporation Military Police.

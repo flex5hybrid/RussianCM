@@ -325,7 +325,7 @@
     camouflageVariations: { }
 
 - type: entity
-  parent: [RMCScabbardBase, CMBeltBaseStorage]
+  parent: CMBeltBaseStorage
   id: CMUProdigyBeltSword
   name: Prodigy sword belt
   description: A tactical belt and scabbard assembly issued to Prodigy Corporation officers and specialists for carrying a sword or wakizashi, along with pouches for three magazines or medium items.
@@ -347,21 +347,38 @@
     slots:
     - belt
   - type: Storage
-    maxItemSize: Normal
+    maxItemSize: Large
     grid:
-    - 0,0,5,1 # 3 slots
-  - type: ItemSlots
-    slots:
-      item:
-        name: Sword
-        insertVerbText: sheath-insert-verb
-        ejectVerbText: sheath-eject-verb
-        insertSound: /Audio/_RMC14/Weapons/Guns/gun_rifle_draw.ogg
-        ejectSound: /Audio/_RMC14/Weapons/Guns/gun_rifle_draw.ogg
-        whitelist:
-          tags:
-          - Machete
-          - RMCCeremonialSword
+    - 0,0,7,1 # 1 sword + 3 magazines/medium items
+    whitelist:
+      tags:
+      - Machete
+      - RMCCeremonialSword
+      - CMMagazinePistol
+      - RMCMagazineRevolver
+      - CMMagazineRifle
+      - RMCMagazineShotgun
+      - CMMagazineSmg
+      - CMMagazineSniper
+      - Flare
+      - Grenade
+      - Flashlight
+      - Knife
+      components:
+      - BallisticAmmoProvider
+  - type: FixedItemSizeStorage
+  - type: LimitedStorage
+    limits:
+    - popup: rmc-storage-limit-one-gun
+      whitelist:
+        tags:
+        - Machete
+        - RMCCeremonialSword
+  - type: CMHolster
+    whitelist:
+      tags:
+      - Machete
+      - RMCCeremonialSword
   - type: ItemMapper
     mapLayers:
       sword:

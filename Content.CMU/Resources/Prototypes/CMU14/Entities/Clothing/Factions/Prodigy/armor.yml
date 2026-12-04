@@ -132,13 +132,14 @@
   name: Prodigy tactical armor vest
   description: Standard-issue Prodigy Security Forces ballistic armor vest, offering light protection and modular attachment points.
   components:
+  - type: SmartGunArmor
   - type: ClothingSpeedModifier
     walkModifier: 0.825
     sprintModifier: 0.825
   - type: CMArmor
     melee: 20
     bullet: 15
-    bio: 10
+    bio: 15
     explosionArmor: 15
   - type: Sprite
     sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/armorvest.rsi
