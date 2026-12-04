@@ -1740,8 +1740,8 @@
         givePrefix: rmc-job-prefix-weapons-specialist-shotgunner
         isAppendPrefix: true
       - id: CMUProdigyDemoSpecEquipmentCase
-        giveSquadRoleName: au14-job-name-specialist-demolitionist
-        givePrefix: au14-job-prefix-specialist-demolitionist
+        giveSquadRoleName: rmc-job-name-weapons-specialist-demo
+        givePrefix: rmc-job-prefix-weapons-specialist-demo
         isAppendSquadRoleName: false
         isAppendPrefix: true
 

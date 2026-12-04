@@ -2255,6 +2255,10 @@
   PlatoonInfo: lore-primer-platoon-vaipo-info
 
 - type: lorePrimer
+  id: AU14PrimerPlatoonProdigySF
+  PlatoonInfo: lore-primer-platoon-prodigysf-info
+
+- type: lorePrimer
   id: AU14PrimerPlatoonRMC
   PlatoonInfo: lore-primer-platoon-rmc-info
 

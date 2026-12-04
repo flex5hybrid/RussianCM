@@ -116,7 +116,7 @@
     mayTransfer: True
     whitelist:
       tags:
-      - CMShellShotgunBuckshot
+      - RMCShellShotgunBuckshot
     proto: CMShellShotgunBuckshot
     capacity: 20
   - type: Sprite
@@ -144,7 +144,7 @@
     mayTransfer: True
     whitelist:
       tags:
-      - CMShellShotgunSlugs
+      - RMCShellShotgunSlugs
     proto: CMShellShotgunSlugs
     capacity: 20
   - type: Sprite
@@ -172,7 +172,7 @@
     mayTransfer: True
     whitelist:
       tags:
-      - CMShellShotgunFlechette
+      - RMCShellShotgunFlechette
     proto: CMShellShotgunFlechette
     capacity: 20
   - type: Sprite
