@@ -2281,6 +2281,7 @@
   lorePrimer: AU14PrimerPlatoonProdigySF
   Allegiance: Prodigy
   reqlist: ProdigyCargoCatalog
+  defaultLanguage: English
   languages:
     - English
   vendorSet: ProdigySF
