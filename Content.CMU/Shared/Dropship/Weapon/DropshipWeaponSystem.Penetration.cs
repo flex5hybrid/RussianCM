@@ -30,7 +30,7 @@ public abstract partial class SharedDropshipWeaponSystem
 
     /// <summary>Whether this munition has any penetration that could be switched off.</summary>
     public static bool CMUHasPenetration(DropshipAmmoComponent ammo)
-        => ammo.ZLevelPenetration > 0 || ammo.BreachRadius > 0 || ammo.PenetratesRock;
+        => false; // Surface and breaching loads have fixed roles, including on previously saved mounts.
 
     /// <summary>Whether this weapon fires this munition with its penetration switched off.</summary>
     public static bool CMUPenetrationOff(DropshipWeaponComponent? weapon, DropshipAmmoComponent ammo)
@@ -41,9 +41,7 @@ public abstract partial class SharedDropshipWeaponSystem
         DropshipWeaponComponent? weapon,
         DropshipAmmoComponent ammo)
     {
-        return CMUPenetrationOff(weapon, ammo)
-            ? (0, 0, false)
-            : (ammo.ZLevelPenetration, ammo.BreachRadius, ammo.PenetratesRock);
+        return ammo.BreachRadius > 0 ? (1, 1, false) : (0, 0, false);
     }
 
     /// <summary>The munition's travel time as the weapon will fire it.</summary>

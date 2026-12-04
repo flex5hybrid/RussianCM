@@ -13,6 +13,9 @@ public abstract partial class SharedDropshipWeaponSystem
     /// </summary>
     private bool CMUCanFireAtColumn(EntityCoordinates coordinates, int zLevelPenetration, int breachRadius, bool penetratesRock)
     {
+        if (_area.CMUIsCasShelter(coordinates))
+            return false;
+
         // On a z-network map a roof CAS can destroy does not refuse: the strike lands on the topmost level
         // without an opening (CMUTryResolveRoofStrike). Indestructible roofs, hive cores and pylons refuse.
         if (_area.CMUIsOnZNetwork(coordinates, out _))
@@ -125,20 +128,20 @@ public abstract partial class SharedDropshipWeaponSystem
         if (flight.BreachRadius <= 0)
             return false;
 
-        if (_area.CMUIsOnZNetwork(landing, out _))
-        {
-            return !CMUIsUnderground(target) &&
-                   !CMUCanPassColumn(target, flight.ZLevelPenetration, flight.PenetratesRock) &&
-                   CMUTryFindTopSealedLevel(target, out var level, out breachAt) &&
-                   level <= flight.ZLevelPenetration &&
-                   !_topDownOrdnance.IsIndestructible(breachAt);
-        }
-
-        var tier = _area.CMUTryGetCeilingTier(landing, out var authored);
-        if (authored || tier >= AreaSystem.CMUTierBlocksOrbitalBombardment)
+        if (!_area.CMUIsOnZNetwork(landing, out _) || CMUIsUnderground(target) ||
+            !_map.TryGetMap(target.MapId, out var mapUid) || mapUid is not { } map)
             return false;
-
-        return CMUTryFindFirstSealedLevel(target, out _, out breachAt);
+        var found = _topDownOrdnance.IsRoofOrLattice(target);
+        breachAt = target;
+        for (var offset = 1; _zLevels.TryMapOffset((map, null), offset, out _, out var above); offset++)
+        {
+            var surface = new MapCoordinates(target.Position, above.MapId);
+            if (_topDownOrdnance.IsOpening(surface) && !_topDownOrdnance.IsRoofOrLattice(surface))
+                continue;
+            found = true;
+            breachAt = surface;
+        }
+        return found && !_topDownOrdnance.IsIndestructible(breachAt);
     }
 
     /// <summary>Rock-penetrating munitions pass every sealed level within their rating and hit the target.</summary>

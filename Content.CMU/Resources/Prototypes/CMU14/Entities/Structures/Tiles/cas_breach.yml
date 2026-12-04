@@ -1,0 +1,30 @@
+- type: tile
+  id: CMUTornRoof
+  parent: CMTileBase
+  name: cmu-tile-torn-roof
+  sprite: /Textures/CMU14/Tiles/Roofs/cas_breach.png
+  baseTurf: Space
+  itemDrop: null
+  isSubfloor: true
+  variants: 27
+  transparent: true
+  cmuFallThrough: true
+
+- type: entity
+  id: CMUTileFireCASIncendiary
+  parent: RMCTileFireMiniMike
+  components:
+  - type: TileFire
+    duration: 8
+
+- type: entity
+  id: CMUBreachDaylight
+  name: daylight through broken lattice
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: FloorTiles
+    layers:
+    - texture: CMU14/Tiles/Roofs/outerhull_dir_16.png
+  - type: CMUBreachLight

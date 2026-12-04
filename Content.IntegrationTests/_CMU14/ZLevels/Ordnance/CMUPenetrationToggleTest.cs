@@ -5,15 +5,12 @@ using Robust.Shared.Map;
 
 namespace Content.IntegrationTests.CMU14.ZLevels.Ordnance;
 
-/// <summary>
-/// A CAS weapon can fire a penetrating munition with penetration switched off: no z reach, breach or rock
-/// penetration, and two seconds less travel. Munitions without penetration are unaffected.
-/// </summary>
+/// <summary>Saved mount settings cannot override a fixed CAS payload.</summary>
 [TestFixture]
 public sealed class CMUPenetrationToggleTest
 {
     [Test]
-    public async Task PenetrationOffDropsReachAndFliesFaster()
+    public async Task LegacyToggleCannotChangeTheBreacherOrTravelTime()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -21,7 +18,7 @@ public sealed class CMUPenetrationToggleTest
         await server.WaitAssertion(() =>
         {
             var entMan = server.EntMan;
-            var jdam = entMan.Spawn("CMUDropshipAmmoJDAMHE", MapCoordinates.Nullspace);
+            var jdam = entMan.Spawn("CMUDropshipAmmoJDAMAP", MapCoordinates.Nullspace);
             var plain = entMan.Spawn("CMUDropshipAmmoBOFORSMagHE", MapCoordinates.Nullspace);
 
             try
@@ -33,18 +30,18 @@ public sealed class CMUPenetrationToggleTest
                 Assert.That(off.CMUPenetrationDisabled, Is.True, "penetration is off by default");
                 var travel = jdamAmmo.TravelTime;
 
-                Assert.That(SharedDropshipWeaponSystem.CMUHasPenetration(jdamAmmo), Is.True);
+                Assert.That(SharedDropshipWeaponSystem.CMUHasPenetration(jdamAmmo), Is.False);
                 Assert.That(SharedDropshipWeaponSystem.CMUHasPenetration(plainAmmo), Is.False);
 
                 Assert.That(SharedDropshipWeaponSystem.CMUEffectiveReach(on, jdamAmmo),
                     Is.EqualTo((jdamAmmo.ZLevelPenetration, jdamAmmo.BreachRadius, jdamAmmo.PenetratesRock)));
-                Assert.That(SharedDropshipWeaponSystem.CMUEffectiveReach(off, jdamAmmo), Is.EqualTo((0, 0, false)));
+                Assert.That(SharedDropshipWeaponSystem.CMUEffectiveReach(off, jdamAmmo), Is.EqualTo((1, 1, false)));
 
                 Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(on, jdamAmmo, travel), Is.EqualTo(travel));
                 Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(off, jdamAmmo, travel),
-                    Is.EqualTo(travel - TimeSpan.FromSeconds(2)));
+                    Is.EqualTo(travel));
                 Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(off, jdamAmmo, TimeSpan.FromSeconds(1)),
-                    Is.EqualTo(TimeSpan.Zero));
+                    Is.EqualTo(TimeSpan.FromSeconds(1)));
 
                 // Nothing to switch off: the toggle changes neither reach nor speed.
                 Assert.That(SharedDropshipWeaponSystem.CMUEffectiveTravelTime(off, plainAmmo, plainAmmo.TravelTime),

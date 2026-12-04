@@ -41,8 +41,8 @@
     ammoType: laser_battery
     rounds: 100
     maxRounds: 100
-    roundsPerShot: 10
-    shotsPerVolley: 10
+    roundsPerShot: 20
+    shotsPerVolley: 20
     targetSpread: 1
     bulletSpread: 0
     travelTime: 1
@@ -55,10 +55,10 @@
       path: /Audio/_RMC14/Effects/laser_cannon.ogg
       params:
         volume: -6
-    fire:
-      type: RMCTileFireLaser
-      range: 3
-      total: 16
+    # CMU14: precision pulse without persistent fire.
+    damage:
+      types:
+        Heat: 45
     deleteOnEmpty: true
   - type: DropshipFabricatorPrintable
     category: Ammo

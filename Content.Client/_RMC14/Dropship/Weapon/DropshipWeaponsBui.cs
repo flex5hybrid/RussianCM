@@ -532,7 +532,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             AddAction("cmu-cas-request-deny", CMUCasRequestStatus.Denied,
                 request.Status is CMUCasRequestStatus.Pending or CMUCasRequestStatus.Accepted);
             AddAction("cmu-cas-request-complete", CMUCasRequestStatus.Complete, active);
-            foreach (var mode in new[] { CMUCasCarryMode.Auto, CMUCasCarryMode.Manual })
+            // CMU14: ground requests require manual carry-out.
+            foreach (var mode in new[] { CMUCasCarryMode.Manual })
             {
                 var button = new Button { Text = Loc.GetString(mode == CMUCasCarryMode.Auto
                     ? "cmu-cas-carry-auto-button" : "cmu-cas-carry-manual-button"), Disabled = !active };

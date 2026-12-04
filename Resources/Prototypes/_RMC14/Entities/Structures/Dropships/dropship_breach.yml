@@ -1,13 +1,21 @@
 - type: entity
   id: RMCDropshipZLevelBreach
-  name: Open blast shaft — fall through
-  description: A floor breach blown open by dropship ordnance. The shaft drops to the level below; stepping onto it will send you through.
+  # CMU14: the roof impact briefly throws up dust. The actual opening shows its extent.
+  # name: Open blast shaft — fall through
+  # description: A floor breach blown open by dropship ordnance. The shaft drops to the level below; stepping onto it will send you through.
+  name: falling roof fragments
   components:
   - type: Transform
   - type: Sprite
-    sprite: _RMC14/Structures/Xenos/xeno_tunnel.rsi
-    state: hole
+    # CMU14: replace the permanent xeno tunnel graphic with one cycle of the smoke animation.
+    # sprite: _RMC14/Structures/Xenos/xeno_tunnel.rsi
+    # state: hole
+    sprite: CMU14/Effects/roof_chips.rsi # CMU14
+    state: chips
     noRot: true
-  - type: Clickable
-  - type: InteractionOutline
+  # CMU14: this visual clears after the roof opens.
+  # - type: Clickable
+  # - type: InteractionOutline
+  - type: TimedDespawn
+    lifetime: 0.48
   - type: DropshipZLevelBreach

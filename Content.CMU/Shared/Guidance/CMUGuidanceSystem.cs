@@ -35,8 +35,8 @@ public sealed class CMUGuidanceSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedDropshipWeaponSystem _weapons = default!;
 
-    public const int GpsDeviation = 15;
-    public static readonly TimeSpan ReportLifetime = TimeSpan.FromMinutes(5);
+    public const int GpsDeviation = 0;
+    public static readonly TimeSpan ReportLifetime = TimeSpan.FromSeconds(20);
     private int _nextReportId;
     private readonly List<GroundReport> _reports = [];
     private sealed record GroundReport(EntityUid Source, string Faction, MapCoordinates Target,
@@ -106,7 +106,7 @@ public sealed class CMUGuidanceSystem : EntitySystem
     {
         coordinates = default;
         if (!UsesGps(ammo) || !TryComp(ammo, out CMUMunitionGuidanceComponent? guidance) ||
-            guidance.Coordinates is not { } target || !float.IsFinite(target.X) || !float.IsFinite(target.Y))
+            guidance.ReportExpiresAt <= _timing.CurTime || guidance.Coordinates is not { } target || !float.IsFinite(target.X) || !float.IsFinite(target.Y))
             return false;
         var maps = EntityQueryEnumerator<MapComponent>();
         while (maps.MoveNext(out var uid, out var map))
@@ -184,6 +184,7 @@ public sealed class CMUGuidanceSystem : EntitySystem
             _weapons.GetUserFaction(user) is not { } faction ||
             rangefinder.Comp.LastCoords is not { } measured ||
             !_planet.TryGetPlanetSurfaceCoordinates(measured, out var target) ||
+            !_interaction.InRangeUnobstructed(_transform.GetMapCoordinates(user), target, 15, Content.Shared.Physics.CollisionGroup.Opaque, predicate: uid => uid == user) ||
             !_planet.TryGetOffset(target, out var offset) ||
             _transform.GetMap(_transform.ToCoordinates(target)) is not { } map)
         {
@@ -323,17 +324,10 @@ public sealed class CMUGuidanceSystem : EntitySystem
         }
         if (args.Mode == CMUGuidanceMode.Gps)
         {
-            if (args.Coordinates is { } entered)
+            if (args.Coordinates is not null)
             {
-                MapId? targetMap = TryComp(Receiver(ent), out FighterAircraftComponent? aircraft)
-                    ? _transform.GetMapId(aircraft.TerrainMap) : null;
-                if (!_planet.TryPlanetToCoordinates(entered, out var coordinates, targetMap))
-                {
-                    Error(ent, args.Actor, "cmu-guidance-no-planet");
-                    return;
-                }
-                guidance.Coordinates = coordinates;
-                guidance.PlanetCoordinates = entered;
+                Error(ent, args.Actor, "cmu-guidance-invalid-gps");
+                return;
             }
             else
             {
@@ -347,6 +341,7 @@ public sealed class CMUGuidanceSystem : EntitySystem
                 }
                 guidance.Coordinates = new MapCoordinates(coordinates.Position + report.Deviation, coordinates.MapId);
                 guidance.PlanetCoordinates = report.Coordinates;
+                guidance.ReportExpiresAt = report.ExpiresAt;
             }
         }
         guidance.Mode = args.Mode;
