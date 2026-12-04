@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/03/2026 17:40:11
-  entityCount: 29864
+  entityCount: 29869
 maps:
 - 1
 grids:
@@ -93296,7 +93296,7 @@ entities:
         anchor: 42626
       - tier: Near
         approach: North
-        anchor: invalid
+        anchor: 42627
       - tier: Near
         approach: East
         anchor: 42628
@@ -93314,7 +93314,7 @@ entities:
         anchor: 42632
       - tier: Intermediate
         approach: East
-        anchor: invalid
+        anchor: 42633
       - tier: Far
         approach: North
         anchor: 42634
@@ -93347,13 +93347,13 @@ entities:
         anchor: 42614
       - tier: Near
         approach: North
-        anchor: invalid
+        anchor: 42615
       - tier: Near
         approach: West
         anchor: 42616
       - tier: Near
         approach: West
-        anchor: invalid
+        anchor: 42617
       - tier: Intermediate
         approach: North
         anchor: 42618
@@ -93362,7 +93362,7 @@ entities:
         anchor: 42619
       - tier: Intermediate
         approach: West
-        anchor: invalid
+        anchor: 42620
       - tier: Intermediate
         approach: West
         anchor: 42621
@@ -133346,6 +133346,41 @@ entities:
       pos: 193.5,122.5
     - type: CMUFobMapAnchor
       relayName: cmu-fob-charons-relay-eastern-valleys
+  - uid: 42627
+    components:
+    - type: Transform
+      parent: 1
+      pos: 57.5,109.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-greenhouse-south
+  - uid: 42633
+    components:
+    - type: Transform
+      parent: 1
+      pos: 135.5,112.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-synthetic-storage-west
+  - uid: 42615
+    components:
+    - type: Transform
+      parent: 1
+      pos: 145.5,111.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-synthetic-storage
+  - uid: 42617
+    components:
+    - type: Transform
+      parent: 1
+      pos: 107.5,73.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-southern-clearing-north
+  - uid: 42620
+    components:
+    - type: Transform
+      parent: 1
+      pos: 77.5,97.5
+    - type: CMUFobMapAnchor
+      relayName: cmu-fob-charons-relay-central-valley-west
 - proto: CMUFoodSnackBurritoPackagedUnbranded
   entities:
   - uid: 12045
