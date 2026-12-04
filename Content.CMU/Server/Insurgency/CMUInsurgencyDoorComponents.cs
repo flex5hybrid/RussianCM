@@ -29,5 +29,6 @@ public sealed partial class CMUInsurgencyDoorFrameComponent : Component
     [DataField] public bool WasOpen;
     [DataField] public EntityCoordinates Site;
     [DataField] public int SheetsRequired = 2;
+    [DataField] public TimeSpan RebuildTime = TimeSpan.FromSeconds(90);
     [DataField] public bool Plated;
 }

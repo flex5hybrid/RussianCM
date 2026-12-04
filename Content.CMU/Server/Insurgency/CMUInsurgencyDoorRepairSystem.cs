@@ -133,7 +133,7 @@ public sealed partial class CMUInsurgencyDoorRepairSystem : EntitySystem
     }
 
     private string Instructions(CMUInsurgencyDoorFrameComponent frame) =>
-        frame.Plated ? Loc.GetString("cmu-door-frame-plated")
+        frame.Plated ? Loc.GetString("cmu-door-frame-plated", ("seconds", frame.RebuildTime.TotalSeconds))
             : Loc.GetString("cmu-door-frame-needs-sheets", ("count", frame.SheetsRequired));
 
     private void OnDoorExamined(Entity<CMUInsurgencyDoorComponent> door, ref ExaminedEvent args)
@@ -154,7 +154,7 @@ public sealed partial class CMUInsurgencyDoorRepairSystem : EntitySystem
             return;
 
         args.Handled = true;
-        StartWeld(door, args.User, args.Used);
+        StartWeld(door, args.User, args.Used, TimeSpan.FromSeconds(4));
     }
 
     private void OnRepair(Entity<CMUInsurgencyDoorComponent> door, ref CMURebuildDoorDoAfterEvent args)
@@ -197,15 +197,15 @@ public sealed partial class CMUInsurgencyDoorRepairSystem : EntitySystem
             return;
         }
 
-        StartWeld(frame, args.User, args.Used);
+        StartWeld(frame, args.User, args.Used, frame.Comp.RebuildTime);
     }
 
-    private void StartWeld(EntityUid target, EntityUid user, EntityUid tool)
+    private void StartWeld(EntityUid target, EntityUid user, EntityUid tool, TimeSpan duration)
     {
         if (!_repair.UseFuel(tool, user, 1, attempt: true))
             return;
 
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, TimeSpan.FromSeconds(4),
+        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, duration,
             new CMURebuildDoorDoAfterEvent(), target, target, tool)
         {
             NeedHand = true,

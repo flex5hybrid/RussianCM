@@ -91,6 +91,10 @@ public sealed class CMUInsurgencyDoorRepairTest : InteractionTest
         Assert.That(SEntMan.HasComponent<CMUInsurgencyDoorFrameComponent>(STarget!.Value), Is.True);
         torch = await PlaceInHands("RMCWelderAdmin");
         await Interact(awaitDoAfters: false);
+        // A destroyed door must still be open to traffic after an ordinary repair cycle.
+        await RunSeconds(5);
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.HasComponent<CMUInsurgencyDoorFrameComponent>(STarget!.Value), Is.True));
         await CancelDoAfters();
         await Server.WaitAssertion(() => fuel = Fuel(torch));
         await Interact();
