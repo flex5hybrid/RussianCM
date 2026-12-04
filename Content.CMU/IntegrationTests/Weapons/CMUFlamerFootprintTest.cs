@@ -87,6 +87,144 @@ public sealed class CMUFlamerFootprintTest : GameTest
         }
     }
 
+    [Test]
+    public async Task DirectHitReducesStandingBurnUntilReentry()
+    {
+        var start = new EntityCoordinates(_map.Grid, 0.5f, 0.5f);
+        var fire = start.Offset(Vector2.UnitX * 2);
+        EntityUid target = default;
+        await Server.WaitAssertion(() =>
+        {
+            target = SSpawnAtPosition("RMCTargetHuman", fire);
+            var gun = SSpawnAtPosition("RMCWeaponFlamer", start);
+            Server.System<SharedRMCFlamerSystem>().ShootFlamer((gun, SComp<RMCFlamerAmmoProviderComponent>(gun)),
+                (gun, SComp<GunComponent>(gun)), null, start, fire);
+        });
+        await Server.WaitRunTicks(15);
+        var reduced = await NextBurn(target);
+        await Server.WaitAssertion(() => Server.System<SharedTransformSystem>().SetCoordinates(target, fire.Offset(Vector2.UnitY * 3)));
+        await Server.WaitRunTicks(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<SteppingOnFireComponent>(target), Is.False,
+                "Leaving all flames should end the continuous exposure.");
+            Server.System<SharedTransformSystem>().SetCoordinates(target, fire);
+        });
+        await Server.WaitRunTicks(5);
+        Assert.That(await NextBurn(target), Is.EqualTo(reduced * 2),
+            "Returning to an existing flame must restore full standing damage.");
+    }
+
+    private async Task<FixedPoint2> NextBurn(EntityUid target)
+    {
+        FixedPoint2 before = default, delta = default;
+        await Server.WaitAssertion(() => before = Server.System<DamageableSystem>().GetTotalDamage(target));
+        for (var tick = 0; tick < 90 && delta == 0; tick++)
+        {
+            await Server.WaitRunTicks(1);
+            await Server.WaitAssertion(() => delta = Server.System<DamageableSystem>().GetTotalDamage(target) - before);
+        }
+        Assert.That(delta, Is.GreaterThan(FixedPoint2.Zero), "The stationary target should take a burn tick.");
+        return delta;
+    }
+
+    [Test]
+    public async Task DirectImpactIsReducedOnlyWhileAlreadyBurning()
+    {
+        var start = new EntityCoordinates(_map.Grid, 0.5f, 0.5f);
+        var end = start.Offset(Vector2.UnitX * 3);
+        EntityUid gun = default, target = default, reference = default;
+        FixedPoint2 firstHit = default;
+        await Server.WaitAssertion(() =>
+        {
+            gun = SSpawnAtPosition("RMCWeaponFlamer", start);
+            reference = SSpawnAtPosition("RMCTargetHuman", start.Offset(Vector2.UnitX));
+            SEntMan.RemoveComponent<FlammableComponent>(reference);
+            target = SSpawnAtPosition("RMCTargetHuman", end);
+            // Keep real ignition and extinguishing, but isolate impact damage from periodic ticks.
+            SComp<FlammableComponent>(target).NextUpdate = TimeSpan.MaxValue;
+            Fire(start, end);
+        });
+        await Server.WaitRunTicks(15);
+        await Server.WaitAssertion(() =>
+        {
+            firstHit = Server.System<DamageableSystem>().GetTotalDamage(reference);
+            Assert.That(firstHit, Is.GreaterThan(FixedPoint2.Zero));
+            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(target), Is.EqualTo(firstHit));
+            Assert.That(Server.System<SharedRMCFlammableSystem>().IsOnFire(target), Is.True);
+            Fire(start, end);
+        });
+        await Server.WaitRunTicks(15);
+        var nextRow = Vector2.UnitY * 4;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(target), Is.EqualTo(firstHit * 1.75f));
+            Server.System<SharedTransformSystem>().SetCoordinates(target, end.Offset(nextRow));
+            Server.System<SharedTransformSystem>().SetCoordinates(gun, start.Offset(nextRow));
+        });
+        await Server.WaitRunTicks(5);
+        FixedPoint2 beforeColdShot = default;
+        await Server.WaitAssertion(() =>
+        {
+            Server.System<SharedRMCFlammableSystem>().Extinguish(target);
+            Assert.That(Server.System<SharedRMCFlammableSystem>().IsOnFire(target), Is.False);
+            beforeColdShot = Server.System<DamageableSystem>().GetTotalDamage(target);
+            Fire(start.Offset(nextRow), end.Offset(nextRow));
+        });
+        await Server.WaitRunTicks(15);
+        await Server.WaitAssertion(() =>
+            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(target) - beforeColdShot, Is.EqualTo(firstHit)));
+
+        void Fire(EntityCoordinates from, EntityCoordinates to) =>
+            Server.System<SharedRMCFlamerSystem>().ShootFlamer((gun, SComp<RMCFlamerAmmoProviderComponent>(gun)),
+                (gun, SComp<GunComponent>(gun)), null, from, to);
+    }
+
+    [TestCase("RMCNapalmUT", 1f, 1f)]
+    [TestCase("RMCNapalmB", 1f, 1.25f)]
+    [TestCase("RMCNapalmHighCombustion", 1f, 1.25f)]
+    [TestCase("RMCNapalmX", 1f, 2f)]
+    [TestCase("RMCNapalmX", 0.5f, 1.5f)]
+    public async Task DroneFuelScalesOnlyTheDirectHit(string reagent, float fraction, float scale)
+    {
+        EntityUid handheldTarget = default, droneTarget = default;
+        await Server.WaitAssertion(() =>
+        {
+            handheldTarget = FireLastUnit("RMCWeaponFlamerUnloaded", 0.5f);
+            droneTarget = FireLastUnit("CMUFlamerDrone", 4.5f);
+        });
+        await Server.WaitRunTicks(15);
+        await Server.WaitAssertion(() =>
+        {
+            var damage = Server.System<DamageableSystem>();
+            var impact = damage.GetTotalDamage(handheldTarget);
+            Assert.That(impact, Is.GreaterThan(FixedPoint2.Zero));
+            Assert.That(damage.GetTotalDamage(droneTarget), Is.EqualTo(impact * scale));
+        });
+
+        EntityUid FireLastUnit(string gunId, float y)
+        {
+            var start = new EntityCoordinates(_map.Grid, 0.5f, y);
+            var end = start.Offset(Vector2.UnitX);
+            var gun = SSpawnAtPosition(gunId, start);
+            var tank = SSpawnAtPosition("CMUFlamerDroneFuelTank", start);
+            var solutions = Server.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetSolution(tank, SComp<RMCFlamerTankComponent>(tank).SolutionId, out var solution), Is.True);
+            solutions.RemoveAllSolution(solution!.Value);
+            Assert.That(solutions.TryAddReagent(solution.Value, reagent, fraction), Is.True);
+            if (fraction < 1f)
+                Assert.That(solutions.TryAddReagent(solution.Value, "RMCNapalmUT", 1f - fraction), Is.True);
+            var containers = Server.System<SharedContainerSystem>();
+            Assert.That(containers.Insert(tank, containers.GetContainer(gun, SComp<RMCFlamerAmmoProviderComponent>(gun).ContainerId)), Is.True);
+            var target = SSpawnAtPosition("RMCTargetHuman", end);
+            SEntMan.RemoveComponent<FlammableComponent>(target);
+            Server.System<SharedRMCFlamerSystem>().ShootFlamer((gun, SComp<RMCFlamerAmmoProviderComponent>(gun)),
+                (gun, SComp<GunComponent>(gun)), null, start, end);
+            Assert.That(solution.Value.Comp.Solution.Volume, Is.EqualTo(FixedPoint2.Zero));
+            return target;
+        }
+    }
+
     [TestCase(0.50f, 10, 100, 5)]
     [TestCase(0.95f, 10, 100, 5)]
     [TestCase(0.05f, -10, 100, 5)]
