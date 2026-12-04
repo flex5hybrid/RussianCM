@@ -54,9 +54,7 @@ public sealed partial class ArsonistSystem : EntitySystem
             if (!arsonist.Alerted && arsonist.FiresCount >= arsonist.AlertThreshold)
             {
                 arsonist.Alerted = true;
-                SendCmbFax("Arson Reported",
-                    "Multiple structure fires have broken out across the colony in circumstances " +
-                    "suggesting arson. Evacuate the civilians and find whoever is holding the torch.");
+                SendCmbFax("cmu-arsonist-fax-reported-title", "cmu-arsonist-fax-reported-body");
             }
 
             if (arsonist.FiresCount >= arsonist.WantedThreshold)
@@ -68,12 +66,10 @@ public sealed partial class ArsonistSystem : EntitySystem
                 if (!posted)
                 {
                     bounty.Bounty = 1500;
-                    bounty.Reason = "Serial arson - colony infrastructure aflame";
-                    bounty.RecordName = "The Arsonist (Unknown)";
+                    bounty.Reason = "cmu-bounty-reason-arsonist";
+                    bounty.RecordName = "cmu-bounty-record-arsonist";
                     bounty.CapturedFaxPaper = "CMUPaperColonyAntagCaptured";
-                    SendCmbFax("Arson Bounty Posted",
-                        "The colony has burned enough. A bounty has been posted for the arsonist, " +
-                        "and it rises with every new fire. Bring them in, or bring what is left of them.");
+                    SendCmbFax("cmu-arsonist-fax-bounty-title", "cmu-arsonist-fax-bounty-body");
                 }
                 else
                 {
@@ -84,12 +80,13 @@ public sealed partial class ArsonistSystem : EntitySystem
         }
     }
 
-    private void SendCmbFax(string heading, string body)
+    private void SendCmbFax(LocId headingId, LocId bodyId)
     {
+        var heading = Loc.GetString(headingId);
         _wanted.SendFaxToGroup(
             ColonyCmbFax.MarshalBureauFaxGroup,
             heading,
-            ColonyCmbFax.Build(heading, body),
+            ColonyCmbFax.Build(heading, Loc.GetString(bodyId)),
             "paper_stamp-cmb",
             new List<StampDisplayInfo>
             {

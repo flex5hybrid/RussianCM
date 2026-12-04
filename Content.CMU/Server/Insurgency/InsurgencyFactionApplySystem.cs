@@ -126,10 +126,10 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
             SchemaVersion = source.SchemaVersion,
             Metadata = new FactionMetadata
             {
-                Title = source.Metadata.Title,
-                Description = source.Metadata.Description,
-                RoleplayText = source.Metadata.RoleplayText,
-                RecruitedMessage = source.Metadata.RecruitedMessage,
+                Title = FactionMetadata.Localize(source.Metadata.Title),
+                Description = FactionMetadata.Localize(source.Metadata.Description),
+                RoleplayText = FactionMetadata.Localize(source.Metadata.RoleplayText),
+                RecruitedMessage = FactionMetadata.Localize(source.Metadata.RecruitedMessage),
                 FlagEntity = source.Metadata.FlagEntity,
                 StatusIcon = source.Metadata.StatusIcon,
                 RecruitStatusIcon = source.Metadata.RecruitStatusIcon,

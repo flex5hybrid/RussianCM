@@ -1,5 +1,5 @@
 using Content.Shared.CMU14.Medical.Injuries.Wounds;
-using Content.Shared.Body.Part;
+using Content.Shared.CMU14.Medical.Treatment.Surgery;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -49,7 +49,7 @@ public sealed class BodyPartPickerBui : BoundUserInterface
         {
             var label = Loc.GetString(
                 "cmu-medical-body-part-picker-entry",
-                ("part", FormatPart(entry.Type, entry.Symmetry)),
+                ("part", SharedCMUSurgeryFlowSystem.FormatPartName(entry.Type, entry.Symmetry)),
                 ("count", entry.UntreatedWounds));
             var button = new Button
             {
@@ -61,35 +61,5 @@ public sealed class BodyPartPickerBui : BoundUserInterface
             button.OnPressed += _ => SendMessage(new BodyPartPickerSelectMessage(captured));
             _window.PartList.AddChild(button);
         }
-    }
-
-    private static string FormatPart(BodyPartType type, BodyPartSymmetry symmetry)
-    {
-        var typeName = Loc.GetString(type switch
-        {
-            BodyPartType.Torso => "cmu-medical-body-part-type-torso",
-            BodyPartType.Head => "cmu-medical-body-part-type-head",
-            BodyPartType.Arm => "cmu-medical-body-part-type-arm",
-            BodyPartType.Hand => "cmu-medical-body-part-type-hand",
-            BodyPartType.Leg => "cmu-medical-body-part-type-leg",
-            BodyPartType.Foot => "cmu-medical-body-part-type-foot",
-            BodyPartType.Tail => "cmu-medical-body-part-type-tail",
-            _ => "cmu-medical-body-part-type-other",
-        });
-
-        var sideKey = symmetry switch
-        {
-            BodyPartSymmetry.Left => "cmu-medical-body-part-side-left",
-            BodyPartSymmetry.Right => "cmu-medical-body-part-side-right",
-            _ => null,
-        };
-
-        if (sideKey == null)
-            return typeName;
-
-        return Loc.GetString(
-            "cmu-medical-body-part-sided",
-            ("side", Loc.GetString(sideKey)),
-            ("type", typeName));
     }
 }

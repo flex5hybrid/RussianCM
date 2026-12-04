@@ -571,22 +571,28 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
     private string LimbName(EntityUid part)
     {
         if (!TryComp<BodyPartComponent>(part, out var bodyPart))
-            return "limb";
+            return Loc.GetString("cmu-robotic-limb-type-limb");
 
-        var type = bodyPart.PartType switch
+        var type = Loc.GetString(bodyPart.PartType switch
         {
-            BodyPartType.Arm => "arm",
-            BodyPartType.Hand => "hand",
-            BodyPartType.Leg => "leg",
-            BodyPartType.Foot => "foot",
-            _ => "limb",
-        };
-        return bodyPart.Symmetry switch
+            BodyPartType.Arm => "cmu-robotic-limb-type-arm",
+            BodyPartType.Hand => "cmu-robotic-limb-type-hand",
+            BodyPartType.Leg => "cmu-robotic-limb-type-leg",
+            BodyPartType.Foot => "cmu-robotic-limb-type-foot",
+            _ => "cmu-robotic-limb-type-limb",
+        });
+
+        var sideKey = bodyPart.Symmetry switch
         {
-            BodyPartSymmetry.Left => "left " + type,
-            BodyPartSymmetry.Right => "right " + type,
-            _ => type,
+            BodyPartSymmetry.Left => "cmu-robotic-limb-side-left",
+            BodyPartSymmetry.Right => "cmu-robotic-limb-side-right",
+            _ => null,
         };
+
+        if (sideKey == null)
+            return type;
+
+        return Loc.GetString("cmu-robotic-limb-sided", ("side", Loc.GetString(sideKey)), ("type", type));
     }
 }
 
