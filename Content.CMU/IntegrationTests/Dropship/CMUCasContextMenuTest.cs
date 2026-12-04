@@ -13,6 +13,23 @@ public sealed class CMUCasContextMenuTest : InteractionTest
 {
     protected override string PlayerPrototype => "CMMobHuman";
 
+    [TestPrototypes]
+    private const string RepeatedBreach = """
+        - type: entity
+          id: CMUTestRepeatedBreach
+          components:
+          - type: ActivateDropshipWeaponOnSpawn
+          - type: DropshipAmmo
+            weapon: CMUDropshipAttachmentJDAMBombClamp
+            rounds: 2
+            maxRounds: 2
+            roundsPerShot: 2
+            shotsPerVolley: 1
+            bulletSpread: 0
+            breachRadius: 1
+            travelTime: 0
+        """;
+
     [Test]
     public async Task RepeatedHitsAtOneBreachShowOneFootprintPerDeck()
     {
@@ -24,17 +41,7 @@ public sealed class CMUCasContextMenuTest : InteractionTest
             roof = Server.System<SharedMapSystem>().CreateMap(out roofMap);
             Assert.That(decks.TryAddMapsIntoZNetwork(decks.CreateZNetwork(),
                 new() { [MapData.MapUid] = 0, [roof] = 1 }), Is.True);
-            var flight = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
-            SEntMan.AddComponent(flight, new AmmoInFlightComponent
-            {
-                Target = ToServer(PlayerCoords),
-                ShotsLeft = 2,
-                ShotsPerVolley = 1,
-                BulletSpread = 0,
-                BreachRadius = 1,
-                MarkerAt = SGameTiming.CurTime,
-                MarkerDuration = TimeSpan.FromSeconds(8),
-            });
+            SEntMan.SpawnEntity("CMUTestRepeatedBreach", ToServer(PlayerCoords));
         });
         try
         {
