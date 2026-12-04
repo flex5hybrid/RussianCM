@@ -38,10 +38,8 @@
         maxStock: 2
         stockReplenishDelay: 7200
     # RuMC edit start
-    - name: Corporate Terminals
+    - name: "Machines and Vendors (Wrench Required)" # RuMC edit: только корпоративный ASRS
       entries:
-      # Консоли приезжают сразу на грузовую платформу, без ящика.
-      # У каждой консоли один слот, который восстанавливается через 15 минут после покупки.
       - cost: 50
         crate: CMUCorporateAuditTerminal
         maxStock: 1

@@ -1,6 +1,5 @@
 # Corporate minigame terminals. Any Weyland-Yutani ID opens them, whatever the rank, so office
 # staff have paid work to do. Earnings go to the corporate budget.
-# RuMC edit: консоли появляются незакреплёнными, их можно прикрутить или открутить гаечным ключом, чтобы перенести.
 
 - type: entity
   parent: RMCCommunicationsConsoleBase
@@ -24,7 +23,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUAuditTerminal
     items: CMUAuditItems
     departments: CMUAuditDepartments
@@ -64,7 +63,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMULogisticsTerminal
     cargo: CMULogisticsCargo
     tiers:
@@ -100,7 +99,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUTransmissionsTerminal
     tiers:
     - name: cmu-transmissions-tier-commercial
@@ -143,7 +142,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUMarketsTerminal
 
 - type: entity
@@ -168,7 +167,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUReviewDesk
     kind: Claims
     title: cmu-desk-claims-title
@@ -213,7 +212,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUReviewDesk
     kind: Comms
     title: cmu-desk-comms-title
@@ -258,7 +257,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUReviewDesk
     kind: Hiring
     title: cmu-desk-hiring-title
@@ -303,7 +302,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUReviewDesk
     kind: Clearance
     title: cmu-desk-clearance-title
@@ -348,7 +347,7 @@
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [["AU14AccessCorporateWEYU"], ["AU14AccessCorporateWEYULiaison"]]
-  - type: Anchorable # RuMC edit: можно прикрутить или открутить гаечным ключом
+  - type: Anchorable # RuMC edit
   - type: CMUNegotiationTerminal
     tiers:
     - name: cmu-negotiation-tier-routine
