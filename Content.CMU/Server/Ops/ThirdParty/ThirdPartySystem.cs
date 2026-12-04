@@ -124,11 +124,13 @@ public sealed partial class ThirdPartySystem : EntitySystem
         _scheduledForces.Clear();
         _queuedParties.Clear();
         _automaticForces.Clear();
+        _rareArrivals.Clear();
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateRareArrivals();
         if (!_spawningActive || _thirdPartyList == null)
             return;
         if (_nextThirdPartyIndex >= _thirdPartyList.Count)
@@ -323,7 +325,12 @@ public sealed partial class ThirdPartySystem : EntitySystem
             : string.IsNullOrWhiteSpace(party.EntryMethod) ? "ground" : party.EntryMethod;
         // Presets can force shuttle entry; ground spawn puts parties inside enemy lines unprepared.
         // Admin overrides keep precedence.
-        var groundEntryForbidden = _auRoundSystem.SelectedPreset is { ThirdPartyForceShuttle: true };
+        // Planets can keep their round-start survivors on the ground markers they place for them. A party
+        // the map has no usable markers for still comes by shuttle, since the ground spawn would abort.
+        var groundEntryForbidden = _auRoundSystem.SelectedPreset is { ThirdPartyForceShuttle: true }
+            && !(roundStart
+                && _auRoundSystem.GetSelectedPlanet() is { RoundStartThirdPartiesOnGround: true }
+                && HasUsableGroundMarkers(spawnProto));
         if (groundEntryForbidden
             && !overrideDropship.HasValue
             && string.Equals(entryMethod, "ground", StringComparison.OrdinalIgnoreCase))
@@ -1144,6 +1151,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
         ThirdPartyAssignmentCounts assignmentCounts = ThirdPartySystem.CountThirdPartyAssignments(assignedJobs);
         _sawmill.Info(
             $"[ThirdPartySystem] Starting third-party queue: {scheduleContext}, selected={_thirdPartyList.Count}, roundstart={roundstartCount}, interval={_spawnInterval}, assignedJobs={assignedJobs?.Count ?? 0}, assignedThirdPartyLeaders={assignmentCounts.Leaders}, assignedThirdPartyMembers={assignmentCounts.Members}.");
+
+        StartRareArrivals();
 
         if (_thirdPartyList.Count == 0)
         {

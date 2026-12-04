@@ -1,7 +1,7 @@
 # Distress Signal FOB map support
 
 `cmu.fob.reserve_enabled` defaults to **true**, is server-only, and is latched at round start.
-All nine currently selectable `DistressSignal.supportedPlanets` entries are authored. Commented-out
+Ten `DistressSignal.supportedPlanets` entries are authored (Varadero and Hybrisa Prospera are not yet). Commented-out
 planets and other presets are not enabled. Only primary Marine destinations select a FOB; tactical,
 third-party-only and non-primary pads do not. Force-on-Force faction overrides do not apply in Distress Signal.
 
@@ -30,6 +30,7 @@ Player-built layouts still need combat trials; free placement cannot guarantee u
 | Raijin Hydroelectric | Airstrip, Aerodrome | 21 |
 | Shivas' Snowball | Research, Valley | 16 |
 | LV624 Lazarus Landing | Robotics, Nexus | 17 |
+| LV-376 Charon's Crucible | Seegson, Lasalle | 24 |
 
 ## Authoring and validation
 
@@ -322,11 +323,47 @@ Surface: `/Maps/CMU14/Planets/LV624/LV624MultiZ0.yml`. Robotics patrols use west
 | Central barrens south | 23674 | (12.5, -8.5) | Nexus: Intermediate/West |
 | Containers approach | 23675 | (26.5, 13.5) | Nexus: Far/West |
 
+### LV-376 Charon's Crucible
+
+Surface: `/Maps/CMU14/Planets/CharonsCrucible/charons_crucible.yml`. Seegson (LZ-1) patrols head north through the central valley and Old Seegson, or west across the southern clearings and caves, ending in the western valleys and greenhouse. Lasalle (LZ-2) patrols head north through the western valleys and greenhouse toward the northern caves, or east via the excavation site and central valley, ending near Power Management and the north-eastern valleys. Relays were picked from a walk-graph scan (floor and unrestricted doors only; lava, walls, locked and resin doors blocked), stay more than 56 tiles from both LZs and more than 30 tiles from every xeno spawn point. Each site's exclusions also cover the nearby third-party pad (153.5, 69.5 for Seegson; 83.5, 66.5 for Lasalle).
+
+| LZ ID | Center | Near / intermediate / far walking distance |
+| --- | --- | --- |
+| Seegson | (196.5, 57.5) | 105 / 154–165 / 233 tiles |
+| Lasalle | (45.5, 38.5) | 105 / 164–165 / 232 tiles |
+
+| Relay | UID | Position | Eligibility (LZ: tier/group) |
+| --- | --- | --- | --- |
+| Central valley east | 42614 | (131.5, 97.5) | Seegson: Near/North |
+| Synthetic storage | 42615 | (145.5, 111.5) | Seegson: Near/North |
+| Southwest clearing | 42616 | (103.5, 45.5) | Seegson: Near/West |
+| Southern clearing north | 42617 | (107.5, 73.5) | Seegson: Near/West |
+| Central valley north | 42618 | (93.5, 119.5) | Seegson: Intermediate/North |
+| Habitation north | 42619 | (106.5, 132.5) | Seegson: Intermediate/North |
+| Central valley west | 42620 | (77.5, 97.5) | Seegson: Intermediate/West |
+| Southern caves | 42621 | (103.5, 10.5) | Seegson: Intermediate/West |
+| Western valleys north | 42622 | (41.5, 135.5) | Seegson: Far/North |
+| Greenhouse north wing | 42623 | (58.5, 152.5) | Seegson: Far/North |
+| Southwestern valleys | 42624 | (5.5, 89.5) | Seegson: Far/West |
+| Western valleys south | 42625 | (13.5, 103.5) | Seegson: Far/West |
+| Western valley ridge | 42626 | (26.5, 112.5) | Lasalle: Near/North |
+| Greenhouse south wing | 42627 | (57.5, 109.5) | Lasalle: Near/North |
+| Excavation site | 42628 | (119.5, 25.5) | Lasalle: Near/East |
+| Southern clearing east | 42629 | (127.5, 49.5) | Lasalle: Near/East |
+| Northern caves | 42630 | (59.5, 183.5) | Lasalle: Intermediate/North |
+| Northern clearing | 42631 | (89.5, 151.5) | Lasalle: Intermediate/North |
+| Central valley northeast | 42632 | (147.5, 101.5) | Lasalle: Intermediate/East |
+| Synthetic storage west | 42633 | (135.5, 112.5) | Lasalle: Intermediate/East |
+| Power management | 42634 | (158.5, 157.5) | Lasalle: Far/North |
+| Northeastern valleys | 42635 | (147.5, 168.5) | Lasalle: Far/North |
+| Northeastern clearing | 42636 | (171.5, 142.5) | Lasalle: Far/East |
+| Eastern valleys | 42637 | (193.5, 122.5) | Lasalle: Far/East |
+
 ## Verification and rollout
 
 The source audit checks every supported planet and all surface primary destinations, including upper/lower
 map declarations; YAML references/entity counts and unrelated map data are checked against the pre-edit maps.
-`DistressSiteSupportsPhysicalDeploymentAndRelayProgression` exercises each of the sixteen LZs through real
+`DistressSiteSupportsPhysicalDeploymentAndRelayProgression` exercises each of the eighteen LZs through real
 map loading, landing, physical terminal/platform deployment near the outer boundary, repeat landings and
 all three relay tiers. Existing FOB regressions cover flag-off/other-preset behavior, logistics, equipment,
 repair interruption and evacuation. `RelayInsideDeploymentAreaRejectsLayoutAndRetainsLegacy` covers a bad

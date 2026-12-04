@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Projectile;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
+using Content.Shared.Atmos.Components; // CMU14
 
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
@@ -167,6 +168,9 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
         if (ent.Comp.Chain == null || AddToChain(ent.Comp.Chain.Value, other))
         {
             var damage = ent.Comp.Damage;
+            // CMU14: a fresh impact does 25% less damage while the target is already burning.
+            if (ent.Comp.Fire && TryComp<FlammableComponent>(other, out var flammable) && flammable.OnFire)
+                damage *= 0.75f;
             if (ent.Comp.Acidic)
                 damage = _xeno.TryApplyXenoAcidDamageMultiplier(other, damage);
             var ignoreResistances = ent.Comp.IgnoreResistances

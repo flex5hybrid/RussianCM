@@ -30,3 +30,8 @@ cmu-plant-analyzer-dead = [color=red]The plant is dead.[/color]
 cmu-plant-analyzer-tray = Tray: water {$water}/{$maxWater}, nutrients {$nutrients}/{$maxNutrients}, weeds {$weeds}, pests {$pests}, toxins {$toxins}
 cmu-plant-analyzer-reagents-header = [bold]Reagent data[/bold]
 cmu-plant-analyzer-reagent = - {$reagent}: {$quantity}u
+
+# Spawned Working Joe corpses (CMUFixedCorpse permanent): wrecked for good.
+cmu-corpse-working-joe-desc = A wrecked Seegson Working Joe. Its processing core is burnt out and its casing is cracked; no reboot or reset key will ever bring it back.
+cmu-corpse-working-joe-fireproof-desc = A wrecked fireproof Seegson Working Joe, its hazard gear scorched black. Its processing core is burnt out; no reboot or reset key will ever bring it back.
+cmu-permanent-corpse-unrevivable = Its processing core is burnt out. Nothing will bring it back.

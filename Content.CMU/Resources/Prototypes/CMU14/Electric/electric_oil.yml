@@ -188,6 +188,15 @@
 # The barrel that comes full of diesel.
 - type: entity
   parent: RUMCOilBarrel
+  id: CMUASRSCrudeOilBarrel
+  suffix: Crude oil, ASRS supply
+  components:
+  - type: FluidTank
+    contents:
+      CMUASRSCrudeOil: 800
+
+- type: entity
+  parent: RUMCOilBarrel
   id: RUMCOilBarrelDiesel
   suffix: Diesel
   components:
@@ -407,6 +416,7 @@
       rate: 30
     - id: crude_in
       kind: RUMCCrudeOil
+      alternateInputKind: CMUASRSCrudeOil
       rate: 30
       limit: 300
     - id: resin_in

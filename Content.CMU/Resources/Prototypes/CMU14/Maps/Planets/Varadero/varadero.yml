@@ -5,6 +5,7 @@
   - type: CMUColonyLanguage
     defaultLanguage: Portuguese
   - type: RMCPlanetMapPrototype
+    roundstartthirdpartiesonground: true # round-start survivors start at the map's third-party markers
     votename: "New Varadero"
     mapId: CMUVaradero
     lorePrimer: CMUPrimerPlanetVaradero

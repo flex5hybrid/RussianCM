@@ -111,8 +111,10 @@ namespace Content.Shared.Chemistry.Reaction
                 return false;
             }
 
-            if ((mixerComponent == null && reaction.MixingCategories != null) ||
-                mixerComponent != null && reaction.MixingCategories != null && reaction.MixingCategories.Except(mixerComponent.ReactionTypes).Any())
+            // CMU14: share mixer eligibility with synthesizer planning.
+            // if ((mixerComponent == null && reaction.MixingCategories != null) ||
+            //     mixerComponent != null && reaction.MixingCategories != null && reaction.MixingCategories.Except(mixerComponent.ReactionTypes).Any())
+            if (!SupportsMixer(reaction, mixerComponent))
             {
                 lowestUnitReactions = FixedPoint2.Zero;
                 return false;
@@ -126,6 +128,14 @@ namespace Content.Shared.Chemistry.Reaction
                 return false;
             }
 
+            // CMU14: expose the same ratio, quantization and catalyst checks for a proposed chamber composition.
+            return HasReactantQuantities(solution, reaction, out lowestUnitReactions);
+        }
+
+        private static bool HasReactantQuantities(Solution solution, ReactionPrototype reaction, out FixedPoint2 lowestUnitReactions)
+        {
+            lowestUnitReactions = FixedPoint2.MaxValue;
+            // CMU14 end
             foreach (var reactantData in reaction.Reactants)
             {
                 var reactantName = reactantData.Key;

@@ -63,7 +63,7 @@
   - type: MapInsert
     variations:
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lava_bridge_battle.yml"
-      probability: 0.25
+      probability: 0.5
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase
@@ -73,7 +73,7 @@
   - type: MapInsert
     variations:
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lava_bridge_battle.yml"
-      probability: 0.25
+      probability: 0.5
       nightmareScenario: lasalle_merc
 
 - type: entity
@@ -84,7 +84,7 @@
   - type: MapInsert
     variations:
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/silo_field.yml"
-      probability: 0.55
+      probability: 0.8
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase
@@ -94,7 +94,7 @@
   - type: MapInsert
     variations:
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/silo_field.yml"
-      probability: 0.55
+      probability: 0.8
       nightmareScenario: lasalle_merc
 
 - type: entity
@@ -105,8 +105,8 @@
   - type: MapInsert
     variations:
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/armory_alt.yml"
-      probability: 0.1
+      probability: 0.25
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/armory_explosives.yml"
-      probability: 0.1
+      probability: 0.25
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/armory_fun.yml"
-      probability: 0.1
+      probability: 0.25

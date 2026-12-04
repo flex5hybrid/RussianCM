@@ -429,6 +429,16 @@ public sealed class CMUZLevelOpeningCache
     }
 
     /// <summary>
+    ///     Whether falling ordnance, drops and the sky pass through this tile: empty space and see-through tiles,
+    ///     but not roofs. Destroyable roofs render see-through (<c>transparent</c>) yet block the sky
+    ///     (<c>cmuBlocksLookUp</c>), so they count as a surface for fire support.
+    /// </summary>
+    public static bool IsSkyOpeningTile(
+        Tile tile,
+        ITileDefinitionManager tileDefinition)
+        => CanLookUpThrough(tile, tileDefinition);
+
+    /// <summary>
     ///     Whether someone below can see up through this tile: empty space and see-through tiles like grates, but
     ///     not roofs, even the see-through destroyable ones.
     /// </summary>

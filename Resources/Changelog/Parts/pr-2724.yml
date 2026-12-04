@@ -1,0 +1,12 @@
+author: Ubarix-76
+category: CMU
+changes:
+- message: Added a craftable steel gun rack that shows the long guns placed on it.
+  type: Add
+- message: Added UPP heavy shotgun shell boxes (buckshot, slugs, flechette) to UPP
+    requisitions.
+  type: Add
+- message: Added a front work light to the Bison cargo carrier.](https://github.com/cmss13-devs/ColonialMarines14/pull/2704)
+  type: Add
+time: '2026-12-03T21:19:24.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2724

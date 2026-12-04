@@ -1,4 +1,5 @@
 using Content.Server.CMU14.Ops.ThirdParty;
+using Content.Server.CMU14.Round;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Server.Chat.Managers;
@@ -19,6 +20,8 @@ namespace Content.Server.CMU14.Threats.Mobs.WorkingJoe;
 ///     Adds colony Working Joe ghost roles to roundstart survivor parties, one per
 ///     <see cref="CCVars.SurvivorJoePerSurvivors"/> survivors up to <see cref="CCVars.SurvivorJoeMax"/>.
 ///     A slot nobody takes in time despawns.
+///     A planet can turn them off (<c>survivorjoes: false</c>) or set its own hostile chance
+///     (<c>survivorjoehostilechance</c>) on its RMCPlanetMapPrototype.
 /// </summary>
 public sealed partial class CMUSurvivorJoeSystem : EntitySystem
 {
@@ -27,6 +30,7 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     public static readonly EntProtoId Hostile = "CMUMobWorkingJoeSurvivorRogue";
     public static readonly EntProtoId HostileHazmat = "CMUMobWorkingJoeSurvivorRogueHazmat";
 
+    [Dependency] private AuRoundSystem _auRound = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IPlayerManager _players = default!;
@@ -51,12 +55,18 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     {
         _survivors = 0;
         _joes = 0;
+        ResetScaledSlots();
     }
 
     private void OnSurvivorPartySpawned(ref CMUSurvivorPartySpawnedEvent ev)
     {
-        if (!_config.GetCVar(CCVars.SurvivorJoeEnabled))
+        OnScaledSlotSurvivors(ev.Survivors.Count);
+
+        if (!_config.GetCVar(CCVars.SurvivorJoeEnabled) ||
+            _auRound.GetSelectedPlanet() is { SurvivorJoes: false })
+        {
             return;
+        }
 
         _survivors += ev.Survivors.Count;
 
@@ -122,7 +132,9 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     private EntityUid SpawnSlot(CMUSurvivorJoeVariantsPrototype? variants, EntityCoordinates coordinates)
     {
         var hazmat = _random.Prob(_config.GetCVar(CCVars.SurvivorJoeHazmatChance));
-        var hostile = _random.Prob(_config.GetCVar(CCVars.SurvivorJoeHostileChance));
+        var hostileChance = _auRound.GetSelectedPlanet()?.SurvivorJoeHostileChance
+            ?? _config.GetCVar(CCVars.SurvivorJoeHostileChance);
+        var hostile = _random.Prob(Math.Clamp(hostileChance, 0f, 1f));
         var proto = variants == null
             ? (hostile, hazmat) switch
             {
@@ -159,6 +171,7 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateScaledSlots();
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CMUSurvivorJoeSlotComponent>();
