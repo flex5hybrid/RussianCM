@@ -1,0 +1,67 @@
+# Outdoor districts for Banerjee's Canal. Each one inherits the general outdoor
+# area's flags; only the name differs.
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalNorthernSea
+  name: Banerjee's Canal - Northern Sea
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalTheCanal
+  name: Banerjee's Canal - The Canal
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalSoutheasternCoast
+  name: Banerjee's Canal - Southeastern Coast
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalSouthernChannel
+  name: Banerjee's Canal - Southern Channel
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalTownWaterways
+  name: Banerjee's Canal - Town Waterways
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalHarbourDocks
+  name: Banerjee's Canal - Harbour Docks
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalCanalWalkways
+  name: Banerjee's Canal - Canal Walkways
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalTownWest
+  name: Banerjee's Canal - Town - West Side
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalTownCentral
+  name: Banerjee's Canal - Town - Central
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalTownEast
+  name: Banerjee's Canal - Town - East Side
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalArakiOutskirts
+  name: Banerjee's Canal - Araki Oil Field Outskirts
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalSouthernDesert
+  name: Banerjee's Canal - Southern Desert
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalOutside
+  id: RMCAreaBanerjeesCanalSpaceportGrounds
+  name: Banerjee's Canal - Anderson Spaceport Grounds

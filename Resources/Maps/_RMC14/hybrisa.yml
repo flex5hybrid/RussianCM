@@ -196332,7 +196332,9 @@ entities:
   - uid: 22106
     components:
     - type: MetaData
-      name: TSEPA - Ironbridge Precinct
+      # cmu edit start: TSEPA renamed to NSPA
+      name: NSPA - Ironbridge Precinct
+      # cmu edit end
     - type: Transform
       pos: -79.5,-117.5
       parent: 1
