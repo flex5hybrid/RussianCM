@@ -308,6 +308,39 @@ public sealed partial class CMUZLevelsSystem
         }
     }
 
+    public override void ProjectOrdnanceAudioAcrossZ((EntityUid Entity, AudioComponent Component)? played)
+    {
+        if (played is not { } audio ||
+            !_zLevelsEnabled ||
+            audio.Component.Global ||
+            string.IsNullOrEmpty(audio.Component.FileName) ||
+            audio.Component.Params.MaxDistance <= 0f ||
+            Transform(audio.Entity).MapUid is not { } sourceMap ||
+            !TryGetZNetwork(sourceMap, out var network))
+        {
+            return;
+        }
+
+        // Ordnance is heard through roofs, so the opening-based projection would only double it up.
+        _pendingZLevelAudio.Remove(audio.Entity);
+        RemoveZLevelAudioSource(audio.Entity);
+        _manualZLevelAudioSources.Add(audio.Entity);
+
+        var parameters = audio.Component.Params;
+        parameters.Variation = null;
+        var position = _transform.GetWorldPosition(audio.Entity);
+        var specifier = new ResolvedPathSpecifier(audio.Component.FileName);
+        foreach (var (_, map) in GetOrderedNetworkMaps(network.Value))
+        {
+            if (map == sourceMap)
+                continue;
+
+            var filter = BuildCrossZAudioFilter(parameters, audio.Component.ExcludedEntity, map, position);
+            if (filter.Count > 0)
+                CreateZLevelAudioProjection(parameters, audio.Component.Flags, specifier, filter, map, position);
+        }
+    }
+
     private void PlayDirectAudioOriginal(
         ResolvedSoundSpecifier sound,
         AudioParams audioParams,

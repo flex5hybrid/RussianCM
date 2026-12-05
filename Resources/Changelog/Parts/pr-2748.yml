@@ -1,0 +1,8 @@
+author: TheHellFireo
+category: CMU
+changes:
+- message: Verify the construction UGV's finished barricade when testing access to
+    supply crates.
+  type: Code
+time: '2026-12-04T00:16:33.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2748

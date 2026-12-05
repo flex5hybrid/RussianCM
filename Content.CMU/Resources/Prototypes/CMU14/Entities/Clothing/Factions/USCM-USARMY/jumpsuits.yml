@@ -214,7 +214,7 @@
   - type: CMArmor
     bullet: 10
     melee: 10
-    bio: 100
+    bio: 25
     explosionArmor: 10
 
 

@@ -1723,7 +1723,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             // Only into an actual hole. Building these over intact floor is what made scab resin behave like
             // a second floor layer instead of a patch.
             var openTile = _mapSystem.CoordinatesToTile(gridId, grid, target);
-            if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) && !openRef.Tile.IsEmpty)
+            if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) && !openRef.Tile.IsEmpty &&
+                !IsLavaForConstruction(openRef)) // CMU14: lava too
             {
                 if (popup)
                     _popup.PopupCoordinates(Loc.GetString("rmc-xeno-construction-failed-needs-hole"), target, xeno);

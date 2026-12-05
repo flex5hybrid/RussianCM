@@ -67,6 +67,14 @@ cmu-robotic-limb-repair-brute-finish-others = { THE($user) } repairs dents in { 
 cmu-robotic-limb-repair-burn-finish-self = You repair scorched wiring in your { $limb } with { THE($tool) }.
 cmu-robotic-limb-repair-burn-finish-user = You repair scorched wiring in { THE($target) }'s { $limb } with { THE($tool) }.
 cmu-robotic-limb-repair-burn-finish-others = { THE($user) } repairs scorched wiring in { THE($target) }'s { $limb } with { THE($tool) }.
+cmu-robotic-limb-sided = { $side } { $type }
+cmu-robotic-limb-side-left = left
+cmu-robotic-limb-side-right = right
+cmu-robotic-limb-type-arm = arm
+cmu-robotic-limb-type-hand = hand
+cmu-robotic-limb-type-leg = leg
+cmu-robotic-limb-type-foot = foot
+cmu-robotic-limb-type-limb = limb
 
 cmu-wound-arterial-spray = Blood squirts out of your { $part } in hot spurts!
 cmu-wound-arterial-spray-stump = Blood squirts out of the stump where your { $limb } used to be!
@@ -94,3 +102,5 @@ cmu-body-part-name = { $side ->
            *[other] { $type }
         }
     }
+
+cmu-body-part-picker-title = Bandage

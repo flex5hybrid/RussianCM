@@ -19761,5 +19761,569 @@
   id: 1134
   time: '2026-12-03T06:28:23.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2739
+- author: HotdogMan52
+  changes:
+  - message: Fixed being able to remove QYJ bipod
+    type: Fix
+  id: 1135
+  time: '2026-12-03T18:46:32.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2726
+- author: rokudara-sen
+  changes:
+  - message: Removed the black stockings for now, they will come back once reworked.
+    type: Remove
+  id: 1136
+  time: '2026-12-03T19:20:09.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2687
+- author: ver0098
+  changes:
+  - message: Requisitions has received a shipment of equipment, attachments are now
+      in stock.
+    type: Add
+  id: 1137
+  time: '2026-12-03T19:32:32.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2623
+- author: Operator-Exi
+  changes:
+  - message: Added the Working Joes shipment, a new Colony Fall threat. A Seegson
+      freighter lands Working Joes at the colony, all of them hijacked by the Grand
+      Machine and led by an Early Warning Joe.
+    type: Add
+  - message: Anyone can play a hijacked Joe, no whitelist needed. Hijacked Joes kill
+      up close with Drown, Machine Grip and CQC, and can't use guns.
+    type: Add
+  - message: Hijacked Joes and Early Warning Joes can Offer a dead synthetic to turn
+      it into a hijacked Joe. A reset key or a Working Joe reboot repairs them.
+    type: Add
+  - message: Added a Grand Machine section to the guidebook's lore, covering Early
+      Warning Joes, hijacked Joes and how to fight them.
+    type: Add
+  - message: Early Warning Joes can roll again in Colony Fall, Distress Signal and
+      Force on Force, at a 10% chance that antag demand doesn't raise.
+    type: Tweak
+  - message: Early Warning Joes and hijacked Joes have new briefings.
+    type: Tweak
+  - message: Early Warning Joe CQC, Drown and Machine Grip are now generic components
+      any mob can use.
+    type: Code
+  - message: Threats can now arrive on a self-landing shuttle, skip the interest gate,
+      fill an empty leader seat from members, and set per-body options.
+    type: Code
+  id: 1138
+  time: '2026-12-03T19:51:02.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2709
+- author: PoltavskaPraca
+  changes:
+  - message: fuel to the vehicles, each wl6 cell lasts about 15 minutes in normal
+      mode
+    type: Add
+  - message: added gear shifting, so now you can limit/speed up vehicles speed
+    type: Add
+  - message: fuel gauges to the vehicles
+    type: Add
+  - message: updates the UI
+    type: Add
+  - message: blackfoot now is more useable since it has a readable fuel gauge and
+      it lasts longer lolll
+    type: Fix
+  - message: shifted tanks to use the jeep's audio system so they are better audio-wise
+      now
+    type: Add
+  - message: added startup/shutdown sounds for the tanks/ifvs/apcs
+    type: Add
+  - message: the req catalogue contents
+    type: Fix
+  - message: fixed some issues regarding vehicle part names and the req catalogue
+      contents, added designations for tank parts and weapon calibers n stuff
+    type: Fix
+  id: 1139
+  time: '2026-12-03T19:57:21.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2624
+- author: Vengie0
+  changes:
+  - message: Colony Mail can no longer be addressed to the Writhing Parasite.
+    type: Fix
+  - message: Writhing Parasite Sustain now heals over 30 seconds. It now treats all
+      damage types on the Writhing Parasite and only blunt, slash, and heat damage
+      on the host. It also stops any bleeding which will make the host scream and
+      shake from the pain.
+    type: Tweak
+  - message: The Sedate Ability has now been Added to the Writhing Parasite.
+    type: Add
+  - message: The Writhing Parasite can now see their own host's health bar. It will
+      disappear when the Writhing Parasite is no longer in the host.
+    type: Add
+  - message: Buffed Writhing Parasite "Grant Resilience" Ability. The host must now
+      be in combat mode or have been damaged within the past 30 seconds for the full
+      60 units of stims to be injected. 30 units will be injected if not in combat.
+    type: Tweak
+  - message: Fixed a bug where the "Grant Resilience" Ability will give the host the
+      stims before checking if the Writhing Parasite has enough grip.
+    type: Fix
+  id: 1140
+  time: '2026-12-03T20:09:19.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2675
+- author: woofwoofarfarfbark
+  changes:
+  - message: Added three new roles to the UNISC, a Commanding Officer, Combat Technician,
+      and Ammo Bearer.
+    type: Add
+  - message: UNISC Now has one more rifleman.
+    type: Tweak
+  - message: the UNISC Operations Officer no longer has CO skills or the icon.
+    type: Tweak
+  - message: UNISC Armor now shares values with VAI.
+    type: Tweak
+  id: 1141
+  time: '2026-12-03T20:55:52.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2717
+- author: HotdogMan52
+  changes:
+  - message: Snow barricades, Sand mounds, and Dirt mounds have a 35% chance to block
+      bullets frontally (Previously 15.2%)
+    type: Tweak
+  - message: Wood barricades have a 40% chance to block bullets frontally (Previously
+      18%)
+    type: Tweak
+  - message: Metal and Folding Deployable barricades have a 35% chance to block bullets
+      frontally (Previously 12%)
+    type: Tweak
+  - message: Plasteel barricades have a 45% chance to block bullets frontally (Previously
+      22%)
+    type: Tweak
+  - message: Brute or Composite upgraded metal barricades have a 40% chance and Brute/Composite
+      upgraded Plasteel barricades have a 50% chance to block bullets frontally (Previously
+      12 and 22%)
+    type: Tweak
+  - message: Sandbags have a 55% chance to block bullets frontally (Previously 30%)
+    type: Tweak
+  - message: Concrete barricades have an 80% chance to block bullets from the front
+      and back (Previously 32%)
+    type: Tweak
+  id: 1142
+  time: '2026-12-03T21:01:09.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2655
+- author: Operator-Exi
+  changes:
+  - message: Cave-ins no longer delete the mapped floors, walls and fixtures of the
+      colony on the level above. The cave below fills with rock instead.
+    type: Fix
+  - message: Colony levels on LV624, Hope's Retreat, Kutjevo, Port Nereid, Bosenmori
+      and other planets are no longer treated as generated rock that can cave in.
+    type: Fix
+  - message: A single unstable cave tile no longer brings down the whole cavern. A
+      cave-in now buries only the unsupported patch and its edge, at most 150 tiles.
+    type: Fix
+  - message: A barricade, table or other player object on a colony floor no longer
+      lets that floor fall into a cave-in.
+    type: Fix
+  - message: Down-stairs, pits and caverns can no longer dig new levels below in Distress
+      Signal, Colony Fall and Fall of Fireteams. Stairs onto an existing level below
+      still work.
+    type: Fix
+  - message: Deep cave levels now use their map's cave settings, and the structural
+      scanner shows the same roof span the server uses.
+    type: Fix
+  - message: Damage from a falling cave roof no longer stacks up between the people
+      caught under it.
+    type: Fix
+  - message: Stacked floors and supports now settle at once after a support is removed,
+      instead of collapsing one level at a time.
+    type: Fix
+  - message: Plating laid over open air on an upper level is refused if nothing below
+      would hold it up, instead of dropping five seconds later.
+    type: Tweak
+  - message: Stable Garrison's caves can now be 4 tiles from rock before they cave
+      in (was 3).
+    type: Tweak
+  - message: New levels can no longer be built above depth 8 or dug below depth 16.
+    type: Tweak
+  - message: The Z-building toggle now applies to every level of a map, including
+      levels built later.
+    type: Admin
+  - message: Added au_zsupport dump, which lists each Z-level's collapse state without
+      changing anything. Collapses and cave-ins are now logged with their cause and
+      size.
+    type: Admin
+  - message: Added the cmu.zlevels.build_max_depth and cmu.zlevels.build_min_depth
+      CVars for the Z-level depth cap.
+    type: Admin
+  - message: 'Added Z-level building APIs for non-player builders: support enrolment,
+      a footprint validator, placement on another level, whole-structure collapse
+      for multi-tile structures, a room enclosure check and stream anchors.'
+    type: Code
+  - message: Added a shared Z query facade (IsCeiled, HasEntityOpening, TryGetSameXY)
+      and an opt-in cmuBlockZOpenings flag for edge spreaders.
+    type: Code
+  id: 1143
+  time: '2026-12-03T21:06:26.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2656
+- author: Ubarix-76
+  changes:
+  - message: Added a craftable steel gun rack that shows the long guns placed on it.
+    type: Add
+  - message: Added UPP heavy shotgun shell boxes (buckshot, slugs, flechette) to UPP
+      requisitions.
+    type: Add
+  - message: Added a front work light to the Bison cargo carrier.](https://github.com/cmss13-devs/ColonialMarines14/pull/2704)
+    type: Add
+  id: 1144
+  time: '2026-12-03T21:19:24.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2724
+- author: BattleOfKrasnoi
+  changes:
+  - message: Ported the armor of the Oratorium Throni Vacui. (Mentions of PSYDON have
+      been made vague.)
+    type: Add
+  id: 1145
+  time: '2026-12-03T21:32:09.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2719
+- author: KeiKiyomi
+  changes:
+  - message: CT vendor C-UGVs now start with metal, plasteel, wood and glass supplies.
+    type: Add
+  - message: C-UGVs can repair structures in an assigned area and automatically repair
+      nearby synthetics.
+    type: Add
+  - message: C-UGVs can build HESCO walls, automatically refuel, and use owner-set
+      construction priorities.
+    type: Add
+  - message: Smart-welding visor controls, owner HUD status icons and a C-UGV guidebook
+      entry.
+    type: Add
+  - message: C-UGVs try to avoid detected hazards when planning routes.
+    type: Tweak
+  - message: Correct C-UGV material storage, multi-step construction and manual refueling.
+    type: Fix
+  id: 1146
+  time: '2026-12-03T21:38:59.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2650
+- author: ChumpShrimpson
+  changes:
+  - message: Added loose 9x19 AP rounds (for the VP70), 10x24 for the Kramer & ABR,
+      and 5.56x45 for the AR-15 sporter.
+    type: Add
+  - message: Added the Ithaca M37, Beretta 92FS, and L42a
+    type: Add
+  - message: Renamed the Syracuse shotgun to the Ithaca M37
+    type: Tweak
+  - message: The colony now has stocked welding tanks to use for engineering or....
+      incendiary devices.
+    type: Add
+  - message: Added the M301 & TM892 pistol holsters to the corporate asrs for 150
+      dollars. (GUN NOT INCLUDED!)
+    type: Add
+  id: 1147
+  time: '2026-12-03T22:02:49.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2670
+- author: KeiKiyomi
+  changes:
+  - message: Allowed for GOVFOR/OPFOR to cut out their own IFF using a knife, or someone
+      else with Surgery one. Removing your own IFF does 10 blunt and 5 poison, someone
+      with surgery 1 doing it deals 5 blunt and 2.5 poison
+    type: Add
+  id: 1148
+  time: '2026-12-03T22:14:52.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2519
+- author: ChumpShrimpson
+  changes:
+  - message: LW-317, the main firearm for the currently in progress Neroid Republican
+      Army.
+    type: Add
+  id: 1149
+  time: '2026-12-03T23:03:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2603
+- author: Vencallium
+  changes:
+  - message: Reduced raw RUMC ore and crystal export values to 50% of their previous
+      payouts and processed/other tangible products to 75%.
+    type: Tweak
+  - message: Made sifted diamond, ruby, emerald, and alexandrite more valuable than
+      their raw crystals.
+    type: Tweak
+  - message: Added an expandable full production path to each RUMC recipe card, including
+      batch quantities, chosen methods, alternate routes, external sources, and cycle/depth
+      protection.
+    type: Add
+  - message: Expanded the RUMC recipe guide to hand crafting, tool processing, casting,
+      and every other plannable industry route.
+    type: Add
+  - message: Preserved canonical stack/entity price mappings so ASRS appraisal pays
+      real RUMC outputs instead of resolving to zero.
+    type: Fix
+  - message: Standardized crude oil, naphtha, light fuel, heavy fuel, and diesel appraisal
+      values across containers and ASRS sales.
+    type: Fix
+  - message: Rejected water, process gases, arbitrary reagents, and mixed-liquid tanks/canisters
+      from industry export even when a sellable marker is present.
+    type: Fix
+  - message: Improved the price sheet and tank/examine displays to show small fractional
+      values accurately.
+    type: Fix
+  - message: Removed all RUMC capital machinery from the sellable product registry.
+    type: Remove
+  id: 1150
+  time: '2026-12-03T23:08:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2648
+- author: Operator-Exi
+  changes:
+  - message: Added the chemical synthesizer, a machine that brews a programmed chemical
+      step by step at the right temperature. Program it from a full research report
+      or a 30u vial sample, and feed it with beakers, pipes or inserters.
+    type: Add
+  - message: The chemical synthesizer can plan up to three steps of intermediate chemicals
+      at faction clearance 3.
+    type: Add
+  - message: The chemical synthesizer can be started and stopped from its right-click
+      menu, and has a Run continuously mode that keeps making as many batches as its
+      reactants allow, then waits for more.
+    type: Add
+  - message: Added harvester and planter arms. They face left or right, work the 3x3
+      block of hydroponics trays on that side, and are animated reaching for each
+      tray.
+    type: Add
+  - message: Planter arms have a seed filter, set by holding a seed packet and using
+      the arm's right-click menu.
+    type: Add
+  - message: Hotplates and chemistry chillers are now thermostat plates with on/off,
+      a target temperature and their own window.
+    type: Add
+  - message: Added chemical synthesizer, harvester arm and planter arm machine boards.
+    type: Add
+  - message: Every ASRS now has a Machine Boards tab with the synthesizer, harvester
+      arm, planter arm and seed extractor boards. The generator board crates moved
+      there from Engineering.
+    type: Add
+  - message: Apples can mutate into poison apples, and berries into death and poison
+      berries.
+    type: Add
+  - message: Added guidebook entries for the chemical synthesizer and the harvester
+      and planter arms, and corrected the botany mutation guide.
+    type: Add
+  - message: Added Russian translations for the new chemistry and botany machines.
+    type: Add
+  - message: The seed extractor now works in batches of 8 produce, with a window,
+      power pausing and inserter support. Plant bags can be dumped into it.
+    type: Tweak
+  - message: The chemical synthesizer, harvester arm, planter arm, seed extractor
+      and cryo pod are built on and taken apart into the RMC machine frame instead
+      of the upstream one.
+    type: Tweak
+  - message: Inserters can load and unload the chemical synthesizer's beakers.
+    type: Tweak
+  - message: The automatic hydroponics tray now plants seed packets loaded into it.
+    type: Tweak
+  - message: Chem grenades holding generated explosive chemicals now explode, and
+      fuel that does not catch fire no longer explodes a second time.
+    type: Tweak
+  - message: 'Alcohol fires are smaller: their radius is halved, from 4 to 2.'
+    type: Tweak
+  - message: Phenol-formaldehyde no longer needs methane as a catalyst. Reason being
+      is that it was being self-consumed due to a reaction code overlap and starved
+      the reaction.
+    type: Tweak
+  - message: Plant heat mutations now use correct temperature ranges, and unviable
+      mutations are rarer.
+    type: Tweak
+  - message: Plant chemical mutations now draw from CM chemicals.
+    type: Tweak
+  - message: Disabled the Meatkudzu and gas-consuming or gas-exuding plant mutations.
+    type: Remove
+  - message: The seed extractor machine board now uses steel, glass and thin LV cable.
+    type: Fix
+  - message: A destroyed chemical synthesizer now breaks apart properly instead of
+      leaving a wreck beside itself.
+    type: Fix
+  - message: Added WindowMachineComponent.AutomationOutputSlots, slots a player may
+      fill but an inserter may empty.
+    type: Code
+  - message: Added CMUArmRigSystem, a reusable articulated robotic-arm rig, and CMUTrayFarmingSystem.TryPlantSeed.
+    type: Code
+  id: 1151
+  time: '2026-12-03T23:23:32.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2565
+- author: ChumpShrimpson
+  changes:
+  - message: Added the L90A3/B, the WYSEC officer's new standard issue rifle
+    type: Add
+  - message: Reduced the P90's cost on the ASRS
+    type: Tweak
+  - message: Removed the Free P90s from the emergency section of the WYSEC vendors
+    type: Remove
+  - message: Added the L90A3 to the ASRS and appropriate magazines. Extended magazine
+      boxes have been limited to 1 every 15 minutes.
+    type: Add
+  - message: Added the M305 Magazine rig to WYSEC vendors
+    type: Add
+  id: 1152
+  time: '2026-12-04T00:15:36.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2684
+- author: TheHellFireo
+  changes:
+  - message: Verify the construction UGV's finished barricade when testing access
+      to supply crates.
+    type: Code
+  id: 1153
+  time: '2026-12-04T00:16:33.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2748
+- author: KeiKiyomi
+  changes:
+  - message: Added printable Mk86 and FOGO-ATGM gunship hardpoints, specialized ammunition,
+      and an autoloading ammunition rack.
+    type: Add
+  - message: The pilot-operated launcher can fire Bangalore explosives; each box contains
+      5 shots, and each shot fires 3 Bangalores.
+    type: Add
+  - message: The pilot operated launcher can now load and fire a 12 round magazine
+      of HE "Mini-Minnies" one round every .25 seconds. Does half the damage of an
+      HE Mini Mike
+    type: Add
+  - message: ATGM gunners can guide missiles with their cursor; the finder is optional
+      only on the dropship.
+    type: Tweak
+  id: 1154
+  time: '2026-12-04T00:46:31.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2445
+- author: TheHellFireo
+  changes:
+  - message: Hostile Working Joes can attack a target that is standing exactly one
+      tile away.
+    type: Fix
+  id: 1155
+  time: '2026-12-04T01:07:09.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2749
+- author: TheHellFireo
+  changes:
+  - message: Character setup and chat now build hidden job and filter lists when you
+      open them, reducing work during character previews.
+    type: Fix
+  id: 1156
+  time: '2026-12-04T01:15:46.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2747
+- author: TheHellFireo
+  changes:
+  - message: Warrior Lunge accounts for short input delays and sideways movement,
+      and the Warrior predicts stopping when it reaches a marine.
+    type: Fix
+  id: 1157
+  time: '2026-12-04T01:18:26.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2750
+- author: TheHellFireo
+  changes:
+  - message: Fixed a case where one marine could walk through another while only the
+      other marine was pushed back.
+    type: Fix
+  id: 1158
+  time: '2026-12-04T02:11:45.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2751
+- author: TheHellFireo
+  changes:
+  - message: A single flamethrower or flamer UGV shot now deals one direct hit to
+      a target overlapping multiple fire tiles.
+    type: Fix
+  id: 1159
+  time: '2026-12-04T02:26:34.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2752
+- author: TheHellFireo
+  changes:
+  - message: Targets take 25% less flamer impact damage while already burning. After
+      a direct hit, standing burn damage is halved until the target leaves the flames.
+    type: Tweak
+  - message: Flamer UGV special fuels deal 25% more impact damage. Blue Napalm X deals
+      double impact damage, and mixtures scale by concentration.
+    type: Tweak
+  id: 1160
+  time: '2026-12-04T02:40:37.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2753
+- author: P-MCT
+  changes:
+  - message: Round-start survivors on Distress Signal planets now start in the colony
+      instead of on a shuttle in space.
+    type: Fix
+  - message: The sensor tower now shows on the tactical map on Charon's Crucible and
+      Fort McNeil.
+    type: Fix
+  - message: The RT-01 no longer loses health when its wheels are fitted, and is sturdier.
+    type: Fix
+  - message: Xenos can use scab resin over lava to cross it.
+    type: Add
+  - message: Professor Von Bandolier may rarely turn up on Charon's Crucible.
+    type: Add
+  - message: Charon's Crucible now supports the FOB kit.
+    type: Add
+  - message: 'The Welding Kit now works like CM13''s: worn on the back, refuels welders,
+      and explodes if shot or touched with a lit welder.'
+    type: Add
+  - message: Charon's Crucible map inserts show up more often, and the Lasalle kill
+      team scenario slightly more often.
+    type: Tweak
+  - message: Lattices can now be constructed with 5 metal rods in hand (that means
+      you can make temporary bridges), including an option for the construction menu.
+    type: Tweak
+  - message: Map makers can now turn survivor Working Joes off per planet and set
+      how often they spawn hostile.
+    type: Tweak
+  id: 1161
+  time: '2026-12-04T07:24:23.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2742
+- author: TheHellFireo
+  changes:
+  - message: Special UGV fuels increase wear on the drone itself. Targets take the
+      same impact as from a handheld flamer using the same fuel and tank.
+    type: Fix
+  id: 1162
+  time: '2026-12-04T12:25:39.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2756
+- author: TheHellFireo
+  changes:
+  - message: Berserkers can gain one rage stack every 0.875 seconds, down from 1.25
+      seconds.
+    type: Tweak
+  id: 1163
+  time: '2026-12-04T12:44:43.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2757
+- author: RomiGur
+  changes:
+  - message: Localized hardcoded text in INSFOR factions, medicine, surgery and colony
+      bounties
+    type: Code
+  id: 1164
+  time: '2026-12-04T20:08:38.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2745
+- author: TheHellFireo
+  changes:
+  - message: Cultist ghost-role winners can now choose an unused saved human character.
+    type: Add
+  id: 1165
+  time: '2026-12-04T21:01:03.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2763
+- author: HolySSSS
+  changes:
+  - message: Fixed security belts' whitelists for MP and WEYU. Sam Browne isn't more
+      unique now.
+    type: Fix
+  id: 1166
+  time: '2026-12-04T23:01:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2767
+- author: Helix-ctrl
+  changes:
+  - message: 'MOPP Resistances nerf, no long immortal against acid castes Suit: 100
+      > 25,'
+    type: Tweak
+  id: 1167
+  time: '2026-12-05T05:34:26.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2764
+- author: troytroy400
+  changes:
+  - message: New DS map Banerjee's Canal, a large city map.
+    type: Add
+  - message: Removed the window shutters from Hybrisa Prospera.
+    type: Tweak
+  - message: The fog and orange walls at the edge of the map no longer show on the
+      tactical map.
+    type: Tweak
+  id: 1168
+  time: '2026-12-05T05:35:18.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2735
 Name: CMU
 Order: -1

@@ -67,22 +67,14 @@
   id: CMUGearSurvivorWorkingJoeLasalleJanitor
   parent: AU14GearColonyWorkingJoe
 
+# Same backpack, belt and pouches as the colony survivor Joe; only the fire gear differs.
 - type: startingGear
+  parent: AU14GearColonyWorkingJoe
   id: CMUGearSurvivorWorkingJoeLasalleFire
   equipment:
-    id: AU14IDCardColonyWorkingJoe
-    ears: AU14HeadsetWorkingJoe
     shoes: CMUBootsProximityHZP12
     gloves: CMUGlovesProximityHZP12
     jumpsuit: CMUJoeHazmatFire
-    belt: CMBeltUtilityFilled
-    back: RMCSatchelNorm
-    pocket1: RMCPouchToolsFill
-    pocket2: RMCPouchSurvivalSynthFill
-  storage:
-    belt:
-    - AU14MaintenanceJackSpecial
-    - RMCSynthResetKeySeegson
   inhand:
   - CMFireExtinguisherPortable
 

@@ -93,6 +93,8 @@
   components:
   - type: CMUFixedCorpse
     name: au14-job-name-workingjoe
+    description: cmu-corpse-working-joe-desc
+    permanent: true
   - type: Loadout
     prototypes: [ CMUGearCorpseWorkingJoe1, CMUGearCorpseWorkingJoe2, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3, CMUGearCorpseWorkingJoe3 ]
 
@@ -100,6 +102,7 @@
   parent: RMCSpawnerCorpse
   id: CMUSpawnerCorpseWorkingJoe
   name: Corpse Spawner - Working Joe
+  description: Spawns a destroyed Working Joe. Its core is burnt out, so it can never be rebooted, defibrillated or otherwise revived.
   suffix: Charon's Crucible
   components:
   - type: CorpseSpawner
@@ -137,6 +140,8 @@
   components:
   - type: CMUFixedCorpse
     name: au14-job-name-workingjoe
+    description: cmu-corpse-working-joe-fireproof-desc
+    permanent: true
   - type: Loadout
     prototypes: [ CMUGearCorpseWorkingJoeFireproof1, CMUGearCorpseWorkingJoeFireproof2 ]
 
@@ -144,6 +149,7 @@
   parent: RMCSpawnerCorpse
   id: CMUSpawnerCorpseWorkingJoeFireproof
   name: Corpse Spawner - Fireproof Working Joe
+  description: Spawns a destroyed fireproof Working Joe. Its core is burnt out, so it can never be rebooted, defibrillated or otherwise revived.
   suffix: Charon's Crucible
   components:
   - type: CorpseSpawner

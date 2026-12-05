@@ -128,6 +128,7 @@
       rotation: 0
       map: [ "enum.WeaponMountComponentVisualLayers.Overheated" ]
       visible: false
+  - type: GunshipDoorGunnerAction # CMU14: shared by deployed M56D and derived door guns.
   - type: CMUDoorGunVisual # CMU14: shared cursor-driven door-gun visuals
   - type: Transform # CMU14: an outboard door gun must remain attached beyond the hull tiles
     gridTraversal: false

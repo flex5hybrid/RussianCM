@@ -1,8 +1,10 @@
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Cargo.Systems;
 using Content.Server.Cargo.Components;
 using Content.Server._RMC14.Requisitions;
 using Content.Server.CMU14.ColonyEconomy;
+using Content.Server.CMU14.Crafting;
 using Content.Server.CMU14.Electric;
 using Content.Server.CMU14.Fluids;
 using Content.Server.Power.Components;
@@ -117,6 +119,33 @@ public sealed class CMUIndustryPipeworkTest : GameTest
     }
 
     [Test]
+    public async Task RefineryCrudeInletAcceptsBothGradesWithinItsLimit()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var coords = map.GridCoords.Offset(new Vector2(0, 1));
+            Server.System<SharedMapSystem>().SetTile(map.Grid, new Vector2i(0, 1), map.Tile.Tile);
+            var tower = SSpawnAtPosition("RUMCMachineDistillationTower", map.GridCoords);
+            var pipe = SSpawnAtPosition("RUMCBrassPipe", coords);
+            var user = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var driver = SSpawnAtPosition("CMScrewdriver", map.GridCoords);
+            Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(user, driver), Is.True);
+            var pipeComp = SComp<FluidPipeComponent>(pipe);
+            pipeComp.Kind = "CMUASRSCrudeOil";
+            pipeComp.Amount = 20;
+            var links = Server.System<FluidLinkSystem>();
+            Assert.That(links.TryConnect((tower, SComp<FluidPortsComponent>(tower)), "crude_in", pipe, user), Is.True);
+            var fluids = Server.System<FluidSystem>();
+            fluids.Add(tower, "RUMCCrudeOil", 295);
+            fluids.Update(0.5f);
+            Assert.That(fluids.GetAmount(tower, "CMUASRSCrudeOil"), Is.EqualTo(5));
+            Assert.That(pipeComp.Amount, Is.EqualTo(15));
+            Assert.That(fluids.GetAmount(tower, "RUMCCrudeOil"), Is.EqualTo(295));
+        });
+    }
+
+    [Test]
     public async Task AdjacentTanksStaySeparateUntilTheirPortsAreConnected()
     {
         var map = await Pair.CreateTestMap();
@@ -165,6 +194,40 @@ public sealed class CMUIndustryPipeworkTest : GameTest
     }
 
     [Test]
+    public async Task HandCraftedCanisterAppraisesLocallyProducedFuel()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid user = default;
+        await Server.WaitAssertion(() =>
+        {
+            user = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var bag = SSpawnAtPosition("CMBackpackMarine", map.GridCoords);
+            var containers = Server.System<SharedContainerSystem>();
+            var storage = containers.GetContainer(bag, "storagebase");
+            var metal = SSpawnAtPosition("RUMCGalvanizedSheetItem", map.GridCoords);
+            Server.System<SharedStackSystem>().SetCount(metal, 2);
+            Assert.That(containers.Insert(metal, storage), Is.True);
+            Assert.That(containers.Insert(SSpawnAtPosition("RUMCRubberSheetItem", map.GridCoords), storage), Is.True);
+            Assert.That(containers.Insert(SSpawnAtPosition("RUMCForgeHammer", map.GridCoords), storage), Is.True);
+            Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(user, bag), Is.True);
+            Assert.That(Server.System<CraftingSystem>().TryStartCraft(user, "RUMCCraftBuildFuelCanister"), Is.True);
+        });
+        await Pair.RunSeconds(7);
+        await Server.WaitAssertion(() =>
+        {
+            var canister = Server.System<SharedHandsSystem>().EnumerateHeld(user)
+                .Single(item => SEntMan.HasComponent<CMUIndustryExportComponent>(item));
+            Assert.That(SEntMan.HasComponent<ASRSSellableComponent>(canister), Is.False);
+            var solutions = Server.System<SharedSolutionContainerSystem>();
+            Assert.That(solutions.TryGetRefillableSolution(canister, out var solution, out _), Is.True);
+            Assert.That(solutions.TryAddReagent(solution.Value, "RUMCDiesel", FixedPoint2.New(40), out _), Is.True);
+            var value = 40 * Server.System<CMUIndustryExportSystem>().GetFluidUnitPrice("RUMCDiesel");
+            Assert.That(Server.System<RequisitionsSystem>().TryAppraiseAsrsCargo(canister, out var offer), Is.True);
+            Assert.That(offer, Is.EqualTo(value).Within(1e-5));
+        });
+    }
+
+    [Test]
     public async Task FuelKeepsItsExportValueWhenPouredBetweenTankAndCanister()
     {
         var map = await Pair.CreateTestMap();
@@ -177,6 +240,8 @@ public sealed class CMUIndustryPipeworkTest : GameTest
             var pricing = Server.System<PricingSystem>();
             Assert.That(solutions.TryGetRefillableSolution(canister, out var solution, out _), Is.True);
             Assert.That(solutions.TryAddReagent(solution.Value, "RUMCDiesel", FixedPoint2.New(40), out _), Is.True);
+            Assert.That(Server.System<RequisitionsSystem>().TryAppraiseAsrsCargo(canister, out var quote), Is.True);
+            Assert.That(quote, Is.EqualTo(40 * Server.System<CMUIndustryExportSystem>().GetFluidUnitPrice("RUMCDiesel")).Within(0.001));
             var originalValue = pricing.GetPrice(canister) + pricing.GetPrice(tank);
             Assert.That(originalValue, Is.GreaterThan(0));
             var pour = new InteractUsingEvent(user, canister, tank, map.GridCoords);
@@ -184,6 +249,19 @@ public sealed class CMUIndustryPipeworkTest : GameTest
             Assert.That(Server.System<FluidSystem>().GetAmount(tank, "RUMCDiesel"), Is.EqualTo(40));
             Assert.That(pricing.GetPrice(tank) + pricing.GetPrice(canister), Is.EqualTo(originalValue).Within(0.001));
             Assert.That(Server.System<CMUIndustryExportSystem>().CanExport(tank), Is.True);
+
+            var mixed = SSpawnAtPosition("RUMCOilBarrel", map.GridCoords);
+            SEntMan.EnsureComponent<ASRSSellableComponent>(mixed);
+            Server.System<FluidSystem>().Add(mixed, "RUMCDiesel", 40);
+            Server.System<FluidSystem>().Add(mixed, "Water", 1);
+            Assert.That(Server.System<CMUIndustryExportSystem>().CanExport(mixed), Is.False);
+
+            var exports = Server.System<CMUIndustryExportSystem>();
+            Server.System<FluidSystem>().Add(tank, "RUMCNaphtha", 1);
+            Assert.That(exports.CanExport(tank), Is.False);
+            Assert.That(solutions.TryAddReagent(solution.Value, "RUMCDiesel", FixedPoint2.New(1), out _), Is.True);
+            Assert.That(solutions.TryAddReagent(solution.Value, "RUMCNaphtha", FixedPoint2.New(1), out _), Is.True);
+            Assert.That(exports.CanExport(canister), Is.False);
 
             // only machine-made kits export now, a bought one is worth nothing to the ASRS
             var kit = SSpawnAtPosition("RUMCKitDriveItem", map.GridCoords);
@@ -247,6 +325,7 @@ public sealed class CMUIndustryPipeworkTest : GameTest
             lift.LoweringSound = null;
             var barrel = SSpawnAtPosition("RUMCOilBarrel", map.GridCoords);
             var kit = SSpawnAtPosition("RUMCKitDriveItem", map.GridCoords);
+            SEntMan.EnsureComponent<ASRSSellableComponent>(kit);
             Server.System<FluidSystem>().Add(barrel, "RUMCDiesel", 200);
             var pricing = Server.System<PricingSystem>();
             var expected = pricing.GetPrice(barrel) + pricing.GetPrice(kit);
@@ -266,15 +345,40 @@ public sealed class CMUIndustryPipeworkTest : GameTest
                 var tool = SSpawnAtPosition("CMScrewdriver", map.GridCoords);
                 SEntMan.EnsureComponent<StaticPriceComponent>(tool).Price = 500;
                 Assert.That(containers.Insert(tool, storage), Is.True);
-                // the canister pays for the diesel inside it, not for the can
                 expected += SComp<RequisitionsCrateComponent>(crate).Reward
-                            + 40 * Server.System<CMUIndustryExportSystem>().GetFluidUnitPrice("RUMCDiesel");
+                            + pricing.GetPrice(canister);
             }
             Assert.That(expected, Is.GreaterThan(0));
             requisitions.Update(0.1f);
             Assert.That(requisitions.GetFunds(faction), Is.EqualTo(openingBalance + Math.Floor(expected)));
             Assert.That(SEntMan.IsQueuedForDeletion(barrel), Is.True);
             Assert.That(SEntMan.IsQueuedForDeletion(shipment), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task OccupiedReturnCrateKeepsItsContents()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var crate = SSpawnAtPosition("RMCCrateBase", map.GridCoords);
+            var pet = SSpawnAtPosition("CMMobJones", map.GridCoords);
+            var containers = Server.System<SharedContainerSystem>();
+            Assert.That(containers.Insert(pet, containers.GetContainer(crate, "entity_storage")), Is.True);
+            var requisitions = Server.System<RequisitionsSystem>();
+            Assert.That(requisitions.TryAppraiseAsrsCargo(crate, out _), Is.False);
+
+            var elevator = SSpawnAtPosition("CMCargoElevator", map.GridCoords);
+            var lift = SComp<RequisitionsElevatorComponent>(elevator);
+            lift.Mode = RequisitionsElevatorMode.Lowering;
+            lift.ToggledAt = SGameTiming.CurTime - TimeSpan.FromSeconds(5);
+            lift.LowerDelay = TimeSpan.Zero;
+            lift.LoweringSound = null;
+            requisitions.Update(0.1f);
+            Assert.That(SEntMan.IsQueuedForDeletion(crate), Is.False);
+            Assert.That(SEntMan.IsQueuedForDeletion(pet), Is.False);
+            Assert.That(containers.GetContainer(crate, "entity_storage").Contains(pet), Is.True);
         });
     }
 
@@ -455,8 +559,8 @@ public sealed class CMUIndustryPipeworkTest : GameTest
             var storage = containers.GetContainer(crate, "entity_storage");
             // Leave 50 credits of listed diamond demand for this load, all at half price.
             Server.System<CMUIndustryExportSystem>().FillRoundOrders([new("stack:RUMCGemDiamond", 3950)], settle: true);
-            Assert.That(containers.Insert(Gem("RUMCGemDiamondItem", 7), storage), Is.True);
-            Gem("RUMCGemDiamondItem", 7);
+            Assert.That(containers.Insert(Gem("RUMCGemDiamondItem", 15), storage), Is.True);
+            Gem("RUMCGemDiamondItem", 15);
 
             var refund = SComp<RequisitionsCrateComponent>(crate).Reward;
             Assert.That(requisitions.TryAppraiseAsrsCargo(crate, out var firstQuote), Is.True);

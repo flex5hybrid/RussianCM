@@ -1,7 +1,27 @@
 # LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
 
+# CMU14: the engineer ruins pillars can be worn down and broken, crumbling into rubble.
 - type: entity
-  parent: CMUPropDenseBase
+  abstract: true
+  id: CMUCharonsCruciblePillarDestructibleBase
+  components:
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
   id: CMUCharonsCruciblePropEngineerRuinsPillarsTall
   name: "Pillar"
   description: "A huge stone pillar."
@@ -156,7 +176,7 @@
     mode: NoSprite
 
 - type: entity
-  parent: CMUPropDenseBase
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
   id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLong
   name: "Broken Pillar"
   description: "A broken stone pillar."
@@ -180,7 +200,7 @@
         - MachineLayer
 
 - type: entity
-  parent: CMUPropDenseBase
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
   id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenDamaged
   name: "Broken Pillar"
   description: "A broken stone pillar."
@@ -208,7 +228,7 @@
     color: "#DCC687"
 
 - type: entity
-  parent: CMUPropDenseBase
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
   id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenMiddle
   name: "Broken Pillar"
   description: "A broken stone pillar."
@@ -267,7 +287,7 @@
         - MachineLayer
 
 - type: entity
-  parent: CMUPropDenseBase
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
   id: CMUCharonsCruciblePropEngineerRuinsPillarsFallen
   name: "Broken Pillar"
   description: "A broken stone pillar."
@@ -612,7 +632,7 @@
     mode: NoSprite
 
 - type: entity
-  parent: CMUPropDenseBase
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
   id: CMUCharonsCruciblePropEngineerRuinsPillarsShort
   name: "Pillar"
   description: "A stone pillar."
