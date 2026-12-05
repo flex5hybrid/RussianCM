@@ -293,13 +293,13 @@
   equipment:
     eyes: AU14GogglesPrescriptionM1A1PolarizedBallistic
 
-  - type: loadout
+- type: loadout
   id: AviatorsRMCSilver
   cost: 0
   equipment:
     eyes: RMCGlassesAviatorsSilver
 
-  - type: loadout
+- type: loadout
   id: CM14SunglassesChrome
   cost: 0
   equipment:
