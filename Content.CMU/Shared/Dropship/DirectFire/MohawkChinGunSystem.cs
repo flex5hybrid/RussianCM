@@ -566,7 +566,7 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
             }
 
             var freeFire = IsFreeFireActive(chin);
-            if ((!IsGroundedOnPlanet(uid) && !(freeFire && IsAirborne(uid))) ||
+            if (!IsGroundedOnPlanet(uid) ||
                 !TryGetWeapon(uid, out var weapon) || !TryComp(weapon, out GunComponent? gun) ||
                 !TryComp(weapon, out GunshipDirectFireWeaponComponent? direct))
                 continue;
@@ -579,16 +579,11 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
             if (_timing.CurTime >= chin.NextScan || selected is { } retained && !IsAutomaticTarget(point, retained))
             {
                 chin.NextScan = _timing.CurTime + TimeSpan.FromMilliseconds(freeFire ? 100 : 250);
-                if (IsAirborne(uid))
-                    selected = PlanAutomaticFlyby(point);
-                else
-                {
-                    if (!ChooseAutomaticFeed(point, null))
-                        continue;
-                    selected = SelectAutomaticTarget(point, freeFire ? null : chin.CloseDefenseRange);
-                    if (selected is { } groundTarget)
-                        ChooseAutomaticFeed(point, groundTarget);
-                }
+                if (!ChooseAutomaticFeed(point, null))
+                    continue;
+                selected = SelectAutomaticTarget(point, freeFire ? null : chin.CloseDefenseRange);
+                if (selected is { } groundTarget)
+                    ChooseAutomaticFeed(point, groundTarget);
             }
             else if (selected == null)
                 continue;
@@ -605,11 +600,7 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
                     chin.DefensiveFire = true;
                     try
                     {
-                        if (IsAirborne(uid) && chin.FreeFireConsole is { } freeConsole &&
-                            TryComp(freeConsole, out DropshipTerminalWeaponsComponent? terminal))
-                            _weapons.TryFireChinGunAirburst(point, weapon, weapon, Transform(hostile).Coordinates, terminal);
-                        else
-                            FireGroundAt(weapon, weapon, gun, Transform(hostile).Coordinates, hostile);
+                        FireGroundAt(weapon, weapon, gun, Transform(hostile).Coordinates, hostile);
                     }
                     finally
                     {
@@ -798,6 +789,11 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
                 SyncFreeFireDisplay(point);
                 return;
             }
+            if (IsAirborne(point))
+            {
+                _popup.PopupEntity(Loc.GetString("cmu-m90-flyby-manual"), console, args.Actor);
+                return;
+            }
             if (!chin.Calibrated || !chin.IffConfigured)
             {
                 _popup.PopupEntity(Loc.GetString(!chin.Calibrated ? "cmu-mohawk-setup-screw" : "cmu-mohawk-setup-iff"), console, args.Actor);
@@ -979,7 +975,7 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
 
     public bool CanTrack(Entity<MohawkChinGunComponent> point, EntityUid target)
     {
-        if (!IsMarkable(point, target) || (!IsGrounded(point) && !IsAirborne(point)) ||
+        if (!IsMarkable(point, target) || !IsGrounded(point) ||
             !TryGetWeapon(point, out var weapon) ||
             !TryComp(weapon, out GunshipDirectFireWeaponComponent? direct) ||
             !_directFire.TryResolveMount((weapon, direct), out var mount, out var grid, out _, out _))
@@ -1491,63 +1487,6 @@ public sealed partial class MohawkChinGunSystem : EntitySystem
             }
             alternate = sharedShell;
             return true;
-        }
-
-        private EntityUid? PlanAutomaticFlyby(Entity<MohawkChinGunComponent> point)
-        {
-            if (point.Comp.FreeFireConsole is not { } console ||
-                !TryComp(console, out DropshipTerminalWeaponsComponent? terminal) || !EnsureTrackingFaction(point) ||
-                !TryComp(point, out SentryTargetingComponent? targeting))
-                return null;
-            var oldFeed = point.Comp.ActiveFeed;
-            var oldAlternate = point.Comp.AlternateFeeds;
-            var bestTarget = (EntityUid?) null;
-            var bestFlare = (EntityUid?) null;
-            var bestFeed = oldFeed;
-            var bestAlternate = oldAlternate;
-            var bestDistance = float.PositiveInfinity;
-            var bestHealth = float.NegativeInfinity;
-            var retained = false;
-            foreach (var designation in terminal.Targets)
-            {
-                if (!TryGetEntity(designation.Id, out var flareUid) || flareUid is not { } flare ||
-                    !IsUsableFlare(point, flare))
-                    continue;
-                var center = _transform.GetMapCoordinates(flare);
-                _nearbyMobs.Clear();
-                _lookup.GetEntitiesInRange(center, point.Comp.FlareRadius, _nearbyMobs);
-                var candidates = new List<Entity<MobStateComponent>>(_nearbyMobs);
-                foreach (var candidate in candidates)
-                {
-                    if (candidate.Comp.CurrentState != MobState.Alive ||
-                        !_targeting.IsValidTarget((point.Owner, targeting), candidate.Owner))
-                        continue;
-                    var keep = point.Comp.AutomaticTarget == candidate.Owner;
-                    if (!TryChooseAutomaticFeed(point, candidate.Owner, out var feed, out var alternate) &&
-                        (!keep || !TryChooseAutomaticFeed(point, candidate.Owner, out feed, out alternate, false)))
-                        continue;
-                    var position = _transform.GetMapCoordinates(candidate);
-                    var distance = Vector2.DistanceSquared(position.Position, center.Position);
-                    if (position.MapId != center.MapId || distance > point.Comp.FlareRadius * point.Comp.FlareRadius)
-                        continue;
-                    var health = RemainingHealth(candidate);
-                    if (bestTarget != null && (retained && !keep || retained == keep &&
-                        (point.Comp.TargetPriority == MohawkTargetPriority.Distance ? distance >= bestDistance :
-                            health < bestHealth || health == bestHealth && distance >= bestDistance)))
-                        continue;
-                    bestTarget = candidate.Owner;
-                    bestFlare = flare;
-                    bestFeed = feed;
-                    bestAlternate = alternate;
-                    bestDistance = distance;
-                    bestHealth = health;
-                    retained = keep;
-                }
-            }
-            SetAutomaticFeed(point, bestFeed, bestAlternate);
-            point.Comp.AutomaticTarget = bestTarget;
-            SetFlareLock(point, (console, terminal), bestFlare);
-            return bestTarget;
         }
 
     public EntityUid? SelectTarget(Entity<MohawkChinGunComponent> point, float? radius = null)

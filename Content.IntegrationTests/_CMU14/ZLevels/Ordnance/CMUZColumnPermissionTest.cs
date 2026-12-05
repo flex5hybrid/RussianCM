@@ -6,6 +6,7 @@ using Content.Server.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Ordnance;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.TacticalMap; // CMU14
 using Content.Shared.Maps;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -155,6 +156,11 @@ public sealed class CMUZColumnPermissionTest
                 var authoredCoords = new EntityCoordinates(surface.Owner, new Vector2(20.5f, 20.5f));
                 Assert.That(areas.CMUAuthoredDeniesCAS(authoredCoords), Is.False);
                 AssertClearSky(areas, transform, authoredCoords, true, "a flagged area on the network");
+
+                // CMU14: the area HUD must report the actual open column even under a painted roof.
+                var observer = entMan.SpawnEntity(null, authoredCoords);
+                var info = entMan.EnsureComponent<AreaInfoComponent>(observer);
+                Assert.That(info.LastRestrictionState?.OpenToSky, Is.True);
 
                 // Off the network the same area still refuses: single-level maps keep their flags. The map is
                 // its own grid, as planet maps are.

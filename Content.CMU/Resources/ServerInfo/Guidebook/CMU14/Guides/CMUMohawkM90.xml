@@ -17,22 +17,21 @@
   ## Ammunition and Heat
   - Load crates with a power loader while landed. Feeds one and two accept any M90 crate; feed three is reserved for Squall.
   - Select a feed or alternate after each shell. Empty feeds automatically fall back to another loaded feed.
-  - Squall costs 1000 points, contains 1200 kinetic rounds, deals 20 piercing damage per round, and fires ten rounds per second without ejecting casings. It can mark only living targets.
-  - Squall is the only ground-compatible ammunition. HEAP contains 400 explosive rounds and is available during active CAS flybys.
-  - Gale scatter, Ember incendiary, and Tempest devastator are airborne-only explosive feeds. Explosive ammunition fires three shells per second.
+  - Squall costs 1000 points, contains 100 kinetic rounds, deals 20 piercing damage per round, and fires ten rounds per second without ejecting casings. It can mark only living targets.
+  - All five feeds work while landed. HEAP, Gale scatter, Ember incendiary and Tempest devastator are landed specialty loads. Only Squall supports airborne bursts.
   - Explosive shells heat the barrels faster than Squall. At maximum heat the turret locks until it cools to forty percent.
   - A feed warns its gunner when it falls below one quarter of its full crate capacity.
 
   ## Airborne Flare Fire
   - Select an active faction signal flare on the right TARGET monitor. Aim within ten tiles of it.
-  - Each shell consumes one round immediately and impacts after a three-second delay, with a visible marker during the final second.
+  - A release commits ten rounds to five tiles in a straight line. Each tile takes two kinetic hits. The markers appear after two seconds and give four seconds of warning. Your aircraft must wait thirty seconds and acquire a fresh ground mark for the next pass.
   - Protected overhead cover, incompatible ammunition, and friendly clearance can prevent a shot.
   - Friendly clearance is checked again at impact. A cancelled delayed impact does not refund its shell.
   - Clearing or losing the flare stops airborne fire. Nearby players receive a warning when a gunner locks their flare.
 
   ## AI Free Fire and IFF
   - Enable AI scanning explicitly. Groundside AI fires only after landing on the planet and approving its current target. Approval lasts thirty seconds and requires the gunner to stay seated with the console open. Renew approval after expiry or a target change.
-  - Airborne AI scans active flares and compatible feeds, but each new target requires individual gunner approval.
+  - Flyby fire requires manual aim. The operator must select the ground flare and commit the burst.
   - AI cannot acquire or shoot through walls, even with Thermal selected.
   - Taking manual control pauses AI scanning without disabling it. Disabling AI starts a five-minute reactivation cooldown.
   - Groundside AI forces IFF on until close self-defense or an overwhelming group returns control to the gunner's toggle.

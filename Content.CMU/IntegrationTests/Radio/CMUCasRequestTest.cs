@@ -14,8 +14,8 @@ public sealed class CMUCasRequestTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false };
 
-    [TestCase(30f, true)]
-    [TestCase(30.01f, false)]
+    [TestCase(15f, true)]
+    [TestCase(15.01f, false)]
     public async Task RequestsRespectRangeAndRejectDuplicates(float distance, bool allowed)
     {
         var map = await Pair.CreateTestMap();
@@ -36,7 +36,7 @@ public sealed class CMUCasRequestTest : GameTest
     }
 
     [Test]
-    public async Task ManualDoesNotRequireClearanceButAutoDoes()
+    public async Task ManualClearanceRemainsAvailableAfterAnAutoRequestIsRejected()
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
@@ -56,8 +56,8 @@ public sealed class CMUCasRequestTest : GameTest
             Assert.That(request.Status, Is.EqualTo(CMUCasRequestStatus.Accepted));
             Assert.That(requests.SetCarryMode(id, CMUCasCarryMode.Manual), Is.True);
             Assert.That(requests.CheckClearance(console, coordinates), Is.True);
-            Assert.That(requests.SetCarryMode(id, CMUCasCarryMode.Auto), Is.True);
-            Assert.That(requests.CheckClearance(console, coordinates), Is.False);
+            Assert.That(requests.SetCarryMode(id, CMUCasCarryMode.Auto), Is.False);
+            Assert.That(requests.CheckClearance(console, coordinates), Is.True);
             Assert.That(requests.TryClearHot(rto, id), Is.True);
             Assert.That(requests.CheckClearance(console, coordinates), Is.True);
             Assert.That(requests.TryAbort(rto, id), Is.True);
