@@ -70,12 +70,6 @@
         amount: 10
       - id: CMUProdigyBeanieGreen
         amount: 10
-      - id: CMUProdigyCapEngineer
-        amount: 10
-      - id: CMUProdigyHardhat
-        amount: 10
-      - id: CMUProdigyCapMedic
-        amount: 10
       - id: RMCM5CameraGear
         amount: 30
     - name: Heads Up Display
@@ -89,8 +83,6 @@
       - id: CMUProdigyArmorVest
         amount: 40
       - id: CMUProdigyBomberJacket
-        amount: 20
-      - id: CMUProdigyExternalWebbing
         amount: 20
       - id: CMUProdigyOuterShirt
         amount: 20
@@ -398,7 +390,7 @@
       - id: RMCPouchFirstAidPills
         name: first-aid pouch (pills)
     - name: Medical Storage
-      choices: { CMUPlatoonMedicalStorage: 1 }
+      choices: { CMUPlatoonMedicalStorage: 2 }
       entries:
       - id: AU14BeltMedicBagProdigy
         recommended: true
@@ -413,6 +405,7 @@
       - id: CMUProdigyMedicalJacket
       - id: CMUProdigyLabApron
       - id: CMUProdigyScientistCoat
+      - id: CMUProdigyCapMedic
     - name: Personal-defence weapon
       choices: { CMUPlatoonPDW: 1 }
       entries:
@@ -1769,6 +1762,8 @@
       - id: CMUProdigyHelmetCT
       - id: CMUProdigyEngineerJacket
       - id: CMUProdigyEngineerVest
+      - id: CMUProdigyCapEngineer
+      - id: CMUProdigyHardhat
       - id: RMCMagazineSentry
       - id: AU14VendorBundleCombatTechnicianEssentials
     - name: Support Equipment
