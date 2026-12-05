@@ -1011,7 +1011,9 @@
 - type: entity
   parent: CMVendorSec
   id: RMCVendorSecTSEPA
-  suffix: TSEPA
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA
+  # cmu edit end
   components:
   - type: AccessReader
     access: [["RMCAccessTSEPA"]]

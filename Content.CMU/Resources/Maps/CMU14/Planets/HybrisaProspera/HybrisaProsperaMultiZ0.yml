@@ -153569,7 +153569,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -16.739302,-239.80496
-- proto: RMCBannerTSE
+- proto: AU14WallFlagTWE
   entities:
   - uid: 50423
     components:
@@ -199032,7 +199032,7 @@ entities:
   - uid: 22106
     components:
     - type: MetaData
-      name: TSEPA - Ironbridge Precinct
+      name: NSPA - Ironbridge Precinct
     - type: Transform
       parent: 1
       pos: -79.5,-117.5
