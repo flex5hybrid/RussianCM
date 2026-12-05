@@ -232,7 +232,7 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
 
         if (!_skills.HasSkill(user, ent.Comp.SkillType, ent.Comp.Skill))
         {
-            _popup.PopupEntity("You don't know how to perform surgery!", user, user);
+            _popup.PopupEntity(Loc.GetString("rmc-surgery-no-skill"), user, user); // CMU edit: hardcode remove
             return;
         }
 

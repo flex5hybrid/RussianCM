@@ -71,8 +71,8 @@ public sealed partial class CannibalMealSystem : EntitySystem
             {
                 var bounty = EnsureComp<ColonyBountyComponent>(args.User);
                 bounty.Bounty = 1200;
-                bounty.Reason = "Missing colonists - suspected cannibal";
-                bounty.RecordName = "The Colony Cannibal (Unknown)";
+                bounty.Reason = "cmu-bounty-reason-cannibal";
+                bounty.RecordName = "cmu-bounty-record-cannibal";
                 bounty.CapturedFaxPaper = "CMUPaperColonyAntagCaptured";
             }
             else
@@ -82,12 +82,12 @@ public sealed partial class CannibalMealSystem : EntitySystem
                 _colonyBounty.SyncRecordBounty(args.User, bounty);
             }
 
+            var heading = Loc.GetString("cmu-cannibal-fax-title");
             _wanted.SendFaxToGroup(
                 ColonyCmbFax.MarshalBureauFaxGroup,
-                "Missing Persons Alert",
-                ColonyCmbFax.Build("Missing Persons Alert",
-                    $"This is disappearance number {cannibal.MealsEaten} linked to cannibalism in your colony. " +
-                    "Find whoever is eating the missing colonists. The bounty has been raised accordingly."),
+                heading,
+                ColonyCmbFax.Build(heading,
+                    Loc.GetString("cmu-cannibal-fax-body", ("count", cannibal.MealsEaten))),
                 "paper_stamp-cmb",
                 new List<StampDisplayInfo>
                 {

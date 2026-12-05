@@ -20274,5 +20274,13 @@
   id: 1162
   time: '2026-12-04T12:25:39.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2756
+- author: TheHellFireo
+  changes:
+  - message: Berserkers can gain one rage stack every 0.875 seconds, down from 1.25
+      seconds.
+    type: Tweak
+  id: 1163
+  time: '2026-12-04T12:44:43.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2757
 Name: CMU
 Order: -1
