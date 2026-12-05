@@ -1,6 +1,3 @@
-# Prodigy versions of the support roles' starting gear, used in place of the standard sets when Prodigy is the platoon
-# (platoon startingGearJobOverrides). Clothing uses the Prodigy REDUX IDs where exact LACN replacements are available;
-# everything else (ID, headset, stamps, medical kit) remains on the standard set.
 
 # Engineering technician
 - type: startingGear
