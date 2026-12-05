@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Intel; // CMU14
 using System.Linq;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
@@ -61,6 +62,9 @@ public sealed partial class RankSystem : SharedRankSystem
 
     private void OnSpeakerNameTransform(Entity<RankComponent> ent, ref TransformSpeakerNameEvent args)
     {
+        if (EntityManager.IsUndercover(ent.Owner)) // CMU14
+            return;
+
         var name = GetSpeakerRankName(ent);
         if (name == null)
             return;

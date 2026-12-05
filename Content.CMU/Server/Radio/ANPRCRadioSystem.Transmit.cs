@@ -319,7 +319,7 @@ public sealed partial class ANPRCRadioSystem
         var callsignNet = _comms.EnabledOn(channel) && AU14Callsigns.IsCallsignChannel(channel);
 
         if (!callsignNet)
-            senderName = Name(speaker);
+            senderName = _maskedVoice.GetMaskedName(speaker) ?? Name(speaker);
 
         var unsecured = _comms.EnabledOn(channel) &&
                         !string.IsNullOrEmpty(channel.Faction) &&

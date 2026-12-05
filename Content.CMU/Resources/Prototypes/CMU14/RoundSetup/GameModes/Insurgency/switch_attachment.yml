@@ -1,8 +1,7 @@
 # The "Switch": an illegal auto-sear chip crafted at the Sapper's Workbench (40 plasteel + any
 # electronics). Engaging its toggle action is the gun's "Switch" fire mode: rate of fire x4,
 # accuracy quartered, scatter x4, forced mag dump once fired, and every shot risks jamming the gun
-# until it is racked clear (GunSwitchSystem; 1s do-after, 60% fail chance per attempt) or, rarely,
-# blowing it up in the wielder's hands - all tunable on the components.
+# until it is racked clear (GunSwitchSystem; 1s do-after, 60% fail chance per attempt).
 - type: entity
   parent: [ RMCUnderAttachmentBase, RMCAttachableToggleableBase ]
   id: AU14AttachmentSwitch
