@@ -140,7 +140,8 @@ public readonly record struct CMUBodyPartReadout(
     FixedPoint2 Brute = default,
     FixedPoint2 Burn = default,
     bool UntreatedBrute = false,
-    bool UntreatedBurn = false);
+    bool UntreatedBurn = false,
+    int TaserProngs = 0);
     // cmu edit end
 
 // cmu edit start

@@ -205,6 +205,8 @@ public sealed class CMUTetherTaserTest
         {
             Assert.That(entities.GetComponent<CMUTetherTaserComponent>(setup.Taser).Target, Is.Null);
             Assert.That(entities.HasComponent<CMUTaserTetheredComponent>(setup.Target), Is.False);
+            // The wire is gone but the prongs stay in until pulled.
+            Assert.That(entities.GetComponent<CMUTaserProngsComponent>(setup.Target).Count, Is.EqualTo(1));
         });
 
         await pair.Server.WaitPost(() =>
@@ -228,8 +230,8 @@ public sealed class CMUTetherTaserTest
         await HitWithProbe(pair, setup);
         await pair.Server.WaitAssertion(() =>
         {
-            var tethered = entities.GetComponent<CMUTaserTetheredComponent>(setup.Target);
-            var args = new DoAfterArgs(entities, setup.Target, tethered.PullOutDelay,
+            var prongs = entities.GetComponent<CMUTaserProngsComponent>(setup.Target);
+            var args = new DoAfterArgs(entities, setup.Target, prongs.RemoveDelay,
                 new CMUTaserProbePullOutDoAfterEvent(), setup.Target, setup.Target)
             {
                 NeedHand = true,
@@ -242,6 +244,7 @@ public sealed class CMUTetherTaserTest
         {
             Assert.That(entities.GetComponent<CMUTetherTaserComponent>(setup.Taser).Target, Is.Null);
             Assert.That(entities.HasComponent<CMUTaserTetheredComponent>(setup.Target), Is.False);
+            Assert.That(entities.HasComponent<CMUTaserProngsComponent>(setup.Target), Is.False);
         });
 
         await pair.Server.WaitPost(() =>

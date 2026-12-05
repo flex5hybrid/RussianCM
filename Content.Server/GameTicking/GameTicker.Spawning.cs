@@ -964,7 +964,10 @@ namespace Content.Server.GameTicking
             // CMU14 End
 
             // Apply origin effects (components, accents, items) after the character exists.
-            _originSystem.ApplyOrigin(mob, character);
+            // cmu edit start: the job decides who carries a passport
+            // _originSystem.ApplyOrigin(mob, character);
+            _originSystem.ApplyOrigin(mob, character, jobPrototype);
+            // cmu edit end
 
             var newMind = _mind.CreateMind(data.UserId, Name(mob));
             _mind.SetUserId(newMind, data.UserId);

@@ -1,10 +1,15 @@
 cmu-taser-verb-reel-in = Reel in taser wire
-cmu-taser-verb-pull-out = Pull out taser probe
+cmu-taser-verb-pull-out = Remove taser prongs
 cmu-taser-reeled-in = You reel in the taser wire.
 cmu-taser-target-dead = The current finds nothing left to fight. You let the wire go.
 cmu-taser-no-charge = The taser is out of charge!
 cmu-taser-no-purchase = The taser probe can't get a grip on {THE($target)}.
-cmu-taser-pulled-out = {CAPITALIZE(THE($user))} yanks the taser probe out.
+cmu-taser-prongs-feel = You can feel the taser prongs in you.
+cmu-taser-prongs-examine = [color=#ffd21f]{CAPITALIZE(SUBJECT($target))} {CONJUGATE-HAVE($target)} taser prongs stuck in {OBJECT($target)}.[/color]
+cmu-taser-prongs-removed-self = You pull the taser prongs out of yourself.
+cmu-taser-prongs-removed-self-others = {CAPITALIZE(THE($user))} pulls the taser prongs out of {REFLEXIVE($user)}.
+cmu-taser-prongs-removed-target = {CAPITALIZE(THE($user))} pulls the taser prongs out of you.
+cmu-taser-prongs-removed-others = {CAPITALIZE(THE($user))} pulls the taser prongs out of {THE($target)}.
 
 cmu-taser-probe-hit-self = A taser probe bites into you, trailing a wire!
 cmu-taser-probe-hit-others = A taser probe bites into {THE($target)}, trailing a wire!

@@ -1,7 +1,10 @@
 - type: entity
   parent: BaseWeaponBatterySmall
   id: RMCWeaponTaser
-  name: Projectile Disabler Gun
+  # cmu edit start
+  # name: Projectile Disabler Gun
+  name: Projectile Taser
+  # cmu edit end
   # description: An advanced stun device capable of firing balls of ionized electricity. Used for nonlethal takedowns. Requires recharge after 8 shots. # CMU14: wired probes
   description: Fires a wired probe that bites into the target and trails a conductive wire back to the gun. Hold the trigger to send current down the wire; the longer it's held, the harder it hits. Alt-click to reel the wire in. # CMU14: wired probes
   components:
