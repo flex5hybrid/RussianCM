@@ -385,20 +385,8 @@
   minLimit: 0
   maxLimit: 2
   loadouts:
-  - PaintSkullRMC
-  - PaintHeartRMC
-  - PaintMedicRMC
-  - PaintUNRMC
-  - PaintTargetRMC
-  - PaintSmileyFaceRMC
-  - PaintNeutralFaceRMC
-  - PaintCrossRMC
-  - PaintInscriptionRMC
-  - PaintMixtapeRMC
-  - UNMCSquadPatchRMC
   - SquadArmbandRMC
   - PatchPeaceRMC
-  - PDTLKitRMC
 
 # Paperwork
 - type: loadoutGroup
