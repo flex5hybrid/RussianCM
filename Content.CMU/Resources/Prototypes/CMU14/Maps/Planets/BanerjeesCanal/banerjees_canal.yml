@@ -1,0 +1,72 @@
+# Banerjee's Canal, ported from RMC-14 PR #9767 (Resources/Maps/_RMC14/PVE/banerjees_canal.yml)
+# and set up for Distress Signal: threat, third-party, objective and relay markers were added to the map.
+# Levels -1, 1, 2 and 3 are empty (walled, roofed border ring) like Hybrisa Prospera's.
+
+- type: entity
+  id: CMUPlanetBanerjeesCanal
+  name: LV-5406 Banerjee's Canal
+  components:
+  - type: CMUColonyLanguage
+    defaultLanguage: English
+  - type: RMCPlanetMapPrototype
+    votename: "Banerjee's Canal"
+    mapId: banerjeescanal
+    lorePrimer: CMUPrimerBanerjeesCanal
+    allegiance: TWE
+    camouflage: Desert
+    minPlayers: 90
+    announcement: "Banerjee's Canal, a Three World Empire city on LV-5406 'Arcedes II', has gone silent. A response force has been dispatched to investigate."
+    platoonsGovfor:
+    - RMC
+    - LACN
+    - USCM
+    platoonsOpfor:
+    - VAIPO
+    - WEYU
+    - UPP
+    defaultgovfor: RMC
+    defaultopfor: VAIPO
+    govforinship: true
+    opforinship: true
+    daycycleenabled: false
+    thirdparties:
+    - IASFSurvLarge
+    - IASFSurvMedium
+    - IASFSurvSmall
+    - WEYUSurvLarge
+    - WEYUSurvMedium
+    - WEYUSurvSmall
+    threats:
+    - XenoThreat
+    - NeomorphsThreat
+    joboverrides:
+      AU14JobLEOLeaderBase: AU14JobCivilianNSPAInspector
+      AU14JobLEOBase: AU14JobCivilianNSPAConstable
+    jobScalingFof: DefaultGovforOpforScale
+    jobScalingIns: DefaultInsurgencyScale
+
+- type: lorePrimer
+  id: CMUPrimerBanerjeesCanal
+  planetText: "Date - 2181. Banerjee's Canal, a sprawling desert city on LV-5406 'Arcedes II' in Three World Empire territory, built along a network of canals and powered by a large nuclear reactor complex. Home to roughly 240,000 colonists, the city has stopped answering all hails."
+
+- type: gameMap
+  id: banerjeescanal
+  mapName: LV-5406 Banerjee's Canal
+  allegiance: TWE
+  mapPath: /Maps/CMU14/Planets/BanerjeesCanal/BanerjeesCanalMultiZ0.yml
+  mapsBelow:
+  - /Maps/CMU14/Planets/BanerjeesCanal/BanerjeesCanalMultiZ-1.yml
+  mapsAbove:
+  - /Maps/CMU14/Planets/BanerjeesCanal/BanerjeesCanalMultiZ1.yml
+  - /Maps/CMU14/Planets/BanerjeesCanal/BanerjeesCanalMultiZ2.yml
+  - /Maps/CMU14/Planets/BanerjeesCanal/BanerjeesCanalMultiZ3.yml
+  minPlayers: 90
+  maxPlayers: 250
+  maxRandomOffset: 0
+  randomRotation: false
+  stations:
+    BanerjeesCanal:
+      stationProto: StandardUNMCWarship
+      components:
+        - type: StationNameSetup
+          mapNameTemplate: "Banerjee's Canal"
