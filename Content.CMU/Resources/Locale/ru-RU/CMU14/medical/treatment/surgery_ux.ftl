@@ -183,6 +183,8 @@ cmu-medical-surgery-step-reattach-limb-label = Пришить оторванну
 cmu-medical-surgery-step-trim-necrotic-stump-label = Удалить некротизированные ткани культи
 cmu-medical-surgery-step-prep-reattach-socket-label = Подготовить место для пришивания конечности
 cmu-medical-surgery-step-debride-eschar-label = Удалить некротический струп
+cmu-medical-surgery-step-clamp-stump-artery-label = Пережать артерию культи
+cmu-medical-surgery-step-cauterize-stump-label = Прижечь культю
 # ---- Названия операций -----------------------------------------------
 cmu-medical-surgery-name-set-fracture = Вправление перелома
 cmu-medical-surgery-name-stop-internal-bleeding = Остановка внутреннего кровотечения
@@ -208,6 +210,7 @@ cmu-medical-surgery-name-remove-limb = Ампутация конечности
 cmu-medical-surgery-name-reattach-limb = Пришивание конечности
 cmu-medical-surgery-name-remove-larva = Удаление личинки
 cmu-medical-surgery-name-debride-eschar = Удаление некротического струпа
+cmu-medical-surgery-name-close-stump = Закрытие культи
 # ---- Автоматический хирург -------------------------------------------
 cmu-autodoc-window-title = Автохирург
 cmu-autodoc-no-patient = Нет пациента

@@ -3,7 +3,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaMcompWounds
   surgery: CMUSurgeryMcompWounds
-  displayName: Tend wounds
+  displayName: cmu-medical-surgery-name-tend-wounds
   validParts: [Head, Torso, Arm, Hand, Leg, Foot]
   allowSelfSurgery: true
   selfSurgeryValidParts: [Head, Torso, Arm, Hand, Leg, Foot]
@@ -13,19 +13,19 @@
   category: yautja_medicomp
   steps:
   - stepId: CMUSurgeryStepMcompStabilizeWounds
-    label: Stabilize wounds
+    label: cmu-medical-surgery-step-stabilize-wounds-label
     toolCategory: yautja_medicomp_stabilizer
   - stepId: CMUSurgeryStepMcompTendWounds
-    label: Tend wounds
+    label: cmu-medical-surgery-step-tend-wounds-label
     toolCategory: yautja_medicomp_healing_gun
   - stepId: CMUSurgeryStepMcompClampWound
-    label: Clamp wounds
+    label: cmu-medical-surgery-step-clamp-wounds-label
     toolCategory: yautja_medicomp_clamp
 
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaSetSimpleFracture
   surgery: CMUSurgerySetSimpleFracture
-  displayName: Set Fracture
+  displayName: cmu-medical-surgery-name-set-fracture
   validParts: [Arm, Hand, Leg, Foot]
   allowSelfSurgery: true
   selfSurgeryValidParts: [Arm, Hand, Leg, Foot]
@@ -34,14 +34,14 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaSetSimpleFractureCavity
   surgery: CMUSurgerySetSimpleFractureCavity
-  displayName: Set Fracture
+  displayName: cmu-medical-surgery-name-set-fracture
   validParts: [Head, Torso]
   category: fracture
 
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaSetCompoundFracture
   surgery: CMUSurgerySetCompoundFracture
-  displayName: Set Fracture
+  displayName: cmu-medical-surgery-name-set-fracture
   validParts: [Arm, Hand, Leg, Foot]
   allowSelfSurgery: true
   selfSurgeryValidParts: [Arm, Hand, Leg, Foot]
@@ -50,14 +50,14 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaSetCompoundFractureCavity
   surgery: CMUSurgerySetCompoundFractureCavity
-  displayName: Set Fracture
+  displayName: cmu-medical-surgery-name-set-fracture
   validParts: [Head, Torso]
   category: fracture
 
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaSetShatteredFracture
   surgery: CMUSurgerySetShatteredFracture
-  displayName: Set Fracture
+  displayName: cmu-medical-surgery-name-set-fracture
   validParts: [Arm, Hand, Leg, Foot]
   allowSelfSurgery: true
   selfSurgeryValidParts: [Arm, Hand, Leg, Foot]
@@ -66,7 +66,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaSetShatteredFractureCavity
   surgery: CMUSurgerySetShatteredFractureCavity
-  displayName: Set Fracture
+  displayName: cmu-medical-surgery-name-set-fracture
   validParts: [Head, Torso]
   category: fracture
 
@@ -75,7 +75,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaCauterizeInternalBleeding
   surgery: CMUSurgeryCauterizeInternalBleeding
-  displayName: Stop Internal Bleeding
+  displayName: cmu-medical-surgery-name-stop-internal-bleeding
   validParts: [Head, Torso, Arm, Hand, Leg, Foot]
   allowSelfSurgery: true
   selfSurgeryValidParts: [Arm, Hand, Leg, Foot]
@@ -86,7 +86,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRemoveLiver
   surgery: CMUSurgeryRemoveLiver
-  displayName: Remove Liver
+  displayName: cmu-medical-surgery-name-remove-liver
   validParts: [Torso]
   category: remove_organ
   minSkill: 2
@@ -94,7 +94,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRemoveLung
   surgery: CMUSurgeryRemoveLung
-  displayName: Remove Lungs
+  displayName: cmu-medical-surgery-name-remove-lungs
   validParts: [Torso]
   category: remove_organ
   minSkill: 2
@@ -102,7 +102,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRemoveKidney
   surgery: CMUSurgeryRemoveKidney
-  displayName: Remove Kidneys
+  displayName: cmu-medical-surgery-name-remove-kidneys
   validParts: [Torso]
   category: remove_organ
   minSkill: 2
@@ -110,7 +110,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRemoveHeart
   surgery: CMUSurgeryRemoveHeart
-  displayName: Remove Heart
+  displayName: cmu-medical-surgery-name-remove-heart
   validParts: [Torso]
   category: remove_organ
   minSkill: 2
@@ -118,7 +118,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRemoveStomach
   surgery: CMUSurgeryRemoveStomach
-  displayName: Remove Stomach
+  displayName: cmu-medical-surgery-name-remove-stomach
   validParts: [Torso]
   category: remove_organ
   minSkill: 2
@@ -128,7 +128,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaReplaceLiver
   surgery: CMUSurgeryReplaceLiver
-  displayName: Replace Liver
+  displayName: cmu-medical-surgery-name-replace-liver
   validParts: [Torso]
   category: transplant
   minSkill: 2
@@ -136,7 +136,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaReplaceLung
   surgery: CMUSurgeryReplaceLung
-  displayName: Replace Lungs
+  displayName: cmu-medical-surgery-name-replace-lungs
   validParts: [Torso]
   category: transplant
   minSkill: 2
@@ -144,7 +144,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaReplaceKidney
   surgery: CMUSurgeryReplaceKidney
-  displayName: Replace Kidneys
+  displayName: cmu-medical-surgery-name-replace-kidneys
   validParts: [Torso]
   category: transplant
   minSkill: 2
@@ -152,7 +152,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaTransplantHeart
   surgery: CMUSurgeryTransplantHeart
-  displayName: Transplant Heart
+  displayName: cmu-medical-surgery-name-transplant-heart
   validParts: [Torso]
   category: transplant
   minSkill: 2
@@ -160,7 +160,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaReplaceStomach
   surgery: CMUSurgeryReplaceStomach
-  displayName: Replace Stomach
+  displayName: cmu-medical-surgery-name-replace-stomach
   validParts: [Torso]
   category: transplant
   minSkill: 2
@@ -170,7 +170,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRepairLiver
   surgery: CMUSurgeryRepairLiver
-  displayName: Suture Liver
+  displayName: cmu-medical-surgery-name-suture-liver
   validParts: [Torso]
   category: suture
   minSkill: 2
@@ -178,7 +178,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRepairLungs
   surgery: CMUSurgeryRepairLungs
-  displayName: Suture Lungs
+  displayName: cmu-medical-surgery-name-suture-lungs
   validParts: [Torso]
   category: suture
   minSkill: 2
@@ -186,7 +186,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRepairKidneys
   surgery: CMUSurgeryRepairKidneys
-  displayName: Suture Kidneys
+  displayName: cmu-medical-surgery-name-suture-kidneys
   validParts: [Torso]
   category: suture
   minSkill: 2
@@ -194,7 +194,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRepairHeart
   surgery: CMUSurgeryRepairHeart
-  displayName: Suture Heart
+  displayName: cmu-medical-surgery-name-suture-heart
   validParts: [Torso]
   category: suture
   minSkill: 2
@@ -202,7 +202,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRepairStomach
   surgery: CMUSurgeryRepairStomach
-  displayName: Suture Stomach
+  displayName: cmu-medical-surgery-name-suture-stomach
   validParts: [Torso]
   category: suture
   minSkill: 2
@@ -212,7 +212,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRepairBrain
   surgery: CMUSurgeryRepairBrain
-  displayName: Repair Brain
+  displayName: cmu-medical-surgery-name-repair-brain
   validParts: [Head]
   category: head_organ
   minSkill: 2
@@ -220,7 +220,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRepairEyes
   surgery: CMUSurgeryRepairEyes
-  displayName: Repair Eyes
+  displayName: cmu-medical-surgery-name-repair-eyes
   validParts: [Head]
   category: head_organ
   minSkill: 2
@@ -230,34 +230,34 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaRemoveLimb
   surgery: CMUSurgeryRemoveLimb
-  displayName: Remove Limb
+  displayName: cmu-medical-surgery-name-remove-limb
   validParts: [Arm, Hand, Leg, Foot]
   category: amputation
   minSkill: 2
   steps:
   - stepId: CMUSurgeryStepAmputateLimb
-    label: Amputate Limb
+    label: cmu-medical-surgery-step-amputate-limb-label
     toolCategory: bone_saw
 
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaReattachLimb
   surgery: CMUSurgeryReattachLimb
-  displayName: Reattach Limb
+  displayName: cmu-medical-surgery-name-reattach-limb
   validParts: [Arm, Hand, Leg, Foot]
   category: reattach
   minSkill: 2
   steps:
   - stepId: CMUSurgeryStepRemoveStump
-    label: Trim Necrotic Stump
+    label: cmu-medical-surgery-step-trim-necrotic-stump-label
     toolCategory: bone_saw
   - stepId: CMUSurgeryStepPrepReattachSocket
-    label: Prep Reattachment Socket
+    label: cmu-medical-surgery-step-prep-reattach-socket-label
     toolCategory: hemostat
   - stepId: CMUSurgeryStepReattachLimb
-    label: Reattach Limb
+    label: cmu-medical-surgery-step-reattach-limb-label
     toolCategory: severed_limb
   - stepId: CMUSurgeryStepCloseReattach
-    label: Close Incision
+    label: cmu-medical-surgery-step-close-incision-label
     toolCategory: cautery
 
 # ---- Larva extraction (torso only) ----------------------------------
@@ -265,7 +265,7 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaAlienEmbryoRemoval
   surgery: CMUSurgeryAlienEmbryoRemoval
-  displayName: Remove Larva
+  displayName: cmu-medical-surgery-name-remove-larva
   validParts: [Torso]
   category: parasite
   minSkill: 2
@@ -275,14 +275,14 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaDebrideEschar
   surgery: CMUSurgeryDebrideEschar
-  displayName: Debride Eschar
+  displayName: cmu-medical-surgery-name-debride-eschar
   validParts: [Head, Torso, Arm, Hand, Leg, Foot]
   allowSelfSurgery: true
   selfSurgeryValidParts: [Arm, Hand, Leg, Foot]
   category: burn
   steps:
   - stepId: CMUSurgeryStepDebrideEschar
-    label: Debride Eschar
+    label: cmu-medical-surgery-step-debride-eschar-label
     toolCategory: scalpel_or_burn_kit
 
 # ---- Stump closure -------------------------------------------------
@@ -290,13 +290,13 @@
 - type: cmuSurgeryStepMetadata
   id: CMUSurgeryStepMetaCloseStump
   surgery: CMUSurgeryCloseStump
-  displayName: cmu-medical-surgery-close-stump
+  displayName: cmu-medical-surgery-name-close-stump
   validParts: [Torso, Arm, Leg]
   category: stump
   steps:
   - stepId: CMUSurgeryStepClampStumpArtery
-    label: cmu-medical-step-clamp-stump-artery
+    label: cmu-medical-surgery-step-clamp-stump-artery-label
     toolCategory: hemostat
   - stepId: CMUSurgeryStepCauterizeStump
-    label: cmu-medical-step-cauterize-stump
+    label: cmu-medical-surgery-step-cauterize-stump-label
     toolCategory: cautery

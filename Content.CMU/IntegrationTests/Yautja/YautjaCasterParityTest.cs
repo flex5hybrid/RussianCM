@@ -274,10 +274,17 @@ public sealed class YautjaCasterParityTest
         {
             var entMan = server.EntMan;
             Floor(map, entMan, 30);
-            var shooter = entMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(-0.5f, -2.5f)));
-            // Launch due east so weapon spread cannot move the range-end blast away from the bystander.
+            var (hunter, caster) = ArmHunter(entMan, map.GridCoords.Offset(new Vector2(0.5f, 0.5f)), EradicatorMode);
+            // The real caster scatters shots by 10 degrees. Fix its aim for this
+            // range-end test so the bystander is always beside the detonation.
+            var gun = entMan.GetComponent<GunComponent>(caster);
+            gun.MinAngle = default;
+            gun.MaxAngle = default;
+            gun.CurrentAngle = default;
+            gun.AngleIncrease = default;
+            // Off the bolt's line, where its 20-tile range runs out: only a range-end blast reaches them.
             bystander = entMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(20.5f, 2.5f)));
-            Launch(entMan, "CMUYautjaCasterEradicatorBolt", map.GridCoords.Offset(new Vector2(0.5f, 0.5f)), shooter);
+            Fire(server, hunter, caster, map.GridCoords.Offset(new Vector2(28.5f, 0.5f)));
         });
 
         await pair.RunTicksSync(240);

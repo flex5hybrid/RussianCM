@@ -3419,7 +3419,9 @@ entities:
     - type: Transform
       pos: 35.5,11.5
       parent: 1
-- proto: RMCBannerCLF
+# cmu edit start: RMC banner swapped for AU14 flag
+- proto: AU14WallFlagCLF
+# cmu edit end
   entities:
   - uid: 541
     components:

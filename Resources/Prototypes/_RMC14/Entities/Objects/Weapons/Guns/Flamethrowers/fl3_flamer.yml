@@ -111,6 +111,7 @@
     maxIntensity: 70
     maxRange: 8
     allowBlueFire: true # CMU14: specialist FL3 tanks may fire blue fire
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
@@ -143,6 +144,7 @@
     maxIntensity: 70
     maxRange: 8
     allowBlueFire: true # CMU14: specialist FL3 tanks may fire blue fire
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
@@ -175,6 +177,7 @@
     maxIntensity: 70
     maxRange: 8
     allowBlueFire: true # CMU14: specialist FL3 tanks may fire blue fire
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:

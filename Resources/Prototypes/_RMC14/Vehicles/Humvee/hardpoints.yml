@@ -11,7 +11,7 @@
 - type: entity
   parent: VehicleHumveeHardpointBase
   id: VehicleHumveeWheel # CMU14
-  name: humvee wheel
+  name: M1531-W2 humvee wheel
   description: A reinforced humvee wheel.
   components:
   - type: Sprite
@@ -131,8 +131,10 @@
 - type: entity
   parent: VehicleHumveeHardpointBase
   id: VehicleHumveeCannon
-  name: humvee cannon
-  description: A fixed forward cannon for a humvee hardpoint.
+  # CMU14: name: humvee cannon
+  # CMU14: description: A fixed forward cannon for a humvee hardpoint.
+  name: 10mm M56V humvee GPMG
+  description: A fixed forward GPMG supplied from 10x28mm cupola ammo bins.
   components:
   - type: ContainerContainer
     containers:
@@ -175,7 +177,7 @@
     accuracyMultiplierUnwielded: 5
   - type: BallisticAmmoProvider
     cycleable: false
-    proto: VehicleCartridgeRERotaryCannon10x50mm
+    proto: VehicleCartridgeSentry10x28mm
     capacity: 500
   - type: VehicleHardpointAmmo
     magazineSize: 500
@@ -183,7 +185,7 @@
   - type: GunFireArc
     arc: 180
   - type: RefillableByBulletBox
-    bulletType: VehicleAmmoBoxRERotaryCannon
+    bulletType: VehicleAmmoBoxCupola
   - type: GunMuzzleOffset
     offset: "0,-0.8"
     muzzleOffset: "0,0"
@@ -195,7 +197,7 @@
 - type: entity
   parent: VehicleHumveeCannon
   id: VehicleHumveeARCCannon
-  name: ARC cannon
+  name: 20mm RE700V-B humvee-mounted
   description: A burst-fire cannon configured for an ARC humvee turret.
   components:
   - type: ContainerContainer
@@ -213,12 +215,20 @@
     selectedMode: Burst
     availableModes:
     - Burst
+  - type: BallisticAmmoProvider
+    cycleable: false
+    proto: VehicleCartridgeRERotaryCannon20x102mm
+    capacity: 500
+  - type: RefillableByBulletBox
+    bulletType: VehicleAmmoBoxRERotaryCannon
 
 - type: entity
   parent: VehicleHumveeHardpointBase
   id: VehicleHumveeLauncher
-  name: humvee launcher
-  description: A launcher hardpoint for a humvee.
+  # CMU14: name: humvee launcher
+  # CMU14: description: A launcher hardpoint for a humvee.
+  name: M271A1 humvee grenade launcher
+  description: A six-shot grenade launcher for a humvee, supplied from vehicle grenade launcher ammo crates.
   components:
   - type: ContainerContainer
     containers:
@@ -276,7 +286,7 @@
 - type: entity
   parent: VehicleHumveeHardpointBase
   id: VehicleHumveeSnowplow
-  name: humvee snowplow
+  name: M16B2 humvee snowplow
   description: A reinforced plow attachment for a humvee.
   components:
   - type: Sprite
@@ -301,7 +311,7 @@
 - type: entity
   parent: VehicleHumveeHardpointBase
   id: VehicleHumveeOverlight
-  name: humvee overlight
+  name: AN/VSS-9 humvee overlight
   description: An overlight array for a humvee.
   components:
   - type: Sprite

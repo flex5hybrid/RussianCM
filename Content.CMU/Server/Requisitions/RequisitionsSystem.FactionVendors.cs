@@ -15,14 +15,9 @@ namespace Content.Server._RMC14.Requisitions;
 public sealed partial class RequisitionsSystem
 {
     private static readonly EntProtoId ASRSAppraisalTool = "CMUASRSAppraisalTool";
-    private static readonly HashSet<string> RUMCIndustryFactions =
-    [
-        "govfor",
-        "opfor",
-        "colony",
-        "corporate",
-    ];
-
+    private static readonly EntProtoId RUMCProspectorTool = "RUMCProspector";
+    private static readonly EntProtoId IndustryOreShipment = "CMUASRSRandomOreShipment";
+    private static readonly EntProtoId IndustryOilShipment = "CMUASRSCrudeOilBarrel";
     private static readonly EntProtoId[] RUMCIndustryMachines =
     [
         "RUMCMachineAssembly",
@@ -117,10 +112,36 @@ public sealed partial class RequisitionsSystem
     {
         var categoryName = Loc.GetString("cmu-asrs-category-industry");
         comp.Categories.RemoveAll(category => category.Name == categoryName);
-        if (!RUMCIndustryFactions.Contains(comp.Faction))
-            return;
 
-        var entries = new List<RequisitionsEntry>(RUMCIndustryMachines.Length + 1);
+        var entries = new List<RequisitionsEntry>();
+        entries.Add(new RequisitionsEntry
+        {
+            Name = Loc.GetString("cmu-asrs-assorted-ore"),
+            Crate = IndustryOreShipment,
+            Cost = 0,
+            MaxStock = 1,
+            StartingStock = 0,
+            StockReplenishDelay = TimeSpan.FromMinutes(5),
+        });
+        entries.Add(new RequisitionsEntry
+        {
+            Name = Loc.GetString("cmu-asrs-crude-barrel"),
+            Crate = IndustryOilShipment,
+            Cost = 0,
+            MaxStock = 1,
+            StartingStock = 0,
+            StockReplenishDelay = TimeSpan.FromMinutes(10),
+        });
+        if (_prototypeManager.TryIndex<EntityPrototype>(RUMCProspectorTool, out var prospector))
+        {
+            entries.Add(new RequisitionsEntry
+            {
+                Name = prospector.Name,
+                Crate = prospector.ID,
+                Cost = 100,
+                CMUFactionVendorItem = true,
+            });
+        }
         foreach (var id in RUMCIndustryMachines)
         {
             if (!_prototypeManager.TryIndex<EntityPrototype>(id, out var prototype))

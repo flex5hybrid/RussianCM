@@ -292,6 +292,11 @@ public sealed class RMCCameraBui : RMCPopOutBui<RMCCameraWindow>
         _eyeLerping.AddEye(camera, eye);
         Window.Viewport.Eye = eye.Eye;
         Window.MapViewport.Eye = eye.Eye;
+        // cmu edit start: mortar camera feeds use their own z-level blur strength.
+        var cmuMortarCamera = EntMan.HasComponent<Content.Shared._RMC14.Mortar.MortarCameraComponent>(camera);
+        Window.Viewport.UseOrdnanceCameraBlur = cmuMortarCamera;
+        Window.MapViewport.UseOrdnanceCameraBlur = cmuMortarCamera;
+        // cmu edit end
         _currentCamera = camera;
         if (_directory.ActiveCameraName is { } name)
         {

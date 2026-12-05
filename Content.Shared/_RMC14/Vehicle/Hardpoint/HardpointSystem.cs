@@ -38,6 +38,7 @@ using Content.Shared.Explosion.EntitySystems;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Marines.Skills;
 using Robust.Shared.Random;
+using Content.Shared.CMU14.Vehicle;
 
 namespace Content.Shared._RMC14.Vehicle;
 
@@ -559,7 +560,11 @@ public sealed partial class HardpointSystem : EntitySystem
             if (frameIntegrity.NativeMaxIntegrity <= 0f)
                 return false;
 
-            totalMaxIntegrity = frameIntegrity.NativeMaxIntegrity - frameIntegrity.RepairWear;
+            // CMU14: totalMaxIntegrity = frameIntegrity.NativeMaxIntegrity - frameIntegrity.RepairWear;
+            // Wear accumulated with modules fitted can exceed the bare frame's factory capacity.
+            var nativeCapacity = frameIntegrity.NativeMaxIntegrity;
+            totalMaxIntegrity = MathF.Max(nativeCapacity - frameIntegrity.RepairWear,
+                nativeCapacity * Math.Clamp(frameIntegrity.MinimumRepairCapacityFraction, 0f, 1f));
             totalIntegrity = Math.Clamp(frameIntegrity.Integrity, 0f, totalMaxIntegrity);
         }
         // CMU14 Frame End
@@ -614,7 +619,7 @@ public sealed partial class HardpointSystem : EntitySystem
     private void TryTriggerBlackfootFuelLeak(EntityUid vehicle, float amount)
     {
         if (amount <= 0f ||
-            !TryComp(vehicle, out BlackfootFuelPowerComponent? fuel) ||
+            !TryComp(vehicle, out VehiclePowerSourceTankComponent? fuel) ||
             fuel.Fuel <= 0f ||
             !TryComp(vehicle, out HardpointIntegrityComponent? frame) ||
             frame.MaxIntegrity <= 0f)

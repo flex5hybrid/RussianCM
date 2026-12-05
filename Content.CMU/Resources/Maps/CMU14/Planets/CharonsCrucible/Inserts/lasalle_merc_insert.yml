@@ -1,0 +1,3961 @@
+meta:
+  format: 7
+  category: Grid
+  engineVersion: v290.0.0
+  forkId: ""
+  forkVersion: ""
+  time: 11/30/2026 07:28:44
+  entityCount: 453
+maps: []
+grids:
+- 1
+orphans:
+- 1
+nullspace:
+- 155
+- 156
+- 157
+tilemap:
+  0: Space
+  1: CMFloorCorsatBasicOfficePlate
+  2: CMFloorPlating
+  3: CMFloorSteelPlanetVault3
+  4: CMFloorSteelShiva
+  5: CMFloorStrata2
+  6: CMFloorStrata3
+  7: CMFloorStrataMultitile1
+  8: CMFloorStrataMultitile4
+  9: CMShuttleTileRasputin15
+  10: CMUCharonsCrucibleAsteroid
+  11: CMUCharonsCrucibleAsteroidCorner
+  12: CMUCharonsCrucibleAsteroidCornerEast
+  13: CMUCharonsCrucibleAsteroidDirections
+  14: CMUCharonsCrucibleAsteroidDirectionsNorth
+  15: CMUCharonsCrucibleAsteroidDirectionsNorthwest
+  16: CMUCharonsCrucibleAsteroidDirectionsSouthwest
+  17: CMUCharonsCrucibleBasaltBasalt0
+  18: CMUCharonsCrucibleBasaltBasalt8
+  19: CMUCharonsCrucibleBrock
+  20: CMUCharonsCrucibleDirt
+  21: CMUCharonsCrucibleSand
+  22: CMUFloorCharonsCrucible
+  23: CMUFloorCharonsCrucibleGrille
+  24: CMUFloorPlatingCharonsCrucibleGrateWest
+  25: CMUFloorPlatingCharonsCrucibleWarnplateCornerEast
+  26: CMUFloorPlatingCharonsCrucibleWarnplateCornerWest
+  27: CMUFloorPlatingCharonsCrucibleWarnplateNorth
+  28: CMUFloorPlatingCharonsCrucibleWarnplateNortheast
+  29: CMUFloorPlatingCharonsCrucibleWarnplateNorthwest
+  30: CMUFloorPlatingCharonsCrucibleWarnplateWest
+  49: CMUFloorPlatingCorsatCharonsCrucible
+  31: CMUFloorStrataAltred3
+  32: CMUFloorStrataAltred3East
+  33: CMUFloorStrataAltred3West
+  34: CMUFloorStrataAltred4East
+  35: CMUFloorStrataAltred4West
+  36: CMUFloorStrataSand3
+  37: CMUFloorStrataSand3East
+  38: CMUFloorStrataSand3North
+  39: CMUFloorStrataSand3Northwest
+  40: CMUFloorStrataSand3Southeast
+  41: CMUFloorStrataSand3Southwest
+  42: CMUFloorStrataSand3West
+  43: CMUFloorStrataSand4
+  44: CMUFloorStrataSand4East
+  45: CMUFloorStrataSand4North
+  46: CMUFloorStrataSand4West
+  47: CMUFloorStrataSmoothU
+  48: CMUFloorStrataSmoothUNorth
+  50: RMCPlanetHybrisaAsphaltLinesYellow
+  51: RMCPlanetMultiTileDark
+entities:
+- proto: ""
+  entities:
+  - uid: 1
+    components:
+    - type: MetaData
+      name: grid
+    - type: Transform
+      parent: invalid
+    - type: MapGrid
+      chunks:
+        0,0:
+          ind: 0,0
+          tiles: DgAAAAAAABkAAAAAAAABAAAAAAAAFwAAAAAAABcAAAAAAAABAAAAAAAAFwAAAAAAABcAAAAAAAABAAAAAAAAFwAAAAAAABcAAAAAAAABAAAAAAAAFwAAAAAAABcAAAAAAAABAAAAAAAAFwAAAAAAABIAAAAAAAAeAAAAAAAAAQAAAAAAABgAAAAAAAAYAAAAAAAAAQAAAAAAABgAAAAAAAAYAAAAAAAAAQAAAAAAABgAAAAAAAAYAAAAAAAAAQAAAAAAABgAAAAAAAAYAAAAAAAAAQAAAAAAABgAAAAAAAAUAAAAAAAAHQAAAAAAABsAAAAAAAAbAAAAAAAAGQAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAaAAAAAAAAGwAAAAAAABsAAAAAAAAZAAAAAAAAEwAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAADEAAAAAAAAxAAAAAAAAMQAAAAAAADEAAAAAAAAxAAAAAAAAMQAAAAAAADEAAAAAAAAxAAAAAAAAMQAAAAAAAAIAAAAAAAACAAAAAAAAHQAAAAAAABMAAAAAAAACAAAAAAAALAAAAAAAAC4AAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAqAAAAAAAAAgAAAAAAABwAAAAAAAACAAAAAAAAAgAAAAAAACoAAAAAAAAlAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAAgAAAAAAABYAAAAAAAACAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAKgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAACwAAAAAAAApAAAAAAAAJQAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAAAIAAAAAAAAWAAAAAAAAAgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAACoAAAAAAAAlAAAAAAAAAgAAAAAAADEAAAAAAAAqAAAAAAAAMQAAAAAAACUAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAACAAAAAAAAMgAAAAAAAAIAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAqAAAAAAAAJQAAAAAAADEAAAAAAAAxAAAAAAAAKgAAAAAAAAUAAAAAAAAlAAAAAAAAFgAAAAAAAAIAAAAAAAACAAAAAAAACQAAAAAAADMAAAAAAAAJAAAAAAAAAgAAAAAAAAIAAAAAAAAWAAAAAAAAKgAAAAAAACUAAAAAAAAxAAAAAAAAAgAAAAAAACoAAAAAAAAFAAAAAAAAJQAAAAAAABYAAAAAAAAWAAAAAAAAAgAAAAAAAAkAAAAAAAAzAAAAAAAACQAAAAAAAAIAAAAAAAAWAAAAAAAAFgAAAAAAACoAAAAAAAAlAAAAAAAAMQAAAAAAAAYAAAAAAAAIAAAAAAAABQAAAAAAACUAAAAAAAAWAAAAAAAAFgAAAAAAAAIAAAAAAAAJAAAAAAAAAgAAAAAAAAkAAAAAAAACAAAAAAAAFgAAAAAAABYAAAAAAAAqAAAAAAAAJQAAAAAAAAIAAAAAAAAGAAAAAAAACAAAAAAAAAUAAAAAAAAlAAAAAAAAFgAAAAAAABYAAAAAAAAyAAAAAAAACQAAAAAAAAIAAAAAAAAJAAAAAAAAMgAAAAAAABYAAAAAAAAWAAAAAAAAKgAAAAAAAAUAAAAAAAAGAAAAAAAAAgAAAAAAACoAAAAAAAAFAAAAAAAAJQAAAAAAABYAAAAAAAACAAAAAAAAAgAAAAAAAAkAAAAAAAAzAAAAAAAACQAAAAAAAAIAAAAAAAACAAAAAAAAFgAAAAAAACoAAAAAAAAlAAAAAAAAAgAAAAAAAAIAAAAAAAAqAAAAAAAABQAAAAAAACUAAAAAAAAWAAAAAAAAFgAAAAAAAAIAAAAAAAAJAAAAAAAAMwAAAAAAAAkAAAAAAAACAAAAAAAAFgAAAAAAABYAAAAAAAAqAAAAAAAAJQAAAAAAADEAAAAAAAACAAAAAAAAKgAAAAAAADEAAAAAAAAlAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAAgAAAAAAADIAAAAAAAACAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAKgAAAAAAACUAAAAAAAAxAAAAAAAAAgAAAAAAACoAAAAAAAAFAAAAAAAAJQAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAAAIAAAAAAAAzAAAAAAAAAgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAACoAAAAAAAAlAAAAAAAAMQAAAAAAAA==
+          version: 7
+        0,1:
+          ind: 0,1
+          tiles: MQAAAAAAACoAAAAAAAAFAAAAAAAAJQAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAACoAAAAAAAAlAAAAAAAAMQAAAAAAADEAAAAAAAAqAAAAAAAABQAAAAAAACUAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAqAAAAAAAAJQAAAAAAAAIAAAAAAAAxAAAAAAAAKgAAAAAAADEAAAAAAAAlAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAFgAAAAAAABYAAAAAAAAWAAAAAAAAKgAAAAAAAAUAAAAAAAAGAAAAAAAAMQAAAAAAACsAAAAAAAAnAAAAAAAAKAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACkAAAAAAAAlAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAKwAAAAAAACYAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAALwAAAAAAADAAAAAAAAAmAAAAAAAAJgAAAAAAACYAAAAAAAAmAAAAAAAALQAAAAAAAAIAAAAAAAATAAAAAAAAAgAAAAAAADEAAAAAAAAxAAAAAAAAMQAAAAAAADEAAAAAAAACAAAAAAAAMQAAAAAAAAYAAAAAAAAGAAAAAAAAMQAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAFQAAAAAAABMAAAAAAAAUAAAAAAAAEwAAAAAAABAAAAAAAAANAAAAAAAAAgAAAAAAAAQAAAAAAAAFAAAAAAAABQAAAAAAAAQAAAAAAAACAAAAAAAAIgAAAAAAAB8AAAAAAAAjAAAAAAAAAgAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAAMAAAAAAAACgAAAAAAAAYAAAAAAAAFAAAAAAAAMQAAAAAAAAUAAAAAAAADAAAAAAAAMQAAAAAAACEAAAAAAAAHAAAAAAAAIAAAAAAAAAQAAAAAAAAOAAAAAAAADgAAAAAAAA4AAAAAAAAOAAAAAAAACwAAAAAAAAoAAAAAAAAGAAAAAAAABQAAAAAAADEAAAAAAAAFAAAAAAAAAwAAAAAAADEAAAAAAAAhAAAAAAAABwAAAAAAACAAAAAAAAAEAAAAAAAAFQAAAAAAABQAAAAAAAAVAAAAAAAAFAAAAAAAAA8AAAAAAAAOAAAAAAAAAgAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAxAAAAAAAAIQAAAAAAAAcAAAAAAAAgAAAAAAAAAgAAAAAAAAIAAAAAAAARAAAAAAAAEgAAAAAAABEAAAAAAAATAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAACEAAAAAAAAHAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: Broadphase
+    - type: Physics
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+    - type: Fixtures
+      fixtures: {}
+    - type: OccluderTree
+    - type: SpreaderGrid
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: GridPathfinding
+    - type: Gravity
+      inherent: True
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+      enabled: True
+    - type: ExplosionAirtightGrid
+    - type: RadiationGridResistance
+    - type: GridAtmosphere
+      version: 2
+      data:
+        chunkSize: 4
+    - type: GasTileOverlay
+    - type: AreaGrid
+      labels: {}
+      colors: {}
+      areas:
+        0,0: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        2,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        3,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        4,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        5,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        6,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        7,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        8,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        9,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        10,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        11,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        12,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        13,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        14,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        15,0: CMUAreaCharonsCrucibleExteriorLandingPad
+        0,1: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        2,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        3,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        4,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        5,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        6,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        7,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        8,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        9,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        10,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        11,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        12,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        13,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        14,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        15,1: CMUAreaCharonsCrucibleExteriorLandingPad
+        0,2: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        2,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        3,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        4,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        5,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        6,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        7,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        8,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        9,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        10,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        11,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        12,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        13,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        14,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        15,2: CMUAreaCharonsCrucibleExteriorLandingPad
+        0,3: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        8,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        10,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,3: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,3: CMUAreaCharonsCrucibleExteriorLandingPad
+        0,4: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        8,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        10,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,4: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,4: CMUAreaCharonsCrucibleExteriorLandingPad
+        0,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,5: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,5: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,5: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,5: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,5: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,6: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,6: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,6: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,7: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,7: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,7: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,7: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,7: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,7: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,8: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        6,8: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,8: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,8: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,8: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,8: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,8: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        12,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,8: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,9: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        6,9: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,9: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,9: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,9: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,9: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,9: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        12,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,9: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,10: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,10: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,10: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,10: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,10: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,10: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,11: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,11: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,11: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,11: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,11: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,11: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,12: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        6,12: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,12: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,12: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,12: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,12: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,12: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        12,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,12: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,13: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        6,13: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,13: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,13: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,13: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,13: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,13: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        12,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,13: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,14: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        7,14: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,14: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,14: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,14: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        11,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,14: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,15: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,15: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,15: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,15: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,16: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,16: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,16: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,16: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,17: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        8,17: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        9,17: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+        10,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,17: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        8,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        10,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,18: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        8,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        10,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,19: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        0,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        1,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        8,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        10,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        12,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        13,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        14,20: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        15,20: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        0,21: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        2,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        3,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        4,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        5,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        6,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        7,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        8,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        9,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        10,21: CMUAreaCharonsCrucibleInteriorHangarAlpha
+        11,21: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        12,21: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        13,21: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        14,21: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        15,21: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        0,22: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,22: CMUAreaCharonsCrucibleExteriorClearingSouth
+        2,22: CMUAreaCharonsCrucibleExteriorClearingSouth
+        3,22: CMUAreaCharonsCrucibleExteriorClearingSouth
+        4,22: CMUAreaCharonsCrucibleExteriorClearingSouth
+        5,22: CMUAreaCharonsCrucibleExteriorClearingSouth
+        6,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        7,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        8,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        9,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        10,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        11,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        12,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        13,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        14,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        15,22: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        0,23: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,23: CMUAreaCharonsCrucibleExteriorClearingSouth
+        2,23: CMUAreaCharonsCrucibleExteriorClearingSouth
+        3,23: CMUAreaCharonsCrucibleExteriorClearingSouth
+        4,23: CMUAreaCharonsCrucibleExteriorClearingSouth
+        5,23: CMUAreaCharonsCrucibleExteriorClearingSouth
+        6,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        7,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        8,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        9,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        10,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        11,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        12,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        13,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        14,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        15,23: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        0,24: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,24: CMUAreaCharonsCrucibleExteriorClearingSouth
+        2,24: CMUAreaCharonsCrucibleExteriorClearingSouth
+        3,24: CMUAreaCharonsCrucibleExteriorClearingSouth
+        4,24: CMUAreaCharonsCrucibleExteriorClearingSouth
+        5,24: CMUAreaCharonsCrucibleExteriorClearingSouth
+        6,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        7,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        8,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        9,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        10,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        11,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        12,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        13,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        14,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        15,24: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        0,25: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,25: CMUAreaCharonsCrucibleExteriorClearingSouth
+        2,25: CMUAreaCharonsCrucibleExteriorClearingSouth
+        3,25: CMUAreaCharonsCrucibleExteriorClearingSouth
+        4,25: CMUAreaCharonsCrucibleExteriorClearingSouth
+        5,25: CMUAreaCharonsCrucibleExteriorClearingSouth
+        6,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        7,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        8,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        9,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        10,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        11,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        12,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        13,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        14,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        15,25: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        0,26: CMUAreaCharonsCrucibleExteriorClearingSouth
+        1,26: CMUAreaCharonsCrucibleExteriorClearingSouth
+        2,26: CMUAreaCharonsCrucibleExteriorClearingSouth
+        3,26: CMUAreaCharonsCrucibleExteriorClearingSouth
+        4,26: CMUAreaCharonsCrucibleExteriorClearingSouth
+        5,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        6,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        7,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        8,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        9,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        10,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        11,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        12,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        13,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        14,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+        15,26: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+      areaEntities: {}
+    - type: ChunkContainer
+      chunkEntities:
+      - 155
+      - 156
+      - 157
+    - type: TileHistory
+      chunkHistory: {}
+    - type: ImplicitRoof
+- proto: ActionToggleLight
+  entities:
+  - uid: 142
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 561
+    - type: Action
+      toggled: True
+      container: 561
+- proto: AU14BallisticShieldRMC
+  entities:
+  - uid: 146
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.7152257,16.2631
+- proto: AU14BeltUtilityFilled
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,9.5
+  - uid: 3
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,14.75
+- proto: CMUJobLasalleHIGOperationsCommander
+  entities:
+  - uid: 639
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,16.5
+- proto: CMUJobLasalleHIGOperator
+  entities:
+  - uid: 635
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,15.5
+  - uid: 636
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,6.5
+  - uid: 637
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,8.5
+  - uid: 638
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,5.5
+- proto: ChunkEntity
+  entities:
+  - uid: 155
+    components:
+    - type: ChunkEntity
+      root: 1
+    - type: DecalChunk
+      maxDecalId: 185
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileAngleNorth
+            color: '#FFFFFFFF'
+          decals:
+            24: 1.5,13.53125
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileAngleSouth
+            color: '#FFFFFFFF'
+          decals:
+            22: 2.34375,7.3125
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileEast
+            color: '#FFFFFFFF'
+          decals:
+            23: 2,14
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileSouth
+            color: '#FFFFFFFF'
+          decals:
+            21: 2,7
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceWest
+            color: '#FFFFFFFF'
+          decals:
+            0: 0,2
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockNorth
+            color: '#FFFFFFFF'
+          decals:
+            3: 0,2
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornEast
+            color: '#FFFFFFFF'
+          decals:
+            31: 3,4
+            32: 3,5
+            33: 3,6
+            34: 3,7
+            35: 3,8
+            36: 3,9
+            37: 3,10
+            38: 3,11
+            39: 3,12
+            40: 3,13
+            41: 3,14
+            42: 3,15
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleNorth
+            color: '#FFFFFFFF'
+          decals:
+            13: 1,10
+            14: 1,11
+            17: 14.75,11
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornWest
+            color: '#FFFFFFFF'
+          decals:
+            70: 13,4
+            71: 13,5
+            72: 13,6
+            73: 13,7
+            74: 13,8
+            75: 13,9
+            76: 13,10
+            77: 13,11
+            78: 13,12
+            79: 13,13
+            80: 13,14
+            81: 13,15
+        - node:
+            id: CMUDecalCleanableDirtAltDirt
+            color: '#FFFFFFFF'
+          decals:
+            67: 12,5
+        - node:
+            zIndex: 1
+            id: CMUDecalWarningStripesTestWarningWhite
+            color: '#B48F51FF'
+          decals:
+            56: 6,11
+            57: 8,7
+            58: 8,14
+            59: 10,11
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            89: 0,0
+            90: 0,0
+            91: 1,0
+            92: 1,0
+            93: 3,0
+            94: 4,0
+            95: 6,0
+            96: 7,0
+            97: 7,0
+            98: 8,0
+            99: 9,0
+            100: 11,0
+            101: 14,0
+            102: 14,0
+            103: 15,0
+            104: 2,1
+            105: 5,1
+            106: 8,1
+            107: 11,1
+            108: 14,1
+            109: 8,2
+            110: 9,2
+            111: 15,2
+            112: 5,3
+            113: 6,3
+            114: 2,4
+            115: 2,4
+            116: 3,4
+            117: 5,4
+            118: 5,4
+            119: 5,4
+            120: 5,4
+            121: 6,4
+            122: 9,4
+            123: 10,4
+            124: 11,4
+            125: 12,4
+            126: 12,4
+            127: 12,4
+            128: 13,4
+            129: 2,5
+            130: 2,5
+            131: 3,5
+            132: 5,5
+            133: 11,5
+            134: 12,5
+            135: 13,5
+            136: 1,6
+            137: 3,6
+            138: 13,6
+            139: 14,6
+            140: 2,7
+            141: 4,7
+            142: 4,7
+            143: 14,7
+            144: 1,8
+            145: 2,8
+            146: 3,8
+            147: 4,8
+            148: 4,8
+            149: 13,8
+            150: 1,9
+            151: 4,9
+            152: 4,9
+            153: 4,9
+            154: 12,9
+            155: 13,9
+            156: 2,10
+            157: 11,10
+            158: 0,11
+            159: 0,11
+            160: 1,11
+            161: 2,11
+            162: 11,11
+            163: 12,11
+            164: 13,11
+            165: 14,11
+            166: 15,11
+            167: 1,12
+            168: 2,12
+            169: 2,12
+            170: 3,12
+            171: 13,12
+            172: 1,13
+            173: 2,13
+            174: 4,13
+            175: 13,13
+            176: 13,13
+            177: 14,13
+            178: 1,14
+            179: 12,14
+            180: 13,14
+            181: 13,14
+            182: 3,15
+            183: 4,15
+            184: 4,15
+            185: 13,15
+        - node:
+            id: RMCDecalOilFloor4
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            86: 4,0
+        - node:
+            id: RMCDecalOilFloor5
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            87: 11,6
+  - uid: 156
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 0,1
+    - type: DecalChunk
+      maxDecalId: 279
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileAngleNorth
+            color: '#FFFFFFFF'
+          decals:
+            25: 7.5625,24.25
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileDoubleSouth
+            color: '#FFFFFFFF'
+          decals:
+            66: 8,24
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileNorth
+            color: '#FFFFFFFF'
+          decals:
+            26: 2,18
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileSingle
+            color: '#FFFFFFFF'
+          decals:
+            27: 1.90625,18.59375
+            28: 8,22.875
+            29: 8.5,24.59375
+        - node:
+            id: CMUCharonsCrucibleDecalBrokenTileWest
+            color: '#FFFFFFFF'
+          decals:
+            65: 8,23
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceEast
+            color: '#FFFFFFFF'
+          decals:
+            30: 2,22
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceSouth
+            color: '#FFFFFFFF'
+          decals:
+            5: 0,21
+            6: 0,25
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceWest
+            color: '#FFFFFFFF'
+          decals:
+            1: 3,22
+            2: 3,25
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockEast
+            color: '#FFFFFFFF'
+          decals:
+            7: 0,22
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockNorth
+            color: '#FFFFFFFF'
+          decals:
+            4: 0,22
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockSouth
+            color: '#FFFFFFFF'
+          decals:
+            19: 1,25
+            20: 2,25
+        - node:
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockWest
+            color: '#FFFFFFFF'
+          decals:
+            8: 0,22
+            9: 2,22
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerNorth
+            color: '#FFFFFFFF'
+          decals:
+            85: 13,19
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornCornerSouth
+            color: '#FFFFFFFF'
+          decals:
+            46: 3,19
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornEast
+            color: '#FFFFFFFF'
+          decals:
+            43: 3,16
+            44: 3,17
+            45: 3,18
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornSouth
+            color: '#FFFFFFFF'
+          decals:
+            47: 4,19
+            48: 5,19
+            49: 6,19
+            50: 7,19
+            51: 8,19
+            52: 9,19
+            53: 10,19
+            54: 11,19
+            55: 12,19
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleNorth
+            color: '#FFFFFFFF'
+          decals:
+            15: 7,23
+            16: 7,24
+            18: 14.75,18
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleWest
+            color: '#FFFFFFFF'
+          decals:
+            61: 8,20.78125
+            62: 8,22
+            63: 9,20.78125
+            64: 9,22
+        - node:
+            zIndex: 1
+            id: CMUCharonsCrucibleDecalWarningStripesWornWest
+            color: '#FFFFFFFF'
+          decals:
+            82: 13,16
+            83: 13,17
+            84: 13,18
+        - node:
+            id: CMUDecalLargeStainWest
+            color: '#342A31FF'
+          decals:
+            11: 2.5,24
+        - node:
+            id: CMUHybrisaDecalHybrisaCheckpointDecalOnlySecuritySouth
+            color: '#E8B867FF'
+          decals:
+            60: 8,19.96875
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            186: 2,16
+            187: 4,16
+            188: 11,16
+            189: 12,16
+            190: 12,16
+            191: 13,16
+            192: 4,17
+            193: 4,17
+            194: 10,17
+            195: 11,17
+            196: 12,17
+            197: 14,17
+            198: 2,18
+            199: 2,18
+            200: 4,18
+            201: 5,18
+            202: 5,18
+            203: 6,18
+            204: 6,18
+            205: 6,18
+            206: 12,18
+            207: 12,18
+            208: 13,18
+            209: 15,18
+            210: 1,19
+            211: 2,19
+            212: 3,19
+            213: 5,19
+            214: 6,19
+            215: 8,19
+            216: 9,19
+            217: 13,19
+            218: 2,20
+            219: 2,20
+            220: 2,20
+            221: 3,20
+            222: 4,20
+            223: 5,20
+            224: 7,20
+            225: 9,20
+            226: 9,20
+            227: 11,20
+            228: 12,20
+            229: 8,21
+            230: 9,21
+            231: 4,22
+            232: 5,22
+            233: 5,22
+            234: 8,22
+            235: 8,22
+            236: 9,22
+            237: 10,22
+            238: 12,22
+            239: 14,22
+            240: 0,23
+            241: 1,23
+            242: 1,23
+            243: 2,23
+            244: 2,23
+            245: 3,23
+            246: 4,23
+            247: 4,23
+            248: 5,23
+            249: 5,23
+            250: 6,23
+            251: 8,23
+            252: 9,23
+            253: 13,23
+            254: 14,23
+            255: 0,24
+            256: 0,24
+            257: 1,24
+            258: 2,24
+            259: 4,24
+            260: 4,24
+            261: 5,24
+            262: 6,24
+            263: 7,24
+            264: 10,24
+            265: 12,24
+            266: 13,24
+            267: 4,25
+            268: 5,25
+            269: 5,25
+            270: 7,25
+            271: 8,25
+            272: 9,25
+            273: 9,25
+            274: 10,25
+            275: 13,25
+            276: 13,25
+            277: 13,26
+            278: 14,26
+            279: 15,26
+        - node:
+            id: CMUHybrisaDecalHybrisaTrash
+            color: '#FFFFFFFF'
+          decals:
+            69: 12.09375,24.78125
+        - node:
+            id: CMUHybrisaDecalHybrisaTrashTrash3
+            color: '#FFFFFFFF'
+          decals:
+            68: 11.78125,24.375
+        - node:
+            id: RMCDecalOilFloor6
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            88: 11,16
+  - uid: 157
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: -1,1
+    - type: DecalChunk
+      maxDecalId: 12
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMUDecalLargeStainEast
+            color: '#342A31FF'
+          decals:
+            12: -0.34375,24.1875
+        - node:
+            id: CMUDecalLargeStainWest
+            color: '#342A31FF'
+          decals:
+            10: -0.125,21.875
+- proto: CigaretteSpent
+  entities:
+  - uid: 522
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.0471975511965976 rad
+      pos: 10.5,2.5
+  - uid: 523
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,9.5
+  - uid: 524
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,9.5
+  - uid: 525
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 3.5,13.5
+  - uid: 526
+    components:
+    - type: Transform
+      parent: 1
+      rot: -2.617993877991494 rad
+      pos: 4.5,15.5
+  - uid: 527
+    components:
+    - type: Transform
+      parent: 1
+      rot: 2.0943951023931953 rad
+      pos: 12.5,16.5
+  - uid: 528
+    components:
+    - type: Transform
+      parent: 1
+      rot: -2.0943951023931953 rad
+      pos: 6.5,19.5
+  - uid: 529
+    components:
+    - type: Transform
+      parent: 1
+      rot: -0.5235987755982988 rad
+      pos: 5.5,20.5
+- proto: CMApc
+  entities:
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 8.5,9.5
+- proto: CMApcNoPower
+  entities:
+  - uid: 5
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 1.5,19.5
+- proto: CMChairComfyBlack
+  entities:
+  - uid: 6
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,25.5
+  - uid: 7
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,25.5
+  - uid: 8
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,25.5
+- proto: CMChairOfficeWhite
+  entities:
+  - uid: 9
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 12.5,23.6875
+  - uid: 10
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,24.5
+- proto: CMClipboard
+  entities:
+  - uid: 11
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.53125,24.28125
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,24.5
+- proto: CMClosetBase
+  entities:
+  - uid: 13
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,20.5
+- proto: CMClosetToolFilled
+  entities:
+  - uid: 14
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,6.5
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,7.5
+- proto: CMFilingCabinetChestAngled
+  entities:
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.3125,25.71875
+- proto: CMFolderRed
+  entities:
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.584718,22.851324
+    - type: CMULastHolder
+- proto: CMNormandyDoor
+  entities:
+  - uid: 4
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy' Cockpit
+    - type: Transform
+      parent: 1
+      pos: 8.5,7.5
+  - uid: 18
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy' Cockpit
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 10.5,11.5
+  - uid: 19
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy'
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,11.5
+  - uid: 20
+    components:
+    - type: MetaData
+      name: UD2-LB 'Remedy' Cockpit
+    - type: Transform
+      parent: 1
+      pos: 8.5,14.5
+- proto: CMPackFlare
+  entities:
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+- proto: CMPaper
+  entities:
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.755946,22.63102
+    - type: CMULastHolder
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,23.53125
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,23.53125
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,24.53125
+- proto: CMPen
+  entities:
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.53125,24.21875
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,24.5
+- proto: CMPosterNoSmoking
+  entities:
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,21.5
+- proto: CMRack
+  entities:
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,17.5
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,18.5
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,20.5
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,20.5
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,20.5
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,20.5
+- proto: CMScrewdriver
+  entities:
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.46875,20.59375
+- proto: CMSeatPilot
+  entities:
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 8.53125,15.59375
+    missingComponents:
+    - Damageable
+    - Injurable
+- proto: CMSemioticLandingzone
+  entities:
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.71875,3.4375
+- proto: CMStampDenied
+  entities:
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,23.5
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.375,24.71875
+- proto: CMTableAlmayer
+  entities:
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,7.5
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,8.5
+  - uid: 44
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,9.5
+  - uid: 45
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,14.5
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,15.5
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,16.5
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,22.5
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,22.5
+  - uid: 50
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,23.5
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,23.5
+  - uid: 52
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,24.5
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,24.5
+- proto: CMUAirlockCharonsCrucibleGlassRed
+  entities:
+  - uid: 54
+    components:
+    - type: MetaData
+      name: Old Seegson - Aerodrome - Hangar - Seegson Security Facility - Checkpoint
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 15.5,26.5
+- proto: CMUAirlockCharonsCrucibleGlassTeal
+  entities:
+  - uid: 55
+    components:
+    - type: MetaData
+      name: Old Seegson - Aerodrome - Hangar - 'Alpha'
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 15.5,11.5
+  - uid: 56
+    components:
+    - type: MetaData
+      name: Old Seegson - Aerodrome - Hangar - 'Alpha'
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 15.5,18.5
+- proto: CMUAirtightSeal
+  entities:
+  - uid: 61
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 6.5,23.5
+      anchored: True
+  - uid: 66
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,10.5
+      anchored: True
+  - uid: 143
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.5,21.5
+      anchored: True
+- proto: CMUBarrelBrown
+  entities:
+  - uid: 57
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,4.5
+- proto: CMUBayonetLB
+  entities:
+  - uid: 58
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,7.5
+- proto: CMUBoxMagazinePistolB92FSEmpty
+  entities:
+  - uid: 62
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.875,17.8125
+- proto: CMUCharonsCrucibleFloraAlienSparsegrass2
+  entities:
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,3.5
+    - type: Fixtures
+      fixtures: {}
+- proto: CMUCharonsCrucibleShuttlePartDropshipLb2x11
+  entities:
+  - uid: 70
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,7.5
+  - uid: 71
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,7.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLb4x1
+  entities:
+  - uid: 72
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent
+  entities:
+  - uid: 73
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent0x8
+  entities:
+  - uid: 60
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,14.5
+  - uid: 74
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,9.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x0
+  entities:
+  - uid: 76
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x1
+  entities:
+  - uid: 77
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x12
+  entities:
+  - uid: 78
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,14.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x2
+  entities:
+  - uid: 79
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,7.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent2x0
+  entities:
+  - uid: 80
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent2x1
+  entities:
+  - uid: 81
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent3x15
+  entities:
+  - uid: 83
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,17.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent4x10
+  entities:
+  - uid: 84
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,12.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent4x15
+  entities:
+  - uid: 85
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,17.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent5x15
+  entities:
+  - uid: 87
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,17.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent6x0
+  entities:
+  - uid: 88
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent6x1
+  entities:
+  - uid: 89
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x0
+  entities:
+  - uid: 90
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x1
+  entities:
+  - uid: 91
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,6.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x12
+  entities:
+  - uid: 92
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,14.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x2
+  entities:
+  - uid: 93
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,7.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x0
+  entities:
+  - uid: 94
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,5.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x3
+  entities:
+  - uid: 95
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,7.5
+  - uid: 96
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,7.5
+  - uid: 131
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,12.5
+  - uid: 136
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,12.5
+- proto: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x8
+  entities:
+  - uid: 82
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,14.5
+  - uid: 99
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,9.5
+- proto: CMUClosetFireAdvancedFilled
+  entities:
+  - uid: 63
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,8.5
+- proto: CMUColonyFloodlight
+  entities:
+  - uid: 144
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 15.5,4.5
+  - uid: 145
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,4.5
+- proto: CMUContainerColorableSmallColor5E5E5E
+  entities:
+  - uid: 64
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,18.5
+- proto: CMUContainerColorableSmallColor818793
+  entities:
+  - uid: 65
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,16.5
+- proto: CMUDoubleDoorCharonsCrucibleGlassRed
+  entities:
+  - uid: 59
+    components:
+    - type: MetaData
+      name: Old Seegson - Aerodrome - Hangar - 'Alpha'
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 8.5,21.5
+  - uid: 67
+    components:
+    - type: MetaData
+      name: Old Seegson - Aerodrome - Hangar - Seegson Security Facility - Checkpoint
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 6.5,24.5
+- proto: CMUDoubleDoorCharonsCrucibleGlassTeal
+  entities:
+  - uid: 68
+    components:
+    - type: MetaData
+      name: Old Seegson - Aerodrome - Hangar - 'Alpha'
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,11.5
+- proto: CMUFenceSlimBlue
+  entities:
+  - uid: 536
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,1.5
+  - uid: 537
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,2.5
+  - uid: 538
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,26.5
+  - uid: 539
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,26.5
+  - uid: 540
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,26.5
+  - uid: 541
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,26.5
+- proto: CMUFlashlightLanternTactical
+  entities:
+  - uid: 101
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,18.5
+- proto: CMUFuelCanAlt1
+  entities:
+  - uid: 128
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,20.53125
+- proto: CMUFuelCanAlt2
+  entities:
+  - uid: 129
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,20.84375
+- proto: CMUGasPipeBend
+  entities:
+  - uid: 326
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,8.5
+  - uid: 339
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 13.5,18.5
+  - uid: 342
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,19.5
+  - uid: 352
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,19.5
+  - uid: 355
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,26.5
+- proto: CMUGasPipeStraight
+  entities:
+  - uid: 327
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,9.5
+  - uid: 328
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,10.5
+  - uid: 329
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 1.5,10.5
+  - uid: 330
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,10.5
+  - uid: 331
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,11.5
+  - uid: 332
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,12.5
+  - uid: 333
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,13.5
+  - uid: 334
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,14.5
+  - uid: 335
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,15.5
+  - uid: 336
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,16.5
+  - uid: 337
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,17.5
+  - uid: 338
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,18.5
+  - uid: 340
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,18.5
+  - uid: 341
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,18.5
+  - uid: 343
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 4.5,19.5
+  - uid: 344
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.5,19.5
+  - uid: 345
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,19.5
+  - uid: 346
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.5,19.5
+  - uid: 347
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 8.5,19.5
+  - uid: 348
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 9.5,19.5
+  - uid: 349
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 10.5,19.5
+  - uid: 350
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,19.5
+  - uid: 351
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 12.5,19.5
+  - uid: 353
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,24.5
+  - uid: 354
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,25.5
+  - uid: 356
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,26.5
+  - uid: 357
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,26.5
+- proto: CMUGasPipeTJunction
+  entities:
+  - uid: 325
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,10.5
+- proto: CMUHelmetHIG
+  entities:
+  - uid: 130
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.75,16.8125
+- proto: CMUHunterShipPlacedCMPaperBinPaperBin1SouthOffset5x7
+  entities:
+  - uid: 358
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.03125,22.75
+- proto: CMULockerSeegsonSecurityFilled
+  entities:
+  - uid: 100
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,26.5
+- proto: CMUMagazinePistolM92X
+  entities:
+  - uid: 577
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.6875,9.4375
+  - uid: 578
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.40625,17.40625
+- proto: CMUMagazineSMGAM36
+  entities:
+  - uid: 137
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 138
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 370
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,4.5
+  - uid: 371
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,14.5
+- proto: CMUMagazineSMGAM36Overcharged
+  entities:
+  - uid: 86
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.3873034,5.502542
+- proto: CMUMagazineSMGAM36Rechargeable
+  entities:
+  - uid: 139
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 140
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 141
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+- proto: CMUMetalContainerColorableColor6D7B84
+  entities:
+  - uid: 372
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,19.5
+- proto: CMUMetalContainerColorableColor718075
+  entities:
+  - uid: 373
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,9.5
+- proto: CMUMohawkMidwayBlueef5735d3b6
+  entities:
+  - uid: 374
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 8.5,5.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 375
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 8.5,5.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 376
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.5,11.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 377
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.5,11.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 378
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,16.5
+    missingComponents:
+    - RMCLightOffset
+  - uid: 379
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 10.5,16.5
+    missingComponents:
+    - RMCLightOffset
+- proto: CMUMonitorCameraColonyCMB
+  entities:
+  - uid: 98
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 12.5,22.5
+- proto: CMUMREFSR
+  entities:
+  - uid: 365
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 366
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 367
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 368
+    components:
+    - type: Transform
+      parent: 532
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 532
+  - uid: 369
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,17.5
+- proto: CMUPatchLasalle
+  entities:
+  - uid: 380
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.78125,9.46875
+- proto: CMUPodDoorAlmayerDark
+  entities:
+  - uid: 381
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,7.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 382
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,8.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 383
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,16.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 384
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,17.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 385
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,18.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 386
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,19.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 387
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 388
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 389
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 390
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+- proto: CMUPodDoorAlmayerDarkOpen
+  entities:
+  - uid: 391
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,7.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 392
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,8.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 393
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,9.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 394
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,10.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 395
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,11.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 396
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,11.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 397
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,13.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 398
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,14.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 399
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,15.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 400
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,16.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 401
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,18.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 402
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 403
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 404
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 405
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,21.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 406
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,23.5
+    - type: RMCPodDoor
+      id: aero_shutters
+  - uid: 407
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,24.5
+    - type: RMCPodDoor
+      id: aero_shutters
+- proto: CMUPoliceBaton
+  entities:
+  - uid: 408
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,23.5
+- proto: CMUShutterHybrisaOpen
+  entities:
+  - uid: 409
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 410
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 411
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 412
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 413
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 414
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 415
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 416
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+  - uid: 417
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,3.5
+    - type: RMCPodDoor
+      id: hangar_ice_1
+- proto: CMUWallCharonsCrucible
+  entities:
+  - uid: 447
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,3.5
+  - uid: 448
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,3.5
+  - uid: 449
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,3.5
+  - uid: 450
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,3.5
+  - uid: 451
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,3.5
+  - uid: 452
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+  - uid: 453
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,4.5
+  - uid: 454
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,5.5
+  - uid: 455
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,5.5
+  - uid: 456
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,5.5
+  - uid: 457
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,5.5
+  - uid: 458
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,6.5
+  - uid: 459
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,6.5
+  - uid: 460
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,9.5
+  - uid: 461
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,10.5
+  - uid: 462
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,12.5
+  - uid: 463
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,12.5
+  - uid: 464
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,13.5
+  - uid: 465
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,14.5
+  - uid: 466
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,15.5
+  - uid: 467
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,17.5
+  - uid: 468
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,19.5
+  - uid: 469
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,20.5
+  - uid: 470
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,20.5
+  - uid: 471
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,20.5
+  - uid: 472
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,21.5
+  - uid: 473
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,21.5
+  - uid: 474
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,21.5
+  - uid: 475
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,21.5
+  - uid: 476
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,21.5
+  - uid: 477
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,21.5
+  - uid: 478
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,21.5
+  - uid: 479
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,22.5
+  - uid: 480
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,22.5
+  - uid: 481
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,22.5
+  - uid: 482
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,25.5
+  - uid: 483
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,25.5
+  - uid: 484
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,26.5
+  - uid: 485
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,26.5
+  - uid: 486
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,26.5
+  - uid: 487
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,26.5
+  - uid: 488
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,26.5
+  - uid: 489
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,26.5
+  - uid: 490
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,26.5
+  - uid: 491
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,26.5
+- proto: CMUWallDropshipRemedy0x4
+  entities:
+  - uid: 75
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,13.5
+  - uid: 422
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,8.5
+- proto: CMUWallDropshipRemedy1x11
+  entities:
+  - uid: 133
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,12.5
+  - uid: 424
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,9.5
+- proto: CMUWallDropshipRemedy1x4
+  entities:
+  - uid: 132
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,13.5
+  - uid: 426
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,8.5
+- proto: CMUWallDropshipRemedy2x12Transparent
+  entities:
+  - uid: 428
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,14.5
+  - uid: 429
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,14.5
+- proto: CMUWallDropshipRemedy2x2
+  entities:
+  - uid: 430
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,7.5
+- proto: CMUWallDropshipRemedy3x13
+  entities:
+  - uid: 431
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,10.5
+- proto: CMUWallDropshipRemedy3x13Transparent
+  entities:
+  - uid: 432
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,15.5
+- proto: CMUWallDropshipRemedy3x14Transparent
+  entities:
+  - uid: 433
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,16.5
+- proto: CMUWallDropshipRemedy4x14Transparent
+  entities:
+  - uid: 434
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,16.5
+- proto: CMUWallDropshipRemedy4x7
+  entities:
+  - uid: 435
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,10.5
+- proto: CMUWallDropshipRemedy4x8
+  entities:
+  - uid: 436
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,11.5
+- proto: CMUWallDropshipRemedy5x13
+  entities:
+  - uid: 437
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,10.5
+- proto: CMUWallDropshipRemedy5x13Transparent
+  entities:
+  - uid: 438
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,15.5
+- proto: CMUWallDropshipRemedy5x14Transparent
+  entities:
+  - uid: 439
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,16.5
+- proto: CMUWallDropshipRemedy6x2
+  entities:
+  - uid: 440
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,7.5
+- proto: CMUWallDropshipRemedy7x3
+  entities:
+  - uid: 135
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,12.5
+  - uid: 441
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,9.5
+- proto: CMUWallDropshipRemedy7x4
+  entities:
+  - uid: 134
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,13.5
+  - uid: 443
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,8.5
+- proto: CMUWallDropshipRemedy8x4
+  entities:
+  - uid: 97
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,13.5
+  - uid: 445
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,8.5
+- proto: CMUWarningConeBlue
+  entities:
+  - uid: 492
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,10.5
+  - uid: 493
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,10.625
+- proto: CMUWarningConeOrange
+  entities:
+  - uid: 494
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.09375,20.875
+- proto: CMUWarningConeRed
+  entities:
+  - uid: 495
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,7.5
+  - uid: 496
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12,7.8125
+  - uid: 497
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,17.5
+- proto: CMUWindowCharonsCrucibleOrange
+  entities:
+  - uid: 498
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,21.5
+  - uid: 499
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,21.5
+  - uid: 500
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,25.5
+- proto: CMUWindowCharonsCrucibleTealReinforced
+  entities:
+  - uid: 501
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,7.5
+  - uid: 502
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,7.5
+  - uid: 503
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,8.5
+  - uid: 504
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,8.5
+  - uid: 505
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,9.5
+  - uid: 506
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,13.5
+  - uid: 507
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,14.5
+  - uid: 508
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,15.5
+  - uid: 509
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,16.5
+  - uid: 510
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,16.5
+  - uid: 511
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,17.5
+  - uid: 512
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,18.5
+  - uid: 513
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,19.5
+  - uid: 514
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,21.5
+  - uid: 515
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,21.5
+  - uid: 516
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,21.5
+  - uid: 517
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,21.5
+- proto: CMUWYRMCWindoorSoro
+  entities:
+  - uid: 147
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 11.5,23.5
+  - uid: 148
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,23.5
+  - uid: 149
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 11.5,24.5
+  - uid: 150
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,24.5
+  - uid: 151
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 15.5,24.5
+  - uid: 152
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,24.5
+  - uid: 153
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 15.5,23.5
+  - uid: 154
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,23.5
+  - uid: 419
+    components:
+    - type: MetaData
+      name: Security Desk
+    - type: Transform
+      parent: 1
+      pos: 15.5,23.5
+- proto: CMVendorTool
+  entities:
+  - uid: 518
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,20.5
+- proto: CMVentPump
+  entities:
+  - uid: 519
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,8.5
+  - uid: 520
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,23.5
+- proto: DisposalBend
+  entities:
+  - uid: 102
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,10.5
+  - uid: 103
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 13.5,18.5
+  - uid: 104
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,19.5
+  - uid: 105
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,19.5
+- proto: DisposalPipe
+  entities:
+  - uid: 106
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,10.5
+  - uid: 107
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,10.5
+  - uid: 108
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,10.5
+  - uid: 109
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,11.5
+  - uid: 110
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,12.5
+  - uid: 111
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,13.5
+  - uid: 112
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,14.5
+  - uid: 113
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,15.5
+  - uid: 114
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,16.5
+  - uid: 115
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,17.5
+  - uid: 116
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,18.5
+  - uid: 117
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 14.5,18.5
+  - uid: 118
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 15.5,18.5
+  - uid: 119
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 4.5,19.5
+  - uid: 120
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 5.5,19.5
+  - uid: 121
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 6.5,19.5
+  - uid: 122
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 7.5,19.5
+  - uid: 123
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 8.5,19.5
+  - uid: 124
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.5,19.5
+  - uid: 125
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 10.5,19.5
+  - uid: 126
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 11.5,19.5
+  - uid: 127
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 12.5,19.5
+- proto: RMCBackpackRTO
+  entities:
+  - uid: 530
+    components:
+    - type: MetaData
+      name: HIG Radio Telephone Pack
+      desc: A heavy-duty pack, used for telecommunications between central command. Commonly carried by RTOs. This one is set up to serve the Lasalle Bionational - Hazard Intervention Group (HIG) operative team.
+    - type: Transform
+      parent: 1
+      pos: 12.5,18.21875
+- proto: RMCBlackSensorComputer3
+  entities:
+  - uid: 531
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,16.09375
+- proto: RMCCrateAmmoAlt
+  entities:
+  - uid: 532
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,7.5
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 137
+          - 138
+          - 139
+          - 140
+          - 141
+          - 23
+          - 368
+          - 367
+          - 366
+          - 365
+          - 22
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+- proto: RMCES11MobileFuelCanister
+  entities:
+  - uid: 533
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.78125,14.9375
+- proto: RMCExtinguisherCabinetAltFilled
+  entities:
+  - uid: 534
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,21.5
+- proto: RMCExtinguisherCabinetFilled
+  entities:
+  - uid: 535
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,14.5
+- proto: RMCFlashlight
+  entities:
+  - uid: 542
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,8.5
+  - uid: 543
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,16.5
+- proto: RMCGeneratorFusionCell
+  entities:
+  - uid: 544
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,17.5
+  - uid: 545
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,17.5
+  - uid: 546
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,20.5
+  - uid: 547
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,20.5
+  - uid: 548
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,20.5
+- proto: RMCHipsterGlasses
+  entities:
+  - uid: 549
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.625,20.4375
+- proto: RMCItemPoolBuckshot
+  entities:
+  - uid: 550
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,7.5
+  - uid: 551
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,8.5
+  - uid: 552
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,9.5
+  - uid: 553
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,14.5
+  - uid: 554
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,15.5
+  - uid: 555
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,16.5
+- proto: RMCLampTripodGrey
+  entities:
+  - uid: 556
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,1.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 557
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,2.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 558
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,4.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 559
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,10.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 560
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,12.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 561
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.318238,14.642205
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      toggleActionEntity: 142
+      activated: True
+    - type: ActionsContainer
+    - type: ContainerContainer
+      containers:
+        actions: !type:Container
+          ents:
+          - 142
+    - type: CMULastHolder
+  - uid: 562
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,19.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 563
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,19.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+  - uid: 564
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,25.5
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      activated: True
+- proto: RMCLightFixture
+  entities:
+  - uid: 565
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 11.28125,9.53125
+  - uid: 566
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 11.28125,13.53125
+- proto: RMCLightFixtureOffset
+  entities:
+  - uid: 567
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,5.5
+  - uid: 568
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,5.5
+  - uid: 569
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,12.5
+  - uid: 570
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,14.5
+  - uid: 571
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,17.5
+  - uid: 572
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 13.5,20.5
+  - uid: 573
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 12.5,26.5
+- proto: RMCLightFixtureRed
+  entities:
+  - uid: 574
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.71875,9.53125
+  - uid: 575
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.71875,13.53125
+- proto: RMCLightFixtureSmallBlueOffset
+  entities:
+  - uid: 576
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.5,22.5
+- proto: RMCPhotocopier
+  entities:
+  - uid: 579
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,22.5
+- proto: RMCPodDoorButton
+  entities:
+  - uid: 580
+    components:
+    - type: MetaData
+      name: Hangar Shutter Control
+    - type: Transform
+      parent: 1
+      pos: 3.5,3.5
+    - type: RMCDoorButton
+      id: hangar_ice_1
+    - type: Fixtures
+      fixtures: {}
+  - uid: 581
+    components:
+    - type: MetaData
+      name: Hangar Shutter Control
+    - type: Transform
+      parent: 1
+      pos: 13.5,3.5
+    - type: RMCDoorButton
+      id: hangar_ice_1
+    - type: Fixtures
+      fixtures: {}
+  - uid: 582
+    components:
+    - type: MetaData
+      name: Hangar Shutter Control
+    - type: Transform
+      parent: 1
+      pos: 3.5,3.90625
+    - type: RMCDoorButton
+      id: hangar_ice_1
+    - type: Fixtures
+      fixtures: {}
+  - uid: 583
+    components:
+    - type: MetaData
+      name: Hangar Shutter Control
+    - type: Transform
+      parent: 1
+      pos: 13.5,3.90625
+    - type: RMCDoorButton
+      id: hangar_ice_1
+    - type: Fixtures
+      fixtures: {}
+  - uid: 584
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,22.46875
+    - type: RMCDoorButton
+      id: aero_shutters
+    - type: Fixtures
+      fixtures: {}
+- proto: RMCRadiatorRed
+  entities:
+  - uid: 585
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,26.3125
+- proto: RMCSeatWhite
+  entities:
+  - uid: 586
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.34375,8.53125
+  - uid: 587
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.6875,8.53125
+  - uid: 588
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.34375,9.53125
+  - uid: 589
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.6875,9.53125
+  - uid: 590
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.34375,10.53125
+  - uid: 591
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.6875,10.53125
+  - uid: 592
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.34375,12.53125
+  - uid: 593
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.6875,12.53125
+  - uid: 594
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.34375,13.53125
+  - uid: 595
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.6875,13.53125
+- proto: RMCSecureCaseAmmoMini
+  entities:
+  - uid: 596
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5625,6.5625
+  - uid: 597
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.3125,9.6875
+  - uid: 598
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.71875,16.65625
+- proto: RMCSecureCaseDouble
+  entities:
+  - uid: 599
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,18.5
+- proto: RMCSecureCaseMini
+  entities:
+  - uid: 600
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.25,6.8125
+  - uid: 601
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.28125,13.5
+  - uid: 602
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.28125,13.8125
+  - uid: 603
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,14.5
+  - uid: 604
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.71875,15.53125
+  - uid: 605
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.71875,15.8125
+  - uid: 606
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.25,16.4375
+  - uid: 607
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.25,16.71875
+  - uid: 608
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.25,22.4375
+  - uid: 609
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.71875,25.375
+  - uid: 610
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.71875,25.625
+- proto: RMCShutterHybrisaWindow
+  entities:
+  - uid: 612
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,7.5
+  - uid: 613
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,8.5
+  - uid: 614
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,16.5
+  - uid: 615
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,17.5
+  - uid: 616
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,18.5
+  - uid: 617
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,19.5
+  - uid: 618
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,21.5
+  - uid: 619
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,21.5
+  - uid: 620
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,21.5
+  - uid: 621
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,21.5
+  - uid: 622
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 11.5,25.5
+- proto: RMCSpawnerIntelClose
+  entities:
+  - uid: 623
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,6.5
+- proto: RMCSpawnerRandomPowercell
+  entities:
+  - uid: 624
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,15.5
+- proto: RMCSpawnerRandomToolbox
+  entities:
+  - uid: 625
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,7.5
+  - uid: 626
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,20.5
+- proto: RMCSpawnerRandomTools
+  entities:
+  - uid: 627
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,15.5
+  - uid: 628
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,16.5
+- proto: RMCStool
+  entities:
+  - uid: 629
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.28125,18.09375
+- proto: RMCTankReagentFuel
+  entities:
+  - uid: 632
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,6.5
+- proto: RMCTrashCart
+  entities:
+  - uid: 633
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,20.75
+- proto: RMCVendorLifeboatMedical
+  entities:
+  - uid: 634
+    components:
+    - type: MetaData
+      name: Emergency Medical Cabinet
+    - type: Transform
+      parent: 1
+      pos: 9.40625,14.3125
+...

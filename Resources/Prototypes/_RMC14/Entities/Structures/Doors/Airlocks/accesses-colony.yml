@@ -120,7 +120,9 @@
 - type: entity
   parent: CMAirlockGlassSecurity
   id: RMCAirlockGlassSecurityLockedTSEPA
-  suffix: TSEPA, Colony, Glass, Locked
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA, Colony, Glass, Locked
+  # cmu edit end
   components:
   - type: AccessReader
     access: [["RMCAccessTSEPA"], ["CMAccessColonyCommand"]]
@@ -128,7 +130,9 @@
 - type: entity
   parent: CMAirlockSecurity
   id: RMCAirlockSecurityLockedTSEPA
-  suffix: TSEPA, Colony, Solid, Locked
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA, Colony, Solid, Locked
+  # cmu edit end
   components:
   - type: AccessReader
     access: [["RMCAccessTSEPA"], ["CMAccessColonyCommand"]]
@@ -144,7 +148,9 @@
 - type: entity
   parent: CMAirlockGlassSecurity
   id: RMCAirlockGlassSecurityLockedTSEPABrig
-  suffix: TSEPA Brig, Colony, Glass, Locked
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA Brig, Colony, Glass, Locked
+  # cmu edit end
   components:
   - type: AccessReader
     access: [["RMCAccessTSEPABrig"], ["CMAccessColonyCommand"]]
@@ -152,7 +158,9 @@
 - type: entity
   parent: CMDoubleDoorSecurityGlass
   id: RMCDoubleDoorSecurityGlassLockedTSEPA
-  suffix: TSEPA, Glass, Locked
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA, Glass, Locked
+  # cmu edit end
   components:
   - type: AccessReader
     access: [ [ "RMCAccessTSEPA" ], [ "RMCAccessCommand" ] ]
@@ -167,7 +175,9 @@
 - type: entity
   parent: CMAirlockMaint
   id: RMCAirlockMaintLockedTSEPA
-  suffix: TSEPA, Maint, Locked
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA, Maint, Locked
+  # cmu edit end
   components:
   - type: AccessReader
     access: [["RMCAccessTSEPA"], ["CMAccessColonyCommand"]]
@@ -175,7 +185,9 @@
 - type: entity
   parent: RMCAirlockHybrisaPersonal
   id: RMCAirlockHybrisaPersonalLockedTSEPA
-  suffix: TSEPA, Solid, Locked
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA, Solid, Locked
+  # cmu edit end
   components:
   - type: AccessReader
     access: [["RMCAccessTSEPA"], ["CMAccessColonyCommand"]]
@@ -183,7 +195,9 @@
 - type: entity
   parent: RMCAirlockHybrisaPersonal
   id: RMCAirlockHybrisaPersonalLockedTSEPABrig
-  suffix: TSEPA Brig, Solid, Locked
+  # cmu edit start: TSEPA renamed to NSPA
+  suffix: NSPA Brig, Solid, Locked
+  # cmu edit end
   components:
   - type: AccessReader
     access: [["RMCAccessTSEPABrig"], ["CMAccessColonyCommand"]]

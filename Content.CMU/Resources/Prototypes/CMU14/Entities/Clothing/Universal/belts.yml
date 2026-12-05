@@ -41,6 +41,7 @@
       - CMUPhotoCamera
       - CMUCameraFilm
       - UniversalRecorderTape
+
 - type: entity
   parent: RMCBeltSecurityWeYa
   id: AU14BeltSecurityWeYa
@@ -76,6 +77,10 @@
       - Gun
       - RMCLighter
       - RMCMegaphone
+      - RMCFlask
+      - CMUPhotoCamera
+      - CMUCameraFilm
+      - UniversalRecorderTape
 
 - type: entity
   parent: CMBeltSecurity
@@ -112,6 +117,10 @@
       - Gun
       - RMCLighter
       - RMCMegaphone
+      - RMCFlask
+      - CMUPhotoCamera
+      - CMUCameraFilm
+      - UniversalRecorderTape
 
 - type: entity
   parent: CMBeltMedicalFilled

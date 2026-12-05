@@ -120,14 +120,36 @@ public sealed partial class XenoLungeSystem : EntitySystem
         var origin = _transform.GetMapCoordinates(xeno);
         // CMU14 Begin: lag compensation returns parent-local coordinates; use map space for the path.
         var targetCoords = _transform.ToMapCoordinates(_rmcLagCompensation.GetCoordinates(target, xeno));
-        var diff = targetCoords.Position - origin.Position;
+        // CMU14: the input tick dates the predicted Warrior. LastRealTick dates the remote target.
+        var launchOrigin = origin;
+        if (args.LaunchTick is { } tick)
+        {
+            if (args.AimAtInput is { } input && input.IsValid(EntityManager))
+            {
+                var aim = _transform.ToMapCoordinates(input);
+                if ((_net.IsClient && aim.MapId == origin.MapId) || aim.InRange(targetCoords, _rmcLagCompensation.MarginTiles))
+                    targetCoords = aim;
+            }
+
+            if (_net.IsServer)
+            {
+                var sample = new CMUGetLungeOriginEvent(tick, origin);
+                RaiseLocalEvent(xeno, ref sample);
+                if (sample.Origin.InRange(targetCoords, xeno.Comp.Range))
+                    launchOrigin = sample.Origin;
+            }
+        }
+        // CMU14: var diff = targetCoords.Position - origin.Position;
+        var diff = targetCoords.Position - launchOrigin.Position;
         var targetDistance = diff.Length();
         diff = targetDistance > 0.0001f ? diff / targetDistance * xeno.Comp.Range : Vector2.Zero;
 
         // Lunges must not cross barricade lines; the throw only stops on a
         // direct fixture hit, so check the path up front. Barbed wire keeps its block.
         // A barricade behind the victim does not obstruct reaching that victim.
-        var ray = new CollisionRay(origin.Position, targetDistance > 0.0001f ? diff.Normalized() : Vector2.UnitX, (int) CollisionGroup.BarricadeImpassable);
+        // CMU14: check cover from the same position that starts the dash.
+        // var ray = new CollisionRay(origin.Position, targetDistance > 0.0001f ? diff.Normalized() : Vector2.UnitX, (int) CollisionGroup.BarricadeImpassable);
+        var ray = new CollisionRay(launchOrigin.Position, targetDistance > 0.0001f ? diff.Normalized() : Vector2.UnitX, (int) CollisionGroup.BarricadeImpassable);
         foreach (var result in _physics.IntersectRayWithPredicate(origin.MapId, ray, Math.Min(targetDistance, diff.Length()), e => !Transform(e).Anchored))
         {
             if (TryComp(result.HitEntity, out RMCLeapProtectionComponent? protection) &&
@@ -140,7 +162,8 @@ public sealed partial class XenoLungeSystem : EntitySystem
 
         // CMU14 End
         var active = EnsureComp<XenoActiveLungeComponent>(xeno);
-        active.Origin = origin;
+        // CMU14: active.Origin = origin;
+        active.Origin = launchOrigin;
         active.Charge = diff;
         active.Target = target;
         active.TargetCoordinates = targetCoords; // CMU14
@@ -152,8 +175,17 @@ public sealed partial class XenoLungeSystem : EntitySystem
 
         _rmcObstacleSlamming.MakeImmune(xeno, 0.5f);
         // CMU14: _throwing.TryThrow(xeno, diff, 30, animated: false);
-        var launched = _throwing.TryThrow(xeno, diff, 30, animated: false);
+        const float lungeSpeed = 30f; // CMU14
+        var launched = _throwing.TryThrow(xeno, diff, lungeSpeed, animated: false); // CMU14
         active.LungeThrow = launched ? CompOrNull<ThrownItemComponent>(xeno) : null;
+        // CMU14: TryThrow adds an impulse. A lunge sets its own course even when strafing.
+        if (active.LungeThrow != null)
+        {
+            if (launchOrigin != origin)
+                _transform.SetMapCoordinates(xeno, launchOrigin);
+            _physics.SetLinearVelocity(xeno, diff.Normalized() * lungeSpeed);
+        }
+        // CMU14 end
 
         // CMU14: cached contact edges can still describe last tick after either player moves.
         // if (!_physicsQuery.TryGetComponent(xeno, out var physics))

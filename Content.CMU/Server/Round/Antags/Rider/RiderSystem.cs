@@ -2,6 +2,7 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Mind;
 using Content.Shared.Polymorph;
 using Content.Server._RMC14.Language.Systems;
+using Content.Server._RMC14.Medical.Wounds;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Systems;
@@ -11,21 +12,29 @@ using Content.Server.Ghost;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Server.Popups;
+using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Dialog;
+using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Language.Prototypes;
 using InGameICChatType = Content.Shared.Chat.InGameICChatType;
 using Content.Shared._RMC14.Map;
+using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Administration;
 using Content.Shared.Alert;
+using Content.Shared.Armor;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Round.Antags.Rider;
+using Content.Shared.CMU14.Medical.Core;
 using Content.Shared.CMU14.Medical.Injuries.Pain;
+using Content.Shared.CMU14.Medical.Injuries.Wounds;
 using Content.Shared.Chat;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.CombatMode;
@@ -48,6 +57,7 @@ using Content.Shared.Forensics.Components;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
+using Content.Shared.Jittering;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.Maps;
@@ -58,10 +68,14 @@ using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Rounding;
 using Content.Shared.Radio;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
@@ -85,6 +99,7 @@ namespace Content.Server.CMU14.Round.Antags.Rider;
 public sealed partial class RiderSystem : EntitySystem
 {
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionHostResistPrototype = "ActionHostResist";
+    private static readonly TimeSpan HostResistDelay = TimeSpan.FromMinutes(10);
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderCoaxPrototype = "ActionRiderCoax";
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderExitPrototype = "ActionRiderExit";
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderLatchPrototype = "ActionRiderLatch";
@@ -95,6 +110,8 @@ public sealed partial class RiderSystem : EntitySystem
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderSeizePrototype = "ActionRiderSeize";
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderSurgePrototype = "ActionRiderSurge";
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderSustainPrototype = "ActionRiderSustain";
+    private const string SedateHostActionId = "CMUActionRiderSedateHost";
+    private const string SedateTargetActionId = "CMUActionRiderSedateTarget";
     private static readonly Robust.Shared.Prototypes.EntProtoId ActionRiderWithdrawPrototype = "ActionRiderWithdraw";
 
     [Dependency] private IAdminLogManager _adminLogger = default!;
@@ -107,6 +124,8 @@ public sealed partial class RiderSystem : EntitySystem
     [Dependency] private INetManager _netMan = default!;
 
     [Dependency] private SharedCMChatSystem _chat = default!;
+    [Dependency] private SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private ChatSystem _say = default!;
     [Dependency] private LanguageSystem _language = default!;
     [Dependency] private SharedCombatModeSystem _combatMode = default!;
@@ -132,15 +151,37 @@ public sealed partial class RiderSystem : EntitySystem
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private DialogSystem _dialog = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SleepingSystem _sleeping = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CMUMedicalSchedulerSystem _medicalScheduler = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private CMUMedicalBodyIndexSystem _medicalIndex = default!;
+    [Dependency] private SharedCMUOpenStumpSystem _stumps = default!;
+    [Dependency] private SharedCMUWoundsSystem _wounds = default!;
+    [Dependency] private WoundsSystem _legacyWounds = default!;
 
     private const string RiderContainerSlot = "rider_hatchling_slot";
     private static readonly ProtoId<DamageTypePrototype> PunishDamage = "Blunt";
+    private static readonly ProtoId<EmotePrototype> ScreamEmote = "Scream";
+    private static readonly HashSet<ProtoId<DamageTypePrototype>> SustainHostDamageTypes = ["Blunt", "Slash", "Heat"];
+    private static readonly TimeSpan SustainTickInterval = TimeSpan.FromSeconds(1);
+    private const int SustainTickCount = 30;
+    private const int SustainHealPerTick = 2;
+    private static readonly CMUMedicalWorkKey SedationCue = new("rider.sedation-cue");
+    private static readonly SoundSpecifier SedationPulse = new SoundPathSpecifier("/Audio/Effects/soft_thump.ogg");
+    private static readonly EntProtoId SedationEffect = "CMURiderSedation";
+    private static readonly TimeSpan SedationWarning = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan SedationSleep = TimeSpan.FromSeconds(6);
+    private const float SedateHostGripCost = 40f;
+
+    private static readonly TimeSpan SurgeRecentDamageWindow = TimeSpan.FromSeconds(30);
 
     private static readonly (string Reagent, float Dose)[] SurgeMix =
     [
-        ("Epinephrine", 8f),
-        ("Ephedrine", 10f),
-        ("Stimulants", 6f),
+        ("Epinephrine", 10f),
+        ("Ephedrine", 12f),
+        ("Stimulants", 8f),
         ("Bicaridine", 15f),
         ("Kelotane", 15f),
     ];
@@ -149,7 +190,7 @@ public sealed partial class RiderSystem : EntitySystem
     [
         ("Tricordrazine", 10f),
         ("Bicaridine", 10f),
-        ("Dermaline", 8f),
+        ("Dermaline", 10f),
     ];
 
     // The phantom carries the rider's action bar.
@@ -160,6 +201,7 @@ public sealed partial class RiderSystem : EntitySystem
         "ActionRiderSurge",
         "ActionRiderCoax",
         "ActionRiderSustain",
+        SedateHostActionId,
         "ActionRiderMute",
     ];
     private const string MuteActionId = "ActionRiderMute";
@@ -205,9 +247,19 @@ public sealed partial class RiderSystem : EntitySystem
         SubscribeLocalEvent<RiderSurgeryConditionComponent, CMSurgeryValidEvent>(OnParasiteSurgeryValid);
         SubscribeLocalEvent<RiderSurgeryStepEffectComponent, CMSurgeryStepEvent>(OnParasiteSurgeryStep);
         SubscribeLocalEvent<RiddenComponent, ExaminedEvent>(OnRiddenExamined);
+        SubscribeLocalEvent<HumanoidProfileComponent, DamageChangedEvent>(OnPotentialHostDamaged);
         SubscribeLocalEvent<RiderComponent, RiderSurgeActionEvent>(OnSurgeAction);
         SubscribeLocalEvent<RiderComponent, RiderCoaxActionEvent>(OnCoaxAction);
         SubscribeLocalEvent<RiderComponent, RiderSustainActionEvent>(OnSustainAction);
+        SubscribeLocalEvent<RiderSedationComponent, CMUMedicalWorkDueEvent>(OnSedationCue);
+        SubscribeLocalEvent<RiderSedationComponent, StatusEffectAppliedEvent>(OnSedationApplied);
+        SubscribeLocalEvent<RiderSedationComponent, StatusEffectRemovedEvent>(OnSedationRemoved);
+        SubscribeLocalEvent<StatusEffectContainerComponent, TryingToSleepEvent>(OnTryingToSleep, after: [typeof(MobStateSystem)]);
+        SubscribeLocalEvent<RiderComponent, RiderSedateTargetActionEvent>(OnSedateTarget);
+        SubscribeLocalEvent<RiderComponent, RiderSedateDoAfterEvent>(OnSedateDoAfter);
+        SubscribeLocalEvent<RiderComponent, RiderSedateHostActionEvent>(OnSedateHost);
+        SubscribeLocalEvent<RiddenComponent, RiderSedateHostActionEvent>(OnSeizedSedate);
+        SubscribeLocalEvent<RiderManifestComponent, RiderSedateHostActionEvent>(OnManifestSedate);
         SubscribeLocalEvent<RiderComponent, RiderMuteActionEvent>(OnMuteAction);
         SubscribeLocalEvent<RiderComponent, RiderManifestActionEvent>(OnManifestAction);
         SubscribeLocalEvent<RiderManifestComponent, RiderWithdrawActionEvent>(OnManifestWithdraw);
@@ -228,6 +280,7 @@ public sealed partial class RiderSystem : EntitySystem
         _actions.AddAction(ent, ref ent.Comp.SurgeAction, ActionRiderSurgePrototype);
         _actions.AddAction(ent, ref ent.Comp.CoaxAction, ActionRiderCoaxPrototype);
         _actions.AddAction(ent, ref ent.Comp.SustainAction, ActionRiderSustainPrototype);
+        UpdateSedateAction(ent);
         _actions.AddAction(ent, ref ent.Comp.MuteAction, ActionRiderMutePrototype);
         _actions.AddAction(ent, ref ent.Comp.ManifestAction, ActionRiderManifestPrototype);
         ent.Comp.NextCrawlResidueAt = _timing.CurTime + TimeSpan.FromSeconds(8);
@@ -315,7 +368,6 @@ public sealed partial class RiderSystem : EntitySystem
         ridden.Rider = ent.Owner;
         ridden.RideStart = _timing.CurTime;
         ridden.Willing = willing;
-        _actions.AddAction(host, ref ridden.ResistAction, ActionHostResistPrototype);
 
         // Admin/ghost tell riding the host. Ghost layer, not Rider: manifesting
         // hands the host the Rider bit, and it must not draw markers
@@ -344,6 +396,8 @@ public sealed partial class RiderSystem : EntitySystem
             _language.SetLanguage((host, null), preRideLanguage);
 
         ent.Comp.Host = host;
+        UpdateSedateAction(ent);
+        SetHostHealthTarget(ent.Owner, host);
         ent.Comp.Grip = ent.Comp.GripStart;
         UpdateGripAlert(ent);
         ent.Comp.HostsRidden++;
@@ -472,7 +526,7 @@ public sealed partial class RiderSystem : EntitySystem
 
         if (_timing.CurTime >= rider.OfferExpiresAt)
         {
-            _popup.PopupEntity(Loc.GetString("rider-offer-lapsed"), host, host);
+            HostPopup(host, "rider-offer-lapsed");
             return;
         }
 
@@ -600,6 +654,8 @@ public sealed partial class RiderSystem : EntitySystem
                 RiderPopup(ent, "rider-grip-low");
                 return;
             }
+
+            UnlockHostResist(ent, host);
 
             // A starving rider cannot hold the throat: one word clicks over
             // into RiderCant, and sharp ears learn what that means
@@ -755,7 +811,7 @@ public sealed partial class RiderSystem : EntitySystem
         }
 
         args.Cancelled = true;
-        _popup.PopupEntity(Loc.GetString("rider-mute-blocked"), ent, ent);
+        HostPopup(ent, "rider-mute-blocked");
     }
 
     private void OnPunishAction(Entity<RiderComponent> ent, ref RiderPunishActionEvent args)
@@ -780,7 +836,7 @@ public sealed partial class RiderSystem : EntitySystem
         // skips part localization, so punish can crit a host but never fracture
         // bones, hit organs, or leave anything that needs a doctor
         _damageable.ApplyBodyDamageProjection(host, new DamageSpecifier(_proto.Index(PunishDamage), severity));
-        _popup.PopupEntity(Loc.GetString("rider-punish-host"), host, host, PopupType.LargeCaution);
+        HostPopup(host, "rider-punish-host", PopupType.LargeCaution);
         _adminLogger.Add(LogType.Damaged, LogImpact.Medium,
             $"{ToPrettyString(ent):rider} punished {ToPrettyString(host):host}");
         MarkUsed(ent, args);
@@ -813,8 +869,9 @@ public sealed partial class RiderSystem : EntitySystem
         }
 
         ent.Comp.MutedUntil = _timing.CurTime + ent.Comp.MuteDuration;
+        UnlockHostResist(ent, host);
         SetMuteToggled(ent, true);
-        _popup.PopupEntity(Loc.GetString("rider-mute-host"), host, host, PopupType.MediumCaution);
+        HostPopup(host, "rider-mute-host", PopupType.MediumCaution);
         RiderPopup(ent, "rider-mute-cast");
         _adminLogger.Add(LogType.Chat, LogImpact.Medium,
             $"{ToPrettyString(ent):rider} muted {ToPrettyString(host):host}");
@@ -841,7 +898,7 @@ public sealed partial class RiderSystem : EntitySystem
         }
 
         if (host is { } freed && !TerminatingOrDeleted(freed))
-            _popup.PopupEntity(Loc.GetString("rider-mute-end"), freed, freed);
+            HostPopup(freed, "rider-mute-end");
     }
 
     // the phantom has its own copy of the mute button, so both need the toggled state
@@ -860,6 +917,11 @@ public sealed partial class RiderSystem : EntitySystem
                 yield return action;
         }
 
+        if (protoId == SedateHostActionId
+            && ent.Comp.SeizedSedateAction is { } seizedSedate
+            && TryComp<ActionComponent>(seizedSedate, out var seizedAction))
+            yield return (seizedSedate, seizedAction);
+
         if (ent.Comp.Manifest is not { } manifest || TerminatingOrDeleted(manifest))
             yield break;
 
@@ -875,6 +937,8 @@ public sealed partial class RiderSystem : EntitySystem
     private void MarkUsed(Entity<RiderComponent> ent, BaseActionEvent args)
     {
         args.Handled = true;
+        if (ent.Comp.Host is { } host)
+            UnlockHostResist(ent, host);
 
         var pressed = args.Action;
         if (pressed.Comp.UseDelay is not { } delay
@@ -923,12 +987,17 @@ public sealed partial class RiderSystem : EntitySystem
         }
 
         _mind.Visit(riderMindId, host);
+        SetHostHealthTarget(host, host);
         ent.Comp.SeizingMind = riderMindId;
 
         ent.Comp.SeizeActive = true;
         ent.Comp.SeizeEndsAt = _timing.CurTime + ent.Comp.SeizeDuration;
         _actions.AddAction(host, ref ent.Comp.SeizeExitAction, ActionRiderSeizeReleasePrototype);
-        _popup.PopupEntity(Loc.GetString("rider-seize-host"), host, host, PopupType.LargeCaution);
+        if (_actions.AddAction(host, ref ent.Comp.SeizedSedateAction, SedateHostActionId)
+            && TryComp<ActionComponent>(ent.Comp.SedateAction, out var sedate)
+            && sedate.Cooldown is { } cooldown)
+            _actions.SetCooldown(ent.Comp.SeizedSedateAction, cooldown.Start, cooldown.End);
+        HostPopup(host, "rider-seize-host", PopupType.LargeCaution);
         _adminLogger.Add(LogType.AntagSelection, LogImpact.High,
             $"{ToPrettyString(ent):rider} seized {ToPrettyString(host):host}");
         MarkUsed(ent, args);
@@ -955,6 +1024,12 @@ public sealed partial class RiderSystem : EntitySystem
     {
         if (!ent.Comp.SeizeActive || ent.Comp.Host is not { } host)
             return;
+
+        if (!TerminatingOrDeleted(host))
+            RemComp<RiderHostHealthComponent>(host);
+
+        _actions.RemoveAction(host, ent.Comp.SeizedSedateAction);
+        ent.Comp.SeizedSedateAction = null;
 
         if (ent.Comp.SeizingMind is { } riderMindId && TryComp<MindComponent>(riderMindId, out var riderMind) &&
             riderMind.VisitingEntity == host)
@@ -984,27 +1059,34 @@ public sealed partial class RiderSystem : EntitySystem
         UpdateGripAlert(ent);
 
         if (natural)
-            _popup.PopupEntity(Loc.GetString("rider-seize-end-host"), host, host, PopupType.Medium);
+            HostPopup(host, "rider-seize-end-host", PopupType.Medium);
 
         _adminLogger.Add(LogType.AntagSelection, LogImpact.Medium,
             $"{ToPrettyString(ent):rider} ended a seizure of {ToPrettyString(host):host}");
     }
 
+    private static bool CanSpendGrip(Entity<RiderComponent> ent, float cost)
+        => ent.Comp.Grip >= ent.Comp.GripDisableBelow && ent.Comp.Grip >= cost;
+
     private bool SpendGrip(Entity<RiderComponent> ent, float cost, bool felt = true)
     {
-        if (ent.Comp.Grip < ent.Comp.GripDisableBelow
-            || ent.Comp.Grip < cost)
+        if (!CanSpendGrip(ent, cost))
             return false;
 
+        DeductGrip(ent, cost, felt);
+        return true;
+    }
+
+    private void DeductGrip(Entity<RiderComponent> ent, float cost, bool felt = true)
+    {
         ent.Comp.Grip -= cost;
 
         // The host feels the leash tug on every spend. Speech opts out: the
         // host already watches their own mouth move in the chat log
         if (felt && ent.Comp.Host is { } feelHost)
-            _popup.PopupEntity(Loc.GetString("rider-grip-feel"), feelHost, feelHost);
+            HostPopup(feelHost, "rider-grip-feel");
 
         UpdateGripAlert(ent);
-        return true;
     }
 
     // One word of the line goes over to the rider's own wet clicking, drawn
@@ -1135,6 +1217,7 @@ public sealed partial class RiderSystem : EntitySystem
 
         var manifest = Spawn("CMURiderManifest", _xform.GetMoverCoordinates(host));
         Comp<RiderManifestComponent>(manifest).Rider = ent.Owner;
+        SetHostHealthTarget(manifest, host);
 
         _visibility.AddLayer(manifest, (int) VisibilityFlags.Rider, false);
         _visibility.RemoveLayer(manifest, (int) VisibilityFlags.Normal, false);
@@ -1165,6 +1248,7 @@ public sealed partial class RiderSystem : EntitySystem
         _eye.RefreshVisibilityMask(host);
         _adminLogger.Add(LogType.AntagSelection, LogImpact.Low,
             $"{ToPrettyString(ent):rider} manifested to {ToPrettyString(host):host}");
+        UnlockHostResist(ent, host);
         args.Handled = true;
     }
 
@@ -1254,10 +1338,20 @@ public sealed partial class RiderSystem : EntitySystem
         ent.Comp.LatchMarker = null;
     }
 
+    private void SetHostHealthTarget(EntityUid viewer, EntityUid host)
+    {
+        var health = EnsureComp<RiderHostHealthComponent>(viewer);
+        health.Host = host;
+        Dirty(viewer, health);
+    }
+
     private void Eject(Entity<RiderComponent> ent, EntityUid host, bool loud, bool stunned = false)
     {
         if (ent.Comp.Host != host)
             return;
+
+        if (!TerminatingOrDeleted(ent.Owner))
+            RemComp<RiderHostHealthComponent>(ent);
 
         EndSeize(ent, false);
         EndManifest(ent);
@@ -1275,6 +1369,8 @@ public sealed partial class RiderSystem : EntitySystem
             _xform.AttachToGridOrMap(ent.Owner);
             _alerts.ClearAlert((ent.Owner, null), GripAlert);
             ent.Comp.Host = null;
+            if (!TerminatingOrDeleted(ent.Owner))
+                UpdateSedateAction(ent);
             return;
         }
 
@@ -1293,6 +1389,7 @@ public sealed partial class RiderSystem : EntitySystem
 
         _alerts.ClearAlert((ent.Owner, null), GripAlert);
         ent.Comp.Host = null;
+        UpdateSedateAction(ent);
         if (ent.Comp.RideCredited)
             ent.Comp.CreditedHosts++;
 
@@ -1318,6 +1415,12 @@ public sealed partial class RiderSystem : EntitySystem
 
     private void OnHatchlingShutdown(Entity<RiderComponent> ent, ref ComponentShutdown args)
     {
+        if (!TerminatingOrDeleted(ent.Owner))
+        {
+            RemComp<RiderHostHealthComponent>(ent);
+            _actions.RemoveAction(ent.Owner, ent.Comp.SedateAction);
+        }
+
         EndSeize(ent, false);
         EndManifest(ent);
         RemoveLatchMarker(ent);
@@ -1363,9 +1466,16 @@ public sealed partial class RiderSystem : EntitySystem
             _language.SetLanguage((host, null), preRide);
     }
 
+    private void UnlockHostResist(Entity<RiderComponent> rider, EntityUid host)
+    {
+        if (CompOrNull<RiddenComponent>(host) is { ResistAction: null } ridden && ridden.Rider == rider.Owner)
+            _actions.AddAction(host, ref ridden.ResistAction, ActionHostResistPrototype);
+    }
+
     private void OnHostResist(Entity<RiddenComponent> ent, ref HostResistActionEvent args)
     {
-        if (TryComp<RiderComponent>(ent.Comp.Rider, out var rider) && rider.SeizeActive)
+        if (ent.Comp.ResistAction != args.Action.Owner ||
+            TryComp<RiderComponent>(ent.Comp.Rider, out var rider) && rider.SeizeActive)
             return;
 
         ent.Comp.ResistActive = !ent.Comp.ResistActive;
@@ -1483,6 +1593,12 @@ public sealed partial class RiderSystem : EntitySystem
             args.PushText(Loc.GetString("rider-examine-mild"));
     }
 
+    private void OnPotentialHostDamaged(Entity<HumanoidProfileComponent> ent, ref DamageChangedEvent args)
+    {
+        if (args.DamageIncreased)
+            EnsureComp<RiderHostDamageComponent>(ent).LastDamageAt = _timing.CurTime;
+    }
+
     private void OnSurgeAction(Entity<RiderComponent> ent, ref RiderSurgeActionEvent args)
     {
         if (ent.Comp.Host is not { } host)
@@ -1500,18 +1616,24 @@ public sealed partial class RiderSystem : EntitySystem
             return;
         }
 
-        if (!_solutions.TryGetSolution(host, "bloodstream", out var soln)
-            || !PourMix(soln.Value, SurgeMix, RideIntensity(ent)))
-            return;
-
-        // Spend only after the dose lands; a full bloodstream must not eat grip
-        if (!SpendGrip(ent, ent.Comp.SurgeCost))
+        var cost = ent.Comp.SurgeCost;
+        if (!CanSpendGrip(ent, cost))
         {
             RiderPopup(ent, "rider-grip-low");
             return;
         }
 
-        _popup.PopupEntity(Loc.GetString("rider-surge-host"), host, host);
+        var hostRecentlyHurt = TryComp(host, out RiderHostDamageComponent? damage)
+            && _timing.CurTime - damage.LastDamageAt <= SurgeRecentDamageWindow;
+        var doseScale = hostRecentlyHurt || _combatMode.IsInCombatMode(host) ? 1f : 0.5f;
+        if (!_solutions.TryGetSolution(host, "bloodstream", out var soln)
+            || !PourMix(soln.Value, SurgeMix, doseScale))
+            return;
+
+        // Spend only after the dose lands; a full bloodstream must not eat grip
+        DeductGrip(ent, cost);
+
+        HostPopup(host, "rider-surge-host");
         _adminLogger.Add(LogType.ChemicalReaction, LogImpact.Low,
             $"{ToPrettyString(ent):rider} granted resilience to {ToPrettyString(host):host}");
         MarkUsed(ent, args);
@@ -1546,14 +1668,174 @@ public sealed partial class RiderSystem : EntitySystem
             return;
         }
 
-        _popup.PopupEntity(Loc.GetString("rider-coax-host"), host, host);
+        HostPopup(host, "rider-coax-host");
         _adminLogger.Add(LogType.Healed, LogImpact.Low,
             $"{ToPrettyString(ent):rider} coaxed {ToPrettyString(host):host}");
         MarkUsed(ent, args);
     }
 
+    private void UpdateSedateAction(Entity<RiderComponent> ent)
+    {
+        var prototype = ent.Comp.Host == null ? SedateTargetActionId : SedateHostActionId;
+        var cooldown = CompOrNull<ActionComponent>(ent.Comp.SedateAction)?.Cooldown;
+        _actions.RemoveAction(ent.Owner, ent.Comp.SedateAction);
+        ent.Comp.SedateAction = null;
+        if (_actions.AddAction(ent, ref ent.Comp.SedateAction, prototype) && cooldown is { } previous)
+            _actions.SetCooldown(ent.Comp.SedateAction, previous.Start, previous.End);
+    }
+
+    private void OnSedateTarget(Entity<RiderComponent> ent, ref RiderSedateTargetActionEvent args)
+    {
+        if (ent.Comp.Host == null && args.Target != ent.Owner)
+            TrySedate(ent, args.Target, args);
+    }
+
+    private void OnSedateHost(Entity<RiderComponent> ent, ref RiderSedateHostActionEvent args)
+    {
+        if (ent.Comp.Host is { } host)
+            TrySedate(ent, host, args);
+    }
+
+    private void OnManifestSedate(Entity<RiderManifestComponent> ent, ref RiderSedateHostActionEvent args)
+    {
+        if (RelayManifest(ent, out Entity<RiderComponent> rider))
+            OnSedateHost(rider, ref args);
+    }
+
+    private void OnSeizedSedate(Entity<RiddenComponent> ent, ref RiderSedateHostActionEvent args)
+    {
+        if (TryComp<RiderComponent>(ent.Comp.Rider, out var rider)
+            && rider.SeizeActive && rider.Host == ent.Owner
+            && rider.SeizedSedateAction == args.Action.Owner)
+            OnSedateHost((ent.Comp.Rider, rider), ref args);
+    }
+
+    private void TrySedate(Entity<RiderComponent> ent, EntityUid target, BaseActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (!CanSedate(target, args.Performer))
+            return;
+
+        var isRiding = ent.Comp.Host != null;
+        if (isRiding && !CanSpendGrip(ent, SedateHostGripCost))
+        {
+            _popup.PopupEntity(Loc.GetString("rider-grip-low"), args.Performer, args.Performer);
+            return;
+        }
+
+        if (!isRiding)
+        {
+            var armored = _inventory.TryGetSlotEntity(target, "outerClothing", out var vest)
+                && (HasComp<ArmorComponent>(vest) || HasComp<CMArmorComponent>(vest) || HasComp<CMHardArmorComponent>(vest));
+            var sting = new DoAfterArgs(EntityManager, args.Performer, armored ? 2f : 1f, new RiderSedateDoAfterEvent(),
+                ent.Owner, target: target, used: args.Action.Owner)
+            {
+                BreakOnMove = true,
+                BreakOnDamage = true,
+            };
+            if (_doAfter.TryStartDoAfter(sting))
+                HostPopup(target, armored ? "cmu-rider-sedate-target-armor" : "cmu-rider-sedate-target-sting", PopupType.MediumCaution);
+            return;
+        }
+
+        if (!DeliverSedate(ent, target, args.Performer))
+            return;
+
+        DeductGrip(ent, SedateHostGripCost, felt: false);
+        MarkUsed(ent, args);
+    }
+
+    private void OnSedateDoAfter(Entity<RiderComponent> ent, ref RiderSedateDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled || args.Target is not { } target || args.Used is not { } used
+            || ent.Comp.Host != null || args.User != ent.Owner
+            || ent.Comp.SedateAction != used || !TryComp<ActionComponent>(used, out var action)
+            || action.Cooldown is { } cooldown && cooldown.End > _timing.CurTime
+            || !CanSedate(target, args.User) || !DeliverSedate(ent, target, args.User))
+            return;
+
+        args.Handled = true;
+        if (action.UseDelay is { } delay)
+            _actions.SetCooldown(used, delay);
+    }
+
+    private bool CanSedate(EntityUid target, EntityUid user)
+    {
+        if (!TryComp<HumanoidProfileComponent>(target, out var profile)
+            || profile.Species != "Human" || HasComp<SynthComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-human-only"), user, user);
+            return false;
+        }
+
+        if (HasComp<MobStateComponent>(target) && !_mobState.IsDead(target)
+            && !_statusEffects.HasStatusEffect(target, SedationEffect))
+            return true;
+
+        _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-failed"), user, user);
+        return false;
+    }
+
+    private bool DeliverSedate(Entity<RiderComponent> ent, EntityUid target, EntityUid user)
+    {
+        if (!_statusEffects.TryAddStatusEffectDuration(target, SedationEffect, out var effect, SedationSleep, SedationWarning))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-failed"), user, user);
+            return false;
+        }
+
+        _medicalScheduler.Schedule(effect.Value, SedationCue, _timing.CurTime + SedationWarning / 2);
+        HostPopup(target, "cmu-rider-sedate-delivered", PopupType.LargeCaution);
+        _adminLogger.Add(LogType.ChemicalReaction, LogImpact.Low,
+            $"{ToPrettyString(ent):rider} delivered a sedating sting to {ToPrettyString(target):target}");
+        return true;
+    }
+
+    private void OnSedationCue(Entity<RiderSedationComponent> ent, ref CMUMedicalWorkDueEvent args)
+    {
+        if (args.Key != SedationCue || !TryComp<StatusEffectComponent>(ent, out var status)
+            || status.AppliedTo is not { } victim || GetHostSession(victim) is not { AttachedEntity: { } viewer } session)
+            return;
+
+        _audio.PlayGlobal(SedationPulse, session);
+        _popup.PopupEntity(Loc.GetString("cmu-rider-sedate-drowsy"), viewer, session, PopupType.LargeCaution);
+    }
+
+    private void OnSedationApplied(Entity<RiderSedationComponent> ent, ref StatusEffectAppliedEvent args)
+    {
+        if (_mobState.IsDead(args.Target))
+            return;
+
+        var alreadySleeping = HasComp<SleepingComponent>(args.Target);
+        if (!_sleeping.TrySleeping(args.Target))
+            return;
+
+        // Adding this at onset leaves the victim free to act and wake normally during the warning.
+        EnsureComp<ForcedSleepingStatusEffectComponent>(ent);
+        ent.Comp.WakeOnRemoval = !alreadySleeping;
+    }
+
+    private void OnTryingToSleep(Entity<StatusEffectContainerComponent> ent, ref TryingToSleepEvent args)
+    {
+        // A separate cause can put the victim to sleep again during these six seconds.
+        if (!args.Cancelled && _statusEffects.TryGetStatusEffect(ent, SedationEffect, out var effect)
+            && TryComp<RiderSedationComponent>(effect, out var sedation))
+            sedation.WakeOnRemoval = false;
+    }
+
+    private void OnSedationRemoved(Entity<RiderSedationComponent> ent, ref StatusEffectRemovedEvent args)
+    {
+        if (ent.Comp.WakeOnRemoval && !TerminatingOrDeleted(args.Target) && HasComp<SleepingComponent>(args.Target))
+            _sleeping.TryWaking(args.Target);
+    }
+
     private void OnSustainAction(Entity<RiderComponent> ent, ref RiderSustainActionEvent args)
     {
+        if (ent.Comp.SustainTicksRemaining > 0)
+            return;
+
         var host = ent.Comp.Host;
         if (host != null && !SpendGrip(ent, ent.Comp.SustainCost))
         {
@@ -1561,24 +1843,85 @@ public sealed partial class RiderSystem : EntitySystem
             return;
         }
 
-        var heal = new DamageSpecifier
-        {
-            DamageDict =
-            {
-                ["Blunt"] = -35,
-                ["Slash"] = -15,
-                ["Heat"] = -10,
-            },
-        };
-        _damageable.TryChangeDamage(ent.Owner, heal);
+        ent.Comp.SustainTicksRemaining = SustainTickCount;
+        ent.Comp.NextSustainTick = _timing.CurTime + SustainTickInterval;
+        ent.Comp.SustainHost = host;
+        StopSustainBleeding(ent.Owner);
         if (host is { } ridden)
         {
-            _damageable.TryChangeDamage(ridden, heal);
-            _popup.PopupEntity(Loc.GetString("rider-sustain-host"), ridden, ridden);
+            var stoppedBleeding = StopSustainBleeding(ridden);
+            HostPopup(ridden, stoppedBleeding ? "cmu-rider-sustain-host-with-bleeding-stopped" : "rider-sustain-host");
+            if (stoppedBleeding && _mobState.IsAlive(ridden) && !IsUnconscious(ridden)
+                && !HasComp<RMCUnconsciousComponent>(ridden))
+            {
+                _jitter.DoJitter(ridden, TimeSpan.FromSeconds(1.25), refresh: true,
+                    amplitude: 14f, frequency: 5f, forceValueChange: true);
+                _emote.TryEmoteWithChat(ridden, ScreamEmote, forceEmote: true, cooldown: TimeSpan.Zero);
+            }
         }
+
         _adminLogger.Add(LogType.Healed, LogImpact.Low,
-            $"{ToPrettyString(ent):rider} sustained {ToPrettyString(host ?? ent.Owner):target}");
+            $"{ToPrettyString(ent):rider} started sustaining {ToPrettyString(host ?? ent.Owner):target}");
         MarkUsed(ent, args);
+    }
+
+    private bool StopSustainBleeding(EntityUid target)
+    {
+        var stoppedBleeding = _legacyWounds.StopWoundBleeding(target);
+        foreach (var (part, _) in _medicalIndex.GetBodyParts(target))
+        {
+            stoppedBleeding |= _wounds.HasActiveSurfaceBleeding(part);
+            _wounds.StopSurfaceBleedingOnPart(part);
+
+            stoppedBleeding |= TryComp(part, out InternalBleedingComponent? internalBleeding)
+                && internalBleeding.BloodlossPerSecond > 0f;
+            _wounds.SuppressInternalBleed(part);
+
+            if (!TryComp(part, out CMUOpenStumpComponent? stumps))
+                continue;
+
+            foreach (var stump in stumps.Stumps)
+            {
+                if (stump.Clamped)
+                    continue;
+
+                _stumps.SetClamped(part, stump, true, null);
+                stoppedBleeding = true;
+            }
+        }
+
+        if (TryComp(target, out BloodstreamComponent? bloodstream))
+        {
+            var wasBleeding = bloodstream.BleedAmount > 0f;
+            _bloodstream.TrySetBleedAmount((target, bloodstream), 0f);
+            stoppedBleeding |= wasBleeding && bloodstream.BleedAmount == 0f;
+        }
+
+        return stoppedBleeding;
+    }
+
+    private void UpdateSustain(Entity<RiderComponent> ent, TimeSpan now)
+    {
+        if (_mobState.IsDead(ent.Owner))
+        {
+            ent.Comp.SustainTicksRemaining = 0;
+            ent.Comp.SustainHost = null;
+            return;
+        }
+
+        // Catch up on elapsed ticks without extending the effect or exceeding its budget.
+        var elapsedTicks = 1 + (int)((now - ent.Comp.NextSustainTick) / SustainTickInterval);
+        var ticks = Math.Min(elapsedTicks, ent.Comp.SustainTicksRemaining);
+        ent.Comp.SustainTicksRemaining -= ticks;
+        ent.Comp.NextSustainTick += SustainTickInterval * ticks;
+
+        var amount = -SustainHealPerTick * ticks;
+        _damageable.HealEvenly(ent.Owner, amount);
+        if (ent.Comp.SustainHost is { } host && !TerminatingOrDeleted(host))
+            _damageable.HealEvenly(host, amount, allowedTypes: SustainHostDamageTypes);
+
+        if (ent.Comp.SustainTicksRemaining == 0)
+            ent.Comp.SustainHost = null;
     }
 
     private void DepositCrawlResidue(EntityUid hatchling)
@@ -1616,6 +1959,9 @@ public sealed partial class RiderSystem : EntitySystem
         var enumerator = EntityQueryEnumerator<RiderComponent>();
         while (enumerator.MoveNext(out var uid, out var comp))
         {
+            if (comp.SustainTicksRemaining > 0 && _timing.CurTime >= comp.NextSustainTick)
+                UpdateSustain((uid, comp), _timing.CurTime);
+
             if (comp.Host == null)
             {
                 if (comp.SqueezingDoor is { } door)
@@ -1694,6 +2040,10 @@ public sealed partial class RiderSystem : EntitySystem
                 comp.RideCredited = true;
 
             var ridden = CompOrNull<RiddenComponent>(host);
+            if (ridden is { ResistAction: null } && ridden.Rider == uid &&
+                _timing.CurTime >= ridden.RideStart + HostResistDelay)
+                _actions.AddAction(host, ref ridden.ResistAction, ActionHostResistPrototype);
+
             var resisting = ridden?.ResistActive == true;
 
             var baseRegen = ridden?.Willing == true
@@ -1754,13 +2104,13 @@ public sealed partial class RiderSystem : EntitySystem
                 if (!comp.Soothing)
                 {
                     comp.Soothing = true;
-                    _popup.PopupEntity(Loc.GetString("rider-soothe"), host, host);
+                    HostPopup(host, "rider-soothe");
                 }
             }
             else if (comp.Soothing)
             {
                 comp.Soothing = false;
-                _popup.PopupEntity(Loc.GetString("rider-soothe-end"), host, host);
+                HostPopup(host, "rider-soothe-end");
             }
 
             if (comp.Soothing || ridden?.Willing == true)
@@ -1835,7 +2185,7 @@ public sealed partial class RiderSystem : EntitySystem
                 0 => "rider-grip-thread",
                 _ => "rider-grip-loose",
             };
-            _popup.PopupEntity(Loc.GetString(key), host, host);
+            HostPopup(host, key);
         }
     }
 
@@ -1947,10 +2297,23 @@ public sealed partial class RiderSystem : EntitySystem
 
     #endregion
 
+    private ICommonSession? GetHostSession(EntityUid host)
+        => _mind.TryGetMind(host, out _, out var mind)
+            && mind.OwnedEntity == host
+            && _players.TryGetSessionById(mind.UserId, out var session)
+            ? session
+            : null;
+
+    private void HostPopup(EntityUid host, string key, PopupType type = PopupType.Small)
+    {
+        // During Seize, the host player is attached to the proxy and the Rider controls the host body.
+        if (GetHostSession(host) is { AttachedEntity: { } viewer } session)
+            _popup.PopupEntity(Loc.GetString(key), viewer, session, type);
+    }
+
     private void SendToHost(EntityUid rider, EntityUid host, string message, string wrapped)
     {
-        if (!_mind.TryGetMind(host, out _, out var mind)
-            || !_players.TryGetSessionById(mind.UserId, out var session))
+        if (GetHostSession(host) is not { } session)
             return;
 
         _chat.ChatMessageToOne(ChatChannel.Local, message, wrapped, rider, false, session.Channel);

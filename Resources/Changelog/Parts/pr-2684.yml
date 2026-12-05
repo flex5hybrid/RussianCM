@@ -1,0 +1,16 @@
+author: ChumpShrimpson
+category: CMU
+changes:
+- message: Added the L90A3/B, the WYSEC officer's new standard issue rifle
+  type: Add
+- message: Reduced the P90's cost on the ASRS
+  type: Tweak
+- message: Removed the Free P90s from the emergency section of the WYSEC vendors
+  type: Remove
+- message: Added the L90A3 to the ASRS and appropriate magazines. Extended magazine
+    boxes have been limited to 1 every 15 minutes.
+  type: Add
+- message: Added the M305 Magazine rig to WYSEC vendors
+  type: Add
+time: '2026-12-04T00:15:36.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2684

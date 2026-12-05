@@ -17,10 +17,19 @@ public sealed partial class CMUGunRackVisualizerComponent : Component
 
     [DataField]
     public Vector2 Scale = Vector2.One;
+
+    // Client-side presentation cache for the current camera and rack orientation.
+    public bool OpeningVisible;
 }
 
 public enum CMUGunRackVisualLayers : byte
 {
     Gun1,
     Gun2,
+    Gun3,
+    Gun4,
+    Gun5,
+    Gun6,
+    Gun7,
+    Gun8,
 }

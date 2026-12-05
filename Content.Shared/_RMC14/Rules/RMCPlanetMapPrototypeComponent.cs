@@ -147,6 +147,24 @@ public sealed partial class RMCPlanetMapPrototypeComponent : Component
     [DataField("thirdpartyinterval"), AutoNetworkedField]
     public int? ThirdPartyInterval =14000;
 
+    // CMU14: round-start parties with ground entry spawn at the planet's markers even when the preset forces
+    // third parties onto shuttles. For planets whose survivors are placed on the map.
+    [DataField("roundstartthirdpartiesonground")]
+    public bool RoundStartThirdPartiesOnGround;
+
+    // CMU14: parties Distress Signal rolls in on a chance, on top of the round-start survivors it schedules.
+    [DataField("rarethirdparties")]
+    public List<RareThirdPartyArrival> RareThirdParties = new();
+
+    // CMU14: survivor Working Joes on this planet (CMUSurvivorJoeSystem). False turns them off here; null follows
+    // cmu.survivor_joe.enabled, which stays the master switch either way.
+    [DataField("survivorjoes")]
+    public bool? SurvivorJoes;
+
+    // CMU14: chance each survivor Working Joe slot is hostile on this planet; null uses cmu.survivor_joe.hostile_chance.
+    [DataField("survivorjoehostilechance")]
+    public float? SurvivorJoeHostileChance;
+
     /// <summary>
     /// Optional job scaling prototype for human job slots in ForceOnForce mode.
     /// </summary>

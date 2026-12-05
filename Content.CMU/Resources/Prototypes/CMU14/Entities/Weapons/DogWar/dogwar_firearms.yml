@@ -480,6 +480,7 @@
     tags:
     - Cartridge
     - CMUCartridgeRifle6x38
+    - CMUCartridgeRifle6x38Ball
   - type: CartridgeAmmo
     proto: CMUBulletRifle6x38
     deleteOnSpawn: true
@@ -489,6 +490,11 @@
   id: CMUCartridgeRifle6x38AP
   name: AP cartridge (6x38mm)
   components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgeRifle6x38
+    - CMUCartridgeRifle6x38AP
   - type: CartridgeAmmo
     proto: CMUBulletRifle6x38AP
     deleteOnSpawn: true
@@ -542,3 +548,9 @@
 
 - type: Tag
   id: CMUCartridgeRifle6x38
+
+- type: Tag
+  id: CMUCartridgeRifle6x38Ball
+
+- type: Tag
+  id: CMUCartridgeRifle6x38AP

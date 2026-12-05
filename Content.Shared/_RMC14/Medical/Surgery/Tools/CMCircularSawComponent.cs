@@ -6,5 +6,5 @@ namespace Content.Shared._RMC14.Medical.Surgery.Tools;
 [Access(typeof(SharedCMSurgerySystem))]
 public sealed partial class CMCircularSawComponent : Component, ICMSurgeryToolComponent
 {
-    public string ToolName => "a circular saw";
+    public LocId ToolName => "rmc-surgery-tool-circular-saw"; // CMU edit: hardcode remove
 }

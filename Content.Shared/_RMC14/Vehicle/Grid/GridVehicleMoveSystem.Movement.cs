@@ -14,6 +14,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
+using Content.Shared.CMU14.Vehicle;
 
 namespace Content.Shared.Vehicle;
 
@@ -255,6 +256,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         {
             mover.CurrentSpeed *= MathF.Pow(waterFactor, frameTime * CMUTyreWaterDrag(uid)); // CMU14: tyres drag more or less in water
         }
+
+        CMULavaSlowdown(uid, mover, frameTime); // CMU14: lava drags vehicles down
     }
 
     private bool UpdatePushMovement(
@@ -1368,6 +1371,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             maxSpeed *= overcharge.SpeedMultiplier;
         if (TryComp<VehicleSpeedModifierComponent>(uid, out var speedMod))
             maxSpeed *= speedMod.SpeedMultiplier;
+        if (TryComp<VehicleMovementSpeedGearComponent>(uid, out var gear_speed_mod))
+            maxSpeed *= gear_speed_mod.GearSpeedMultiplier;
 
         maxSpeed *= GetBlackfootAirSpeedMultiplier(uid);
         if (TryGetBlackfootTowTaxiMultiplier(uid, out var taxiMultiplier))
@@ -1391,6 +1396,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             maxSpeed *= overcharge.SpeedMultiplier;
         if (TryComp<VehicleSpeedModifierComponent>(uid, out var speedMod))
             maxSpeed *= speedMod.SpeedMultiplier;
+        if (TryComp<VehicleMovementSpeedGearComponent>(uid, out var gear_speed_mod))
+            maxSpeed *= gear_speed_mod.GearSpeedMultiplier;
 
         maxSpeed *= GetBlackfootAirSpeedMultiplier(uid);
         if (TryGetBlackfootTowTaxiMultiplier(uid, out var taxiMultiplier))
