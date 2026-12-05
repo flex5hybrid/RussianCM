@@ -258,6 +258,28 @@
     - type: SniperWhitelist
 
 - type: entity
+  parent: RMCKitLoader
+  id: CMUProdigyKitLoader
+  name: Prodigy loader kit
+  description: "A large kit containing all the supplies needed to turn a Private into the loading assistant for a Prodigy Demolitions Specialist.\n\nNOTE: You cannot put items back inside this kit."
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUProdigyArmorVest
+    - id: CMUProdigyHelmetStandard
+    - id: RMCSatchelDemoSpec
+    - id: CMURocket110mm
+    - id: CMURocket110mmAntiArmor
+    - id: CMURocket110mmWhitePhosphorus
+    - id: RMCMK80
+    - id: CMMagazinePistolMK80
+      amount: 2
+    - id: RMCExplosivePlastic
+      amount: 2
+    - id: RMCBinoculars
+    - id: RMCPamphletLoader
+
+- type: entity
   parent: RMCBaseEquipmentCase
   id: CMUProdigyDemoSpecEquipmentCase
   name: Prodigy demolitionist equipment case
@@ -291,7 +313,7 @@
     - id: RMCExplosivePlastic
       amount: 2
     - id: RMCBinoculars
-    - id: RMCKitLoader
+    - id: CMUProdigyKitLoader
   - type: CMChangeUserOnVend
     addComponents:
     - type: DemoSpecWhitelist

@@ -92,7 +92,6 @@
   components:
   - type: Tag
     tags:
-    - CMMagazineSniper
     - CMUMagazineSniperProdigy
   - type: BallisticAmmoProvider
     mayTransfer: True
@@ -129,6 +128,10 @@
   name: "PSX incendiary magazine (10x28mm)"
   description: A magazine of sniper rifle ammo. An aimed shot with it will temporarily blind the targe and kindle the blaze further.
   components:
+  - type: Tag
+    tags:
+    - CMUMagazineSniperProdigy
+    - CMUMagazineSniperProdigyIncendiary
   - type: BallisticAmmoProvider
     proto: CMCartridgeSniper10x28mmIncendiary
     capacity: 10
@@ -148,6 +151,10 @@
   name: "PSX flak magazine (10x28mm)"
   description: A magazine of sniper rifle ammo. An aimed shot with it will temporarily slow the target and minimize the backlash.
   components:
+  - type: Tag
+    tags:
+    - CMUMagazineSniperProdigy
+    - CMUMagazineSniperProdigyFlak
   - type: BallisticAmmoProvider
     proto: CMCartridgeSniper10x28mmFlak
     capacity: 10

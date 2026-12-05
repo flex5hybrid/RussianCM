@@ -295,6 +295,7 @@
       tags:
       - CMMagazineRifle
       - CMMagazineSniper
+      - CMUMagazineSniperProdigy
   - type: ItemCamouflage
     camouflageVariations: { }
 
