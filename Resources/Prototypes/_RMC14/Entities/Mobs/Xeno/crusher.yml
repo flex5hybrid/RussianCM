@@ -253,7 +253,7 @@
     description: rmc-xeno-charger-description
     popup: rmc-xeno-charger-popup
   - type: CombatMode
-    toggleMouseRotator: false
+    toggleMouseRotator: true
   - type: XenoFling
     hasAltFling: true
     paralyzeTime: 1
