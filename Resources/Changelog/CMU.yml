@@ -21127,70 +21127,6 @@ Entries:
   id: 1244
   time: '2026-11-30T20:55:54.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2706
-- author: TheMaiji
-  time: '2026-12-01T14:56:08Z'
-  changes:
-  - type: Tweak
-    message: Синхронизирован master с upstream ColonialMarines14 до 800d175a.
-  id: 1245
-  url: https://github.com/flex5hybrid/RussianCM/pull/663
-  labels:
-  - XL
-  - 'C: Sprites'
-  - 'C: Map'
-  - 'C: UI'
-  - 'C: Audio'
-  - 'C: Translations'
-- author: ArturUr1
-  time: '2026-12-01T15:48:23Z'
-  changes:
-  - type: Tweak
-    message: ФОФ появляется в голосовании за выбор режима с 80 игроков, а не 165
-  - type: Tweak
-    message: Минимальное количество игроков для начала раунда снижено с 20 до 1. В
-      пуле режимов только колонишифт и падение колонии
-  id: 1246
-  url: https://github.com/flex5hybrid/RussianCM/pull/664
-  labels:
-  - XXS
-- author: RomiGur
-  time: '2026-12-01T22:15:45Z'
-  changes:
-  - type: Tweak
-    message: Броня M2A1-B корп. безопасности ослаблена
-  - type: Tweak
-    message: Корп. безопасности может выбрать метку на battle buddy
-  - type: Tweak
-    message: Ребалансировка цен и кол-ва снаряжения INSFOR Insurgency(КОФ)
-  id: 1247
-  url: https://github.com/flex5hybrid/RussianCM/pull/665
-  labels:
-  - XS
-- author: ArturUr1
-  time: '2026-12-02T17:59:02Z'
-  changes:
-  - type: Tweak
-    message: Максимальный ранг корпоративного связного теперь WYC7. Достигается на
-      100 часах игры на роли.
-  id: 1248
-  url: https://github.com/flex5hybrid/RussianCM/pull/666
-  labels:
-  - 'C: No C#'
-  - XXS
-- author: Undervunders
-  time: '2026-12-03T17:41:43Z'
-  changes:
-  - type: Tweak
-    message: Перевёл реворк корпоратов
-  id: 1249
-  url: https://github.com/flex5hybrid/RussianCM/pull/668
-- author: ArturUr1
-  time: '2026-12-05T07:42:01Z'
-  changes:
-  - type: Tweak
-    message: Удален пункт правил, разрешающий Джо использовать простую взрывчатку
-  id: 1250
-  url: https://github.com/flex5hybrid/RussianCM/pull/671
 - author: P-MCT
   changes:
   - message: XM6283-185E Experimental Gauss Gun is now going through field testing
@@ -21295,6 +21231,45 @@ Entries:
   id: 1257
   time: '2026-12-01T13:36:05.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2725
+- author: TheMaiji
+  time: '2026-12-01T14:56:08Z'
+  changes:
+  - type: Tweak
+    message: Синхронизирован master с upstream ColonialMarines14 до 800d175a.
+  id: 1245
+  url: https://github.com/flex5hybrid/RussianCM/pull/663
+  labels:
+  - XL
+  - 'C: Sprites'
+  - 'C: Map'
+  - 'C: UI'
+  - 'C: Audio'
+  - 'C: Translations'
+- author: ArturUr1
+  time: '2026-12-01T15:48:23Z'
+  changes:
+  - type: Tweak
+    message: ФОФ появляется в голосовании за выбор режима с 80 игроков, а не 165
+  - type: Tweak
+    message: Минимальное количество игроков для начала раунда снижено с 20 до 1. В
+      пуле режимов только колонишифт и падение колонии
+  id: 1246
+  url: https://github.com/flex5hybrid/RussianCM/pull/664
+  labels:
+  - XXS
+- author: RomiGur
+  time: '2026-12-01T22:15:45Z'
+  changes:
+  - type: Tweak
+    message: Броня M2A1-B корп. безопасности ослаблена
+  - type: Tweak
+    message: Корп. безопасности может выбрать метку на battle buddy
+  - type: Tweak
+    message: Ребалансировка цен и кол-ва снаряжения INSFOR Insurgency(КОФ)
+  id: 1247
+  url: https://github.com/flex5hybrid/RussianCM/pull/665
+  labels:
+  - XS
 - author: troytroy400
   changes:
   - message: Subtle emotes. /subtle <action> is only seen by people within 2 tiles
@@ -21367,6 +21342,17 @@ Entries:
   id: 1260
   time: '2026-12-02T07:09:50.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2727
+- author: ArturUr1
+  time: '2026-12-02T17:59:02Z'
+  changes:
+  - type: Tweak
+    message: Максимальный ранг корпоративного связного теперь WYC7. Достигается на
+      100 часах игры на роли.
+  id: 1248
+  url: https://github.com/flex5hybrid/RussianCM/pull/666
+  labels:
+  - 'C: No C#'
+  - XXS
 - author: ararajdadasdasda
   changes:
   - message: cmb ciu to ridge
@@ -21380,6 +21366,13 @@ Entries:
   id: 1261
   time: '2026-12-03T06:28:23.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2739
+- author: Undervunders
+  time: '2026-12-03T17:41:43Z'
+  changes:
+  - type: Tweak
+    message: Перевёл реворк корпоратов
+  id: 1249
+  url: https://github.com/flex5hybrid/RussianCM/pull/668
 - author: HotdogMan52
   changes:
   - message: Fixed being able to remove QYJ bipod
@@ -21944,6 +21937,13 @@ Entries:
   id: 1295
   time: '2026-12-05T05:35:18.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2735
+- author: ArturUr1
+  time: '2026-12-05T07:42:01Z'
+  changes:
+  - type: Tweak
+    message: Удален пункт правил, разрешающий Джо использовать простую взрывчатку
+  id: 1250
+  url: https://github.com/flex5hybrid/RussianCM/pull/671
 - author: troytroy400
   changes:
   - message: 'Banerjee''s Canal: every building now has its own area and APC.'
@@ -21994,5 +21994,12 @@ Entries:
   id: 1297
   time: '2026-12-05T11:14:46.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2774
+- author: RomiGur
+  time: '2026-12-05T13:26:13Z'
+  changes:
+  - type: Add
+    message: Апстрим на 05.12.2026
+  id: 1298
+  url: https://github.com/flex5hybrid/RussianCM/pull/672
 Name: CMU
 Order: -1

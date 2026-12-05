@@ -1,8 +1,0 @@
-author: TheHellFireo
-category: CMU
-changes:
-- message: Hostile Working Joes can attack a target that is standing exactly one tile
-    away.
-  type: Fix
-time: '2026-12-04T01:07:09.0000000+00:00'
-url: https://github.com/cmss13-devs/ColonialMarines14/pull/2749

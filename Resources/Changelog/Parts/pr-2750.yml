@@ -1,8 +1,0 @@
-author: TheHellFireo
-category: CMU
-changes:
-- message: Warrior Lunge accounts for short input delays and sideways movement, and
-    the Warrior predicts stopping when it reaches a marine.
-  type: Fix
-time: '2026-12-04T01:18:26.0000000+00:00'
-url: https://github.com/cmss13-devs/ColonialMarines14/pull/2750
