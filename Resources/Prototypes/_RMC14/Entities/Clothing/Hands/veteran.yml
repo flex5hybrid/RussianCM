@@ -139,5 +139,5 @@
     # CMU14    bullet: 40
     melee: 5
     bullet: 0
-    bio: 75
+    bio: 10
     explosionArmor: 20
