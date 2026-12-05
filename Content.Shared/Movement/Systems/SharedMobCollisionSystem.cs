@@ -11,7 +11,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Random;
+// CMU14: using Robust.Shared.Random;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
@@ -20,7 +20,7 @@ namespace Content.Shared.Movement.Systems;
 public abstract partial class SharedMobCollisionSystem : EntitySystem
 {
     [Dependency] protected IConfigurationManager CfgManager = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    // CMU14: [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MovementSpeedModifierSystem _moveMod = default!;
     [Dependency] protected SharedPhysicsSystem Physics = default!;
     [Dependency] private SharedTransformSystem _xformSystem = default!;
@@ -78,7 +78,7 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
             }, true);
         Subs.CVar(CfgManager, CCVars.MovementPushMassCap, val => _massDiffCap = val, true);
 
-        SubscribeAllEvent<MobCollisionMessage>(OnCollision);
+        // CMU14: SubscribeAllEvent<MobCollisionMessage>(OnCollision);
         SubscribeLocalEvent<MobCollisionComponent, RefreshMovementSpeedModifiersEvent>(OnMoveModifier);
 
         UpdatesBefore.Add(typeof(SharedPhysicsSystem));
@@ -167,6 +167,7 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
         }
     }
 
+    /* CMU14: Do not apply a second, client-reported push.
     private void OnCollision(MobCollisionMessage msg, EntitySessionEventArgs args)
     {
         var player = args.SenderSession.AttachedEntity;
@@ -184,6 +185,7 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
 
         MoveMob((player.Value, comp, xform), direction, msg.SpeedModifier);
     }
+    */
 
     protected void MoveMob(Entity<MobCollisionComponent, TransformComponent> entity, Vector2 direction, float speedMod)
     {
@@ -284,7 +286,11 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
 
             if (diff == Vector2.Zero)
             {
-                diff = _random.NextVector2(0.01f);
+                // CMU14: diff = _random.NextVector2(0.01f);
+                // CMU14: Identical centers need opposite normals that agree across prediction replays.
+                diff = GetNetEntity(entity.Owner).Id < GetNetEntity(other).Id
+                    ? new Vector2(-0.01f, 0f)
+                    : new Vector2(0.01f, 0f);
             }
 
             // 0.7 for 0.35 + 0.35 for mob bounds (see TODO above).
@@ -343,14 +349,16 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
             direction -= cancellableDirection;
 
         direction *= frameTime;
-        RaiseCollisionEvent(entity.Owner, direction, speedMod);
+        // CMU14: RaiseCollisionEvent(entity.Owner, direction, speedMod);
+        MoveMob((entity.Owner, entity.Comp1, xform), direction, speedMod); // CMU14
         return true;
     }
 
-    protected abstract void RaiseCollisionEvent(EntityUid uid, Vector2 direction, float speedmodifier);
+    // CMU14: protected abstract void RaiseCollisionEvent(EntityUid uid, Vector2 direction, float speedmodifier);
 
+    // CMU14: /// Raised from client -> server indicating mob push direction OR server -> server for NPC mob pushes.
     /// <summary>
-    /// Raised from client -> server indicating mob push direction OR server -> server for NPC mob pushes.
+    /// Legacy event retained for network type compatibility. CMU14 computes pushes from physics contacts.
     /// </summary>
     [Serializable, NetSerializable]
     protected sealed partial class MobCollisionMessage : EntityEventArgs

@@ -1,16 +1,75 @@
 # LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
 # Generic CM13 content that came across with it.
 
+# CM13 /obj/item/tool/weldpack: a back-worn 600u welding fuel carrier. Refills welders both ways (welder on the kit,
+# or the kit on a welder) and refills from fuel tanks like the technician welderpack. A lit welder sets it off half the
+# time (CMUWeldpack), and 75 damage blows it up, scaled to the fuel left.
 - type: entity
-  parent: RMCES11MobileFuelCanister
+  parent: BaseItem
   id: CMUWeldpack
   name: "Welding Kit"
   description: "A heavy-duty, portable welding fluid carrier."
   components:
   - type: Sprite
     sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
+    state: icon
   - type: Item
+    size: Large
     sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+    sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
+  - type: CMUWeldpack
+  - type: ExaminableSolution
+    solution: tank
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 600
+        reagents:
+        - ReagentId: WeldingFuel
+          Quantity: 600
+  - type: ReagentTank
+    tankType: Fuel
+  - type: DrainableSolution
+    solution: tank
+  - type: RefillableSolution
+    solution: tank
+  - type: DrawableSolution
+    solution: tank
+  - type: SolutionTransfer
+    transferAmount: 50
+    maxTransferAmount: 100
+    minTransferAmount: 10
+    canChangeTransferAmount: true
+  - type: RMCSolutionTransferWhitelist
+    popup: rmc-solution-transfer-whitelist-failed-not-welding-tank
+    sourceWhitelist:
+      components:
+      - RMCFlamerTank
+      - Welder
+    targetWhitelist:
+      tags:
+      - RMCTankFuel
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Explosive
+    explosionType: RMC
+    totalIntensity: 120 # the 1000u fuel tank's 200, per unit
+  - type: Destructible
+    generateOverkillThreshold: false # a big hit (or the lit welder) must still set it off, not silently delete it
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75 # CM13 health
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 - type: entity
   parent: CMBedsheetBlue

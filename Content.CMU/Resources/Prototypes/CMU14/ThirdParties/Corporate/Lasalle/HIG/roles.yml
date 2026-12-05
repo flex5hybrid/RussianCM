@@ -25,6 +25,15 @@
       state: background_lasalle
   - type: MotionDetectorTracked
   - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
 
   name: cmu-job-name-lasalle-h-i-g-operator
   ranks:
@@ -61,6 +70,15 @@
       state: background_lasalle
   - type: MotionDetectorTracked
   - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
 
   name: cmu-job-name-lasalle-h-i-g-medical-specialist
   ranks:
@@ -97,6 +115,15 @@
       state: background_lasalle
   - type: MotionDetectorTracked
   - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
 
   name: cmu-job-name-lasalle-h-i-g-technical-specialist
   ranks:
@@ -134,6 +161,16 @@
       state: background_lasalle
   - type: MotionDetectorTracked
   - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
 
   name: cmu-job-name-lasalle-h-i-g-team-leader
   ranks:
@@ -206,6 +243,12 @@
       types:
         Blunt: 35
   - type: Synth
+  - type: Language # the full synthetic set, as the colony synths and Working Joes get
+    preset: AU14LanguagePresetSynth
+    currentLanguage: English # speaks English like the rest of the team
+    defaultLanguage: English
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
 
   name: cmu-job-name-lasalle-h-i-g-support-synthetic
   playTimeTracker: CMUJobLasalleHIGSupportSynthetic
@@ -243,6 +286,16 @@
   - type: MotionDetectorTracked
   - type: RMCAllowSuitStorage
   - type: ANPRCRadioUser # RTO trained: can run the AN/PRC-117G backpack
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
 
   name: cmu-job-name-lasalle-h-i-g-operations-commander
   ranks:
@@ -261,6 +314,10 @@
   name: HIG Operator (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 3
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -279,6 +336,10 @@
   name: HIG Medical Specialist (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 2
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -297,6 +358,10 @@
   name: HIG Technical Specialist (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 3
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -315,6 +380,10 @@
   name: HIG Team Leader (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 1
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -333,6 +402,10 @@
   name: HIG Support Synthetic (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 4
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -351,6 +424,10 @@
   name: HIG Operations Commander (HIG)
   components:
   - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 0
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -495,17 +572,16 @@
     eyes: RMCGlassesSecurityBlue
     ears: CMUHeadsetDistressLasalleHIG
     pocket1: AU14PouchToolsFilledComtech
-    pocket2: CMUPouchConstructionBarbedWireFilled
+    pocket2: CMUPouchMedicalLasalleFilled
     belt: CMUBeltMedicBagLasalleHIGFilled
     id: CMUIDCardLasalleLiaison
   storage:
     back:
-    - CMRollerBedSpawnFolded
-    - CMPortableSurgicalBedSpawnFolded
+    - CMSheetPlasteel50
+    - CMSheetMetal50
+    - BarbedWire15
     - CMFireExtinguisherPortable
-    - AU14CMDefibrillator
     - CMUSynthResetKeyLasalleSMART
-    - CMHealthAnalyzer
     - CMUBloodCoolerLasalleBlood
     - CMUVisorNightVisionLasalle
     head:

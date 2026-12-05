@@ -50,7 +50,7 @@
   name: Lasalle Night Vision Optic
   description: An insertable night vision visor for a Lasalle Bionational combat helmet, issued to Hazard Intervention Group operators. It can be inserted into a recharger to recharge its internal battery.
 
-# Magazine pouch for the medical specialist: one of each A-M36 charge pack.
+# Magazine pouch for the medical specialist: two standard A-M36 charge packs and one of each special.
 - type: entity
   parent: RMCPouchMagazineLargePMC
   id: CMUPouchMagazineLargeLasalleAM36
@@ -59,6 +59,7 @@
   - type: StorageFill
     contents:
     - id: CMUMagazineSMGAM36
+      amount: 2
     - id: CMUMagazineSMGAM36Rechargeable
     - id: CMUMagazineSMGAM36Overcharged
 

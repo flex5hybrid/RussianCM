@@ -111,6 +111,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     public override void Initialize()
     {
         InitializeFobMarkers(); // CMU14
+        InitializeTrackedMapInit(); // CMU14
         base.Initialize();
 
         _activeTacticalMapTrackedQuery = GetEntityQuery<ActiveTacticalMapTrackedComponent>();

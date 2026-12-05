@@ -746,17 +746,16 @@ public sealed class CMUConstructionRobotTest : InteractionTest
         await StartConstruction("AU14BarricadeMetalRecipe");
         await RunSeconds(3);
         await Server.WaitAssertion(() =>
-        {
-            Assert.That(Comp<EntityStorageComponent>(crate).Open, Is.EqualTo(expectedOpen));
-            if (expectedOpen)
-            {
-                var cargo = Comp<StorageComponent>(robot).Container.ContainedEntities;
-                Assert.That(cargo.Any(item => SEntMan.TryGetComponent<StackComponent>(item, out var stack) &&
-                                              stack.StackTypeId.Id == "CMSteel"), Is.True);
-            }
-        });
+            Assert.That(Comp<EntityStorageComponent>(crate).Open, Is.EqualTo(expectedOpen)));
 
-        if (!expectedOpen)
+        if (expectedOpen)
+        {
+            // The robot spends the crate's sheets as soon as it finishes the barricade.
+            await RunSeconds(4);
+            await CheckTargetChange();
+            AssertPrototype("AU14BarricadeMetal");
+        }
+        else
         {
             await Server.WaitPost(() => Server.System<LockSystem>().Unlock(ToServer(crate), null));
             await RunSeconds(12);

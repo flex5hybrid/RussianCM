@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Fluids;
 using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Map;
+using Content.Shared._RMC14.OnCollide; // CMU14
 using Content.Shared._RMC14.Weapons.Common;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Actions;
@@ -46,6 +47,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private LineSystem _line = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedOnCollideSystem _onCollide = default!; // CMU14
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
     [Dependency] private SharedRMCSpraySystem _rmcSpray = default!;
@@ -465,7 +467,9 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var chain = Spawn();
+        // CMU14: flames from one shot share direct hits across the spray.
+        // var chain = Spawn();
+        var chain = _onCollide.SpawnChain();
         var chainComp = EnsureComp<RMCFlamerChainComponent>(chain);
         // CMU14 start - size the fire from the tank fire spec (FLOW-22: caps already applied)
         chainComp.Spawn = spec.BehaviourEntity;
@@ -866,6 +870,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                 // CMU14 end
 
                 var fire = Spawn(comp.Spawn, fireCoordinates);
+                _onCollide.SetChain(fire, uid); // CMU14
 
                 // check for any fires on the same tile other than the one we just spawned, and delete them
                 if (_rmcMap.HasAnchoredEntityEnumerator<TileFireComponent>(fireCoordinates, out var oldTileFire)

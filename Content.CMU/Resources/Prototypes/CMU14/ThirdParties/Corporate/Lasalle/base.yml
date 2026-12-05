@@ -3,7 +3,7 @@
 
 - type: npcFaction
   id: CMULasalle
-  name: Lasalle Bionational
+  name: Lasalle
   hostile:
   - THREAT
 

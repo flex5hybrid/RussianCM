@@ -365,6 +365,10 @@
       types:
         Blunt: 35
   - type: Synth
+  - type: Language # the full synthetic set, as the colony synths and Working Joes get
+    preset: AU14LanguagePresetSynth
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
 
   name: cmu-job-name-lasalle-surv-synthetic
   playTimeTracker: CMUJobLasalleSurvSynthetic
