@@ -20325,5 +20325,55 @@
   id: 1168
   time: '2026-12-05T05:35:18.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2735
+- author: troytroy400
+  changes:
+  - message: 'Banerjee''s Canal: every building now has its own area and APC.'
+    type: Map
+  - message: 'Banerjee''s Canal: outdoor areas are split into small chunks.'
+    type: Map
+  - message: 'Banerjee''s Canal: open water far from shore is now deep.'
+    type: Map
+  - message: 'Banerjee''s Canal: the LZ has a dropship navigation console.'
+    type: Map
+  - message: 'Banerjee''s Canal: replaced the reactors with the colony fusion reactors.'
+    type: Map
+  - message: 'Banerjee''s Canal: added xeno tunnels around the map.'
+    type: Map
+  - message: 'Banerjee''s Canal: added missing intel spawn points.'
+    type: Map
+  - message: 'Banerjee''s Canal: removed vehicles blocking major walk ways and roads,
+      overall reduced prop vehicle density.'
+    type: Map
+  - message: 'Banerjee''s Canal: fixed holes in the water, stacked water tiles and
+      wrongly rotated water edges/corners.'
+    type: Fix
+  - message: Fixed some lore inconsistencies.
+    type: Tweak
+  - message: The deployable ladder now uses the proper deployed ladder sprite.
+    type: Fix
+  id: 1169
+  time: '2026-12-05T10:21:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2773
+- author: troytroy400
+  changes:
+  - message: You spawn with the passport of your character's origin. Use it in hand
+      to open its data page, with a photo of your character in colony clothes and
+      their details. Synths and GOVFOR/OPFOR don't get one. Spries by Nzzy.
+    type: Add
+  - message: Taser probes leave prongs stuck in you after the wire comes off. They
+      hurt while you walk and leave a small wound when pulled out. Right click yourself
+      or someone else and pick Remove taser prongs. The medical scanner also shows
+      embedded taser prongs. The Projectile Disabler Gun is now called the Projectile
+      Taser.
+    type: Add
+  - message: Fistbump, high five, hug, handshake and tail swipe are now in a Gestures
+      submenu on the right click menu to reduce menu clutter.
+    type: Tweak
+  - message: Slice no longer shows on the right click menu unless you're holding a
+      tool that can slice to reduce menu clutter.
+    type: Tweak
+  id: 1170
+  time: '2026-12-05T11:14:46.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2774
 Name: CMU
 Order: -1
