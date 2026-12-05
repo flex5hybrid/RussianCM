@@ -106,3 +106,192 @@
   - type: Sprite
     sprite: _RMC14/Structures/Filtration/96x96.rsi
     state: coagulation_arm
+
+# cmu edit start
+- type: entity
+  parent: CMCatwalk
+  id: RMCCoagulationCatwalkNE1
+  name: coagulation catwalk
+  description: ""
+  suffix: NE, upper
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Filtration/32x32.rsi
+    state: ne1
+  - type: Destructible
+    thresholds: []
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE1
+  id: RMCCoagulationCatwalkNE2
+  suffix: NE, upper, alt
+  components:
+  - type: Sprite
+    state: ne2
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE1
+  id: RMCCoagulationCatwalkNE3
+  suffix: NE, lower
+  components:
+  - type: Sprite
+    state: ne3
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE3
+  id: RMCCoagulationCatwalkNE4
+  suffix: NE, End
+  components:
+  - type: Sprite
+    state: ne4
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE1
+  id: RMCCoagulationCatwalkNE5
+  suffix: NE, End, alt
+  components:
+  - type: Sprite
+    state: ne5
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE1
+  id: RMCCoagulationCatwalkNMid
+  suffix: N, Mid
+  components:
+  - type: Sprite
+    state: northmid
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE1
+  id: RMCCoagulationCatwalkNW1
+  suffix: NW, upper
+  components:
+  - type: Sprite
+    state: nw1
+
+- type: entity
+  parent: RMCCoagulationCatwalkNW1
+  id: RMCCoagulationCatwalkNW2
+  suffix: NW, lower
+  components:
+  - type: Sprite
+    state: nw2
+
+- type: entity
+  parent: RMCCoagulationCatwalkNW1
+  id: RMCCoagulationCatwalkNW3
+  suffix: NW, End
+  components:
+  - type: Sprite
+    state: nw3
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE1
+  id: RMCCoagulationCatwalkSE1
+  suffix: SE, upper
+  components:
+  - type: Sprite
+    state: se1
+
+- type: entity
+  parent: RMCCoagulationCatwalkSE1
+  id: RMCCoagulationCatwalkSE2
+  suffix: SE, lower
+  components:
+  - type: Sprite
+    state: se2
+
+- type: entity
+  parent: RMCCoagulationCatwalkNE1
+  id: RMCCoagulationCatwalkSW1
+  suffix: SW, upper
+  components:
+  - type: Sprite
+    state: sw1
+
+- type: entity
+  parent: RMCCoagulationCatwalkSW1
+  id: RMCCoagulationCatwalkSW2
+  suffix: SW, lower
+  components:
+  - type: Sprite
+    state: sw2
+
+- type: entity
+  id: RMCFiltrationCollectionsPipe1
+  name: collection pipes
+  description: A series of pipes collecting water from the river to take it to the plant for filtration.
+  suffix: Prop
+  components:
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    sprite: _RMC14/Structures/Filtration/64x32.rsi
+    state: pipe1
+
+- type: entity
+  parent: RMCFiltrationCollectionsPipe1
+  id: RMCFiltrationCollectionsPipe2
+  components:
+  - type: Sprite
+    state: pipe2
+
+- type: entity
+  parent: RMCFiltrationCollectionsPipe1
+  id: RMCFiltrationCollectionsPipe4
+  components:
+  - type: Sprite
+    state: pipe4
+
+- type: entity
+  parent: RMCFiltration
+  id: RMCFiltrationMachine
+  name: filtration machine
+  suffix: Left
+  description: ""
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-2.5,1.5,1.5"
+        density: 60
+        layer:
+        - MobMask
+  - type: Sprite
+    sprite: _RMC14/Structures/Filtration/64x128.rsi
+    state: filtration
+    offset: "0.5, -0.5"
+
+- type: entity
+  parent: RMCFiltration
+  id: RMCFiltrationMachineA
+  name: filtration machine
+  description: ""
+  suffix: Mid
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.49,-2.49,1.49,0.49"
+        density: 60
+        layer:
+        - MobMask
+  - type: Sprite
+    sprite: _RMC14/Structures/Filtration/64x96.rsi
+    state: filtration_machineA
+    offset: "0.5, -1.0"
+
+- type: entity
+  parent: RMCFiltrationMachineA
+  id: RMCFiltrationSedimentationTank
+  name: sedimentation tank
+  description: A large tank that holds water to allow sediment to settle at the bottom for easier filtration.
+  components:
+  - type: Sprite
+    state: sedimentation
+# cmu edit end

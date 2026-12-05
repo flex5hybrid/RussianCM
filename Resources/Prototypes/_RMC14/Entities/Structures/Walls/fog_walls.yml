@@ -32,6 +32,9 @@
         density: 1000
   - type: Occluder
   - type: Fog
+  # cmu edit start
+  - type: CMUTacticalMapHidden
+  # cmu edit end
 
 - type: entity
   parent: RMCFogWallPermanent

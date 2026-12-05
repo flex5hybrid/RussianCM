@@ -27,10 +27,10 @@ public sealed partial class CMUFlamerDroneFuelComponent : Component
 
     public float SpecialFraction => Sticky + Hot + Electrical + Volatile + Corrosive;
 
-    /// <summary>Extra direct-hit damage from the loaded mixture, sampled before the shot consumes fuel.</summary>
-    public float DirectHitBonus;
+    /// <summary>Heat damage the loaded mixture deals to the chassis when fired.</summary>
+    public float ShotHeat;
 
-    public (float Sticky, float Hot, float Volatile)? FiredFuel;
+    public (float Sticky, float Hot, float Volatile, float ShotHeat)? FiredFuel;
 }
 
 [ByRefEvent]

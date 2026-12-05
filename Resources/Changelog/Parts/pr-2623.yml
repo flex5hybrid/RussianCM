@@ -1,0 +1,8 @@
+author: ver0098
+category: CMU
+changes:
+- message: Requisitions has received a shipment of equipment, attachments are now
+    in stock.
+  type: Add
+time: '2026-12-03T19:32:32.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2623

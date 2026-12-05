@@ -6,5 +6,5 @@ namespace Content.Shared.CMU14.Medical.Treatment.Surgery;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CMUFixOVeinComponent : Component, ICMSurgeryToolComponent
 {
-    public string ToolName => "a Fix-O-Vein";
+    public LocId ToolName => "cmu-surgery-tool-fix-o-vein";
 }

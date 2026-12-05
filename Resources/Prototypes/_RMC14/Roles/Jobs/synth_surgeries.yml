@@ -80,21 +80,21 @@
 - type: cmuSurgeryStepMetadata
   id: RMCSynthSurgeryStepMetaReattachLimb
   surgery: RMCSynthSurgeryReattachLimb
-  displayName: Reattach Synth Limb
+  displayName: cmu-medical-surgery-name-reattach-synth-limb # CMU edit: hardcode remove
   validParts: [Arm, Hand, Leg, Foot]
   allowSelfSurgery: true
   selfSurgeryValidParts: [Arm, Hand, Leg, Foot]
   category: reattach
   steps:
   - stepId: RMCSynthSurgeryStepCutChassis
-    label: Cut Chassis Open
+    label: cmu-medical-surgery-step-cut-chassis-label # CMU edit: hardcode remove
     toolCategory: blowtorch
   - stepId: RMCSynthSurgeryStepStripWires
-    label: Strip Damaged Wiring
+    label: cmu-medical-surgery-step-strip-wiring-label # CMU edit: hardcode remove
     toolCategory: cable_coil
   - stepId: RMCSynthSurgeryStepReattachLimb
-    label: Reattach Synth Limb
+    label: cmu-medical-surgery-step-reattach-synth-limb-label # CMU edit: hardcode remove
     toolCategory: severed_limb
   - stepId: RMCSynthSurgeryStepWeldChassis
-    label: Weld Chassis Shut
+    label: cmu-medical-surgery-step-weld-chassis-label # CMU edit: hardcode remove
     toolCategory: blowtorch

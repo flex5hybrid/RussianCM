@@ -27,8 +27,8 @@
   - type: CLFVeteran
   - type: ColonyBounty
     bounty: 1450
-    reason: Known CLF insurgent - armed and dangerous
-    recordName: CLF Veteran (Unknown)
+    reason: cmu-bounty-reason-clf-veteran
+    recordName: cmu-bounty-record-clf-veteran
     includeLanguages: true
     capturedFaxPaper: AUPaperCLFVeteranCaptured
   mindRoles:

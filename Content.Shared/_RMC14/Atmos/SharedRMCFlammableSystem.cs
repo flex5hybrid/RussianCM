@@ -16,7 +16,6 @@ using Content.Shared._RMC14.OnCollide;
 using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Water; // CMU14
 using Content.Shared._RMC14.Weapons.Melee;
-using Content.Shared._RMC14.Weapons.Ranged.Flamer; // CMU14
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -1119,11 +1118,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         if (ent.Comp2 != null)
         {
             if (intensity != null)
-            { // CMU14: apply the UGV fuel bonus only to the initial collision.
                 ent.Comp2.Damage.DamageDict[HeatDamage] = intensity.Value * ent.Comp2.DirectHitMultiplier;
-                if (ent.Comp2.Chain is { } chain && TryComp<RMCFlamerChainComponent>(chain, out var shot) && shot.DirectHitBonus > 0)
-                    ent.Comp2.Damage.DamageDict[HeatDamage] *= 1f + shot.DirectHitBonus;
-            }
 
             Dirty(ent, ent.Comp2);
         }
