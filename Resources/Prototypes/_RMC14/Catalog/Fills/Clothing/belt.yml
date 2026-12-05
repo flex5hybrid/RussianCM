@@ -442,6 +442,17 @@
 
 - type: entity
   parent: RMCBeltHolsterPistolPMC
+  id: CMUVP70MA6BeltPMCFilled
+  suffix: Filled, VP70MA6, PMC
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM77AP
+      amount: 6
+    - id: CMUWeaponPistolVP70MA6
+
+- type: entity
+  parent: RMCBeltHolsterPistolPMC
   id: RMCMK80BeltPMCFilled
   suffix: Filled, MK80
   components:

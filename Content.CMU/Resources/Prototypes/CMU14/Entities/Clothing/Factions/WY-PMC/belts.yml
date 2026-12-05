@@ -11,3 +11,13 @@
   name: W-Y PMC medical storage rig
   suffix: CM14, Empty
   description: The W-Y PMC medical storage rig is the standard load-bearing equipment for many W-Y PMC field medical technicians. It consists of a modular belt with various clips. This version is a less common configuration, designed to transport medical supplies. \nRight click its sprite and click \"toggle belt mode\" to take pills out of bottles by simply clicking them.
+
+- type: entity
+  parent: RMCBeltPMC
+  id: RMCBeltPMCFilledL90
+  suffix: Filled, L90
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14MagazineRifleL90
+      amount: 5

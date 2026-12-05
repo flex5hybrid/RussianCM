@@ -112,6 +112,7 @@
   id: JobAU14JobCivilianCorporateLiaison
   points: 7
   groups:
+  - CMULiaisonSidearmAU14
   - CivSatchelAU14
   - PaperworkRMC
   - WYCLJumpsuitAU14

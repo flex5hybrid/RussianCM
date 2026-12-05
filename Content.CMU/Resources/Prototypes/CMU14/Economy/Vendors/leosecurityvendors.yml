@@ -87,6 +87,29 @@
         amount: 6
       - id: CMU14MagazinePistolM1984Rubber
         amount: 6
+    - name: Limited Munitions & Equipment
+      entries:
+      - id: BoxFlashbang
+        amount: 2
+        points: 10
+      - id: AU14PacketGrenadeTearGasFilled
+        amount: 3
+        points: 10
+      - id: RMCMagazinePistolM1984HP
+        amount: 50
+        points: 5
+      - id: RMCSpeedLoader44Marksman
+        amount: 50
+        points: 5
+      - id: AU14MagazinePistolM48A4
+        amount: 50
+        points: 5
+      - id: AU14MagazineRifleM20A
+        amount: 25
+        points: 10
+      - id: CMMagazineSMGMP5
+        amount: 25
+        points: 10
     - name: Restraining Gear
       entries:
       - id: CMUPepperSpray

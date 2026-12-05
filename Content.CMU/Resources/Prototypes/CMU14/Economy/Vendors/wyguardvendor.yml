@@ -83,7 +83,7 @@
       entries:
       - id: CMUWeaponRifleWYL90A3B
       - id: AU14MagazineRifleL90
-      - id: RMCBeltPMC
+      - id: RMCBeltPMCFilledL90
       - id: RMCGunCasePistolM77
     - name: Non-lethal Ammunition
       entries:
@@ -101,25 +101,41 @@
         amount: 40
       - id: RMCShoesBlack
         amount: 40
-    - name: Limited Weaponry (Only for EMERGENCIES)
+    - name: Red Alert equipment (Emergencies only)
       entries:
-      - id: RMCWeaponFlamerColony
+      - id: AU14PacketGrenadeFragM12Filled
         amount: 1
-      - id: RMCTankFlamerColony
-        amount: 3
-      - id: AU14WeaponShotgunM890Tactical
-        amount: 1
-      - id: RMCBoxShellsBuckshot
-        amount: 1
-      - id: RMCBoxShellsSlugs
-        amount: 1
-      - id: RMCBoxShellsBeanbag
-        amount: 1
-      - id: RMCBoxShellsFlechette
-        amount: 1
-      - id: RMCWeaponRifleSSG45
+        points: 25
+      - id: BoxFlashbang
         amount: 2
+        points: 10
+      - id: RMCWeaponFlamerColony
+        amount: 2
+        points: 15
+      - id: RMCTankFlamerColony
+        amount: 5
+        points: 5
+      - id: AU14WeaponShotgunM890Tactical
+        amount: 2
+        points: 10
+      - id: RMCBoxShellsBuckshot
+        amount: 2
+        points: 5
+      - id: RMCBoxShellsSlugs
+        amount: 2
+        points: 5
+      - id: RMCBoxShellsBeanbag
+        amount: 2
+        points: 5
+      - id: RMCBoxShellsFlechette
+        amount: 2
+        points: 5
+      - id: RMCWeaponRifleSSG45
+        amount: 4
+        points: 15
       - id: RMCBoxMagazineRifleSSG45
-        amount: 1
+        amount: 10
+        points: 5
       - id: RMCMagazineRifleSSG45AP
-        amount: 3
+        amount: 10
+        points: 5

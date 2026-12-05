@@ -49,6 +49,22 @@
     fullProtection: true
 
 - type: entity
+  parent: ArmorHelmetPMCRiot
+  id: AU14ArmorHelmetPMCRiotSWAT
+  name: RC6C Corporate Riot Helmet
+  description: A Weyland-Yutani RC6 riot helmet issued to corporate security personnel. Its reinforced shell and protective face shield are designed for crowd-control operations.
+  suffix: Corporate Security
+  components:
+  - type: CMArmor
+    melee: 35
+    bullet: 25
+    bio: 10
+    explosionArmor: 10
+  - type: StorageFill
+    contents:
+    - id: RMCVisorSWAT
+
+- type: entity
   parent: AU14ArmorHelmetPMCTactical
   id: AU14ArmorHelmetPMCTacticalEngi
   name: WY PMC Tactical Engineer Helmet

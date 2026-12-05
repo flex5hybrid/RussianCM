@@ -37,6 +37,9 @@
       state: weya_goon_standard
   - type: CMUAssignSquad
     squad: CMUSquadWYSecurity
+  - type: CMVendorUser
+    id: AU14JobWYGuard
+    points: 100
 
   name: au14-job-name-wyguard
   description: au14-job-description-wyguard
@@ -82,12 +85,13 @@
     id: AU14IDCardWYGuard
     jumpsuit: AU14WYSecurityUniformRig
     shoes: RMCBootsPMCFilled
+    gloves: AU14PVEHandsInsulatedBlackMarine
     head: AU14CivBallCapBlack
     belt: AU14BeltSecurityWeYaFilled
     back: RMCSatchelLightpackBlack
     ears: AU14ColonyWeylandHeadset
     ears2: RMCM5CameraGear
-    suitstorage: RMCM77BeltPMCFilled
+    suitstorage: CMUVP70MA6BeltPMCFilled
   storage:
     back:
     - RMCMREWeYa

@@ -24,6 +24,9 @@
     icon:
       sprite: /Textures/_RMC14/Interface/cm_job_icons.rsi
       state: cmb_dep
+  - type: CMVendorUser
+    id: AU14JobCivilianCMBDeputy
+    points: 150
 
   name: au14-job-name-civiliancmbdeputy
   description: au14-job-description-civiliancmbdeputy
@@ -82,12 +85,12 @@
     head: RMCHeadCapBureau
     jumpsuit: AU14CMBUniform
     back: CMSatchelSecurity
-    belt: CMBeltSecurityMarshalFilled
+    belt: CMU14BeltHolsterPistolBlackGlock75Fill
     shoes: RMCBootsPMCFilled
+    gloves: AU14PVEHandsInsulatedBlackMarine
     id: AU14IDCardColonyCMBDeputy
     ears: AU14CMBHeadset
     outerClothing: RMCCoatBureauDeputy
-    suitstorage: AU14BeltHolsterPistolBlack
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchGeneralLargeLEOFilled
   storage:

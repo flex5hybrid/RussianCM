@@ -18,6 +18,10 @@
     - CMUAlcoholic
     - CMUDrugAddict
     - CMUBadLeg
+  roundComponents:
+  - type: CMVendorUser
+    id: AU14JobLEOBase
+    points: 50
 
 - type: playTimeTracker
   id: AU14JobCivilianCMBDeputy
