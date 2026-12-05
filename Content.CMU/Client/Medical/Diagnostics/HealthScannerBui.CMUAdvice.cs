@@ -58,6 +58,7 @@ public sealed partial class HealthScannerBui
         var worstBleed = ExternalBleedTier.None;
         var unsplinted = false;
         var shrapnel = false;
+        var prongs = false;
         if (uiState.CMUParts is { } parts)
         {
             foreach (var part in parts.Values)
@@ -67,6 +68,9 @@ public sealed partial class HealthScannerBui
 
                 if (part.ShrapnelFragments > 0)
                     shrapnel = true;
+
+                if (part.TaserProngs > 0)
+                    prongs = true;
             }
 
             if (uiState.CMUFractures is { } fractures)
@@ -131,6 +135,9 @@ public sealed partial class HealthScannerBui
 
         if (shrapnel)
             AddAdviceCandidate(recommendations, 55, Loc.GetString("cmu-health-analyzer-advice-shrapnel"));
+
+        if (prongs)
+            AddAdviceCandidate(recommendations, 54, Loc.GetString("cmu-health-analyzer-advice-taser-prongs"));
     }
 
     private string? CMUOverdose(HealthScannerBuiState uiState)
