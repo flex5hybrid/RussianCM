@@ -40,39 +40,39 @@
     # RuMC edit start
     - name: "Machines and Vendors (Wrench Required)" # RuMC edit: только корпоративный ASRS
       entries:
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateAuditTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateLogisticsTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateTransmissionsTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateMarketsTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateClaimsTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateCommsTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateHiringTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateClearanceTerminal
         maxStock: 1
         stockReplenishDelay: 900
-      - cost: 50
+      - cost: 400
         crate: CMUCorporateNegotiationTerminal
         maxStock: 1
         stockReplenishDelay: 900
