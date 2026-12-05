@@ -15,6 +15,7 @@ namespace Content.Shared.CMU14.Xenomorphs.Pathogen.MycotoxinInject;
 
 public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
 {
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -41,7 +42,7 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
             return;
         }
 
-        if (!ValidateTarget(xeno, target, out _))
+        if (!ValidateTarget(xeno, target))
             return;
 
         if (!_xenoPlasma.HasPlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))
@@ -77,7 +78,7 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
 
         // Re-validate: the target could've died, been rescued, or already been turned
         // by someone else during the channel.
-        if (!ValidateTarget(xeno, target, out _))
+        if (!ValidateTarget(xeno, target))
             return;
 
         if (!_xenoPlasma.TryRemovePlasmaPopup((xeno.Owner, null), xeno.Comp.PlasmaCost))
@@ -95,14 +96,22 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
     }
 
     /// <summary>Shared validity check used both when starting and finishing the channel.</summary>
-    private bool ValidateTarget(Entity<CMUXenoMycotoxinInjectComponent> xeno, EntityUid target, out bool isDead)
+    private bool ValidateTarget(Entity<CMUXenoMycotoxinInjectComponent> xeno, EntityUid target)
     {
-        isDead = _mobState.IsDead(target);
-        var validState = isDead || xeno.Comp.CanInjectLiving;
+        if (!_transform.InRange(xeno.Owner, target, xeno.Comp.Range))
+            return false;
+
+        if (HasComp<CMUBloodburstedHostComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-walker-host-spent"), xeno, xeno, PopupType.SmallCaution);
+            return false;
+        }
+
+        var validState = _mobState.IsDead(target) || xeno.Comp.CanInjectLiving && _mobState.IsCritical(target);
 
         if (!validState)
         {
-            _popup.PopupEntity(Loc.GetString("cmu14-mycotoxin-inject-not-dead"), xeno, xeno, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString(xeno.Comp.CanInjectLiving ? "cmu-walker-host-not-critical" : "cmu14-mycotoxin-inject-not-dead"), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 

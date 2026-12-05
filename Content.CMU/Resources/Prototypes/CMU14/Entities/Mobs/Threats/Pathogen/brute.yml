@@ -46,7 +46,6 @@
     actionIds:
     - CMU14ActionXenoPathogenRest
     - CMU14ActionXenoPathogenWatch
-    - CMU14ActionXenoPathogenPheromones
     - CMU14ActionXenoPathogenStomp
     - CMU14ActionXenoPathogenDefensiveShield
     - CMU14ActionXenoPathogenDislocate
@@ -131,7 +130,11 @@
     xenoArmor: 30
   - type: XenoClaws
     clawType: VerySharp
+  - type: CMUNeoCapture
+    struggleSpeed: 0.5
+    struggleDuration: 1.5
   - type: Tackle
+    marineStunDuration: 7
     min: 2
     max: 3
     chance: 0.35
@@ -140,8 +143,6 @@
   - type: RMCSize
     size: Big
   - type: XenoDevour
-  - type: XenoPheromones
-    pheromonesMultiplier: 3
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/neo_blips.rsi

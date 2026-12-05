@@ -1,0 +1,5 @@
+- type: alert
+  parent: XenoEnergyBase
+  id: CMURootReserve
+  name: cmu-root-reserve-name
+  description: cmu-root-reserve-desc
