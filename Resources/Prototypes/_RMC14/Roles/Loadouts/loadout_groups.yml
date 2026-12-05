@@ -263,8 +263,6 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - SquadBeretRMC
-  - GreenBeretRMC
   - TanBeretRMC
   - BoonieRMC
   - BoonieTanRMC
@@ -287,8 +285,6 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - SquadBeretRMC
-  - GreenBeretRMC
   - TanBeretRMC
   - BoonieRMC
   - BoonieTanRMC
@@ -312,8 +308,6 @@
   minLimit: 0
   maxLimit: 10
   loadouts:
-  - FakeNVGRMC
-  - FakeNVGPVERMC
   - BuckshotSpentRMC
   - FlechetteSpentRMC
   - SlugSpentRMC
@@ -337,8 +331,6 @@
   minLimit: 0
   maxLimit: 2
   loadouts:
-  - FakeNVGRMC
-  - FakeNVGPVERMC
   - BuckshotSpentRMC
   - FlechetteSpentRMC
   - SlugSpentRMC
