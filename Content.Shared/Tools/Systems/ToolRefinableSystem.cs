@@ -142,10 +142,13 @@ public sealed partial class ToolRefinableSystem : EntitySystem
 
         if (!_toolSystem.HasQuality(tool, ent.Comp.QualityNeeded))
         {
-            verbDisabled = true;
-            verbMessage = ent.Comp.ToolMissingQualityTooltip == null
-                ? null
-                : Loc.GetString(ent.Comp.ToolMissingQualityTooltip, ("target", ent.Owner));
+            // cmu edit start: no verb at all without a tool that can do it, rather than a greyed-out one
+            return;
+            // verbDisabled = true;
+            // verbMessage = ent.Comp.ToolMissingQualityTooltip == null
+            //     ? null
+            //     : Loc.GetString(ent.Comp.ToolMissingQualityTooltip, ("target", ent.Owner));
+            // cmu edit end
         }
         else
         {

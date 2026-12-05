@@ -10,7 +10,7 @@ namespace Content.Server.CMU14.Dropship;
 public sealed class MohawkFlareWarningSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _players = default!;
-    [Dependency] private IChatManager _chat = default!;
+
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -36,7 +36,6 @@ public sealed class MohawkFlareWarningSystem : EntitySystem
             if (position.MapId != center.MapId ||
                 Vector2.DistanceSquared(position.Position, center.Position) > args.Radius * args.Radius)
                 continue;
-            _chat.DispatchServerMessage(session, message);
             _popup.PopupEntity(message, entity, entity, PopupType.LargeCaution);
         }
     }

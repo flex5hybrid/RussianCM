@@ -295,11 +295,20 @@ public sealed partial class RMCPullingSystem : EntitySystem
         if (ev.Cancelled)
             return;
 
+        // CMU14 Begin: a struggling captive temporarily replaces the normal caste drag speed.
+        if (ev.OverrideMultiplier is { } multiplier)
+        {
+            args.ModifySpeed(multiplier, multiplier);
+            return;
+        }
+        // CMU14 End
+
         foreach (var slowdown in slow.Slowdowns)
         {
             if (_whitelist.IsWhitelistPass(slowdown.Whitelist, puller.Pulling.Value))
             {
-                args.ModifySpeed(slowdown.Multiplier, slowdown.Multiplier);
+                // CMU14: args.ModifySpeed(slowdown.Multiplier, slowdown.Multiplier);
+                args.ModifySpeed(slowdown.Multiplier, slowdown.SprintMultiplier ?? slowdown.Multiplier); // CMU14
                 return;
             }
         }

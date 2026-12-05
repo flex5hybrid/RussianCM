@@ -27,6 +27,7 @@ cmu-criminal-records-delete = DELETE
 cmu-criminal-records-delete-confirm = CONFIRM
 cmu-criminal-records-footer-edit = Wanted, suspect and hostile statuses ask for a reason. History entries are timestamped.
 cmu-criminal-records-footer-read-only = Read-only: swipe an ID with security access to make changes.
+cmu-criminal-records-footer-orbital = Select a record to review charges, warrants, and arrest history.
 
 ## Firearm registry
 cmu-criminal-records-tab-records = RECORDS

@@ -4,6 +4,7 @@ using Content.Shared.CMU14.Round.Antags.Rider; // CMU14
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Eye; // CMU14
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Psychic;
@@ -27,6 +28,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedCMChatSystem _chat = default!;
+    [Dependency] private QueenEyeSystem _queenEye = default!; // CMU14
     [Dependency] private DialogSystem _dialog = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -249,11 +251,25 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
 
     private bool CanWhisperTo(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target)
     {
+        // CMU14: check the current eye again when the dialog is submitted.
+        if (TryComp(queen, out QueenEyeActionComponent? action) && action.Eye is { } eye)
+        {
+            return IsLivingRecipient(queen, target) &&
+                   _queenEye.CanWhisperFromEye((queen.Owner, action), eye, target, queen.Comp.WhisperRange);
+        }
+        // CMU14 End
         return IsValidRecipient(queen, target, queen.Comp.WhisperRange);
     }
 
     private bool IsValidRecipient(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target, float range)
     {
+        // CMU14: eye whispers and body-centered abilities share recipient eligibility.
+        return IsLivingRecipient(queen, target) && _transform.InRange(queen.Owner, target, range);
+    }
+
+    private bool IsLivingRecipient(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target)
+    {
+        // CMU14 End
         if (queen.Owner == target || TerminatingOrDeleted(target))
             return false;
 
@@ -264,7 +280,8 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
             return false;
         }
 
-        return _transform.InRange(queen.Owner, target, range);
+        // CMU14: return _transform.InRange(queen.Owner, target, range);
+        return true; // CMU14
     }
 
     private bool TryGetWatchedXeno(Entity<XenoPsychicCommunicationComponent> queen, out EntityUid watched)

@@ -532,7 +532,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             AddAction("cmu-cas-request-deny", CMUCasRequestStatus.Denied,
                 request.Status is CMUCasRequestStatus.Pending or CMUCasRequestStatus.Accepted);
             AddAction("cmu-cas-request-complete", CMUCasRequestStatus.Complete, active);
-            foreach (var mode in new[] { CMUCasCarryMode.Auto, CMUCasCarryMode.Manual })
+            // CMU14: ground requests require manual carry-out.
+            foreach (var mode in new[] { CMUCasCarryMode.Manual })
             {
                 var button = new Button { Text = Loc.GetString(mode == CMUCasCarryMode.Auto
                     ? "cmu-cas-carry-auto-button" : "cmu-cas-carry-manual-button"), Disabled = !active };
@@ -922,6 +923,14 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                             ("ammo", ammo),
                             ("rounds", summary.Comp.Rounds),
                             ("maxRounds", summary.Comp.MaxRounds));
+                        // CMU14: show the release parameters before the operator commits a shot.
+                        var load = ammo.Comp;
+                        screen.ScreenLabel.Text += "\n" + Loc.GetString("cmu-cas-weapon-preview",
+                            ("rounds", load.RoundsPerShot),
+                            ("spread", load.TargetSpread + load.BulletSpread),
+                            ("warning", Math.Max(load.BreachRadius > 0 ? 8 : 4, load.MarkerDuration.TotalSeconds)));
+                        if (load.BreachRadius > 0)
+                            screen.ScreenLabel.Text += "\n" + Loc.GetString("cmu-cas-roof-preview");
                     }
                     else
                     {
@@ -933,21 +942,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.TopRow.SetData(equip);
                 screen.LeftRow.SetData(fire);
                 screen.BottomRow.SetData(exit);
-                // cmu edit start: munitions with penetration can fire with it switched off, arriving faster.
-                if (EntMan.TryGetEntity(compScreen.Weapon, out var penWeapon) &&
-                    EntMan.TryGetComponent(penWeapon, out DropshipWeaponComponent? penWeaponComp) &&
-                    _weaponSystem.TryGetWeaponAmmo(penWeapon.Value, out var penAmmo) &&
-                    SharedDropshipWeaponSystem.CMUHasPenetration(penAmmo.Comp))
-                {
-                    var disabled = penWeaponComp.CMUPenetrationDisabled;
-                    screen.RightRow.SetData(ButtonAction(disabled ? "cmu-penetration-off" : "cmu-penetration-on",
-                        _ => SendPredictedMessage(new CMUDropshipTerminalWeaponsPenetrationMsg(first, !disabled))));
-                    screen.ScreenLabel.Text += "\n" + Loc.GetString(disabled
-                        ? "rmc-dropship-weapons-cmu-penetration-off-status"
-                        : "rmc-dropship-weapons-cmu-penetration-on-status",
-                        ("seconds", SharedDropshipWeaponSystem.CMUPenetrationOffTravelSaving.TotalSeconds));
-                }
-                // cmu edit end
+                // CMU14: reach is fixed by the selected load.
                 break;
             case Cams:
                 screen.LeftRow.SetData(nightVisionOn, nightVisionOff);

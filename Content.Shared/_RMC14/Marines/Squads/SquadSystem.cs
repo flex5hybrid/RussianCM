@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Intel; // CMU14
 using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared._RMC14.Admin;
@@ -1004,6 +1005,9 @@ public sealed partial class SquadSystem : EntitySystem
     public bool TryGetSquadMemberColor(EntityUid entity, out Color color, bool accessible = false)
     {
         color = default;
+
+        if (EntityManager.IsUndercover(entity)) // CMU14: hide squad colors in speech
+            return false;
 
         if (!TryComp(entity, out SquadMemberComponent? comp))
             return false;

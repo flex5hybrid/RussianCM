@@ -101,7 +101,11 @@
         Piercing: 3.34
   - type: CMArmor
     explosionArmor: 5 # XENO_EXPLOSIVE_ARMOR_TIER_1
+  - type: CMUNeoCapture
+    struggleSpeed: 0.2
+    struggleDuration: 1.5
   - type: Tackle
+    marineStunDuration: 4
     min: 4
     max: 5
     chance: 0.4

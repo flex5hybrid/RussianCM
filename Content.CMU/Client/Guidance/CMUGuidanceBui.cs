@@ -45,18 +45,16 @@ public sealed class CMUGuidanceBui(EntityUid owner, Enum key) : BoundUserInterfa
             mode.AddItem(Loc.GetString("cmu-guidance-gps"), (int) CMUGuidanceMode.Gps);
             mode.SetItemDisabled(0, ammo.GpsOnly);
             mode.SelectId((int) ammo.Mode);
-            mode.OnItemSelected += args => mode.SelectId(args.Id);
             _body.AddChild(mode);
-            var coordinates = new BoxContainer();
-            var x = new SpinBox { HorizontalExpand = true };
-            var y = new SpinBox { HorizontalExpand = true };
-            x.Value = ammo.X;
-            y.Value = ammo.Y;
-            coordinates.AddChild(new Label { Text = Loc.GetString("cmu-guidance-gps-x") });
-            coordinates.AddChild(x);
-            coordinates.AddChild(new Label { Text = Loc.GetString("cmu-guidance-gps-y") });
-            coordinates.AddChild(y);
-            _body.AddChild(coordinates);
+            var reports = new OptionButton();
+            foreach (var report in settings.Reports)
+                reports.AddItem(Loc.GetString("cmu-guidance-ground-report", ("observer", report.Observer),
+                    ("x", report.X), ("y", report.Y), ("map", report.Map)), report.Id);
+            if (settings.Reports.Count == 0)
+                reports.AddItem(Loc.GetString("cmu-guidance-no-ground-reports"));
+            reports.SelectId(settings.Reports.Count == 0 ? 0 : settings.Reports[0].Id);
+            reports.OnItemSelected += args => reports.SelectId(args.Id);
+            _body.AddChild(reports);
             if (ammo.Map != null)
                 _body.AddChild(new Label
                 {
@@ -64,11 +62,21 @@ public sealed class CMUGuidanceBui(EntityUid owner, Enum key) : BoundUserInterfa
                 });
             var row = new BoxContainer();
             var apply = new Button { Text = Loc.GetString("cmu-guidance-program") };
-            apply.OnPressed += _ =>
+            void UpdateMode()
             {
-                SendMessage(new CMUProgramGpsMessage(ammo.Id, (CMUGuidanceMode) mode.SelectedId, null,
-                    new Vector2i(x.Value, y.Value)));
+                var gps = mode.SelectedId == (int) CMUGuidanceMode.Gps;
+                reports.Visible = gps;
+                reports.Disabled = settings.Reports.Count == 0;
+                apply.Disabled = gps && settings.Reports.Count == 0;
+            }
+            mode.OnItemSelected += args =>
+            {
+                mode.SelectId(args.Id);
+                UpdateMode();
             };
+            UpdateMode();
+            apply.OnPressed += _ => SendMessage(new CMUProgramGpsMessage(ammo.Id,
+                (CMUGuidanceMode)mode.SelectedId, mode.SelectedId == (int)CMUGuidanceMode.Gps ? reports.SelectedId : null));
             row.AddChild(apply);
             _body.AddChild(row);
         }

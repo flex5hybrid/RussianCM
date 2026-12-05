@@ -1,36 +1,34 @@
 using Content.Server._RMC14.Telephone;
 using Content.Server.Administration;
 using Content.Shared._RMC14.Telephone;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Audio;
 using Content.Shared.CMU14.Telephone;
 using Content.Shared.Hands;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
-using Content.Shared.Tools;
-using Content.Shared.Tools.Systems;
-using Content.Shared.Audio;
+using Content.Shared.Verbs;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server.CMU14.Telephone;
 
 public sealed partial class CMUMobilePhoneSystem : EntitySystem
 {
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedAmbientSoundSystem _ambientSound = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private QuickDialogSystem _quickDialog = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private RMCTelephoneSystem _telephone = default!;
-    [Dependency] private SharedToolSystem _tool = default!;
-
-    private static readonly ProtoId<ToolQualityPrototype> ScrewingQuality = "Screwing";
 
     public override void Initialize()
     {
         SubscribeLocalEvent<CMUMobilePhoneComponent, GotEquippedHandEvent>(OnEquippedHand);
-        SubscribeLocalEvent<CMUMobilePhoneComponent, InteractUsingEvent>(OnInteractUsing);
+        SubscribeLocalEvent<CMUMobilePhoneComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<CMUMobilePhoneComponent, UseInHandEvent>(OnUseInHand);
         SubscribeLocalEvent<RMCTelephoneRingEvent>(OnTelephoneRing);
     }
@@ -67,35 +65,38 @@ public sealed partial class CMUMobilePhoneSystem : EntitySystem
         _telephone.CMUUseMobilePhone((ent, rotary), args.User);
     }
 
-    private void OnInteractUsing(Entity<CMUMobilePhoneComponent> ent, ref InteractUsingEvent args)
+    private void OnGetVerbs(Entity<CMUMobilePhoneComponent> ent, ref GetVerbsEvent<Verb> args)
     {
-        if (args.Handled || !_tool.HasQuality(args.Used, ScrewingQuality))
-            return;
-
-        if (!TryComp(args.User, out ActorComponent? actor))
-            return;
-
-        args.Handled = true;
-
         var user = args.User;
-        _quickDialog.OpenDialog(actor.PlayerSession,
-            Loc.GetString("cmu-mobile-phone-rename-title"),
-            Loc.GetString("cmu-mobile-phone-rename-prompt"),
-            (string newName) =>
-            {
-                if (TerminatingOrDeleted(ent))
-                    return;
+        if (!args.CanAccess || !args.CanInteract || !TryComp(user, out ActorComponent? actor))
+            return;
 
-                newName = newName.Trim();
-                if (newName.Length == 0 || newName.Length > ent.Comp.MaxNameLength)
-                {
-                    _popup.PopupEntity(Loc.GetString("cmu-mobile-phone-rename-invalid", ("max", ent.Comp.MaxNameLength)), user, user, PopupType.SmallCaution);
-                    return;
-                }
+        var session = actor.PlayerSession;
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString("cmu-mobile-phone-rename-verb"),
+            Act = () => _quickDialog.OpenDialog(session,
+                Loc.GetString("cmu-mobile-phone-rename-title"),
+                Loc.GetString("cmu-mobile-phone-rename-prompt"),
+                (string name) => RenamePhone(ent, session, user, name)),
+        });
+    }
 
-                SetOwnerName(ent, newName);
-                _popup.PopupEntity(Loc.GetString("cmu-mobile-phone-renamed", ("name", Name(ent))), user, user);
-            });
+    private void RenamePhone(Entity<CMUMobilePhoneComponent> ent, ICommonSession session, EntityUid user, string name)
+    {
+        if (session.AttachedEntity != user || TerminatingOrDeleted(ent) ||
+            !_actionBlocker.CanInteract(user, ent) || !_interaction.InRangeAndAccessible(user, ent.Owner))
+            return;
+
+        name = name.Trim();
+        if (name.Length == 0 || name.Length > ent.Comp.MaxNameLength)
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-mobile-phone-rename-invalid", ("max", ent.Comp.MaxNameLength)), user, user, PopupType.SmallCaution);
+            return;
+        }
+
+        SetOwnerName(ent, name);
+        _popup.PopupEntity(Loc.GetString("cmu-mobile-phone-renamed", ("name", Name(ent))), user, user);
     }
 
     public void SetOwnerName(Entity<CMUMobilePhoneComponent> ent, string ownerName)

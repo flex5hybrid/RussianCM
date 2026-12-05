@@ -68,16 +68,9 @@
 
 - type: startingGear
   id: CMUGearDrugDealer
-  equipment:
-    back: CMUDrugDealerDrugBackpack
   inhand:
-  - CMUDrugDealerChemKit
-  storage:
-    back:
-    - AUPaperDrugs
-    - RMCLighter
-    - CMUDrugCookingKit
-    - PackPaperRolling
+  # The colonist's job may have already filled their back slot.
+  - CMUDrugDealerDrugBackpack
 
 - type: entity
   parent: RMCBoxCardboard
@@ -113,6 +106,11 @@
   components:
   - type: StorageFill
     contents:
+    - id: CMUDrugDealerChemKit
+    - id: CMUDrugCookingKit
+    - id: PackPaperRolling
+    - id: RMCLighter
+    - id: AUPaperDrugs
     - id: Joint
       amount: 7
     - id: AU14DrugDealerDrugBottle

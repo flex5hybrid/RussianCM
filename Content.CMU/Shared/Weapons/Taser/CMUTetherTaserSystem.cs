@@ -68,8 +68,7 @@ public sealed partial class CMUTetherTaserSystem : EntitySystem
 
         SubscribeLocalEvent<CMUTaserProbeComponent, ProjectileHitEvent>(OnProbeHit);
 
-        SubscribeLocalEvent<CMUTaserTetheredComponent, GetVerbsEvent<AlternativeVerb>>(OnTetheredVerbs);
-        SubscribeLocalEvent<CMUTaserTetheredComponent, CMUTaserProbePullOutDoAfterEvent>(OnPullOut);
+        InitializeProngs();
     }
 
     // With the probe in, the trigger works the current instead of firing; the client keeps asking to shoot every
@@ -151,13 +150,16 @@ public sealed partial class CMUTetherTaserSystem : EntitySystem
         tethered.Tasers.Add(taser);
         Dirty(target, tethered);
 
+        // The prongs stay in after the wire comes off, until someone pulls them out.
+        AddProngs(target);
+
         PopupStage(target, "cmu-taser-probe-hit", PopupType.MediumCaution);
 
         _adminLog.Add(LogType.Stamina, LogImpact.Medium,
             $"{ToPrettyString(shooter):user} hooked {ToPrettyString(target):target} with a taser probe from {ToPrettyString(taser):tool}");
     }
 
-    /// <summary>Pulls the probe and drops the wire. Shows <paramref name="message"/> to <paramref name="user"/>, if any.</summary>
+    /// <summary>Drops the wire; the prongs stay in (see <see cref="CMUTaserProngsComponent"/>). Shows <paramref name="message"/> to <paramref name="user"/>, if any.</summary>
     public void Detach(Entity<CMUTetherTaserComponent> taser, string? message, EntityUid? user)
     {
         if (taser.Comp.Target is not { } target)
@@ -185,51 +187,6 @@ public sealed partial class CMUTetherTaserSystem : EntitySystem
 
         if (message != null && user != null)
             _popup.PopupEntity(message, user.Value, user.Value);
-    }
-
-    private void OnTetheredVerbs(Entity<CMUTaserTetheredComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
-    {
-        if (!args.CanAccess || !args.CanInteract || ent.Comp.Tasers.Count == 0)
-            return;
-
-        var user = args.User;
-        var target = ent.Owner;
-        args.Verbs.Add(new AlternativeVerb
-        {
-            Text = Loc.GetString("cmu-taser-verb-pull-out"),
-            Act = () =>
-            {
-                var doAfter = new DoAfterArgs(EntityManager, user, ent.Comp.PullOutDelay, new CMUTaserProbePullOutDoAfterEvent(), target, target)
-                {
-                    BreakOnMove = true,
-                    NeedHand = true,
-                };
-
-                _doAfter.TryStartDoAfter(doAfter);
-            },
-        });
-    }
-
-    private void OnPullOut(Entity<CMUTaserTetheredComponent> ent, ref CMUTaserProbePullOutDoAfterEvent args)
-    {
-        if (args.Handled || args.Cancelled)
-            return;
-
-        args.Handled = true;
-        if (_net.IsClient)
-            return;
-
-        foreach (var gun in new List<EntityUid>(ent.Comp.Tasers))
-        {
-            if (TryComp(gun, out CMUTetherTaserComponent? taser))
-                Detach((gun, taser), null, null);
-        }
-
-        // Detaching the last taser already removes this; only stale entries are left to clear.
-        if (ent.Comp.Tasers.Count > 0)
-            RemCompDeferred<CMUTaserTetheredComponent>(ent);
-
-        _popup.PopupEntity(Loc.GetString("cmu-taser-pulled-out", ("user", Identity.Entity(args.User, EntityManager))), ent, PopupType.Medium);
     }
 
     public override void Update(float frameTime)
