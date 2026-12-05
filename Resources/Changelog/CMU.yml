@@ -20375,5 +20375,255 @@
   id: 1170
   time: '2026-12-05T11:14:46.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2774
+- author: TheHellFireo
+  changes:
+  - message: The Orbital Arbiter and Counselor start with 50 credits in cash and a
+      pocket tablet for looking up charges, warrants, arrests, and case status. Their
+      tablets are read-only.
+    type: Add
+  - message: Forensic scanner printouts include the subject, death details when available,
+      database matches, trace evidence, and injuries by body part.
+    type: Fix
+  - message: Characters with Bad Leg can take civilian colony law-enforcement jobs
+      and keep their cane. Duty belts can hold the mobile records tablet and CMB binoculars.
+    type: Tweak
+  - message: WY liaisons start as Executive Specialists. At 50, 100, and 150 liaison
+      hours they become Executive Supervisors, Assistant Managers, and Division Managers
+      respectively.
+    type: Tweak
+  - message: The liaison's residence on Stable Redux has a personal wardrobe.
+    type: Map
+  - message: "With your face concealed, select **Mask my voice** in Languages to speak\
+      \ as \u201CA masked voice.\u201D Uncovering your face clears the setting."
+    type: Add
+  - message: Intelligence Officers can right-click themselves to go undercover, hiding
+      their rank in speech, distinctive speech styling, and faction on examine. Their
+      worn ID can still give them away.
+    type: Add
+  - message: GovFor prep apparel vendors stock 15 spare headsets. A fresh headset
+      tunes to the wearer's squad. Intel Officers on both sides can wear or clip their
+      issued earpiece and start on their Intel channel.
+    type: Add
+  - message: Working Joes can transmit and listen on Colony Medical with `:m`.
+    type: Add
+  - message: Mob bosses and goons have distinct teammate icons. INSFOR cultists see
+      their own cell's markers. Runaway synths, replicants, and riders can no longer
+      roll overlapping INSFOR jobs and gain teammate visibility.
+    type: Add
+  - message: Drug dealers receive their stocked satchel in hand even when their job
+      fills the backpack slot. It includes 75 pills, seven joints, three filled syringes,
+      and cooking supplies.
+    type: Fix
+  - message: CLF Sappers get Engineering and colony ASRS access. The five-hour CLF
+      service requirement moves from physician to sapper. Physicians still need five
+      medical hours.
+    type: Tweak
+  - message: Standard, True, and UPP-backed CLF vendors stock three charged stun batons
+      at one objective point each. The map weapons rack stocks three free batons.
+    type: Add
+  - message: A sapper switch can still jam its gun, but firing it no longer randomly
+      destroys the gun or injures the wielder.
+    type: Tweak
+  - message: Military Cargo Lifts no longer supply the T-20 fire response coat, including
+      in hazard crates. Civilian lifts still carry it.
+    type: Tweak
+  - message: Colony ASRS sells a replica flintlock musket, detachable bayonet, and
+      two cartridges for 450 credits. A 100-credit ammunition order supplies five
+      more craftable cartridges.
+    type: Add
+  - message: Colony requisitions sells three mining satchels for 340 credits. Colony
+      ASRS offers ten regular concrete bags for 600 credits. Reinforced concrete is
+      available in the updated construction catalogs at 1,200 credits for four bags.
+      Regular bags fit in construction pouches.
+    type: Add
+  - message: Order a grand piano, upright piano, or toms for 750 credits each, or
+      large drums for 1,500. You can play a handheld instrument in each hand.
+    type: Add
+  - message: CPR compressors fit in medical rigs that take a full-size defibrillator.
+      Worn surgical webbing supports Open, First, and Last draw modes.
+    type: Tweak
+  - message: Human preserve prey, including elite smartgunners, spawn with electronic
+      hearing protection in an ear slot.
+    type: Add
+  - message: Right-click a Mobile Phone to change its caller name. Hold a pen and
+      right-click writable paper to give it a title other players can see.
+    type: Add
+  id: 1171
+  time: '2026-12-05T21:57:14.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2768
+- author: TheHellFireo
+  changes:
+  - message: Weld damaged Insurgency podlocks and shutters. If a door is destroyed,
+      fit 20 plasteel sheets and weld the frame for 90 uninterrupted seconds. Moving
+      or switching tools interrupts the weld. The doorway stays passable until the
+      rebuilt door and its original button link are restored.
+    type: Add
+  - message: A lit welder and one unit of fuel restore broken raised platforms, building
+      edges, corners, and stairs in their original orientation.
+    type: Add
+  - message: Vehicles slow immediately in uncovered water. A Humvee or APC can reach
+      55% of road speed in shallow water and 35% in deep water. Tanks reach 70% and
+      55%. Ordinary water does not damage tires.
+    type: Tweak
+  - message: Drivers and passengers can locate their own vehicle on both tactical
+      maps, center on its exterior position, and see the marker clear when they get
+      out.
+    type: Add
+  - message: Small flames warn you on the tile about to catch fire for at least 1.5
+      seconds. Their color matches the source. Extinguishing the source or blocking
+      the tile cancels the pending spread.
+    type: Add
+  - message: Arsonist-crafted Molotovs can spread fire beyond the initial splash even
+      if someone else throws them. Flames try an adjacent tile every eight seconds.
+      Burning alcohol can ignite nearby flammable objects.
+    type: Tweak
+  - message: Cannibals heal brute and burn damage after finishing human flesh, raw
+      or cooked. They can digest raw human meat and get hungry 50% faster.
+    type: Tweak
+  - message: Starvation and thirst preserve medical HUD colors. Slowdown and alerts
+      still apply.
+    type: Fix
+  - message: Helmet HUD selections persist when you cycle away and back, including
+      squad IFF, grenade warnings, tracker sharing, ammo display, and advanced gunship
+      crew IFF.
+    type: Fix
+  - message: Handing a slung gun to someone else cancels its pending return to your
+      back. If they later drop it, the sling can return it to their own suit storage.
+    type: Fix
+  - message: Throwing an ordinary held item starts locally when you press throw, with
+      the server confirming the release and flight. Thrown shoes and boots deal five
+      base blunt damage. Prisoner shoes deal zero.
+    type: Tweak
+  - message: The Queen can send a psychic whisper to a visible recipient within range
+      of her active Eye.
+    type: Add
+  - message: Poppers cannot become Overmind. They can still vote for another candidate,
+      and playing a Popper does not disqualify a later eligible body.
+    type: Tweak
+  - message: A smaller body landing on a larger xenonid knocks it down for at most
+      two seconds. Equal-size collisions keep their usual calculation.
+    type: Tweak
+  - message: Applying acid to a broken fence takes one second, matching an intact
+      fence.
+    type: Fix
+  - message: "Xeno chat preserves \u201Ctax,\u201D its inflections, and alternate\
+      \ spellings instead of changing them to \u201Cbuild.\u201D"
+    type: Fix
+  id: 1172
+  time: '2026-12-05T21:57:25.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2769
+- author: TheHellFireo
+  changes:
+  - message: Neomorphs have a new balance baseline for future buffs and nerfs. A living
+      marine struggles at the start of a drag, then each caste returns to its old
+      carry speed. Handoffs preserve progress. A full second free resets it. The timings
+      below are ordinary marine tackle, then opening carry speed and duration, then
+      sustained carry speed.
+    type: Tweak
+  - message: "Bloodburster \u2014 8 \u2192 4 s tackle, 20% for 1.5 s \u2192 30% carry.\
+      \ 100 / 150 critical/dead damage, 8 base sprint."
+    type: Tweak
+  - message: "Aberration Bloodburster \u2014 8 \u2192 4 s tackle, 20% for 1.5 s \u2192\
+      \ 60% carry. 50 / 100 critical/dead damage, 8 base sprint."
+    type: Tweak
+  - message: "Popper \u2014 4 s tackle, 15% for 1 s \u2192 20% carry. 50 / 75 critical/dead\
+      \ damage, 7.5 base sprint. Popper ghost roles unlock 3 minutes after player\
+      \ death. Up to 3 sacs, placed within 1.5 tiles for 200 plasma each. Off friendly\
+      \ weeds, a standing Popper takes 0.5 blunt per second. Rest pauses decay."
+    type: Tweak
+  - message: "Sprinter \u2014 8 \u2192 5 s tackle, 20% for 2 s \u2192 50% carry. 270\
+      \ / 360 critical/dead damage, 10 base sprint. Claws 25 \u2192 30 per hit at\
+      \ 2 hits/s. Pounce knockdown 2 s."
+    type: Tweak
+  - message: "Haze \u2014 6\u20138 \u2192 5 s tackle, 35% for 1.5 s \u2192 60% walk\
+      \ / 54% sprint (2.28 / 2.565 tiles/s with the common pull modifier) carry. 300\
+      \ / 400 critical/dead damage, 4.5 \u2192 5 base sprint. Pheromones \xD72."
+    type: Tweak
+  - message: "Healer Haze \u2014 6\u20138 \u2192 5 s tackle, 35% for 1.5 s \u2192\
+      \ 60% carry. 400 / 550 critical/dead damage, 5 base sprint. Pheromones \xD7\
+      3."
+    type: Tweak
+  - message: "T2 Neomorph \u2014 6\u20138 \u2192 5 s tackle, 25% for 2 s \u2192 60%\
+      \ carry. 475 / 575 \u2192 425 / 525 critical/dead damage, 8.5 base sprint. Leap\
+      \ 40 \u2192 50 damage over 4 tiles, 0 s knockdown. Base build time 1 \u2192\
+      \ 2 s."
+    type: Tweak
+  - message: "Blight \u2014 6\u20138 \u2192 5 s tackle, 20% for 2 s \u2192 45% carry.\
+      \ 410 / 510 critical/dead damage, 9 base sprint. Invisible pounce knocks down\
+      \ for 5 s."
+    type: Tweak
+  - message: "Aberration \u2014 6\u20138 \u2192 5 s tackle, 25% for 2 s \u2192 60%\
+      \ carry. 650 / 750 \u2192 550 / 650 critical/dead damage, 8.5 base sprint. Crush\
+      \ and Stomp go from independent 12 / 18 s cooldowns to a shared 15 s. Stomp\
+      \ deals 65\u201380 blunt in a 90\xB0 cone reaching 4 tiles."
+    type: Tweak
+  - message: "Brute \u2014 10\u201312 \u2192 7 s tackle, 50% for 1.5 s \u2192 70%\
+      \ carry. 750 / 850 critical/dead damage, 4 base sprint. Armor 30, explosion\
+      \ armor 50. Loses its \xD73 pheromone emission. It can still receive pheromones."
+    type: Tweak
+  - message: "Root \u2014 10\u201312 \u2192 6 s tackle, 40% for 1.5 s \u2192 64% carry.\
+      \ 1000 / 1100 \u2192 550 / 650 critical/dead damage, 4.5 base sprint. Tentacle\
+      \ Slam healing 125 \u2192 50. Armor 30, explosion armor 60."
+    type: Tweak
+  - message: "Venator \u2014 6\u20138 \u2192 6 s tackle, 40% for 1.25 s \u2192 60%\
+      \ carry. 650 / 750 \u2192 600 / 700 critical/dead damage, 6 base sprint."
+    type: Tweak
+  - message: "Bloodletter \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192 60%\
+      \ carry. 750 / 850 critical/dead damage, 6.5 base sprint. Lifesteal floor 30\
+      \ \u2192 20 per proc. Ceiling 60."
+    type: Tweak
+  - message: "Harbinger \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192 60%\
+      \ carry. 650 / 750 critical/dead damage, 6 base sprint. Flurry Rush 30 \u2192\
+      \ 40 slash. Cyclone\u2019s 3 opening pulses deal 30 total. Hitting at least\
+      \ 2 distinct enemies unlocks 3 extra cycles."
+    type: Tweak
+  - message: "Conditor \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192 70% carry.\
+      \ 560 / 660 \u2192 500 / 600 critical/dead damage, 6.5 base sprint. Pheromones\
+      \ \xD73 \u2192 \xD72."
+    type: Tweak
+  - message: "Overmind (physical) \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192\
+      \ 60% carry. 600 / 700 critical/dead damage, 6.5 base sprint. Pheromones \xD7\
+      4. Remote weed expansion 0.5 \u2192 1 s per tile."
+    type: Tweak
+  - message: "Matriarch \u2014 8\u201310 \u2192 6 s tackle, 45% for 1.5 s \u2192 60%\
+      \ carry. 800 / 1600 critical/dead damage, 4 base sprint. Pheromones \xD76 and\
+      \ 300 shard capacity. Mycotoxin can inject a critical or dead host at 3 tiles\
+      \ after a 3 s channel."
+    type: Tweak
+  - message: Root has a 600-point ally reserve. The 50-plasma, 30-tile link absorbs
+      50% for 10 s on a 30 s cooldown. It absorbs 100% for critical hive allies within
+      8 tiles. One Root pays per hit. Its own health is exposed and going critical
+      breaks its protection. The meter recovers 10/s after 10 s without taking or
+      absorbing damage. Purple outlines identify both ends.
+    type: Tweak
+  - message: Overmind remote growth needs a continuous friendly weed path to a living
+      node. New tiles cost 50 plasma on a 1 s cooldown. Node upgrades cost 260 plasma
+      on a 7 s cooldown.
+    type: Tweak
+  - message: Overmind and Matriarch Blight Slash slows for 3 s with a 6 s rearm on
+      hit and a 0.5 s pre-hit toggle. Solid cover blocks Blight Wave's 7-tile mob
+      effects (10 s superslow, 4 s deafness). Its 14-tile blackout lasts 20 s. Wave
+      costs 200 plasma on a 90 s cooldown.
+    type: Tweak
+  - message: Each host can produce one recruit. Completed bloodbursts block walker
+      conversion. Harbinger injects dead hosts at 2.5 tiles for 100 plasma on a 300
+      s cooldown. Overmind and Matriarch inject at 3 tiles for 150 plasma on a 180
+      s cooldown. All three channel for 3 s. Matriarch can also inject critical hosts.
+      Active walker NV casts a 2-tile glow. A walker gets 1 self-revive after 60 s.
+    type: Tweak
+  id: 1173
+  time: '2026-12-05T21:58:18.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2759
+- author: Operator-Exi
+  changes:
+  - message: The Working Joe shipment for CF now spawns the amount of working joes
+      its supposed too.
+    type: Fix
+  - message: The Working Joe shipment only shows up after at least 16 minutes have
+      passed. Its a much slower threat, so spawning it earlier should be safe.
+    type: Fix
+  id: 1174
+  time: '2026-12-05T22:00:14.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2766
 Name: CMU
 Order: -1
