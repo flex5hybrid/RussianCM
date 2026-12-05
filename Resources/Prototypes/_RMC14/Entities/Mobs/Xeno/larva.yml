@@ -14,6 +14,7 @@
     - RMCGuideRoleDrone
   - type: GhostRole
     name: cmu-job-name-xeno-unknown
+  - type: RMCAnimalPrey
   - type: Sprite
     sprite: CMU14/Mobs/Xenos/Larva/larva.rsi # AU14-Edit
     layers:

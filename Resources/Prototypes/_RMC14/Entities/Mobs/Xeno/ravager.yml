@@ -265,7 +265,7 @@
     damageMult: 1
     speed: 1.2
   - type: XenoRage
-    rageGainInterval: 1.25 # CMU14
+    rageGainInterval: 0.875 # CMU14
   - type: XenoEviscerate
     damageAtRageLevels:
     - types:

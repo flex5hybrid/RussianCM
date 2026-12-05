@@ -573,17 +573,6 @@
     state: "source"
 
 - type: entity
-  id: CMUBosenmoriExacta37c54a8924cd425
-  # CMSS13 source: /obj/item/device/analyzer/plant_analyzer
-  name: "plant analyzer"
-  parent: BaseItem
-  components:
-  - type: Sprite
-    sprite: CMU14/Bosenmori/Exact/859debdc09b80621e6c9.rsi
-    state: "source"
-    noRot: true
-
-- type: entity
   id: CMUBosenmoriExacta4b214a3f36178a0
   # CMSS13 source: /obj/structure/cryofeed
   name: "Pipe Support Strut"

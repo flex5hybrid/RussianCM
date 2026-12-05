@@ -37,7 +37,7 @@
 		<ColorBox><Box>Измельчитель реагентов</Box></ColorBox><ColorBox><Box>Извлечение химических веществ из урожая.</Box></ColorBox><ColorBox><Box>Размещается на карте, администрация</Box></ColorBox>
 		<ColorBox><Box>Гидропонный лоток</Box></ColorBox><ColorBox><Box>Посадка и выращивание растений.</Box></ColorBox><ColorBox><Box>ASRS</Box></ColorBox>
 	</Table>
-	
+
 ## Мутации
 Мутации растений необходимы для получения веществ, требуемых сложными контрактами в [textlink="Терминале исследовательских данных" link="CMURDT"].
 Сначала это может казаться сложным, но на практике всё во многом сводится к удаче.
@@ -66,6 +66,8 @@
 		<ColorBox><Box>Ягоды</Box></ColorBox><ColorBox><Box>Ягоды смерти, ядовитые ягоды</Box></ColorBox>
 		<ColorBox><Box>Крапива</Box></ColorBox><ColorBox><Box>Смертельная крапива</Box></ColorBox>
 	</Table>
+
+Apples mutate into Golden Apples or Poison Apples, Berries mutate into Death Berries or Poison Berries, and Nettles mutate into Death Nettles.
 
 [italic]Золотые яблоки бесполезны.[/italic]
 

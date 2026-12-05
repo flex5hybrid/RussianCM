@@ -1,0 +1,648 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Hazard Intervention Group kill team. Its bodies are mapped into the lasalle_merc nightmare inserts, not called in as a party.
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGOperator
+  roundRole: LasalleHIGOperator
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCStandard
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIG
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_merc
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-operator
+  ranks:
+    RMCRankWeYaOperator: []
+  chevrons:
+    RMCRankWeYaOperator:
+      entity: AU14ChevronLasalleOperator
+      requirements: []
+  spawnMenuRoleName: HIG Operator (HIG)
+  startingGear: CMUGearLasalleHIGOperator
+  icon: "CMUJobIconLasalleMerc"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGMedicalSpecialist
+  roundRole: LasalleHIGMedicalSpecialist
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCMedic
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIGRecycler
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_med
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-medical-specialist
+  ranks:
+    RMCRankWeYaMedicalSpecialist: []
+  chevrons:
+    RMCRankWeYaMedicalSpecialist:
+      entity: AU14ChevronLasalleMedicalSpecialist
+      requirements: []
+  spawnMenuRoleName: HIG Medical Specialist (HIG)
+  startingGear: CMUGearLasalleHIGMedicalSpecialist
+  icon: "CMUJobIconLasalleMedic"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGTechnicalSpecialist
+  roundRole: LasalleHIGTechnicalSpecialist
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCEngineer
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIGTechnicalSpecialist
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_engi
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-technical-specialist
+  ranks:
+    RMCRankWeYaCorporateTechnician: []
+  chevrons:
+    RMCRankWeYaCorporateTechnician:
+      entity: AU14ChevronLasalleCorporateTechnician
+      requirements: []
+  spawnMenuRoleName: HIG Technical Specialist (HIG)
+  startingGear: CMUGearLasalleHIGTechnicalSpecialist
+  icon: "CMUJobIconLasalleEngi"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGTeamLeader
+  roundRole: LasalleHIGTeamLeader
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: CMUSkillPresetLasalleHIGTeamLeader
+  - type: ANPRCRadioUser # runs the AN/PRC-117G backpack like an RTO
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIGRecycler
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_leader
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
+
+  name: cmu-job-name-lasalle-h-i-g-team-leader
+  ranks:
+    RMCRankWeYaTeamLeader: []
+  chevrons:
+    RMCRankWeYaTeamLeader:
+      entity: AU14ChevronLasalleTeamLeader
+      requirements: []
+  spawnMenuRoleName: HIG Team Leader (HIG)
+  startingGear: CMUGearLasalleHIGTeamLeader
+  icon: "CMUJobIconLasalleLeader"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGSupportSynthetic
+  roundRole: LasalleHIGSupportSynthetic
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillEngineer: 4
+      RMCSkillConstruction: 3
+      RMCSkillFirearms: 2
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 4
+      RMCSkillSurgery: 3
+      RMCSkillResearch: 1
+      RMCSkillMeleeWeapons: 2
+      RMCSkillPilot: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 5
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 2
+      RMCSkillJtac: 3
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 2
+      RMCSkillNavigations: 1
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_synth
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: JobPrefix
+    prefix: rmc-job-prefix-synth
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+  - type: Synth
+  - type: Language # the full synthetic set, as the colony synths and Working Joes get
+    preset: AU14LanguagePresetSynth
+    currentLanguage: English # speaks English like the rest of the team
+    defaultLanguage: English
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+
+  name: cmu-job-name-lasalle-h-i-g-support-synthetic
+  playTimeTracker: CMUJobLasalleHIGSupportSynthetic
+  whitelisted: true
+  whitelistParent: CMUJobSyntheticWhitelist
+  isSynthetic: true
+  ranks:
+    RMCRankWeYaPMCSynthetic: []
+  spawnMenuRoleName: HIG Support Synthetic (HIG)
+  startingGear: CMUGearLasalleHIGSupportSynthetic
+  icon: "CMUJobIconLasalleSynth"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGOperationsCommander
+  roundRole: LasalleHIGOperationsCommander
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: CMUSkillPresetLasalleHIGOperationsCommander
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleNoGun
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_com
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: ANPRCRadioUser # RTO trained: can run the AN/PRC-117G backpack
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
+
+  name: cmu-job-name-lasalle-h-i-g-operations-commander
+  ranks:
+    RMCRankWeYaFieldOperaionsLeader: []
+  chevrons:
+    RMCRankWeYaFieldOperaionsLeader:
+      entity: AU14ChevronLasalleFieldOperationsLeader
+      requirements: []
+  spawnMenuRoleName: HIG Operations Commander (HIG)
+  startingGear: CMUGearLasalleHIGOperationsCommander
+  icon: "CMUJobIconLasalleCom"
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleHIGOperator
+  name: HIG Operator (HIG)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 3
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-operator
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleHIGOperator
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleHIGMedicalSpecialist
+  name: HIG Medical Specialist (HIG)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 2
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-medical-specialist
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleHIGMedicalSpecialist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleHIGTechnicalSpecialist
+  name: HIG Technical Specialist (HIG)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 3
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-technical-specialist
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleHIGTechnicalSpecialist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleHIGTeamLeader
+  name: HIG Team Leader (HIG)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 1
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-team-leader
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleHIGTeamLeader
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleHIGSupportSynthetic
+  name: HIG Support Synthetic (HIG)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 4
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-support-synthetic
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleHIGSupportSynthetic
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleHIGOperationsCommander
+  name: HIG Operations Commander (HIG)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
+    group: HIG
+    perSurvivor: 1
+    priority: 0
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-operations-commander
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleHIGOperationsCommander
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-rules
+
+- type: startingGear
+  id: CMUGearLasalleHIGOperator
+  equipment:
+    jumpsuit: CMUJumpsuitHIGPatchWebbingHIG
+    outerClothing: CMUArmorHIG
+    back: RMCSatchelLightpackBlack5Slot
+    shoes: CMUBootsHIGFilled
+    gloves: CMUGlovesHIG
+    head: CMUHelmetHIG
+    mask: CMUMaskGasLasalle
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: AU14PouchToolsFilledComtech
+    pocket2: CMUPouchIFAKLasalleFill
+    belt: CMUBeltHolsterPistolLasalleB92FS
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMSheetMetal20
+    - CMUMagazineSMGAM36Rechargeable
+    - CMUMagazineSMGAM36Rechargeable
+    - CMUMagazineSMGAM36Overcharged
+    head:
+    - RMCAttachmentRailFlashlight
+    - CMUFieldOxygenTankHAZOPSFilled
+    outerClothing:
+    - CMUMREFSR
+    - CMUVisorNightVisionLasalle
+
+# Medical specialist: both pockets are role kit, so no tools pouch or IFAK.
+- type: startingGear
+  id: CMUGearLasalleHIGMedicalSpecialist
+  equipment:
+    jumpsuit: CMUJumpsuitHIGPatchWebbingHIG
+    outerClothing: CMUArmorHIG
+    back: RMCSatchelMedicpack
+    shoes: CMUBootsHIGFilled
+    gloves: CMUGlovesHIG
+    head: CMUHelmetHIG
+    mask: CMUMaskGasLasalle
+    eyes: RMCGlassesMedicalHUDGlasses
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: CMUPouchMagazineLargeLasalleAM36
+    pocket2: CMUPouchMedicalLasalleFilled
+    belt: CMUBeltMedicBagLasalleHIGFilled
+    id: CMUIDCardLasalleLiaison
+  inhand:
+  - CMHealthAnalyzer
+  storage:
+    back:
+    - CMUBloodCoolerLasalleSynth
+    - CMUBloodCoolerLasalleSaline
+    - CMUStandardAidKitLasalleDressings
+    - CMUStandardAidKitLasalleCoagulant
+    - CMUBurnAidKitLasalleBurnGel
+    - CMUBruteAidKitLasalleTourniquets
+    head:
+    - RMCAttachmentRailFlashlight
+    - CMUFieldOxygenTankHAZOPSFilled
+    outerClothing:
+    - CMUMREFSR
+    - CMUVisorNightVisionLasalle
+
+- type: startingGear
+  id: CMUGearLasalleHIGTechnicalSpecialist
+  equipment:
+    jumpsuit: CMUJumpsuitHIGPatchWebbingHIG
+    outerClothing: CMUArmorHIG
+    back: RMCSatchelWelderPMC
+    shoes: CMUBootsHIGFilled
+    gloves: CMUGlovesHIG
+    head: CMUHelmetHIGEngineer
+    mask: CMUMaskGasLasalle
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: AU14PouchToolsFilledComtech
+    pocket2: CMUPouchIFAKLasalleFill
+    belt: CMUBeltHolsterPistolLasalleB92FS
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - CMSheetPlasteel50
+    - CMSheetMetal50
+    - CMUMagazineSMGAM36
+    - CMUMagazineSMGAM36
+    - RMCSentryMini
+    head:
+    - RMCAttachmentRailFlashlight
+    - CMUFieldOxygenTankHAZOPSFilled
+    outerClothing:
+    - CMUMREFSR
+    - CMUVisorNightVisionLasalle
+
+# Team leader: the AN/PRC-117G on the Lasalle net takes the satchel's place on the back.
+- type: startingGear
+  id: CMUGearLasalleHIGTeamLeader
+  equipment:
+    jumpsuit: CMUJumpsuitHIGPatchWebbingHIG
+    outerClothing: CMUArmorHIG
+    back: ANPRC117GRadioLasalleHIGFilled
+    shoes: CMUBootsHIGFilled
+    gloves: CMUGlovesHIG
+    head: CMUHelmetHIGLeader
+    mask: CMUMaskGasLasalle
+    eyes: CMUGlassesSensorMateHUD
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: AU14PouchToolsFilledComtech
+    pocket2: CMUPouchIFAKLasalleFill
+    belt: CMUBeltHolsterPistolLasalleB92FS
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMSheetMetal20
+    head:
+    - RMCAttachmentRailFlashlight
+    - CMUFieldOxygenTankHAZOPSFilled
+    outerClothing:
+    - CMUMREFSR
+    - CMUVisorNightVisionLasalle
+
+- type: startingGear
+  id: CMUGearLasalleHIGSupportSynthetic
+  equipment:
+    jumpsuit: CMUJumpsuitHIGPatchDropPouch
+    outerClothing: CMUArmorHIGSynth
+    back: CMUSmartpackA1LasalleBlack
+    shoes: CMUBootsHIGFilled
+    gloves: CMUGlovesHIG
+    head: CMUHelmetHIG
+    eyes: RMCGlassesSecurityBlue
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: AU14PouchToolsFilledComtech
+    pocket2: CMUPouchMedicalLasalleFilled
+    belt: CMUBeltMedicBagLasalleHIGFilled
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMSheetPlasteel50
+    - CMSheetMetal50
+    - BarbedWire15
+    - CMFireExtinguisherPortable
+    - CMUSynthResetKeyLasalleSMART
+    - CMUBloodCoolerLasalleBlood
+    - CMUVisorNightVisionLasalle
+    head:
+    - RMCAttachmentRailFlashlight
+    outerClothing:
+    - AU14TeleBaton
+    - CMUMREFSR
+
+- type: startingGear
+  id: CMUGearLasalleHIGOperationsCommander
+  equipment:
+    jumpsuit: CMUJumpsuitHIGPatchWebbingHIG
+    outerClothing: CMUArmorHIG
+    back: RMCSatchelLightpackBlack
+    shoes: CMUBootsHIGFilled
+    gloves: CMUGlovesHIG
+    head: CMUHelmetHIGCommander
+    mask: CMUMaskGasLasalle
+    eyes: CMUGlassesSensorMateHUD
+    ears: CMUHeadsetDistressLasalleHIG
+    pocket1: AU14PouchToolsFilledComtech
+    pocket2: CMUPouchIFAKLasalleCommanderFill
+    belt: CMUBeltHolsterPistolLasalleB92FS
+    suitstorage: CMUWeaponSMGAM36
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMUDefibrillatorCompact
+    - CMUMagazineSMGAM36
+    - CMUMagazineSMGAM36
+    - CMUMagazineSMGAM36Rechargeable
+    - CMUMagazineSMGAM36Rechargeable
+    - CMUMagazineSMGAM36Overcharged
+    - CMPackFlare
+    - CMUVisorNightVisionLasalle
+    head:
+    - RMCAttachmentRailFlashlight
+    - CMUFieldOxygenTankHAZOPSFilled
+    outerClothing:
+    - CMUMREFSR
+    - RMCRangefinder
+
+# PMC team leader skills with an RTO's radio training (JTAC 4, as AU14SkillPresetPlatoonRTO).
+- type: entity
+  parent: RMCSkillPresetSurvivor
+  id: CMUSkillPresetLasalleHIGTeamLeader
+  name: Lasalle HIG Team Leader
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 1
+      RMCSkillPolice: 0
+      RMCSkillFireman: 2
+      RMCSkillMedical: 1
+      RMCSkillEndurance: 2
+      RMCSkillFirearms: 2
+      RMCSkillVehicles: 1
+      RMCSkillEngineer: 2
+      RMCSkillConstruction: 2
+      RMCSkillLeadership: 2
+      RMCSkillOverwatch: 1
+      RMCSkillJtac: 4
+      RMCSkillIntel: 2

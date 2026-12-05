@@ -24,7 +24,7 @@ public abstract partial class SharedDropshipWeaponSystem
         else if (point.Comp.Aircraft is { } aircraft && !guidance.CanDetect(aircraft, coordinates.EntityId))
             return false;
 
-        if (_net.IsClient || !coordinates.IsValid(EntityManager) || !_area.CanCAS(coordinates) ||
+        if (_net.IsClient || !coordinates.IsValid(EntityManager) || !_area.CMUCanCASTarget(coordinates) ||
             point.Comp.Ammo != ammo.Owner || ammo.Comp.RoundsPerShot <= 0 || ammo.Comp.Rounds < ammo.Comp.RoundsPerShot)
             return false;
 

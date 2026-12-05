@@ -211,7 +211,11 @@ public sealed partial class SpreaderSystem : EntitySystem
         // CMU14: no TileRef exists on a generated level without a grid.
         if (!HasComp<MapGridComponent>(GetSpreadingGrid(xform, prototype)) &&
             ProtoMan.Resolve(prototype, out var proto) && CanSpreadOnOpenAir(xform, proto))
-            ev.NeighborFreeCoordinates = GetAirNeighbors(xform);
+        {
+            // CMU14: evaluate child-grid tiles and holes even when the source has no grid.
+            // CMU14: ev.NeighborFreeCoordinates = GetAirNeighbors(xform);
+            ev.NeighborFreeCoordinates = GetAirNeighbors(xform, proto);
+        }
 
         RaiseLocalEvent(uid, ref ev);
         updates = ev.Updates;
@@ -301,6 +305,8 @@ public sealed partial class SpreaderSystem : EntitySystem
                 continue;
 
             if (spreaderPrototype.PreventSpreadOnSpaced && _turf.IsSpace(tileRef) && !(openAir && tileRef.Tile.IsEmpty))
+                continue;
+            if (spreaderPrototype.CMUBlockZOpenings && IsZOpening(neighborEnt, neighborGrid, neighborPos, tileRef))
                 continue;
             // CMU14 End
 

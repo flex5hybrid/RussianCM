@@ -136,7 +136,10 @@
   description: An 80mm mortar shell loaded with an high explosive charge.
   components:
   - type: RMCGenericExamine
-    message: It can penetrate 2 z-levels.
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: he
   - type: Sprite
@@ -151,8 +154,12 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
-    zLevelPenetration: 2
-    carvesZLevels: true
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # carvesZLevels: true
+    # cmu edit end
     carveFringeRadius: 1
 
 - type: entity
@@ -162,7 +169,10 @@
   description: An 80mm mortar shell loaded with an high explosive anti tank multi purpose charge. It has a smaller blast radius than an HE round, but a devastating effect.
   components:
   - type: RMCGenericExamine
-    message: It can penetrate 2 z-levels.
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: heat
   - type: Sprite
@@ -177,8 +187,12 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
-    zLevelPenetration: 2
-    createsZLevelOpening: true
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # createsZLevelOpening: true
+    # cmu edit end
 
 - type: entity
   parent: RMCMortarShellBase
@@ -187,7 +201,10 @@
   description: An 80mm mortar shell loaded with an high explosive incendiary charge. Perfect for long-range area denial.
   components:
   - type: RMCGenericExamine
-    message: It can penetrate 2 z-levels.
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: inc
   - type: Sprite
@@ -202,7 +219,9 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
-    zLevelPenetration: 2
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
   - type: TileFireOnTrigger
     spawn: RMCTileFire
     range: 5
@@ -214,14 +233,19 @@
   description: An 80mm mortar shell, loaded with an illumination flare and observation camera, attached to a parachute.
   components:
   - type: RMCGenericExamine
-    message: It can penetrate 2 z-levels.
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: flr
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/mortar.rsi
     state: mortar_ammo_flr
   - type: MortarShell
-    zLevelPenetration: 2
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
   - type: MortarCameraShell
 
 - type: entity

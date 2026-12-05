@@ -1,0 +1,106 @@
+# Lasalle Bionational gear, ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: CMEncryptionKeyColony
+  id: CMUEncryptionKeyLasalle
+  name: "Lasalle Bionational Encryption Key"
+  description: "An encryption key for a radio headset."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUEncryptionKeyLasalle.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/Lasalle/CMUEncryptionKeyLasalle.rsi
+  - type: EncryptionKey
+    channels:
+    - CMULasalle
+    defaultChannel: CMULasalle
+
+- type: entity
+  parent: CMHeadsetColony
+  id: CMUHeadsetDistressLasalle
+  name: "LB Corporate Headset"
+  description: "A headset commonly worn by Lasalle Bionational corporate personnel."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUHeadsetDistressLasalle.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/Lasalle/CMUHeadsetDistressLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/Lasalle/CMUHeadsetDistressLasalle.rsi
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMUEncryptionKeyLasalle
+      - CMEncryptionKeyColony
+
+- type: entity
+  parent: CMHeadsetColony
+  id: CMUHeadsetDistressLasalleHIG
+  name: "HIG Tactical Headset"
+  description: "A secure tactical headset issued to Lasalle Bionational - Hazard Intervention Group operatives."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUHeadsetDistressLasalleHIG.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/Lasalle/CMUHeadsetDistressLasalleHIG.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/Lasalle/CMUHeadsetDistressLasalleHIG.rsi
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMUEncryptionKeyLasalle
+      - CMEncryptionKeyColony
+
+- type: entity
+  parent: AU14IDCardBaseCivilianNoIFF
+  id: CMUIDCardLasalleLiaison
+  name: "Corporate Holo-Badge"
+  description: "A corporate holo-badge. It's a unique Corporate blue and black."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUIDCardLasalleLiaison.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/Lasalle/CMUIDCardLasalleLiaison.rsi
+
+- type: entity
+  parent: RMCSmartpackA1Black
+  id: CMUSmartpackA1LasalleBlack
+  name: "LB-S-V42A1 Backpack"
+  description: "A Lasalle Bionational redesign of the S-V42 backpack, bearing a remarkable resemblance to a joint USCM and Weyland-Yutani project. Lasalle insists the similarities are purely coincidental. It features an integrated shoulder lamp."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUSmartpackA1LasalleBlack.rsi
+
+- type: entity
+  parent: RMCBeltHolsterPistolPMC
+  id: CMUBeltHolsterPistolLasalle
+  name: "LB-TM891 Pattern General Pistol Holster Rig"
+  description: "The LB-TM891 is the standard load-bearing equipment of the L-B security forces. It consists of a modular belt with various clips. This version has a holster assembly that allows one to carry the most common pistols. It also contains side pouches that can store most pistol magazines."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUBeltHolsterPistolLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/Lasalle/CMUBeltHolsterPistolLasalle.rsi
+
+- type: entity
+  parent: RMCBeltMedicBagPMC
+  id: CMUBeltMedicBagLasalle
+  name: "LB-TM624 Pattern Medical Bag"
+  description: "The LB-TM624 is the standard load-bearing equipment of the L-B security forces. This configuration mounts a duffel bag filled with a range of light medical supplies, and is common among medics."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUBeltMedicBagLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/Lasalle/CMUBeltMedicBagLasalle.rsi
+
+- type: entity
+  parent: RMCPouchSurvivalFill
+  id: CMUPouchSurvivalLasalle
+  name: "Survival Pouch"
+  description: "A pouch given to colonists in the event of an emergency."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUPouchSurvivalLasalle.rsi

@@ -1,0 +1,29 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/engineercircle.dmi)",
+    "size": {
+        "x": 352,
+        "y": 352
+    },
+    "states": [
+        {
+            "name": "circle_combined"
+        },
+        {
+            "name": "circle"
+        },
+        {
+            "name": "circle3"
+        },
+        {
+            "name": "circle4"
+        },
+        {
+            "name": "circle_combined4"
+        },
+        {
+            "name": "circle2"
+        }
+    ]
+}

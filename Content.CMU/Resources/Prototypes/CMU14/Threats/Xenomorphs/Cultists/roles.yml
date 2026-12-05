@@ -66,6 +66,7 @@
   id: cultistJob
   name: Cultist
   components:
+  - type: CMUCallInCharacter
   - type: Threat
   - type: GhostTakeoverAvailable
   - type: GhostRoleApplySpecial

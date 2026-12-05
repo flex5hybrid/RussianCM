@@ -26,6 +26,7 @@ public sealed partial class TileApplierSystem : EntitySystem
     [Dependency] private  ITileDefinitionManager _tileDef = default!;
 
     /// <summary>The invisible per-tile support marker spawned on laid floors (see tiles.yml).</summary>
+    private const string LaidFloorProto = "CMUZLaidFloor";
     private const string TileFloorSupportProto = "AU14TileFloorSupport";
 
     private EntityQuery<MapGridComponent> _gridQuery;
@@ -40,6 +41,7 @@ public sealed partial class TileApplierSystem : EntitySystem
         _zMapQuery = GetEntityQuery<CMUZLevelMapComponent>();
         SubscribeLocalEvent<TileApplierComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<TileFloorSupportComponent, EntityTerminatingEvent>(OnSupportTerminating);
+        SubscribeLocalEvent<ZLaidFloorComponent, AnchorStateChangedEvent>(OnLaidFloorAnchorChanged);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
         SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ =>
         {
@@ -65,18 +67,34 @@ public sealed partial class TileApplierSystem : EntitySystem
             var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
             // Rebuilding also replaces the claim when the new tile has the same value (and no tile event fires).
             var replacingCollapsedSupport = _queuedTileRemovals.Remove((gridUid, tile));
-            var needsSupport = IsUpperLevel(xform.MapUid) &&
-                (replacingCollapsedSupport || !_map.TryGetTileRef(gridUid, grid, tile, out var previous) ||
-                 CMUZLevelOpeningCache.IsFallThroughTile(previous.Tile, _tileDef));
+            var laysNewFloor = replacingCollapsedSupport || !_map.TryGetTileRef(gridUid, grid, tile, out var previous) ||
+                               CMUZLevelOpeningCache.IsFallThroughTile(previous.Tile, _tileDef);
             _map.SetTile(gridUid, grid, tile, new Tile(def.TileId));
 
-            // Resurfacing an existing floor preserves its original support relationship.
-            if (needsSupport && !TileHasFloorSupport(gridUid, grid, tile))
-                Spawn(TileFloorSupportProto, _map.GridTileToLocal(gridUid, grid, tile));
+            // Resurfacing an existing floor preserves its original ownership.
+            if (laysNewFloor)
+                MarkLaidFloor((gridUid, grid), tile, xform.MapUid);
         }
 
         // The tile is laid; the applier entity has done its job.
         QueueDel(ent.Owner);
+    }
+
+    public void MarkLaidFloor(Entity<MapGridComponent> grid, Vector2i tile, EntityUid? map)
+    {
+        foreach (var uid in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile))
+        {
+            if (!TerminatingOrDeleted(uid) && (HasComp<TileFloorSupportComponent>(uid) || HasComp<ZLaidFloorComponent>(uid)))
+                return;
+        }
+
+        Spawn(IsUpperLevel(map) ? TileFloorSupportProto : LaidFloorProto, _map.GridTileToLocal(grid.Owner, grid.Comp, tile));
+    }
+
+    private void OnLaidFloorAnchorChanged(Entity<ZLaidFloorComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        if (!args.Anchored && !TerminatingOrDeleted(ent))
+            QueueDel(ent);
     }
 
     /// <summary>When a tile's support marker dies (collapses), remove the floor tile it stood for.</summary>

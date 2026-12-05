@@ -418,7 +418,11 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
 
     private ChatMessage RebuildChatMessage(ChatMessage original, string garbledBody)
     {
-        var newWrapped = ReplaceMessageBody(original.WrappedMessage, original.Message, garbledBody);
+        // radio emotes carry an invisible marker in the message that the wrap leaves out
+        var newWrapped = ReplaceMessageBody(
+            original.WrappedMessage,
+            CMURadioEmote.Strip(original.Message),
+            CMURadioEmote.Strip(garbledBody));
 
         return new ChatMessage(
             original.Channel,

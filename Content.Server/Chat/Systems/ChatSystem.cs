@@ -292,6 +292,15 @@ public sealed partial class ChatSystem : SharedChatSystem
                     if (broadcastChannel != null && channelsSent.Contains(broadcastChannel.ID))
                         continue;
 
+                    // cmu edit start: radio emotes
+                    if (CMUTrySendRadioEmote(source, broadcastMessage, range, broadcastChannel, nameOverride, hideLog, ignoreActionBlocker, currentLanguage))
+                    {
+                        if (broadcastChannel != null)
+                            channelsSent.Add(broadcastChannel.ID);
+                        continue;
+                    }
+                    // cmu edit end
+
                     SendEntityWhisperWithLanguage(
                         source,
                         broadcastMessage,
@@ -311,6 +320,11 @@ public sealed partial class ChatSystem : SharedChatSystem
 
             if (TryProcessRadioMessage(source, message, out var modifiedMessage, out var channel))
             {
+                // cmu edit start: radio emotes
+                if (CMUTrySendRadioEmote(source, modifiedMessage, range, channel, nameOverride, hideLog, ignoreActionBlocker, currentLanguage))
+                    return;
+                // cmu edit end
+
                 SendEntityWhisperWithLanguage(
                     source,
                     modifiedMessage,

@@ -77,6 +77,10 @@ public sealed partial class ChatSystem
         bool ignoreActionBlocker,
         ProtoId<LanguagePrototype> language)
     {
+        // cmu edit start: |tone| tags
+        var cmuTone = CMUExtractSpeechTone(ref originalMessage);
+        // cmu edit end
+
         // Apply bold/italic formatting BEFORE anything else
         var markedMessage = MarkInlineFormatting(originalMessage);
 
@@ -132,7 +136,9 @@ public sealed partial class ChatSystem
         var wrappedMessageTemplate = Loc.GetString(
             speech.Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message",
             ("entityName", "{1}" + languageIndicator),
-            ("verb", Loc.GetString(speech.SpeechVerbStrings[_random.Next(speech.SpeechVerbStrings.Count)])),
+            // cmu edit start: |tone| tags
+            ("verb", CMUApplySpeechTone(Loc.GetString(speech.SpeechVerbStrings[_random.Next(speech.SpeechVerbStrings.Count)]), cmuTone)),
+            // cmu edit end
             ("fontType", typefaceToUse),
             ("fontSize", sizeToUse),
             ("message", "{0}"));
@@ -206,6 +212,10 @@ public sealed partial class ChatSystem
         ProtoId<LanguagePrototype> language,
         bool ignoreXenos = false)
     {
+        // cmu edit start: |tone| tags
+        var cmuTone = CMUExtractSpeechTone(ref originalMessage);
+        // cmu edit end
+
         // same marker pass as normal speech, applied before whisper processing.
         var markedMessage = MarkInlineFormatting(originalMessage);
 
@@ -285,8 +295,9 @@ public sealed partial class ChatSystem
                         ("entity", source),
                         ("message", StripBoldSentinels(FormattedMessage.RemoveMarkupOrThrow(listenerMessage))))
                     : Loc.GetString(
-                        "chat-manager-entity-whisper-wrap-message",
+                        CMUWhisperWrapKey(cmuTone), // cmu edit: |tone| tags
                         ("entityName", listenerName),
+                        ("tone", cmuTone ?? string.Empty), // cmu edit: |tone| tags
                         ("message", ResolveBoldSentinels(FormattedMessage.EscapeText(listenerMessage))));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -312,8 +323,9 @@ public sealed partial class ChatSystem
                         ("entity", source),
                         ("message", StripBoldSentinels(FormattedMessage.RemoveMarkupOrThrow(obfuscatedMessage))))
                     : Loc.GetString(
-                        "chat-manager-entity-whisper-wrap-message",
+                        CMUWhisperWrapKey(cmuTone), // cmu edit: |tone| tags
                         ("entityName", listenerIdentityName),
+                        ("tone", cmuTone ?? string.Empty), // cmu edit: |tone| tags
                         ("message", ResolveBoldSentinels(FormattedMessage.EscapeText(obfuscatedMessage))));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -344,8 +356,9 @@ public sealed partial class ChatSystem
         }
 
         var replayWrappedMessage = Loc.GetString(
-            "chat-manager-entity-whisper-wrap-message",
+            CMUWhisperWrapKey(cmuTone), // cmu edit: |tone| tags
             ("entityName", name),
+            ("tone", cmuTone ?? string.Empty), // cmu edit: |tone| tags
             ("message", ResolveBoldSentinels(FormattedMessage.EscapeText(speakerMessage))));
         _replay.RecordServerMessage(
             new ChatMessage(

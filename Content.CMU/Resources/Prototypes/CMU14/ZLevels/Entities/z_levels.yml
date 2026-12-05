@@ -210,6 +210,6 @@
   suffix: Deployable, Down
   components:
   - type: Sprite
-    sprite: _RMC14/Structures/ladder.rsi
+    sprite: CMU14/Structures/deployableladder.rsi
     drawdepth: WallTops
-    state: ladderdown
+    state: deployed

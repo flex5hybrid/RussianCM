@@ -116,6 +116,7 @@ public sealed partial class HumanoidProfileEditor
         SetupGamemodeTabTitles();
         // CMU14: Force on Force roles, hijacking, announcements and identification.
         InitializeForceOnForcePreferences();
+        TabContainer.OnTabChanged += RefreshJobSelectorsIfNeeded; // CMU14: populate pending role lists before displaying them.
         TabContainer.OnTabChanged += _ => ReloadPreview(false);
 
         ApplyDividerColors();

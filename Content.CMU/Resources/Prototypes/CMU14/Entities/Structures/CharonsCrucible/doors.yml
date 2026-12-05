@@ -1,0 +1,91 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: CMAirlockGlass
+  id: CMUAirlockCharonsCrucibleGlassTeal
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Teal
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/single_glass_door_teal.rsi
+
+- type: entity
+  parent: RMCDoubleDoorBase
+  id: CMUDoubleDoorCharonsCrucibleGlassTeal
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Teal
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/double_glass_door_teal.rsi
+
+- type: entity
+  parent: CMAirlockGlass
+  id: CMUAirlockCharonsCrucibleGlassOrange
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Orange
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/single_glass_door_orange.rsi
+
+- type: entity
+  parent: RMCDoubleDoorBase
+  id: CMUDoubleDoorCharonsCrucibleGlassOrange
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Orange
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/double_glass_door_orange.rsi
+
+- type: entity
+  parent: CMAirlockGlass
+  id: CMUAirlockCharonsCrucibleGlassRed
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Red
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/single_glass_door_red.rsi
+
+- type: entity
+  parent: RMCDoubleDoorBase
+  id: CMUDoubleDoorCharonsCrucibleGlassRed
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Red
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/double_glass_door_red.rsi
+
+- type: entity
+  parent: CMAirlockGlass
+  id: CMUAirlockCharonsCrucibleGlassPurple
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Purple
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/single_glass_door_purple.rsi
+
+- type: entity
+  parent: RMCDoubleDoorBase
+  id: CMUDoubleDoorCharonsCrucibleGlassPurple
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Glass, Purple
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/double_glass_door_purple.rsi
+
+- type: entity
+  parent: CMAirlock
+  id: CMUAirlockCharonsCrucibleSolid
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Solid
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/single_door_solid.rsi
+
+- type: entity
+  parent: RMCDoubleDoorSolidBase
+  id: CMUDoubleDoorCharonsCrucibleSolid
+  name: "Secure Airlock"
+  suffix: Charon's Crucible, Solid
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/double_door_solid.rsi

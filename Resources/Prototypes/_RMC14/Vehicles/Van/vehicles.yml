@@ -175,7 +175,9 @@
   - type: HardpointState
   - type: Appearance
   - type: VehicleEnter
-    interiorPath: /Maps/_RMC14/Vehicles/van_interior.yml
+    # cmu edit start: Charon's Crucible van interior refit (cmss13-devs/cmss13#12741)
+    interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/van_interior.yml
+    # cmu edit end
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 8
@@ -224,6 +226,9 @@
     collisionSoundCooldown: 1.5
   - type: VehicleEnter
     maxPassengers: 10
+    # cmu edit start: INSFOR van interior (cmss13-devs/cmss13#12741)
+    interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/clf_van_interior.yml
+    # cmu edit end
 - type: entity
   id: VehicleBoxVanBase
   abstract: true
@@ -397,7 +402,9 @@
   - type: HardpointState
   - type: Appearance
   - type: VehicleEnter
-    interiorPath: /Maps/_RMC14/Vehicles/box_van_interior.yml
+    # cmu edit start: Charon's Crucible box van interior refit (cmss13-devs/cmss13#12741)
+    interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/box_van_interior.yml
+    # cmu edit end
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 8
@@ -444,7 +451,9 @@
     - map: [ rmc-wheels ]
       state: wheels_1
   - type: VehicleEnter
-    interiorPath: /Maps/_RMC14/Vehicles/pizza_van_interior.yml
+    # cmu edit start: Charon's Crucible pizza van interior refit (cmss13-devs/cmss13#12741)
+    interiorPath: /Maps/CMU14/Vehicles/CharonsCrucible/pizza_van_interior.yml
+    # cmu edit end
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 8
