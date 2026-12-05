@@ -92,6 +92,10 @@ cmu-medical-scanner-bleed-tier-arterial    = Arterial
 cmu-medical-scanner-chip-stump-bleeding    = Stump: {$tier} bleed
 cmu-medical-scanner-chip-stump-clamped     = Stump: tourniquet
 cmu-medical-scanner-chip-shrapnel          = { $count } frag.
+cmu-medical-scanner-chip-taser-prongs      = { $count ->
+    [one] taser prongs
+   *[other] { $count }x taser prongs
+}
 cmu-medical-scanner-chip-splint            = Splint
 cmu-medical-scanner-chip-cast              = Cast
 cmu-medical-scanner-chip-tourniquet        = TQ
