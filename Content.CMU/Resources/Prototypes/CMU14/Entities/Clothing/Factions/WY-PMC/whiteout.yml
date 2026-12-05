@@ -35,6 +35,15 @@
 
 - type: entity
   parent: CMArmorM4PMCCommando
+  id: CMUArmorWhiteoutDC
+  name: M5X Apesuit
+  description: A complex system of overlapping plates intended to render the wearer all but impervious to small arms fire. A passive exoskeleton supports the weight of the armor, allowing a human to carry its massive bulk.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_armor_dc.rsi
+
+- type: entity
+  parent: CMArmorM4PMCCommando
   id: CMUArmorWhiteout
   name: M7X Apesuit
   description: The Latest in the line of Apesuits from Weyland Yutani, designed for use by combat droids, it's more compact and mobile then the original allowing for more mobility.
@@ -62,6 +71,15 @@
   components:
   - type: Sprite
     sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_powerpack.rsi
+
+- type: entity
+  parent: RMCSatchelPMC
+  id: CMUBackpackDogCatcher
+  name: dog catcher bag
+  description: A heavy-duty bag carried by Weyland-Yutani Dog Catchers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_backpack_dc.rsi
 
 - type: entity
   parent: CMSatchel
@@ -133,6 +151,22 @@
     bio: 35
     explosionArmor: 15
 
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUHelmetWhiteoutDC
+  name: M5X Apesuit helmet
+  description: A fully enclosed, armored helmet made to complete the M5X exoskeleton armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_dc.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_dc.rsi
+  - type: CMArmor
+    melee: 50
+    bullet: 30
+    bio: 50
+    explosionArmor: 15
+
 # Gloves
 
 - type: entity
@@ -145,6 +179,17 @@
     sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_gloves.rsi
   - type: Clothing
     sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_gloves.rsi
+
+- type: entity
+  parent: AU14GlovesBase
+  id: CMUGlovesWhiteoutDC
+  name: M5X gauntlets
+  description: A pair of heavily armored gloves made to pair up the M5X Apesuit system.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/gauntlets.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/gauntlets.rsi
 
 # Uniforms
 
@@ -170,6 +215,18 @@
   - type: WebbingClothing
     startingWebbing: RMCWebbingPMCWhiteout
 
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUUniformWhiteoutDC
+  name: W-Y commando Apesuit uniform
+  description: An armored uniform worn by Weyland-Yutani elite commandos. It is well protected while remaining light and comfortable.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_uniform_dc.rsi
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingPMCWhiteout
+
+# Medical
 
 - type: entity
   parent: CMTraumaKit
