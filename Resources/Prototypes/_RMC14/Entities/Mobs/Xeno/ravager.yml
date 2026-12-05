@@ -206,7 +206,7 @@
       effect: 3
     damage:
       types:
-        Slash: 75 # CMU14 modified
+        Slash: 40
   - type: PlasmaFrenzy
   - type: XenoEvolution
     strains:
