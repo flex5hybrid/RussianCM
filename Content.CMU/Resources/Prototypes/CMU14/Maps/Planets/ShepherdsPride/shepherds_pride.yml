@@ -114,7 +114,7 @@
 
             # Colony Service
             AU14JobCivilianHeadOfService: [1, 1]
-            AU14JobCivilianShopkeep: [1, 1]
+            #AU14JobCivilianShopkeep: [1, 1]
             AU14JobCivilianFoodServiceWorker: [2, 2]
             AU14JobCivilianWasteManagementSpecialist: [2, 2]
 
