@@ -2278,6 +2278,39 @@
   # The platoon's own satchel in place of the standard one.
   startingGearOverrides:
     CMSatchelMarine: RMCSatchelLightpackBlack
+  startingGearJobOverrides:
+    AU14JobGOVFOREngineeringTech: CMUGearProdigyGOVFOREngineeringTech
+    AU14JobOPFOREngineeringTech: CMUGearProdigyOPFOREngineeringTech
+    AU14JobGOVFORAuxTech: CMUGearProdigyGOVFORAuxTech
+    AU14JobOPFORAuxTech: CMUGearProdigyOPFORAuxTech
+    AU14JobGOVFOROfficerEngi: CMUGearProdigyGOVFOROfficerEngi
+    AU14JobOPFOROfficerEngi: CMUGearProdigyOPFOROfficerEngi
+    AU14JobGOVFOROfficerLogistics: CMUGearProdigyGOVFOROfficerLogistics
+    AU14JobOPFOROfficerLogistics: CMUGearProdigyOPFOROfficerLogistics
+    AU14JobGOVFORNurse: CMUGearProdigyGOVFORNurse
+    AU14JobOPFORNurse: CMUGearProdigyOPFORNurse
+    AU14JobGOVFORMilitaryDoctor: CMUGearProdigyGOVFORMilitaryDoctor
+    AU14JobOPFORMilitaryDoctor: CMUGearProdigyOPFORMilitaryDoctor
+    AU14JobGOVFORDSPilot: CMUGearProdigyGOVFORDSPilot
+    AU14JobGOVFORDCC: CMUGearProdigyGOVFORDCC
+    AU14JobGOVFORGunshipPilot: CMUGearProdigyGOVFORGunshipPilot
+    AU14JobGOVFOROfficerMedical: CMUGearProdigyGOVFOROfficerMedical
+    AU14JobGOVFORPlatCo: CMUGearProdigyGOVFORPlatCo
+    AU14JobGOVFORAdjutant: CMUGearProdigyGOVFORAdjutant
+    AU14JobGOVFORRadioTelephoneOperator: CMUGearProdigyGOVFORRadioTelephoneOperator
+    AU14JobGOVFORadvisor: CMUGearProdigyGOVFORadvisor
+    AU14JobGOVFOROfficerIntel: CMUGearProdigyGOVFOROfficerIntel
+    AU14JobGOVFOROfficerMP: CMUGearProdigyGOVFOROfficerMP
+    AU14JobOPFORDSPilot: CMUGearProdigyOPFORDSPilot
+    AU14JobOPFORDCC: CMUGearProdigyOPFORDCC
+    AU14JobOPFORGunshipPilot: CMUGearProdigyOPFORGunshipPilot
+    AU14JobOPFOROfficerMedical: CMUGearProdigyOPFOROfficerMedical
+    AU14JobOPFORPlatCo: CMUGearProdigyOPFORPlatCo
+    AU14JobOPFORAdjutant: CMUGearProdigyOPFORAdjutant
+    AU14JobOPFORRadioTelephoneOperator: CMUGearProdigyOPFORRadioTelephoneOperator
+    AU14JobOPFORadvisor: CMUGearProdigyOPFORadvisor
+    AU14JobOPFOROfficerIntel: CMUGearProdigyOPFOROfficerIntel
+    AU14JobOPFOROfficerMP: CMUGearProdigyOPFOROfficerMP
   lorePrimer: AU14PrimerPlatoonProdigySF
   Allegiance: Prodigy
   reqlist: ProdigyCargoCatalog

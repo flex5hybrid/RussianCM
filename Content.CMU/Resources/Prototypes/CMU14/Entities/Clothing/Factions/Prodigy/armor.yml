@@ -228,6 +228,14 @@
     maxItemSize: Small
     grid:
     - 0,0,5,1
+  - type: RMCAllowSuitStorageUserWhitelist
+    defaultWhitelist:
+      components:
+      - Gun
+    allowedWhitelist: RMCAllowSuitStorageClothingExternalWebbing
+    user:
+      components:
+      - RMCAllowSuitStorage
 
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]

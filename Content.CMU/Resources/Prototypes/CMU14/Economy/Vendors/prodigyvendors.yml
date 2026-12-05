@@ -96,18 +96,6 @@
         amount: 20
       - id: CMUProdigyUtilityVest
         amount: 20
-      - id: CMUProdigyEngineerJacket
-        amount: 10
-      - id: CMUProdigyEngineerVest
-        amount: 10
-      - id: CMUProdigyLabApron
-        amount: 10
-      - id: CMUProdigyMedicalJacket
-        amount: 10
-      - id: CMUProdigyMedicalVest
-        amount: 10
-      - id: CMUProdigyScientistCoat
-        amount: 10
     - name: Armor Attachments
       entries:
       - id: CMUProdigyArmorGarbGeneralBlack
@@ -418,11 +406,13 @@
       - id: CMUProdigyBeltMedical
       - id: CMUProdigySatchelMedical
     - name: Medical Armor
-      choices: { CMUPlatoonMedicalArmor: 1 }
+      choices: { CMUPlatoonMedicalArmor: 3 }
       entries:
       - id: CMUArmorProdigyFlakVestMedical
       - id: CMUProdigyMedicalVest
       - id: CMUProdigyMedicalJacket
+      - id: CMUProdigyLabApron
+      - id: CMUProdigyScientistCoat
     - name: Personal-defence weapon
       choices: { CMUPlatoonPDW: 1 }
       entries:
@@ -1777,6 +1767,8 @@
       takeAll: CMEngineerSet
       entries:
       - id: CMUProdigyHelmetCT
+      - id: CMUProdigyEngineerJacket
+      - id: CMUProdigyEngineerVest
       - id: RMCMagazineSentry
       - id: AU14VendorBundleCombatTechnicianEssentials
     - name: Support Equipment
