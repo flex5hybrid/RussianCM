@@ -1196,6 +1196,16 @@
         amount: 50
       - id: CMUMagazineSMGVectorXWP
         amount: 15
+      - id: CMUWeaponProdigyAUGXMagazine
+        amount: 100
+      - id: CMUWeaponProdigyAUGXMagazineAP
+        amount: 50
+      - id: CMUWeaponProdigyAUGXMagazineWP
+        amount: 20
+      - id: CMUMagazineRifleG3DMR
+        amount: 100
+      - id: CMUMagazineDShKProdigyBox
+        amount: 25
       - id: RMCBoxShotgunHDSG
         amount: 5
       - id: RMCBoxShotgunBuckshot
