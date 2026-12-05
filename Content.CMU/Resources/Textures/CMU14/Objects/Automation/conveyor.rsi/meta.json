@@ -32,6 +32,32 @@
     },
     {
       "name": "icon_fast"
+    },
+    {
+      "name": "belt_slow_r",
+      "delays": [
+        [
+          0.16,
+          0.16,
+          0.16
+        ]
+      ]
+    },
+    {
+      "name": "belt_slow_off"
+    },
+    {
+      "name": "belt_fast_r",
+      "delays": [
+        [
+          0.07,
+          0.07,
+          0.07
+        ]
+      ]
+    },
+    {
+      "name": "belt_fast_off"
     }
   ]
 }

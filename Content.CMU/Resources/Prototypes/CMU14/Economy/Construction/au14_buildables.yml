@@ -50,6 +50,7 @@
 
 - type: construction
   id: AU14BuildWallMetalRecipe
+  robotFinishNode: wall
   name: metal wall
   description: A metal wall to separate rooms. Cheap, made from metal.
   graph: AU14BuildWallMetalGraph

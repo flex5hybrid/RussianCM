@@ -184,3 +184,28 @@
   - type: RMCLoreExaminable
     content: rmc-lore-examinable-orrery-258
 
+# cmu edit start
+- type: entity
+  parent: BaseItem
+  id: RMCMagazineLaVoz34
+  name: La Voz Issue No.34.
+  description: An UPP produced magazine. The cover displays two clever-looking individuals, facing each other over a chessboard with the headline 'The Duel of Minds'.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/boots_magazine.rsi
+    state: icon-3
+  - type: Item
+    size: Small
+    sprite: _RMC14/Objects/Misc/boots_magazine.rsi
+  - type: RMCLoreExaminable
+    content: rmc-lore-examinable-lavoz-34
+
+- type: entity
+  parent: RMCMagazineLaVoz34
+  id: RMCMagazineLaVoz112
+  name: La Voz Issue No.112.
+  description: An UPP produced magazine. The cover features a very important looking UPP individual shaking hands with a TWE dignitary. The headline reads 'Peace, Diplomacy, and Hope; Resolution over GD 432'.
+  components:
+  - type: RMCLoreExaminable
+    content: rmc-lore-examinable-lavoz-112
+# cmu edit end

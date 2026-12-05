@@ -13,6 +13,7 @@ using Content.Shared.Item.ItemToggle;
 using Content.Shared.Vehicle;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Verbs;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
@@ -22,6 +23,31 @@ namespace Content.IntegrationTests.CMU14.Vehicle;
 [TestFixture]
 public sealed class CMUVehicleResinAndWreckTest : GameTest
 {
+    [Test]
+    public async Task StrippedFrameRetainsRepairFloorAfterHeavyWear()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var vehicle = SEntMan.SpawnEntity("VehicleHumvee", map.GridCoords);
+            var frame = SEntMan.GetComponent<HardpointIntegrityComponent>(vehicle);
+            var slots = Server.System<VehicleTopologySystem>().GetMountedSlots(vehicle);
+            var containers = Server.System<SharedContainerSystem>();
+            var fitted = slots.Where(slot => !slot.IsNested && slot.HasItem).ToArray();
+            Assert.That(fitted, Is.Not.Empty);
+            Assert.That(frame.NativeMaxIntegrity, Is.Positive);
+            frame.RepairWear = frame.NativeMaxIntegrity + 1700;
+            foreach (var slot in fitted)
+            {
+                var container = containers.GetContainer(slot.SlotOwner, slot.SlotId);
+                Assert.That(containers.Remove(slot.Item!.Value, container, force: true), Is.True);
+            }
+
+            Assert.That(frame.MaxIntegrity, Is.EqualTo(frame.NativeMaxIntegrity * frame.MinimumRepairCapacityFraction));
+            Assert.That(frame.Integrity, Is.InRange(0f, frame.MaxIntegrity));
+        });
+    }
+
     [Test]
     public async Task ResinContactRollsOnceAndClearingRestoresBothDriveDirections()
     {

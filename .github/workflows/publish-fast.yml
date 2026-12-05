@@ -26,7 +26,7 @@ on:
       skip_private_audio:
         description: Use public audio placeholders for this release
         type: boolean
-        default: true
+        default: false
 
 env:
   DOTNET_VERSION: 10.0.x

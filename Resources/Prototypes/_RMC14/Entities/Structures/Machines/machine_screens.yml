@@ -122,3 +122,12 @@
   components:
   - type: Sprite
     state: telescreenbspark
+
+# cmu edit start
+- type: entity
+  parent: RMCMachineScreenBase
+  id: RMCTelescreenEntertainment
+  components:
+  - type: Sprite
+    state: entertainment
+# cmu edit end

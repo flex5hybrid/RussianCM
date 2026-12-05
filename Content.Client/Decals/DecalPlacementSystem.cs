@@ -185,6 +185,12 @@ public sealed partial class DecalPlacementSystem : EntitySystem
         _cleanable = cleanable;
     }
 
+    // CMU14: lets the decal placer drop its selection.
+    public void ClearDecal()
+    {
+        _decalId = null;
+    }
+
     public void SetActive(bool active)
     {
         _active = active;

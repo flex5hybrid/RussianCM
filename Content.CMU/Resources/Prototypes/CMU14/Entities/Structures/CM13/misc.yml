@@ -1,0 +1,29 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  parent: CMUClosetFireAdvanced
+  id: CMUClosetFireAdvancedFilled
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUSuitProximityHZP12
+    - id: CMUGlovesProximityHZP12
+    - id: CMUBootsProximityHZP12
+    - id: CMUFieldGasTankOxygenFilled
+    - id: CMFireExtinguisherPortable
+    - id: CMPackFlare
+
+# CM13 /obj/effect/lava/catwalk/catwalk_2: a catwalk drawn over a cooled flow.
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: CMClosetBase
+  id: CMUClosetFireAdvanced
+  name: Advanced Fire-Safety Closet
+  description: It's a storage unit for advanced fire-resistance gear.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/closet_fire_alt.rsi

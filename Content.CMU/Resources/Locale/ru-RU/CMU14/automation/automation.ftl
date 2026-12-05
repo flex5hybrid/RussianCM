@@ -21,6 +21,8 @@ au14-belt-side-3 = запад
 au14-belt-blocked = Здесь ленту не положить.
 au14-belt-taken = Здесь уже лежит лента.
 au14-belt-take-up = Снять ленту
+cmu-belt-start = Запустить ленту
+cmu-belt-stop = Остановить ленту
 
 au14-machine-filter-input = Фильтр входа
 au14-machine-filter-output = Фильтр выхода
