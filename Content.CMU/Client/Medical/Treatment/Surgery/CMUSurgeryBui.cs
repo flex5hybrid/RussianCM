@@ -809,9 +809,11 @@ public sealed partial class CMUSurgeryBui : BoundUserInterface
         var timing = IoCManager.Resolve<Robust.Shared.Timing.IGameTiming>();
         var span = timing.CurTime - startedAt;
         if (span.TotalMinutes < 1)
-            return $"{(int) span.TotalSeconds}s";
+            return Loc.GetString("cmu-medical-surgery-elapsed-seconds", ("seconds", (int) span.TotalSeconds));
         if (span.TotalMinutes < 60)
-            return $"{(int) span.TotalMinutes}m";
-        return $"{(int) span.TotalHours}h{(int) (span.TotalMinutes % 60)}m";
+            return Loc.GetString("cmu-medical-surgery-elapsed-minutes", ("minutes", (int) span.TotalMinutes));
+        return Loc.GetString("cmu-medical-surgery-elapsed-hours",
+            ("hours", (int) span.TotalHours),
+            ("minutes", (int) (span.TotalMinutes % 60)));
     }
 }

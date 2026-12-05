@@ -21,8 +21,8 @@
   - type: Fugitive
   - type: ColonyBounty
     bounty: 1550
-    reason: Fugitive from justice
-    recordName: Fugitive (Unknown)
+    reason: cmu-bounty-reason-fugitive
+    recordName: cmu-bounty-record-fugitive
     includeLanguages: true
     deadCounts: false
     capturedFaxPaper: AUPaperFugitiveCaptured

@@ -180,12 +180,12 @@ public sealed class CMUFlamerFootprintTest : GameTest
                 (gun, SComp<GunComponent>(gun)), null, from, to);
     }
 
-    [TestCase("RMCNapalmUT", 1f, 1f)]
-    [TestCase("RMCNapalmB", 1f, 1.25f)]
-    [TestCase("RMCNapalmHighCombustion", 1f, 1.25f)]
-    [TestCase("RMCNapalmX", 1f, 2f)]
-    [TestCase("RMCNapalmX", 0.5f, 1.5f)]
-    public async Task DroneFuelScalesOnlyTheDirectHit(string reagent, float fraction, float scale)
+    [TestCase("RMCNapalmUT", 1f)]
+    [TestCase("RMCNapalmB", 1f)]
+    [TestCase("RMCNapalmHighCombustion", 1f)]
+    [TestCase("RMCNapalmX", 1f)]
+    [TestCase("RMCNapalmX", 0.5f)]
+    public async Task SameFuelDealsEqualImpactFromHandheldAndDrone(string reagent, float fraction)
     {
         EntityUid handheldTarget = default, droneTarget = default;
         await Server.WaitAssertion(() =>
@@ -199,7 +199,7 @@ public sealed class CMUFlamerFootprintTest : GameTest
             var damage = Server.System<DamageableSystem>();
             var impact = damage.GetTotalDamage(handheldTarget);
             Assert.That(impact, Is.GreaterThan(FixedPoint2.Zero));
-            Assert.That(damage.GetTotalDamage(droneTarget), Is.EqualTo(impact * scale));
+            Assert.That(damage.GetTotalDamage(droneTarget), Is.EqualTo(impact));
         });
 
         EntityUid FireLastUnit(string gunId, float y)

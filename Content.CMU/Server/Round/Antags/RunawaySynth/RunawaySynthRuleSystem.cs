@@ -58,14 +58,13 @@ public sealed partial class RunawaySynthRuleSystem : GameRuleSystem<RunawaySynth
         for (var i = 0; i < lines.Count; i++)
             listText += $"  {i + 1}. {lines[i]}\n";
 
+        var heading = Loc.GetString("cmu-runaway-synth-fax-title");
         _wantedSystem.SendFaxToGroup(
             ColonyCmbFax.MarshalBureauFaxGroup,
-            "Fugitive Alert",
-            ColonyCmbFax.Build("Fugitive Alert",
-                "A runaway Synthetic has been detected at your colony. Witnesses described the " +
-                "individuals below; one of them is the synth. Match the descriptions to colonists " +
-                "by examination, and liquidate it for the $2800 bounty.",
-                $"[bold]Witness descriptions:[/bold]\n{listText}\n"),
+            heading,
+            ColonyCmbFax.Build(heading,
+                Loc.GetString("cmu-runaway-synth-fax-body"),
+                $"[bold]{Loc.GetString("cmu-runaway-synth-fax-list")}[/bold]\n{listText}\n"),
             "paper_stamp-cmb",
             new List<StampDisplayInfo>
             {

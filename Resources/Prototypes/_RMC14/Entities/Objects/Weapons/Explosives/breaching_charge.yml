@@ -63,7 +63,9 @@
 - type: entity
   parent: RMCExplosiveBreachingChargeRubber
   id: RMCExplosiveBreachingChargeRubberTSEPA
-  name: TSEPA X17 riot charge
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA X17 riot charge
+  # cmu edit end
   components:
   - type: RequiresSkill
     skills:

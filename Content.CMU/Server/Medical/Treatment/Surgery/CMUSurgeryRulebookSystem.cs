@@ -316,16 +316,8 @@ public sealed partial class CMUSurgeryRulebookSystem : EntitySystem
             var severity = frac.Severity;
             if (severity != FractureSeverity.None)
             {
-                var severityKey = severity switch
-                {
-                    FractureSeverity.Hairline => "hairline",
-                    FractureSeverity.Simple => "simple",
-                    FractureSeverity.Compound => "compound",
-                    FractureSeverity.Shattered => "shattered",
-                    _ => "fracture",
-                };
                 bits.Add(Loc.GetString("cmu-medical-surgery-condition-fracture",
-                    ("severity", severityKey)));
+                    ("severity", severity.GetLocalizedName())));
             }
         }
         if (HasComp<InternalBleedingComponent>(part))

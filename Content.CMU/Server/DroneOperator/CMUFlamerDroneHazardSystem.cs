@@ -56,7 +56,7 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
     private void OnTakeAmmo(Entity<CMUFlamerDroneFuelComponent> ent, ref TakeAmmoEvent args)
     {
         // Shooting can empty the tank before GunShotEvent. Keep the fired mixture until that event.
-        ent.Comp.FiredFuel = (ent.Comp.Sticky, ent.Comp.Hot, ent.Comp.Volatile);
+        ent.Comp.FiredFuel = (ent.Comp.Sticky, ent.Comp.Hot, ent.Comp.Volatile, ent.Comp.ShotHeat);
     }
 
     private bool TryGetFuel(EntityUid drone, out EntityUid tank, out Entity<SolutionComponent> solution)
@@ -78,7 +78,7 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
     {
         var fuel = ent.Comp;
         fuel.Sticky = fuel.Hot = fuel.Electrical = fuel.Volatile = fuel.Corrosive = 0;
-        fuel.DirectHitBonus = 0;
+        fuel.ShotHeat = 0;
         fuel.Glow = Color.FromHex("#ff8e32");
         if (!fuel.Ruined && TryGetFuel(ent, out _, out var solution) && solution.Comp.Solution.Volume > 0)
         {
@@ -91,8 +91,13 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
                     case "RMCNapalmB": case "RMCNapalmSticky": case "RMCBGel":
                         fuel.Sticky += fraction;
                         break;
-                    case "RMCNapalmX": case "RMCNapalmHighCombustion":
+                    case "RMCNapalmX":
                         fuel.Hot += fraction;
+                        fuel.ShotHeat += 12f * fraction;
+                        break;
+                    case "RMCNapalmHighCombustion":
+                        fuel.Hot += fraction;
+                        fuel.ShotHeat += 7.5f * fraction;
                         break;
                     case "RMCNapalmE": case "RMCNapalmEX":
                         fuel.Electrical += fraction;
@@ -105,10 +110,6 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
                         break;
                 }
             }
-            // Every special fuel adds 25% at full concentration. Blue X gets the other 75%.
-            var blueFraction = contents.GetTotalPrototypeQuantity("RMCNapalmX").Float() / contents.Volume.Float();
-            fuel.DirectHitBonus = 0.25f * fuel.SpecialFraction + 0.75f * blueFraction;
-
             // Mixed fuels retain every drawback; the most concentrated family supplies the warning colour.
             var dominant = 0f;
             Tint(fuel.Sticky, "#65ff64");
@@ -134,7 +135,7 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
     {
         if (ent.Comp.Ruined)
             return;
-        var fired = ent.Comp.FiredFuel ?? (ent.Comp.Sticky, ent.Comp.Hot, ent.Comp.Volatile);
+        var fired = ent.Comp.FiredFuel ?? (ent.Comp.Sticky, ent.Comp.Hot, ent.Comp.Volatile, ent.Comp.ShotHeat);
         ent.Comp.FiredFuel = null;
         var hot = fired.Hot;
         var extraFuel = fired.Volatile * 3f;
@@ -142,8 +143,7 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
         Dirty(ent);
         if (extraFuel > 0 && TryGetFuel(ent, out _, out var solution))
             _solutions.SplitSolution(solution, FixedPoint2.New(extraFuel));
-        if (hot > 0)
-            Damage(ent, "Heat", 6f * hot);
+        Damage(ent, "Heat", fired.ShotHeat);
     }
 
     public override void Update(float frameTime)
@@ -175,9 +175,9 @@ public sealed partial class CMUFlamerDroneHazardSystem : EntitySystem
             var corrosion = fuel.Corrosive;
             if (corrosion > 0 && TryGetFuel(uid, out _, out var solution))
                 _solutions.SplitSolution(solution, FixedPoint2.New(corrosion));
-            Damage(uid, "Heat", volatileFuel);
+            Damage(uid, "Heat", 1.25f * volatileFuel);
             if (!fuel.Ruined)
-                Damage(uid, "Caustic", 2f * corrosion);
+                Damage(uid, "Caustic", 2.5f * corrosion);
         }
 
         var cookoffs = EntityQueryEnumerator<CMUFlamerFuelCookoffComponent>();

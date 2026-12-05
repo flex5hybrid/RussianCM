@@ -55,6 +55,15 @@
     state: clfflag
 
 - type: entity
+  parent: AU14WallFlagCLF
+  id: AU14WallFlagCLFAltDraw
+  suffix: Over Podlocks
+  components:
+  - type: Sprite
+    state: clfflag
+    drawdepth: BlastDoors
+
+- type: entity
   parent: AU14WallFlagBase
   id: AU14WallFlagCLFWorn
   name: "Worn INSFOR Flag"
