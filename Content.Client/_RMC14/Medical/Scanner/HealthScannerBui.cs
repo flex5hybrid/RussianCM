@@ -496,6 +496,10 @@ public sealed partial class HealthScannerBui : BoundUserInterface
         // cmu edit end
         AppendWoundTag(tags, part);
         AppendShrapnelTag(tags, part);
+        // cmu edit start
+        if (part.TaserProngs > 0)
+            tags.Add((Loc.GetString("cmu-medical-scanner-chip-taser-prongs", ("count", part.TaserProngs)), Color.FromHex("#E0C060")));
+        // cmu edit end
         if (part.Eschar)
             tags.Add((Loc.GetString("cmu-medical-scanner-eschar"), Color.FromHex("#C49A7A")));
         if (part.Splinted)
