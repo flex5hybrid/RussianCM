@@ -3,6 +3,9 @@ using Content.Server.Cargo.Systems;
 using Content.Server.CMU14.ColonyEconomy;
 using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.Atmos.Piping.Unary.Components;
+using Content.Shared.CMU14.ColonyEconomy;
+using Content.Shared.CMU14.Fluids;
+using Content.Shared.Mobs.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
@@ -53,7 +56,18 @@ public sealed partial class RequisitionsSystem
     // adds one piece of cargo to the shipment. false when the ASRS won't take it at all
     public bool TryCollectAsrsCargo(EntityUid cargo, AsrsShipment shipment)
     {
+        if (HasComp<RequisitionsCrateComponent>(cargo) && ContainsMob(cargo))
+            return false;
+
         var exportable = _industryExports.CanExport(cargo);
+        // Ordinary whitelisted cargo is still returnable, but a registry-priced
+        // industry item or industry reservoir cannot bypass export eligibility.
+        if (!exportable && !HasComp<RequisitionsCrateComponent>(cargo) &&
+            (HasComp<ASRSSellableComponent>(cargo) || _industryExports.TryGetCanonicalUnitPrice(cargo, out _) ||
+             _industryExports.IsNonSellableIndustryProduct(cargo) ||
+             HasComp<CMUIndustryExportComponent>(cargo) ||
+             HasComp<FluidTankComponent>(cargo) && HasComp<FluidFillableComponent>(cargo)))
+            return false;
         if (!HasComp<CargoSellWhitelistComponent>(cargo) && !HasComp<RequisitionsInvoiceComponent>(cargo) && !exportable)
             return false;
 
@@ -88,6 +102,35 @@ public sealed partial class RequisitionsSystem
         return true;
     }
 
+    private void QueueShipmentContentsForDeletion(EntityUid entity)
+    {
+        if (!TryComp<ContainerManagerComponent>(entity, out var manager))
+            return;
+
+        foreach (var container in manager.Containers.Values)
+        foreach (var item in container.ContainedEntities)
+        {
+            QueueShipmentContentsForDeletion(item);
+            QueueDel(item);
+        }
+    }
+
+    private bool ContainsMob(EntityUid uid)
+    {
+        if (HasComp<MobStateComponent>(uid))
+            return true;
+        if (TryComp<ContainerManagerComponent>(uid, out var manager))
+        {
+            foreach (var container in manager.Containers.Values)
+            foreach (var item in container.ContainedEntities)
+            {
+                if (ContainsMob(item))
+                    return true;
+            }
+        }
+        return false;
+    }
+
     // whitelisted cargo keeps its normal price, but industry exports tucked inside it still go through the market
     private double AppraiseRegular(EntityUid uid, List<IndustryExport> exports)
     {
@@ -115,12 +158,15 @@ public sealed partial class RequisitionsSystem
         {
             foreach (var item in container.ContainedEntities)
             {
-                if (_industryExports.CanExport(item))
+                if (_industryExports.CollectExports(item, exports))
                 {
-                    _industryExports.CollectExports(item, exports);
                     CollectContainedExports(item, exports);
                 }
-                else
+                else if (!HasComp<ASRSSellableComponent>(item) &&
+                         !_industryExports.TryGetCanonicalUnitPrice(item, out _) &&
+                         !_industryExports.IsNonSellableIndustryProduct(item) &&
+                         !HasComp<CMUIndustryExportComponent>(item) &&
+                         !(HasComp<FluidTankComponent>(item) && HasComp<FluidFillableComponent>(item)))
                 {
                     price += AppraiseRegular(item, exports);
                 }
@@ -164,8 +210,7 @@ public sealed partial class RequisitionsSystem
         {
             foreach (var item in container.ContainedEntities)
             {
-                if (_industryExports.CanExport(item))
-                    _industryExports.CollectExports(item, exports);
+                _industryExports.CollectExports(item, exports);
                 CollectContainedExports(item, exports);
             }
         }

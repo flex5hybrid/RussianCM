@@ -37,3 +37,6 @@ rmc-health-analyzer-advice-dexalin = [color=#5887D5][font="Emoji"]💉[/font][/c
 rmc-health-analyzer-advice-bicaridine = [color=#ed4847][font="Emoji"]💉[/font][/color] Administer a single dose of bicaridine.
 rmc-health-analyzer-advice-kelotane = [color=#f5e123][font="Emoji"]💉[/font][/color] Administer a single dose of kelotane.
 rmc-health-analyzer-advice-dylovene = [color=#3fc92a][font="Emoji"]💉[/font][/color] Administer a single dose of dylovene.
+
+rmc-health-analyzer-fumbling = You start fumbling around with { THE($target) }...
+rmc-health-analyzer-cannot-analyze = You can't analyze that!

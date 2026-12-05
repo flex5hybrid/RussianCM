@@ -1,0 +1,281 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Hybrisa content that came across with it.
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaRoadLines4
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: Z_E4
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaRoadLines3
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: Z_S3
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_north
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_east
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_south
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_west
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash3
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_3
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaCheckpointDecalOnlySecuritySouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/64x64hybrisa_decals.rsi
+    state: checkpoint_decal_only_south
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingCornerEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_deco_east
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingCornerSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_deco_south
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingCornerNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_deco_north
+
+- type: decal
+  id: CMUHybrisaDecalPropHybrisaMiscPropDecoEdgingCornerWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/platforms.rsi
+    state: stone_edging_deco_west
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrash
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_1
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaRoadLines2
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: Z_N2
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash4
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_4
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash5
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_5
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash16
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_16
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash14
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_14
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTiretrackWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: tiremarks_west
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTiretrackSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: tiremarks_south
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTiretrackNorthWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: tiremarks_northwest
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaWorkersDecalSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/64x64hybrisa_decals.rsi
+    state: workers_decal_south
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaRoad
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: Z_W1
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaRoadLines1
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: Z_W1
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaLatticeLattice6South
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_lattice.rsi
+    state: lattice6_south
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash9
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_9
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash10
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_10
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash2
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_2
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash13
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_13
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash7
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_7
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaTrashTrash6
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
+    state: trash_6

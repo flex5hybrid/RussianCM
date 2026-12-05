@@ -25,6 +25,8 @@ public sealed partial class RMCMagneticSystem : EntitySystem
     {
         SubscribeLocalEvent<RMCMagneticItemComponent, DroppedEvent>(OnMagneticItemDropped);
         SubscribeLocalEvent<RMCMagneticItemComponent, RMCDroppedEvent>(OnMagneticItemRMCDropped);
+        // CMU14: a handoff can complete between the drop event and the sling's return tick.
+        SubscribeLocalEvent<RMCReturnToInventoryComponent, GotEquippedHandEvent>(OnPendingReturnEquipped);
         SubscribeLocalEvent<RMCMagneticItemComponent, ThrownEvent>(OnMagneticItemThrown);
         SubscribeLocalEvent<RMCMagneticItemComponent, DropAttemptEvent>(OnMagneticItemDropAttempt);
 
@@ -32,6 +34,9 @@ public sealed partial class RMCMagneticSystem : EntitySystem
 
         SubscribeLocalEvent<InventoryComponent, RMCMagnetizeItemEvent>(_inventory.RelayEvent);
 
+        // CMU14: unlink both ends when the pouch or the tethered item leaves the world.
+        SubscribeLocalEvent<RMCSlingPouchComponent, ComponentShutdown>(OnSlingShutdown);
+        SubscribeLocalEvent<RMCSlingPouchItemComponent, ComponentShutdown>(OnSlingItemShutdown);
         SubscribeLocalEvent<RMCSlingPouchComponent, EntInsertedIntoContainerMessage>(OnSlingStore);
         SubscribeLocalEvent<RMCSlingPouchComponent, GetVerbsEvent<AlternativeVerb>>(OnSlingGetVerbs);
         SubscribeLocalEvent<RMCSlingPouchComponent, InventoryRelayedEvent<RMCMagnetizeItemEvent>>(OnSlingDrop);

@@ -1,0 +1,131 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/props/natural/vegetation/alien_flora.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "chilli_bush_6"
+        },
+        {
+            "name": "fullgrass_1"
+        },
+        {
+            "name": "bluegrass_2"
+        },
+        {
+            "name": "sparsegrass_1"
+        },
+        {
+            "name": "sparsegrass_2"
+        },
+        {
+            "name": "chilli_bush_2"
+        },
+        {
+            "name": "p_mushroom_5"
+        },
+        {
+            "name": "chilli_bush_5"
+        },
+        {
+            "name": "chilli_bush_4"
+        },
+        {
+            "name": "p_mushroom_8"
+        },
+        {
+            "name": "fullgrass_3"
+        },
+        {
+            "name": "fullgrass_2"
+        },
+        {
+            "name": "bluegrass_3"
+        },
+        {
+            "name": "sparsegrass_3"
+        },
+        {
+            "name": "chilli_bush_3"
+        },
+        {
+            "name": "red_bulb_1"
+        },
+        {
+            "name": "p_mushroom_1"
+        },
+        {
+            "name": "p_mushroom_3"
+        },
+        {
+            "name": "red_bulb_5"
+        },
+        {
+            "name": "bluegrass_4"
+        },
+        {
+            "name": "red_bulb_4"
+        },
+        {
+            "name": "p_mushroom_7"
+        },
+        {
+            "name": "red_bulb_6"
+        },
+        {
+            "name": "o_mushroom_7"
+        },
+        {
+            "name": "p_mushroom_4"
+        },
+        {
+            "name": "chilli_bush_1"
+        },
+        {
+            "name": "red_bulb_3"
+        },
+        {
+            "name": "red_bulb_2"
+        },
+        {
+            "name": "bluegrass_1"
+        },
+        {
+            "name": "p_mushroom_6"
+        },
+        {
+            "name": "leafybush_1"
+        },
+        {
+            "name": "p_mushroom_2"
+        },
+        {
+            "name": "cup_plant_1"
+        },
+        {
+            "name": "leafybush_3"
+        },
+        {
+            "name": "leafybush_2"
+        },
+        {
+            "name": "o_mushroom_1"
+        },
+        {
+            "name": "o_mushroom_6"
+        },
+        {
+            "name": "o_mushroom_3"
+        },
+        {
+            "name": "cup_plant_2"
+        },
+        {
+            "name": "o_mushroom_4"
+        }
+    ]
+}

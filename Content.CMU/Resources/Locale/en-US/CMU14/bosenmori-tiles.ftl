@@ -36,3 +36,18 @@ cmu-bosenmori-tile-west-plating-striped = west plating striped
 cmu-bosenmori-tile-west-shore-corner1 = west shore corner1
 cmu-bosenmori-tile-west-warningcorner = west warningcorner
 cmu-bosenmori-tile-white-aicore = white aicore
+
+# Functional floors (functional_floors.yml)
+cmu-bosenmori-tile-warning-corner = warning corner floor
+cmu-bosenmori-tile-filtration-side-west = filtration side floor, west
+cmu-bosenmori-tile-catwalk-plating = catwalk plating
+cmu-bosenmori-tile-warning-yellow-2 = yellow warning floor, second segment
+cmu-bosenmori-tile-ai-catwalk-plating = AI core catwalk plating
+cmu-bosenmori-tile-warning-yellow-1 = yellow warning floor, first segment
+cmu-bosenmori-tile-containment-corner-4 = containment corner four
+cmu-bosenmori-tile-red-yellow-full = red and yellow floor
+cmu-bosenmori-tile-warning-yellow-0 = yellow warning floor, start
+cmu-bosenmori-tile-ai-catwalk-plating-white = white AI core catwalk plating
+cmu-bosenmori-tile-containment-corner-2 = containment corner two
+cmu-bosenmori-tile-containment-corner-3 = containment corner three
+cmu-bosenmori-tile-asteroid-floor = asteroid floor

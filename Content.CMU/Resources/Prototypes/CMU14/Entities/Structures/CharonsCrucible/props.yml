@@ -1,0 +1,1204 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+# CMU14: the engineer ruins pillars can be worn down and broken, crumbling into rubble.
+- type: entity
+  abstract: true
+  id: CMUCharonsCruciblePillarDestructibleBase
+  components:
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsTall
+  name: "Pillar"
+  description: "A huge stone pillar."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerpillar.rsi
+    state: pillar_tall
+    drawdepth: Overdoors
+    offset: 0,1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropCharonsCrucibleDenseBrokenAiCore
+  name: "Sabotaged AI Core"
+  description: "The sabotaged central AI core that once coordinated the colony's 'Working Joe' network. It's screens and casing have been torn apart and it's internals deliberately destroyed, leaving it far beyond any practical repair."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    sprite: CMU14/Structures/CharonsCrucible/ai.rsi
+    state: hydra-damaged
+    offset: 1,0.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,2.5,1.5"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageBluebagEmptyAlt
+  name: "Synthetic Storage Unit"
+  description: "A vertical storage bay designed to house inactive Working Joe synthetics, keeping them bagged, preserved, and ready for deployment."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/WorkingJoe/working_joe_storage.rsi
+    state: working_joe_storage_bluebag_empty_alt
+    drawdepth: Overdoors
+    offset: 0,0.25
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#DCC687"
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorage
+  name: "Synthetic Storage Unit"
+  description: "A vertical storage bay designed to house inactive Working Joe synthetics, keeping them bagged, preserved, and ready for deployment."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/WorkingJoe/working_joe_storage.rsi
+    state: working_joe_storage_bluebag1_alt
+    drawdepth: Overdoors
+    offset: 0,0.25
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#DCC687"
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageBluebag2Alt
+  name: "Synthetic Storage Unit"
+  description: "A vertical storage bay designed to house inactive Working Joe synthetics, keeping them bagged, preserved, and ready for deployment."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/WorkingJoe/working_joe_storage.rsi
+    state: working_joe_storage_bluebag2_alt
+    drawdepth: Overdoors
+    offset: 0,0.25
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#DCC687"
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWall
+  name: "Damaged Ancient Stone Wall"
+  description: "A damaged heavy wall of stone."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_collapsed_wall
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleLzSignCharonSign
+  name: "Charon's Crucible Sign"
+  description: "A large sign reading 'Charon's Crucible'. It's heavily damaged and covered in ash. It has the Seegson logo."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    drawdepth: LargeObjects # CMU14: over the raised platforms they stand on
+    sprite: CMU14/Structures/CharonsCrucible/landing_signs.rsi
+    state: charon_sign
+    offset: 0.5,0.75 # CM13 map: pixel_y 8
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.16,1.19,0.75" # CMU14: the posts and lower sign, as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  # CMU14: CM13's landing signs can't be hurt; these can be knocked down.
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: ReceiverXenoClaws
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWallSmooth4
+  name: "Damaged Ancient Stone Wall"
+  description: "A damaged heavy wall of stone."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_collapsed_wall_smooth_4
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLong
+  name: "Broken Pillar"
+  description: "A broken stone pillar."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    sprite: CMU14/Structures/CharonsCrucible/engineerpillar_fallen.rsi
+    state: pillar_fallen_long
+    drawdepth: Overdoors
+    offset: 0.5,0.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.19,0.41" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenDamaged
+  name: "Broken Pillar"
+  description: "A broken stone pillar."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerpillar_fallen.rsi
+    state: pillar_damage
+    drawdepth: Overdoors
+    offset: 0.5,0.5
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageEmptyAlt
+  name: "Synthetic Storage Unit"
+  description: "A vertical storage bay designed to house inactive Working Joe synthetics, keeping them bagged, preserved, and ready for deployment."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/WorkingJoe/working_joe_storage.rsi
+    state: working_joe_storage_empty_alt
+    drawdepth: Overdoors
+    offset: 0,0.25
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#DCC687"
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenMiddle
+  name: "Broken Pillar"
+  description: "A broken stone pillar."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    sprite: CMU14/Structures/CharonsCrucible/engineerpillar_fallen.rsi
+    state: pillar_fallen_middle
+    drawdepth: Overdoors
+    offset: 0.5,0.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.94,0.41" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWallDecoWall2
+  name: "Carved Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools. Circular patterns are carved into it's surface, it's meaning lost to time..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone_deco_3
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleFiltrationMachine32x64Destructible
+  name: "Silo Tank"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/32x64.rsi
+    state: solo_tank
+    offset: 0,0.5
+    drawdepth: Overdoors # CMU14: over anyone walking behind its top half
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5" # CMU14: only its base; CM13 blocks both tiles
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallen
+  name: "Broken Pillar"
+  description: "A broken stone pillar."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    sprite: CMU14/Structures/CharonsCrucible/engineerpillar_fallen.rsi
+    state: pillar_fallen
+    drawdepth: Overdoors
+    offset: 0.5,0.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.25,0.66" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWallDecoWall6
+  name: "Carved Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools. Circular patterns are carved into it's surface, it's meaning lost to time..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone_deco_7
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: [ CMUPropBase, CMUBlackgoocontainerBase ]
+  id: CMUCharonsCrucibleBlackgoocontainerSubmergedBlackgoocontainer5
+  name: "Strange Container"
+  description: "A strange alien container. It exudes an aura of otherworldly mystery. It's submerged partially in the ground."
+  components:
+  # non-dense decor: no fixtures, so it never collides
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/black_goo_stuff.rsi
+    state: blackgoocontainer5
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWallDecoWall
+  name: "Carved Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools. Circular patterns are carved into it's surface, it's meaning lost to time..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone_deco_1
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWallDecoWall3
+  name: "Carved Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools. Circular patterns are carved into it's surface, it's meaning lost to time..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone_deco_4
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUCharonsCruciblePropEngineerRuinsLargePit
+  name: "Pit"
+  description: "A circular stone structure with a seemingly endless dark pit in the center. Gaze long enough into the abyss, the abyss will gaze back into you..."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    sprite: CMU14/Structures/CharonsCrucible/engineerpit.rsi
+    state: pit
+    offset: 1,1.1875 # 96x96 from the tile's corner, CM13 map pixel_y 6
+  # The 3x3 stone rim blocks like a table and has to be climbed; once up on it, stepping over the hole drops you in.
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      rim:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.344,0.25,2.438,2.656" # the stone rim as drawn
+        density: 1000
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+      hole:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.06,0.81,1.94,2.0" # the dark of the hole: sprite px 18-78 across, 22-60 down
+        hard: false
+        layer:
+        - WallLayer
+        mask:
+        - ItemMask
+  - type: Climbable
+  - type: Chasm
+  - type: CMUChasmRequiresClimb
+  - type: StepTrigger
+    requiredTriggeredSpeed: 0
+    intersectRatio: 0.4
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropHugeMiningMachineRefineryInvunPressMachineOff
+  name: "Industrial Smelting Refinery"
+  description: "A massive custom Seegson-designed refinery press built to compress molten pyrotrinium into uniform slabs for transport and industrial use. It's frame and heat-scarred plating reflect Seegson's preference for cheap, but functional machinery."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    sprite: CMU14/Structures/CharonsCrucible/huge_mining_machines.rsi
+    state: press_machine_off
+    offset: 1.5,1.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,2.5,3.5"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleLzSignSeegsonSignDamaged
+  name: "Seegson Sign"
+  description: "A large sign reading 'Seegson'."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    drawdepth: LargeObjects # CMU14: over the raised platforms they stand on
+    sprite: CMU14/Structures/CharonsCrucible/landing_signs.rsi
+    state: seegson_d
+    offset: 0.5,0.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.22,-0.41,1.22,0.28" # CMU14: the sign as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  # CMU14: CM13's landing signs can't be hurt; these can be knocked down.
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: ReceiverXenoClaws
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: [ CMUPropBase, CMUBlackgoocontainerBase ]
+  id: CMUCharonsCrucibleBlackgoocontainerSubmerged
+  name: "Strange Container"
+  description: "A strange alien container. It exudes an aura of otherworldly mystery. It's submerged partially in the ground."
+  components:
+  # non-dense decor: no fixtures, so it never collides
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/black_goo_stuff.rsi
+    state: blackgoocontainer4
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleLzSignSeegsonSignDamagedAsh
+  name: "Seegson Sign"
+  description: "A large sign reading 'Seegson'."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    drawdepth: LargeObjects # CMU14: over the raised platforms they stand on
+    sprite: CMU14/Structures/CharonsCrucible/landing_signs.rsi
+    state: seegson_a
+    offset: 0.5,0.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.22,-0.41,1.22,0.38" # CMU14: the sign as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  # CMU14: CM13's landing signs can't be hurt; these can be knocked down.
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: ReceiverXenoClaws
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleLzSignLasalleBionationalSign
+  name: "Lasalle Bionational Sign"
+  description: "A large sign with the Lasalle Bionational Corporation name and logo."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    drawdepth: LargeObjects # CMU14: over the raised platforms they stand on
+    sprite: CMU14/Structures/CharonsCrucible/landing_signs.rsi
+    state: lasalle_bio_sign
+    offset: 0.59375,0.59375 # CM13 map: pixel_x 3, pixel_y 3
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.31,1.47,0.6" # CMU14: the posts and lower sign, as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  # CMU14: CM13's landing signs can't be hurt; these can be knocked down.
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: ReceiverXenoClaws
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropHugeMiningMachineSmelterInvunSmelterMachineOff
+  name: "Industrial Smelting Furnace"
+  description: "A colossal custom Seegson-designed smelting furnace engineered for specific industrial processing, used primarily to reduce raw pyrotrinium ore into a molten form. It's frame and heat-scarred plating reflect Seegson's preference for cheap, but functional machinery."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    sprite: CMU14/Structures/CharonsCrucible/huge_mining_machines.rsi
+    state: smelter_machine_off
+    offset: 1.5,1.5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.47,-0.5,3.5,2.63" # CMU14: the furnace as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropInvulnDenseExcavatorYellow
+  name: "Model 30 Light Excavator"
+  description: "A Model 30 Light Excavator. Despite looking like a massive beast, the Model 30 is fairly light when compared to other terraforming excavators. It's designed to be able to be disassembled for transport and re-assembled on site. This one is a nice yellow color."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/digger.rsi
+    state: generic_digger_yellow
+    drawdepth: Overdoors
+    offset: 3.03125,3.03125
+  # No hitbox: you walk around and under it.
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures: {}
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWallDecoWall5
+  name: "Carved Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools. Circular patterns are carved into it's surface, it's meaning lost to time..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone_deco_6
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: [ CMUPropDenseBase, CMUCharonsCruciblePillarDestructibleBase ]
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsShort
+  name: "Pillar"
+  description: "A stone pillar."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerpillar.rsi
+    state: pillar_short
+    drawdepth: Overdoors
+    offset: 0,1
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUCharonsCruciblePropEngineerRuinsBenchEnd
+  components:
+  # non-dense decor: no fixtures, so it never collides
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerbench.rsi
+    state: stonebench1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropEngineerRuinsCollapsedWallDecoWall1
+  name: "Carved Ancient Stone Wall"
+  description: "Ancient carved stone walls, it's marked with strange patterns, like it was cut by some sort of advanced technology, rather then primitive tools. Circular patterns are carved into it's surface, it's meaning lost to time..."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/engineerruin.rsi
+    state: engineer_stone_deco_2
+  - type: IconSmooth
+    key: cmuEngineerRuinRubble
+    mode: NoSprite
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropInvulnJoeyBag
+  name: "Synthetic Storage Unit"
+  description: "A vertical storage bay designed to house inactive Working Joe synthetics, keeping them bagged, preserved, and ready for deployment."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/WorkingJoe/working_joe_storage.rsi
+    state: working_joe_storage_bluebag1_alt
+    drawdepth: Overdoors
+    offset: 0,0.25
+  - type: PointLight
+    radius: 2.5
+    energy: 1
+    color: "#DCC687"
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCruciblePropInvulnDenseExcavatorGrayAlt
+  name: "Model 30 Light Excavator"
+  description: "A Model 30 Light Excavator. Despite looking like a massive beast, the Model 30 is fairly light when compared to other terraforming excavators. It's designed to be able to be disassembled for transport and re-assembled on site. This one is a nice gray color."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/digger.rsi
+    state: generic_digger_gray
+    drawdepth: Overdoors
+    offset: 3.03125,3.03125
+  # No hitbox: you walk around and under it.
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures: {}
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleLzSignCharonSignLasalleBionational
+  name: "Charon's Crucible Sign"
+  description: "A large sign reading 'Charon's Crucible'. It has the Lasalle Bionational corporation logo."
+  components:
+  - type: Sprite
+    noRot: false # CMU14: turn with the world so the offset sprite stays on its hitbox
+    drawdepth: LargeObjects # CMU14: over the raised platforms they stand on
+    sprite: CMU14/Structures/CharonsCrucible/landing_signs.rsi
+    state: charon_sign_lasalle
+    offset: 0.40625,0.59375 # CM13 map: pixel_x -3, pixel_y 3
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.28,-0.31,1.16,0.6" # CMU14: the posts and lower sign, as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  # CMU14: CM13's landing signs can't be hurt; these can be knocked down.
+  - type: Damageable
+    damageModifierSet: StructuralMarine
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: ReceiverXenoClaws
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 3
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleMachineryCryopodJoeSeegsonAlt
+  name: "Hypersleep Chamber"
+  description: "A large automated capsule with LED displays intended to put anyone inside into 'hypersleep', a form of non-cryogenic stasis used on most ships, linked to a long-term hypersleep bay on a lower level."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/WorkingJoe/working_joe_storage.rsi
+    state: working_joe_storage_empty_alt
+    offset: 0,0.25
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x0
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 7_0
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent4x15
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 4_15
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x0
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 8_0
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent5x15
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 5_15
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLb2x11
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 2_11
+  - type: Occluder
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent0x8
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 0_8
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x12
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 1_12
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x3
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 8_3
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent3x15
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 3_15
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent8x8
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 8_8
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 0_0
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent2x1
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 2_1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x0
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 1_0
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent6x0
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 6_0
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent4x10
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 4_10
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x2
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 1_2
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x12
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 7_12
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x2
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 7_2
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLb4x1
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 4_1
+  - type: Occluder
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent2x0
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 2_0
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent1x1
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 1_1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent7x1
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 7_1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUCharonsCrucibleShuttlePartDropshipLbTransparent6x1
+  name: "UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/dropship_lb.rsi
+    state: 6_1
+
+- type: entity
+  parent: CMUPropUnclickableBase
+  id: CMUCharonsCruciblePropVehicleRt01
+  name: "RT-01 Chassis"
+  description: "Adds more flavour to vehicle interior."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_chassis.rsi
+    state: rt01_chassis
+    drawdepth: FloorObjects
+    offset: 2,1.25
+
+- type: entity
+  parent: CMUPropUnclickableBase
+  id: CMUCharonsCruciblePropVehicleRt01Console
+  name: "Vehicle Console"
+  description: "Adds more flavour to vehicle interior."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_chassis.rsi
+    state: vehicle_console
+    drawdepth: Overdoors
+    offset: 2,1.25
+
+- type: entity
+  parent: CMUPropUnclickableBase
+  id: CMUCharonsCruciblePropVehicleRt01ConsoleVehicleConsoleAlt
+  name: "Vehicle Console"
+  description: "Adds more flavour to vehicle interior."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/rt01_chassis.rsi
+    state: vehicle_console_alt
+    drawdepth: Overdoors
+    offset: 2,1.25
+
+# CMU14: facing variants of the directional props (CM13 dir), one sprite direction each.
+- type: entity
+  parent: CMUCharonsCruciblePropEngineerRuinsPillarsFallen
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenNorth
+  suffix: North
+  components:
+  - type: Sprite
+    state: pillar_fallen_north
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.25,0.69" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUCharonsCruciblePropEngineerRuinsPillarsFallen
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenEast
+  suffix: East
+  components:
+  - type: Sprite
+    state: pillar_fallen_east
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.81,0.41" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUCharonsCruciblePropEngineerRuinsPillarsFallen
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenWest
+  suffix: West
+  components:
+  - type: Sprite
+    state: pillar_fallen_west
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.81,0.41" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLong
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLongNorth
+  suffix: North
+  components:
+  - type: Sprite
+    state: pillar_fallen_long_north
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.19,0.41" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLong
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLongEast
+  suffix: East
+  components:
+  - type: Sprite
+    state: pillar_fallen_long_east
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.19,0.41" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLong
+  id: CMUCharonsCruciblePropEngineerRuinsPillarsFallenLongWest
+  suffix: West
+  components:
+  - type: Sprite
+    state: pillar_fallen_long_west
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.19,0.41" # CMU14: the pillar as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: CMUCharonsCruciblePropHugeMiningMachineSmelterInvunSmelterMachineOff
+  id: CMUCharonsCruciblePropHugeMiningMachineSmelterInvunSmelterMachineOffNorth
+  suffix: North
+  components:
+  - type: Sprite
+    state: smelter_machine_off_north
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,3.47,2.63" # CMU14: the furnace as drawn
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+# CM13 /obj/structure/machinery/cryopod/joe/seegson/alt: place one like a spawner and a Working Joe is sealed
+# inside at round start. When it moves it unzips its bag and steps out, and the unit is left empty.
+- type: entity
+  abstract: true
+  parent: CMUCharonsCruciblePropInvulnJoeyBag
+  id: CMUCharonsCrucibleJoeStorageSpawnerBase
+  components:
+  - type: Sprite
+    state: working_joe_storage_bluebag1_alt
+    layers:
+    - state: working_joe_storage_bluebag1_alt
+      map: [ "bag" ]
+  - type: RandomSprite
+    available:
+    - bag:
+        working_joe_storage_bluebag1_alt: ""
+        working_joe_storage_bluebag2_alt: ""
+  - type: ContainerContainer
+    containers:
+      cmu_joe_storage: !type:ContainerSlot
+
+- type: entity
+  parent: CMUCharonsCrucibleJoeStorageSpawnerBase
+  id: CMUCharonsCrucibleJoeStorageSpawnerColony
+  suffix: Spawner, Colony Joe
+  components:
+  - type: CMUJoeStorage
+    spawn: AU14MobWorkingJoeColony
+    empty: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageBluebagEmptyAlt
+
+- type: entity
+  parent: CMUCharonsCrucibleJoeStorageSpawnerBase
+  id: CMUCharonsCrucibleJoeStorageSpawnerGOVFOR
+  suffix: Spawner, GOVFOR Joe
+  components:
+  - type: CMUJoeStorage
+    spawn: AU14MobWorkingJoeGOVFOR
+    empty: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageBluebagEmptyAlt
+
+- type: entity
+  parent: CMUCharonsCrucibleJoeStorageSpawnerBase
+  id: CMUCharonsCrucibleJoeStorageSpawnerOPFOR
+  suffix: Spawner, OPFOR Joe
+  components:
+  - type: CMUJoeStorage
+    spawn: AU14MobWorkingJoeOPFOR
+    empty: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageBluebagEmptyAlt
+
+- type: entity
+  parent: CMUCharonsCrucibleJoeStorageSpawnerBase
+  id: CMUCharonsCrucibleJoeStorageSpawnerSurvivor
+  suffix: Spawner, Survivor Joe
+  components:
+  - type: CMUJoeStorage
+    spawn: CMUMobWorkingJoeSurvivor
+    empty: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageBluebagEmptyAlt
+
+- type: entity
+  parent: CMUCharonsCrucibleJoeStorageSpawnerBase
+  id: CMUCharonsCrucibleJoeStorageSpawnerSurvivorLasalle
+  suffix: Spawner, Lasalle Survivor Joe
+  components:
+  - type: CMUJoeStorage
+    spawn: CMUMobWorkingJoeSurvivorLasalle
+    empty: CMUCharonsCruciblePropInvulnWorkingJoeLargeStorageWorkingJoeStorageBluebagEmptyAlt

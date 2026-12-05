@@ -141,10 +141,11 @@
         - BulletImpassable
   - type: MovementSpeedModifier
     baseWalkSpeed: 4.0
-    baseSprintSpeed: 4.5
+    baseSprintSpeed: 5
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6
+      sprintMultiplier: 0.54 # 5 × 0.54 = the old 4.5 × 0.6 before common pull modifiers.
       whitelist:
         components:
         - Marine
@@ -171,7 +172,11 @@
         Piercing: 10
   - type: CMArmor
     explosionArmor: 10
+  - type: CMUNeoCapture
+    struggleSpeed: 0.35
+    struggleDuration: 1.5
   - type: Tackle
+    marineStunDuration: 5
     min: 2
     max: 6
     chance: 0.30

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using Content.Server._RMC14.Chat.Chat;
 using Content.Shared.CMU14.Yautja;
+using Content.Server.CMU14.Chat; // CMU14
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Chat;
@@ -120,7 +121,8 @@ public sealed partial class ChatSystem
                 null,
                 MessageRangeHideChatForReplay(range),
                 speechStyleClass: speechStyleClass ??
-                                  CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                                  // CMU14: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                                  EntityManager.GetSpeechBubbleStyle(source),
                 repeatCheckSender: !HasComp<ChatRepeatIgnoreSenderComponent>(source)));
     }
 
@@ -372,6 +374,7 @@ public sealed partial class ChatSystem
         return listener == source ||
                HasComp<GhostComponent>(listener) || // CMU14: ghosts with ghost hearing toggled off still understand nearby speech
                HasComp<YautjaComponent>(listener) ||
+               TryGetListeningRider(listener, out _) || // CMU14: the controlled Rider hears local Yautja speech.
                HasComp<YautjaThrallComponent>(listener) ||
                HasComp<YautjaHellhoundComponent>(listener) || // CMU14: hellhounds understand their handlers
                HasComp<YautjaHivebrokenXenoComponent>(listener);

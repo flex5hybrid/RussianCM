@@ -14,4 +14,10 @@ public sealed partial class SharedXenoConstructionSystem
 
         return tile.Tile.IsEmpty || !_turf.GetContentTileDefinition(tile).BreakIgnoresVacuum;
     }
+
+    // Scab resin crusts over lava as well as holes; the lava tile counts it as cover, like a catwalk.
+    private bool IsLavaForConstruction(TileRef tile)
+    {
+        return !tile.Tile.IsEmpty && _turf.GetContentTileDefinition(tile).CMULava != null;
+    }
 }

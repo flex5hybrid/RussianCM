@@ -3455,7 +3455,9 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: RMCBannerCLF
+# cmu edit start: RMC banner swapped for AU14 flag
+- proto: AU14WallFlagCLF
+# cmu edit end
   entities:
   - uid: 619
     components:

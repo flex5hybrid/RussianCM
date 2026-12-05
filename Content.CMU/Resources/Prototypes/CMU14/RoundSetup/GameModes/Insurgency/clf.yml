@@ -4,9 +4,9 @@
   opposesAll: true
   definition:
     metadata:
-      title: Insurgecy
-      description: The standard cell. No special doctrine, no custom arsenal.
-      roleplayText: Play as a classic insurgent cell.
+      title: cmu-insfor-faction-clf-title
+      description: cmu-insfor-faction-clf-desc
+      roleplayText: cmu-insfor-faction-clf-roleplay
       statusIcon: CLFFaction
     cellKit:
       placeableEntities:

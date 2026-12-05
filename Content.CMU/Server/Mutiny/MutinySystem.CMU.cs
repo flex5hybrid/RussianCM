@@ -84,7 +84,7 @@ public sealed partial class MutinySystem
 
     private void OnMutineerShutdownCMU(Entity<MutineerComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         if (TryComp<CMUMutinyParticipantComponent>(ent, out var participant) &&

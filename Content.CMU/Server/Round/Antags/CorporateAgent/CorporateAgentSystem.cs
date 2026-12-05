@@ -47,9 +47,9 @@ public sealed partial class CorporateAgentSystem : EntitySystem
 
         _wanted.SendFaxToGroup(
             ColonyCmbFax.MarshalBureauFaxGroup,
-            "Exfiltration Confirmed",
+            Loc.GetString("cmu-corporate-agent-exfil-fax-title"),
             $"[head=3]{agent.Corporation}[/head]\n\n" +
-            $"  Operative has exfiltrated {held} high-value items from the colony. Payment authorized.\n\n" +
+            $"  {Loc.GetString("cmu-corporate-agent-exfil-fax-body", ("count", held))}\n\n" +
             $"[bolditalic]{agent.Corporation}[/bolditalic]",
             "paper_stamp-centcom",
             new List<StampDisplayInfo>
@@ -58,19 +58,19 @@ public sealed partial class CorporateAgentSystem : EntitySystem
             }, agent.PaperPrototype);
 
         // Weyland-Yutani counterintelligence notices the Laselle traffic.
-        if (agent.WyCounterIntel)
-            _wanted.SendFaxToGroup(
-                ColonyCmbFax.MarshalBureauFaxGroup,
-                "Corporate Espionage Alert",
-                ColonyCmbFax.Build("Corporate Espionage Alert",
-                    "Our monitoring division has intercepted unauthorized Laselle Bionational transmissions " +
-                    "originating from your colony. Corporate spies are stealing Weyland-Yutani research assets. " +
-                    "Detain anyone found with WY research property; the bounty has been authorized."),
-                "paper_stamp-cmb",
-                new List<StampDisplayInfo>
-                {
-                    new() { StampedColor = Color.FromHex("#b0901b"), StampedName = "CMB" },
-                }, ColonyCmbFax.CmbPaperPrototype);
+        if (!agent.WyCounterIntel)
+            return;
+
+        var heading = Loc.GetString("cmu-corporate-agent-fax-title");
+        _wanted.SendFaxToGroup(
+            ColonyCmbFax.MarshalBureauFaxGroup,
+            heading,
+            ColonyCmbFax.Build(heading, Loc.GetString("cmu-corporate-agent-fax-body")),
+            "paper_stamp-cmb",
+            new List<StampDisplayInfo>
+            {
+                new() { StampedColor = Color.FromHex("#b0901b"), StampedName = "CMB" },
+            }, ColonyCmbFax.CmbPaperPrototype);
     }
 
     private int CountFetchItems(EntityUid holder)

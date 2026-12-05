@@ -43,9 +43,6 @@
   ignoreAllegiance: true
   playTimeTracker: AU14JobCLFPhysician
   requirements:
-  - !type:DepartmentTimeRequirement
-    department: AU14DepartmentColonialLiberationFront
-    time: 18000 # 5 hours
   - !type:TotalJobsTimeRequirement
     group: CMUJobsMedical
     time: 18000 # 5 hours
@@ -75,6 +72,7 @@
 - type: startingGear
   id: AU14GearCLFPhysician
   equipment:
+    ears: CMUHeadsetColonyMedical
     ears2: RMCFlashlightPen
     suitstorage: RMCFlashlight
     id: AU14IDCardCLFPhysician

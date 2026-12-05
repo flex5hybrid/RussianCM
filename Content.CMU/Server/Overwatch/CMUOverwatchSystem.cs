@@ -7,6 +7,7 @@ using Content.Shared.CMU14.Squads;
 using Content.Shared.Database;
 using Content.Shared.CMU14.Overwatch;
 using Content.Shared.CMU14.Preferences;
+using Content.Shared.CMU14.Weapons.Ranged.IFF;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
@@ -152,6 +153,7 @@ public sealed class CMUOverwatchSystem : EntitySystem
         marine = default;
         squad = default;
         if (!TryGetEntity(marineNet, out var marineUid) ||
+            HasComp<CMUIFFRemovedComponent>(marineUid) ||
             !TryComp(marineUid, out SquadMemberComponent? member) ||
             member.Squad is not { } squadUid ||
             console.Squad != GetNetEntity(squadUid) ||

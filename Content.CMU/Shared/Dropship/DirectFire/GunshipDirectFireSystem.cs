@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Linq;
 using Content.Shared.CMU14.Dropship.Integrity;
 using Content.Shared.CMU14.Dropship.TacticalLand;
 using Content.Shared._RMC14.Dropship;
@@ -51,6 +52,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, AttemptShootEvent>(OnAttemptShoot);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, TakeAmmoEvent>(OnTakeAmmo);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, GetAmmoCountEvent>(OnGetAmmoCount);
+        SubscribeLocalEvent<GunshipDirectFireWeaponComponent, AmmoShotEvent>(OnAmmoShot);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, GunShotEvent>(OnGunShot);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, ShotAttemptedEvent>(OnShotAttempted);
         SubscribeLocalEvent<GunshipDirectFireWeaponComponent, GunRefreshModifiersEvent>(OnRefreshModifiers);
@@ -65,8 +67,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
 
     private void OnRefreshModifiers(Entity<GunshipDirectFireWeaponComponent> ent, ref GunRefreshModifiersEvent args)
     {
-        if (TryResolveMount(ent, out var point, out _, out _, out var ammo) &&
-            HasComp<MohawkChinGunComponent>(point) && ammo?.DirectFireRate is { } rate)
+        if (TryResolveMount(ent, out _, out _, out _, out var ammo) && ammo?.DirectFireRate is { } rate)
             args.FireRate = rate;
     }
 
@@ -279,7 +280,6 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
             return;
         }
 
-        var roundsPerShot = Math.Max(1, ent.Comp.RoundsPerProjectile ?? ammo.RoundsPerShot);
         // Each trajectory is checked for one feed's dispersion and friendly clearance.
         var shots = HasComp<MohawkChinGunComponent>(point) ? Math.Min(1, args.Shots) : args.Shots;
         for (var i = 0; i < shots; i++)
@@ -290,7 +290,9 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
                 loadedAmmo = feedAmmo.Owner;
                 ammo = feedAmmo.Comp;
             }
-            if (ammo.Rounds < roundsPerShot)
+
+            var roundsPerShot = Math.Max(1, ent.Comp.RoundsPerProjectile ?? ammo.RoundsPerShot);
+            if ((!ammo.AirborneCompatible && !_chinGun.IsGrounded(point)) || ammo.Rounds < roundsPerShot)
                 break;
 
             ammo.Rounds -= roundsPerShot;
@@ -345,6 +347,40 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
         args.Capacity = ammo.MaxRounds / roundsPerShot;
     }
 
+    private void OnAmmoShot(Entity<GunshipDirectFireWeaponComponent> ent, ref AmmoShotEvent args)
+    {
+        // Shoot has expanded ProjectileSpread by this point. Give every charge its own endpoint.
+        if (args.FiredProjectiles.Count == 0 || !HasComp<AmmoFixedDistanceComponent>(args.FiredProjectiles[0]) ||
+            args.TargetCoordinates is not { } coordinates || !TryComp(ent, out GunComponent? gun) ||
+            gun.ProjectileSpeedModified <= 0)
+            return;
+
+        var target = _transform.ToMapCoordinates(coordinates);
+        var gridVelocity = _physics.GetMapLinearVelocity(ent.Owner);
+        var grid = Transform(ent).GridUid;
+        var shipVelocity = TryComp(grid, out DropshipTacticalHoverComponent? hover)
+            ? hover.GunshipLinearVelocity
+            : gridVelocity;
+        foreach (var uid in args.FiredProjectiles)
+        {
+            if (!TryComp(uid, out PhysicsComponent? body))
+                continue;
+
+            var from = _transform.GetMapCoordinates(uid);
+            var displacement = target.Position - from.Position;
+            var direction = args.FiredProjectiles.Count > 1 ? body.LinearVelocity - gridVelocity : displacement;
+            var endpoint = from.Position;
+            if (direction.LengthSquared() > 0.0001f)
+                endpoint += Vector2.Normalize(direction) * displacement.Length();
+
+            var stop = EnsureComp<ProjectileFixedDistanceComponent>(uid);
+            stop.TargetCoordinates = new MapCoordinates(endpoint, from.MapId);
+            stop.FlyEndTime = _timing.CurTime + TimeSpan.FromSeconds(displacement.Length() / gun.ProjectileSpeedModified);
+            Dirty(uid, stop);
+            _physics.SetLinearVelocity(uid, body.LinearVelocity + shipVelocity - gridVelocity, body: body);
+        }
+    }
+
     private void OnGunShot(Entity<GunshipDirectFireWeaponComponent> ent, ref GunShotEvent args)
     {
         if (TryComp(ent, out GunComponent? gun) && gun.ProjectileSpeedModified > 0 &&
@@ -382,7 +418,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
 
         foreach (var (projectile, _) in args.Ammo)
         {
-            if (projectile is not { } uid || !TryComp(uid, out PhysicsComponent? body))
+            if (projectile is not { } uid || HasComp<AmmoFixedDistanceComponent>(uid) || !TryComp(uid, out PhysicsComponent? body))
                 continue;
 
             _physics.SetLinearVelocity(uid, body.LinearVelocity + velocityCorrection, body: body);
@@ -442,7 +478,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
         foreach (var contained in ammoContainer.ContainedEntities)
         {
             if (!TryComp(contained, out DropshipAmmoComponent? foundAmmo) ||
-                MetaData(contained).EntityPrototype?.ID != weapon.Comp.AmmoPrototype.Id)
+                !IsSupportedAmmo(weapon, contained))
             {
                 continue;
             }
@@ -455,6 +491,12 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
         return true;
     }
 
+    private bool IsSupportedAmmo(Entity<GunshipDirectFireWeaponComponent> weapon, EntityUid ammo)
+    {
+        var prototype = MetaData(ammo).EntityPrototype?.ID;
+        return prototype == weapon.Comp.AmmoPrototype.Id ||
+               weapon.Comp.AdditionalAmmoPrototypes.Any(additional => additional.Id == prototype);
+    }
     public bool TryGetFeedAmmo(EntityUid point, out Entity<DropshipAmmoComponent> ammo, int minimumRounds = 1)
     {
         ammo = default;

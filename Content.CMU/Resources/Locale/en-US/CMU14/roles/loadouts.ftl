@@ -29,6 +29,7 @@ au14-loadout-group-civilian-masks = Civilian masks
 au14-loadout-group-medical-jumpsuit = Medical uniforms
 au14-loadout-group-medical-hat = Medical headwear
 au14-loadout-group-medical-jacket = Medical jackets
+cmu-loadout-group-research-labcoat = Labcoat
 
 au14-loadout-group-corporate-pouches = Security Pouches (left)
 au14-loadout-group-corporate-pouches-right = Security Pouches (right)
@@ -52,7 +53,6 @@ au14-vending-machine-jo-max = This officer kit was already taken!
 cmu-loadout-group-aegis-stamp = AEGIS Armaments stamp
 cmu-loadout-group-provost-stamp = Provost stamp
 cmu-loadout-group-corporate-skirts = Corporate skirts
-cmu-loadout-group-stockings = Stockings
 cmu-loadout-group-surgical-webbing = Surgical Webbing
 cmu-loadout-group-detective-uniform = Plain clothes
 cmu-loadout-group-detective-tie = Ties

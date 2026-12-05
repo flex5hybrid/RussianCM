@@ -2,6 +2,7 @@ using Content.Server.CMU14.Round.Antags.ColonyBounty;
 using Content.Server.CMU14.Systems;
 using Content.Server.Damage.Systems;
 using Content.Server.Popups;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.CMU14.Round.Antags.Cannibal;
 using Content.Shared.CMU14.Round.Antags.ColonyBounty;
 using Content.Shared.Damage;
@@ -35,17 +36,34 @@ public sealed partial class CannibalMealSystem : EntitySystem
     private const float BadFoodStaminaDamage = 15f;
 
     private static readonly ProtoId<TagPrototype> MeatTag = "Meat";
+    private static readonly ProtoId<ReagentPrototype> RawProtein = "UncookedAnimalProteins";
+    private static readonly ProtoId<ReagentPrototype> Protein = "Protein";
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<CannibalComponent, IngestingEvent>(OnIngesting);
         SubscribeLocalEvent<MetaDataComponent, FullyEatenEvent>(OnFoodEaten);
+    }
+
+    private void OnIngesting(Entity<CannibalComponent> eater, ref IngestingEvent args)
+    {
+        if (!HasComp<CMUHumanMeatComponent>(args.Food) && !CMUHumanMeat.IsHumanFlesh(MetaData(args.Food).EntityPrototype))
+            return;
+
+        var raw = args.Split.GetTotalPrototypeQuantity(RawProtein);
+        if (raw <= 0)
+            return;
+
+        args.Split.RemoveReagent(RawProtein, raw);
+        args.Split.AddReagent(Protein, raw);
     }
 
     private void OnFoodEaten(Entity<MetaDataComponent> food, ref FullyEatenEvent args)
     {
-        if (!TryComp(args.User, out CannibalComponent? cannibal))
+        var eater = args.Eater;
+        if (!TryComp(eater, out CannibalComponent? cannibal))
             return;
 
         // Drinks and pills stay untouched or they die of thirst with their meds.
@@ -53,41 +71,43 @@ public sealed partial class CannibalMealSystem : EntitySystem
             || edible.Edible != IngestionSystem.Food)
             return;
 
-        if (_tag.HasTag(food, MeatTag))
+        var prototype = food.Comp.EntityPrototype;
+        var carvedMeat = CompOrNull<CMUHumanMeatComponent>(food);
+        if (carvedMeat != null || CMUHumanMeat.IsHumanFlesh(prototype) || _tag.HasTag(food, MeatTag))
         {
             var heal = new DamageSpecifier(_proto.Index<DamageGroupPrototype>(BruteGroup), -2)
                 + new DamageSpecifier(_proto.Index<DamageGroupPrototype>(BurnGroup), -1);
-            _damageable.TryChangeDamage(args.User, heal, true);
+            _damageable.TryChangeDamage(eater, heal, true);
 
             // Only human stock escalates the CMB response.
-            if (!CMUHumanMeat.IsHumanStock(MetaData(food).EntityPrototype))
+            if (carvedMeat?.WholeSlab != true && !CMUHumanMeat.IsHumanStock(prototype))
                 return;
 
             cannibal.MealsEaten++;
             _popup.PopupEntity(Loc.GetString("cmu-cannibal-meal",
-                ("count", cannibal.MealsEaten)), args.User, args.User);
+                ("count", cannibal.MealsEaten)), eater, eater);
 
             if (cannibal.MealsEaten == 1)
             {
-                var bounty = EnsureComp<ColonyBountyComponent>(args.User);
+                var bounty = EnsureComp<ColonyBountyComponent>(eater);
                 bounty.Bounty = 1200;
-                bounty.Reason = "Missing colonists - suspected cannibal";
-                bounty.RecordName = "The Colony Cannibal (Unknown)";
+                bounty.Reason = "cmu-bounty-reason-cannibal";
+                bounty.RecordName = "cmu-bounty-record-cannibal";
                 bounty.CapturedFaxPaper = "CMUPaperColonyAntagCaptured";
             }
             else
             {
-                var bounty = EnsureComp<ColonyBountyComponent>(args.User);
+                var bounty = EnsureComp<ColonyBountyComponent>(eater);
                 bounty.Bounty += 800;
-                _colonyBounty.SyncRecordBounty(args.User, bounty);
+                _colonyBounty.SyncRecordBounty(eater, bounty);
             }
 
+            var heading = Loc.GetString("cmu-cannibal-fax-title");
             _wanted.SendFaxToGroup(
                 ColonyCmbFax.MarshalBureauFaxGroup,
-                "Missing Persons Alert",
-                ColonyCmbFax.Build("Missing Persons Alert",
-                    $"This is disappearance number {cannibal.MealsEaten} linked to cannibalism in your colony. " +
-                    "Find whoever is eating the missing colonists. The bounty has been raised accordingly."),
+                heading,
+                ColonyCmbFax.Build(heading,
+                    Loc.GetString("cmu-cannibal-fax-body", ("count", cannibal.MealsEaten))),
                 "paper_stamp-cmb",
                 new List<StampDisplayInfo>
                 {
@@ -96,7 +116,7 @@ public sealed partial class CannibalMealSystem : EntitySystem
             return;
         }
 
-        _stamina.TakeStaminaDamage(args.User, BadFoodStaminaDamage);
-        _popup.PopupEntity(Loc.GetString("cmu-cannibal-diet", ("food", food)), args.User, args.User);
+        _stamina.TakeStaminaDamage(eater, BadFoodStaminaDamage);
+        _popup.PopupEntity(Loc.GetString("cmu-cannibal-diet", ("food", food)), eater, eater);
     }
 }

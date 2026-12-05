@@ -40,7 +40,7 @@ public sealed class CMUBadLegSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<CMUBadLegComponent, ComponentShutdown>((uid, _, _) => _lastPosition.Remove(uid));
+        SubscribeLocalEvent<CMUBadLegComponent, ComponentShutdown>((uid, _, ref _) => _lastPosition.Remove(uid));
     }
 
     public override void Update(float frameTime)

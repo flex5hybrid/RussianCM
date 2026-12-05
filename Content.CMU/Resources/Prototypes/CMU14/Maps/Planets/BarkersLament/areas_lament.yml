@@ -809,6 +809,7 @@
   id: CMUAreaLV376Caves
   name: Cave
   components:
+  - type: CMUCasShelter
   - type: Sprite
     state: cave
 
@@ -978,6 +979,7 @@
   id: CMUAreaLV376WaterCave
   name: Underground Lake
   components:
+  - type: CMUCasShelter
   - type: Sprite
     state: bluenew
 
@@ -986,6 +988,7 @@
   id: CMUAreaLV376ShipCave
   name: Cave
   components:
+  - type: CMUCasShelter
   - type: Sprite
     state: hangar
 

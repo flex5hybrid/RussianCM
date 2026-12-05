@@ -83,12 +83,15 @@ public sealed class CMUGuidanceTest : GameTest
     }
 
     [Test]
-    public async Task GpsShellAcceptsManualPlanetCoordinatesWithoutGroundReports()
+    public async Task GpsShellRejectsManualPlanetCoordinatesWithoutGroundReports()
     {
         var shipMap = await Pair.CreateTestMap();
         var ground = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
         {
+            // The planet lookup takes the first RMCPlanetComponent in the world. Pooled servers keep earlier tests' planets.
+            foreach (var stale in SEntMan.QueryEntities<RMCPlanetComponent>(includePaused: true).ToList())
+                SEntMan.RemoveComponent<RMCPlanetComponent>(stale);
             SEntMan.EnsureComponent<DropshipComponent>(shipMap.Grid);
             SEntMan.EnsureComponent<RMCPlanetComponent>(ground.MapUid).Offset = new Vector2i(350, -275);
             SEntMan.EnsureComponent<RMCPlanetComponent>(ground.Grid).Offset = new Vector2i(350, -275);
@@ -109,34 +112,13 @@ public sealed class CMUGuidanceTest : GameTest
             var entered = new Vector2i(362, -290);
             SEntMan.EventBus.RaiseLocalEvent(host, new CMUProgramGpsMessage(SEntMan.GetNetEntity(ammo),
                 CMUGuidanceMode.Gps, null, entered) { Actor = user, UiKey = CMUGuidanceUi.Key });
-            Assert.That(guidance.TryGetGps(ammo, out var target), Is.True);
-            var transform = Server.System<SharedTransformSystem>();
-            var actual = transform.ToMapCoordinates(target);
-            Assert.That(actual.MapId, Is.EqualTo(transform.GetMapId(ground.MapUid)));
-            Assert.That(actual.Position, Is.EqualTo(new Vector2(12, -15)));
-            Assert.That(SEntMan.GetComponent<CMUMunitionGuidanceComponent>(ammo).PlanetCoordinates, Is.EqualTo(entered));
-            Assert.That(SEntMan.GetComponent<DropshipTerminalWeaponsComponent>(host).Target, Is.Null,
-                "Manual GPS programming must not require a live target mark.");
-
-            Assert.That(containers.Remove(ammo, ammoSlot), Is.True);
-            SEntMan.EventBus.RaiseLocalEvent(host, new CMUProgramGpsMessage(SEntMan.GetNetEntity(ammo),
-                CMUGuidanceMode.Gps, null, new Vector2i(999, 999)) { Actor = user, UiKey = CMUGuidanceUi.Key });
-            Assert.That(SEntMan.GetComponent<CMUMunitionGuidanceComponent>(ammo).PlanetCoordinates, Is.EqualTo(entered),
-                "Manual programming must still reject ammunition that is no longer loaded.");
-
-            Assert.That(containers.Insert(ammo, ammoSlot), Is.True);
-            SEntMan.RemoveComponent<RMCPlanetComponent>(ground.MapUid);
-            SEntMan.RemoveComponent<RMCPlanetComponent>(ground.Grid);
-            SEntMan.EventBus.RaiseLocalEvent(host, new CMUProgramGpsMessage(SEntMan.GetNetEntity(ammo),
-                CMUGuidanceMode.Gps, null, new Vector2i(999, 999)) { Actor = user, UiKey = CMUGuidanceUi.Key });
-            Assert.That(guidance.TryGetGps(ammo, out target), Is.True);
-            Assert.That(transform.ToMapCoordinates(target), Is.EqualTo(actual),
-                "Failure to resolve a planet must retain the previous valid solution.");
+            Assert.That(guidance.TryGetGps(ammo, out _), Is.False);
+            Assert.That(SEntMan.GetComponent<DropshipTerminalWeaponsComponent>(host).Target, Is.Null);
         });
     }
 
     [Test]
-    public async Task DropshipGpsRequiresGroundReportAndConvertsPlanetCoordinatesWithDeviation()
+    public async Task DropshipGpsUsesTheMeasuredTileAndConsumesItsGroundReport()
     {
         var map = await Pair.CreateTestMap();
         var ground = await Pair.CreateTestMap();
@@ -174,7 +156,7 @@ public sealed class CMUGuidanceTest : GameTest
                 { Actor = user, UiKey = CMUGuidanceUi.Key });
             Assert.That(guidance.TryGetGps(ammo, out _), Is.False, "Pilots cannot invent ground reports.");
             var transform = Server.System<SharedTransformSystem>();
-            var requested = transform.ToMapCoordinates(ground.GridCoords.Offset(new Vector2(12, -15)));
+            var requested = transform.ToMapCoordinates(ground.GridCoords.Offset(new Vector2(12, -8)));
             var observer = SEntMan.SpawnEntity("CMMobHuman", ground.GridCoords);
             SEntMan.EnsureComponent<MarineComponent>(observer).Faction = "govfor";
             var rangefinder = SEntMan.SpawnEntity("RMCRangefinder", ground.GridCoords);
@@ -184,7 +166,7 @@ public sealed class CMUGuidanceTest : GameTest
 #pragma warning restore RA0002
             Assert.That(guidance.RecordGroundReport((rangefinder, finder), observer), Is.True);
             var report = guidance.GetReports(host).Single();
-            Assert.That((report.X, report.Y), Is.EqualTo((362, -290)),
+            Assert.That((report.X, report.Y), Is.EqualTo((362, -283)),
                 "Aircraft must receive the same offset planet coordinates as the rangefinder.");
             SEntMan.GetComponent<ShipFactionComponent>(map.Grid).Faction = "opfor";
             SEntMan.EventBus.RaiseLocalEvent(host, new CMUProgramGpsMessage(SEntMan.GetNetEntity(ammo),
@@ -196,8 +178,8 @@ public sealed class CMUGuidanceTest : GameTest
             Assert.That(guidance.TryGetGps(ammo, out var programmed), Is.True);
             var aim = transform.ToMapCoordinates(programmed);
             Assert.That(aim.MapId, Is.EqualTo(requested.MapId));
-            Assert.That(MathF.Abs(aim.X - requested.X), Is.LessThanOrEqualTo(CMUGuidanceSystem.GpsDeviation));
-            Assert.That(MathF.Abs(aim.Y - requested.Y), Is.LessThanOrEqualTo(CMUGuidanceSystem.GpsDeviation));
+            Assert.That(MathF.Abs(aim.X - requested.Position.Floored().X), Is.LessThanOrEqualTo(CMUGuidanceSystem.GpsDeviation));
+            Assert.That(MathF.Abs(aim.Y - requested.Position.Floored().Y), Is.LessThanOrEqualTo(CMUGuidanceSystem.GpsDeviation));
             SEntMan.EventBus.RaiseLocalEvent(host, new CMUProgramGpsMessage(SEntMan.GetNetEntity(ammo),
                 CMUGuidanceMode.Gps, report.Id) { Actor = user, UiKey = CMUGuidanceUi.Key });
             Assert.That(guidance.TryGetGps(ammo, out var repeated), Is.True);
@@ -208,15 +190,14 @@ public sealed class CMUGuidanceTest : GameTest
                 CMUGuidanceMode.Gps, replacement.Id) { Actor = user, UiKey = CMUGuidanceUi.Key });
             Assert.That(guidance.TryGetGps(ammo, out repeated), Is.True);
             Assert.That(transform.ToMapCoordinates(repeated), Is.EqualTo(aim), "Remeasuring cannot reroll error.");
-            SEntMan.DeleteEntity(rangefinder);
-            Assert.That(guidance.GetReports(host), Is.Empty);
-            Assert.That(guidance.TryGetGps(ammo, out repeated), Is.True, "Programmed rounds retain their solution.");
             Assert.That(terminal.Target, Is.Null);
             Assert.That(weapons.TryFireWeapon(weapon, map.GridCoords.Offset(new Vector2(99)),
                 DropshipWeaponStrikeType.Direct, terminalComp: terminal), Is.True);
             var flight = SEntMan.QueryEntities<AmmoInFlightComponent>().Single();
             Assert.That(transform.ToMapCoordinates(flight.Comp.Target), Is.EqualTo(aim),
                 "GPS uses the reported solution, not the console's mark or offsets.");
+            Assert.That(guidance.GetReports(host), Is.Empty);
+            Assert.That(guidance.TryGetGps(ammo, out _), Is.False, "Copied GPS solutions expire together at release.");
         });
     }
 

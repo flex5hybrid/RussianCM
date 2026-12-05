@@ -1,0 +1,7 @@
+# cmss13 "gun_pkd" sound key, the Pflager Katsumata blasters.
+- type: soundCollection
+  id: CMUGunPKD
+  files:
+  - /Audio/CMU14/Weapons/Guns/PKD/gun_pkd_fire01.ogg
+  - /Audio/CMU14/Weapons/Guns/PKD/gun_pkd_fire02.ogg
+  - /Audio/CMU14/Weapons/Guns/PKD/gun_pkd_fire03.ogg

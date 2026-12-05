@@ -1,0 +1,9 @@
+author: KeiKiyomi
+category: CMU
+changes:
+- message: Allowed for GOVFOR/OPFOR to cut out their own IFF using a knife, or someone
+    else with Surgery one. Removing your own IFF does 10 blunt and 5 poison, someone
+    with surgery 1 doing it deals 5 blunt and 2.5 poison
+  type: Add
+time: '2026-12-03T22:14:52.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2519

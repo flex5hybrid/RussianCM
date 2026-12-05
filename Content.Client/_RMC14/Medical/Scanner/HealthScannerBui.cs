@@ -233,7 +233,7 @@ public sealed partial class HealthScannerBui : BoundUserInterface
         // cmu edit start: blood type and saline share
         _window.BloodTypeLabel.Text = uiState.CMUBloodType is { } bloodType
             ? Loc.GetString("cmu-health-analyzer-blood-type", ("type", bloodType))
-            : "Blood:";
+            : Loc.GetString("cmu-health-analyzer-blood");
         // cmu edit end
         var percentage = uiState.MaxBlood == 0 ? 100 : uiState.Blood.Float() / uiState.MaxBlood.Float() * 100f;
         var percentageString = MathHelper.CloseTo(percentage, 100) ? "100%" : $"{percentage:F1}%";
@@ -496,6 +496,10 @@ public sealed partial class HealthScannerBui : BoundUserInterface
         // cmu edit end
         AppendWoundTag(tags, part);
         AppendShrapnelTag(tags, part);
+        // cmu edit start
+        if (part.TaserProngs > 0)
+            tags.Add((Loc.GetString("cmu-medical-scanner-chip-taser-prongs", ("count", part.TaserProngs)), Color.FromHex("#E0C060")));
+        // cmu edit end
         if (part.Eschar)
             tags.Add((Loc.GetString("cmu-medical-scanner-eschar"), Color.FromHex("#C49A7A")));
         if (part.Splinted)

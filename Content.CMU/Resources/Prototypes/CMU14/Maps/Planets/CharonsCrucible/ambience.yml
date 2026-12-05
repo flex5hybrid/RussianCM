@@ -1,0 +1,54 @@
+- type: entity
+  parent: MarkerBase
+  id: CMUAmbientSoundLava
+  name: Lava Ambience
+  description: Plays bubbling lava sounds around this spot.
+  suffix: Ambience
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/landmarks.rsi
+    state: sound
+  - type: SpamEmitSound
+    minInterval: 7.5
+    maxInterval: 22.5
+    sound:
+      collection: CMUCharonsCrucibleLavaRiver
+      params:
+        volume: -4
+        variation: 0.1
+        # Clearly audible 6-8 tiles out, fading by 9.
+        maxDistance: 9
+        referenceDistance: 3
+
+# Looping area ambience from CM13's fire_colony areas (ambience_exterior / engineer temple).
+- type: entity
+  parent: MarkerBase
+  id: CMUAmbientSoundEngineerTemple
+  name: Engineer Temple Ambience
+  description: Plays the engineer temple's droning ambience around this spot.
+  suffix: Ambience
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/landmarks.rsi
+    state: sound
+  - type: AmbientSound
+    range: 12
+    volume: -6
+    sound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/engineer_temple.ogg
+
+- type: entity
+  parent: MarkerBase
+  id: CMUAmbientSoundCharonsCrucible
+  name: Charon's Crucible Ambience
+  description: Plays Charon's Crucible's outdoor ambience around this spot.
+  suffix: Ambience
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/landmarks.rsi
+    state: sound
+  - type: AmbientSound
+    range: 12
+    volume: -6
+    sound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/charons_crucible_ambience.ogg

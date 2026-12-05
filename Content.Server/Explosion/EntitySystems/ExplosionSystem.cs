@@ -347,6 +347,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
             Cause = cause,
+            IsCAS = HasComp<Content.Shared._RMC14.Dropship.Weapon.AmmoInFlightComponent>(cause), // CMU14
             // CMU14 Begin
             NonGibbing = nonGibbing,
             SourceVehicle = sourceVehicle,
@@ -395,7 +396,12 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             ? queued.Proto.SmallSound
             : queued.Proto.Sound;
 
-        _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
+        // cmu edit start: the blast is heard on every level of the z-network.
+        // _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
+        var cmuPlayed = _audio.PlayStatic(sound, filter, mapEntityCoords, true, sound.Params);
+        EntityManager.System<Content.Shared.CMU14.ZLevels.Core.EntitySystems.CMUSharedZLevelsSystem>()
+            .ProjectOrdnanceAudioAcrossZ(cmuPlayed);
+        // cmu edit end
 
         // cmu edit start
         var cmuExplosionEv = new Content.Server.CMU14.Hearing.CMUExplosionSpawnedEvent(pos, iterationIntensity.Count);
@@ -406,6 +412,9 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         // far sound should play for anyone who wasn't in range of any of the effects of the bomb
         var farAudioRange = iterationIntensity.Count * 5;
         var farFilter = Filter.Empty().AddInRange(pos, farAudioRange).RemoveInRange(pos, audioRange);
+        // cmu edit start: listeners on other z-levels hear the far sound too.
+        CMUAddZLevelFarRecipients(farFilter, pos, farAudioRange, audioRange);
+        // cmu edit end
         var farSound = iterationIntensity.Count < queued.Proto.SmallSoundIterationThreshold
             ? queued.Proto.SmallSoundFar
             : queued.Proto.SoundFar;
@@ -414,6 +423,9 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             ? new ESScreenshakeParameters() { Trauma = 0.4f, DecayRate = 0.6f, Frequency = 0.014f }
             : new ESScreenshakeParameters() { Trauma = 0.6f, DecayRate = 0.2f, Frequency = 0.014f };
 
+        // cmu edit start: the shake reaches players on the other z-levels of the column too.
+        CMUAddZLevelShakeRecipients(filter, pos, MathF.Max(audioRange, FarScreenShakeRange));
+        // cmu edit end
         var shakeFilter = filter.RemoveWhere(session =>
         {
             if (!_netConfig.GetClientCVar(session.Channel, CCVars.ExplosionScreenShakeEnabled))
@@ -421,7 +433,10 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
             return _netConfig.GetClientCVar(session.Channel, CCVars.ExplosionScreenShakeIgnoreFar) &&
                    session.AttachedEntity is { } shakeEntity &&
-                   (_transformSystem.GetWorldPosition(shakeEntity) - pos.Position).Length() > FarScreenShakeRange;
+                   // cmu edit start: distance is measured on the player's own level.
+                   // (_transformSystem.GetWorldPosition(shakeEntity) - pos.Position).Length() > FarScreenShakeRange;
+                   CMUShakeDistance(shakeEntity, pos) > FarScreenShakeRange;
+                   // cmu edit end
         });
         _shake.Screenshake(shakeFilter, farTranslationShake, null);
 
@@ -445,6 +460,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             // CMU14 Begin
             queued.NonGibbing,
             queued.SourceVehicle,
+            queued.IsCAS, // CMU14
             // CMU14 End
             _map,
             _damageableSystem,

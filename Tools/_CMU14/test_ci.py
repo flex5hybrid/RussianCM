@@ -16,7 +16,6 @@ from unittest import mock
 import warnings
 
 import ci
-from ci import select_tests
 
 
 RUNNER = Path(__file__).with_name("ci.py")
@@ -27,31 +26,15 @@ failed="0" notExecuted="0" /></ResultSummary></TestRun>'''
 
 
 class CiTests(unittest.TestCase):
-    def test_planner_keeps_shared_and_uncertain_changes_in_both_suites(self):
-        for paths in (None, [], ["README.md", "Content.Shared/Movement.cs"],
-                      ["Content.CMU/Tests/PairHelper.cs"], ["Resources/Guidebook/new.md"],
-                      ["unknown/input.dat"], ["Content.CMU/IntegrationTests/Shared.props"]):
-            with self.subTest(paths=paths):
-                selected = select_tests("pull_request", paths)
-                self.assertTrue(selected["unit"] and selected["gameplay"])
-
-    def test_planner_narrows_only_proven_independent_inputs(self):
-        docs = select_tests("pull_request", ["README.md", ".github/CI.md"])
-        self.assertFalse(docs["build"] or docs["unit"] or docs["gameplay"])
-        integration = select_tests("pull_request", ["Content.CMU/IntegrationTests/Yautja/Bow.cs", "README.md"])
-        self.assertFalse(integration["unit"])
-        self.assertTrue(integration["build"] and integration["gameplay"])
-        for event in ("push", "merge_group"):
-            self.assertFalse(select_tests(event, ["README.md"])["gameplay"])
-            self.assertTrue(select_tests(event, None)["gameplay"])
-
     def test_plan_consumes_old_rename_path_and_falls_back_on_bad_diff(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             changes = root / "changes.json"
             output = root / "outputs"
             env = {**os.environ, "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(root / "summary")}
-            # The old code path of a rename prevents a docs-only skip.
+            tests = root / "Content.IntegrationTests/Tests"
+            tests.mkdir(parents=True)
+            (tests / "RootTest.cs").touch()
             for content in (json.dumps(["README.md", "Content.Shared/Old.cs"]), "invalid JSON"):
                 changes.write_text(content)
                 output.unlink(missing_ok=True)
@@ -62,6 +45,16 @@ class CiTests(unittest.TestCase):
                 self.assertEqual(values["gameplay"], "true")
                 self.assertGreater(len(json.loads(values["matrix"])["lane"]), 0)
 
+    def test_map_scan_falls_back_when_the_diff_or_validation_inputs_change(self):
+        changes = ["Resources/Maps/old name.yml", "Content.CMU/Resources/Maps/new name.yml", "README.md"]
+        self.assertEqual(ci.map_candidates(changes), changes)
+        self.assertEqual(ci.map_candidates([]), [])
+        for files in (None, {"files": changes}, ["RobustToolbox"], ["RobustToolbox/Schemas/mapfile.yml"],
+                      [".github/scripts/validate_yamale.py"], [".github/workflows/ci.yml"],
+                      ["Resources/Maps/.gitattributes"]):
+            with self.subTest(files=files):
+                self.assertIsNone(ci.map_candidates(files))
+
     def test_pr_plan_uses_the_tested_merge_tree_after_the_head_branch_advances(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -71,8 +64,11 @@ class CiTests(unittest.TestCase):
                                                 "-c", "commit.gpgsign=false", *args], cwd=root, text=True).strip()
 
             git("init", "-b", "base")
+            tests = root / "Content.IntegrationTests/Tests"
+            tests.mkdir(parents=True)
+            (tests / "RootTest.cs").touch()
             (root / "README.md").write_text("base\n")
-            git("add", "README.md")
+            git("add", "README.md", "Content.IntegrationTests/Tests/RootTest.cs")
             git("commit", "-m", "base")
             git("switch", "-c", "feature")
             (root / "feature.cs").write_text("class Fixture {}\n")
@@ -94,7 +90,9 @@ class CiTests(unittest.TestCase):
             self.assertEqual(process.returncode, 0, process.stderr)
             values = dict(line.split("=", 1) for line in output.read_text().splitlines())
             self.assertEqual(values["gameplay"], "true")
-            self.assertIn("gameplay groups for the changed features", values["reason"])
+            self.assertEqual(values["unit"], "true")
+            self.assertEqual(json.loads((root / ".ci/plan.json").read_text())["source_sha"], tested_merge)
+            self.assertEqual(json.loads((root / ".ci/map-candidates.json").read_text()), ["feature.cs"])
 
     def execute(self, code, *, timeout=5, old_result=False):
         with tempfile.TemporaryDirectory() as directory:
@@ -109,7 +107,7 @@ class CiTests(unittest.TestCase):
                 sys.executable, "-u", "-c", code,
             ], cwd=root, env=env, capture_output=True, text=True, timeout=15)
             summary = root / "summary.md"
-            return result, summary.read_text() if summary.exists() else "", (root / "test.log").read_text()
+            return result, summary.read_text(encoding="utf-8") if summary.exists() else "", (root / "test.log").read_text()
 
     def writer(self, outcome="Completed", count=1):
         xml = TRX.format(outcome=outcome, count=count)
@@ -136,7 +134,7 @@ class CiTests(unittest.TestCase):
             with self.subTest(code=code):
                 process, summary, _ = self.execute(code, old_result=old)
                 self.assertNotEqual(process.returncode, 0)
-                self.assertIn("Result: failed", summary)
+                self.assertIn("<h3>Regression</h3>", summary)
 
     def test_runner_surfaces_failure_without_executing_log_commands(self):
         failure = TRX.format(outcome="Failed", count=1).replace('outcome="Passed"', 'outcome="Failed"')
@@ -158,7 +156,14 @@ class CiTests(unittest.TestCase):
         process, summary, _ = self.execute(self.writer() + "import time; time.sleep(30)", timeout=0.5)
         self.assertEqual(process.returncode, 124)
         self.assertIn("wall-clock timeout", process.stdout)
-        self.assertIn("Result: failed", summary)
+        self.assertIn("Regression timed out</h3>", summary)
+
+    def test_runner_reports_timeout_after_the_process_closes_its_output(self):
+        code = "import os, time; os.close(1); os.close(2); time.sleep(30)"
+        process, summary, _ = self.execute(code, timeout=1)
+        self.assertEqual(process.returncode, 124)
+        self.assertIn("wall-clock timeout", process.stdout)
+        self.assertIn("Regression timed out</h3>", summary)
 
     @unittest.skipUnless(os.name == "posix", "Linux process-group behavior runs in CI")
     def test_timeout_kills_descendants_that_hold_the_log_pipe_open(self):
@@ -167,7 +172,7 @@ class CiTests(unittest.TestCase):
                 "]); time.sleep(30)")
         process, summary, _ = self.execute(code, timeout=0.5)
         self.assertEqual(process.returncode, 124)
-        self.assertIn("Result: failed", summary)
+        self.assertIn("Regression timed out</h3>", summary)
 
     @unittest.skipUnless(os.name == "posix", "Linux process-group behavior runs in CI")
     def test_cut_returns_when_a_descendant_escapes_the_process_group_and_holds_the_pipe(self):

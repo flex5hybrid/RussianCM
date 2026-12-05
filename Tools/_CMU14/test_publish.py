@@ -118,7 +118,7 @@ class PublishTests(unittest.TestCase):
                                        ROBUST_CDN_URL=f"http://127.0.0.1:{self.server.server_port}/")
         self.settings.start()
         self.addCleanup(self.settings.stop)
-        engine = patch.object(publisher, "get_engine_version", return_value="295.0.2")
+        engine = patch.dict("os.environ", {"PUBLISH_ENGINE_VERSION": "297.0.1"})
         engine.start()
         self.addCleanup(engine.stop)
 
@@ -179,7 +179,7 @@ class PublishTests(unittest.TestCase):
                     self.run_publish("check")
                 self.assertIn(f"already-published={str(existing).lower()}", output.read_text())
                 if not existing:
-                    self.assertIn("engine-version=295.0.2", output.read_text())
+                    self.assertIn("engine-version=297.0.1", output.read_text())
         self.assertEqual(self.starts, 0)
         self.assertEqual(self.upload_attempts, [])
 
@@ -188,6 +188,13 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(self.starts, 0)
         self.assertEqual(self.upload_attempts, [])
         self.assertEqual(self.finishes, 0)
+
+    def test_engine_version_from_shallow_checkout_without_tags(self):
+        props = self.root / "RobustToolbox/MSBuild/Robust.Engine.Version.props"
+        props.parent.mkdir(parents=True)
+        props.write_text("<Project><PropertyGroup><Version>297.0.1</Version></PropertyGroup></Project>")
+        with contextlib.chdir(self.root), patch.dict("os.environ", {"PUBLISH_ENGINE_VERSION": ""}):
+            self.assertEqual(publisher.get_engine_version(), "297.0.1")
 
     def test_publish_credentials_are_not_forwarded_through_redirects(self):
         self.redirect_start = True

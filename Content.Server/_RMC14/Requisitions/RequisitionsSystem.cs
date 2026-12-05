@@ -129,7 +129,7 @@ public sealed partial class RequisitionsSystem : SharedRequisitionsSystem
 
         // Also apply platoon catalog in case the console needs a custom catalog based on current round
         ApplyPlatoonCatalogToComputer(uid, comp);
-        AppendFactionVendorGear(uid, comp); // CMU14: use the ReqVend/ReqEquipment vmarker mapping for ASRS stock.
+        ApplyFactionGear(uid, comp); // CMU14: apply military crate contents and selected platoon vendor stock.
         AddXRFToCatalog(uid, comp);
         AddRUMCIndustryToCatalog(uid, comp); // CMU14
         var catalogBuilt = new CMURequisitionsCatalogBuiltEvent(uid); RaiseLocalEvent(uid, ref catalogBuilt, true); // CMU14
@@ -648,8 +648,16 @@ public sealed partial class RequisitionsSystem : SharedRequisitionsSystem
 
             var regularBefore = shipment.Regular;
             var exportsBefore = shipment.Exports.Count;
-            if (TryCollectAsrsCargo(entity, shipment))
-                soldAny |= shipment.Regular > regularBefore || shipment.Exports.Count > exportsBefore || !_sellCargoRewards;
+            // CMU14: declined cargo stays on the platform, including occupied crates.
+            // if (TryCollectAsrsCargo(entity, shipment))
+            //     soldAny |= shipment.Regular > regularBefore || shipment.Exports.Count > exportsBefore || !_sellCargoRewards;
+            if (!TryCollectAsrsCargo(entity, shipment))
+                continue;
+
+            soldAny |= shipment.Regular > regularBefore || shipment.Exports.Count > exportsBefore || !_sellCargoRewards;
+
+            if (HasComp<RequisitionsCrateComponent>(entity))
+                QueueShipmentContentsForDeletion(entity);
 
             QueueDel(entity);
         }
@@ -1239,7 +1247,7 @@ public sealed partial class RequisitionsSystem : SharedRequisitionsSystem
         while (computers.MoveNext(out var uid, out var comp))
         {
             ApplyPlatoonCatalogToComputer(uid, comp);
-            AppendFactionVendorGear(uid, comp); // CMU14: keep selected platoon vendor stock after round-start catalog refreshes.
+            ApplyFactionGear(uid, comp); // CMU14: reapply military gear after the round-start catalog refresh.
             AddResearchTerminalToCatalog(uid, comp); // CMU14
             AddRUMCIndustryToCatalog(uid, comp); // CMU14
             var catalogBuilt = new CMURequisitionsCatalogBuiltEvent(uid); RaiseLocalEvent(uid, ref catalogBuilt, true); // CMU14

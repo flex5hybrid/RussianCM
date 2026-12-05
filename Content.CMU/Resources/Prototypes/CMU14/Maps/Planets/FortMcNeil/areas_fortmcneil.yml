@@ -305,6 +305,7 @@
   name: Fort Mcneil - Caves
   abstract: true
   components:
+  - type: CMUCasShelter
   - type: Sprite
     state: colony_caves_0
   - type: Area

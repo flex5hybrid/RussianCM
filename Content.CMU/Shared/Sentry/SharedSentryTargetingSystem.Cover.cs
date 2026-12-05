@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Barricade;
 using Content.Shared.BarricadeBlock;
 
 namespace Content.Shared._RMC14.Sentry;
@@ -8,8 +9,13 @@ public abstract partial class SharedSentryTargetingSystem
 
     public bool CanTargetAcrossBarricade(EntityUid shooter, EntityUid blocker)
     {
-        return TryComp<BarricadeBlockComponent>(blocker, out var cover)
-               && (cover.Blocking < 100 || ClearsBarricade(shooter, blocker, cover));
+        if (!TryComp<BarricadeBlockComponent>(blocker, out var cover))
+            return false;
+
+        // Either collision handler can let a shot through.
+        return cover.Blocking < 100
+            || TryComp<DirectionalBulletBlockerComponent>(blocker, out var directional) && directional.BlockChance < 1f
+            || ClearsBarricade(shooter, blocker, cover);
     }
 
     public bool ClearsBarricade(EntityUid shooter, EntityUid blocker, BarricadeBlockComponent cover)

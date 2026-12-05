@@ -6,6 +6,7 @@
   roundForce: MOB
   roundRole: MobGoon
   roundComponents:
+  - type: CMUMobMember
   - type: Skills
     skills:
       RMCSkillFireman: 1

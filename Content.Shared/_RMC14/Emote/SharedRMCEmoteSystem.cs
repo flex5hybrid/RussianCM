@@ -1,3 +1,6 @@
+// cmu edit start
+using Content.Shared.CMU14.Verbs;
+// cmu edit end
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Weapons.Melee;
@@ -125,6 +128,9 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Tailswipe),
                 Text = Loc.GetString("rmc-hands-emotes-tailswipe-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -27,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_tailswipe")
             });
@@ -135,6 +141,9 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Fistbump),
                 Text = Loc.GetString("rmc-hands-emotes-fistbump-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -25,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_fistbump")
             });
@@ -143,6 +152,9 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Highfive),
                 Text = Loc.GetString("rmc-hands-emotes-highfive-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -26,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_highfive")
             });
@@ -151,9 +163,24 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Hug),
                 Text = Loc.GetString("rmc-hands-emotes-hug-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -28,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_hug")
             });
+
+            // CMU14 Handshake Begin
+            args.Verbs.Add(new()
+            {
+                Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Handshake),
+                Text = Loc.GetString("rmc-hands-emotes-handshake-perform"),
+                Category = CMUVerbCategories.Gestures, // in the CMU14 Handshake block
+                Priority = -29,
+                // TODO: dedicated handshake sprite, tailswipe is a stand-in
+                Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_tailswipe")
+            });
+            // CMU14 End
         }
     }
 
@@ -173,6 +200,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             RMCHandsEmoteState.Highfive => ent.Comp.HighFiveEffect,
             RMCHandsEmoteState.Tailswipe => ent.Comp.TailSwipeEffect,
             RMCHandsEmoteState.Hug => ent.Comp.HugEffect,
+            RMCHandsEmoteState.Handshake => ent.Comp.HandshakeEffect, // CMU14: handshake emote
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -182,6 +210,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-attempt", ("ent", ent), ("target", target)),
             RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-attempt", ("ent", ent), ("target", target)),
             RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-attempt", ("ent", ent), ("target", target)),
+            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-attempt", ("ent", ent), ("target", target)), // CMU14: handshake emote
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -191,6 +220,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-attempt-self", ("ent", ent), ("target", target)),
             RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-attempt-self", ("ent", ent), ("target", target)),
             RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-attempt-self", ("ent", ent), ("target", target)),
+            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-attempt-self", ("ent", ent), ("target", target)), // CMU14: handshake emote
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -235,6 +265,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             RMCHandsEmoteState.Highfive => ent.Comp.HighFiveSound,
             RMCHandsEmoteState.Hug => ent.Comp.HugSound,
             RMCHandsEmoteState.Tailswipe => ent.Comp.TailSwipeSound,
+            RMCHandsEmoteState.Handshake => ent.Comp.HandshakeSound, // CMU14: handshake emote
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -244,6 +275,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive", ("ent", uid), ("target", targetUid)),
             RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug", ("ent", uid), ("target", targetUid)),
             RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe", ("ent", uid), ("target", targetUid)),
+            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake", ("ent", uid), ("target", targetUid)), // CMU14: handshake emote
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -253,6 +285,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-self", ("ent", uid), ("target", targetUid)),
             RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-self", ("ent", uid), ("target", targetUid)),
             RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-self", ("ent", uid), ("target", targetUid)),
+            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-self", ("ent", uid), ("target", targetUid)), // CMU14: handshake emote
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -262,6 +295,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-self", ("ent", targetUid), ("target", uid)),
             RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-self", ("ent", targetUid), ("target", uid)),
             RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-self", ("ent", targetUid), ("target", uid)),
+            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-self", ("ent", targetUid), ("target", uid)), // CMU14: handshake emote
             _ => throw new ArgumentOutOfRangeException()
         };
 

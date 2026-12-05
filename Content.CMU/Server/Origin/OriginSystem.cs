@@ -1,6 +1,8 @@
+using Content.Server.CMU14.Passport;
 using Content.Shared.CMU14.Origin;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.Preferences;
+using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 
@@ -14,17 +16,21 @@ public sealed partial class OriginSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private ISerializationManager _serializationManager = default!;
+    [Dependency] private CMUPassportSystem _passport = default!;
 
     /// <summary>
     /// Apply origin effects to the given mob entity based on the character profile's selected origin.
     /// Should be called after the entity is spawned and before the player takes control.
     /// </summary>
-    public void ApplyOrigin(EntityUid mob, HumanoidCharacterProfile profile)
+    public void ApplyOrigin(EntityUid mob, HumanoidCharacterProfile profile, JobPrototype? job = null)
     {
         // Yautja speech follows their species rules; the human profile's origin
         // accents and items must not carry over to the spawned hunter.
         if (HasComp<YautjaComponent>(mob))
             return;
+
+        // Everyone carries the passport of their allegiance (or origin), origin or not.
+        _passport.GivePassport(mob, profile, job);
 
         if (profile.Origin == null)
             return;

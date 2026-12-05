@@ -128,7 +128,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private EntityQuery<RMCWallExplosionDeletableComponent> _wallDeletableQuery;
 
-    private static readonly EntProtoId DropshipTargetMarker = "RMCLaserDropshipTarget";
+    // CMU14: ground warnings use the committed footprint.
+    // private static readonly EntProtoId DropshipTargetMarker = "RMCLaserDropshipTarget";
     private const string SpotlightState = "spotlights_";
     private const float DefaultMarkerDuration = 1;
 
@@ -140,6 +141,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     public override void Initialize()
     {
         InitializeMixedBelts();
+        SubscribeLocalEvent<AmmoInFlightComponent, ComponentStartup>(CMULockImpacts); // CMU14
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
 
         SubscribeLocalEvent<FlareSignalComponent, IgnitionEvent>(OnFlareSignalIgnition);
@@ -186,6 +188,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropshipTerminalWeaponsFireMsg>(OnWeaponsFireMsg);
                 subs.Event<DropshipWeaponSettingsMessage>(OnWeaponSettings);
                 subs.Event<DropshipTerminalWeaponsNightVisionMsg>(OnWeaponsNightVisionMsg);
+                // cmu edit start
+                // CMU14: retired the PEN toggle. Reach and travel time are fixed by the load.
+                // cmu edit end
                 subs.Event<DropshipTerminalWeaponsExitMsg>(OnWeaponsExitMsg);
                 subs.Event<DropshipTerminalWeaponsCancelMsg>(OnWeaponsCancelMsg);
                 subs.Event<DropshipTerminalWeaponsAdjustOffsetMsg>(OnWeaponsAdjustOffset);
@@ -794,7 +799,11 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var offset = ClampOffset(ent);
         var coordinates = _transform.GetMoverCoordinates(target).SnapToGrid(EntityManager).Offset(offset);
         // CMU14: the ammo carries its breach and rock reach to the gate.
-        if (!CasDebug && !CanFireAtCoordinate(coordinates, ammo.Comp.ZLevelPenetration, ammo.Comp.BreachRadius, ammo.Comp.PenetratesRock))
+        // cmu edit start: the reach as fired, with the penetration toggle applied.
+        // if (!CasDebug && !CanFireAtCoordinate(coordinates, ammo.Comp.ZLevelPenetration, ammo.Comp.BreachRadius, ammo.Comp.PenetratesRock))
+        var directReach = CMUEffectiveReach(weaponComp, ammo.Comp);
+        if (!CasDebug && !CanFireAtCoordinate(coordinates, directReach.ZLevelPenetration, directReach.BreachRadius, directReach.PenetratesRock))
+        // cmu edit end
         {
             var msg = Loc.GetString("rmc-laser-designator-not-cas");
             _popup.PopupCursor(msg, actor);
@@ -816,7 +825,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        TryFireWeapon(weapon.Value, target.ToCoordinates(), DropshipWeaponStrikeType.Direct, args.Actor, terminalComp: ent.Comp, weaponComp: weaponComp);
+        TryFireWeapon(weapon.Value, coordinates, DropshipWeaponStrikeType.Direct, args.Actor, terminalComp: ent.Comp, weaponComp: weaponComp);
     }
 
     private void OnDropshipWeaponOnSpawnFire(Entity<ActivateDropshipWeaponOnSpawnComponent> active, ref MapInitEvent args)
@@ -827,14 +836,14 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var time = _timing.CurTime;
 
         var spawnTarget = _transform.GetMoverCoordinates(active).SnapToGrid(EntityManager);
-        if (ammo.Explosion != null && HasNonDeletableWallOnTile(spawnTarget))
-            spawnTarget = FindAlternateLandingTile(spawnTarget, 3);
+        // CMU14: scripted strikes also stop on their selected surface.
 
         var inFlight = Spawn(null, MapCoordinates.Nullspace);
         var inFlightComp = new AmmoInFlightComponent
         {
             Target = spawnTarget,
             MarkerAt = time + ammo.TravelTime,
+            MarkerDuration = TimeSpan.FromSeconds(Math.Max(ammo.BreachRadius > 0 ? 8 : 4, ammo.MarkerDuration.TotalSeconds)),
             ShotsLeft = ammo.RoundsPerShot,
             ShotsPerVolley = ammo.ShotsPerVolley,
             ImpactsPerVolley = ammo.ImpactsPerVolley,
@@ -1858,6 +1867,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var target = new DropshipTargetComponent
         {
             Abbreviation = ent.Comp.Abbreviation,
+              IsTargetableByWeapons = !HasComp<CMUAircraftFlareComponent>(ent), // CMU14
             CreatorFaction = ent.Comp.CreatorFaction,
             ActivatedAt = _timing.CurTime,
         };
@@ -1875,12 +1885,13 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         return _nextId++;
     }
 
-    public void MakeDropshipTarget(EntityUid ent, string abbreviation, string? creatorFaction = null)
+    public void MakeDropshipTarget(EntityUid ent, string abbreviation, string? creatorFaction = null, bool weaponTarget = true) // CMU14
     {
         var dropshipTarget = new DropshipTargetComponent
         {
             Abbreviation = abbreviation,
             CreatorFaction = creatorFaction,
+            IsTargetableByWeapons = weaponTarget, // CMU14: aircraft illumination remains visible to observers.
             ActivatedAt = _timing.CurTime,
         };
         AddComp(ent, dropshipTarget, true);
@@ -1960,7 +1971,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 Dirty(uid, flight);
 
                 if (flight.SoundWarning != null)
-                    _audio.PlayPvs(flight.SoundWarning, flight.Target);
+                {
+                    // cmu edit start: heard on every level of the z-network.
+                    // _audio.PlayPvs(flight.SoundWarning, flight.Target);
+                    _zLevels.ProjectOrdnanceAudioAcrossZ(_audio.PlayPvs(flight.SoundWarning, flight.Target));
+                    // cmu edit end
+                }
             }
 
             if (time >= flight.WarningMarkerAt && !flight.WarnedMarker)
@@ -1970,9 +1986,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
                 if (flight.MarkerWarning)
                 {
-                    flight.WarningMarker = Spawn(DropshipTargetMarker, flight.Target);
-                    var despawn = EnsureComp<TimedDespawnComponent>(flight.WarningMarker.Value);
-                    despawn.Lifetime = (float)(flight.MarkerAt - _timing.CurTime).TotalSeconds;
+                    // CMU14: use the same unlit warning on every visible deck.
+                    // flight.WarningMarker = Spawn(DropshipTargetMarker, flight.Target);
+                    // var despawn = EnsureComp<TimedDespawnComponent>(flight.WarningMarker.Value);
+                    // despawn.Lifetime = (float)(flight.MarkerAt - _timing.CurTime).TotalSeconds;
+                    var lifetime = (float) (flight.MarkerAt - _timing.CurTime).TotalSeconds;
+                    flight.WarningMarker = CMUSpawnColumnWarning(flight.Target.SnapToGrid(EntityManager), 0, lifetime);
                 }
             }
 
@@ -1982,10 +2001,15 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             if (!flight.SpawnedMarker)
             {
                 flight.SpawnedMarker = true;
-                flight.Marker = Spawn(DropshipTargetMarker, flight.Target);
+                // CMU14: mark each committed cluster site on all levels.
+                // flight.Marker = Spawn(DropshipTargetMarker, flight.Target);
+                flight.Marker = CMUMarkFootprint(flight);
                 Dirty(uid, flight);
 
-                _audio.PlayPvs(flight.SoundMarker, flight.Marker.Value);
+                // cmu edit start: the impact marker on every level of the column, its sound on every level.
+                // _audio.PlayPvs(flight.SoundMarker, flight.Marker.Value);
+                _zLevels.ProjectOrdnanceAudioAcrossZ(_audio.PlayPvs(flight.SoundMarker, flight.Marker.Value));
+                // cmu edit end
 
                 if (_net.IsServer)
                     QueueDel(flight.WarningMarker);
@@ -2020,12 +2044,16 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 for (var impactIndex = 0; impactIndex < flight.ImpactsPerVolley; impactIndex++)
                 {
                     var spread = Vector2.Zero;
-                    if (flight.ImpactsPerVolley > 1)
+                    var planned = flight.CMUImpactIndex++;
+                    if (planned < flight.CMUOffsets.Count)
+                        spread = flight.CMUOffsets[planned];
+                    else if (flight.ImpactsPerVolley > 1)
                         spread = GetLaserImpactOffset(impactIndex, flight.ImpactsPerVolley, flight.BulletSpread,
                             volleyRotation, flight.LaserPattern);
                     else if (flight.BulletSpread > 0)
                         spread = _random.NextVector2(-flight.BulletSpread, flight.BulletSpread + 1);
 
+                    // CMU14: Dinner Spread uses the same six offsets for markers and impacts.
                     var landing = flight.Target.Offset(spread);
 
                     // Dispersion can move a permitted target underneath a protected
@@ -2035,6 +2063,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                         continue;
 
                     var targetMap = _transform.ToMapCoordinates(landing.SnapToGrid(EntityManager));
+                    // CMU14: an already released volley cannot follow another aircraft through a new opening.
+                    if (planned < flight.CMUSurfaces.Count && flight.CMUSurfaces[planned] != CMULandingLevel(flight, landing))
+                        continue;
                     // CMU14: delayed M90 impacts must remain safe after dispersion and target movement.
                     if (flight.ChinGunSource is { } turret &&
                         (TerminatingOrDeleted(turret) ||
@@ -2073,6 +2104,17 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
                         continue;
                     }
+
+                    // cmu edit start: on a z-network map each impact falls down its own column and detonates on
+                    // the first level without an opening: a roof above, or a floor below an opening.
+                    if (CMUTryResolveRoofStrike(flight, landing, targetMap, out var roofStrike))
+                    {
+                        _adminLog.Add(LogType.RMCDropshipWeapon,
+                            $"Ordnance aimed at {targetMap} struck level {roofStrike.MapId} at {roofStrike.Position}.");
+                        targetMap = roofStrike;
+                        landing = _transform.ToCoordinates(roofStrike);
+                    }
+                    // cmu edit end
 
                     // CMU14: publish the actual dispersed payload impact for fighter effects.
                     var impact = new DropshipWeaponImpactEvent(targetMap);
@@ -2372,7 +2414,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
                     if (flight.Explosion != null)
                     {
-                        TryDeleteDestructibleWallAt(landing);
+                        // CMU14: TryDeleteDestructibleWallAt(landing); wall damage comes from the payload.
                         _rmcExplosion.QueueExplosion(targetMap,
                             flight.Explosion.Type,
                             flight.Explosion.Total,
@@ -2386,7 +2428,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                     if (flight.SoundShotsLeft <= 0)
                     {
                         flight.SoundShotsLeft = flight.SoundEveryShots;
-                        _audio.PlayPvs(flight.SoundImpact, flight.Target);
+                        // cmu edit start: heard on every level of the z-network.
+                        // _audio.PlayPvs(flight.SoundImpact, flight.Target);
+                        _zLevels.ProjectOrdnanceAudioAcrossZ(_audio.PlayPvs(flight.SoundImpact, flight.Target));
+                        // cmu edit end
                     }
                 }
 
@@ -2398,7 +2443,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
             if (time >= flight.PlayGroundSoundAt)
             {
-                _audio.PlayPvs(flight.SoundGround, flight.Target);
+                // cmu edit start: heard on every level of the z-network.
+                // _audio.PlayPvs(flight.SoundGround, flight.Target);
+                _zLevels.ProjectOrdnanceAudioAcrossZ(_audio.PlayPvs(flight.SoundGround, flight.Target));
+                // cmu edit end
                 if (_net.IsServer)
                     QueueDel(uid);
             }
@@ -2419,7 +2467,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     }
 
     // CMU14: aircraft landing and protected CAS.
-    private bool CanSpawnCASFire(EntityCoordinates coordinates) => CasDebug || _area.CanCAS(coordinates);
+    private bool CanSpawnCASFire(EntityCoordinates coordinates) => CasDebug || !_area.CMUIsCasShelter(coordinates) && _area.CanCAS(coordinates); // CMU14
 
     // CMU14: geometric ceiling classes removed with their last caller. The authored or derived tier decides now.
     // public static bool CanHitCeilingLevel(int zLevelPenetration, short ceilingLevel)
@@ -2642,15 +2690,18 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             !TryComp(map, out CMUZLevelMapComponent? zMap))
             return false;
 
-        var position = _transform.GetWorldPosition(target);
-        var above = _zLevels.GetAllMapsAbove((map, zMap));
-        for (var i = above.Count - 1; i >= 0; i--)
-        {
-            if (_zLevels.HasSolidProjectionTile(above[i], position) &&
-                _zLevels.TryGetMapCoordinates(above[i], position, out coordinates))
-                return true;
-        }
-        coordinates = _transform.GetMapCoordinates(target);
+        // cmu edit start: the same top surface the ordnance column uses, destroyable roofs included.
+        // var position = _transform.GetWorldPosition(target);
+        // var above = _zLevels.GetAllMapsAbove((map, zMap));
+        // for (var i = above.Count - 1; i >= 0; i--)
+        // {
+        //     if (_zLevels.HasSolidProjectionTile(above[i], position) &&
+        //         _zLevels.TryGetMapCoordinates(above[i], position, out coordinates))
+        //         return true;
+        // }
+        // coordinates = _transform.GetMapCoordinates(target);
+        coordinates = _topDownOrdnance.GetTopSurface(_transform.GetMapCoordinates(target));
+        // cmu edit end
         return true;
     }
 
@@ -2896,12 +2947,34 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 return false;
         }
 
+        // CMU14: validate the whole plan before consuming its designation.
+        var lethal = 0;
+        var exclusive = false;
+        foreach (var (weapon, steps) in shotsPerWeapon)
+        {
+            if (!TryGetWeaponAmmo(weapon, out var load) || CMUUtilityRound(load.Comp))
+                continue;
+            lethal++;
+            exclusive |= load.Comp.BreachRadius > 0 || load.Comp.MarkerDuration >= TimeSpan.FromSeconds(8);
+            if (steps > 1 || lethal > (exclusive ? 1 : 2))
+            {
+                _popup.PopupCursor(Loc.GetString("cmu-cas-pass-limit"), user, PopupType.SmallCaution);
+                return false;
+            }
+        }
+        if (lethal > 0 && !CMUCommitPass(dropship, target, user))
+            return false;
+
         var targetEntity = Spawn(null, _transform.GetMapCoordinates(target));
         var missionEye = Spawn(null, _transform.GetMapCoordinates(target).Offset(offset));
         var eyeComp = EnsureComp<EyeComponent>(missionEye);
         _eye.SetDrawFov(missionEye, false, eyeComp);
 
         var activeFireMission = EnsureComp<ActiveFireMissionComponent>(dropship);
+        activeFireMission.CMULoads.Clear();
+        foreach (var weapon in shotsPerWeapon.Keys)
+            if (TryGetWeaponAmmo(weapon, out var load))
+                activeFireMission.CMULoads[weapon] = load.Owner;
         activeFireMission.StartTime = _timing.CurTime;
         activeFireMission.TargetCoordinates = targetEntity.ToCoordinates();
         activeFireMission.MaxSteps = maxSteps;
@@ -3027,8 +3100,16 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return false;
 
         // CMU14: the ammo carries its breach and rock reach to the gate.
+        // cmu edit start: the reach as fired, with the penetration toggle applied.
+        // if (strikeType == DropshipWeaponStrikeType.FireMission &&
+        //     !CanFireMissionAt(targetCoordinates, actor, ammo.Comp.ZLevelPenetration, ammo.Comp.BreachRadius, ammo.Comp.PenetratesRock))
+        if (strikeType == DropshipWeaponStrikeType.FireMission && TryComp(dropship, out ActiveFireMissionComponent? pass) &&
+            (!pass.CMULoads.TryGetValue(weapon, out var authorized) || authorized != ammo.Owner))
+            return false;
+        var missionReach = CMUEffectiveReach(weaponComp, ammo.Comp);
         if (strikeType == DropshipWeaponStrikeType.FireMission &&
-            !CanFireMissionAt(targetCoordinates, actor, ammo.Comp.ZLevelPenetration, ammo.Comp.BreachRadius, ammo.Comp.PenetratesRock))
+            !CanFireMissionAt(targetCoordinates, actor, missionReach.ZLevelPenetration, missionReach.BreachRadius, missionReach.PenetratesRock))
+        // cmu edit end
         {
             return false;
         }
@@ -3038,6 +3119,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 .CheckDangerClose((terminalComp.Owner, terminalComp), targetCoordinates, shooter, weapon))
             return false;
 
+        // CMU14: mission steps were committed together at launch.
+        if (strikeType == DropshipWeaponStrikeType.Direct && !CMUUtilityRound(ammo.Comp) &&
+            !CMUCommitPass(dropship, gpsGuided ? ammo.Owner : terminalComp?.Target, actor))
+            return false;
         FireWeapon(weapon, targetCoordinates, strikeType,dropship, actor, terminalComp, weaponComp);
         return true;
     }
@@ -3045,7 +3130,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     // CMU14: breach and rock reach ride the ammo through to the column gate.
     public bool CanChinGunImpactAt(EntityCoordinates coordinates, int penetration, int breachRadius = 0, bool penetratesRock = false)
     {
-        return CasDebug || CanFireAtCoordinate(coordinates, penetration, breachRadius, penetratesRock);
+        // cmu edit start: on z-network maps only pick targets the munition reaches, not the roof above them.
+        // return CasDebug || CanFireAtCoordinate(coordinates, penetration, breachRadius, penetratesRock);
+        return CasDebug ||
+               CanFireAtCoordinate(coordinates, penetration, breachRadius, penetratesRock) &&
+               CMUCanReachTarget(coordinates, penetration, breachRadius, penetratesRock);
+        // cmu edit end
     }
 
     public bool TryFireChinGunAirburst(Entity<MohawkChinGunComponent> point, EntityUid weapon,
@@ -3064,43 +3154,46 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             !_chinGun.IsAmmoUsable(point, ammo.Comp))
             return false;
 
-        var landing = coordinates;
-        if (ammo.Comp.BulletSpread > 0)
-            landing = landing.Offset(_random.NextVector2(ammo.Comp.BulletSpread));
-        landing = landing.SnapToGrid(EntityManager);
-        if (!_chinGun.IsInFlareArea(point, landing) ||
-            !CanChinGunImpactAt(landing, ammo.Comp.ZLevelPenetration, ammo.Comp.BreachRadius, ammo.Comp.PenetratesRock) ||
-            !_chinGun.IsSafeAirburst(point, _transform.ToMapCoordinates(landing), ammo.Comp.FriendlyImpactRadius))
+        // CMU14: a human gunner commits ten kinetic rounds to five fixed, warned tiles.
+        if (actor == weapon || point.Comp.TrackedTarget != null || ammo.Comp.AmmoType != "m90_kinetic" ||
+            ammo.Comp.Rounds < 10 || terminal.Target is not { } mark || !_dropship.TryGetGridDropship(weapon, out var ship))
             return false;
-
-        var now = _timing.CurTime;
-        var inFlight = Spawn(null, MapCoordinates.Nullspace);
-        AddComp(inFlight, new AmmoInFlightComponent
+        var center = coordinates.SnapToGrid(EntityManager);
+        var offset = _transform.ToMapCoordinates(center).Position - _transform.GetMapCoordinates(mark).Position;
+        var direction = Math.Abs(offset.X) >= Math.Abs(offset.Y) ? Vector2.UnitX : Vector2.UnitY;
+        var line = new EntityCoordinates[5];
+        for (var i = 0; i < line.Length; i++)
         {
-            Target = landing,
-            // CMU14: fixed travel time followed by a visible warning before impact.
-            MarkerAt = now + point.Comp.AirburstTravelTime,
-            MarkerDuration = point.Comp.AirburstMarkerDuration,
-            ShotsLeft = 1,
-            ShotsPerVolley = 1,
-            BulletSpread = 0,
-            Damage = ammo.Comp.Damage,
-            ArmorPiercing = ammo.Comp.ArmorPiercing,
-            Explosion = ammo.Comp.Explosion,
-            Fire = ammo.Comp.Fire,
-            ImpactEffects = new List<EntProtoId>(ammo.Comp.ImpactEffects),
-            SoundImpact = ammo.Comp.SoundImpact,
-            SoundGround = ammo.Comp.SoundGround,
-            SoundEveryShots = 1,
-            ZLevelPenetration = ammo.Comp.ZLevelPenetration,
-            // CMU14: per-level effects removed with the field; breach-first and rock reach ride the flight.
-            // ApplyEffectsOnPenetrationLevels = ammo.Comp.ApplyEffectsOnPenetrationLevels,
-            BreachRadius = ammo.Comp.BreachRadius,
-            PenetratesRock = ammo.Comp.PenetratesRock,
-            ChinGunSource = point,
-            FriendlyImpactRadius = ammo.Comp.FriendlyImpactRadius,
-        }, true);
-        ammo.Comp.Rounds--;
+            var tile = center.Offset(direction * (i - 2));
+            if (!_chinGun.IsInFlareArea(point, tile) || !CanChinGunImpactAt(tile, 0) ||
+                !_chinGun.IsSafeAirburst(point, _transform.ToMapCoordinates(tile), ammo.Comp.FriendlyImpactRadius))
+                return false;
+            line[i] = tile;
+        }
+        if (!CMUCommitPass(ship, mark, actor))
+            return false;
+        var now = _timing.CurTime;
+        foreach (var tile in line)
+        {
+            var inFlight = Spawn(null, MapCoordinates.Nullspace);
+            AddComp(inFlight, new AmmoInFlightComponent
+            {
+                Target = tile,
+                BulletSpread = 0, // CMU14: both rounds hit the committed tile.
+                MarkerAt = now + point.Comp.AirburstTravelTime,
+                MarkerDuration = point.Comp.AirburstMarkerDuration,
+                ShotsLeft = 2,
+                ShotsPerVolley = 1,
+                Damage = ammo.Comp.Damage,
+                ArmorPiercing = ammo.Comp.ArmorPiercing,
+                ImpactEffects = new List<EntProtoId>(ammo.Comp.ImpactEffects),
+                SoundImpact = ammo.Comp.SoundImpact,
+                SoundEveryShots = 1,
+                ChinGunSource = point,
+                FriendlyImpactRadius = ammo.Comp.FriendlyImpactRadius,
+            }, true);
+        }
+        ammo.Comp.Rounds -= 10;
         _appearance.SetData(ammo, DropshipAmmoVisuals.Fill, ammo.Comp.Rounds);
         Dirty(ammo);
         var interval = TimeSpan.FromSeconds(1f / gun.FireRateModified);
@@ -3109,10 +3202,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         _audio.PlayPvs(ammo.Comp.SoundCockpit, weapon);
         if (ammo.Comp.EjectCasing)
             _directFire.EjectCasing(mount, grid);
-        _directFire.AmmoConsumed(point, ammo.Comp.DirectFireHeat);
+        _directFire.AmmoConsumed(point, ammo.Comp.DirectFireHeat * 10);
         _powerloader.SyncAppearance(point.Owner);
         _adminLog.Add(LogType.RMCDropshipWeapon,
-            $"{ToPrettyString(actor)} fired one M90 shell from {ToPrettyString(ammo)} near flare {ToPrettyString(terminal.Target)}.");
+            $"{ToPrettyString(actor)} committed ten M90 rounds from {ToPrettyString(ammo)} near flare {ToPrettyString(terminal.Target)}.");
         return true;
     }
 
@@ -3258,9 +3351,16 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
 
         var time = _timing.CurTime;
-        var travelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.TravelTime;
+        // CMU14: use the loaded travel time on every direct release.
+        // var travelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.TravelTime;
+        var travelTime = strikeType == DropshipWeaponStrikeType.FireMission
+            ? TimeSpan.Zero
+            : ammo.Comp.TravelTime;
+        var reach = CMUEffectiveReach(weaponComp, ammo.Comp);
+        // cmu edit end
         var targetSpread = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.TargetSpread / 2 : ammo.Comp.TargetSpread;
-        var markerDuration = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : TimeSpan.FromSeconds(DefaultMarkerDuration);
+        // CMU14: var markerDuration = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : TimeSpan.FromSeconds(DefaultMarkerDuration);
+        var markerDuration = TimeSpan.FromSeconds(Math.Max(ammo.Comp.BreachRadius > 0 ? 8 : 4, ammo.Comp.MarkerDuration.TotalSeconds));
         var groundSound = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.SoundCockpit : ammo.Comp.SoundGround;
         var soundTravelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.SoundTravelTime;
 
@@ -3315,8 +3415,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (spread != 0)
             targetCoords = targetCoords.Offset(_random.NextVector2(-spread, spread + 1));
 
-        if (ev.Explosion != null && HasNonDeletableWallOnTile(targetCoords))
-            targetCoords = FindAlternateLandingTile(targetCoords, 3);
+        // CMU14: keep the warned impact on the selected surface, including a wall cap.
+        // if (ev.Explosion != null && HasNonDeletableWallOnTile(targetCoords))
+        //     targetCoords = FindAlternateLandingTile(targetCoords, 3);
 
         var inFlight = Spawn(null, MapCoordinates.Nullspace);
         var inFlightComp = new AmmoInFlightComponent
@@ -3329,6 +3430,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             SpawnedMarker = shot > 0,
             WarnedMarker = shot > 0,
             WarnedSound = shot > 0,
+            // CMU14: the six-site heavy cluster shoots one burst per site.
+            CMUClusterPattern = MetaData(ammo).EntityPrototype?.ID == "AU14DropshipAttachmentAmmoCBU250",
             ShotsLeft = ev.RoundsPerShot,
             ShotsPerVolley = ev.ShotsPerVolley,
             ImpactsPerVolley = ammo.Comp.ImpactsPerVolley,
@@ -3350,12 +3453,17 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             Implosion = ev.Implosion,
             Fire = ev.Fire,
             SoundEveryShots = ev.SoundEveryShots,
-            ZLevelPenetration = ammo.Comp.ZLevelPenetration,
+            // cmu edit start: the reach as fired, with the penetration toggle applied.
+            // ZLevelPenetration = ammo.Comp.ZLevelPenetration,
+            ZLevelPenetration = reach.ZLevelPenetration,
             // CMU14: per-level effects and lowest-level targeting removed with their fields; breach-first rides the flight.
             // ApplyEffectsOnPenetrationLevels = ammo.Comp.ApplyEffectsOnPenetrationLevels,
             // TargetLowestZLevel = ammo.Comp.TargetLowestZLevel,
-            BreachRadius = ammo.Comp.BreachRadius,
-            PenetratesRock = ammo.Comp.PenetratesRock,
+            // BreachRadius = ammo.Comp.BreachRadius,
+            // PenetratesRock = ammo.Comp.PenetratesRock,
+            BreachRadius = reach.BreachRadius,
+            PenetratesRock = reach.PenetratesRock,
+            // cmu edit end
             MarkerDuration = markerDuration,
         };
         AddComp(inFlight, inFlightComp, true);

@@ -239,7 +239,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.CAS;
-        return CMUAreaPermits(coordinates, a => a.CAS, r => !r.Comp.CanCAS, CMUTierBlocksCAS, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.CAS, r => !r.Comp.CanCAS, CMUTierBlocksCAS, CMUZColumnRule.OpenSky, out _);
+        // cmu edit end
     }
 
     public bool CanMortarFire(EntityCoordinates coordinates)
@@ -252,7 +254,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.MortarFire;
-        return CMUAreaPermits(coordinates, a => a.MortarFire, r => !r.Comp.CanMortarFire, CMUTierBlocksDrops, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.MortarFire, r => !r.Comp.CanMortarFire, CMUTierBlocksDrops, CMUZColumnRule.Column, out _);
+        // cmu edit end
     }
 
     public bool CanMortarPlacement(EntityCoordinates coordinates)
@@ -265,7 +269,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.MortarPlacement;
-        return CMUAreaPermits(coordinates, a => a.MortarPlacement, r => !r.Comp.CanMortarPlace, CMUTierBlocksLightSupport, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.MortarPlacement, r => !r.Comp.CanMortarPlace, CMUTierBlocksLightSupport, CMUZColumnRule.OpenSky, out _);
+        // cmu edit end
     }
 
     public bool CanOrbitalBombard(EntityCoordinates coordinates, out bool roofed)
@@ -282,7 +288,9 @@ public sealed partial class AreaSystem : EntitySystem
         // }
         //
         // return area.Value.Comp.OB;
-        return CMUAreaPermits(coordinates, a => a.OB, r => !r.Comp.CanOrbitalBombard, CMUTierBlocksOrbitalBombardment, out roofed);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.OB, r => !r.Comp.CanOrbitalBombard, CMUTierBlocksOrbitalBombardment, CMUZColumnRule.Column, out roofed);
+        // cmu edit end
     }
 
     public bool CanFulton(EntityCoordinates coordinates)
@@ -295,7 +303,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.Fulton;
-        return CMUAreaPermits(coordinates, a => a.Fulton, r => !r.Comp.CanFulton, CMUTierBlocksDrops, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.Fulton, r => !r.Comp.CanFulton, CMUTierBlocksDrops, CMUZColumnRule.OpenSky, out _);
+        // cmu edit end
     }
 
     public bool CanLase(EntityCoordinates coordinates)
@@ -308,7 +318,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.Lasing;
-        return CMUAreaPermits(coordinates, a => a.Lasing, r => !r.Comp.CanLase, CMUTierBlocksLightSupport, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.Lasing, r => !r.Comp.CanLase, CMUTierBlocksLightSupport, CMUZColumnRule.OpenSky, out _);
+        // cmu edit end
     }
 
     public bool CanMedevac(EntityCoordinates coordinates)
@@ -321,7 +333,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.Medevac;
-        return CMUAreaPermits(coordinates, a => a.Medevac, r => !r.Comp.CanMedevac, CMUTierBlocksLightSupport, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.Medevac, r => !r.Comp.CanMedevac, CMUTierBlocksLightSupport, CMUZColumnRule.OpenSky, out _);
+        // cmu edit end
     }
 
     public bool CanParadrop(EntityCoordinates coordinates)
@@ -334,7 +348,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.Paradropping;
-        return CMUAreaPermits(coordinates, a => a.Paradropping, r => !r.Comp.CanParadrop, CMUTierBlocksLightSupport, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(coordinates, a => a.Paradropping, r => !r.Comp.CanParadrop, CMUTierBlocksLightSupport, CMUZColumnRule.OpenSky, out _);
+        // cmu edit end
     }
 
     private bool IsRoofed(EntityCoordinates coordinates, Predicate<Entity<RoofingEntityComponent>> predicate)
@@ -411,7 +427,9 @@ public sealed partial class AreaSystem : EntitySystem
         //     return false;
         //
         // return area.Value.Comp.SupplyDrop;
-        return CMUAreaPermits(_transform.ToCoordinates(mapCoordinates), a => a.SupplyDrop, r => !r.Comp.CanSupplyDrop, CMUTierBlocksDrops, out _);
+        // cmu edit start: z-network maps read the level stack (see AreaSystem.CMUCeiling.cs)
+        return CMUAreaPermits(_transform.ToCoordinates(mapCoordinates), a => a.SupplyDrop, r => !r.Comp.CanSupplyDrop, CMUTierBlocksDrops, CMUZColumnRule.OpenSky, out _);
+        // cmu edit end
     }
 
     public void TrySetCanOrbitalBombardRoofing(Entity<RoofingEntityComponent?> roofing, bool ob)
@@ -459,8 +477,14 @@ public sealed partial class AreaSystem : EntitySystem
                     var found = false;
                     var invincibleWall = false;
                     var xenoConstruct = false;
+                    var tacMapHidden = false; // cmu edit
                     while (anchoredEnumerator.MoveNext(out var anchored))
                     {
+                        // cmu edit start: some edge-of-map walls are left off the tacmap
+                        if (HasComp<CMUTacticalMapHiddenComponent>(anchored))
+                            tacMapHidden = true;
+                        // cmu edit end
+
                         if (_minimapColorQuery.TryComp(anchored, out var minimapColor))
                         {
                             areaGrid.Colors[pos] = minimapColor.Color;
@@ -493,6 +517,14 @@ public sealed partial class AreaSystem : EntitySystem
 
                     if (areaOccupied != null)
                         areasOccupied[area] = areaOccupied.Value;
+
+                    // cmu edit start
+                    if (tacMapHidden)
+                    {
+                        areaGrid.Colors.Remove(pos);
+                        continue;
+                    }
+                    // cmu edit end
 
                     if (found)
                         continue;

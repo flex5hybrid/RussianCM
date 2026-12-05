@@ -42,7 +42,7 @@
     - name: Belt
       choices: { CMUCMBDutyBelt: 1 }
       entries:
-      - id: RMCBeltSecurityWeYa
+      - id: AU14BeltSecurityWeYa
       - id: AU14BeltUtilityGeneralBlack
     - name: Pistol Belt
       choices: { CMUCMBDutyeltPistol: 1 }
@@ -78,9 +78,12 @@
       - id: CMStunbaton
       - id: RMCWeaponTaser
 #     - id: RMCRadioHandheldColonyOff
-    - name: Duty Weapons
-      choices: { CMUCMBDutyWeapons: 1 }
+    - name: Patrol Equipment
+      takeAll: WYGuardEquipment
       entries:
+      - id: CMUWeaponRifleWYL90A3B
+      - id: AU14MagazineRifleL90
+      - id: RMCBeltPMC
       - id: RMCGunCasePistolM77
     - name: Non-lethal Ammunition
       entries:
@@ -104,10 +107,6 @@
         amount: 1
       - id: RMCTankFlamerColony
         amount: 3
-      - id: RMCWeaponSMGPDW90
-        amount: 4
-      - id: CMUBoxMagazineSMGPDW90
-        amount: 2
       - id: AU14WeaponShotgunM890Tactical
         amount: 1
       - id: RMCBoxShellsBuckshot

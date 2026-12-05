@@ -1,3 +1,12 @@
+using Content.Server._RMC14.Xenonids.Watch;
+using Content.Shared._RMC14.Xenonids.Eye;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Watch;
+using Content.Shared._RMC14.Armor.Magnetic;
+using Content.Shared._RMC14.Scoping;
+using Content.Shared.Storage;
+using Robust.Shared.Containers;
+using Content.Shared._RMC14.Weapons.Ranged.Homing;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CMU14.Yautja;
 using Content.Shared.CMU14.Yautja;
@@ -28,6 +37,109 @@ namespace Content.IntegrationTests.CMU14.Diagnostics;
 [TestFixture]
 public sealed class CMUServerLogLifetimeTest : GameTest
 {
+    [Test]
+    public async Task QueenEyeReleasesDeletedWatchTarget()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var queen = SEntMan.SpawnAtPosition("CMXenoQueen", map.GridCoords);
+            var target = SEntMan.SpawnAtPosition("CMXenoDrone", map.GridCoords);
+            var hive = SEntMan.SpawnAtPosition("CMXenoHive", map.GridCoords);
+            var eye = SEntMan.SpawnAtPosition("RMCQueenEye", map.GridCoords);
+#pragma warning disable RA0002 // Set up the existing queen eye before switching the camera.
+            SEntMan.GetComponent<QueenEyeActionComponent>(queen).Eye = eye;
+            SEntMan.GetComponent<QueenEyeComponent>(eye).Queen = queen;
+#pragma warning restore RA0002
+            var hives = Server.System<SharedXenoHiveSystem>();
+            hives.SetHive(queen, hive);
+            hives.SetHive(target, hive);
+            var session = ServerSession!;
+            var original = session.AttachedEntity;
+            try
+            {
+                Server.PlayerMan.SetAttachedEntity(session, queen);
+                var watch = Server.System<XenoWatchSystem>();
+                watch.Watch(queen, target);
+                Assert.That(watch.TryGetWatched(eye, out var mirrored), Is.True);
+                Assert.That(mirrored, Is.EqualTo(target));
+
+                SEntMan.DeleteEntity(target);
+                Assert.That(watch.TryGetWatched(queen, out _), Is.False);
+                Assert.That(watch.TryGetWatched(eye, out _), Is.False);
+                Assert.That(SEntMan.GetComponent<EyeComponent>(queen).Target, Is.EqualTo(eye));
+            }
+            finally
+            {
+                Server.PlayerMan.SetAttachedEntity(session, original);
+            }
+        });
+    }
+
+    [Test]
+    public async Task LooseNightVisionScopeShowsAttachPrompt()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var scope = SEntMan.SpawnAtPosition("CMUAttachmentNightVisionScope", map.GridCoords);
+            var marine = SEntMan.SpawnAtPosition("CMMobHuman", map.GridCoords);
+            var component = SEntMan.GetComponent<ScopeComponent>(scope);
+            Assert.That(Server.System<SharedScopeSystem>().StartScoping((scope, component), marine), Is.Null);
+            Assert.That(SEntMan.HasComponent<ScopingComponent>(marine), Is.False);
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task DeletingEitherEndOfSlingUnlinksTheSurvivor(bool deletePouch)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var pouch = SEntMan.SpawnAtPosition("RMCPouchSling", map.GridCoords);
+            var item = SEntMan.SpawnAtPosition("Crowbar", map.GridCoords);
+            var containers = Server.System<SharedContainerSystem>();
+            var storage = SEntMan.GetComponent<StorageComponent>(pouch).Container;
+            Assert.That(containers.Insert(item, storage, force: true), Is.True);
+            Assert.That(containers.Remove(item, storage, force: true), Is.True);
+            Assert.That(SEntMan.GetComponent<RMCSlingPouchItemComponent>(item).Pouch, Is.EqualTo(pouch));
+            if (deletePouch)
+            {
+                SEntMan.DeleteEntity(pouch);
+                Assert.That(SEntMan.HasComponent<RMCSlingPouchItemComponent>(item), Is.False);
+                Assert.That(SEntMan.HasComponent<RMCMagneticItemComponent>(item), Is.False);
+            }
+            else
+            {
+                SEntMan.DeleteEntity(item);
+                Assert.That(SEntMan.GetComponent<RMCSlingPouchComponent>(pouch).Item, Is.Null);
+            }
+        });
+    }
+
+    [Test]
+    public async Task HomingSnapshotSurvivesTargetDeletionBetweenTicks()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var projectile = SEntMan.SpawnAtPosition(null, map.GridCoords);
+            var target = SEntMan.SpawnAtPosition(null, map.GridCoords);
+            var homing = SEntMan.EnsureComponent<HomingProjectileComponent>(projectile);
+            homing.Target = target;
+            var state = ReadState();
+            Assert.That(state.Target, Is.EqualTo(SEntMan.GetNetEntity(target)));
+            Assert.That(state.ProjectileSpeed, Is.EqualTo(homing.ProjectileSpeed));
+
+            SEntMan.DeleteEntity(target);
+            Assert.That(ReadState().Target, Is.EqualTo(NetEntity.Invalid));
+
+            CMUHomingProjectileState ReadState() =>
+                (CMUHomingProjectileState) SEntMan.GetComponentState(SEntMan.EventBus, homing, null, GameTick.Zero)!;
+        });
+    }
+
     [Test]
     public async Task TrapKeepsItsCaptiveWhenTheHunterIsDeleted()
     {

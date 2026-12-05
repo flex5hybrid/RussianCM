@@ -412,10 +412,11 @@
     RMCSodium:
       amount: 1
     RMCPhoron:
-      amount: 5.1
+      # CMU14: amount: 5.1
+      amount: 0.1
   products:
     CMClonexadone: 2
-    RMCPhoron: 5
+    # CMU14: RMCPhoron: 5
 
 - type: reaction
   id: RMCMethylphenidate

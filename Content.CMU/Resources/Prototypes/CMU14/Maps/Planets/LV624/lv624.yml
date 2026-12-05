@@ -5,6 +5,7 @@
   - type: CMUColonyLanguage
     defaultLanguage: English
   - type: RMCPlanetMapPrototype
+    roundstartthirdpartiesonground: true # round-start survivors start at the map's third-party markers
     votename: "LV624 Lazarus Landing"
     mapId: CMULV624
     lorePrimer: AU14PrimerPlanetLV624
@@ -15,6 +16,7 @@
     - USCM
     - RMC
     - LACN
+    - HAZOPS
     platoonsOpfor:
     - UPP
     - VAIPO

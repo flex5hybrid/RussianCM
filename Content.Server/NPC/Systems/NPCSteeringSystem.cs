@@ -154,7 +154,8 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             _subscribedSessions.Remove(args.SenderSession);
     }
 
-    private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ComponentShutdown args)
+    // CMU14: private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ComponentShutdown args)
+    private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ref ComponentShutdown args)
     {
         // Cancel any active pathfinding jobs as they're irrelevant.
         component.PathfindToken?.Cancel();
@@ -437,7 +438,10 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     {
         // If we already have a pathfinding request then don't grab another.
         // If we're in range then just beeline them; this can avoid stutter stepping and is an easy way to look nicer.
-        if (steering.Pathfind || targetDistance < steering.RepathRange)
+        // CMU14: keep using A* when a moving target would otherwise trigger a straight-line shortcut.
+        // if (steering.Pathfind || targetDistance < steering.RepathRange)
+        var avoidHazards = HasComp<NPCPathAvoidanceComponent>(uid);
+        if (steering.Pathfind || (!avoidHazards && targetDistance < steering.RepathRange))
             return;
 
         // Short-circuit with no path.
@@ -445,7 +449,9 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
         // If this still causes issues future sloth adjust the collision mask.
         // Thanks past sloth I already realised.
-        if (targetPoly != null &&
+        // CMU14: a clear physics ray can still cross an avoidance area.
+        // if (targetPoly != null &&
+        if (!avoidHazards && targetPoly != null &&
             steering.Coordinates.Position.Equals(Vector2.Zero) &&
             TryComp<PhysicsComponent>(uid, out var physics) &&
             _interaction.InRangeUnobstructed(uid, steering.Coordinates.EntityId, range: 30f, (CollisionGroup)physics.CollisionMask))

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._RMC14.Xenonids.Lunge; // CMU14
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Movement;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems; // CMU14
@@ -87,6 +88,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         SubscribeLocalEvent<WorldTargetActionComponent, ActionSetTargetEvent>(OnWorldSetTarget);
 
         SubscribeAllEvent<RequestPerformActionEvent>(OnActionRequest);
+        SubscribeAllEvent<CMUWarriorLungeRequest>(OnWarriorLungeRequest); // CMU14
     }
 
     private void OnActionMapInit(Entity<ActionComponent> ent, ref MapInitEvent args)
@@ -482,6 +484,15 @@ public abstract partial class SharedActionsSystem : EntitySystem
             return comp.CanTargetSelf;
 
         var targetAction = Comp<TargetActionComponent>(uid);
+
+        // CMU14: the queen still performs the whisper, but selects its recipient from the active eye.
+        if (comp.Event is Content.Shared._RMC14.Xenonids.Psychic.XenoPsychicWhisperActionEvent &&
+            TryComp(user, out Content.Shared._RMC14.Xenonids.Eye.QueenEyeActionComponent? queenEye) &&
+            queenEye.Eye is { } eye)
+        {
+            return _queenEye.CanWhisperFromEye((user, queenEye), eye, target, targetAction.Range);
+        }
+        // CMU14 End
 
         // not using the ValidateBaseTarget logic since its raycast fails if the target is e.g. a wall
         if (targetAction.CheckCanAccess)

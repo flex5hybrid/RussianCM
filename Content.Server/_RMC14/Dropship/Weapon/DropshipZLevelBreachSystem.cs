@@ -20,7 +20,7 @@ namespace Content.Server._RMC14.Dropship.Weapon;
 /// </summary>
 public sealed partial class DropshipZLevelBreachSystem : EntitySystem
 {
-    private static readonly ProtoId<ContentTileDefinition> SpaceTile = ContentTileDefinition.SpaceID;
+    // CMU14: breached tiles carry lattice art and remain open to the level below.
     private const string BreachMarkerPrototype = "RMCDropshipZLevelBreach";
 
     [Dependency] private SharedMapSystem _map = default!;
@@ -32,6 +32,8 @@ public sealed partial class DropshipZLevelBreachSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<AmmoInFlightComponent, DropshipWeaponImpactEvent>(OnWeaponImpact);
+        SubscribeLocalEvent<TileChangedEvent>(UpdateDaylight); // CMU14
+        SubscribeLocalEvent<CMUBreachShadowsComponent, EntityTerminatingEvent>(RemoveDaylight); // CMU14
     }
 
     private void OnWeaponImpact(Entity<AmmoInFlightComponent> ent, ref DropshipWeaponImpactEvent args)
@@ -63,52 +65,5 @@ public sealed partial class DropshipZLevelBreachSystem : EntitySystem
     //     }
     // }
 
-    // CMU14 breach carve Begin
-    /// <summary>
-    /// Opens a square of ceiling tiles of the given radius at the breached level. Indestructible and
-    /// already open tiles are left alone.
-    /// </summary>
-    public void CarveBreach(MapCoordinates impactCoordinates, int breachRadius)
-    {
-        if (breachRadius <= 0 ||
-            _tile[SpaceTile] is not ContentTileDefinition spaceTile ||
-            !spaceTile.Transparent)
-        {
-            return;
-        }
-
-        for (var x = -breachRadius; x <= breachRadius; x++)
-        {
-            for (var y = -breachRadius; y <= breachRadius; y++)
-                TryCarveOpening(impactCoordinates.Offset(new Vector2(x, y)), spaceTile);
-        }
-    }
-    // CMU14 End
-
-    private void TryCarveOpening(MapCoordinates coordinates, ContentTileDefinition spaceTile)
-    {
-        if (!_map.TryFindGridAt(coordinates, out var gridUid, out var grid))
-            return;
-
-        var tileIndices = _map.WorldToTile(gridUid, grid, coordinates.Position);
-        if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) ||
-            tileRef.Tile.IsEmpty ||
-            CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile) ||
-            _tile[tileRef.Tile.TypeId] is not ContentTileDefinition tileDefinition ||
-            tileDefinition.Indestructible)
-        {
-            return;
-        }
-
-        // Spawn while the original tile is still present so map-coordinate resolution can find and parent to the grid.
-        SpawnBreachMarker(coordinates);
-        _map.SetTile(gridUid, grid, tileIndices, new Tile(spaceTile.TileId));
-    }
-
-    private void SpawnBreachMarker(MapCoordinates coordinates)
-    {
-        // Spawn while the ceiling tile is still solid so the marker is parented to its grid, but leave it unanchored
-        // so opening the tile does not immediately unanchor or delete the visual.
-        Spawn(BreachMarkerPrototype, coordinates);
-    }
+    // CMU14: CarveBreach is implemented in the lattice partial.
 }

@@ -491,7 +491,11 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
         // Hospital leases retain ownership until occupants and belongings are safely
         // unloaded. Their recovery path must survive generic third-party retirement.
         if (HasComp<Content.Server.CMU14.Hospital.HospitalTransportShuttleComponent>(dropship)) return;
-        if (_dropshipReusable) { RefreshUI(); return; }
+        // CMU14: if (_dropshipReusable) { RefreshUI(); return; }
+        if (_dropshipReusable && !returnDestination.RetireOnReturn) { RefreshUI(); return; }
+
+        if (returnDestination.RetireOnReturn) // CMU14
+            RetireOnboardSurvivorRoles(dropship, returnDestination);
 
         EnsureComp<ThirdPartyDropshipReturnedComponent>(dropship);
         EnsureComp<PreventFTLComponent>(dropship);

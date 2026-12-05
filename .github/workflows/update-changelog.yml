@@ -28,6 +28,8 @@ on:
 
 jobs:
   update:
+    env:
+      CHANGELOG_CATEGORY: ${{ inputs.category || 'CMU' }} # CMU14: pass the category as one argument.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: >
@@ -42,7 +44,9 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Parse PRs into Parts
-        run: Tools/update_changelog_parts.py Resources/Changelog/Parts --category ${{inputs.category || 'CMU' }}
+        # CMU14: keep manual input out of shell source.
+        # run: Tools/update_changelog_parts.py Resources/Changelog/Parts --category ${{inputs.category || 'CMU' }}
+        run: Tools/update_changelog_parts.py Resources/Changelog/Parts --category="$CHANGELOG_CATEGORY"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -50,8 +54,10 @@ jobs:
           START_DATE: ${{ inputs.start_date || '' }}
 
       - name: Update changelog
-        run: Tools/update_changelog.py Resources/Changelog/CMU.yml
-          Resources/Changelog/Parts --category ${{ inputs.category || 'CMU' }}
+        # CMU14: use the same literal category as the parts generator.
+        # run: Tools/update_changelog.py Resources/Changelog/CMU.yml
+        #   Resources/Changelog/Parts --category ${{ inputs.category || 'CMU' }}
+        run: Tools/update_changelog.py Resources/Changelog/CMU.yml Resources/Changelog/Parts --category="$CHANGELOG_CATEGORY"
 
       - uses: stefanzweifel/git-auto-commit-action@v7.2.1
         id: auto-commit

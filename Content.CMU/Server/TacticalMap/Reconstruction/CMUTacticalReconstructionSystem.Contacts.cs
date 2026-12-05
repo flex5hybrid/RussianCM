@@ -51,6 +51,23 @@ public sealed partial class CMUTacticalReconstructionSystem
         var seen = survey.ContactIds;
         contacts.Clear();
         seen.Clear();
+        var positionSource = _tacticalMaps.GetMapPositionSource(actor);
+        var operatorLevel = Array.IndexOf(survey.Atlas.Maps, Transform(positionSource).MapUid);
+        var operatorPosition = operatorLevel >= 0 ? _transform.GetWorldPosition(positionSource) : (System.Numerics.Vector2?) null;
+        var operatorDepth = survey.Atlas.MinDepth + operatorLevel;
+        if (positionSource != actor)
+        {
+            // Replace published copies of this hull and rider only in their own view.
+            seen.Add(positionSource.Id);
+            seen.Add(actor.Id);
+            if (operatorPosition is { } position)
+            {
+                var tile = new Vector2i((int) MathF.Floor(position.X), (int) MathF.Floor(position.Y));
+                contacts.Add(new CMUReconContact(operatorDepth, _tacticalMaps.MakeCrewBlip(positionSource, tile),
+                    Name(positionSource), IsOperator: true));
+            }
+        }
+
         var canWatch = CanUseCamera(source, actor, out var console);
         void Add(Dictionary<int, TacticalMapBlip> blips)
         {
@@ -102,10 +119,7 @@ public sealed partial class CMUTacticalReconstructionSystem
                 && IncludesLayer(survey, CMUReconLayer.Govfor))
                 Add(_tacticalMaps.GetFobMarkers(actor));
         }
-        var operatorLevel = Array.IndexOf(survey.Atlas.Maps, Transform(actor).MapUid);
         ValidateCamera(survey, contacts);
-        var operatorPosition = operatorLevel >= 0 ? _transform.GetWorldPosition(actor) : (System.Numerics.Vector2?) null;
-        var operatorDepth = survey.Atlas.MinDepth + operatorLevel;
         // Permission and camera checks above must run even when the wire state is unchanged.
         if (survey.LastContacts is { } last && last.OperatorPosition == operatorPosition &&
             last.OperatorDepth == operatorDepth && contacts.SequenceEqual(last.Contacts))

@@ -16,11 +16,11 @@
     - USCM
     - RMC
     - HAZOPS
-    - VAIPO
+    - CMBCIU
     platoonsOpfor:
     - UPP
     - WEYU
-    - CMBCIU
+    - VAIPO
     defaultgovfor: HAZOPS
     defaultopfor: WEYU
     govforinship: true
@@ -37,7 +37,9 @@
     - BiomorphsThreatCF
     - TribalsThreatCF
     - ApeThreatCF
+    - CMUThreatWorkingJoesShipment
     thirdpartyinterval: 1800
+    roundstartthirdpartiesonground: true # round-start survivors start at the map's third-party markers
     thirdparties:
     - FreeCompanyRaidersSurv
     - ProdigySurvLarge

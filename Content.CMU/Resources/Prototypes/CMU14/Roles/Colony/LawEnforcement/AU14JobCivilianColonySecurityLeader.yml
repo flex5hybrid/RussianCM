@@ -13,7 +13,6 @@
     traits:
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   roundSide: Civilian
   roundForce: COLONY_SECURITY
   roundRole: CivilianColonySecurityLeader
@@ -56,7 +55,6 @@
   spawnMenuRoleName: Colony Security Leader (CMU)
   accessGroups:
   - aucmb
-  - auwy
   - Colonist
   - AUPrisonStaff
   - auadmin

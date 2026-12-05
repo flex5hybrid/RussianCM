@@ -128,7 +128,8 @@ namespace Content.Shared.SubFloor
             EnsureComp<CollideOnAnchorComponent>(uid);
         }
 
-        private void OnSubFloorTerminating(EntityUid uid, SubFloorHideComponent component, ComponentShutdown _)
+        // CMU14: private void OnSubFloorTerminating(EntityUid uid, SubFloorHideComponent component, ComponentShutdown _)
+        private void OnSubFloorTerminating(EntityUid uid, SubFloorHideComponent component, ref ComponentShutdown _)
         {
             // If component is being deleted don't need to worry about updating any component stuff because it won't matter very shortly.
             if (Comp<MetaDataComponent>(uid).EntityLifeStage >= EntityLifeStage.Terminating)
@@ -200,7 +201,7 @@ namespace Content.Shared.SubFloor
         {
             // TODO Redo this function. Currently wires on an asteroid are always "below the floor"
             var tileDef = (ContentTileDefinition) _tileDefinitionManager[Map.GetTileRef(gridUid, grid, position).Tile.TypeId];
-            return !tileDef.IsSubFloor;
+            return !tileDef.IsSubFloor && !tileDef.CMUShowsSubfloor; // CMU14: was return !tileDef.IsSubFloor;
         }
 
         private void UpdateTile(EntityUid gridUid, MapGridComponent grid, Vector2i position)

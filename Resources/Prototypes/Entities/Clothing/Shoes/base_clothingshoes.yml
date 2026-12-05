@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [SolutionFood, SolutionToolNormal, Clothing, CMUBaseStockingsHolderShoes] # CMU14: stockings clips.
+  parent: [SolutionFood, SolutionToolNormal, Clothing]
   id: ClothingShoesBase
   components:
   - type: Clothing
@@ -23,6 +23,10 @@
     - Recyclable
     - WhitelistChameleon
   - type: ProtectedFromStepTriggers
+  - type: DamageOtherOnHit # CMU14
+    damage:
+      types:
+        Blunt: 5
 
 - type: entity
   abstract: true

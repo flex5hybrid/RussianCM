@@ -56,6 +56,8 @@
     heavy: 0.806
   - type: GunRequiresWield
   - type: RMCFlamerAmmoProvider
+  - type: CMUFlamerZFalloff
+    falloffPerLevel: 0.45
   - type: MagazineVisuals
     magState: mag
     steps: 1
@@ -126,6 +128,7 @@
     maxIntensity: 70
     maxRange: 10
     allowBlueFire: true # specialist heavy tank, FL3 equivalent
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
@@ -162,6 +165,7 @@
     maxIntensity: 70
     maxRange: 10
     allowBlueFire: true # specialist heavy tank, FL3 equivalent
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
@@ -198,6 +202,7 @@
     maxIntensity: 70
     maxRange: 7
     allowBlueFire: true # specialist heavy tank, FL3 equivalent
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:

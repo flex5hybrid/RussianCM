@@ -18,6 +18,7 @@ public sealed partial class ThrownItemVisualizerSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializePrediction(); // CMU14
 
         SubscribeLocalEvent<ThrownItemComponent, AfterAutoHandleStateEvent>(OnAutoHandleState);
         SubscribeLocalEvent<ThrownItemComponent, ComponentShutdown>(OnShutdown);
@@ -25,6 +26,7 @@ public sealed partial class ThrownItemVisualizerSystem : EntitySystem
 
     private void OnAutoHandleState(EntityUid uid, ThrownItemComponent component, ref AfterAutoHandleStateEvent args)
     {
+        _physics.UpdateIsPredicted(uid); // CMU14: the authoritative thrower can differ after reconciliation.
         if (!TryComp<SpriteComponent>(uid, out var sprite) || !component.Animate)
             return;
 
@@ -41,8 +43,10 @@ public sealed partial class ThrownItemVisualizerSystem : EntitySystem
         _anim.Play((uid, animationPlayer), anim, AnimationKey);
     }
 
-    private void OnShutdown(EntityUid uid, ThrownItemComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, ThrownItemComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, ThrownItemComponent component, ref ComponentShutdown args)
     {
+        _physics.UpdateIsPredicted(uid); // CMU14: stop predicting when the throw ends.
         if (!_anim.HasRunningAnimation(uid, AnimationKey))
             return;
 

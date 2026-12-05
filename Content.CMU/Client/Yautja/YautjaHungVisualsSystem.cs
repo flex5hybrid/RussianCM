@@ -36,7 +36,7 @@ public sealed partial class YautjaHungVisualsSystem : EntitySystem
 
     private void OnShutdown(Entity<YautjaHungComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent) || !TryComp(ent, out SpriteComponent? sprite))
+        if (args.LifeStage >= EntityLifeStage.Terminating || !TryComp(ent, out SpriteComponent? sprite))
             return;
 
         if (TryComp(ent, out AnimationPlayerComponent? player))

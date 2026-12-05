@@ -58,7 +58,7 @@ public sealed class CMUCasRequestSystem : EntitySystem
     public const float TargetScanRange = 4f;
     public const int MaxOpenRequests = 6;
     /// <summary>How far from the RTO a requested mark can be.</summary>
-    public const float CallRange = 30f;
+    public const float CallRange = 15f;
     public const float MaintainRange = 45f;
     public const int PositionOffsetLimit = 15;
     public const float PositionDeviation = 12f;
@@ -270,6 +270,7 @@ public sealed class CMUCasRequestSystem : EntitySystem
             return false;
         }
         var mark = Spawn("CMUCasRadioMark", coordinates);
+        EnsureComp<CMUCasReportReferenceComponent>(mark).ReportId = reportId;
         var abbreviation = _weapons.GetUserAbbreviation(rto, _weapons.ComputeNextId());
         _weapons.MakeDropshipTarget(mark, abbreviation, faction);
         _metaData.SetEntityName(mark, Loc.GetString("cmu-cas-gps-mark-name", ("id", abbreviation)));
@@ -384,7 +385,7 @@ public sealed class CMUCasRequestSystem : EntitySystem
 
     private void OnCarryMode(Entity<DropshipTerminalWeaponsComponent> console, ref CMUCasCarryModeMsg args)
     {
-        if (_net.IsClient || args.Mode == CMUCasCarryMode.Undecided || FindEntry(args.Id) is not { } entry ||
+        if (_net.IsClient || args.Mode != CMUCasCarryMode.Manual || FindEntry(args.Id) is not { } entry ||
             !FactionMatches(ConsoleFaction(console), entry.Faction) ||
             entry.Request.Status is not (CMUCasRequestStatus.Accepted or CMUCasRequestStatus.ClearedHot) ||
             entry.Request.CarryMode == args.Mode)
@@ -396,7 +397,7 @@ public sealed class CMUCasRequestSystem : EntitySystem
     /// <summary>Sets how an accepted request is carried out. Auto has the fire control computer fly the strike itself.</summary>
     public bool SetCarryMode(int id, CMUCasCarryMode mode, EntityUid? actor = null)
     {
-        if (FindEntry(id) is not { } entry ||
+        if (mode != CMUCasCarryMode.Manual || FindEntry(id) is not { } entry ||
             entry.Request.Status is not (CMUCasRequestStatus.Accepted or CMUCasRequestStatus.ClearedHot))
             return false;
         SetCarryMode(entry, mode, actor);
@@ -447,7 +448,7 @@ public sealed class CMUCasRequestSystem : EntitySystem
                     var left = (int) Math.Ceiling(Math.Max(0, (entry.CarryDeadline - now).TotalSeconds));
                     if (left <= 0)
                     {
-                        SetCarryMode(entry, CMUCasCarryMode.Auto, null);
+                        SetCarryMode(entry, CMUCasCarryMode.Manual, null);
                         break;
                     }
                     if (left != entry.Request.CarryCountdown)

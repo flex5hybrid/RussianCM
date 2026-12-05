@@ -1,3 +1,4 @@
+using System.Numerics; // CMU14
 using Content.Shared.Gravity;
 using Content.Shared.Maps;
 using Content.Shared.NPC;
@@ -46,11 +47,30 @@ public sealed partial class PathfindingSystem
     {
         var modifier = 1f;
 
+        // CMU14: exclude polygons intersecting a detected hazard.
+        foreach (var area in request.AvoidanceAreas)
+        {
+            if (end.GraphUid != area.Grid)
+                continue;
+
+            var nearest = Vector2.Clamp(area.Center, end.Box.BottomLeft, end.Box.TopRight);
+            if (Vector2.DistanceSquared(nearest, area.Center) <= area.Radius * area.Radius)
+                return 0f;
+        }
+
         // TODO
         if ((end.Data.Flags & PathfindingBreadcrumbFlag.Space) != 0x0)
         {
             return 0f;
         }
+
+        // CMU14 Begin: hazard tiles are walls to an NPC told to avoid them.
+        if ((end.Data.Flags & PathfindingBreadcrumbFlag.Hazard) != 0x0 &&
+            (request.Flags & PathFlags.AvoidHazards) != 0x0)
+        {
+            return 0f;
+        }
+        // CMU14 End
 
         if ((request.CollisionLayer & end.Data.CollisionMask) != 0x0 ||
             (request.CollisionMask & end.Data.CollisionLayer) != 0x0)

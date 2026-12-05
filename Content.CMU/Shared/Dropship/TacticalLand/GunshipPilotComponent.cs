@@ -128,6 +128,8 @@ public sealed partial class GunshipPilotVisorComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class GunshipPilotHudComponent : Component
 {
+    public override bool SendOnlyToOwner => true;
+
     [DataField, AutoNetworkedField]
     public EntityUid Visor;
 
