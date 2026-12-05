@@ -21184,5 +21184,12 @@ Entries:
     message: Перевёл реворк корпоратов
   id: 1249
   url: https://github.com/flex5hybrid/RussianCM/pull/668
+- author: ArturUr1
+  time: '2026-12-05T07:42:01Z'
+  changes:
+  - type: Tweak
+    message: Удален пункт правил, разрешающий Джо использовать простую взрывчатку
+  id: 1250
+  url: https://github.com/flex5hybrid/RussianCM/pull/671
 Name: CMU
 Order: -1
