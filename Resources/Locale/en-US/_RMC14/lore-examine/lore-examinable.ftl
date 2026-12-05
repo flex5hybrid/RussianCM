@@ -157,3 +157,13 @@ rmc-lore-examinable-t70-bag-phone = A bulky satchel containing a phone, antenna,
 
 rmc-lore-examinable-bag-phone = A basic radio telephone attached to a satchel. The flap has a small cut-out for the transceiver. This design is fairly old, being one of the first civilian bag-telephones originally patented by Novaris Industries.
                                 After the patent expired, its design would be picked by various other corporations and widely sold. Nowadays, despite its bulkier size and weight, this model sees frequent use among the more thrifty consumer for its relatively low cost and for its reliability despite newer models being available.
+
+# cmu edit start
+rmc-lore-examinable-dark-light = The 'Dark Light' saga is one of the best-selling paperback series on the frontier, despite near-universal critical disdain. Colonists with little else to do on long hauls have kept it in print for decades, and battered copies are traded between outposts like currency.
+
+rmc-lore-examinable-warrior-of-illandal = The Warrior of Illandal series has run for over forty entries, most of them written in a matter of weeks. The formula rarely changes: an impossible quest, a sneering villain and a last-second victory. Its cheap printing and pulpy charm make it a fixture of colony libraries and rec rooms.
+
+rmc-lore-examinable-lavoz-34 = La Voz is a state-approved periodical printed for distribution across UPP-aligned colonies. Its glossy features on industry, sport and Party achievements are popular reading, though every issue passes through a censorship board before it reaches the stands.
+
+rmc-lore-examinable-lavoz-112 = Issue 112 of La Voz celebrated a short-lived thaw between the UPP and the Three World Empire. The diplomatic resolution it trumpets on the cover fell apart within the year, and later reprints quietly replaced the photograph.
+# cmu edit end
