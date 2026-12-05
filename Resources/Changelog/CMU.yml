@@ -20282,5 +20282,48 @@
   id: 1163
   time: '2026-12-04T12:44:43.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2757
+- author: RomiGur
+  changes:
+  - message: Localized hardcoded text in INSFOR factions, medicine, surgery and colony
+      bounties
+    type: Code
+  id: 1164
+  time: '2026-12-04T20:08:38.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2745
+- author: TheHellFireo
+  changes:
+  - message: Cultist ghost-role winners can now choose an unused saved human character.
+    type: Add
+  id: 1165
+  time: '2026-12-04T21:01:03.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2763
+- author: HolySSSS
+  changes:
+  - message: Fixed security belts' whitelists for MP and WEYU. Sam Browne isn't more
+      unique now.
+    type: Fix
+  id: 1166
+  time: '2026-12-04T23:01:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2767
+- author: Helix-ctrl
+  changes:
+  - message: 'MOPP Resistances nerf, no long immortal against acid castes Suit: 100
+      > 25,'
+    type: Tweak
+  id: 1167
+  time: '2026-12-05T05:34:26.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2764
+- author: troytroy400
+  changes:
+  - message: New DS map Banerjee's Canal, a large city map.
+    type: Add
+  - message: Removed the window shutters from Hybrisa Prospera.
+    type: Tweak
+  - message: The fog and orange walls at the edge of the map no longer show on the
+      tactical map.
+    type: Tweak
+  id: 1168
+  time: '2026-12-05T05:35:18.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2735
 Name: CMU
 Order: -1
