@@ -132,19 +132,6 @@
   - GogglesM1A1LaserPrescriptionAU14
   - GogglesM1A1OrangePrescriptionAU14
   - GogglesM1A1PolarizedPrescriptionAU14
-  - GogglesRMC
-  - GogglesPrescriptionRMC
-  - GogglesBlackRMC
-  - GogglesOrangeRMC
-  - GogglesAdvancedRMC
-  - GogglesM1A1RMC
-  - GogglesRedRMC
-  - GogglesBlueRMC
-  - GogglesPurpleRMC
-  - GogglesYellowRMC
-  - GogglesPolarizedBlueRMC
-  - GogglesPolarizedOrangeRMC
-  - GogglesM1A1BlueRMC
   - AviatorsRMC
   - AviatorsRMCSilver
   - CM14SunglassesChrome
@@ -263,10 +250,6 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - TanBeretRMC
-  - BoonieRMC
-  - BoonieTanRMC
-  - CapRMC
   - BrownHeadbandRMC
   - GreenHeadbandRMC
   - GrayHeadbandRMC
@@ -285,10 +268,6 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - TanBeretRMC
-  - BoonieRMC
-  - BoonieTanRMC
-  - CapRMC
   - BrownHeadbandRMC
   - GreenHeadbandRMC
   - GrayHeadbandRMC
@@ -355,20 +334,8 @@
   minLimit: 0
   maxLimit: 10
   loadouts:
-  - PaintSkullRMC
-  - PaintHeartRMC
-  - PaintMedicRMC
-  - PaintUNRMC
-  - PaintTargetRMC
-  - PaintSmileyFaceRMC
-  - PaintNeutralFaceRMC
-  - PaintCrossRMC
-  - PaintInscriptionRMC
-  - PaintMixtapeRMC
-  - UNMCSquadPatchRMC
   - SquadArmbandRMC
   - PatchPeaceRMC
-  - PDTLKitRMC
 
 # Accessories
 - type: loadoutGroup
@@ -704,12 +671,6 @@
   - GlassesRPGRMC
   - GlassesRPGRMCOld
   - GlassesPrescriptionRMC
-  - GogglesRMC
-  - GogglesPrescriptionRMC
-  - GogglesBlackRMC
-  - GogglesOrangeRMC # TODO add prescription variants of all the goggles
-  - GogglesAdvancedRMC
-  - GogglesM1A1RMC
   - PersonalShadesRMC
   - PersonalShadesPrescriptionRMC
   - SunglassesRMC
@@ -720,13 +681,6 @@
   - GlassesTriMaxBronzePrescriptionRMC
   - GlassesTriMaxBlackRMC
   - GlassesTriMaxBlackPrescriptionRMC
-  - GogglesRedRMC
-  - GogglesBlueRMC
-  - GogglesPurpleRMC
-  - GogglesYellowRMC
-  - GogglesPolarizedBlueRMC
-  - GogglesPolarizedOrangeRMC
-  - GogglesM1A1BlueRMC
   - GlassesSecurityRMC
 
 - type: loadoutGroup
@@ -750,12 +704,6 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - SquadBeretRMC
-  - GreenBeretRMC
-  - TanBeretRMC
-  - BoonieRMC
-  - BoonieTanRMC
-  - CapRMC
   - BeretEngineerRMC
   - CapMPRMC
   - CapQuartermasterRMC
