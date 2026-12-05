@@ -37,6 +37,8 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Misc/biosuit_weya.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Misc/biosuit_weya.rsi
+  - type: CMArmor
+    bio: 25 # CLOTHING_ARMOR_HARDCORE # RuMC edit
 
 - type: entity
   id: CMUSuitBioWYSec
