@@ -76,18 +76,26 @@
   - GogglesM1A1LaserPrescriptionAU14
   - GogglesM1A1OrangePrescriptionAU14
   - GogglesM1A1PolarizedPrescriptionAU14
-  - AviatorsRMC
-  - EyepatchRMC
-  - GlassesRPGRMC
-  - GlassesRPGRMCOld
-  - GlassesPrescriptionRMC
-  - HippieGlassesRMC
   - GogglesRMC
   - GogglesPrescriptionRMC
   - GogglesBlackRMC
   - GogglesOrangeRMC # TODO add prescription variants of all the goggles
   - GogglesAdvancedRMC
   - GogglesM1A1RMC
+  - GogglesRedRMC
+  - GogglesBlueRMC
+  - GogglesPurpleRMC
+  - GogglesYellowRMC
+  - GogglesPolarizedBlueRMC
+  - GogglesPolarizedOrangeRMC
+  - GogglesM1A1BlueRMC
+  - AviatorsRMC
+  - AviatorsRMCSilver
+  - EyepatchRMC
+  - GlassesRPGRMC
+  - GlassesRPGRMCOld
+  - GlassesPrescriptionRMC
+  - HippieGlassesRMC
   - PersonalShadesRMC
   - PersonalShadesPrescriptionRMC
   - SunglassesRMC
@@ -98,13 +106,6 @@
   - GlassesTriMaxBronzePrescriptionRMC
   - GlassesTriMaxBlackRMC
   - GlassesTriMaxBlackPrescriptionRMC
-  - GogglesRedRMC
-  - GogglesBlueRMC
-  - GogglesPurpleRMC
-  - GogglesYellowRMC
-  - GogglesPolarizedBlueRMC
-  - GogglesPolarizedOrangeRMC
-  - GogglesM1A1BlueRMC
   - HippieGlassesBloodredRMC
   - HippieGlassesGreenRMC
   - HippieGlassesMidnightRMC
@@ -131,7 +132,22 @@
   - GogglesM1A1LaserPrescriptionAU14
   - GogglesM1A1OrangePrescriptionAU14
   - GogglesM1A1PolarizedPrescriptionAU14
+  - GogglesRMC
+  - GogglesPrescriptionRMC
+  - GogglesBlackRMC
+  - GogglesOrangeRMC # TODO add prescription variants of all the goggles
+  - GogglesAdvancedRMC
+  - GogglesM1A1RMC
+  - GogglesRedRMC
+  - GogglesBlueRMC
+  - GogglesPurpleRMC
+  - GogglesYellowRMC
+  - GogglesPolarizedBlueRMC
+  - GogglesPolarizedOrangeRMC
+  - GogglesM1A1BlueRMC
   - AviatorsRMC
+  - AviatorsRMCSilver
+  - SunglassesChrome
   - EyepatchRMC
   - GlassesRPGRMC
   - GlassesRPGRMCOld
@@ -147,6 +163,13 @@
   - GlassesTriMaxBronzePrescriptionRMC
   - GlassesTriMaxBlackRMC
   - GlassesTriMaxBlackPrescriptionRMC
+  - HippieGlassesBloodredRMC
+  - HippieGlassesGreenRMC
+  - HippieGlassesMidnightRMC
+  - HippieGlassesNightblueRMC
+  - HippieGlassesPinkRMC
+  - HippieGlassesSunriseRMC
+  - HippieGlassesSunsetRMC
 
 # Masks
 - type: loadoutGroup
@@ -198,18 +221,40 @@
   maxLimit: 3
   loadouts:
   - BalaclavaRMC
+  - BalaclavaGreenRMC
   - CoifRMC
+  - MaskScarfSquadRMC
   - MaskScarfRedRMC
   - MaskScarfBlackRMC
   - MaskScarfGrayRMC
   - MaskScarfGreenRMC
   - MaskScarfTanRMC
+  - TornScarfBlackRMC
+  - TornScarfDesertRMC
+  - TornScarfGreenRMC
+  - TornScarfGreyRMC
+  - TornScarfUrbanRMC
+  - TornScarfSnowRMC
+  - CoifGreenRMC
+  - CoifGreyRMC
+  - CoifTanRMC
+  - BalaclavaSkullBlueRMC
+  - BalaclavaSkullBlackRMC
   - KeffiyehRMC
   - KeffiyehBlackRMC
   - KeffiyehBlueRMC
   - KeffiyehGreenRMC
   - KeffiyehWhiteRMC
   - KeffiyehRedRMC
+  - SmockRMC
+  - SmockCamoRMC
+  - NeckerchiefSquadRMC
+  - NeckerchiefRedRMC
+  - NeckerchiefBlackRMC
+  - NeckerchiefGreenRMC
+  - NeckerchiefGrayRMC
+  - NeckerchiefTanRMC
+  - NeckerchiefWhiteRMC
 
 # Headwear
 - type: loadoutGroup
@@ -242,11 +287,22 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
+  - SquadBeretRMC
+  - GreenBeretRMC
+  - TanBeretRMC
+  - BoonieRMC
+  - BoonieTanRMC
+  - CapRMC
   - BrownHeadbandRMC
   - GreenHeadbandRMC
   - GrayHeadbandRMC
   - RedHeadbandRMC
   - TanHeadbandRMC
+  - SquadHeadbandRMC
+  - HeadBeanieRMC
+  - HeadBeanieTanRMC
+  - HeadBeanieGreenRMC
+  - HeadBeanieGrayRMC
   - UNMCHeadsetRMC
 
 # Helmet Garbs
@@ -281,6 +337,8 @@
   minLimit: 0
   maxLimit: 2
   loadouts:
+  - FakeNVGRMC
+  - FakeNVGPVERMC
   - BuckshotSpentRMC
   - FlechetteSpentRMC
   - SlugSpentRMC
@@ -297,8 +355,6 @@
   - ChaplainPatchRMC
   - PeaceFlairRMC
   - MovieTicketRMC
-  - FakeNVGRMC
-  - FakeNVGPVERMC
 
 # Accessories
 - type: loadoutGroup
@@ -307,6 +363,16 @@
   minLimit: 0
   maxLimit: 10
   loadouts:
+  - PaintSkullRMC
+  - PaintHeartRMC
+  - PaintMedicRMC
+  - PaintUNRMC
+  - PaintTargetRMC
+  - PaintSmileyFaceRMC
+  - PaintNeutralFaceRMC
+  - PaintCrossRMC
+  - PaintInscriptionRMC
+  - PaintMixtapeRMC
   - UNMCSquadPatchRMC
   - SquadArmbandRMC
   - PatchPeaceRMC
@@ -329,6 +395,10 @@
   - PaintCrossRMC
   - PaintInscriptionRMC
   - PaintMixtapeRMC
+  - UNMCSquadPatchRMC
+  - SquadArmbandRMC
+  - PatchPeaceRMC
+  - PDTLKitRMC
 
 # Paperwork
 - type: loadoutGroup
