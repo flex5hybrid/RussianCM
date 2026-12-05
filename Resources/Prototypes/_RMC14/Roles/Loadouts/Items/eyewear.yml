@@ -300,7 +300,7 @@
     eyes: RMCGlassesAviatorsSilver
 
   - type: loadout
-  id: SunglassesChrome
+  id: CM14SunglassesChrome
   cost: 0
   equipment:
     eyes: CMUSunglassesChrome

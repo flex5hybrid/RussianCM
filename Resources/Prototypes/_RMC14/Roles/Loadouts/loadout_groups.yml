@@ -79,7 +79,7 @@
   - GogglesRMC
   - GogglesPrescriptionRMC
   - GogglesBlackRMC
-  - GogglesOrangeRMC # TODO add prescription variants of all the goggles
+  - GogglesOrangeRMC
   - GogglesAdvancedRMC
   - GogglesM1A1RMC
   - GogglesRedRMC
@@ -135,7 +135,7 @@
   - GogglesRMC
   - GogglesPrescriptionRMC
   - GogglesBlackRMC
-  - GogglesOrangeRMC # TODO add prescription variants of all the goggles
+  - GogglesOrangeRMC
   - GogglesAdvancedRMC
   - GogglesM1A1RMC
   - GogglesRedRMC
@@ -147,7 +147,7 @@
   - GogglesM1A1BlueRMC
   - AviatorsRMC
   - AviatorsRMCSilver
-  - SunglassesChrome
+  - CM14SunglassesChrome
   - EyepatchRMC
   - GlassesRPGRMC
   - GlassesRPGRMCOld
