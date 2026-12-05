@@ -30,10 +30,12 @@ internal sealed class RiderHostHealthOverlay(
     IEyeManager eye,
     IPlayerManager player) : EntityHealthBarOverlay(entities, prototypes, timing)
 {
+    private readonly EntityQuery<RiderHostHealthComponent> _hostHealth = entities.GetEntityQuery<RiderHostHealthComponent>();
+
     protected override void Draw(in OverlayDrawArgs args)
     {
         if (!args.Viewport.Eye.IsPlayerView(eye.CurrentEye)
-            || !entities.TryGetComponent(player.LocalEntity, out RiderHostHealthComponent? health)
+            || !_hostHealth.TryComp(player.LocalEntity, out var health)
             || health.Host is not { } host)
         {
             return;

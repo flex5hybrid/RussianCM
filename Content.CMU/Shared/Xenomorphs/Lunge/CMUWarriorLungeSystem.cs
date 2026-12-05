@@ -6,16 +6,20 @@ using Content.Shared.Throwing;
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 using PhysicsTransform = Robust.Shared.Physics.Transform;
 
-namespace Content.Server.CMU14.Xenomorphs.Lunge;
+namespace Content.Shared.CMU14.Xenomorphs.Lunge;
 
-public sealed class CMUWarriorLungeSystem : EntitySystem
+public sealed partial class CMUWarriorLungeSystem : EntitySystem
 {
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _players = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
@@ -44,7 +48,7 @@ public sealed class CMUWarriorLungeSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoActiveLungeComponent, ThrownItemComponent>();
         while (query.MoveNext(out var warrior, out var lunge, out var thrown))
         {
-            if (!_lunge.IsCurrentLunge((warrior, lunge), thrown))
+            if ((_net.IsClient && warrior != _players.LocalEntity) || !_lunge.IsCurrentLunge((warrior, lunge), thrown))
                 continue;
 
             var step = EnsureComp<CMUWarriorLungeStepComponent>(warrior);
@@ -79,7 +83,7 @@ public sealed class CMUWarriorLungeSystem : EntitySystem
         {
             var sampledFlight = step.Flight;
             step.Flight = null;
-            if (thrown != sampledFlight || !_lunge.IsCurrentLunge((warrior, lunge), thrown) ||
+            if ((_net.IsClient && warrior != _players.LocalEntity) || thrown != sampledFlight || !_lunge.IsCurrentLunge((warrior, lunge), thrown) ||
                 thrown.LandTime is not { } landTime || args.DeltaTime <= 0)
                 continue;
 
@@ -139,7 +143,7 @@ public sealed class CMUWarriorLungeSystem : EntitySystem
 
             if (target is { } victim)
                 _lunge.TryFinishSweptLunge(warrior, flight, victim);
-            else
+            else if (_net.IsServer)
                 RemCompDeferred<XenoActiveLungeComponent>(warrior);
         }
         _impacts.Clear();

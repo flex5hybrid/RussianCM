@@ -623,7 +623,6 @@
     targetSpread: 1
     bulletSpread: 2
     armorPiercing: 60
-    zLevelPenetration: 2
     damage:
       types:
         Piercing: 145
@@ -655,7 +654,6 @@
     targetSpread: 4
     bulletSpread: 5
     armorPiercing: 10
-    zLevelPenetration: 1
     directFireProjectile: CMUMohawkM90Scatter
     directFireSpreadDegrees: 10
     damage:
@@ -685,7 +683,6 @@
     targetSpread: 2
     bulletSpread: 3
     armorPiercing: 15
-    zLevelPenetration: 1
     directFireProjectile: CMUMohawkM90Incendiary
     directFireSpreadDegrees: 2
     friendlyImpactRadius: 3
@@ -720,7 +717,6 @@
     targetSpread: 5
     bulletSpread: 6
     armorPiercing: 40
-    zLevelPenetration: 3
     directFireProjectile: CMUMohawkM90Devastator
     directFireSpreadDegrees: 12
     friendlyImpactRadius: 6
@@ -753,7 +749,6 @@
     ammoSpriteType: 30mm_crate
     bulletSpread: 2
     armorPiercing: 30
-    zLevelPenetration: 0
     directFireProjectile: CMUMohawkM90Kinetic
     directFireRate: 10
     groundCompatible: true

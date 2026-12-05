@@ -122,9 +122,9 @@
   # (Maps/Planets/CharonsCrucible/objectives.yml).
   - type: Physics
     canCollide: false
-  - type: Sprite
-    sprite: CMU14/Structures/CM13/computer.rsi
-    state: medlaptop
+  - type: Sprite # same art as the atmospherics alert computer (CMUStationAlertComputer)
+    sprite: _RMC14/Structures/Machines/computer.rsi
+    state: atmos
   - type: InteractionOutline
 
 - type: entity

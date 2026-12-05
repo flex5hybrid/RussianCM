@@ -32,7 +32,7 @@ public sealed partial class CMUSurgeryStepMetadataPrototype : IPrototype
     ///     <c>MetaDataComponent.EntityName</c>.
     /// </summary>
     [DataField]
-    public string? DisplayName;
+    public LocId? DisplayName;
 
     [DataField]
     public List<BodyPartType> ValidParts = new() { BodyPartType.Head, BodyPartType.Torso, BodyPartType.Arm, BodyPartType.Leg };
@@ -91,7 +91,7 @@ public sealed partial class CMUSurgeryStepMetadataEntry
     public EntProtoId<CMSurgeryStepComponent> StepId;
 
     [DataField]
-    public string Label = string.Empty;
+    public LocId? Label;
 
     [DataField]
     public string? ToolCategory;

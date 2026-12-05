@@ -233,7 +233,7 @@ public sealed partial class HealthScannerBui : BoundUserInterface
         // cmu edit start: blood type and saline share
         _window.BloodTypeLabel.Text = uiState.CMUBloodType is { } bloodType
             ? Loc.GetString("cmu-health-analyzer-blood-type", ("type", bloodType))
-            : "Blood:";
+            : Loc.GetString("cmu-health-analyzer-blood");
         // cmu edit end
         var percentage = uiState.MaxBlood == 0 ? 100 : uiState.Blood.Float() / uiState.MaxBlood.Float() * 100f;
         var percentageString = MathHelper.CloseTo(percentage, 100) ? "100%" : $"{percentage:F1}%";

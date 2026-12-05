@@ -61,6 +61,25 @@
     },
     {
       "name": "folded_door"
+    },
+    {
+      "name": "wall_popping",
+      "delays": [[0.3, 0.3, 0.3, 0.3, 0.3]]
+    },
+    {
+      "name": "wall_deflating",
+      "delays": [[1.0, 1.0, 1.0, 1.0, 2.0]]
+    },
+    {
+      "name": "door_popping",
+      "delays": [[0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]]
+    },
+    {
+      "name": "door_deflating",
+      "delays": [[0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5, 0.5, 0.5, 0.5, 1.5]]
+    },
+    {
+      "name": "door_deflated"
     }
   ]
 }
