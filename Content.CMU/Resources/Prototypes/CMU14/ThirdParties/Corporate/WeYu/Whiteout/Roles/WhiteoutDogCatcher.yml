@@ -112,15 +112,15 @@
   id: CMUGearPMCWhiteoutDogCatcher
   equipment:
     id: CMUIDCardPMCWhiteoutDogCatcher
-    jumpsuit: CMUUniformWhiteout
-    outerClothing: CMUArmorWhiteout
-    gloves: CMUGlovesWhiteout
-    head: CMUHelmetWhiteout
-    shoes: CMUWhiteoutBootsFilled
+    jumpsuit: CMUUniformWhiteoutDC
+    outerClothing: CMUArmorWhiteoutDC
+    gloves: CMUGlovesWhiteoutDC
+    head: CMUHelmetWhiteoutDC
+    shoes: RMCBootsPMCCommandoFilled
     mask: RMCMaskCoifPMC
     belt: RMCBeltHolsterSMGPouch
     ears: RMCHeadsetDistressWeYa
-    back: CMUPowerpackWhiteout
+    back: CMUBackpackDogCatcher
     pocket1: RMCPouchShotgunLarge
     pocket2: RMCPouchShotgunLarge
     suitstorage: CMUWeaponShotgunXM38Capture
