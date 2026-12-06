@@ -1,0 +1,230 @@
+# Armor
+
+- type: entity
+  parent: RMCArmorM4PMCNoLight
+  id: CMUArmorWYCommando
+  name: MY7 pattern Commando armor
+  description: A modification of the W-Y PMC armor patterns. Designed for elite corporate mercenaries in mind.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_armor.rsi
+  - type: CMArmor
+    melee: 30
+    bullet: 40
+    bio: 25
+    explosionArmor: 35
+  - type: Storage
+    grid:
+    - 0,0,7,1 # 4 slots
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: CMUArmorWYCommando
+  id: CMUArmorWYCommandoSL
+  name: MY7 pattern Commando leader armor
+  description: A modification of the W-Y PMC armor patterns. Designed for elite corporate mercenaries in mind. This particular suit looks like it belongs to a high-ranking officer.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_armor_sl.rsi
+
+- type: entity
+  parent: CMUArmorWYCommando
+  id: CMUArmorWYCommandoSmart
+  name: M56 combat harness
+  description: A modification of the standard Armat Systems M3 armor. Hooked up with harnesses and straps allowing the user to carry an M56 Smartgun.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_armor_smart.rsi
+  - type: ClothingBlockBackpack
+  - type: SmartGunArmor
+
+# Powerpacks
+
+- type: entity
+  parent: RMCSatchelPMC
+  id: CMUBackpackWYCommando
+  name: W-Y Commando combat backpack
+  description: A heavy-duty powerpack carried by Weyland-Yutani combat androids.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_backpack.rsi
+
+- type: entity
+  parent: RMCSatchelPMC
+  id: CMUBackpackWYCommandoSL
+  name: W-Y Commando combat backpack
+  description: Ergonomic, protected, high capacity backpack, designed for Weyland-Yutani Commandos.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_backpack_sl.rsi
+
+# Helmet
+
+- type: entity
+  parent: ArmorHelmetM10
+  id: CMUHelmetWYCommando
+  name: W-Y Commando helmet
+  description: A standard enclosed helmet utilized by Weyland-Yutani Commandos.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_helmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_helmet.rsi
+  - type: Corrodible
+    isCorrodible: false
+  - type: RMCEarProtection
+  - type: CMArmor
+    melee: 30
+    bullet: 40
+    bio: 30
+    explosionArmor: 40
+  - type: IntegratedVisors
+    visorsToAdd:
+    - RMCVisorSquadIntegrated
+    - RMCVisorMedicalAdvancedIntegrated
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMUHelmetWYCommando
+  id: CMUHelmetWYCommandoSL
+  name: W-Y Commando Leader helmet
+  description: A standard enclosed helmet utilized by Weyland-Yutani Commandos. This one is worn by a high ranking corporate officer.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_helmet_sl.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_helmet_sl.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMUHelmetWYCommando
+  id: CMUHelmetWYCommandoSmart
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_helmet_smart.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_helmet_smart.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+# Gloves
+
+- type: entity
+  parent: AU14GlovesBase
+  id: CMUGlovesWYCommando
+  name: W-Y Commando gloves
+  description: Standard issue kevlon fiber gloves manufactured for and by Weyland-Yutani Commandos. They are insulated against electrical shock.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_gloves.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_gloves.rsi
+
+- type: entity
+  parent: CMUGlovesWYCommando
+  id: CMUGlovesWYCommandoSL
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_gloves_sl.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_gloves_sl.rsi
+
+# Uniforms
+
+- type: entity
+  parent: CMWebbingBlack
+  id: CMUWebbingWYCommando
+  suffix: Commando, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCGrenadeBlastM12
+      amount: 2
+    - id: RMCMREWeYaPMC
+    - id: CMFireExtinguisherPortable
+    - id: RMCHandcuffs
+
+- type: entity
+  parent: CMWebbingBlack
+  id: CMUWebbingWYCommandoSL
+  suffix: Commando, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCLaserDesignator
+    - id: RMCGrenadeBlastM12
+    - id: RMCMREWeYaPMC
+    - id: CMFireExtinguisherPortable
+    - id: RMCTacticalPrybar
+
+- type: entity
+  parent: CMWebbingBlack
+  id: CMUWebbingWYCommandoSmart
+  suffix: Commando, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCGrenadeBlastM12
+      amount: 2
+    - id: RMCMREWeYaPMC
+    - id: CMFireExtinguisherPortable
+    - id: RMCTacticalPrybar
+
+- type: entity
+  parent: [RMCVeteranUniformBase, RMCFoldableUniformBase]
+  id: CMUFatiguesWYCommando
+  name: W-Y Commando fatigues
+  description: The armored uniform used by the elite commandos of Weyland‑Yutani. Lightweight and comfortable, yet well‑protected.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/officer.rsi
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - RMCPatchWeYaBlack
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingWYCommando
+
+- type: entity
+  parent: [RMCVeteranUniformBase, RMCFoldableUniformBase]
+  id: CMUFatiguesWYCommandoSL
+  name: W-Y Commando leader fatigues
+  description: A white set of fatigues, designed for private security operators. The symbol of the Weyland-Yutani corporation is embroidered on the suit. This particular suit looks like it belongs to a high-ranking officer.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_unifrorm_sl.rsi
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - RMCPatchWeYaBlack
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingWYCommandoSL
+
+- type: entity
+  parent: CMUFatiguesWYCommando
+  id: CMUFatiguesWYCommandoSmart
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/officer.rsi
+  - type: UniformAccessoryHolder
+    startingAccessories:
+    - RMCPatchWeYaBlack
+  - type: WebbingClothing
+    startingWebbing: CMUWebbingWYCommandoSmart
+
+# Medical
+
+- type: entity
+  parent: CMUWhiteoutRevivalKit
+  id: CMURevivalKitWYCommando
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMedicalUpgradeKitFilledCommando
+      amount: 2
+    - id: CMUSplintItem
+    - id: CMUSyringeCaseFilledWhiteout
+    - id: CMSurgicalCaseFilled
+    - id: CMBloodPackFull
+    - id: CMPortableSurgicalBedSpawnFolded
