@@ -163,7 +163,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
 
         damage = damage.Clone();
         foreach (var (type, amount) in injury.DamageDict)
-            damage.DamageDict[type] = FixedPoint2.Max(FixedPoint2.Epsilon, amount * 0.5f);
+            damage.DamageDict[type] = FixedPoint2.Max(FixedPoint2.Epsilon, amount * 0.25f);
         return injury;
     }
 

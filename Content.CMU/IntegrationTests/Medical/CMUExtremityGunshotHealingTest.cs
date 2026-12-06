@@ -58,8 +58,8 @@ public sealed class CMUExtremityGunshotHealingTest : GameTest
             var damage = Server.System<DamageableSystem>();
             treatment.HealPartDamage(human, part, "Brute", FixedPoint2.New(3.5f));
             Assert.That(health.Max - health.Current, Is.EqualTo(FixedPoint2.New(3.5f)));
-            Assert.That(damage.GetTotalDamage(human), Is.EqualTo(FixedPoint2.New(2.5f)));
-            damage.TryChangeDamage(human, new DamageSpecifier { DamageDict = { ["Piercing"] = FixedPoint2.New(-2.5f) } });
+            Assert.That(damage.GetTotalDamage(human), Is.EqualTo(FixedPoint2.New(2)));
+            damage.TryChangeDamage(human, new DamageSpecifier { DamageDict = { ["Piercing"] = FixedPoint2.New(-2) } });
             Assert.That(health.Current, Is.EqualTo(health.Max));
             Assert.That(treatment.GetOutstandingBodyDamage(part), Is.EqualTo(FixedPoint2.Zero));
         });
@@ -81,7 +81,7 @@ public sealed class CMUExtremityGunshotHealingTest : GameTest
             var wounds = Server.System<CMUWoundsSystem>();
             Assert.That(wounds.TryApplyTreaterDamage(human, human, line, "Brute", -10, part), Is.True);
             Assert.That(health.Max - health.Current, Is.EqualTo(FixedPoint2.New(30)));
-            Assert.That(Server.System<SharedBodyPartHealthSystem>().GetOutstandingBodyDamage(part), Is.EqualTo(FixedPoint2.New(15)));
+            Assert.That(Server.System<SharedBodyPartHealthSystem>().GetOutstandingBodyDamage(part), Is.EqualTo(FixedPoint2.New(7.5f)));
 
             wounds.CryogenicallyHealWounds(human, WoundType.Brute, 40);
             Assert.That(SEntMan.HasComponent<BodyPartWoundComponent>(part), Is.False);
@@ -118,7 +118,7 @@ public sealed class CMUExtremityGunshotHealingTest : GameTest
                 var remaining = FixedPoint2.New(30 - 15 * i);
                 Assert.That(robotic.BurnDamage, Is.EqualTo(remaining));
                 Assert.That(health.Max - health.Current, Is.EqualTo(remaining));
-                Assert.That(Server.System<DamageableSystem>().GetTotalDamage(human), Is.EqualTo(remaining * 0.5f));
+                Assert.That(Server.System<DamageableSystem>().GetTotalDamage(human), Is.EqualTo(remaining * 0.25f));
             }
         });
     }
