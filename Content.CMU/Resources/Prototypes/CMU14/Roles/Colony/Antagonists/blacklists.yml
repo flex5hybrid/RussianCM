@@ -2,6 +2,7 @@
   id: AllCLFJobs
   jobs:
     - AU14JobCLFGuerilla
+    - AU14JobCLFMachineGunner
     - AU14JobCLFSapper
     - AU14JobCLFCellLeader
     - AU14JobCLFRadioOperator

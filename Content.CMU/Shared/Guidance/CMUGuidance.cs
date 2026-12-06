@@ -25,6 +25,8 @@ public sealed partial class CMUMunitionGuidanceComponent : Component
     [DataField, AutoNetworkedField]
     public MapCoordinates? Coordinates;
 
+    [DataField, AutoNetworkedField] public TimeSpan ReportExpiresAt;
+
     [DataField, AutoNetworkedField]
     public Vector2i? PlanetCoordinates;
 }

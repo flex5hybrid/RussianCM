@@ -4,6 +4,7 @@
   jobBlacklistGroup:
   - AllGovforCommandStaff
   - AllOpforCommandStaff
+  - AllCLFJobs
   briefing:
     text: replicant-role-greeting
     color: MediumOrchid

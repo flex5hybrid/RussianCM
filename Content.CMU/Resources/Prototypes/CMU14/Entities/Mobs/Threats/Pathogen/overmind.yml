@@ -177,7 +177,11 @@
     - CMU14PathogenRecoveryNodeConstructionNode
     - CMU14PathogenSporecasterConstructionNode
     canUpgrade: true
+  - type: CMUNeoCapture
+    struggleSpeed: 0.3
+    struggleDuration: 2
   - type: Tackle
+    marineStunDuration: 5
     min: 2
     max: 3
     chance: 0.50

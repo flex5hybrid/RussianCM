@@ -61,6 +61,7 @@
   name: JE-1758 Ascanius - Outer Caves
   abstract: true
   components:
+  - type: CMUCasShelter
   - type: Area
     CAS: true
     fulton: false

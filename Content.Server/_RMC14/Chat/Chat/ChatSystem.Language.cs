@@ -2,6 +2,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Players;
 using Content.Server._RMC14.Chat.Chat;
 using Content.Shared.CMU14.Yautja;
+using Content.Server.CMU14.Chat; // CMU14
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.IdentityManagement;
 using Content.Shared._RMC14.Language;
@@ -30,6 +31,8 @@ namespace Content.Server.Chat.Systems;
 
 public sealed partial class ChatSystem
 {
+    [Dependency] private Content.Server.CMU14.Language.MaskedVoiceSystem _maskedVoice = default!; // CMU14
+
     public ProtoId<LanguagePrototype> GetCurrentLanguageForSpeech(EntityUid source) // CMU14: share resolved speech language with recipient filtering
     {
         var currentLanguage = _language.GetCurrentLanguage(source);
@@ -239,7 +242,8 @@ public sealed partial class ChatSystem
 
         var speakerMessage = _language.ObfuscateMessageForSpeaker(source, message, language);
 
-        var transformedIdentityName = nameOverride ?? Identity.Name(source, EntityManager).Name;
+        // CMU14: var transformedIdentityName = nameOverride ?? Identity.Name(source, EntityManager).Name;
+        var transformedIdentityName = nameOverride ?? _maskedVoice.GetMaskedName(source) ?? Identity.Name(source, EntityManager).Name;
         string name;
         if (nameOverride != null)
         {
@@ -368,7 +372,8 @@ public sealed partial class ChatSystem
                 GetNetEntity(source),
                 null,
                 MessageRangeHideChatForReplay(range),
-                speechStyleClass: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                // CMU14: speechStyleClass: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                speechStyleClass: EntityManager.GetSpeechBubbleStyle(source),
                 repeatCheckSender: !HasComp<ChatRepeatIgnoreSenderComponent>(source),
                 languageIcon: languageIcon));
 
@@ -514,7 +519,8 @@ public sealed partial class ChatSystem
                 GetNetEntity(source),
                 null,
                 MessageRangeHideChatForReplay(ChatTransmitRange.GhostRangeLimit),
-                speechStyleClass: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                // CMU14: speechStyleClass: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                speechStyleClass: EntityManager.GetSpeechBubbleStyle(source),
                 repeatCheckSender: !HasComp<ChatRepeatIgnoreSenderComponent>(source),
                 languageIcon: languageIcon));
 
@@ -633,7 +639,8 @@ public sealed partial class ChatSystem
                 GetNetEntity(source),
                 null,
                 MessageRangeHideChatForReplay(range),
-                speechStyleClass: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                // CMU14: speechStyleClass: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                speechStyleClass: EntityManager.GetSpeechBubbleStyle(source),
                 repeatCheckSender: !HasComp<ChatRepeatIgnoreSenderComponent>(source),
                 languageIcon: languageIcon));
     }

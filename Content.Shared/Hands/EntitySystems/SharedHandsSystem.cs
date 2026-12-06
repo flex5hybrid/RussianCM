@@ -57,7 +57,8 @@ public abstract partial class SharedHandsSystem
             nameof(HandsComponent.HandDisplacement),
             nameof(HandsComponent.LeftHandDisplacement),
             nameof(HandsComponent.RightHandDisplacement),
-            nameof(HandsComponent.CanBeStripped));
+            // CMU14: nameof(HandsComponent.CanBeStripped));
+            nameof(HandsComponent.CanBeStripped), nameof(HandsComponent.NextThrowTime));
 
         ActiveHandIdIndex = 0; // Corresponds to HandsComponentActiveHandDeltaState
     }

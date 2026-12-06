@@ -26,7 +26,7 @@ public sealed partial class CMUTacticalReconstructionSystem
 
     private MapTargets GetMapTargets(EntityUid actor, EntityUid? boundMap, string faction)
     {
-        var location = MapRoot(Transform(actor).MapUid);
+        var location = MapRoot(Transform(_tacticalMaps.GetMapPositionSource(actor)).MapUid);
         var aboardShip = HasComp<ShipFactionComponent>(location);
         var planet = MapRoot(boundMap);
         if (HasComp<ShipFactionComponent>(planet)) planet = null;

@@ -104,7 +104,12 @@ public sealed partial class CMUXenoParalyzingSlashSystem : EntitySystem
             }
         }
 
-        if (hitAnyone)
-            RemCompDeferred<CMUXenoParalyzingSlashPendingComponent>(xeno);
+        if (!hitAnyone)
+            return;
+
+        foreach (var action in _rmcActions.GetActionsWithEvent<CMUXenoParalyzingSlashActionEvent>(xeno))
+            _actions.SetCooldown(action.AsNullable(), TimeSpan.FromSeconds(6));
+
+        RemCompDeferred<CMUXenoParalyzingSlashPendingComponent>(xeno);
     }
 }

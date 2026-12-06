@@ -120,12 +120,16 @@
     attackRate: 2.0
     damage:
       types:
-        Blunt: 8.33
-        Slash: 8.33
-        Piercing: 8.34
+        Blunt: 10
+        Slash: 10
+        Piercing: 10
   - type: CMArmor
     explosionArmor: 5
+  - type: CMUNeoCapture
+    struggleSpeed: 0.2
+    struggleDuration: 2
   - type: Tackle
+    marineStunDuration: 5
     min: 4
     max: 5
     chance: 0.4

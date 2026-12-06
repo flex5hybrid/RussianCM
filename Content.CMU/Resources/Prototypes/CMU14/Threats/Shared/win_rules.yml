@@ -94,6 +94,19 @@
   description: Threat wins when all Govfor are dead (or when specified percent are dead).
   components:
   - type: InsurgencyRule
+  - type: CMUInsurgencyDoorRepairRule
+    doorRepairComponents:
+    - type: Injurable
+      damageContainer: StructuralMarine
+    - type: Damageable
+      damageModifierSet: CMU14StructuralMarine
+    - type: Destructible
+      thresholds:
+      - trigger: !type:DamageTrigger
+          damage: 750
+        behaviors:
+        - !type:DoActsBehavior
+          acts: ["Destruction"]
   - type: KillAllGovforRule
     percent: 85
     arrest: true

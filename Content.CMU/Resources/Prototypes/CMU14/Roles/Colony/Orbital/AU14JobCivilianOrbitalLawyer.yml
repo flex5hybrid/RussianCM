@@ -74,6 +74,8 @@
     shoes: RMCShoesLeather
     id: AU14IDCardOrbitalLawyer
     ears: AU14OrbitalHeadset
+    pocket1: CMUOrbitalRecordsTablet
+    pocket2: RMCSpaceCash50
     back: CMSatchel
     neck: AU14MedalLawyerBadge
   storage:
