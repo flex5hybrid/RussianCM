@@ -20625,5 +20625,28 @@
   id: 1174
   time: '2026-12-05T22:00:14.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2766
+- author: theselfish
+  changes:
+  - message: Colonist mask and Glasses loadout should be closer to one another.
+    type: Tweak
+  - message: Clothing accessory loadout selection. Only two items currently.
+    type: Add
+  id: 1175
+  time: '2026-12-06T06:56:41.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2771
+- author: TheHellFireo
+  changes:
+  - message: Xeno attacks and gunfire deal 60% less severance damage.
+    type: Tweak
+  - message: Queen's special delimb chance dropped from 40% to 26%. With all limbs
+      attached, the chance to lose a particular arm fell from 8% to 5.2%, and a particular
+      leg from 12% to 7.8%.
+    type: Tweak
+  - message: Standard and heavy buckshot take about five shells at close range or
+      three at point-blank to sever a fresh hand when every pellet hits it.
+    type: Tweak
+  id: 1176
+  time: '2026-12-06T11:15:42.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2778
 Name: CMU
 Order: -1
