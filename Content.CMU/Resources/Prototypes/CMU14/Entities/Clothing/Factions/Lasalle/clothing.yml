@@ -381,7 +381,7 @@
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesLasalleSecurity.rsi
 
-# The PMC gloves' armour and insulation without their punch damage.
+# Insulated like the veteran gloves they're built on, but with no melee, bullet or explosion armour.
 - type: entity
   parent: RMCHandsVeteran
   id: CMUGlovesHIG
@@ -392,10 +392,10 @@
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
-  - type: CMArmor
-    melee: 10
-    bullet: 5
-    explosionArmor: 5
+  - type: CMArmor # zeroed explicitly, otherwise RMCHandsVeteran's 40 / 40 / 20 carries over
+    melee: 0
+    bullet: 0
+    explosionArmor: 0
 
 - type: entity
   parent: RMCBootsCorporate
@@ -418,6 +418,10 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
+  - type: CMArmor # no armour: zeroes what RMCBootsPMC carries
+    melee: 0
+    bullet: 0
+    explosionArmor: 0
 
 - type: entity
   parent: RMCBootsPMCFilled
@@ -430,6 +434,10 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIGFilled.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIGFilled.rsi
+  - type: CMArmor # no armour: zeroes what RMCBootsPMC carries
+    melee: 0
+    bullet: 0
+    explosionArmor: 0
   - type: ItemSlots # starts with the Lasalle L7-B instead of the M5
     slots:
       item:
