@@ -32,6 +32,7 @@
     - CMBCIU
     - HAZOPS
     - CMBCIU
+    - ProdigySF
     platoonsOpfor:
     - UPP
     defaultgovfor: HAZOPS
