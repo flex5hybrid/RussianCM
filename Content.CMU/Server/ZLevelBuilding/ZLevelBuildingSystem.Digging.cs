@@ -1,9 +1,12 @@
+using System.Linq;
+using System.Numerics;
 using Content.Server.GameTicking;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.ZLevels;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server.CMU14.ZLevelBuilding;
 
@@ -53,5 +56,35 @@ public sealed partial class ZLevelBuildingSystem
     {
         return depth <= _diggingConfig.GetCVar(CMUZLevelsCVars.BuildMaxDepth)
             && depth >= _diggingConfig.GetCVar(CMUZLevelsCVars.BuildMinDepth);
+    }
+
+    private const string CavernBedrock = "CMUCavernBedrock";
+
+    // The footprint records which tiles were empty before any nearby dig generated bedrock.
+    public bool TryResolveDigLanding(EntityUid sourceMap, Vector2 position, out EntityUid? bedrock, bool excavate = false)
+    {
+        bedrock = null;
+        if (!TryComp<CMUZLevelMapComponent>(sourceMap, out var source) || source.MapBelow is not { } lower ||
+            !IsSealedCavernTile(lower, position, out var edge, out var tile))
+            return true;
+        if (source.Depth != 0 || edge == null)
+            return false;
+
+        if (!excavate)
+        {
+            edge.SurfaceEdgeBedrock.TryGetValue(tile, out bedrock);
+            return true;
+        }
+
+        // A fast dig can finish before prefetch has generated the landing chunk.
+        EnsureChunkAt((lower, edge), lower, tile);
+        var grid = Comp<MapGridComponent>(edge.StoneGrid);
+        if (edge.SurfaceEdgeBedrock.TryGetValue(tile, out bedrock) && bedrock is { } wall &&
+            _map.GetAnchoredEntities(edge.StoneGrid, grid, tile).Contains(wall))
+            QueueDel(wall);
+
+        edge.SurfaceEdgeBedrock[tile] = null;
+        EnsureStairLanding((lower, edge), grid, tile);
+        return true;
     }
 }
