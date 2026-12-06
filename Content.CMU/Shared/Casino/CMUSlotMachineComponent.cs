@@ -49,11 +49,22 @@ public sealed partial class CMUSlotMachineComponent : Component
     public int Jackpot = 500;
 
     /// <summary>Dollars paid = chips x mult / this. 10 returns roughly 90% of what goes in.</summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public int ScoreDivisor = 10;
 
-    [DataField]
+    // Percentage of the base jackpot and the accumulated prize pool awarded on a jackpot.
+    [DataField, AutoNetworkedField]
+    public int JackpotPercent = 100;
+
+    public const int MaxScoreDivisor = 100;
+
+    public int JackpotAward => (int) (((long) Jackpot + PrizePool) * JackpotPercent / 100);
+
+    [DataField, AutoNetworkedField]
     public TimeSpan SpinTime = TimeSpan.FromSeconds(2.5);
+
+    // The last reel lands here, leaving the rest of the spin to display the result.
+    public const float RevealFraction = 0.8f;
 
     [DataField]
     public EntProtoId Cash = "RMCSpaceCash1";
@@ -66,8 +77,8 @@ public sealed partial class CMUSlotMachineComponent : Component
     public int PrizePool = 100;
 
     /// <summary>
-    /// Mapped machines belong to the colony and are run by <see cref="ColonyOwnerJobs"/>. A bought one is not, and
-    /// belongs to whoever claims it first.
+    /// Colony-owned machines are run by <see cref="ColonyOwnerJobs"/>. A private machine belongs to the first
+    /// Colony or Neroid mob member to claim it.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool ColonyOwned = true;
@@ -127,7 +138,7 @@ public sealed partial class CMUSlotMachineComponent : Component
     [DataField, AutoNetworkedField]
     public bool Powered;
 
-    /// <summary>Bumped on every pull so the window knows to replay the reels.</summary>
+    /// <summary>Varies the symbols passing through the world display between pulls.</summary>
     [DataField, AutoNetworkedField]
     public int SpinId;
 
@@ -138,20 +149,23 @@ public sealed partial class CMUSlotMachineComponent : Component
     [AutoNetworkedField]
     public CMUSlotResult? LastResult;
 
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, AutoNetworkedField]
     public TimeSpan? SpinEnd;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextIdle;
 
-    [ViewVariables]
-    public List<int>? PendingGrid;
+    // Private round ledger. Only an authorized viewer receives a snapshot.
+    public readonly Dictionary<EntityUid, CMUSlotPlayerStats> Players = new();
+    public CMUSlotPlayerStats? CurrentPlayer;
 
     [ViewVariables]
     public CMUSlotResult? PendingResult;
 
     [ViewVariables]
     public EntityUid? RollingSound;
+
+    public bool RevealSoundPending;
 
     [DataField]
     public SoundSpecifier ArmPullSound = new SoundPathSpecifier("/Audio/CMU14/Casino/SlotMachine/armpull.ogg");
@@ -264,19 +278,31 @@ public enum CMUSlotMachineUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class CMUSlotMachineSpinMessage : BoundUserInterfaceMessage;
+public sealed class CMUSlotPlayerStats
+{
+    public string Name = string.Empty;
+    public int Spins;
+    public int Jackpots;
+    public long Wagered;
+    public long Paid;
+}
 
 [Serializable, NetSerializable]
-public sealed class CMUSlotMachineCashOutMessage : BoundUserInterfaceMessage;
+public sealed class CMUSlotMachineSetPayoutMessage(int divisor, int jackpotPercent) : BoundUserInterfaceMessage
+{
+    public readonly int Divisor = divisor;
+    public readonly int JackpotPercent = jackpotPercent;
+}
 
 [Serializable, NetSerializable]
 public sealed class CMUSlotMachineClaimMessage : BoundUserInterfaceMessage;
 
 /// <summary>Server to one viewer: whether they may use the owner controls.</summary>
 [Serializable, NetSerializable]
-public sealed class CMUSlotMachineOwnerStatusMessage(bool isOwner) : BoundUserInterfaceMessage
+public sealed class CMUSlotMachineOwnerStatusMessage(bool isOwner, List<CMUSlotPlayerStats>? ledger) : BoundUserInterfaceMessage
 {
     public readonly bool IsOwner = isOwner;
+    public readonly List<CMUSlotPlayerStats>? Ledger = ledger;
 }
 
 [Serializable, NetSerializable]

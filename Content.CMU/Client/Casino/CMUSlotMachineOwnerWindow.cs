@@ -10,7 +10,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.CMU14.Casino;
 
 /// <summary>
-/// The slot machine's owner panel: claim a bought machine, set the spin price, top up the jackpot, clear the rigging
+/// The slot machine's owner panel: claim a mob-built machine, set the spin price, top up the jackpot, clear the rigging
 /// and rename, re-value or reskin each reel symbol.
 /// </summary>
 public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
@@ -32,10 +32,19 @@ public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
     private readonly Button _resetHackButton;
     private readonly BoxContainer _controls;
     private readonly BoxContainer _symbols;
+    private readonly BoxContainer _mobPanel;
+    private readonly LineEdit _divisor = new() { MinWidth = 50 };
+    private readonly LineEdit _jackpotPercent = new() { MinWidth = 50 };
+    private readonly Button _setPayout = new() { Text = Loc.GetString("cmu-slot-machine-owner-apply") };
+    private readonly Label _totals = new();
+    private readonly LineEdit _search = new() { PlaceHolder = Loc.GetString("cmu-slot-machine-search") };
+    private readonly BoxContainer _players = new() { Orientation = BoxContainer.LayoutOrientation.Vertical };
+    private List<CMUSlotPlayerStats>? _ledger;
 
     private List<CMUSlotSymbol>? _builtSymbols;
     private List<EntProtoId> _library = new();
 
+    public event Action<int, int>? OnSetPayout;
     public event Action? OnClaim;
     public event Action<int>? OnSetPrice;
     public event Action? OnDepositJackpot;
@@ -51,10 +60,12 @@ public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
         _prototypes = IoCManager.Resolve<IPrototypeManager>();
 
         Title = Loc.GetString("cmu-slot-machine-owner-title");
-        MinSize = new Vector2(560, 420);
+        MinSize = new Vector2(640, 560);
 
         var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
-        Contents.AddChild(root);
+        var page = new ScrollContainer { HScrollEnabled = false };
+        page.AddChild(root);
+        Contents.AddChild(page);
 
         var ownerRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
         _ownerLabel = new Label { HorizontalExpand = true };
@@ -63,6 +74,27 @@ public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
         ownerRow.AddChild(_ownerLabel);
         ownerRow.AddChild(_claimButton);
         root.AddChild(ownerRow);
+
+        _mobPanel = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+        root.AddChild(_mobPanel);
+        var payouts = new BoxContainer { SeparationOverride = 5 };
+        payouts.AddChild(new Label { Text = Loc.GetString("cmu-slot-machine-points-per-dollar") });
+        payouts.AddChild(_divisor);
+        payouts.AddChild(new Label { Text = Loc.GetString("cmu-slot-machine-jackpot-percent") });
+        payouts.AddChild(_jackpotPercent);
+        payouts.AddChild(_setPayout);
+        _setPayout.OnPressed += _ =>
+        {
+            if (int.TryParse(_divisor.Text, out var divisor) && int.TryParse(_jackpotPercent.Text, out var percent))
+                OnSetPayout?.Invoke(divisor, percent);
+        };
+        _mobPanel.AddChild(payouts);
+        _mobPanel.AddChild(_totals);
+        _mobPanel.AddChild(_search);
+        _search.OnTextChanged += _ => ShowPlayers();
+        var playersScroll = new ScrollContainer { HScrollEnabled = false, SetHeight = 100 };
+        playersScroll.AddChild(_players);
+        _mobPanel.AddChild(playersScroll);
 
         _controls = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
         root.AddChild(_controls);
@@ -113,25 +145,40 @@ public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
         _controls.AddChild(scroll);
     }
 
-    public void UpdateState(CMUSlotMachineComponent machine, bool isOwner)
+    public void UpdateState(CMUSlotMachineComponent machine, bool isOwner, List<CMUSlotPlayerStats>? ledger)
     {
+        _mobPanel.Visible = ledger != null;
+        if (!ReferenceEquals(_ledger, ledger))
+        {
+            _ledger = ledger;
+            ShowPlayers();
+        }
+
+        if (!_divisor.HasKeyboardFocus())
+            _divisor.Text = machine.ScoreDivisor.ToString();
+        if (!_jackpotPercent.HasKeyboardFocus())
+            _jackpotPercent.Text = machine.JackpotPercent.ToString();
+        _setPayout.Disabled = machine.Spinning;
+
         _ownerLabel.Text = machine.ColonyOwned
             ? Loc.GetString("cmu-slot-machine-owner-colony")
             : machine.OwnerName == null
                 ? Loc.GetString("cmu-slot-machine-owner-unclaimed")
                 : Loc.GetString("cmu-slot-machine-owner-private", ("name", machine.OwnerName ?? "?"));
 
-        _claimButton.Visible = !machine.ColonyOwned && machine.OwnerName == null;
-        _controls.Visible = isOwner;
+        _claimButton.Visible = ledger != null && !machine.ColonyOwned && machine.OwnerName == null;
+        _controls.Visible = isOwner || ledger != null;
 
         if (!_priceEdit.HasKeyboardFocus())
             _priceEdit.Text = machine.SpinPrice.ToString();
 
         _priceButton.Disabled = machine.Spinning;
-        _withdrawButton.Visible = !machine.ColonyOwned;
+        _depositButton.Disabled = machine.Spinning;
+        _depositPoolButton.Disabled = machine.Spinning;
+        _withdrawButton.Visible = isOwner && !machine.ColonyOwned;
         _withdrawButton.Disabled = machine.Spinning || machine.Jackpot + machine.PrizePool <= 0;
         _withdrawButton.Text = Loc.GetString("cmu-slot-machine-owner-withdraw-amount", ("amount", machine.Jackpot + machine.PrizePool));
-        _relinquishButton.Visible = !machine.ColonyOwned;
+        _relinquishButton.Visible = isOwner && !machine.ColonyOwned;
         _hackLabel.Text = Loc.GetString(machine.Hacked ? "cmu-slot-machine-owner-hacked" : "cmu-slot-machine-owner-not-hacked");
         _resetHackButton.Disabled = !machine.Hacked;
 
@@ -146,6 +193,28 @@ public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
         {
             _symbols.AddChild(BuildSymbolRow(i, machine.Symbols[i], i == machine.JackpotSymbol));
         }
+    }
+
+    private void ShowPlayers()
+    {
+        _players.RemoveAllChildren();
+        if (_ledger == null)
+            return;
+
+        _totals.Text = Loc.GetString("cmu-slot-machine-ledger-total", ("spins", _ledger.Sum(p => p.Spins)),
+            ("jackpots", _ledger.Sum(p => p.Jackpots)), ("wagered", _ledger.Sum(p => p.Wagered)), ("paid", _ledger.Sum(p => p.Paid)));
+        foreach (var player in _ledger)
+        {
+            if (!player.Name.Contains(_search.Text, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var row = new RichTextLabel { HorizontalExpand = true };
+            row.SetMessage(Loc.GetString("cmu-slot-machine-ledger-player", ("name", player.Name), ("spins", player.Spins),
+                ("jackpots", player.Jackpots), ("wagered", player.Wagered), ("paid", player.Paid), ("net", player.Paid - player.Wagered)));
+            _players.AddChild(row);
+        }
+        if (_players.ChildCount == 0)
+            _players.AddChild(new Label { Text = Loc.GetString("cmu-slot-machine-no-players") });
     }
 
     private Control BuildSymbolRow(int index, CMUSlotSymbol symbol, bool jackpot)
@@ -173,7 +242,7 @@ public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
 
         var name = new LineEdit
         {
-            Text = CMUSlotMachineWindow.SymbolName(symbol),
+            Text = symbol.CustomName ?? Loc.GetString(symbol.Name),
             HorizontalExpand = true,
             PlaceHolder = Loc.GetString("cmu-slot-machine-owner-name"),
         };
