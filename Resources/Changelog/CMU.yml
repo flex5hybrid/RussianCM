@@ -22001,5 +22001,12 @@ Entries:
     message: Апстрим на 05.12.2026
   id: 1298
   url: https://github.com/flex5hybrid/RussianCM/pull/672
+- author: ArturUr1
+  time: '2026-12-06T08:54:56Z'
+  changes:
+  - type: Tweak
+    message: Броня биозащиты синтетиков понерфлена. Значения приведены к MOPP
+  id: 1299
+  url: https://github.com/flex5hybrid/RussianCM/pull/674
 Name: CMU
 Order: -1
