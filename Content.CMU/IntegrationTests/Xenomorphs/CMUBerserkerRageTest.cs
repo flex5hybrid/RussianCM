@@ -16,7 +16,7 @@ public sealed class CMUBerserkerRageTest : GameTest
     {
         var map = await Pair.CreateTestMap();
         EntityUid berserker = default;
-        FixedPoint2 damageAfterFirstHit = default;
+        FixedPoint2 damageBeforeInterveningHit = default;
 
         void Slash()
         {
@@ -38,18 +38,26 @@ public sealed class CMUBerserkerRageTest : GameTest
         await Pair.RunSeconds(1);
         await Server.WaitAssertion(() =>
         {
-            damageAfterFirstHit = Server.System<DamageableSystem>().GetTotalDamage(berserker);
             Slash();
-            Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(1));
+            Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(2));
         });
 
-        await Pair.RunSeconds(1);
+        // With rage speeding up slashes, the next attack can land during the stack cooldown.
+        await Pair.RunSeconds(0.8f);
+        await Server.WaitAssertion(() =>
+        {
+            damageBeforeInterveningHit = Server.System<DamageableSystem>().GetTotalDamage(berserker);
+            Slash();
+            Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(2));
+        });
+
+        await Pair.RunSeconds(0.7f);
         await Server.WaitAssertion(() =>
         {
             Assert.That(Server.System<DamageableSystem>().GetTotalDamage(berserker).Float(),
-                Is.LessThan(damageAfterFirstHit.Float()), "The intervening slash should still heal.");
+                Is.LessThan(damageBeforeInterveningHit.Float()), "The intervening slash should still heal.");
             Slash();
-            Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(2));
+            Assert.That(Server.System<XenoRageSystem>().GetRage(berserker), Is.EqualTo(3));
         });
     }
 

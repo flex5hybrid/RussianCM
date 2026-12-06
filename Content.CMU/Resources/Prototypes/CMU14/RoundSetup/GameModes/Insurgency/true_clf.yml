@@ -3,15 +3,10 @@
   ballotId: 14
   definition:
     metadata:
-      title: True Colonial Liberation Front
-      description: "Formed from colonial militia's, contractors, mercenaries, the true CLF cell is considered the \"\
-        True\" CLF cell within neroid, your backers in the greater movement have given you proper funding and supplies,\
-        \ though your backing  from the ISCSC and your upper-cell are.. sub-par. \n\nGameplay: Long-term plays regarding\
-        \ economy are rewarded with exclusive gear and general supplies. Your recruitment is free but not numerous. Alot\
-        \ of this is like \"The Good Ol Days\""
-      roleplayText: Regular CLF Style, you side with no government, no company, only indepedence. Alliances with the
-        companies, nations and conquers of Neroid is forbidden, the only allies are yourself and the colony.
-      recruitedMessage: You've been recruited to the True CLF, follow what the boss says and you'll be fine.
+      title: cmu-insfor-faction-true-clf-title
+      description: cmu-insfor-faction-true-clf-desc
+      roleplayText: cmu-insfor-faction-true-clf-roleplay
+      recruitedMessage: cmu-insfor-faction-true-clf-recruited
       flagEntity: AU14WallFlagCLF
       statusIcon: CLFFaction
       jobStatusIcons:
@@ -336,6 +331,9 @@
             points: 4
         - name: Misc. Weapons and Ammo
           entries:
+          - id: CMStunbaton
+            amount: 3
+            points: 1
           - id: CMWeaponPistolM1984
             amount: 2
             points: 2

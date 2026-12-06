@@ -63,6 +63,10 @@ public sealed partial class AttachableHolderSystem
         if (!holder.Comp.Slots.TryGetValue(slotId, out var slot))
             return false;
 
+        // Replacing an attachment would detach it, even when field stripping is locked.
+        if (slot.Locked && TryGetAttachable(holder, slotId, out _))
+            return false;
+
         if (!TryComp<CMUSlingComponent>(attachable, out var sling))
             return _whitelist.IsWhitelistPass(slot.Whitelist, attachable);
 

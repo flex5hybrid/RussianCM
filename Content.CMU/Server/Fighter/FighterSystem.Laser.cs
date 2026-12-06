@@ -66,7 +66,7 @@ public sealed partial class FighterSystem
         var mapPoint = new MapCoordinates(point, Comp<MapComponent>(aircraft.Comp.TerrainMap).MapId);
         var coordinates = _map.TryFindGridAt(mapPoint, out var grid, out _)
             ? _transform.ToCoordinates(grid, mapPoint) : _transform.ToCoordinates(mapPoint);
-        if (!_areas.CanCAS(coordinates))
+        if (!_areas.CMUCanCASTarget(coordinates))
         {
             status = FighterFireStatus.Protected;
             return false;
@@ -109,7 +109,7 @@ public sealed partial class FighterSystem
         var position = _transform.GetWorldPosition(uid);
         if (!aircraft.Comp.Battlefield.Contains(position)) return false;
         target = new(GetNetEntity(uid), Loc.GetString(owner.Pilot ? "cmu-fighter-pilot-laser" : "cmu-fighter-officer-laser"),
-            position, _areas.CanCAS(Transform(uid).Coordinates), true, laser.ExpiresAt, laser.Incoming);
+            position, false, true, laser.ExpiresAt, laser.Incoming); // Aircraft laser is an observation point.
         return true;
     }
 

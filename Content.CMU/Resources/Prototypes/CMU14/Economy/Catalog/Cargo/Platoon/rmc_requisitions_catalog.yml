@@ -15,6 +15,8 @@
         crate: CMUCrateHESCO
       - cost: 600
         crate: AU14CrateConcreteBags
+      - cost: 1200
+        crate: CMUCrateReinforcedConcreteBags
       - cost: 700
         crate: RMCCrateMetalSheets
       - cost: 800
@@ -39,10 +41,6 @@
         crate: RMCCrateInflatableBarriers
       - cost: 250
         crate: RMCCrateReplacementLights
-      - cost: 1500
-        crate: RMCCratePacmanParts
-      - cost: 3000
-        crate: RMCCrateSuperPacmanParts
       - cost: 500
         crate: RMCCrateFlashlights
       - cost: 750
@@ -65,6 +63,21 @@
         crate: CMUCrateGasMaskFilter
       - cost: 1000
         crate: RMCCrateFoldingBarricades
+    # CMU14 (ARCH-04): every machine board, and every crate that only holds one, is sold here.
+    - name: Machine Boards
+      entries:
+      - cost: 60
+        crate: CMUChemSynthesizerMachineCircuitboard
+      - cost: 35
+        crate: CMUTrayArmHarvesterMachineCircuitboard
+      - cost: 35
+        crate: CMUTrayArmPlanterMachineCircuitboard
+      - cost: 40
+        crate: SeedExtractorMachineCircuitboard
+      - cost: 1500
+        crate: RMCCratePacmanParts
+      - cost: 3000
+        crate: RMCCrateSuperPacmanParts
     - name: Explosives
       entries:
       - cost: 3000
@@ -396,10 +409,6 @@
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 5000
-        crate: CMUCrateVehiclePartSupportSmoke
-        maxStock: 2
-        stockReplenishDelay: 300
-      - cost: 5000
         crate: CMUCrateVehiclePartSupportSmokeTWE
         maxStock: 2
         stockReplenishDelay: 300
@@ -408,15 +417,7 @@
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 5000
-        crate: CMUCrateVehiclePartSupportArtillery
-        maxStock: 2
-        stockReplenishDelay: 300
-      - cost: 5000
         crate: CMUCrateVehiclePartSupportArtilleryTWE
-        maxStock: 2
-        stockReplenishDelay: 300
-      - cost: 5000
-        crate: CMUCrateVehiclePartSupportSnowPlow
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 5000

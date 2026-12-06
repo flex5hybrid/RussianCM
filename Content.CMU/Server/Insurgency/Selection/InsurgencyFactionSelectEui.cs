@@ -20,7 +20,10 @@ public sealed class InsurgencyFactionSelectEui(
         {
             var def = faction.Definition;
             var meta = def.Metadata;
-            return new DefaultFactionOption(faction.BallotId, meta.Title, meta.Description, meta.RoleplayText,
+            return new DefaultFactionOption(faction.BallotId,
+                FactionMetadata.Localize(meta.Title),
+                FactionMetadata.Localize(meta.Description),
+                FactionMetadata.Localize(meta.RoleplayText),
                 meta.FlagEntity?.Id, meta.StatusIcon?.Id, CellKitEntities(def), selection.IsAvailable(faction));
         }).ToList();
         return new InsurgencyFactionSelectEuiState(options,

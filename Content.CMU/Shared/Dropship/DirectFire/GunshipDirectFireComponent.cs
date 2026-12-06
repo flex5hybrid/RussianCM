@@ -51,10 +51,13 @@ public sealed partial class GunshipDirectFirePointComponent : Component
 public sealed partial class GunshipDirectFireWeaponComponent : Component
 {
     [DataField]
-    public EntProtoId Projectile = "RMCFlareCASBullet";
+    public EntProtoId Projectile = "CMUAircraftSignalFlareBullet";
 
     [DataField(required: true)]
     public EntProtoId AmmoPrototype;
+
+    [DataField]
+    public List<EntProtoId> AdditionalAmmoPrototypes = new();
 
     [DataField, AutoNetworkedField]
     public float GimbalDegrees = 30f;

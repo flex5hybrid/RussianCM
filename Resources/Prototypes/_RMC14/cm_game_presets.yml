@@ -7,7 +7,8 @@
   description: rmc-distress-signal-description
   showInVote: false
   # CMU14 Start: per-preset dropship fabricator points
-  dropshipFabricatorStartingPoints: 18000
+  # CMU14: dropshipFabricatorStartingPoints: 18000
+  dropshipFabricatorStartingPoints: 12000
   # CMU14 End
   rules:
   - CMDistressSignal

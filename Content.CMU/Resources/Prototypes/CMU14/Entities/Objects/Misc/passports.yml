@@ -1,0 +1,185 @@
+# Passports. Each spawning character is issued the one for their origin by CMUPassportSystem, which fills in their data page and photo. Use it in hand to open it.
+- type: entity
+  abstract: true
+  parent: BasePaper
+  id: CMUPassportBase
+  name: passport
+  description: A travel document identifying its holder and their nationality.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Misc/Books/passports.rsi
+    state: other
+  - type: Item
+    size: Tiny
+    sprite: Objects/Misc/bureaucracy.rsi
+  - type: ActivatableUI
+    key: enum.CMUPassportUiKey.Key
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.CMUPassportUiKey.Key:
+        type: CMUPassportBoundUserInterface
+  - type: Tag
+    tags:
+    - Document
+    - CMUPassport
+
+- type: Tag
+  id: CMUPassport
+
+# United Americas
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportUANorthAmerica
+  name: United Americas passport
+  suffix: North America
+  description: A dark blue United Americas passport, issued in North America.
+  components:
+  - type: Sprite
+    state: uanorthamerica
+  - type: CMUPassport
+    coverColor: "#1F2F5A"
+    issuingState: cmu-passport-state-ua
+    nationality: cmu-passport-nationality-ua
+    authority: cmu-passport-authority-ua-northamerica
+    code: UAM
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportUASouthAmerica
+  name: United Americas passport
+  suffix: South America
+  description: A United Americas passport, issued in South America.
+  components:
+  - type: Sprite
+    state: uasouthamerica
+  - type: CMUPassport
+    coverColor: "#1F2F5A"
+    issuingState: cmu-passport-state-ua
+    nationality: cmu-passport-nationality-ua
+    authority: cmu-passport-authority-ua-southamerica
+    code: UAM
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportUACaribbean
+  name: United Americas passport
+  suffix: Caribbean
+  description: A United Americas passport, issued in the Caribbean.
+  components:
+  - type: Sprite
+    state: uacaribbean
+  - type: CMUPassport
+    coverColor: "#1F2F5A"
+    issuingState: cmu-passport-state-ua
+    nationality: cmu-passport-nationality-ua
+    authority: cmu-passport-authority-ua-caribbean
+    code: UAM
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportUALunarOffworld
+  name: United Americas passport
+  suffix: Lunar and Offworld
+  description: A United Americas passport, issued in space or in the colonies.
+  components:
+  - type: Sprite
+    state: ualunarandoffworld
+  - type: CMUPassport
+    coverColor: "#1F2F5A"
+    issuingState: cmu-passport-state-ua
+    nationality: cmu-passport-nationality-ua
+    authority: cmu-passport-authority-ua-offworld
+    code: UAM
+
+# Other states
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportUPP
+  name: Union of Progressive Peoples passport
+  description: A Union of Progressive Peoples internal and external passport.
+  components:
+  - type: Sprite
+    state: upp
+  - type: CMUPassport
+    coverColor: "#7A1E1E"
+    issuingState: cmu-passport-state-upp
+    nationality: cmu-passport-nationality-upp
+    authority: cmu-passport-authority-upp
+    code: UPP
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportTWE
+  name: Three World Empire passport
+  description: An Imperial passport of the Three World Empire.
+  components:
+  - type: Sprite
+    state: twe
+  - type: CMUPassport
+    coverColor: "#5A1F3A"
+    issuingState: cmu-passport-state-twe
+    nationality: cmu-passport-nationality-twe
+    authority: cmu-passport-authority-twe
+    code: TWE
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportCCA
+  name: Central Confederation of Africa passport
+  description: A passport of the Central Confederation of Africa.
+  components:
+  - type: Sprite
+    state: cca
+  - type: CMUPassport
+    coverColor: "#1F5A33"
+    issuingState: cmu-passport-state-cca
+    nationality: cmu-passport-nationality-cca
+    authority: cmu-passport-authority-cca
+    code: CCA
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportICSC
+  name: Independent Core Systems Colonies passport
+  description: A passport of the Independent Core Systems Colonies.
+  components:
+  - type: Sprite
+    state: icsc
+  - type: CMUPassport
+    coverColor: "#3A3A3A"
+    issuingState: cmu-passport-state-icsc
+    nationality: cmu-passport-nationality-icsc
+    authority: cmu-passport-authority-icsc
+    code: ICS
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportProdigy
+  name: Prodigy Corporation passport
+  description: A passport issued by the Prodigy Corporation to the residents of its territories.
+  components:
+  - type: Sprite
+    state: other
+  - type: CMUPassport
+    coverColor: "#2F4F5A"
+    issuingState: cmu-passport-state-prodigy
+    nationality: cmu-passport-nationality-prodigy
+    authority: cmu-passport-authority-prodigy
+    code: PRD
+
+- type: entity
+  parent: CMUPassportBase
+  id: CMUPassportOther
+  name: travel document
+  description: A travel document for those no state will claim.
+  components:
+  - type: Sprite
+    state: other
+  - type: CMUPassport
+    coverColor: "#4A4A4A"
+    issuingState: cmu-passport-state-other
+    nationality: cmu-passport-nationality-other
+    authority: cmu-passport-authority-other
+    code: XXX
+    documentType: PT

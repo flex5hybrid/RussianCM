@@ -27,7 +27,10 @@ public sealed partial class CMUFlamerDroneFuelComponent : Component
 
     public float SpecialFraction => Sticky + Hot + Electrical + Volatile + Corrosive;
 
-    public (float Sticky, float Hot, float Volatile)? FiredFuel;
+    /// <summary>Heat damage the loaded mixture deals to the chassis when fired.</summary>
+    public float ShotHeat;
+
+    public (float Sticky, float Hot, float Volatile, float ShotHeat)? FiredFuel;
 }
 
 [ByRefEvent]

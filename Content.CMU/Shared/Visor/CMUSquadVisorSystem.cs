@@ -82,6 +82,14 @@ public sealed partial class CMUSquadVisorSystem : EntitySystem
             return;
 
         var marker = AddComp<CMUSquadVisorWearerComponent>(wearer);
+        if (TryComp(wearer, out CMUHelmetHudPreferencesComponent? preferences))
+        {
+            marker.IffEnabled = preferences.SquadIffEnabled;
+            marker.GrenadeWarningsEnabled = preferences.GrenadeWarningsEnabled;
+            marker.MotionLinkEnabled = preferences.MotionLinkEnabled;
+            marker.AmmoHudEnabled = preferences.AmmoHudEnabled;
+        }
+
         marker.GrantedTracker = _tracker.CMUTryGrantSquadVisorTracker(wearer);
         Dirty(wearer, marker);
 

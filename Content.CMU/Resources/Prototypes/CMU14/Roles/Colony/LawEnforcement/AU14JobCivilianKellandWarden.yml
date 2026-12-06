@@ -37,10 +37,6 @@
   requirements:
   - !type:OverallPlaytimeRequirement
     time: 7200 # 2 hours
-  - !type:TraitsRequirement
-    inverted: true
-    traits:
-    - CMUBadLeg
   icon: "AU14JobIconColonyKellandWarden"
   hasIcon: false
   requireAdminNotify: false
@@ -81,7 +77,6 @@
   groups:
   - CivSatchelAU14
   - CivFootwearAU14
-  - CMUStockings
   - CivJumpsuitAU14
   - PaperworkRMC
   - RecreationalRMC

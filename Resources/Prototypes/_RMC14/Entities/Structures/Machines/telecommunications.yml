@@ -454,3 +454,14 @@
     - state: sensor_comp3_off
     - state: sensor_comp3
       map: ["enum.PowerDeviceVisualLayers.Powered"]
+
+# cmu edit start
+- type: entity
+  id: RMCBlackMessagingServer
+  parent: RMCBlackMappingComputer
+  name: messaging server
+  components:
+  - type: Sprite
+    layers:
+    - state: messageserver_black
+# cmu edit end

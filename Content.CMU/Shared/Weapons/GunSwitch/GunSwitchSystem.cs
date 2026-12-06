@@ -2,20 +2,14 @@ using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Attachable.Events;
 using Content.Shared._RMC14.Attachable.Systems;
 using Content.Shared._RMC14.Weapons.Ranged;
-using Content.Shared.Damage;
-using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
-using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
-using Robust.Shared.Audio;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -33,15 +27,7 @@ public sealed partial class GunSwitchSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IGameTiming _timing = default!;
-
-    // Blow-up presentation: a puff of fog + sparks + a metal-break bang where the gun was.
-    private static readonly EntProtoId ExplodeFogEffect = "AU14CollapseFog";
-    private static readonly EntProtoId ExplodeSparkEffect = "EffectSparks";
-    private static readonly SoundSpecifier ExplodeSound = new SoundCollectionSpecifier("MetalBreak");
-    private const string ExplodeDamageType = "Piercing";
 
     // The dump self-terminates when the gun hasn't managed to fire for this long (ran dry, jammed...).
     private static readonly TimeSpan DumpTimeout = TimeSpan.FromSeconds(0.75);
@@ -90,15 +76,6 @@ public sealed partial class GunSwitchSystem : EntitySystem
         var gun = args.Holder;
         var user = args.Args.User;
 
-        // Catastrophic failure: the gun vanishes in fog and sparks and bites the wielder.
-        if (_random.Prob(ent.Comp.ExplodeChance))
-        {
-            // Plain params: the chip's component must not be wrapped in an Entity<> keyed on the
-            // GUN's uid (that owner mismatch tripped a fatal debug assert).
-            Explode(gun, ent.Comp, user);
-            return;
-        }
-
         if (_random.Prob(ent.Comp.JamChance))
         {
             EnsureComp<GunJammedComponent>(gun);
@@ -108,27 +85,11 @@ public sealed partial class GunSwitchSystem : EntitySystem
         }
 
         // One shot fired while engaged commits the gun to a full dump: it keeps firing on its own
-        // even after the trigger is released, until it runs dry, jams, blows up, or leaves the hand.
+        // even after the trigger is released, until it runs dry, jams, or leaves the hand.
         var dump = EnsureComp<GunSwitchDumpingComponent>(gun);
         dump.User = user;
         dump.Target = args.Args.ToCoordinates;
         dump.LastShot = _timing.CurTime;
-    }
-
-    private void Explode(EntityUid gun, GunSwitchComponent chip, EntityUid user)
-    {
-        var coords = Transform(gun).Coordinates;
-
-        Spawn(ExplodeFogEffect, coords);
-        Spawn(ExplodeSparkEffect, coords);
-        _audio.PlayPvs(ExplodeSound, coords);
-
-        var damage = new DamageSpecifier();
-        damage.DamageDict[ExplodeDamageType] = FixedPoint2.New(chip.ExplodeDamage);
-        _damageable.TryChangeDamage(user, damage, origin: gun);
-
-        _popup.PopupEntity(Loc.GetString("au14-switch-exploded"), user, user, PopupType.LargeCaution);
-        QueueDel(gun);
     }
 
     public override void Update(float frameTime)

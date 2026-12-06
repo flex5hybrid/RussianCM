@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/30/2026 07:28:44
-  entityCount: 448
+  entityCount: 453
 maps: []
 grids:
 - 1
@@ -586,6 +586,35 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,14.75
+- proto: CMUJobLasalleHIGOperationsCommander
+  entities:
+  - uid: 639
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,16.5
+- proto: CMUJobLasalleHIGOperator
+  entities:
+  - uid: 635
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,15.5
+  - uid: 636
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,6.5
+  - uid: 637
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,8.5
+  - uid: 638
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,5.5
 - proto: ChunkEntity
   entities:
   - uid: 155

@@ -59,10 +59,18 @@
   description: au14-job-description-civiliancorporateliaison
   setPreference: true
   ranks:
+    RMCRankWeYaDivisionManager:
+    - !type:RoleTimeRequirement
+      role: AU14JobCivilianCorporateLiaison
+      time: 540000 # 150 hours
+    RMCRankWeYaAssistantManager:
+    - !type:RoleTimeRequirement
+      role: AU14JobCivilianCorporateLiaison
+      time: 360000 # 100 hours
     RMCRankWeYaExecutiveSupervisor:
     - !type:RoleTimeRequirement
       role: AU14JobCivilianCorporateLiaison
-      time: 90000 # 25 hours
+      time: 180000 # 50 hours
     RMCRankWeYaExecutiveSpecialist: []
   startingGear: AU14GearCivilianCorporateLiaison
   icon: "CMJobIconLiaison"
@@ -118,7 +126,6 @@
   - WYCLOuterwearAU14
   - WYCLHeadwearAU14
   - WYCLFootwearAU14
-  - CMUStockings
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC

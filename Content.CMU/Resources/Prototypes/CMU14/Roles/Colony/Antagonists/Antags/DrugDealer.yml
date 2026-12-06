@@ -19,8 +19,8 @@
   - type: DrugDealer
   - type: ColonyBounty
     bounty: 1225
-    reason: Distribution of controlled substances - wanted alive for prosecution
-    recordName: Narcotics Dealer (Unknown)
+    reason: cmu-bounty-reason-drug-dealer
+    recordName: cmu-bounty-record-drug-dealer
     includeLanguages: true
     deadCounts: false
     capturedFaxPaper: CMUPaperColonyAntagCaptured
@@ -68,16 +68,9 @@
 
 - type: startingGear
   id: CMUGearDrugDealer
-  equipment:
-    back: CMUDrugDealerDrugBackpack
   inhand:
-  - CMUDrugDealerChemKit
-  storage:
-    back:
-    - AUPaperDrugs
-    - RMCLighter
-    - CMUDrugCookingKit
-    - PackPaperRolling
+  # The colonist's job may have already filled their back slot.
+  - CMUDrugDealerDrugBackpack
 
 - type: entity
   parent: RMCBoxCardboard
@@ -113,6 +106,11 @@
   components:
   - type: StorageFill
     contents:
+    - id: CMUDrugDealerChemKit
+    - id: CMUDrugCookingKit
+    - id: PackPaperRolling
+    - id: RMCLighter
+    - id: AUPaperDrugs
     - id: Joint
       amount: 7
     - id: AU14DrugDealerDrugBottle

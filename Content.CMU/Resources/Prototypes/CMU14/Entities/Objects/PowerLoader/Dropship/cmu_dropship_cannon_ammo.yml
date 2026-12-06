@@ -82,7 +82,6 @@
     bulletSpread: 3
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 1
     weapon: CMUDropshipAttachmentBOFORS
     explosion:
       total: 120
@@ -98,7 +97,7 @@
   parent: CMUDropshipAmmoBOFORSMag
   id: CMUDropshipAmmoBOFORSMagAP
   name: 40mm BOFORS AP magazine
-  description: A 20-round magazine of 40mm armor-piercing BOFORS shells with explosive fillers. Penetrates cover before detonating a focused blast. Loaded by hand into the L/60 40mm BOFORS Autocannon.
+  description: A 20-round magazine of 40mm armor-piercing BOFORS shells with explosive fillers. Delivers a focused blast against exposed armor. Loaded by hand into the L/60 40mm BOFORS Autocannon.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/dropship_ammo.rsi
@@ -119,7 +118,8 @@
     bulletSpread: 3
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 2
+    # CMU14: zLevelPenetration: 2
+    zLevelPenetration: 0
     weapon: CMUDropshipAttachmentBOFORS
     armorPiercing: 60
     explosion:
@@ -158,7 +158,6 @@
     bulletSpread: 6
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 1
     weapon: CMUDropshipAttachmentBOFORS
     explosion:
       total: 40
@@ -196,8 +195,10 @@
     bulletSpread: 3
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 3
-    breachRadius: 1
+    # CMU14: zLevelPenetration: 3
+    zLevelPenetration: 0
+    # CMU14: breachRadius: 1
+    breachRadius: 0
     weapon: CMUDropshipAttachmentBOFORS
     armorPiercing: 80
     explosion:
@@ -235,7 +236,6 @@
     bulletSpread: 3
     travelTime: 3
     fireMissionDelay: 1
-    zLevelPenetration: 1
     weapon: CMUDropshipAttachmentBOFORS
     explosion:
       total: 30
@@ -342,7 +342,7 @@
   description: A heavy tray holding three 20-round 40mm AP magazines for the L/60 BOFORS Autocannon. Too heavy to carry - drag it or move it with a powerloader.
   components:
   - type: DropshipFabricatorPrintable
-    cost: 1250
+    cost: 1350
   - type: Sprite
     layers:
     - state: bofors_40mm_tray_ap_3
@@ -383,7 +383,7 @@
   description: A heavy tray holding three 20-round 40mm airburst magazines for the L/60 BOFORS Autocannon. Too heavy to carry - drag it or move it with a powerloader.
   components:
   - type: DropshipFabricatorPrintable
-    cost: 1250
+    cost: 1350
   - type: Sprite
     layers:
     - state: bofors_40mm_tray_ab_3
@@ -424,7 +424,7 @@
   description: A heavy tray holding three 20-round 40mm HEAT magazines for the L/60 BOFORS Autocannon. Too heavy to carry - drag it or move it with a powerloader.
   components:
   - type: DropshipFabricatorPrintable
-    cost: 1200
+    cost: 1425
   - type: Sprite
     layers:
     - state: bofors_40mm_tray_ht_3
@@ -465,7 +465,7 @@
   description: A heavy tray holding three 20-round 40mm incendiary magazines for the L/60 BOFORS Autocannon. Too heavy to carry - drag it or move it with a powerloader.
   components:
   - type: DropshipFabricatorPrintable
-    cost: 1200
+    cost: 1425
   - type: Sprite
     layers:
     - state: bofors_40mm_tray_in_3
@@ -520,8 +520,10 @@
     tags:
     - CMUHowitzerShell
   - type: DropshipAmmo
+    markerDuration: 8
     ammoType: howitzer_105mm_he
-    zLevelPenetration: 2
+    # CMU14: zLevelPenetration: 2
+    zLevelPenetration: 0
     rounds: 1
     maxRounds: 1
     roundsPerShot: 1
@@ -540,7 +542,7 @@
     - AU14EffectExplosionParticleJDAM
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 350
+    cost: 750
 
 - type: entity
   parent: CMUDropshipAmmoHandLoadable
@@ -559,8 +561,10 @@
     tags:
     - CMUHowitzerShell
   - type: DropshipAmmo
+    markerDuration: 8
     ammoType: howitzer_105mm_hefrag
-    zLevelPenetration: 2
+    # CMU14: zLevelPenetration: 2
+    zLevelPenetration: 0
     rounds: 1
     maxRounds: 1
     roundsPerShot: 1
@@ -603,8 +607,10 @@
     tags:
     - CMUHowitzerShell
   - type: DropshipAmmo
+    markerDuration: 8
     ammoType: howitzer_105mm_heat
-    zLevelPenetration: 2
+    # CMU14: zLevelPenetration: 2
+    zLevelPenetration: 0
     rounds: 1
     maxRounds: 1
     roundsPerShot: 1
@@ -624,7 +630,7 @@
     - AU14EffectExplosionParticleJDAM
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 350
+    cost: 750
 
 - type: entity
   parent: CMUDropshipAmmoHandLoadable
@@ -643,8 +649,10 @@
     tags:
     - CMUHowitzerShell
   - type: DropshipAmmo
+    markerDuration: 8
     ammoType: howitzer_105mm_airburst
-    zLevelPenetration: 2
+    # CMU14: zLevelPenetration: 2
+    zLevelPenetration: 0
     rounds: 8
     maxRounds: 8
     roundsPerShot: 8
@@ -751,6 +759,6 @@
           - CMUHowitzerShell
   - type: DropshipFabricatorPrintable
     category: Ammo
-    cost: 1400
+    cost: 3000
 
 # endregion

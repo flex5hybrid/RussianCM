@@ -1,4 +1,4 @@
-# Wired taser probes, fired by the projectile disabler gun and the Glock underbarrel taser. The probe embeds in whoever
+# Wired taser probes, fired by the projectile taser and the Glock underbarrel taser. The probe embeds in whoever
 # it hits and trails a wire back to the gun; holding the trigger then sends current down it.
 # See CMUTetherTaserComponent.
 

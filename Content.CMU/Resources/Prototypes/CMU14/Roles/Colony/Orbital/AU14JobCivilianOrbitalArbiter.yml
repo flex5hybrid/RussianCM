@@ -82,6 +82,8 @@
     shoes: RMCShoesLaceup
     id: AU14IDCardOrbitalArbiter
     ears: AU14OrbitalHeadsetManagement
+    pocket1: CMUOrbitalRecordsTablet
+    pocket2: RMCSpaceCash50
     back: CMSatchel
   storage:
     back:
@@ -109,7 +111,6 @@
   groups:
   - CivSatchelAU14
   - CMUCorporateSkirts
-  - CMUStockings
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14

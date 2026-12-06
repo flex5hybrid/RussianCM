@@ -113,6 +113,9 @@
         points: 5
     - name: Special Weapons
       entries:
+      - id: CMStunbaton
+        amount: 3
+        points: 1
       - id: RMCWeaponLauncherHJRA12
         amount: 1
         points: 10

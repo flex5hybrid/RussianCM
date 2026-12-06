@@ -312,7 +312,9 @@ public sealed partial class CriminalRecordsConsoleSystem : SharedCriminalRecords
         key = null;
         mob = null;
 
-        if (!_access.IsAllowed(user, ent))
+        // CMU14: orbital records tablets only support lookups.
+        // if (!_access.IsAllowed(user, ent))
+        if (ent.Comp.CMUReadOnly || !_access.IsAllowed(user, ent))
         {
             _popup.PopupEntity(Loc.GetString("criminal-records-permission-denied"), ent, user);
             return false;

@@ -1,0 +1,115 @@
+- type: entity
+  parent: [ BaseItem, CMBaseWeaponGun, RMCBaseAttachableHolder ]
+  id: CMUWeaponAntiqueMusket
+  name: replica flintlock musket
+  description: A walnut-stocked replica with brass fittings. The stock bears a tiny brass plaque reading “Just as the founding fathers intended.” Takes one musket cartridge at a time.
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/antique_musket.rsi
+    state: base
+  - type: Item
+    sprite: Objects/Weapons/Guns/Snipers/musket.rsi
+    size: Large
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/hunting.rsi
+    slots:
+    - Back
+    - suitStorage
+  - type: Wieldable
+    unwieldOnUse: false
+  - type: GunRequiresWield
+  - type: Gun
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/sniper.ogg
+  - type: AmmoCounter
+  - type: BallisticAmmoProvider
+    capacity: 1
+    insertDelay: 8
+    whitelist:
+      tags:
+      - CMUMusketCartridge
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - CMUMusketBayonet
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.78, 0.06
+
+- type: Tag
+  id: CMUMusketBayonet
+
+- type: entity
+  parent: RMCM5Bayonet
+  id: CMUMusketBayonet
+  name: replica musket bayonet
+  description: A narrow blade with a socket that fits the replica flintlock. The edge also comes in handy when making cartridges.
+  components:
+  - type: Tag
+    tags:
+    - Knife
+    - RMCAttachmentBarrel
+    - CMUMusketBayonet
+
+- type: entity
+  parent: BaseItem
+  id: CMUMusketBall
+  name: musket ball
+  description: A dull grey ball for the replica flintlock. Carry it with gunpowder and a cutting tool, then choose “Roll a musket cartridge” from the Craft menu.
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/antique_musket.rsi
+    state: ball
+  - type: Item
+    size: Tiny
+
+- type: Tag
+  id: CMUMusketCartridge
+
+- type: entity
+  parent: BaseCartridge
+  id: CMUMusketCartridge
+  name: musket cartridge
+  description: A paper-wrapped shot for the replica flintlock.
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/antique_musket.rsi
+    state: cartridge
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUMusketCartridge
+  - type: CartridgeAmmo
+    proto: CMUProjectileMusketBall
+    deleteOnSpawn: true
+
+- type: entity
+  parent: CMBulletBase
+  id: CMUProjectileMusketBall
+  name: musket ball
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 45
+
+- type: craftRecipe
+  id: CMUCraftMusketCartridge
+  name: cmu-craft-musket-cartridge
+  output: CMUMusketCartridge
+  time: 3
+  tools:
+  - Cutting
+  consumables:
+  - item: CMUMusketBall
+  - stack: Gunpowder

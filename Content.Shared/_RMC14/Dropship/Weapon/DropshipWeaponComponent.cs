@@ -28,6 +28,11 @@ public sealed partial class DropshipWeaponComponent : Component
     [DataField, AutoNetworkedField]
     public bool FireInTransport;
 
+    // cmu edit start: CAS penetration toggle; see DropshipWeaponSystem.Penetration.cs. Off by default.
+    [DataField, AutoNetworkedField]
+    public bool CMUPenetrationDisabled = true;
+    // cmu edit end
+
     // CMU14 field
     /// <summary>Requires a dedicated gunner console and manual firing.</summary>
     [DataField, AutoNetworkedField]

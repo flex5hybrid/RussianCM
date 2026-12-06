@@ -3,7 +3,6 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Ordnance;
-using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.OrbitalCannon;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -31,16 +30,10 @@ public sealed class CMUOrbitalExplosionZLevelTest : GameTest
               checkProtectionPer: true
 
         - type: entity
-          id: CMUTestOrbitalAllowedArea
+          id: CMUTestOrbitalProtection
           components:
-          - type: Area
-            OB: true
-
-        - type: entity
-          id: CMUTestOrbitalProtectedArea
-          components:
-          - type: Area
-            OB: false
+          - type: RoofingEntity
+            range: 1
         """;
 
     [Test]
@@ -52,7 +45,6 @@ public sealed class CMUOrbitalExplosionZLevelTest : GameTest
             var transform = Server.System<SharedTransformSystem>();
             var zLevels = Server.System<CMUZLevelsSystem>();
             var orbital = Server.System<OrbitalCannonSystem>();
-            var areas = Server.System<AreaSystem>();
             var tiles = Server.ResolveDependency<ITileDefinitionManager>();
             var position = new Vector2(8.5f, 11.5f);
             var mapsByDepth = new Dictionary<EntityUid, int>();
@@ -68,9 +60,10 @@ public sealed class CMUOrbitalExplosionZLevelTest : GameTest
                     var grid = maps.CreateGridEntity(mapIds[depth]);
                     var tile = new Vector2i(8, 11);
                     maps.SetTile(grid, tile, new Tile(tiles["Plating"].TileId));
-                    var areaGrid = SEntMan.AddComponent<AreaGridComponent>(grid);
-                    areas.ReplaceArea(areaGrid, tile,
-                        depth == 1 ? "CMUTestOrbitalProtectedArea" : "CMUTestOrbitalAllowedArea");
+                    // On a z-network area flags no longer decide OB; a roofing entity (hive core, pylon) still
+                    // protects its own level, and only that level.
+                    if (depth == 1)
+                        SEntMan.SpawnEntity("CMUTestOrbitalProtection", new EntityCoordinates(grid, position));
                     if (depth < 2)
                         mapsByDepth.Add(map, depth);
                     if (depth == 0)

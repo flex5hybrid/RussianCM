@@ -847,8 +847,10 @@
 - type: entity
   parent: CMPosterBase
   id: RMCPosterTSEPA1
-  name: "TSEPA poster"
-  description: "A recruitment poster for the TSEPA. Integrity, Justice, Unity. Together, We Keep the Peace."
+  # cmu edit start: TSEPA renamed to NSPA
+  name: "NSPA poster"
+  description: "A recruitment poster for the NSPA. Integrity, Justice, Unity. Together, We Keep the Peace."
+  # cmu edit end
   components:
   - type: Sprite
     state: ZSPA_1
@@ -856,8 +858,10 @@
 - type: entity
   parent: RMCPosterTSEPA1
   id: RMCPosterTSEPA2
-  name: "TSEPA poster"
-  description: "A recruitment poster for the TSEPA. Serve with Honor, Protect with Strength."
+  # cmu edit start: TSEPA renamed to NSPA
+  name: "NSPA poster"
+  description: "A recruitment poster for the NSPA. Serve with Honor, Protect with Strength."
+  # cmu edit end
   components:
   - type: Sprite
     state: ZSPA_2
@@ -865,8 +869,10 @@
 - type: entity
   parent: RMCPosterTSEPA1
   id: RMCPosterTSEPA3
-  name: "TSEPA poster"
-  description: "A recruitment poster for the TSEPA. One Law, One Duty, One Force. Join the TSEPA."
+  # cmu edit start: TSEPA renamed to NSPA
+  name: "NSPA poster"
+  description: "A recruitment poster for the NSPA. One Law, One Duty, One Force. Join the NSPA."
+  # cmu edit end
   components:
   - type: Sprite
     state: ZSPA_3
