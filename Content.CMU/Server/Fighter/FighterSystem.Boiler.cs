@@ -8,7 +8,6 @@ using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Robust.Shared.Audio;
-using Robust.Shared.Map;
 using Robust.Shared.Spawners;
 
 namespace Content.Server.CMU14.Fighter;
@@ -70,8 +69,8 @@ public sealed partial class FighterSystem
             var loaded = TryComp(uid, out XenoPlasmaComponent? plasma) && plasma.Plasma >= boiler.PlasmaCost;
             if (updateRadar)
                 SendAirspaceRadar(uid, uid, terrain, position, true, loaded, boiler.ReadyAt, boiler.LaunchAt, true, boiler.Target, organic: true);
-            _areas.CanOrbitalBombard(new EntityCoordinates(xform.MapUid.Value, position), out var roofed);
-            if (now < boiler.ReadyAt || !loaded || roofed)
+            _areas.CanOrbitalBombard(xform.Coordinates, out var roofed);
+            if (now < boiler.ReadyAt || !loaded || roofed || !_areas.CMUIsOpenToSky(xform.Coordinates))
             {
                 if (boiler.Target != null) CancelBoilerWindup(boiler);
                 continue;
