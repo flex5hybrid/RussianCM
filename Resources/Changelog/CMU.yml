@@ -20648,5 +20648,22 @@
   id: 1176
   time: '2026-12-06T11:15:42.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2778
+- author: TheHellFireo
+  changes:
+  - message: You can dig down from the surface beside mapped underground rooms on
+      Insurgency maps.
+    type: Fix
+  - message: "Removed the rectangular rock border on Z\u22121 of Shepherd\u2019s Pride."
+    type: Map
+  id: 1177
+  time: '2026-12-06T13:10:32.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2782
+- author: TheHellFireo
+  changes:
+  - message: Added Local LOOC Mute to the F7 Admin tab.
+    type: Admin
+  id: 1178
+  time: '2026-12-06T13:51:40.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2785
 Name: CMU
 Order: -1
