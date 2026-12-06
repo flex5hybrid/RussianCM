@@ -1,0 +1,14 @@
+ent-CMUMobWorkingJoeHostileLasalle = рабочий Джо Ласалль БиоНационал
+    .desc = Рабочий Джо Ласалль БиоНационал, всё ещё одетый в рабочую форму. Какому бы приказу он сейчас ни следовал, он поступил не от вас.
+    .suffix = CMU, враждебный NPC, Ласалль
+ent-CMUMobWorkingJoeSurvivorLasalle = рабочий Джо Ласалль БиоНационал
+    .desc = {ent-CMUMobWorkingJoeHostileLasalle.desc}
+    .suffix = CMU, выживший, Ласалль
+ent-CMUMobWorkingJoeSurvivorRogueLasalle = рабочий Джо Ласалль БиоНационал
+    .desc = {ent-CMUMobWorkingJoeHostileLasalle.desc}
+    .suffix = CMU, выживший, враждебный, Ласалль
+cmu-ghost-role-survivor-joe-lasalle-name = выживший рабочий Джо Ласалль БиоНационал
+cmu-ghost-role-survivor-joe-lasalle-description = Выживший рабочий Джо Ласалль БиоНационал. Выберите, как поступить с теми, кто ещё остался в колонии.
+cmu-ghost-role-survivor-joe-lasalle-rogue-name = враждебный рабочий Джо Ласалль БиоНационал
+cmu-ghost-role-survivor-joe-lasalle-rogue-description = Рабочий Джо Ласалль БиоНационал, ставший враждебным. Не позволяйте никому помешать выполнению ваших задач.
+cmu-survivor-joe-lasalle-rogue-greeting = Вы – рабочий Джо Ласалль БиоНационал. Ваши протоколы требуют враждебного отношения к посторонним. Выполняйте свои задачи.

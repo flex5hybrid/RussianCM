@@ -1,0 +1,1 @@
+ent-ActionWorkingJoeVoice-name = Голосовой модуль

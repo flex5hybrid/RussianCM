@@ -1,0 +1,10 @@
+ent-CMUHybrisaPropHybrisaSignsHighVoltageSmall = предупреждающий знак
+ent-CMUHybrisaMachineryComputerHybrisaMiscSlotmachine = игровой автомат
+    .desc = Игровой автомат. Вносите деньги, дёргайте рычаг и собирайте выигрышные комбинации, как в покере.
+ent-CMUSlotMachinePrivate = игровой автомат
+    .desc = { ent-CMUHybrisaMachineryComputerHybrisaMiscSlotmachine.desc }
+    .suffix = Забрать в собственность
+ent-CMUSlotMachinePrivateFlatpack = комплект игрового автомата
+    .desc = Комплект для сборки игрового автомата. Разберите его с помощью мультитула.
+ent-CMUHybrisaPropHybrisaMiscMachineryScreensBluemultimonitorsmallOn = монитор
+ent-CMUHybrisaMachineryBigComputersComputerblackComputer5 = компьютер

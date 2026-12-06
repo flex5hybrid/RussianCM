@@ -1,0 +1,12 @@
+ent-CMUMedibot = медбот
+    .desc = Маленький медицинский робот. Выглядит несколько разочарованным.
+    .suffix = CMU14
+ent-CMUMedibotToxin = медбот
+    .desc = { ent-CMUMedibot.desc }
+ent-CMUMedibotBurn = медбот
+    .desc = { ent-CMUMedibot.desc }
+ent-CMUMedibotOxygen = медбот
+    .desc = { ent-CMUMedibot.desc }
+ent-CMUMedibotMysterious = загадочный медбот
+    .desc = Загадочный медбот международного класса.
+ent-CMUSpawnerMedibot = спавнер медбота

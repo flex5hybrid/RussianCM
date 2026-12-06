@@ -74,29 +74,16 @@ expendable-light-starshell-ash-empty-name = пепел потухшей звез
 
 expendable-light-starshell-ash-empty-desc = Сгоревшие остатки звездной оболочки
 
-
-rmc-sharp-examine = [bold]Press your [color=cyan]unique action[/color] keybind (Spacebar by default) to toggle explosive and incendiary dart direct-hit detonation delay. Current delay: [color=yellow]{TOSTRING($seconds, "F1")} seconds[/color].[/bold]
-
-rmc-sharp-toggle-delay = You set {THE($gun)}'s direct-hit detonation delay to {TOSTRING($seconds, "F1")} seconds.
-
-rmc-vulture-unbraced-user = The recoil from {THE($gun)} hammers through you without a deployed bipod!
-
-rmc-vulture-unbraced-others = {CAPITALIZE(THE($user))} is thrown back by {THE($gun)}'s recoil!
-
-rmc-vulture-bipod-required = You need to deploy {THE($gun)}'s bipod before using its scope.
-
-rmc-vulture-spotter-scope-slot = M707 spotter scope
-
-rmc-vulture-spotter-insert-scope = Mount scope
-
-rmc-vulture-spotter-eject-scope = Remove scope
-
-rmc-vulture-spotter-scope-only = Only an M707 spotter scope fits on the tripod.
-
-rmc-vulture-must-scope = You need to be looking through the M707 Vulture's scope to adjust it.
-
-rmc-vulture-breath-cooldown = You need to catch your breath before stabilizing the scope again.
-
-rmc-examine-text-iff-prevent-friendly-fire = [color=cyan]This gun will not fire if friendlies are in the line of fire.[/color]
-
-rmc-iff-friendly-in-line = IFF lockout: friendly in line of fire.
+rmc-sharp-examine = [bold]Нажмите клавишу [color=cyan]уникального действия[/color] (по умолчанию – пробел), чтобы переключить задержку детонации взрывных и зажигательных дротиков при прямом попадании. Текущая задержка: [color=yellow]{TOSTRING($seconds, "F1")} с[/color].[/bold]
+rmc-sharp-toggle-delay = Вы установили задержку детонации {THE($gun)} при прямом попадании на {TOSTRING($seconds, "F1")} с.
+rmc-vulture-unbraced-user = Отдача {THE($gun)} с силой бьёт вас, поскольку сошки не разложены!
+rmc-vulture-unbraced-others = Отдача {THE($gun)} отбрасывает {CAPITALIZE(THE($user))} назад!
+rmc-vulture-bipod-required = Перед использованием прицела необходимо разложить сошки {THE($gun)}.
+rmc-vulture-spotter-scope-slot = Прицел наблюдателя M707
+rmc-vulture-spotter-insert-scope = Установить прицел
+rmc-vulture-spotter-eject-scope = Снять прицел
+rmc-vulture-spotter-scope-only = На треногу подходит только прицел наблюдателя M707.
+rmc-vulture-must-scope = Чтобы настроить прицел, необходимо смотреть через прицел винтовки 'Стервятник' M707.
+rmc-vulture-breath-cooldown = Вам нужно отдышаться, прежде чем снова стабилизировать прицел.
+rmc-examine-text-iff-prevent-friendly-fire = [color=cyan]Это оружие не будет стрелять, если на линии огня находятся союзники.[/color]
+rmc-iff-friendly-in-line = Стрельба заблокирована: союзник на линии огня.
