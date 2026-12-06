@@ -7,6 +7,8 @@ using Content.Shared.CMU14.Medical.Injuries.Wounds;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Synth;
+using Content.Shared._RMC14.Weapons.Ranged;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -16,6 +18,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -36,6 +40,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
     [Dependency] private CMUWoundLedgerSystem _woundLedger = default!;
 
     private const float HealScanInterval = 1f;
+    private static readonly FixedPoint2 XenoAndGunSeveranceMultiplier = FixedPoint2.New(0.4f);
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
 
@@ -334,6 +339,17 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         var severanceDeduction = canAccumulateSeverance
             ? DamageImpactSeverance.Calculate(modified, impact) * (FixedPoint2)_bodyPartDamagePropagation
             : FixedPoint2.Zero;
+
+        if (severanceDeduction > FixedPoint2.Zero &&
+            (HasComp<XenoComponent>(origin) || HasComp<XenoComponent>(tool) ||
+             HasComp<RMCBulletComponent>(tool) ||
+             (TryComp<ProjectileComponent>(tool, out var projectile) && HasComp<GunComponent>(projectile.Weapon)) ||
+             (tool == null && HasComp<GunComponent>(origin)))) // Hitscan damage uses the gun as its origin.
+            severanceDeduction *= XenoAndGunSeveranceMultiplier;
+
+        if (impact.Delivery == DamageImpactDelivery.Projectile &&
+            TryComp<CMUProjectileSeveranceComponent>(tool, out var pellet))
+            severanceDeduction *= pellet.Multiplier;
 
         // Blast damage is spread across the whole body. Increase its ability to sever
         // exposed limbs without multiplying health damage or changing head/torso rules.
