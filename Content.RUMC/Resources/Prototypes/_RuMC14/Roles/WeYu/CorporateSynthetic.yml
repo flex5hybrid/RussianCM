@@ -24,15 +24,15 @@
       tags:
       - SquadPMC
   ranks:
-    AU14RankCorporateSyntheticGrade3:
+    RMCRankWeYaAdministrativeSynth:
     - !type:RoleTimeRequirement
       role: CMUJobCorporateSynthetic
       time: 180000 # 50 hours
-    AU14RankCorporateSyntheticGrade2:
+    RMCRankWeYaAssistantSynth:
     - !type:RoleTimeRequirement
       role: CMUJobCorporateSynthetic
       time: 108000 # 30 hours
-    AU14RankCorporateSyntheticGrade1: []
+    RMCRankWeYaUtilitySynth: []
   startingGear: AU14GearCorporateSynthetic
   icon: "AU14JobIconWeYSynth"
   supervisors: au14-job-supervisors-wy
@@ -56,6 +56,7 @@
 - type: entity
   parent: AU14IDCardBaseCivilianNoIFF
   id: AU14IDCardCorporateSynthetic
+  name: Corporate Synthetic ID card
   components:
   - type: PresetIdCard
     job: AU14JobCorporateSynthetic
@@ -66,6 +67,7 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointCorporateSynthetic
+  name: Spawn Point Corporate Synthetic
   components:
   - type: SpawnPoint
     job_id: AU14JobCorporateSynthetic

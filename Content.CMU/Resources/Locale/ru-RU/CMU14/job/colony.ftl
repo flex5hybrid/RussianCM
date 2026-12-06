@@ -145,7 +145,7 @@ au14-job-prefix-usasfrecruiter = UA RECR
 
 au14-job-name-civiliancolonysynthetic = Синтетик колониальных операций
 au14-job-description-civiliancolonysynthetic = Вы искусственный человек, созданный корпорацией «Вейланд-Ютани». Помогайте персоналу колонии в повседневных задачах. Вы не способны использовать баллистическое оружие. (ВНИМАНИЕ: ЭТА РОЛЬ ТРЕБУЕТ ВЫСОКОГО УРОВНЯ РП)
-au14-job-prefix-civiliancolonysynthetic = CSYNTH
+au14-job-prefix-civiliancolonysynthetic = КОЛСИНТ
 
 au14-job-name-civiliankellandwarden = Смотритель Келланд
 au14-job-description-civiliankellandwarden = Вы представитель среднего руководства горнодобывающей компании Келланд, дочернего предприятия «Вейланд-Ютани», назначенный управлять тюрьмой этой колонии. Заставляйте заключённых работать, производить продукцию и соблюдать дисциплину. Если они хорошо себя ведут, предоставляйте им дополнительные привилегии или разрешайте свободно передвигаться по колонии. (Роль доступна на LV-747 и в отдельных режимах)
@@ -282,14 +282,8 @@ au14-job-prefix-civiliancwpsmarshal = CWPSCR
 
 au14-job-name-civiliancorporatesynthetic = Корпоративный синтетик
 au14-job-description-civiliancorporatesynthetic = Ты — синтетик корпорации Вейланд-Ютани. Помогай персоналу компании с медицинской помощью, ремонтом и исследованиями, а также выполняй приказы корпоративного связного. Ты не способен использовать огнестрельное оружие. (ВНИМАНИЕ: ЭТА РОЛЬ ТРЕБУЕТ ВЫСОКОГО УРОВНЯ РОЛЕВОЙ ИГРЫ)
-au14-job-prefix-civiliancorporatesynthetic = SYNTH
+au14-job-prefix-civiliancorporatesynthetic = КОРПСИНТ
 au14-spawn-role-name-wy-corporate-synthetic = Корпоративный синт Ве-Ю
 ent-AU14IDCardCorporateSynthetic = ID-карта корпоративного синтетика
 ent-AU14SpawnPointCorporateSynthetic = Точка спавна корпоративного синтетика
 
-rank-AU14RankCorporateSyntheticGrade1 = Утилитарный корпоративный синтетик
-    .prefix = Утил. Синт.
-rank-AU14RankCorporateSyntheticGrade2 = Ассистент корпоративный синтетик
-    .prefix = Ассист. Синт.
-rank-AU14RankCorporateSyntheticGrade3 = Административный корпоративный синтетик
-    .prefix = Админист. Синт.
