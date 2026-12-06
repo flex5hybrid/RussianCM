@@ -1,0 +1,9 @@
+- type: entity
+  parent: RMCMarineUniformBase
+  id: AU14CANCUniformT52
+  suffix: AU14
+  name: Pattern 52 Combat Fatigues
+  description: A reproduction of the CANC's old standard issue uniforms. This variant appears to have unknown symbols sewn into the sleeves.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CANC/Uniforms/T52.rsi

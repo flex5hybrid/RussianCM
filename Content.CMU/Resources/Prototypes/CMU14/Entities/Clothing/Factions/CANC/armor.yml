@@ -1,0 +1,19 @@
+- type: entity
+  parent: AU14BaseArmor
+  id: AU14CANCArmorT62
+  suffix: AU14
+  name: Type-62 Combat Vest
+  description: Refurbished CANC armor from the dog war, it appears to have a crudely attached civilian mining lamp on the shoulderpad.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CANC/Armor/T62.rsi
+  - type: CMArmor
+    melee: 30
+    bullet: 25
+    bio: 10
+    explosionArmor: 10
+  - type: RMCArmorSpeedTier
+    speedTier: light
+  - type: ClothingSpeedModifier
+    walkModifier: 0.73
+    sprintModifier: 0.73
