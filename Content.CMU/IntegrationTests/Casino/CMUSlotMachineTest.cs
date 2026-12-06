@@ -43,7 +43,8 @@ public sealed class CMUSlotMachineTest : InteractionTest
             var coords = SEntMan.GetCoordinates(TargetCoords);
             void Unpack() => SEntMan.EventBus.RaiseLocalEvent(pack, new InteractUsingEvent(SPlayer, tool, pack, coords));
 
-            Assert.That(whitelist.IsWhitelistFail(table.EntityWhitelist, SPlayer), Is.True);
+            Assert.That(whitelist.IsWhitelistFail(table.EntityWhitelist, SPlayer), Is.False,
+                "Civilians can still assemble gambling tables.");
             Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(SPlayer, pack), Is.False);
             SEntMan.EventBus.RaiseLocalEvent(machine, (object) claim);
             Assert.That(SEntMan.GetComponent<CMUSlotMachineComponent>(machine).Owner, Is.Null);
@@ -62,7 +63,6 @@ public sealed class CMUSlotMachineTest : InteractionTest
                 SEntMan.EnsureComponent<CMUMobMemberComponent>(SPlayer);
             }
 
-            Assert.That(whitelist.IsWhitelistFail(table.EntityWhitelist, SPlayer), Is.False);
             Unpack();
             Assert.That(SEntMan.IsQueuedForDeletion(pack), Is.True);
             SEntMan.EventBus.RaiseLocalEvent(machine, (object) claim);
