@@ -47,7 +47,10 @@ public sealed partial class CMUGlassesStrapSystem : SharedCMUGlassesStrapSystem
 
     private EntityUid? FindStrap(EntityUid holder, int depth)
     {
-        foreach (var container in _container.GetAllContainers(holder))
+        if (!TryComp(holder, out ContainerManagerComponent? manager))
+            return null;
+
+        foreach (var container in _container.GetAllContainers(holder, manager))
         {
             foreach (var contained in container.ContainedEntities)
             {
