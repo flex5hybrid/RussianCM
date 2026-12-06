@@ -320,6 +320,10 @@
         amount: 40
     - name: Miscellaneous
       entries:
+      - id: CMSheetMetal
+        amount: 4
+      - id: CMSheetPlasteel50
+        amount: 4
       - id: RMCEngineerKit
         amount: 1
       #- id: CMMap

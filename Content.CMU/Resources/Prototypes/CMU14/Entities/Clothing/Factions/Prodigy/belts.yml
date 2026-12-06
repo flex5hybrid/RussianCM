@@ -293,6 +293,10 @@
     - 0,0,9,1
     whitelist:
       tags:
+      - CMMagazinePistol
+      - Grenade
+      - RMCMagazineShotgun
+      - CMMagazineSmg
       - CMMagazineRifle
       - CMMagazineSniper
       - CMUMagazineSniperProdigy
