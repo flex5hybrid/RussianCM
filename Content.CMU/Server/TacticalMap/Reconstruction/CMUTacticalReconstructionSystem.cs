@@ -200,8 +200,9 @@ public sealed partial class CMUTacticalReconstructionSystem : EntitySystem
     private CMUReconSnapshotMessage Snapshot(Survey survey, EntityUid actor, bool canOrder, bool includeCells)
     {
         var a = survey.Atlas;
-        var pos = _transform.GetWorldPosition(actor);
-        var operatorLevel = Array.IndexOf(a.Maps, Transform(actor).MapUid);
+        var positionSource = _tacticalMaps.GetMapPositionSource(actor);
+        var pos = _transform.GetWorldPosition(positionSource);
+        var operatorLevel = Array.IndexOf(a.Maps, Transform(positionSource).MapUid);
         return new CMUReconSnapshotMessage(survey.Generation, a.Origin, a.MinDepth, a.Maps.Length,
             includeCells ? a.Cells.ToArray() : [], Orders(survey).ToArray(), canOrder, a.Width, a.Height)
         {

@@ -2063,6 +2063,7 @@
         components:
           - Hypospray
           - Defibrillator
+          - CMUAutocompressor # CMU14
           - Pill
           - RMCLighter
 

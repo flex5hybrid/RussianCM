@@ -240,7 +240,15 @@ public sealed partial class CMUTopDownOrdnanceSystem : EntitySystem
         if (!CMUZLevelOpeningCache.IsSkyOpeningTile(tileRef.Tile, _tile))
             return false;
 
-        // A wall or other solid structure anchored on a see-through tile (a grate, a catwalk) blocks too.
+        return !HasSolidStructure(coordinates);
+    }
+
+    public bool HasSolidStructure(MapCoordinates coordinates)
+    {
+        if (!_map.TryFindGridAt(coordinates, out var gridUid, out var grid))
+            return false;
+        var tile = _map.WorldToTile(gridUid, grid, coordinates.Position);
+        // Wall caps remain solid even where a roof has opened.
         var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
@@ -249,11 +257,11 @@ public sealed partial class CMUTopDownOrdnanceSystem : EntitySystem
                 body.Hard &&
                 (body.CollisionLayer & (int) CollisionGroup.Impassable) != 0)
             {
-                return false;
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     /// <summary>
@@ -268,6 +276,18 @@ public sealed partial class CMUTopDownOrdnanceSystem : EntitySystem
         var tile = _map.WorldToTile(gridUid, grid, coordinates.Position);
         return _map.TryGetTileRef(gridUid, grid, tile, out var tileRef) &&
                _tile[tileRef.Tile.TypeId] is ContentTileDefinition { Indestructible: true };
+    }
+
+    /// <summary>Surface material used to distinguish an exposed roof from the floor below a hole.</summary>
+    public bool IsRoofOrLattice(MapCoordinates coordinates)
+    {
+        if (!_map.TryFindGridAt(coordinates, out var gridUid, out var grid) ||
+            !_map.TryGetTileRef(gridUid, grid, _map.WorldToTile(gridUid, grid, coordinates.Position), out var tile))
+            return false;
+        var def = (ContentTileDefinition)_tile[tile.Tile.TypeId];
+        // Center variants contain the open hole. A second breacher can catch a surviving rim,
+        // but passes through the center toward the next intact roof.
+        return def.ID == "CMUTornRoof" ? tile.Tile.Variant / 3 != 4 : def.CMUBlocksLookUp;
     }
 
     private bool TryResolveSingleSurface(

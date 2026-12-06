@@ -158,7 +158,7 @@ public sealed class FighterLaserTest : GameTest
     }
 
     [Test]
-    public async Task GpsProgrammingSupportsReportsAndManualCoordinatesPerLoadedRoundWithoutAContinuingDesignation()
+    public async Task GpsProgrammingUsesAFreshReportPerLoadedRound()
     {
         await CreateWorld(false);
         MapCoordinates programmed = default;
@@ -210,16 +210,15 @@ public sealed class FighterLaserTest : GameTest
             Assert.That(Server.System<SharedTransformSystem>().ToMapCoordinates(target), Is.EqualTo(programmed),
                 "the other seat cannot program through this seat's UI host");
 
-            SEntMan.DeleteEntity(finder);
-            Assert.That(guidance.GetReports(host), Is.Empty);
+            Assert.That(guidance.GetReports(host), Has.Count.EqualTo(1));
             SEntMan.EventBus.RaiseLocalEvent(host, new CMUProgramGpsMessage(SEntMan.GetNetEntity(_missile),
                 CMUGuidanceMode.Gps, null, new Vector2i(352, -272))
                 { Actor = _user, UiKey = CMUGuidanceUi.Key });
             Assert.That(guidance.TryGetGps(_missile, out target), Is.True);
             programmed = Server.System<SharedTransformSystem>().ToMapCoordinates(target);
             Assert.That(programmed.MapId, Is.EqualTo(Server.System<SharedTransformSystem>().GetMapId(map)));
-            Assert.That(programmed.Position, Is.EqualTo(new Vector2(2, 3)),
-                "Manual coordinates must resolve against the fighter's terrain map without a report.");
+            Assert.That(programmed.Position, Is.EqualTo(Vector2.Zero),
+                "Manual input cannot replace a measured ground report.");
             SEntMan.EventBus.RaiseLocalEvent(host, new CMUProgramGpsMessage(SEntMan.GetNetEntity(_missile),
                 CMUGuidanceMode.Gps, null, new Vector2i(999, 999))
                 { Actor = _other, UiKey = CMUGuidanceUi.Key });

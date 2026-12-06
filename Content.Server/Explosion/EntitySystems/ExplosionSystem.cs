@@ -391,6 +391,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             MaxTileBreak = maxTileBreak,
             CanCreateVacuum = canCreateVacuum,
             Cause = cause,
+            IsCAS = HasComp<Content.Shared._RMC14.Dropship.Weapon.AmmoInFlightComponent>(cause), // CMU14
             // CMU14 Begin
             NonGibbing = nonGibbing,
             SourceVehicle = sourceVehicle,
@@ -505,6 +506,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             // CMU14 Begin
             queued.NonGibbing,
             queued.SourceVehicle,
+            queued.IsCAS, // CMU14
             // CMU14 End
             queued.ThrowDirection, // RMC14
             queued.User, // RMC14

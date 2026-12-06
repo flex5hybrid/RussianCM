@@ -129,7 +129,7 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
         if (_mobState.IsDead(target))
             return;
 
-        if (HasComp<VictimInfectedComponent>(target))
+        if (HasComp<VictimInfectedComponent>(target) || HasComp<CMUPathogenWalkerComponent>(target))
             return;
 
         if (!_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))

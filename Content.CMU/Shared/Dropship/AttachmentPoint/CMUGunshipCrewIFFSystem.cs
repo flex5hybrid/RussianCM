@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Visor;
 using Content.Shared.Actions;
 using Content.Shared.Buckle.Components;
+using Content.Shared.CMU14.Visor;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Popups;
@@ -67,6 +68,9 @@ public sealed partial class CMUGunshipCrewIFFSystem : EntitySystem
 
         var iff = EnsureComp<CMUGunshipCrewIFFComponent>(wearer);
         iff.Helmet = helmet;
+        if (TryComp(wearer, out CMUHelmetHudPreferencesComponent? preferences))
+            iff.Enabled = preferences.GunshipCrewIffEnabled;
+
         _actions.AddAction(wearer, ref iff.ToggleAction, ToggleActionPrototype);
         _actions.SetToggled(iff.ToggleAction, iff.Enabled);
         Dirty(wearer, iff);
@@ -121,6 +125,9 @@ public sealed partial class CMUGunshipCrewIFFSystem : EntitySystem
 
         args.Handled = true;
         ent.Comp.Enabled = !ent.Comp.Enabled;
+        var preferences = EnsureComp<CMUHelmetHudPreferencesComponent>(ent);
+        preferences.GunshipCrewIffEnabled = ent.Comp.Enabled;
+        Dirty(ent, preferences);
         Dirty(ent);
         _actions.SetToggled(ent.Comp.ToggleAction, ent.Comp.Enabled);
         _popup.PopupClient(

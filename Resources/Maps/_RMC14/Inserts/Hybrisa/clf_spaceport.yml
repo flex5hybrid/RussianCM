@@ -2717,7 +2717,9 @@ entities:
     - type: Transform
       pos: 11.270601,17.338608
       parent: 1
-- proto: RMCBannerCLF
+# cmu edit start: RMC banner swapped for AU14 flag
+- proto: AU14WallFlagCLF
+# cmu edit end
   entities:
   - uid: 598
     components:
@@ -2731,7 +2733,9 @@ entities:
       rot: 3.141592653589793 rad
       pos: 13.879976,16.5
       parent: 1
-- proto: RMCBannerCLFAltDraw
+# cmu edit start: RMC banner swapped for AU14 flag
+- proto: AU14WallFlagCLFAltDraw
+# cmu edit end
   entities:
   - uid: 577
     components:

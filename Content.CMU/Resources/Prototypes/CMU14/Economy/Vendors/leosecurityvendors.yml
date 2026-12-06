@@ -230,7 +230,7 @@
   id: AU14NSPAequipmentvendor
   name: NSPA equipment vendor
   description: >-
-    An automated dispenser rack, hooked up to a small storage of Neroid Sector Police Authority equipment.
+    An automated dispenser rack, hooked up to a small storage of Neroid Sector Policing Authority equipment.
     Stocked with apparel and law enforcement field gear for rapid deployment.
   components:
   - type: Sprite

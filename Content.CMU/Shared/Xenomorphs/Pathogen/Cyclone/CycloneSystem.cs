@@ -100,7 +100,7 @@ public sealed partial class CMUXenoCycloneSystem : EntitySystem
         bool firstCycle)
     {
         var damagePerSpin = totalDamage / spinCount;
-        var totalHits = 0;
+        var targets = firstCycle ? new HashSet<EntityUid>() : null;
 
         for (var i = 0; i < spinCount; i++)
         {
@@ -113,28 +113,27 @@ public sealed partial class CMUXenoCycloneSystem : EntitySystem
                 if (TerminatingOrDeleted(xeno) || _mobState.IsDead(xeno))
                     return;
 
-                var hits = SpinHit(xeno, range, damagePerSpin,
+                SpinHit(xeno, range, damagePerSpin, targets,
                     knockdown: firstCycle,
                     isFirst: spinIndex == 0,
                     spinIndex: spinIndex,
                     spinCount: spinCount);
 
-                totalHits += hits;
-
                 // After last spin of the first cycle, decide on extra cycles
                 if (firstCycle && isLastSpin && _net.IsServer)
                 {
-                    if (totalHits >= xeno.Comp.MinHitsForCycles)
+                    if (targets!.Count >= xeno.Comp.MinHitsForCycles)
                         ScheduleExtraCycles(xeno, 0, range);
                 }
             });
         }
     }
 
-    private int SpinHit(
+    private void SpinHit(
         Entity<CMUXenoCycloneComponent> xeno,
         float range,
         float damage,
+        HashSet<EntityUid>? targets,
         bool knockdown,
         bool isFirst,
         int spinIndex,
@@ -155,7 +154,6 @@ public sealed partial class CMUXenoCycloneSystem : EntitySystem
         _hits.Clear();
         _lookup.GetEntitiesInRange(_transform.GetMapCoordinates(xeno), range, _hits);
 
-        var count = 0;
         foreach (var target in _hits)
         {
             if (!_xeno.CanAbilityAttackTarget(xeno, target))
@@ -167,7 +165,7 @@ public sealed partial class CMUXenoCycloneSystem : EntitySystem
             if (!_interact.InRangeUnobstructed(xeno.Owner, target.Owner, range))  
                 continue;
 
-            count++;
+            targets?.Add(target.Owner);
 
             // Client: just flash
             var filter = Filter.Pvs(target, entityManager: EntityManager);
@@ -198,7 +196,6 @@ public sealed partial class CMUXenoCycloneSystem : EntitySystem
         if (_net.IsServer)
             _audio.PlayPvs(xeno.Comp.SpinHitSound, xeno);
 
-        return count;
     }
 
     private void ScheduleExtraCycles(Entity<CMUXenoCycloneComponent> xeno, int cycleIndex, float prevRange)

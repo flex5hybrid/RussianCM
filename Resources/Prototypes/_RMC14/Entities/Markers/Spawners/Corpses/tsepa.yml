@@ -2,7 +2,9 @@
 - type: entity
   parent: RMCSpawnerCorpse
   id: RMCSpawnerCorpseConstable
-  name: Corpse Spawner - TSEPA Constable
+  # cmu edit start: TSEPA renamed to NSPA
+  name: Corpse Spawner - NSPA Constable
+  # cmu edit end
   components:
   - type: CorpseSpawner
     spawn: RMCCorpseTSEPAConstable
@@ -10,7 +12,9 @@
 - type: entity
   parent: RMCSpawnerCorpseConstable
   id: RMCSpawnerCorpseConstableBurst
-  name: Corpse Spawner - TSEPA Constable
+  # cmu edit start: TSEPA renamed to NSPA
+  name: Corpse Spawner - NSPA Constable
+  # cmu edit end
   suffix: RMC14, Burst
   components:
   - type: CorpseSpawner

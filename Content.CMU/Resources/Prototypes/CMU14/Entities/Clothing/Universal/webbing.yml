@@ -308,6 +308,8 @@
         components:
         - CMSurgeryTool
     - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
   - type: Storage
     maxItemSize: Small
     grid:

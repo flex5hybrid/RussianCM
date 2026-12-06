@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      550: Critical
+      650: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -117,7 +117,11 @@
   - type: XenoClaws
     clawType: VerySharp
   - type: XenoDevour
+  - type: CMUNeoCapture
+    struggleSpeed: 0.25
+    struggleDuration: 2
   - type: Tackle
+    marineStunDuration: 5
     min: 2
     max: 5
     chance: 0.45
