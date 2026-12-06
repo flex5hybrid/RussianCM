@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/30/2026 07:28:44
-  entityCount: 453
+  entityCount: 452
 maps: []
 grids:
 - 1
@@ -567,13 +567,6 @@ entities:
     - type: Action
       toggled: True
       container: 561
-- proto: AU14BallisticShieldRMC
-  entities:
-  - uid: 146
-    components:
-    - type: Transform
-      parent: 1
-      pos: 4.7152257,16.2631
 - proto: AU14BeltUtilityFilled
   entities:
   - uid: 2
@@ -2109,15 +2102,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 3.5,14.5
-- proto: CMUMagazineSMGAM36Overcharged
+- proto: CMUMagazineSMGAM36Rechargeable
   entities:
   - uid: 86
     components:
     - type: Transform
       parent: 1
       pos: 2.3873034,5.502542
-- proto: CMUMagazineSMGAM36Rechargeable
-  entities:
   - uid: 139
     components:
     - type: Transform

@@ -28,6 +28,16 @@ cmu-lasalle-surv-rules = You are a survivor. You know of the xenomorph threat. W
 cmu-lasalle-surv-greeting = The colony has fallen. Every Lasalle Bionational employee left on LV-376 is a survivor now.
 
 ## Hazard Intervention Group
-cmu-lasalle-hig-description = You are an operative of Lasalle Bionational's Hazard Intervention Group, sent down from the LBV Vigilance under emergency containment protocols. You are hostile to anyone who is not Lasalle Bionational.
-cmu-lasalle-hig-rules = You are a hostile survivor. You ARE aware of the xenomorph threat. Your orders: liquidate all active biological assets, recover any salvageable project data, secure any inert or recoverable specimens and eliminate any potential intelligence leaks.
-cmu-lasalle-hig-greeting = Your dropship stays locked down under remote command authorization. Your handler watches the operation and holds the dropship until every objective is complete. Complete the mission, or remain planetside - permanently.
+cmu-lasalle-hig-description = HOSTILE SURVIVOR. You are a member of Lasalle Bionational's Hazard Intervention Group (HIG), the corporation's specialized hazardous intervention and asset recovery unit, deployed from the LBV Vigilance under emergency containment protocols after the colony went dark. Orders: liquidate all active biological assets, recover any salvageable project data, secure any inert or recoverable specimens, and eliminate any potential intelligence leaks.
+cmu-lasalle-hig-rules = You are a HOSTILE survivor: you are an antagonist to everyone who is not Lasalle Bionational, survivors and responders included. You ARE aware of the xenomorph threat. Your dropship stays locked down under remote command authorization until your objectives are complete. Complete the mission, or remain planetside - permanently.
+cmu-lasalle-hig-greeting = You are a Lasalle Bionational Hazard Intervention Group operative, and a HOSTILE survivor on LV-376 'Charon's Crucible'. You ARE aware of the xenomorph threat.
+    Your orders: liquidate all active biological assets, recover any salvageable project data, secure any inert or recoverable specimens, and eliminate any potential intelligence leaks.
+    Your dropship remains locked down under remote command authorization. Extraction has been suspended until mission objectives are complete. Your objectives are in your character menu.
+cmu-lasalle-hig-briefing = You are a member of Lasalle Bionational's Hazard Intervention Group (HIG), the corporation's specialized hazardous intervention and asset recovery unit. Your team was stationed aboard the LBV Vigilance, a Lasalle Bionational forward operating vessel keeping a discreet orbit elsewhere in the LV-376 system, close enough to respond before any outside government or corporate intervention could arrive.
+    Following the loss of contact with the colony, your team has been deployed under emergency containment protocols. Your orders are to liquidate all active biological assets, recover any salvageable project data, secure any inert or otherwise recoverable specimens, and eliminate any potential intelligence leaks that could compromise Lasalle Bionational's interests.
+    MISSION DIRECTIVE: your off-world handler is monitoring the operation remotely and keeps full remote control of your dropship. Once every primary objective is complete, extraction may be authorized. Until then your orders are clear: complete the mission, or remain planetside - permanently.
+cmu-role-type-hostile-survivor-name = Hostile Survivor
+cmu-antag-lasalle-hig-name = Lasalle HIG (Hostile Survivor)
+cmu-antag-lasalle-hig-objective = Liquidate the biological assets, recover the project data and specimens, and leave no intelligence leaks.
+cmu-role-subtype-lasalle-hig = Lasalle HIG (Hostile Survivor Antagonist)
+cmu-objective-issuer-lasalle-hig = LBV Vigilance Handler

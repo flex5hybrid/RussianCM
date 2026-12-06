@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Shared._RMC14.Language.Prototypes;
 using Content.Shared.Database;
 using Content.Server.CMU14.Language;
@@ -929,6 +930,10 @@ public sealed partial class ThirdPartySystem : EntitySystem
                 else if (job == ThirdPartyMemberJobId)
                     memberPlayers.Add(player);
             }
+
+            // CMU14: a nightmare round's HIG take the survivor players before the survivor party does
+            if (party.AnnounceAsSurvivors)
+                _entityManager.System<CMUSurvivorJoeSystem>().PlaceSurvivorPlayersInScaledSlots(leaderPlayers, memberPlayers);
 
             _sawmill.Debug("[ThirdPartySystem] Assigning minds to third party entities (roundstart)");
             AssignMinds(leaderPlayers, spawnedLeaders, ThirdPartyLeaderJobId.Id, "leader");

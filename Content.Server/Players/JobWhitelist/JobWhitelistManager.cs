@@ -103,12 +103,12 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
                 return true;
 
             if (jobPrototype.WhitelistParent is not { } parent)
-                return false;
+                break; // CMU14: was return false; other whitelists or playtime may still unlock it
 
             current = parent;
         }
 
-        return false;
+        return CMUIsUnlockedOtherwise(session, job); // CMU14
     }
 
     public bool IsWhitelisted(NetUserId player, ProtoId<JobPrototype> job)

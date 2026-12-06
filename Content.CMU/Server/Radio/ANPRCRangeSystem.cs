@@ -119,7 +119,18 @@ public sealed partial class ANPRCRangeSystem : EntitySystem
         // only combat nets are relay-gated, support and civilian channels keep stock
         // behavior. gated nets with no live anchor on the map are dead air, not unlimited
         if (!args.Channel.AnchorGated)
+        {
+            // CMU14: a live pack carrying an ungated net (Lasalle) stands in for the comms
+            // tower for anyone in its range. stock tower behaviour otherwise
+            if (args.Cancelled &&
+                GetRangeTier(args.RadioSource, args.Channel.ID, out _) != ANPRCRangeTier.OutOfRange &&
+                _garble.GetJamIntensity(args.RadioSource) == RadioJamIntensity.None)
+            {
+                args.Cancelled = false;
+            }
+
             return;
+        }
 
         var tier = GetRangeTier(args.RadioSource, args.Channel.ID, out var quality);
 
@@ -195,7 +206,16 @@ public sealed partial class ANPRCRangeSystem : EntitySystem
         }
 
         if (!args.Channel.AnchorGated)
+        {
+            // CMU14: as above, a live pack carrying an ungated net covers listeners in its range
+            if (args.Cancelled &&
+                GetRangeTier(args.RadioReceiver, args.Channel.ID, out _) != ANPRCRangeTier.OutOfRange)
+            {
+                args.Cancelled = false;
+            }
+
             return;
+        }
 
         // observers hear everything regardless of coverage. the telephone system may
         // already have cancelled this receive for want of a comms tower, so un-cancel

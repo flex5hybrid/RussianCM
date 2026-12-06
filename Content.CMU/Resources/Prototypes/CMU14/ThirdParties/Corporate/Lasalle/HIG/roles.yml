@@ -317,6 +317,7 @@
   - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
     group: HIG
     perSurvivor: 1
+    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
     priority: 3
   - type: GhostRole
     makeSentient: true
@@ -329,6 +330,14 @@
     raffle:
       settings: short
     rules: cmu-lasalle-hig-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
 
 - type: entity
   parent: CMUBaseMobSpeciesOrganicLasalle
@@ -339,6 +348,7 @@
   - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
     group: HIG
     perSurvivor: 1
+    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
     priority: 2
   - type: GhostRole
     makeSentient: true
@@ -351,6 +361,14 @@
     raffle:
       settings: short
     rules: cmu-lasalle-hig-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
 
 - type: entity
   parent: CMUBaseMobSpeciesOrganicLasalle
@@ -361,6 +379,7 @@
   - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
     group: HIG
     perSurvivor: 1
+    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
     priority: 3
   - type: GhostRole
     makeSentient: true
@@ -373,6 +392,14 @@
     raffle:
       settings: short
     rules: cmu-lasalle-hig-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
 
 - type: entity
   parent: CMUBaseMobSpeciesOrganicLasalle
@@ -383,6 +410,7 @@
   - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
     group: HIG
     perSurvivor: 1
+    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
     priority: 1
   - type: GhostRole
     makeSentient: true
@@ -395,6 +423,14 @@
     raffle:
       settings: short
     rules: cmu-lasalle-hig-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
 
 - type: entity
   parent: CMUBaseMobSpeciesOrganicLasalle
@@ -405,6 +441,7 @@
   - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
     group: HIG
     perSurvivor: 1
+    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
     priority: 4
   - type: GhostRole
     makeSentient: true
@@ -417,6 +454,14 @@
     raffle:
       settings: short
     rules: cmu-lasalle-hig-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
 
 - type: entity
   parent: CMUBaseMobSpeciesOrganicLasalle
@@ -427,6 +472,7 @@
   - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
     group: HIG
     perSurvivor: 1
+    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
     priority: 0
   - type: GhostRole
     makeSentient: true
@@ -439,6 +485,14 @@
     raffle:
       settings: short
     rules: cmu-lasalle-hig-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
 
 - type: startingGear
   id: CMUGearLasalleHIGOperator
@@ -460,13 +514,12 @@
     - CMSheetMetal20
     - CMUMagazineSMGAM36Rechargeable
     - CMUMagazineSMGAM36Rechargeable
-    - CMUMagazineSMGAM36Overcharged
+    - CMUMagazineSMGAM36Rechargeable
     head:
     - RMCAttachmentRailFlashlight
     - CMUFieldOxygenTankHAZOPSFilled
     outerClothing:
     - CMUMREFSR
-    - CMUVisorNightVisionLasalle
 
 # Medical specialist: both pockets are role kit, so no tools pouch or IFAK.
 - type: startingGear
@@ -500,7 +553,6 @@
     - CMUFieldOxygenTankHAZOPSFilled
     outerClothing:
     - CMUMREFSR
-    - CMUVisorNightVisionLasalle
 
 - type: startingGear
   id: CMUGearLasalleHIGTechnicalSpecialist
@@ -531,7 +583,6 @@
     - CMUFieldOxygenTankHAZOPSFilled
     outerClothing:
     - CMUMREFSR
-    - CMUVisorNightVisionLasalle
 
 # Team leader: the AN/PRC-117G on the Lasalle net takes the satchel's place on the back.
 - type: startingGear
@@ -583,7 +634,6 @@
     - CMFireExtinguisherPortable
     - CMUSynthResetKeyLasalleSMART
     - CMUBloodCoolerLasalleBlood
-    - CMUVisorNightVisionLasalle
     head:
     - RMCAttachmentRailFlashlight
     outerClothing:
@@ -614,7 +664,7 @@
     - CMUMagazineSMGAM36
     - CMUMagazineSMGAM36Rechargeable
     - CMUMagazineSMGAM36Rechargeable
-    - CMUMagazineSMGAM36Overcharged
+    - CMUMagazineSMGAM36Rechargeable
     - CMPackFlare
     - CMUVisorNightVisionLasalle
     head:

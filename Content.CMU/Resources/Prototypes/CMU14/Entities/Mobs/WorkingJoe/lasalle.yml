@@ -116,6 +116,8 @@
   - type: GhostRole
     name: cmu-ghost-role-survivor-joe-lasalle-rogue-name
     description: cmu-ghost-role-survivor-joe-lasalle-rogue-description
+    mindRoles:
+    - MindRoleCMURogueSurvivorJoeLasalle
   - type: Loadout
     prototypes:
     - CMUGearSurvivorWorkingJoeLasalleJanitor

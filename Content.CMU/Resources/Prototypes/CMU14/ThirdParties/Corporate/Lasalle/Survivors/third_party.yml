@@ -28,7 +28,7 @@
     - colonyfall
   entrymethod: ground
   weight: 25
-  minplayers: 115
+  minplayers: 140
   maxplayers: 400
   ghostsNeeded: 0
   roundstart: true
@@ -43,6 +43,7 @@
     CMUJobLasalleSurvMedicalTechnician: 1
     CMUJobLasalleSurvXenoarchaeologist: 1
     CMUJobLasalleSurvIndustrialTechnician: 1
+    CMUJobLasalleSurvXenobiologist: 1 # 8 survivors, so 8 HIG on a nightmare round
   scalewithpop: false
   spawnTogether: true
 
@@ -57,8 +58,8 @@
     - colonyfall
   entrymethod: ground
   weight: 25
-  minplayers: 75
-  maxplayers: 114
+  minplayers: 86
+  maxplayers: 139
   ghostsNeeded: 0
   roundstart: true
 
@@ -85,7 +86,7 @@
     - colonyfall
   entrymethod: ground
   weight: 25
-  minplayers: 25
-  maxplayers: 74
+  minplayers: 34 # below this the round's third-party budget (15% of ready players) is under 5 bodies
+  maxplayers: 85
   ghostsNeeded: 0
   roundstart: true

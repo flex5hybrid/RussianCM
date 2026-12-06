@@ -3,6 +3,7 @@ using Content.Shared.CMU14.CharonsCrucible;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared._RMC14.Atmos;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server.CMU14.CharonsCrucible;
@@ -15,6 +16,7 @@ public sealed partial class CMUBonusFireStackSystem : EntitySystem
 {
     [Dependency] private SharedRMCFlammableSystem _flammable = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private EntityQuery<MobStateComponent> _mobStateQuery;
 
@@ -39,6 +41,9 @@ public sealed partial class CMUBonusFireStackSystem : EntitySystem
     private void AddStacks(Entity<CMUBonusFireStackOnHitComponent> ent, EntityUid target)
     {
         if (!_mobStateQuery.HasComp(target))
+            return;
+
+        if (ent.Comp.Chance < 1 && !_random.Prob(ent.Comp.Chance))
             return;
 
         var stack = EnsureComp<CMUBonusFireStackComponent>(target);

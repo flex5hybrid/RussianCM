@@ -448,7 +448,7 @@
   components:
   - type: EntityPreset
     randomGear:
-    - [ CMUMagazineSMGAM36Overcharged ]
+    - [ CMUMagazineSMGAM36Rechargeable ]
     primaryWeapons:
     - [ CMUWeaponSMGAM36 ]
     primaryWeaponChance: 1

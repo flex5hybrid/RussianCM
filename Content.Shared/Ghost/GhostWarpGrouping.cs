@@ -22,6 +22,8 @@ public static class GhostWarpGrouping
     public const string TabThreat = "Threat";
     public const string TabCursed = "Cursed";
     public const string TabApe = "APE";
+    public const string TabLasalle = "Lasalle"; // CMU14
+    public const string TabHostileWorkingJoe = "Hostile Working Joe"; // CMU14
     public const string TabLocations = "Locations";
     public const string TabOther = "Other";
 
@@ -67,6 +69,8 @@ public static class GhostWarpGrouping
         ["THREAT"] = TabThreat,
         ["CMUAPE"] = TabApe,
         ["CMUYautja"] = TabYautja,
+        ["CMULasalle"] = TabLasalle, // CMU14
+        ["CMUHostileWorkingJoe"] = TabHostileWorkingJoe, // CMU14
     };
 
     private static readonly string[] FactionPriority =
@@ -200,6 +204,8 @@ public static class GhostWarpGrouping
             TabThreat => 12,
             TabCursed => 13,
             TabApe => 14,
+            TabLasalle => 15, // CMU14
+            TabHostileWorkingJoe => 16, // CMU14
             TabLocations => 98,
             TabOther => 99,
             _ => 50,

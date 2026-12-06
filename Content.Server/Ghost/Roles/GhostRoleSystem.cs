@@ -402,6 +402,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
         // }
         if (role.Comp.Taken
             || IsPendingForceRole(role.Owner) // CMU14: staged force bodies still have reserved assignments.
+            || CMUIsHeldSurvivorScaledSlot(role.Owner) // CMU14: HIG slots wait for their survivor bracket trim.
             || MetaData(role.Owner).EntityPaused
             || IsBlockedXenoGhostRole(role.Owner))
         {
