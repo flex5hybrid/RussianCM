@@ -539,6 +539,13 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         var query = EntityQueryEnumerator<CMUSlotMachineComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            if (comp.Owner is { } owner && TerminatingOrDeleted(owner))
+            {
+                comp.Owner = null;
+                comp.OwnerName = null;
+                Dirty(uid, comp);
+            }
+
             // Power can drop out from under it (APC off, area lost); keep the window and sprite honest.
             if (comp.Powered != CanPlay(uid))
                 UpdateAppearance((uid, comp));

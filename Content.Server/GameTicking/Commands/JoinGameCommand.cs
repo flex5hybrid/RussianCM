@@ -67,10 +67,21 @@ namespace Content.Server.GameTicking.Commands
             if (!int.TryParse(args[1], out var sid))
             {
                 shell.WriteError(Loc.GetString("shell-argument-must-be-number"));
+                return; // CMU14
             }
 
-            var station = _entManager.GetEntity(new NetEntity(sid));
-            var jobPrototype = _prototypeManager.Index<JobPrototype>(id);
+            // CMU14: A lobby selection can outlive its station.
+            // var station = _entManager.GetEntity(new NetEntity(sid));
+            // var jobPrototype = _prototypeManager.Index<JobPrototype>(id);
+            if (!_entManager.TryGetEntity(new NetEntity(sid), out var stationUid) ||
+                !_entManager.HasComponent<Content.Server.Station.Components.StationJobsComponent>(stationUid.Value) ||
+                !_prototypeManager.TryIndex<JobPrototype>(id, out var jobPrototype))
+            {
+                shell.WriteLine(Loc.GetString("cmu-latejoin-selection-unavailable"));
+                return;
+            }
+
+            var station = stationUid.Value;
             _entManager.System<Content.Server.CMU14.Yautja.YautjaPredatorRoundSystem>().PrepareLateJoinSlot(player, jobPrototype.ID); // CMU14: clan leaders don't use a hunter slot
             if (stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) == false || slots == 0)
             {

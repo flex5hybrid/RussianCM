@@ -214,7 +214,7 @@ public sealed class CMUSlotMachineWindow : DefaultWindow
         _machine = machine;
         // Symbols can be edited by the owner, so the tables follow every state.
         BuildTables(machine);
-        _ownerButton.Visible = isOwner || (!machine.ColonyOwned && machine.Owner == null);
+        _ownerButton.Visible = isOwner || (!machine.ColonyOwned && machine.OwnerName == null);
 
         if (firstState)
         {
