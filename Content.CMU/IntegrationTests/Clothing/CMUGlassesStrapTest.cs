@@ -30,7 +30,7 @@ public sealed class CMUGlassesStrapTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var proto = Server.ProtoMan.Index<EntityPrototype>(id);
-            Assert.That(proto.HasComponent<CMUKnockOffGlassesComponent>(Server.EntMan.ComponentFactory), Is.True);
+            Assert.That(proto.TryGetComponent<CMUKnockOffGlassesComponent>(out _, Server.EntMan.ComponentFactory), Is.True);
         });
     }
 
@@ -46,7 +46,7 @@ public sealed class CMUGlassesStrapTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var proto = Server.ProtoMan.Index<EntityPrototype>(id);
-            Assert.That(proto.HasComponent<CMUKnockOffGlassesComponent>(Server.EntMan.ComponentFactory), Is.False);
+            Assert.That(proto.TryGetComponent<CMUKnockOffGlassesComponent>(out _, Server.EntMan.ComponentFactory), Is.False);
         });
     }
 
@@ -62,16 +62,18 @@ public sealed class CMUGlassesStrapTest : GameTest
             Assert.That(inventory.TryEquip(user, glasses, "eyes", true, true), Is.True);
 
             var strap = SEntMan.SpawnEntity("CMUGlassesStrap", map.GridCoords);
-            Server.System<InteractionSystem>().InteractUsing(user, strap, glasses, map.GridCoords, checkCanInteract: false, checkCanUse: false);
+            Server.System<SharedInteractionSystem>().InteractUsing(user, strap, glasses, map.GridCoords, checkCanInteract: false, checkCanUse: false);
             Assert.That(SEntMan.GetComponent<CMUKnockOffGlassesComponent>(glasses).Strapped, Is.True);
 
             Blast(user);
             Assert.That(inventory.TryGetSlotEntity(user, "eyes", out var worn) && worn == glasses, Is.True,
                 "strapped glasses should stay on");
 
-            SEntMan.GetComponent<CMUKnockOffGlassesComponent>(glasses).Strapped = false;
-            Blast(user);
-            Assert.That(inventory.TryGetSlotEntity(user, "eyes", out _), Is.False, "unstrapped glasses should come off");
+            var unstrappedUser = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            var unstrapped = SEntMan.SpawnEntity("RMCSunglasses", map.GridCoords);
+            Assert.That(inventory.TryEquip(unstrappedUser, unstrapped, "eyes", true, true), Is.True);
+            Blast(unstrappedUser);
+            Assert.That(inventory.TryGetSlotEntity(unstrappedUser, "eyes", out _), Is.False, "unstrapped glasses should come off");
         });
     }
 
