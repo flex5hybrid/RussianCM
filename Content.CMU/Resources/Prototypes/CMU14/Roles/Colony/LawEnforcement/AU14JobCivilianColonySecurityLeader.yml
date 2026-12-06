@@ -13,7 +13,6 @@
     traits:
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   roundSide: Civilian
   roundForce: COLONY_SECURITY
   roundRole: CivilianColonySecurityLeader

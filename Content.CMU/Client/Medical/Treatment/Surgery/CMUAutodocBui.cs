@@ -621,7 +621,7 @@ public sealed partial class CMUAutodocBui : BoundUserInterface
         if (remaining < TimeSpan.Zero)
             remaining = TimeSpan.Zero;
 
-        return $"{Math.Ceiling(remaining.TotalSeconds)}s";
+        return Loc.GetString("cmu-autodoc-seconds", ("seconds", (int) Math.Ceiling(remaining.TotalSeconds)));
     }
 
     private string ResolveLabel(string? text)

@@ -32,16 +32,20 @@ public abstract partial class SharedDropshipWeaponSystem
         var payload = ammo.Comp;
         var target = payload.TargetSpread > 0
             ? coordinates.Offset(_random.NextVector2(-payload.TargetSpread, payload.TargetSpread + 1)) : coordinates;
-        if (payload.Explosion != null && HasNonDeletableWallOnTile(target))
-            target = FindAlternateLandingTile(target, 3);
+        if (!CMUUtilityRound(payload) && (point.Comp.Aircraft is not { } ship ||
+            !CMUCommitPass(ship, guidance.UsesGps(ammo) ? ammo.Owner : designation, actor)))
+            return false;
         // Every fighter strike reserves the same visible warning window, including
         // cannon and rockets. Preserve longer missile travel times.
         var travel = strikeTravelTime ?? payload.TravelTime + TimeSpan.FromSeconds(DefaultMarkerDuration);
-        if (travel < FighterEffects.LaserLead) travel = FighterEffects.LaserLead;
+        var warning = TimeSpan.FromSeconds(Math.Max(payload.BreachRadius > 0 ? 8 : 4, payload.MarkerDuration.TotalSeconds));
+        if (travel < warning) travel = warning;
         var flight = new AmmoInFlightComponent
         {
             Target = target,
-            MarkerAt = time + travel,
+            MarkerAt = time + travel - warning,
+            CMUClusterPattern = MetaData(ammo).EntityPrototype?.ID == "AU14DropshipAttachmentAmmoCBU250",
+            BreachRadius = payload.BreachRadius,
             ShotsLeft = payload.RoundsPerShot,
             ShotsPerVolley = payload.ShotsPerVolley,
             ImpactsPerVolley = payload.ImpactsPerVolley,
@@ -58,13 +62,13 @@ public abstract partial class SharedDropshipWeaponSystem
             MarkerWarning = false,
             // The fighter's strike entity owns both cues. Suppress the legacy
             // dropship marker so it cannot reveal the strike early.
-            SpawnedMarker = true,
+            SpawnedMarker = false,
             ImpactEffects = new(payload.ImpactEffects),
             Explosion = payload.Explosion,
             Implosion = payload.Implosion,
             Fire = payload.Fire,
             SoundEveryShots = payload.SoundEveryShots,
-            MarkerDuration = TimeSpan.Zero,
+            MarkerDuration = warning,
         };
         var flightUid = Spawn(null, MapCoordinates.Nullspace);
         AddComp(flightUid, flight);

@@ -1,7 +1,15 @@
+using Content.Shared.Hands;
+
 namespace Content.Shared._RMC14.Armor.Magnetic;
 
 public sealed partial class RMCMagneticSystem
 {
+    private void OnPendingReturnEquipped(Entity<RMCReturnToInventoryComponent> ent, ref GotEquippedHandEvent args)
+    {
+        if (args.User != ent.Comp.User)
+            RemComp<RMCReturnToInventoryComponent>(ent);
+    }
+
     private void OnSlingShutdown(Entity<RMCSlingPouchComponent> ent, ref ComponentShutdown args)
     {
         if (_net.IsClient || ent.Comp.Item is not { } item || TerminatingOrDeleted(item) ||

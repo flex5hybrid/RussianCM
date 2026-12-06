@@ -956,6 +956,10 @@
         components:
         - CMSurgeryTool
     - type: FixedItemSizeStorage
+    # CMU14: allow changing the worn webbing draw method.
+    - type: RMCStorageEjectHand
+      state: Open
+    # CMU14 End
   - type: Storage
     maxItemSize: Small
     grid:
@@ -1013,6 +1017,10 @@
         components:
         - CMSurgeryTool
     - type: FixedItemSizeStorage
+    # CMU14: allow changing the worn webbing draw method.
+    - type: RMCStorageEjectHand
+      state: Open
+    # CMU14 End
   - type: Storage
     maxItemSize: Small
     grid:

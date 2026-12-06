@@ -4,6 +4,7 @@
   jobBlacklistGroup:
   - AllGovforCommandStaff
   - AllOpforCommandStaff
+  - AllCLFJobs
 # jobBlacklist:
 # - AU14JobCivilianCorporateLiaison
 # - AU14JobCivilianColonyAdministrator
@@ -51,8 +52,8 @@
 # - type: SynthGunAccess
   - type: ColonyBounty
     bounty: 2800
-    reason: Defective Equipment
-    recordName: Runaway Synthetic
+    reason: cmu-bounty-reason-runaway-synth
+    recordName: cmu-bounty-record-runaway-synth
     captureCounts: false
     capturedFaxPaper: AUPaperRunawaySynthDead
     capturedFaxExtraRecipient: Colony Administrator

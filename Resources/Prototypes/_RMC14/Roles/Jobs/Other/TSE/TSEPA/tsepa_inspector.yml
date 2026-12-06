@@ -53,7 +53,9 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: RMCSpawnPointTSEPAInspector
-  name: tsepa inspector spawn point
+  # cmu edit start: TSEPA renamed to NSPA
+  name: nspa inspector spawn point
+  # cmu edit end
   components:
   - type: SpawnPoint
     job_id: RMCTSEPAInspector

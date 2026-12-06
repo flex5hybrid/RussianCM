@@ -1,4 +1,5 @@
 using System.Linq; // CMU14
+using Content.Shared.CMU14.Intel; // CMU14
 using Content.Shared.Access.Components;
 using Content.Shared.Examine;
 using Content.Shared.Inventory;
@@ -88,6 +89,9 @@ public sealed partial class IdExaminableSystem : EntitySystem
 
     private string WithFactions(EntityUid wearer, string info) // CMU14 Method
     {
+        if (EntityManager.IsUndercover(wearer)) // CMU14
+            return info;
+
         if (!TryComp<NpcFactionMemberComponent>(wearer, out var member))
             return info;
 

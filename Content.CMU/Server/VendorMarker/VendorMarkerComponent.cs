@@ -35,6 +35,9 @@ namespace Content.Server.CMU14.VendorMarker
         [DataField("class")]
         public PlatoonMarkerClass Class { get; set; }
 
+        [DataField]
+        public int GovforSpareHeadsets;
+
         /// <summary>Offset from an anchored dropship destination marker to the landing grid origin.</summary>
         [DataField]
         public Vector2 LandingOffset;

@@ -18,7 +18,7 @@ public sealed class CMUCasAutoCarryTest : GameTest
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
     [Test]
-    public async Task AutoUsesMountedMasterGauAndWaitsForClearedHot()
+    public async Task ClearedGroundRequestCannotAutoFireMountedGau()
     {
         var map = await Pair.CreateTestMap();
         EntityUid ammo = default;
@@ -52,7 +52,7 @@ public sealed class CMUCasAutoCarryTest : GameTest
             Assert.That(requests.TryCreateRequest(rto, mark, CMUCasMunition.Gau, out id), Is.True);
             SEntMan.EventBus.RaiseLocalEvent(console, new CMUCasRequestActionMsg(id, CMUCasRequestStatus.Accepted)
                 { Actor = rto, UiKey = DropshipTerminalWeaponsUi.Key });
-            Assert.That(requests.SetCarryMode(id, CMUCasCarryMode.Auto), Is.True);
+            Assert.That(requests.SetCarryMode(id, CMUCasCarryMode.Auto), Is.False);
         });
         await Pair.RunSeconds(0.5f);
         await Server.WaitAssertion(() =>
@@ -63,10 +63,10 @@ public sealed class CMUCasAutoCarryTest : GameTest
         await Pair.RunSeconds(0.5f);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(ammo).Rounds, Is.LessThan(initialRounds));
+            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(ammo).Rounds, Is.EqualTo(initialRounds));
             var requests = Server.System<CMUCasRequestSystem>();
             Assert.That(requests.TryGetRequest(id, out var request), Is.True);
-            Assert.That(request.CarryVolleys, Is.GreaterThan(0));
+            Assert.That(request.CarryVolleys, Is.Zero);
             Assert.That(requests.TryAbort(rto, id), Is.True);
         });
     }

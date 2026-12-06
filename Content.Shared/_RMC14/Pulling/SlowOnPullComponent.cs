@@ -16,5 +16,6 @@ public sealed partial class SlowOnPullComponent : Component
 
     [DataRecord]
     [Serializable, NetSerializable]
-    public readonly partial record struct SlowdownWhitelist(float Multiplier, EntityWhitelist Whitelist);
+    // CMU14: public readonly partial record struct SlowdownWhitelist(float Multiplier, EntityWhitelist Whitelist);
+    public readonly partial record struct SlowdownWhitelist(float Multiplier, EntityWhitelist Whitelist, float? SprintMultiplier = null); // CMU14
 }

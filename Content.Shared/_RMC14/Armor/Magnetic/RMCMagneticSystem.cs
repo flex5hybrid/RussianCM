@@ -25,6 +25,8 @@ public sealed partial class RMCMagneticSystem : EntitySystem
     {
         SubscribeLocalEvent<RMCMagneticItemComponent, DroppedEvent>(OnMagneticItemDropped);
         SubscribeLocalEvent<RMCMagneticItemComponent, RMCDroppedEvent>(OnMagneticItemRMCDropped);
+        // CMU14: a handoff can complete between the drop event and the sling's return tick.
+        SubscribeLocalEvent<RMCReturnToInventoryComponent, GotEquippedHandEvent>(OnPendingReturnEquipped);
         SubscribeLocalEvent<RMCMagneticItemComponent, ThrownEvent>(OnMagneticItemThrown);
         SubscribeLocalEvent<RMCMagneticItemComponent, DropAttemptEvent>(OnMagneticItemDropAttempt);
 
