@@ -468,7 +468,8 @@ public sealed partial class IngestionSystem : EntitySystem
             return;
 
         // Tell the food that it's time to die.
-        var finishedEv = new FullyEatenEvent(args.User);
+        // CMU14: var finishedEv = new FullyEatenEvent(args.User);
+        var finishedEv = new FullyEatenEvent(args.User) { Eater = entity };
         RaiseLocalEvent(food, ref finishedEv);
 
         var eventArgs = new DestructionEventArgs();

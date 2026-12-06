@@ -1,7 +1,9 @@
 using Content.Server.Station.Systems;
+using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared.Chat;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
+using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
@@ -14,6 +16,53 @@ namespace Content.IntegrationTests.CMU14.Radio;
 public sealed class CMUDefaultRadioKeyTest
 {
     private static readonly ProtoId<JobPrototype> Rifleman = "AU14JobUNISCRifleman";
+
+    [Test]
+    public async Task FreshGovforHeadsetUsesTheWearersAssignedSquad()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var entities = server.EntMan;
+            var marine = entities.SpawnAtPosition("CMMobHuman", map.GridCoords);
+            var bravo = entities.SpawnAtPosition("SquadGovforBravo", map.GridCoords);
+            server.System<SquadSystem>().AssignSquad(marine, bravo, null);
+
+            var spare = entities.SpawnAtPosition("AU14HeadsetGovforMarine", map.GridCoords);
+            Assert.That(server.System<InventorySystem>().TryEquip(marine, spare, "ears"), Is.True);
+            Assert.That(server.System<SharedChatSystem>().TryProcessRadioMessage(marine, ":h radio check", out _, out var channel), Is.True);
+            Assert.That(channel?.ID, Is.EqualTo("radioGovforBravo"));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("AU14JobGOVFOROfficerIntel", "radioGovforIntel")]
+    [TestCase("AU14JobOPFOROfficerIntel", "radioOpforIntel")]
+    public async Task IntelligenceOfficerCanTransmitAndReceiveWithIssuedEarpiece(string job, string intel)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+
+        await server.WaitAssertion(() =>
+        {
+            var officer = server.System<StationSpawningSystem>().SpawnPlayerMob(map.GridCoords, job, new HumanoidCharacterProfile(), station: null);
+            var entities = server.EntMan;
+            ProtoId<RadioChannelPrototype> channel = intel;
+            Assert.That(entities.GetComponent<IntrinsicRadioTransmitterComponent>(officer).Channels.Contains(channel), Is.True);
+            Assert.That(entities.HasComponent<IntrinsicRadioReceiverComponent>(officer), Is.True);
+            Assert.That(entities.GetComponent<ActiveRadioComponent>(officer).Channels.Contains(channel), Is.True);
+            Assert.That(server.System<SharedChatSystem>().TryProcessRadioMessage(officer, ":h radio check", out _, out var selected), Is.True);
+            Assert.That(selected?.ID, Is.EqualTo(intel));
+
+            Assert.That(server.System<InventorySystem>().TryUnequip(officer, "ears"), Is.True);
+            Assert.That(entities.TryGetComponent<ActiveRadioComponent>(officer, out var receiver) && receiver.Channels.Contains(channel), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task DefaultKeyFollowsTheWornHeadset()

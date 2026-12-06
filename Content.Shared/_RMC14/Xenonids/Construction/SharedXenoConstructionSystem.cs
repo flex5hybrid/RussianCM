@@ -21,6 +21,7 @@ using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared._RMC14.Xenonids.Designer.Events;
 using Content.Shared.CMU14.Xenos;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind; // CMU14
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -315,6 +316,14 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         if (!_xenoWeeds.CanSpreadWeedsPopup(grid, _mapSystem.CoordinatesToTile(grid, grid, coordinates), xeno, null, args.UseOnSemiWeedable, true)) // CMU14
             return;
 
+        // CMU14: the alternate plant action also requires a connected frontier while in eye form.
+        if (_net.IsServer && HasComp<CMUXenoOvermindComponent>(xeno) && _queenEye.IsMovingRemoteEye(xeno)
+            && !CanPlantRemotePathogenNode(xeno, grid, coordinates))
+        {
+            _popup.PopupCoordinates(Loc.GetString("cmu-weed-path-severed"), coordinates, xeno.Owner);
+            return;
+        }
+
         if (!_xenoWeeds.CanPlaceWeedsPopup(xeno, grid, coordinates, args.LimitDistance))
             return;
 
@@ -357,6 +366,15 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return;
         }
 
+        // CMU14: Overmind expansion and node promotion must follow a living friendly weed network.
+        var needsPath = _net.IsServer && isInQueenEye && HasComp<CMUXenoOvermindComponent>(xeno);
+        EntityUid? liveSource = null;
+        if (needsPath && existing is { } patch && FindPathogenWeedSource(xeno, patch) == null)
+        {
+            _popup.PopupCoordinates(Loc.GetString("cmu-weed-path-severed"), coordinates, xeno.Owner);
+            return;
+        }
+
         _adjacentNodes.Clear();
         if (existing == null)
         {
@@ -369,6 +387,10 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 _adjacentNodes.Add(adjacent);
 
                 if (!_xenoWeeds.CanSpreadWeedsPopup(grid, tile, xeno, adjacent, false, true))
+                    continue;
+
+                // CMU14: attach new growth to the verified node.
+                if (needsPath && (liveSource = FindPathogenWeedSource(xeno, adjacent)) == null)
                     continue;
 
                 canSpread = true;
@@ -419,7 +441,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             _hive.SetSameHive(xeno.Owner, newWeeds);
 
             if (existing == null)
-                _xenoWeeds.AssignSource(newWeeds, _adjacentNodes.Last().Comp?.Source ?? _adjacentNodes.Last());
+                // CMU14: _xenoWeeds.AssignSource(newWeeds, _adjacentNodes.Last().Comp?.Source ?? _adjacentNodes.Last());
+                _xenoWeeds.AssignSource(newWeeds, liveSource ?? _adjacentNodes.Last().Comp?.Source ?? _adjacentNodes.Last()); // CMU14
         }
 
         _audio.PlayPredicted(xeno.Comp.BuildSound, coordinates, xeno.Owner);

@@ -30,4 +30,4 @@
       shell4:
         startingItem: CMUDropshipAmmoHowitzerGPS
   - type: DropshipFabricatorPrintable
-    cost: 1400
+    cost: 3600

@@ -1,6 +1,7 @@
 using Content.Server._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Mobs;
@@ -111,7 +112,7 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
     {
         var tripper = args.Tripper;
 
-        if (_hive.GetHive(tripper) is not { } hive)
+        if (!CanStandForOvermind(tripper) || _hive.GetHive(tripper) is null)
             return;
 
         if (_activeVotes.TryGetValue(core.Owner, out var vote) &&
@@ -133,12 +134,7 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
     {
         var stepper = args.Tripper;
 
-        if (!TryComp(stepper, out XenoComponent? _))
-        {
-            return;
-        }
-
-        if (_mobState.IsDead(stepper))
+        if (!CanStandForOvermind(stepper))
         {
             return;
         }
@@ -168,7 +164,7 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
     {
         var candidate = GetEntity(msg.Candidate);
 
-        if (msg.Actor != candidate || _hive.GetHive(candidate) is not { } hive ||
+        if (msg.Actor != candidate || !CanStandForOvermind(candidate) || _hive.GetHive(candidate) is not { } hive ||
             !_hive.FromSameHive(coreUid, candidate) ||
             (hive.Comp.Corrupted && !_evolution.CanCorruptedHiveEvolveToQueen(candidate, true)))
             return;
@@ -412,7 +408,7 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
 
         foreach (var (candidate, votes) in vote.CandidateVotes)
         {
-            if (Deleted(candidate) || _mobState.IsDead(candidate) || !_hive.FromSameHive(coreUid, candidate) ||
+            if (!CanStandForOvermind(candidate) || !_hive.FromSameHive(coreUid, candidate) ||
                 (vote.Hive.Comp.Corrupted && !_evolution.CanCorruptedHiveEvolveToQueen(candidate, false)))
                 continue;
 
@@ -427,6 +423,12 @@ public sealed partial class CMUBlightCoreSystem : EntitySystem
             return;
 
         BecomeOvermind((coreUid, core), chosen, vote.Hive);
+    }
+
+    private bool CanStandForOvermind(EntityUid candidate)
+    {
+        return !TerminatingOrDeleted(candidate) && HasComp<XenoComponent>(candidate) &&
+               !HasComp<CMUPathogenPopperComponent>(candidate) && !_mobState.IsDead(candidate);
     }
 
     private void PopupToHive(Entity<HiveComponent> hive, string message)

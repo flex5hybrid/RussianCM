@@ -23,10 +23,7 @@ public sealed partial class PowerLoaderSystem
             return true;
 
         string? message = null;
-        if (HasComp<DropshipAmmoComponent>(payload) &&
-            (_dropship.IsInFlight((ship.Owner, ship.Comp)) || ship.Comp.State == FTLState.Starting ||
-             TryComp(ship, out FTLComponent? ftl) &&
-             ftl.State is FTLState.Starting or FTLState.Travelling or FTLState.Arriving))
+        if (HasComp<DropshipAmmoComponent>(payload) && !_dropship.CanServiceAmmunition(ship))
         {
             message = "cmu-dropship-load-flight";
         }

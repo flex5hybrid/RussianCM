@@ -25,10 +25,10 @@ namespace Content.Server.Hands.Systems
 {
     public sealed partial class HandsSystem : SharedHandsSystem
     {
-        [Dependency] private IGameTiming _timing = default!;
+        // CMU14: [Dependency] private IGameTiming _timing = default!;
         [Dependency] private IRobustRandom _random = default!;
-        [Dependency] private StackSystem _stackSystem = default!;
-        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+        // CMU14: [Dependency] private StackSystem _stackSystem = default!;
+        // CMU14: [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
         [Dependency] private SharedTransformSystem _transformSystem = default!;
         [Dependency] private PullingSystem _pullingSystem = default!;
         [Dependency] private ThrowingSystem _throwingSystem = default!;
@@ -53,9 +53,11 @@ namespace Content.Server.Hands.Systems
 
             SubscribeLocalEvent<HandsComponent, DropHandItemsEvent>(OnDropHandItems);
 
-            CommandBinds.Builder
-                .Bind(ContentKeyFunctions.ThrowItemInHand, new PointerInputCmdHandler(HandleThrowItem))
-                .Register<HandsSystem>();
+        // CMU14: throw input is registered by the shared system.
+        //     CommandBinds.Builder
+        //         .Bind(ContentKeyFunctions.ThrowItemInHand, new PointerInputCmdHandler(HandleThrowItem))
+        //         .Register<HandsSystem>();
+        // CMU14 End
         }
 
         public override void Shutdown()
@@ -88,7 +90,8 @@ namespace Content.Server.Hands.Systems
                 hands.HandDisplacement,
                 hands.LeftHandDisplacement,
                 hands.RightHandDisplacement,
-                hands.CanBeStripped);
+                // CMU14: hands.CanBeStripped);
+                hands.CanBeStripped, hands.NextThrowTime);
         }
 
 
@@ -123,72 +126,74 @@ namespace Content.Server.Hands.Systems
 
         #region interactions
 
-        private bool HandleThrowItem(ICommonSession? playerSession, EntityCoordinates coordinates, EntityUid entity)
-        {
-            if (playerSession?.AttachedEntity is not {Valid: true} player || !Exists(player) || !coordinates.IsValid(EntityManager))
-                return false;
-
-            return ThrowHeldItem(player, coordinates);
-        }
-
-        /// <summary>
-        /// Throw the player's currently held item.
-        /// </summary>
-        public bool ThrowHeldItem(EntityUid player, EntityCoordinates coordinates, float minDistance = 0.1f)
-        {
-            if (ContainerSystem.IsEntityInContainer(player) ||
-                !TryComp(player, out HandsComponent? hands) ||
-                !TryGetActiveItem((player, hands), out var throwEnt) ||
-                !_actionBlockerSystem.CanThrow(player, throwEnt.Value))
-                return false;
-
-            if (_timing.CurTime < hands.NextThrowTime)
-                return false;
-            hands.NextThrowTime = _timing.CurTime + hands.ThrowCooldown;
-
-            if (TryComp(throwEnt, out StackComponent? stack) && stack.Count > 1 && stack.ThrowIndividually)
-            {
-                var splitStack = _stackSystem.Split((throwEnt.Value, stack), 1, Comp<TransformComponent>(player).Coordinates);
-
-                if (splitStack is not {Valid: true})
-                    return false;
-
-                throwEnt = splitStack.Value;
-            }
-
-            var direction = _transformSystem.ToMapCoordinates(coordinates).Position - _transformSystem.GetWorldPosition(player);
-            if (direction == Vector2.Zero)
-                return true;
-
-            var length = direction.Length();
-            var maxThrowRange = TryComp(throwEnt, out ItemThrowRangeComponent? itemRange)
-                ? itemRange.Range
-                : hands.ThrowRange;
-            // cmu edit start: the weak throw trait
-            if (TryComp(player, out Content.Shared.CMU14.Traits.Conditions.CMUWeakThrowComponent? weakThrow))
-                maxThrowRange *= weakThrow.RangeMultiplier;
-            // cmu edit end
-            var distance = Math.Clamp(length, minDistance, maxThrowRange);
-            direction *= distance / length;
-
-            var throwSpeed = hands.BaseThrowspeed;
-
-            // Let other systems change the thrown entity (useful for virtual items)
-            // or the throw strength.
-            var ev = new BeforeThrowEvent(throwEnt.Value, direction, throwSpeed, player);
-            RaiseLocalEvent(player, ref ev);
-
-            if (ev.Cancelled)
-                return true;
-
-            // This can grief the above event so we raise it afterwards
-            if (IsHolding((player, hands), throwEnt, out _) && !TryDrop(player, throwEnt.Value))
-                return false;
-
-            _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, player, compensateFriction: !HasComp<LandAtCursorComponent>(ev.ItemUid));
-
-            return true;
-        }
+        // CMU14: input and ThrowHeldItem moved to SharedHandsSystem.Throw.cs for prediction.
+        // private bool HandleThrowItem(ICommonSession? playerSession, EntityCoordinates coordinates, EntityUid entity)
+        // {
+        //     if (playerSession?.AttachedEntity is not {Valid: true} player || !Exists(player) || !coordinates.IsValid(EntityManager))
+        //         return false;
+        //
+        //     return ThrowHeldItem(player, coordinates);
+        // }
+        //
+        // /// <summary>
+        // /// Throw the player's currently held item.
+        // /// </summary>
+        // public bool ThrowHeldItem(EntityUid player, EntityCoordinates coordinates, float minDistance = 0.1f)
+        // {
+        //     if (ContainerSystem.IsEntityInContainer(player) ||
+        //         !TryComp(player, out HandsComponent? hands) ||
+        //         !TryGetActiveItem((player, hands), out var throwEnt) ||
+        //         !_actionBlockerSystem.CanThrow(player, throwEnt.Value))
+        //         return false;
+        //
+        //     if (_timing.CurTime < hands.NextThrowTime)
+        //         return false;
+        //     hands.NextThrowTime = _timing.CurTime + hands.ThrowCooldown;
+        //
+        //     if (TryComp(throwEnt, out StackComponent? stack) && stack.Count > 1 && stack.ThrowIndividually)
+        //     {
+        //         var splitStack = _stackSystem.Split((throwEnt.Value, stack), 1, Comp<TransformComponent>(player).Coordinates);
+        //
+        //         if (splitStack is not {Valid: true})
+        //             return false;
+        //
+        //         throwEnt = splitStack.Value;
+        //     }
+        //
+        //     var direction = _transformSystem.ToMapCoordinates(coordinates).Position - _transformSystem.GetWorldPosition(player);
+        //     if (direction == Vector2.Zero)
+        //         return true;
+        //
+        //     var length = direction.Length();
+        //     var maxThrowRange = TryComp(throwEnt, out ItemThrowRangeComponent? itemRange)
+        //         ? itemRange.Range
+        //         : hands.ThrowRange;
+        //     // cmu edit start: the weak throw trait
+        //     if (TryComp(player, out Content.Shared.CMU14.Traits.Conditions.CMUWeakThrowComponent? weakThrow))
+        //         maxThrowRange *= weakThrow.RangeMultiplier;
+        //     // cmu edit end
+        //     var distance = Math.Clamp(length, minDistance, maxThrowRange);
+        //     direction *= distance / length;
+        //
+        //     var throwSpeed = hands.BaseThrowspeed;
+        //
+        //     // Let other systems change the thrown entity (useful for virtual items)
+        //     // or the throw strength.
+        //     var ev = new BeforeThrowEvent(throwEnt.Value, direction, throwSpeed, player);
+        //     RaiseLocalEvent(player, ref ev);
+        //
+        //     if (ev.Cancelled)
+        //         return true;
+        //
+        //     // This can grief the above event so we raise it afterwards
+        //     if (IsHolding((player, hands), throwEnt, out _) && !TryDrop(player, throwEnt.Value))
+        //         return false;
+        //
+        //     _throwingSystem.TryThrow(ev.ItemUid, ev.Direction, ev.ThrowSpeed, player, compensateFriction: !HasComp<LandAtCursorComponent>(ev.ItemUid));
+        //
+        //     return true;
+        // }
+        // CMU14 End
 
         private void OnDropHandItems(Entity<HandsComponent> entity, ref DropHandItemsEvent args)
         {

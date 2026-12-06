@@ -6,6 +6,8 @@
   roundForce: MOB
   roundRole: MobBoss
   roundComponents:
+  - type: CMUMobMember
+    statusIcon: CMUMobBossIcon
   - type: Skills
     skills:
       RMCSkillFireman: 1

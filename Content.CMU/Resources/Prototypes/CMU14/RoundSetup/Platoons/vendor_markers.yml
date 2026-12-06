@@ -40,6 +40,7 @@
   components:
   - type: VendorMarker
     class: Clothing
+    govforSpareHeadsets: 15
 
 - type: entity
   parent: VMarkerGovfor
@@ -187,6 +188,7 @@
   components:
   - type: VendorMarker
     class: Clothing
+    govforSpareHeadsets: 15
   - type: Sprite
     sprite: CMU14/Structures/Vendors/uscmgearrack.rsi
     state: base
