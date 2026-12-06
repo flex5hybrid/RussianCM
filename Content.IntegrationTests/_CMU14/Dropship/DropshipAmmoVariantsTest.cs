@@ -109,12 +109,24 @@ public sealed class DropshipAmmoVariantsTest
             config.SetCVar(RMCCVars.RMCDropshipCASDebug, true);
             var weapons = entities.System<SharedDropshipWeaponSystem>();
             var target = new EntityCoordinates(map, 30, 30);
+            var terminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(entities.SpawnEntity(null, coords));
             for (var i = 0; i < 5; i++)
             {
-                Assert.That(weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct), Is.True);
+                var mark = entities.SpawnEntity(null, target);
+                weapons.MakeDropshipTarget(mark, "LASER TEST");
+                terminal.Target = mark;
+                Assert.That(weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct, terminalComp: terminal), Is.True);
+                var pass = entities.GetComponent<CMUCasPassComponent>(ship);
+                Assert.That(pass.ReadyAt, Is.EqualTo(pair.Server.ResolveDependency<Robust.Shared.Timing.IGameTiming>().CurTime + TimeSpan.FromSeconds(30)));
+                Assert.That(weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct, terminalComp: terminal), Is.False);
+                pass.ReadyAt = TimeSpan.Zero;
+                Assert.That(weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct, terminalComp: terminal), Is.False);
                 Assert.That(ammo.Rounds, Is.EqualTo(100 - (i + 1) * 20));
             }
-            Assert.That(weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct), Is.False);
+            var lastMark = entities.SpawnEntity(null, target);
+            weapons.MakeDropshipTarget(lastMark, "EMPTY LASER");
+            terminal.Target = lastMark;
+            Assert.That(weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct, terminalComp: terminal), Is.False);
             var flights = entities.QueryEntities<AmmoInFlightComponent>().ToArray();
             Assert.That(flights, Has.Length.EqualTo(5));
             foreach (var flight in flights)

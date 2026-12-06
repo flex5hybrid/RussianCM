@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis; // CMU14
 using System.Linq;
 using Content.Shared.CMU14.Atmos; // CMU14
 using Content.Shared.CMU14.Chemistry.Fuel; // CMU14
+using Content.Shared.CMU14.Round.Antags.Arsonist; // CMU14
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Armor;
@@ -16,7 +17,6 @@ using Content.Shared._RMC14.OnCollide;
 using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Water; // CMU14
 using Content.Shared._RMC14.Weapons.Melee;
-using Content.Shared._RMC14.Weapons.Ranged.Flamer; // CMU14
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
@@ -839,6 +839,8 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         var coords = _transform.GetMoverCoordinates(container);
         var spawns = TryComp(container, out CraftsIntoMolotovComponent? craft) ? craft.Spawns : CMUDefaultMolotov;
         var uid = Spawn(spawns, coords);
+        if (HasComp<ArsonistComponent>(user))
+            EnsureComp<CMUArsonistMolotovComponent>(uid);
 
         var contents = _solutionContainer.SplitSolution(soln.Value, soln.Value.Comp.Solution.Volume);
         _solutionContainer.EnsureSolution(uid, CMUMolotovSolution, out var molotovSoln);
@@ -877,6 +879,15 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
         if (_net.IsClient)
             return true;
+
+        if (TryComp(molotov, out CMUArsonistMolotovComponent? arsonist) && spec.SpreadDepth != CMUFireSpec.NoSpread)
+        {
+            spec = spec with
+            {
+                SpreadDepth = Math.Max(arsonist.SpreadDepth, spec.SpreadDepth),
+                BehaviourEntity = spec.BehaviourEntity == CMUFuelProfileSystem.GenericFire ? arsonist.Fire : spec.BehaviourEntity,
+            };
+        }
 
         var radius = CMUFuelProfileSystem.CircleRadius(solution.Volume, spec);
         _solutionContainer.RemoveAllSolution(soln.Value);
@@ -1119,11 +1130,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         if (ent.Comp2 != null)
         {
             if (intensity != null)
-            { // CMU14: apply the UGV fuel bonus only to the initial collision.
                 ent.Comp2.Damage.DamageDict[HeatDamage] = intensity.Value * ent.Comp2.DirectHitMultiplier;
-                if (ent.Comp2.Chain is { } chain && TryComp<RMCFlamerChainComponent>(chain, out var shot) && shot.DirectHitBonus > 0)
-                    ent.Comp2.Damage.DamageDict[HeatDamage] *= 1f + shot.DirectHitBonus;
-            }
 
             Dirty(ent, ent.Comp2);
         }

@@ -74,6 +74,9 @@ public sealed partial class CMUSquadVisorSystem
 
         args.Handled = true;
         ent.Comp.IffEnabled = !ent.Comp.IffEnabled;
+        var preferences = EnsureComp<CMUHelmetHudPreferencesComponent>(ent);
+        preferences.SquadIffEnabled = ent.Comp.IffEnabled;
+        Dirty(ent, preferences);
         Dirty(ent);
 
         _actions.SetToggled(ent.Comp.IffAction, ent.Comp.IffEnabled);
@@ -90,6 +93,9 @@ public sealed partial class CMUSquadVisorSystem
 
         args.Handled = true;
         ent.Comp.GrenadeWarningsEnabled = !ent.Comp.GrenadeWarningsEnabled;
+        var preferences = EnsureComp<CMUHelmetHudPreferencesComponent>(ent);
+        preferences.GrenadeWarningsEnabled = ent.Comp.GrenadeWarningsEnabled;
+        Dirty(ent, preferences);
         Dirty(ent);
 
         _actions.SetToggled(ent.Comp.GrenadeAction, ent.Comp.GrenadeWarningsEnabled);
@@ -106,6 +112,9 @@ public sealed partial class CMUSquadVisorSystem
 
         args.Handled = true;
         ent.Comp.MotionLinkEnabled = !ent.Comp.MotionLinkEnabled;
+        var preferences = EnsureComp<CMUHelmetHudPreferencesComponent>(ent);
+        preferences.MotionLinkEnabled = ent.Comp.MotionLinkEnabled;
+        Dirty(ent, preferences);
         Dirty(ent);
 
         _actions.SetToggled(ent.Comp.MotionLinkAction, ent.Comp.MotionLinkEnabled);
@@ -122,6 +131,9 @@ public sealed partial class CMUSquadVisorSystem
 
         args.Handled = true;
         ent.Comp.AmmoHudEnabled = !ent.Comp.AmmoHudEnabled;
+        var preferences = EnsureComp<CMUHelmetHudPreferencesComponent>(ent);
+        preferences.AmmoHudEnabled = ent.Comp.AmmoHudEnabled;
+        Dirty(ent, preferences);
         Dirty(ent);
 
         _actions.SetToggled(ent.Comp.AmmoHudAction, ent.Comp.AmmoHudEnabled);

@@ -70,6 +70,8 @@
   name: broken fence
   description: A mess of broken wire strewn between two poles, it's not blocking anyone's way through.
   components:
+  - type: Corrodible # CMU14: match the intact fence's acid application time.
+    timeToApply: 1
   - type: Transform
     anchored: true
   - type: Sprite

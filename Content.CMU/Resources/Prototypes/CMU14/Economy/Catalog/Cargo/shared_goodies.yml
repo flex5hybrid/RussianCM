@@ -184,3 +184,11 @@
         crate: CrateFunInstrumentsKeyedPercussion
       - cost: 600
         crate: CrateFunInstrumentsSpecial
+      - cost: 750
+        crate: PianoInstrument
+      - cost: 750
+        crate: UprightPianoInstrument
+      - cost: 750
+        crate: TomDrumsInstrument
+      - cost: 1500
+        crate: BigDrumsInstrument

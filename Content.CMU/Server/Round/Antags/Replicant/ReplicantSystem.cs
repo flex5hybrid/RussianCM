@@ -60,14 +60,11 @@ public sealed partial class ReplicantSystem : EntitySystem
     {
         _actions.AddAction(ent, ref ent.Comp.Action, ActionReplicantAssumeIdentityPrototype);
 
+        var heading = Loc.GetString("cmu-replicant-fax-title");
         _wanted.SendFaxToGroup(
             ColonyCmbFax.MarshalBureauFaxGroup,
-            "Synth Infiltration Alert",
-            ColonyCmbFax.Build("Synth Infiltration Alert",
-                "A synthetic unit of unknown provenance is believed to have reached your colony " +
-                "with falsified credentials. Intelligence suggests it is capable of assuming the " +
-                "likeness of colonists. A bounty has been posted; consult your Records Console " +
-                "for the case file."),
+            heading,
+            ColonyCmbFax.Build(heading, Loc.GetString("cmu-replicant-fax-body")),
             "paper_stamp-cmb",
             new List<StampDisplayInfo>
             {

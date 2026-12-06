@@ -286,6 +286,20 @@
       amount: 4
 
 - type: entity
+  parent: CMUCrateHazardGear
+  id: CMUCrateHazardGearMilitary
+  description: A crate that contains two firesuits, a pressure suit and four inflatable doors.
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUSuitFirefighter
+      amount: 2
+    - id: CMUSuitEVA
+      amount: 1
+    - id: CMUInflatableDoorFolded1
+      amount: 4
+
+- type: entity
   parent: RMCCrateAmmo
   id: CMUCrateFirefightingArmor
   name: firefighting armor crate

@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/26/2026 12:01:44
-  entityCount: 61955
+  entityCount: 61956
 maps:
 - 1
 grids:
@@ -148213,6 +148213,15 @@ entities:
     - type: Transform
       parent: 1
       pos: 184.50478,-142.40536
+- proto: ColMarTechWardrobeCorp
+  entities:
+  - uid: 13135
+    components:
+    - type: Transform
+      parent: 1
+      pos: 116.5,-124.5
+    - type: AccessReader
+      access: [[AU14AccessCorporateWEYULiaison], [AU14AccessCorporateWEYU]]
 - proto: ColMarTechSCTTools
   entities:
   - uid: 10604

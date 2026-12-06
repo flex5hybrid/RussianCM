@@ -63,6 +63,8 @@
                     </ScrollContainer>
 
                 </TabContainer>
+                <!-- CMU14 -->
+                <widgets:MaskVoiceCheckBox Margin="4 2 4 4"/>
             </BoxContainer>
         </PanelContainer>
     </PanelContainer>

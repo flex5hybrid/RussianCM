@@ -22,8 +22,9 @@ public sealed class CMUCallInCharacterTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Dirty = true, Connected = true };
 
-    [Test]
-    public async Task WinnerCanTakeAnUnusedIdentityAfterPlayingAnotherCharacter()
+    [TestCase("CMUJobUSCMCombatEngineer")]
+    [TestCase("cultistJob")]
+    public async Task WinnerCanTakeAnUnusedIdentityAfterPlayingAnotherCharacter(string rolePrototype)
     {
         var map = await Pair.CreateTestMap();
         var player = ServerSession!;
@@ -46,8 +47,10 @@ public sealed class CMUCallInCharacterTest : GameTest
             Server.PlayerMan.SetAttachedEntity(player, observer);
             SEntMan.DeleteEntity(previous);
 
-            body = SEntMan.SpawnEntity("CMUJobUSCMCombatEngineer", map.GridCoords);
-            SEntMan.EnsureComponent<CMUCallInCharacterComponent>(body);
+            body = SEntMan.SpawnEntity(rolePrototype, map.GridCoords);
+            // ERT deployment adds the picker at runtime. Cultists opt in on their prototype.
+            if (rolePrototype == "CMUJobUSCMCombatEngineer")
+                SEntMan.EnsureComponent<CMUCallInCharacterComponent>(body);
             var role = SEntMan.GetComponent<GhostRoleComponent>(body);
             roleName = role.RoleName;
             var ghosts = Server.System<GhostRoleSystem>();

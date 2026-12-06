@@ -299,7 +299,7 @@
   - type: CMArmor # CMU14: cmss13 armor_bio GIGAHIGHPLUS, the boots had no bio at all
     melee: 15 # CMU14: puncture-resistant MOPP boots
     bullet: 0
-    bio: 75
+    bio: 10
 
 # - type: entity
 #   parent: ClothingShoesBase

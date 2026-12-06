@@ -84,7 +84,7 @@ public sealed class CMUCasFalloutSystem : EntitySystem
         switch (ent.Comp.Type)
         {
             case CMUCasFalloutType.Flare:
-                _weapons.MakeDropshipTarget(ent, ent.Comp.Abbreviation);
+                _weapons.MakeDropshipTarget(ent, ent.Comp.Abbreviation, weaponTarget: false);
                 break;
             case CMUCasFalloutType.Resin:
                 if (ent.Comp.Damage == null)
@@ -92,14 +92,15 @@ public sealed class CMUCasFalloutSystem : EntitySystem
                 _constructs.Clear();
                 _lookup.GetEntitiesInRange(coordinates, ent.Comp.Radius, _constructs);
                 foreach (var construct in _constructs)
-                    _damage.TryChangeDamage(construct, ent.Comp.Damage, ignoreResistances: true, origin: ent);
+                    if (Exposed(_transform.GetMapCoordinates(construct)))
+                        _damage.TryChangeDamage(construct, ent.Comp.Damage, ignoreResistances: true, origin: ent);
                 break;
             case CMUCasFalloutType.Armor:
                 _vehicles.Clear();
                 _lookup.GetEntitiesInRange(coordinates, ent.Comp.Radius, _vehicles);
                 foreach (var vehicle in _vehicles)
                 {
-                    if (ent.Comp.VehicleDamage > 0)
+                    if (ent.Comp.VehicleDamage > 0 && Exposed(_transform.GetMapCoordinates(vehicle)))
                         _hardpoints.DamageVehicleHull(vehicle, ent.Comp.VehicleDamage);
                 }
 
@@ -109,16 +110,23 @@ public sealed class CMUCasFalloutSystem : EntitySystem
                 _lookup.GetEntitiesInRange(coordinates, ent.Comp.Radius, _armored);
                 foreach (var armored in _armored)
                 {
-                    if (armored.Comp.XenoArmor >= ent.Comp.HeavyArmor)
+                    if (armored.Comp.XenoArmor >= ent.Comp.HeavyArmor && Exposed(_transform.GetMapCoordinates(armored)))
                         _damage.TryChangeDamage(armored, ent.Comp.Damage, ignoreResistances: true, origin: ent);
                 }
                 break;
         }
     }
 
+    private bool Exposed(MapCoordinates position)
+    {
+        var areas = EntityManager.System<Content.Shared._RMC14.Areas.AreaSystem>();
+        var tile = _transform.ToCoordinates(position);
+        return !areas.CMUIsCasShelter(tile) && areas.CanCAS(tile);
+    }
+
     public bool IsWeedKilled(MapCoordinates coordinates)
     {
-        return InZone(CMUCasFalloutType.WeedKiller, coordinates);
+        return Exposed(coordinates) && InZone(CMUCasFalloutType.WeedKiller, coordinates);
     }
 
     public bool IsObscured(MapCoordinates coordinates)

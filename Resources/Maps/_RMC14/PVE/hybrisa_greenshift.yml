@@ -181041,7 +181041,9 @@ entities:
   - uid: 19602
     components:
     - type: MetaData
-      name: TSEPA - Sentinel Outpost
+      # cmu edit start: TSEPA renamed to NSPA
+      name: NSPA - Sentinel Outpost
+      # cmu edit end
     - type: Transform
       pos: -79.5,-117.5
       parent: 1

@@ -90,7 +90,9 @@ public sealed partial class ColonyBountySystem : EntitySystem
         }
 
         var name = MetaData(uid).EntityName;
-        var recordName = UniqueRecordName(station.Value, comp.RecordName ?? comp.RecordNamePrefix + name);
+        var prefix = comp.RecordNamePrefix is { } prefixId ? Loc.GetString(prefixId) : string.Empty;
+        var recordName = UniqueRecordName(station.Value,
+            comp.RecordName is { } nameId ? Loc.GetString(nameId) : prefix + name);
         // Cache the own record for the per-tick Detained check; null means it doesn't exist yet
         // The character keeps their normal record alongside the antag alias
         var profile = CompOrNull<HumanoidProfileComponent>(uid);
@@ -101,20 +103,23 @@ public sealed partial class ColonyBountySystem : EntitySystem
         {
             Name = recordName,
             Fingerprint = comp.IncludePrints
-                ? EntityManager.GetComponentOrNull<FingerprintComponent>(uid)?.Fingerprint ?? "none found"
+                ? EntityManager.GetComponentOrNull<FingerprintComponent>(uid)?.Fingerprint
+                    ?? Loc.GetString("cmu-bounty-record-none-found")
                 : null,
             DNA = comp.IncludeDna
-                ? EntityManager.GetComponentOrNull<DnaComponent>(uid)?.DNA ?? "none found"
+                ? EntityManager.GetComponentOrNull<DnaComponent>(uid)?.DNA
+                    ?? Loc.GetString("cmu-bounty-record-none-found")
                 : null,
         });
 
         // The alias must stay anonymous; identity comes from the fuzzed description and prints
         var description = _suspectDescription.Describe(
             uid, _suspectDescription.RandomWitness(uid, null));
+        var baseReason = comp.Reason is { } reasonId ? Loc.GetString(reasonId) : string.Empty;
         var reason = string.IsNullOrEmpty(description)
-            ? comp.Reason
+            ? baseReason
             : Loc.GetString("suspect-description-reason",
-                ("reason", comp.Reason), ("description", description));
+                ("reason", baseReason), ("description", description));
         if (Languages(uid) is { } langs)
             reason += " " + langs;
 
@@ -123,7 +128,7 @@ public sealed partial class ColonyBountySystem : EntitySystem
             Bounty = comp.Bounty,
             Status = SecurityStatus.Wanted,
             Reason = reason,
-            InitiatorName = "HQ",
+            InitiatorName = Loc.GetString("cmu-bounty-record-initiator"),
             History = new List<CrimeHistory>(),
         }, null);
 
@@ -221,7 +226,7 @@ public sealed partial class ColonyBountySystem : EntitySystem
             _criminalRecords.TryAddHistory(new StationRecordKey(key, station.Value),
                 Loc.GetString("cmu-bounty-evidence-history",
                     ("kind", Loc.GetString(kind)), ("item", itemName)),
-                "Forensic Scanner");
+                Loc.GetString("cmu-bounty-record-forensic-scanner"));
         }
     }
 
@@ -320,17 +325,21 @@ public static class ColonyCmbFax
     /// signature, e.g. the runaway synth's suspect list.
     /// </summary>
     public static string Build(string heading, string body, string middle = "")
-        => "[color=#383838]█[/color][color=#ffffff]░░[/color][color=#8c0000]█ [color=#383838]█▄[/color] █ [/color][head=3]Colonial Marshall Bureau[/head]\n\n"
+        => "[color=#383838]█[/color][color=#ffffff]░░[/color]"
+           + "[color=#8c0000]█ [color=#383838]█▄[/color] █ [/color]"
+           + $"[head=3]{Loc.GetString("cmu-cmb-fax-bureau")}[/head]\n\n"
            + "[color=#383838]▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄[/color]\n"
            + "[color=#8c0000]▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀[/color]\n\n"
            + $"[head=2][color=goldenrod]{heading}[/color][/head]\n\n"
-           + "[bold]To:[/bold] [italic]CMB Office Staff[/italic]\n"
-           + "[bold]From:[/bold] [bold]CMB Sectoral HQ[/bold]\n"
+           + $"[bold]{Loc.GetString("cmu-cmb-fax-to")}[/bold] "
+           + $"[italic]{Loc.GetString("cmu-cmb-fax-recipient")}[/italic]\n"
+           + $"[bold]{Loc.GetString("cmu-cmb-fax-from")}[/bold] "
+           + $"[bold]{Loc.GetString("cmu-cmb-fax-sender")}[/bold]\n"
            + Underline + "\n"
-           + "Sheriff,\n"
+           + $"{Loc.GetString("cmu-cmb-fax-greeting")}\n"
            + $"  {body}\n\n"
            + middle
-           + "Signed,\n"
-           + "[color=#dfc189][bolditalic]Regional HQ[/bolditalic][/color]\n"
+           + $"{Loc.GetString("cmu-cmb-fax-signed")}\n"
+           + $"[color=#dfc189][bolditalic]{Loc.GetString("cmu-cmb-fax-signature")}[/bolditalic][/color]\n"
            + Underline;
 }

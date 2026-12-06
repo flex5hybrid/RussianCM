@@ -18,11 +18,12 @@ using Robust.Shared.Random;
 namespace Content.Server.CMU14.Threats.Mobs.WorkingJoe.Shipment;
 
 /// <summary>
-/// When a Working Joes shipment deploys: the leader is promoted to an Early Warning Joe (or marked to be promoted
-/// when a mind arrives), and enough seated members are promoted that the round has
-/// <see cref="CMUWorkingJoesShipmentRuleComponent.EWJoeTarget"/> Early Warning Joes counting the rolled ones, but
-/// never fewer than the leader. Admin-made and threat-made Early Warning Joes do not reduce the count. Every Early
-/// Warning Joe in the round then gets the conversion Offer. Promoted bodies stay threat units.
+/// When a Working Joes shipment deploys: the leader is promoted to an Early Warning Joe, and enough seated members
+/// are promoted that the round has <see cref="CMUWorkingJoesShipmentRuleComponent.EWJoeTarget"/> Early Warning
+/// Joes counting the rolled ones, but never fewer than one. A leader body nobody plays yet does not hold a
+/// promotion back: seated members take it, and the body is only promoted when a mind arrives if the shipment is
+/// still short. Admin-made and threat-made Early Warning Joes do not reduce the count. Every Early Warning Joe in
+/// the round then gets the conversion Offer. Promoted bodies stay threat units.
 /// </summary>
 public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWorkingJoesShipmentRuleComponent>
 {
@@ -69,7 +70,7 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
         var rolled = CountRolledJoes();
         var total = Math.Max(1, rule.EWJoeTarget - rolled);
         var promoted = new HashSet<EntityUid>();
-        var pending = 0;
+        var unclaimed = new List<EntityUid>();
 
         foreach (var leader in leaders)
         {
@@ -78,19 +79,18 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
 
             if (!_mind.TryGetMind(leader, out _, out var mind))
             {
-                EnsureComp<CMUPendingEWJoeComponent>(leader).StartingLevel = rule.EWJoeStartingLevel;
-                pending++;
+                unclaimed.Add(leader);
                 continue;
             }
 
             if (IsBanned(mind))
                 continue;
 
-            Promote(leader, rule.EWJoeStartingLevel);
-            promoted.Add(leader);
+            if (Promote(leader, rule.EWJoeStartingLevel))
+                promoted.Add(leader);
         }
 
-        // nobody can lead: a seated member takes the leader's promotion
+        // seated members make up the rest, including a promotion no leader could take
         var candidates = members
             .Where(member => !TerminatingOrDeleted(member)
                 && _mind.TryGetMind(member, out _, out var mind)
@@ -98,25 +98,24 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
             .ToList();
         RobustRandom.Shuffle(candidates);
 
-        if (promoted.Count == 0 && pending == 0 && candidates.Count > 0)
-        {
-            Promote(candidates[0], rule.EWJoeStartingLevel);
-            promoted.Add(candidates[0]);
-            candidates.RemoveAt(0);
-        }
-
-        var extras = total - 1;
         foreach (var member in candidates)
         {
-            if (extras <= 0)
+            if (promoted.Count >= total)
                 break;
 
-            if (promoted.Contains(member))
-                continue;
+            if (Promote(member, rule.EWJoeStartingLevel))
+                promoted.Add(member);
+        }
 
-            Promote(member, rule.EWJoeStartingLevel);
-            promoted.Add(member);
-            extras--;
+        // an unclaimed leader is promoted when a player takes it only while the shipment is still short
+        var pending = 0;
+        foreach (var leader in unclaimed)
+        {
+            var waiting = EnsureComp<CMUPendingEWJoeComponent>(leader);
+            waiting.StartingLevel = rule.EWJoeStartingLevel;
+            waiting.Promote = promoted.Count + pending < total;
+            if (waiting.Promote)
+                pending++;
         }
 
         _adminLogger.Add(LogType.AntagSelection, LogImpact.High,
@@ -160,20 +159,26 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
             GrantConversion(ev.Joe);
     }
 
-    private void Promote(EntityUid body, int level)
+    private bool Promote(EntityUid body, int level)
     {
         // promotion needs a mind and an unpromoted body; check first, so a refusal leaves the hijack intact
         if (HasComp<EWJoeComponent>(body) || !_mind.TryGetMind(body, out _, out _))
-            return;
+            return false;
 
         _hijack.ReleaseForPromotion(body);
-        _earlyWarning.PromoteToEWJoe(body, level, EWJoeSource.Threat);
+        if (!_earlyWarning.PromoteToEWJoe(body, level, EWJoeSource.Threat))
+        {
+            Log.Error($"{ToPrettyString(body)} of the Working Joes shipment could not be promoted to an Early Warning Joe");
+            return false;
+        }
+
         RemCompDeferred<CMUHijackedJoeComponent>(body);
         EnsureComp<CMUJoeThreatUnitComponent>(body);
         EnsureComp<CMUJoeConversionComponent>(body);
 
         _adminLogger.Add(LogType.AntagSelection, LogImpact.High,
             $"{ToPrettyString(body):body} of the Working Joes shipment was promoted to an Early Warning Joe at level {level}");
+        return true;
     }
 
     private bool IsBanned(MindComponent mind)
@@ -187,24 +192,27 @@ public sealed partial class WorkingJoesShipmentRuleSystem : GameRuleSystem<CMUWo
     }
 
     /// <summary>
-    /// The unclaimed leader is promoted as soon as a player takes it. A player banned from the Early Warning Joe
-    /// stays a hijacked Joe instead.
+    /// The unclaimed leader is promoted as soon as a player takes it. It stays a hijacked Joe instead when its
+    /// player is banned from the Early Warning Joe, or when seated members already took the shipment's promotions.
     /// </summary>
     private void OnPendingMindAdded(Entity<CMUPendingEWJoeComponent> ent, ref MindAddedMessage args)
     {
         var level = ent.Comp.StartingLevel;
+        var promote = ent.Comp.Promote;
         RemCompDeferred<CMUPendingEWJoeComponent>(ent);
 
-        if (IsBanned(args.Mind.Comp))
-        {
-            if (!_role.MindHasRole<CMUHijackedJoeRoleComponent>(args.Mind.Owner))
-                _role.MindAddRole(args.Mind.Owner, HijackedJoeMindRole, args.Mind.Comp, silent: true);
+        var banned = IsBanned(args.Mind.Comp);
+        if (promote && !banned && Promote(ent, level))
+            return;
 
+        // the leader's ghost role lists no mind role of its own
+        if (!HasComp<EWJoeComponent>(ent) && !_role.MindHasRole<CMUHijackedJoeRoleComponent>(args.Mind.Owner))
+            _role.MindAddRole(args.Mind.Owner, HijackedJoeMindRole, args.Mind.Comp, silent: true);
+
+        if (banned)
+        {
             _adminLogger.Add(LogType.AntagSelection, LogImpact.Medium,
                 $"{ToPrettyString(ent):body} of the Working Joes shipment was not promoted: its player is banned from the Early Warning Joe");
-            return;
         }
-
-        Promote(ent, level);
     }
 }

@@ -764,7 +764,7 @@
   id: CMU14ActionXenoPathogenParalyzingSlash
   parent: ActionXenoBase
   name: Blight Slash
-  description: Prime your next strike to slow the target on hit.
+  description: Prime your next strike to slow the target for 3 seconds. After a hit, wait 6 seconds to arm it again.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -844,7 +844,7 @@
   id: CMU14ActionXenoPathogenCyclone
   parent: ActionXenoBase
   name: Cyclone
-  description: Channel briefly then spin in a devastating circle. Hit enough targets to trigger additional expanding spin cycles.
+  description: Channel briefly then spin in a devastating circle. Hit two distinct targets during the three opening pulses to trigger three more cycles.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -894,11 +894,11 @@
   parent: ActionXenoStomp
   id: CMU14ActionXenoPathogenCrush
   name: Crush (25)
-  description: Slam the ground with a 7x7 AOE, slowing down and disarming all enemies in range. Deals heavy damage to targets you are on top of.
+  description: Slam the ground around you to slow and disarm enemies. Deals heavy damage to targets underfoot. Shares a 15-second cooldown with Stomp.
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 12
+    useDelay: 15
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -906,16 +906,19 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:XenoStompActionEvent
+  - type: ActionSharedCooldown
+    id: CMU14ActionXenoPathogenCrush
+    cooldown: 15
 
 - type: entity
   id: CMU14ActionXenoPathogenDirectionalStomp
   parent: ActionXenoBase
   name: Stomp (30)
-  description: Slam the ground in a cone in front of you, dealing heavy damage and knocking back all enemies caught in the blast.
+  description: Slam the ground in a cone in front of you, dealing heavy damage and knocking enemies back. Shares a 15-second cooldown with Crush.
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 18
+    useDelay: 15
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -927,6 +930,9 @@
   - type: WorldTargetAction
     event: !type:XenoDirectionalStompActionEvent
   - type: ActionBlockIfResting
+  - type: ActionSharedCooldown
+    id: CMU14ActionXenoPathogenCrush
+    cooldown: 15
 
 - type: entity
   id: CMU14ActionXenoPathogenStomp
