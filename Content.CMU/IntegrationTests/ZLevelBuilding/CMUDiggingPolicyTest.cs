@@ -8,6 +8,9 @@ using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.ZLevelBuilding.Pit;
 using Content.Shared.CMU14.ZLevels;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Maps;
+using Content.Shared.Physics;
+using Content.Shared.Station.Components;
 using Robust.Shared.Map.Components;
 
 namespace Content.IntegrationTests.CMU14.ZLevelBuilding;
@@ -16,6 +19,71 @@ namespace Content.IntegrationTests.CMU14.ZLevelBuilding;
 public sealed class CMUDiggingPolicyTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task SurfaceShovelOpensOnlyTheTargetBesideAMappedWall(bool generateFirst)
+    {
+        var surface = await Pair.CreateTestMap();
+        var edge = new Vector2i(7, 5);
+        var room = new Vector2i(8, 5);
+        EntityUid lower = default, lowerGrid = default, wall = default;
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            for (var x = 0; x < 16; x++)
+            for (var y = 0; y < 16; y++)
+                maps.SetTile(surface.Grid, new Vector2i(x, y), surface.Tile.Tile);
+
+            var building = Server.System<ZLevelBuildingSystem>();
+            var target = maps.GridTileToLocal(surface.Grid.Owner, surface.Grid.Comp, edge);
+            var position = maps.GridTileToWorldPos(surface.Grid.Owner, surface.Grid.Comp, edge);
+            Assert.That(building.EnsureNeighborLevel(surface.MapUid, -1, surface.Grid.Owner, position,
+                out lower, out lowerGrid), Is.True);
+            var grid = SComp<MapGridComponent>(lowerGrid);
+            SEntMan.EnsureComponent<BecomesStationComponent>(lowerGrid);
+            maps.SetTile(lowerGrid, grid, room, surface.Tile.Tile);
+            wall = SEntMan.SpawnEntity("CMUCavernBedrock", maps.GridTileToLocal(lowerGrid, grid, room));
+            if (generateFirst)
+            {
+                var nearby = maps.GridTileToWorldPos(surface.Grid.Owner, surface.Grid.Comp, new Vector2i(6, 5));
+                Assert.That(building.PrepareStoneForStair(surface.MapUid, surface.Grid.Owner, nearby, out _, singleTile: true), Is.True);
+                Assert.That(building.IsSealedCavernTile(lower, position), Is.True);
+            }
+
+            var miner = SEntMan.SpawnEntity("CMMobHuman",
+                maps.GridTileToLocal(surface.Grid.Owner, surface.Grid.Comp, new Vector2i(7, 4)));
+            var shovel = SEntMan.SpawnEntity("RMCShovel", target);
+            SComp<PitDiggingToolComponent>(shovel).DigTimeMultiplier = 0.02f;
+            Assert.That(Server.System<SharedHandsSystem>().TryPickupAnyHand(miner, shovel), Is.True);
+            Server.CfgMan.SetCVar(CCVars.AllowDiggingDown, true);
+            var digging = Server.System<PitDiggingToolSystem>();
+            Assert.That(digging.TryStartDig(shovel, miner, maps.GridTileToLocal(surface.Grid.Owner, surface.Grid.Comp, room)), Is.False);
+            Assert.That(digging.TryStartDig(shovel, miner, target), Is.True);
+            Assert.That(building.IsSealedCavernTile(lower, position), Is.True, "Starting a dig must leave the seal intact.");
+        });
+
+        await Pair.RunSeconds(2);
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            var grid = SComp<MapGridComponent>(lowerGrid);
+            Assert.That(maps.GetAnchoredEntities(surface.Grid.Owner, surface.Grid.Comp, edge).Any(SEntMan.HasComponent<PitComponent>), Is.True);
+            Assert.That(maps.GetTileRef(lowerGrid, grid, edge).Tile.IsEmpty, Is.False);
+            Assert.That(Server.System<TurfSystem>().IsTileBlocked(lowerGrid, edge, CollisionGroup.MobMask), Is.False);
+            Assert.That(maps.GetAnchoredEntities(lowerGrid, grid, room), Does.Contain(wall));
+            Assert.That(maps.GetTileRef(lowerGrid, grid, room).Tile, Is.EqualTo(surface.Tile.Tile));
+            var nextTile = new Vector2i(7, 6);
+            var adjacent = maps.GridTileToWorldPos(surface.Grid.Owner, surface.Grid.Comp, nextTile);
+            var building = Server.System<ZLevelBuildingSystem>();
+            Assert.That(building.IsSealedCavernTile(lower, adjacent), Is.True);
+            var digger = SEntMan.SpawnEntity("CMMobHuman", maps.GridTileToLocal(surface.Grid.Owner, surface.Grid.Comp, nextTile));
+            Assert.That(building.DigDown(digger), Is.True);
+            Assert.That(SComp<TransformComponent>(digger).MapUid, Is.EqualTo(lower));
+            Assert.That(maps.GetAnchoredEntities(lowerGrid, grid, room), Does.Contain(wall));
+            SEntMan.DeleteEntity(lower);
+        });
+    }
 
     [Test]
     public async Task DiggingCVarRechecksToolsAndPendingExcavations()
