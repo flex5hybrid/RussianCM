@@ -154,6 +154,9 @@ namespace Content.Client.Lobby.UI
             };
             TabContainer.AddChild(_donorCapeTab);
             TabContainer.SetTabTitle(TabContainer.ChildCount - 1, Loc.GetString("rmc-donor-capes-tab"));
+            // RuMC14: sponsor ghost skins
+            TabContainer.AddChild(new Content.Client._RMC14.DonorGhosts.DonorGhostTab(_prototypeManager, IoCManager.Resolve<LinkAccountManager>(), _sprite, _cfgManager));
+            TabContainer.SetTabTitle(TabContainer.ChildCount - 1, Loc.GetString("rmc-donor-ghosts-tab"));
             _requirements.Updated += RefreshRoleRequirements; // CMU14: refresh every role when event access changes.
 
             _maxNameLength = _cfgManager.GetCVar(CCVars.MaxNameLength);
