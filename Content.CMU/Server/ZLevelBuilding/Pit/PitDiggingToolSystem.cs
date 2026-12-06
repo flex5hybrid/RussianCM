@@ -241,6 +241,10 @@ public sealed class PitDiggingToolSystem : EntitySystem
         if (!TryValidateDigTool(ent, args.User, target, toolOverride))
             return;
 
+        if (!args.Up && _transform.GetMap(target) is { } source &&
+            !_building.TryResolveDigLanding(source, _transform.ToMapCoordinates(target).Position, out _, excavate: true))
+            return;
+
         Spawn("RUMCPit", target);
         ClearDugWalls(args.Up, target);
 
@@ -413,16 +417,16 @@ public sealed class PitDiggingToolSystem : EntitySystem
         toolOverride = null;
         failReason = string.Empty;
 
+        EntityUid? bedrock = null;
         if (!digUp && _transform.GetMap(target) is { } source &&
-            TryComp<CMUZLevelMapComponent>(source, out var level) && level.MapBelow is { } below &&
-            _building.IsSealedCavernTile(below, _transform.ToMapCoordinates(target).Position))
+            !_building.TryResolveDigLanding(source, _transform.ToMapCoordinates(target).Position, out bedrock))
         {
             failReason = "au14-pit-tool-wall-below";
             return false;
         }
 
         var destination = TryGetDestinationTile(digUp, target, out var gridUid, out var grid, out var tile)
-            ? ClassifyTile(gridUid, grid, tile)
+            ? ClassifyTile(gridUid, grid, tile, bedrock)
             : Destination.Nothing;
 
         switch (destination)
@@ -477,13 +481,13 @@ public sealed class PitDiggingToolSystem : EntitySystem
         return true;
     }
 
-    private Destination ClassifyTile(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private Destination ClassifyTile(EntityUid gridUid, MapGridComponent grid, Vector2i tile, EntityUid? bedrock)
     {
         var result = Destination.Nothing;
 
         foreach (var ent in _map.GetAnchoredEntities(gridUid, grid, tile))
         {
-            if (HasComp<AreaComponent>(ent))
+            if (ent == bedrock || HasComp<AreaComponent>(ent))
                 continue;
 
             Destination kind;
