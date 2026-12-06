@@ -23,6 +23,10 @@ public sealed partial class BodyPartHealthComponent : Component
     [DataField]
     public DamageSpecifier BodyDamage = new();
 
+    /// <summary>Additional local injury paired with this part's outstanding gunshot damage, by damage type.</summary>
+    [DataField]
+    public DamageSpecifier? GunshotLocalDamage;
+
     [DataField, AutoNetworkedField]
     public FixedPoint2 Max = 100;
 
