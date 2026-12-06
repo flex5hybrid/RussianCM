@@ -2,6 +2,7 @@
   id: CMUInsforNeroidRegionMob
   ballotId: 10
   definition:
+    casinoPrivileges: true
     metadata:
       title: cmu-insfor-faction-neroid-region-mob-title
       description: cmu-insfor-faction-neroid-region-mob-desc

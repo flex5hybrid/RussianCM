@@ -140,6 +140,9 @@
 - type: construction
   parent: RMC
   id: RMCTableGambling
+  # CMU14: Only the colony and Neroid mobs can assemble gambling tables.
+  entityWhitelist:
+    components: [ CMUMobMember, CMUInsurgentCasinoMember ]
   name: gambling table
   description: A curved wood and carpet surface resting on four legs. Used for gambling games.
   graph: RMCTable

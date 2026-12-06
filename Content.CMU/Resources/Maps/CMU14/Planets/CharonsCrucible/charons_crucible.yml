@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/03/2026 17:40:11
-  entityCount: 29869
+  entityCount: 29868
 maps:
 - 1
 grids:
@@ -139228,13 +139228,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 186.5,156.5
-- proto: CMUHybrisaMachineryComputerHybrisaMiscSlotmachine
-  entities:
-  - uid: 11298
-    components:
-    - type: Transform
-      parent: 1
-      pos: 122.5,69.5
 - proto: CMUHybrisaPropHybrisaMiscMachineryScreensBluemultimonitorsmallOn
   entities:
   - uid: 11544
