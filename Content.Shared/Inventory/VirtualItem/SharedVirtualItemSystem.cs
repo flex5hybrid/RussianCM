@@ -298,9 +298,11 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
     public void DeleteVirtualItem(Entity<VirtualItemComponent> item, EntityUid user)
     {
         var userEv = new VirtualItemDeletedEvent(item.Comp.BlockingEntity, user);
+        userEv.VirtualItem = item.Owner; // cmu edit
         RaiseLocalEvent(user, userEv);
 
         var targEv = new VirtualItemDeletedEvent(item.Comp.BlockingEntity, user);
+        targEv.VirtualItem = item.Owner; // cmu edit
         RaiseLocalEvent(item.Comp.BlockingEntity, targEv);
 
         if (TerminatingOrDeleted(item))

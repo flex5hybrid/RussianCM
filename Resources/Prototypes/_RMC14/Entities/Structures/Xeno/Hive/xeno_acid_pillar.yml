@@ -27,6 +27,10 @@
   - type: Damageable
   - type: Injurable
     damageContainer: StructuralXeno
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 0.85
   - type: Destructible
     thresholds:
     - trigger:

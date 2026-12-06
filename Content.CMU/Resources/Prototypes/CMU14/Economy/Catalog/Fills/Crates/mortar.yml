@@ -85,3 +85,46 @@
     contents:
     - id: CMUMortarShellWP
       amount: 12
+
+- type: entity
+  parent: RMCCrateMortarAmmo
+  id: CMUCrateMortarShellFragRMC
+  name: L53A1 light mortar shells crate (x12 Frag)
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMortarShellFrag
+      amount: 12
+
+- type: entity
+  parent: RMCCrateMortarAmmo
+  id: CMUCrateMortarShellFrag
+  name: M402 mortar shells crate (x12 Frag)
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMortarShellFrag
+      amount: 12
+
+# GOVFOR/OPFOR roundstart free crate: the Mortar Operator spawns with the mortar kit, so requisitions sends ammo instead.
+- type: entity
+  parent: RMCCrateMortarAmmo
+  id: CMUCrateMortarShellRandom
+  name: mortar shells crate (x25 assorted)
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: CMUCrateMortarShellRandomSelection
+        rolls: 25
+
+- type: entityTable
+  id: CMUCrateMortarShellRandomSelection
+  table: !type:GroupSelector
+    children:
+    - id: RMCMortarShellHE
+    - id: RMCMortarShellIncendiary
+    - id: RMCMortarShellFlare
+    - id: CMUMortarShellWP
+    - id: AU14MortarShellHEATMP
+    - id: RMCMortarShellFrag

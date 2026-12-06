@@ -581,6 +581,9 @@ public sealed partial class HumanoidProfileEditor
                 "Working Joe",
                 "Auxiliary",
                 "DroneOperator",
+                // cmu edit start
+                "MortarOperator",
+                // cmu edit end
                 "Nurse",
                 "EngineeringTech",
                 "Correspondent"))

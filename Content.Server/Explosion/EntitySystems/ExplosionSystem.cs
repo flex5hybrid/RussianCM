@@ -144,13 +144,26 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
     private void OnGetResistance(EntityUid uid, ExplosionResistanceComponent component, ref GetExplosionResistanceEvent args)
     {
-        args.DamageCoefficient *= component.DamageCoefficient;
+        // RMC14
+        var damageCoefficient = component.DamageCoefficient;
+        if (component.DamageCoefficientOverrides.TryGetValue(args.ExplosionPrototype, out var damageCoefficientOverride))
+            damageCoefficient = damageCoefficientOverride;
+
+        args.DamageCoefficient *= damageCoefficient;
+        // RMC14
         if (component.Modifiers.TryGetValue(args.ExplosionPrototype, out var modifier))
             args.DamageCoefficient *= modifier;
     }
 
     /// <inheritdoc/>
-    public override void TriggerExplosive(EntityUid uid, ExplosiveComponent? explosive = null, bool delete = true, float? totalIntensity = null, float? radius = null, EntityUid? user = null)
+    public override void TriggerExplosive(
+        EntityUid uid,
+        ExplosiveComponent? explosive = null,
+        bool delete = true,
+        float? totalIntensity = null,
+        float? radius = null,
+        EntityUid? user = null,
+        Vector2? throwDirection = null) // RMC14
     {
         // log missing: false, because some entities (e.g. liquid tanks) attempt to trigger explosions when damaged,
         // but may not actually be explosive.
@@ -190,7 +203,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             explosive.TileBreakScale,
             explosive.MaxTileBreak,
             explosive.CanCreateVacuum,
-            user);
+            user,
+            throwDirection: throwDirection); // RMC14
 
         var ev = new CMExplosiveTriggeredEvent();
         RaiseLocalEvent(uid, ref ev);
@@ -251,7 +265,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
         EntityUid? user = null,
-        bool addLog = true)
+        bool addLog = true,
+        Vector2? throwDirection = null) // RMC14
     {
         var pos = Transform(uid);
 
@@ -259,7 +274,19 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
 
         var posFound = _transformSystem.TryGetMapOrGridCoordinates(uid, out var gridPos, pos);
 
-        QueueExplosion(mapPos, typeId, totalIntensity, slope, maxTileIntensity, uid, tileBreakScale, maxTileBreak, canCreateVacuum, addLog: false);
+        QueueExplosion(
+            mapPos,
+            typeId,
+            totalIntensity,
+            slope,
+            maxTileIntensity,
+            uid,
+            tileBreakScale,
+            maxTileBreak,
+            canCreateVacuum,
+            addLog: false,
+            throwDirection: throwDirection,
+            user: user); // RMC14
 
         if (!addLog)
             return;
@@ -295,7 +322,9 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        Vector2? throwDirection = null, // RMC14
+        EntityUid? user = null) // RMC14
     {
         if (totalIntensity <= 0 || slope <= 0)
             return;
@@ -315,26 +344,41 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         // Snapshot the firing vehicle before the projectile is deleted.
         var sourceVehicle = GetCMUProjectileVehicle(cause);
         // CMU14 End
-        // try to combine explosions on the same tile if they are the same type
-        foreach (var queued in _queuedExplosions)
+        // RMC14
+        Vector2? normalizedThrowDirection = null;
+        if (throwDirection is { } directionToNormalize && !directionToNormalize.IsLengthZero())
+            normalizedThrowDirection = directionToNormalize.Normalized();
+
+        // Directional explosions need to retain their individual direction and cause. RMC14
+        if (normalizedThrowDirection == null)
         {
-            // ignore different types or those on different maps
-            if (queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
-                continue;
+            // try to combine explosions on the same tile if they are the same type
+            foreach (var queued in _queuedExplosions)
+            {
+                // ignore different types or those on different maps
+                if (queued.Proto.ID != type.ID || queued.Epicenter.MapId != epicenter.MapId)
+                    continue;
 
-            // CMU14 Begin
-            // Keep gibbing policy and crew-damage exemptions separate when combining blasts.
-            if (queued.NonGibbing != nonGibbing || queued.SourceVehicle != sourceVehicle)
-                continue;
-            // CMU14 End
-            var dst2 = queued.Proto.MaxCombineDistance * queued.Proto.MaxCombineDistance;
-            var direction = queued.Epicenter.Position - epicenter.Position;
-            if (direction.LengthSquared() > dst2)
-                continue;
+                // Preserve attribution without changing how anonymous explosions are combined. RMC14
+                var attributionDiffers = (queued.User != null || user != null) &&
+                    (queued.Cause != cause || queued.User != user);
+                if (queued.ThrowDirection != null || attributionDiffers)
+                    continue;
 
-            // they are close enough to combine so just add total intensity and prevent queuing another one
-            queued.TotalIntensity += totalIntensity;
-            return;
+                // CMU14 Begin
+                // Keep gibbing policy and crew-damage exemptions separate when combining blasts.
+                if (queued.NonGibbing != nonGibbing || queued.SourceVehicle != sourceVehicle)
+                    continue;
+                // CMU14 End
+                var dst2 = queued.Proto.MaxCombineDistance * queued.Proto.MaxCombineDistance;
+                var direction = queued.Epicenter.Position - epicenter.Position;
+                if (direction.LengthSquared() > dst2)
+                    continue;
+
+                // they are close enough to combine so just add total intensity and prevent queuing another one
+                queued.TotalIntensity += totalIntensity;
+                return;
+            }
         }
 
         var boom = new QueuedExplosion(type)
@@ -351,6 +395,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             NonGibbing = nonGibbing,
             SourceVehicle = sourceVehicle,
             // CMU14 End
+            ThrowDirection = normalizedThrowDirection, // RMC14
+            User = user, // RMC14
         };
         _explosionQueue.Enqueue(boom);
         _queuedExplosions.Add(boom);
@@ -460,6 +506,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             queued.NonGibbing,
             queued.SourceVehicle,
             // CMU14 End
+            queued.ThrowDirection, // RMC14
+            queued.User, // RMC14
             _map,
             _damageableSystem,
             _tileHistoryQuery);
