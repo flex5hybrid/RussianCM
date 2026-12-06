@@ -1,0 +1,973 @@
+#region Документы ОА
+- type: rumcPaperworkForm
+  id: RuMCFormOA1
+  name: rumc-paperwork-form-oa-1
+  category: OA
+  text: /Paperwork/OA/1.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA2
+  name: rumc-paperwork-form-oa-2
+  category: OA
+  text: /Paperwork/OA/2.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA3
+  name: rumc-paperwork-form-oa-3
+  category: OA
+  text: /Paperwork/OA/3.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA4
+  name: rumc-paperwork-form-oa-4
+  category: OA
+  text: /Paperwork/OA/4.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA5
+  name: rumc-paperwork-form-oa-5
+  category: OA
+  text: /Paperwork/OA/5.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA6
+  name: rumc-paperwork-form-oa-6
+  category: OA
+  text: /Paperwork/OA/6.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA7
+  name: rumc-paperwork-form-oa-7
+  category: OA
+  text: /Paperwork/OA/7.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA8
+  name: rumc-paperwork-form-oa-8
+  category: OA
+  text: /Paperwork/OA/8.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA9
+  name: rumc-paperwork-form-oa-9
+  category: OA
+  text: /Paperwork/OA/9.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA10
+  name: rumc-paperwork-form-oa-10
+  category: OA
+  text: /Paperwork/OA/10.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA11
+  name: rumc-paperwork-form-oa-11
+  category: OA
+  text: /Paperwork/OA/11.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA12
+  name: rumc-paperwork-form-oa-12
+  category: OA
+  text: /Paperwork/OA/12.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA13
+  name: rumc-paperwork-form-oa-13
+  category: OA
+  text: /Paperwork/OA/13.xml
+  paperPrototype: CMUPaperFlagUA
+
+- type: rumcPaperworkForm
+  id: RuMCFormOA14
+  name: rumc-paperwork-form-oa-14
+  category: OA
+  text: /Paperwork/OA/14.xml
+  paperPrototype: CMUPaperFlagUA
+
+#region Документы СПН
+- type: rumcPaperworkForm
+  id: RuMCFormUPP1
+  name: rumc-paperwork-form-upp-1
+  category: UPP
+  text: /Paperwork/UPP/1.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP2
+  name: rumc-paperwork-form-upp-2
+  category: UPP
+  text: /Paperwork/UPP/2.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP3
+  name: rumc-paperwork-form-upp-3
+  category: UPP
+  text: /Paperwork/UPP/3.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP4
+  name: rumc-paperwork-form-upp-4
+  category: UPP
+  text: /Paperwork/UPP/4.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP5
+  name: rumc-paperwork-form-upp-5
+  category: UPP
+  text: /Paperwork/UPP/5.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP6
+  name: rumc-paperwork-form-upp-6
+  category: UPP
+  text: /Paperwork/UPP/6.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP7
+  name: rumc-paperwork-form-upp-7
+  category: UPP
+  text: /Paperwork/UPP/7.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP8
+  name: rumc-paperwork-form-upp-8
+  category: UPP
+  text: /Paperwork/UPP/8.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP9
+  name: rumc-paperwork-form-upp-9
+  category: UPP
+  text: /Paperwork/UPP/9.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP10
+  name: rumc-paperwork-form-upp-10
+  category: UPP
+  text: /Paperwork/UPP/10.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP11
+  name: rumc-paperwork-form-upp-11
+  category: UPP
+  text: /Paperwork/UPP/11.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP12
+  name: rumc-paperwork-form-upp-12
+  category: UPP
+  text: /Paperwork/UPP/12.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP13
+  name: rumc-paperwork-form-upp-13
+  category: UPP
+  text: /Paperwork/UPP/13.xml
+  paperPrototype: CMUPaperFlagUPP
+
+- type: rumcPaperworkForm
+  id: RuMCFormUPP14
+  name: rumc-paperwork-form-upp-14
+  category: UPP
+  text: /Paperwork/UPP/14.xml
+  paperPrototype: CMUPaperFlagUPP
+
+#region Документы ИТМ
+- type: rumcPaperworkForm
+  id: RuMCFormTWE1
+  name: rumc-paperwork-form-twe-1
+  category: TWE
+  text: /Paperwork/TWE/1.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE2
+  name: rumc-paperwork-form-twe-2
+  category: TWE
+  text: /Paperwork/TWE/2.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE3
+  name: rumc-paperwork-form-twe-3
+  category: TWE
+  text: /Paperwork/TWE/3.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE4
+  name: rumc-paperwork-form-twe-4
+  category: TWE
+  text: /Paperwork/TWE/4.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE5
+  name: rumc-paperwork-form-twe-5
+  category: TWE
+  text: /Paperwork/TWE/5.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE6
+  name: rumc-paperwork-form-twe-6
+  category: TWE
+  text: /Paperwork/TWE/6.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE7
+  name: rumc-paperwork-form-twe-7
+  category: TWE
+  text: /Paperwork/TWE/7.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE8
+  name: rumc-paperwork-form-twe-8
+  category: TWE
+  text: /Paperwork/TWE/8.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE9
+  name: rumc-paperwork-form-twe-9
+  category: TWE
+  text: /Paperwork/TWE/9.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE10
+  name: rumc-paperwork-form-twe-10
+  category: TWE
+  text: /Paperwork/TWE/10.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE11
+  name: rumc-paperwork-form-twe-11
+  category: TWE
+  text: /Paperwork/TWE/11.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE12
+  name: rumc-paperwork-form-twe-12
+  category: TWE
+  text: /Paperwork/TWE/12.xml
+  paperPrototype: CMUPaperTWE
+
+- type: rumcPaperworkForm
+  id: RuMCFormTWE13
+  name: rumc-paperwork-form-twe-13
+  category: TWE
+  text: /Paperwork/TWE/13.xml
+  paperPrototype: CMUPaperTWE
+
+#region Документы ООН
+- type: rumcPaperworkForm
+  id: RuMCFormUN1
+  name: rumc-paperwork-form-un-1
+  category: UN
+  text: /Paperwork/UN/1.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN2
+  name: rumc-paperwork-form-un-2
+  category: UN
+  text: /Paperwork/UN/2.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN3
+  name: rumc-paperwork-form-un-3
+  category: UN
+  text: /Paperwork/UN/3.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN4
+  name: rumc-paperwork-form-un-4
+  category: UN
+  text: /Paperwork/UN/4.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN5
+  name: rumc-paperwork-form-un-5
+  category: UN
+  text: /Paperwork/UN/5.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN6
+  name: rumc-paperwork-form-un-6
+  category: UN
+  text: /Paperwork/UN/6.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN7
+  name: rumc-paperwork-form-un-7
+  category: UN
+  text: /Paperwork/UN/7.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN8
+  name: rumc-paperwork-form-un-8
+  category: UN
+  text: /Paperwork/UN/8.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN9
+  name: rumc-paperwork-form-un-9
+  category: UN
+  text: /Paperwork/UN/9.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN10
+  name: rumc-paperwork-form-un-10
+  category: UN
+  text: /Paperwork/UN/10.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN11
+  name: rumc-paperwork-form-un-11
+  category: UN
+  text: /Paperwork/UN/11.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN12
+  name: rumc-paperwork-form-un-12
+  category: UN
+  text: /Paperwork/UN/12.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN13
+  name: rumc-paperwork-form-un-13
+  category: UN
+  text: /Paperwork/UN/13.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN14
+  name: rumc-paperwork-form-un-14
+  category: UN
+  text: /Paperwork/UN/14.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN15
+  name: rumc-paperwork-form-un-15
+  category: UN
+  text: /Paperwork/UN/15.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN16
+  name: rumc-paperwork-form-un-16
+  category: UN
+  text: /Paperwork/UN/16.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN17
+  name: rumc-paperwork-form-un-17
+  category: UN
+  text: /Paperwork/UN/17.xml
+  paperPrototype: CMUPaperUN
+
+- type: rumcPaperworkForm
+  id: RuMCFormUN18
+  name: rumc-paperwork-form-un-18
+  category: UN
+  text: /Paperwork/UN/18.xml
+  paperPrototype: CMUPaperUN
+
+#region Документы ВеЮ
+- type: rumcPaperworkForm
+  id: RuMCFormWeY1
+  name: rumc-paperwork-form-wey-1
+  category: WeY
+  text: /Paperwork/WeY/1.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY2
+  name: rumc-paperwork-form-wey-2
+  category: WeY
+  text: /Paperwork/WeY/2.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY3
+  name: rumc-paperwork-form-wey-3
+  category: WeY
+  text: /Paperwork/WeY/3.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY4
+  name: rumc-paperwork-form-wey-4
+  category: WeY
+  text: /Paperwork/WeY/4.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY5
+  name: rumc-paperwork-form-wey-5
+  category: WeY
+  text: /Paperwork/WeY/5.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY6
+  name: rumc-paperwork-form-wey-6
+  category: WeY
+  text: /Paperwork/WeY/6.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY7
+  name: rumc-paperwork-form-wey-7
+  category: WeY
+  text: /Paperwork/WeY/7.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY8
+  name: rumc-paperwork-form-wey-8
+  category: WeY
+  text: /Paperwork/WeY/8.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY9
+  name: rumc-paperwork-form-wey-9
+  category: WeY
+  text: /Paperwork/WeY/9.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY10
+  name: rumc-paperwork-form-wey-10
+  category: WeY
+  text: /Paperwork/WeY/10.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY11
+  name: rumc-paperwork-form-wey-11
+  category: WeY
+  text: /Paperwork/WeY/11.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY12
+  name: rumc-paperwork-form-wey-12
+  category: WeY
+  text: /Paperwork/WeY/12.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY13
+  name: rumc-paperwork-form-wey-13
+  category: WeY
+  text: /Paperwork/WeY/13.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY14
+  name: rumc-paperwork-form-wey-14
+  category: WeY
+  text: /Paperwork/WeY/14.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY15
+  name: rumc-paperwork-form-wey-15
+  category: WeY
+  text: /Paperwork/WeY/15.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY16
+  name: rumc-paperwork-form-wey-16
+  category: WeY
+  text: /Paperwork/WeY/16.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY17
+  name: rumc-paperwork-form-wey-17
+  category: WeY
+  text: /Paperwork/WeY/17.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY18
+  name: rumc-paperwork-form-wey-18
+  category: WeY
+  text: /Paperwork/WeY/18.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY19
+  name: rumc-paperwork-form-wey-19
+  category: WeY
+  text: /Paperwork/WeY/19.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY20
+  name: rumc-paperwork-form-wey-20
+  category: WeY
+  text: /Paperwork/WeY/20.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY21
+  name: rumc-paperwork-form-wey-21
+  category: WeY
+  text: /Paperwork/WeY/21.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY22
+  name: rumc-paperwork-form-wey-22
+  category: WeY
+  text: /Paperwork/WeY/22.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY23
+  name: rumc-paperwork-form-wey-23
+  category: WeY
+  text: /Paperwork/WeY/23.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY24
+  name: rumc-paperwork-form-wey-24
+  category: WeY
+  text: /Paperwork/WeY/24.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY25
+  name: rumc-paperwork-form-wey-25
+  category: WeY
+  text: /Paperwork/WeY/25.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY26
+  name: rumc-paperwork-form-wey-26
+  category: WeY
+  text: /Paperwork/WeY/26.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY27
+  name: rumc-paperwork-form-wey-27
+  category: WeY
+  text: /Paperwork/WeY/27.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY28
+  name: rumc-paperwork-form-wey-28
+  category: WeY
+  text: /Paperwork/WeY/28.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY29
+  name: rumc-paperwork-form-wey-29
+  category: WeY
+  text: /Paperwork/WeY/29.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY30
+  name: rumc-paperwork-form-wey-30
+  category: WeY
+  text: /Paperwork/WeY/30.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY31
+  name: rumc-paperwork-form-wey-31
+  category: WeY
+  text: /Paperwork/WeY/31.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY32
+  name: rumc-paperwork-form-wey-32
+  category: WeY
+  text: /Paperwork/WeY/32.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY33
+  name: rumc-paperwork-form-wey-33
+  category: WeY
+  text: /Paperwork/WeY/33.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY34
+  name: rumc-paperwork-form-wey-34
+  category: WeY
+  text: /Paperwork/WeY/34.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY35
+  name: rumc-paperwork-form-wey-35
+  category: WeY
+  text: /Paperwork/WeY/35.xml
+  paperPrototype: CMUPaperWEYLAND
+
+- type: rumcPaperworkForm
+  id: RuMCFormWeY36
+  name: rumc-paperwork-form-wey-36
+  category: WeY
+  text: /Paperwork/WeY/36.xml
+  paperPrototype: CMUPaperWEYLAND
+
+#region Документы КОФа
+- type: rumcPaperworkForm
+  id: RuMCFormCLF1
+  name: rumc-paperwork-form-clf-1
+  category: CLF
+  text: /Paperwork/CLF/1.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF2
+  name: rumc-paperwork-form-clf-2
+  category: CLF
+  text: /Paperwork/CLF/2.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF3
+  name: rumc-paperwork-form-clf-3
+  category: CLF
+  text: /Paperwork/CLF/3.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF4
+  name: rumc-paperwork-form-clf-4
+  category: CLF
+  text: /Paperwork/CLF/4.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF5
+  name: rumc-paperwork-form-clf-5
+  category: CLF
+  text: /Paperwork/CLF/5.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF6
+  name: rumc-paperwork-form-clf-6
+  category: CLF
+  text: /Paperwork/CLF/6.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF7
+  name: rumc-paperwork-form-clf-7
+  category: CLF
+  text: /Paperwork/CLF/7.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF8
+  name: rumc-paperwork-form-clf-8
+  category: CLF
+  text: /Paperwork/CLF/8.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF9
+  name: rumc-paperwork-form-clf-9
+  category: CLF
+  text: /Paperwork/CLF/9.xml
+  paperPrototype: CMUPaperCLF
+
+- type: rumcPaperworkForm
+  id: RuMCFormCLF10
+  name: rumc-paperwork-form-clf-10
+  category: CLF
+  text: /Paperwork/CLF/10.xml
+  paperPrototype: CMUPaperCLF
+
+#region Документы колонии
+- type: rumcPaperworkForm
+  id: RuMCFormColony1
+  name: rumc-paperwork-form-colony-1
+  category: Colony
+  text: /Paperwork/Colony/1.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony2
+  name: rumc-paperwork-form-colony-2
+  category: Colony
+  text: /Paperwork/Colony/2.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony3
+  name: rumc-paperwork-form-colony-3
+  category: Colony
+  text: /Paperwork/Colony/3.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony4
+  name: rumc-paperwork-form-colony-4
+  category: Colony
+  text: /Paperwork/Colony/4.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony5
+  name: rumc-paperwork-form-colony-5
+  category: Colony
+  text: /Paperwork/Colony/5.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony6
+  name: rumc-paperwork-form-colony-6
+  category: Colony
+  text: /Paperwork/Colony/6.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony7
+  name: rumc-paperwork-form-colony-7
+  category: Colony
+  text: /Paperwork/Colony/7.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony8
+  name: rumc-paperwork-form-colony-8
+  category: Colony
+  text: /Paperwork/Colony/8.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony9
+  name: rumc-paperwork-form-colony-9
+  category: Colony
+  text: /Paperwork/Colony/9.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony10
+  name: rumc-paperwork-form-colony-10
+  category: Colony
+  text: /Paperwork/Colony/10.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony11
+  name: rumc-paperwork-form-colony-11
+  category: Colony
+  text: /Paperwork/Colony/11.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony12
+  name: rumc-paperwork-form-colony-12
+  category: Colony
+  text: /Paperwork/Colony/12.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony13
+  name: rumc-paperwork-form-colony-13
+  category: Colony
+  text: /Paperwork/Colony/13.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony14
+  name: rumc-paperwork-form-colony-14
+  category: Colony
+  text: /Paperwork/Colony/14.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony15
+  name: rumc-paperwork-form-colony-15
+  category: Colony
+  text: /Paperwork/Colony/15.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony16
+  name: rumc-paperwork-form-colony-16
+  category: Colony
+  text: /Paperwork/Colony/16.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony17
+  name: rumc-paperwork-form-colony-17
+  category: Colony
+  text: /Paperwork/Colony/17.xml
+  paperPrototype: CMUPaperCream
+
+- type: rumcPaperworkForm
+  id: RuMCFormColony18
+  name: rumc-paperwork-form-colony-18
+  category: Colony
+  text: /Paperwork/Colony/18.xml
+  paperPrototype: CMUPaperCream
+
+#region Общие документы
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal1
+  name: rumc-paperwork-form-global-1
+  category: Global
+  text: /Paperwork/Global/1.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal2
+  name: rumc-paperwork-form-global-2
+  category: Global
+  text: /Paperwork/Global/2.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal3
+  name: rumc-paperwork-form-global-3
+  category: Global
+  text: /Paperwork/Global/3.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal4
+  name: rumc-paperwork-form-global-4
+  category: Global
+  text: /Paperwork/Global/4.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal5
+  name: rumc-paperwork-form-global-5
+  category: Global
+  text: /Paperwork/Global/5.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal6
+  name: rumc-paperwork-form-global-6
+  category: Global
+  text: /Paperwork/Global/6.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal7
+  name: rumc-paperwork-form-global-7
+  category: Global
+  text: /Paperwork/Global/7.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal8
+  name: rumc-paperwork-form-global-8
+  category: Global
+  text: /Paperwork/Global/8.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal9
+  name: rumc-paperwork-form-global-9
+  category: Global
+  text: /Paperwork/Global/9.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal10
+  name: rumc-paperwork-form-global-10
+  category: Global
+  text: /Paperwork/Global/10.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal11
+  name: rumc-paperwork-form-global-11
+  category: Global
+  text: /Paperwork/Global/11.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal12
+  name: rumc-paperwork-form-global-12
+  category: Global
+  text: /Paperwork/Global/12.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal13
+  name: rumc-paperwork-form-global-13
+  category: Global
+  text: /Paperwork/Global/13.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal21
+  name: rumc-paperwork-form-global-21
+  category: Global
+  text: /Paperwork/Global/14.xml
+  paperPrototype: CMUPaperBase
+
+- type: rumcPaperworkForm
+  id: RuMCFormGlobal22
+  name: rumc-paperwork-form-global-22
+  category: Global
+  text: /Paperwork/Global/15.xml
+  paperPrototype: CMUPaperBase
