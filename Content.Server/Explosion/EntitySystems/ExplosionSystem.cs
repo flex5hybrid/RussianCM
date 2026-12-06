@@ -343,6 +343,8 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
                         EntityManager.System<Content.Shared.Gibbing.GibbingSystem>().GibbingSuppressed;
         // Snapshot the firing vehicle before the projectile is deleted.
         var sourceVehicle = GetCMUProjectileVehicle(cause);
+        // Keep FOB rockets as their blast's damage origin so their damage cap still applies.
+        user = GetCMUExplosionUser(cause, user);
         // CMU14 End
         // RMC14
         Vector2? normalizedThrowDirection = null;
