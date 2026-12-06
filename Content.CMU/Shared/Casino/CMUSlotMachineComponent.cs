@@ -75,7 +75,7 @@ public sealed partial class CMUSlotMachineComponent : Component
     [DataField, AutoNetworkedField]
     public List<ProtoId<JobPrototype>> ColonyOwnerJobs = new() { "AU14JobCivilianColonyAdministrator", "AU14JobCivilianColonyAdminAssistant" };
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityUid? Owner;
 
     [DataField, AutoNetworkedField]

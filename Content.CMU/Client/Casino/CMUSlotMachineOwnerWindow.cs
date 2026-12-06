@@ -117,11 +117,11 @@ public sealed class CMUSlotMachineOwnerWindow : DefaultWindow
     {
         _ownerLabel.Text = machine.ColonyOwned
             ? Loc.GetString("cmu-slot-machine-owner-colony")
-            : machine.Owner == null
+            : machine.OwnerName == null
                 ? Loc.GetString("cmu-slot-machine-owner-unclaimed")
                 : Loc.GetString("cmu-slot-machine-owner-private", ("name", machine.OwnerName ?? "?"));
 
-        _claimButton.Visible = !machine.ColonyOwned && machine.Owner == null;
+        _claimButton.Visible = !machine.ColonyOwned && machine.OwnerName == null;
         _controls.Visible = isOwner;
 
         if (!_priceEdit.HasKeyboardFocus())
