@@ -17,6 +17,9 @@ public abstract partial class SharedDropshipWeaponSystem
     {
         if (_net.IsClient)
             return false;
+        // CAS debug fires freely, without a mark or pass cooldown, like its other skipped gates.
+        if (CasDebug)
+            return true;
         var pass = EnsureComp<CMUCasPassComponent>(ship);
         string? reason = null;
         if (pass.ReadyAt > _timing.CurTime)

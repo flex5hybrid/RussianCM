@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
+using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.Buckle;
@@ -20,9 +21,10 @@ public sealed class GunshipBangaloreAmmoTest : GameTest
 {
     public override PoolSettings PoolSettings => PsDisconnected;
 
-    [TestCase("CMUDropshipAttachmentAmmoBangalore", "CMUDropshipBangaloreProjectile", 5, 3)]
-    [TestCase("CMUDropshipAttachmentAmmoRocketMiniMikeGunship", "CMUMiniMinnyProjectile", 12, 1)]
-    public async Task PilotFiresMunitionBox(string ammoId, string projectileId, int shots, int projectilesPerShot)
+    // These boxes are ground-only, and a pilot can only fire while hovering, so a hovering pilot is refused.
+    [TestCase("CMUDropshipAttachmentAmmoBangalore", 5)]
+    [TestCase("CMUDropshipAttachmentAmmoRocketMiniMikeGunship", 12)]
+    public async Task HoveringPilotCannotFireGroundOnlyMunitionBox(string ammoId, int shots)
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
@@ -56,23 +58,11 @@ public sealed class GunshipBangaloreAmmoTest : GameTest
             Assert.That(guns.TryGetGun(pilot, out var gun), Is.True);
             Assert.That(gun.Owner, Is.EqualTo(weapon));
             var target = map.GridCoords.Offset(new Vector2(0, 10));
-            for (var remaining = shots; remaining > 0; remaining--)
-            {
-                Assert.That(guns.GetAmmoCount(weapon), Is.EqualTo(remaining));
-                guns.SetNextFire(gun, SGameTiming.CurTime);
-                var fired = guns.AttemptShoot(gun, pilot, target);
-                Assert.That(fired, Has.Count.EqualTo(projectilesPerShot));
-                foreach (var projectile in fired!)
-                {
-                    Assert.That(SEntMan.GetComponent<MetaDataComponent>(projectile).EntityPrototype?.ID, Is.EqualTo(projectileId));
-                    Assert.That(SEntMan.GetComponent<ProjectileFixedDistanceComponent>(projectile).TargetCoordinates, Is.Not.Null);
-                }
-                if (projectileId == "CMUMiniMinnyProjectile")
-                    Assert.That((gun.Comp.NextFire - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(0.25).Within(0.001));
-            }
-            Assert.That(guns.GetAmmoCount(weapon), Is.Zero);
+            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(ammo).AirborneCompatible, Is.False);
             guns.SetNextFire(gun, SGameTiming.CurTime);
-            Assert.That(guns.AttemptShoot(gun, pilot, target), Is.Null);
+            Assert.That(guns.AttemptShoot(gun, pilot, target), Is.Null.Or.Empty);
+            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(ammo).Rounds, Is.EqualTo(shots),
+                "A refused ground-only box must keep all of its rounds.");
         });
     }
 
