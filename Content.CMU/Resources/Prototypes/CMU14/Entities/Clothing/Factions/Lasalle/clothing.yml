@@ -381,9 +381,8 @@
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesLasalleSecurity.rsi
 
-# Insulated like the veteran gloves they're built on, but with no melee, bullet or explosion armour.
 - type: entity
-  parent: RMCHandsVeteran
+  parent: AU14PVEHandsInsulatedBlackMarine
   id: CMUGlovesHIG
   name: "HIG Combat Gloves"
   description: "A pair of reinforced black combat gloves with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
@@ -392,10 +391,6 @@
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
-  - type: CMArmor # zeroed explicitly, otherwise RMCHandsVeteran's 40 / 40 / 20 carries over
-    melee: 0
-    bullet: 0
-    explosionArmor: 0
 
 - type: entity
   parent: RMCBootsCorporate
@@ -409,7 +404,7 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsLasalleSecurity.rsi
 
 - type: entity
-  parent: RMCBootsPMC
+  parent: CMBootsBlack
   id: CMUBootsHIG
   name: "HIG Combat Boots"
   description: "A pair of reinforced black combat boots with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
@@ -418,13 +413,9 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
-  - type: CMArmor # no armour: zeroes what RMCBootsPMC carries
-    melee: 0
-    bullet: 0
-    explosionArmor: 0
 
 - type: entity
-  parent: RMCBootsPMCFilled
+  parent: CMBootsBlackFilled
   id: CMUBootsHIGFilled
   name: "HIG Combat Boots"
   description: "A pair of reinforced black combat boots with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
@@ -434,10 +425,6 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIGFilled.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIGFilled.rsi
-  - type: CMArmor # no armour: zeroes what RMCBootsPMC carries
-    melee: 0
-    bullet: 0
-    explosionArmor: 0
   - type: ItemSlots # starts with the Lasalle L7-B instead of the M5
     slots:
       item:
