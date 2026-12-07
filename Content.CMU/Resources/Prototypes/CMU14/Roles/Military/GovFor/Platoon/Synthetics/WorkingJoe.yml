@@ -25,14 +25,16 @@
   abstract: true
   parent: AU14JobWorkingJoeBase
   id: AU14JobOPFORWorkingJoeBase
+  name: cmu-job-name-dzho-automaton
+  description: cmu-job-description-dzho-automaton
   roundSide: Opfor
   roundForce: OPFOR
   roundRole: WorkingJoe
   roundProfiles:
   - AU14RoundJobProfileWorkingJoe
   icon: "AU14JobIconOPFORWorkingJoe"
-  spawnMenuRoleName: cmu-spawn-role-working-joe-opfor
-  supervisors: au14-job-supervisors-workingjoe-military
+  spawnMenuRoleName: cmu-spawn-role-dzho-automaton
+  supervisors: cmu-job-supervisors-dzho-automaton
   usePlayerProfile: false
   jobEntity: AU14MobWorkingJoeOPFOR
   displayWeight: -2
@@ -81,7 +83,6 @@
 - type: job
   parent: AU14JobOPFORWorkingJoeBase
   id: AU14JobOPFORWorkingJoe
-  hidden: true
   requirements:
   - !type:RoleTimeRequirement
     role: AU14JobGOVFORAuxSupportSynth
@@ -106,7 +107,7 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointOPFORWorkingJoe
-  name: Spawn Point Working Joe (OPFOR)
+  name: Spawn Point Dzho Automaton
   components:
   - type: SpawnPoint
     job_id: AU14JobOPFORWorkingJoe

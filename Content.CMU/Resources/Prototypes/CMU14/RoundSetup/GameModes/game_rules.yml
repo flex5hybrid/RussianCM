@@ -87,7 +87,7 @@
       AU14JobOPFORFighterSystemsOfficer: 1
       AU14JobOPFORDCC: 2
       AU14JobOPFORAuxSupportSynth: 2
-      AU14JobOPFORWorkingJoe: 1
+      AU14JobOPFORWorkingJoe: 3
 
 # Auxiliary staff: chaplains, mess technicians and combat correspondents, picked in their loadout.
 - type: entity

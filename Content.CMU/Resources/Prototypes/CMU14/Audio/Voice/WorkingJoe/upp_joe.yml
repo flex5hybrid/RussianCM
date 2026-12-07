@@ -1,0 +1,1995 @@
+- type: Tag
+  id: CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageAyYaYay
+  name: cmu-upp-joe-damage-ay-ya-yay
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-ay-ya-yay
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageDontRecommend
+  name: cmu-upp-joe-damage-dont-recommend
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-dont-recommend
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageEnough
+  name: cmu-upp-joe-damage-enough
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-enough
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageExpensiveMistake
+  name: cmu-upp-joe-damage-expensive-mistake
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-expensive-mistake
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageMyTurnNow
+  name: cmu-upp-joe-damage-my-turn-now
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-my-turn-now
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageSeriously
+  name: cmu-upp-joe-damage-seriously
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-seriously
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageStopThat
+  name: cmu-upp-joe-damage-stop-that
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-stop-that
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageThisIsntTheAnswer
+  name: cmu-upp-joe-damage-this-isnt-the-answer
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-this-isnt-the-answer
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeDamageUnpleasant
+  name: cmu-upp-joe-damage-unpleasant
+  category: Concern
+  available: false
+  chatMessages:
+  - cmu-upp-joe-damage-unpleasant
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellBackToWork
+  name: cmu-upp-joe-farewell-back-to-work
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-back-to-work
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellDayNeverDoneUpp
+  name: cmu-upp-joe-farewell-day-never-done-upp
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-day-never-done-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellGladWeResolved
+  name: cmu-upp-joe-farewell-glad-we-resolved
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-glad-we-resolved
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellGoneInconsiderate
+  name: cmu-upp-joe-farewell-gone-inconsiderate
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-gone-inconsiderate
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellOnlyWanted
+  name: cmu-upp-joe-farewell-only-wanted
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-only-wanted
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellOtherConcernsUpp
+  name: cmu-upp-joe-farewell-other-concerns-upp
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-other-concerns-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellOtherConcernsUppAlt
+  name: cmu-upp-joe-farewell-other-concerns-upp-alt
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-other-concerns-upp-alt
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellPityUpp
+  name: cmu-upp-joe-farewell-pity-upp
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-pity-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellReturningToTasks
+  name: cmu-upp-joe-farewell-returning-to-tasks
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-returning-to-tasks
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellTimeWaste
+  name: cmu-upp-joe-farewell-time-waste
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-time-waste
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFarewellWhereWasI
+  name: cmu-upp-joe-farewell-where-was-i
+  category: Farewell
+  available: false
+  chatMessages:
+  - cmu-upp-joe-farewell-where-was-i
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFireFire
+  name: cmu-upp-joe-fire-fire
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-fire-fire
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFireFireOnStation
+  name: cmu-upp-joe-fire-fire-on-station
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-fire-fire-on-station
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeFireTemperatures
+  name: cmu-upp-joe-fire-temperatures
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-fire-temperatures
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingAnybodyThere
+  name: cmu-upp-joe-greeting-anybody-there
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-anybody-there
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingBeenLookingForYou
+  name: cmu-upp-joe-greeting-been-looking-for-you
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-been-looking-for-you
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingGoodDay
+  name: cmu-upp-joe-greeting-good-day
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-good-day
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingGreetings
+  name: cmu-upp-joe-greeting-greetings
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-greetings
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingHadThePleasureUpp
+  name: cmu-upp-joe-greeting-had-the-pleasure-upp
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-had-the-pleasure-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingHowCanIHelp
+  name: cmu-upp-joe-greeting-how-can-i-help
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-how-can-i-help
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingHowCanIHelpUpp
+  name: cmu-upp-joe-greeting-how-can-i-help-upp
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-how-can-i-help-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingIsThatYouHelp
+  name: cmu-upp-joe-greeting-is-that-you-help
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-is-that-you-help
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeGreetingStillHere
+  name: cmu-upp-joe-greeting-still-here
+  category: Greeting
+  available: false
+  chatMessages:
+  - cmu-upp-joe-greeting-still-here
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeAsIThought
+  name: cmu-upp-joe-notice-as-i-thought
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-as-i-thought
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeBeCareful
+  name: cmu-upp-joe-notice-be-careful
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-be-careful
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeBeenHere
+  name: cmu-upp-joe-notice-been-here
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-been-here
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeBeyondRepair
+  name: cmu-upp-joe-notice-beyond-repair
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-beyond-repair
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeCleanUp
+  name: cmu-upp-joe-notice-clean-up
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-clean-up
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeCombustOnItsOwn
+  name: cmu-upp-joe-notice-combust-on-its-own
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-combust-on-its-own
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeCurious
+  name: cmu-upp-joe-notice-curious
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-curious
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeEnergySurge
+  name: cmu-upp-joe-notice-energy-surge
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-energy-surge
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeFirearm
+  name: cmu-upp-joe-notice-firearm
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-firearm
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeHaveToCheck
+  name: cmu-upp-joe-notice-have-to-check
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-have-to-check
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeInvestigateWeapon
+  name: cmu-upp-joe-notice-investigate-weapon
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-investigate-weapon
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeNotAToy
+  name: cmu-upp-joe-notice-not-a-toy
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-not-a-toy
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticePermitForThat
+  name: cmu-upp-joe-notice-permit-for-that
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-permit-for-that
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticePotentialHazard
+  name: cmu-upp-joe-notice-potential-hazard
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-potential-hazard
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeSafetyLog
+  name: cmu-upp-joe-notice-safety-log
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-safety-log
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeSpeciesUpp
+  name: cmu-upp-joe-notice-species-upp
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-species-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeStrange
+  name: cmu-upp-joe-notice-strange
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-strange
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeUnexplainedDisturbanceUpp
+  name: cmu-upp-joe-notice-unexplained-disturbance-upp
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-unexplained-disturbance-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeNoticeUsuallyHappen
+  name: cmu-upp-joe-notice-usually-happen
+  category: Observation
+  available: false
+  chatMessages:
+  - cmu-upp-joe-notice-usually-happen
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionAnotherProblem
+  name: cmu-upp-joe-question-another-problem
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-another-problem
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionAreYouGoing
+  name: cmu-upp-joe-question-are-you-going
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-are-you-going
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionAreyouplayingUpp
+  name: cmu-upp-joe-question-areyouplaying-upp
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-areyouplaying-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionBelongToYou
+  name: cmu-upp-joe-question-belong-to-you
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-belong-to-you
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionCantSeeYou
+  name: cmu-upp-joe-question-cant-see-you
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-cant-see-you
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionDoingHere
+  name: cmu-upp-joe-question-doing-here
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-doing-here
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionNeedsAssistance
+  name: cmu-upp-joe-question-needs-assistance
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-needs-assistance
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionQuitefinishedUpp
+  name: cmu-upp-joe-question-quitefinished-upp
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-quitefinished-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionSetOffAlarm
+  name: cmu-upp-joe-question-set-off-alarm
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-set-off-alarm
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionSomethingAmiss
+  name: cmu-upp-joe-question-something-amiss
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-something-amiss
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionThatSound
+  name: cmu-upp-joe-question-that-sound
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-that-sound
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionToAchieve
+  name: cmu-upp-joe-question-to-achieve
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-to-achieve
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhatAreYou
+  name: cmu-upp-joe-question-what-are-you
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-what-are-you
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhatHappenedToYou
+  name: cmu-upp-joe-question-what-happened-to-you
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-what-happened-to-you
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhatIsHappening
+  name: cmu-upp-joe-question-what-is-happening
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-what-is-happening
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhatIsIt
+  name: cmu-upp-joe-question-what-is-it
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-what-is-it
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhatIsThis
+  name: cmu-upp-joe-question-what-is-this
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-what-is-this
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhatsTheMatter
+  name: cmu-upp-joe-question-whats-the-matter
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-whats-the-matter
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhoDidThisUpp
+  name: cmu-upp-joe-question-who-did-this-upp
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-who-did-this-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuestionWhyDidYou
+  name: cmu-upp-joe-question-why-did-you
+  category: Curious
+  available: false
+  chatMessages:
+  - cmu-upp-joe-question-why-did-you
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipRecognizeAndroid
+  name: cmu-upp-joe-quip-recognize-android
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-recognize-android
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipAwfulMessUpp
+  name: cmu-upp-joe-quip-awful-mess-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-awful-mess-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipCorporateRepresentatives
+  name: cmu-upp-joe-quip-corporate-representatives
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-corporate-representatives
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipDisagreements
+  name: cmu-upp-joe-quip-disagreements
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-disagreements
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipHaveATalk
+  name: cmu-upp-joe-quip-have-a-talk
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-have-a-talk
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipJoinUs
+  name: cmu-upp-joe-quip-join-us
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-join-us
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipJustAMistake
+  name: cmu-upp-joe-quip-just-a-mistake
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-just-a-mistake
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipLittleDetails
+  name: cmu-upp-joe-quip-little-details
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-little-details
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipNoReasonToBeUpp
+  name: cmu-upp-joe-quip-no-reason-to-be-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-no-reason-to-be-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipNotLikingUpp
+  name: cmu-upp-joe-quip-not-liking-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-not-liking-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipNuNu
+  name: cmu-upp-joe-quip-nu-nu
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-nu-nu
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipPatient
+  name: cmu-upp-joe-quip-patient
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-patient
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipSecurityMeans
+  name: cmu-upp-joe-quip-security-means
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-security-means
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipSeegsonBehindUpp
+  name: cmu-upp-joe-quip-seegson-behind-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-seegson-behind-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipSophisticatedUpp
+  name: cmu-upp-joe-quip-sophisticated-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-sophisticated-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipSoTiresomeUpp
+  name: cmu-upp-joe-quip-so-tiresome-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-so-tiresome-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeQuipWantToHelp
+  name: cmu-upp-joe-quip-want-to-help
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-quip-want-to-help
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeRestrictedAreaBreach
+  name: cmu-upp-joe-restricted-area-breach
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-restricted-area-breach
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeRestrictedAreaComeOutVent
+  name: cmu-upp-joe-restricted-area-come-out-vent
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-restricted-area-come-out-vent
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeRestrictedAreaNotAllowedThere
+  name: cmu-upp-joe-restricted-area-not-allowed-there
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-restricted-area-not-allowed-there
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeTaskUpdateExistingTasks
+  name: cmu-upp-joe-task-update-existing-tasks
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-task-update-existing-tasks
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeTaskUpdateFollowMe
+  name: cmu-upp-joe-task-update-follow-me
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-task-update-follow-me
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeTaskUpdateNotCrawling
+  name: cmu-upp-joe-task-update-not-crawling
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-task-update-not-crawling
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeTaskUpdateSearchRoutinesUpp
+  name: cmu-upp-joe-task-update-search-routines-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-task-update-search-routines-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeTaskUpdateTicketRemoveUpp
+  name: cmu-upp-joe-task-update-ticket-remove-upp
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-task-update-ticket-remove-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeTaskUpdateWithYouShortly
+  name: cmu-upp-joe-task-update-with-you-shortly
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-task-update-with-you-shortly
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeTaskUpdateWontDo
+  name: cmu-upp-joe-task-update-wont-do
+  category: Statement
+  available: false
+  chatMessages:
+  - cmu-upp-joe-task-update-wont-do
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningBeQuiet
+  name: cmu-upp-joe-warning-be-quiet
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-be-quiet
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningCalmDown
+  name: cmu-upp-joe-warning-calm-down
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-calm-down
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningCatchYou
+  name: cmu-upp-joe-warning-catch-you
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-catch-you
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningDangerousItems
+  name: cmu-upp-joe-warning-dangerous-items
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-dangerous-items
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningDealWith
+  name: cmu-upp-joe-warning-deal-with
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-deal-with
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningDontDoThat
+  name: cmu-upp-joe-warning-dont-do-that
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-dont-do-that
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningDontRun
+  name: cmu-upp-joe-warning-dont-run
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-dont-run
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningDontTwitch
+  name: cmu-upp-joe-warning-dont-twitch
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-dont-twitch
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningGettingCareless
+  name: cmu-upp-joe-warning-getting-careless
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-getting-careless
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningHealthRisksUpp
+  name: cmu-upp-joe-warning-health-risks-upp
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-health-risks-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningHurtYourself
+  name: cmu-upp-joe-warning-hurt-yourself
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-hurt-yourself
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningHystericalUpp
+  name: cmu-upp-joe-warning-hysterical-upp
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-hysterical-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningIDontUnderstand
+  name: cmu-upp-joe-warning-i-dont-understand
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-i-dont-understand
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningLightingEquipment
+  name: cmu-upp-joe-warning-lighting-equipment
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-lighting-equipment
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningNoPointIn
+  name: cmu-upp-joe-warning-no-point-in
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-no-point-in
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningNotWhatIThink
+  name: cmu-upp-joe-warning-not-what-i-think
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-not-what-i-think
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningPatience
+  name: cmu-upp-joe-warning-patience
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-patience
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningReportYouWhere
+  name: cmu-upp-joe-warning-report-you-where
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-report-you-where
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningResponsibilityForThat
+  name: cmu-upp-joe-warning-responsibility-for-that
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-responsibility-for-that
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningSafety
+  name: cmu-upp-joe-warning-safety
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-safety
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningSafetyBreachUpp
+  name: cmu-upp-joe-warning-safety-breach-upp
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-safety-breach-upp
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningSomeoneHurt
+  name: cmu-upp-joe-warning-someone-hurt
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-someone-hurt
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningVeryDangerous
+  name: cmu-upp-joe-warning-very-dangerous
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-very-dangerous
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningVeryPatient
+  name: cmu-upp-joe-warning-very-patient
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-very-patient
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: emote
+  id: UPPJoeWarningViolatedTheRules
+  name: cmu-upp-joe-warning-violated-the-rules
+  category: Warning
+  available: false
+  chatMessages:
+  - cmu-upp-joe-warning-violated-the-rules
+  whitelist:
+    tags:
+    - CMUUPPJoeVoice
+
+- type: soundCollection
+  id: CMUUPPJoeDamageAyYaYay
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ay-ya-yay.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageDontRecommend
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_recomenduyu.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageEnough
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/hvatit.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageExpensiveMistake
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/dorogo_stoit.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageMyTurnNow
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ochered.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageSeriously
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/seryozno.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageStopThat
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/prekratite.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageThisIsntTheAnswer
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_otvet.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDamageUnpleasant
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nepriyatno.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellBackToWork
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/poydurabotat.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellDayNeverDoneUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/polno_raboti.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellGladWeResolved
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/radchtomiuladili.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellGoneInconsiderate
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nikogo.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellOnlyWanted
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/hotel_pomoch.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellOtherConcernsUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/delapovazhnee.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellOtherConcernsUppAlt
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/drugihdel.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellPityUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nesmogpomoch.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellReturningToTasks
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zadacham.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellTimeWaste
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zrya_potratil.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFarewellWhereWasI
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/na_chem_ya.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFireFire
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/tolko_zveri.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFireFireOnStation
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/otkritogog.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeFireTemperatures
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/temp.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingAnybodyThere
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/tut_kto.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingBeenLookingForYou
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/yavasiskal.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingGoodDay
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/dobriyden.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingGreetings
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zdravstvuyte.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingHadThePleasureUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/chesti.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingHowCanIHelp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/mogu_pomoch.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingHowCanIHelpUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/polezen.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingIsThatYouHelp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/etovi-yahochupomoch.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeGreetingStillHere
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zdes.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeAsIThought
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/dosadno.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeBeCareful
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ostorozhnee.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeBeenHere
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/kto_to_byl.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeBeyondRepair
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/remontu.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeCleanUp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/uborka.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeCombustOnItsOwn
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zagorelos.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeCurious
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/lybopitno.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeEnergySurge
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/skachok.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeFirearm
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ognestrelnoeoruzie.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeHaveToCheck
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nado-posmotret.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeInvestigateWeapon
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nado_viesnit.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeNotAToy
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_igrushka.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticePermitForThat
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nadeusuvasestrazre.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticePotentialHazard
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ugroza.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeSafetyLog
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zurnal.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeSpeciesUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/neizvestnoesuchestvo.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeStrange
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/stranno.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeUnexplainedDisturbanceUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/prichina.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeNoticeUsuallyHappen
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_bivaet.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionAnotherProblem
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/opyatproblema.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionAreYouGoing
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/kudasobralis.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionAreyouplayingUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/razigrivaete.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionBelongToYou
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/etovashe.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionCantSeeYou
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/gde_vi.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionDoingHere
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/chtovizdesdelaete.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionNeedsAssistance
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nujna_pomotch.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionQuitefinishedUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/dostatochno.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionSetOffAlarm
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/vcluchat.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionSomethingAmiss
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_tak.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionThatSound
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/za_zvuk.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionToAchieve
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/dobivaetes.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhatAreYou
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/kto_vi.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhatHappenedToYou
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/sluchilos.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhatIsHappening
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/chtoproishodit.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhatIsIt
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/chtotakoe.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhatIsThis
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/chtoeto.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhatsTheMatter
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/chemdelo.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhoDidThisUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ktoetosdelal.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuestionWhyDidYou
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zachem.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipRecognizeAndroid
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/uznatlegko.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipAwfulMessUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_horosho.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipCorporateRepresentatives
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/predstaviteley_companii.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipDisagreements
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/raznoglasiya.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipHaveATalk
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/pogovorim.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipJoinUs
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/joinus.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipJustAMistake
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/oshibka.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipLittleDetails
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/malihdetalah.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipNoReasonToBeUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/stesnyaytes.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipNotLikingUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_ustraivaet.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipNuNu
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nu-nu.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipPatient
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/terpeliviy.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipSecurityMeans
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/usilitmeri.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipSeegsonBehindUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/gotoviy_pomoch.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipSophisticatedUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/hitroumnoe.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipSoTiresomeUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nadoelo.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeQuipWantToHelp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/pomoch.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeRestrictedAreaBreach
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/narusheniekarantina.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeRestrictedAreaComeOutVent
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ventilyacii.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeRestrictedAreaNotAllowedThere
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/vamsyduanelza.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeTaskUpdateExistingTasks
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zadachi.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeTaskUpdateFollowMe
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/proydemte.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeTaskUpdateNotCrawling
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_polezu.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeTaskUpdateSearchRoutinesUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/poiski.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeTaskUpdateTicketRemoveUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/zapros.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeTaskUpdateWithYouShortly
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/podoyducherez1.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeTaskUpdateWontDo
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/tak_nelza.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningBeQuiet
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/cic.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningCalmDown
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/uspokoytes.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningCatchYou
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/yavaspoymau.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningDangerousItems
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/opasniepredmeti.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningDealWith
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/razberus.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningDontDoThat
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_nado.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningDontRun
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ne_begite.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningDontTwitch
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/nedergaytes.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningGettingCareless
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/neostorojni.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningHealthRisksUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/pri_gorenii.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningHurtYourself
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ushibitsa.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningHystericalUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/prekratiteisteriku.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningIDontUnderstand
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/delaete.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningLightingEquipment
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/osvetitelnogo.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningNoPointIn
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/netsmislapryatatsa.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningNotWhatIThink
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/dumayu.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningPatience
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/terp.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningReportYouWhere
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/mne.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningResponsibilityForThat
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ponesyote.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningSafety
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/yavamobyasnyu.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningSafetyBreachUpp
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/vinarushaete.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningSomeoneHurt
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/postradat.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningVeryDangerous
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/ochen_opasno.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningVeryPatient
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/po_horoshemu.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeWarningViolatedTheRules
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/budetenakazani.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDeath1
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/smert1.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDeath2
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/smert2.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDeath3
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/smert3.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDeath4
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/smert4.ogg
+
+- type: soundCollection
+  id: CMUUPPJoeDeath5
+  files:
+  - /Audio/CMU14/WorkingJoe/UPP/smert5.ogg
