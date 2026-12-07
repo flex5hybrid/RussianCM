@@ -288,6 +288,17 @@
         entity: CMU14ChevronLACNFirstClassCorporal
         requirements: []
 
+    CMUJobMortarOperatorBase:
+      CMU14RankLACNThirdClassSergeant:
+        entity: CMU14ChevronLACNThirdClassSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 #10 hours
+      CMU14RankLACNFirstClassCorporal:
+        entity: CMU14ChevronLACNFirstClassCorporal
+        requirements: []
+
     AU14JobSquadAutomaticRiflemanBase:
       CMU14RankLACNSailorFirstClass:
         entity: CMU14ChevronLACNSailorFirstClass
@@ -614,6 +625,17 @@
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
           time: 36000 #10 hours
       UPP_Sergeant:
         entity: AU14ChevronUPPNISergeant
@@ -962,6 +984,17 @@
         entity: AU14ChevronUPPNISergeant
         requirements: []
 
+    CMUJobMortarOperatorBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
     AU14JobSquadAutomaticRiflemanBase:
       UPP_Gefreiter:
         entity: AU14ChevronUPPNIGefreiter
@@ -1291,6 +1324,17 @@
         entity: AU14ChevronWeYuEnforcerSenior
         requirements: []
 
+    CMUJobMortarOperatorBase:
+      AU14RankWeYuEnforcerLead:
+        entity: AU14ChevronWeYuEnforcerLead
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 #10 hours
+      AU14RankWeYuEnforcerSenior:
+        entity: AU14ChevronWeYuEnforcerSenior
+        requirements: []
+
     AU14JobSquadAutomaticRiflemanBase:
       AU14RankWeYuOperator:
         entity: AU14ChevronWeYuOperator
@@ -1561,6 +1605,11 @@
         entity: AU14ChevronCMBSrDeputy
         requirements: []
 
+    CMUJobMortarOperatorBase:
+      AU14RankCMBChiefDeputy:
+        entity: AU14ChevronCMBSrDeputy
+        requirements: []
+
     AU14JobSquadAutomaticRiflemanBase:
       AU14RankCMBDeputy:
         entity: AU14ChevronCMBDeputy
@@ -1814,6 +1863,11 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
+      VAI_Engineer:
+        entity: AU14ChevronVASCEngineer
+        requirements: []
+
+    CMUJobMortarOperatorBase:
       VAI_Engineer:
         entity: AU14ChevronVASCEngineer
         requirements: []
@@ -2084,6 +2138,17 @@
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
+          time: 36000 #10 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
           time: 36000 #10 hours
       RMC_Sergeant:
         entity: AU14ChevronRMCSergent

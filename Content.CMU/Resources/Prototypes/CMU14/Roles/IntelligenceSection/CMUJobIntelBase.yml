@@ -7,7 +7,8 @@
   id: CMUJobIntelBase
   roundSide: Civilian
   roundForce: INTEL
-  setPreference: true
+  setPreference: false # admin/map spawned only; kept out of the character job menu
+  overrideConsoleVisibility: true # still listed on ID card consoles
   canBeAntag: false
   requireAdminNotify: false
   joinNotifyCrew: false
