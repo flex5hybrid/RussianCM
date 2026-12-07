@@ -2,6 +2,7 @@ using Content.Goobstation.Client.Audio;
 using Content.Shared._RMC14.Deafness;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Hearing;
+using Content.Shared.Mobs.Systems;
 using Robust.Client.Audio;
 using Robust.Client.Player;
 using Robust.Shared.Audio;
@@ -15,7 +16,8 @@ namespace Content.Client.CMU14.Hearing;
 /// <summary>
 ///     While the local player is unconscious (including in crit) every sound is turned down and put
 ///     through a heavy echo, using the area echo's <see cref="AudioEffectSystem"/>. Area echo stands
-///     aside while this is active and takes the sounds back afterwards.
+///     aside while this is active and takes the sounds back afterwards. A dead player still in their
+///     body hears the same way; once they ghost, the local entity is the ghost and sound is normal.
 /// </summary>
 public sealed class CMUUnconsciousHearingSystem : EntitySystem
 {
@@ -38,6 +40,7 @@ public sealed class CMUUnconsciousHearingSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     private readonly HashSet<EntityUid> _echoed = new();
     private float _configuredMasterVolume = 0.5f;
@@ -64,7 +67,9 @@ public sealed class CMUUnconsciousHearingSystem : EntitySystem
 
     public override void FrameUpdate(float frameTime)
     {
-        var muffled = _player.LocalEntity is { } player && HasComp<CMUMuffledHearingComponent>(player);
+        // The server only marks the unconscious; a corpse the player has not left yet echoes too.
+        var muffled = _player.LocalEntity is { } player &&
+                      (HasComp<CMUMuffledHearingComponent>(player) || _mobState.IsDead(player));
         var deaf = _player.LocalEntity is { } local && HasComp<DeafComponent>(local);
 
         if (muffled && !Active)

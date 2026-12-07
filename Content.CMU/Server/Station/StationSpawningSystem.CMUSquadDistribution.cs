@@ -1,5 +1,8 @@
+using Content.Server.CMU14.Squads;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Roles;
+using Content.Shared.CMU14.Squads.Preference;
+using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
@@ -9,51 +12,40 @@ namespace Content.Server.Station.Systems;
 public sealed partial class StationSpawningSystem
 {
     /// <summary>
-    /// Picks the squad a new GOVFOR/OPFOR member joins:
-    /// <list type="bullet">
-    /// <item>Squad leaders go to a squad not already led by a squad leader, so each squad gets one.</item>
-    /// <item>Riflemen go to the squad with the fewest people, filling out the smaller squads.</item>
-    /// <item>Every other role goes to the squad with the fewest of that role, so each squad gets one
-    /// before any squad gets a second.</item>
-    /// </list>
-    /// Ties go to the squad with the fewest people, then to the first squad in order.
+    /// Picks the regular squad a new GOVFOR/OPFOR member joins, honoring the character's squad
+    /// preference where it keeps the platoon organized. See <see cref="CMUSquadPicker"/> for the rules.
+    /// The Foxtrot squad opt-in is checked before this.
     /// </summary>
     private string CMUPickSquad(
         string[] candidates,
         ProtoId<JobPrototype>? job,
         JobPrototype? originalPrototype,
         string? originalJobId,
-        bool isSquadLeader)
+        bool isSquadLeader,
+        HumanoidCharacterProfile? profile)
     {
         var isRifleman = IsRoundRole(originalPrototype, "SquadRifleman") ||
                          originalJobId?.EndsWith("SquadRifleman", StringComparison.OrdinalIgnoreCase) == true;
 
-        string? best = null;
-        var bestPrimary = int.MaxValue;
-        var bestMembers = int.MaxValue;
+        var role = isSquadLeader
+            ? CMUSquadPickRole.SquadLeader
+            : isRifleman
+                ? CMUSquadPickRole.Rifleman
+                : CMUSquadPickRole.Specialist;
+
+        var squads = new List<CMUSquadPickCandidate>(candidates.Length);
         foreach (var candidate in candidates)
         {
             if (!_squadSystem.TryEnsureSquad(candidate, out var squad))
                 continue;
 
-            int primary;
-            if (isSquadLeader)
-                primary = CMUIsLedBySquadLeaderRole(squad) ? 1 : 0;
-            else if (isRifleman || job == null)
-                primary = 0;
-            else
-                primary = squad.Comp.Roles.GetValueOrDefault(job.Value);
-
-            var members = squad.Comp.Members.Count;
-            if (primary < bestPrimary || (primary == bestPrimary && members < bestMembers))
-            {
-                best = candidate;
-                bestPrimary = primary;
-                bestMembers = members;
-            }
+            var roleCount = job == null ? 0 : squad.Comp.Roles.GetValueOrDefault(job.Value);
+            var led = isSquadLeader && CMUIsLedBySquadLeaderRole(squad);
+            squads.Add(new CMUSquadPickCandidate(candidate, squad.Comp.Members.Count, roleCount, led));
         }
 
-        return best ?? candidates[0];
+        var preferred = CMUPlatoonSquads.GetPreferred(profile?.SquadPreference?.Id, candidates);
+        return CMUSquadPicker.Pick(squads, role, preferred) ?? candidates[0];
     }
 
     /// <summary>

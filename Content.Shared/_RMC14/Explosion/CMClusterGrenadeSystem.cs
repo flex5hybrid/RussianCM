@@ -28,7 +28,7 @@ public sealed partial class CMClusterGrenadeSystem : EntitySystem
             var projectile = EnsureComp<ProjectileLimitHitsComponent>(spawned);
 
             if (ent.Comp.IgnoreFirstHit)
-                projectile.IgnoredEntities = args.HitEntities;
+                projectile.IgnoredEntities = new(args.HitEntities);
 
             projectile.Limit = ent.Comp.Limit;
             projectile.OriginEntityId = args.OriginEntity.Id;
