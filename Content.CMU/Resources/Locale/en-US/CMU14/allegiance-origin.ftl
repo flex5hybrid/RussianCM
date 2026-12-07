@@ -44,6 +44,8 @@ origin-ua-artificial-womb-name = UA - Artificial Womb
 origin-ua-artificial-womb-description = You were grown in an artificial womb for USCM military service. As an A.W. Soldier, you must have a weapon produced pre-2010 or the name of the weapon's creator as your last name. A.W. last names must not include numbers or symbols and must be a single word. A.W. Soldiers can only serve in the USCM.
 
 # Origins - Three World Empire
+origin-twe-uk-name = TWE - United Kingdom
+origin-twe-uk-description = Born in the United Kingdom, a core member of the Three World Empire.
 origin-twe-japan-name = TWE - Japan
 origin-twe-japan-description = Born in Japan, a core member of the Three World Empire.
 origin-twe-india-name = TWE - India
@@ -56,6 +58,8 @@ origin-twe-luna-name = TWE - Lunar Born
 origin-twe-luna-description = Born aboard a TWE vessel or space station.
 origin-twe-australia-name = TWE - Australia
 origin-twe-australia-description = Born in Australia, a core member of the Three World Empire.
+origin-twe-newzealand-name = TWE - New Zealand
+origin-twe-newzealand-description = Born in New Zealand, a core member of the Three World Empire.
 origin-twe-other-name = TWE - Other
 origin-twe-other-description = From elsewhere within the Three World Empire.
 origin-twe-tian-name = TWE - Tian
