@@ -50,7 +50,7 @@ public sealed class DropshipWeaponFeaturesTest
             var config = pair.Server.ResolveDependency<IConfigurationManager>();
             config.SetCVar(RMCCVars.RMCDropshipCASDebug, true);
             var system = entities.System<SharedDropshipWeaponSystem>();
-            Assert.That(system.TryFireWeapon(weapon, new EntityCoordinates(map, 30, 30), DropshipWeaponStrikeType.Direct), Is.True);
+            Assert.That(FireMarked(entities, ship, weapon, new EntityCoordinates(map, 30, 30)), Is.True); // cmu edit
             Assert.That(entities.GetComponent<DropshipAmmoComponent>(battery).Rounds, Is.EqualTo(80));
             var flight = entities.QueryEntities<AmmoInFlightComponent>().Single();
             Assert.That(flight.Comp.LaserPattern, Is.EqualTo(pattern));
@@ -149,8 +149,7 @@ public sealed class DropshipWeaponFeaturesTest
             var expected = SharedDropshipWeaponSystem.GetAirburstExplosion(ammo, height)!;
             var config = pair.Server.ResolveDependency<IConfigurationManager>();
             config.SetCVar(RMCCVars.RMCDropshipCASDebug, true);
-            Assert.That(entities.System<SharedDropshipWeaponSystem>().TryFireWeapon(weapon,
-                new EntityCoordinates(map, 30, 30), DropshipWeaponStrikeType.Direct), Is.True);
+            Assert.That(FireMarked(entities, ship, weapon, new EntityCoordinates(map, 30, 30)), Is.True); // cmu edit
             Assert.That(ammo.Rounds, Is.EqualTo(15));
             var flight = entities.QueryEntities<AmmoInFlightComponent>().Single();
             Assert.That(flight.Comp.Explosion!.Slope, Is.EqualTo(expected.Slope));
@@ -211,7 +210,7 @@ public sealed class DropshipWeaponFeaturesTest
                 Assert.That(system.TryGetWeaponAmmo(weapon, out var next), Is.True);
                 Assert.That(next.Owner, Is.EqualTo(crates[0]));
                 Assert.That(system.GetAvailableBursts(next), Is.EqualTo(20 - shot));
-                Assert.That(system.TryFireWeapon(weapon, new EntityCoordinates(map, 20, 20), DropshipWeaponStrikeType.Direct), Is.True);
+                Assert.That(FireMarked(entities, ship, weapon, new EntityCoordinates(map, 20, 20)), Is.True); // cmu edit
                 Assert.That(next.Comp.Rounds, Is.EqualTo(400 - 20 * (shot + 1)));
                 if (shot == 0)
                 {
@@ -252,6 +251,21 @@ public sealed class DropshipWeaponFeaturesTest
         });
         await pair.CleanReturnAsync();
     }
+
+    // cmu edit start: direct CAS shots need a fresh ground mark and a ready pass, even with CAS debug on.
+    private static bool FireMarked(IEntityManager entities, EntityUid ship, EntityUid weapon, EntityCoordinates target)
+    {
+        var weapons = entities.System<SharedDropshipWeaponSystem>();
+        var mark = entities.SpawnEntity(null, target);
+        weapons.MakeDropshipTarget(mark, "TEST");
+        var terminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(
+            entities.SpawnEntity(null, new EntityCoordinates(ship, Vector2.Zero)));
+        terminal.Target = mark;
+        if (entities.TryGetComponent<CMUCasPassComponent>(ship, out var pass))
+            pass.ReadyAt = TimeSpan.Zero;
+        return weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct, terminalComp: terminal);
+    }
+    // cmu edit end
 
     private static (EntityUid Map, EntityUid Ship, EntityUid Point) CreateMount(TestPair pair)
     {

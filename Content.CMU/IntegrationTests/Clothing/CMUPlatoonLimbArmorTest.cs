@@ -54,7 +54,7 @@ public sealed class CMUPlatoonLimbArmorTest : GameTest
                         var part = index.GetBodyParts(marine).Single(p =>
                             p.Comp.PartType == limb && health.GetOutstandingBodyDamage(p.Owner) > 0);
                         var tissue = SEntMan.GetComponent<BodyPartHealthComponent>(part.Owner);
-                        var bodyShare = shot.GetTotal() * 0.5f;
+                        var bodyShare = shot.GetTotal() * 0.25f;
                         Assert.Multiple(() =>
                         {
                             Assert.That(applied!.GetTotal(), Is.EqualTo(bodyShare));

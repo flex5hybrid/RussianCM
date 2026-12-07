@@ -1,6 +1,7 @@
 using Content.Server.Explosion.Components;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared._RMC14.Explosion;
+using Content.Shared._RMC14.Mortar;
 using Content.Shared._RMC14.Standing;
 using Content.Shared._RMC14.Stun;
 using Content.Shared.Body.Part;
@@ -77,8 +78,10 @@ public sealed partial class CMUGrenadeBodyBlockSystem : EntitySystem
             return true;
         }
 
+        // Landing mortar shells (e.g. fragmentation shells) are artillery, not grenades a body can smother.
         if (!HasComp<ItemComponent>(grenade) ||
             HasComp<ProjectileComponent>(grenade) ||
+            HasComp<ActiveMortarShellComponent>(grenade) ||
             _container.IsEntityInContainer(grenade))
         {
             return false;

@@ -60,6 +60,8 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<CLFMemberComponent, MapInitEvent>(OnMemberMapInit);
+        SubscribeLocalEvent<CLFMemberComponent, ComponentShutdown>(OnMemberShutdown);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
     }
 
@@ -75,6 +77,18 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
             return;
 
         ApplyToMember(ev.Mob, member, ev.Player, definition);
+    }
+
+    private void OnMemberMapInit(Entity<CLFMemberComponent> ent, ref MapInitEvent args)
+    {
+        if (_activeFaction?.CasinoPrivileges == true)
+            EnsureComp<CMUInsurgentCasinoMemberComponent>(ent);
+    }
+
+    private void OnMemberShutdown(Entity<CLFMemberComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(ent))
+            RemComp<CMUInsurgentCasinoMemberComponent>(ent);
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -113,6 +127,15 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
             RemComp<InsurgencyPendingFactionSelectionComponent>(leader);
 
         InjectVendorSections(runtimeDefinition);
+        var members = AllEntityQuery<CLFMemberComponent>();
+        while (members.MoveNext(out var uid, out _))
+        {
+            if (runtimeDefinition.CasinoPrivileges)
+                EnsureComp<CMUInsurgentCasinoMemberComponent>(uid);
+            else
+                RemComp<CMUInsurgentCasinoMemberComponent>(uid);
+        }
+
         AnnounceToMembers(runtimeDefinition);
 
         var ev = new InsurgencyFactionAppliedEvent(runtimeDefinition);
@@ -124,6 +147,7 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
         var clone = new FactionDefinition
         {
             SchemaVersion = source.SchemaVersion,
+            CasinoPrivileges = source.CasinoPrivileges,
             Metadata = new FactionMetadata
             {
                 Title = FactionMetadata.Localize(source.Metadata.Title),
