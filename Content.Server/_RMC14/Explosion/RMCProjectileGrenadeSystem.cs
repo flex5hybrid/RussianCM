@@ -1,15 +1,18 @@
 using Content.Server.Explosion.Components;
 using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Explosion;
+using Content.Shared._RMC14.Stamina;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Projectiles;
+using Content.Shared.Standing;
 using Content.Shared.Trigger.Components;
 using Content.Shared.Trigger.Systems;
 using Robust.Server.GameObjects;
+using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -28,12 +31,17 @@ public sealed partial class RMCProjectileGrenadeSystem : EntitySystem
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private TriggerSystem _trigger = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private StandingStateSystem _standing = default!; // RMC14
+    [Dependency] private RMCStaminaSystem _stamina = default!; // RMC14
+
+    private readonly HashSet<Entity<MobStateComponent>> _nearbyMobs = new(); // RMC14
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<ProjectileGrenadeComponent, ProjectileHitEvent>(OnStartCollide);
+        SubscribeLocalEvent<ProjectileGrenadeComponent, PrepareFragmentIntoProjectilesEvent>(OnPrepareFragmentIntoProjectiles); // RMC14
         SubscribeLocalEvent<ProjectileGrenadeComponent, FragmentIntoProjectilesEvent>(OnFragmentIntoProjectiles);
     }
 
@@ -58,7 +66,7 @@ public sealed partial class RMCProjectileGrenadeSystem : EntitySystem
     /// </summary>
     private void OnFragmentIntoProjectiles(Entity<ProjectileGrenadeComponent> ent, ref FragmentIntoProjectilesEvent args)
     {
-        if (ent.Comp.DirectHit && args.ShootCount == 0)
+        if (ent.Comp.DirectHit && ent.Comp.DirectHitChance == null && args.ShootCount == 0) // RMC14
         {
             _hitEntities.Clear();
             var directHit = DirectHit(ent, args.ContentUid, args.TotalCount);
@@ -90,6 +98,123 @@ public sealed partial class RMCProjectileGrenadeSystem : EntitySystem
         else
             args.Angle = Angle.FromDegrees(_random.Next((int)angleMin, (int)angleMax));
     }
+
+    // RMC14
+    private void OnPrepareFragmentIntoProjectiles(
+        Entity<ProjectileGrenadeComponent> ent,
+        ref PrepareFragmentIntoProjectilesEvent args)
+    {
+        if (!ent.Comp.DirectHit || ent.Comp.DirectHitChance is not { } directHitChance)
+            return;
+
+        DirectHit(
+            ent,
+            args.ContentUid,
+            args.SpawnCoordinates,
+            args.User,
+            directHitChance,
+            args.RemainingIndices,
+            args.HitEntities);
+    }
+
+    /// <summary>
+    ///     Rolls <paramref name="directHitChance"/> for every remaining payload projectile against a live mob on the
+    ///     fragmentation tile, applying the projectile damage directly and removing the slot on a hit.
+    /// </summary>
+    private void DirectHit(
+        Entity<ProjectileGrenadeComponent> ent,
+        EntityUid payloadUid,
+        MapCoordinates spawnCoordinates,
+        EntityUid? user,
+        float directHitChance,
+        List<int> remainingIndices,
+        List<EntityUid> hitEntities)
+    {
+        if (!TryComp(payloadUid, out ProjectileComponent? projectile))
+            return;
+
+        _nearbyMobs.Clear();
+        _entityLookup.GetEntitiesInRange(spawnCoordinates.MapId, spawnCoordinates.Position, MathF.Sqrt(0.5f), _nearbyMobs);
+
+        EntityUid? standingTarget = null;
+        EntityUid? downedTarget = null;
+        foreach (var entity in _nearbyMobs)
+        {
+            var delta = _transform.GetMapCoordinates(entity).Position - spawnCoordinates.Position;
+            if (MathF.Abs(delta.X) > 0.5f ||
+                MathF.Abs(delta.Y) > 0.5f ||
+                _mobState.IsDead(entity))
+            {
+                continue;
+            }
+
+            if (_standing.IsDown(entity))
+                downedTarget ??= entity;
+            else
+                standingTarget ??= entity;
+        }
+
+        // CM13 treats the standing mob on the fragmentation tile as the shrapnel source and
+        // prevents all of the remaining projectiles from colliding with it.
+        if (standingTarget is { } fragmentationSource)
+            IgnoreRemainingProjectiles(ent, fragmentationSource, hitEntities);
+
+        var directHitTarget = standingTarget ?? downedTarget;
+        if (directHitTarget == null)
+            return;
+
+        directHitChance = Math.Clamp(directHitChance, 0, 1);
+        for (var i = remainingIndices.Count - 1; i >= 0; i--)
+        {
+            if (!_random.Prob(directHitChance))
+                continue;
+
+            remainingIndices.RemoveAt(i);
+            ApplyDirectHit(ent, directHitTarget.Value, payloadUid, projectile, user);
+        }
+    }
+
+    private void ApplyDirectHit(
+        Entity<ProjectileGrenadeComponent> grenade,
+        EntityUid target,
+        EntityUid payloadUid,
+        ProjectileComponent projectile,
+        EntityUid? user)
+    {
+        var minDamageMultiplier = MathF.Max(0, MathF.Min(
+            grenade.Comp.MinProjectileDamageMultiplier,
+            grenade.Comp.MaxProjectileDamageMultiplier));
+        var maxDamageMultiplier = MathF.Max(0, MathF.Max(
+            grenade.Comp.MinProjectileDamageMultiplier,
+            grenade.Comp.MaxProjectileDamageMultiplier));
+        var damageMultiplier = minDamageMultiplier;
+        if (minDamageMultiplier != maxDamageMultiplier)
+            damageMultiplier = _random.NextFloat(minDamageMultiplier, maxDamageMultiplier);
+
+        // CMArmorSystem reads armor piercing from the payload passed as the tool.
+        _damage.TryChangeDamage(
+            target,
+            projectile.Damage * damageMultiplier,
+            origin: user,
+            tool: payloadUid);
+
+        if (TryComp(payloadUid, out RMCStaminaDamageOnCollideComponent? staminaDamage) &&
+            TryComp(target, out RMCStaminaComponent? stamina))
+        {
+            _stamina.DoStaminaDamage((target, stamina), staminaDamage.Damage);
+        }
+    }
+
+    private void IgnoreRemainingProjectiles(Entity<ProjectileGrenadeComponent> grenade, EntityUid target, List<EntityUid> hits)
+    {
+        hits.Add(target);
+        if (!TryComp(target, out UserLimitHitsComponent? limit))
+            return;
+
+        limit.HitBy.Add(new Hit(grenade.Owner.Id, _timing.CurTime + limit.Expire, null));
+        Dirty(target, limit);
+    }
+    // RMC14
 
     // Directly hit any entities close enough to the grenade.
     private int? DirectHit(Entity<ProjectileGrenadeComponent> ent, EntityUid payloadUid,  int projectileCount)
@@ -147,3 +272,15 @@ public sealed partial class RMCProjectileGrenadeSystem : EntitySystem
 /// </summary>
 [ByRefEvent]
 public record struct FragmentIntoProjectilesEvent(EntityUid ContentUid, int TotalCount, Angle Angle, int ShootCount, List<EntityUid> HitEntities, bool Handled = false);
+
+// RMC14
+/// <summary>
+///     Lets a grenade consume payload slots before spawning the fragments.
+/// </summary>
+[ByRefEvent]
+public readonly record struct PrepareFragmentIntoProjectilesEvent(
+    EntityUid ContentUid,
+    MapCoordinates SpawnCoordinates,
+    EntityUid? User,
+    List<int> RemainingIndices,
+    List<EntityUid> HitEntities);

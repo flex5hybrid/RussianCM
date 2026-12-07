@@ -1,5 +1,6 @@
 ﻿#nullable enable
 using Content.Shared.Camera;
+using Robust.Shared.Audio.Components; // cmu edit
 using Robust.Shared.Console;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -26,7 +27,12 @@ public sealed partial class MindTests
             ent => pair.Server.EntMan.HasComponent<CameraNetworkIdentityComponent>(ent)));
 
         var services = pair.Server.EntMan.GetEntities().Select(ent => pair.Server.EntMan.GetNetEntity(ent)).ToArray();
-        Assert.That(pair.Client.EntMan.GetEntities().Select(ent => pair.Client.EntMan.GetNetEntity(ent)), Is.EquivalentTo(services));
+        // cmu edit start: cached audio auxiliaries and effects are client-only services that live for the session.
+        Assert.That(pair.Client.EntMan.GetEntities()
+            .Where(ent => !pair.Client.EntMan.HasComponent<AudioAuxiliaryComponent>(ent) &&
+                          !pair.Client.EntMan.HasComponent<AudioEffectComponent>(ent))
+            .Select(ent => pair.Client.EntMan.GetNetEntity(ent)), Is.EquivalentTo(services));
+        // cmu edit end
 
         // Create a new map.
         MapId mapId = default;
