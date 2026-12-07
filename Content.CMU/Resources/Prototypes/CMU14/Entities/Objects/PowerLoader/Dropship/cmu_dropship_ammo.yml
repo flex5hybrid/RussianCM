@@ -316,9 +316,11 @@
     roundsPerShot: 3
     weapon: CMUDropshipAttachmentM4332FlareLauncher
     directFireProjectile: CMUDropshipBangaloreProjectile
-  - type: DropshipFabricatorPrintable
-    category: Ammo
-    cost: 300
+  # RuMC edit start
+  # - type: DropshipFabricatorPrintable
+  #   category: Ammo
+  #   cost: 300
+  # RuMC edit end
 
 - type: entity
   parent: RMCDropshipAttachmentAmmoRocket

@@ -158,8 +158,8 @@
   - type: RMCArmorSpeedTier
     speedTier: light
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_SUPER_LIGHT
-    walkModifier: 0.949
-    sprintModifier: 0.949
+    walkModifier: 0.85 # RuMC edit: 0.949 -> 0.85
+    sprintModifier: 0.85 # RuMC edit: 0.949 -> 0.85
   - type: Storage
     grid:
     - 0,0,5,1 # 3 slots
@@ -179,6 +179,11 @@
     - type: Storage
       grid:
         - 0,0,7,1 # 4 slots
+    # RuMC edit start
+    - type: ClothingSpeedModifier
+      walkModifier: 0.949
+      sprintModifier: 0.949
+    # RuMC edit end
 
 - type: entity
   parent: RMCArmorParaSynthVest
