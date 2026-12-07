@@ -22030,5 +22030,12 @@ Entries:
     message: Жилет SAS теперь замедляет на 15% вместо 5%
   id: 1301
   url: https://github.com/flex5hybrid/RussianCM/pull/681
+- author: ArturUr1
+  time: '2026-12-07T19:37:11Z'
+  changes:
+  - type: Remove
+    message: Био-сьюты МК-1 удалены из лодаута синтетиков
+  id: 1302
+  url: https://github.com/flex5hybrid/RussianCM/pull/683
 Name: CMU
 Order: -1
