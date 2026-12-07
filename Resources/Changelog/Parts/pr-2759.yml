@@ -1,0 +1,95 @@
+author: TheHellFireo
+category: CMU
+changes:
+- message: Neomorphs have a new balance baseline for future buffs and nerfs. A living
+    marine struggles at the start of a drag, then each caste returns to its old carry
+    speed. Handoffs preserve progress. A full second free resets it. The timings below
+    are ordinary marine tackle, then opening carry speed and duration, then sustained
+    carry speed.
+  type: Tweak
+- message: Bloodburster — 8 → 4 s tackle, 20% for 1.5 s → 30% carry. 100 / 150 critical/dead
+    damage, 8 base sprint.
+  type: Tweak
+- message: Aberration Bloodburster — 8 → 4 s tackle, 20% for 1.5 s → 60% carry. 50
+    / 100 critical/dead damage, 8 base sprint.
+  type: Tweak
+- message: Popper — 4 s tackle, 15% for 1 s → 20% carry. 50 / 75 critical/dead damage,
+    7.5 base sprint. Popper ghost roles unlock 3 minutes after player death. Up to
+    3 sacs, placed within 1.5 tiles for 200 plasma each. Off friendly weeds, a standing
+    Popper takes 0.5 blunt per second. Rest pauses decay.
+  type: Tweak
+- message: Sprinter — 8 → 5 s tackle, 20% for 2 s → 50% carry. 270 / 360 critical/dead
+    damage, 10 base sprint. Claws 25 → 30 per hit at 2 hits/s. Pounce knockdown 2
+    s.
+  type: Tweak
+- message: Haze — 6–8 → 5 s tackle, 35% for 1.5 s → 60% walk / 54% sprint (2.28 /
+    2.565 tiles/s with the common pull modifier) carry. 300 / 400 critical/dead damage,
+    4.5 → 5 base sprint. Pheromones ×2.
+  type: Tweak
+- message: Healer Haze — 6–8 → 5 s tackle, 35% for 1.5 s → 60% carry. 400 / 550 critical/dead
+    damage, 5 base sprint. Pheromones ×3.
+  type: Tweak
+- message: T2 Neomorph — 6–8 → 5 s tackle, 25% for 2 s → 60% carry. 475 / 575 → 425
+    / 525 critical/dead damage, 8.5 base sprint. Leap 40 → 50 damage over 4 tiles,
+    0 s knockdown. Base build time 1 → 2 s.
+  type: Tweak
+- message: Blight — 6–8 → 5 s tackle, 20% for 2 s → 45% carry. 410 / 510 critical/dead
+    damage, 9 base sprint. Invisible pounce knocks down for 5 s.
+  type: Tweak
+- message: Aberration — 6–8 → 5 s tackle, 25% for 2 s → 60% carry. 650 / 750 → 550
+    / 650 critical/dead damage, 8.5 base sprint. Crush and Stomp go from independent
+    12 / 18 s cooldowns to a shared 15 s. Stomp deals 65–80 blunt in a 90° cone reaching
+    4 tiles.
+  type: Tweak
+- message: Brute — 10–12 → 7 s tackle, 50% for 1.5 s → 70% carry. 750 / 850 critical/dead
+    damage, 4 base sprint. Armor 30, explosion armor 50. Loses its ×3 pheromone emission.
+    It can still receive pheromones.
+  type: Tweak
+- message: Root — 10–12 → 6 s tackle, 40% for 1.5 s → 64% carry. 1000 / 1100 → 550
+    / 650 critical/dead damage, 4.5 base sprint. Tentacle Slam healing 125 → 50. Armor
+    30, explosion armor 60.
+  type: Tweak
+- message: Venator — 6–8 → 6 s tackle, 40% for 1.25 s → 60% carry. 650 / 750 → 600
+    / 700 critical/dead damage, 6 base sprint.
+  type: Tweak
+- message: Bloodletter — 6–8 → 5 s tackle, 30% for 2 s → 60% carry. 750 / 850 critical/dead
+    damage, 6.5 base sprint. Lifesteal floor 30 → 20 per proc. Ceiling 60.
+  type: Tweak
+- message: Harbinger — 6–8 → 5 s tackle, 30% for 2 s → 60% carry. 650 / 750 critical/dead
+    damage, 6 base sprint. Flurry Rush 30 → 40 slash. Cyclone’s 3 opening pulses deal
+    30 total. Hitting at least 2 distinct enemies unlocks 3 extra cycles.
+  type: Tweak
+- message: Conditor — 6–8 → 5 s tackle, 30% for 2 s → 70% carry. 560 / 660 → 500 /
+    600 critical/dead damage, 6.5 base sprint. Pheromones ×3 → ×2.
+  type: Tweak
+- message: Overmind (physical) — 6–8 → 5 s tackle, 30% for 2 s → 60% carry. 600 /
+    700 critical/dead damage, 6.5 base sprint. Pheromones ×4. Remote weed expansion
+    0.5 → 1 s per tile.
+  type: Tweak
+- message: Matriarch — 8–10 → 6 s tackle, 45% for 1.5 s → 60% carry. 800 / 1600 critical/dead
+    damage, 4 base sprint. Pheromones ×6 and 300 shard capacity. Mycotoxin can inject
+    a critical or dead host at 3 tiles after a 3 s channel.
+  type: Tweak
+- message: Root has a 600-point ally reserve. The 50-plasma, 30-tile link absorbs
+    50% for 10 s on a 30 s cooldown. It absorbs 100% for critical hive allies within
+    8 tiles. One Root pays per hit. Its own health is exposed and going critical breaks
+    its protection. The meter recovers 10/s after 10 s without taking or absorbing
+    damage. Purple outlines identify both ends.
+  type: Tweak
+- message: Overmind remote growth needs a continuous friendly weed path to a living
+    node. New tiles cost 50 plasma on a 1 s cooldown. Node upgrades cost 260 plasma
+    on a 7 s cooldown.
+  type: Tweak
+- message: Overmind and Matriarch Blight Slash slows for 3 s with a 6 s rearm on hit
+    and a 0.5 s pre-hit toggle. Solid cover blocks Blight Wave's 7-tile mob effects
+    (10 s superslow, 4 s deafness). Its 14-tile blackout lasts 20 s. Wave costs 200
+    plasma on a 90 s cooldown.
+  type: Tweak
+- message: Each host can produce one recruit. Completed bloodbursts block walker conversion.
+    Harbinger injects dead hosts at 2.5 tiles for 100 plasma on a 300 s cooldown.
+    Overmind and Matriarch inject at 3 tiles for 150 plasma on a 180 s cooldown. All
+    three channel for 3 s. Matriarch can also inject critical hosts. Active walker
+    NV casts a 2-tile glow. A walker gets 1 self-revive after 60 s.
+  type: Tweak
+time: '2026-12-05T21:58:18.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2759

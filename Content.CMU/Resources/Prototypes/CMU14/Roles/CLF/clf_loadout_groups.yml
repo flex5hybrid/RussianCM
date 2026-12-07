@@ -7,10 +7,6 @@
   minLimit: 0
   maxLimit: 10
   loadouts:
-  - TanBeretRMC
-  - BoonieRMC
-  - BoonieTanRMC
-  - CapRMC
   - BrownHeadbandRMC
   - GreenHeadbandRMC
   - GrayHeadbandRMC

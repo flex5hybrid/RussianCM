@@ -249,7 +249,8 @@ public sealed partial class DamageableSystem
         }
 
         args.AppliedDamage = damageDone;
-        if (!damageDone.Empty)
+        // CMU14: if (!damageDone.Empty)
+        if (!damageDone.Empty || args.LimbInjury != null)
             OnEntityDamageChanged(
                 (ent, damageable),
                 damageDone,
@@ -258,7 +259,8 @@ public sealed partial class DamageableSystem
                 args.Tool,
                 args.Impact,
                 args.TargetPartEntity,
-                args.TargetZone);
+                // CMU14: args.TargetZone);
+                args.TargetZone, limbInjury: args.LimbInjury);
     }
 }
 
@@ -360,6 +362,7 @@ public record struct DamageDealtEvent(
 {
     // The result belongs to this invocation, even when notification handlers deal nested damage.
     public DamageSpecifier? AppliedDamage;
+    public DamageSpecifier? LimbInjury; // CMU14: full post-armor injury when the body receives a reduced share.
 }
 
 // CMU14: this post-change event also reports healing, direct damage assignments, and body-damage projection.
@@ -405,6 +408,7 @@ public sealed class DamageChangedEvent : EntityEventArgs
     public readonly EntityUid? TargetPartEntity;
     public readonly TargetBodyZone? TargetZone;
     public readonly bool BodyDamageOnly;
+    public DamageSpecifier? LimbInjury { get; init; } // CMU14
 
     public DamageChangedEvent(
         DamageableComponent damageable,
