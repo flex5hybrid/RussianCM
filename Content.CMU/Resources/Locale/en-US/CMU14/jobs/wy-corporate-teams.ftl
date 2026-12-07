@@ -50,9 +50,9 @@ cmu-wyrecovery-rules = You are a WY asset recovery contractor. Recover the asset
 
 cmu-commando-name = WY Commando Operative
 cmu-commando-name-smart = WY Commando Heavy Gunner
-cmu-commando-description = Weyland‑Yutani Commando. You are not mercenaries, but loyal operatives who are unquestioningly loyal to the board of directors.
+cmu-commando-description = Weyland Yutani Commando. You are not mercenaries, but loyal operatives who are unquestioningly loyal to the board of directors.
 cmu-commando-leader = WY Commando Leader
-cmu-commando-rules = You are a Weyland‑Yutani commando. You have been sent on a specific mission assigned by the board of directors. Complete it at any cost.
-cmu-commando-greeting = You are a Weyland‑Yutani commando. You have been sent by the board of directors. Follow their instructions without question.
+cmu-commando-rules = You are a Weyland Yutani commando. You have been sent on a specific mission assigned by the board of directors. Complete it at any cost.
+cmu-commando-greeting = You are a Weyland Yutani commando. You have been sent by the board of directors. Follow their instructions without question.
 cmu-commando-name-leader = WY Commando Leader
-cmu-commando-description-leader = You are the commander of the Weyland‑Yutani commandos. Command the company’s squad of professional operatives to ensure the mission’s success.
+cmu-commando-description-leader = You are the commander of the Weyland Yutani commandos. Command the company’s squad of professional operatives to ensure the mission’s success.
