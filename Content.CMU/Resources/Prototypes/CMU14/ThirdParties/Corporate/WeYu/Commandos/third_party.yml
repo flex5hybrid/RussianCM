@@ -1,4 +1,4 @@
-# Whiteout: Weyland-Yutani's combat synthetic cleanup team. Admin-only - the player and ghost
+# Admin-only - the player and ghost
 # thresholds can't be met in a real round, so it only arrives when game staff call it.
 - type: partySpawn
   id: WYPMCCommandoSpawn
