@@ -94,7 +94,7 @@
   name: Predalien Larva
   components:
   - type: CMUXenoSpecies # CMU14: keeps the watch window from mixing species
-    species: Predalien
+    species: Xenomorph
   - type: GuideHelp
     guides:
     - RMCGuideRoleDrone
@@ -200,7 +200,7 @@
   description: A towering hybrid xenomorph born from dishonored Yautja blood.
   components:
   - type: CMUXenoSpecies # CMU14: keeps the watch window from mixing species
-    species: Predalien
+    species: Xenomorph
   - type: FiremanCarriable
     canThrow: true
     carrierWhitelist:

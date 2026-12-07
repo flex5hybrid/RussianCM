@@ -8,6 +8,8 @@
   description: A vicious Yautja hunting beast, all muscle, claw, and ritual scar.
   suffix: Yautja
   components:
+  - type: CMUXenoSpecies # CMU14: Hellhounds share the Yautja watch category
+    species: Yautja
   - type: YautjaHellhound
   - type: K9Dog
     presetBond: true
@@ -84,7 +86,6 @@
     tier: 0
     contributesToVictory: false
     countedInSlots: false
-    showInWatchWindowFilter: false # CMU14: keep the Yautja hellhound out of the watch window tier filter
     autoAssignHive: false
     unlockAt: 0
     actionIds:

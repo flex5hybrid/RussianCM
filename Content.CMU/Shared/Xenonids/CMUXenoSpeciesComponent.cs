@@ -5,7 +5,7 @@ namespace Content.Shared.CMU14.Xenonids;
 
 /// <summary>
 /// Identifies which broad species a xeno-like entity belongs to. The watch window uses this to keep
-/// Xenomorphs, Neomorphs, Predaliens and Wendigos from being mixed into one list and filter.
+/// Xenomorphs, Neomorphs, Wendigos and Yautjas from being mixed into one list and filter.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CMUXenoSpeciesComponent : Component
@@ -21,4 +21,5 @@ public enum CMUXenoSpecies : byte
     Neomorph,
     Predalien,
     Wendigo,
+    Yautja,
 }
