@@ -42,6 +42,7 @@
     tier: 0
     bypassTierCount: true
     countedInSlots: false
+    showInWatchWindowFilter: false # CMU14: keep the king out of the watch window tier filter
     unlockAt: 0
     hudOffset: -0.1,0
   - type: XenoHeavy

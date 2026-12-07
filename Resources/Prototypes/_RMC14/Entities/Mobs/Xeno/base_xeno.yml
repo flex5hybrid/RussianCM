@@ -33,6 +33,8 @@
   abstract: true
   save: false
   components: # TODO RMC14 camera recoil from large explosions? check 13
+  - type: CMUXenoSpecies # CMU14: keeps the watch window from mixing species
+    species: Xenomorph
   - type: ZombieImmune
   - type: BodyZoneTargeting
     meleeAccuracy: 0.5

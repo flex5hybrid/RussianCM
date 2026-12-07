@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text.RegularExpressions;
 using Content.Client.Stylesheets;
+using Content.Shared.CMU14.Xenonids;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Strain;
 using Content.Shared._RMC14.Xenonids.Watch;
@@ -41,6 +42,7 @@ public sealed class CMUXenoWatchBui : BoundUserInterface
 
     private Texture? _leaderIconTexture;
     private string _searchBarText = string.Empty;
+    private CMUXenoSpecies _species = CMUXenoSpecies.Xenomorph;
     private bool _usingSearchBar;
 
     [ViewVariables]
@@ -59,6 +61,7 @@ public sealed class CMUXenoWatchBui : BoundUserInterface
 
         var window = EnsureWindow();
         _window = window;
+        _species = EntMan.GetComponentOrNull<CMUXenoSpeciesComponent>(Owner)?.Species ?? CMUXenoSpecies.Xenomorph;
 
         foreach (var entity in _prototype.EnumeratePrototypes<EntityPrototype>())
         {
@@ -75,7 +78,9 @@ public sealed class CMUXenoWatchBui : BoundUserInterface
             if (entity.ID != caste ||
                 entity.TryGetComponent<XenoStrainComponent>(out _, _compFactory) ||
                 entity.TryGetComponent<XenoHiddenComponent>(out _, _compFactory) ||
-                !xeno.CMUShowInWatchWindowCounts)
+                !xeno.CMUShowInWatchWindowCounts ||
+                !xeno.CMUShowInWatchWindowFilter ||
+                GetSpecies(entity) != _species)
             {
                 continue;
             }
@@ -403,6 +408,13 @@ public sealed class CMUXenoWatchBui : BoundUserInterface
 
         _window.SearchBar.Clear();
         _usingSearchBar = false;
+    }
+
+    private CMUXenoSpecies GetSpecies(EntityPrototype prototype)
+    {
+        return prototype.TryGetComponent<CMUXenoSpeciesComponent>(out var species, _compFactory)
+            ? species.Species
+            : CMUXenoSpecies.Xenomorph;
     }
 
     private string GetCasteId(EntityPrototype prototype)

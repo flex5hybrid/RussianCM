@@ -14,4 +14,11 @@ public sealed partial class XenoComponent
     /// </summary>
     [DataField]
     public bool CMUShowInWatchWindowCounts = true;
+
+    /// <summary>
+    /// Whether this caste gets a button in the CMU watch window's tier filter.
+    /// The king stays in the xeno list but is hidden from the filter through this field.
+    /// </summary>
+    [DataField("showInWatchWindowFilter")]
+    public bool CMUShowInWatchWindowFilter = true;
 }

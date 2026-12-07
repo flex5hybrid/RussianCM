@@ -1,4 +1,5 @@
 using Content.Shared.CMU14.Xenomorphs.Pathogen;
+using Content.Shared.CMU14.Xenonids;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Xenonids;
@@ -104,14 +105,17 @@ public sealed partial class XenoWatchSystem
 
         var counted = new List<(EntProtoId Caste, int Tier)>();
         var xenos = new List<CMUXeno>();
+        var species = GetCMUSpecies(ent.Owner);
 
-        // TODO(CMU14): The watch window currently mixes Neomorphs, Xenomorphs, and Predaliens in a
-        // single hive list. Separate them out or label their species so queens can tell them apart.
         var query = EntityQueryEnumerator<XenoComponent, HiveMemberComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var xeno, out var member, out var metaData))
         {
-            if (member.Hive != hive.Owner || _mobState.IsDead(uid))
+            if (member.Hive != hive.Owner ||
+                _mobState.IsDead(uid) ||
+                GetCMUSpecies(uid) != species)
+            {
                 continue;
+            }
 
             var caste = metaData.EntityPrototype?.ID ?? xeno.Role.Id;
 
@@ -184,6 +188,13 @@ public sealed partial class XenoWatchSystem
             GetCMUTierSlots(hive, 3, total, counted),
             queen,
             canSetLeader);
+    }
+
+    private CMUXenoSpecies GetCMUSpecies(EntityUid uid)
+    {
+        return TryComp<CMUXenoSpeciesComponent>(uid, out var species)
+            ? species.Species
+            : CMUXenoSpecies.Xenomorph;
     }
 
     private FixedPoint2 GetCMUPlasmaPercentage(EntityUid uid)
