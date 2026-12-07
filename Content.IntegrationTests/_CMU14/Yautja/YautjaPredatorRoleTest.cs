@@ -603,8 +603,10 @@ public sealed class YautjaPredatorRoleTest
 
                 Assert.That(inventory.TryEquip(passenger, passengerBracer, "gloves", silent: true, force: true), Is.True);
                 MakeActivelyCloaked(entMan, passenger);
-                Assert.That(pulling.TryStartPull(bloodedThrall, passenger), Is.True);
+                // cmu edit start: pick up first, a pull started with both hands free takes both hands
                 Assert.That(hands.TryPickupAnyHand(bloodedThrall, simpleBeacon), Is.True);
+                Assert.That(pulling.TryStartPull(bloodedThrall, passenger), Is.True);
+                // cmu edit end
 
                 var use = new UseInHandEvent(bloodedThrall);
                 entMan.EventBus.RaiseLocalEvent(simpleBeacon, use);

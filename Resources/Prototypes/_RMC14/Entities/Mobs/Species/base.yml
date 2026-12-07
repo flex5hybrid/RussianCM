@@ -272,6 +272,9 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.7
     baseSprintSpeed: 5
+  # cmu edit start
+  - type: CMUTwoHandedPull
+  # cmu edit end
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.745

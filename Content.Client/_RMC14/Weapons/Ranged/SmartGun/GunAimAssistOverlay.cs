@@ -44,7 +44,8 @@ public sealed class GunAimAssistOverlay : Overlay
         foreach (var held in _hands.EnumerateHeld(player))
         {
             if (!_entity.TryGetComponent(held, out GunAimAssistComponent? assist) || !assist.Active ||
-                assist.Target is not { } target || _timing.CurTime >= assist.TargetExpires ||
+                // CMU14: assist.Target is not { } target ||
+                !_entity.TryGetEntity(assist.Target, out var target) || _timing.CurTime >= assist.TargetExpires ||
                 !_entity.TryGetComponent(held, out WieldableComponent? wieldable) || !wieldable.Wielded ||
                 !_entity.TryGetComponent(target, out TransformComponent? xform))
             {

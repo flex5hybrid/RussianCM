@@ -33,6 +33,8 @@
   components:
   # CMU14: weld the wreck in place using the standard structure repair interaction.
   - type: Damageable
+  - type: Injurable # CMU14: every Damageable needs Injurable to store and filter damage
+    damageContainer: Inorganic
   - type: RMCRepairable
     fuelUsed: 1
   - type: RMCGenericExamine

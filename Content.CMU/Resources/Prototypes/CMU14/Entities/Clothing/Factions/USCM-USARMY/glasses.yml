@@ -13,6 +13,7 @@
     slots:
     - EYES
     - MASK
+  - type: CMUKnockOffGlasses
 
 - type: entity
   parent: ClothingEyesBase
@@ -29,6 +30,7 @@
     slots:
     - EYES
     - MASK
+  - type: CMUKnockOffGlasses
 
 - type: entity
   parent: RMCSunglasses

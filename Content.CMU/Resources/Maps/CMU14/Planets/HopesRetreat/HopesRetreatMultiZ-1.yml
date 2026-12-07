@@ -80,6 +80,8 @@ entities:
       mapPaused: True
     - type: GridTree
     - type: OccluderTree
+    - type: BecomesStation
+      id: hopesretreat
     - type: MapGrid
       chunks:
         -8,-9:

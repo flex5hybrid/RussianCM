@@ -23,6 +23,14 @@ public sealed partial class ExplosionResistanceComponent : Component
     [DataField, AutoNetworkedField]
     public float DamageCoefficient = 1;
 
+    // RMC14
+    /// <summary>
+    ///     Replacements for <see cref="DamageCoefficient"/> specific to an explosion type.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public Dictionary<ProtoId<ExplosionPrototype>, float> DamageCoefficientOverrides = new();
+    // RMC14
+
     /// <summary>
     /// When true, resistances will be applied to the entity wearing this item.
     /// When false, only this entity will get th resistance.

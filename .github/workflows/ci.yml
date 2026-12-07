@@ -202,7 +202,7 @@ jobs:
       - name: Verify RobustToolbox release pin
         run: |
           SHA=$(git ls-tree HEAD RobustToolbox | awk '{print $3}')
-          if [ "$SHA" = "818cb39a9dbc4566723a94397d02deb48849584c" ] &&
+          if [ "$SHA" = "4659b1c8a0d06ccecb3cccdd413f989e7baefdeb" ] &&
              [ "$(git config --file .gitmodules --get submodule.RobustToolbox.url)" = "https://github.com/cmss13-devs/RobustToolbox.git" ]; then
             echo "Using the CM14 server engine based on upstream 297.0.1."
             exit 0
