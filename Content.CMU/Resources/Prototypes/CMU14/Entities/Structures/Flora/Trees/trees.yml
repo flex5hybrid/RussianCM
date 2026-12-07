@@ -77,3 +77,390 @@
   - type: RemoveComponents
     components:
     - type: SpriteFade
+
+- type: entity
+  id: CMUShepTreeLarge
+  description: Yep, it's a tree.
+  components:
+  - type: Clickable
+  - type: OreVein
+    currentOre: OreWood
+    oreChance: 1.0
+  - type: Sprite
+    noRot: true
+    sprite: CMU14/Objects/Decoration/Flora/shep_tresslarge.rsi
+    offset: 0,2
+    drawdepth: Overdoors
+    layers:
+    - state: trunk01
+      map: [ "body" ]
+    - state: foliage01g
+      map: [ "foliage" ]
+  - type: RandomSprite
+    available:
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01g: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01g: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01g: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01g: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01g: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01g: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01y: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage01o: ""
+    - body:
+        trunk01: ""
+      foliage:
+        foliage00: ""
+
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02g: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02g: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02g: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02g: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02g: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02g: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02y: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage02o: ""
+    - body:
+        trunk02: ""
+      foliage:
+        foliage00: ""
+
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03g: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03g: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03g: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03g: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03g: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03g: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03y: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage03o: ""
+    - body:
+        trunk03: ""
+      foliage:
+        foliage00: ""
+
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04g: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04g: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04g: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04g: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04g: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04g: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04y: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage04o: ""
+    - body:
+        trunk04: ""
+      foliage:
+        foliage00: ""
+
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05g: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05g: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05g: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05g: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05g: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05g: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05y: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage05o: ""
+    - body:
+        trunk05: ""
+      foliage:
+        foliage00: ""
+
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06g: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06g: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06g: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06g: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06g: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06g: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06y: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage06o: ""
+    - body:
+        trunk06: ""
+      foliage:
+        foliage00: ""
+
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07g: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07g: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07g: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07g: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07g: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07g: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07y: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage07o: ""
+    - body:
+        trunk07: ""
+      foliage:
+        foliage00: ""
+
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08g: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08g: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08g: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08g: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08g: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08g: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08y: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage08o: ""
+    - body:
+        trunk08: ""
+      foliage:
+        foliage00: ""
+  - type: InteractionTransparency
+  - type: RMCSpriteFade
+    targetAlpha: 0.0
+    changeRate: 6.0
+    reactToMouse: false
+    fadeLayers:
+    - "foliage"
+  - type: Appearance
+  - type: Flamability
+    chance: 1.0
+    rate: 10.4
+    range: 1.5
+    spread: 1.3
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+            radius: 0.36
+            position: 0,0
+        density: 2000
+        mask: # tables should collide with other tables
+        - TableMask
+        layer:
+        - TableLayer
+        - BulletImpassable
+      fix2:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.18,-0.18,0.18,0.36"
+        density: 2000
+  - type: Tag
+    tags:
+    - Tree
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path: /Audio/Effects/chop.ogg
+        params:
+          variation: 0.05
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1250
+      behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 1250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/tree_fell.ogg
+          params:
+            volume: 5
+            variation: 0.05
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: RMCMesonsNonviewable
+  - type: RMCBlockWeather
+  - type: DeleteOnExplosion
+  - type: Occluder
+  - type: MeleeReceivedMultiplier
+    xenoMultiplier: 5

@@ -1109,6 +1109,7 @@ public sealed partial class ScalingViewport
 
     private void ClearZLevelCompositeState()
     {
+        _zEye.BaseMapId = MapId.Nullspace;
         _drawStairPreviewComposite = false;
         _drawFaintUpperComposite = false; // AU14: faint upper ghost is re-decided every frame
     }

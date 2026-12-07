@@ -17,7 +17,7 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan ReviveDelay = TimeSpan.FromSeconds(60);
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityUid? Hive;
 
     [DataField, AutoNetworkedField]
@@ -57,7 +57,7 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId MarkerPrototype = "CMU14ClothingHeadWalkerMarker";
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityUid? MarkerItem;
 
     /// <summary>Seconds the infected player has to accept before it becomes a ghost role.</summary>

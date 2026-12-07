@@ -21,6 +21,8 @@
   id: CMPelletShotgunBuckshot
   name: buckshot
   components:
+  - type: CMUProjectileSeverance # CMU14
+    multiplier: 0.17
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
     layers:
