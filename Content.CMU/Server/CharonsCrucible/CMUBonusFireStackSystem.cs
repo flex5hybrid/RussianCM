@@ -3,6 +3,7 @@ using Content.Shared.CMU14.CharonsCrucible;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared._RMC14.Atmos;
+using Content.Shared.Atmos.Components;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -66,7 +67,9 @@ public sealed partial class CMUBonusFireStackSystem : EntitySystem
             if (stack.Stacks >= stack.IgniteThreshold)
             {
                 stack.Stacks = 0;
-                if (_flammable.CanBeIgnited(uid, uid, stack.Intensity))
+                // a target already burning keeps its own fire; Ignite would clamp its stacks down to this one's
+                var burning = TryComp(uid, out FlammableComponent? flammable) && flammable.OnFire;
+                if (!burning && _flammable.CanBeIgnited(uid, uid, stack.Intensity))
                     _flammable.Ignite(uid, stack.Intensity, stack.Duration, stack.Duration, false);
             }
             else if (now > stack.LastStack + stack.DecayDelay)

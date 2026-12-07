@@ -41,3 +41,4 @@ cmu-antag-lasalle-hig-name = Lasalle HIG (Hostile Survivor)
 cmu-antag-lasalle-hig-objective = Liquidate the biological assets, recover the project data and specimens, and leave no intelligence leaks.
 cmu-role-subtype-lasalle-hig = Lasalle HIG (Hostile Survivor Antagonist)
 cmu-objective-issuer-lasalle-hig = LBV Vigilance Handler
+cmu-objective-issuer-lasalle-survivor = Survival Instinct

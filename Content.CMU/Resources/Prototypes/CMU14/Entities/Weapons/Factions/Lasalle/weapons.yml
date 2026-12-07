@@ -54,7 +54,7 @@
     accuracyMultiplier: 1.25
     accuracyMultiplierUnwielded: 1.15
   - type: WieldDelay
-    baseDelay: 0.1
+    baseDelay: 0.6 # same as the HAZOPS XMP5A6 (rifle base)
   - type: RMCGunChamber
     enabled: false
   - type: MagazineAmmoProvider
@@ -196,8 +196,11 @@
   parent: CMUMagazineSMGAM36Base
   id: CMUMagazineSMGAM36Rechargeable
   name: "A-M36 Rechargeable Charge Pack"
-  description: "A low-capacity energy cell for the A-M36 Experimental, good for 40 shots. Unlike the disposable packs, it can be topped up in a recharger."
+  description: "A low-capacity energy cell for the A-M36 Experimental, good for 35 shots. Unlike the disposable packs, it can be topped up in a recharger."
   components:
+  - type: Battery
+    maxCharge: 3500
+    startingCharge: 3500
   - type: Sprite
     color: "#bfe3ff"
 
@@ -236,10 +239,11 @@
     radius: 1
     energy: 1
     color: "#ff3b3b"
-  # no heat build-up: 2% of hits set the target alight outright
+  # no heat build-up: 2% of hits set the target alight with a single fire stack, so one roll or pat puts it out
   - type: CMUBonusFireStackOnHit
     chance: 0.02
     stacks: 120
+    duration: 1
 
 - type: entity
   parent: MuzzleFlashEffect

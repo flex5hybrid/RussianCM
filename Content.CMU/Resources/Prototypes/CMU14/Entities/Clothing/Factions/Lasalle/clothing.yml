@@ -96,7 +96,7 @@
   - type: CMArmor
     melee: 10
     bullet: 10
-    bio: 40
+    bio: 25
     explosionArmor: 10
 
 - type: entity
@@ -275,7 +275,7 @@
   - type: CMArmor
     melee: 20
     bullet: 25
-    bio: 50
+    bio: 25
 
 - type: entity
   parent: RMCArmorM4PMCNoLight

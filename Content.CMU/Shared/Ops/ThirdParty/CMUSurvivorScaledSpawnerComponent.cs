@@ -21,4 +21,11 @@ public sealed partial class CMUSurvivorScaledSpawnerComponent : Component
     /// <summary>Lower spawns first; equal priorities are picked at random.</summary>
     [DataField]
     public int Priority;
+
+    /// <summary>
+    /// Objectives given to the party's survivors when this spawner is used, so they learn who they share the planet
+    /// with (the Lasalle survivors are told the HIG are there to purge them).
+    /// </summary>
+    [DataField]
+    public List<EntProtoId> SurvivorObjectives = new();
 }

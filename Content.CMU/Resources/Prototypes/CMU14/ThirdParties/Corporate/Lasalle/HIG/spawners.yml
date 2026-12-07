@@ -1,7 +1,8 @@
 # Nightmare HIG spawn points (Charon's Crucible lasalle_merc inserts). Nothing spawns here at round start: when the
 # Lasalle survivors spawn, their party's scaledSpawns (Survivors/third_party.yml) says how many HIG ghost roles to
 # spawn (Small 4, Medium 7, Large 10), lowest priority first: Commander, Team Leader, Medical Specialist, then
-# Operators and the Technical Specialist, then the Support Synthetic.
+# Operators and the Technical Specialist, then the Support Synthetic. The survivors they spawn alongside are warned
+# through character-menu objectives (Survivors/objectives.yml).
 
 - type: entity
   parent: MarkerBase
@@ -21,6 +22,9 @@
   - type: CMUSurvivorScaledSpawner
     prototype: CMUJobLasalleHIGOperationsCommander
     group: HIG
+    survivorObjectives: &hig_survivor_warning
+    - CMULasalleSurvivorHIGPurge
+    - CMULasalleSurvivorHoldOut
     priority: 0
 
 - type: entity
@@ -31,6 +35,7 @@
   - type: CMUSurvivorScaledSpawner
     prototype: CMUJobLasalleHIGTeamLeader
     group: HIG
+    survivorObjectives: *hig_survivor_warning
     priority: 1
 
 - type: entity
@@ -41,6 +46,7 @@
   - type: CMUSurvivorScaledSpawner
     prototype: CMUJobLasalleHIGMedicalSpecialist
     group: HIG
+    survivorObjectives: *hig_survivor_warning
     priority: 2
 
 - type: entity
@@ -51,6 +57,7 @@
   - type: CMUSurvivorScaledSpawner
     prototype: CMUJobLasalleHIGOperator
     group: HIG
+    survivorObjectives: *hig_survivor_warning
     priority: 3
 
 - type: entity
@@ -61,6 +68,7 @@
   - type: CMUSurvivorScaledSpawner
     prototype: CMUJobLasalleHIGTechnicalSpecialist
     group: HIG
+    survivorObjectives: *hig_survivor_warning
     priority: 3
 
 - type: entity
@@ -71,4 +79,5 @@
   - type: CMUSurvivorScaledSpawner
     prototype: CMUJobLasalleHIGSupportSynthetic
     group: HIG
+    survivorObjectives: *hig_survivor_warning
     priority: 4
