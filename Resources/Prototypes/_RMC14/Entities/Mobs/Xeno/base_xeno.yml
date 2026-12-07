@@ -231,7 +231,7 @@
       enum.XenoDevolveUIKey.Key:
         type: XenoDevolveBui
       enum.XenoWatchUIKey.Key:
-        type: XenoWatchBui
+        type: CMUXenoWatchBui # CMU14: richer watch window ported from DwarfMarineCorps
       enum.XenoChooseStructureUI.Key:
         type: XenoChooseStructureBui
       enum.XenoPheromonesUI.Key:

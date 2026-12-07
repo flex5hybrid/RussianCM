@@ -47,6 +47,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         SubscribeLocalEvent<ExpandICChatRecipientsEvent>(OnExpandRecipients);
 
         InitializeCMUWendigoPack(); // CMU14
+        InitializeCMUWatchWindow(); // CMU14
     }
 
     private void OnWatchedRemove<T>(Entity<XenoWatchedComponent> ent, ref T args)
@@ -153,6 +154,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         }
 
         _ui.SetUiState(ent.Owner, XenoWatchUIKey.Key, new XenoWatchBuiState(xenos, hive.Comp.BurrowedLarva));
+        SendCMUWatchState(ent); // CMU14: richer watch window state
     }
 
     // CMU14: tactical maps may expose watch targets only to their living queen.

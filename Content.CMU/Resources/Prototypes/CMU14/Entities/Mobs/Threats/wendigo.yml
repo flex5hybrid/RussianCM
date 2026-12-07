@@ -251,7 +251,7 @@
       enum.CMSurgeryUIKey.Key:
         type: CMSurgeryBui
       enum.XenoWatchUIKey.Key:
-        type: XenoWatchBui
+        type: CMUXenoWatchBui
       enum.DialogUiKey.Key:
         type: DialogBui
       enum.WendigoVoiceUiKey.Key:
