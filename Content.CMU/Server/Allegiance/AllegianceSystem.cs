@@ -220,10 +220,6 @@ public sealed partial class AllegianceSystem : EntitySystem
     /// </summary>
     public bool DoesCharacterMeetJobSynthetic(HumanoidCharacterProfile profile, JobPrototype job, NetUserId userId)
     {
-        // a Working Joe body never uses the character, and its whitelist routes are checked by JobWhitelistManager
-        if (job.CMUAnyCharacter)
-            return true;
-
         return job.IsSynthetic == IsEffectivelySynthetic(profile, userId);
     }
 

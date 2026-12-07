@@ -270,7 +270,7 @@ public sealed partial class HumanoidProfileEditor
         {
             selector.LockRequirements(reason);
         }
-        else if (Profile != null && job.IsSynthetic != Profile.Synthetic && !job.CMUAnyCharacter) // CMU14: Joes that others can unlock take any character
+        else if (Profile != null && job.IsSynthetic != Profile.Synthetic)
         {
             selector.LockRequirements(FormattedMessage.FromUnformatted(
                 Loc.GetString(job.IsSynthetic

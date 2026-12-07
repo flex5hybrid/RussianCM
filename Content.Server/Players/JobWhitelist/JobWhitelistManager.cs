@@ -103,12 +103,12 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
                 return true;
 
             if (jobPrototype.WhitelistParent is not { } parent)
-                break; // CMU14: was return false; other whitelists or playtime may still unlock it
+                return false;
 
             current = parent;
         }
 
-        return CMUIsUnlockedOtherwise(session, job); // CMU14
+        return false;
     }
 
     public bool IsWhitelisted(NetUserId player, ProtoId<JobPrototype> job)
@@ -147,9 +147,7 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
     public void SendJobWhitelist(ICommonSession player)
     {
         var whitelist = _whitelists.GetValueOrDefault(player.UserId)?.ToHashSet() ?? new HashSet<string>();
-        // CMU14: only a real pred whitelist goes in the list, so the client can tell it apart from Boosty access
-        // (Working Joe unlocks). The client checks Boosty tiers itself in IsWhitelistedInternal.
-        if (HoldsYautjaWhitelist(player.UserId))
+        if (AllowsYautjaHunter(player.UserId, YautjaHunterJob))
             whitelist.Add(YautjaHunterJob);
 
         var msg = new MsgJobWhitelist

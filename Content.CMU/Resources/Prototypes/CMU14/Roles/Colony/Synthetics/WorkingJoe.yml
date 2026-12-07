@@ -11,25 +11,6 @@
   whitelisted: true
   whitelistParent: CMUJobSyntheticWhitelist
   isSynthetic: true
-  # Also open to ambassador, command and Yautja whitelists, or to anyone with the playtime below (JobPrototype.CMUWhitelistUnlocks).
-  cmuWhitelistAlternatives:
-  - CMUJobCommandWhitelist
-  - CMUYautjaHunter
-  - AU14JobCivilianAmbassadorUPP
-  - AU14JobCivilianAmbassadorUA
-  - AU14JobCivilianAmbassadorTWE
-  - AU14JobCivilianAmbassadorICSC
-  - AU14JobCivilianAmbassadorCCA
-  cmuWhitelistPlaytimeBypass:
-  - !type:OverallPlaytimeRequirement
-    time: 720000 # 200 hours
-  - !type:RoleTimeRequirement
-    role: AU14JobCivilianWasteManagementSpecialist
-    time: 43200 # 12 hours
-  - !type:DepartmentTimeRequirement
-    department: AU14DepartmentEngineering
-    time: 43200 # 12 hours
-  cmuWhitelistUnlockReason: cmu-job-workingjoe-whitelist-unlock
   requirements:
     - !type:TraitsRequirement
       inverted: true

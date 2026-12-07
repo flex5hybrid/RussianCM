@@ -66,15 +66,9 @@ public sealed class WorkingJoesZeroGatesTest
         var player = pair.Player!;
         var whitelist = server.ResolveDependency<JobWhitelistManager>();
         var previous = server.CfgMan.GetCVar(CCVars.GameRoleWhitelist);
-        var previousTimers = server.CfgMan.GetCVar(CCVars.GameRoleTimers);
         EntityUid body = default;
 
-        await server.WaitPost(() =>
-        {
-            server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true);
-            // with role timers off the Working Joe playtime bypass passes for everyone
-            server.CfgMan.SetCVar(CCVars.GameRoleTimers, true);
-        });
+        await server.WaitPost(() => server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, true));
 
         try
         {
@@ -122,11 +116,7 @@ public sealed class WorkingJoesZeroGatesTest
         }
         finally
         {
-            await server.WaitPost(() =>
-            {
-                server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, previous);
-                server.CfgMan.SetCVar(CCVars.GameRoleTimers, previousTimers);
-            });
+            await server.WaitPost(() => server.CfgMan.SetCVar(CCVars.GameRoleWhitelist, previous));
         }
 
         await pair.CleanReturnAsync();
