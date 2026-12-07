@@ -30,9 +30,10 @@ public sealed partial class ResinFloorPatchSystem : EntitySystem
         if (!TryGetTile(patch, out var grid, out var indices))
             return;
 
-        // Only fill genuine holes. Built over existing floor this does nothing, and the floor is then left
-        // alone when the resin dies.
-        if (!_map.TryGetTileRef(grid.Owner, grid.Comp, indices, out var tileRef) || !tileRef.Tile.IsEmpty)
+        // Only skip when a real tile already exists. A missing tile ref is also a hole: map grids delete
+        // chunks once every tile in them is empty, so a bridge over that area has no chunk at all.
+        // Built over existing floor this does nothing, and the floor is then left alone when the resin dies.
+        if (_map.TryGetTileRef(grid.Owner, grid.Comp, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
             return;
 
         if (_tileDef[patch.Comp.Tile] is not { } def)
@@ -42,10 +43,11 @@ public sealed partial class ResinFloorPatchSystem : EntitySystem
         patch.Comp.PlacedTile = true;
 
         // The tile did not exist when this entity spawned, so its anchor attempt would have been refused.
-        // Anchor now that there is something to anchor to.
+        // Anchor to the grid we just wrote the tile on, rather than letting the generic lookup pick one
+        // when overlapping grids are present.
         var xform = Transform(patch);
-        if (!xform.Anchored)
-            _transform.AnchorEntity(patch.Owner, xform);
+        if (!xform.Anchored || xform.ParentUid != grid.Owner)
+            _transform.AnchorEntity(patch.Owner, xform, grid.Owner, grid.Comp, indices);
     }
 
     private void OnTerminating(Entity<ResinFloorPatchComponent> patch, ref EntityTerminatingEvent args)

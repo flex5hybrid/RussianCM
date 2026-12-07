@@ -180,6 +180,7 @@
   - type: Physics
     bodyType: KinematicController
   - type: CMUZPhysics
+  - type: CMUWalkingLedgeGuard # CMU14: SHIFT-walking stops at the edge of a standable tile
   # CMU14
   #- type: CMUXenoZJump
   # CMU14

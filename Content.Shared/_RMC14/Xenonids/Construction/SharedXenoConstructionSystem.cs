@@ -1618,12 +1618,25 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return 0;
     }
 
-    private bool TileSolidAndNotBlocked(EntityCoordinates target)
+    private bool TileSolidAndNotBlocked(EntityCoordinates target, bool weeded)
     {
-        return _turf.GetTileRef(target) is { } tile &&
-               !IsSpaceForConstruction(tile) && // CMU14: multi-z roofs are isSpace but still floor
-               _turf.GetContentTileDefinition(tile).Sturdy &&
-               !_turf.IsTileBlocked(tile.GridUid, tile.GridIndices, Impassable,
+        if (_turf.GetTileRef(target) is not { } tile)
+            return false;
+
+        // Weeded tiles are valid construction surfaces even when the tile definition is an isSpace
+        // roof, grate or other non-standard floor. Genuine obstructions are still checked below.
+        if (weeded)
+        {
+            if (tile.Tile.IsEmpty)
+                return false;
+        }
+        else if (IsSpaceForConstruction(tile) || // CMU14: multi-z roofs are isSpace but still floor
+                 !_turf.GetContentTileDefinition(tile).Sturdy)
+        {
+            return false;
+        }
+
+        return !_turf.IsTileBlocked(tile.GridUid, tile.GridIndices, Impassable,
                    ignore: uid => IsClearableOnTile(uid, tile)) && // CMU14
                !_xenoNest.HasAdjacentNestFacing(target);
     }
@@ -1699,6 +1712,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         target = target.SnapToGrid(EntityManager);
+        var onWeeds = _xenoWeeds.IsOnWeeds((gridId, grid), target);
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
 
         if (IsNearVehiclePopup(xeno, target, popup))
@@ -1721,7 +1735,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                                 _prototype.TryIndex(openSpaceChoice, out var openSpaceProto) &&
                                 openSpaceProto.HasComp<XenoOpenSpaceConstructionComponent>(_compFactory);
 
-        if (checkWeeds && !buildsOnOpenSpace && !_xenoWeeds.IsOnWeeds((gridId, grid), target))
+        if (checkWeeds && !buildsOnOpenSpace && !onWeeds)
         {
             if (popup)
                 _popup.PopupCoordinates(Loc.GetString("cm-xeno-construction-failed-need-weeds"), target, xeno);
@@ -1755,7 +1769,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 return XenoSecreteTileResult.Blocked;
             }
         }
-        else if (!TileSolidAndNotBlocked(target))
+        else if (!TileSolidAndNotBlocked(target, onWeeds))
         {
             if (popup)
                 _popup.PopupCoordinates(Loc.GetString("cm-xeno-construction-failed-cant-build"), target, xeno);
@@ -1775,6 +1789,11 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
                 return XenoSecreteTileResult.Blocked;
             }
+
+            // Scab resin is floor cover rather than a structure: a weeded scab tile can still carry
+            // walls, doors and hive construction nodes. Sticky, fast and spike resin remain blockers.
+            if (onWeeds && HasComp<ResinFloorPatchComponent>(uid))
+                continue;
 
             if (_xenoConstructQuery.HasComp(uid) ||
                 _xenoEggQuery.HasComp(uid) ||
@@ -1912,10 +1931,13 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         {
             if (choiceProto.HasComp<HiveConstructionRequiresWeedableSurfaceComponent>(_compFactory))
             {
-                if (!_mapSystem.TryGetTileRef(gridId, grid, tile, out var tileRef) ||
-                    !_tile.TryGetDefinition(tileRef.Tile.TypeId, out var tileDef) ||
-                    tileDef.ID == ContentTileDefinition.SpaceID ||
-                    tileDef is ContentTileDefinition { WeedsSpreadable: false })
+                // An already-weeded tile is a proven surface, even if its definition is marked
+                // non-spreadable (for example semi-weedable grass weeded by hand).
+                if (!_xenoWeeds.IsOnWeeds((gridId, grid), target) &&
+                    (!_mapSystem.TryGetTileRef(gridId, grid, tile, out var tileRef) ||
+                     !_tile.TryGetDefinition(tileRef.Tile.TypeId, out var tileDef) ||
+                     tileDef.ID == ContentTileDefinition.SpaceID ||
+                     tileDef is ContentTileDefinition { WeedsSpreadable: false }))
                 {
                     if (popup)
                         _popup.PopupCoordinates(Loc.GetString("cm-xeno-construction-failed-cant-build"), target, xeno);
