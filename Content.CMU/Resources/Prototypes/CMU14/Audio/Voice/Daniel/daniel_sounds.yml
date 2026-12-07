@@ -1,0 +1,60 @@
+- type: emoteSounds
+  id: CMUDanielSounds
+  parent: RMCBaseHumanoidSounds
+  sounds:
+    DanielAlertSuspiciousNoise:
+      collection: CMUDanielAlertSuspiciousNoise
+    DanielAnotherArgument:
+      collection: CMUDanielAnotherArgument
+    DanielAreYouSureICantBeOfAssistance:
+      collection: CMUDanielAreYouSureICantBeOfAssistance
+    DanielCorridorClosedForMaintenance:
+      collection: CMUDanielCorridorClosedForMaintenance
+    DanielCeaseFire:
+      collection: CMUDanielCeaseFire
+    DanielClearingTheQueryQueue:
+      collection: CMUDanielClearingTheQueryQueue
+    DanielContact:
+      collection: CMUDanielContact
+    DanielFatalError:
+      collection: CMUDanielFatalError
+    DanielDontDoThat:
+      collection: CMUDanielDontDoThat
+    DanielEngaging:
+      collection: CMUDanielEngaging
+    DanielIDoBelieveSo:
+      collection: CMUDanielIDoBelieveSo
+    DanielIMayBeSyntheticButImNotBlind:
+      collection: CMUDanielIMayBeSyntheticButImNotBlind
+    DanielIWishICouldHelpYouFurther:
+      collection: CMUDanielIWishICouldHelpYouFurther
+    DanielImAfraidICannotPermitThat:
+      collection: CMUDanielImAfraidICannotPermitThat
+    DanielImSorry:
+      collection: CMUDanielImSorry
+    DanielIsThereAnythingICanDoToHelp:
+      collection: CMUDanielIsThereAnythingICanDoToHelp
+    DanielCreaturesDestroyedCommunications:
+      collection: CMUDanielCreaturesDestroyedCommunications
+    DanielNoiseVariationDetected:
+      collection: CMUDanielNoiseVariationDetected
+    DanielNothingInNothingOut:
+      collection: CMUDanielNothingInNothingOut
+    DanielOfCourse:
+      collection: CMUDanielOfCourse
+    DanielPatrollingRoutineEngaged:
+      collection: CMUDanielPatrollingRoutineEngaged
+    DanielInitiatingSeekingProtocol23:
+      collection: CMUDanielInitiatingSeekingProtocol23
+    DanielSorryIHaveNoIdea:
+      collection: CMUDanielSorryIHaveNoIdea
+    DanielTheProtocolsAreClear:
+      collection: CMUDanielTheProtocolsAreClear
+    DanielWhatYouAreDoingIsOnlyRight:
+      collection: CMUDanielWhatYouAreDoingIsOnlyRight
+    DanielWhereAreYouGoing:
+      collection: CMUDanielWhereAreYouGoing
+    DanielYouLookTroubled:
+      collection: CMUDanielYouLookTroubled
+    DanielFollowingContainmentProcedures:
+      collection: CMUDanielFollowingContainmentProcedures
