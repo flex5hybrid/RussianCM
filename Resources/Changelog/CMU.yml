@@ -22008,5 +22008,15 @@ Entries:
     message: Броня биозащиты синтетиков понерфлена. Значения приведены к MOPP
   id: 1299
   url: https://github.com/flex5hybrid/RussianCM/pull/674
+- author: Rotorino
+  time: '2026-12-07T11:10:42Z'
+  changes:
+  - type: Add
+    message: Добавлен синтетик Даниэль с собственной внешностью, формой и набором
+      голосовых реплик.
+  - type: Admin
+    message: Даниэль доступен для создания администраторами.
+  id: 1300
+  url: https://github.com/flex5hybrid/RussianCM/pull/679
 Name: CMU
 Order: -1
