@@ -16,7 +16,6 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Roles;
 using Robust.Shared.Configuration;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -30,8 +29,6 @@ public sealed partial class XenoWatchSystem
     [Dependency] private DamageableSystem _cmuWatchDamageable = default!;
     [Dependency] private MobThresholdSystem _cmuWatchThreshold = default!;
     [Dependency] private IGameTiming _cmuWatchTiming = default!;
-
-    private static readonly ProtoId<JobPrototype> CMUKingRole = "RMCXenoKing";
 
     private TimeSpan _cmuWatchNextUpdate;
     private TimeSpan _cmuWatchUpdateEvery = TimeSpan.FromSeconds(0.5);
@@ -127,7 +124,7 @@ public sealed partial class XenoWatchSystem
 
             var leader = HasComp<HiveLeaderComponent>(uid);
             var isQueen = HasComp<XenoEvolutionGranterComponent>(uid);
-            var isKing = xeno.Role == CMUKingRole;
+            var isKing = xeno.CMUWatchWindowKing;
 
             EntProtoId? strainOf = null;
             if (TryComp<XenoStrainComponent>(uid, out var strain))

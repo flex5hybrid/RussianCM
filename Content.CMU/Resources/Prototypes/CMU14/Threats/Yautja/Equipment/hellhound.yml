@@ -84,6 +84,7 @@
     tier: 0
     contributesToVictory: false
     countedInSlots: false
+    showInWatchWindowFilter: false # CMU14: keep the Yautja hellhound out of the watch window tier filter
     autoAssignHive: false
     unlockAt: 0
     actionIds:

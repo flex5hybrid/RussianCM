@@ -57,6 +57,7 @@
   - type: Xeno
     role: CMU14JobPathogenMatriarch
     tier: 4
+    watchWindowKing: true # CMU14: Neomorph "king" bar and top-of-list sorting
     hudOffset: -0.1, 0.25
     emoteSounds: Pathogen
     actionIds:

@@ -21,4 +21,11 @@ public sealed partial class XenoComponent
     /// </summary>
     [DataField("showInWatchWindowFilter")]
     public bool CMUShowInWatchWindowFilter = true;
+
+    /// <summary>
+    /// Whether this caste is shown with the king crown/bar and sorted near the top of the CMU
+    /// watch window. Used by the Xenomorph King and the Neomorph Matriarch.
+    /// </summary>
+    [DataField("watchWindowKing")]
+    public bool CMUWatchWindowKing;
 }
