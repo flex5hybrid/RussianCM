@@ -123,6 +123,8 @@ cm-xeno-weeds-source-already-here = There is already a resin node here!
 rmc-xeno-weeds-blocked = We can't do that here.
 rmc-xeno-weeds-no-nearby-node = We require weeds to be closer!
 rmc-xeno-queen-eye-no-weeds = We can't move our eye there, there are no weeds!
+rmc-xeno-queen-eye-zlevel-no-weeds = The z level you are trying to move to is not weeded!
+rmc-xeno-queen-eye-zlevel-no-level = The z level you are trying to move to does not exist!
 rmc-xeno-queen-eye-expand-weeds-name = Expand Weeds (50)
 rmc-xeno-queen-eye-expand-weeds-desc = Expand existing weeds or turn a weed tile into a node.
 

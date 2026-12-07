@@ -22,6 +22,7 @@ using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared._RMC14.Xenonids.Designer.Events;
 using Content.Shared.CMU14.Xenos;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind; // CMU14
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems; // CMU14
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -96,6 +97,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
     [Dependency] private ITileDefinitionManager _tile = default!;
+    [Dependency] private CMUSharedZLevelsSystem _zLevels = default!; // CMU14: roof-aware construction times
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
@@ -667,6 +669,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         EntityUid? effect = null;
 
         var buildMult = GetBuildSpeed(choice) ?? 1;
+        buildMult *= GetRoofedBuildTimeMultiplier(choice, target);
         buildMult *= GetDesignNodeBuildTimeMultiplier(xeno.Owner, target, choice);
 
         if (hasBoost && _queenBoostQuery.TryComp(xeno.Owner, out var boostComp))
@@ -1594,6 +1597,30 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         return null;
+    }
+
+    // CMU14: structures can penalize building where the level above covers the target tile.
+    private float GetRoofedBuildTimeMultiplier(EntProtoId prototype, EntityCoordinates target)
+    {
+        if (!_prototype.TryIndex(prototype, out var buildChoice) ||
+            !buildChoice.TryComp(out XenoConstructionBuildSpeedComponent? speed, _compFactory) ||
+            speed.RoofedBuildTimeMult == 1f)
+        {
+            return 1f;
+        }
+
+        var mapCoordinates = _transform.ToMapCoordinates(target);
+        if (mapCoordinates.MapId == MapId.Nullspace)
+            return 1f;
+
+        var mapUid = _mapSystem.GetMap(mapCoordinates.MapId);
+        if (!mapUid.IsValid() ||
+            !_zLevels.IsCeiled(mapUid, mapCoordinates.Position, CMUZCeilingMode.Roof))
+        {
+            return 1f;
+        }
+
+        return speed.RoofedBuildTimeMult;
     }
 
     private FixedPoint2? GetStructurePlasmaCost(EntProtoId? building)

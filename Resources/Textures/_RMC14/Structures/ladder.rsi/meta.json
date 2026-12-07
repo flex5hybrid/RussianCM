@@ -26,6 +26,12 @@
       "name": "ladderup"
     },
     {
+      "name": "xenoladderup"
+    },
+    {
+      "name": "xenoladderdown"
+    },
+    {
       "name": "rope"
     }
   ]
