@@ -83,8 +83,6 @@
     sprite: _RMC14/Objects/Clothing/Head/Helmets/biohelmet_weya.rsi
   - type: MycotoxinProtection
     fullProtection: true
-  - type: CMArmor
-    bio: 15 # CLOTHING_ARMOR_HARDCORE # RuMC edit
 
 - type: entity
   parent: RMCHoodBioWeYa
