@@ -60,6 +60,7 @@ public sealed partial class PullingSystem : EntitySystem
     // RMC14
     [Dependency] private RMCPullingSystem _rmcPulling = default!;
     [Dependency] private CMUXenoCorpseDragSystem _corpseDrag = default!; // CMU14
+    [Dependency] private CMUTwoHandedPullSystem _twoHandedPull = default!; // cmu edit
 
     public override void Initialize()
     {
@@ -268,6 +269,12 @@ public sealed partial class PullingSystem : EntitySystem
 
         if (component.Pulling != args.BlockingEntity)
             return;
+
+        // cmu edit start
+        // A two-handed drag keeps going one-handed while another hand still grips the target.
+        if (_twoHandedPull.TryKeepPullAfterGripReleased(uid, args.BlockingEntity, args.VirtualItem))
+            return;
+        // cmu edit end
 
         if (TryComp(args.BlockingEntity, out PullableComponent? comp))
         {

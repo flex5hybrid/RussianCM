@@ -1,0 +1,8 @@
+# Law enforcement and security roles without helmet garb (GOVFOR/OPFOR get the strap there instead).
+- type: loadoutGroup
+  id: CMUGlassesStrap
+  name: cmu-loadout-group-glasses-strap
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - CMUGlassesStrapLoadout

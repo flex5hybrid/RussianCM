@@ -4,9 +4,18 @@
   name: breaching charge # TODO RMC14 disable with multitool?
   description: An explosive device used to break into areas while protecting the user from the blast as well as deploying deadly shrapnel on the other side.
   components:
+  # cmu edit start: ProjectileGrenade adds this container on spawn; declare it so mapped charges save unchanged
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+  # cmu edit end
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Explosives/satchel_charge.rsi
     state: icon
+    noRot: true
     layers:
     - state: icon
       map: ["base"]
@@ -24,11 +33,31 @@
       - RMCWallExplosionDeletable
   - type: Explosive
     explosionType: RMC
-    totalIntensity: 1
-    intensitySlope: 5
-    maxIntensity: 1
+    totalIntensity: 6
+    intensitySlope: 6
+    maxIntensity: 6
+    maxTileBreak: 1
     canCreateVacuum: false
-  - type: ExplodeOnTrigger
+  - type: RMCBreachingCharge
+  - type: ProjectileGrenade
+    fillPrototype: RMCBreachingChargeShrapnel
+    capacity: 40
+    spreadAngle: 110
+    minVelocity: 0
+    maxVelocity: 0
+    projectileSpeed: 20
+    projectileSpeedVariance: 0.15
+    minProjectileDamageMultiplier: 1.06
+    maxProjectileDamageMultiplier: 1.13
+    spawnOffset: 1
+    tileAlignedSpawnOffset: true
+    directHit: true
+    directHitChance: 0.4
+    triggerUserIsShooter: true
+    triggerKey: trigger # cmu edit: this fork's breaching timer fires the default "trigger" key, not "timer"
+  - type: ClusterLimitHits
+    limit: 0
+    ignoreFirstHit: true
   - type: StickyVisualizer
   - type: Appearance
   - type: GenericVisualizer
@@ -57,7 +86,12 @@
     layers:
     - state: icon
       map: ["base"]
-  # TODO Shrapnel volume 20
+  - type: ProjectileGrenade
+    fillPrototype: RMCBreachingChargeRubberPellet
+    capacity: 20
+    projectileSpeed: 20
+    minProjectileDamageMultiplier: 1
+    maxProjectileDamageMultiplier: 1
 
 # TSEPA variant
 - type: entity
@@ -81,11 +115,19 @@
   - type: RMCVehicleDemolitionCharge
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Explosives/plastic_explosives.rsi
+    noRot: false
   - type: Explosive
     explosionType: CMUPlasticExplosive # CMU14: FLOW-09 was RMC (inherited); identical but for its tank blast multiplier.
     totalIntensity: 350
     intensitySlope: 6
     maxIntensity: 20
+    maxTileBreak: 2147483647
+  - type: ExplodeOnTrigger
+  - type: RemoveComponents
+    components:
+    - type: RMCBreachingCharge
+    - type: ProjectileGrenade
+    - type: ClusterLimitHits
   - type: Sticky
     stickDelay: 5
     whitelist:

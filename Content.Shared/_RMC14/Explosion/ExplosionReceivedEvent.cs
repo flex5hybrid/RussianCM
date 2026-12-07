@@ -3,6 +3,7 @@ using Content.Shared.Explosion;
 using Content.Shared.Mobs;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using System.Numerics;
 
 namespace Content.Shared._RMC14.Explosion;
 
@@ -12,7 +13,8 @@ public readonly record struct ExplosionReceivedEvent(
     MapCoordinates Epicenter,
     DamageSpecifier Damage,
     MobState? StateBeforeDamage = null,
-    EntityUid? SourceVehicle = null); // CMU14: retained even after the projectile is deleted.
+    EntityUid? SourceVehicle = null, // CMU14: retained even after the projectile is deleted.
+    Vector2? ThrowDirection = null); // RMC14
 
 /// <summary>Allows content to scale the single incoming explosion transaction before aggregate damage commits.</summary>
 [ByRefEvent]

@@ -83,7 +83,7 @@ public sealed partial class GameTicker
 
         if (job != null && (job.HasSquad || job.RoundRole is "SquadSergeant" or "SquadRifleman" or
             "SquadAutomaticRifleman" or "SquadCombatTech" or "PlatoonCorpsman" or
-            "RadioTelephoneOperator" or "WeaponsSpecialist" or "DroneOperator"))
+            "RadioTelephoneOperator" or "WeaponsSpecialist" or "DroneOperator" or "MortarOperator"))
         {
             return (force + "/squads", prefix + Loc.GetString("cmu-lobby-lineup-squads"), color, 10);
         }

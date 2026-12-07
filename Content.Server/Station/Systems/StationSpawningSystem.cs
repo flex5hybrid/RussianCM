@@ -88,8 +88,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         PlatoonJobClasses.ToFrozenDictionary(v => v, v => v.ToString());
 
     // Round-robin rotation indices for squads per side
-    private readonly string[] _govforSquads = { "SquadGovfor", "SquadGovforBravo", "SquadGovforCharlie" };
-    private readonly string[] _opforSquads = { "SquadOpfor", "SquadOpforBravo", "SquadOpforCharlie" };
+    // cmu edit start: shared with the lobby squad preference, which maps squads across sides by index
+    private readonly string[] _govforSquads = Content.Shared.CMU14.Squads.Preference.CMUPlatoonSquads.Govfor;
+    private readonly string[] _opforSquads = Content.Shared.CMU14.Squads.Preference.CMUPlatoonSquads.Opfor;
+    // cmu edit end
     // cmu edit start: replaced by CMUPickSquad
     // private int _govforNextSquadIndex;
     // private int _opforNextSquadIndex;
@@ -122,6 +124,9 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         "AuxTech",
         "CombatCorrespondent",
         "DroneOperator",
+        // cmu edit start: mortar operator joins the auxiliary squad
+        "MortarOperator",
+        // cmu edit end
         "EngineeringTech",
         "IntelOfficer",
         "JuniorOfficer",
@@ -511,17 +516,19 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
             protoId = team == "govfor" ? "SquadGovforIntel" : "SquadOpforIntel";
         else
         {
-            // cmu edit start: one squad leader per squad, special roles spread evenly, riflemen fill the smallest squad
-            var candidates = team == "govfor" ? _govforSquads : _opforSquads;
-            var isSergeant = IsSquadLeaderRole(originalPrototype, originalJobId);
-
-            // Squad preference is no longer offered, so it is ignored here.
-            protoId = CMUPickSquad(candidates, job, originalPrototype, originalJobId, isSergeant);
-            // cmu edit end
-
-            // cmu edit start: reserved Foxtrot squad slots
+            // cmu edit start: the Foxtrot squad opt-in wins first; otherwise one squad leader per squad,
+            // special roles spread evenly, riflemen fill the smallest squad, each honoring the squad preference
+            // where it keeps the platoon organized
             if (CMUTryPickFoxtrotSquad(station, originalJobId, profile, out var foxtrotSquad))
+            {
                 protoId = foxtrotSquad;
+            }
+            else
+            {
+                var candidates = team == "govfor" ? _govforSquads : _opforSquads;
+                var isSergeant = IsSquadLeaderRole(originalPrototype, originalJobId);
+                protoId = CMUPickSquad(candidates, job, originalPrototype, originalJobId, isSergeant, profile);
+            }
             // cmu edit end
         }
 

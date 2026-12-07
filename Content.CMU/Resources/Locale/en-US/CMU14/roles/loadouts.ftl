@@ -64,3 +64,4 @@ cmu-loadout-group-detective-sidearm = Sidearm
 cmu-loadout-group-marshal-sidearm = Sidearm
 cmu-loadout-group-nspa-inspector-sidearm = Sidearm
 cmu-global-loadout-button = Global loadout
+cmu-loadout-group-glasses-strap = Glasses Strap

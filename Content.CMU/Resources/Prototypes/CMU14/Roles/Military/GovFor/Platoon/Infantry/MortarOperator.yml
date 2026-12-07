@@ -1,0 +1,254 @@
+- type: job
+  abstract: true
+  parent: AU14JobMilitaryBase
+  displayWeight: 1
+  id: CMUJobMortarOperatorBaseAbstract
+  name: cmu-job-name-govformortaroperator
+  description: cmu-job-description-govformortaroperator
+  icon: "AU14JobIconGovRifleman"
+  spawnMenuRoleName: cmu-spawn-role-mortar-operator-govfor
+  startingGear: CMUGearGOVFORMortarOperator
+  dummyStartingGear: CMUGearGOVFORMortarOperatorDummy
+  playTimeTracker: CMUJobGOVFORMortarOperator
+  accessGroups:
+  - AU14GovforSquad
+
+- type: job
+  abstract: true
+  parent: CMUJobMortarOperatorBaseAbstract
+  id: CMUJobMortarOperatorBase
+  roundRole: MortarOperator
+  roundProfiles:
+  - AU14RoundJobProfileMilitaryBase
+  roundComponents:
+  - type: Skills
+    preset: CMUSkillPresetPlatoonMortarOperator
+  - type: JobPrefix
+    prefix: cmu-job-prefix-govformortaroperator
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/au14govforjobicons.rsi
+      state: rifleman
+  roundForceComponents:
+    OPFOR:
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/CMU14/Interface/au14opforjobicons.rsi
+        state: rifleman
+
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 36000 # 10 hours
+  - !type:TraitsRequirement
+    inverted: true
+    traits:
+    - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
+    - SlowRunner
+    - Anemic
+    - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
+  ranks:
+    RMCRankCivilian: []
+  chevrons:
+    RMCRankStaffSergeant:
+      entity: AU14ChevronUSCMStaffSergeant
+      requirements:
+      - !type:RoleTimeRequirement
+        role: CMUJobGOVFORMortarOperator
+        time: 36000 # 10 hours
+    RMCRankSergeant:
+      entity: AU14ChevronUSCMSergeant
+      requirements: []
+
+- type: playTimeTracker
+  id: CMUJobGOVFORMortarOperator
+  isHumanoid: true
+
+# The mortar kit case carries the mortar, shells, rangefinder, laser designator,
+# wrench and pamphlets; the loadout adds a filled shell backpack.
+- type: startingGear
+  id: CMUGearGOVFORMortarOperator
+  equipment:
+    id: CMUIDCardMortarOperator
+    ears: CMUHeadsetGovforMortarOperator
+  inhand:
+  - CMUMortarOperatorEquipmentCase
+
+- type: startingGear
+  id: CMUGearGOVFORMortarOperatorDummy
+  equipment:
+    outerClothing: AU14ArmorM3JungleThree
+    shoes: AU14BootsJungle
+    head: AU14JungleM10Helmet
+    jumpsuit: AU14JungleFatigues
+    ears: CMUHeadsetGovforMortarOperator
+    back: CMBackpackMortar
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUSpawnPointGOVFORMortarOperator
+  name: Spawn Point GOVFOR Mortar Operator
+  components:
+  - type: SpawnPoint
+    job_id: CMUJobGOVFORMortarOperator
+  - type: Sprite
+    state: syn_spawn
+
+- type: job
+  parent: CMUJobMortarOperatorBase
+  id: CMUJobGOVFORMortarOperator
+  hidden: false
+  setPreference: true
+  basePlaytimeTracker: true
+  ignoreAllegiance: true
+
+- type: roleLoadout
+  id: JobCMUJobGOVFORMortarOperator
+  points: 7
+  groups:
+  - CMUMortarOperatorBackpack
+  - EyewearRMCPVE
+  - MasksRMCPVE
+  - HeadwearRMCPVE
+  - HelmetGarbsRMCPVE
+  - PaperworkRMC
+  - RecreationalRMC
+  - CannedDrinksAU14
+  - SmokablesRMC
+
+- type: loadoutGroup
+  id: CMUMortarOperatorBackpack
+  name: rmc-loadout-group-backpack
+  minLimit: 1
+  maxLimit: 1
+  hidden: true
+  loadouts:
+  - CMUMortarOperatorPackLoadout
+
+- type: loadout
+  id: CMUMortarOperatorPackLoadout
+  equipment:
+    back: AU14BackpackMortarFilled
+
+- type: job
+  parent: CMUJobMortarOperatorBase
+  id: CMUJobOPFORMortarOperator
+  roundSide: Opfor
+  roundForce: OPFOR
+  icon: "AU14JobIconOPFORRifleman"
+  spawnMenuRoleName: cmu-spawn-role-mortar-operator-opfor
+  supervisors: au14-job-supervisors-opfor
+  startingGear: CMUGearOPFORMortarOperator
+  dummyStartingGear: CMUGearOPFORMortarOperatorDummy
+  accessGroups:
+  - AU14OpforSquad
+  ignoreAllegiance: true
+  useLoadoutOfJob: CMUJobGOVFORMortarOperator
+
+- type: startingGear
+  id: CMUGearOPFORMortarOperator
+  equipment:
+    id: CMUIDCardOPFORMortarOperator
+    ears: CMUHeadsetOpforMortarOperator
+  inhand:
+  - CMUMortarOperatorEquipmentCase
+
+- type: startingGear
+  id: CMUGearOPFORMortarOperatorDummy
+  equipment:
+    outerClothing: AU14ArmorM3JungleThree
+    shoes: AU14BootsJungle
+    head: AU14JungleM10Helmet
+    jumpsuit: AU14JungleFatigues
+    ears: CMUHeadsetOpforMortarOperator
+    back: CMBackpackMortar
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMUSpawnPointOPFORMortarOperator
+  name: Spawn Point OPFOR Mortar Operator
+  components:
+  - type: SpawnPoint
+    job_id: CMUJobOPFORMortarOperator
+  - type: Sprite
+    state: syn_spawn
+
+# Dog tags
+
+- type: entity
+  parent: CMUDogTagsGOVFOR
+  id: CMUIDCardMortarOperator
+  name: mortar operator dog tags
+  components:
+  - type: PresetIdCard
+    job: CMUJobGOVFORMortarOperator
+
+- type: entity
+  parent: CMUDogTagsOPFOR
+  id: CMUIDCardOPFORMortarOperator
+  name: mortar operator dog tags
+  components:
+  - type: PresetIdCard
+    job: CMUJobOPFORMortarOperator
+
+# Headsets: squad, JTAC (fire missions) and auxiliary channels.
+
+- type: entity
+  parent: AU14HeadsetGovforMarine
+  id: CMUHeadsetGovforMortarOperator
+  name: GOVFOR mortar operator radio headset
+  description: This is used by GOVFOR mortar operators to communicate on the radio, including the JTAC and auxiliary channels.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - AU14EncryptionKeyGovfor
+      - AU14EncryptionKeyGovforJTAC
+      - AU14EncryptionKeyGovforIntel
+
+- type: entity
+  parent: AU14HeadsetOpforMarine
+  id: CMUHeadsetOpforMortarOperator
+  name: OPFOR mortar operator radio headset
+  description: This is used by OPFOR mortar operators to communicate on the radio, including the JTAC and auxiliary channels.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - AU14EncryptionKeyOpfor
+      - AU14EncryptionKeyOpforJTAC
+      - AU14EncryptionKeyOpforIntel
+
+# Mortar Operator's starting kit: the RMC mortar kit without the instructional pamphlets
+# (the role is already trained). Keep the fill in step with RMCMortarEquipmentCase.
+- type: entity
+  parent: RMCMortarEquipmentCase
+  id: CMUMortarOperatorEquipmentCase
+  suffix: Mortar Operator
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMortarKit
+    - id: CMBeltMortar
+      amount: 2
+    - id: CMBackpackMortar
+    - id: RMCMortarShellIncendiary
+      amount: 2
+    - id: RMCMortarShellFlare
+      amount: 2
+    - id: RMCMortarShellFrag
+      amount: 2
+    - id: RMCMortarShellHE
+      amount: 2
+    - id: CMWrench
+    - id: RMCRangefinder
+    - id: RMCLaserDesignator

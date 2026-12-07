@@ -51,6 +51,7 @@ public sealed partial class YautjaYoungbloodSystem : EntitySystem
         "AU14JobGOVFORSquadSergeant",
         "AU14JobGOVFORRadioTelephoneOperator",
         "CMUJobGOVFORDroneOperator",
+        "CMUJobGOVFORMortarOperator",
         "CMJobRifleman",
         "CMJobHospitalCorpsman",
         "CMJobCombatTech",
