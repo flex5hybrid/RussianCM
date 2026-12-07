@@ -27,7 +27,7 @@
     time: 43200 # 12 hours
   - !type:DepartmentTimeRequirement
     department: AU14DepartmentEngineering
-    time: 72000 # 20 hours
+    time: 43200 # 12 hours
   cmuWhitelistUnlockReason: cmu-job-workingjoe-whitelist-unlock
   requirements:
     - !type:TraitsRequirement
