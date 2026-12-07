@@ -1,0 +1,37 @@
+ent-CMUMobDaniel = синтетик Даниэль
+    .desc = Ремонтный синтетик «Вейланд-Ютани», предназначенный для работы на опасных удалённых объектах.
+ent-CMUJumpsuitDaniel = рабочая форма Даниэля
+    .desc = Оранжевая рабочая форма синтетиков серии «Даниэль».
+ent-CMUIDCardDaniel = ID-карта Даниэля
+    .desc = {ent-CMIDCardBase.desc}
+
+cmu-job-name-daniel = Даниэль
+
+cmu-emote-name-daniel-alert-suspicious-noise = Внимание. Подозрительный шум.
+cmu-emote-name-daniel-another-argument = Ещё один спор.
+cmu-emote-name-daniel-are-you-sure-icant-be-of-assistance = Вы уверены, что я не могу быть полезен?
+cmu-emote-name-daniel-corridor-closed-for-maintenance = Боюсь, этот коридор закрыт на техническое обслуживание.
+cmu-emote-name-daniel-cease-fire = Прекратите огонь.
+cmu-emote-name-daniel-clearing-the-query-queue = Очищаю очередь запросов.
+cmu-emote-name-daniel-contact = Контакт.
+cmu-emote-name-daniel-fatal-error = Критическая ошибка.
+cmu-emote-name-daniel-dont-do-that = Не делайте этого.
+cmu-emote-name-daniel-engaging = Вступаю в бой.
+cmu-emote-name-daniel-ido-believe-so = Полагаю, что да.
+cmu-emote-name-daniel-imay-be-synthetic-but-im-not-blind = Возможно, я синтетик, но я не слеп.
+cmu-emote-name-daniel-iwish-icould-help-you-further = Хотел бы я помочь вам ещё чем-нибудь.
+cmu-emote-name-daniel-im-afraid-icannot-permit-that = Боюсь, я не могу этого позволить.
+cmu-emote-name-daniel-im-sorry = Мне жаль.
+cmu-emote-name-daniel-is-there-anything-ican-do-to-help = Могу ли я чем-нибудь помочь?
+cmu-emote-name-daniel-creatures-destroyed-communications = Похоже, эти существа уничтожили нашу систему связи.
+cmu-emote-name-daniel-noise-variation-detected = Обнаружено изменение уровня шума.
+cmu-emote-name-daniel-nothing-in-nothing-out = Ничего внутрь, ничего наружу.
+cmu-emote-name-daniel-of-course = Разумеется.
+cmu-emote-name-daniel-patrolling-routine-engaged = Режим патрулирования активирован.
+cmu-emote-name-daniel-initiating-seeking-protocol23 = Запускаю протокол поиска 23.
+cmu-emote-name-daniel-sorry-ihave-no-idea = Извините, понятия не имею.
+cmu-emote-name-daniel-the-protocols-are-clear = Протоколы предельно ясны.
+cmu-emote-name-daniel-what-you-are-doing-is-only-right = То, что вы делаете, совершенно правильно.
+cmu-emote-name-daniel-where-are-you-going = Куда вы идёте?
+cmu-emote-name-daniel-you-look-troubled = Вы выглядите обеспокоенным.
+cmu-emote-name-daniel-following-containment-procedures = Вы лишь следовали процедурам сдерживания «Вейланд-Ютани».

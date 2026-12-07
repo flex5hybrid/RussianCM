@@ -24,19 +24,6 @@ public sealed partial class WorkingJoeVoiceSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
-    private static readonly (string SoundCollectionId, string? LocKey)[] DeathSounds =
-    {
-        ("AU14WorkingJoeDeathNormalVar1", null),
-        ("AU14WorkingJoeDeathNormalVar2", null),
-        ("AU14WorkingJoeDeathTomorrowVar1", null),
-        ("AU14WorkingJoeDeathTomorrowVar2", null),
-        ("AU14WorkingJoeSilenceVar1", null),
-        ("AU14WorkingJoeSilenceVar2", null),
-        ("AU14WorkingJoeSilenceVar3", null),
-        ("AU14WorkingJoeSilenceVar4", null),
-        ("AU14WorkingJoeToSleepPerchanceToDreamVar1", null)
-    };
-
     public override void Initialize()
     {
         base.Initialize();
@@ -79,7 +66,7 @@ public sealed partial class WorkingJoeVoiceSystem : EntitySystem
                 nameOverride: null);
         }
 
-        string soundId = "AU14" + args.EmoteId;
+        string soundId = ent.Comp.SoundPrefix + args.EmoteId;
         var sound = new SoundCollectionSpecifier(soundId);
         _audio.PlayPvs(sound, ent.Owner);
     }
@@ -89,8 +76,11 @@ public sealed partial class WorkingJoeVoiceSystem : EntitySystem
         if (args.NewMobState != MobState.Dead)
             return;
 
-        (string SoundCollectionId, string? LocKey) pick = _random.Pick(DeathSounds);
-        var sound = new SoundCollectionSpecifier(pick.SoundCollectionId, AudioParams.Default.WithVolume(6f));
+        if (ent.Comp.DeathSounds.Count == 0)
+            return;
+
+        var soundId = _random.Pick(ent.Comp.DeathSounds);
+        var sound = new SoundCollectionSpecifier(soundId, AudioParams.Default.WithVolume(6f));
         _audio.PlayPvs(sound, ent.Owner);
     }
 }

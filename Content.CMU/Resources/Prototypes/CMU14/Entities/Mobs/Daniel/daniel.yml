@@ -1,0 +1,180 @@
+- type: entity
+  parent: AppearanceWorkingJoe
+  id: CMUAppearanceDaniel
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: InitialBody
+    organs:
+      Torso: CMUPartDanielTorso
+      Head: CMUPartDanielHead
+      ArmLeft: CMUPartDanielLeftArm
+      ArmRight: CMUPartDanielRightArm
+      HandLeft: CMUPartDanielLeftHand
+      HandRight: CMUPartDanielRightHand
+      LegLeft: CMUPartDanielLeftLeg
+      LegRight: CMUPartDanielRightLeg
+      FootLeft: CMUPartDanielLeftFoot
+      FootRight: CMUPartDanielRightFoot
+      Brain: CMUOrganHumanBrain
+      Eyes: CMUOrganHumanEyes
+      Lungs: CMUOrganHumanLungs
+      Heart: CMUOrganHumanHeart
+      Stomach: CMUOrganHumanStomach
+      Liver: CMUOrganHumanLiver
+      Kidneys: CMUOrganHumanKidneys
+  - type: HumanoidProfile
+    species: WorkingJoe
+    voice: CMUDanielSounds
+
+- type: entity
+  id: CMUPartDanielVisual
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: CMU14/Mobs/Daniel/parts.rsi
+  - type: VisualOrgan
+    data:
+      sprite: CMU14/Mobs/Daniel/parts.rsi
+  - type: VisualOrganMarkings
+    markingData:
+      group: WorkingJoe
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanTorso ]
+  id: CMUPartDanielTorso
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanHead ]
+  id: CMUPartDanielHead
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanLeftArm ]
+  id: CMUPartDanielLeftArm
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanRightArm ]
+  id: CMUPartDanielRightArm
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanLeftHand ]
+  id: CMUPartDanielLeftHand
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanRightHand ]
+  id: CMUPartDanielRightHand
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanLeftLeg ]
+  id: CMUPartDanielLeftLeg
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanRightLeg ]
+  id: CMUPartDanielRightLeg
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanLeftFoot ]
+  id: CMUPartDanielLeftFoot
+
+- type: entity
+  parent: [ CMUPartDanielVisual, CMUPartHumanRightFoot ]
+  id: CMUPartDanielRightFoot
+
+- type: entity
+  parent:
+  - CMUAppearanceDaniel
+  - AU14MobWorkingJoe
+  id: CMUMobDaniel
+  name: Daniel synthetic
+  description: A Weyland-Yutani maintenance synthetic designed for hazardous frontier facilities.
+  suffix: CMU, Daniel
+  components:
+  - type: InitialBody
+    organs:
+      Torso: CMUPartDanielTorso
+      Head: CMUPartDanielHead
+      ArmLeft: CMUPartDanielLeftArm
+      ArmRight: CMUPartDanielRightArm
+      HandLeft: CMUPartDanielLeftHand
+      HandRight: CMUPartDanielRightHand
+      LegLeft: CMUPartDanielLeftLeg
+      LegRight: CMUPartDanielRightLeg
+      FootLeft: CMUPartDanielLeftFoot
+      FootRight: CMUPartDanielRightFoot
+      Brain: CMUOrganHumanBrain
+      Eyes: CMUOrganHumanEyes
+      Lungs: CMUOrganHumanLungs
+      Heart: CMUOrganHumanHeart
+      Stomach: CMUOrganHumanStomach
+      Liver: CMUOrganHumanLiver
+      Kidneys: CMUOrganHumanKidneys
+  - type: HumanoidProfile
+    species: WorkingJoe
+    voice: CMUDanielSounds
+  - type: Vocal
+    emoteSounds: CMUDanielSounds
+  - type: CMUDanielName
+  - type: WorkingJoeVoice
+    voiceTag: Daniel
+    soundPrefix: CMU
+    deathSounds:
+    - CMUDanielDeath1
+    - CMUDanielDeath2
+    - CMUDanielDeath3
+  - type: Loadout
+    prototypes: [ CMUGearDaniel ]
+  - type: Tag
+    tags:
+    - WorkingJoe
+    - Daniel
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+
+- type: Tag
+  id: Daniel
+
+- type: job
+  parent: AU14JobColonyWorkingJoe
+  id: CMUJobDaniel
+  name: cmu-job-name-daniel
+  setPreference: false
+  jobEntity: CMUMobDaniel
+  jobPreviewEntity: CMUMobDaniel
+
+- type: entity
+  parent: AU14IDCardColonyWorkingJoe
+  id: CMUIDCardDaniel
+  name: Daniel ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobDaniel
+
+- type: startingGear
+  id: CMUGearDaniel
+  equipment:
+    shoes: RMCShoesJackboots
+    jumpsuit: CMUJumpsuitDaniel
+    belt: CMBeltUtilityFilled
+    back: CMSatchel
+    ears: CMHeadsetColony
+    pocket1: RMCPouchSurvivalSynthFill
+    pocket2: RMCPouchConstructionFillFull
+    id: CMUIDCardDaniel
+  storage:
+    back:
+    - AU14SprayCleanerExperimental
+    - RMCBucketJanitorial
+    - CMMop
+    - CMUDefibrillatorCompactSynth
+    - RMCLightReplacer
+    - CMSheetMetal
+    - CMSheetGlass
+
+- type: entity
+  parent: RMCMarineUniformBase
+  id: CMUJumpsuitDaniel
+  name: Daniel maintenance uniform
+  description: An orange maintenance uniform issued to Daniel-series synthetics.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Clothing/Uniforms/Daniel/mt_daniel.rsi
