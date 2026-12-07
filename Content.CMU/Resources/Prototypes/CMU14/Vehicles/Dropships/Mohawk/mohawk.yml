@@ -48,6 +48,9 @@
     broadcastChannel: MarineCommon
     listenRange: 12
     enabled: true
+  # the enabled microphone adds this on spawn; declared so mapped intercoms save unchanged
+  - type: ActiveListener
+    range: 12
   - type: RadioSpeaker
     channels: [MarineCommon]
     enabled: true

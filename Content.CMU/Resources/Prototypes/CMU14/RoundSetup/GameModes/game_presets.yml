@@ -114,6 +114,7 @@
   - RemoveAllJobs
   - AddGovfor
   - AddGovforAuxiliaryStaff
+  - CMUAddGovforForceOnForce
   - AddOpfor
   - AddOpforAuxiliaryStaff
   - AddColonist
