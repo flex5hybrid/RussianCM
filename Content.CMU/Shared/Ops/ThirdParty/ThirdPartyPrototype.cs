@@ -90,6 +90,14 @@ public sealed partial class ThirdPartyPrototype : IPrototype, IInheritingPrototy
     [DataField]
     public bool AnnounceAsSurvivors { get; private set; }
 
+    /// <summary>
+    ///     When this party spawns at round start, how many ghost-role bodies to spawn from each mapped
+    ///     <see cref="Content.Shared.CMU14.Threats.CMUSurvivorScaledSpawnerComponent"/> group (a nightmare round's HIG).
+    ///     Groups with no mapped spawners spawn nothing.
+    /// </summary>
+    [DataField]
+    public Dictionary<string, int> ScaledSpawns { get; private set; } = new();
+
     /// <summary>Communications issued when this party is summoned by a platoon.</summary>
     [DataField]
     public ThirdPartyCallerCommunications? CallerCommunications { get; private set; }

@@ -314,11 +314,6 @@
   name: HIG Operator (HIG)
   components:
   - type: GhostRoleApplySpecial
-  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
-    group: HIG
-    perSurvivor: 1
-    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
-    priority: 3
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -345,11 +340,6 @@
   name: HIG Medical Specialist (HIG)
   components:
   - type: GhostRoleApplySpecial
-  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
-    group: HIG
-    perSurvivor: 1
-    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
-    priority: 2
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -376,11 +366,6 @@
   name: HIG Technical Specialist (HIG)
   components:
   - type: GhostRoleApplySpecial
-  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
-    group: HIG
-    perSurvivor: 1
-    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
-    priority: 3
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -407,11 +392,6 @@
   name: HIG Team Leader (HIG)
   components:
   - type: GhostRoleApplySpecial
-  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
-    group: HIG
-    perSurvivor: 1
-    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
-    priority: 1
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -438,11 +418,6 @@
   name: HIG Support Synthetic (HIG)
   components:
   - type: GhostRoleApplySpecial
-  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
-    group: HIG
-    perSurvivor: 1
-    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
-    priority: 4
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -469,11 +444,6 @@
   name: HIG Operations Commander (HIG)
   components:
   - type: GhostRoleApplySpecial
-  - type: CMUSurvivorScaledSlot # one HIG per roundstart survivor, lowest priority kept first
-    group: HIG
-    perSurvivor: 1
-    playersFirst: true # on a nightmare round survivor players are HIG before regular survivors
-    priority: 0
   - type: GhostRole
     makeSentient: true
     allowSpeech: true

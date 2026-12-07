@@ -20,6 +20,8 @@
 - type: thirdParty
   id: CMULasalleSurvLarge
   announceAsSurvivors: true
+  scaledSpawns: # nightmare HIG ghost roles, spawned alongside these survivors (HIG/spawners.yml)
+    HIG: 10
   displayName: Lasalle Bionational Survivors
   partyspawn: CMULasalleSurvSpawnLarge
   blacklistedGamemodes:
@@ -43,13 +45,15 @@
     CMUJobLasalleSurvMedicalTechnician: 1
     CMUJobLasalleSurvXenoarchaeologist: 1
     CMUJobLasalleSurvIndustrialTechnician: 1
-    CMUJobLasalleSurvXenobiologist: 1 # 8 survivors, so 8 HIG on a nightmare round
+    CMUJobLasalleSurvXenobiologist: 1
   scalewithpop: false
   spawnTogether: true
 
 - type: thirdParty
   id: CMULasalleSurvMedium
   announceAsSurvivors: true
+  scaledSpawns: # nightmare HIG ghost roles, spawned alongside these survivors (HIG/spawners.yml)
+    HIG: 7
   displayName: Lasalle Bionational Survivors
   partyspawn: CMULasalleSurvSpawnMedium
   blacklistedGamemodes:
@@ -78,6 +82,8 @@
 - type: thirdParty
   id: CMULasalleSurvSmall
   announceAsSurvivors: true
+  scaledSpawns: # nightmare HIG ghost roles, spawned alongside these survivors (HIG/spawners.yml)
+    HIG: 4
   displayName: Lasalle Bionational Survivors
   partyspawn: CMULasalleSurvSpawnSmall
   blacklistedGamemodes:

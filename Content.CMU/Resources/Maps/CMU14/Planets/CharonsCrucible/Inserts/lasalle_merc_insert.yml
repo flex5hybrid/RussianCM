@@ -579,14 +579,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,14.75
-- proto: CMUJobLasalleHIGOperationsCommander
+- proto: CMUSpawnerLasalleHIGOperationsCommander
   entities:
   - uid: 639
     components:
     - type: Transform
       parent: 1
       pos: 12.5,16.5
-- proto: CMUJobLasalleHIGOperator
+- proto: CMUSpawnerLasalleHIGOperator
   entities:
   - uid: 635
     components:
