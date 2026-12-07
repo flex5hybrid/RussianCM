@@ -18,6 +18,8 @@ public sealed partial class EntryPoint
             _entSys.GetEntitySystem<CMUDynamicCassetteSystem>().OnUploadChunk(message));
         _cmuCassetteNet.RegisterNetMessage<CMUCassetteUploadPermitMsg>();
         _cmuCassetteNet.RegisterNetMessage<CMUCassetteTrackDataMsg>();
+        _cmuCassetteNet.RegisterNetMessage<CMUCassetteTrackReadyMsg>(message =>
+            _entSys.GetEntitySystem<CMUDynamicCassetteSystem>().OnTrackReady(message));
         _cmuCassetteNet.RegisterNetMessage<CMUCassetteTrackCacheRequestMsg>();
         _cmuCassetteNet.RegisterNetMessage<CMUCassetteTrackCacheMsg>(message =>
             _entSys.GetEntitySystem<CMUDynamicCassetteSystem>().OnTrackCache(message));

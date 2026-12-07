@@ -20,3 +20,6 @@ public sealed partial class CMUDynamicCassetteComponent : Component
 
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CMUPublicCassettePlayerComponent : Component;
+
+[ByRefEvent]
+public record struct CMUPublicCassettePlaybackEvent(EntityUid Cassette, int Track, bool Handled = false);

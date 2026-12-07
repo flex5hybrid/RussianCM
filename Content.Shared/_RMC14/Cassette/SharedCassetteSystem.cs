@@ -313,9 +313,17 @@ public abstract partial class SharedCassetteSystem : EntitySystem
                 audioParams = audioParams.WithVolume(SharedAudioSystem.GainToVolume(gain));
             }
 
-            player.Comp.AudioStream = publicPlayback // CMU14
-                ? _audio.PlayPvs(song, player, audioParams)?.Entity
-                : _audio.PlayGlobal(song, actor, audioParams)?.Entity;
+            if (publicPlayback) // CMU14
+            {
+                var playback = new CMUPublicCassettePlaybackEvent(tapeId.Value, tape.Value);
+                RaiseLocalEvent(player, ref playback);
+                if (!playback.Handled)
+                    player.Comp.AudioStream = _audio.PlayPvs(song, player, audioParams)?.Entity;
+            }
+            else
+            {
+                player.Comp.AudioStream = _audio.PlayGlobal(song, actor, audioParams)?.Entity;
+            }
         }
 
         player.Comp.Tape = tape.Value;

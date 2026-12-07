@@ -424,6 +424,24 @@ public sealed class CMUCassetteTrackDataMsg : NetMessage
     }
 }
 
+public sealed class CMUCassetteTrackReadyMsg : NetMessage
+{
+    public override MsgGroups MsgGroup => MsgGroups.Command;
+    public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered;
+
+    public Guid TrackId;
+
+    public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
+    {
+        TrackId = buffer.ReadGuid();
+    }
+
+    public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
+    {
+        buffer.Write(TrackId);
+    }
+}
+
 public sealed class CMUCassetteTrackCacheRequestMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
