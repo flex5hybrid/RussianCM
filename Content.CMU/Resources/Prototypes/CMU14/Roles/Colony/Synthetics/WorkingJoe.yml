@@ -11,9 +11,10 @@
   whitelisted: true
   whitelistParent: CMUJobSyntheticWhitelist
   isSynthetic: true
-  # Also open to ambassador and command whitelists, or to anyone with the playtime below (JobPrototype.CMUWhitelistUnlocks).
+  # Also open to ambassador, command and Yautja whitelists, or to anyone with the playtime below (JobPrototype.CMUWhitelistUnlocks).
   cmuWhitelistAlternatives:
   - CMUJobCommandWhitelist
+  - CMUYautjaHunter
   - AU14JobCivilianAmbassadorUPP
   - AU14JobCivilianAmbassadorUA
   - AU14JobCivilianAmbassadorTWE

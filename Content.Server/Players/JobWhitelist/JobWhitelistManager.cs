@@ -147,7 +147,9 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
     public void SendJobWhitelist(ICommonSession player)
     {
         var whitelist = _whitelists.GetValueOrDefault(player.UserId)?.ToHashSet() ?? new HashSet<string>();
-        if (AllowsYautjaHunter(player.UserId, YautjaHunterJob))
+        // CMU14: only a real pred whitelist goes in the list, so the client can tell it apart from Boosty access
+        // (Working Joe unlocks). The client checks Boosty tiers itself in IsWhitelistedInternal.
+        if (HoldsYautjaWhitelist(player.UserId))
             whitelist.Add(YautjaHunterJob);
 
         var msg = new MsgJobWhitelist

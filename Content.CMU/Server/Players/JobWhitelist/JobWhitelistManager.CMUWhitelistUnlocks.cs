@@ -43,6 +43,10 @@ public sealed partial class JobWhitelistManager
     /// </summary>
     private bool CMUHoldsWhitelist(NetUserId player, ProtoId<JobPrototype> job)
     {
+        // the pred whitelist can also come from the clan db flags.
+        if (job.Id == YautjaHunterJob && HoldsYautjaWhitelist(player))
+            return true;
+
         if (!_whitelists.TryGetValue(player, out var whitelists))
             return false;
 

@@ -15,7 +15,7 @@ public sealed partial class JobRequirementsManager
         if (!job.CMUHasWhitelistUnlocks)
             return false;
 
-        if (job.CMUWhitelistAlternatives.Any(alternative => IsWhitelistedInternal(alternative.Id)))
+        if (job.CMUWhitelistAlternatives.Any(alternative => CMUHoldsWhitelist(alternative.Id)))
             return true;
 
         var unmet = new List<FormattedMessage>();
@@ -29,6 +29,30 @@ public sealed partial class JobRequirementsManager
         var lines = new List<string> { Loc.GetString(job.CMUWhitelistUnlockReason ?? "role-not-whitelisted") };
         lines.AddRange(unmet.Select(message => message.ToMarkup()));
         reason = FormattedMessage.FromMarkupPermissive(string.Join('\n', lines));
+        return false;
+    }
+
+    /// <summary>
+    /// Yautja access IsWhitelistedInternal also counts. The server only lists the pred job for real whitelists.
+    /// </summary>
+    private bool CMUHoldsWhitelist(string jobId)
+    {
+        var visited = new HashSet<string>();
+        var current = jobId;
+        while (visited.Add(current))
+        {
+            if (_jobWhitelists.Contains(current))
+                return true;
+
+            if (!_prototypes.TryIndex<JobPrototype>(current, out var prototype) ||
+                prototype.WhitelistParent is not { } parent)
+            {
+                return false;
+            }
+
+            current = parent.Id;
+        }
+
         return false;
     }
 }
