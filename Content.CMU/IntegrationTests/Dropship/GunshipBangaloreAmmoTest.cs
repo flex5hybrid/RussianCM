@@ -22,9 +22,9 @@ public sealed class GunshipBangaloreAmmoTest : GameTest
     public override PoolSettings PoolSettings => PsDisconnected;
 
     // These boxes are ground-only, and a pilot can only fire while hovering, so a hovering pilot is refused.
-    [TestCase("CMUDropshipAttachmentAmmoBangalore", 5)]
-    [TestCase("CMUDropshipAttachmentAmmoRocketMiniMikeGunship", 12)]
-    public async Task HoveringPilotCannotFireGroundOnlyMunitionBox(string ammoId, int shots)
+    [TestCase("CMUDropshipAttachmentAmmoBangalore")]
+    [TestCase("CMUDropshipAttachmentAmmoRocketMiniMikeGunship")]
+    public async Task HoveringPilotCannotFireGroundOnlyMunitionBox(string ammoId)
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
@@ -59,9 +59,11 @@ public sealed class GunshipBangaloreAmmoTest : GameTest
             Assert.That(gun.Owner, Is.EqualTo(weapon));
             var target = map.GridCoords.Offset(new Vector2(0, 10));
             Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(ammo).AirborneCompatible, Is.False);
+            var rounds = SEntMan.GetComponent<DropshipAmmoComponent>(ammo).Rounds;
+            Assert.That(rounds, Is.GreaterThan(0));
             guns.SetNextFire(gun, SGameTiming.CurTime);
             Assert.That(guns.AttemptShoot(gun, pilot, target), Is.Null.Or.Empty);
-            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(ammo).Rounds, Is.EqualTo(shots),
+            Assert.That(SEntMan.GetComponent<DropshipAmmoComponent>(ammo).Rounds, Is.EqualTo(rounds),
                 "A refused ground-only box must keep all of its rounds.");
         });
     }
