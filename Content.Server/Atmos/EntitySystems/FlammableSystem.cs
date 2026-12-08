@@ -6,6 +6,8 @@ using Content.Server.Temperature.Systems;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Water;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Heatshield;
+using Content.Shared.Mobs.Systems;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.ActionBlocker;
@@ -60,6 +62,7 @@ namespace Content.Server.Atmos.EntitySystems
         [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
         [Dependency] private RMCWaterSystem _rmcWater = default!;
         [Dependency] private XenoSpitSystem _xenoSpit = default!;
+        [Dependency] private MobStateSystem _mobState = default!;
         [Dependency] private IGameTiming _timing = default!;
 
         [Dependency] private EntityQuery<InventoryComponent> _inventoryQuery = default!;
@@ -701,6 +704,10 @@ namespace Content.Server.Atmos.EntitySystems
                 WarnInvalidFire(uid, flammable, "damage-protection", protectionMultiplier);
                 return;
             }
+
+            // Fire from the Heatshield's Fuel Jump or Fire Sweep never hurts corpses.
+            if (HasComp<HeatshieldBurnComponent>(uid) && _mobState.IsDead(uid))
+                return;
 
             if (!TryComp<OnFireComponent>(uid, out var rmcFire) ||
                 rmcFire.Intensity <= 0 ||

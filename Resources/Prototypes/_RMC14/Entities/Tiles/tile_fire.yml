@@ -786,11 +786,14 @@
         Heat: 0.1
     burnColor: "#EE6515"
   - type: DamageOnCollide
+    damageDead: false
     fire: true
     ignoreResistances: true
     damage:
       types:
         Heat: 5
+  - type: HeatshieldFireSource
+    corpseBurnDuration: 2
   - type: SpeedModifierContacts
     walkSpeedModifier: 0.75
     sprintSpeedModifier: 0.75
@@ -805,6 +808,7 @@
     id: RMCTileFireHeatSweep
     duration: 10
   - type: DamageOnCollide
+    damageDead: false
     directHitMultiplier: 0.5
     ignoreResistances: true
     fire: true
@@ -819,3 +823,5 @@
       types:
         Heat: 0.25
     burnColor: "#00B8FF"
+  - type: HeatshieldFireSource
+    corpseBurnDuration: 2
