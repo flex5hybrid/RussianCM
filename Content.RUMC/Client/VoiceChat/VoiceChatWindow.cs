@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Linq;
 using Content.Client.UserInterface.Controls;
 using Content.Shared._RuCM.VoiceChat;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Timing;
@@ -11,12 +13,18 @@ internal sealed class VoiceChatWindow : FancyWindow
 {
     private readonly VoiceChatSystem _voice;
     private readonly Label _status = new();
-    private readonly ProgressBar _meter = new() { MinValue = 0, MaxValue = 0.20f, MinHeight = 8 };
+    private readonly ProgressBar _rms = Meter(Color.FromHex("#82DABF"));
+    private readonly ProgressBar _peak = Meter(Color.FromHex("#E7B369"));
+    private readonly Label _levels = new();
+    private readonly Label _clipping = new() { FontColorOverride = Color.FromHex("#FF7E73") };
+    private readonly Label _diagnostics = new();
+    private float _clipHold;
     private readonly OptionButton _device = new();
     private readonly OptionButton _channel = new();
     private readonly BoxContainer _speakers = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
     private readonly Button _check = new();
     private readonly Button _preview = new();
+    private readonly Button _previewRaw = new();
     private readonly Button _activate = new();
     private readonly Slider _pitch;
     private readonly Slider _formants;
@@ -48,14 +56,25 @@ internal sealed class VoiceChatWindow : FancyWindow
         });
 
         content.AddChild(_status);
-        content.AddChild(_meter);
+        content.AddChild(Row("rucm-voice-meter-rms", _rms));
+        content.AddChild(Row("rucm-voice-meter-peak", _peak));
+        content.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _levels, _clipping } });
+        content.AddChild(_diagnostics);
+
         _check.OnPressed += _ => voice.StartMicrophoneCheck();
-        _preview.OnPressed += _ => voice.StartPreview(_editing);
+        _preview.OnPressed += _ => voice.StartPreview(_editing, raw: false);
+        _previewRaw.OnPressed += _ => voice.StartPreview(_editing, raw: true);
         content.AddChild(new BoxContainer
         {
             SeparationOverride = 8,
-            Children = { _check, _preview },
+            Children = { _check, _previewRaw, _preview },
         });
+
+        var inputGain = AddSlider(content, "rucm-voice-input-gain", -18f, 24f, 0.5f, voice.SetInputGain);
+        inputGain.SetValueWithoutEvent(voice.InputGain);
+        content.AddChild(Toggle("rucm-voice-auto-gain", voice.AutomaticGain, voice.SetAutomaticGain));
+        content.AddChild(Toggle("rucm-voice-noise-suppression", voice.NoiseSuppression, voice.SetNoiseSuppression));
+
         content.AddChild(Row("rucm-voice-device", _device));
         _device.OnItemSelected += SelectDevice;
         FillDevices();
@@ -100,6 +119,19 @@ internal sealed class VoiceChatWindow : FancyWindow
             _channel.SelectId(args.Id);
             voice.RadioChannel = _channels[args.Id].Id;
         };
+        var hud = new OptionButton();
+        hud.AddItem(Loc.GetString("rucm-voice-hud-left"), (int) VoiceHudPosition.Left);
+        hud.AddItem(Loc.GetString("rucm-voice-hud-center"), (int) VoiceHudPosition.Center);
+        hud.AddItem(Loc.GetString("rucm-voice-hud-right"), (int) VoiceHudPosition.Right);
+        hud.AddItem(Loc.GetString("rucm-voice-hud-off"), (int) VoiceHudPosition.Off);
+        hud.SelectId((int) voice.HudPosition);
+        hud.OnItemSelected += args =>
+        {
+            hud.SelectId(args.Id);
+            voice.SetHudPosition((VoiceHudPosition) args.Id);
+        };
+        content.AddChild(Row("rucm-voice-hud-position", hud));
+        content.AddChild(Toggle("rucm-voice-hud-compact", voice.CompactHud, voice.SetCompactHud));
         content.AddChild(new Label { Text = Loc.GetString("rucm-voice-help") });
         content.AddChild(new Label { Text = Loc.GetString("rucm-voice-recent-speakers") });
         content.AddChild(_speakers);
@@ -148,6 +180,22 @@ internal sealed class VoiceChatWindow : FancyWindow
         _gain.SetValueWithoutEvent(preset.Gain);
     }
 
+    private static CheckBox Toggle(string label, bool value, Action<bool> onChanged)
+    {
+        var check = new CheckBox { Text = Loc.GetString(label), Pressed = value };
+        check.OnToggled += args => onChanged(args.Pressed);
+        return check;
+    }
+
+    private static ProgressBar Meter(Color color) => new()
+    {
+        MinValue = -65f,
+        MaxValue = 0f,
+        MinHeight = 7,
+        HorizontalExpand = true,
+        ForegroundStyleBoxOverride = new StyleBoxFlat(color),
+    };
+
     private static BoxContainer Row(string label, Control value) => new()
     {
         SeparationOverride = 8,
@@ -169,7 +217,11 @@ internal sealed class VoiceChatWindow : FancyWindow
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        _meter.SetValueWithoutEvent(_voice.Level);
+        var input = _voice.Diagnostics.Input;
+        _rms.SetValueWithoutEvent(input.RmsDbfs);
+        _peak.SetValueWithoutEvent(input.PeakDbfs);
+        _clipHold = input.Clipped ? 0.75f : MathF.Max(0, _clipHold - args.DeltaSeconds);
+        _clipping.Visible = _clipHold > 0;
         _refresh += args.DeltaSeconds;
         if (_refresh < 0.25)
             return;
@@ -181,10 +233,23 @@ internal sealed class VoiceChatWindow : FancyWindow
     private void Refresh()
     {
         _status.Text = Loc.GetString(!_voice.Available ? "rucm-voice-client-required" : _voice.Status);
+        var stats = _voice.Diagnostics;
+        var culture = CultureInfo.CurrentCulture;
+        _levels.Text = Loc.GetString("rucm-voice-level-reading",
+            ("rms", stats.Input.RmsDbfs.ToString("F1", culture)),
+            ("peak", stats.Input.PeakDbfs.ToString("F1", culture)),
+            ("output", stats.Output.RmsDbfs.ToString("F1", culture)));
+        _clipping.Text = Loc.GetString("rucm-voice-clipping");
+        _diagnostics.Text = Loc.GetString("rucm-voice-diagnostics",
+            ("overflows", stats.Overflows), ("drops", stats.DroppedFrames),
+            ("queue", stats.QueueMilliseconds.ToString("F0", culture)),
+            ("dsp", stats.ProcessingMilliseconds.ToString("F1", culture)),
+            ("max", stats.PeakProcessingMilliseconds.ToString("F1", culture)));
         _check.Text = Loc.GetString(_voice.Checking ? "rucm-voice-stop" : "rucm-voice-check");
         _check.Disabled = !_voice.Available || !_voice.Active;
-        _preview.Text = Loc.GetString(_voice.Previewing ? "rucm-voice-stop" : "rucm-voice-preview");
-        _preview.Disabled = !_voice.Available;
+        _preview.Text = Loc.GetString(_voice.Previewing && !_voice.PreviewRaw ? "rucm-voice-stop" : "rucm-voice-preview");
+        _previewRaw.Text = Loc.GetString(_voice.PreviewRaw ? "rucm-voice-stop" : "rucm-voice-preview-raw");
+        _preview.Disabled = _previewRaw.Disabled = !_voice.Available;
         _activate.Disabled = _editing == _voice.HumanPreset || _editing is VoicePresetId.Yautja or VoicePresetId.Xeno;
 
         var latest = _voice.GetChannels();

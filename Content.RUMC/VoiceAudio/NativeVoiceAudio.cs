@@ -20,7 +20,10 @@ public sealed class NativeVoiceAudio : IVoiceAudioBackend
         }
     }
 
-    public IVoiceCapture? OpenCapture(string device)
+    public IVoiceInput OpenInput(string device) => new VoiceCaptureWorker(
+        () => OpenCapture(device), CreateEncoder);
+
+    private static IVoiceCapture? OpenCapture(string device)
     {
         try
         {
@@ -80,7 +83,7 @@ public sealed class NativeVoiceAudio : IVoiceAudioBackend
         public Playback(int source)
         {
             _source = source;
-            _buffers = AL.GenBuffers(5);
+            _buffers = AL.GenBuffers(VoiceFormat.PlaybackBufferFrames + 2);
             _available = new Stack<int>(_buffers);
             AL.Source(_source, ALSourceb.SourceRelative, true);
             AL.Source(_source, ALSourcef.RolloffFactor, 0f);

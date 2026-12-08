@@ -3,56 +3,76 @@ using Content.Shared._RuCM.VoiceChat;
 
 namespace Content.Client._RuCM.VoiceChat;
 
-/// <summary>Streaming voice processing at 48 kHz. Every input frame produces the same number of samples.</summary>
+internal readonly record struct VoiceInputSettings(float GainDb, bool Agc, bool SuppressNoise);
+
+/// <summary>Streaming voice processing at 48 kHz with fixed-duration output.</summary>
 internal sealed class VoiceProcessor
 {
     private readonly VoicePitchShifter _shifter = new();
     private float _lastInput;
     private float _highPass;
-    private float _energy;
+    private float _noiseFloor = 0.001f;
+    private float _agc = 1f;
+    private float _suppression = 1f;
     private float _body;
     private float _cycle;
     private float _gain = 1;
 
-    public void Reset()
+    public void Process(Span<short> pcm, VoicePreset preset, VoicePresetId profile)
     {
-        _shifter.Reset();
-        _lastInput = _highPass = _body = _energy = _cycle = 0;
-        _gain = 1;
+        Process(pcm, preset, profile, default, VoiceSignalLevel.Measure(pcm));
     }
 
-    public void Process(Span<short> pcm, VoicePreset preset, VoicePresetId profile)
+    public void Process(Span<short> pcm, VoicePreset preset, VoicePresetId profile,
+        VoiceInputSettings settings, VoiceSignalLevel input)
     {
         var pitch = MathF.Pow(2f, preset.Pitch / 12f);
         var formants = MathF.Pow(2f, preset.Formants / 12f);
-        var inputGain = MathF.Pow(10f, preset.Gain / 20f);
+        var manualGain = MathF.Pow(10f, settings.GainDb / 20f);
+        var presetGain = MathF.Pow(10f, preset.Gain / 20f);
         var spectralShift = preset.Pitch != 0 || preset.Formants != 0;
         var modulationHz = profile == VoicePresetId.Xeno ? 71f : 39f;
 
+        // Follow soft background quickly downward and slowly upward. Freeze the
+        // estimate on strong onsets so the expander does not classify speech as noise.
+        if (input.Rms < _noiseFloor * 2f)
+            _noiseFloor += (input.Rms - _noiseFloor) * (input.Rms < _noiseFloor ? 0.12f : 0.012f);
+        var voiceFloor = MathF.Max(0.0005f, _noiseFloor * 1.35f);
+        var targetSuppression = settings.SuppressNoise
+            ? Math.Clamp(input.Rms / voiceFloor - 0.4f, 0.18f, 1f)
+            : 1f;
+        var targetAgc = settings.Agc && input.Rms > voiceFloor
+            ? Math.Clamp(0.115f / (input.Rms * manualGain), 0.24f, 16f)
+            : 1f;
+        var agcRate = targetAgc < _agc ? 0.0028f : 0.00055f;
+
         for (var i = 0; i < pcm.Length; i++)
         {
-            var input = pcm[i] / 32768f;
-            // Remove rumble and smoothly suppress the idle microphone noise floor.
-            _highPass = 0.9902f * (_highPass + input - _lastInput);
-            _lastInput = input;
-            _energy += (MathF.Abs(_highPass) - _energy) * 0.005f;
-            var gate = Math.Clamp((_energy - 0.001f) / 0.01f, 0.13f, 1f);
-            var sample = _highPass * gate;
+            var sample = pcm[i] / 32768f;
+            _highPass = 0.9902f * (_highPass + sample - _lastInput);
+            _lastInput = sample;
+            _suppression += (targetSuppression - _suppression) * (targetSuppression > _suppression ? 0.018f : 0.0016f);
+            _agc += (targetAgc - _agc) * agcRate;
+            sample = _highPass * _suppression * MathF.Min(32f, manualGain * _agc);
 
             if (spectralShift)
                 sample = _shifter.Process(sample, pitch, formants);
 
-            // Mix a modulated layer with the dry voice so consonants remain intelligible.
-            _body += (sample - _body) * 0.10f;
-            _cycle += modulationHz * MathF.Tau / VoiceFormat.SampleRate;
-            if (_cycle > MathF.Tau)
-                _cycle -= MathF.Tau;
-            var grit = MathF.Sin(_cycle) * (0.7f * sample + 0.3f * _body);
-            sample = (sample * (1f - 0.32f * preset.Texture) + grit * preset.Texture) * inputGain;
+            if (preset.Texture > 0f)
+            {
+                _body += (sample - _body) * 0.10f;
+                _cycle += modulationHz * MathF.Tau / VoiceFormat.SampleRate;
+                if (_cycle > MathF.Tau)
+                    _cycle -= MathF.Tau;
+                var grit = MathF.Sin(_cycle) * (0.7f * sample + 0.3f * _body);
+                sample = sample * (1f - 0.32f * preset.Texture) + grit * preset.Texture;
+            }
 
-            // Fast attack and slow release keep loud clips from dominating the conversation.
-            var targetGain = MathF.Min(1f, 0.48f / MathF.Max(0.48f, MathF.Abs(sample)));
-            _gain += (targetGain - _gain) * (targetGain < _gain ? 0.19f : 0.0007f);
+            sample *= presetGain;
+            const float ceiling = 0.89f;
+            var targetLimiter = ceiling / MathF.Max(ceiling, MathF.Abs(sample));
+            // Instantaneous attack catches the first peak; release avoids pumping between samples.
+            _gain = targetLimiter < _gain ? targetLimiter : MathF.Min(targetLimiter, _gain + 0.00027f);
             pcm[i] = (short) Math.Clamp(sample * _gain * 32768f, short.MinValue, short.MaxValue);
         }
     }
@@ -94,17 +114,6 @@ internal sealed class VoicePitchShifter
         }
 
         return output;
-    }
-
-    public void Reset()
-    {
-        Array.Clear(_input);
-        Array.Clear(_output);
-        Array.Clear(_previousPhase);
-        Array.Clear(_outputPhase);
-        _cursor = 0;
-        _untilHop = Hop;
-        _primed = false;
     }
 
     private void Transform(float pitch, float formants)

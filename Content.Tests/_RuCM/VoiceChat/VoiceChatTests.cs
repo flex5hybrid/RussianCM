@@ -14,7 +14,7 @@ public sealed class VoiceChatTests
     {
         var frame = new short[VoiceFormat.FrameSamples];
         Array.Fill(frame, (short) 6500);
-        Assert.That(VoiceFormat.GetSignalLevel(frame), Is.LessThan(VoiceFormat.MicThreshold));
+        Assert.That(VoiceFormat.GetSignalLevel(frame), Is.LessThan(VoiceMicrophoneCheck.AbsoluteFloor));
     }
 
     [Test]
@@ -67,7 +67,7 @@ public sealed class VoiceChatTests
         Assert.That(decoder.Decode([], decoded, false), Is.True);
         FillTone(frame, frame.Length * 2, 220);
         Assert.That(decoder.Decode(encoder.Encode(frame), decoded, false), Is.True);
-        Assert.That(VoiceFormat.GetSignalLevel(decoded), Is.GreaterThan(VoiceFormat.MicThreshold));
+        Assert.That(VoiceFormat.GetSignalLevel(decoded), Is.GreaterThan(VoiceMicrophoneCheck.AbsoluteFloor));
     }
 
     private static void FillTone(Span<short> samples, int start, double frequency)

@@ -57,7 +57,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
         public TimeSpan NextNotice;
         public IOpusDecoder? CheckDecoder;
         public TimeSpan LastCheckFrame;
-        public int SignalFrames;
+        public VoiceMicrophoneCheck MicrophoneCheck;
+        public bool CheckCompleted;
         public ushort CheckStream;
         public ushort CheckSequence;
         public TimeSpan RefreshAt;
@@ -229,21 +230,17 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     private void CheckMicrophone(ICommonSession session, Connection state, MsgVoiceUpload msg, TimeSpan now)
     {
-        if (state.Verified)
-        {
-            if (now >= state.NextNotice)
-            {
-                state.NextNotice = now + TimeSpan.FromSeconds(1);
-                SendStatus(session.Channel, VoiceStatus.Verified);
-            }
+        // An explicit check on a new stream measures the new device even
+        // when the connection has already been admitted.
+        if (state.CheckCompleted && state.CheckStream == msg.Stream)
             return;
-        }
 
         state.CheckDecoder ??= OpusCodecFactory.CreateDecoder(VoiceFormat.SampleRate, 1);
         if (state.CheckStream != msg.Stream || now - state.LastCheckFrame > TimeSpan.FromMilliseconds(300))
         {
             state.CheckDecoder.ResetState();
-            state.SignalFrames = 0;
+            state.MicrophoneCheck = default;
+            state.CheckCompleted = false;
             state.CheckStream = msg.Stream;
             state.CheckSequence = unchecked((ushort) (msg.Sequence - 1));
         }
@@ -257,19 +254,17 @@ public sealed partial class VoiceChatSystem : EntitySystem
         try
         {
             var count = state.CheckDecoder.Decode(msg.Audio, audio, audio.Length, false);
-            if (count != audio.Length || VoiceFormat.GetSignalLevel(audio) < VoiceFormat.MicThreshold)
+            if (count != audio.Length || !state.MicrophoneCheck.Observe(VoiceSignalLevel.Measure(audio)))
                 return;
         }
         catch (OpusException)
         {
-            state.SignalFrames = 0;
+            state.MicrophoneCheck = default;
             return;
         }
 
-        if (++state.SignalFrames < 8)
-            return;
-
         state.Verified = true;
+        state.CheckCompleted = true;
         state.CheckDecoder.Dispose();
         state.CheckDecoder = null;
         SendStatus(session.Channel, VoiceStatus.Verified);

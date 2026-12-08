@@ -30,26 +30,13 @@ public static class VoiceFormat
     public const int MaxPacketSize = 400;
     public const float LocalRange = 10f;
     public const float WhisperRange = 3f;
-    public const float MicThreshold = 0.008f;
+    // Matches the server's existing per-session burst budget.
+    public const int InputBufferFrames = 8;
+    public const int PreRollFrames = 3;
+    // Leave four frames of cadence headroom for a receiver running at 15 FPS.
+    public const int PlaybackBufferFrames = InputBufferFrames + 4;
 
-    public static float GetSignalLevel(ReadOnlySpan<short> samples)
-    {
-        if (samples.IsEmpty)
-            return 0;
-
-        // Remove DC before measuring. A stuck or biased input isn't a microphone signal.
-        double sum = 0;
-        double squares = 0;
-        foreach (var sample in samples)
-        {
-            var value = sample / 32768.0;
-            sum += value;
-            squares += value * value;
-        }
-
-        var mean = sum / samples.Length;
-        return (float) Math.Sqrt(Math.Max(0, squares / samples.Length - mean * mean));
-    }
+    public static float GetSignalLevel(ReadOnlySpan<short> samples) => VoiceSignalLevel.Measure(samples).Rms;
 }
 
 /// <summary>A single 20 ms Opus packet. Media loss must never stall commands or later speech.</summary>

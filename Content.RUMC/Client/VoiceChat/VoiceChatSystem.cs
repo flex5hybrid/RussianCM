@@ -1,16 +1,24 @@
 using System.Globalization;
 using System.Linq;
+using Content.Client.Examine;
+using Content.Shared._RMC14.Armor.ThermalCloak;
+using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Invisibility;
 using Content.Shared._RuCM.VoiceChat;
 using Content.Shared.CMU14.Input;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
+using Content.Shared.Tag;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
+using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -31,26 +39,32 @@ public sealed partial class VoiceChatSystem : EntitySystem
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
+    [Dependency] private ExamineSystem _examine = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private IInputManager _keys = default!;
+    private static readonly ProtoId<TagPrototype> HideContextMenu = "HideContextMenu";
 
     private readonly Dictionary<Guid, VoicePlaybackStream> _streams = new();
     private readonly Dictionary<Guid, Speaker> _speakers = new();
     private readonly List<Guid> _expired = new();
     private readonly Dictionary<VoicePresetId, VoicePreset> _presets = new();
     private readonly HashSet<Guid> _muted = new();
-    private readonly VoiceProcessor _processor = new();
-    private readonly short[] _pcm = new short[VoiceFormat.FrameSamples];
-    private IVoiceCapture? _capture;
-    private IVoiceEncoder? _encoder;
+    private IVoiceInput? _input;
+    private VoiceInputDiagnostics _lastInputDiagnostics;
+    private long _closedOverflows;
+    private long _closedDrops;
+    private double _peakProcessing;
+    private TimeSpan _retryInputAt;
+    private bool _shuttingDown;
     private IVoicePlayback? _monitor;
     private TimeSpan _operationUntil;
-    private TimeSpan _lastFrame;
     private VoiceRoute? _captureRoute;
-    private bool _preview;
+    private VoiceInputMode _inputMode;
     private bool _localHeld;
     private bool _radioHeld;
     private ushort _stream;
-    private ushort _sequence;
-    private VoicePresetId _processingPreset;
+    private int _checkFramesSent;
+    private string _transmitChannel = "";
     private VoiceChatWindow? _window;
     private VoiceChatOverlay? _overlay;
 
@@ -59,9 +73,30 @@ public sealed partial class VoiceChatSystem : EntitySystem
     internal bool Active => _cfg.GetCVar(VoiceChatConfig.Enabled) && _net.IsConnected;
     internal bool Available => VoiceAudioBackend.Current != null;
     internal bool Verified { get; private set; }
-    internal float Level { get; private set; }
+
+    internal VoiceInputDiagnostics Diagnostics
+    {
+        get
+        {
+            var current = _input?.Diagnostics ?? _lastInputDiagnostics;
+            return current with
+            {
+                Overflows = _closedOverflows + (_input == null ? 0 : current.Overflows),
+                DroppedFrames = _closedDrops + (_input == null ? 0 : current.DroppedFrames),
+                PeakProcessingMilliseconds = Math.Max(_peakProcessing, current.PeakProcessingMilliseconds),
+            };
+        }
+    }
+    internal float InputGain => Math.Clamp(FiniteGain(_cfg.GetCVar(VoiceChatConfig.InputGain)), -18f, 24f);
+    internal bool AutomaticGain => _cfg.GetCVar(VoiceChatConfig.AutomaticGain);
+    internal bool NoiseSuppression => _cfg.GetCVar(VoiceChatConfig.NoiseSuppression);
+    internal bool CompactHud => _cfg.GetCVar(VoiceChatConfig.CompactHud);
+    internal VoiceHudPosition HudPosition => Enum.TryParse<VoiceHudPosition>(_cfg.GetCVar(VoiceChatConfig.HudPosition), out var position)
+        && Enum.IsDefined(position) ? position : VoiceHudPosition.Right;
+
     internal bool Checking => _captureRoute == VoiceRoute.MicrophoneCheck;
-    internal bool Previewing => _preview;
+    internal bool Previewing => _inputMode is VoiceInputMode.MonitorRaw or VoiceInputMode.MonitorProcessed;
+    internal bool PreviewRaw => _inputMode == VoiceInputMode.MonitorRaw;
     internal string Status { get; private set; } = "rucm-voice-status-idle";
     internal VoiceRoute? Transmitting => _captureRoute is VoiceRoute.Local or VoiceRoute.Radio or VoiceRoute.Hive
         ? _captureRoute
@@ -93,7 +128,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             .Bind(CMUKeyFunctions.CMUTalkRadio, InputCmdHandler.FromDelegate(_ => Hold(true, true), _ => Hold(true, false)))
             .Bind(CMUKeyFunctions.CMUVoiceChat, InputCmdHandler.FromDelegate(_ => OpenSettings()))
             .Register<VoiceChatSystem>();
-        _overlay = new VoiceChatOverlay(this, _transform, _timing);
+        _overlay = new VoiceChatOverlay(this, _transform, _eye);
         _overlays.AddOverlay(_overlay);
     }
 
@@ -103,15 +138,15 @@ public sealed partial class VoiceChatSystem : EntitySystem
         CommandBinds.Unregister<VoiceChatSystem>();
         if (_overlay != null)
             _overlays.RemoveOverlay(_overlay);
+        _shuttingDown = true;
         ResetConnection();
-        _encoder?.Dispose();
         base.Shutdown();
     }
 
     private void ResetConnection()
     {
         _localHeld = _radioHeld = false;
-        EndCapture();
+        EndCapture(closeDevice: true);
         foreach (var stream in _streams.Values)
             stream.Dispose();
         _streams.Clear();
@@ -124,18 +159,20 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     private void OnFocused(WindowFocusedEventArgs ev)
     {
-        if (ev.Focused)
-            return;
-        _localHeld = _radioHeld = false;
-        EndCapture();
+        if (!ev.Focused)
+            StopAllInput();
     }
 
     private void OnDetached(LocalPlayerDetachedEvent ev)
     {
-        if (Transmitting != null)
-            EndCapture();
-        _localHeld = _radioHeld = false;
+        StopAllInput();
         RadioChannel = "";
+    }
+
+    private void StopAllInput()
+    {
+        _localHeld = _radioHeld = false;
+        EndCapture(closeDevice: true);
     }
 
     public void OpenSettings()
@@ -179,10 +216,19 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     internal void SetDevice(string device)
     {
-        EndCapture();
+        StopAllInput();
+        _retryInputAt = TimeSpan.Zero;
         _cfg.SetCVar(VoiceChatConfig.Device, device);
         _cfg.SaveToFile();
     }
+
+    private static float FiniteGain(float value) => float.IsFinite(value) ? value : 6f;
+
+    internal void SetInputGain(float value) => _cfg.SetCVar(VoiceChatConfig.InputGain, value);
+    internal void SetAutomaticGain(bool value) => _cfg.SetCVar(VoiceChatConfig.AutomaticGain, value);
+    internal void SetNoiseSuppression(bool value) => _cfg.SetCVar(VoiceChatConfig.NoiseSuppression, value);
+    internal void SetCompactHud(bool value) => _cfg.SetCVar(VoiceChatConfig.CompactHud, value);
+    internal void SetHudPosition(VoiceHudPosition value) => _cfg.SetCVar(VoiceChatConfig.HudPosition, value.ToString());
 
     internal void SetVolume(float volume) => _cfg.SetCVar(VoiceChatConfig.Volume, volume);
     internal void SaveSettings() => _cfg.SaveToFile();
@@ -267,22 +313,43 @@ public sealed partial class VoiceChatSystem : EntitySystem
         _cfg.SaveToFile();
     }
 
+    private bool CanTransmit => Active && !_shuttingDown && _clyde.IsFocused && _ui.KeyboardFocused == null
+        && _players.LocalEntity is { } body && !HasComp<GhostComponent>(body);
+
     private void Hold(bool radio, bool held)
     {
+        if (held && (!CanTransmit || Checking || Previewing))
+            return;
         if (radio)
-            _radioHeld = held;
+            _radioHeld = held || IsPttDown(CMUKeyFunctions.CMUTalkRadio);
         else
-            _localHeld = held;
+            _localHeld = held || IsPttDown(CMUKeyFunctions.CMUTalkLocal);
 
-        if (!Active || Checking || Previewing)
+        if (!CanTransmit || Checking || Previewing)
             return;
 
-        if (_radioHeld)
-            BeginCapture(IsXeno() ? VoiceRoute.Hive : VoiceRoute.Radio, CharacterPreset);
-        else if (_localHeld)
-            BeginCapture(VoiceRoute.Local, CharacterPreset);
-        else if (Transmitting != null)
-            EndCapture();
+        VoiceRoute? route = _radioHeld ? IsXeno() ? VoiceRoute.Hive : VoiceRoute.Radio
+            : _localHeld ? VoiceRoute.Local : null;
+
+        if (route == null)
+        {
+            if (Transmitting != null)
+                EndCapture();
+            return;
+        }
+
+        if (Transmitting != route)
+            BeginCapture(VoiceInputMode.Transmit, route, CharacterPreset);
+    }
+
+    private bool IsPttDown(BoundKeyFunction key)
+    {
+        foreach (var binding in _keys.GetKeyBindings(key))
+        {
+            if (binding.State == BoundKeyState.Down && _keys.IsKeyDown(binding.BaseKey))
+                return true;
+        }
+        return false;
     }
 
     private bool IsXeno() => _players.LocalEntity is { } entity && HasComp<XenoComponent>(entity);
@@ -296,73 +363,80 @@ public sealed partial class VoiceChatSystem : EntitySystem
         }
 
         if (Active)
-            BeginCapture(VoiceRoute.MicrophoneCheck, VoicePresetId.Natural);
+            BeginCapture(VoiceInputMode.Check, VoiceRoute.MicrophoneCheck, VoicePresetId.Natural);
     }
 
-    internal void StartPreview(VoicePresetId preset)
+    internal void StartPreview(VoicePresetId preset, bool raw)
     {
-        if (Previewing)
-        {
+        var mode = raw ? VoiceInputMode.MonitorRaw : VoiceInputMode.MonitorProcessed;
+        if (_inputMode == mode)
             EndCapture();
-            return;
-        }
-
-        BeginCapture(null, preset);
+        else
+            BeginCapture(mode, null, preset);
     }
 
-    private void BeginCapture(VoiceRoute? route, VoicePresetId preset)
+    private void BeginCapture(VoiceInputMode mode, VoiceRoute? route, VoicePresetId preset)
     {
-        if (VoiceAudioBackend.Current is not { } backend)
-        {
-            Status = "rucm-voice-client-required";
-            return;
-        }
-
-        if (route is VoiceRoute.Local or VoiceRoute.Radio or VoiceRoute.Hive
-            && (_players.LocalEntity is not { } entity || HasComp<GhostComponent>(entity)
-                || _ui.KeyboardFocused != null))
-        {
-            return;
-        }
-
-        if (_capture != null && _captureRoute == route && _processingPreset == preset)
+        if (VoiceAudioBackend.Current is not { } backend || _shuttingDown || !_clyde.IsFocused)
             return;
 
-        EndCapture();
-        _capture = backend.OpenCapture(Device);
-        if (_capture == null)
-        {
-            Status = "rucm-voice-no-microphone";
-            return;
-        }
+        if (_input?.Diagnostics.Failed == true)
+            CloseInput();
 
-        _captureRoute = route;
-        _preview = route == null;
-        _processingPreset = preset;
-        _processor.Reset();
-        if (!_preview)
-        {
-            _encoder ??= backend.CreateEncoder();
-            _encoder.Reset();
-            _stream++;
-            _sequence = 0;
-        }
-
-        _lastFrame = _timing.RealTime;
-        _operationUntil = _lastFrame + TimeSpan.FromSeconds(_preview ? 5 : 6);
-        Status = Checking ? "rucm-voice-mic-listening"
-            : _preview ? "rucm-voice-preview-active" : "rucm-voice-status-idle";
-    }
-
-    private void EndCapture()
-    {
-        _capture?.Dispose();
-        _capture = null;
+        _input ??= backend.OpenInput(Device);
         _monitor?.Dispose();
         _monitor = null;
-        Level = 0;
+        _captureRoute = route;
+        _inputMode = mode;
+        _stream = unchecked((ushort) (_stream + 1));
+        _checkFramesSent = 0;
+        _transmitChannel = RadioChannel;
+        _operationUntil = _timing.RealTime + TimeSpan.FromSeconds(mode == VoiceInputMode.Check ? 7 : 5);
+
+        VoiceInputProcessor? process = null;
+        if (mode is VoiceInputMode.Transmit or VoiceInputMode.MonitorProcessed)
+        {
+            // The worker only sees snapshots and owns the stateful DSP instance.
+            var processor = new VoiceProcessor();
+            var settings = new VoiceInputSettings(InputGain, AutomaticGain, NoiseSuppression);
+            var parameters = GetPreset(preset);
+            process = (pcm, level) => processor.Process(pcm, parameters, preset, settings, level);
+        }
+
+        _input.SetMode(mode, process);
+        Status = mode switch
+        {
+            VoiceInputMode.Check => "rucm-voice-mic-calibration",
+            VoiceInputMode.MonitorRaw or VoiceInputMode.MonitorProcessed => "rucm-voice-preview-active",
+            _ => "rucm-voice-status-idle",
+        };
+    }
+
+    private void CloseInput()
+    {
+        if (_input == null)
+            return;
+
+        _input.SetMode(VoiceInputMode.Idle);
+        var stats = _input.Diagnostics;
+        _closedOverflows += stats.Overflows;
+        _closedDrops += stats.DroppedFrames;
+        _peakProcessing = Math.Max(_peakProcessing, stats.PeakProcessingMilliseconds);
+        _lastInputDiagnostics = stats with { Ready = false, Input = default, Output = default, BufferedFrames = 0, QueueMilliseconds = 0 };
+        _input.Dispose();
+        _input = null;
+    }
+
+    private void EndCapture(bool closeDevice = false)
+    {
         _captureRoute = null;
-        _preview = false;
+        _inputMode = VoiceInputMode.Idle;
+        if (closeDevice)
+            CloseInput();
+        else
+            _input?.SetMode(VoiceInputMode.Idle);
+        _monitor?.Dispose();
+        _monitor = null;
     }
 
     internal void OnStatus(MsgVoiceStatus msg)
@@ -396,7 +470,10 @@ public sealed partial class VoiceChatSystem : EntitySystem
         }
 
         var now = _timing.RealTime;
-        _speakers[msg.Speaker] = new Speaker(msg.Name, msg.Route, msg.ChannelName, now);
+        var name = msg.Route == VoiceRoute.Local && !TryGetVisibleSpeaker(msg, out _)
+            ? Loc.GetString("rucm-voice-unidentified")
+            : msg.Name;
+        _speakers[msg.Speaker] = new Speaker(name, msg.Route, msg.ChannelName, now);
         if (IsMuted(msg.Speaker))
             return;
 
@@ -414,13 +491,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         var now = _timing.RealTime;
-        if (_capture != null)
-        {
-            if (!_preview && !Active || Transmitting != null && _ui.KeyboardFocused != null)
-                EndCapture();
-            else
-                CaptureFrames(now);
-        }
+        UpdateInput(now);
 
         _expired.Clear();
         foreach (var (id, stream) in _streams)
@@ -449,71 +520,171 @@ public sealed partial class VoiceChatSystem : EntitySystem
             _streams.Remove(id);
     }
 
-    private void CaptureFrames(TimeSpan now)
+    private void UpdateInput(TimeSpan now)
     {
-        if (_capture is not { } capture)
-            return;
-        if ((_preview || Checking) && now >= _operationUntil || now - _lastFrame > TimeSpan.FromSeconds(1))
+        if (!_clyde.IsFocused || !Active && !Previewing || Transmitting != null && !CanTransmit)
         {
-            Status = Checking ? "rucm-voice-mic-too-quiet"
-                : _preview ? "rucm-voice-status-idle" : "rucm-voice-no-microphone";
-            EndCapture();
+            StopAllInput();
             return;
         }
 
-        // Drop stale samples after a slow frame instead of increasing latency for the rest of the talk.
-        var available = capture.SamplesAvailable / VoiceFormat.FrameSamples;
-        for (var i = 0; i < Math.Clamp(available - 4, 0, 6); i++)
-            capture.Read(_pcm);
+        // Verify the actual binding before any gameplay packet leaves the queue.
+        if (_radioHeld && !IsPttDown(CMUKeyFunctions.CMUTalkRadio))
+            Hold(radio: true, held: false);
+        if (_localHeld && !IsPttDown(CMUKeyFunctions.CMUTalkLocal))
+            Hold(radio: false, held: false);
 
-        for (var i = 0; i < Math.Min(available, 4); i++)
+        if (_input?.Diagnostics.Failed == true)
         {
-            capture.Read(_pcm);
-            _lastFrame = now;
-            Level = VoiceFormat.GetSignalLevel(_pcm);
-            if (!Checking)
-                _processor.Process(_pcm, GetPreset(_processingPreset), _processingPreset);
+            StopAllInput();
+            Status = "rucm-voice-no-microphone";
+            _retryInputAt = now + TimeSpan.FromSeconds(3);
+            return;
+        }
 
-            if (_preview)
+        if ((Previewing || Checking) && now >= _operationUntil)
+        {
+            Status = Checking ? "rucm-voice-mic-too-quiet" : "rucm-voice-status-idle";
+            EndCapture();
+        }
+
+        if (_inputMode == VoiceInputMode.Idle)
+        {
+            // Warm only a focused, eligible character's microphone. The worker
+            // retains the last 60 ms locally and has no network access.
+            if (CanTransmit && now >= _retryInputAt)
+                _input ??= VoiceAudioBackend.Current?.OpenInput(Device);
+            else
+                CloseInput();
+            return;
+        }
+
+        if (_input is not { } input)
+            return;
+
+        if (Previewing)
+        {
+            _monitor ??= VoiceAudioBackend.Current?.OpenPlayback();
+            if (_monitor is not { } monitor)
+                return;
+            var queued = monitor.QueuedFrames;
+            while (queued < VoiceFormat.InputBufferFrames && input.TryRead(out var frame))
             {
-                _monitor ??= VoiceAudioBackend.Current?.OpenPlayback();
-                if (_monitor is { QueuedFrames: < 3 } monitor)
-                {
-                    monitor.Queue(_pcm);
-                    monitor.Play(0, Volume * 0.65f);
-                }
+                if (frame.Pcm == null)
+                    continue;
+                monitor.Queue(frame.Pcm);
+                queued++;
             }
-            else if (_captureRoute is { } route && _encoder != null)
+            if (queued != 0)
+                monitor.Play(0, Volume * 0.65f);
+            return;
+        }
+
+        if (_captureRoute is not { } route || !Checking && !CanTransmit)
+            return;
+
+        // Robust owns its connection state on this thread. The bounded queue
+        // permits a single existing server-sized burst after a short frame stall.
+        for (var i = 0; i < VoiceFormat.InputBufferFrames && input.TryRead(out var frame); i++)
+        {
+            if (frame.Packet == null)
+                continue;
+            _net.ClientSendMessage(new MsgVoiceUpload
             {
-                _net.ClientSendMessage(new MsgVoiceUpload
-                {
-                    Route = route,
-                    Stream = _stream,
-                    Sequence = _sequence++,
-                    RadioChannel = RadioChannel,
-                    Audio = _encoder.Encode(_pcm),
-                });
-            }
+                Route = route,
+                Stream = _stream,
+                Sequence = frame.Sequence,
+                RadioChannel = _transmitChannel,
+                Audio = frame.Packet,
+            });
+            if (Checking && ++_checkFramesSent >= VoiceMicrophoneCheck.CalibrationFrames)
+                Status = "rucm-voice-mic-listening";
         }
     }
 
-    internal IEnumerable<MsgVoicePlayback> IncomingTransmissions()
+    internal readonly record struct Activity(Guid Speaker, string Name, string Channel, VoiceRoute Route, float Level, bool Transmit,
+        MsgVoicePlayback? Packet = null);
+
+    internal bool MayFadeActivity(Activity activity)
     {
-        foreach (var stream in _streams.Values)
+        if (activity.Transmit || activity.Route != VoiceRoute.Local)
+            return activity.Transmit || !IsMuted(activity.Speaker);
+
+        var packet = _streams.TryGetValue(activity.Speaker, out var stream) ? stream.LastPacket : activity.Packet;
+        return !IsMuted(activity.Speaker) && packet is { Route: VoiceRoute.Local } && TryGetVisibleSpeaker(packet, out _);
+    }
+
+    internal IEnumerable<Activity> GetActivity()
+    {
+        if (Transmitting is { } transmitting && _players.LocalEntity is { } body)
         {
-            if (stream.LastPacket is { Route: VoiceRoute.Radio or VoiceRoute.Hive } packet && stream.Level > 0.008f)
-                yield return packet;
+            var channel = transmitting == VoiceRoute.Radio
+                ? GetTransmitChannel(body)
+                : "";
+            yield return new Activity(Guid.Empty, Name(body), channel, transmitting, Diagnostics.Output.Rms, true);
         }
+
+        foreach (var (id, stream) in _streams)
+        {
+            if (stream.LastPacket is not { } packet || stream.Level < 0.001f)
+                continue;
+            if (packet.Route == VoiceRoute.Local && !TryGetVisibleSpeaker(packet, out _))
+                continue;
+            yield return new Activity(id, packet.Name, packet.ChannelName, packet.Route, stream.Level, false, packet);
+        }
+    }
+
+    private string GetTransmitChannel(EntityUid body)
+    {
+        var channel = _transmitChannel;
+        if (channel.Length == 0 && TryComp(body, out WearingHeadsetComponent? wearing)
+            && TryComp(wearing.Headset, out EncryptionKeyHolderComponent? keys))
+        {
+            channel = keys.DefaultChannel ?? "";
+        }
+        return _protos.TryIndex<RadioChannelPrototype>(channel, out var radio)
+            ? radio.LocalizedName : Loc.GetString("rucm-voice-radio");
+    }
+
+    private bool TryGetVisibleSpeaker(MsgVoicePlayback packet, out EntityUid entity)
+    {
+        entity = default;
+        if (packet.Muffled || _players.LocalEntity is not { } listener
+            || !TryGetEntity(packet.Entity, out var speaker)
+            || !TryComp<SpriteComponent>(speaker.Value, out var sprite)
+            || !sprite.AddToTree
+            || sprite.Color.A < 0.5f
+            || !sprite.AllLayers.Any(layer => layer.Visible && layer.Color.A >= 0.25f)
+            || _tags.HasTag(speaker.Value, HideContextMenu)
+            || HasComp<ThermalCloakUserComponent>(speaker.Value)
+            || HasComp<EntityActiveInvisibleComponent>(speaker.Value)
+            || HasComp<XenoActiveInvisibleComponent>(speaker.Value)
+            || HasComp<XenoHiddenComponent>(speaker.Value)
+            || !TryComp<TransformComponent>(speaker.Value, out var transform))
+        {
+            return false;
+        }
+
+        var position = _transform.GetMapCoordinates(speaker.Value, xform: transform);
+        if (_eye.CurrentEye.Position.MapId != position.MapId
+            || !_eye.GetWorldViewbounds().Contains(position.Position)
+            || !_examine.CanExamine(listener, speaker.Value))
+        {
+            return false;
+        }
+
+        entity = speaker.Value;
+        return true;
     }
 
     internal IEnumerable<(EntityUid Entity, float Level)> VisibleTalkers()
     {
         foreach (var stream in _streams.Values)
         {
-            if (stream.LastPacket is { Route: VoiceRoute.Local, Muffled: false } msg
-                && stream.Level > 0.008f && TryGetEntity(msg.Entity, out var entity))
+            if (stream.LastPacket is { Route: VoiceRoute.Local } packet && stream.Level > 0.001f
+                && TryGetVisibleSpeaker(packet, out var entity))
             {
-                yield return (entity.Value, stream.Level);
+                yield return (entity, stream.Level);
             }
         }
     }

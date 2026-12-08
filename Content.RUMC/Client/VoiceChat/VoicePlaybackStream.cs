@@ -5,8 +5,8 @@ namespace Content.Client._RuCM.VoiceChat;
 /// <summary>Small reorder buffer with Opus loss concealment and a bounded playback queue.</summary>
 internal sealed class VoicePlaybackStream : IDisposable
 {
-    private const int JitterFrames = 3;
-    private const int MaxAhead = 9;
+    private const int JitterFrames = VoiceFormat.PlaybackBufferFrames;
+    private const int MaxAhead = VoiceFormat.PlaybackBufferFrames * 2;
     private readonly IVoiceAudioBackend _audio;
     private readonly IVoiceDecoder _decoder;
     private readonly Dictionary<ushort, byte[]> _pending = new();
@@ -20,6 +20,7 @@ internal sealed class VoicePlaybackStream : IDisposable
     private float _lowPass;
     private float _highPassMemory;
     private float _meter;
+    private TimeSpan _lastUpdate;
     private uint _noise = 0x12345678;
 
     public MsgVoicePlayback? LastPacket { get; private set; }
@@ -68,7 +69,9 @@ internal sealed class VoicePlaybackStream : IDisposable
         if (LastPacket is not { } packet)
             return;
 
-        _meter *= 0.92f;
+        var elapsed = (float) (now - _lastUpdate).TotalSeconds;
+        _lastUpdate = now;
+        _meter *= MathF.Exp(-5f * elapsed);
         var buffered = _playback?.QueuedFrames ?? 0;
         if (_pending.Count == 0 && buffered == 0 && _started)
         {
@@ -76,7 +79,7 @@ internal sealed class VoicePlaybackStream : IDisposable
             _bufferingSince = now;
         }
 
-        if (!_started && _pending.Count < JitterFrames && now - _bufferingSince < TimeSpan.FromMilliseconds(65))
+        if (!_started && _pending.Count < JitterFrames && now - _bufferingSince < TimeSpan.FromMilliseconds(VoiceFormat.FrameSeconds * 1000 * JitterFrames))
             return;
         if (_pending.Count == 0 && buffered == 0)
             return;
@@ -152,7 +155,7 @@ internal sealed class VoicePlaybackStream : IDisposable
         _pending.Clear();
         _decoder.Reset();
         _next = sequence;
-        _bufferingSince = now;
+        _bufferingSince = _lastUpdate = now;
         _started = false;
         _lowPass = _highPassMemory = _meter = 0;
     }

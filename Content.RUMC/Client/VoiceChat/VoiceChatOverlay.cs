@@ -1,31 +1,31 @@
 using System.Numerics;
+using Content.Client.Viewport;
 using Content.Shared._RuCM.VoiceChat;
 using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
-using Robust.Shared.Timing;
 
 namespace Content.Client._RuCM.VoiceChat;
 
-/// <summary>Voice activity rendered with the world so the field of view clips the speaker marker.</summary>
+/// <summary>Only world markers use an overlay. The viewport's fog pass clips them.</summary>
 internal sealed class VoiceChatOverlay(
     VoiceChatSystem voice,
     SharedTransformSystem transform,
-    IGameTiming timing) : Overlay
+    IEyeManager eye) : Overlay
 {
-    private Font? _font;
+    private static readonly Color Plate = Color.FromHex("#152322D9");
+    private static readonly Color Signal = Color.FromHex("#96F2CF");
 
-    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV | OverlaySpace.ScreenSpace;
+    public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (args.Space == OverlaySpace.ScreenSpace)
+        if (eye.MainViewport is not ScalingViewport viewport
+            || !viewport.IsVoiceMarkerViewport(args.Viewport)
+            || args.MapId != eye.CurrentEye.Position.MapId)
         {
-            DrawTransmissions(args);
             return;
         }
 
-        var seconds = (float) timing.RealTime.TotalSeconds;
         foreach (var (entity, level) in voice.VisibleTalkers())
         {
             var position = transform.GetMapCoordinates(entity);
@@ -33,52 +33,19 @@ internal sealed class VoiceChatOverlay(
                 continue;
 
             var origin = position.Position + new Vector2(0, 0.78f);
-            var strength = Math.Clamp(level * 6f, 0.16f, 1f);
-            for (var i = -1; i <= 1; i++)
+            var strength = Math.Clamp((VoiceSignalLevel.MeasureLevelDbfs(level) + 58f) / 43f, 0.12f, 1f);
+            args.WorldHandle.DrawRect(new Box2(origin - new Vector2(0.205f, 0.11f),
+                origin + new Vector2(0.205f, 0.11f)), Plate);
+            args.WorldHandle.DrawLine(origin - new Vector2(0.02f, 0.11f),
+                origin - new Vector2(0.06f, 0.175f), Plate);
+            for (var i = -2; i <= 2; i++)
             {
-                var offset = new Vector2(i * 0.075f, 0);
-                var height = 0.05f + strength * 0.12f * (0.75f + 0.25f * MathF.Sin(seconds * 21f + i));
-                var left = origin + offset - new Vector2(0.020f, height / 2);
-                var right = origin + offset + new Vector2(0.020f, height / 2);
-                args.WorldHandle.DrawRect(new Box2(left, right), Color.FromHex("#72EAD4"));
+                var x = i * 0.063f;
+                var halfHeight = (0.021f + 0.064f * strength) * (1f - 0.22f * Math.Abs(i));
+                args.WorldHandle.DrawRect(new Box2(origin + new Vector2(x - 0.014f, -halfHeight),
+                    origin + new Vector2(x + 0.014f, halfHeight)), Signal.WithAlpha(0.45f + strength * 0.5f));
             }
         }
     }
 
-    private void DrawTransmissions(in OverlayDrawArgs args)
-    {
-        var offset = new Vector2(args.ViewportBounds.Left + 16, args.ViewportBounds.Top + 56);
-        if (voice.Transmitting is { } transmitting)
-        {
-            var route = transmitting switch
-            {
-                VoiceRoute.Hive => "rucm-voice-hive",
-                VoiceRoute.Radio => "rucm-voice-radio",
-                _ => "rucm-voice-local",
-            };
-            DrawLine(args.ScreenHandle, offset, Loc.GetString("rucm-voice-transmitting", ("route", Loc.GetString(route))));
-            offset.Y += 24;
-        }
-
-        var lines = 0;
-        foreach (var packet in voice.IncomingTransmissions())
-        {
-            var route = packet.Route == VoiceRoute.Hive ? Loc.GetString("rucm-voice-hive") : packet.ChannelName;
-            var name = packet.Name.Length > 36 ? packet.Name[..36] + "…" : packet.Name;
-            DrawLine(args.ScreenHandle, offset, $"[{route}] {name}");
-            offset.Y += 24;
-            if (++lines == 3)
-                break;
-        }
-    }
-
-    private void DrawLine(DrawingHandleScreen handle, Vector2 position, string text)
-    {
-        _font ??= new VectorFont(IoCManager.Resolve<IResourceCache>()
-            .GetResource<FontResource>("/EngineFonts/NotoSans/NotoSans-Regular.ttf"), 13);
-        var size = handle.GetDimensions(_font, text, 1f);
-        var padding = new Vector2(6, 3);
-        handle.DrawRect(new UIBox2(position - padding, position + size + padding), Color.FromHex("#101A22E8"));
-        handle.DrawString(_font, position, text, Color.FromHex("#72EAD4"));
-    }
 }

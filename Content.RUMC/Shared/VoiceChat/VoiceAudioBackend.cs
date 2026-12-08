@@ -4,7 +4,7 @@ namespace Content.Shared._RuCM.VoiceChat;
 public interface IVoiceAudioBackend
 {
     IReadOnlyList<string> GetCaptureDevices();
-    IVoiceCapture? OpenCapture(string device);
+    IVoiceInput OpenInput(string device);
     IVoicePlayback? OpenPlayback();
     IVoiceEncoder CreateEncoder();
     IVoiceDecoder CreateDecoder();
@@ -14,6 +14,39 @@ public interface IVoiceCapture : IDisposable
 {
     int SamplesAvailable { get; }
     void Read(short[] frame);
+}
+
+public enum VoiceInputMode
+{
+    Idle,
+    Transmit,
+    Check,
+    MonitorRaw,
+    MonitorProcessed,
+}
+
+public delegate void VoiceInputProcessor(Span<short> pcm, VoiceSignalLevel input);
+
+public readonly record struct VoiceInputFrame(ushort Sequence, byte[]? Packet, short[]? Pcm);
+
+public readonly record struct VoiceInputDiagnostics(
+    bool Ready,
+    bool Failed,
+    VoiceSignalLevel Input,
+    VoiceSignalLevel Output,
+    int BufferedFrames,
+    long Overflows,
+    long DroppedFrames,
+    double ProcessingMilliseconds,
+    double PeakProcessingMilliseconds,
+    double QueueMilliseconds);
+
+/// <summary>The installed audio worker owns the capture device and the encoder.</summary>
+public interface IVoiceInput : IDisposable
+{
+    void SetMode(VoiceInputMode mode, VoiceInputProcessor? processor = null);
+    bool TryRead(out VoiceInputFrame frame);
+    VoiceInputDiagnostics Diagnostics { get; }
 }
 
 public interface IVoicePlayback : IDisposable
