@@ -154,11 +154,11 @@ public sealed class CMUNetworkMessageBoundsTest
             Data = data,
         };
         var receivedChunk = RoundTrip(chunk, new CMUCassetteUploadChunkMsg());
-        // RuCM edit start
+        // RuCM edit Start
         var trackId = Guid.Parse("a057f84f-215e-4730-864f-a15105f578d4");
         var ready = new CMUCassetteTrackReadyMsg { TrackId = trackId };
         var receivedReady = RoundTrip(ready, new CMUCassetteTrackReadyMsg());
-        // RuCM edit end
+        // RuCM edit End
 
         Assert.Multiple(() =>
         {

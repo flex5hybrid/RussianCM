@@ -6,7 +6,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.CMU14.Cassette;
 
-public sealed class CMUDynamicCassetteSystem : EntitySystem
+public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
 {
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IResourceManager _resources = default!;
@@ -155,13 +155,6 @@ public sealed class CMUDynamicCassetteSystem : EntitySystem
 
         _knownTracks.Add(trackId);
     }
-
-    // RuCM edit start
-    private void ConfirmTrackReady(Guid trackId)
-    {
-        _net.ClientSendMessage(new CMUCassetteTrackReadyMsg { TrackId = trackId });
-    }
-    // RuCM edit end
 
     private sealed record PendingUpload(NetEntity Cassette, string Title, byte[] TrackData, TimeSpan ExpiresAt);
 }

@@ -313,7 +313,7 @@ public abstract partial class SharedCassetteSystem : EntitySystem
                 audioParams = audioParams.WithVolume(SharedAudioSystem.GainToVolume(gain));
             }
 
-            // RuCM edit start
+            // RuCM edit Start
             if (publicPlayback) // CMU14
             {
                 var playback = new CMUPublicCassettePlaybackEvent(tapeId.Value, tape.Value);
@@ -325,7 +325,7 @@ public abstract partial class SharedCassetteSystem : EntitySystem
             {
                 player.Comp.AudioStream = _audio.PlayGlobal(song, actor, audioParams)?.Entity;
             }
-            // RuCM edit end
+            // RuCM edit End
         }
 
         player.Comp.Tape = tape.Value;
