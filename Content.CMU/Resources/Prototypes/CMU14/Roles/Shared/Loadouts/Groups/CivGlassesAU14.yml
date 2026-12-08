@@ -5,11 +5,31 @@
   maxLimit: 3
   loadouts:
   - SunglassesAU14
-  - HipsterGlassesAU14
+  - AviatorsRMC
+  - AviatorsRMCSilver
   - SunglassesBigAU14
-  - GlassesAviatorsAU14
+  - EyepatchRMC
+  - GlassesRPGRMC
+  - GlassesRPGRMCOld
+  - GlassesPrescriptionRMC
+  - HipsterGlassesAU14
+  - HippieGlassesRMC
+  - PersonalShadesRMC
+  - PersonalShadesPrescriptionRMC
+  - SunglassesRMC
+  - SunglassesPrescriptionRMC
   - GlassesTriMaxYellowAU14
-  - GlassesTriMaxBlackAU14
+  - GlassesTriMaxYellowPrescriptionRMC
   - GlassesTriMaxBronzeAU14
+  - GlassesTriMaxBronzePrescriptionRMC
+  - GlassesTriMaxBlackAU14
+  - GlassesTriMaxBlackPrescriptionRMC
   - GlassesPersonalOrangeAU14
   - GlassesBiMexOrangeAU14
+  - HippieGlassesBloodredRMC
+  - HippieGlassesGreenRMC
+  - HippieGlassesMidnightRMC
+  - HippieGlassesNightblueRMC
+  - HippieGlassesPinkRMC
+  - HippieGlassesSunriseRMC
+  - HippieGlassesSunsetRMC

@@ -7,6 +7,14 @@
   minLimit: 0
   maxLimit: 10
   loadouts:
+  - CivBallCapBlackAU14
+  - CivBallCapBlueTruckerAU14
+  - CivBallCapRedTruckerAU14
+  - USCMVeteranCapAU14
+  - HeadCommandoBeanieAU14
+  - CivFedoraTanAU14
+  - CivFedoraBrownAU14
+  - CivFedoraGrayAU14
   - BrownHeadbandRMC
   - GreenHeadbandRMC
   - GrayHeadbandRMC
