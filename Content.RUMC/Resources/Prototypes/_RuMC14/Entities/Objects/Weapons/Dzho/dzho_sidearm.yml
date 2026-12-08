@@ -1,0 +1,17 @@
+- type: entity
+  parent: RMCWeaponPistolNP92
+  id: RuMCWeaponPistolNP92Dzho
+  suffix: RuMC, Dzho
+  components:
+  - type: RuMCDzhoSidearm
+
+- type: entity
+  parent: AU14BeltHolsterPistolUPP
+  id: RuMCBeltHolsterPistolDzhoFull
+  suffix: RuMC, Full, Dzho
+  components:
+  - type: StorageFill
+    contents:
+    - id: RuMCWeaponPistolNP92Dzho
+    - id: RMCMagazinePistolNP92
+      amount: 6

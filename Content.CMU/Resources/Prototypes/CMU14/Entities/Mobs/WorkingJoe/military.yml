@@ -37,6 +37,7 @@
   # RuCM edit Start
   - type: Synth
     canUseGuns: true
+  - type: RuMCDzhoRestriction
   - type: Skills
     preset: CMUSkillPresetDzhoAutomaton
   - type: RMCRandomName
@@ -84,7 +85,7 @@
     gloves: RMCHandsVeteranSPP
     ears: AU14HeadsetOpforMarineMP
     ears2: RMCM5CameraGear
-    belt: AU14BeltHolsterPistolUPPFull
+    belt: RuMCBeltHolsterPistolDzhoFull
     back: RuMCUPPNavalInfantryBackpack
     pocket1: RuMCUPPPouchToolsFull
     pocket2: RMCPouchConstructionFillFull
