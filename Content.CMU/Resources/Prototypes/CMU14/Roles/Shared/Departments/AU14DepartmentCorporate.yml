@@ -22,7 +22,7 @@
     - CMUJobWYSecuritySergeant
     - CMUJobWYPersonalProtection
     - CMUJobWYPersonalProtectionCoordinator
-    - AU14JobCorporateSynthetic # RuMC edit
+    - RuMCJobCorporateSynthetic # RuMC edit
   departmentRadio: null
   headOfDepartment: AU14JobCivilianCorporateAdministrator
   faction: colonist

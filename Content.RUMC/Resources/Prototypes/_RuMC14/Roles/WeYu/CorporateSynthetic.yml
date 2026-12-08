@@ -1,10 +1,10 @@
 - type: job
   parent: AU14JobCivilianColonySynthetic
   displayWeight: 20
-  id: AU14JobCorporateSynthetic
-  name: au14-job-name-civiliancorporatesynthetic
-  description: au14-job-description-civiliancorporatesynthetic
-  playTimeTracker: CMUJobCorporateSynthetic
+  id: RuMCJobCorporateSynthetic
+  name: rumc-job-name-civiliancorporatesynthetic
+  description: rumc-job-description-civiliancorporatesynthetic
+  playTimeTracker: RuMCJobCorporateSynthetic
   roundForce: WY
   roundRole: CorporateSynthetic
   roundProfiles:
@@ -14,7 +14,7 @@
     factions:
     - AUWeYu
   - type: JobPrefix
-    prefix: au14-job-prefix-civiliancorporatesynthetic
+    prefix: rumc-job-prefix-civiliancorporatesynthetic
   - type: TacticalMapIcon
     icon:
       sprite: _RuMC14/Interface/rumc14corpsynthicon.rsi
@@ -22,21 +22,21 @@
   - type: AssignSquad
     whitelist:
       tags:
-      - SquadPMC
+      - CMUSquadWYCorporate
   ranks:
     RMCRankWeYaAdministrativeSynth:
     - !type:RoleTimeRequirement
-      role: CMUJobCorporateSynthetic
+      role: RuMCJobCorporateSynthetic
       time: 180000 # 50 hours
     RMCRankWeYaAssistantSynth:
     - !type:RoleTimeRequirement
-      role: CMUJobCorporateSynthetic
+      role: RuMCJobCorporateSynthetic
       time: 108000 # 30 hours
     RMCRankWeYaUtilitySynth: []
-  startingGear: AU14GearCorporateSynthetic
-  icon: "AU14JobIconWeYSynth"
+  startingGear: RuMCGearCorporateSynthetic
+  icon: "RuMCJobIconWeYSynth"
   supervisors: au14-job-supervisors-wy
-  spawnMenuRoleName: au14-spawn-role-name-wy-corporate-synthetic
+  spawnMenuRoleName: rumc-spawn-role-name-wy-corporate-synthetic
   accessGroups:
   - Colonist
   - auwy
@@ -46,40 +46,40 @@
   - AU14AccessCorporateWEYULiaison
 
 - type: startingGear
-  id: AU14GearCorporateSynthetic
+  id: RuMCGearCorporateSynthetic
   equipment:
-    id: AU14IDCardCorporateSynthetic
+    id: RuMCIDCardCorporateSynthetic
     shoes: RMCBootsCorporate
     ears: AU14ColonyWeylandHeadset
     ears2: RMCM5CameraGear
 
 - type: entity
   parent: AU14IDCardBaseCivilianNoIFF
-  id: AU14IDCardCorporateSynthetic
+  id: RuMCIDCardCorporateSynthetic
   name: Corporate Synthetic ID card
   components:
   - type: PresetIdCard
-    job: AU14JobCorporateSynthetic
+    job: RuMCJobCorporateSynthetic
   - type: ItemIFF
     factions:
     - FactionWEYU
 
 - type: entity
   parent: CMSpawnPointJobBase
-  id: AU14SpawnPointCorporateSynthetic
+  id: RuMCSpawnPointCorporateSynthetic
   name: Spawn Point Corporate Synthetic
   components:
   - type: SpawnPoint
-    job_id: AU14JobCorporateSynthetic
+    job_id: RuMCJobCorporateSynthetic
   - type: Sprite
     state: syn_spawn
 
 - type: playTimeTracker
-  id: CMUJobCorporateSynthetic
+  id: RuMCJobCorporateSynthetic
   isHumanoid: true
 
 - type: roleLoadout
-  id: JobAU14JobCorporateSynthetic
+  id: JobRuMCJobCorporateSynthetic
   points: 45
   groups:
   - SynthBackpackAU14
@@ -102,4 +102,3 @@
   - SmokablesRMC
   - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14

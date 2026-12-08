@@ -280,10 +280,3 @@ au14-job-name-civiliancwpsmarshal = Главный рейнджер CWPS
 au14-job-description-civiliancwpsmarshal = Вы руководите рейнджерами Колониальной службы охраны дикой природы. Командуйте своими рейнджерами, следите за соблюдением законов колонии и берегите заповедник и его обитателей. (Доступно на LV-112)
 au14-job-prefix-civiliancwpsmarshal = CWPSCR
 
-au14-job-name-civiliancorporatesynthetic = Корпоративный синтетик
-au14-job-description-civiliancorporatesynthetic = Ты — синтетик корпорации Вейланд-Ютани. Помогай персоналу компании с медицинской помощью, ремонтом и исследованиями, а также выполняй приказы корпоративного связного. Ты не способен использовать огнестрельное оружие. (ВНИМАНИЕ: ЭТА РОЛЬ ТРЕБУЕТ ВЫСОКОГО УРОВНЯ РОЛЕВОЙ ИГРЫ)
-au14-job-prefix-civiliancorporatesynthetic = КОРПСИНТ
-au14-spawn-role-name-wy-corporate-synthetic = Корпоративный синт Ве-Ю
-ent-AU14IDCardCorporateSynthetic = ID-карта корпоративного синтетика
-ent-AU14SpawnPointCorporateSynthetic = Точка спавна корпоративного синтетика
-

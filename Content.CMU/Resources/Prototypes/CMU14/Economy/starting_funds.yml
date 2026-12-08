@@ -14,7 +14,7 @@
   - AU14JobGOVFORWorkingJoe
   - AU14JobOPFORAuxSupportSynth
   - AU14JobOPFORWorkingJoe
-  - AU14JobCorporateSynthetic # RuMC edit
+  - RuMCJobCorporateSynthetic # RuMC edit
 
 - type: cmuStartingFunds
   id: CMUStartingFundsMinimal
