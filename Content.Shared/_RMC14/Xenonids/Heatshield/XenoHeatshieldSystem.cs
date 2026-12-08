@@ -9,6 +9,7 @@ using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.OnCollide;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Charge;
 using Content.Shared._RMC14.Xenonids.Crest;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Rest;
@@ -25,7 +26,6 @@ using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
-using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Rounding;
 using Content.Shared.Weapons.Melee.Events;
@@ -33,8 +33,6 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
-using Robust.Shared.Physics;
-using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
@@ -53,6 +51,7 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedAuraSystem _aura = default!;
     [Dependency] private XenoCrestSystem _crest = default!;
+    [Dependency] private XenoChargeSystem _charge = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private EntityLookupSystem _entityLookup = default!;
     [Dependency] private SharedRMCFlammableSystem _flammable = default!;
@@ -231,11 +230,11 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        var time = _timing.CurTime;
-        UpdateFuelJump(time);
-
         if (_net.IsClient)
             return;
+
+        var time = _timing.CurTime;
+        UpdateFuelJumpTrail();
 
         var query = EntityQueryEnumerator<XenoHeatshieldComponent>();
         while (query.MoveNext(out var uid, out var heatshield))
@@ -265,43 +264,17 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
         }
     }
 
-    private void UpdateFuelJump(TimeSpan time)
+    private void UpdateFuelJumpTrail()
     {
-        var fuelJumpQuery = EntityQueryEnumerator<XenoFuelJumpingComponent>();
-        while (fuelJumpQuery.MoveNext(out var uid, out var fuelJump))
+        var fuelJumpQuery = EntityQueryEnumerator<XenoChargingComponent, XenoHeatshieldComponent>();
+        while (fuelJumpQuery.MoveNext(out var uid, out _, out var heatshield))
         {
-            if (time >= fuelJump.ExpiresAt)
-            {
-                StopFuelJump(uid);
-                RemCompDeferred<XenoFuelJumpingComponent>(uid);
-                continue;
-            }
-
-            if (!TryComp<XenoHeatshieldComponent>(uid, out var heatshield))
-            {
-                RemCompDeferred<XenoFuelJumpingComponent>(uid);
-                continue;
-            }
-
-            // The trail is server-authoritative; the client only predicts movement and the stop.
-            if (_net.IsClient)
-                continue;
-
             var tile = _rmcMap.SnapToGrid(_transform.GetMoverCoordinates(uid));
             if (_rmcMap.HasAnchoredEntityEnumerator<TileFireComponent>(tile))
                 continue;
 
             SpawnTrailFire(tile, (uid, heatshield));
         }
-    }
-
-    private void StopFuelJump(EntityUid uid)
-    {
-        if (!TryComp<PhysicsComponent>(uid, out var physics))
-            return;
-
-        _physics.SetLinearVelocity(uid, Vector2.Zero, body: physics);
-        _physics.SetBodyStatus(uid, physics, BodyStatus.OnGround);
     }
 
     private void TickHeat(Entity<XenoHeatshieldComponent> xeno, TimeSpan time)
@@ -539,38 +512,16 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
 
         args.Handled = true;
 
-        var coords = _transform.GetMoverCoordinates(xeno);
-        var origin = _transform.ToMapCoordinates(coords);
-        var from = _transform.ToMapCoordinates(GetCoordinates(args.Coordinates));
-        var direction = GetDashDirection(origin, from, xeno);
-        var distance = (float) xeno.Comp.FuelJumpDistance;
-
-        var ray = new CollisionRay(origin.Position, direction, (int) CollisionGroup.Impassable);
-        foreach (var hit in _physics.IntersectRayWithPredicate(origin.MapId, ray, distance, e => !Transform(e).Anchored))
-        {
-            distance = MathF.Max(1f, hit.Distance - 0.5f);
-            break;
-        }
-
         GrantDashFireImmunity(xeno);
 
+        if (!TryComp<XenoChargeComponent>(xeno, out var charge))
+            return;
+
+        var coords = _transform.GetMoverCoordinates(xeno);
         if (_net.IsServer)
-        {
-            // The trail is laid down as the xeno actually moves, so diagonal dashes light the tiles passed through.
             SpawnTrailFire(coords, xeno);
-        }
 
-        // Move with a physics velocity instead of the throwing system. Throwing a mob adds a temporary
-        // throw fixture and rebuilds contacts on landing, which can leave stale contacts for client
-        // prediction to process.
-        if (TryComp<PhysicsComponent>(xeno, out var physics))
-        {
-            _physics.SetLinearVelocity(xeno, direction * xeno.Comp.FuelJumpDashSpeed, body: physics);
-            _physics.SetBodyStatus(xeno, physics, BodyStatus.InAir);
-        }
-
-        var dashDuration = TimeSpan.FromSeconds(MathF.Max(0.1f, distance / xeno.Comp.FuelJumpDashSpeed));
-        EnsureComp<XenoFuelJumpingComponent>(xeno).ExpiresAt = _timing.CurTime + dashDuration;
+        _charge.TryStartCharge((xeno, charge), GetCoordinates(args.Coordinates));
     }
 
     private void SpawnTrailFire(EntityCoordinates coords, Entity<XenoHeatshieldComponent> xeno)
@@ -754,15 +705,6 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
         }
 
         return _transform.GetWorldRotation(xeno).GetCardinalDir().ToVec();
-    }
-
-    private Vector2 GetDashDirection(MapCoordinates origin, MapCoordinates target, EntityUid xeno)
-    {
-        var delta = target.Position - origin.Position;
-        if (delta.LengthSquared() > 0.001f)
-            return delta.Normalized();
-
-        return _transform.GetWorldRotation(xeno).ToVec();
     }
 
     private bool CanIgniteTile(EntityCoordinates coords)

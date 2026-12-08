@@ -23,6 +23,12 @@
     description: rmc-xeno-heatshield-description
     popup: rmc-xeno-heatshield-popup
   - type: XenoHeatshield
+  - type: XenoCharge
+    range: 6
+    damage:
+      types:
+        Blunt: 65
+        Structural: 750
   - type: XenoPlasma
     plasma: 0
     maxPlasma: 0

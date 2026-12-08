@@ -102,13 +102,7 @@ public sealed partial class XenoHeatshieldComponent : Component
     public int FuelJumpHeatCost = 300;
 
     [DataField, AutoNetworkedField]
-    public int FuelJumpDistance = 6;
-
-    [DataField, AutoNetworkedField]
     public TimeSpan FuelJumpChargeTime = TimeSpan.FromSeconds(1);
-
-    [DataField, AutoNetworkedField]
-    public float FuelJumpDashSpeed = 18f;
 
     [DataField, AutoNetworkedField]
     public TimeSpan FuelJumpTrailLifetime = TimeSpan.FromSeconds(10);
@@ -154,10 +148,4 @@ public sealed partial class XenoThermoregulatingComponent : Component
 
     [DataField, AutoNetworkedField]
     public float AttackRateMultiplier = 1.2f;
-}
-
-[RegisterComponent]
-public sealed partial class XenoFuelJumpingComponent : Component
-{
-    public TimeSpan ExpiresAt;
 }
