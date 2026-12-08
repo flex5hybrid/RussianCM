@@ -75,7 +75,7 @@ public sealed partial class RuMCPaperworkCopierWindow : FancyWindow
         _busyRemaining = state.BusyRemaining;
         _busyTotal = state.BusyTotal;
 
-        // A freshly inserted document is what the player wants to look at.
+        // Только что вставленный документ - это то, на что игрок хочет посмотреть
         if (!_tabInitialized)
         {
             _tabInitialized = true;
@@ -360,7 +360,7 @@ public sealed partial class RuMCPaperworkCopierWindow : FancyWindow
     }
 
     /// <summary>
-    /// Form name: a localization key if one exists, otherwise the text from the prototype as is.
+    /// Название формы, если есть локализация, иначе возвращает хардкодное название
     /// </summary>
     private string GetFormName(RuMCPaperworkFormPrototype form)
     {

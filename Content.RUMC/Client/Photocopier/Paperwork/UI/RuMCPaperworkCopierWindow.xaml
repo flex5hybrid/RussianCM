@@ -3,7 +3,7 @@
     Title="{Loc 'rumc-paperwork-copier-ui-title'}"
     MinSize="900 560">
     <BoxContainer Orientation="Vertical">
-        <!-- Status bar with job progress -->
+        <!-- Строка состояния с прогрессом работы -->
         <controls:StripeBack>
             <BoxContainer Orientation="Horizontal" Margin="10 4">
                 <Label Text="{Loc 'rumc-paperwork-copier-ui-status-label'}" StyleClasses="LabelSubText" VerticalAlignment="Center"/>
@@ -15,7 +15,7 @@
         </controls:StripeBack>
 
         <BoxContainer Orientation="Horizontal" Margin="10 8" HorizontalExpand="True" VerticalExpand="True">
-            <!-- Left: mode switch, receiver and form list -->
+            <!-- Переключатель режимов, приемник и список форм -->
             <BoxContainer Orientation="Vertical" MinSize="340 0">
                 <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
                     <Button Name="CopyTabButton" Text="{Loc 'rumc-paperwork-copier-ui-tab-copy'}" ToggleMode="True" HorizontalExpand="True" StyleClasses="OpenRight"/>
@@ -44,7 +44,7 @@
 
             <Control MinWidth="12"/>
 
-            <!-- Right: preview and the main action -->
+            <!-- Предварительный просмотр и основное действие -->
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
                 <Label Name="PreviewTitle" StyleClasses="LabelHeading" ClipText="True"/>
                 <Control MinSize="0 4"/>
@@ -59,7 +59,7 @@
             </BoxContainer>
         </BoxContainer>
 
-        <!-- Footer -->
+        <!-- Футер -->
         <BoxContainer Orientation="Vertical">
             <PanelContainer StyleClasses="LowDivider"/>
             <BoxContainer Orientation="Horizontal" Margin="10 2 5 0" VerticalAlignment="Bottom">
