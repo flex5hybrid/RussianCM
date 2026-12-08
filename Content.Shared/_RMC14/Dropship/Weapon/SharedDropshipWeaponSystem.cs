@@ -1922,12 +1922,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             }
             // cmu edit end
 
-            active.LastCoordinates.Enqueue(GetNetCoordinates(xform.Coordinates));
+            active.LastCoordinates.Add(GetNetCoordinates(xform.Coordinates)); // CMU14: List instead of Queue
             Dirty(uid, active);
             if (active.LastCoordinates.Count < 10)
                 continue;
 
-            active.LastCoordinates.Dequeue();
+            active.LastCoordinates.RemoveAt(0); // CMU14: List instead of Queue
             var all = true;
             foreach (var last in active.LastCoordinates)
             {
