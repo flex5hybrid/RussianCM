@@ -1,6 +1,6 @@
 - type: jobIcon
   parent: CMJobIconBase
-  id: AU14JobIconWeYSynth
+  id: RuMCJobIconWeYSynth
   icon: 
     sprite: _RuMC14/Interface/rumc14corpsynthicon.rsi
     state: wey_syn
