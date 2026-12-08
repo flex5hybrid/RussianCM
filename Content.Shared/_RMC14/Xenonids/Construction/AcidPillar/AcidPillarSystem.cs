@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Animations;
+using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -32,35 +33,62 @@ public sealed partial class AcidPillarSystem : EntitySystem
     private readonly HashSet<Entity<MarineComponent>> _marines = new();
     private readonly HashSet<Entity<XenoComponent>> _xenos = new();
     private readonly HashSet<Entity<CultistComponent>> _cultists = new();
+    private readonly HashSet<Entity<TileFireComponent>> _fireTiles = new();
 
-    private bool CanTarget(EntityUid pillar, EntityUid target)
+    private enum PillarTargetPriority
+    {
+        Ally,
+        Enemy,
+        FireTile,
+        None,
+    }
+
+    private PillarTargetPriority GetTargetPriority(EntityUid pillar, EntityUid target)
     {
         if (_mobState.IsDead(target) || HasComp<XenoNestedComponent>(target))
-            return false;
+            return PillarTargetPriority.None;
 
         if (HasComp<CultistComponent>(target))
-            return false;
+            return PillarTargetPriority.None;
+
+        if (HasComp<TileFireComponent>(target))
+            return PillarTargetPriority.FireTile;
 
         if (_hive.FromSameHiveOrAlly(pillar, target))
         {
             return HasComp<XenoComponent>(target) &&
                    TryComp(target, out FlammableComponent? flammable) &&
-                   flammable.OnFire;
+                   flammable.OnFire
+                ? PillarTargetPriority.Ally
+                : PillarTargetPriority.None;
         }
 
-        return !_mobState.IsIncapacitated(target) &&
-               !_standingState.IsDown(target) &&
-               !HasComp<StunnedComponent>(target);
+        if (_mobState.IsIncapacitated(target) ||
+            _standingState.IsDown(target) ||
+            HasComp<StunnedComponent>(target))
+        {
+            return PillarTargetPriority.None;
+        }
+
+        return PillarTargetPriority.Enemy;
     }
 
-    private void TrySetIfCloserTarget(ref (EntityUid Ent, float Range) closest, EntityUid pillar, EntityUid target, EntityCoordinates coords)
+    private void TrySetIfCloserTarget(
+        ref (EntityUid Ent, float Distance, PillarTargetPriority Priority) closest,
+        EntityUid pillar,
+        EntityUid target,
+        EntityCoordinates coords,
+        float minDistance = 0f)
     {
-        if (!CanTarget(pillar, target))
+        var priority = GetTargetPriority(pillar, target);
+        if (priority == PillarTargetPriority.None)
             return;
 
         var targetCoords = _transform.GetMoverCoordinates(target);
         if (!coords.TryDistance(EntityManager, targetCoords, out var distance) ||
-            distance >= closest.Range)
+            distance < minDistance ||
+            priority > closest.Priority ||
+            (priority == closest.Priority && distance >= closest.Distance))
         {
             return;
         }
@@ -68,7 +96,7 @@ public sealed partial class AcidPillarSystem : EntitySystem
         if (!_interaction.InRangeUnobstructed(pillar, targetCoords, distance + 0.1f))
             return;
 
-        closest = (target, distance);
+        closest = (target, distance, priority);
     }
 
     public override void Update(float frameTime)
@@ -94,13 +122,15 @@ public sealed partial class AcidPillarSystem : EntitySystem
             _marines.Clear();
             _xenos.Clear();
             _cultists.Clear();
+            _fireTiles.Clear();
 
             var pillarCoords = _transform.GetMoverCoordinates(uid);
             _entityLookup.GetEntitiesInRange(pillarCoords, comp.Range, _marines, LookupFlags.Uncontained);
             _entityLookup.GetEntitiesInRange(pillarCoords, comp.Range, _xenos, LookupFlags.Uncontained);
             _entityLookup.GetEntitiesInRange(pillarCoords, comp.Range, _cultists, LookupFlags.Uncontained);
+            _entityLookup.GetEntitiesInRange(pillarCoords, comp.Range, _fireTiles, LookupFlags.Uncontained);
 
-            (EntityUid Ent, float Range) closest = (default, float.MaxValue);
+            (EntityUid Ent, float Distance, PillarTargetPriority Priority) closest = (default, float.MaxValue, PillarTargetPriority.None);
             foreach (var marine in _marines)
             {
                 TrySetIfCloserTarget(ref closest, uid, marine, pillarCoords);
@@ -114,6 +144,12 @@ public sealed partial class AcidPillarSystem : EntitySystem
             foreach (var cultist in _cultists)
             {
                 TrySetIfCloserTarget(ref closest, uid, cultist, pillarCoords);
+            }
+
+            foreach (var fireTile in _fireTiles)
+            {
+                // An acid line needs at least one tile of travel to spawn a splatter.
+                TrySetIfCloserTarget(ref closest, uid, fireTile, pillarCoords, minDistance: 0.5f);
             }
 
             if (closest.Ent == default)

@@ -1015,6 +1015,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             _adminLogs.Add(LogType.RMCXenoConstruct, $"Xeno {ToPrettyString(xeno):xeno} constructed {ToPrettyString(structure):structure} at {coordinates}");
 
             if (TryComp(structure, out XenoSecretionLimitedComponent? limited) &&
+                !limited.Unlimited &&
                 limited.Id is { } limitedId)
             {
                 var list = EnsureComp<XenoSecretionListComponent>(xeno);
@@ -1853,6 +1854,23 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             }
         }
 
+        if (buildChoice is { } spacingChoice &&
+            _prototype.TryIndex(spacingChoice, out var spacingProto) &&
+            spacingProto.TryComp(out XenoConstructionSpacingComponent? spacing, _compFactory) &&
+            IsTooCloseToSpacedStructure(gridId, grid, tile, spacing.Radius, out _))
+        {
+            if (popup)
+            {
+                _popup.PopupCoordinates(
+                    Loc.GetString("rmc-xeno-construction-similar-too-close", ("structure", spacingProto.Name)),
+                    target,
+                    xeno,
+                    PopupType.MediumCaution);
+            }
+
+            return XenoSecreteTileResult.Blocked;
+        }
+
         var insufficientPlasma = false;
         if (checkPlasma && checkStructureSelected &&
             GetStructurePlasmaCost(buildChoice) is { } cost &&
@@ -2071,6 +2089,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return true;
         }
 
+        if (comp.Unlimited)
+            return true;
+
         if (comp.Amount <= 0)
             return false;
 
@@ -2086,6 +2107,32 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         var built = limits.Count(nEnt => GetEntity(nEnt) is { Valid: true } ent && !TerminatingOrDeleted(ent));
         return built < comp.Amount;
+    }
+
+    private bool IsTooCloseToSpacedStructure(EntityUid gridId, MapGridComponent grid, Vector2i tile, int radius, out EntityUid? blocker)
+    {
+        blocker = null;
+        for (var x = -radius; x <= radius; x++)
+        {
+            for (var y = -radius; y <= radius; y++)
+            {
+                var pos = new Vector2i(tile.X + x, tile.Y + y);
+                var anchored = _mapSystem.GetAnchoredEntities(gridId, grid, pos);
+                while (anchored.MoveNext(out var uid))
+                {
+                    if (TerminatingOrDeleted(uid.Value) || EntityManager.IsQueuedForDeletion(uid.Value))
+                        continue;
+
+                    if (!HasComp<XenoConstructionSpacingComponent>(uid.Value))
+                        continue;
+
+                    blocker = uid.Value;
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private bool IsSupported(Entity<MapGridComponent> grid, EntityCoordinates coordinates)
