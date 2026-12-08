@@ -30,6 +30,3 @@ emplacement-mount-CMUAGLMK86DropshipLoaded-name = Mk86 automatic grenade launche
 emplacement-mount-CMUAGLMK86DropshipLoaded-description = The disassembled Mk86 AGL, with its telescopic tripods folded up and unable to fire.
 emplacement-mount-CMUAGLMK86DropshipLoaded-description-mounted = A Mk86 automatic grenade launcher bolted to a gunship hardpoint, lobbing 40mm grenades out of the open door.
 
-emplacement-mount-CMUATGMLauncherDropship-name = MGM-120B FOGO-ATGM
-emplacement-mount-CMUATGMLauncherDropship-description = A FOGO-ATGM launcher stripped off its gunship hardpoint rigging.
-emplacement-mount-CMUATGMLauncherDropship-description-mounted = A FOGO-ATGM launcher rigged to a gunship hardpoint. The gunner fires and guides the missile with their cursor; a linked finder is optional for target locks.

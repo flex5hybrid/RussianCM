@@ -588,7 +588,7 @@
 - type: entity
   id: ActionXenoSelfImmolate
   parent: ActionXenoBase
-  name: Self-Immolate (50)
+  name: Self-Immolate
   description: Ignite yourself and build heat for Heatshield abilities.
   components:
   - type: Action
@@ -601,14 +601,12 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoSelfImmolateActionEvent
-  - type: XenoActionPlasma
-    cost: 50
   - type: ActionBlockIfResting
 
 - type: entity
   id: ActionXenoThermoregulation
   parent: ActionXenoBase
-  name: Thermoregulation (40)
+  name: Thermoregulation
   description: Convert active flames into a short burst of speed, then extinguish yourself.
   components:
   - type: Action
@@ -621,8 +619,66 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoThermoregulationActionEvent
-  - type: XenoActionPlasma
-    cost: 40
+  - type: ActionBlockIfResting
+
+- type: entity
+  id: ActionXenoAbsorb
+  parent: ActionXenoBase
+  name: Absorb Heat
+  description: Lower your crest to absorb heat from nearby fires and burning hivemates, then use it to fuel your abilities.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 5
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: crest_defense
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoAbsorbActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  id: ActionXenoFuelJump
+  parent: ActionXenoBase
+  name: Fuel Jump (300 Heat)
+  description: Charge briefly, then dash forward, leaving a short-lived trail of fire. Costs 300 heat.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 8
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: prae_dash
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 15 # actual range is in XenoHeatshieldComponent, this allows max-range clamp casting like crusher charge
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoFuelJumpActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  id: ActionXenoFireSweep
+  parent: ActionXenoBase
+  name: Fire Sweep (150 Heat)
+  description: Spend all of your heat to ignite a C-shaped area in front of you. Requires at least 150 heat.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 12
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: charge
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 6
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoFireSweepActionEvent
   - type: ActionBlockIfResting
 
 - type: entity

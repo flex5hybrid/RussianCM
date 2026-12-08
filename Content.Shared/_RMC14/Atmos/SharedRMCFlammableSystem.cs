@@ -428,6 +428,14 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     {
     }
 
+    /// <summary>
+    /// Sets the exact number of fire stacks on an entity. Used by the Heatshield strain when it drains
+    /// burning hivemates so extinguish events fire correctly for fractional drains.
+    /// </summary>
+    public virtual void SetFireStacks(Entity<FlammableComponent?> flammable, float stacks)
+    {
+    }
+
     public virtual void DoStopDropRollAnimation(EntityUid uid)
     {
     }

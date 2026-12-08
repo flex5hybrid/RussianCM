@@ -254,7 +254,7 @@
   - type: CMArmorPiercing
     amount: 100
   - type: RMCKnockOutOnCollide
-    paralyzeTime: 6
+    paralyzeTime: 2
   # FLOW-08: a direct hit is a catastrophic single hit on a tank, which takes a heavy hull chunk
   # (TankCookOff catastrophicHitFraction / catastrophicHullFraction) instead of being wrecked; the cook-off roll above
   # decides whether it burns.

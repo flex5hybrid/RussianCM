@@ -76,20 +76,6 @@
     cost: 100
 
 - type: entity
-  parent: CMUATGMMissile
-  id: CMUATGMMissileGunship
-  name: FOGO-ATGM gunship missile
-  description: A sealed launch tube holding a wire-guided anti-tank missile, packed for hardpoint use. Only fits a FOGO-ATGM deployed from a gunship hardpoint. Don't stand near the target.
-  components:
-  - type: Tag
-    tags:
-    - CMUGunshipATGMMissile
-    - CMUGunshipHardpointMagazine
-  - type: DropshipFabricatorPrintable
-    category: Ammo
-    cost: 200
-
-- type: entity
   parent: CMUDropshipAttachmentAmmoM4332Flares
   id: CMUDropshipAttachmentAmmoRocketMiniMikeGunship
   name: AGR-59-G 'Mini-Minny' pod
@@ -167,22 +153,6 @@
           - CMUGunshipMagazineMk86
   - type: GunshipHardpointAutoload
 
-- type: entity
-  parent: CMUATGMLauncher
-  id: CMUATGMLauncherDropship
-  categories: [ HideSpawnMenu ]
-  suffix: Dropship
-  components:
-  - type: CMUATGMLauncher
-    requireMarkedTargetToFire: false
-  - type: BallisticAmmoProvider
-    whitelist:
-      tags:
-      - CMUATGMMissile
-      - CMUGunshipATGMMissile
-  - type: GunshipHardpointAutoload
-    reloadDelay: 3
-
 # Deployed mounts
 
 - type: entity
@@ -208,29 +178,6 @@
   - type: WeaponMount
     fixedWeaponPrototype: CMUAGLMK86DropshipLoaded
 
-- type: entity
-  parent: CMUM2CDoorGunDropship
-  id: CMUATGMMountDropship
-  categories: [ HideSpawnMenu ]
-  name: MGM-120B FOGO-ATGM
-  suffix: Dropship
-  description: A FOGO-ATGM launcher rigged to a gunship hardpoint. The gunner fires and guides the missile with their cursor; a linked finder is optional for target locks.
-  components:
-  - type: Sprite
-    sprite: CMU14/Weapons/Guns/USCM/ATGM/atgm_mount.rsi
-    layers:
-    - state: empty
-      map: [ "enum.WeaponMountComponentVisualLayers.Mounted" ]
-      visible: false
-    - state: loaded
-      map: [ "enum.WeaponMountComponentVisualLayers.MountedAmmo" ]
-      visible: false
-  - type: WeaponMount
-    fixedWeaponPrototype: CMUATGMLauncherDropship
-  # The equipment deployer drops the launcher at the hardpoint without anchoring it.
-  - type: CMUATGMMount
-    requireAnchored: false
-
 # Hardpoint systems
 
 - type: entity
@@ -243,17 +190,6 @@
     cost: 600
   - type: RMCEquipmentDeployer
     deployPrototype: CMUMk86DoorGunDropship
-
-- type: entity
-  parent: CMUDropshipAttachmentDoorGunM2C
-  id: CMUDropshipAttachmentDoorGunATGM
-  name: MTU-7 FOGO-ATGM Door Gunner Hardpoint System
-  description: A box that deploys a crew-served FOGO-ATGM wire-guided missile launcher. The gunner guides missiles with their cursor; a linked finder is optional for target locks. Fits on gunship hardpoint attachment points.
-  components:
-  - type: DropshipFabricatorPrintable
-    cost: 700
-  - type: RMCEquipmentDeployer
-    deployPrototype: CMUATGMMountDropship
 
 - type: entity
   parent: RMCDropshipAttachmentUtility
@@ -315,8 +251,6 @@
 - type: Tag
   id: CMUGunshipMagazineMk86
 
-- type: Tag
-  id: CMUGunshipATGMMissile
 - type: entity
   parent: RMCFlareCASBullet
   id: CMUAircraftSignalFlareBullet
