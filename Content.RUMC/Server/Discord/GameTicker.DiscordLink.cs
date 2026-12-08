@@ -17,6 +17,11 @@ public sealed partial class GameTicker
     internal void ResumeAfterDiscordLink(ICommonSession player)
     {
         if (!DiscordGate.CanPlay(player) || !_userDb.IsLoadComplete(player)) return;
+        if (!VoiceGate.CanPlay(player) && (_mind.TryGetMind(player.UserId, out _, out _) || !LobbyEnabled))
+        {
+            VoiceGate.WaitForBody(player);
+            return;
+        }
         if (_mind.TryGetMind(player.UserId, out _, out var mind))
         {
             if (mind.CurrentEntity is { } body && !Deleted(body) && _playerManager.SetAttachedEntity(player, body))

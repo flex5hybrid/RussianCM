@@ -137,7 +137,7 @@ public sealed partial class ANPRCRangeSystem : EntitySystem
                     ? args.RadioSource
                     : Transform(args.RadioSource).ParentUid;
 
-                if (wearer.IsValid())
+                if (wearer.IsValid() && !args.IsVoice)
                 {
                     _cmChat.ChatMessageToOne(
                         Loc.GetString("anprc-out-of-range", ("channel", args.Channel.LocalizedName)),

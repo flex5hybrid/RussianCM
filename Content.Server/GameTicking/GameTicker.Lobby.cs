@@ -315,7 +315,7 @@ namespace Content.Server.GameTicking
                 if (!_playerManager.TryGetSessionById(playerUserId, out var playerSession))
                     continue;
                 // CMU14: administrative readiness also respects the server's admission setting.
-                if (ready && !DiscordGate.CanPlay(playerSession))
+                if (ready && (!DiscordGate.CanPlay(playerSession) || !VoiceGate.CanPlay(playerSession))) // CMU14: microphone admission
                     _playerGameStatuses[playerUserId] = PlayerGameStatus.NotReadyToPlay;
                 RaiseNetworkEvent(GetStatusMsg(playerSession), playerSession.Channel);
             }
@@ -327,6 +327,13 @@ namespace Content.Server.GameTicking
             if (ready && !DiscordGate.EnsureCanPlay(player)) return; // CMU14
             if (!_playerGameStatuses.ContainsKey(player.UserId))
                 return;
+
+            // CMU14: restore the authoritative toggle after a rejected microphone check.
+            if (ready && !VoiceGate.EnsureCanPlay(player))
+            {
+                RaiseNetworkEvent(GetStatusMsg(player), player.Channel);
+                return;
+            }
 
             if (!_userDb.IsLoadComplete(player))
                 return;

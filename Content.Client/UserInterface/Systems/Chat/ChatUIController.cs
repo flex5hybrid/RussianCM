@@ -270,6 +270,7 @@ public sealed partial class ChatUIController : UIController
         }
 
         _config.OnValueChanged(CCVars.ChatWindowOpacity, OnChatWindowOpacityChanged);
+        _config.OnValueChanged(Content.Shared._RuCM.VoiceChat.VoiceChatConfig.Enabled, _ => UpdateChannelPermissions()); // CMU14
         _config.OnValueChanged(CCVars.AccessibilityColorblindFriendly, v => _colorBlindMode = v, true);
 
         InitializeHighlights();
@@ -690,9 +691,9 @@ public sealed partial class ChatUIController : UIController
             // TODO: this logic is iffy (checking if controlling something that's NOT a ghost), is there a better way to check this?
             if (_ghost is not { IsGhost: true })
             {
-                CanSendChannels |= ChatSelectChannel.Local;
-                CanSendChannels |= ChatSelectChannel.Whisper;
-                CanSendChannels |= ChatSelectChannel.Radio;
+                // CMU14: keep speech destinations out of the text input while voice is active.
+                if (!_config.GetCVar(Content.Shared._RuCM.VoiceChat.VoiceChatConfig.Enabled))
+                    CanSendChannels |= ChatSelectChannel.Local | ChatSelectChannel.Whisper | ChatSelectChannel.Radio;
                 CanSendChannels |= ChatSelectChannel.Emotes;
             }
         }

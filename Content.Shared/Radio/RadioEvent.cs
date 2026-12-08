@@ -54,5 +54,7 @@ public record struct RadioSendAttemptEvent(RadioChannelPrototype Channel, Entity
     public readonly EntityUid MessageSource = MessageSource;
     public readonly string Message = Message;
     public readonly MsgChatMessage ChatMsg = ChatMsg;
+    public bool IsVoice; // CMU14: live audio has no text to relay.
+    public bool VoiceContinuation; // CMU14: permission checks repeat during the transmission.
     public bool Cancelled = false;
 }

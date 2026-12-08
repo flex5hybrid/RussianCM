@@ -1,0 +1,25 @@
+using Robust.Shared.Configuration;
+
+namespace Content.Shared._RuCM.VoiceChat;
+
+[CVarDefs]
+public static class VoiceChatConfig
+{
+    public static readonly CVarDef<bool> Enabled =
+        CVarDef.Create("rucm.voice_enabled", true, CVar.SERVER | CVar.REPLICATED);
+
+    public static readonly CVarDef<bool> RequireMicrophone =
+        CVarDef.Create("rucm.voice_require_microphone", true, CVar.SERVER | CVar.REPLICATED);
+
+    public static readonly CVarDef<string> Device =
+        CVarDef.Create("rucm.voice_device", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<string> Presets =
+        CVarDef.Create("rucm.voice_presets", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<string> MutedPlayers =
+        CVarDef.Create("rucm.voice_muted_players", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> Volume =
+        CVarDef.Create("rucm.voice_volume", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
+}

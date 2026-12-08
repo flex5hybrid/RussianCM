@@ -104,6 +104,23 @@ binds:
   type: State
   key: Tab
   mod1: Control
+- function: CMUTalkLocal # CMU14: proximity voice
+  type: State
+  key: MouseButton4
+- function: CMUTalkLocal # CMU14: keyboard equivalent
+  type: State
+  key: Period
+  mod1: Alt
+- function: CMUTalkRadio # CMU14: headset voice and hive
+  type: State
+  key: MouseButton5
+- function: CMUTalkRadio # CMU14: keyboard equivalent
+  type: State
+  key: SemiColon
+  mod1: Alt
+- function: CMUVoiceChat # CMU14: microphone and presets
+  type: State
+  key: F12
 - function: FocusChatInputWindow
   type: State
   key: T

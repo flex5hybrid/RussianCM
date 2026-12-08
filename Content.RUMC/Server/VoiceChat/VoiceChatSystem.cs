@@ -1,0 +1,363 @@
+using System.Numerics;
+using Concentus;
+using Concentus.Structs;
+using Content.Server.CMU14.Cmtv;
+using Content.Server._RMC14.Language.Systems;
+using Content.Server.Chat.Managers;
+using Content.Server.Chat.Systems;
+using Content.Server.GameTicking;
+using Content.Server.Radio.EntitySystems;
+using Content.Shared._RMC14.Deafness;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RuCM.VoiceChat;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Chat;
+using Content.Shared.CMU14.Hearing;
+using Content.Shared.CMU14.Marines.Orders;
+using Content.Shared.Examine;
+using Content.Shared.GameTicking;
+using Content.Shared.Ghost.Components;
+using Content.Shared.Speech;
+using Robust.Server.Player;
+using Robust.Shared.Configuration;
+using Robust.Shared.Enums;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
+using Robust.Shared.Timing;
+
+namespace Content.Server._RuCM.VoiceChat;
+
+public sealed partial class VoiceChatSystem : EntitySystem
+{
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private CmtvSystem _camera = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private LanguageSystem _language = default!;
+    [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+
+    private readonly Dictionary<INetChannel, Connection> _connections = new();
+    private readonly HashSet<EntityUid> _radioListeners = new();
+
+    private sealed class Connection : IDisposable
+    {
+        public TimeSpan LastPacket;
+        public double Budget = 8;
+        public bool Verified;
+        public bool WaitingForBody;
+        public TimeSpan NextNotice;
+        public IOpusDecoder? CheckDecoder;
+        public TimeSpan LastCheckFrame;
+        public int SignalFrames;
+        public ushort CheckStream;
+        public ushort CheckSequence;
+        public TimeSpan RefreshAt;
+        public ushort VoiceStream;
+        public EntityUid Body;
+        public VoiceRoute Route;
+        public string Channel = "";
+        public VoiceStatus RadioStatus;
+        public readonly List<Recipient> Recipients = new();
+
+        public void Dispose() => CheckDecoder?.Dispose();
+    }
+
+    private readonly record struct Recipient(ICommonSession Session, EntityUid Body, MsgVoicePlayback Packet);
+
+    public bool Required => _cfg.GetCVar(VoiceChatConfig.Enabled) && _cfg.GetCVar(VoiceChatConfig.RequireMicrophone);
+
+    public override void Initialize()
+    {
+        _net.RegisterNetMessage<MsgVoiceUpload>(OnVoice, NetMessageAccept.Server);
+        _net.RegisterNetMessage<MsgVoicePlayback>(accept: NetMessageAccept.Client);
+        _net.RegisterNetMessage<MsgVoiceStatus>(accept: NetMessageAccept.Client);
+        _players.PlayerStatusChanged += OnStatusChanged;
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnAttached);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
+    }
+
+    public override void Shutdown()
+    {
+        _players.PlayerStatusChanged -= OnStatusChanged;
+        foreach (var connection in _connections.Values)
+            connection.Dispose();
+        _connections.Clear();
+        base.Shutdown();
+    }
+
+    public bool CanPlay(ICommonSession session) =>
+        !Required || _camera.IsCameraAccount(session.UserId)
+        || _connections.TryGetValue(session.Channel, out var connection) && connection.Verified;
+
+    public bool EnsureCanPlay(ICommonSession session)
+    {
+        if (CanPlay(session))
+            return true;
+
+        var state = GetConnection(session.Channel);
+        if (_timing.RealTime >= state.NextNotice)
+        {
+            state.NextNotice = _timing.RealTime + TimeSpan.FromSeconds(2);
+            SendStatus(session.Channel, VoiceStatus.Unverified);
+            _chatManager.DispatchServerMessage(session, Loc.GetString("rucm-voice-mic-required"));
+        }
+
+        return false;
+    }
+
+    public bool HasPendingBody(ICommonSession session) =>
+        _connections.TryGetValue(session.Channel, out var connection) && connection.WaitingForBody;
+
+    public void WaitForBody(ICommonSession session)
+    {
+        GetConnection(session.Channel).WaitingForBody = true;
+        _ticker.JoinVoiceLobby(session);
+        EnsureCanPlay(session);
+    }
+
+    private void OnAttached(PlayerAttachedEvent ev)
+    {
+        // Engine and admin paths can transfer control without the normal late-join command.
+        if (!CanPlay(ev.Player))
+            WaitForBody(ev.Player);
+    }
+
+    private void OnRunLevelChanged(GameRunLevelChangedEvent ev)
+    {
+        foreach (var connection in _connections.Values)
+        {
+            connection.Recipients.Clear();
+            connection.RefreshAt = TimeSpan.Zero;
+        }
+    }
+
+    private void OnStatusChanged(object? sender, SessionStatusEventArgs ev)
+    {
+        if (ev.NewStatus == SessionStatus.Disconnected && _connections.Remove(ev.Session.Channel, out var state))
+            state.Dispose();
+    }
+
+    private Connection GetConnection(INetChannel channel)
+    {
+        if (_connections.TryGetValue(channel, out var state))
+            return state;
+
+        state = new Connection();
+        _connections.Add(channel, state);
+        return state;
+    }
+
+    private void SendStatus(INetChannel channel, VoiceStatus status) =>
+        _net.ServerSendMessage(new MsgVoiceStatus { Status = status }, channel);
+
+    private void OnVoice(MsgVoiceUpload msg)
+    {
+        if (!_cfg.GetCVar(VoiceChatConfig.Enabled)
+            || !_players.TryGetSessionByChannel(msg.MsgChannel, out var session)
+            || session.Status != SessionStatus.InGame)
+        {
+            return;
+        }
+
+        var state = GetConnection(msg.MsgChannel);
+        var now = _timing.RealTime;
+        state.Budget = Math.Min(8, state.Budget + (now - state.LastPacket).TotalSeconds * 55);
+        state.LastPacket = now;
+        if (state.Budget < 1)
+            return;
+        state.Budget--;
+        if (OpusPacketInfo.GetNumSamples(msg.Audio, VoiceFormat.SampleRate) != VoiceFormat.FrameSamples)
+            return;
+
+        if (msg.Route == VoiceRoute.MicrophoneCheck)
+        {
+            CheckMicrophone(session, state, msg, now);
+            return;
+        }
+
+        if (msg.Route is not (VoiceRoute.Local or VoiceRoute.Radio or VoiceRoute.Hive)
+            || !CanPlay(session)
+            || _ticker.RunLevel != GameRunLevel.InRound
+            || session.AttachedEntity is not { } source
+            || HasComp<GhostComponent>(source)
+            || !_actionBlocker.CanSpeak(source))
+        {
+            return;
+        }
+
+        if (msg.Route != VoiceRoute.Local && HasComp<AU14SilenceOrderComponent>(source))
+            return;
+
+        if (state.Body != source || state.Route != msg.Route || state.VoiceStream != msg.Stream
+            || state.Channel != msg.RadioChannel || now >= state.RefreshAt)
+        {
+            var newTransmission = state.Body != source || state.Route != msg.Route || state.VoiceStream != msg.Stream
+                || state.Channel != msg.RadioChannel;
+            state.RefreshAt = now + TimeSpan.FromMilliseconds(120);
+            state.Body = source;
+            state.Route = msg.Route;
+            state.VoiceStream = msg.Stream;
+            state.Channel = msg.RadioChannel;
+
+            var status = FindRecipients(session, source, state, !newTransmission);
+            if (status != VoiceStatus.Verified && (newTransmission || status != state.RadioStatus))
+                SendStatus(session.Channel, status);
+            state.RadioStatus = status;
+        }
+
+        foreach (var recipient in state.Recipients)
+        {
+            if (recipient.Session.AttachedEntity != recipient.Body || recipient.Session.Status != SessionStatus.InGame)
+                continue;
+
+            var packet = recipient.Packet;
+            packet.Stream = msg.Stream;
+            packet.Sequence = msg.Sequence;
+            packet.Audio = msg.Audio;
+            _net.ServerSendMessage(packet, recipient.Session.Channel);
+        }
+    }
+
+    private void CheckMicrophone(ICommonSession session, Connection state, MsgVoiceUpload msg, TimeSpan now)
+    {
+        if (state.Verified)
+        {
+            if (now >= state.NextNotice)
+            {
+                state.NextNotice = now + TimeSpan.FromSeconds(1);
+                SendStatus(session.Channel, VoiceStatus.Verified);
+            }
+            return;
+        }
+
+        state.CheckDecoder ??= OpusCodecFactory.CreateDecoder(VoiceFormat.SampleRate, 1);
+        if (state.CheckStream != msg.Stream || now - state.LastCheckFrame > TimeSpan.FromMilliseconds(300))
+        {
+            state.CheckDecoder.ResetState();
+            state.SignalFrames = 0;
+            state.CheckStream = msg.Stream;
+            state.CheckSequence = unchecked((ushort) (msg.Sequence - 1));
+        }
+
+        if (unchecked((short) (msg.Sequence - state.CheckSequence)) <= 0)
+            return;
+        state.CheckSequence = msg.Sequence;
+        state.LastCheckFrame = now;
+
+        Span<short> audio = stackalloc short[VoiceFormat.FrameSamples];
+        try
+        {
+            var count = state.CheckDecoder.Decode(msg.Audio, audio, audio.Length, false);
+            if (count != audio.Length || VoiceFormat.GetSignalLevel(audio) < VoiceFormat.MicThreshold)
+                return;
+        }
+        catch (OpusException)
+        {
+            state.SignalFrames = 0;
+            return;
+        }
+
+        if (++state.SignalFrames < 8)
+            return;
+
+        state.Verified = true;
+        state.CheckDecoder.Dispose();
+        state.CheckDecoder = null;
+        SendStatus(session.Channel, VoiceStatus.Verified);
+        if (state.WaitingForBody)
+        {
+            state.WaitingForBody = false;
+            _ticker.ResumeAfterVoiceCheck(session);
+        }
+    }
+
+    private VoiceStatus FindRecipients(ICommonSession sender, EntityUid source, Connection state, bool continuation)
+    {
+        state.Recipients.Clear();
+        var route = state.Route;
+        var speech = _chat.GetCurrentLanguageForSpeech(source);
+        var voiceName = new TransformSpeakerNameEvent(source, Name(source));
+        RaiseLocalEvent(source, voiceName);
+        var position = _transform.GetMapCoordinates(source);
+        var range = HasComp<AU14SilenceOrderComponent>(source) ? VoiceFormat.WhisperRange : VoiceFormat.LocalRange;
+        var channelName = "";
+        var hive = route == VoiceRoute.Hive && HasComp<XenoComponent>(source) ? _hive.GetHive(source)?.Owner : null;
+        if (route == VoiceRoute.Hive && (hive == null || !_chat.CanTransmitHivemind(source)))
+            return VoiceStatus.NoRadio;
+
+        if (route == VoiceRoute.Radio)
+        {
+            if (!_radio.TryGetVoiceRadio(source, state.Channel, out var headset, out var channel) || channel == null)
+                return VoiceStatus.NoRadio;
+
+            _radioListeners.Clear();
+            if (!_radio.GetVoiceListeners(source, headset, channel, _radioListeners, continuation))
+                return VoiceStatus.RadioUnavailable;
+            channelName = channel.LocalizedName;
+        }
+
+        foreach (var session in _players.Sessions)
+        {
+            if (session == sender || session.Status != SessionStatus.InGame
+                || session.AttachedEntity is not { } listener || listener == source
+                || HasComp<DeafComponent>(listener))
+            {
+                continue;
+            }
+
+            var gain = 255;
+            var muffled = false;
+            switch (route)
+            {
+                case VoiceRoute.Hive:
+                    if (hive != _hive.GetHive(listener)?.Owner)
+                        continue;
+                    break;
+                case VoiceRoute.Radio:
+                    if (!_radioListeners.Contains(listener) || !_language.CanUnderstand(listener, speech))
+                        continue;
+                    break;
+                case VoiceRoute.Local:
+                    var target = _transform.GetMapCoordinates(listener);
+                    var distance = Vector2.Distance(position.Position, target.Position);
+                    if (position.MapId != target.MapId || distance >= range
+                        || !_language.CanUnderstand(listener, speech))
+                    {
+                        continue;
+                    }
+
+                    var unconscious = HasComp<CMUMuffledHearingComponent>(listener);
+                    if (unconscious && distance > CMUMuffledHearingComponent.Range)
+                        continue;
+                    muffled = unconscious || !_examine.InRangeUnOccluded(position, target, range, predicate: null);
+                    var attenuation = 1f - distance / range;
+                    gain = (int) (255 * attenuation * attenuation * (muffled ? 0.42f : 1f));
+                    if (gain == 0)
+                        continue;
+                    break;
+            }
+
+            state.Recipients.Add(new Recipient(session, listener, new MsgVoicePlayback
+            {
+                Speaker = sender.UserId.UserId,
+                Entity = route == VoiceRoute.Local ? GetNetEntity(source) : NetEntity.Invalid,
+                Route = route,
+                Name = _chat.GetSpeakerNameForListener(source, listener, voiceName.VoiceName),
+                ChannelName = channelName,
+                Gain = (byte) gain,
+                Muffled = muffled,
+            }));
+        }
+
+        return VoiceStatus.Verified;
+    }
+}

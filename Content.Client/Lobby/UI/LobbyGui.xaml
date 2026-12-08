@@ -61,6 +61,9 @@
                                             Visible="False" />
                                     <!-- CMU14: available before readying and during late join. -->
                                     <lineup:CMUEventLobbyButtons />
+                                    <!-- CMU14: microphone check before entering a round. -->
+                                    <Button Name="VoiceChatButton" Text="{Loc 'rucm-voice-title'}"
+                                            HorizontalExpand="True" MinHeight="{x:Static cmu:CmuPanelMetrics.RowCompact}" />
                                     <!-- A rule, not just a gap. Ready/Join and Observe are ranked
                                          rather than equal, and off-theme two stacked buttons of the
                                          same fill read as one control without something between

@@ -207,6 +207,17 @@ public sealed partial class ChatSystem : SharedChatSystem
         if (!CanSendInGame(message, shell, player))
             return;
 
+        // CMU14: player speech and radio use live voice. Local text emotes stay available.
+        if (player != null && _configurationManager.GetCVar(Content.Shared._RuCM.VoiceChat.VoiceChatConfig.Enabled))
+        {
+            if (desiredType != InGameICChatType.Emote)
+            {
+                shell?.WriteError(Loc.GetString("rucm-voice-speech-disabled"));
+                return;
+            }
+            checkRadioPrefix = false;
+        }
+
         ignoreActionBlocker = CheckIgnoreSpeechBlocker(source, ignoreActionBlocker);
 
         if (player != null)
