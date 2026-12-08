@@ -34,7 +34,7 @@
   suffix: CMU14, Dzho Automaton # RuCM edit
   components:
   - type: AU14CallToAttentionImmune
-  # RuCM edit start
+  # RuCM edit Start
   - type: Synth
     canUseGuns: true
   - type: Skills
@@ -55,7 +55,7 @@
   - type: NpcFactionMember
     factions:
     - AUUpp
-  # RuCM edit end
+  # RuCM edit End
   # - type: GhostTakeoverAvailable
   # - type: GhostRoleApplySpecial
   # - type: GhostRole
@@ -78,7 +78,7 @@
     id: AU14IDCardOPFORWorkingJoe
     # ears: AU14HeadsetWorkingJoe # RuCM edit: replaced with the OPFOR MP headset
     # head: RuMCSeegsonCap # RuMC edit: replaced with the Dzho Automaton uniform
-    # RuCM edit start
+    # RuCM edit Start
     shoes: CMBootsBlack
     jumpsuit: AU14JoeUPP
     gloves: RMCHandsVeteranSPP
@@ -99,4 +99,4 @@
     - RMCSynthResetKeyHyperdyne
     - RMCLightReplacer
   inhand: []
-  # RuCM edit end
+  # RuCM edit End

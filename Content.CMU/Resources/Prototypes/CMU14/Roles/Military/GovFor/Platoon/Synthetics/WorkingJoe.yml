@@ -25,10 +25,10 @@
   abstract: true
   parent: AU14JobWorkingJoeBase
   id: AU14JobOPFORWorkingJoeBase
-  # RuCM edit start
+  # RuCM edit Start
   name: cmu-job-name-dzho-automaton
   description: cmu-job-description-dzho-automaton
-  # RuCM edit end
+  # RuCM edit End
   roundSide: Opfor
   roundForce: OPFOR
   roundRole: WorkingJoe
