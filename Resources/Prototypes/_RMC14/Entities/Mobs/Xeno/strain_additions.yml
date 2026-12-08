@@ -27,7 +27,7 @@
     range: 6
     damage:
       types:
-        Blunt: 65
+        Blunt: 30
         Structural: 750
   - type: XenoPlasma
     plasma: 0
