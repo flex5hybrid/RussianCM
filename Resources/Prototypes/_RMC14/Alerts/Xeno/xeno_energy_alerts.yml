@@ -40,41 +40,41 @@
     state: power_display_0
   - sprite: /Textures/_RMC14/Interface/Alerts/xeno_energy.rsi
     state: power_display_empty
-  name: Energy reserves
-  description: Your stored energy. Used by different abilities
+  name: rmc-xeno-energy-alert-name
+  description: rmc-xeno-energy-alert-desc
   minSeverity: 0
   maxSeverity: 18
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyAcider
-  name: Acid reserves
-  description: Your stored acid. Used by different abilities. You can only passively generate up to 400.
+  name: rmc-xeno-acid-alert-name
+  description: rmc-xeno-acid-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyValkyrie
-  name: Fury
-  description: Your built-up rage. Used by different abilities.
+  name: rmc-xeno-fury-alert-name
+  description: rmc-xeno-fury-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyHealer
-  name: Transferred health
-  description: Your total health transferred. If full you'll revive after using sacrifice.
+  name: rmc-xeno-health-alert-name
+  description: rmc-xeno-health-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyShards
-  name: Shards
-  description: Your built-up shards. Used by different abilities. You gain more armor with more shards.
+  name: rmc-xeno-shards-alert-name
+  description: rmc-xeno-shards-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoHeat
   category: Heat
-  name: Heat
-  description: Your stored heat. Used by Heatshield abilities.
+  name: rmc-xeno-heat-alert-name
+  description: rmc-xeno-heat-alert-desc
   icons:
   - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
     state: power_display_full

@@ -1,0 +1,12 @@
+rmc-xeno-energy-alert-name = Energy reserves
+rmc-xeno-energy-alert-desc = Your stored energy. Used by different abilities.
+rmc-xeno-acid-alert-name = Acid reserves
+rmc-xeno-acid-alert-desc = Your stored acid. Used by different abilities. You can only passively generate up to 400.
+rmc-xeno-fury-alert-name = Fury
+rmc-xeno-fury-alert-desc = Your built-up rage. Used by different abilities.
+rmc-xeno-health-alert-name = Transferred health
+rmc-xeno-health-alert-desc = Your total health transferred. If full you'll revive after using sacrifice.
+rmc-xeno-shards-alert-name = Shards
+rmc-xeno-shards-alert-desc = Your built-up shards. Used by different abilities. You gain more armor with more shards.
+rmc-xeno-heat-alert-name = Heat
+rmc-xeno-heat-alert-desc = Your stored heat. Used by Heatshield abilities.

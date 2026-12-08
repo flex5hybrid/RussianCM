@@ -28,13 +28,13 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Rounding;
-using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
@@ -65,7 +65,6 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private RMCSlowSystem _slow = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
-    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
@@ -232,10 +231,12 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
+        var time = _timing.CurTime;
+        UpdateFuelJump(time);
+
         if (_net.IsClient)
             return;
 
-        var time = _timing.CurTime;
         var query = EntityQueryEnumerator<XenoHeatshieldComponent>();
         while (query.MoveNext(out var uid, out var heatshield))
         {
@@ -252,28 +253,6 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
             TickHeat((uid, heatshield), time);
         }
 
-        var fuelJumpQuery = EntityQueryEnumerator<XenoFuelJumpingComponent>();
-        while (fuelJumpQuery.MoveNext(out var uid, out var fuelJump))
-        {
-            if (time >= fuelJump.ExpiresAt)
-            {
-                RemCompDeferred<XenoFuelJumpingComponent>(uid);
-                continue;
-            }
-
-            if (!TryComp<XenoHeatshieldComponent>(uid, out var heatshield))
-            {
-                RemCompDeferred<XenoFuelJumpingComponent>(uid);
-                continue;
-            }
-
-            var tile = _rmcMap.SnapToGrid(_transform.GetMoverCoordinates(uid));
-            if (_rmcMap.HasAnchoredEntityEnumerator<TileFireComponent>(tile))
-                continue;
-
-            SpawnTrailFire(tile, (uid, heatshield));
-        }
-
         var thermoQuery = EntityQueryEnumerator<XenoThermoregulatingComponent>();
         while (thermoQuery.MoveNext(out var uid, out var thermo))
         {
@@ -284,6 +263,45 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
             _flammable.Extinguish((uid, null));
             _speed.RefreshMovementSpeedModifiers(uid);
         }
+    }
+
+    private void UpdateFuelJump(TimeSpan time)
+    {
+        var fuelJumpQuery = EntityQueryEnumerator<XenoFuelJumpingComponent>();
+        while (fuelJumpQuery.MoveNext(out var uid, out var fuelJump))
+        {
+            if (time >= fuelJump.ExpiresAt)
+            {
+                StopFuelJump(uid);
+                RemCompDeferred<XenoFuelJumpingComponent>(uid);
+                continue;
+            }
+
+            if (!TryComp<XenoHeatshieldComponent>(uid, out var heatshield))
+            {
+                RemCompDeferred<XenoFuelJumpingComponent>(uid);
+                continue;
+            }
+
+            // The trail is server-authoritative; the client only predicts movement and the stop.
+            if (_net.IsClient)
+                continue;
+
+            var tile = _rmcMap.SnapToGrid(_transform.GetMoverCoordinates(uid));
+            if (_rmcMap.HasAnchoredEntityEnumerator<TileFireComponent>(tile))
+                continue;
+
+            SpawnTrailFire(tile, (uid, heatshield));
+        }
+    }
+
+    private void StopFuelJump(EntityUid uid)
+    {
+        if (!TryComp<PhysicsComponent>(uid, out var physics))
+            return;
+
+        _physics.SetLinearVelocity(uid, Vector2.Zero, body: physics);
+        _physics.SetBodyStatus(uid, physics, BodyStatus.OnGround);
     }
 
     private void TickHeat(Entity<XenoHeatshieldComponent> xeno, TimeSpan time)
@@ -540,17 +558,19 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
         {
             // The trail is laid down as the xeno actually moves, so diagonal dashes light the tiles passed through.
             SpawnTrailFire(coords, xeno);
-            var dashDuration = TimeSpan.FromSeconds(MathF.Max(0.5f, distance / xeno.Comp.FuelJumpDashSpeed + 0.5f));
-            EnsureComp<XenoFuelJumpingComponent>(xeno).ExpiresAt = _timing.CurTime + dashDuration;
         }
 
-        _throwing.TryThrow(
-            xeno,
-            direction * distance,
-            xeno.Comp.FuelJumpDashSpeed,
-            animated: false,
-            doSpin: false,
-            compensateFriction: true);
+        // Move with a physics velocity instead of the throwing system. Throwing a mob adds a temporary
+        // throw fixture and rebuilds contacts on landing, which can leave stale contacts for client
+        // prediction to process.
+        if (TryComp<PhysicsComponent>(xeno, out var physics))
+        {
+            _physics.SetLinearVelocity(xeno, direction * xeno.Comp.FuelJumpDashSpeed, body: physics);
+            _physics.SetBodyStatus(xeno, physics, BodyStatus.InAir);
+        }
+
+        var dashDuration = TimeSpan.FromSeconds(MathF.Max(0.1f, distance / xeno.Comp.FuelJumpDashSpeed));
+        EnsureComp<XenoFuelJumpingComponent>(xeno).ExpiresAt = _timing.CurTime + dashDuration;
     }
 
     private void SpawnTrailFire(EntityCoordinates coords, Entity<XenoHeatshieldComponent> xeno)
