@@ -1,175 +1,263 @@
 ent-ClothingHeadHatBeaverHat-name = бобровая шапка
-    .desc = «Джентльмены?»
+ent-ClothingHeadHatBeaverHat-desc = «Джентльмены?»
+
 ent-ClothingHeadHatBeret-name = берет
-    .desc = Любимый головной убор художников.
+ent-ClothingHeadHatBeret-desc = Любимый головной убор художника.
+
 ent-ClothingHeadHatBeretFrench-name = французский берет
-    .desc = Французский берет. «Да здравствует Франция!»
-ent-ClothingHeadHatBeretSecurity-name = берет службы безопасности
-    .desc = Берет с эмблемой службы безопасности. Для офицеров, которые ценят стиль выше собственной безопасности.
-ent-ClothingHeadHatSecurityTrooper-name = фуражка рядового
-    .desc = Походная фуражка солдат NanoTrasen. В комплекте ещё должен быть футляр...
-ent-ClothingHeadHatCasa-name = каса
-    .desc = Конусообразная шляпа.
+ent-ClothingHeadHatBeretFrench-desc = Французский берет. «Да здравствует Франция!»
+
+ent-ClothingHeadHatBeretSecurity-name = охранный берет
+ent-ClothingHeadHatBeretSecurity-desc = Берет со знаком охраны. Для офицеров, которые больше ценят стиль, чем безопасность.
+
+ent-ClothingHeadHatSecurityTrooper-name = солдатская шляпа
+ent-ClothingHeadHatSecurityTrooper-desc = Кепка кампании солдат-нанотрасенов. В комплекте тоже должен быть футляр...
+
+ent-ClothingHeadHatCasa-name = дом
+ent-ClothingHeadHatCasa-desc = Конусообразная шляпа.
+
 ent-ClothingHeadHatBeretRND-name = научный берет
-    .desc = Берет для настоящих учёных.
+ent-ClothingHeadHatBeretRND-desc = Берет для настоящих ученых.
+
 ent-ClothingHeadHatBeretEngineering-name = инженерный берет
-    .desc = Берет с эмблемой инженерного отдела. Для инженеров, которые ценят стиль выше собственной безопасности.
-ent-ClothingHeadHatBeretQM-name = берет квартирмейстера
-    .desc = Берет с эмблемой грузового отдела.
+ent-ClothingHeadHatBeretEngineering-desc = Берет со знаком инженерного ведомства. Для инженеров, которые больше ценят стиль, чем безопасность.
+
+ent-ClothingHeadHatBeretQM-name = интендантский берет
+ent-ClothingHeadHatBeretQM-desc = Берет со знаком грузового отдела.
+
 ent-ClothingHeadHatBeretHoS-name = берет начальника службы безопасности
-    .desc = Чёрный берет с эмблемой командного состава. Для офицеров, которые ценят стиль выше собственной безопасности.
-ent-ClothingHeadHatBeretWarden-name = берет надзирателя
-    .desc = Берет фирменного синего цвета с эмблемой надзирателя. Для офицеров, которые ценят стиль выше собственной безопасности.
-ent-ClothingHeadHatBeretSeniorPhysician-name = берет старшего врача
-    .desc = В облачении в цвета медицины и химии врачи становятся гордостью отделения!
-ent-ClothingHeadHatBeretBrigmedic-name = берет бригмедика
-    .desc = Белый берет для медицинского персонала брига.
-ent-ClothingHeadHatBeretMerc-name = берет наёмника
-    .desc = Оливковый берет со значком, изображающим шакала на скале.
+ent-ClothingHeadHatBeretHoS-desc = Черный берет с эмблемой командирского звания. Для офицеров, которые больше ценят стиль, чем безопасность.
+
+ent-ClothingHeadHatBeretWarden-name = берет начальника
+ent-ClothingHeadHatBeretWarden-desc = Берет фирменного синего цвета с эмблемой начальника звания. Для офицеров, которые больше ценят стиль, чем безопасность.
+
+ent-ClothingHeadHatBeretSeniorPhysician-name = врач берет
+ent-ClothingHeadHatBeretSeniorPhysician-desc = Одев цвета медицины и химии, врачи – гордость отделения!
+
+ent-ClothingHeadHatBeretBrigmedic-name = бригмедицинский берет
+ent-ClothingHeadHatBeretBrigmedic-desc = Белый берет для бригадных медиков.
+
+ent-ClothingHeadHatBeretMerc-name = наемник берет
+ent-ClothingHeadHatBeretMerc-desc = Берет оливкового цвета со значком, изображающим шакала на скале.
+
 ent-ClothingHeadHatBeretCommand-name = командный берет
-    .desc = Берет с логотипом NanoTrasen. От него так и веет властью.
+ent-ClothingHeadHatBeretCommand-desc = Берет с логотипом Nanotrasen. У него есть аура власти.
+
 ent-ClothingHeadHatBowlerHat-name = котелок
-    .desc = Стильный котелок.
-ent-ClothingHeadHatCaptain-name = капитанская фуражка
-    .desc = Приятно быть королём.
-ent-ClothingHeadHatCardborg-name = шлем Кардборга
-    .desc = Головной убор, сделанный из коробки.
-ent-ClothingHeadHatCentcom-name = фирменная шляпа Центкома
-    .desc = Приятно быть начальником короля.
+ent-ClothingHeadHatBowlerHat-desc = Стильный котелок.
+
+ent-ClothingHeadHatCaptain-name = капитанская каска
+ent-ClothingHeadHatCaptain-desc = Приятно быть королём.
+
+ent-ClothingHeadHatCardborg-name = Кардборг шлем
+ent-ClothingHeadHatCardborg-desc = Шапка сделанная из коробки.
+
+ent-ClothingHeadHatCentcom-name = Фирменная шляпа CentComm
+ent-ClothingHeadHatCentcom-desc = Приятно быть боссом короля.
+
 ent-ClothingHeadHatChef-name = поварской колпак
-    .desc = Головной убор, который не позволяет волосам повара попадать в еду. Судя по блюдам в столовой, он не особенно помогает.
-ent-ClothingHeadHatFedoraBrown-name = коричневая федора
-    .desc = Коричневая федора.
-ent-ClothingHeadHatFedoraGrey-name = серая федора
-    .desc = Серая федора.
+ent-ClothingHeadHatChef-desc = Шляпа, которую повара используют, чтобы не допустить попадания волос на еду. Судя по еде в столовой, они не работают.
+
+ent-ClothingHeadHatFedoraBrown-name = коричневая шляпа-федора
+ent-ClothingHeadHatFedoraBrown-desc = Коричневая федора.
+
+ent-ClothingHeadHatFedoraGrey-name = серая шляпа-федора
+ent-ClothingHeadHatFedoraGrey-desc = Серая федора.
+
 ent-ClothingHeadHatFez-name = феска
-    .desc = Красная феска.
-ent-ClothingHeadHatHopcap-name = фуражка главы отдела кадров
-    .desc = Стильная фуражка главы отдела кадров. Сразу показывает, кто здесь главный.
-ent-ClothingHeadHatHoshat-name = фуражка начальника службы безопасности
-    .desc = Стильная фуражка начальника службы безопасности. Показывает офицерам, кто здесь главный.
+ent-ClothingHeadHatFez-desc = Красная феска.
+
+ent-ClothingHeadHatHopcap-name = фуражка начальника отдела кадров
+ent-ClothingHeadHatHopcap-desc = Стильная кепка начальника отдела кадров. Показывает документы, кто главный.
+
+ent-ClothingHeadHatHoshat-name = руководитель службы безопасности
+ent-ClothingHeadHatHoshat-desc = Стильная кепка начальника службы безопасности. Показывает офицерам, кто главный.
+
 ent-ClothingHeadHatOutlawHat-name = шляпа преступника
-    .desc = Шляпа, в которой вы будете выглядеть так, словно носите с собой револьвер с насечками: один главный и ещё девятнадцать.
+ent-ClothingHeadHatOutlawHat-desc = Шляпа, в которой вы будете выглядеть так, словно носите с собой пистолет с насечками, номер один и еще девятнадцать.
+
 ent-ClothingHeadHatWitch1-name = шляпа ведьмы
-    .desc = Шляпа ведьмы.
+ent-ClothingHeadHatWitch1-desc = Шляпа ведьмы.
+
 ent-ClothingHeadHatPaper-name = бумажная шляпа
-    .desc = Шляпа из бумаги.
+ent-ClothingHeadHatPaper-desc = Шляпа из бумаги.
+
 ent-ClothingHeadHatPirate-name = пиратская шляпа
-    .desc = «Йо-хо-хо и бутылка рома!»
+ent-ClothingHeadHatPirate-desc = «Йо-хо-хо и бутылка рома!»
+
 ent-ClothingHeadHatPlaguedoctor-name = шляпа чумного доктора
-    .desc = Когда-то такие шляпы носили чумные доктора.
+ent-ClothingHeadHatPlaguedoctor-desc = Когда-то их использовали чумные врачи.
+
 ent-ClothingHeadHatRedwizard-name = красная шляпа волшебника
-    .desc = Странная красная шляпа, наверняка принадлежащая могущественному магу.
-ent-ClothingHeadHatSantahat-name = шапка Санта-Клауса
-    .desc = Праздничный колпак Санта-Клауса. Теперь со складной бородой.
+ent-ClothingHeadHatRedwizard-desc = Странно выглядящая красная шляпа, наверняка принадлежащая могущественному магу.
+
+ent-ClothingHeadHatSantahat-name = шляпа санты
+ent-ClothingHeadHatSantahat-desc = Праздничный колпак Деда Мороза. Теперь со складной бородой.
+
 ent-ClothingHeadHatSombrero-name = сомбреро
-    .desc = «Идеально для космической Мексики, да?»
-ent-ClothingHeadHatSurgcapBlue-name = синяя хирургическая шапочка
-    .desc = Хирурги надевают синие шапочки во время операций. Они не дают волосам щекотать внутренние органы.
-ent-ClothingHeadHatSurgcapGreen-name = зелёная хирургическая шапочка
-    .desc = Хирурги надевают зелёные шапочки во время операций. Они не дают волосам щекотать внутренние органы.
-ent-ClothingHeadHatSurgcapPurple-name = фиолетовая хирургическая шапочка
-    .desc = Хирурги надевают фиолетовые шапочки во время операций. Они не дают волосам щекотать внутренние органы.
+ent-ClothingHeadHatSombrero-desc = «Идеально для Космической Мексики, да?»
+
+ent-ClothingHeadHatSurgcapBlue-name = хирургический колпачок
+ent-ClothingHeadHatSurgcapBlue-desc = Хирурги носят синюю кепку во время операций. Не дает их волосам щекотать внутренние органы.
+
+ent-ClothingHeadHatSurgcapGreen-name = хирургический колпачок
+ent-ClothingHeadHatSurgcapGreen-desc = Хирурги носят зеленую шапочку во время операций. Не дает их волосам щекотать внутренние органы.
+
+ent-ClothingHeadHatSurgcapPurple-name = хирургический колпачок
+ent-ClothingHeadHatSurgcapPurple-desc = Хирурги носят фиолетовую кепку во время операций. Не дает их волосам щекотать внутренние органы.
+
 ent-ClothingHeadHatTophat-name = цилиндр
-    .desc = Стильный чёрный цилиндр.
+ent-ClothingHeadHatTophat-desc = Стильный черный цилиндр.
+
 ent-ClothingHeadHatUshanka-name = ушанка
-    .desc = «Идеально подходит для сибирской зимы, да?»
-ent-ClothingHeadHatCanadaBeanie-name = вязаная шапка
-    .desc = Красная, белая и уютная. Она напоминает о домашнем тепле — если, конечно, ваш дом прохладный и в нём полно кофеен.
+ent-ClothingHeadHatUshanka-desc = «Идеально подходит для зимы в Сибири, да?»
+
+ent-ClothingHeadHatCanadaBeanie-name = шапочка
+ent-ClothingHeadHatCanadaBeanie-desc = Красный, белый и уютный. Он излучает ощущение домашнего уюта, если в вашем доме прохладно и полно кофеен.
+
 ent-ClothingHeadHatVioletwizard-name = фиолетовая шляпа волшебника
-    .desc = Странная фиолетовая шляпа, наверняка принадлежащая могущественному магу.
+ent-ClothingHeadHatVioletwizard-desc = Странно выглядящая фиолетовая шляпа, наверняка принадлежащая могущественному магу.
+
 ent-ClothingHeadHatWarden-name = фуражка надзирателя
-    .desc = Эта фуражка подчёркивает, что вы — ЗАКОН.
+ent-ClothingHeadHatWarden-desc = Эта шляпа подчеркивает, что вы – ЗАКОН.
+
 ent-ClothingHeadHatWitch-name = шляпа ведьмы
-    .desc = Шляпа ведьмы.
+ent-ClothingHeadHatWitch-desc = Шляпа ведьмы.
+
 ent-ClothingHeadHatWizardFake-name = поддельная шляпа волшебника
-    .desc = На ней блёстками выведено слово «ВОЛШЕБНИК». В комплекте идёт крутая борода.
+ent-ClothingHeadHatWizardFake-desc = На нем яркими блестками написано «ВОЛШЕБНИК». В комплекте крутая борода.
+
 ent-ClothingHeadHatWizard-name = шляпа волшебника
-    .desc = Странная синяя шляпа, наверняка принадлежащая могущественному магу.
+ent-ClothingHeadHatWizard-desc = Странно выглядящая синяя шляпа, наверняка принадлежащая могущественному магу.
+
 ent-ClothingHeadHatXmasCrown-name = рождественская корона
-    .desc = «Счастливого Рождества!»
-ent-ClothingHeadHatTrucker-name = кепка дальнобойщика
-    .desc = Раньше эта кепка принадлежала Чаку, а теперь она твоя.
-ent-ClothingHeadPyjamaSyndicateBlack-name = чёрная пижамная шапочка Синдиката
-    .desc = Чтобы голова предателя не замёрзла.
-ent-ClothingHeadPyjamaSyndicatePink-name = розовая пижамная шапочка Синдиката
-    .desc = Чтобы голова предателя не замёрзла.
-ent-ClothingHeadPyjamaSyndicateRed-name = красная пижамная шапочка Синдиката
-    .desc = Чтобы голова предателя не замёрзла.
-ent-ClothingHeadPaperSack-name = бумажный пакет на голову
-    .desc = Бумажный пакет с грубо прорезанными отверстиями для глаз. Помогает скрыть личность и/или уродство.
-ent-ClothingHeadPaperSackSmile-name = улыбающийся бумажный пакет
-    .desc = Бумажный пакет с грубо прорезанными отверстиями для глаз и нарисованной спереди схематичной улыбкой. Совсем не жутко.
+ent-ClothingHeadHatXmasCrown-desc = «Счастливого Рождества!»
+
+ent-ClothingHeadHatTrucker-name = шляпа дальнобойщика
+ent-ClothingHeadHatTrucker-desc = Раньше эта шляпа принадлежала Чаку, теперь она твоя.
+
+ent-ClothingHeadPyjamaSyndicateBlack-name = черная пижамная шляпа Syndicate
+ent-ClothingHeadPyjamaSyndicateBlack-desc = За то, что согрел твою предательскую голову.
+
+ent-ClothingHeadPyjamaSyndicatePink-name = розовая пижамная шляпа Syndicate
+ent-ClothingHeadPyjamaSyndicatePink-desc = За то, что согрел твою предательскую голову.
+
+ent-ClothingHeadPyjamaSyndicateRed-name = красная пижамная шляпа синдиката
+ent-ClothingHeadPyjamaSyndicateRed-desc = За то, что согрел твою предательскую голову.
+
+ent-ClothingHeadPaperSack-name = шляпа из бумажного мешка
+ent-ClothingHeadPaperSack-desc = Бумажный пакет с грубыми дырочками для глаз. Полезно для сокрытия своей личности и/или уродства.
+
+ent-ClothingHeadPaperSackSmile-name = улыбающаяся шляпа из бумажного мешка
+ent-ClothingHeadPaperSackSmile-desc = Бумажный пакет с грубыми отверстиями для глаз и схематичной улыбкой, нарисованной спереди. Совсем не жутко.
+
 ent-ClothingHeadFishCap-name = рыбацкая шапка
-    .desc = «Женщины боятся меня. Рыбы боятся меня. Мужчины отворачиваются от меня. Пока я иду, ни один зверь не смеет издать ни звука в моём присутствии. Я один на этой бесплодной Земле».
-ent-ClothingHeadWehcellentCap-name = превосходная кепка
-    .desc = «Это была сетчатая кепка! Тайдеры носят такие постоянно! Сзади у неё есть отверстия для вентиляции, чтобы продувало встречным ветерком и всё такое!»
-ent-ClothingHeadNurseHat-name = шапочка медсестры
-    .desc = Почему-то мне кажется, что я не должен покидать это место.
-ent-ClothingHeadRastaHat-name = шапка раста
-    .desc = Прямо у пляжа, чувак.
-ent-ClothingHeadSafari-name = шляпа для сафари
-    .desc = Защищает глаза от солнца. Делает вас мишенью для местных жителей.
-ent-ClothingHeadHatJester-name = шутовской колпак
-    .desc = Колпак с бубенчиками, чтобы добавить веселья вашей голове.
+ent-ClothingHeadFishCap-desc = «Женщины боятся меня. Рыбы боятся меня. Мужчины отворачиваются от меня. Пока я иду, ни один зверь не смеет издать ни звука в моем присутствии. Я один на этой бесплодной Земле».
+
+ent-ClothingHeadWehcellentCap-name = отличная кепка
+ent-ClothingHeadWehcellentCap-desc = «Это была сетчатая шляпа! Тайдеры носят ее постоянно! У нее сзади есть отверстия для воздуха, чтобы поддерживать встречный ветерок и все такое!»
+
+ent-ClothingHeadNurseHat-name = шляпа медсестры
+ent-ClothingHeadNurseHat-desc = Почему-то я чувствую, что не должен покидать это место.
+
+ent-ClothingHeadRastaHat-name = раста шляпа
+ent-ClothingHeadRastaHat-desc = Прямо возле пляжа, чувак.
+
+ent-ClothingHeadSafari-name = сафари шляпа
+ent-ClothingHeadSafari-desc = Защищает глаза от солнца. Делает вас мишенью для местных жителей.
+
+ent-ClothingHeadHatJester-name = шутовская шляпа
+ent-ClothingHeadHatJester-desc = Шапка с колокольчиками, чтобы добавить веселья в голову.
+
 ent-ClothingHeadHatBeretCmo-name = берет главного врача
-    .desc = Бирюзовый берет с крестом спереди. Его вид успокаивает и внушает уверенность в выздоровлении.
-ent-ClothingHeadHatPirateTricord-name = пиратская треуголка
-    .desc = «Йо-хо-хо и бутылка рома!»
+ent-ClothingHeadHatBeretCmo-desc = Бирюзовый берет с крестом спереди. Его вид успокаивает и дает понять, что вы вылечитесь.
+
+ent-ClothingHeadHatPirateTricord-name = пиратская шляпа
+ent-ClothingHeadHatPirateTricord-desc = «Йо-хо-хо и бутылка рома!»
+
 ent-ClothingHeadHatWatermelon-name = арбузный шлем
-    .desc = Небрежно вырезанная половинка арбуза с вычищенной мякотью, которую можно носить как шлем. Может смягчить удар по голове.
-ent-ClothingHeadHatHolyWatermelon-name = арбузный нимб
-    .desc = Святая моль.
-ent-ClothingHeadHatSyndie-name = шапка Синдиката
-    .desc = Сувенирная шапка из «Синдиленда». Производство уже закрыто.
-ent-ClothingHeadHatSyndieMAA-name = шапка оружейного мастера
-    .desc = Шапка оружейного мастера выглядит устрашающе. Сомневаюсь, что вам понравится общаться с её обладателем...
-ent-ClothingHeadHatTacticalMaidHeadband-name = тактическая повязка горничной
-    .desc = Красная повязка. Не воображай себя Рэмбо и не хватайся за несколько автоматов сразу.
+ent-ClothingHeadHatWatermelon-desc = Небрежно разрезанная половинка арбуза, выпотрошенная изнутри, для ношения в качестве шлема. Это может смягчить удар по голове.
+
+ent-ClothingHeadHatHolyWatermelon-name = арбузный ореол
+ent-ClothingHeadHatHolyWatermelon-desc = Святая моли.
+
+ent-ClothingHeadHatSyndie-name = шляпа синдиката
+ent-ClothingHeadHatSyndie-desc = Сувенирная шапка от "Синдиленда", их производство уже закрыто.
+
+ent-ClothingHeadHatSyndieMAA-name = мастер по оружию шляпа
+ent-ClothingHeadHatSyndieMAA-desc = Шляпа мастера по оружию, выглядит устрашающе, сомневаюсь, что вам понравится общаться с ее обладателем...
+
+ent-ClothingHeadHatTacticalMaidHeadband-name = тактическая повязка на голову для горничной
+ent-ClothingHeadHatTacticalMaidHeadband-desc = Красная повязка – не воображай себя Рэмбо и не бери в руки несколько автоматов.
+
 ent-ClothingHeadHatHetmanHat-name = гетманская шапка
-    .desc = Из Запорожской Сечи с любовью.
+ent-ClothingHeadHatHetmanHat-desc = Из Запорожской Сечи с любовью.
+
 ent-ClothingHeadHatMagician-name = цилиндр фокусника
-    .desc = Цилиндр фокусника.
-ent-ClothingHeadHatCapcap-name = капитанская кепка
-    .desc = Большая стильная кепка капитана. Показывает станции, кто здесь главный.
-ent-ClothingHeadHatCentcomcap-name = кепка Центкома
-    .desc = Экстравагантная и стильная кепка чиновников Центкома. Показывает капитану, кто здесь главный.
-ent-ClothingHeadHatGladiator-name = шлем гладиатора
-    .desc = Защищает голову от суровых пепельных ветров и игрушечных копий.
-ent-ClothingHeadHatPartyRed-name = красная праздничная шляпа
-    .desc = Дарите радость!
-ent-ClothingHeadHatPartyYellow-name = жёлтая праздничная шляпа
-    .desc = Дарите радость!
-ent-ClothingHeadHatPartyGreen-name = зелёная праздничная шляпа
-    .desc = Дарите радость!
+ent-ClothingHeadHatMagician-desc = Цилиндр фокусника.
+
+ent-ClothingHeadHatCapcap-name = кепка кепка
+ent-ClothingHeadHatCapcap-desc = Большая стильная кепка капитана. Показывает станцию, кто главный.
+
+ent-ClothingHeadHatCentcomcap-name = Кепка CentComm
+ent-ClothingHeadHatCentcomcap-desc = Экстравагантная и стильная кепка, которую носят чиновники ЦентКомма. Показывает капитану, кто главный.
+
+ent-ClothingHeadHatGladiator-name = гладиаторский шлем
+ent-ClothingHeadHatGladiator-desc = Защищает голову от суровых пепельных ветров и игрушечных копий.
+
+ent-ClothingHeadHatPartyRed-name = красная шляпа для вечеринки
+ent-ClothingHeadHatPartyRed-desc = Распространяйте радость!
+
+ent-ClothingHeadHatPartyYellow-name = желтая шляпа для вечеринки
+ent-ClothingHeadHatPartyYellow-desc = Распространяйте радость!
+
+ent-ClothingHeadHatPartyGreen-name = зеленая шляпа для вечеринки
+ent-ClothingHeadHatPartyGreen-desc = Распространяйте радость!
+
 ent-ClothingHeadHatPartyBlue-name = синяя праздничная шляпа
-    .desc = Дарите радость!
-ent-ClothingHeadHatPartyWaterCup-name = праздничная шляпа с чашкой воды
-    .desc = Не совсем то, на что вы надеялись...
+ent-ClothingHeadHatPartyBlue-desc = Распространяйте радость!
+
+ent-ClothingHeadHatPartyWaterCup-name = шляпа для вечеринки с чашкой воды
+ent-ClothingHeadHatPartyWaterCup-desc = Не так успешно, как вы надеялись...
+
 ent-ClothingHeadHatGreyFlatcap-name = серая кепка
-    .desc = Подходит и рабочему классу, и старине Дженкинсу.
+ent-ClothingHeadHatGreyFlatcap-desc = Модно как для рабочего класса, так и для старика Дженкинса.
+
 ent-ClothingHeadHatBrownFlatcap-name = коричневая кепка
-    .desc = «Глупый клоун! Ты выставил меня в дурном свете!»
+ent-ClothingHeadHatBrownFlatcap-desc = «Глупый клоун! Ты выставил меня в плохом свете!»
+
 ent-ClothingHeadHatCowboyBrown-name = коричневая ковбойская шляпа
-    .desc = «Эта шляпа недостаточно велика для нас двоих».
-ent-ClothingHeadHatCowboyBlack-name = чёрная ковбойская шляпа
-    .desc = «Эта шляпа недостаточно велика для нас двоих».
+ent-ClothingHeadHatCowboyBrown-desc = «Эта шляпа недостаточно велика для нас двоих».
+
+ent-ClothingHeadHatCowboyBlack-name = черная ковбойская шляпа
+ent-ClothingHeadHatCowboyBlack-desc = «Эта шляпа недостаточно велика для нас двоих».
+
 ent-ClothingHeadHatCowboyGrey-name = серая ковбойская шляпа
-    .desc = «Эта шляпа недостаточно велика для нас двоих».
+ent-ClothingHeadHatCowboyGrey-desc = «Эта шляпа недостаточно велика для нас двоих».
+
 ent-ClothingHeadHatCowboyRed-name = красная ковбойская шляпа
-    .desc = «Эта шляпа недостаточно велика для нас двоих».
+ent-ClothingHeadHatCowboyRed-desc = «Эта шляпа недостаточно велика для нас двоих».
+
 ent-ClothingHeadHatCowboyWhite-name = белая ковбойская шляпа
-    .desc = «Эта шляпа недостаточно велика для нас двоих».
+ent-ClothingHeadHatCowboyWhite-desc = «Эта шляпа недостаточно велика для нас двоих».
+
 ent-ClothingHeadHatCowboyBountyHunter-name = ковбойская шляпа охотника за головами
-    .desc = «Эта шляпа недостаточно велика для нас двоих».
+ent-ClothingHeadHatCowboyBountyHunter-desc = «Эта шляпа недостаточно велика для нас двоих».
+
 ent-ClothingHeadHatStrawHat-name = соломенная шляпа
-    .desc = Шикарная шляпа для жарких дней! Не рекомендуется носить рядом с огнём.
+ent-ClothingHeadHatStrawHat-desc = Шикарная шапка для жарких дней! Не рекомендуется носить вблизи огня.
+
 ent-ClothingHeadHatBeretMedic-name = медицинский берет
-    .desc = Стерильный белый берет.
-ent-ClothingHeadHatSolidHeadband-name = плотная повязка на голову
-    .desc = «Надев её, вы почувствуете себя невидимым! (ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ: НА САМОМ ДЕЛЕ ОНА НЕ ДЕЛАЕТ НОСИТЕЛЯ НЕВИДИМЫМ)»
-ent-ClothingHeadPropellerHat-name = шляпа с пропеллером
-    .desc = Ты самый лучший мальчик.
+ent-ClothingHeadHatBeretMedic-desc = Стерильный белый берет.
+
+ent-ClothingHeadHatSolidHeadband-name = твердая повязка на голову
+ent-ClothingHeadHatSolidHeadband-desc = «Надев это, вы почувствуете себя невидимым! (ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ: НА САМОМ ДЕЛЕ НЕ ДЕЛАЕТ НОСИТЕЛЯ НЕВИДИМЫМ)»
+
+ent-ClothingHeadPropellerHat-name = шляпа пропеллера
+ent-ClothingHeadPropellerHat-desc = Ты самый лучший мальчик.
+
 ent-ClothingHeadHatWizardBase-name = lathe-category-clothing
-ent-ClothingHeadHatJesterAlt-name = шутовской колпак
-    .desc = Колпак с бубенчиками, чтобы добавить веселья вашей голове.
+
+ent-ClothingHeadHatJesterAlt-name = шутовская шляпа
+ent-ClothingHeadHatJesterAlt-desc = Шапка с колокольчиками, чтобы добавить веселья в голову.
+

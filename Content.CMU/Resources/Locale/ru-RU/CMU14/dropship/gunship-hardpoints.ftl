@@ -1,1 +1,0 @@
-cmu-gunship-autoload-reloaded = {CAPITALIZE(THE($weapon))} перезаряжается из боекомплекта.
