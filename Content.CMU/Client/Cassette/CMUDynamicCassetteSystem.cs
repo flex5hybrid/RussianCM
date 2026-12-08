@@ -98,7 +98,7 @@ public sealed class CMUDynamicCassetteSystem : EntitySystem
 
         _content.AddOrUpdateFile(CMUDynamicCassetteLimits.RelativePath(message.TrackId), message.Data);
         RememberTrack(message.TrackId);
-        ConfirmTrackReady(message.TrackId);
+        ConfirmTrackReady(message.TrackId); // RuCM edit
     }
 
     internal void OnTrackCacheRequest(CMUCassetteTrackCacheRequestMsg message)
@@ -120,7 +120,7 @@ public sealed class CMUDynamicCassetteSystem : EntitySystem
         {
             _content.AddOrUpdateFile(CMUDynamicCassetteLimits.RelativePath(message.TrackId), upload.TrackData);
             RememberTrack(message.TrackId);
-            ConfirmTrackReady(message.TrackId);
+            ConfirmTrackReady(message.TrackId); // RuCM edit
         }
 
         _pendingUpload = null;
@@ -156,10 +156,12 @@ public sealed class CMUDynamicCassetteSystem : EntitySystem
         _knownTracks.Add(trackId);
     }
 
+    // RuCM edit start
     private void ConfirmTrackReady(Guid trackId)
     {
         _net.ClientSendMessage(new CMUCassetteTrackReadyMsg { TrackId = trackId });
     }
+    // RuCM edit end
 
     private sealed record PendingUpload(NetEntity Cassette, string Title, byte[] TrackData, TimeSpan ExpiresAt);
 }

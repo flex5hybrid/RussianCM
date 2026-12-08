@@ -154,9 +154,11 @@ public sealed class CMUNetworkMessageBoundsTest
             Data = data,
         };
         var receivedChunk = RoundTrip(chunk, new CMUCassetteUploadChunkMsg());
+        // RuCM edit start
         var trackId = Guid.Parse("a057f84f-215e-4730-864f-a15105f578d4");
         var ready = new CMUCassetteTrackReadyMsg { TrackId = trackId };
         var receivedReady = RoundTrip(ready, new CMUCassetteTrackReadyMsg());
+        // RuCM edit end
 
         Assert.Multiple(() =>
         {
@@ -164,14 +166,14 @@ public sealed class CMUNetworkMessageBoundsTest
             Assert.That(chunk.DeliveryMethod, Is.EqualTo(NetDeliveryMethod.ReliableOrdered));
             Assert.That(new CMUCassetteTrackDataMsg().DeliveryMethod,
                 Is.EqualTo(NetDeliveryMethod.ReliableUnordered));
-            Assert.That(ready.DeliveryMethod, Is.EqualTo(NetDeliveryMethod.ReliableOrdered));
+            Assert.That(ready.DeliveryMethod, Is.EqualTo(NetDeliveryMethod.ReliableOrdered)); // RuCM edit
             Assert.That(receivedStart.Permit, Is.EqualTo(permit));
             Assert.That(receivedStart.Title, Is.EqualTo(start.Title));
             Assert.That(receivedStart.TotalBytes, Is.EqualTo(start.TotalBytes));
             Assert.That(receivedChunk.Permit, Is.EqualTo(permit));
             Assert.That(receivedChunk.Offset, Is.Zero);
             Assert.That(receivedChunk.Data, Is.EqualTo(data));
-            Assert.That(receivedReady.TrackId, Is.EqualTo(trackId));
+            Assert.That(receivedReady.TrackId, Is.EqualTo(trackId)); // RuCM edit
         });
     }
 

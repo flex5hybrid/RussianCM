@@ -424,6 +424,7 @@ public sealed class CMUCassetteTrackDataMsg : NetMessage
     }
 }
 
+// RuCM edit start
 public sealed class CMUCassetteTrackReadyMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
@@ -441,6 +442,7 @@ public sealed class CMUCassetteTrackReadyMsg : NetMessage
         buffer.Write(TrackId);
     }
 }
+// RuCM edit end
 
 public sealed class CMUCassetteTrackCacheRequestMsg : NetMessage
 {
