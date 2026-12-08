@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ BaseItem, BaseItemDestructible ]
+  parent: BaseItem # RUMC edit // no more destructible MANPADS
   id: CMUFighterManpad
   name: EMBLR MANPAD
   suffix: Operator IFF
