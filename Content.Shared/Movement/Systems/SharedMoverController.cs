@@ -1228,7 +1228,10 @@ public abstract partial class SharedMoverController : VirtualController
     {
         // A relayed mover controls another entity, so its own static body (for example an
         // oviposited queen) must not prevent the movable relay target from receiving input.
-        if (RelayQuery.HasComp(entity))
+        // Only active relays count: during ComponentShutdown the component still exists but
+        // is no longer relaying, and skipping the check there would leave CanMove enabled
+        // after the relay is gone (e.g. a static queen leaving her eye).
+        if (RelayQuery.TryComp(entity, out var relay) && relay.LifeStage == ComponentLifeStage.Running)
             return;
 
         // If we don't have a physics component, or have a static body type then we can't move.
