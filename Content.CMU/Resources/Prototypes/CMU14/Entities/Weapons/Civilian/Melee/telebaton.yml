@@ -101,12 +101,6 @@
     layers:
     - state: telebaton_off
       map: [ "enum.ToggleableVisuals.Layer" ]
-  - type: Clothing
-    quickEquip: true
-    sprite: _RMC14/Objects/Weapons/Melee/telebaton.rsi
-    slots:
-    - Belt
-    - Suitstorage
   - type: RMCStaminaDamageOnHit
     damage: 15 # 7 hits
   - type: ItemToggleMeleeWeapon
