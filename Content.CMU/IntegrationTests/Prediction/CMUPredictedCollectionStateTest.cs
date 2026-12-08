@@ -1,3 +1,4 @@
+using System.Collections;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._RMC14.Barricade;
 using Content.Shared._RMC14.Dropship.Weapon;
@@ -19,20 +20,32 @@ public sealed class CMUPredictedCollectionStateTest : GameTest
     public async Task FlareCoordinatesDoNotLeakIntoStoredState()
     {
         await AssertRollbackRestores<ActiveFlareSignalComponent>(
-            comp => comp.LastCoordinates.Add(NetCoordinates.Invalid),
-            comp => comp.LastCoordinates.Count);
+            nameof(ActiveFlareSignalComponent.LastCoordinates), NetCoordinates.Invalid);
     }
 
     [Test]
     public async Task BarricadeAttacksDoNotLeakIntoStoredState()
     {
         await AssertRollbackRestores<InvulnerabilityTimeComponent>(
-            comp => comp.AttacksToExpire.Add(TimeSpan.FromSeconds(1)),
-            comp => comp.AttacksToExpire.Count,
+            nameof(InvulnerabilityTimeComponent.AttacksToExpire), TimeSpan.FromSeconds(1),
             comp => comp.Whitelist = new EntityWhitelist());
     }
 
-    private async Task AssertRollbackRestores<T>(Action<T> predict, Func<T, int> count, Action<T>? init = null)
+    // Reached by reflection: component access rules forbid other types from mutating these fields directly.
+    private static ICollection Collection(object comp, string field)
+    {
+        return (ICollection) comp.GetType().GetField(field)!.GetValue(comp)!;
+    }
+
+    // The owning systems append (Add on a List; Enqueue on the former Queue).
+    private static void Predict(object comp, string field, object item)
+    {
+        var collection = Collection(comp, field);
+        var type = collection.GetType();
+        (type.GetMethod("Add") ?? type.GetMethod("Enqueue"))!.Invoke(collection, new[] { item });
+    }
+
+    private async Task AssertRollbackRestores<T>(string field, object item, Action<T>? init = null)
         where T : Component, new()
     {
         await Client.WaitAssertion(() =>
@@ -43,7 +56,7 @@ public sealed class CMUPredictedCollectionStateTest : GameTest
             {
                 var sourceComp = CEntMan.AddComponent<T>(source);
                 init?.Invoke(sourceComp);
-                predict(sourceComp);
+                Predict(sourceComp, field, item);
                 var get = new ComponentGetState(null, GameTick.Zero);
                 CEntMan.EventBus.RaiseComponentEvent(source, sourceComp, ref get);
                 Assert.That(get.State, Is.Not.Null);
@@ -51,16 +64,18 @@ public sealed class CMUPredictedCollectionStateTest : GameTest
                 var targetComp = CEntMan.AddComponent<T>(target);
                 var apply = new ComponentHandleState(get.State, null);
                 CEntMan.EventBus.RaiseComponentEvent(target, targetComp, ref apply);
-                Assert.That(count(targetComp), Is.EqualTo(1));
+                Assert.That(Collection(targetComp, field), Has.Count.EqualTo(1));
 
                 // Predicted tick, then rollback to the same stored server state.
-                predict(targetComp);
-                predict(targetComp);
+                Predict(targetComp, field, item);
+                Predict(targetComp, field, item);
                 apply = new ComponentHandleState(get.State, null);
                 CEntMan.EventBus.RaiseComponentEvent(target, targetComp, ref apply);
 
-                Assert.That(count(targetComp), Is.EqualTo(1), "Rollback must restore the stored server state.");
-                Assert.That(count(sourceComp), Is.EqualTo(1), "Predicting one entity must not change another.");
+                Assert.That(Collection(targetComp, field), Has.Count.EqualTo(1),
+                    "Rollback must restore the stored server state.");
+                Assert.That(Collection(sourceComp, field), Has.Count.EqualTo(1),
+                    "Predicting one entity must not change another.");
             }
             finally
             {
