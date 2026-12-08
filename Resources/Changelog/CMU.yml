@@ -22037,5 +22037,15 @@ Entries:
     message: Био-сьюты МК-1 удалены из лодаута синтетиков
   id: 1302
   url: https://github.com/flex5hybrid/RussianCM/pull/683
+- author: Undervunders
+  time: '2026-12-08T15:32:24Z'
+  changes:
+  - type: Tweak
+    message: ПЗРК больше нельзя сломать.
+  - type: Tweak
+    message: Заправка шаттлов теперь занимает 18 минут вместо одной. До завершения
+      заправки взлёт на шаттлах говфора и опфора невозможен.
+  id: 1303
+  url: https://github.com/flex5hybrid/RussianCM/pull/686
 Name: CMU
 Order: -1
