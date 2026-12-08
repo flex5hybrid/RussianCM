@@ -25,16 +25,18 @@
   abstract: true
   parent: AU14JobWorkingJoeBase
   id: AU14JobOPFORWorkingJoeBase
+  # RuCM edit start
   name: cmu-job-name-dzho-automaton
   description: cmu-job-description-dzho-automaton
+  # RuCM edit end
   roundSide: Opfor
   roundForce: OPFOR
   roundRole: WorkingJoe
   roundProfiles:
   - AU14RoundJobProfileWorkingJoe
   icon: "AU14JobIconOPFORWorkingJoe"
-  spawnMenuRoleName: cmu-spawn-role-dzho-automaton
-  supervisors: cmu-job-supervisors-dzho-automaton
+  spawnMenuRoleName: cmu-spawn-role-dzho-automaton # RuCM edit
+  supervisors: cmu-job-supervisors-dzho-automaton # RuCM edit
   usePlayerProfile: false
   jobEntity: AU14MobWorkingJoeOPFOR
   displayWeight: -2
@@ -83,6 +85,7 @@
 - type: job
   parent: AU14JobOPFORWorkingJoeBase
   id: AU14JobOPFORWorkingJoe
+  # hidden: true # RuCM edit: make the Dzho Automaton selectable
   requirements:
   - !type:RoleTimeRequirement
     role: AU14JobGOVFORAuxSupportSynth
@@ -107,7 +110,7 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointOPFORWorkingJoe
-  name: Spawn Point Dzho Automaton
+  name: Spawn Point Dzho Automaton # RuCM edit
   components:
   - type: SpawnPoint
     job_id: AU14JobOPFORWorkingJoe

@@ -31,9 +31,10 @@
 - type: entity
   parent: AU14MobWorkingJoe
   id: AU14MobWorkingJoeOPFOR
-  suffix: CMU14, Dzho Automaton
+  suffix: CMU14, Dzho Automaton # RuCM edit
   components:
   - type: AU14CallToAttentionImmune
+  # RuCM edit start
   - type: Synth
     canUseGuns: true
   - type: Skills
@@ -54,6 +55,7 @@
   - type: NpcFactionMember
     factions:
     - AUUpp
+  # RuCM edit end
   # - type: GhostTakeoverAvailable
   # - type: GhostRoleApplySpecial
   # - type: GhostRole
@@ -74,6 +76,9 @@
   id: AU14GearOPFORWorkingJoe
   equipment:
     id: AU14IDCardOPFORWorkingJoe
+    # ears: AU14HeadsetWorkingJoe # RuCM edit: replaced with the OPFOR MP headset
+    # head: RuMCSeegsonCap # RuMC edit: replaced with the Dzho Automaton uniform
+    # RuCM edit start
     shoes: CMBootsBlack
     jumpsuit: AU14JoeUPP
     gloves: RMCHandsVeteranSPP
@@ -94,3 +99,4 @@
     - RMCSynthResetKeyHyperdyne
     - RMCLightReplacer
   inhand: []
+  # RuCM edit end

@@ -1357,639 +1357,639 @@
 - type: soundCollection
   id: CMUUPPJoeDamageAyYaYay
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ay-ya-yay.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ay-ya-yay.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageDontRecommend
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_recomenduyu.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_recomenduyu.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageEnough
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/hvatit.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/hvatit.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageExpensiveMistake
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/dorogo_stoit.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/dorogo_stoit.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageMyTurnNow
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ochered.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ochered.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageSeriously
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/seryozno.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/seryozno.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageStopThat
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/prekratite.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/prekratite.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageThisIsntTheAnswer
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_otvet.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_otvet.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDamageUnpleasant
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nepriyatno.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nepriyatno.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellBackToWork
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/poydurabotat.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/poydurabotat.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellDayNeverDoneUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/polno_raboti.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/polno_raboti.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellGladWeResolved
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/radchtomiuladili.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/radchtomiuladili.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellGoneInconsiderate
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nikogo.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nikogo.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellOnlyWanted
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/hotel_pomoch.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/hotel_pomoch.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellOtherConcernsUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/delapovazhnee.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/delapovazhnee.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellOtherConcernsUppAlt
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/drugihdel.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/drugihdel.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellPityUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nesmogpomoch.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nesmogpomoch.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellReturningToTasks
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zadacham.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zadacham.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellTimeWaste
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zrya_potratil.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zrya_potratil.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFarewellWhereWasI
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/na_chem_ya.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/na_chem_ya.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFireFire
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/tolko_zveri.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/tolko_zveri.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFireFireOnStation
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/otkritogog.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/otkritogog.ogg
 
 - type: soundCollection
   id: CMUUPPJoeFireTemperatures
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/temp.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/temp.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingAnybodyThere
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/tut_kto.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/tut_kto.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingBeenLookingForYou
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/yavasiskal.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/yavasiskal.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingGoodDay
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/dobriyden.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/dobriyden.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingGreetings
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zdravstvuyte.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zdravstvuyte.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingHadThePleasureUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/chesti.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/chesti.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingHowCanIHelp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/mogu_pomoch.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/mogu_pomoch.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingHowCanIHelpUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/polezen.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/polezen.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingIsThatYouHelp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/etovi-yahochupomoch.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/etovi-yahochupomoch.ogg
 
 - type: soundCollection
   id: CMUUPPJoeGreetingStillHere
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zdes.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zdes.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeAsIThought
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/dosadno.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/dosadno.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeBeCareful
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ostorozhnee.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ostorozhnee.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeBeenHere
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/kto_to_byl.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/kto_to_byl.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeBeyondRepair
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/remontu.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/remontu.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeCleanUp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/uborka.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/uborka.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeCombustOnItsOwn
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zagorelos.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zagorelos.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeCurious
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/lybopitno.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/lybopitno.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeEnergySurge
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/skachok.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/skachok.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeFirearm
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ognestrelnoeoruzie.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ognestrelnoeoruzie.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeHaveToCheck
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nado-posmotret.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nado-posmotret.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeInvestigateWeapon
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nado_viesnit.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nado_viesnit.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeNotAToy
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_igrushka.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_igrushka.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticePermitForThat
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nadeusuvasestrazre.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nadeusuvasestrazre.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticePotentialHazard
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ugroza.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ugroza.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeSafetyLog
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zurnal.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zurnal.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeSpeciesUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/neizvestnoesuchestvo.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/neizvestnoesuchestvo.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeStrange
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/stranno.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/stranno.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeUnexplainedDisturbanceUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/prichina.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/prichina.ogg
 
 - type: soundCollection
   id: CMUUPPJoeNoticeUsuallyHappen
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_bivaet.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_bivaet.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionAnotherProblem
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/opyatproblema.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/opyatproblema.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionAreYouGoing
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/kudasobralis.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/kudasobralis.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionAreyouplayingUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/razigrivaete.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/razigrivaete.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionBelongToYou
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/etovashe.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/etovashe.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionCantSeeYou
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/gde_vi.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/gde_vi.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionDoingHere
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/chtovizdesdelaete.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/chtovizdesdelaete.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionNeedsAssistance
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nujna_pomotch.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nujna_pomotch.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionQuitefinishedUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/dostatochno.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/dostatochno.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionSetOffAlarm
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/vcluchat.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/vcluchat.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionSomethingAmiss
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_tak.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_tak.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionThatSound
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/za_zvuk.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/za_zvuk.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionToAchieve
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/dobivaetes.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/dobivaetes.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhatAreYou
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/kto_vi.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/kto_vi.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhatHappenedToYou
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/sluchilos.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/sluchilos.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhatIsHappening
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/chtoproishodit.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/chtoproishodit.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhatIsIt
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/chtotakoe.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/chtotakoe.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhatIsThis
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/chtoeto.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/chtoeto.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhatsTheMatter
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/chemdelo.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/chemdelo.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhoDidThisUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ktoetosdelal.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ktoetosdelal.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuestionWhyDidYou
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zachem.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zachem.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipRecognizeAndroid
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/uznatlegko.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/uznatlegko.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipAwfulMessUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_horosho.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_horosho.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipCorporateRepresentatives
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/predstaviteley_companii.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/predstaviteley_companii.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipDisagreements
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/raznoglasiya.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/raznoglasiya.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipHaveATalk
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/pogovorim.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/pogovorim.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipJoinUs
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/joinus.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/joinus.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipJustAMistake
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/oshibka.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/oshibka.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipLittleDetails
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/malihdetalah.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/malihdetalah.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipNoReasonToBeUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/stesnyaytes.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/stesnyaytes.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipNotLikingUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_ustraivaet.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_ustraivaet.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipNuNu
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nu-nu.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nu-nu.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipPatient
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/terpeliviy.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/terpeliviy.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipSecurityMeans
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/usilitmeri.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/usilitmeri.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipSeegsonBehindUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/gotoviy_pomoch.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/gotoviy_pomoch.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipSophisticatedUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/hitroumnoe.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/hitroumnoe.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipSoTiresomeUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nadoelo.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nadoelo.ogg
 
 - type: soundCollection
   id: CMUUPPJoeQuipWantToHelp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/pomoch.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/pomoch.ogg
 
 - type: soundCollection
   id: CMUUPPJoeRestrictedAreaBreach
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/narusheniekarantina.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/narusheniekarantina.ogg
 
 - type: soundCollection
   id: CMUUPPJoeRestrictedAreaComeOutVent
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ventilyacii.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ventilyacii.ogg
 
 - type: soundCollection
   id: CMUUPPJoeRestrictedAreaNotAllowedThere
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/vamsyduanelza.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/vamsyduanelza.ogg
 
 - type: soundCollection
   id: CMUUPPJoeTaskUpdateExistingTasks
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zadachi.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zadachi.ogg
 
 - type: soundCollection
   id: CMUUPPJoeTaskUpdateFollowMe
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/proydemte.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/proydemte.ogg
 
 - type: soundCollection
   id: CMUUPPJoeTaskUpdateNotCrawling
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_polezu.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_polezu.ogg
 
 - type: soundCollection
   id: CMUUPPJoeTaskUpdateSearchRoutinesUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/poiski.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/poiski.ogg
 
 - type: soundCollection
   id: CMUUPPJoeTaskUpdateTicketRemoveUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/zapros.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/zapros.ogg
 
 - type: soundCollection
   id: CMUUPPJoeTaskUpdateWithYouShortly
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/podoyducherez1.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/podoyducherez1.ogg
 
 - type: soundCollection
   id: CMUUPPJoeTaskUpdateWontDo
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/tak_nelza.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/tak_nelza.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningBeQuiet
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/cic.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/cic.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningCalmDown
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/uspokoytes.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/uspokoytes.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningCatchYou
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/yavaspoymau.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/yavaspoymau.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningDangerousItems
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/opasniepredmeti.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/opasniepredmeti.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningDealWith
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/razberus.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/razberus.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningDontDoThat
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_nado.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_nado.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningDontRun
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ne_begite.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ne_begite.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningDontTwitch
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/nedergaytes.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/nedergaytes.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningGettingCareless
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/neostorojni.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/neostorojni.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningHealthRisksUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/pri_gorenii.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/pri_gorenii.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningHurtYourself
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ushibitsa.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ushibitsa.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningHystericalUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/prekratiteisteriku.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/prekratiteisteriku.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningIDontUnderstand
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/delaete.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/delaete.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningLightingEquipment
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/osvetitelnogo.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/osvetitelnogo.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningNoPointIn
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/netsmislapryatatsa.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/netsmislapryatatsa.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningNotWhatIThink
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/dumayu.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/dumayu.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningPatience
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/terp.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/terp.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningReportYouWhere
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/mne.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/mne.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningResponsibilityForThat
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ponesyote.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ponesyote.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningSafety
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/yavamobyasnyu.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/yavamobyasnyu.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningSafetyBreachUpp
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/vinarushaete.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/vinarushaete.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningSomeoneHurt
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/postradat.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/postradat.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningVeryDangerous
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/ochen_opasno.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/ochen_opasno.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningVeryPatient
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/po_horoshemu.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/po_horoshemu.ogg
 
 - type: soundCollection
   id: CMUUPPJoeWarningViolatedTheRules
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/budetenakazani.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/budetenakazani.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDeath1
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/smert1.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/smert1.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDeath2
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/smert2.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/smert2.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDeath3
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/smert3.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/smert3.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDeath4
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/smert4.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/smert4.ogg
 
 - type: soundCollection
   id: CMUUPPJoeDeath5
   files:
-  - /Audio/CMU14/WorkingJoe/UPP/smert5.ogg
+  - /Audio/_RuMC14/WorkingJoe/UPP/smert5.ogg
