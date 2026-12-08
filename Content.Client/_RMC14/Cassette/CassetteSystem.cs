@@ -1,7 +1,7 @@
 // CMU14 Begin: dynamic cassette uploads
 using System.IO;
 using System.Threading.Tasks;
-using Content.Client.CMU14.Cassette;
+using Content.Client._RuMC14.Cassette; // RuCM edit
 using Content.Shared.CMU14.Cassette;
 // CMU14 End
 using Content.Shared._RMC14.Cassette;
@@ -35,7 +35,7 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
     // [Dependency] private IPrototypeManager _prototype = default!; // CMU14
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private CMUDynamicCassetteSystem _dynamicCassettes = default!; // CMU14
+    [Dependency] private RuMCDynamicCassetteSystem _dynamicCassettes = default!; // RuCM edit
     [Dependency] private SharedPopupSystem _popup = default!; // CMU14
 
     private float _gain;

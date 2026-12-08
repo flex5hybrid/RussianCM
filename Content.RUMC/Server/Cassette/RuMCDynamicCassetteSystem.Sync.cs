@@ -1,5 +1,6 @@
 using Content.Shared.CMU14.Cassette;
 using Content.Shared._RMC14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using Robust.Server.Player;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
@@ -10,9 +11,9 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
-namespace Content.Server.CMU14.Cassette;
+namespace Content.Server._RuMC14.Cassette;
 
-public sealed partial class CMUDynamicCassetteSystem
+public sealed partial class RuMCDynamicCassetteSystem
 {
     [Dependency] private readonly SharedAudioSystem _audio = default!;
 
@@ -24,7 +25,7 @@ public sealed partial class CMUDynamicCassetteSystem
     private readonly List<PlaybackListener> _listenerRemovalScratch = new();
     private readonly List<TrackDelivery> _deliveryRemovalScratch = new();
 
-    private void OnPublicPlayback(Entity<CassettePlayerComponent> player, ref CMUPublicCassettePlaybackEvent args)
+    private void OnPublicPlayback(Entity<CassettePlayerComponent> player, ref RuMCPublicCassettePlaybackEvent args)
     {
         if (!TryComp(args.Cassette, out CMUDynamicCassetteComponent? cassette) ||
             args.Track < 0 ||
@@ -38,7 +39,7 @@ public sealed partial class CMUDynamicCassetteSystem
         args.Handled = true;
     }
 
-    internal void OnTrackReady(CMUCassetteTrackReadyMsg message)
+    internal void OnTrackReady(RuMCCassetteTrackReadyMsg message)
     {
         if (!_players.TryGetSessionByChannel(message.MsgChannel, out var session) ||
             !_tracks.ContainsKey(message.TrackId) ||
@@ -233,11 +234,10 @@ public sealed partial class CMUDynamicCassetteSystem
         if (player.AudioParams.Loop && duration > TimeSpan.Zero)
             position = TimeSpan.FromTicks(position.Ticks % duration.Ticks);
 
-        var audioParams = player.AudioParams;
-        audioParams.PlayOffsetSeconds = (float) position.TotalSeconds;
-        if (_audio.PlayEntity(sound, session, speaker, audioParams) is not { } audio)
+        if (_audio.PlayEntity(sound, session, speaker, player.AudioParams) is not { } audio)
             return;
 
+        _audio.SetPlaybackPosition(audio, (float) position.TotalSeconds);
         _listenerStreams[listener] = new ListenerStream(playback.TrackId, audio.Entity);
     }
 

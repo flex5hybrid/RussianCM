@@ -4,6 +4,7 @@ using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared._RMC14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using Content.Server._RMC14.Cassette;
 using Robust.Server.Player;
 using Robust.Shared.Audio;
@@ -16,9 +17,9 @@ using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
-namespace Content.Server.CMU14.Cassette;
+namespace Content.Server._RuMC14.Cassette;
 
-public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
+public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
 {
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
@@ -58,7 +59,7 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
         _players.PlayerStatusChanged += OnPlayerStatusChanged;
 
         SubscribeLocalEvent<CMUDynamicCassetteComponent, GotEquippedHandEvent>(OnCassettePickedUp);
-        SubscribeLocalEvent<CassettePlayerComponent, CMUPublicCassettePlaybackEvent>(OnPublicPlayback); // RuCM edit
+        SubscribeLocalEvent<CassettePlayerComponent, RuMCPublicCassettePlaybackEvent>(OnPublicPlayback);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
     }
 
@@ -75,15 +76,15 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
         if (_timing.CurTime >= _nextTrackDelivery)
         {
             _nextTrackDelivery = _timing.CurTime + TimeSpan.FromMilliseconds(100);
-            SynchronizePlaybacks(); // RuCM edit
-            DeliverNextTrackRuMC(); // RuCM edit
+            SynchronizePlaybacks();
+            DeliverNextTrackRuMC();
         }
 
         if (_timing.CurTime >= _nextTrackScan)
         {
             _nextTrackScan = _timing.CurTime + TimeSpan.FromMilliseconds(500);
             RemoveExpiredTransfers();
-            QueueTracksInRangeRuMC(); // RuCM edit
+            QueueTracksInRangeRuMC();
         }
     }
 
@@ -251,7 +252,7 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
         _cassette.AppendSong((upload.Cassette, tape), new SoundPathSpecifier(CMUDynamicCassetteLimits.FullPath(trackId)));
         Dirty(upload.Cassette, dynamicCassette);
 
-        ExpectTrackReady(new TrackDelivery(session.UserId, trackId)); // RuCM edit
+        ExpectTrackReady(new TrackDelivery(session.UserId, trackId));
         Reply(channel, CMUCassetteUploadStatus.Success, trackId);
     }
 
@@ -262,10 +263,8 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
             _clientTracks.Remove(args.Session.UserId);
             _clientTrackCachesReceived.Remove(args.Session.UserId);
             _cacheRequests.Remove(args.Session.UserId);
-            // RuCM edit Start
             RemoveClientPlayback(args.Session.UserId);
             RemovePendingDeliveries(args.Session.UserId);
-            // RuCM edit End
             RemoveUploads(args.Session.UserId);
             if (_activePermits.Remove(args.Session.UserId, out var permit))
                 _permits.Remove(permit);
@@ -378,15 +377,12 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
 
     private void ClearTracks()
     {
-        // RuCM edit Start
         _listenerRemovalScratch.Clear();
         _listenerRemovalScratch.AddRange(_listenerStreams.Keys);
         foreach (var listener in _listenerRemovalScratch)
         {
             StopListenerStream(listener);
         }
-        // RuCM edit End
-
         _tracks.Clear();
         _permits.Clear();
         _uploads.Clear();
@@ -398,10 +394,8 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
         _cacheRequests.Clear();
         _trackDeliveries.Clear();
         _pendingTrackDeliveries.Clear();
-        // RuCM edit Start
         _trackDeliveryDeadlines.Clear();
         _playbacks.Clear();
-        // RuCM edit End
         _content.Clear();
         _storedBytes = 0;
         _pendingUploadBytes = 0;
@@ -541,7 +535,6 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
                 _cacheRequests.Remove(userId);
         }
 
-        // RuCM edit Start
         _deliveryRemovalScratch.Clear();
         foreach (var (delivery, deadline) in _trackDeliveryDeadlines)
         {
@@ -553,7 +546,6 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
         {
             RemovePendingDelivery(delivery);
         }
-        // RuCM edit End
     }
 
     private HashSet<Guid> GetClientTracks(NetUserId userId)

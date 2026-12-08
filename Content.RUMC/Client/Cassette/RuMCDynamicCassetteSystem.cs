@@ -4,9 +4,9 @@ using Robust.Shared.ContentPack;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
 
-namespace Content.Client.CMU14.Cassette;
+namespace Content.Client._RuMC14.Cassette;
 
-public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
+public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
 {
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IResourceManager _resources = default!;
@@ -98,7 +98,7 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
 
         _content.AddOrUpdateFile(CMUDynamicCassetteLimits.RelativePath(message.TrackId), message.Data);
         RememberTrack(message.TrackId);
-        ConfirmTrackReady(message.TrackId); // RuCM edit
+        ConfirmTrackReady(message.TrackId);
     }
 
     internal void OnTrackCacheRequest(CMUCassetteTrackCacheRequestMsg message)
@@ -120,7 +120,7 @@ public sealed partial class CMUDynamicCassetteSystem : EntitySystem // RuCM edit
         {
             _content.AddOrUpdateFile(CMUDynamicCassetteLimits.RelativePath(message.TrackId), upload.TrackData);
             RememberTrack(message.TrackId);
-            ConfirmTrackReady(message.TrackId); // RuCM edit
+            ConfirmTrackReady(message.TrackId);
         }
 
         _pendingUpload = null;

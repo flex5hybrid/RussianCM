@@ -4,6 +4,7 @@ using System.IO;
 using Content.Shared.Administration;
 using Content.Shared.Chat;
 using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette; // RuCM edit
 using Content.Shared.Eui;
 using Content.Shared.Mapping;
 using Content.Shared.Players;
@@ -156,8 +157,8 @@ public sealed class CMUNetworkMessageBoundsTest
         var receivedChunk = RoundTrip(chunk, new CMUCassetteUploadChunkMsg());
         // RuCM edit Start
         var trackId = Guid.Parse("a057f84f-215e-4730-864f-a15105f578d4");
-        var ready = new CMUCassetteTrackReadyMsg { TrackId = trackId };
-        var receivedReady = RoundTrip(ready, new CMUCassetteTrackReadyMsg());
+        var ready = new RuMCCassetteTrackReadyMsg { TrackId = trackId };
+        var receivedReady = RoundTrip(ready, new RuMCCassetteTrackReadyMsg());
         // RuCM edit End
 
         Assert.Multiple(() =>

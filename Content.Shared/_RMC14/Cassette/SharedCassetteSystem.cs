@@ -6,6 +6,7 @@ using Content.Shared.Actions.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.CMU14.Cassette; // CMU14
+using Content.Shared._RuMC14.Cassette; // RuCM edit
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -316,7 +317,7 @@ public abstract partial class SharedCassetteSystem : EntitySystem
             // RuCM edit Start
             if (publicPlayback) // CMU14
             {
-                var playback = new CMUPublicCassettePlaybackEvent(tapeId.Value, tape.Value);
+                var playback = new RuMCPublicCassettePlaybackEvent(tapeId.Value, tape.Value);
                 RaiseLocalEvent(player, ref playback);
                 if (!playback.Handled)
                     player.Comp.AudioStream = _audio.PlayPvs(song, player, audioParams)?.Entity;
