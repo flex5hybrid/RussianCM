@@ -19,7 +19,7 @@ public sealed partial class XenoResinLadderComponent : Component
     /// Prototype spawned on the level above when <see cref="SpawnPair"/> is true.
     /// </summary>
     [DataField]
-    public EntProtoId UpperPrototype = "XenoResinLadderDown";
+    public EntProtoId UpperPrototype = "CMUXenoResinLadderDown";
 
     /// <summary>
     /// The linked half, if both ends were created successfully.

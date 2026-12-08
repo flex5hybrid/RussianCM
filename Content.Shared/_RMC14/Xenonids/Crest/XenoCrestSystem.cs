@@ -50,6 +50,7 @@ public sealed partial class XenoCrestSystem : EntitySystem
 
         args.Handled = true;
 
+        // CMU14: moved into SetLowered so Heatshield Absorb can reuse it.
         SetLowered(xeno, !xeno.Comp.Lowered);
 
         foreach (var action in _rmcActions.GetActionsWithEvent<XenoToggleCrestActionEvent>(xeno))
@@ -62,6 +63,7 @@ public sealed partial class XenoCrestSystem : EntitySystem
     /// Sets the crest state and applies every associated effect (size, armour, speed and appearance).
     /// Exposed so the Heatshield strain can reuse the crest when its Absorb toggle is used.
     /// </summary>
+    // CMU14 method
     public void SetLowered(Entity<XenoCrestComponent> xeno, bool lowered)
     {
         if (xeno.Comp.Lowered == lowered)

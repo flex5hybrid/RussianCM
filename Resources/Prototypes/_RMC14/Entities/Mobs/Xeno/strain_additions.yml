@@ -11,9 +11,13 @@
     - ActionXenoRegurgitate
     - ActionXenoWatch
     - ActionXenoTailSlam
-    - ActionXenoAbsorb
-    - ActionXenoFuelJump
-    - ActionXenoFireSweep
+    # CMU14: removed ActionXenoToggleCrest; Absorb now lowers the crest.
+    # - ActionXenoToggleCrest
+    # CMU14: removed ActionXenoVomitBile.
+    # - ActionXenoVomitBile
+    - CMUActionXenoAbsorb
+    - CMUActionXenoFuelJump
+    - CMUActionXenoFireSweep
     - ActionXenoSelfImmolate
     - ActionXenoThermoregulation
     - ActionXenoDevolve

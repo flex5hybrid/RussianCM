@@ -1,3 +1,5 @@
+# CMU14: alert names and descriptions localized in
+# Content.CMU/Resources/Locale/en-US/CMU14/alerts/xeno_alerts.ftl.
 - type: alert
   id: XenoEnergyBase #used by default
   category: Energy
@@ -40,77 +42,33 @@
     state: power_display_0
   - sprite: /Textures/_RMC14/Interface/Alerts/xeno_energy.rsi
     state: power_display_empty
-  name: rmc-xeno-energy-alert-name
-  description: rmc-xeno-energy-alert-desc
+  name: cmu-xeno-energy-alert-name
+  description: cmu-xeno-energy-alert-desc
   minSeverity: 0
   maxSeverity: 18
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyAcider
-  name: rmc-xeno-acid-alert-name
-  description: rmc-xeno-acid-alert-desc
+  name: cmu-xeno-acid-alert-name
+  description: cmu-xeno-acid-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyValkyrie
-  name: rmc-xeno-fury-alert-name
-  description: rmc-xeno-fury-alert-desc
+  name: cmu-xeno-fury-alert-name
+  description: cmu-xeno-fury-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyHealer
-  name: rmc-xeno-health-alert-name
-  description: rmc-xeno-health-alert-desc
+  name: cmu-xeno-health-alert-name
+  description: cmu-xeno-health-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyShards
-  name: rmc-xeno-shards-alert-name
-  description: rmc-xeno-shards-alert-desc
+  name: cmu-xeno-shards-alert-name
+  description: cmu-xeno-shards-alert-desc
 
-- type: alert
-  parent: XenoEnergyBase
-  id: XenoHeat
-  category: Heat
-  name: rmc-xeno-heat-alert-name
-  description: rmc-xeno-heat-alert-desc
-  icons:
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_full
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_16
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_15
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_14
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_13
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_12
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_11
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_10
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_9
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_8
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_7
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_6
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_5
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_4
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_3
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_2
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_1
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_0
-  - sprite: /Textures/_RMC14/Interface/Alerts/xeno_heat.rsi
-    state: power_display_empty
+# CMU14: XenoHeat alert moved to Content.CMU/Resources/Prototypes/CMU14/Alerts/xeno_heat.yml.

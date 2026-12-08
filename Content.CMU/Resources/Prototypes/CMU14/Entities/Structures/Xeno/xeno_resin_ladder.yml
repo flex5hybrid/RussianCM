@@ -1,12 +1,12 @@
 - type: entity
   abstract: true
   parent: CMUZLevelLadderBase
-  id: XenoResinLadderBase
+  id: CMUXenoResinLadderBase
   name: resin ladder
   description: A ladder of hardened resin that crosses between Z-levels.
   components:
   - type: Sprite
-    sprite: _RMC14/Structures/ladder.rsi
+    sprite: CMU14/Structures/ladder.rsi
     drawdepth: WallTops
     state: xenoladderup
   - type: Damageable
@@ -49,12 +49,12 @@
     roofedBuildTimeMult: 5
 
 - type: entity
-  parent: XenoResinLadderBase
-  id: XenoResinLadder
+  parent: CMUXenoResinLadderBase
+  id: CMUXenoResinLadder
   components:
   - type: XenoResinLadder
     spawnPair: true
-    upperPrototype: XenoResinLadderDown
+    upperPrototype: CMUXenoResinLadderDown
   - type: CMUZLevelLadder
     canMoveUp: true
     canMoveDown: false
@@ -70,8 +70,8 @@
     plasma: 200
 
 - type: entity
-  parent: XenoResinLadderBase
-  id: XenoResinLadderDown
+  parent: CMUXenoResinLadderBase
+  id: CMUXenoResinLadderDown
   suffix: Down
   categories: [ HideSpawnMenu ]
   components:

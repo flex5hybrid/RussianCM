@@ -80,7 +80,3 @@
 
 - type: alertCategory
   id: Energy
-
-
-- type: alertCategory
-  id: Heat

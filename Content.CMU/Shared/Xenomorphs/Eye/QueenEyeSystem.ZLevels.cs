@@ -67,7 +67,7 @@ public sealed partial class QueenEyeSystem
             !_zLevels.TryProjectToZMap((map, null), offset, _transform.GetWorldPosition(eyeXform),
                 out var destination, out _))
         {
-            _popup.PopupCursor(Loc.GetString("rmc-xeno-queen-eye-zlevel-no-level"), ent.Owner, PopupType.SmallCaution);
+            _popup.PopupCursor(Loc.GetString("cmu-xeno-queen-eye-zlevel-no-level"), ent.Owner, PopupType.SmallCaution);
             return true;
         }
 
@@ -78,7 +78,7 @@ public sealed partial class QueenEyeSystem
         _entityLookup.GetEntitiesInRange(destination, eyeComp.SoftWeedDistance, _zLevelWeeds);
         if (_zLevelWeeds.Count == 0)
         {
-            _popup.PopupCursor(Loc.GetString("rmc-xeno-queen-eye-zlevel-no-weeds"), ent.Owner, PopupType.MediumCaution);
+            _popup.PopupCursor(Loc.GetString("cmu-xeno-queen-eye-zlevel-no-weeds"), ent.Owner, PopupType.MediumCaution);
             return true;
         }
 
@@ -88,7 +88,7 @@ public sealed partial class QueenEyeSystem
         if (!_zLevels.TryMove(eye, offset))
         {
             eyeComp.AnchorWeed = previousAnchor;
-            _popup.PopupCursor(Loc.GetString("rmc-xeno-queen-eye-zlevel-no-level"), ent.Owner, PopupType.SmallCaution);
+            _popup.PopupCursor(Loc.GetString("cmu-xeno-queen-eye-zlevel-no-level"), ent.Owner, PopupType.SmallCaution);
             return true;
         }
 

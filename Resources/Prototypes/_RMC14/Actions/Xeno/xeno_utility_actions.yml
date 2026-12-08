@@ -467,7 +467,7 @@
 - type: entity
   id: ActionXenoVomitBile
   parent: ActionXenoBase
-  name: Vomit Bile
+  name: Vomit Bile # CMU14: plasma cost replaced by heat
   # CMU14: Extinguishes a nearby hivemate or sprays volatile bile over enemies in the three tiles in front of you.
   description: Extinguishes a hivemate or sprays volatile bile at an enemy and across three rows in front of you. Ignites enemies while you are burning.
   components:
@@ -487,6 +487,9 @@
     targetCheckCanInteract: false
   - type: WorldTargetAction
     event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoVomitBileActionEvent
+  # CMU14: removed XenoActionPlasma cost 40; Heatshield now uses heat.
+  # - type: XenoActionPlasma
+  #   cost: 40
   - type: ActionBlockIfResting
 
 - type: entity
