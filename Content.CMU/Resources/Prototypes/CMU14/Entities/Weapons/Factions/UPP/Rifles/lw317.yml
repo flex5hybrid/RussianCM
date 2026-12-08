@@ -2,7 +2,7 @@
   parent: CMBaseWeaponRifle
   id: CMUWeaponRifleLW317
   name: LW-317 Carbine
-  description: Light Weapon, Type 317. Originating from Norcomm before the CANC's absorption, the Type 317 served the CANC's arsenals for close quarters battle. Also preferred for its ease of use among former CANC soldiers. Chambered in 6x38mm. Iron sights replace this unit's integrated 2x scope.
+  description: Light Weapon, Type 317. Originating from Norcomm before the CANC's absorption, the Type 317 served the CANC's arsenals for close quarters battle. Also preferred for its ease of use among former CANC soldiers, chambered in 6x38mm.
   components:
   - type: Icon
     sprite: CMU14/Weapons/Guns/UPP/LW-317.rsi
@@ -53,6 +53,17 @@
     accuracyMultiplierUnwielded: 0.65
   - type: GunDamageModifier
     multiplier: 1.1
+  - type: Scope
+    scopePopup: null
+    unScopePopup: null
+    canUseInsideContainer: true
+    canUseNightVision: true
+    zoomLevels:
+    - name: 2x
+      zoom: 1
+      offset: 14
+      allowMovement: true
+      doAfter: 0
   - type: AttachableHolder
     slots:
       rmc-aslot-barrel:
@@ -63,22 +74,11 @@
           - RMCAttachmentExtendedCompensator
           - RMCAttachmentSuppressor
           - RMCM5Bayonet
-      rmc-aslot-rail:
-        whitelist:
-          tags:
-          - RMCAttachmentRailFlashlight
-          - RMCAttachmentMagneticHarness
-          - RMCAttachmentS5RedDotSight
-          - RMCAttachmentS6ReflexSight
-          - RMCAttachmentS84xTelescopicScope
-          - RMCAttachmentS42xTelescopicMiniscope
-          - RMCAttachmentB8SmartScope
       cmu-aslot-sling:
         startingAttachable: AU14AttachmentTwoPointSling
   - type: AttachableHolderVisuals
     offsets:
       rmc-aslot-barrel: 0.75, 0.03
-      rmc-aslot-rail: -0.07, 0.18
   - type: RMCWeaponDamageFalloff
     falloffMultiplier: 1
   - type: ItemSlots
@@ -93,6 +93,101 @@
           tags:
           - CMUMagazineSMGLW317
           - CMUMagazineSMGLW317AP
+
+- type: entity
+  parent: CMUWeaponRifleLW317
+  id: CMUWeaponRifleType317
+  name: Type-317 assault carbine
+  description: The LW-317's latest iteration. Cheaper and simpler to produce, it is mass produced in workshops in small factories in UPP Colonies for defense against pirates.
+  components:
+  - type: Gun
+    shotsPerBurst: 4
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    soundGunshot:
+      path: /Audio/CMU14/Weapons/DogWar/gun_lw317.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    recoilUnwielded: 3
+    scatterWielded: 10
+    scatterUnwielded: 12
+    baseFireRate: 5
+    burstScatterMult: 1
+    modifiers:
+      Burst:
+        fireDelay: 0.2331
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.2
+    accuracyMultiplierUnwielded: 0.65
+  - type: GunDamageModifier
+    multiplier: 0.8
+
+- type: entity
+  parent: CMUWeaponRifleLW317
+  id: CMUWeaponRifleLW317DMR
+  name: LW-317 DMR
+  description: A modified LW-317 issued to sharpshooters. The 2x 'Yaoguai' scope has been replaced with a 4x civilian hunting scope.
+  components:
+  - type: Gun
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    soundGunshot:
+      path: /Audio/CMU14/Weapons/DogWar/gun_lw317.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - FullAuto
+    recoilWielded: 3.4
+    recoilUnwielded: 4
+    scatterWielded: 4
+    scatterUnwielded: 20
+    baseFireRate: 3.5
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.5
+    accuracyMultiplierUnwielded: 0.75
+  - type: GunDamageModifier
+    multiplier: 1.25
+  - type: RMCWeaponDamageFalloff
+    falloffMultiplier: 0
+  - type: Scope
+    scopePopup: null
+    unScopePopup: null
+    canUseInsideContainer: true
+    canUseNightVision: true
+    zoomLevels:
+    - name: 4x
+      zoom: 1.6
+      offset: 14
+      allowMovement: false
+      doAfter: 0
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        locked: true
+        startingAttachable: RMCAttachmentExtendedBarrel
+        whitelist:
+          tags:
+          - RMCAttachmentExtendedBarrel
+      rmc-aslot-underbarrel:
+        locked: true
+        startingAttachable: RMCAttachmentVerticalGrip
+        whitelist:
+          tags:
+          - RMCAttachmentVerticalGrip
+      cmu-aslot-sling:
+        startingAttachable: AU14AttachmentTwoPointSling
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.75, 0.03
+      rmc-aslot-underbarrel: 0.31, -0.283
 
 - type: entity
   parent: CMMagazineRifleBase

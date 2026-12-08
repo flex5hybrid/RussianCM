@@ -1,0 +1,33 @@
+- type: entity
+  parent: RMCSmartGun
+  id: CMUSmartGunM57A2Terminator
+  name: M57A2 "Terminator" smartgun
+  description: An improved L56 smartgun used by elite units of the Weyland-Yutani "Whiteguard" PMC.
+  components:
+  - type: RMCSelectiveFire
+    baseFireRate: 9.775
+  - type: GunDamageModifier
+    multiplier: 0.805
+  - type: GunDrainBatteryOnShoot
+    baseDrain: 3.9
+  - type: ToggleableMotionDetector
+    batteryDrain: 0.75
+  - type: RMCLoreExaminable
+    content: cmu-lore-examinable-m57a2-terminator
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RMCMagazineSmartGunirradiated
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineSmartGunirradiated
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: RMCPowerCellSmartgun
+        whitelist:
+          components:
+          - SmartGunBattery
