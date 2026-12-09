@@ -71,7 +71,11 @@ public sealed class RoundStatusWebhookTest : ContentUnitTest
         var embed = payload.Embeds![0];
         Assert.That(embed.Title, Is.EqualTo("CMU Round #42 - Ended"));
         Assert.That(embed.Description, Is.EqualTo("Round ended. Final operation summary is below."));
-        Assert.That(embed.Footer?.Text, Is.EqualTo("CMU Status Network"));
+        // RuMC edit start
+        var footer = Loc.GetString("discord-round-status-footer");
+        Assert.That(footer, Is.Not.Empty.And.Not.EqualTo("discord-round-status-footer"));
+        Assert.That(embed.Footer?.Text, Is.EqualTo(footer));
+        // RuMC edit end
 
         var fields = embed.Fields.ToDictionary(field => field.Name, field => field.Value);
         Assert.That(fields["Status"], Is.EqualTo("Ended"));
