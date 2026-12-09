@@ -3,6 +3,7 @@
 using Content.Server.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.Xenos;
 using Content.Shared.CMU14.ZLevelBuilding;
+using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -35,7 +36,8 @@ public sealed partial class ResinFloorPatchSystem : EntitySystem
         // Only skip when a real tile already exists. A missing tile ref is also a hole: map grids delete
         // chunks once every tile in them is empty, so a bridge over that area has no chunk at all.
         // Built over existing floor this does nothing, and the floor is then left alone when the resin dies.
-        if (_map.TryGetTileRef(grid.Owner, grid.Comp, indices, out var tileRef) && !tileRef.Tile.IsEmpty)
+        if (_map.TryGetTileRef(grid.Owner, grid.Comp, indices, out var tileRef) &&
+            !CMUZLevelOpeningCache.IsFallThroughTile(tileRef.Tile, _tileDef))
             return;
 
         if (_tileDef[patch.Comp.Tile] is not { } def)

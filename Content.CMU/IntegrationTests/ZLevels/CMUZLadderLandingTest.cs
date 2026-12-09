@@ -59,8 +59,10 @@ public sealed class CMUZLadderLandingTest : GameTest
         });
     }
 
-    [Test]
-    public async Task ResinFloorUsesPlatingSupportAndPreservesAuthoredFloor()
+    [TestCase(false, false)]
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task ResinFloorUsesPlatingSupportAndPreservesAuthoredFloor(bool tornRoof, bool removeBeam)
     {
         var template = await Pair.CreateTestMap();
         EntityUid upper = default, lower = default, network = default, marker = default;
@@ -79,13 +81,17 @@ public sealed class CMUZLadderLandingTest : GameTest
             var net = levels.CreateZNetwork();
             network = net;
             Assert.That(levels.TryAddMapsIntoZNetwork(net, new() { [lower] = 0, [upper] = 1 }), Is.True);
+            var opening = tornRoof
+                ? new Tile(Server.ResolveDependency<ITileDefinitionManager>()["CMUTornRoof"].TileId)
+                : Tile.Empty;
+            maps.SetTile(upper, upperGrid, tile, opening);
             var landing = maps.GridTileToLocal(upper, upperGrid, tile);
             var policy = new ZFloorWouldBeSupported();
             Assert.That(policy.Condition(upper, landing, Direction.South), Is.False);
             SSpawnAtPosition("XenoCollapseResin", landing);
-            Assert.That(maps.GetTileRef(upper, upperGrid, tile).Tile.IsEmpty, Is.True);
+            Assert.That(maps.GetTileRef(upper, upperGrid, tile).Tile, Is.EqualTo(opening));
 
-            SSpawnAtPosition("AU14NavalisSupportBeamBrown1Tile", maps.GridTileToLocal(lower, lowerGrid, tile));
+            var beam = SSpawnAtPosition("AU14NavalisSupportBeamBrown1Tile", maps.GridTileToLocal(lower, lowerGrid, tile));
             Assert.That(policy.Condition(upper, landing, Direction.South), Is.True);
             var resin = SSpawnAtPosition("XenoCollapseResin", landing);
             var owned = SComp<ResinFloorPatchComponent>(resin).SupportMarker;
@@ -95,9 +101,9 @@ public sealed class CMUZLadderLandingTest : GameTest
             var overlay = SSpawnAtPosition("XenoCollapseResin", maps.GridTileToLocal(upper, upperGrid, authored));
             Assert.That(SComp<ResinFloorPatchComponent>(overlay).SupportMarker, Is.Null);
             SEntMan.DeleteEntity(overlay);
-            SEntMan.DeleteEntity(resin);
+            SEntMan.DeleteEntity(removeBeam ? beam : resin);
         });
-        await RunSeconds(0.2f);
+        await RunSeconds(removeBeam ? 7f : 0.2f);
         await Server.WaitAssertion(() =>
         {
             var maps = Server.System<SharedMapSystem>();

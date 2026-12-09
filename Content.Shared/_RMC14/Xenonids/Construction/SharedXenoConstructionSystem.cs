@@ -21,6 +21,7 @@ using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared._RMC14.Xenonids.Designer.Events;
 using Content.Shared.CMU14.Xenos;
+using Content.Shared.CMU14.ZLevels.Core; // CMU14
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind; // CMU14
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.ActionBlocker;
@@ -1776,7 +1777,10 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             // Only into an actual hole. Building these over intact floor is what made scab resin behave like
             // a second floor layer instead of a patch.
             var openTile = _mapSystem.CoordinatesToTile(gridId, grid, target);
-            if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) && !openRef.Tile.IsEmpty &&
+            // CMU14: match constructed plating when a mapped breach is fall-through but nonempty.
+            // if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) && !openRef.Tile.IsEmpty &&
+            if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) &&
+                !CMUZLevelOpeningCache.IsFallThroughTile(openRef.Tile, _tile) &&
                 !IsLavaForConstruction(openRef)) // CMU14: lava too
             {
                 if (popup)
