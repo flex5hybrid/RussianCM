@@ -118,7 +118,7 @@ internal sealed class VoiceChatHud : BoxContainer
         {
             if (_cards.Count >= maxCards)
                 break;
-            var card = new ActivityCard(activity, _compact) { SetWidth = cardWidth };
+            var card = new ActivityCard(voice!, activity, _compact) { SetWidth = cardWidth };
             _cards.Add(card);
             AddChild(card);
         }
@@ -156,22 +156,25 @@ internal sealed class VoiceChatHud : BoxContainer
         private readonly Label _name = new() { ClipText = true, HorizontalExpand = true };
         private readonly Label _channel = new() { ClipText = true, HorizontalExpand = true };
         private readonly Label _direction = new();
+        private readonly VoiceChatSystem _voice;
+        private readonly VoiceMuteButton _mute = new();
         private readonly SignalDisplay _signal = new() { MinWidth = 29, MinHeight = 10 };
         private float _opacity;
         private float _remaining = 0.18f;
 
         public VoiceChatSystem.Activity Activity { get; private set; }
 
-        public ActivityCard(VoiceChatSystem.Activity activity, bool compact)
+        public ActivityCard(VoiceChatSystem voice, VoiceChatSystem.Activity activity, bool compact)
         {
-            MouseFilter = MouseFilterMode.Ignore;
+            _voice = voice;
+            MouseFilter = MouseFilterMode.Pass;
             RectClipContent = true;
             PanelOverride = _plate;
             Modulate = Color.White.WithAlpha(0f);
             var top = new BoxContainer
             {
                 SeparationOverride = 5,
-                Children = { _direction, _name, _signal },
+                Children = { _direction, _name, _signal, _mute },
             };
             var layout = new BoxContainer
             {
@@ -181,12 +184,22 @@ internal sealed class VoiceChatHud : BoxContainer
                 Children = { top, _channel },
             };
             AddChild(layout);
+            _mute.OnPressed += _ =>
+            {
+                if (Activity.Transmit || !_voice.MayFadeActivity(Activity))
+                    return;
+                _voice.ToggleMute(Activity.Speaker);
+                _mute.UpdateMuted(_voice.IsMuted(Activity.Speaker));
+            };
             UpdateActivity(activity, compact);
         }
 
         public void UpdateActivity(VoiceChatSystem.Activity activity, bool compact)
         {
             Activity = activity;
+            _mute.Visible = !activity.Transmit;
+            if (_mute.Visible)
+                _mute.UpdateMuted(_voice.IsMuted(activity.Speaker));
             var accent = activity.Route switch
             {
                 VoiceRoute.Radio => Color.FromHex("#E7B369"),

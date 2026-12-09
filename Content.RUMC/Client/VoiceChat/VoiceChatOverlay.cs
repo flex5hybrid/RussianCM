@@ -34,17 +34,20 @@ internal sealed class VoiceChatOverlay(
 
             var origin = position.Position + new Vector2(0, 0.78f);
             var strength = Math.Clamp((VoiceSignalLevel.MeasureLevelDbfs(level) + 58f) / 43f, 0.12f, 1f);
-            args.WorldHandle.DrawRect(new Box2(origin - new Vector2(0.205f, 0.11f),
-                origin + new Vector2(0.205f, 0.11f)), Plate);
-            args.WorldHandle.DrawLine(origin - new Vector2(0.02f, 0.11f),
-                origin - new Vector2(0.06f, 0.175f), Plate);
-            for (var i = -2; i <= 2; i++)
-            {
-                var x = i * 0.063f;
-                var halfHeight = (0.021f + 0.064f * strength) * (1f - 0.22f * Math.Abs(i));
-                args.WorldHandle.DrawRect(new Box2(origin + new Vector2(x - 0.014f, -halfHeight),
-                    origin + new Vector2(x + 0.014f, halfHeight)), Signal.WithAlpha(0.45f + strength * 0.5f));
-            }
+            var handle = args.WorldHandle;
+            Vector2 At(float x, float y) => origin + new Vector2(x, y);
+            handle.DrawRect(new Box2(At(-0.18f, -0.115f), At(0.18f, 0.115f)), Plate);
+            handle.DrawLine(At(-0.03f, -0.115f), At(-0.07f, -0.172f), Plate);
+            handle.DrawRect(new Box2(At(-0.115f, -0.032f), At(-0.064f, 0.032f)), Signal);
+            handle.DrawLine(At(-0.067f, 0.031f), At(-0.018f, 0.069f), Signal);
+            handle.DrawLine(At(-0.018f, 0.069f), At(-0.018f, -0.069f), Signal);
+            handle.DrawLine(At(-0.018f, -0.069f), At(-0.067f, -0.031f), Signal);
+            var near = Signal.WithAlpha(0.55f + strength * 0.45f);
+            handle.DrawLine(At(0.018f, 0.05f), At(0.047f, 0), near);
+            handle.DrawLine(At(0.047f, 0), At(0.018f, -0.05f), near);
+            var far = Signal.WithAlpha(0.25f + strength * 0.75f);
+            handle.DrawLine(At(0.068f, 0.081f), At(0.12f, 0), far);
+            handle.DrawLine(At(0.12f, 0), At(0.068f, -0.081f), far);
         }
     }
 

@@ -66,6 +66,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
         public EntityUid Body;
         public VoiceRoute Route;
         public string Channel = "";
+        public string ResolvedRadioChannel = "";
+        public EntityUid RadioDevice;
         public VoiceStatus RadioStatus;
         public readonly List<Recipient> Recipients = new();
 
@@ -215,9 +217,18 @@ public sealed partial class VoiceChatSystem : EntitySystem
             state.RadioStatus = status;
         }
 
+        if (state.Route == VoiceRoute.Radio && state.Recipients.Count > 0
+            && (!_radio.TryGetVoiceRadio(source, msg.RadioChannel, out var device, out var selected)
+                || state.RadioDevice != device || state.ResolvedRadioChannel != selected.ID))
+        {
+            state.RefreshAt = now;
+            return;
+        }
+
         foreach (var recipient in state.Recipients)
         {
-            if (recipient.Session.AttachedEntity != recipient.Body || recipient.Session.Status != SessionStatus.InGame)
+            if (recipient.Session.AttachedEntity != recipient.Body || recipient.Session.Status != SessionStatus.InGame
+                || state.Route == VoiceRoute.Radio && !_radio.TryGetVoiceReceiver(recipient.Body, state.ResolvedRadioChannel, out _))
                 continue;
 
             var packet = recipient.Packet;
@@ -291,11 +302,13 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
         if (route == VoiceRoute.Radio)
         {
-            if (!_radio.TryGetVoiceRadio(source, state.Channel, out var headset, out var channel) || channel == null)
+            if (!_radio.TryGetVoiceRadio(source, state.Channel, out var radio, out var channel))
                 return VoiceStatus.NoRadio;
 
+            state.RadioDevice = radio;
+            state.ResolvedRadioChannel = channel.ID;
             _radioListeners.Clear();
-            if (!_radio.GetVoiceListeners(source, headset, channel, _radioListeners, continuation))
+            if (!_radio.GetVoiceListeners(source, radio, channel, _radioListeners, continuation))
                 return VoiceStatus.RadioUnavailable;
             channelName = channel.LocalizedName;
         }

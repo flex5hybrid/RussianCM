@@ -37,9 +37,9 @@ rucm-voice-formants = Formants (semitones)
 rucm-voice-texture = Roughness
 rucm-voice-gain = Preset gain (dB)
 rucm-voice-volume = Voice volume
-rucm-voice-radio-channel = Headset channel
+rucm-voice-radio-channel = Portable radio channel
 rucm-voice-radio-default = Headset default
-rucm-voice-no-radio = No headset or transmit access on this channel.
+rucm-voice-no-radio = The portable radio is off, unavailable, or receive-only on this channel.
 rucm-voice-radio-unavailable = The radio signal cannot reach the channel.
 rucm-voice-recent-speakers = Recent speakers
 rucm-voice-local = Nearby
@@ -70,3 +70,42 @@ rucm-voice-hud-right = Bottom right
 rucm-voice-hud-off = Off
 rucm-voice-hud-compact = Compact voice HUD
 rucm-voice-unidentified = Unidentified voice
+
+rucm-voice-tab-studio = Voice Studio
+rucm-voice-tab-input = Microphone
+rucm-voice-tab-comms = Communications
+rucm-voice-eq-title = Equalizer and original recording spectrum
+rucm-voice-eq-frequency = { $hz } Hz
+rucm-voice-eq-gain = { $gain } dB
+rucm-voice-eq-reading = { $gain } dB / { $level } dBFS
+rucm-voice-eq-band-0 = 120 Hz. Bass and rumble.
+rucm-voice-eq-band-1 = 300 Hz. Body and muddiness.
+rucm-voice-eq-band-2 = 1000 Hz. Midrange and vowel color.
+rucm-voice-eq-band-3 = 2800 Hz. Consonant clarity.
+rucm-voice-eq-band-4 = 6500 Hz. Sibilance and hiss.
+rucm-voice-eq-no-sample = Record a phrase to see its band levels.
+rucm-voice-eq-quiet = The recording is quiet. Check the input level.
+rucm-voice-eq-heavy = Low bands stand out. For rumble, try cutting 120 or 300 Hz.
+rucm-voice-eq-sharp = Treble stands out. For sharp S sounds, try cutting 6500 Hz.
+rucm-voice-eq-balanced = The low and high bands show no pronounced excess.
+rucm-voice-eq-guide =
+    Pitch changes how high the voice sounds. Formants shape its tone.
+    For a deeper sound, start with −1 to −3 on both.
+    For clarity, try adding 1 to 3 dB at 2800 Hz.
+    Compare the same clip at equal loudness.
+
+rucm-voice-mute-session = Mute voice until the client exits
+rucm-voice-unmute-session = Unmute player voice
+rucm-voice-radio-military = Military radio
+rucm-voice-radio-civilian = Civilian radio
+rucm-voice-radio-absent = Hold a radio in your active hand or clip it onto your armor.
+rucm-voice-radio-powered-off = Radio off
+rucm-voice-radio-no-presets = Radio on · no channels available
+rucm-voice-radio-display = { $model } · CHANNEL { $channel }
+rucm-voice-radio-preset = { $name } · { $frequency } MHz
+rucm-voice-radio-preset-receive = { $name } · { $frequency } MHz · RX
+rucm-voice-radio-power-on = Turn radio on
+rucm-voice-radio-power-off = Turn radio off
+rucm-voice-radio-previous = Previous channel
+rucm-voice-radio-next = Next channel
+rucm-voice-radio-next-verb = Next channel · { $channel }

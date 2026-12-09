@@ -10,7 +10,7 @@ internal enum VoicePresetId
     Xeno,
 }
 
-internal readonly record struct VoicePreset(float Pitch, float Formants, float Texture, float Gain)
+internal readonly record struct VoicePreset(float Pitch, float Formants, float Texture, float Gain, VoiceEq Eq = default)
 {
     public static VoicePreset Default(VoicePresetId id) => id switch
     {
@@ -26,7 +26,8 @@ internal readonly record struct VoicePreset(float Pitch, float Formants, float T
         Limit(Pitch, -7, 5),
         Limit(Formants, -4, 4),
         Limit(Texture, 0, 0.85f),
-        Limit(Gain, -12, 12));
+        Limit(Gain, -12, 12),
+        Eq.Clamp());
 
     private static float Limit(float value, float min, float max) =>
         float.IsFinite(value) ? Math.Clamp(value, min, max) : 0f;

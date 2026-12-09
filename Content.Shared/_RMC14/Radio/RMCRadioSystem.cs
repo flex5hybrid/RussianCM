@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Marines.Squads;
+using Content.Shared.CMU14.Radio; // CMU14
 using Content.Shared.Inventory.Events;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
@@ -11,6 +12,7 @@ namespace Content.Shared._RMC14.Radio;
 public sealed partial class RMCRadioSystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private CMUVoiceRadioSystem _portableRadio = default!; // CMU14
     [Dependency] private EncryptionKeySystem _encryptionKey = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
@@ -25,6 +27,7 @@ public sealed partial class RMCRadioSystem : EntitySystem
 
         SubscribeLocalEvent<HeadsetAutoSquadComponent, MapInitEvent>(OnHeadsetAutoSquadMapInit);
         SubscribeLocalEvent<HeadsetAutoSquadComponent, GotEquippedEvent>(OnHeadsetAutoSquadEquipped);
+        SubscribeLocalEvent<HeadsetAutoSquadComponent, CMUVoiceRadioMountEvent>(OnPortableRadioMount); // CMU14
         SubscribeLocalEvent<HeadsetAutoSquadComponent, EncryptionChannelsChangedEvent>(OnHeadsetAutoSquadEncryptionChannelsChanged, before: new[] { typeof(SharedHeadsetSystem) });
 
         Subs.BuiEvents<RMCRadioFilterComponent>(RMCRadioFilterUI.Key,
@@ -75,8 +78,14 @@ public sealed partial class RMCRadioSystem : EntitySystem
 
     private void OnHeadsetAutoSquadEncryptionChannelsChanged(Entity<HeadsetAutoSquadComponent> ent, ref EncryptionChannelsChangedEvent args)
     {
-        if (!_container.TryGetContainingContainer(ent.Owner, out var container) ||
-            !TryComp(container.Owner, out SquadMemberComponent? member) ||
+        // CMU14: resolve the wearer through an armor clip as well as a direct slot.
+        if (!_portableRadio.TryGetMountedWearer(ent, out var wearer)
+            && _container.TryGetContainingContainer(ent.Owner, out var container))
+        {
+            wearer = container.Owner;
+        }
+
+        if (!TryComp(wearer, out SquadMemberComponent? member) ||
             !TryComp(member.Squad, out SquadTeamComponent? team) ||
             team.Radio is not { } radio)
         {
@@ -85,6 +94,10 @@ public sealed partial class RMCRadioSystem : EntitySystem
 
         args.Component.Channels.Add(radio);
     }
+
+    // CMU14: recompute squad access when clipping or unclipping the issued radio.
+    private void OnPortableRadioMount(Entity<HeadsetAutoSquadComponent> ent, ref CMUVoiceRadioMountEvent args) =>
+        RefreshHeadsetAutoSquad(ent);
 
     private void OnRadioFilterBuiMsg(Entity<RMCRadioFilterComponent> ent, ref RMCRadioFilterBuiMsg args)
     {

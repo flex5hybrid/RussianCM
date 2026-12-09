@@ -17,6 +17,8 @@ internal sealed class VoiceProcessor
     private float _body;
     private float _cycle;
     private float _gain = 1;
+    private VoiceEqualizer? _eq;
+    private VoiceEq _eqSettings;
 
     public void Process(Span<short> pcm, VoicePreset preset, VoicePresetId profile)
     {
@@ -26,6 +28,12 @@ internal sealed class VoiceProcessor
     public void Process(Span<short> pcm, VoicePreset preset, VoicePresetId profile,
         VoiceInputSettings settings, VoiceSignalLevel input)
     {
+        if (_eqSettings != preset.Eq)
+        {
+            _eqSettings = preset.Eq;
+            _eq = _eqSettings == default ? null : new VoiceEqualizer(_eqSettings);
+        }
+
         var pitch = MathF.Pow(2f, preset.Pitch / 12f);
         var formants = MathF.Pow(2f, preset.Formants / 12f);
         var manualGain = MathF.Pow(10f, settings.GainDb / 20f);
@@ -68,6 +76,8 @@ internal sealed class VoiceProcessor
                 sample = sample * (1f - 0.32f * preset.Texture) + grit * preset.Texture;
             }
 
+            if (_eq != null)
+                sample = _eq.Process(sample);
             sample *= presetGain;
             const float ceiling = 0.89f;
             var targetLimiter = ceiling / MathF.Max(ceiling, MathF.Abs(sample));

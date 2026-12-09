@@ -3,8 +3,20 @@
   parent: RadioHandheld
   id: RMCRadioHandheldColonyBase
   name: shortwave radio
-  description: ""
+  description: A civilian radio with two public presets and an armor clip.
   components:
+  # CMU14: use the stock walkie-talkie as a civilian portable voice radio.
+  - type: CMUVoiceRadio
+    military: false
+    fixedChannels:
+    - ColonyHandheld
+    - Colony
+  - type: UniformAccessory
+    category: Utility
+    limit: 1
+    playerSprite:
+      sprite: CMU14/Objects/Devices/voice_radio.rsi
+      state: civilian-equipped
   - type: Sprite
     sprite: _RMC14/Objects/Devices/radio.rsi
     state: walkietalkie
@@ -40,6 +52,8 @@
   id: RMCRadioHandheldColonyOff
   suffix: Off
   components:
+  - type: CMUVoiceRadio # CMU14
+    powered: false
   - type: RadioMicrophone
     enabled: false
   - type: RadioSpeaker
@@ -50,6 +64,10 @@
   id: RMCRadioHandheldAlmayer
   suffix: On
   components:
+  - type: CMUVoiceRadio # CMU14
+    selectedChannel: MarineCommon
+    fixedChannels:
+    - MarineCommon
   - type: ActiveListener
     range: 4
   - type: ActiveRadio

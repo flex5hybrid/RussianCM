@@ -309,16 +309,14 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: cmb_headset
+  - type: CMUVoiceRadio
+    replaceHeadsetSprite: true
   - type: UniformAccessory
-    hidden: true
-    #viewerWhitelist:
-    #  components:
-    #  - CLFMember
     category: Utility
     limit: 1
     playerSprite:
-      sprite: _RMC14/Objects/Medals/bronze.rsi
-      state: equipped
+      sprite: CMU14/Objects/Devices/voice_radio.rsi
+      state: military-equipped
   - type: GrantMarineIcons # same rank/role icons as the command headset it replaced
     factions:
     - UNMC

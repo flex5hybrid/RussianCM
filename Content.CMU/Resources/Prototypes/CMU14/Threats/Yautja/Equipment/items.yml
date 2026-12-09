@@ -85,6 +85,7 @@
     function to a standard human radio.
   suffix: Yautja
   components:
+  - type: CMUVoiceRadio
   - type: ContainerFill
     containers:
       key_slots:

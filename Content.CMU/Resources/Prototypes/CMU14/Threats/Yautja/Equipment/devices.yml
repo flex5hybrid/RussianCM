@@ -188,6 +188,7 @@
     containers:
       key_slots:
       - CMUYautjaEncryptionKey
+  - type: CMUVoiceRadio
   - type: Headset
     requiredSlot: GLOVES
   - type: EncryptionKeyHolder

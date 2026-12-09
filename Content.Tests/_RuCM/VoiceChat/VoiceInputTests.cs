@@ -180,10 +180,12 @@ public sealed class VoiceInputTests
 
         var natural = Replay(new VoicePreset(0, 0, 0, 0));
         var edited = Replay(new VoicePreset(-5, -3, 0.3f, 6));
+        var equalized = Replay(new VoicePreset(0, 0, 0, 0, new VoiceEq(0, 0, 6, 0, 0)));
 
         Assert.That(recording, Is.EqualTo(original));
         Assert.That(natural, Has.Count.EqualTo(recording.Length));
         Assert.That(edited, Has.Count.EqualTo(recording.Length).And.Not.EqualTo(natural));
+        Assert.That(equalized, Has.Count.EqualTo(recording.Length).And.Not.EqualTo(natural));
         Assert.That(Replay(new VoicePreset(0, 0, 0, 0)), Is.EqualTo(natural));
 
         List<short> Replay(VoicePreset preset)

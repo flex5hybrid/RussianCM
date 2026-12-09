@@ -12,7 +12,8 @@ namespace Content.Client._RuCM.VoiceChat;
 internal sealed class VoiceChatWindow : FancyWindow
 {
     private readonly VoiceChatSystem _voice;
-    private readonly Label _status = new();
+    private readonly Label _status = new() { ClipText = true, Margin = new Thickness(10, 5) };
+    private readonly TabContainer _tabs = new() { VerticalExpand = true, HorizontalExpand = true };
     private readonly ProgressBar _rms = Meter(Color.FromHex("#82DABF"));
     private readonly ProgressBar _peak = Meter(Color.FromHex("#E7B369"));
     private readonly Label _levels = new();
@@ -20,11 +21,16 @@ internal sealed class VoiceChatWindow : FancyWindow
     private readonly Label _diagnostics = new();
     private float _clipHold;
     private readonly OptionButton _device = new();
-    private readonly OptionButton _channel = new();
+    private readonly OptionButton _channel = new() { HorizontalExpand = true };
+    private readonly Button _previousChannel = new() { Text = "◀" };
+    private readonly Button _nextChannel = new() { Text = "▶" };
+    private readonly Button _radioPower = new();
+    private readonly Label _radioDisplay = new() { HorizontalExpand = true, ClipText = true };
     private readonly BoxContainer _speakers = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
     private readonly Button _check = new();
     private readonly Button _preview = new();
     private readonly Button _previewRaw = new();
+    private readonly Button _studioPreview = new();
     private readonly Button _recordSample = new();
     private readonly Button _playSample = new();
     private readonly Label _sampleStatus = new();
@@ -33,7 +39,10 @@ internal sealed class VoiceChatWindow : FancyWindow
     private readonly Slider _formants;
     private readonly Slider _texture;
     private readonly Slider _gain;
-    private readonly Dictionary<Guid, (BoxContainer Row, Label Name, Label Route)> _speakerRows = new();
+    private readonly Slider[] _eq = new Slider[VoiceEq.BandCount];
+    private readonly Label[] _bandReadings = new Label[VoiceEq.BandCount];
+    private readonly Label _spectrumAdvice = new() { FontColorOverride = Color.FromHex("#A5E6D2") };
+    private readonly Dictionary<Guid, (BoxContainer Row, Label Name, Label Route, VoiceMuteButton Mute)> _speakerRows = new();
     private readonly List<string> _deviceNames = new();
     private List<(string Id, string Name)> _channels = new();
     private VoicePresetId _editing;
@@ -46,39 +55,34 @@ internal sealed class VoiceChatWindow : FancyWindow
         Title = Loc.GetString("rucm-voice-title");
         MinSize = new System.Numerics.Vector2(490, 600);
 
-        var content = new BoxContainer
+        ContentsContainer.AddChild(new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 8,
-            Margin = new Thickness(10),
-        };
-        ContentsContainer.AddChild(new ScrollContainer
-        {
-            HScrollEnabled = false,
-            Children = { content },
+            Children = { _status, _tabs },
         });
-
-        content.AddChild(_status);
-        content.AddChild(Row("rucm-voice-meter-rms", _rms));
-        content.AddChild(Row("rucm-voice-meter-peak", _peak));
-        content.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _levels, _clipping } });
-        content.AddChild(_diagnostics);
+        var studio = AddTab(_tabs, "rucm-voice-tab-studio");
+        var input = AddTab(_tabs, "rucm-voice-tab-input");
+        var comms = AddTab(_tabs, "rucm-voice-tab-comms");
+        input.AddChild(Row("rucm-voice-meter-rms", _rms));
+        input.AddChild(Row("rucm-voice-meter-peak", _peak));
+        input.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _levels, _clipping } });
+        input.AddChild(_diagnostics);
 
         _check.OnPressed += _ => voice.StartMicrophoneCheck();
         _preview.OnPressed += _ => voice.StartPreview(_editing, raw: false);
         _previewRaw.OnPressed += _ => voice.StartPreview(_editing, raw: true);
-        content.AddChild(new BoxContainer
+        input.AddChild(new BoxContainer
         {
             SeparationOverride = 8,
             Children = { _check, _previewRaw, _preview },
         });
 
-        var inputGain = AddSlider(content, "rucm-voice-input-gain", -18f, 24f, 0.5f, voice.SetInputGain);
+        var inputGain = AddSlider(input, "rucm-voice-input-gain", -18f, 24f, 0.5f, voice.SetInputGain);
         inputGain.SetValueWithoutEvent(voice.InputGain);
-        content.AddChild(Toggle("rucm-voice-auto-gain", voice.AutomaticGain, voice.SetAutomaticGain));
-        content.AddChild(Toggle("rucm-voice-noise-suppression", voice.NoiseSuppression, voice.SetNoiseSuppression));
+        input.AddChild(Toggle("rucm-voice-auto-gain", voice.AutomaticGain, voice.SetAutomaticGain));
+        input.AddChild(Toggle("rucm-voice-noise-suppression", voice.NoiseSuppression, voice.SetNoiseSuppression));
 
-        content.AddChild(Row("rucm-voice-device", _device));
+        input.AddChild(Row("rucm-voice-device", _device));
         _device.OnItemSelected += SelectDevice;
         FillDevices();
 
@@ -101,17 +105,16 @@ internal sealed class VoiceChatWindow : FancyWindow
             FillSliders();
             voice.SaveSettings();
         };
-        content.AddChild(Row("rucm-voice-preset", presets));
-        content.AddChild(new BoxContainer
+        studio.AddChild(Row("rucm-voice-preset", presets));
+        studio.AddChild(new BoxContainer
         {
             SeparationOverride = 8,
             Children = { _activate, reset },
         });
-        _pitch = AddSlider(content, "rucm-voice-pitch", -7f, 5f, 0.1f, value => UpdatePreset(GetEdited() with { Pitch = value }));
-        _formants = AddSlider(content, "rucm-voice-formants", -4f, 4f, 0.1f, value => UpdatePreset(GetEdited() with { Formants = value }));
-        _texture = AddSlider(content, "rucm-voice-texture", 0, 0.85f, 0.01f, value => UpdatePreset(GetEdited() with { Texture = value }));
-        _gain = AddSlider(content, "rucm-voice-gain", -12f, 12f, 0.5f, value => UpdatePreset(GetEdited() with { Gain = value }));
-        FillSliders();
+        _pitch = AddSlider(studio, "rucm-voice-pitch", -7f, 5f, 0.1f, value => UpdatePreset(GetEdited() with { Pitch = value }));
+        _formants = AddSlider(studio, "rucm-voice-formants", -4f, 4f, 0.1f, value => UpdatePreset(GetEdited() with { Formants = value }));
+        _texture = AddSlider(studio, "rucm-voice-texture", 0, 0.85f, 0.01f, value => UpdatePreset(GetEdited() with { Texture = value }));
+        _gain = AddSlider(studio, "rucm-voice-gain", -12f, 12f, 0.5f, value => UpdatePreset(GetEdited() with { Gain = value }));
 
         _recordSample.OnPressed += _ =>
         {
@@ -124,22 +127,86 @@ internal sealed class VoiceChatWindow : FancyWindow
             RefreshSampleControls();
         };
         _playSample.ToolTip = Loc.GetString("rucm-voice-sample-play-tooltip");
-        content.AddChild(new BoxContainer
+        studio.AddChild(new BoxContainer
         {
             SeparationOverride = 8,
-            Children = { _recordSample, _playSample },
+            Children = { _recordSample, _playSample, _studioPreview },
         });
-        content.AddChild(_sampleStatus);
+        studio.AddChild(_sampleStatus);
 
-        var volume = AddSlider(content, "rucm-voice-volume", 0f, 1.5f, 0.01f, voice.SetVolume);
+        _studioPreview.OnPressed += _ => voice.StartPreview(_editing, raw: false);
+        studio.AddChild(new Label
+        {
+            Text = Loc.GetString("rucm-voice-eq-title"),
+            FontColorOverride = Color.FromHex("#A5E6D2"),
+        });
+        studio.AddChild(_spectrumAdvice);
+        for (var i = 0; i < _eq.Length; i++)
+        {
+            var band = i;
+            var reading = _bandReadings[i] = new Label { MinWidth = 92 };
+            var slider = _eq[i] = new Slider { MinValue = -12, MaxValue = 12, HorizontalExpand = true };
+            slider.ToolTip = Loc.GetString($"rucm-voice-eq-band-{band}");
+            slider.OnValueChanged += _ =>
+            {
+                var preset = GetEdited();
+                UpdatePreset(preset with { Eq = preset.Eq.WithBand(band, MathF.Round(slider.Value * 2) / 2) });
+                RefreshSpectrum();
+            };
+            studio.AddChild(new BoxContainer
+            {
+                SeparationOverride = 8,
+                Children = {
+                    new Label { MinWidth = 72, Text = Loc.GetString("rucm-voice-eq-frequency", ("hz", VoiceEq.Frequency(i))) },
+                    slider, reading,
+                },
+            });
+        }
+
+        var guide = new Label { Text = Loc.GetString("rucm-voice-eq-guide") };
+        studio.AddChild(guide);
+        FillSliders();
+
+        var volume = AddSlider(comms, "rucm-voice-volume", 0f, 1.5f, 0.01f, voice.SetVolume);
         volume.SetValueWithoutEvent(voice.Volume);
 
-        content.AddChild(Row("rucm-voice-radio-channel", _channel));
+        _previousChannel.ToolTip = Loc.GetString("rucm-voice-radio-previous");
+        _nextChannel.ToolTip = Loc.GetString("rucm-voice-radio-next");
+        _previousChannel.OnPressed += _ => StepChannel(-1);
+        _nextChannel.OnPressed += _ => StepChannel(1);
+        _radioPower.OnPressed += _ => voice.ToggleRadioPower();
         _channel.OnItemSelected += args =>
         {
-            _channel.SelectId(args.Id);
-            voice.RadioChannel = _channels[args.Id].Id;
+            if ((uint) args.Id < (uint) _channels.Count)
+                voice.SetRadioChannel(_channels[args.Id].Id);
         };
+        comms.AddChild(new PanelContainer
+        {
+            PanelOverride = new StyleBoxFlat(Color.FromHex("#182723"))
+            {
+                BorderColor = Color.FromHex("#639780"),
+                BorderThickness = new Thickness(1),
+            },
+            Children =
+            {
+                new BoxContainer
+                {
+                    Orientation = BoxContainer.LayoutOrientation.Vertical,
+                    Margin = new Thickness(9, 5),
+                    SeparationOverride = 5,
+                    Children =
+                    {
+                        _radioDisplay,
+                        new BoxContainer
+                        {
+                            SeparationOverride = 6,
+                            Children = { _radioPower, _previousChannel, _channel, _nextChannel },
+                        },
+                    },
+                },
+            },
+        });
+
         var hud = new OptionButton();
         hud.AddItem(Loc.GetString("rucm-voice-hud-left"), (int) VoiceHudPosition.Left);
         hud.AddItem(Loc.GetString("rucm-voice-hud-center"), (int) VoiceHudPosition.Center);
@@ -151,13 +218,28 @@ internal sealed class VoiceChatWindow : FancyWindow
             hud.SelectId(args.Id);
             voice.SetHudPosition((VoiceHudPosition) args.Id);
         };
-        content.AddChild(Row("rucm-voice-hud-position", hud));
-        content.AddChild(Toggle("rucm-voice-hud-compact", voice.CompactHud, voice.SetCompactHud));
-        content.AddChild(new Label { Text = Loc.GetString("rucm-voice-help") });
-        content.AddChild(new Label { Text = Loc.GetString("rucm-voice-recent-speakers") });
-        content.AddChild(_speakers);
+        comms.AddChild(Row("rucm-voice-hud-position", hud));
+        comms.AddChild(Toggle("rucm-voice-hud-compact", voice.CompactHud, voice.SetCompactHud));
+        comms.AddChild(new Label { Text = Loc.GetString("rucm-voice-help") });
+        comms.AddChild(new Label { Text = Loc.GetString("rucm-voice-recent-speakers") });
+        comms.AddChild(_speakers);
         OnClose += voice.SaveSettings;
         Refresh();
+    }
+
+    public void ShowMicrophone() => _tabs.CurrentTab = 1;
+
+    private static BoxContainer AddTab(TabContainer tabs, string title)
+    {
+        var content = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = 8,
+            Margin = new Thickness(10),
+        };
+        tabs.AddChild(new ScrollContainer { HScrollEnabled = false, Children = { content } });
+        tabs.SetTabTitle(tabs.ChildCount - 1, Loc.GetString(title));
+        return content;
     }
 
     private void FillDevices()
@@ -199,6 +281,9 @@ internal sealed class VoiceChatWindow : FancyWindow
         _formants.SetValueWithoutEvent(preset.Formants);
         _texture.SetValueWithoutEvent(preset.Texture);
         _gain.SetValueWithoutEvent(preset.Gain);
+        for (var i = 0; i < _eq.Length; i++)
+            _eq[i].SetValueWithoutEvent(preset.Eq[i]);
+        RefreshSpectrum();
     }
 
     private static CheckBox Toggle(string label, bool value, Action<bool> onChanged)
@@ -253,6 +338,7 @@ internal sealed class VoiceChatWindow : FancyWindow
 
     private void Refresh()
     {
+        _status.Visible = !_voice.Available || _voice.Status != "rucm-voice-status-idle";
         _status.Text = Loc.GetString(!_voice.Available ? "rucm-voice-client-required" : _voice.Status);
         var stats = _voice.Diagnostics;
         var culture = CultureInfo.CurrentCulture;
@@ -270,22 +356,13 @@ internal sealed class VoiceChatWindow : FancyWindow
         _check.Disabled = !_voice.Available || !_voice.Active;
         _preview.Text = Loc.GetString(_voice.Previewing && !_voice.PreviewRaw ? "rucm-voice-stop" : "rucm-voice-preview");
         _previewRaw.Text = Loc.GetString(_voice.PreviewRaw ? "rucm-voice-stop" : "rucm-voice-preview-raw");
-        _preview.Disabled = _previewRaw.Disabled = !_voice.Available;
+        _studioPreview.Text = _preview.Text;
+        _preview.Disabled = _previewRaw.Disabled = _studioPreview.Disabled = !_voice.Available;
         _activate.Disabled = _editing == _voice.HumanPreset || _editing is VoicePresetId.Yautja or VoicePresetId.Xeno;
         RefreshSampleControls();
+        RefreshSpectrum();
 
-        var latest = _voice.GetChannels();
-        if (!_channels.SequenceEqual(latest))
-        {
-            _channels = latest;
-            _channel.Clear();
-            for (var i = 0; i < _channels.Count; i++)
-                _channel.AddItem(_channels[i].Name, i);
-            var selected = _channels.FindIndex(c => c.Id == _voice.RadioChannel);
-            _channel.SelectId(Math.Max(0, selected));
-            if (selected < 0)
-                _voice.RadioChannel = "";
-        }
+        RefreshRadio();
 
         var recent = _voice.Speakers.OrderByDescending(pair => pair.Value.LastHeard).Take(12).ToArray();
         var visible = recent.Select(pair => pair.Key).ToHashSet();
@@ -297,35 +374,104 @@ internal sealed class VoiceChatWindow : FancyWindow
 
         foreach (var (id, speaker) in recent)
         {
-            var route = speaker.Route switch
+            var packet = speaker.Packet;
+            var identifiable = _voice.MayIdentifySpeaker(packet);
+            var name = identifiable ? packet.Name : Loc.GetString("rucm-voice-unidentified");
+            var route = packet.Route switch
             {
-                VoiceRoute.Radio => speaker.Channel,
+                VoiceRoute.Radio => packet.ChannelName,
                 VoiceRoute.Hive => Loc.GetString("rucm-voice-hive"),
                 _ => Loc.GetString("rucm-voice-local"),
             };
             if (_speakerRows.TryGetValue(id, out var existing))
             {
-                existing.Name.Text = speaker.Name;
+                existing.Name.Text = name;
+                existing.Mute.UpdateMuted(_voice.IsMuted(id));
                 existing.Route.Text = route;
                 continue;
             }
 
-            var mute = new Button { Text = Loc.GetString(_voice.IsMuted(id) ? "rucm-voice-unmute" : "rucm-voice-mute") };
+            var mute = new VoiceMuteButton();
+            mute.UpdateMuted(_voice.IsMuted(id));
             mute.OnPressed += _ =>
             {
                 _voice.ToggleMute(id);
-                mute.Text = Loc.GetString(_voice.IsMuted(id) ? "rucm-voice-unmute" : "rucm-voice-mute");
+                mute.UpdateMuted(_voice.IsMuted(id));
             };
-            var nameLabel = new Label { Text = speaker.Name, HorizontalExpand = true };
+            var nameLabel = new Label { Text = name, HorizontalExpand = true, ClipText = true };
             var routeLabel = new Label { Text = route };
             var row = new BoxContainer
             {
                 SeparationOverride = 6,
                 Children = { nameLabel, routeLabel, mute },
             };
-            _speakerRows.Add(id, (row, nameLabel, routeLabel));
+            _speakerRows.Add(id, (row, nameLabel, routeLabel, mute));
             _speakers.AddChild(row);
         }
+    }
+
+    private void RefreshRadio()
+    {
+        var latest = _voice.GetChannels();
+        if (!_channels.SequenceEqual(latest))
+        {
+            _channels = latest;
+            _channel.Clear();
+            for (var i = 0; i < _channels.Count; i++)
+                _channel.AddItem(_channels[i].Name, i);
+        }
+
+        var selected = _channels.FindIndex(c => c.Id == _voice.RadioChannel);
+        if (selected >= 0)
+            _channel.SelectId(selected);
+
+        var hasRadio = _voice.Active && _voice.HasRadio;
+        var powered = hasRadio && _voice.RadioPowered;
+        _radioPower.Text = Loc.GetString(powered ? "rucm-voice-radio-power-off" : "rucm-voice-radio-power-on");
+        _radioPower.Disabled = !hasRadio;
+        _channel.Disabled = !powered || _channels.Count == 0;
+        _previousChannel.Disabled = _nextChannel.Disabled = !powered || _channels.Count < 2;
+        _radioDisplay.FontColorOverride = powered ? Color.FromHex("#A5E6D2") : Color.FromHex("#B1BAB7");
+        _radioDisplay.Text = !powered || selected < 0
+            ? Loc.GetString(!hasRadio ? "rucm-voice-radio-absent"
+                : powered ? "rucm-voice-radio-no-presets" : "rucm-voice-radio-powered-off")
+            : Loc.GetString("rucm-voice-radio-display", ("model", _voice.RadioModel), ("channel", selected + 1));
+    }
+
+    private void StepChannel(int direction)
+    {
+        if (_channels.Count < 2)
+            return;
+
+        var selected = _channels.FindIndex(c => c.Id == _voice.RadioChannel);
+        var next = (Math.Max(0, selected) + direction + _channels.Count) % _channels.Count;
+        _voice.SetRadioChannel(_channels[next].Id);
+    }
+
+    private void RefreshSpectrum()
+    {
+        var detected = _voice.RecordingSample ? null : _voice.SampleSpectrum;
+        var eq = GetEdited().Eq;
+        for (var band = 0; band < _bandReadings.Length; band++)
+        {
+            var gain = eq[band].ToString("+0.0;-0.0;0.0", CultureInfo.CurrentCulture);
+            _bandReadings[band].Text = detected == null
+                ? Loc.GetString("rucm-voice-eq-gain", ("gain", gain))
+                : Loc.GetString("rucm-voice-eq-reading", ("gain", gain),
+                    ("level", detected[band].ToString("F0", CultureInfo.CurrentCulture)));
+        }
+
+        var hint = "rucm-voice-eq-no-sample";
+        if (detected != null)
+        {
+            var strongest = detected.Max();
+            hint = strongest < -50 ? "rucm-voice-eq-quiet"
+                : detected[0] > detected[2] + 12 || detected[1] > detected[2] + 12 ? "rucm-voice-eq-heavy"
+                : detected[4] > detected[3] + 3 ? "rucm-voice-eq-sharp"
+                : "rucm-voice-eq-balanced";
+        }
+
+        _spectrumAdvice.Text = Loc.GetString(hint);
     }
 
     private void RefreshSampleControls()

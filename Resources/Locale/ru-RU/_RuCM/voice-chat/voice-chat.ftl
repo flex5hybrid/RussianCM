@@ -37,16 +37,16 @@ rucm-voice-formants = Форманты (полутоны)
 rucm-voice-texture = Хрип и резонанс
 rucm-voice-gain = Усиление пресета (дБ)
 rucm-voice-volume = Громкость голосов
-rucm-voice-radio-channel = Канал гарнитуры
-rucm-voice-radio-default = Канал гарнитуры по умолчанию
-rucm-voice-no-radio = Гарнитура недоступна или на этом канале нельзя передавать.
+rucm-voice-radio-channel = Канал рации
+rucm-voice-radio-default = Канал рации по умолчанию
+rucm-voice-no-radio = Рация недоступна, выключена или работает на этом канале только на приём.
 rucm-voice-radio-unavailable = Сигнал не проходит на выбранном канале.
 rucm-voice-recent-speakers = Недавно говорили
 rucm-voice-local = Рядом
 rucm-voice-hive = Улей
 rucm-voice-mute = Заглушить
 rucm-voice-unmute = Включить голос
-rucm-voice-help = Мышь 4 / Alt+. рядом • Мышь 5 / Alt+; гарнитура или улей
+rucm-voice-help = Мышь 4 / Alt+. рядом • Мышь 5 / Alt+; рация или улей
 rucm-voice-speech-disabled = Для речи персонажа используйте голос. Настройки открываются по F12.
 ui-options-function-cmu-talk-local = Говорить рядом
 ui-options-function-cmu-talk-radio = Говорить по радио или в улье
@@ -70,3 +70,42 @@ rucm-voice-hud-right = Внизу справа
 rucm-voice-hud-off = Выключен
 rucm-voice-hud-compact = Компактный голосовой HUD
 rucm-voice-unidentified = Неопознанный голос
+
+rucm-voice-tab-studio = Студия голоса
+rucm-voice-tab-input = Микрофон
+rucm-voice-tab-comms = Связь
+rucm-voice-eq-title = Эквалайзер и спектр исходной записи
+rucm-voice-eq-frequency = { $hz } Гц
+rucm-voice-eq-gain = { $gain } дБ
+rucm-voice-eq-reading = { $gain } дБ / { $level } dBFS
+rucm-voice-eq-band-0 = 120 Гц. Низ и гул.
+rucm-voice-eq-band-1 = 300 Гц. Плотность и глухота.
+rucm-voice-eq-band-2 = 1000 Гц. Середина и окраска гласных.
+rucm-voice-eq-band-3 = 2800 Гц. Разборчивость согласных.
+rucm-voice-eq-band-4 = 6500 Гц. Сибилянты и шипение.
+rucm-voice-eq-no-sample = Запишите фразу, чтобы увидеть уровни по полосам.
+rucm-voice-eq-quiet = Запись тихая. Проверьте входной уровень.
+rucm-voice-eq-heavy = Низ заметен. При гуле попробуйте ослабить 120 или 300 Гц.
+rucm-voice-eq-sharp = Много верхов. При резких «с» и «ш» ослабьте 6500 Гц.
+rucm-voice-eq-balanced = Выраженного избытка низа или верхов не видно.
+rucm-voice-eq-guide =
+    Тон меняет высоту, форманты меняют тембр.
+    Для более низкого тембра начните с −1…−3 по обоим.
+    Для ясности попробуйте +1…+3 дБ на 2800 Гц.
+    Сравнивайте на одном семпле при одинаковой громкости.
+
+rucm-voice-mute-session = Заглушить голос до выхода из клиента
+rucm-voice-unmute-session = Включить голос игрока
+rucm-voice-radio-military = Военная рация
+rucm-voice-radio-civilian = Гражданская рация
+rucm-voice-radio-absent = Возьмите рацию в активную руку или закрепите её на броне.
+rucm-voice-radio-powered-off = Рация выключена
+rucm-voice-radio-no-presets = Рация включена · нет доступных каналов
+rucm-voice-radio-display = { $model } · КАНАЛ { $channel }
+rucm-voice-radio-preset = { $name } · { $frequency } МГц
+rucm-voice-radio-preset-receive = { $name } · { $frequency } МГц · RX
+rucm-voice-radio-power-on = Включить рацию
+rucm-voice-radio-power-off = Выключить рацию
+rucm-voice-radio-previous = Предыдущий канал
+rucm-voice-radio-next = Следующий канал
+rucm-voice-radio-next-verb = Следующий канал · { $channel }

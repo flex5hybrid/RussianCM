@@ -70,6 +70,29 @@ public sealed class VoiceChatTests
         Assert.That(VoiceFormat.GetSignalLevel(decoded), Is.GreaterThan(VoiceMicrophoneCheck.AbsoluteFloor));
     }
 
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    public void FrequencyAnalysisFindsToneAndEqualizerBoostsIt(int band)
+    {
+        var tone = new short[VoiceFormat.SampleRate / 4];
+        FillTone(tone, 0, VoiceEq.Frequency(band));
+        var original = VoiceEqualizer.Analyze(tone);
+        for (var other = 0; other < original.Length; other++)
+        {
+            if (other != band)
+                Assert.That(original[band], Is.GreaterThan(original[other] + 2f));
+        }
+
+        var equalizer = new VoiceEqualizer(default(VoiceEq).WithBand(band, 6));
+        for (var i = 0; i < tone.Length; i++)
+            tone[i] = (short) (32768f * equalizer.Process(tone[i] / 32768f));
+
+        Assert.That(VoiceEqualizer.Analyze(tone)[band] - original[band], Is.EqualTo(6f).Within(0.4f));
+    }
+
     private static void FillTone(Span<short> samples, int start, double frequency)
     {
         for (var i = 0; i < samples.Length; i++)
