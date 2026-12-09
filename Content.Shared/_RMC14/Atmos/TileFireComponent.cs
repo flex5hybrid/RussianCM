@@ -2,11 +2,12 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+using Content.Shared._RMC14.Xenonids.Heatshield;
 
 namespace Content.Shared._RMC14.Atmos;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(SharedRMCFlammableSystem))]
+[Access(typeof(SharedRMCFlammableSystem), typeof(XenoHeatshieldSystem))]
 public sealed partial class TileFireComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]

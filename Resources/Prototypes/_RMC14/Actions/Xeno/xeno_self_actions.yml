@@ -588,7 +588,7 @@
 - type: entity
   id: ActionXenoSelfImmolate
   parent: ActionXenoBase
-  name: Self-Immolate (50)
+  name: Self-Immolate # CMU14: plasma cost replaced by heat
   description: Ignite yourself and build heat for Heatshield abilities.
   components:
   - type: Action
@@ -601,14 +601,15 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoSelfImmolateActionEvent
-  - type: XenoActionPlasma
-    cost: 50
+  # CMU14: removed XenoActionPlasma cost 50; Heatshield now uses heat.
+  # - type: XenoActionPlasma
+  #   cost: 50
   - type: ActionBlockIfResting
 
 - type: entity
   id: ActionXenoThermoregulation
   parent: ActionXenoBase
-  name: Thermoregulation (40)
+  name: Thermoregulation # CMU14: plasma cost replaced by heat
   description: Convert active flames into a short burst of speed, then extinguish yourself.
   components:
   - type: Action
@@ -621,9 +622,13 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoThermoregulationActionEvent
-  - type: XenoActionPlasma
-    cost: 40
+  # CMU14: removed XenoActionPlasma cost 40; Heatshield now uses heat.
+  # - type: XenoActionPlasma
+  #   cost: 40
   - type: ActionBlockIfResting
+
+# CMU14: Absorb Heat, Fuel Jump and Fire Sweep moved to
+# Content.CMU/Resources/Prototypes/CMU14/Entities/Actions/Xeno/xeno_heatshield_actions.yml.
 
 - type: entity
   id: ActionXenoStoreAcid

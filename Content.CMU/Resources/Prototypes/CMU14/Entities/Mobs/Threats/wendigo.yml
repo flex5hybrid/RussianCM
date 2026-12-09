@@ -78,6 +78,8 @@
   name: Wendigo
   description: A tall, pale creature that looks uncannily human. Its back is branded "Weyland-Yutani".
   components:
+  - type: CMUXenoSpecies # CMU14: keeps the watch window from mixing species
+    species: Wendigo
   # Body and damage (from CMXenoBase).
   - type: ZombieImmune
   - type: BodyZoneTargeting
@@ -251,7 +253,7 @@
       enum.CMSurgeryUIKey.Key:
         type: CMSurgeryBui
       enum.XenoWatchUIKey.Key:
-        type: XenoWatchBui
+        type: CMUXenoWatchBui
       enum.DialogUiKey.Key:
         type: DialogBui
       enum.WendigoVoiceUiKey.Key:

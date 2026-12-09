@@ -59,10 +59,12 @@
       types:
         Slash: 100
   - type: AcidPillar
+  - type: XenoConstructionSpacing
   - type: XenoConstructionPlasmaCost
     plasma: 250
   - type: XenoSecretionLimited
     id: HiveAcidPillarXeno
+    unlimited: true
   - type: DeletedByWeedKiller
   - type: Flammable
     fireSpread: false

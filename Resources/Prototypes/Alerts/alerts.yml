@@ -8,6 +8,7 @@
     - category: Sight
     - category: Tracker
     - category: Health
+    - category: CMUHeat # CMU14: Heatshield heat bar
     - category: Plasma
     - category: Armor
     - category: Stamina

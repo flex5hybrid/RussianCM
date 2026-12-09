@@ -163,6 +163,7 @@
     - WallXenoResinReflective
     - WallXenoMembraneThick
     - DoorXenoResinThick
+    - CMUXenoResinLadder # CMU14
     - XenoStickyResin
     - XenoFastResin
     - XenoCollapseResin

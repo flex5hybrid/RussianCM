@@ -1,12 +1,13 @@
 ﻿using Content.Shared.Damage;
 using Content.Shared.Physics;
 using Content.Shared.Whitelist;
+using Content.Shared._RMC14.Xenonids.Heatshield;
 using Robust.Shared.GameStates;
 
 namespace Content.Shared._RMC14.Atmos;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(SharedRMCFlammableSystem))]
+[Access(typeof(SharedRMCFlammableSystem), typeof(XenoHeatshieldSystem))]
 public sealed partial class RMCIgniteOnCollideComponent : Component
 {
     [DataField, AutoNetworkedField]

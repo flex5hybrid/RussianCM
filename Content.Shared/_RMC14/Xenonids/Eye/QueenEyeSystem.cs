@@ -86,6 +86,8 @@ public sealed partial class QueenEyeSystem : EntitySystem
         SubscribeLocalEvent<QueenEyeComponent, MoveEvent>(OnQueenEyeMove);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
+
+        InitializeZLevels();
     }
 
     private void OnQueenEyeActionMapInit(Entity<QueenEyeActionComponent> ent, ref MapInitEvent args)
@@ -137,6 +139,8 @@ public sealed partial class QueenEyeSystem : EntitySystem
         _eye.SetTarget(ent, ent.Comp.Eye, eye);
         _eye.SetDrawFov(ent, false);
         _mover.SetRelay(ent, ent.Comp.Eye.Value);
+
+        AddQueenEyeZLevelActions(ent);
     }
 
     private void OnQueenEyeActionGetVisMask(Entity<QueenEyeActionComponent> ent, ref GetVisMaskEvent args)
@@ -446,6 +450,8 @@ public sealed partial class QueenEyeSystem : EntitySystem
 
     private bool RemoveQueenEye(Entity<QueenEyeActionComponent> ent)
     {
+        RemoveQueenEyeZLevelActions(ent);
+
         if (ent.Comp.Eye == null)
             return false;
 

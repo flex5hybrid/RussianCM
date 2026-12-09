@@ -63,3 +63,23 @@
   - type: Action
     checkCanInteract: false
     useDelay: 5
+
+# Queen eye projection travel. Separate from the ghost mover actions because the eye
+# additionally requires weeds on the destination level.
+- type: entity
+  parent: CMUActionZLevelUp
+  id: CMUActionQueenEyeZLevelUp
+  name: Move eye up
+  description: Move the queen eye up one Z-level.
+  components:
+  - type: InstantAction
+    event: !type:CMUQueenEyeZLevelActionUp
+
+- type: entity
+  parent: CMUActionZLevelDown
+  id: CMUActionQueenEyeZLevelDown
+  name: Move eye down
+  description: Move the queen eye down one Z-level.
+  components:
+  - type: InstantAction
+    event: !type:CMUQueenEyeZLevelActionDown

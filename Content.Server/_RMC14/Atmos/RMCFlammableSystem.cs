@@ -80,6 +80,14 @@ public sealed partial class RMCFlammableSystem : SharedRMCFlammableSystem
         _flammable.AdjustFireStacks(flammable, stacks, flammable);
     }
 
+    public override void SetFireStacks(Entity<FlammableComponent?> flammable, float stacks)
+    {
+        if (!Resolve(flammable, ref flammable.Comp, false))
+            return;
+
+        _flammable.SetFireStacks(flammable, stacks, flammable);
+    }
+
     public override void DoStopDropRollAnimation(EntityUid uid)
     {
         if (!_actionBlocker.CanInteract(uid, null))
