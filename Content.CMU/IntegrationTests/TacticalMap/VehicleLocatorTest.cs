@@ -98,7 +98,7 @@ public sealed partial class CMUReconstructionTest
             await CheckMarker(new Vector2i(-4, 2));
             await Server.WaitAssertion(() =>
             {
-                Assert.That(Server.System<GridVehicleMoveSystem>().TryShoveVehicle(tank, _actor, Vector2.UnitY), Is.True);
+                Assert.That(Server.System<GridVehicleMoverSystem>().TryShoveVehicle(tank, _actor, Vector2.UnitY), Is.True);
             });
             await Pair.RunSeconds(1);
             await CheckMarker(new Vector2i(-4, 3));
