@@ -1,0 +1,23 @@
+- type: entity
+  parent: CMPamphlet
+  id: CMUPamphletWarden
+  name: warden instructional pamphlet
+  description: A pamphlet used to quickly impart vital knowledge. This one details the responsibilities of a Warden.
+  components:
+  - type: Sprite
+    state: pamphlet_honorguard
+  - type: SkillPamphlet
+    bypassSkill: true
+    giveJobTitle: cm-job-name-militarywarden
+    givePrefix: cm-job-prefix-militarywarden
+    isAppendPrefix: false
+    giveIcon:
+      sprite: /Textures/CMU14/Interface/cmupamphleticons.rsi
+      state: warden
+    giveMapBlip:
+      sprite: /Textures/CMU14/Interface/cmupamphleticons.rsi
+      state: warden
+    bypassLimit: true
+    # jobWhitelists:
+    # - popup: rmc-pamphlets-mp-warning
+    #   jobProto: CMMilitaryPolice
