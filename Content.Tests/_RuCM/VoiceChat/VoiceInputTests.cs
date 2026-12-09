@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading;
 using Content.Client._RuCM.VoiceChat;
 using Content.RuCM.VoiceAudio;
@@ -137,6 +138,71 @@ public sealed class VoiceInputTests
     }
 
     [Test]
+    public void RecordingKeepsRawFramesWithoutDrainingTheLiveQueue()
+    {
+        const int batchSize = 5;
+        const int frames = IVoiceInput.MaxRecordedSamples / VoiceFormat.FrameSamples;
+        var source = new SyntheticCapture();
+        using var input = new VoiceCaptureWorker(() => source, () => new TestEncoder());
+        input.SetMode(VoiceInputMode.RecordSample);
+
+        for (var first = 0; first < frames; first += batchSize)
+        {
+            var next = Math.Min(first + batchSize, frames);
+            for (var frame = first; frame < next; frame++)
+                source.Add((short) (frame + 1));
+            WaitFor(() => input.Diagnostics.RecordedSamples == next * VoiceFormat.FrameSamples);
+        }
+
+        source.Add(frames + 1);
+        WaitFor(() => input.Diagnostics.Input.Peak >= (frames + 1) / 32768f);
+        Assert.That(input.TryRead(out _), Is.False);
+        Assert.That(input.Diagnostics.DroppedFrames, Is.Zero);
+
+        var recording = input.StopRecording();
+        Assert.That(recording, Has.Length.EqualTo(IVoiceInput.MaxRecordedSamples));
+        for (var frame = 0; frame < frames; frame++)
+            Assert.That(recording[frame * VoiceFormat.FrameSamples], Is.EqualTo(frame + 1));
+        Assert.That(input.StopRecording(), Is.Empty);
+
+        input.SetMode(VoiceInputMode.RecordSample);
+        source.Add(42);
+        WaitFor(() => input.Diagnostics.RecordedSamples == VoiceFormat.FrameSamples);
+        Assert.That(input.StopRecording(), Has.Length.EqualTo(VoiceFormat.FrameSamples).And.All.EqualTo(42));
+    }
+
+    [Test]
+    public void SampleReplayAppliesCurrentPresetWithoutChangingRecording()
+    {
+        var recording = new short[(VoiceFormat.PlaybackBufferFrames + 2) * VoiceFormat.FrameSamples];
+        Fill(recording, 1200);
+        var original = (short[]) recording.Clone();
+
+        var natural = Replay(new VoicePreset(0, 0, 0, 0));
+        var edited = Replay(new VoicePreset(-5, -3, 0.3f, 6));
+
+        Assert.That(recording, Is.EqualTo(original));
+        Assert.That(natural, Has.Count.EqualTo(recording.Length));
+        Assert.That(edited, Has.Count.EqualTo(recording.Length).And.Not.EqualTo(natural));
+        Assert.That(Replay(new VoicePreset(0, 0, 0, 0)), Is.EqualTo(natural));
+
+        List<short> Replay(VoicePreset preset)
+        {
+            var output = new SampleOutput();
+            var processor = new VoiceProcessor();
+            using var playback = new VoiceSamplePlayback(output, recording,
+                (pcm, level) => processor.Process(pcm, preset, VoicePresetId.Natural, default, level));
+            WaitFor(() =>
+            {
+                var playing = playback.Update(0.5f);
+                output.Drain();
+                return !playing;
+            });
+            return output.Samples;
+        }
+    }
+
+    [Test]
     public void CalibrationRejectsBackgroundAndAcceptsQuietSpeechAboveIt()
     {
         var check = new VoiceMicrophoneCheck();
@@ -226,6 +292,23 @@ public sealed class VoiceInputTests
     {
         public byte[] Encode(ReadOnlySpan<short> pcm) => BitConverter.GetBytes(pcm[0]);
         public void Reset() { }
+        public void Dispose() { }
+    }
+
+    private sealed class SampleOutput : IVoicePlayback
+    {
+        public readonly List<short> Samples = new();
+        public int QueuedFrames { get; private set; }
+
+        public void Queue(ReadOnlySpan<short> pcm)
+        {
+            foreach (var sample in pcm)
+                Samples.Add(sample);
+            QueuedFrames++;
+        }
+
+        public void Drain() => QueuedFrames = 0;
+        public void Play(float pan, float volume) { }
         public void Dispose() { }
     }
 }

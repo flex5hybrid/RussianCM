@@ -25,6 +25,9 @@ internal sealed class VoiceChatWindow : FancyWindow
     private readonly Button _check = new();
     private readonly Button _preview = new();
     private readonly Button _previewRaw = new();
+    private readonly Button _recordSample = new();
+    private readonly Button _playSample = new();
+    private readonly Label _sampleStatus = new();
     private readonly Button _activate = new();
     private readonly Slider _pitch;
     private readonly Slider _formants;
@@ -109,6 +112,24 @@ internal sealed class VoiceChatWindow : FancyWindow
         _texture = AddSlider(content, "rucm-voice-texture", 0, 0.85f, 0.01f, value => UpdatePreset(GetEdited() with { Texture = value }));
         _gain = AddSlider(content, "rucm-voice-gain", -12f, 12f, 0.5f, value => UpdatePreset(GetEdited() with { Gain = value }));
         FillSliders();
+
+        _recordSample.OnPressed += _ =>
+        {
+            voice.ToggleSampleRecording();
+            RefreshSampleControls();
+        };
+        _playSample.OnPressed += _ =>
+        {
+            voice.ToggleSamplePlayback(_editing);
+            RefreshSampleControls();
+        };
+        _playSample.ToolTip = Loc.GetString("rucm-voice-sample-play-tooltip");
+        content.AddChild(new BoxContainer
+        {
+            SeparationOverride = 8,
+            Children = { _recordSample, _playSample },
+        });
+        content.AddChild(_sampleStatus);
 
         var volume = AddSlider(content, "rucm-voice-volume", 0f, 1.5f, 0.01f, voice.SetVolume);
         volume.SetValueWithoutEvent(voice.Volume);
@@ -251,6 +272,7 @@ internal sealed class VoiceChatWindow : FancyWindow
         _previewRaw.Text = Loc.GetString(_voice.PreviewRaw ? "rucm-voice-stop" : "rucm-voice-preview-raw");
         _preview.Disabled = _previewRaw.Disabled = !_voice.Available;
         _activate.Disabled = _editing == _voice.HumanPreset || _editing is VoicePresetId.Yautja or VoicePresetId.Xeno;
+        RefreshSampleControls();
 
         var latest = _voice.GetChannels();
         if (!_channels.SequenceEqual(latest))
@@ -303,6 +325,26 @@ internal sealed class VoiceChatWindow : FancyWindow
             };
             _speakerRows.Add(id, (row, nameLabel, routeLabel));
             _speakers.AddChild(row);
+        }
+    }
+
+    private void RefreshSampleControls()
+    {
+        _recordSample.Text = Loc.GetString(_voice.RecordingSample ? "rucm-voice-sample-record-stop" : "rucm-voice-sample-record");
+        _playSample.Text = Loc.GetString(_voice.PlayingSample ? "rucm-voice-sample-play-stop" : "rucm-voice-sample-play");
+        _recordSample.Disabled = !_voice.Available;
+        _playSample.Disabled = !_voice.Available || _voice.RecordingSample || !_voice.HasSample;
+        var seconds = _voice.SampleSeconds.ToString("F1", CultureInfo.CurrentCulture);
+        if (_voice.RecordingSample)
+        {
+            _sampleStatus.Text = Loc.GetString("rucm-voice-sample-recording",
+                ("seconds", seconds), ("limit", IVoiceInput.SampleLengthSeconds));
+        }
+        else
+        {
+            _sampleStatus.Text = _voice.HasSample
+                ? Loc.GetString(_voice.PlayingSample ? "rucm-voice-sample-playing" : "rucm-voice-sample-ready", ("seconds", seconds))
+                : Loc.GetString("rucm-voice-sample-empty", ("limit", IVoiceInput.SampleLengthSeconds));
         }
     }
 }

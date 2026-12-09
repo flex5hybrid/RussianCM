@@ -23,6 +23,7 @@ public enum VoiceInputMode
     Check,
     MonitorRaw,
     MonitorProcessed,
+    RecordSample,
 }
 
 public delegate void VoiceInputProcessor(Span<short> pcm, VoiceSignalLevel input);
@@ -39,12 +40,18 @@ public readonly record struct VoiceInputDiagnostics(
     long DroppedFrames,
     double ProcessingMilliseconds,
     double PeakProcessingMilliseconds,
-    double QueueMilliseconds);
+    double QueueMilliseconds,
+    int RecordedSamples);
 
 /// <summary>The installed audio worker owns the capture device and the encoder.</summary>
 public interface IVoiceInput : IDisposable
 {
+    const int SampleLengthSeconds = 15;
+    const int MaxRecordedSamples = SampleLengthSeconds * VoiceFormat.SampleRate;
+
     void SetMode(VoiceInputMode mode, VoiceInputProcessor? processor = null);
+    /// <summary>Stops local recording and returns the captured PCM as complete frames.</summary>
+    short[] StopRecording();
     bool TryRead(out VoiceInputFrame frame);
     VoiceInputDiagnostics Diagnostics { get; }
 }

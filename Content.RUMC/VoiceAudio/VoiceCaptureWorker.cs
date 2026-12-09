@@ -18,6 +18,8 @@ internal sealed class VoiceCaptureWorker : IVoiceInput
     private int _generation;
     private VoiceInputMode _mode;
     private VoiceInputProcessor? _processor;
+    private short[]? _recording;
+    private int _recordedSamples;
     private bool _ready;
     private bool _failed;
     private volatile bool _disposed;
@@ -47,7 +49,7 @@ internal sealed class VoiceCaptureWorker : IVoiceInput
                 var queueAge = _count != 0 ? Stopwatch.GetElapsedTime(_output[_read].At).TotalMilliseconds : 0;
                 var clipped = _lastClipAt != 0 && Stopwatch.GetElapsedTime(_lastClipAt).TotalMilliseconds < 500;
                 return new VoiceInputDiagnostics(_ready, _failed, _inputLevel with { Clipped = clipped }, _outputLevel, _count,
-                    _overflows, _dropped, _processingMilliseconds, _peakProcessingMilliseconds, queueAge);
+                    _overflows, _dropped, _processingMilliseconds, _peakProcessingMilliseconds, queueAge, _recordedSamples);
             }
         }
     }
@@ -60,9 +62,31 @@ internal sealed class VoiceCaptureWorker : IVoiceInput
                 return;
             _mode = mode;
             _processor = processor;
+            _recording = mode == VoiceInputMode.RecordSample ? new short[IVoiceInput.MaxRecordedSamples] : null;
+            _recordedSamples = 0;
             _generation++;
             ClearOutput();
         }
+    }
+
+    public short[] StopRecording()
+    {
+        short[] recording;
+        int length;
+        lock (_sync)
+        {
+            if (_recording == null)
+                return [];
+
+            recording = _recording;
+            length = _recordedSamples;
+            _recording = null;
+            _recordedSamples = 0;
+            _mode = VoiceInputMode.Idle;
+            _generation++;
+        }
+
+        return length == recording.Length ? recording : recording.AsSpan(0, length).ToArray();
     }
 
     public bool TryRead(out VoiceInputFrame frame)
@@ -198,6 +222,25 @@ internal sealed class VoiceCaptureWorker : IVoiceInput
                     continue;
                 }
 
+                if (mode == VoiceInputMode.RecordSample)
+                {
+                    var level = VoiceSignalLevel.Measure(raw);
+                    lock (_sync)
+                    {
+                        if (_disposed || generation != _generation || _recording == null)
+                            continue;
+
+                        // Keep sample recording independent of the short live output queue.
+                        if (_recordedSamples < _recording.Length)
+                        {
+                            raw.CopyTo(_recording, _recordedSamples);
+                            _recordedSamples += raw.Length;
+                        }
+                        UpdateMeter(level, lastCapture);
+                    }
+                    continue;
+                }
+
                 Process(raw, mode, processor, encoder, generation, sequence);
                 sequence = unchecked((ushort) (sequence + 1));
             }
@@ -267,6 +310,8 @@ internal sealed class VoiceCaptureWorker : IVoiceInput
             _disposed = true;
             _mode = VoiceInputMode.Idle;
             _generation++;
+            _recording = null;
+            _recordedSamples = 0;
             ClearOutput();
         }
 
