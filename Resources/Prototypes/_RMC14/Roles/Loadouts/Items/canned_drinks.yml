@@ -103,10 +103,3 @@
   storage:
     back:
     - CMDrinkCanThirteenLoko
-
-- type: loadout
-  id: ThermosFlaskCM14
-  cost: 0
-  storage:
-    back:
-    - RMCWeYaThermos
