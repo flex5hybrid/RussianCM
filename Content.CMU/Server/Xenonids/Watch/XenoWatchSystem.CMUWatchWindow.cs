@@ -30,6 +30,7 @@ public sealed partial class XenoWatchSystem
     [Dependency] private MobThresholdSystem _cmuWatchThreshold = default!;
     [Dependency] private IGameTiming _cmuWatchTiming = default!;
 
+    private readonly Dictionary<(EntityUid Hive, CMUXenoSpecies Species, bool Pathogen), CMUXenoWatchBuiState> _watchRosters = new();
     private TimeSpan _cmuWatchNextUpdate;
     private TimeSpan _cmuWatchUpdateEvery = TimeSpan.FromSeconds(0.5);
 
@@ -58,13 +59,14 @@ public sealed partial class XenoWatchSystem
 
         _cmuWatchNextUpdate = time + _cmuWatchUpdateEvery;
 
+        _watchRosters.Clear();
         var query = EntityQueryEnumerator<XenoComponent, HiveMemberComponent>();
         while (query.MoveNext(out var uid, out var xeno, out _))
         {
             if (!xeno.CMURefresh || !_ui.IsUiOpen(uid, XenoWatchUIKey.Key))
                 continue;
 
-            if (BuildCMUWatchState((uid, xeno)) is { } state)
+            if (BuildCMUWatchState((uid, xeno), reuseRoster: true) is { } state)
                 _ui.SetUiState(uid, XenoWatchUIKey.Key, state);
         }
 
@@ -92,7 +94,7 @@ public sealed partial class XenoWatchSystem
             Unwatch(xeno.Owner, eyeActor.PlayerSession);
     }
 
-    private CMUXenoWatchBuiState? BuildCMUWatchState(Entity<XenoComponent> ent)
+    private CMUXenoWatchBuiState? BuildCMUWatchState(Entity<XenoComponent> ent, bool reuseRoster = false)
     {
         if (_hive.GetHive(ent.Owner) is not { } hive)
             return null;
@@ -100,10 +102,25 @@ public sealed partial class XenoWatchSystem
         var queen = HasComp<XenoAttachedOvipositorComponent>(ent.Owner);
         var canSetLeader = HasComp<HiveLeaderGranterComponent>(ent.Owner);
 
+        var species = GetCMUSpecies(ent.Owner);
+        var pathogen = HasComp<CMUPathogenHiveMemberComponent>(ent.Owner);
+        var key = (hive.Owner, species, pathogen);
+        if (!reuseRoster || !_watchRosters.TryGetValue(key, out var roster))
+        {
+            roster = BuildRoster(hive, species, pathogen);
+            if (reuseRoster)
+                _watchRosters[key] = roster;
+        }
+
+        var viewer = GetNetEntity(ent.Owner);
+        return new CMUXenoWatchBuiState(roster.Xenos.FindAll(row => row.Entity != viewer),
+            roster.BurrowedLarva, roster.XenoCount, roster.TierTwoSlots, roster.TierThreeSlots, queen, canSetLeader);
+    }
+
+    private CMUXenoWatchBuiState BuildRoster(Entity<HiveComponent> hive, CMUXenoSpecies species, bool pathogen)
+    {
         var counted = new List<(EntProtoId Caste, int Tier)>();
         var xenos = new List<CMUXeno>();
-        var species = GetCMUSpecies(ent.Owner);
-
         var query = EntityQueryEnumerator<XenoComponent, HiveMemberComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out var xeno, out var member, out var metaData))
         {
@@ -118,9 +135,6 @@ public sealed partial class XenoWatchSystem
 
             if (xeno.CountedInSlots)
                 counted.Add((caste, xeno.Tier));
-
-            if (uid == ent.Owner)
-                continue;
 
             var leader = HasComp<HiveLeaderComponent>(uid);
             var isQueen = HasComp<XenoEvolutionGranterComponent>(uid);
@@ -155,7 +169,7 @@ public sealed partial class XenoWatchSystem
         }
 
         // CMU14: the pathogen hive is anchored on its core, not a queen body.
-        if (HasComp<CMUPathogenHiveMemberComponent>(ent.Owner))
+        if (pathogen)
         {
             var structures = EntityQueryEnumerator<XenoStructureMapTrackedComponent, HiveMemberComponent, MetaDataComponent>();
             while (structures.MoveNext(out var uid, out _, out var member, out var metaData))
@@ -182,9 +196,7 @@ public sealed partial class XenoWatchSystem
             hive.Comp.BurrowedLarva,
             counted.Count,
             GetCMUTierSlots(hive, 2, total, counted),
-            GetCMUTierSlots(hive, 3, total, counted),
-            queen,
-            canSetLeader);
+            GetCMUTierSlots(hive, 3, total, counted));
     }
 
     private CMUXenoSpecies GetCMUSpecies(EntityUid uid)

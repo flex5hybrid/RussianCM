@@ -44,9 +44,6 @@
       types:
         Slash: 300
   - type: CMUThreatStructure
-  - type: XenoConstructionBuildSpeed
-    buildTimeMult: 1
-    roofedBuildTimeMult: 5
 
 - type: entity
   parent: CMUXenoResinLadderBase

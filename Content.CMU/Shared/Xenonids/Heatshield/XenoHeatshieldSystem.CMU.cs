@@ -14,6 +14,7 @@ using Content.Shared._RMC14.Xenonids.Crest;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Actions;
+using Content.Shared.Interaction;
 using Content.Shared.Actions.Components;
 using Content.Shared.Alert;
 using Content.Shared.Atmos.Components;
@@ -44,6 +45,7 @@ public sealed partial class XenoHeatshieldSystem
     [Dependency] private SharedAuraSystem _aura = default!;
     [Dependency] private XenoCrestSystem _crest = default!;
     [Dependency] private XenoChargeSystem _charge = default!;
+    [Dependency] private SharedInteractionSystem _sweepInteraction = default!;
     [Dependency] private SharedOnCollideSystem _onCollide = default!;
     [Dependency] private RMCSlowSystem _slow = default!;
 
@@ -489,9 +491,6 @@ public sealed partial class XenoHeatshieldSystem
         if (_net.IsClient)
             return;
 
-        xeno.Comp.AddedDashIgnitionImmunity = false;
-        xeno.Comp.AddedDashTileFireImmunity = false;
-
         if (!HasComp<RMCImmuneToIgnitionComponent>(xeno))
         {
             EnsureComp<RMCImmuneToIgnitionComponent>(xeno);
@@ -567,7 +566,8 @@ public sealed partial class XenoHeatshieldSystem
                 break;
 
             var tile = _rmcMap.SnapToGrid(coords.Offset(offset));
-            if (!SpawnSweepFire(tile, intensity, burnDuration, lifetime, chain))
+            if (!_sweepInteraction.InRangeUnobstructed(xeno.Owner, tile, 4f) ||
+                !SpawnSweepFire(tile, intensity, burnDuration, lifetime, chain))
                 continue;
 
             spawned++;

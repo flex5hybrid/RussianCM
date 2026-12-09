@@ -20,16 +20,4 @@ public sealed partial class XenoResinLadderComponent : Component
     /// </summary>
     [DataField]
     public EntProtoId UpperPrototype = "CMUXenoResinLadderDown";
-
-    /// <summary>
-    /// The linked half, if both ends were created successfully.
-    /// Not serialized: it is rebuilt whenever the lower ladder initializes.
-    /// </summary>
-    public EntityUid? Other;
-
-    /// <summary>
-    /// Scab resin spawned around the upper landing so the ladder has footing.
-    /// Not serialized: terrain persists independently once created.
-    /// </summary>
-    public List<EntityUid> Footing = new();
 }

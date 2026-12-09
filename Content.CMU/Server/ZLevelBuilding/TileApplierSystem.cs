@@ -65,30 +65,32 @@ public sealed partial class TileApplierSystem : EntitySystem
             _tileDef.TryGetDefinition(ent.Comp.Tile, out var def))
         {
             var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-            // Rebuilding also replaces the claim when the new tile has the same value (and no tile event fires).
-            var replacingCollapsedSupport = _queuedTileRemovals.Remove((gridUid, tile));
-            var laysNewFloor = replacingCollapsedSupport || !_map.TryGetTileRef(gridUid, grid, tile, out var previous) ||
-                               CMUZLevelOpeningCache.IsFallThroughTile(previous.Tile, _tileDef);
-            _map.SetTile(gridUid, grid, tile, new Tile(def.TileId));
-
-            // Resurfacing an existing floor preserves its original ownership.
-            if (laysNewFloor)
-                MarkLaidFloor((gridUid, grid), tile, xform.MapUid);
+            LayFloor((gridUid, grid), tile, xform.MapUid, new Tile(def.TileId));
         }
 
         // The tile is laid; the applier entity has done its job.
         QueueDel(ent.Owner);
     }
 
-    public void MarkLaidFloor(Entity<MapGridComponent> grid, Vector2i tile, EntityUid? map)
+    public EntityUid? LayFloor(Entity<MapGridComponent> grid, Vector2i tile, EntityUid? map, Tile floor)
+    {
+        var replacing = _queuedTileRemovals.Remove((grid.Owner, tile));
+        var newFloor = replacing || !_map.TryGetTileRef(grid.Owner, grid.Comp, tile, out var previous) ||
+                       CMUZLevelOpeningCache.IsFallThroughTile(previous.Tile, _tileDef);
+        _map.SetTile(grid.Owner, grid.Comp, tile, floor);
+        return newFloor ? MarkLaidFloor(grid, tile, map) : null;
+    }
+
+    public EntityUid MarkLaidFloor(Entity<MapGridComponent> grid, Vector2i tile, EntityUid? map)
     {
         foreach (var uid in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile))
         {
-            if (!TerminatingOrDeleted(uid) && (HasComp<TileFloorSupportComponent>(uid) || HasComp<ZLaidFloorComponent>(uid)))
-                return;
+            if (!TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid) &&
+                (HasComp<TileFloorSupportComponent>(uid) || HasComp<ZLaidFloorComponent>(uid)))
+                return uid;
         }
 
-        Spawn(IsUpperLevel(map) ? TileFloorSupportProto : LaidFloorProto, _map.GridTileToLocal(grid.Owner, grid.Comp, tile));
+        return Spawn(IsUpperLevel(map) ? TileFloorSupportProto : LaidFloorProto, _map.GridTileToLocal(grid.Owner, grid.Comp, tile));
     }
 
     private void OnLaidFloorAnchorChanged(Entity<ZLaidFloorComponent> ent, ref AnchorStateChangedEvent args)
@@ -100,13 +102,18 @@ public sealed partial class TileApplierSystem : EntitySystem
     /// <summary>When a tile's support marker dies (collapses), remove the floor tile it stood for.</summary>
     private void OnSupportTerminating(Entity<TileFloorSupportComponent> ent, ref EntityTerminatingEvent args)
     {
-        var xform = Transform(ent);
+        QueueFloorRemoval(ent.Owner);
+    }
+
+    public void QueueFloorRemoval(EntityUid owner)
+    {
+        var xform = Transform(owner);
         if (!xform.Anchored || xform.GridUid is not { } gridUid || TerminatingOrDeleted(gridUid) || !_gridQuery.TryComp(gridUid, out var grid))
             return;
 
         var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-        _queuedTileRemovals[(gridUid, tile)] = ent.Owner;
-        _pendingTileRemovals.Enqueue((gridUid, tile, ent.Owner));
+        _queuedTileRemovals[(gridUid, tile)] = owner;
+        _pendingTileRemovals.Enqueue((gridUid, tile, owner));
     }
 
     public override void Update(float frameTime)
@@ -145,7 +152,8 @@ public sealed partial class TileApplierSystem : EntitySystem
     {
         foreach (var anchored in _map.GetAnchoredEntities(gridUid, grid, tile))
         {
-            if (!TerminatingOrDeleted(anchored) && HasComp<TileFloorSupportComponent>(anchored))
+            if (!TerminatingOrDeleted(anchored) && !EntityManager.IsQueuedForDeletion(anchored) &&
+                (HasComp<TileFloorSupportComponent>(anchored) || HasComp<ZLaidFloorComponent>(anchored)))
                 return true;
         }
 

@@ -22,7 +22,6 @@ using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared._RMC14.Xenonids.Designer.Events;
 using Content.Shared.CMU14.Xenos;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind; // CMU14
-using Content.Shared.CMU14.ZLevels.Core.EntitySystems; // CMU14
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -97,7 +96,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
     [Dependency] private ITileDefinitionManager _tile = default!;
-    [Dependency] private CMUSharedZLevelsSystem _zLevels = default!; // CMU14: roof-aware construction times
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
@@ -669,7 +667,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         EntityUid? effect = null;
 
         var buildMult = GetBuildSpeed(choice) ?? 1;
-        buildMult *= GetRoofedBuildTimeMultiplier(choice, target);
         buildMult *= GetDesignNodeBuildTimeMultiplier(xeno.Owner, target, choice);
 
         if (hasBoost && _queenBoostQuery.TryComp(xeno.Owner, out var boostComp))
@@ -1015,6 +1012,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             _adminLogs.Add(LogType.RMCXenoConstruct, $"Xeno {ToPrettyString(xeno):xeno} constructed {ToPrettyString(structure):structure} at {coordinates}");
 
             if (TryComp(structure, out XenoSecretionLimitedComponent? limited) &&
+                // CMU14
                 !limited.Unlimited &&
                 limited.Id is { } limitedId)
             {
@@ -1600,30 +1598,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return null;
     }
 
-    // CMU14: structures can penalize building where the level above covers the target tile.
-    private float GetRoofedBuildTimeMultiplier(EntProtoId prototype, EntityCoordinates target)
-    {
-        if (!_prototype.TryIndex(prototype, out var buildChoice) ||
-            !buildChoice.TryComp(out XenoConstructionBuildSpeedComponent? speed, _compFactory) ||
-            speed.RoofedBuildTimeMult == 1f)
-        {
-            return 1f;
-        }
-
-        var mapCoordinates = _transform.ToMapCoordinates(target);
-        if (mapCoordinates.MapId == MapId.Nullspace)
-            return 1f;
-
-        var mapUid = _mapSystem.GetMap(mapCoordinates.MapId);
-        if (!mapUid.IsValid() ||
-            !_zLevels.IsCeiled(mapUid, mapCoordinates.Position, CMUZCeilingMode.Roof))
-        {
-            return 1f;
-        }
-
-        return speed.RoofedBuildTimeMult;
-    }
-
     private FixedPoint2? GetStructurePlasmaCost(EntProtoId? building)
     {
         if (building is { } choice &&
@@ -1646,23 +1620,22 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return 0;
     }
 
+    // CMU14: upstream
+    // private bool TileSolidAndNotBlocked(EntityCoordinates target)
     private bool TileSolidAndNotBlocked(EntityCoordinates target, bool weeded)
     {
+        // CMU14: upstream
+        // return _turf.GetTileRef(target) is { } tile &&
+               // !IsSpaceForConstruction(tile) && // CMU14: multi-z roofs are isSpace but still floor
+               // _turf.GetContentTileDefinition(tile).Sturdy &&
+               // !_turf.IsTileBlocked(tile.GridUid, tile.GridIndices, Impassable,
         if (_turf.GetTileRef(target) is not { } tile)
             return false;
 
-        // Weeded tiles are valid construction surfaces even when the tile definition is an isSpace
-        // roof, grate or other non-standard floor. Genuine obstructions are still checked below.
-        if (weeded)
-        {
-            if (tile.Tile.IsEmpty)
-                return false;
-        }
-        else if (IsSpaceForConstruction(tile) || // CMU14: multi-z roofs are isSpace but still floor
-                 !_turf.GetContentTileDefinition(tile).Sturdy)
-        {
+        // CMU14: a supported resin scab is a floor for subsequent hive construction.
+        var scab = weeded && _rmcMap.HasAnchoredEntityEnumerator<ResinFloorPatchComponent>(target);
+        if (tile.Tile.IsEmpty || (!scab && (IsSpaceForConstruction(tile) || !_turf.GetContentTileDefinition(tile).Sturdy)))
             return false;
-        }
 
         return !_turf.IsTileBlocked(tile.GridUid, tile.GridIndices, Impassable,
                    ignore: uid => IsClearableOnTile(uid, tile)) && // CMU14
@@ -1740,6 +1713,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         target = target.SnapToGrid(EntityManager);
+        // CMU14
         var onWeeds = _xenoWeeds.IsOnWeeds((gridId, grid), target);
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
 
@@ -1762,6 +1736,20 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         var buildsOnOpenSpace = buildChoice is { } openSpaceChoice &&
                                 _prototype.TryIndex(openSpaceChoice, out var openSpaceProto) &&
                                 openSpaceProto.HasComp<XenoOpenSpaceConstructionComponent>(_compFactory);
+
+        // CMU14: upstream
+        // if (checkWeeds && !buildsOnOpenSpace && !_xenoWeeds.IsOnWeeds((gridId, grid), target))
+        // CMU14: both the initial secretion and its completion use the construction placement rules.
+        if (buildChoice is { } id && _prototype.TryIndex(id, out var prototype))
+        {
+            var refusal = GetVerticalConstructionRefusal(xeno.Owner, target, prototype);
+            if (refusal != null)
+            {
+                if (popup)
+                    _popup.PopupCoordinates(refusal, target, xeno);
+                return XenoSecreteTileResult.Blocked;
+            }
+        }
 
         if (checkWeeds && !buildsOnOpenSpace && !onWeeds)
         {
@@ -1797,6 +1785,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 return XenoSecreteTileResult.Blocked;
             }
         }
+        // CMU14: upstream
+        // else if (!TileSolidAndNotBlocked(target))
         else if (!TileSolidAndNotBlocked(target, onWeeds))
         {
             if (popup)
@@ -1818,6 +1808,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 return XenoSecreteTileResult.Blocked;
             }
 
+            // CMU14
             // Scab resin is floor cover rather than a structure: a weeded scab tile can still carry
             // walls, doors and hive construction nodes. Sticky, fast and spike resin remain blockers.
             if (onWeeds && HasComp<ResinFloorPatchComponent>(uid))
@@ -1854,6 +1845,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             }
         }
 
+        // CMU14
         if (buildChoice is { } spacingChoice &&
             _prototype.TryIndex(spacingChoice, out var spacingProto) &&
             spacingProto.TryComp(out XenoConstructionSpacingComponent? spacing, _compFactory) &&
@@ -1976,13 +1968,10 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         {
             if (choiceProto.HasComp<HiveConstructionRequiresWeedableSurfaceComponent>(_compFactory))
             {
-                // An already-weeded tile is a proven surface, even if its definition is marked
-                // non-spreadable (for example semi-weedable grass weeded by hand).
-                if (!_xenoWeeds.IsOnWeeds((gridId, grid), target) &&
-                    (!_mapSystem.TryGetTileRef(gridId, grid, tile, out var tileRef) ||
-                     !_tile.TryGetDefinition(tileRef.Tile.TypeId, out var tileDef) ||
-                     tileDef.ID == ContentTileDefinition.SpaceID ||
-                     tileDef is ContentTileDefinition { WeedsSpreadable: false }))
+                if (!_mapSystem.TryGetTileRef(gridId, grid, tile, out var tileRef) ||
+                    !_tile.TryGetDefinition(tileRef.Tile.TypeId, out var tileDef) ||
+                    tileDef.ID == ContentTileDefinition.SpaceID ||
+                    tileDef is ContentTileDefinition { WeedsSpreadable: false })
                 {
                     if (popup)
                         _popup.PopupCoordinates(Loc.GetString("cm-xeno-construction-failed-cant-build"), target, xeno);
@@ -2089,6 +2078,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return true;
         }
 
+        // CMU14
         if (comp.Unlimited)
             return true;
 
@@ -2109,6 +2099,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return built < comp.Amount;
     }
 
+    // CMU14
     private bool IsTooCloseToSpacedStructure(EntityUid gridId, MapGridComponent grid, Vector2i tile, int radius, out EntityUid? blocker)
     {
         blocker = null;
@@ -2293,7 +2284,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return true;
     }
 
-    private bool IsNearVehicle(MapCoordinates mapCoords)
+    // CMU14: upstream
+    // private bool IsNearVehicle(MapCoordinates mapCoords)
+    public bool IsNearVehicle(MapCoordinates mapCoords)
     {
         if (mapCoords.MapId == MapId.Nullspace)
             return false;

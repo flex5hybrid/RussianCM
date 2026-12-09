@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 wray-git
+using Content.Server.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.Xenos;
+using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.Maps;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Server.CMU14.Xenos;
 
@@ -15,9 +16,10 @@ namespace Content.Server.CMU14.Xenos;
 /// </summary>
 public sealed partial class ResinFloorPatchSystem : EntitySystem
 {
-    [Dependency] private  ITileDefinitionManager _tileDef = default!;
-    [Dependency] private  SharedMapSystem _map = default!;
-    [Dependency] private  SharedTransformSystem _transform = default!;
+    [Dependency] private TileApplierSystem _floors = default!;
+    [Dependency] private ITileDefinitionManager _tileDef = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -39,8 +41,15 @@ public sealed partial class ResinFloorPatchSystem : EntitySystem
         if (_tileDef[patch.Comp.Tile] is not { } def)
             return;
 
-        _map.SetTile(grid.Owner, grid.Comp, indices, new Tile(def.TileId));
-        patch.Comp.PlacedTile = true;
+        var coordinates = _map.GridTileToLocal(grid.Owner, grid.Comp, indices);
+        if (!new ZBuildAllowed().Condition(patch.Owner, coordinates, Direction.South) ||
+            !new ZFloorWouldBeSupported().Condition(patch.Owner, coordinates, Direction.South))
+        {
+            QueueDel(patch);
+            return;
+        }
+
+        patch.Comp.SupportMarker = _floors.LayFloor(grid, indices, Transform(patch).MapUid, new Tile(def.TileId));
 
         // The tile did not exist when this entity spawned, so its anchor attempt would have been refused.
         // Anchor to the grid we just wrote the tile on, rather than letting the generic lookup pick one
@@ -52,20 +61,11 @@ public sealed partial class ResinFloorPatchSystem : EntitySystem
 
     private void OnTerminating(Entity<ResinFloorPatchComponent> patch, ref EntityTerminatingEvent args)
     {
-        if (!patch.Comp.PlacedTile)
+        if (patch.Comp.SupportMarker is not { } marker || TerminatingOrDeleted(marker))
             return;
 
-        if (!TryGetTile(patch, out var grid, out var indices))
-            return;
-
-        // Reopen the hole. Cutting the resin should cost the hive the crossing, not hand the marines a free
-        // permanent floor. The tile write must wait until the patch is fully deleted: setting it now
-        // makes the engine detach the dying patch off the tile and log an error.
-        Timer.Spawn(TimeSpan.Zero, () =>
-        {
-            if (TryComp(grid.Owner, out MapGridComponent? gridComp))
-                _map.SetTile(grid.Owner, gridComp, indices, Tile.Empty);
-        });
+        _floors.QueueFloorRemoval(marker);
+        QueueDel(marker);
     }
 
     private bool TryGetTile(EntityUid uid, out Entity<MapGridComponent> grid, out Vector2i indices)

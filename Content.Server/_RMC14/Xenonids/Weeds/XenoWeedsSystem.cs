@@ -14,6 +14,8 @@ using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FootPrint;
+// CMU14: upstream
+// using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Tag;
 using Robust.Server.GameObjects;
@@ -36,6 +38,8 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDirectionalAttackBlockSystem _directionBlocker = default!;
+    // CMU14: upstream
+    // [Dependency] private TurfSystem _turf = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
     private static readonly ProtoId<TagPrototype> IgnoredTag = "SpreaderIgnore";
@@ -98,6 +102,7 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 var blocked = false;
                 EntityUid? weedsToReplace = null;
                 var neighbor = indices.Offset(cardinal);
+                // CMU14
                 // This check must run even when the neighbour has no anchored entities. It used to live
                 // inside the loop below, so an isSpace roof tile only blocked spreading when something
                 // (such as existing weeds) was anchored on it.
@@ -116,6 +121,14 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                         continue;
                     }
 
+                    // CMU14: upstream
+                    // if (!_map.TryGetTileRef(grid, grid, neighbor, out var tileRef) ||
+                        // tileRef.Tile.IsEmpty ||
+                        // _turf.IsSpace(tileRef))
+                    // {
+                        // blocked = true;
+                        // continue;
+                    // }
                     if (_xenoWeedsQuery.TryComp(anchoredId, out var otherWeeds))
                     {
                         if (otherWeeds.Level >= weeds.Level)
