@@ -22062,5 +22062,16 @@ Entries:
       Данный отряд больше нельзя отправлять на штурмовые задачи
   id: 1304
   url: https://github.com/flex5hybrid/RussianCM/pull/677
+- author: RomiGur
+  time: '2026-12-09T22:13:46Z'
+  changes:
+  - type: Tweak
+    message: Огонь химических гранат ограничен
+  - type: Fix
+    message: Калий с водой(и еще несколько реакций) больше не нагревают смесь
+  - type: Tweak
+    message: Катане в лодауте колониста нужен только мастер единоборств
+  id: 1305
+  url: https://github.com/flex5hybrid/RussianCM/pull/689
 Name: CMU
 Order: -1
