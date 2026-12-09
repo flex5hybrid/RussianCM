@@ -1,0 +1,25 @@
+# WY Sierra Delta Team, called in by the BK-9M. The team consists of a director,
+# team leader, medical specialist synthetic and six operators.
+- type: partySpawn
+  id: CMUWYSierraDeltaSpawn
+  leadersToSpawn:
+    CMUJobWYDeltaTeamDirector: 1
+    CMUJobWYDeltaTeamLeader: 1
+  gruntsToSpawn:
+    CMUJobWYDeltaTeamMedicalSpecialistSynthetic: 1
+    CMUJobWYDeltaTeamOperator: 6
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMUWYSierraDeltaTeam
+  allowSavedCharacters: true
+  displayName: WY Sierra Delta Team
+  partyspawn: CMUWYSierraDeltaSpawn
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/cmu_wy_whiteout_shuttle.yml
+  weight: 0
+  minplayers: 0
+  maxplayers: 400
+  ghostsNeeded: 9
+  roundstart: false
