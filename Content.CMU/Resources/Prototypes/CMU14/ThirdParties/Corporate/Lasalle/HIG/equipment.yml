@@ -61,7 +61,7 @@
     - id: CMUMagazineSMGAM36
       amount: 2
     - id: CMUMagazineSMGAM36Rechargeable
-    - id: CMUMagazineSMGAM36Overcharged
+      amount: 2
 
 - type: entity
   parent: CMUBeltMedicBagLasalle
@@ -221,12 +221,14 @@
   id: ANPRC117GRadioLasalleHIGFilled
   suffix: Lasalle, Filled, HIG
   components:
+  - type: ANPRCRadio
+    enabled: false # starts switched off; the RTO powers it up from the panel
   - type: StorageFill
     contents:
     - id: CMUMagazineSMGAM36
       amount: 2
     - id: CMUMagazineSMGAM36Rechargeable
-    - id: CMUMagazineSMGAM36Overcharged
+      amount: 2
 
 # Webbing every HIG operator but the synthetic wears. The motion detector is let past the vest's small-item limit.
 - type: entity

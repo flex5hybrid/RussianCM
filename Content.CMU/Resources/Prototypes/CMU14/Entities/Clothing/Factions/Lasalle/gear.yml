@@ -1,10 +1,11 @@
 # Lasalle Bionational gear, ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
 
+# One key for both nets a Lasalle employee needs: the Lasalle net (.1) and the colony net.
 - type: entity
   parent: CMEncryptionKeyColony
-  id: CMUEncryptionKeyLasalle
+  id: CMUEncryptionKeyLasalleCombined
   name: "Lasalle Bionational Encryption Key"
-  description: "An encryption key for a radio headset."
+  description: "A Lasalle Bionational encryption key for a radio headset. Carries both the Lasalle corporate net and the colony net."
   components:
   - type: Sprite
     sprite: CMU14/Objects/Lasalle/CMUEncryptionKeyLasalle.rsi
@@ -14,6 +15,7 @@
   - type: EncryptionKey
     channels:
     - CMULasalle
+    - Colony
     defaultChannel: CMULasalle
 
 - type: entity
@@ -32,8 +34,7 @@
   - type: ContainerFill
     containers:
       key_slots:
-      - CMUEncryptionKeyLasalle
-      - CMEncryptionKeyColony
+      - CMUEncryptionKeyLasalleCombined
 
 - type: entity
   parent: CMHeadsetColony
@@ -51,8 +52,7 @@
   - type: ContainerFill
     containers:
       key_slots:
-      - CMUEncryptionKeyLasalle
-      - CMEncryptionKeyColony
+      - CMUEncryptionKeyLasalleCombined
 
 - type: entity
   parent: AU14IDCardBaseCivilianNoIFF

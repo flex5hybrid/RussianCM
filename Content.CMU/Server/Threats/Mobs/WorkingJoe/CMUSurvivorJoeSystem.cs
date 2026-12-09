@@ -55,13 +55,10 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     {
         _survivors = 0;
         _joes = 0;
-        ResetScaledSlots();
     }
 
     private void OnSurvivorPartySpawned(ref CMUSurvivorPartySpawnedEvent ev)
     {
-        OnScaledSlotSurvivors(ev.Survivors.Count);
-
         if (!_config.GetCVar(CCVars.SurvivorJoeEnabled) ||
             _auRound.GetSelectedPlanet() is { SurvivorJoes: false })
         {
@@ -171,7 +168,6 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        UpdateScaledSlots();
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CMUSurvivorJoeSlotComponent>();

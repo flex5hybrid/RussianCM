@@ -1,0 +1,5 @@
+# Animated layers of the Charon's Crucible orbit backdrop (Entities/Parallax/lavaland.yml).
+- type: shader
+  id: CMUParallaxLavalandNebula
+  kind: source
+  path: /Textures/CMU14/Shaders/Parallax/lavaland_nebula.swsl

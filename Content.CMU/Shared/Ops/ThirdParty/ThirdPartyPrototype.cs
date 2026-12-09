@@ -90,6 +90,10 @@ public sealed partial class ThirdPartyPrototype : IPrototype, IInheritingPrototy
     [DataField]
     public bool AnnounceAsSurvivors { get; private set; }
 
+    /// <summary>Fits the roster to the announced body budget. Matching nightmare markers replace up to half its members.</summary>
+    [DataField]
+    public string? SurvivorReplacementGroup { get; private set; }
+
     /// <summary>Communications issued when this party is summoned by a platoon.</summary>
     [DataField]
     public ThirdPartyCallerCommunications? CallerCommunications { get; private set; }
