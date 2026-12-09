@@ -1,0 +1,7 @@
+author: TheHellFireo
+category: CMU
+changes:
+- message: Cultist ghost-role winners can now choose an unused saved human character.
+  type: Add
+time: '2026-12-04T21:01:03.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2763

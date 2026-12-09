@@ -1,0 +1,9 @@
+author: theselfish
+category: CMU
+changes:
+- message: NZ and UK are now TWE origin options.
+  type: Add
+- message: English speaking origins get english as their free language.
+  type: Tweak
+time: '2026-12-08T06:19:15.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2793

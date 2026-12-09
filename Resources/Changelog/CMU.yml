@@ -20756,5 +20756,181 @@
   id: 1182
   time: '2026-12-08T06:19:15.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2793
+- author: sunsetxyz
+  changes:
+  - message: 'Rules | Insurgency Rules: IOs are now properly defined; they may enter
+      colony after 15 minutes have passed, specified they are not to search common
+      INSOFR base locations.'
+    type: Admin
+  - message: 'GOVFOR SOP | Departments: CMO may freely authorise research related
+      to Fire and Stimulants, but now requires the commander''s permission before
+      performing any experimentation related to Alien Life.'
+    type: Admin
+  - message: 'Rules | Roleplay Rules: Mutinies are back to requiring moderator permission
+      before starting one.'
+    type: Admin
+  - message: 'GOVFOR SOP | Command: The chain of command returns and is as follows:
+      CO, XO, SO, IO, CMP, LO, EO, CMO, Synth, Fighter Pilot, Fighter Systems Officer,
+      Gunship Pilot, Transport Pilot, Highest Rank. A clause has been added that,
+      in emergencies where command staff simply does not exist, synths'' orders acting
+      as command must be followed.'
+    type: Admin
+  - message: 'GOVFOR SOP | Departments: Fixed department SOP formatting.'
+    type: Admin
+  id: 1183
+  time: '2026-12-09T10:25:44.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2792
+- author: RomiGur
+  changes:
+  - message: A queen can no longer revive a dead xeno by devolving it while watching.
+      Critical xenos can't be devolved
+    type: Fix
+  - message: The universal recorder only accepts tapes
+    type: Fix
+  - message: Pilots no longer vanish when their fighter is destroyed during takeoff
+      or landing
+    type: Fix
+  - message: Boiler can no longer fire at gunship/fighter from under a roof
+    type: Fix
+  id: 1184
+  time: '2026-12-09T10:26:07.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2784
+- author: P-MCT
+  changes:
+  - message: Lasalle HIG and rogue Working Joes now show as Hostile Survivor antagonists,
+      with briefings and standing orders in the character menu.
+    type: Add
+  - message: HIG nightmare rounds are rarer (15%).
+    type: Tweak
+  - message: Added the forcenightmare command to force a planet's nightmare scenario.
+    type: Admin
+  id: 1185
+  time: '2026-12-09T11:11:12.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2789
+- author: JaSeNeSaJ
+  changes:
+  - message: 'Sheperds'': More starting stuff for the hospital, tavern, mob, and We-Yu.'
+    type: Add
+  - message: 'Sheperds'': New hospital building, 3 floors and a basement.'
+    type: Map
+  - message: 'Sheperds'': Increased colony medical job slots.'
+    type: Tweak
+  - message: 'Sheperds'': Removed separate morgue building.'
+    type: Remove
+  - message: 'Sheperds'': Fixed dense fog not being anchored.'
+    type: Fix
+  id: 1186
+  time: '2026-12-09T11:29:20.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2799
+- author: ErinBaking
+  changes:
+  - message: New Lobby Art
+    type: Add
+  id: 1187
+  time: '2026-12-09T11:29:37.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2740
+- author: HotdogMan52
+  changes:
+  - message: Added rubber-coated telescopic batons to GOVFOR utility vendors, dealing
+      15 brute per hit and needing 7 hits to knock someone on the ground.
+    type: Add
+  id: 1188
+  time: '2026-12-09T11:29:44.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2797
+- author: BattleOfKrasnoi
+  changes:
+  - message: Gave the CMB & WYSEC point buy items.
+    type: Add
+  - message: Added self defense kits for the Corporate Liaison to use.
+    type: Add
+  - message: The CMB now gets the M45E2 Duty Pistol.
+    type: Add
+  - message: Replaced the older Mod 88 sprite and replaced them with CM-SS13 PvE sprites.
+    type: Tweak
+  - message: Removed the M2A1-C CSV from the regular WYSEC's loadout menu
+    type: Remove
+  - message: Added the WY Corporate Body armor for the WYSEC to use, alongside an
+      RC6 for them to use.
+    type: Add
+  id: 1189
+  time: '2026-12-09T11:29:48.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2775
+- author: byondsucks
+  changes:
+  - message: Scissor Cut deals 60 base Slash, down from 75.
+    type: Tweak
+  id: 1190
+  time: '2026-12-09T11:29:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2770
+- author: Helix-ctrl
+  changes:
+  - message: Hivelord Designer plasma max 700 and regen 5.5 --> 850 and 9.5
+    type: Tweak
+  id: 1191
+  time: '2026-12-09T11:30:00.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2762
+- author: woofwoofarfarfbark
+  changes:
+  - message: Charger crusher now faces your mouse in combat mode.
+    type: Tweak
+  id: 1192
+  time: '2026-12-09T11:30:16.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2777
+- author: AngryAl1123
+  changes:
+  - message: Removed the Prodigy ERT from the INSFOR tech tree
+    type: Remove
+  id: 1193
+  time: '2026-12-09T11:30:29.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2794
+- author: ChumpShrimpson
+  changes:
+  - message: Added Dog War era CANC equipment.
+    type: Add
+  - message: Added the 6b68, the UPP Army's old standard issue steel helmet.
+    type: Add
+  id: 1194
+  time: '2026-12-09T11:30:36.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2780
+- author: theselfish
+  changes:
+  - message: Thermos Flask in the loadout under canned drinks.
+    type: Add
+  - message: Added a surgical mask to the loadout.
+    type: Add
+  - message: Hopefully eliminated all duplicate categories in colonist jobs.
+    type: Tweak
+  id: 1195
+  time: '2026-12-09T11:30:43.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2795
+- author: ver0098
+  changes:
+  - message: Prodigy Security Forces are back in Neroid, now equipped heavily more
+      than before
+    type: Add
+  id: 1196
+  time: '2026-12-09T11:31:02.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2738
+- author: 0tito
+  changes:
+  - message: Hivelords can build resin ladders through open shafts. Both ends collapse
+      when the ladder loses support.
+    type: Add
+  - message: Reworked the xeno watch window
+    type: Tweak
+  - message: Reworked heatshield defender
+    type: Tweak
+  - message: Fixed scab resin not having collision on some places
+    type: Fix
+  - message: Fixed weeds not spreading on some roofs
+    type: Fix
+  - message: Fixed Hive clusters not spreading hive weeds if theres weeds near on
+      some roofs
+    type: Fix
+  - message: Acid turrets not spraying fire tiles
+    type: Fix
+  id: 1197
+  time: '2026-12-09T11:31:10.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2798
 Name: CMU
 Order: -1
