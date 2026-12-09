@@ -1,0 +1,48 @@
+- type: alertCategory
+  id: CMUHeat
+
+- type: alert
+  parent: XenoEnergyBase
+  id: CMUXenoHeat
+  category: CMUHeat
+  name: cmu-xeno-heat-alert-name
+  description: cmu-xeno-heat-alert-desc
+  icons:
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_full
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_16
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_15
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_14
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_13
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_12
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_11
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_10
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_9
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_8
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_7
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_6
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_5
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_4
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_3
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_2
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_1
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_0
+  - sprite: /Textures/CMU14/Interface/Alerts/xeno_heat.rsi
+    state: power_display_empty

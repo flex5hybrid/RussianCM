@@ -1,5 +1,6 @@
 cmu-job-name-pathogen-bloodburster = Bloodburster
 cmu-job-description-pathogen-bloodburster = A tiny sharp-clawed terror that just tore its way out of a living host. Evolve quickly and join your sisters.
+cmu-job-name-pathogen-aberration-bloodburster = Aberration Bloodburster
 
 cmu-job-name-pathogen-sprinter = Sprinter
 cmu-job-description-pathogen-sprinter = A fast four-legged terror. Evolve quickly into a Neomorph or Blight.

@@ -58,3 +58,8 @@
   title: cmu-lobby-background-cmu14ForceOnForce-title
   artist: cmu-lobby-background-cmu14ForceOnForce-artist
 
+- type: lobbyBackground
+  id: CMU14PyrosLastStand
+  background: /Textures/CMU14/Lobby/PyrosLastStand.png
+  title: cmu-lobby-background-cmu14PyrosLastStand-title
+  artist: cmu-lobby-background-cmu14PyrosLastStand-artist

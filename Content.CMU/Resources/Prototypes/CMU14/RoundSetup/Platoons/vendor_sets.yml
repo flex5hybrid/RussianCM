@@ -208,3 +208,25 @@
     ReqVend: AU14RMCRequisitionVendor
     EngiEquipment: AU14EngineeringStaffVendor
     VehicleCrew: AU14VehicleCrewmanVendorRMC
+
+- type: platoonVendorSet
+  id: ProdigySF
+  parent: AU14BasePlatoonVendorSet
+  vendors:
+    combattech: CMU14ComtechGearRackProdigy
+    MessFood: CMUNutriCoVendorPMC
+    Rifleman: AU14prodigyequipmentvendor
+    Clothing: AU14prodigyclothingequipmentvendor
+    ShipsideUniform: AU14ProdigyShipsideUniformVendor
+    Weapons: AU14prodigyWeaponsVendor
+    SWeapons: CMU14ProdigySECFORWSRack
+    Corpsman: AU14prodigycorpsmanvendor
+    Arifleman: AU14prodigySGequipmentvendor
+    Dcc: AU14prodigyaircrewvendor
+    OperationsOfficer: AU14prodigycommandequipmentvendor
+    SectionSergeant: AU14prodigysectionleaderequipmentvendor
+    SquadSergeant: AU14prodigysquadleaderequipmentvendor
+    MilitaryPolice: AU14MilitaryPolicemanVendorProdigy
+    ReqVend: AU14ProdigyRequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorProdigy

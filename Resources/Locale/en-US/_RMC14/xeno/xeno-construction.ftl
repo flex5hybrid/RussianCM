@@ -21,6 +21,7 @@ rmc-xeno-construction-blocked = We can't make this here.
 rmc-xeno-construction-blocked-resin-hole = There's something built here already.
 rmc-xeno-construction-blocked-structure = There's something built here already.
 rmc-xeno-construction-similar-too-close-resin-hole = There are other resin holes nearby!
+rmc-xeno-construction-similar-too-close = There is another {$structure} too close!
 rmc-xeno-construction-dead-body = The body is in the way!
 
 rmc-xeno-construction-structure-destroyed = A {$structureName} has been {$destructionVerb} at {$location}!

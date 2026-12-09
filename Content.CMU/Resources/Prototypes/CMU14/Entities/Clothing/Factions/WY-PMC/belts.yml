@@ -11,3 +11,41 @@
   name: W-Y PMC medical storage rig
   suffix: CM14, Empty
   description: The W-Y PMC medical storage rig is the standard load-bearing equipment for many W-Y PMC field medical technicians. It consists of a modular belt with various clips. This version is a less common configuration, designed to transport medical supplies. \nRight click its sprite and click \"toggle belt mode\" to take pills out of bottles by simply clicking them.
+
+- type: entity
+  parent: RMCBeltPMC
+  id: CMUBeltPMCFilledL90
+  suffix: Filled, L90
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14MagazineRifleL90
+      amount: 5
+
+- type: entity
+  parent: RMCBeltHolsterPistolPMC
+  id: CMUVP70MA6BeltPMCFilled
+  suffix: Filled, VP70MA6, PMC
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM77AP
+      amount: 6
+    - id: CMUWeaponPistolVP70MA6
+
+- type: entity
+  parent: RMCBeltHolsterPistolPMC
+  id: CMUBeltHolsterPistolWYTM982
+  name: WY-TM982E Executive Pistol Holster
+  description: The WY-TM982E is a sidearm holster issued to corporate executives. This specific holster has been modified to carry the Peregrine Falcon handcannon and six magazines for it.
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: CMUBeltCMBDeputyM45E2
+  suffix: Filled, M45E2
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUWeaponPistolM45E2
+    - id: AU14MagazinePistolM48A4
+      amount: 6

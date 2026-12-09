@@ -1,0 +1,157 @@
+# Armor attachments
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbGeneralBlack
+  name: Prodigy black general vest rig
+  description: A black modular chest rig attachment made to be clipped onto Prodigy tactical armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blackgeneralvest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blackgeneralvest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blackgeneralvest.rsi
+      state: equipped
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbGeneralGreen
+  name: Prodigy green general vest rig
+  description: An olive-green modular chest rig attachment made to be clipped onto Prodigy tactical armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greengeneralvest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greengeneralvest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greengeneralvest.rsi
+      state: equipped
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbMagazineBlack
+  name: Prodigy black magazine vest rig
+  description: A black modular magazine pouch rig made to be clipped onto Prodigy tactical armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blackmagazinevest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blackmagazinevest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blackmagazinevest.rsi
+      state: equipped
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbMagazineGreen
+  name: Prodigy green magazine vest rig
+  description: An olive-green modular magazine pouch rig made to be clipped onto Prodigy tactical armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greenmagazinevest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greenmagazinevest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greenmagazinevest.rsi
+      state: equipped
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbSidearmBlack
+  name: Prodigy black sidearm vest rig
+  description: A black modular sidearm holster rig made to be clipped onto Prodigy tactical armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blacksidearmvest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blacksidearmvest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/blacksidearmvest.rsi
+      state: equipped
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbSidearmGreen
+  name: Prodigy green sidearm vest rig
+  description: An olive-green modular sidearm holster rig made to be clipped onto Prodigy tactical armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greensidearmvest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greensidearmvest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/greensidearmvest.rsi
+      state: equipped
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbCTToolVest
+  name: Prodigy combat technician vest rig
+  description: A modular tool pouch rig made to be clipped onto Prodigy tactical armor for combat technicians.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/CTtoolvest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/CTtoolvest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/CTtoolvest.rsi
+      state: equipped
+
+- type: entity
+  parent: BaseItem
+  id: CMUProdigyArmorGarbMedicalVest
+  name: Prodigy medical vest rig
+  description: A modular medical pouch rig made to be clipped onto Prodigy tactical armor for field medics.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/medicalvest.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/medicalvest.rsi
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor attachments/medicalvest.rsi
+      state: equipped
+
+# Helmet NVGs
+
+- type: entity
+  parent: RMCHelmetGarbNightVision
+  id: CMUProdigyHelmetGarbNightVision
+  name: Prodigy aircrew night vision goggles
+  description: Flip-down night vision goggles issued to Prodigy Corporation pilots and aircrew. Clip them into a helmet and pull them down to see in the dark.
+  components:
+  - type: CMUHelmetGarbNightVision
+  - type: NightVisionItem
+    actionId: null
+    toggleable: false
+    enableOnEquip: false
+    slotFlags: HEAD
+    green: true
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/NVGs.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/NVGs.rsi
+  - type: HelmetAccessory
+    rsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/NVGs.rsi
+      state: equipped
+    toggledRsi:
+      sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/NVGs.rsi
+      state: equipped-on

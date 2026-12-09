@@ -340,6 +340,8 @@
         amount: 2
       - id: BedrollFolded
         amount: 20
+      - id: CMURiotBaton
+        amount: 5
 
 - type: entity
   parent: ColMarTechBase

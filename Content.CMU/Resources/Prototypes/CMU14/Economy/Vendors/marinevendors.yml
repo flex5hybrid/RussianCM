@@ -1148,6 +1148,8 @@
       #  amount: 3
       - id: BedrollFolded
         amount: 20
+      - id: CMURiotBaton
+        amount: 5
 
 # Radio Telephone Operator (universal)
 - type: entity

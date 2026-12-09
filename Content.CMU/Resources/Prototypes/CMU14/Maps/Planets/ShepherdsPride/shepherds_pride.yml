@@ -17,6 +17,7 @@
     - WEYU
     - CMBCIU
     - RMC
+    - ProdigySF
     platoonsOpfor:
     - UPP
     - HAZOPS
@@ -149,10 +150,10 @@
 
             # Medical
             AU14JobCivilianHeadPhysician : [1, 1]
-            AU14JobCivilianPhysician: [1, 1]
-            AU14JobCivilianNurse: [1, 1]
+            AU14JobCivilianPhysician: [4, 4]
+            AU14JobCivilianNurse: [4, 4]
             AU14JobCivilianEthicsAndWellnessAdvisor: [1, 1]
-            AU14JobCivilianEmergencyResponseOfficer: [1, 1]
+            AU14JobCivilianEmergencyResponseOfficer: [2, 2]
 
             # Orbital
             AU14JobCivilianOrbitalArbiter: [1, 1]

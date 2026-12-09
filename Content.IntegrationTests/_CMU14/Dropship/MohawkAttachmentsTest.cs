@@ -218,9 +218,12 @@ public sealed class MohawkAttachmentsTest
             var strike = new EntityCoordinates(ground, 20, 20);
             var mark = entities.SpawnEntity(null, strike);
             weapons.MakeDropshipTarget(mark, "TEST");
-            var markTerminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(
-                entities.SpawnEntity(null, new EntityCoordinates(ship, 0.5f, 0.5f)));
-            markTerminal.Target = mark;
+            var terminalUid = entities.SpawnEntity(null, new EntityCoordinates(ship, 0.5f, 0.5f));
+            var markTerminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(terminalUid);
+            // CMU14: select the mark through the same system as the firing console.
+            // markTerminal.Target = mark;
+            weapons.SetTerminalTarget((terminalUid, markTerminal), mark);
+            Assert.That(markTerminal.Target, Is.EqualTo(mark));
             Assert.That(weapons.TryFireWeapon(gun, strike, DropshipWeaponStrikeType.Direct, terminalComp: markTerminal), Is.True);
             // cmu edit end
             Assert.That(rounds.Rounds, Is.EqualTo(before - rounds.RoundsPerShot));

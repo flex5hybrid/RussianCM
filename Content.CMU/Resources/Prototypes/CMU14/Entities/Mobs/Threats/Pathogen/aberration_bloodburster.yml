@@ -3,11 +3,11 @@
   abstract: true
   parent: CMU14XenoPathogenBase
   id: CMU14XenoBloodbursterAberrationBase
-  name: Bloodburster
+  name: Aberration Bloodburster
   description: An aberration upon the honor of us all!
   components:
   - type: GhostRole
-    name: cmu-job-name-pathogen-bloodburster
+    name: cmu-job-name-pathogen-aberration-bloodburster
   - type: Sprite
     sprite: CMU14/Mobs/Xenonids/Pathogen/aberration_bloodburster.rsi
     layers:
@@ -132,7 +132,7 @@
   - type: RMCActionOrder
     id: CMU14XenoAberrationBloodburster
   - type: FixedIdentity
-    name: cmu-job-name-pathogen-bloodburster
+    name: cmu-job-name-pathogen-aberration-bloodburster
   - type: Speech
     speechSounds: Pathogen
   - type: BloodyLarva
@@ -147,7 +147,7 @@
 - type: entity
   parent: CMU14XenoBloodbursterAberrationBase
   id: CMU14XenoAberrationBloodburster
-  name: Bloodburster
+  name: Aberration Bloodburster
   components:
   - type: RMCGibOnDeath
     gibChance: 0.1

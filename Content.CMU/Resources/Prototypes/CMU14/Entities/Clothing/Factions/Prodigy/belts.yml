@@ -124,3 +124,273 @@
   name: PSC-TM626/2 pattern medical storage rig
   suffix: CM14
   description: The PSC-TM626/2 is the standard load-bearing equipment of the Prodigy security forces. It consists of a modular belt with various clips. This version is a less common configuration, designed to transport medical supplies. \nRight click its sprite and click \"toggle belt mode\" to take pills out of bottles by simply clicking them.
+
+# PRODIGY_REDUX Belts
+
+- type: entity
+  parent: CMUBeltCombatSidearmRig
+  id: CMUProdigyBeltStandard
+  name: Prodigy standard load rig
+  description: Standard-issue Prodigy Security Forces combat belt with a sidearm holster and magazine pouches.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/standardbelt.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/standardbelt.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: RMCBeltUtilityGeneral
+  id: CMUProdigyBeltGeneral
+  name: Prodigy general utility belt
+  description: A Prodigy Corporation load-bearing belt with general-purpose utility pouches.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/generalbelt.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/generalbelt.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: RMCBeltGrenade
+  id: CMUProdigyBeltGrenade
+  name: Prodigy grenade rig
+  description: A Prodigy Corporation load-bearing belt designed to carry grenades.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/grenadebelt.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/grenadebelt.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: RMCBeltGrenade
+  id: CMUProdigyBeltGrenadeSL
+  name: Prodigy squad leader grenade rig
+  description: A specialized Prodigy Corporation squad leader belt designed to carry grenades and an M420 grenade launcher.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/SLgrenadebelt.rsi
+    layers:
+    - state: icon
+    - state: M420
+      map: [ "M420" ]
+      visible: false
+    - state: half
+      map: [ "openLayer" ]
+    - state: full
+      map: [ "closedLayer" ]
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/SLgrenadebelt.rsi
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,11,3
+    whitelist:
+      tags:
+      - Grenade
+      - CMUWeaponLauncherProdigySL
+  - type: LimitedStorage
+    limits:
+    - popup: rmc-storage-limit-one-gun
+      whitelist:
+        tags:
+        - CMUWeaponLauncherProdigySL
+  - type: CMHolster
+    whitelist:
+      tags:
+      - CMUWeaponLauncherProdigySL
+  - type: ItemMapper
+    mapLayers:
+      M420:
+        whitelist:
+          tags:
+          - CMUWeaponLauncherProdigySL
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: CMUProdigyBeltHandgun
+  name: Prodigy handgun holster rig
+  description: A Prodigy Corporation load-bearing belt with a pistol holster and side pouches for magazines.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/handgunbelt.rsi
+    layers:
+    - state: icon
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: _m77
+      map: [ "_m77_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: m1984
+      map: [ "m1984_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: mk80
+      map: [ "mk80_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: b92fs
+      map: [ "b92fs_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: m13
+      map: [ "m13_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: highpower
+      map: [ "mk45_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: tt
+      map: [ "t73_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: l54
+      map: [ "l54_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: deagle
+      map: [ "handcannon_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: g_deagle
+      map: [ "g_handcannon_fill" ]
+    - sprite: _RMC14/Objects/Weapons/Guns/gun_underlays.rsi
+      state: c_deagle
+      map: [ "co_handcannon_fill" ]
+    - state: half
+      map: [ "openLayer" ]
+    - state: full
+      map: [ "closedLayer" ]
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/handgunbelt.rsi
+  - type: ItemMapper
+    spriteLayers:
+    - _m77_fill
+    - m1984_fill
+    - mk80_fill
+    - b92fs_fill
+    - mk45_fill
+    - t73_fill
+    - m13_fill
+    - l54_fill
+    - handcannon_fill
+    - g_handcannon_fill
+    - co_handcannon_fill
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMBeltMarine
+  id: CMUProdigyBeltMagazine
+  name: Prodigy magazine rig
+  description: A Prodigy Corporation load-bearing belt fitted with pouches for rifle magazines.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/magazinebelt.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/magazinebelt.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,9,1
+    whitelist:
+      tags:
+      - CMMagazinePistol
+      - Grenade
+      - RMCMagazineShotgun
+      - CMMagazineSmg
+      - CMMagazineRifle
+      - CMMagazineSniper
+      - CMUMagazineSniperProdigy
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMBeltMedical
+  id: CMUProdigyBeltMedical
+  name: Prodigy medical rig
+  description: A Prodigy Corporation load-bearing belt designed to carry medical supplies and injectors.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/medicalbelt.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/medicalbelt.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMBeltUtility
+  id: CMUProdigyBeltToolbelt
+  name: Prodigy toolbelt rig
+  description: A Prodigy Corporation load-bearing belt fitted with clips and pouches for engineering tools.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/toolbelt.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/toolbelt.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMBeltBaseStorage
+  id: CMUProdigyBeltSword
+  name: Prodigy sword belt
+  description: A tactical belt and scabbard assembly issued to Prodigy Corporation officers and specialists for carrying a sword or wakizashi, along with pouches for three magazines or medium items.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/swordbelt.rsi
+    layers:
+    - state: icon
+    - state: sword
+      map: [ "sword" ]
+      visible: false
+    - state: half
+      map: [ "openLayer" ]
+    - state: full
+      map: [ "closedLayer" ]
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/belts/swordbelt.rsi
+    quickEquip: false
+    slots:
+    - belt
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,7,1 # 1 sword + 3 magazines/medium items
+    whitelist:
+      tags:
+      - Machete
+      - RMCCeremonialSword
+      - CMMagazinePistol
+      - RMCMagazineRevolver
+      - CMMagazineRifle
+      - RMCMagazineShotgun
+      - CMMagazineSmg
+      - CMMagazineSniper
+      - Flare
+      - Grenade
+      - Flashlight
+      - Knife
+      components:
+      - BallisticAmmoProvider
+  - type: FixedItemSizeStorage
+  - type: LimitedStorage
+    limits:
+    - popup: rmc-storage-limit-one-gun
+      whitelist:
+        tags:
+        - Machete
+        - RMCCeremonialSword
+  - type: CMHolster
+    whitelist:
+      tags:
+      - Machete
+      - RMCCeremonialSword
+  - type: ItemMapper
+    mapLayers:
+      sword:
+        whitelist:
+          tags:
+          - Machete
+          - RMCCeremonialSword
+  - type: Tag
+    tags:
+    - Scabbard

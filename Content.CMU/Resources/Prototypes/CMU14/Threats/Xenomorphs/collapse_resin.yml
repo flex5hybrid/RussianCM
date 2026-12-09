@@ -34,8 +34,6 @@
     tile: AU14ResinScabFloor
   # Built into holes, not onto floor: inverts the usual weeds-and-solid-tile placement rules.
   - type: XenoOpenSpaceConstruction
-  # NOTE: deliberately NO TileFloorSupport / StructuralSupport. Marking it as a player-built floor made the
-  # support graph treat the tile beneath as an unsupported upper floor, collapse it, and drop anyone walking
-  # over the patch to the level below.
+  - type: ZDestroyedOnCollapse
   - type: XenoConstructionPlasmaCost
     plasma: 45

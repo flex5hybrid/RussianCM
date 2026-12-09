@@ -1,0 +1,215 @@
+- type: entity
+  parent: [ CMBaseWeaponGun, BaseItem ]
+  id: CMUMachineGunProdigyDShK
+  categories: [ HideSpawnMenu ]
+  name: DShK-M Heavy Machine Gun
+  description: A deployable 12.7x108mm heavy machine gun. It is designed to be mounted on a tripod or vehicle, and is capable of sustained fire against infantry and light vehicles.
+  components:
+  - type: Item
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplaceddhsk/dshk-32x32.rsi
+    size: Huge
+  - type: AmmoCounter
+  - type: StaticPrice
+    price: 500
+  - type: MagazineAmmoProvider
+    autoEject: true
+  - type: RMCAmmoEject
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: RMCNameItemOnVend
+    item: PrimaryGun
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplaceddhsk/dshk-icon.rsi
+    layers:
+    - state: dshk
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplaceddhsk/dshk-32x32.rsi
+    slots:
+    - suitStorage
+    - Back
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 20
+  - type: Gun
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m2c2.ogg
+      params:
+        volume: -2
+        variation: 0.05
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - FullAuto
+    recoilUnwielded: 0
+    scatterUnwielded: 0
+    baseFireRate: 7
+    modifiers:
+      FullAuto:
+        maxScatterModifier: 0
+        useBurstScatterMult: false
+        unwieldedScatterMultiplier: 0
+        shotsToMaxScatter: 125
+  - type: RMCWeaponAccuracy
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineDShKProdigyBox
+  - type: GunDamageModifier
+    multiplier: 1
+  - type: GunRequiresSkills
+    skills:
+      RMCSkillEngineer: 1
+  - type: GunSkilledRecoil
+    setRecoil: 0
+    skills:
+      RMCSkillFirearms: 0
+    mustBeWielded: false
+  - type: WieldedCrosshair
+    rsi:
+      sprite: _RMC14/Interface/MousePointer/lmg_mouse.rsi
+      state: all
+  - type: MountableWeapon
+  - type: GunUnskilledPenalty
+    firearms: 0
+    angleIncrease: 0
+    accuracyAddMult: 0
+  - type: Scope
+    scopePopup: null
+    unScopePopup: null
+    canUseInsideContainer: true
+    canUseNightVision: true
+    zoomLevels:
+    - zoom: 1
+      offset: 7
+      doAfter: 0
+      allowMovement: true
+  - type: Tag
+    tags:
+    - CMUMachineGunProdigyDShK
+  - type: Overheat
+
+- type: entity
+  parent: CMMagazineRifleBase
+  id: CMUMagazineDShKProdigyBox
+  name: "DShK-M box magazine (12.7x108mm)"
+  description: A box of 110, 12.7x108mm armor-piercing cartridges for the DShK-M heavy machine gun.
+  components:
+  - type: Tag
+    tags:
+    - CMUMagazineDShKProdigyBox
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - RuMCCartridgeHMG127x108mm
+    proto: RuMCCartridgeHMG127x108mm
+    capacity: 110
+    deleteWhenEmpty: false
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/dshkbox.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    slots:
+    - suitStorage
+
+- type: entity
+  parent: [RMCBaseWeaponMount, BaseItem]
+  id: CMUDShKMount
+  name: DShK-M heavy machine gun
+  description: The disassembled DShK-M heavy machine gun, with its tripod folded up and unable to fire.
+  components:
+  - type: Item
+    size: Huge
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplaceddhsk/dshk-32x32.rsi
+    state: dshk
+    layers:
+    - state: dshk
+      map: [ "enum.WeaponMountComponentVisualLayers.Mounted" ]
+      visible: false
+    - state: dshk-magazine-1
+      map: [ "enum.WeaponMountComponentVisualLayers.MountedAmmo" ]
+      visible: false
+    - state: dshk
+      map: [ "enum.WeaponMountComponentVisualLayers.Folded" ]
+      visible: false
+    - state: dshk-broken
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplaceddhsk/dshk-icon.rsi
+      map: [ "enum.WeaponMountComponentVisualLayers.Broken" ]
+      visible: false
+    - state: mag-0
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplaceddhsk/dshk-icon.rsi
+      map: [ "enum.WeaponMountComponentVisualLayers.FoldedAmmo" ]
+      visible: false
+    - state: dhsk-overheat
+      map: [ "enum.WeaponMountComponentVisualLayers.Overheated" ]
+      visible: false
+  - type: Strap
+    enabled: false
+  - type: Clothing
+    slots:
+    - suitStorage
+    - Back
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 230
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Breakage" ]
+  - type: CollisionWake
+  - type: WeaponMount
+    fixedWeaponPrototype: "CMUMachineGunProdigyDShK"
+    isWeaponSecured: true
+    isWeaponLocked: true
+    canRotateWithoutTool: true
+    mountOnDeploy: false
+    mountExclusionAreaSize: 0
+    barricadeExclusionAreaSize: 0
+    assembleDelay: 3
+    undeploySound: null
+    acidableWhileUndeployed: true
+  - type: Tag
+    tags:
+    - CMUDShKMount
+  - type: Foldable
+    folded: true
+    isLocked: true
+  - type: Corrodible
+    isCorrodible: true
+
+- type: Tag
+  id: CMUDShKMount
+
+- type: Tag
+  id: CMUMachineGunProdigyDShK
+
+- type: Tag
+  id: CMUMagazineDShKProdigyBox

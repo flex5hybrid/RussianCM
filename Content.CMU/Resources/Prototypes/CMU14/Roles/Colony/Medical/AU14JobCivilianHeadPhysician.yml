@@ -94,11 +94,8 @@
   - CivilianHeadPhysicianSpecializationAU14
   - MedBackpackAU14
   - MedJumpsuitAU14
-  - CivJumpsuitAU14
   - MedHatsAU14
-  - CivHatsAU14
   - MedJacketAU14
-  - CivJacketAU14
   - MedGlovesAU14
   - CivFootwearAU14
   - MedMaskAU14
@@ -112,5 +109,3 @@
   - CannedDrinksAU14
   - SmokablesRMC
   - EyewearRMC
-  - MasksRMC
-  - HeadwearCLFAU14

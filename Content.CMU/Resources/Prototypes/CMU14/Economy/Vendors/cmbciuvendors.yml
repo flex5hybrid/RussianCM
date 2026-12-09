@@ -297,6 +297,8 @@
         amount: 10
       - id: CMUPepperSprayAntidote
         amount: 10
+      - id: CMURiotBaton
+        amount: 10
 
 - type: entity
   parent: ColMarTechBase

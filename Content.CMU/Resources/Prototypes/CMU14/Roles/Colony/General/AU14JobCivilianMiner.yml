@@ -30,7 +30,7 @@
   requireAdminNotify: false
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-foreman
-  spawnMenuRoleName: cmu-spawn-role-colony-miner-cmu 
+  spawnMenuRoleName: cmu-spawn-role-colony-miner-cmu
   accessGroups:
   - Colonist
   roleWeight: 0.25
@@ -64,10 +64,13 @@
   points: 7
   groups:
   - MinerSatchelAU14
+  - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
+  - CivJumpsuitAU14
+  - CivJacketAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14
