@@ -5,6 +5,7 @@ using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Vehicle.Open;
+using Content.Shared.Vehicle;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 
@@ -95,10 +96,12 @@ public sealed partial class CMUReconstructionTest
             }
 
             await CheckMarker(new Vector2i(-4, 2));
-            await Server.WaitPost(() => Server.System<SharedTransformSystem>().SetCoordinates(tank,
-                new EntityCoordinates(_upper, new Vector2(4.5f, -2.5f))));
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(Server.System<GridVehicleMoveSystem>().TryShoveVehicle(tank, _actor, Vector2.UnitY), Is.True);
+            });
             await Pair.RunSeconds(1);
-            await CheckMarker(new Vector2i(4, -3));
+            await CheckMarker(new Vector2i(-4, 3));
             await Server.WaitPost(() => Server.System<SharedTransformSystem>().SetCoordinates(_actor,
                 new EntityCoordinates(_upper, new Vector2(-6.5f))));
             await Pair.RunSeconds(1);
