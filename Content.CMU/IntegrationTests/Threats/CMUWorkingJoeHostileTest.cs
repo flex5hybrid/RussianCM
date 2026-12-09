@@ -302,8 +302,7 @@ public sealed class CMUWorkingJoeHostileTest
         await using var pair = await PoolManager.GetServerClient();
         var joes = pair.Server.System<CMUSurvivorJoeSystem>();
 
-        Assert.That(joes.GetVariants("CMULasalleSurvLarge")?.ID, Is.EqualTo("Lasalle"));
-        Assert.That(joes.GetVariants("CMULasalleSurvSmall")?.ID, Is.EqualTo("Lasalle"));
+        Assert.That(joes.GetVariants("CMULasalleSurv")?.ID, Is.EqualTo("Lasalle"));
         Assert.That(joes.GetVariants("SomeOtherSurvivorParty")?.ID, Is.EqualTo("Default"));
 
         await pair.CleanReturnAsync();

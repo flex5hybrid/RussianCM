@@ -1,6 +1,4 @@
 # Orbit over a lava world: /tg/station's lavaland parallax (icons/effects/parallax.dmi), layered like the
-# "Space Station 13 Parallax - Lavaland" wallpaper (space, stars, specs, then the planet). Used behind the
-# faction ships over Charon's Crucible.
 - type: parallax
   id: CMUParallaxLavaland
   layers:
@@ -8,11 +6,14 @@
       !type:ImageParallaxTextureSource
       path: "/Textures/CMU14/Parallaxes/Lavaland/space.png"
     slowness: 0.998
-  # Snowball's nebula wash, between the deep space and the star field.
+  # Kettle's nebula wash, added onto the deep space and slowly drifting along its own clouds.
   - texture:
       !type:ImageParallaxTextureSource
-      path: "/Textures/Parallaxes/SnowballParallaxBG.png"
+      path: "/Textures/Parallaxes/KettleParallaxBG.png"
     slowness: 0.995
+    shader: CMUParallaxLavalandNebula
+    cmuShaderTextures:
+      flowMap: /Textures/CMU14/Parallaxes/Lavaland/nebula_flow.png
   - texture:
       !type:ImageParallaxTextureSource
       path: "/Textures/CMU14/Parallaxes/Lavaland/stars.png"
@@ -27,6 +28,6 @@
       path: "/Textures/CMU14/Parallaxes/Lavaland/planet.png"
     tiled: false
     slowness: 0.97
-    scale: "1.6, 1.6" # 60% closer than 1x (the original was 2x)
-    worldAdjustPosition: "6, -5"
+    scale: "2, 2"
+    worldAdjustPosition: "9, -2"
   layersLQUseHQ: true

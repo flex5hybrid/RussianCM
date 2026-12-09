@@ -209,8 +209,12 @@
   - type: Sprite
     sprite: CMU14/Structures/CM13/CMUFenceSlimBlueDoor.rsi
     color: "#8d93a1"
+  # chainlink: see straight through it, open or shut (the material door base occludes)
+  - type: Occluder
+    enabled: false
   # CM13 /obj/structure/fence plays fenceopen.ogg both ways (volume 25 of 100).
   - type: Door
+    occludes: false
     openSound:
       path: /Audio/CMU14/Effects/fence_open.ogg
       params:
