@@ -76,6 +76,54 @@
       rmc-aslot-rail: -0.065, 0.125
       rmc-aslot-underbarrel: 0.312, -0.25
 
+- type: entity
+  parent: AU14WeaponPistolM48A4
+  id: CMUWeaponPistolM45E2
+  name: M45E2 Duty Pistol
+  description: The M45E2 is a modernized M1911A1 produced by Armat for the CMB to replace the outdated M4A3 and unreliable MK-45.
+  components:
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    scatterWielded: 9
+    scatterUnwielded: 10.5
+    baseFireRate: 7.5
+    burstScatterMult: 3.75
+    modifiers:
+      Burst:
+        fireDelay: 0.222
+        maxScatterModifier: 7.5
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 6
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.35
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCAttachmentSuppressorCompact
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        startingAttachable: CMU14AttachmentUnderbarrelTaser
+        whitelist:
+          tags:
+          - RMCAttachmentBurstFireAssembly
+          - RMCAttachmentLaserSight
+          - CMU14AttachmentUnderbarrelTaser
+
 - type: Tag
   id: AU14WeaponPistolM48A4
 
