@@ -13,6 +13,7 @@
   <ItemGroup>
     <!-- CMU14: removed with the INSFOR spreadsheet editor. <PackageReference Include="ClosedXML" /> -->
     <PackageReference Include="Discord.Net" />
+    <PackageReference Include="Concentus" /> <!-- CMU14: microphone check -->
     <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
     <PackageReference Include="Linguini.Bundle" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">

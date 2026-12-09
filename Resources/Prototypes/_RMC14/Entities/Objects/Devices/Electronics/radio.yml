@@ -4,6 +4,20 @@
   name: marine radiophone
   description: Also known as a Walkie-Talkie, this device allows for long range communication when telecommunications are down.
   components:
+  # CMU14: military handheld voice radio on the existing emergency net.
+  - type: UserInterface
+    interfaces:
+      enum.CMUVoiceRadioUiKey.Key:
+        type: CMUVoiceRadioBui
+  - type: CMUVoiceRadio
+    fixedChannels:
+    - Handheld
+  - type: UniformAccessory
+    category: Utility
+    limit: 1
+    playerSprite:
+      sprite: CMU14/Objects/Devices/voice_radio.rsi
+      state: military-equipped
   - type: RadioMicrophone
     broadcastChannel: Handheld
   - type: RadioSpeaker

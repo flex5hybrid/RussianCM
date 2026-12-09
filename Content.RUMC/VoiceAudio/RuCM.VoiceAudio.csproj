@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Content.Shared/Content.Shared.csproj" />
+    <PackageReference Include="Concentus" />
+    <PackageReference Include="OpenTK.Audio.OpenAL" />
+  </ItemGroup>
+</Project>

@@ -230,27 +230,13 @@ public sealed partial class RadioSystem : SharedRadioSystem
         var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
         while (canSend && radioQuery.MoveNext(out var receiver, out var radio, out var transform))
         {
-            if (!radio.ReceiveAllChannels)
-            {
-                if (!radio.Channels.Contains(channel.ID) || (TryComp<IntercomComponent>(receiver, out var intercom) &&
-                                                             !intercom.SupportedChannels.Contains(channel.ID)))
-                    continue;
-            }
-
-            if (!channel.LongRange && transform.MapID != sourceMapId && !radio.GlobalReceive)
-                continue;
-
-            // don't need telecom server for long range channels or handheld radios and intercoms
+            // CMU14: share radio reception rules with the live voice path.
             var needServer = !channel.LongRange && !sourceServerExempt;
-            if (needServer && !hasActiveServer)
+            if (needServer && !hasActiveServer
+                || !CanReceiveTransmission(receiver, radio, transform.MapID, radioSource, sourceMapId, channel))
+            {
                 continue;
-
-            // check if message can be sent to specific receiver
-            var attemptEv = new RadioReceiveAttemptEvent(channel, radioSource, receiver);
-            RaiseLocalEvent(ref attemptEv);
-            RaiseLocalEvent(receiver, ref attemptEv);
-            if (attemptEv.Cancelled)
-                continue;
+            }
 
             // send the message
             // RMC14

@@ -4,6 +4,8 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <!-- CMU14: codecs and hardware access for the standalone voice client. -->
+    <PackageVersion Include="Concentus" Version="2.2.2" />
     <!--
     Remove EF Core packages from Robust. They're only used by Robust.Benchmarks anyways.
     -->

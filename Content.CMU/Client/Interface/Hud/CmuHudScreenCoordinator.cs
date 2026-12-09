@@ -1,3 +1,4 @@
+using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Actions.Widgets;
 using Content.Client.UserInterface.Systems.Alerts.Widgets;
 using Content.Client.UserInterface.Systems.Ghost.Widgets;
@@ -52,6 +53,8 @@ public sealed class CmuHudScreenCoordinator
         _applying = true;
         try
         {
+            var viewportHeight = _viewport is InGameScreen screen && screen.HudContentSize.Y > 0
+                ? screen.HudContentSize.Y : _viewport.Height;
             var width = MathF.Max(64, _viewport.Width - RightInset - 24);
             var menuWidth = OverlayChatBounds is { } bounds ? MathF.Max(64, bounds.Left - 24) : width;
             var menuLimit = StyleNano.CrtUiEnabled ? 456 : 650;
@@ -65,14 +68,14 @@ public sealed class CmuHudScreenCoordinator
             // Keep the targeting doll above the equipment toggle at the foot of the left rail.
             var targetingSpace = StatusOnLeft ? 112 : 0;
             var statusHeight = MathF.Max(64, MathF.Min(420, _alerts.HudContentHeight));
-            var availableActions = MathF.Max(68, _viewport.Height - top - footer - 24
+            var availableActions = MathF.Max(68, viewportHeight - top - footer - 24
                 - (StatusOnLeft ? statusHeight + targetingSpace + 16 : 0));
             var count = _actions.ActionsContainer.ChildCount;
             var preferredRows = count <= 6 ? count : Math.Min(7, (count + 1) / 2);
             var actionRows = Math.Clamp(preferredRows, 1, Math.Max(1, (int) (availableActions / 68)));
             if (!CmuHudReflow.IsRoot(_actions))
                 _actions.ActionsContainer.Rows = StyleNano.CrtUiEnabled ? actionRows : 1;
-            _inventory.SetAvailableHeight(_viewport.Height - top - 80);
+            _inventory.SetAvailableHeight(viewportHeight - top - 80);
             LayoutContainer.SetMarginLeft(_inventory, 12);
             LayoutContainer.SetMarginTop(_inventory, -8);
             LayoutContainer.SetMarginBottom(_inventory, -8);
@@ -97,8 +100,8 @@ public sealed class CmuHudScreenCoordinator
             // A fixed top anchor prevents additional storage rows from moving status icons.
             var railTop = StatusOnLeft
                 ? top + MathF.Max(_actions.Height, actionRows * 68) + 12
-                : OverlayChatBounds is { } chat ? chat.Bottom + 12 : MathF.Max(top, _viewport.Height * 0.45f);
-            var railHeight = MathF.Max(64, _viewport.Height - railTop - footer - targetingSpace - 24);
+                : OverlayChatBounds is { } chat ? chat.Bottom + 12 : MathF.Max(top, viewportHeight * 0.45f);
+            var railHeight = MathF.Max(64, viewportHeight - railTop - footer - targetingSpace - 24);
             LayoutContainer.SetAnchorPreset(_alerts, StatusOnLeft
                 ? LayoutContainer.LayoutPreset.TopLeft : LayoutContainer.LayoutPreset.TopRight);
             LayoutContainer.SetGrowHorizontal(_alerts, StatusOnLeft

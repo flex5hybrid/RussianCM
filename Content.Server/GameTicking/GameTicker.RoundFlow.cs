@@ -452,7 +452,7 @@ namespace Content.Server.GameTicking
                 if (!_playerManager.TryGetSessionById(userId, out var session))
                     continue;
 
-                if (!DiscordGate.CanPlay(session)) continue; // CMU14
+                if (!DiscordGate.CanPlay(session) || !VoiceGate.CanPlay(session)) continue; // CMU14
 
                 total++;
             }
@@ -493,7 +493,7 @@ namespace Content.Server.GameTicking
             {
                 if (LobbyEnabled && status != PlayerGameStatus.ReadyToPlay) continue;
                 if (!_playerManager.TryGetSessionById(userId, out var session)) continue;
-                if (!DiscordGate.EnsureCanPlay(session)) continue; // CMU14: recheck even forced/admin readiness.
+                if (!DiscordGate.EnsureCanPlay(session) || !VoiceGate.EnsureCanPlay(session)) continue; // CMU14: recheck even forced/admin readiness.
                 if (autoDeAdmin && _adminManager.IsAdmin(session))
                     _adminManager.DeAdmin(session);
 #if DEBUG

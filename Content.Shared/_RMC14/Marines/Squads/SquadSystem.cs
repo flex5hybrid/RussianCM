@@ -20,6 +20,7 @@ using Content.Shared.Dataset;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
+using Content.Shared.CMU14.Radio; // CMU14
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -50,6 +51,7 @@ public sealed partial class SquadSystem : EntitySystem
     [Dependency] private SharedIdCardSystem _id = default!;
     [Dependency] private SharedCMInventorySystem _cmInventory = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private CMUVoiceRadioSystem _portableRadio = default!; // CMU14
     [Dependency] private SharedJobSystem _job = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedMarineSystem _marine = default!;
@@ -816,22 +818,22 @@ public sealed partial class SquadSystem : EntitySystem
         _marineOrders.EnsureOrderActions((toPromote.Owner, orders));
 
         var squad = toPromote.Comp?.Squad;
-        var slots = _inventory.GetSlotEnumerator(toPromote.Owner, SlotFlags.EARS);
-        while (slots.MoveNext(out var slot))
+        // CMU14: grant command channels to the clipped issued radio as well.
+        if (squad is { } squadEntity && _portableRadio.TryGetWornRadio(toPromote, out var portable)
+            && TryComp(portable, out EncryptionKeyHolderComponent? portableKeys))
         {
-            if (slot.ContainedEntity is not { } contained)
-                continue;
-
-            if (squad != null && TryComp(contained, out EncryptionKeyHolderComponent? holder))
+            AssignLeaderRadio(toPromote, newLeader, portable.Owner, squadEntity, portableKeys);
+        }
+        else if (squad is { } fallbackSquad)
+        {
+            var slots = _inventory.GetSlotEnumerator(toPromote.Owner, SlotFlags.EARS);
+            while (slots.MoveNext(out var slot))
             {
-                newLeader.Headset = contained;
-                Dirty(toPromote, newLeader);
-                var leaderHeadset = EnsureComp<SquadLeaderHeadsetComponent>(contained);
-                leaderHeadset.Leader = toPromote;
-                Dirty(contained, leaderHeadset);
-                UpdateSquadLeaderHeadsetChannels(contained, squad.Value);
-                _encryptionKey.UpdateChannels(contained, holder);
-                break;
+                if (slot.ContainedEntity is { } contained && TryComp(contained, out EncryptionKeyHolderComponent? holder))
+                {
+                    AssignLeaderRadio(toPromote, newLeader, contained, fallbackSquad, holder);
+                    break;
+                }
             }
         }
 
@@ -863,6 +865,19 @@ public sealed partial class SquadSystem : EntitySystem
                 DemoteSquadLeader(uid);
             }
         }
+    }
+
+    // CMU14: share promotion handling between a clipped radio and a direct equipment slot.
+    private void AssignLeaderRadio(EntityUid leader, SquadLeaderComponent component, EntityUid radio, EntityUid squad,
+        EncryptionKeyHolderComponent keys)
+    {
+        component.Headset = radio;
+        Dirty(leader, component);
+        var leaderRadio = EnsureComp<SquadLeaderHeadsetComponent>(radio);
+        leaderRadio.Leader = leader;
+        Dirty(radio, leaderRadio);
+        UpdateSquadLeaderHeadsetChannels(radio, squad);
+        _encryptionKey.UpdateChannels(radio, keys);
     }
 
     private void DemoteSquadLeader(EntityUid marine)

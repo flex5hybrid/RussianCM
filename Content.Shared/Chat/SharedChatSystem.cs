@@ -298,6 +298,12 @@ public abstract partial class SharedChatSystem : EntitySystem
         return true;
     }
 
+    // CMU14: voice uses the same living queen and hive membership rules as text.
+    public bool CanTransmitHivemind(EntityUid source) =>
+        HasComp<XenoComponent>(source)
+        && !IsHivebrokenXeno(source)
+        && CanUseHivemind(source, _hive.GetHive(source), quiet: true);
+
     private bool CanUseHivemind(EntityUid source, Entity<HiveComponent>? hive, bool quiet)
     {
         if (_xenoEvolution.HasLiving<XenoEvolutionGranterComponent>(1, null, hive))
