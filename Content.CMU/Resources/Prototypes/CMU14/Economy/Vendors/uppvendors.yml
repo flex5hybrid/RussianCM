@@ -383,6 +383,8 @@
         amount: 3
       - id: AU14GuidebookSOP
         amount: 3
+      - id: CMURiotBaton
+        amount: 5
 
 - type: entity
   parent: ColMarTechBase
