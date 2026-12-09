@@ -258,9 +258,12 @@ public sealed class DropshipWeaponFeaturesTest
         var weapons = entities.System<SharedDropshipWeaponSystem>();
         var mark = entities.SpawnEntity(null, target);
         weapons.MakeDropshipTarget(mark, "TEST");
-        var terminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(
-            entities.SpawnEntity(null, new EntityCoordinates(ship, Vector2.Zero)));
-        terminal.Target = mark;
+        var terminalUid = entities.SpawnEntity(null, new EntityCoordinates(ship, Vector2.Zero));
+        var terminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(terminalUid);
+        // CMU14: select the mark through the same system as the firing console.
+        // terminal.Target = mark;
+        weapons.SetTerminalTarget((terminalUid, terminal), mark);
+        Assert.That(terminal.Target, Is.EqualTo(mark));
         if (entities.TryGetComponent<CMUCasPassComponent>(ship, out var pass))
             pass.ReadyAt = TimeSpan.Zero;
         return weapons.TryFireWeapon(weapon, target, DropshipWeaponStrikeType.Direct, terminalComp: terminal);
