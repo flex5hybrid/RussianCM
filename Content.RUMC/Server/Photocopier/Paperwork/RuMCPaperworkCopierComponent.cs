@@ -9,7 +9,7 @@ namespace Content.Server.RuMC.Photocopier.Paperwork;
 public sealed partial class RuMCPaperworkCopierComponent : Component
 {
     /// <summary>
-    /// Слот для копируемого документа
+    /// Slot for the copied document
     /// </summary>
     [DataField(required: true)]
     public ItemSlot PaperSlot = new();
@@ -33,7 +33,7 @@ public sealed partial class RuMCPaperworkCopierComponent : Component
     public float UseTimeout = 2.6f;
 
     /// <summary>
-    /// Состояние работы принтера
+    /// State of the copier's operation
     /// </summary>
     [ViewVariables]
     public float JobDuration;
@@ -42,7 +42,7 @@ public sealed partial class RuMCPaperworkCopierComponent : Component
     public float ScanningTimeRemaining;
 
     /// <summary>
-    /// Сколько времени копируется документ
+    /// How long it takes to copy a document
     /// </summary>
     [ViewVariables]
     [DataField]
@@ -52,14 +52,14 @@ public sealed partial class RuMCPaperworkCopierComponent : Component
     public float PrintingTimeRemaining;
 
     /// <summary>
-    /// Сколько времени печатается
+    /// How long it takes to print
     /// </summary>
     [ViewVariables]
     [DataField]
     public float PrintingTime = 2.3f;
 
     /// <summary>
-    /// Категории в принтере
+    /// Categories available in the copier
     /// </summary>
     [DataField(required: true)]
     public HashSet<RuMCPaperworkFormCategory> AllowedFormCategories = default!;

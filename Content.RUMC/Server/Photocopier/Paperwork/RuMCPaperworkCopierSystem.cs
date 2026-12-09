@@ -177,7 +177,7 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
 
     private void OnFormButtonPressed(EntityUid uid, RuMCPaperworkCopierComponent component, RuMCPaperworkCopierChoseFormMessage args)
     {
-        // Идентификатор поступает от клиента. Только существующая форма разрешенной фракции.
+        // The identifier comes from the client. Only the existing form of the permitted faction.
         if (!_proto.TryIndex(args.PaperworkForm, out var form))
             return;
 
@@ -190,7 +190,6 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
 
     private void OnPrintButtonPressed(EntityUid uid, RuMCPaperworkCopierComponent component, RuMCPaperworkCopierPrintMessage args)
     {
-        // Окно отключает кнопки, когда оно занято, поэтому запрос в этом состоянии подделывается
         if (IsPowered(uid) && component.UseTimeoutRemaining <= 0 && component.ScanningTimeRemaining <= 0)
         {
             switch (args.Mode)
@@ -256,7 +255,7 @@ public sealed class RuMCPaperworkCopierSystem : EntitySystem
     }
 
     /// <summary>
-    /// Название формы, если есть локализация, иначе возвращает хардкодное название
+    /// Form name, if there is localization, otherwise returns the hardcoded name
     /// </summary>
     private string GetFormName(RuMCPaperworkFormPrototype form)
     {

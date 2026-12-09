@@ -88,7 +88,7 @@ public enum RuMCPaperworkCopierMode : byte
 }
 
 /// <summary>
-/// Категории
+/// Categories
 /// </summary>
 [Serializable, NetSerializable]
 public enum RuMCPaperworkFormCategory : byte

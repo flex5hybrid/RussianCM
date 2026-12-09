@@ -75,7 +75,6 @@ public sealed partial class RuMCPaperworkCopierWindow : FancyWindow
         _busyRemaining = state.BusyRemaining;
         _busyTotal = state.BusyTotal;
 
-        // Только что вставленный документ - это то, на что игрок хочет посмотреть
         if (!_tabInitialized)
         {
             _tabInitialized = true;
@@ -360,7 +359,7 @@ public sealed partial class RuMCPaperworkCopierWindow : FancyWindow
     }
 
     /// <summary>
-    /// Название формы, если есть локализация, иначе возвращает хардкодное название
+    /// The form name, if there is localization; otherwise, it returns the hardcoded name.
     /// </summary>
     private string GetFormName(RuMCPaperworkFormPrototype form)
     {
