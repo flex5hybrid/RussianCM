@@ -33,7 +33,7 @@ public sealed partial class FighterSystem
         SubscribeLocalEvent<FighterGroundComponent, MapInitEvent>(OnGroundInit);
         SubscribeLocalEvent<FighterGroundComponent, ActivateInWorldEvent>(OnGroundActivate);
         SubscribeLocalEvent<FighterGroundComponent, VehicleSupplyStorageAttemptEvent>(OnGroundStorage);
-        SubscribeLocalEvent<FighterGroundComponent, ComponentShutdown>(OnGroundShutdown);
+        SubscribeLocalEvent<FighterGroundComponent, EntityTerminatingEvent>(OnGroundTerminating);
         SubscribeLocalEvent<FighterGroundComponent, PreventCollideEvent>(OnGroundPreventCollide);
         SubscribeLocalEvent<FighterSeatComponent, UnstrapAttemptEvent>(OnGroundUnstrapAttempt);
         SubscribeLocalEvent<FighterSeatComponent, StrapAttemptEvent>(OnGroundStrapAttempt);
@@ -245,7 +245,8 @@ public sealed partial class FighterSystem
         return false;
     }
 
-    private void OnGroundShutdown(Entity<FighterGroundComponent> ground, ref ComponentShutdown args)
+    // Before the hull's children (seats with crew) are deleted
+    private void OnGroundTerminating(Entity<FighterGroundComponent> ground, ref EntityTerminatingEvent args)
     {
         FinishVtolEffects(ground, FighterVtolOutcome.Aborted);
         if (ground.Comp.Aircraft is not { } uid || TerminatingOrDeleted(uid)) return;
