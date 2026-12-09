@@ -1,0 +1,73 @@
+- type: entity
+  parent: RMCSmartGunNoCamo
+  id: CMUSmartGunProdigy
+  name: GAU-79X Minigun
+  description: The actual firearm in the 4-piece Smartgun System. If you have this, you're about to bring some serious pain to anyone in your way. You may toggle firing restrictions by using a special action.
+  components:
+  - type: GunAimAssist
+    active: true
+    batteryDrain: 3.32
+    accuracyPenalty: 0
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minigun/icon.rsi
+    layers:
+    - state: base
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minigun/icon.rsi
+    - state: mag-0
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minigun/icon.rsi
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minigun/32x32.rsi
+  - type: Item
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minigun/32x32.rsi
+    size: Large
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineMinigunProdigyDrum
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineSmartGun #For some reason when this is removed mags literally becomes unusable :confused:
+          - CMUMagazineMinigunProdigyDrum
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: RMCPowerCellSmartgun
+        whitelist:
+          components:
+          - SmartGunBattery
+  - type: GunToggleableAmmo
+    settings:
+    - damage:
+        types:
+          Piercing: 40
+      armorPiercing: 0
+      name: rmc-toggleable-ammo-highly-precise
+      icon:
+        sprite: _RMC14/Actions/marine_smart_gun_actions.rsi
+        state: ammo_swap_normal
+    - damage:
+        types:
+          Piercing: 30
+      armorPiercing: 35
+      name: rmc-toggleable-ammo-armor-shredding
+      icon:
+        sprite: _RMC14/Actions/marine_smart_gun_actions.rsi
+        state: ammo_swap_ap
+
+- type: entity
+  parent: RMCMagazineSmartGun
+  id: CMUMagazineMinigunProdigyDrum
+  name: "GAU-79X drum magazine  (10x30mm)"
+  components:
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMCartridgeSmartGun10x30mm
+    proto: CMCartridgeSmartGun10x30mm
+    capacity: 500
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/minigundrum.rsi

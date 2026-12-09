@@ -18,42 +18,60 @@
     sections:
     - name: Fatigues
       entries:
-      - id: AU14ProdigyFatigues
+      - id: CMUProdigyUniformStandard
         amount: 40
       - id: CMU14ProdigyJumpsuitGrey
         amount: 40
+      - id: CMUProdigyUniformGrey
+        amount: 20
+      - id: CMUProdigyUniformJeans
+        amount: 20
+      - id: CMUProdigyUniformKhaki
+        amount: 20
+      - id: CMUProdigyUniformWhiteShirt
+        amount: 20
     - name: Footwear
       entries:
-      - id: RMCBootsSPPBlackFilled
+      - id: CMUProdigyBootsShortFilled
         amount: 40
     - name: Gloves
       entries:
-      - id: AU14PVEHandsInsulatedBlackMarine
+      - id: CMUProdigyGlovesTactical
         amount: 40
     - name: Webbings
       entries:
-      - id: RMCWebbingBlackSmall
+      - id: CMUProdigyWebbingGeneralPouch
         amount: 40
-      - id: CMWebbingBlack
-        amount: 40
-      - id: RMCWebbingHolsterBlack
+      - id: CMUProdigyWebbingDropPouchBlack
         amount: 20
-      - id: RMCWebbingDropPouchBlack
+      - id: CMUProdigyWebbingDropPouchGreen
         amount: 20
-      - id: RMCWebbingLegPouchBlack
+      - id: CMUProdigyWebbingMagazineLegPouchBlack
         amount: 25
+      - id: CMUProdigyWebbingMagazineLegPouchGreen
+        amount: 25
+      - id: CMUProdigyWebbingSidearmLegPouchBlack
+        amount: 20
+      - id: CMUProdigyWebbingSidearmLegPouchGreen
+        amount: 20
     - name: Headgear
       entries:
-      - id: AU14ProdigyBallisticHelmet
+      - id: CMUProdigyHelmetStandard
         amount: 40
-      - id: AU14ProdigyCap
+      - id: CMUProdigyHelmetComms
+        amount: 10
+      - id: CMUProdigyHelmetMedic
+        amount: 10
+      - id: CMUProdigyCapBlack
         amount: 20
-      - id: AU14HeadCommandoBeanie
+      - id: CMUProdigyCapGreen
+        amount: 20
+      - id: CMUProdigyBeanieBlack
+        amount: 10
+      - id: CMUProdigyBeanieGreen
         amount: 10
       - id: RMCM5CameraGear
         amount: 30
-      - id: AU14ProdigyCap
-        amount: 20
     - name: Heads Up Display
       entries:
       - id: RMCVisorSquad
@@ -62,42 +80,70 @@
         amount: 8
     - name: Armor
       entries:
-      - id: CMUArmorProdigyFlakVest
+      - id: CMUProdigyArmorVest
         amount: 40
-      - id: CMUArmorProdigyFlakVestAlt
-        amount: 30
+      - id: CMUProdigyBomberJacket
+        amount: 20
+      - id: CMUProdigyOuterShirt
+        amount: 20
+      - id: CMUProdigyUtilityVest
+        amount: 20
+    - name: Armor Attachments
+      entries:
+      - id: CMUProdigyArmorGarbGeneralBlack
+        amount: 20
+      - id: CMUProdigyArmorGarbGeneralGreen
+        amount: 20
+      - id: CMUProdigyArmorGarbMagazineBlack
+        amount: 20
+      - id: CMUProdigyArmorGarbMagazineGreen
+        amount: 20
+      - id: CMUProdigyArmorGarbSidearmBlack
+        amount: 20
+      - id: CMUProdigyArmorGarbSidearmGreen
+        amount: 20
+      - id: CMUProdigyArmorGarbCTToolVest
+        amount: 10
+      - id: CMUProdigyArmorGarbMedicalVest
+        amount: 10
     - name: Backpack
       entries:
-      - id: RMCSatchelLightpackBlack
+      - id: CMUProdigySatchel
         amount: 40
-      - id: AU14BackpackMarineBlack
+      - id: CMUProdigyBackpack
         amount: 30
-      - id: CMBackpackWelder
+      - id: CMUProdigyBackpackCT
         amount: 5
+      - id: CMUProdigySatchelMedical
+        amount: 10
       - id: RMCScabbardShotgun
         amount: 3
       - id: RMCBackpackAmmo
         amount: 4
-      - id: CMSatchelMarine
-        amount: 40
     - name: Belts
       entries:
-      - id: AU14BeltMarineBlack
+      - id: CMUProdigyBeltStandard
         amount: 40
-      - id: CMUBeltCombatSidearmRig
-        amount: 15
-      - id: RMCBeltGrenade
+      - id: CMUProdigyBeltMagazine
+        amount: 30
+      - id: CMUProdigyBeltGeneral
+        amount: 30
+      - id: CMUProdigyBeltGrenade
+        amount: 4
+      - id: CMUProdigyBeltHandgun
+        amount: 20
+      - id: CMUProdigyBeltMedical
+        amount: 10
+      - id: CMUProdigyBeltToolbelt
+        amount: 10
+      - id: CMUProdigyBeltSword
         amount: 4
       - id: AU14M276ShotgunShellLoadingRigBlack
         amount: 6
-      - id: AU14BeltHolsterPistolBlack
-        amount: 20
       - id: RMCBeltHolsterRevolver
         amount: 10
       - id: AU14BeltKnifeBlackFilled
         amount: 2
-      - id: AU14BeltUtilityGeneralBlack
-        amount: 30
     - name: Pouches
       entries:
       - id: RMCPouchBayonet
@@ -132,7 +178,7 @@
         amount: 15
     - name: Mask
       entries:
-      - id: CMMaskCoif
+      - id: CMUProdigyMaskBalaclava
         amount: 20
       - id: RMCMaskScarfBlack
         amount: 20
@@ -198,6 +244,10 @@
         amount: 30
     - name: Tools
       entries:
+      - id: CMUProdigyKatana
+        amount: 15
+      - id: CMUProdigyTanto
+        amount: 15
       - id: RMCAttachmentRailFlashlight
         amount: 8
       - id: RMCM5Bayonet
@@ -234,13 +284,9 @@
         amount: 2
     - name: Gas Mask
       entries:
-      - id: CMUMaskGas
+      - id: CMUProdigyMaskGas
         amount: 40
-      - id: CMUMaskGasBlack
-        amount: 40
-      - id: CMUMaskPrescriptionGas
-        amount: 10
-      - id: CMUMaskPrescriptionGasBlack
+      - id: CMUProdigyMaskGasPrescription
         amount: 10
       - id: CMUGasMaskFilter
         amount: 80
@@ -274,6 +320,10 @@
         amount: 40
     - name: Miscellaneous
       entries:
+      - id: CMSheetMetal
+        amount: 4
+      - id: CMSheetPlasteel50
+        amount: 4
       - id: RMCEngineerKit
         amount: 1
       #- id: CMMap
@@ -346,15 +396,22 @@
       - id: RMCPouchFirstAidPills
         name: first-aid pouch (pills)
     - name: Medical Storage
-      choices: { CMUPlatoonMedicalStorage: 1 }
+      choices: { CMUPlatoonMedicalStorage: 2 }
       entries:
       - id: AU14BeltMedicBagProdigy
         recommended: true
       - id: CMUBeltMedicalProdigy
+      - id: CMUProdigyBeltMedical
+      - id: CMUProdigySatchelMedical
     - name: Medical Armor
-      choices: { CMUPlatoonMedicalArmor: 1 }
+      choices: { CMUPlatoonMedicalArmor: 3 }
       entries:
       - id: CMUArmorProdigyFlakVestMedical
+      - id: CMUProdigyMedicalVest
+      - id: CMUProdigyMedicalJacket
+      - id: CMUProdigyLabApron
+      - id: CMUProdigyScientistCoat
+      - id: CMUProdigyCapMedic
     - name: Personal-defence weapon
       choices: { CMUPlatoonPDW: 1 }
       entries:
@@ -491,7 +548,7 @@
     - name: Fatigues
       choices: { CMUPlatoonAirCrewFatigues: 1 }
       entries:
-      - id: AU14ProdigyFatigues
+      - id: CMUProdigyUniformStandard
       - id: CMU14ProdigyJumpsuitGrey
     - name: Personal-defence weapon
       choices: { CMUPlatoonPDW: 1 }
@@ -500,30 +557,32 @@
     - name: Body Armor
       choices: { CMUPlatoonAirCrewVest: 1 }
       entries:
+      - id: CMUProdigyBomberJacket
+      - id: CMUProdigyExternalWebbing
+      - id: CMUProdigyUtilityVest
       - id: CMUArmorProdigyFlakVestAlt
-      - id: RMCOuterClothingExternalWebbingBlack
       - id: RMCArmorVestSquad
         amount: 2
     - name: Footwear
       choices: { CMUPlatoonAirCrewFootwear: 1 }
       entries:
-      - id: RMCBootsSPPBlackFilled
+      - id: CMUProdigyBootsShortFilled
     - name: Gloves
       choices: { CMUPlatoonAirCrewGloves: 1 }
       entries:
-      - id: AU14PVEHandsInsulatedBlackMarine
+      - id: CMUProdigyGlovesTactical
     - name: Headgear
       choices: { CMUPlatoonAirCrewHeadgear: 1 }
       entries:
-      - id: AU14JungleM50Helmet
-      - id: AU14CamoM50Helmet
-      - id: AU14ProdigyBeret
-      - id: AU14ProdigyCap
+      - id: CMUProdigyHelmetPilotBlack
+      - id: CMUProdigyHelmetPilotGreen
+      - id: CMUProdigyCapBlack
+      - id: CMUProdigyCapGreen
       - id: RMCM5CameraGear
     - name: Flight Visor
       choices: { CMUPlatoonAirCrewFlightVisor: 1 }
       entries:
-      - id: AU14GogglesLAH99VisorHighTech
+      - id: CMUProdigyHelmetGarbNightVision
     - name: Pilot HUD
       choices: { CMUPlatoonAirCrewPilotHUD: 1 }
       entries:
@@ -540,21 +599,20 @@
     - name: Webbings
       choices: { CMUPlatoonAirCrewWebbings: 1 }
       entries:
-      - id: AU14WebbingMagazine
-      - id: AU14WebbingUtility
-      - id: AU14WebbingDumpPouch
-      - id: AU14WebbingAdminPouch
-      - id: AU14WebbingDropPouch
+      - id: CMUProdigyWebbingGeneralPouch
+      - id: CMUProdigyWebbingDropPouchBlack
+      - id: CMUProdigyWebbingMagazineLegPouchBlack
+      - id: CMUProdigyWebbingSidearmLegPouchBlack
     - name: Backpack
       choices: { CMUPlatoonAirCrewBackpack: 1 }
       entries:
-      - id: CMSatchelMarine
+      - id: CMUProdigySatchel
     - name: Belts
       choices: { CMUPlatoonAirCrewBelts: 1 }
       entries:
-      - id: RMCBeltHolsterPistol
+      - id: CMUProdigyBeltHandgun
       - id: RMCBeltHolsterRevolver
-      - id: RMCBeltUtilityGeneral
+      - id: CMUProdigyBeltGeneral
     - name: Pouches
       choices: { CMUPlatoonAirCrewPouches: 2 }
       entries:
@@ -687,10 +745,16 @@
     sections:
     - name: Headgear
       entries:
-      - id: AU14ProdigyBeret
+      - id: CMUProdigyBeretOfficer
         amount: 5
     - name: Fatigues
       entries:
+      - id: CMUProdigyUniformFormal
+        amount: 5
+      - id: CMUProdigyUniformCO
+        amount: 2
+      - id: CMUProdigyCoatCO
+        amount: 2
       - id: CMU14ProdigySuitGrey
         amount: 5
       - id: CMU14ProdigySuitBlack
@@ -769,11 +833,15 @@
     - name: Essential Equipment
       takeAll: CMUAREssentialEquipment
       entries:
-      - id: RMCSmartGun
       - id: RMCScabbardMacheteSGFilled
       - id: RMCGlassesSmartGunSight
       - id: RMCPowerCellSmartgun
       - id: RMCPouchDrumPMC
+    - name: Weapon Platform
+      choices: { ProdigySmartGun: 1}
+      entries:
+       - id: CMUSmartGunProdigy
+       - id: CMUWeaponProdigyMinimi
     - name: Smartgun Harness
       choices: { SmartgunHarness: 1 }
       entries:
@@ -786,7 +854,9 @@
       - id: CMBeltSmartGunOperatorFilled
     - name: Smartgun Munitions
       entries:
-      - id: RMCMagazineSmartGun
+      - id: CMUMagazineLMGMinimi
+        amount: 40
+      - id: CMUMagazineMinigunProdigyDrum
         amount: 40
 
 - type: entity
@@ -814,7 +884,7 @@
     - name: Headgear
       choices: { CMHat: 1 }
       entries:
-      - id: AU14ProdigyBeret
+      - id: CMUProdigyBeretOfficer
     - name: Equipment
       takeAll: CMStandard
       entries:
@@ -849,25 +919,38 @@
     - name: Headgear
       choices: { CMHat: 1 }
       entries:
-      - id: AU14ProdigyBeret
+      - id: CMUProdigyBeretOfficer
+      - id: CMUProdigyHelmetSL
     - name: Squad Leader Essentials
       takeAll: CMStandard
       entries:
+      - id: CMUProdigyHelmetSL
+      - id: CMUProdigyHelmetGarbNightVision
+      - id: CMUProdigyBeltGrenadeSL
+      - id: CMUWeaponLauncherProdigySL
+      - id: RMCPacketGrenadeIncendiaryFilled
+      - id: CMPacketGrenadeHighExplosiveFilled
+      - id: AU14PacketGrenadeTearGasFilled
+      - id: RMCPacketGrenadeSmokeFilled
       - id: RMCVendorBundleCrewLeader
     - name: Backpack
       choices: { CMBackpack: 1 }
       entries:
-      - id: CMBackpackMarine
+      - id: CMUProdigyBackpack
       - id: RMCScabbardMacheteFilled
-      - id: CMSatchelMarine
+      - id: CMUProdigySatchel
         recommended: true
     - name: Footwear
       entries:
-      - id: CMUSpikeBootsFilled
+      - id: CMUProdigyBootsShortFilled
         points: 8
         recommended: true
+      - id: CMUSpikeBootsFilled
+        points: 8
     - name: Utilities
       entries:
+      - id: CMUProdigyBeltSword
+        points: 5
       - id: RMCWhistle
         points: 3
       - id: CMFireExtinguisherPortable
@@ -950,22 +1033,22 @@
     - name: Weapons
       choices: { CMUPrimaryWeapon: 1 }
       entries:
-      - id: AU14WeaponRifleprodigyrifleAR
-      - id: WeaponSMGM63
+      - id: CMUWeaponProdigyMCSX
+      - id: CMUWeaponProdigyVectorX
     - name: Rifle Ammunition
       entries:
-      - id: AU14WeaponRifleprodigyrifleMagazineStandard
+      - id: CMUWeaponProdigyMCSXMagazine
         amount: 120
-      - id: CMMagazineSMGM63
+      - id: CMUMagazineSMGVectorX
         amount: 120
     - name: Handguns
       choices: { CMUHandgunsWeapon: 1 }
       entries:
-      - id: AU14WeaponPistolTPR23BEmpty
+      - id: CMUWeaponPistolProdigyUSP
       - id: CMU14WeaponPistolGlock75
     - name: Handgun Ammunition
       entries:
-      - id: CMMagazinePistolM1984
+      - id: CMUMagazinePistolUSP
         amount: 120
       - id: CMU14MagazinePistolGlock75
         amount: 120
@@ -983,13 +1066,12 @@
     - name: Special Ammunition
       choices: { CMUSpecialAmmo: 2 }
       entries:
-      - id: AU14WeaponRifleprodigyrifleMagazineAP
-      - id: CMMagazineSMGM63AP
-      - id: RMCMagazinePistolM1984AP
-      - id: RMCMagazinePistolM1984HP
+      - id: CMUWeaponProdigyMCSXMagazineAP
+      - id: CMUWeaponProdigyMCSXMagazineWP
       - id: CMU14MagazinePistolGlock75AP
       - id: CMU14MagazinePistolGlock75HP
-      - id: CMMagazineSMGM63Ext
+      - id: CMUMagazineSMGVectorXWP
+      - id: CMUMagazineSMGVectorXAP
 
 - type: entity
   parent: ColMarTechBase
@@ -1059,70 +1141,80 @@
     sections:
     - name: Standard issue primaries
       entries:
-      - id: AU14WeaponRifleprodigyrifleAR
+      - id: CMUWeaponProdigyMCSX
         amount: 30
-      - id: WeaponSMGM63
+      - id: CMUWeaponProdigyVectorX
         amount: 20
     - name: standard issue secondaries
       entries:
-      - id: AU14WeaponPistolTPR23BEmpty
+      - id: CMUWeaponPistolProdigyUSP
         amount: 20
       - id: CMU14WeaponPistolGlock75Empty
         amount: 20
     - name: special issue firearms
       entries:
-      - id: AUWeaponRifleM20A
-        amount: 10
-      - id: RMCWeaponShotgunM3717
+      - id: CMUWeaponProdigyAUGAX
+        amount: 5
+      - id: CMUWeaponProdigyAUGX
+        amount: 5
+      - id: CMUWeaponProdigyG3DMR
         amount: 2
-      - id: RMCWeaponShotgunHG3712
-        amount: 2
-      - id: AU14WeaponPistolM4A4Empty
+      - id: CMUWeaponShotgunProdigyKSG
         amount: 4
       - id: AU14WeaponRevolverM2019Empty
         amount: 2
       - id: AU14Mk86Case
         amount: 1
+      - id: CMUGAUMount
+        amount: 2
+      - id: CMUDShKMount
+        amount: 1
       - id: CMU14KitWeaponGlock77
         amount: 4
     - name: primary ammunition
       entries:
-      - id: AU14WeaponRifleprodigyrifleMagazineStandard
+      - id: CMUWeaponProdigyMCSXMagazine
         amount: 200
-      - id: AU14WeaponRifleprodigyrifleMagazineAP
+      - id: CMUWeaponProdigyMCSXMagazineWP
         amount: 15
-      - id: CMMagazineSMGM63
+      - id: CMUWeaponProdigyMCSXMagazineAP
+        amount: 50
+      - id: CMUMagazineSMGVectorX
         amount: 200
-      - id: CMU14MagazineSMGM63Rubber
-        amount: 20
-      - id: CMMagazineSMGM63AP
+      - id: CMUMagazineSMGVectorXAP
+        amount: 50
+      - id: CMUMagazineSMGVectorXWP
         amount: 15
-      - id: CMMagazineSMGM63Ext
-        amount: 10
-      - id: AU14MagazineRifleM20A
+      - id: CMUWeaponProdigyAUGXMagazine
         amount: 100
-      - id: CMU14MagazineRifleM20ARubber
+      - id: CMUWeaponProdigyAUGXMagazineAP
+        amount: 50
+      - id: CMUWeaponProdigyAUGXMagazineWP
         amount: 20
+      - id: CMUMagazineRifleG3DMR
+        amount: 100
+      - id: CMUMagazineDShKProdigyBox
+        amount: 25
+      - id: RMCBoxShotgunHDSG
+        amount: 5
       - id: RMCBoxShotgunBuckshot
         amount: 20
       - id: RMCBoxShotgunFlechette
         amount: 20
       - id: RMCBoxShotgunSlugs
         amount: 20
-      - id: RMCMagazineSmartGun
+      - id: CMUMagazineMinigunProdigyDrum
+        amount: 50
+      - id: CMUMagazineLMGMinimi
+        amount: 50
+      - id: CMUMagazineMinigunProdigyBox
         amount: 25
       - id: RMCPowerCellSmartgun
         amount: 10
     - name: secondary ammunition
       entries:
-      - id: CMMagazinePistolM1984
+      - id: CMUMagazinePistolUSP
         amount: 150
-      - id: CMU14MagazinePistolM1984Rubber
-        amount: 20
-      - id: RMCMagazinePistolM1984AP
-        amount: 15
-      - id: RMCMagazinePistolM1984HP
-        amount: 5
       - id: RMCSpeedLoader357
         amount: 20
       - id: RMCSpeedLoader357Hollowpoint
@@ -1143,14 +1235,14 @@
         amount: 5
       - id: CMU14MagazinePistolGlock77HP
         amount: 5
-    - name: Magazine Boxes
-      entries:
-      - id: CMUBoxMagazineRifleProdigyStandard
-        amount: 2
-      - id: RMCBoxMagazineSMGM63
-        amount: 2
-      - id: RMCBoxMagazinePistolM1984
-        amount: 2
+#    - name: Magazine Boxes
+#     entries:
+#      - id: CMUBoxMagazineRifleProdigyStandard
+#        amount: 2
+#      - id: RMCBoxMagazineSMGM63
+#        amount: 2
+#      - id: RMCBoxMagazinePistolM1984
+#        amount: 2
     - name: Ammo Boxes
       entries:
       - id: RMCBoxBulletsRifle
@@ -1279,10 +1371,12 @@
         amount: 10
     - name: Load Bearing Equipment
       entries:
-      - id: RMCOuterClothingExternalWebbingBlack
+      - id: CMUProdigyExternalWebbing
         amount: 4
-      - id: RMCOuterClothingExternalWebbing
-        amount: 4
+      - id: CMUProdigyArmorVest
+        amount: 10
+      - id: CMUProdigyBeltSword
+        amount: 2
     - name: Pouches
       entries:
       - id: RMCPouchMagazineLarge
@@ -1311,12 +1405,14 @@
         amount: 2
       - id: CMUDeployableZLevelLadder
         amount: 2
+      - id: RMCMagazineSentry
+        amount: 30
     - name: Protective Equipment
       entries:
-      - id: CMUMaskGas
+      - id: CMUProdigyMaskGas
         amount: 30
-      - id: CMUMaskGasBlack
-        amount: 30
+      - id: CMUProdigyMaskGasPrescription
+        amount: 10
       - id: CMUGasMaskFilter
         amount: 30
       - id: CMUFieldGasTankOxygenFilled
@@ -1382,25 +1478,41 @@
     sections:
     - name: Softcovers
       entries:
-      - id: AU14ProdigyCap
+      - id: CMUProdigyCapBlack
+        amount: 20
+      - id: CMUProdigyCapGreen
         amount: 20
       - id: CMU14ProdigyCapGrey
         amount: 20
-      - id: AU14HeadCommandoBeanie
+      - id: CMUProdigyBeanieBlack
+        amount: 10
+      - id: CMUProdigyBeanieGreen
+        amount: 10
+      - id: CMUProdigyCapEngineer
+        amount: 10
+      - id: CMUProdigyCapMedic
         amount: 10
     - name: Fatigues
       entries:
-      - id: AU14ProdigyFatigues
+      - id: CMUProdigyUniformStandard
         amount: 40
       - id: CMU14ProdigyJumpsuitGrey
         amount: 40
+      - id: CMUProdigyUniformGrey
+        amount: 20
+      - id: CMUProdigyUniformJeans
+        amount: 20
+      - id: CMUProdigyUniformKhaki
+        amount: 20
+      - id: CMUProdigyUniformWhiteShirt
+        amount: 20
     - name: Footwear
       entries:
-      - id: RMCBootsSPPBlackFilled
+      - id: CMUProdigyBootsShortFilled
         amount: 40
     - name: Mask
       entries:
-      - id: CMMaskCoif
+      - id: CMUProdigyMaskBalaclava
         amount: 20
       - id: RMCMaskScarfBlack
         amount: 20
@@ -1424,7 +1536,7 @@
         amount: 25
     - name: Bag
       entries:
-      - id: CMSatchelMarine
+      - id: CMUProdigySatchel
         amount: 40
 
 - type: entity
@@ -1471,7 +1583,7 @@
     - name: Engineering Storage Bag
       choices: { CMUPouchesCTBag: 1 }
       entries:
-      - id: CMBackpackWelder
+      - id: CMUProdigyBackpackCT
         recommended: true
       - id: RMCSatchelWelderChestrig
       - id: RMCSatchelWelder
@@ -1507,7 +1619,280 @@
         points: 5
     - name: Utilities
       entries:
-      - id: RMCOuterClothingExternalWebbingBlack
+      - id: CMUProdigyExternalWebbing
         points: 5
-      - id: RMCOuterClothingExternalWebbing
+      - id: CMUProdigyEngineerJacket
         points: 5
+      - id: CMUProdigyEngineerVest
+        points: 5
+
+- type: entity
+  parent: ColMarTechBase
+  id: AU14MilitaryPolicemanVendorProdigy
+  name: Prodigy military police equipment rack
+  description: An automated rack hooked up to a small storage of Prodigy Security Forces military police equipment.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Vendors/assortedequipment.rsi
+  - type: AccessReader
+    access: [["AU14AccessGovforSecurity" ], [ "AU14AccessOpforSecurity" ]]
+  - type: CMAutomatedVendor
+    sections:
+    - name: Standard Equipment
+      takeAll: CMStandard
+      entries:
+      - id: CMGlassesSecurity
+      - id: AU14BeltBrowneFilled
+      - id: CMU14USCMMPBrassard
+      - id: RMCBoxZiptie
+      - id: AU14GuidebookLawMarine
+      - id: AU14GuidebookSOP
+      - id: CMUScissorsRegulation
+      - id: CMUPepperSpray
+      - id: CMUPepperSprayAntidote
+    - name: Uniform
+      choices: { AU14Uniform: 1 }
+      entries:
+      - id: CMUProdigyUniformMP
+    - name: Footwear
+      choices: { AU14FootWear: 1 }
+      entries:
+      - id: CMUProdigyBootsShortFilled
+    - name: Hat
+      choices: { CMHat: 2 }
+      entries:
+      - id: CMUProdigyBeretMP
+      - id: CMUProdigyCapBlack
+      - id: CMUProdigyCapGreen
+    - name: Helmet
+      choices: { AU14Helmet: 1 }
+      entries:
+      - id: CMUProdigyHelmetMP
+    - name: Vest
+      choices: { AU14vest: 1 }
+      entries:
+      - id: CMUProdigyArmorVest
+    - name: Backpack
+      choices: { CMBackpack: 1 }
+      entries:
+      - id: CMUProdigySatchel
+      - id: CMUProdigyBackpack
+    - name: Pouches
+      choices: { RMCPouch: 2 }
+      entries:
+      - id: RMCPouchGeneralLarge
+      - id: AU14PouchIFAKFill
+      - id: RMCPouchMagazinePistol
+      - id: RMCPouchPistol
+      - id: RMCPouchShotgunLarge
+      - id: AU14PouchPoliceEquipmentMP
+    - name: Record Keeping
+      takeAll: CMRecordKeeping
+      entries:
+      - id: RMCBoxRegulationTapesFull
+      - id: RMCUniversalRecorder
+      - id: CMHandLabeler
+      - id: RMCDigitalClock
+      - id: CMUPhotoCamera
+    - name: Inmate Restraining Gear
+      entries:
+      - id: AU14ClothingOuterStraitjacket
+        amount: 5 # TODO: bandaid - remove after mappers have placed this
+    - name: Armbands
+      entries:
+      - id: CMU14USCMMPBrassard
+        amount: 5
+      - id: RMCMPArmband
+        amount: 5
+
+- type: entity
+  parent: AU14SpecVend
+  id: CMU14ProdigySECFORWSRack
+  name: Prodigy SECFOR weapons specialist rack
+  description: >-
+    An automated special weapons rack, hooked up to a restricted armory of Prodigy Security Forces.
+    Standard issue only for qualified operators.
+    Engineered to deliver overwhelming firepower the instant cryogenic hypersleep ends or an emergency mobilization is called.
+
+    Special weapons protocol: one weapon system of choice with a full ammunition loadout and explosives.
+  components:
+  - type: CMUVendGunsOnSafety
+  - type: CMAutomatedVendor
+    sections:
+    - name: Weapons Specialist Sets
+      takeOne: SquadSpecKit
+      sharedSpecLimit: 1
+      entries:
+      - id: RMCSharpSpecEquipmentCase
+        giveSquadRoleName: rmc-job-name-weapons-specialist-sharp
+        isAppendSquadRoleName: false
+        givePrefix: rmc-job-prefix-weapons-specialist-sharp
+        isAppendPrefix: true
+      - id: CMUProdigyArcticSniperCase
+        giveSquadRoleName: rmc-job-name-weapons-specialist-sniper
+        isAppendSquadRoleName: false
+        givePrefix: rmc-job-prefix-weapons-specialist-sniper
+        isAppendPrefix: true
+      - id: CMUProdigyAA12ShotgunCase
+        giveSquadRoleName: rmc-job-name-weapons-specialist-shotgunner
+        isAppendSquadRoleName: false
+        givePrefix: rmc-job-prefix-weapons-specialist-shotgunner
+        isAppendPrefix: true
+      - id: CMUProdigyDemoSpecEquipmentCase
+        giveSquadRoleName: rmc-job-name-weapons-specialist-demo
+        givePrefix: rmc-job-prefix-weapons-specialist-demo
+        isAppendSquadRoleName: false
+        isAppendPrefix: true
+
+
+- type: entity
+  parent: ColMarTechBase
+  id: CMU14ComtechGearRackProdigy
+  name: combat technicians gear rack
+  description: An automated gear rack for combat technicians.
+  components:
+  # - type: AccessReader
+  #   access: [ [ "AU14AccessGovforEngineering" ], [ "AU14AccessOpforEngineering" ] ]
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/combat_technician_gear.rsi
+  - type: CMAutomatedVendor
+    jobs:
+    - AU14JobGOVFORSquadCombatTech
+    - AU14JobOPFORSquadCombatTech
+    - AU14JobGOVFOROfficerEngi
+    - AU14JobOPFOROfficerEngi
+    sections:
+    - name: Engineer Set
+      takeAll: CMEngineerSet
+      entries:
+      - id: CMUProdigyHelmetCT
+      - id: CMUProdigyEngineerJacket
+      - id: CMUProdigyEngineerVest
+      - id: CMUProdigyCapEngineer
+      - id: CMUProdigyHardhat
+      - id: RMCMagazineSentry
+      - id: AU14VendorBundleCombatTechnicianEssentials
+    - name: Support Equipment
+      choices:  { CMHandheldDefense : 1 }
+      entries:
+      - id: CMUSentryProdigyMinigun
+      - id: AU14CaseSentryFlamer
+      - id: CMUConstructionRobotKit
+      - id: CMUPlantedFlag
+      - id: RMCM271A2BruteLauncherRigFilled
+    - name: Sentry Gun Upgrade Kit (incompatible with the minigun sentry)
+      entries:
+      - id: RMCEngineeringUpgrade
+        points: 10
+    - name: Tool Storage
+      choices: { CMUCTToolStorage: 1 }
+      entries:
+      - id: AU14BeltUtilityCombatFilled
+        name: M276 pattern combat toolbelt rig (filled)
+        recommended: true
+      - id: AU14BeltUtilityFilled
+        name: M276 pattern toolbelt rig (filled)
+      - id: AU14PouchToolsFilledComtech
+        name: tactical tools pouch (filled)
+    - name: Engineering Storage Bag
+      choices: { CMUPouchesCTBag: 1 }
+      entries:
+      - id: CMBackpackWelder
+        recommended: true
+      - id: RMCSatchelWelderChestrig
+      - id: RMCSatchelWelder
+    - name: Engineering Storage Pouch
+      choices: { CMUPouchesCT: 2 }
+      entries:
+      - id: RMCBeltConstruction
+        name: M277 pattern construction rig
+      - id: RMCPouchConstruction
+        recommended: true
+      - id: RMCPouchEngineerKit
+      - id: RMCPouchElectronics
+    - name: Engineering Materials
+      entries:
+      - id: CMSheetMetal50
+        name: metal x50
+        points: 6
+        recommended: true
+      - id: CMSheetPlasteel50
+        name: plasteel x50
+        points: 8
+        recommended: true
+      - id: AU14HescoKit
+        name: HESCO barricade kit
+        points: 2
+        recommended: true
+      - id: CMSandbagEmpty50
+        name: sandbags x50
+        points: 2
+      - id: RMCPlankWood
+        name: wood x50
+        points: 1
+    - name: Engineering Supplies
+      entries:
+      - id: CMUCableThinHVStack
+        points: 1
+      - id: CMUCableThinMVStack
+        points: 1
+      - id: CMUCableThinLVStack
+        points: 1
+      - id: CMFoldingBarricadesMB6x3
+        name: MB-6 folding barricade x3
+        points: 2
+      - id: AU14MaintenanceJack
+        points: 2
+      - id: RMCES11MobileFuelCanister
+        points: 4
+      - id: RMCMagazineSMGNailgun
+        points: 2
+      - id: RMCEngineerKit
+        points: 2
+      - id: DoorElectronics
+        points: 2
+    - name: Power Generation
+      entries:
+      - id: RMCPowerCell
+        points: 2
+      - id: RMCPowerCellHigh
+        points: 4
+      - id: RMCPowerCellSuper
+        points: 6
+      - id: CMAPCElectronics
+        points: 2
+      - id: RMCPortableGeneratorPacmanMachineCircuitBoard
+        name: PACMAN generator machine board
+        points: 4
+      - id: RMCPortableGeneratorSuperPacmanMachineCircuitboard
+        name: super PACMAN generator machine board
+        points: 6
+      - id: CMSheetPhoron
+        name: phoron x50
+        points: 2
+      - id: SheetUranium
+        name: uranium x30
+        points: 4
+    - name: Explosives
+      entries:
+      - id: RMCExplosiveClaymoreMine
+        points: 5
+      - id: AU14ExplosiveClaymoreMineIncendiary
+        points: 6
+      - id: CMUExplosiveAntitankMineM19
+        points: 10
+      - id: RMCExplosivePlastic
+        points: 4
+      - id: AU14Bangalore
+        points: 6
+        recommended: true
+      - id: RMCExplosiveBreachingCharge
+        points: 5
+      - id: RMCPacketGrenadeMetalFoamFilled
+        points: 5
+      - id: RMCRocketM5510Brute
+        points: 4
+    - name: Utilities
+      entries:
+      - id: RMCSynthResetKey
+        points: 4
