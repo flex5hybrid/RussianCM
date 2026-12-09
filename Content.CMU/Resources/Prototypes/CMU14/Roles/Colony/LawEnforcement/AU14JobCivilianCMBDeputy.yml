@@ -85,7 +85,7 @@
     head: RMCHeadCapBureau
     jumpsuit: AU14CMBUniform
     back: CMSatchelSecurity
-    belt: CMU14BeltHolsterPistolBlackGlock75Fill
+    belt: CMUBeltCMBDeputyM45E2
     shoes: RMCBootsPMCFilled
     gloves: AU14PVEHandsInsulatedBlackMarine
     id: AU14IDCardColonyCMBDeputy

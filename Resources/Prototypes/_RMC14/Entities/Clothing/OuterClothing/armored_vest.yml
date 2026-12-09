@@ -47,7 +47,8 @@
 - type: entity
   parent: RMCArmorVest
   id: RMCArmorVestWeYa
-  name: We-Yu security armor vest
+  # name: We-Ya security armor vest # CMU14 upstream
+  name: We-Yu security armor vest # CMU14
   description: An armored vest that protects against some damage. This one has a Weyland-Yutani corporate badge.
 
 - type: entity

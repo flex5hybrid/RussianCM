@@ -33,13 +33,13 @@
 
 - type: loadout
   id: CMULiaisonSidearmSelfDefenseKitAU14
-  dummyEntity: RMCSelfDefenseKitCase
+  dummyEntity: CMUSelfDefenseKitCase
   inhand:
-  - RMCSelfDefenseKitCase
+  - CMUSelfDefenseKitCase
 
 - type: loadout
   id: CMULiaisonExecutiveDefenseKitAU14
-  dummyEntity: RMCExecutiveDefenseKitCase
+  dummyEntity: CMUExecutiveDefenseKitCase
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
@@ -47,7 +47,7 @@
       role: AU14JobCivilianCorporateLiaison
       time: 270000 # 75 hours
   inhand:
-  - RMCExecutiveDefenseKitCase
+  - CMUExecutiveDefenseKitCase
 
 - type: loadoutGroup
   id: CMULiaisonSidearmAU14

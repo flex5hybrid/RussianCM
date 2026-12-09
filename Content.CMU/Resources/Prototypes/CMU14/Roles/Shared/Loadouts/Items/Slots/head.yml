@@ -116,7 +116,7 @@
     head: RMCHeadCapWestonYamadaDark
 
 - type: loadout
-  id: WYHeadBeretWeylandYutaniAU14
+  id: CMUWYHeadBeretWeylandYutani
   equipment:
     head: RMCHeadBeretWeYa
 

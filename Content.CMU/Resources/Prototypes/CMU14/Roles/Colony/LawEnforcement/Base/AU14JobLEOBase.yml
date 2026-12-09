@@ -17,7 +17,6 @@
     traits:
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   roundComponents:
   - type: CMVendorUser
     id: AU14JobLEOBase

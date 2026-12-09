@@ -83,7 +83,7 @@
       entries:
       - id: CMUWeaponRifleWYL90A3B
       - id: AU14MagazineRifleL90
-      - id: RMCBeltPMCFilledL90
+      - id: CMUBeltPMCFilledL90
       - id: RMCGunCasePistolM77
     - name: Non-lethal Ammunition
       entries:

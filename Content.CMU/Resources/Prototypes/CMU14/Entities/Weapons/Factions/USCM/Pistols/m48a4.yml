@@ -78,7 +78,7 @@
 
 - type: entity
   parent: AU14WeaponPistolM48A4
-  id: AU14WeaponPistolM45E2
+  id: CMUWeaponPistolM45E2
   name: M45E2 Duty Pistol
   description: The M45E2 is a modernized M1911A1 produced by Armat for the CMB to replace the outdated M4A3 and unreliable MK-45.
   components:
