@@ -1,6 +1,6 @@
 - type: entity
   parent: RMCMarineHelmetBase
-  id: AU14CANCGk77Helmet
+  id: CMUCANCGk77Helmet
   suffix: AU14
   name: Gk-77 Combat Helmet
   description: An old, slightly rusted Chinese helmet from the dog war. It appears to have been refurbished with a leather liner.

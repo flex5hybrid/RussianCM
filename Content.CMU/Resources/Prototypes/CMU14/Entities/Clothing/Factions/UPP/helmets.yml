@@ -148,7 +148,7 @@
 
 - type: entity
   parent: RMCMarineHelmetBase
-  id: AU14UPP6B68Helmet
+  id: CMUUPP6B68Helmet
   suffix: AU14
   name: 6B68 helmet
   description: The UPP Army's old standard issue helmet, given to new recruits and territorial guardsmen.

@@ -1,6 +1,6 @@
 - type: entity
   parent: [ClothingHeadBase, CMUHeadgearGarbStorage]
-  id: AU14CANCFlapCap
+  id: CMUCANCFlapCap
   suffix: AU14
   name: CANC flap cap
   description: A field cap in the CANC colors with a neckflap.

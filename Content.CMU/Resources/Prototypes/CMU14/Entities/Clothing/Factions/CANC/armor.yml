@@ -1,6 +1,6 @@
 - type: entity
   parent: AU14BaseArmor
-  id: AU14CANCArmorT62
+  id: CMUCANCArmorT62
   suffix: AU14
   name: Type-62 Combat Vest
   description: Refurbished CANC armor from the dog war, it appears to have a crudely attached civilian mining lamp on the shoulderpad.
