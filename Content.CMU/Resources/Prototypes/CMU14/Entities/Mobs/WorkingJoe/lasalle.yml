@@ -138,8 +138,6 @@
 - type: cmuSurvivorJoeVariants
   id: Lasalle
   parties:
-  - CMULasalleSurvLarge
-  - CMULasalleSurvMedium
-  - CMULasalleSurvSmall
+  - CMULasalleSurv
   friendly: CMUMobWorkingJoeSurvivorLasalle
   hostile: CMUMobWorkingJoeSurvivorRogueLasalle

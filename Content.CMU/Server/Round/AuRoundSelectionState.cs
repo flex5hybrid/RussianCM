@@ -18,6 +18,7 @@ internal sealed class AuRoundSelectionState
     public HashSet<ThirdPartyPrototype> SpawnedThirdParties { get; } = new();
     public bool DistressSignalThirdPartiesLocked { get; set; }
     public bool DistressSignalThirdPartyFillCompleted { get; set; }
+    public Dictionary<string, int> LockedSurvivorSlots { get; } = new();
     public int DistressSignalSurvivorCount { get; set; }
     /// <summary>Planet rare parties that rolled in for this Distress Signal round, with their arrival time.</summary>
     public List<(ThirdPartyPrototype Party, TimeSpan Arrival)> RareThirdPartyArrivals { get; } = new();
@@ -34,6 +35,7 @@ internal sealed class AuRoundSelectionState
         SpawnedThirdParties.Clear();
         DistressSignalThirdPartiesLocked = false;
         DistressSignalThirdPartyFillCompleted = false;
+        LockedSurvivorSlots.Clear();
         DistressSignalSurvivorCount = 0;
         RareThirdPartyArrivals.Clear();
     }
@@ -45,12 +47,16 @@ internal sealed class AuRoundSelectionState
 
         DistressSignalThirdPartiesLocked = false;
         DistressSignalThirdPartyFillCompleted = false;
+        LockedSurvivorSlots.Clear();
         DistressSignalSurvivorCount = 0;
         RareThirdPartyArrivals.Clear();
     }
 
     public void SetPlanet(string planetId, RMCPlanetMapPrototypeComponent planet)
     {
+        if (SelectedPlanetId != planetId && LockedSurvivorSlots.Count > 0)
+            ResetDistressSignalThirdPartyLock();
+
         SelectedPlanetId = planetId;
         SelectedPlanet = planet;
     }

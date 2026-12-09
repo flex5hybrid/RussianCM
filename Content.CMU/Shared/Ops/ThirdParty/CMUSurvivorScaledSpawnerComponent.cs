@@ -2,19 +2,14 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CMU14.Threats;
 
-/// <summary>
-/// A mapped spawn point for a ghost-role body whose numbers follow the roundstart survivor bracket (the nightmare HIG).
-/// When a survivor party spawns, its <c>scaledSpawns</c> say how many bodies each <see cref="Group"/> gets; that many
-/// of the group's spawners spawn <see cref="Prototype"/>, lowest <see cref="Priority"/> first, and are used up.
-/// Nothing spawns from a spawner whose bracket doesn't reach it.
-/// </summary>
+/// <summary>A nightmare role that can fill a slot in the announced survivor roster.</summary>
 [RegisterComponent]
 public sealed partial class CMUSurvivorScaledSpawnerComponent : Component
 {
     [DataField(required: true)]
     public EntProtoId Prototype;
 
-    /// <summary>Spawners in the same group share one count, set per survivor party.</summary>
+    /// <summary>Matches the survivor party that may use this marker.</summary>
     [DataField(required: true)]
     public string Group = string.Empty;
 

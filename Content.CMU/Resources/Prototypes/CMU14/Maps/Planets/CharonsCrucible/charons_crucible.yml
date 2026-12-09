@@ -40,15 +40,9 @@
     daycycleenabled: false
     thirdpartyinterval: 1800
     roundstartthirdpartiesonground: true # Lasalle survivors start at the map's third-party markers
-    # Survivor Working Joes (CMUSurvivorJoeSystem). survivorjoes: false turns them off on this planet.
-    # survivorjoehostilechance is the chance (0 to 1) each Joe slot is hostile, e.g. 0.10, 0.37, 0.50 or 0.85.
-    # Leave either out to use the server's cmu.survivor_joe settings.
-    survivorjoes: true
-    survivorjoehostilechance: 0.5
+    survivorjoes: false # The declared roster is shared by Lasalle survivors and nightmare HIG.
     thirdparties:
-    - CMULasalleSurvLarge
-    - CMULasalleSurvMedium
-    - CMULasalleSurvSmall
+    - CMULasalleSurv
     - FreeCompanyRaiders
     - NSPAInvestigationParty
     - ProfessorVonBandolier

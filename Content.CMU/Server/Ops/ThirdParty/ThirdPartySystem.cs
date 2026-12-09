@@ -78,6 +78,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private PlatoonSpawnRuleSystem _platoons = default!;
+    [Dependency] private CMUSurvivorScaledSpawnSystem _survivorSpawns = default!;
     [Dependency] private SurvivorSupplementSystem _survivorSupplement = default!; // CMU14
     [Dependency] private Content.Server.Administration.Logs.IAdminLogManager _adminLogs = default!;
     private static readonly ProtoId<JobPrototype> ThirdPartyLeaderJobId = new("AU14JobThirdPartyLeader");
@@ -510,6 +511,14 @@ public sealed partial class ThirdPartySystem : EntitySystem
             spawnProto.EntitiesToSpawn);
         int leaderReq = leaderBodies.Values.Sum();
         int gruntReq = gruntBodies.Values.Sum();
+        if (roundStart && _auRoundSystem.GetLockedSurvivorSlots(party) is { } slots)
+        {
+            if (slots == 0)
+                yield break;
+
+            gruntReq = Math.Clamp(slots - leaderReq, 0, gruntReq);
+        }
+
         int entityReq = entityBodies.Values.Sum();
         var seatedLeaders = Math.Min(leaderReq, dropshipSeats.Count);
         var leaderMarkerReq = leaderReq - seatedLeaders;
@@ -767,12 +776,34 @@ public sealed partial class ThirdPartySystem : EntitySystem
             }
         }
 
+        var objectives = new HashSet<EntProtoId>();
+        Queue<Entity<CMUSurvivorScaledSpawnerComponent>>? replacements = null;
+        if (roundStart && party.SurvivorReplacementGroup is { } group)
+        {
+            if ((useDropship ? GetGroundMarkerMap() : mapId) is { } groundMap)
+            {
+                replacements = _survivorSpawns
+                    .GetMarkers(group, groundMap, Math.Min(gruntReq, (leaderReq + gruntReq) / 2));
+            }
+
+            var pool = gruntBodies.SelectMany(pair => Enumerable.Repeat(pair.Key, pair.Value)).ToList();
+            _random.Shuffle(pool);
+            gruntBodies = pool.Take(gruntReq).GroupBy(id => id).ToDictionary(roles => roles.Key, roles => roles.Count());
+        }
+
         // Spawn grunts
         _sawmill.Debug("[ThirdPartySystem] Spawning grunts...");
         foreach ((string protoId, int count) in gruntBodies)
         {
             for (var i = 0; i < count; i++)
             {
+                if (replacements is { Count: > 0 } &&
+                    _survivorSpawns.TrySpawnNext(replacements, objectives))
+                {
+                    yield return ForceDeploymentStep.Spawned;
+                    continue;
+                }
+
                 if (!TrySpawnBuckledInSeat(protoId, dropshipSeats, spawnedGrunts, "grunt", !roundStart)
                     && !TrySpawnAtMarker(protoId, gruntMarkers, unsafeGruntMarkers, reusableGruntMarkers,
                         reusableUnsafeGruntMarkers, spawnedGrunts, parachuteMode, useDropship, "grunt",
@@ -915,6 +946,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
 
             // CMU14: lets survivor-scaled extras (colony Working Joe slots) join the party
             var survivorsSpawned = new CMUSurvivorPartySpawnedEvent(party, spawnedLeaders.Concat(spawnedGrunts).ToList());
+            if (objectives.Count > 0)
+                _survivorSpawns.BriefSurvivors(survivorsSpawned.Survivors, objectives);
             RaiseLocalEvent(ref survivorsSpawned);
         }
 
