@@ -8,6 +8,10 @@ namespace Content.Shared.CMU14.CharonsCrucible;
 [RegisterComponent]
 public sealed partial class CMUBonusFireStackOnHitComponent : Component
 {
+    /// <summary>Chance (0 to 1) that a hit adds its stacks at all.</summary>
+    [DataField]
+    public float Chance = 1;
+
     [DataField]
     public float Stacks = 12;
 

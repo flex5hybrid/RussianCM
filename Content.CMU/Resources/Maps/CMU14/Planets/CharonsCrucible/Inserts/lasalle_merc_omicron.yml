@@ -622,7 +622,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,20.5
-- proto: CMUJobLasalleHIGOperator
+- proto: CMUSpawnerLasalleHIGOperator
   entities:
   - uid: 782
     components:
@@ -644,14 +644,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 9.5,5.5
-- proto: CMUJobLasalleHIGTeamLeader
+- proto: CMUSpawnerLasalleHIGTeamLeader
   entities:
   - uid: 786
     components:
     - type: Transform
       parent: 1
       pos: 7.5,14.5
-- proto: CMUJobLasalleHIGTechnicalSpecialist
+- proto: CMUSpawnerLasalleHIGTechnicalSpecialist
   entities:
   - uid: 787
     components:

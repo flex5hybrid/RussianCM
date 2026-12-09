@@ -4,7 +4,7 @@
   parent: CMBaseWallInvincible
   id: CMUWallCharonsCrucibleRock
   name: "Basalt Wall"
-  description: "A huge chunk of metal used to separate rooms."
+  description: "A sheer face of black volcanic basalt, cooled from old lava flows. Nothing is getting through this."
   components:
   - type: Sprite
     sprite: CMU14/Structures/CharonsCrucible/lava_walls.rsi

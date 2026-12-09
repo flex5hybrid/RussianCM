@@ -34,9 +34,9 @@
     - FullAuto
     recoilWielded: 0
     recoilUnwielded: 5
-    scatterWielded: 1
-    scatterUnwielded: 14
-    baseFireRate: 5.2
+    scatterWielded: 1.25 # 25% wider than CM13's 1 / 14
+    scatterUnwielded: 17.5
+    baseFireRate: 4.94 # 5% under CM13's 5.2
     burstScatterMult: 5
     modifiers:
       Burst:
@@ -54,7 +54,9 @@
     accuracyMultiplier: 1.25
     accuracyMultiplierUnwielded: 1.15
   - type: WieldDelay
-    baseDelay: 0.1
+    baseDelay: 0.6 # same as the HAZOPS XMP5A6 (rifle base)
+  - type: RMCGunChamber
+    enabled: false
   - type: MagazineAmmoProvider
     autoEject: true
     soundAutoEject:
@@ -183,34 +185,24 @@
   parent: CMUMagazineSMGAM36Base
   id: CMUMagazineSMGAM36
   name: "A-M36 Charge Pack"
-  description: "A one-time use, disposable high-capacity energy cell designed for the A-M36 Experimental. Good for 80 shots; it can't be recharged."
+  description: "A one-time use, disposable high-capacity energy cell designed for the A-M36 Experimental. Good for 65 shots; it can't be recharged."
   components:
   - type: Battery
-    maxCharge: 8000
-    startingCharge: 8000
+    maxCharge: 6500
+    startingCharge: 6500
   - type: CMUNonRechargeable
 
 - type: entity
   parent: CMUMagazineSMGAM36Base
   id: CMUMagazineSMGAM36Rechargeable
   name: "A-M36 Rechargeable Charge Pack"
-  description: "A low-capacity energy cell for the A-M36 Experimental, good for 40 shots. Unlike the disposable packs, it can be topped up in a recharger."
+  description: "A low-capacity energy cell for the A-M36 Experimental, good for 35 shots. Unlike the disposable packs, it can be topped up in a recharger."
   components:
+  - type: Battery
+    maxCharge: 3500
+    startingCharge: 3500
   - type: Sprite
     color: "#bfe3ff"
-
-- type: entity
-  parent: CMUMagazineSMGAM36Base
-  id: CMUMagazineSMGAM36Overcharged
-  name: "A-M36 Overcharged Charge Pack"
-  description: "A low-capacity A-M36 energy cell run past its rated output. 40 shots that each burn far hotter. It cannot be recharged."
-  components:
-  - type: BatteryAmmoProvider
-    proto: CMUBulletLaserAM36Overcharged
-    fireCost: 100
-  - type: CMUNonRechargeable
-  - type: Sprite
-    color: "#ffb08a"
 
 - type: entity
   parent: RMCBaseBullet
@@ -223,7 +215,7 @@
   - type: Projectile
     damage:
       types:
-        Heat: 30
+        Heat: 25
   - type: RMCProjectileDamageFalloff
     thresholds:
     - range: 24
@@ -247,21 +239,11 @@
     radius: 1
     energy: 1
     color: "#ff3b3b"
+  # no heat build-up: 2% of hits set the target alight with a single fire stack, so one roll or pat puts it out
   - type: CMUBonusFireStackOnHit
-    stacks: 12
-
-- type: entity
-  parent: CMUBulletLaserAM36
-  id: CMUBulletLaserAM36Overcharged
-  name: A-M36 Overcharged Laser Bolt
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    damage:
-      types:
-        Heat: 50
-  - type: CMUBonusFireStackOnHit
-    stacks: 16
+    chance: 0.02
+    stacks: 120
+    duration: 1
 
 - type: entity
   parent: MuzzleFlashEffect
