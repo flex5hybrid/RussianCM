@@ -1,5 +1,6 @@
 using Content.Shared.CMU14.ZLevels.Ordnance;
-using Content.Shared.CMU14.ZLevels.Core.Components; // CMU14
+// CMU14: use actual z-network membership for the physical roof readout.
+// using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared.Alert;
@@ -271,13 +272,16 @@ public sealed partial class AreaInfoSystem : EntitySystem
         }
 
         // CMU14 Begin: physical ceilings can collapse independently of an area's support restrictions.
-        // CMU14: an area with an authored roof is covered even where no level is built above it.
-        bool? openToSky = HasComp<CMUZLevelMapComponent>(_transform.GetMap(ent.Owner))
-            ? _topDownOrdnance.IsOpenToSky(mapCoordinates) && !_area.CMUHasAuthoredRoof(coordinates)
+        // CMU14: use the same physical column as CAS. A painted area can outlive its roof.
+        // bool? openToSky = HasComp<CMUZLevelMapComponent>(_transform.GetMap(ent.Owner))
+        //     ? _topDownOrdnance.IsOpenToSky(mapCoordinates) && !_area.CMUHasAuthoredRoof(coordinates)
+        bool? openToSky = onZNetwork
+            ? _topDownOrdnance.IsOpenToSky(mapCoordinates)
             : null;
-        if (openToSky == true)
-            severityToUse = 1;
-        else if (openToSky == false && ceilingLevel == 0)
+        // if (openToSky == true)
+        //     severityToUse = 1;
+        // else if (openToSky == false && ceilingLevel == 0)
+        if (openToSky == false && ceilingLevel == 0)
             severityToUse = 2;
         // CMU14 End
 
@@ -311,10 +315,13 @@ public sealed partial class AreaInfoSystem : EntitySystem
         // if (canCAS)
         //     allowedActions.Add("Close Air Support");
         if (canCAS)
-            allowedActions.Add(openToSky == false ? "Close Air Support (hits roof above)" : "Close Air Support");
+            // CMU14: the roof stops ordinary rounds. Some current munitions have a penetration exception.
+            // allowedActions.Add(openToSky == false ? "Close Air Support (hits roof above)" : "Close Air Support");
+            allowedActions.Add(openToSky == false ? Loc.GetString("cmu-area-cas-roof-impact") : "Close Air Support");
         // cmu edit end
         else
-            restrictedActions.Add("Close Air Support");
+            restrictedActions.Add(Loc.GetString(hasHiveCoreProtection ? "cmu-cas-blocked-core" :
+                hasPylonProtection ? "cmu-cas-blocked-pylon" : "cmu-cas-blocked-cover")); // CMU14
 
         if (canSupplyDrop)
             allowedActions.Add("Supply Drops");

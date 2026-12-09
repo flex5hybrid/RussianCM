@@ -1,3 +1,6 @@
+// cmu edit start
+using Content.Shared.CMU14.Verbs;
+// cmu edit end
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Weapons.Melee;
@@ -125,6 +128,9 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Tailswipe),
                 Text = Loc.GetString("rmc-hands-emotes-tailswipe-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -27,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_tailswipe")
             });
@@ -135,6 +141,9 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Fistbump),
                 Text = Loc.GetString("rmc-hands-emotes-fistbump-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -25,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_fistbump")
             });
@@ -143,6 +152,9 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Highfive),
                 Text = Loc.GetString("rmc-hands-emotes-highfive-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -26,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_highfive")
             });
@@ -151,6 +163,9 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Hug),
                 Text = Loc.GetString("rmc-hands-emotes-hug-perform"),
+                // cmu edit start
+                Category = CMUVerbCategories.Gestures,
+                // cmu edit end
                 Priority = -28,
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_hug")
             });
@@ -160,6 +175,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
             {
                 Act = () => AttemptEmote((user, selfComp), ent, RMCHandsEmoteState.Handshake),
                 Text = Loc.GetString("rmc-hands-emotes-handshake-perform"),
+                Category = CMUVerbCategories.Gestures, // in the CMU14 Handshake block
                 Priority = -29,
                 // TODO: dedicated handshake sprite, tailswipe is a stand-in
                 Icon = new SpriteSpecifier.Rsi(new ResPath("_RMC14/Effects/emotes.rsi"), "emote_tailswipe")

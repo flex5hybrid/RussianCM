@@ -100,6 +100,7 @@
     - state: minirocket_6
       map: [ "enum.DropshipAmmoVisuals.Fill" ]
   - type: DropshipAmmo
+    airborneCompatible: false
     rounds: 12
     maxRounds: 12
     directFireProjectile: CMUMiniMinnyProjectile
@@ -316,3 +317,18 @@
 
 - type: Tag
   id: CMUGunshipATGMMissile
+- type: entity
+  parent: RMCFlareCASBullet
+  id: CMUAircraftSignalFlareBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ScatteringGrenade
+    fillPrototype: CMUAircraftSignalFlare
+
+- type: entity
+  parent: RMCFlareCAS
+  id: CMUAircraftSignalFlare
+  name: aircraft observation flare
+  description: Illuminates the ground for the crew. Lethal passes require a ground designation.
+  components:
+  - type: CMUAircraftFlare

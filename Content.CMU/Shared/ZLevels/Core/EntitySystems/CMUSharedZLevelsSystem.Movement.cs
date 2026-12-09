@@ -8,6 +8,8 @@ using Content.Shared.CMU14.ZLevels;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.CMU14.ZLevels.Vehicles;
 using Content.Shared._RMC14.Fireman;
+using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Chasm;
 using Content.Shared.Damage;
@@ -58,6 +60,7 @@ public abstract partial class CMUSharedZLevelsSystem
     /// The minimum speed required to trigger LandEvent events.
     /// </summary>
     private const float ImpactVelocityLimit = 4.0f;
+    private const float SmallerBodyKnockdownCapSeconds = 2f;
     private const string FallDebugTag = "[DEBUG-CMUZ-FALL]";
     private static readonly ProtoId<DamageTypePrototype> BluntDamageType = "Blunt";
 
@@ -234,12 +237,18 @@ public abstract partial class CMUSharedZLevelsSystem
         _fallImpactVictims.Clear();
         _lookup.GetEntitiesInRange(ent, 0.25f, _fallImpactVictims, LookupFlags.Uncontained);
 
+        var impactSeconds = MathF.Min(args.ImpactPower * ent.Comp.Mass * 0.1f, 10f);
+        TryComp(ent.Owner, out RMCSizeComponent? fallingSize);
         foreach (var victim in _fallImpactVictims)
         {
             if (victim == ent.Owner || IsBuckledTo(victim, ent.Owner))
                 continue;
 
-            var knockdownTime = MathF.Min(args.ImpactPower * ent.Comp.Mass * 0.1f, 10f);
+            var knockdownTime = impactSeconds;
+            if (fallingSize != null && HasComp<XenoComponent>(victim) &&
+                TryComp<RMCSizeComponent>(victim, out var victimSize) && fallingSize.Size < victimSize.Size)
+                knockdownTime = MathF.Min(knockdownTime, SmallerBodyKnockdownCapSeconds);
+
             _stun.TryKnockdown(victim, TimeSpan.FromSeconds(knockdownTime), true);
 
             var damageType = _proto.Index(BluntDamageType);

@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Deafness;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Plasma;
+using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -16,6 +17,7 @@ public abstract partial class SharedBlightWaveSystem : EntitySystem
     [Dependency] protected EntityLookupSystem _lookup = default!;
     [Dependency] protected IGameTiming _timing = default!;
     [Dependency] protected INetManager _net = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedDeafnessSystem _deaf = default!;
@@ -55,7 +57,7 @@ public abstract partial class SharedBlightWaveSystem : EntitySystem
             if (!_xeno.CanAbilityAttackTarget(xeno, mob))
                 continue;
 
-            if (_mobState.IsDead(mob))
+            if (_mobState.IsDead(mob) || !_interaction.InRangeUnobstructed(xeno.Owner, mob.Owner, xeno.Comp.Range))
                 continue;
 
             _slow.TrySuperSlowdown(mob, xeno.Comp.SuperSlowDuration);

@@ -15,6 +15,8 @@
         crate: CMUCrateHESCO
       - cost: 600
         crate: AU14CrateConcreteBags
+      - cost: 1200
+        crate: CMUCrateReinforcedConcreteBags
       - cost: 700
         crate: RMCCrateMetalSheets
       - cost: 800
@@ -191,6 +193,8 @@
         crate: RMCCrateMortarShellIncendiary
       - cost: 750
         crate: CMUCrateMortarShellWP
+      - cost: 550
+        crate: CMUCrateMortarShellFrag # 12 shells
       - cost: 800
         crate: AU14CrateMortarShellHEATMP
       - cost: 950

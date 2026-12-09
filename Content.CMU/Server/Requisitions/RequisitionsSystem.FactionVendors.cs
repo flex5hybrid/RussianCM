@@ -175,6 +175,25 @@ public sealed partial class RequisitionsSystem
         Dirty(consoleUid, comp);
     }
 
+    private void ApplyFactionGear(EntityUid consoleUid, RequisitionsComputerComponent comp)
+    {
+        if (comp.Faction is not ("govfor" or "opfor"))
+            return;
+
+        // The console can still be using the shared colony catalog before a platoon is selected.
+        comp.Categories = _serialization.CreateCopy(comp.Categories, notNullableOverride: true);
+        foreach (var category in comp.Categories)
+        {
+            foreach (var entry in category.Entries)
+            {
+                if (entry.Crate.Id == "CMUCrateHazardGear")
+                    entry.Crate = "CMUCrateHazardGearMilitary";
+            }
+        }
+
+        AppendFactionVendorGear(consoleUid, comp);
+    }
+
     private void AppendFactionVendorGear(EntityUid consoleUid, RequisitionsComputerComponent comp)
     {
         var platoons = EntityManager.EntitySysManager.GetEntitySystem<PlatoonSpawnRuleSystem>();

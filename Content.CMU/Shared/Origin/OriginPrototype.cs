@@ -81,5 +81,10 @@ public sealed partial class OriginPrototype : IPrototype
     /// </summary>
     [DataField]
     public LocId? PlatoonDenial { get; private set; }
-}
 
+    /// <summary>
+    /// The passport a character of this origin is issued at spawn, if any.
+    /// </summary>
+    [DataField]
+    public EntProtoId? Passport { get; private set; }
+}

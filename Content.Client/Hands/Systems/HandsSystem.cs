@@ -100,6 +100,7 @@ namespace Content.Client.Hands.Systems
             ent.Comp.LeftHandDisplacement = state.LeftHandDisplacement;
             ent.Comp.RightHandDisplacement = state.RightHandDisplacement;
             ent.Comp.CanBeStripped = state.CanBeStripped;
+            ent.Comp.NextThrowTime = state.NextThrowTime; // CMU14
 
             // TODO: Ideally this would only update if the displacement data actually changed, but there is no way to compare it since the type is not equatable.
             UpdateAllHandVisuals((ent.Owner, ent.Comp));

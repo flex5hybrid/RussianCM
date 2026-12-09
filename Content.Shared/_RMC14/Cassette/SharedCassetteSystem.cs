@@ -90,6 +90,10 @@ public abstract partial class SharedCassetteSystem : EntitySystem
             if (dirty)
                 Dirty(uid, comp);
         }
+
+        // cmu edit start: the autoplay toggle action has the same dangling-ref problem
+        EntityManager.System<Content.Shared.CMU14.Cassette.CMUCassetteAutoplaySystem>().ClearDeletedAction(ent);
+        // cmu edit end
     }
 
     private void OnPlayerGetState(Entity<CassettePlayerComponent> ent, ref ComponentGetState args)

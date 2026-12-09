@@ -27,6 +27,10 @@
         crate: CMWelder
       - cost: 2500
         crate: WeldingFuelTankFull
+      - cost: 600
+        crate: AU14CrateConcreteBags
+      - cost: 1200
+        crate: CMUCrateReinforcedConcreteBags
       - cost: 370
         crate: RMCCrateSandbagsConstructionKit
       - cost: 1200
@@ -148,6 +152,8 @@
         crate: RMCCrateFlashlights
       - cost: 340
         crate: AU14CrateBoxBackpacks
+      - cost: 340
+        crate: CMUCrateMiningSatchels
       - cost: 150
         crate: AU14CrateBoxHandhelds
       - cost: 250
@@ -226,6 +232,8 @@
         crate: CMUWeaponPistolB92FSColony
       - cost: 330
         crate: CMUWeaponRifleL42AColony
+      - cost: 450
+        crate: CMUCrateAntiqueMusket
       - cost: 1000
         maxStock: 2
         stockReplenishDelay: 600
@@ -272,6 +280,8 @@
         crate: RMCBoxBulletsRifle
       - cost: 500
         crate: CMUBoxBulletsRifle556x45MM
+      - cost: 100
+        crate: CMUCrateMusketSupplies
       - cost: 100
         crate: CMUCrateM20AColonyMagazine
       - cost: 240
@@ -326,8 +336,6 @@
       entries:
       - cost: 350
         crate: RMCTelevision
-      - cost: 300
-        crate: CMUSlotMachinePrivateFlatpack
 
 # Vehicle ammo, armaments and modules. Every ASRS has them except the colony's, which only gets the jeep kits; military
 # platoons bring their own vehicle tabs on top.

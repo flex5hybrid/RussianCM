@@ -331,6 +331,9 @@
             points: 4
         - name: Misc. Weapons and Ammo
           entries:
+          - id: CMStunbaton
+            amount: 3
+            points: 1
           - id: CMWeaponPistolM1984
             amount: 2
             points: 2

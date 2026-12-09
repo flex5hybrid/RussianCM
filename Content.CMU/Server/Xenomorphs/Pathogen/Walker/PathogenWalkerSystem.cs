@@ -94,7 +94,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         var target = ev.Target;
         var injector = ev.Injector;
 
-        if (HasComp<CMUPathogenWalkerComponent>(target))
+        if (HasComp<CMUPathogenWalkerComponent>(target) || HasComp<CMUBloodburstedHostComponent>(target))
             return;
 
         if (HasComp<SynthComponent>(target) || HasComp<YautjaComponent>(target))
@@ -372,7 +372,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         // Full CMU heal: parts, organs, bones, wounds, status effects - not just DamageableComponent.
         RaiseLocalEvent(uid, new RejuvenateEvent());
 
-        if (walker.Hive is { } hiveUid && hiveUid.IsValid())
+        if (walker.Hive is { } hiveUid && !TerminatingOrDeleted(hiveUid))
             _hive.SetHive(uid, hiveUid);
 
         _mobState.ChangeMobState(uid, MobState.Alive, null);

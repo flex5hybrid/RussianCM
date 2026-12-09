@@ -608,6 +608,9 @@
     state: pwall
   - type: Icon
     state: pwall
+  # cmu edit start
+  - type: CMUTacticalMapHidden
+  # cmu edit end
 
 - type: entity
   parent: CMWallShuttleBlack

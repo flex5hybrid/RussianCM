@@ -109,6 +109,9 @@
         Piercing: 3.34
   - type: CMArmor
     explosionArmor: 10
+  - type: CMUNeoCapture
+    struggleSpeed: 0.15
+    struggleDuration: 1
   - type: Tackle
     min: 6
     max: 6

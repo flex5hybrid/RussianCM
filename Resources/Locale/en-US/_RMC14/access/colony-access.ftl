@@ -9,6 +9,8 @@ rmc-access-colony-armory = Colony Armory
 
 au-access-prison = Prison Staff
 
-rmc-access-tsepa = TSEPA
-rmc-access-tsepa-brig = TSEPA Brig
-rmc-access-tsepa-inspector = TSEPA Inspector
+# cmu edit start: TSEPA renamed to NSPA
+rmc-access-tsepa = NSPA
+rmc-access-tsepa-brig = NSPA Brig
+rmc-access-tsepa-inspector = NSPA Inspector
+# cmu edit end

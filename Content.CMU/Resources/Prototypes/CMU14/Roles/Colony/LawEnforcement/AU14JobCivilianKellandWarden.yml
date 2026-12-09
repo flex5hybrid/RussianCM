@@ -37,10 +37,6 @@
   requirements:
   - !type:OverallPlaytimeRequirement
     time: 7200 # 2 hours
-  - !type:TraitsRequirement
-    inverted: true
-    traits:
-    - CMUBadLeg
   icon: "AU14JobIconColonyKellandWarden"
   hasIcon: false
   requireAdminNotify: false
@@ -88,5 +84,6 @@
   - SmokablesRMC
   - ForceKellandWardenEssentialAU14
   - EyewearRMC
+  - CMUGlassesStrap
   - MasksRMC
   - HeadwearCLFAU14

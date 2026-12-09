@@ -105,6 +105,16 @@ public sealed class JoinGameCommandTest
         });
 
         var session = server.PlayerMan.Sessions.Single();
+        // CMU14: An obsolete station selection should leave the player able to select the valid one.
+        await server.WaitAssertion(() =>
+        {
+            var stale = entityManager.SpawnEntity(null, Robust.Shared.Map.MapCoordinates.Nullspace);
+            var staleId = entityManager.GetNetEntity(stale).Id;
+            entityManager.DeleteEntity(stale);
+            console.GetSessionShell(session).ExecuteCommand($"joingame {SelectedJob} {staleId}");
+            Assert.That(session.AttachedEntity, Is.Null);
+        });
+
         var stationId = entityManager.GetNetEntity(station).Id;
         await server.WaitPost(() =>
             console.GetSessionShell(session).ExecuteCommand($"joingame {SelectedJob} {stationId}"));

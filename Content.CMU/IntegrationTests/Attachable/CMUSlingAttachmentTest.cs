@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Attachable.Systems;
 using Content.Shared.CMU14.Attachable;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
+using Content.Shared.Strip.Components;
 using Content.Shared.Whitelist;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
@@ -18,6 +19,50 @@ public sealed class CMUSlingAttachmentTest : GameTest
 {
     private const string Rail = "rmc-aslot-rail";
     private const string Underbarrel = "rmc-aslot-underbarrel";
+
+    [Test]
+    public async Task SlingHandoffStaysInRecipientsHandUntilTheyDropIt()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid recipient = default;
+        EntityUid rifle = default;
+        NetEntity recipientNet = default;
+        NetEntity rifleNet = default;
+        await Server.WaitAssertion(() =>
+        {
+            var giver = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, giver);
+            recipient = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            rifle = SEntMan.SpawnEntity("CMUWeaponShotgunOlympiets", map.GridCoords);
+            var sling = SEntMan.SpawnEntity("AU14AttachmentTwoPointSling", map.GridCoords);
+            var holder = SEntMan.GetComponent<AttachableHolderComponent>(rifle);
+            Assert.That(Server.System<AttachableHolderSystem>().Attach((rifle, holder), sling, giver), Is.True);
+            var hands = Server.System<SharedHandsSystem>();
+            Assert.That(hands.TryPickup(giver, rifle), Is.True);
+
+            SEntMan.GetComponent<StrippableComponent>(recipient).HandStripDelay = TimeSpan.Zero;
+            var hand = hands.GetActiveHand(recipient)!;
+            var handoff = new StrippingSlotButtonPressed(hand, isHand: true) { Actor = giver };
+            SEntMan.EventBus.RaiseLocalEvent(recipient, handoff);
+            Assert.That(hands.GetHeldItem(recipient, hand), Is.EqualTo(rifle));
+            recipientNet = SEntMan.GetNetEntity(recipient);
+            rifleNet = SEntMan.GetNetEntity(rifle);
+        });
+
+        await Pair.RunUntilSynced();
+        await Client.WaitAssertion(() =>
+        {
+            var hands = Client.System<SharedHandsSystem>();
+            Assert.That(hands.IsHolding(CEntMan.GetEntity(recipientNet), CEntMan.GetEntity(rifleNet)), Is.True);
+        });
+        await Server.WaitAssertion(() => Assert.That(Server.System<SharedHandsSystem>().TryDrop(recipient, rifle), Is.True));
+        await Pair.RunUntilSynced();
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Server.System<InventorySystem>().TryGetSlotEntity(recipient, "suitstorage", out var slung), Is.True);
+            Assert.That(slung, Is.EqualTo(rifle));
+        });
+    }
 
     [Test]
     public async Task SlingSupportsManualShoulderEquipWithoutArmorOnlyWhileAttached()

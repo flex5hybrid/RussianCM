@@ -8,3 +8,14 @@
     contents:
     - id: AU14ConcreteBag
       amount: 10
+
+- type: entity
+  id: CMUCrateReinforcedConcreteBags
+  parent: RMCCrateConstruction
+  name: reinforced concrete bags crate
+  description: Four bags of reinforced concrete mix, enough to build one reinforced wall.
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14ReinforcedConcreteBag
+      amount: 4

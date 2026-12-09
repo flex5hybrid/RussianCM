@@ -1,4 +1,9 @@
+using System.Linq;
 using Content.Server._RMC14.Power;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared.CMU14.Insurgency;
+using Content.Shared.CMU14.Roles;
+using Content.Shared.Verbs;
 using Content.Shared._RMC14.Power;
 using Content.Shared.CMU14.Casino;
 using Content.Shared.Destructible;
@@ -50,6 +55,8 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<CMUSlotMachineComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<CMUSlotMachineComponent, ActivateInWorldEvent>(OnActivate);
+        SubscribeLocalEvent<CMUSlotMachineComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<CMUSlotMachineComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<CMUSlotMachineComponent, PowerChangedEvent>(OnPowerChanged);
         SubscribeLocalEvent<CMUSlotMachineComponent, AnchorStateChangedEvent>(OnAnchorChanged);
@@ -60,8 +67,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
         Subs.BuiEvents<CMUSlotMachineComponent>(CMUSlotMachineUiKey.Key, subs =>
         {
-            subs.Event<CMUSlotMachineSpinMessage>(OnSpin);
-            subs.Event<CMUSlotMachineCashOutMessage>(OnCashOut);
+            subs.Event<CMUSlotMachineSetPayoutMessage>(OnSetPayout);
             subs.Event<BoundUIOpenedEvent>(OnUiOpened);
             subs.Event<CMUSlotMachineClaimMessage>(OnClaim);
             subs.Event<CMUSlotMachineSetPriceMessage>(OnSetPrice);
@@ -76,9 +82,6 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
     private void OnMapInit(Entity<CMUSlotMachineComponent> ent, ref MapInitEvent args)
     {
-        // CM13: a well-worn machine with some false hope on the counter.
-        ent.Comp.Plays = _random.Next(75, 201);
-        ent.Comp.Jackpots = _random.Next(1, 5);
         ent.Comp.Grid = RollGrid(ent.Comp);
         ent.Comp.NextIdle = _timing.CurTime + RandomIdleDelay(ent.Comp);
         Dirty(ent);
@@ -193,16 +196,55 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("cmu-slot-machine-hacked", ("machine", ent)), ent, args.User);
     }
 
-    /// <summary>Colony machines answer to the colony administration; bought ones to whoever claimed them.</summary>
+    /// <summary>Colony machines answer to the colony administration; private machines to the mob member who claimed them.</summary>
     public bool IsOwner(Entity<CMUSlotMachineComponent> ent, EntityUid user)
     {
         if (!ent.Comp.ColonyOwned)
-            return ent.Comp.Owner == user;
+            return ent.Comp.Owner == user && IsMob(user);
 
         return _mind.TryGetMind(user, out var mind, out _) &&
                _jobs.MindTryGetJobId(mind, out var job) &&
                job != null &&
                ent.Comp.ColonyOwnerJobs.Contains(job.Value);
+    }
+
+    private bool IsMob(EntityUid user) =>
+        HasComp<CMUMobMemberComponent>(user) || HasComp<CMUInsurgentCasinoMemberComponent>(user);
+
+    private void OnGetVerbs(Entity<CMUSlotMachineComponent> ent, ref GetVerbsEvent<Verb> args)
+    {
+        var user = args.User;
+        if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract || HasComp<XenoComponent>(user))
+            return;
+
+        if (!ent.Comp.Spinning && ent.Comp.Balance > 0)
+        {
+            args.Verbs.Add(new Verb
+            {
+                Text = Loc.GetString("cmu-slot-machine-cash-out"),
+                Act = () => CashOut(ent, user),
+            });
+        }
+
+        if (IsMob(user) || IsOwner(ent, user))
+        {
+            args.Verbs.Add(new Verb
+            {
+                Text = Loc.GetString("cmu-slot-machine-owner-controls"),
+                Act = () => _ui.TryOpenUi(ent.Owner, CMUSlotMachineUiKey.Key, user),
+            });
+        }
+    }
+
+    private void OnSetPayout(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineSetPayoutMessage args)
+    {
+        if (!IsMob(args.Actor) || ent.Comp.Spinning ||
+            args.Divisor is < 1 or > CMUSlotMachineComponent.MaxScoreDivisor || args.JackpotPercent is < 0 or > 100)
+            return;
+
+        ent.Comp.ScoreDivisor = args.Divisor;
+        ent.Comp.JackpotPercent = args.JackpotPercent;
+        Dirty(ent);
     }
 
     private bool CheckOwner(Entity<CMUSlotMachineComponent> ent, EntityUid user)
@@ -214,6 +256,9 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         return false;
     }
 
+    private bool CanConfigure(Entity<CMUSlotMachineComponent> ent, EntityUid user) =>
+        IsMob(user) || CheckOwner(ent, user);
+
     private void OnUiOpened(Entity<CMUSlotMachineComponent> ent, ref BoundUIOpenedEvent args)
     {
         SendOwnerStatus(ent, args.Actor);
@@ -221,12 +266,13 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
     private void SendOwnerStatus(Entity<CMUSlotMachineComponent> ent, EntityUid actor)
     {
-        _ui.ServerSendUiMessage(ent.Owner, CMUSlotMachineUiKey.Key, new CMUSlotMachineOwnerStatusMessage(IsOwner(ent, actor)), actor);
+        var ledger = IsMob(actor) ? ent.Comp.Players.Values.OrderBy(p => p.Name).ToList() : null;
+        _ui.ServerSendUiMessage(ent.Owner, CMUSlotMachineUiKey.Key, new CMUSlotMachineOwnerStatusMessage(IsOwner(ent, actor), ledger), actor);
     }
 
     private void OnClaim(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineClaimMessage args)
     {
-        if (ent.Comp.ColonyOwned || ent.Comp.Owner != null)
+        if (!IsMob(args.Actor) || ent.Comp.ColonyOwned || ent.Comp.Owner != null)
             return;
 
         ent.Comp.Owner = args.Actor;
@@ -238,7 +284,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
     private void OnSetPrice(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineSetPriceMessage args)
     {
-        if (ent.Comp.Spinning || !CheckOwner(ent, args.Actor))
+        if (ent.Comp.Spinning || !CanConfigure(ent, args.Actor))
             return;
 
         ent.Comp.SpinPrice = Math.Clamp(args.Price, ent.Comp.MinSpinPrice, ent.Comp.MaxSpinPrice);
@@ -247,13 +293,20 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
     private void OnExamined(Entity<CMUSlotMachineComponent> ent, ref ExaminedEvent args)
     {
+        if (args.IsInDetailsRange)
+        {
+            args.PushMarkup(Loc.GetString("cmu-slot-machine-ui-stats", ("plays", ent.Comp.Plays), ("jackpots", ent.Comp.Jackpots)));
+            args.PushMarkup(Loc.GetString("cmu-slot-machine-examine", ("price", ent.Comp.SpinPrice),
+                ("balance", ent.Comp.Balance), ("jackpot", ent.Comp.JackpotAward), ("divisor", ent.Comp.ScoreDivisor)));
+        }
+
         if (ent.Comp.PanelOpen)
             args.PushMarkup(Loc.GetString("cmu-slot-machine-examine-panel-open"));
     }
 
     private void OnDepositJackpot(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineDepositJackpotMessage args)
     {
-        if (CheckOwner(ent, args.Actor) && TakeHeldCash(ent, args.Actor, "cmu-slot-machine-deposit") is { } amount)
+        if (!ent.Comp.Spinning && CanConfigure(ent, args.Actor) && TakeHeldCash(ent, args.Actor, "cmu-slot-machine-deposit") is { } amount)
         {
             ent.Comp.Jackpot += amount;
             Dirty(ent);
@@ -262,7 +315,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
     private void OnDepositPool(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineDepositPoolMessage args)
     {
-        if (CheckOwner(ent, args.Actor) && TakeHeldCash(ent, args.Actor, "cmu-slot-machine-deposit-pool") is { } amount)
+        if (!ent.Comp.Spinning && CanConfigure(ent, args.Actor) && TakeHeldCash(ent, args.Actor, "cmu-slot-machine-deposit-pool") is { } amount)
         {
             ent.Comp.PrizePool += amount;
             Dirty(ent);
@@ -320,7 +373,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
     private void OnResetHack(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineResetHackMessage args)
     {
-        if (!ent.Comp.Hacked || !CheckOwner(ent, args.Actor))
+        if (!ent.Comp.Hacked || !CanConfigure(ent, args.Actor))
             return;
 
         ent.Comp.Hacked = false;
@@ -331,7 +384,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
     private void OnEditSymbol(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineEditSymbolMessage args)
     {
         var comp = ent.Comp;
-        if (comp.Spinning || args.Index < 0 || args.Index >= comp.Symbols.Count || !CheckOwner(ent, args.Actor))
+        if (comp.Spinning || args.Index < 0 || args.Index >= comp.Symbols.Count || !CanConfigure(ent, args.Actor))
             return;
 
         var symbol = comp.Symbols[args.Index];
@@ -353,9 +406,13 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         Dirty(ent);
     }
 
-    private void OnSpin(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineSpinMessage args)
+    private void OnActivate(Entity<CMUSlotMachineComponent> ent, ref ActivateInWorldEvent args)
     {
-        var user = args.Actor;
+        if (args.Handled || !args.Complex || HasComp<XenoComponent>(args.User))
+            return;
+
+        args.Handled = true;
+        var user = args.User;
         var comp = ent.Comp;
         if (comp.Spinning)
         {
@@ -377,21 +434,30 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
         comp.Balance -= comp.SpinPrice;
         comp.PrizePool += comp.SpinPrice;
+        var playerId = _mind.TryGetMind(user, out var mind, out _) ? mind : user;
+        if (!comp.Players.TryGetValue(playerId, out var player))
+            comp.Players.Add(playerId, player = new CMUSlotPlayerStats());
+
+        player.Name = Name(user);
+        player.Spins++;
+        player.Wagered += comp.SpinPrice;
+        comp.CurrentPlayer = player;
         comp.Plays++;
         comp.Spinning = true;
         comp.SpinId++;
-        comp.PendingGrid = RollGrid(comp);
-        comp.PendingResult = CMUSlotMachineScoring.Evaluate(comp.PendingGrid, comp);
+        comp.Grid = RollGrid(comp);
+        comp.PendingResult = CMUSlotMachineScoring.Evaluate(comp.Grid, comp);
         comp.SpinEnd = _timing.CurTime + comp.SpinTime;
         Dirty(ent);
 
         _audio.PlayPvs(comp.ArmPullSound, ent);
         comp.RollingSound = _audio.PlayPvs(comp.RollingSoundSpecifier, ent)?.Entity;
+        comp.RevealSoundPending = true;
         _popup.PopupEntity(Loc.GetString("cmu-slot-machine-pull", ("user", user), ("machine", ent)), ent);
         UpdateAppearance(ent);
     }
 
-    private void OnCashOut(Entity<CMUSlotMachineComponent> ent, ref CMUSlotMachineCashOutMessage args)
+    private void CashOut(Entity<CMUSlotMachineComponent> ent, EntityUid user)
     {
         if (ent.Comp.Spinning || ent.Comp.Balance <= 0)
             return;
@@ -399,7 +465,7 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         var amount = ent.Comp.Balance;
         ent.Comp.Balance = 0;
         Dirty(ent);
-        Dispense(ent, amount, args.Actor);
+        Dispense(ent, amount, user);
     }
 
     private void Dispense(EntityUid machine, int amount, EntityUid? user)
@@ -413,38 +479,12 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
             _hands.PickupOrDrop(user.Value, cash);
     }
 
-    private void FinishSpin(Entity<CMUSlotMachineComponent> ent)
+    private void PlayReveal(Entity<CMUSlotMachineComponent> ent)
     {
         var comp = ent.Comp;
-        comp.Spinning = false;
-        comp.SpinEnd = null;
+        comp.RevealSoundPending = false;
         comp.RollingSound = _audio.Stop(comp.RollingSound);
-
-        if (comp.PendingGrid != null)
-            comp.Grid = comp.PendingGrid;
-
         var result = comp.PendingResult ?? CMUSlotMachineScoring.Evaluate(comp.Grid, comp);
-        comp.PendingGrid = null;
-        comp.PendingResult = null;
-        comp.LastResult = result;
-
-        if (result.Jackpot)
-        {
-            var prize = comp.PrizePool + comp.Jackpot;
-            result.Payout += prize;
-            comp.Jackpots++;
-            comp.PrizePool = 0;
-        }
-        else
-        {
-            // Like CM13, a win bigger than the pool is still paid; the pool just runs dry.
-            comp.PrizePool = Math.Max(0, comp.PrizePool - result.Payout);
-        }
-
-        comp.Balance += result.Payout;
-        Dirty(ent);
-        UpdateAppearance(ent);
-
         var sound = result.Jackpot ? comp.JackpotSound
             : result.Best switch
             {
@@ -454,6 +494,45 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
                 _ => comp.LoseSound,
             };
         _audio.PlayPvs(sound, ent);
+    }
+
+    private void FinishSpin(Entity<CMUSlotMachineComponent> ent)
+    {
+        var comp = ent.Comp;
+        comp.Spinning = false;
+        comp.SpinEnd = null;
+
+        var result = comp.PendingResult ?? CMUSlotMachineScoring.Evaluate(comp.Grid, comp);
+        comp.PendingResult = null;
+        comp.LastResult = result;
+
+        if (result.Jackpot)
+        {
+            result.Payout += comp.JackpotAward;
+            comp.Jackpots++;
+            // The base jackpot repeats. The paid fraction of the growing prize pool is spent.
+            comp.PrizePool -= (int) ((long) comp.PrizePool * comp.JackpotPercent / 100);
+        }
+        else
+        {
+            // Like CM13, a win bigger than the pool is still paid; the pool just runs dry.
+            comp.PrizePool = Math.Max(0, comp.PrizePool - result.Payout);
+        }
+
+        if (comp.CurrentPlayer is { } player)
+        {
+            player.Paid += result.Payout;
+            if (result.Jackpot)
+                player.Jackpots++;
+            comp.CurrentPlayer = null;
+        }
+
+        foreach (var actor in _ui.GetActors(ent.Owner, CMUSlotMachineUiKey.Key))
+            SendOwnerStatus(ent, actor);
+
+        comp.Balance += result.Payout;
+        Dirty(ent);
+        UpdateAppearance(ent);
 
         var message = result.Jackpot
             ? Loc.GetString("cmu-slot-machine-jackpot", ("machine", ent), ("amount", result.Payout))
@@ -539,6 +618,13 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
         var query = EntityQueryEnumerator<CMUSlotMachineComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            if (comp.Owner is { } owner && (TerminatingOrDeleted(owner) || !IsMob(owner)))
+            {
+                comp.Owner = null;
+                comp.OwnerName = null;
+                Dirty(uid, comp);
+            }
+
             // Power can drop out from under it (APC off, area lost); keep the window and sprite honest.
             if (comp.Powered != CanPlay(uid))
                 UpdateAppearance((uid, comp));
@@ -556,8 +642,14 @@ public sealed partial class CMUSlotMachineSystem : EntitySystem
 
             if (comp.Spinning)
             {
-                if (comp.SpinEnd is { } end && end <= now)
-                    FinishSpin((uid, comp));
+                if (comp.SpinEnd is { } end)
+                {
+                    if (comp.RevealSoundPending && now >= end - comp.SpinTime * (1 - CMUSlotMachineComponent.RevealFraction))
+                        PlayReveal((uid, comp));
+
+                    if (now >= end)
+                        FinishSpin((uid, comp));
+                }
 
                 continue;
             }

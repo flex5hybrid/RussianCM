@@ -34,7 +34,6 @@
     - CMUFearOfBlood
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   roundComponents:
   - type: MarineOrders
   - type: CMVendorUser

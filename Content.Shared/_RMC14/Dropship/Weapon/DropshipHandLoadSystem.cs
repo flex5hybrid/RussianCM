@@ -124,7 +124,8 @@ public sealed class DropshipHandLoadSystem : EntitySystem
         if (!TryComp(used, out DropshipAmmoComponent? ammo) || !TryGetInstalledWeapon(point, out var weapon))
             return false;
 
-        if (_dropships.TryGetGridDropship(point, out var ship) && ship.Comp.State == FTLState.Starting)
+        // CMU14: if (_dropships.TryGetGridDropship(point, out var ship) && ship.Comp.State == FTLState.Starting)
+        if (_dropships.TryGetGridDropship(point, out var ship) && !_dropships.CanServiceAmmunition(ship))
         {
             _popup.PopupClient(Loc.GetString("cmu-dropship-hand-load-flight"), point, user, PopupType.SmallCaution);
             return false;

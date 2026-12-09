@@ -19,6 +19,7 @@
         - Impassable
         - BulletImpassable
         - LowImpassable
+        - BarricadeImpassable
       fly-by:
         shape: !type:PhysShapeCircle
           radius: 1.5
@@ -42,3 +43,61 @@
     thresholds:
     - range: 32
       falloff: 10
+
+- type: entity
+  parent: CMProjectileShrapnel
+  id: RMCBreachingChargeShrapnel
+  name: breaching charge shrapnel
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 30
+    deleteOnCollide: true
+  - type: ProjectileMaxRange
+    max: 8
+  - type: RMCProjectileAccuracy
+    accuracy: 125
+  # cmu edit start: this fork's base shrapnel despawns after 0.25s (about 5 tiles); let the 8-tile max range apply.
+  - type: TimedDespawn
+    lifetime: 0.6
+  # cmu edit end
+
+- type: entity
+  parent: CMProjectileShrapnel
+  id: RMCMortarShellFragShrapnel
+  name: fragmentation mortar shell shrapnel
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileMaxRange
+    max: 8
+  - type: DamageMultipliers
+    multipliers:
+      Turf: 7
+      Breaching: 15.12
+      Pylon: 7
+  # cmu edit start: this fork's base shrapnel despawns after 0.25s (about 5 tiles); let the 8-tile max range apply.
+  - type: TimedDespawn
+    lifetime: 0.6
+  # cmu edit end
+
+- type: entity
+  parent: CMProjectileShrapnel
+  id: RMCBreachingChargeRubberPellet
+  name: breaching charge rubber pellet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage: {}
+    deleteOnCollide: true
+  - type: RMCStaminaDamageOnCollide
+    damage: 25
+  - type: CMArmorPiercing
+    amount: 0
+  - type: ProjectileMaxRange
+    max: 8
+  # cmu edit start: this fork's base shrapnel despawns after 0.25s (about 5 tiles); let the 8-tile max range apply.
+  - type: TimedDespawn
+    lifetime: 0.6
+  # cmu edit end
