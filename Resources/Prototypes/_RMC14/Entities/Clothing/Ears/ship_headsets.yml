@@ -23,6 +23,7 @@
   - type: EncryptionKeyHolder
     keySlots: 4 # TODO RMC14 3 when intrinsic channels are all done
   - type: Clothing
+    quickEquip: false # CMU14: using the item opens its radio panel.
     slots:
     - ears
   - type: Sprite
@@ -35,6 +36,8 @@
   - type: RMCRadioFilter
   - type: UserInterface
     interfaces:
+      enum.CMUVoiceRadioUiKey.Key:
+        type: CMUVoiceRadioBui
       enum.RMCRadioFilterUI.Key:
         type: RMCRadioFilterBui
   - type: HeadsetMultiBroadcast

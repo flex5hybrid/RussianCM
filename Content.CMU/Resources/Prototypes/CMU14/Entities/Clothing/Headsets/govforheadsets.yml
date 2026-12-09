@@ -309,6 +309,10 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: cmb_headset
+  - type: UserInterface
+    interfaces:
+      enum.CMUVoiceRadioUiKey.Key:
+        type: CMUVoiceRadioBui
   - type: CMUVoiceRadio
     replaceHeadsetSprite: true
   - type: UniformAccessory

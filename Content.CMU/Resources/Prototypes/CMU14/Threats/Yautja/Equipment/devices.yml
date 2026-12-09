@@ -201,6 +201,8 @@
       ChainGauntlet: CMUYautjaChainGauntlet
   - type: UserInterface
     interfaces:
+      enum.CMUVoiceRadioUiKey.Key:
+        type: CMUVoiceRadioBui
       enum.YautjaBracerUIKey.Key:
         type: YautjaBracerBui
       enum.YautjaMarkUIKey.Key:

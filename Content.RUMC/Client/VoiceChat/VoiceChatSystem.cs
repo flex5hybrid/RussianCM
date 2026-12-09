@@ -118,11 +118,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     internal string RadioChannel => TryGetRadio(out var radio) && _radios.TryGetChannel(radio, out var channel)
         ? channel.ID : "";
-    internal bool HasRadio => TryGetRadio(out _);
-    internal bool RadioPowered => TryGetRadio(out var radio) && _radios.IsPowered(radio);
-    internal string RadioModel => TryGetRadio(out var radio)
-        ? Loc.GetString(radio.Comp.Military ? "rucm-voice-radio-military" : "rucm-voice-radio-civilian")
-        : Loc.GetString("rucm-voice-radio-absent");
     internal string Device => _cfg.GetCVar(VoiceChatConfig.Device);
     internal float Volume
     {
@@ -214,36 +209,12 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     internal IReadOnlyList<string> GetDevices() => VoiceAudioBackend.Current?.GetCaptureDevices() ?? [];
 
-    internal List<(string Id, string Name)> GetChannels()
-    {
-        var result = new List<(string Id, string Name)>();
-        if (!TryGetRadio(out var radio))
-            return result;
-
-        foreach (var channel in _radios.GetChannels(radio))
-        {
-            result.Add((channel.ID, Loc.GetString(
-                _radios.CanTransmit(radio, channel.ID) ? "rucm-voice-radio-preset" : "rucm-voice-radio-preset-receive",
-                ("name", channel.LocalizedName), ("frequency", channel.Frequency.FormatMegahertz()))));
-        }
-        return result;
-    }
-
     private bool TryGetRadio(out Entity<CMUVoiceRadioComponent> radio)
     {
         if (_players.LocalEntity is { } player)
             return _radios.TryGetRadio(player, out radio);
         radio = default;
         return false;
-    }
-
-    internal void SetRadioChannel(string channel) => ControlRadio(channel);
-    internal void ToggleRadioPower() => ControlRadio(null);
-
-    private void ControlRadio(string? channel)
-    {
-        if (Active && TryGetRadio(out var radio))
-            RaiseNetworkEvent(new CMUVoiceRadioControlEvent(GetNetEntity(radio.Owner), channel));
     }
 
     internal void SetDevice(string device)

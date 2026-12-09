@@ -1,6 +1,8 @@
 using Content.Server.Radio.EntitySystems;
 using Content.Shared._RMC14.UniformAccessories;
 using Content.Shared.CMU14.Radio;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction.Events;
 using Robust.Shared.Map;
 
 namespace Content.IntegrationTests._RuCM.VoiceChat;
@@ -70,6 +72,51 @@ public sealed class PortableVoiceRadioTest
             Assert.That(paths.TryGetVoiceReceiver(owner, "radioGovforIntel", out _), Is.True);
 
             entities.DeleteEntity(owner);
+        });
+    }
+
+    [Test]
+    public async Task ControlsOpenOnTheRadioAndRequirePossession()
+    {
+        await WithServer((entities, coordinates) =>
+        {
+            var owner = entities.SpawnEntity("CMMobHuman", coordinates);
+            var stranger = entities.SpawnEntity("CMMobHuman", coordinates);
+            var armor = entities.SpawnEntity("CMArmorM3Medium", coordinates);
+            var mounted = entities.SpawnEntity("RMCRadioHandheldColony", coordinates);
+            var handheld = entities.SpawnEntity("CMRadioHandheld", coordinates);
+            var inventory = entities.System<InventorySystem>();
+            var clips = entities.System<SharedUniformAccessorySystem>();
+            var hands = entities.System<SharedHandsSystem>();
+            var radios = entities.System<CMUVoiceRadioSystem>();
+            var ui = entities.System<SharedUserInterfaceSystem>();
+            const CMUVoiceRadioUiKey key = CMUVoiceRadioUiKey.Key;
+
+            Assert.That(inventory.TryEquip(owner, armor, "outerClothing", silent: true, force: true), Is.True);
+            Assert.That(clips.TryInsertUniformAccessory(mounted, armor, owner), Is.True);
+            Assert.That(hands.TryPickupAnyHand(owner, handheld), Is.True);
+            Assert.That(radios.TryGetRadio(owner, out var active), Is.True);
+            Assert.That(active.Owner, Is.EqualTo(handheld));
+
+            Assert.That(ui.HasUi(mounted, key), Is.True);
+            Assert.That(ui.TryOpenUi(mounted, key, stranger), Is.False);
+            Assert.That(ui.TryOpenUi(mounted, key, owner), Is.True);
+
+            var use = new UseInHandEvent(owner);
+            entities.EventBus.RaiseLocalEvent(handheld, use, true);
+            Assert.That(use.Handled, Is.True);
+            Assert.That(ui.IsUiOpen(handheld, key, owner), Is.True);
+
+            ui.RaiseUiMessage(mounted, key, new CMUVoiceRadioBuiMessage("Colony") { Actor = owner });
+            Assert.That(radios.TryGetMountedRadio(armor, out var attached), Is.True);
+            Assert.That(radios.TryGetChannel(attached, out var tuned), Is.True);
+            Assert.That(tuned.ID, Is.EqualTo("Colony"));
+            Assert.That(radios.TryGetChannel(active, out var handheldChannel), Is.True);
+            Assert.That(handheldChannel.ID, Is.EqualTo("Handheld"));
+
+            Assert.That(inventory.TryUnequip(owner, "outerClothing", silent: true, force: true), Is.True);
+            ui.RaiseUiMessage(mounted, key, new CMUVoiceRadioBuiMessage(null) { Actor = owner });
+            Assert.That(radios.IsPowered(attached), Is.True);
         });
     }
 

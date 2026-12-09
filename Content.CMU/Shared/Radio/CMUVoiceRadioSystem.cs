@@ -1,11 +1,11 @@
 using Content.Shared._RMC14.UniformAccessories;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization;
 
 namespace Content.Shared.CMU14.Radio;
 
@@ -15,6 +15,24 @@ public sealed class CMUVoiceRadioSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+
+    public override void Initialize()
+    {
+        SubscribeLocalEvent<CMUVoiceRadioComponent, AccessibleOverrideEvent>(OnMountedAccess);
+    }
+
+    private void OnMountedAccess(Entity<CMUVoiceRadioComponent> radio, ref AccessibleOverrideEvent args)
+    {
+        if (args.Target != radio.Owner || args.Handled && !args.Accessible)
+            return;
+
+        // The clip is nested in worn armor, so ordinary direct-container checks cannot reach it.
+        if (TryGetMountedWearer(radio, out var wearer) && wearer == args.User)
+        {
+            args.Handled = true;
+            args.Accessible = true;
+        }
+    }
 
     public bool TryGetRadio(EntityUid user, out Entity<CMUVoiceRadioComponent> radio)
     {
@@ -75,18 +93,17 @@ public sealed class CMUVoiceRadioSystem : EntitySystem
         TryGetAttached(wearer, SlotFlags.OUTERCLOTHING, out var outer) && HasComp<T>(outer)
         || TryGetAttached(wearer, SlotFlags.INNERCLOTHING, out var inner) && HasComp<T>(inner);
 
-    private bool TryGetAttached(EntityUid user, SlotFlags flags, out Entity<CMUVoiceRadioComponent> radio)
-    {
-        var slots = _inventory.GetSlotEnumerator(user, flags);
-        while (slots.MoveNext(out var slot))
-        {
-            if (slot.ContainedEntity is not { } clothing
-                || !TryComp(clothing, out UniformAccessoryHolderComponent? holder)
-                || !_containers.TryGetContainer(clothing, holder.ContainerId, out var accessories))
-            {
-                continue;
-            }
+    /// <summary>Whether a player can operate this particular radio independently of their current VOIP route.</summary>
+    public bool CanControl(EntityUid user, EntityUid radio) =>
+        _hands.TryGetActiveItem(user, out var held) && held == radio
+        || TryGetMountedWearer(radio, out var wearer) && wearer == user
+        || TryComp(user, out WearingHeadsetComponent? worn) && worn.Headset == radio && Transform(radio).ParentUid == user;
 
+    public bool TryGetMountedRadio(EntityUid armor, out Entity<CMUVoiceRadioComponent> radio)
+    {
+        if (TryComp(armor, out UniformAccessoryHolderComponent? holder)
+            && _containers.TryGetContainer(armor, holder.ContainerId, out var accessories))
+        {
             foreach (var item in accessories.ContainedEntities)
             {
                 if (TryComp(item, out CMUVoiceRadioComponent? portable))
@@ -95,6 +112,19 @@ public sealed class CMUVoiceRadioSystem : EntitySystem
                     return true;
                 }
             }
+        }
+
+        radio = default;
+        return false;
+    }
+
+    private bool TryGetAttached(EntityUid user, SlotFlags flags, out Entity<CMUVoiceRadioComponent> radio)
+    {
+        var slots = _inventory.GetSlotEnumerator(user, flags);
+        while (slots.MoveNext(out var slot))
+        {
+            if (slot.ContainedEntity is { } clothing && TryGetMountedRadio(clothing, out radio))
+                return true;
         }
 
         radio = default;
@@ -184,14 +214,6 @@ public sealed class CMUVoiceRadioSystem : EntitySystem
         radio.Comp.Powered = !radio.Comp.Powered;
         Dirty(radio);
     }
-}
-
-[Serializable, NetSerializable]
-public sealed class CMUVoiceRadioControlEvent(NetEntity radio, string? channel) : EntityEventArgs
-{
-    public NetEntity Radio { get; } = radio;
-    // A null channel is the power switch. Tuning stores one of the receiver's existing presets.
-    public string? Channel { get; } = channel;
 }
 
 /// <summary>A clipped portable radio provides its issued equipment features while the garment is worn.</summary>

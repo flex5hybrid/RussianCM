@@ -6,6 +6,10 @@
   description: A civilian radio with two public presets and an armor clip.
   components:
   # CMU14: use the stock walkie-talkie as a civilian portable voice radio.
+  - type: UserInterface
+    interfaces:
+      enum.CMUVoiceRadioUiKey.Key:
+        type: CMUVoiceRadioBui
   - type: CMUVoiceRadio
     military: false
     fixedChannels:

@@ -2,7 +2,9 @@ using Content.Shared._RMC14.UniformAccessories;
 using Content.Shared._RuCM.VoiceChat;
 using Content.Shared.ActionBlocker;
 using Content.Shared.CMU14.Radio;
+using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.GameTicking;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Radio.Components;
@@ -17,13 +19,20 @@ public sealed class CMUVoiceRadioControlSystem : EntitySystem
     [Dependency] private CMUVoiceRadioSystem _radios = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedUniformAccessorySystem _accessories = default!;
 
     public override void Initialize()
     {
-        SubscribeNetworkEvent<CMUVoiceRadioControlEvent>(OnControl);
+        SubscribeLocalEvent<CMUVoiceRadioComponent, UseInHandEvent>(OnUse, before: [typeof(ClothingSystem)]);
+        SubscribeLocalEvent<CMUVoiceRadioComponent, BoundUserInterfaceCheckRangeEvent>(OnUiRangeCheck);
+        SubscribeLocalEvent<BoundUserInterfaceMessageAttempt>(OnUiMessageAttempt);
+        Subs.BuiEvents<CMUVoiceRadioComponent>(CMUVoiceRadioUiKey.Key, subs =>
+        {
+            subs.Event<CMUVoiceRadioBuiMessage>(OnControl);
+        });
         SubscribeLocalEvent<GetVerbsEvent<AlternativeVerb>>(AddControls);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(MountIssuedRadio);
         SubscribeLocalEvent<CMUVoiceRadioComponent, EntGotInsertedIntoContainerMessage>(OnClipped);
@@ -32,51 +41,58 @@ public sealed class CMUVoiceRadioControlSystem : EntitySystem
         SubscribeLocalEvent<DidUnequipEvent>(OnGarmentUnequipped);
     }
 
-    private void OnControl(CMUVoiceRadioControlEvent message, EntitySessionEventArgs args)
+    private bool CanOperate(EntityUid user, EntityUid radio) =>
+        _config.GetCVar(VoiceChatConfig.Enabled) && _blocker.CanInteract(user, null) && _radios.CanControl(user, radio);
+
+    private void OnUse(Entity<CMUVoiceRadioComponent> radio, ref UseInHandEvent args)
     {
-        if (args.SenderSession.AttachedEntity is { } user && TryGetEntity(message.Radio, out var radio))
-            ApplyControl(user, radio.Value, message.Channel);
+        if (!args.Handled && CanOperate(args.User, radio))
+            args.Handled = _ui.TryToggleUi(radio.Owner, CMUVoiceRadioUiKey.Key, args.User);
     }
 
-    private void ApplyControl(EntityUid user, EntityUid device, string? channel)
+    private void OnUiRangeCheck(Entity<CMUVoiceRadioComponent> radio, ref BoundUserInterfaceCheckRangeEvent args)
     {
-        if (!_config.GetCVar(VoiceChatConfig.Enabled) || !_blocker.CanInteract(user, null)
-            || !_radios.TryGetRadio(user, out var radio) || radio.Owner != device)
-        {
-            return;
-        }
+        if (args.UiKey is CMUVoiceRadioUiKey.Key)
+            args.Result = CanOperate(args.Actor, radio) ? BoundUserInterfaceRangeResult.Pass : BoundUserInterfaceRangeResult.Fail;
+    }
 
-        if (channel == null)
+    private void OnUiMessageAttempt(ref BoundUserInterfaceMessageAttempt args)
+    {
+        // Reject inaccessible radios before the generic interface interaction check assumes they are in range.
+        if (args.UiKey is CMUVoiceRadioUiKey.Key && !CanOperate(args.Actor, args.Target))
+            args.Cancel();
+    }
+
+    private void OnControl(Entity<CMUVoiceRadioComponent> radio, ref CMUVoiceRadioBuiMessage args)
+    {
+        if (!CanOperate(args.Actor, radio))
+            return;
+
+        if (args.Channel == null)
             _radios.TogglePower(radio);
-        else if (channel.Length <= 96)
-            _radios.SelectChannel(radio, channel);
+        else if (args.Channel.Length <= 96 && _radios.IsPowered(radio))
+            _radios.SelectChannel(radio, args.Channel);
     }
 
     private void AddControls(GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!_config.GetCVar(VoiceChatConfig.Enabled) || !args.CanAccess || !args.CanInteract
-            || !_radios.TryGetRadio(args.User, out var radio)
-            || args.Target != radio.Owner && args.Target != Transform(radio.Owner).ParentUid)
-        {
+        if (!args.CanAccess || !args.CanInteract)
             return;
-        }
+
+        var device = args.Target;
+        if (!HasComp<CMUVoiceRadioComponent>(device) && _radios.TryGetMountedRadio(device, out var mounted))
+            device = mounted;
+        if (!_ui.HasUi(device, CMUVoiceRadioUiKey.Key) || !CanOperate(args.User, device))
+            return;
 
         args.Verbs.Add(new AlternativeVerb
         {
-            Text = Loc.GetString(_radios.IsPowered(radio) ? "rucm-voice-radio-power-off" : "rucm-voice-radio-power-on"),
-            Act = () => ApplyControl(args.User, radio.Owner, null),
-        });
-
-        var presets = _radios.GetChannels(radio);
-        if (presets.Count < 2)
-            return;
-
-        var current = _radios.TryGetChannel(radio, out var channel) ? presets.IndexOf(channel) : 0;
-        var next = presets[(current + 1) % presets.Count];
-        args.Verbs.Add(new AlternativeVerb
-        {
-            Text = Loc.GetString("rucm-voice-radio-next-verb", ("channel", next.LocalizedName)),
-            Act = () => ApplyControl(args.User, radio.Owner, next.ID),
+            Text = Loc.GetString("rucm-voice-radio-controls"),
+            Act = () =>
+            {
+                if (CanOperate(args.User, device))
+                    _ui.TryOpenUi(device, CMUVoiceRadioUiKey.Key, args.User);
+            },
         });
     }
 

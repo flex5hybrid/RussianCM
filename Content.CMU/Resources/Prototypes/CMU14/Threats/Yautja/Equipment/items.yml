@@ -85,6 +85,10 @@
     function to a standard human radio.
   suffix: Yautja
   components:
+  - type: UserInterface
+    interfaces:
+      enum.CMUVoiceRadioUiKey.Key:
+        type: CMUVoiceRadioBui
   - type: CMUVoiceRadio
   - type: ContainerFill
     containers:

@@ -21,11 +21,6 @@ internal sealed class VoiceChatWindow : FancyWindow
     private readonly Label _diagnostics = new();
     private float _clipHold;
     private readonly OptionButton _device = new();
-    private readonly OptionButton _channel = new() { HorizontalExpand = true };
-    private readonly Button _previousChannel = new() { Text = "◀" };
-    private readonly Button _nextChannel = new() { Text = "▶" };
-    private readonly Button _radioPower = new();
-    private readonly Label _radioDisplay = new() { HorizontalExpand = true, ClipText = true };
     private readonly BoxContainer _speakers = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
     private readonly Button _check = new();
     private readonly Button _preview = new();
@@ -44,7 +39,6 @@ internal sealed class VoiceChatWindow : FancyWindow
     private readonly Label _spectrumAdvice = new() { FontColorOverride = Color.FromHex("#A5E6D2") };
     private readonly Dictionary<Guid, (BoxContainer Row, Label Name, Label Route, VoiceMuteButton Mute)> _speakerRows = new();
     private readonly List<string> _deviceNames = new();
-    private List<(string Id, string Name)> _channels = new();
     private VoicePresetId _editing;
     private double _refresh;
 
@@ -169,43 +163,6 @@ internal sealed class VoiceChatWindow : FancyWindow
 
         var volume = AddSlider(comms, "rucm-voice-volume", 0f, 1.5f, 0.01f, voice.SetVolume);
         volume.SetValueWithoutEvent(voice.Volume);
-
-        _previousChannel.ToolTip = Loc.GetString("rucm-voice-radio-previous");
-        _nextChannel.ToolTip = Loc.GetString("rucm-voice-radio-next");
-        _previousChannel.OnPressed += _ => StepChannel(-1);
-        _nextChannel.OnPressed += _ => StepChannel(1);
-        _radioPower.OnPressed += _ => voice.ToggleRadioPower();
-        _channel.OnItemSelected += args =>
-        {
-            if ((uint) args.Id < (uint) _channels.Count)
-                voice.SetRadioChannel(_channels[args.Id].Id);
-        };
-        comms.AddChild(new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat(Color.FromHex("#182723"))
-            {
-                BorderColor = Color.FromHex("#639780"),
-                BorderThickness = new Thickness(1),
-            },
-            Children =
-            {
-                new BoxContainer
-                {
-                    Orientation = BoxContainer.LayoutOrientation.Vertical,
-                    Margin = new Thickness(9, 5),
-                    SeparationOverride = 5,
-                    Children =
-                    {
-                        _radioDisplay,
-                        new BoxContainer
-                        {
-                            SeparationOverride = 6,
-                            Children = { _radioPower, _previousChannel, _channel, _nextChannel },
-                        },
-                    },
-                },
-            },
-        });
 
         var hud = new OptionButton();
         hud.AddItem(Loc.GetString("rucm-voice-hud-left"), (int) VoiceHudPosition.Left);
@@ -362,8 +319,6 @@ internal sealed class VoiceChatWindow : FancyWindow
         RefreshSampleControls();
         RefreshSpectrum();
 
-        RefreshRadio();
-
         var recent = _voice.Speakers.OrderByDescending(pair => pair.Value.LastHeard).Take(12).ToArray();
         var visible = recent.Select(pair => pair.Key).ToHashSet();
         foreach (var id in _speakerRows.Keys.Where(id => !visible.Contains(id)).ToArray())
@@ -408,44 +363,6 @@ internal sealed class VoiceChatWindow : FancyWindow
             _speakerRows.Add(id, (row, nameLabel, routeLabel, mute));
             _speakers.AddChild(row);
         }
-    }
-
-    private void RefreshRadio()
-    {
-        var latest = _voice.GetChannels();
-        if (!_channels.SequenceEqual(latest))
-        {
-            _channels = latest;
-            _channel.Clear();
-            for (var i = 0; i < _channels.Count; i++)
-                _channel.AddItem(_channels[i].Name, i);
-        }
-
-        var selected = _channels.FindIndex(c => c.Id == _voice.RadioChannel);
-        if (selected >= 0)
-            _channel.SelectId(selected);
-
-        var hasRadio = _voice.Active && _voice.HasRadio;
-        var powered = hasRadio && _voice.RadioPowered;
-        _radioPower.Text = Loc.GetString(powered ? "rucm-voice-radio-power-off" : "rucm-voice-radio-power-on");
-        _radioPower.Disabled = !hasRadio;
-        _channel.Disabled = !powered || _channels.Count == 0;
-        _previousChannel.Disabled = _nextChannel.Disabled = !powered || _channels.Count < 2;
-        _radioDisplay.FontColorOverride = powered ? Color.FromHex("#A5E6D2") : Color.FromHex("#B1BAB7");
-        _radioDisplay.Text = !powered || selected < 0
-            ? Loc.GetString(!hasRadio ? "rucm-voice-radio-absent"
-                : powered ? "rucm-voice-radio-no-presets" : "rucm-voice-radio-powered-off")
-            : Loc.GetString("rucm-voice-radio-display", ("model", _voice.RadioModel), ("channel", selected + 1));
-    }
-
-    private void StepChannel(int direction)
-    {
-        if (_channels.Count < 2)
-            return;
-
-        var selected = _channels.FindIndex(c => c.Id == _voice.RadioChannel);
-        var next = (Math.Max(0, selected) + direction + _channels.Count) % _channels.Count;
-        _voice.SetRadioChannel(_channels[next].Id);
     }
 
     private void RefreshSpectrum()

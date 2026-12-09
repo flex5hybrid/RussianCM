@@ -1,10 +1,12 @@
 using Content.Shared._RMC14.Marines.Squads;
+using Content.Shared._RuCM.VoiceChat; // CMU14
 using Content.Shared.CMU14.Radio; // CMU14
 using Content.Shared.Inventory.Events;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Verbs;
+using Robust.Shared.Configuration; // CMU14
 using Robust.Shared.Containers;
 
 namespace Content.Shared._RMC14.Radio;
@@ -13,6 +15,7 @@ public sealed partial class RMCRadioSystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private CMUVoiceRadioSystem _portableRadio = default!; // CMU14
+    [Dependency] private IConfigurationManager _config = default!; // CMU14
     [Dependency] private EncryptionKeySystem _encryptionKey = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
@@ -45,6 +48,10 @@ public sealed partial class RMCRadioSystem : EntitySystem
     private void OnGetAltVerbs(Entity<RMCRadioFilterComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
         if (!args.CanAccess || !args.CanInteract || args.Hands == null)
+            return;
+
+        // CMU14: the portable radio uses its own controls in voice mode.
+        if (HasComp<CMUVoiceRadioComponent>(ent) && _config.GetCVar(VoiceChatConfig.Enabled))
             return;
 
         var user = args.User;
