@@ -1778,7 +1778,7 @@
       - id: CMUConstructionRobotKit
       - id: CMUPlantedFlag
       - id: RMCM271A2BruteLauncherRigFilled
-    - name: Sentry Gun Upgrade Kit
+    - name: Sentry Gun Upgrade Kit (incompatible with the minigun sentry)
       entries:
       - id: RMCEngineeringUpgrade
         points: 10
