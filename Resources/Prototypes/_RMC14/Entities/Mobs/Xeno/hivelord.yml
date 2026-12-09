@@ -311,9 +311,13 @@
     - HiveRecoveryNodeXenoConstructionNode
     - HivePlasmaTreeXenoConstructionNode
   - type: XenoPlasma
+    # CMU14: 700 reserve and 5.5 regeneration gave 19.25 plasma per weed tick.
+    # plasma: 700
+    # maxPlasma: 700
+    # plasmaRegenOnWeeds: 5.5
     plasma: 850
     maxPlasma: 850
-    plasmaRegenOnWeeds: 9.5
+    plasmaRegenOnWeeds: 9.5 # CMU14: 40.375 plasma per weed tick at 850 maximum.
     plasmaTransferDelay: 0.5
   - type: XenoPheromones
     pheromonesMultiplier: 3
