@@ -40,7 +40,7 @@ rumc-paperwork-copier-ui-preview-note = Предпросмотр приблиз�
 rumc-paperwork-copier-printed-document = Распечатанный документ
 rumc-paperwork-copier-copied-document = Копия документа
 
-rumc-paperwork-copier-faction-OA = ОА
+rumc-paperwork-copier-faction-UA = ОА
 rumc-paperwork-copier-faction-UPP = СПН
 rumc-paperwork-copier-faction-TWE = ИТМ
 rumc-paperwork-copier-faction-UN = ООН

@@ -10,7 +10,7 @@
         components:
         - Paper
     allowedFormCategories:
-    - OA
+    - UA
     - UPP
     - TWE
     - UN
@@ -67,7 +67,7 @@
         components:
         - Paper
     allowedFormCategories:
-    - OA
+    - UA
     - UPP
     - TWE
     - UN

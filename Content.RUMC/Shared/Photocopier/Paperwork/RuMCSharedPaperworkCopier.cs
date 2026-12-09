@@ -93,7 +93,7 @@ public enum RuMCPaperworkCopierMode : byte
 [Serializable, NetSerializable]
 public enum RuMCPaperworkFormCategory : byte
 {
-    OA,
+    UA,
     UPP,
     TWE,
     UN,
