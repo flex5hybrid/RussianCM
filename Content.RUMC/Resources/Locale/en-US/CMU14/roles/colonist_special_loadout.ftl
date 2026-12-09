@@ -8,7 +8,6 @@ loadout-group-au14-colonist-special-engconstruction = Engineer & construction
 loadout-group-au14-colonist-special-research = Research
 loadout-group-au14-colonist-special-domestics = Domestics
 loadout-group-au14-colonist-special-endurance = Endurance
-loadout-group-au14-colonist-special-endurancemelee = Endurance & melee weapons
 loadout-group-au14-colonist-special-vehicles = Vehicles
 
 colonist-skill-editor-loadout-AU14ColonistLoadoutKnuckles = Knuckle dusters
