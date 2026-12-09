@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.CMU14.Threats.Mobs.Biomorph;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs.Systems;
@@ -112,7 +113,7 @@ public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
                 if (TryComp(uid, out KudzuComponent? plant)
                     && plant.DamageRecovery is { } recovery
                     && TryComp(uid, out DamageableComponent? damage)
-                    && _damageable.GetTotalDamage((uid, damage)) > 1.0)
+                    && _damageable.GetTotalDamage((uid, damage)) > 1)
                 {
                     _damageable.TryChangeDamage(uid, recovery, true);
                 }
