@@ -766,3 +766,6 @@
           Two: { state: dynamic_2 }
           Three: { state: dynamic_3 }
           Four: { state: dynamic_4 }
+
+# CMU14: Heatshield Fuel Jump and Fire Sweep tiles moved to
+# Content.CMU/Resources/Prototypes/CMU14/Entities/Tiles/tile_fire_heatshield.yml.

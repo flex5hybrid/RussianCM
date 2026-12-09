@@ -36,6 +36,9 @@
     - CMUDrugAddict
   roundComponents:
   - type: MarineOrders
+  - type: CMVendorUser
+    id: AU14JobLEOLeaderBase
+    points: 50
 
 - type: playTimeTracker
   id: AU14JobCivilianCMBMarshal

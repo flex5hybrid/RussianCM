@@ -30,3 +30,31 @@
         time: 360000 # 100 hrs
   equipment:
     head: RMCHeadCapManager
+
+- type: loadout
+  id: CMULiaisonSidearmSelfDefenseKitAU14
+  dummyEntity: CMUSelfDefenseKitCase
+  inhand:
+  - CMUSelfDefenseKitCase
+
+- type: loadout
+  id: CMULiaisonExecutiveDefenseKitAU14
+  dummyEntity: CMUExecutiveDefenseKitCase
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: AU14JobCivilianCorporateLiaison
+      time: 270000 # 75 hours
+  inhand:
+  - CMUExecutiveDefenseKitCase
+
+- type: loadoutGroup
+  id: CMULiaisonSidearmAU14
+  name: cmu-loadout-group-liaison-sidearm
+  minLimit: 1
+  defaultSelected: 1
+  maxLimit: 1
+  loadouts:
+  - CMULiaisonSidearmSelfDefenseKitAU14
+  - CMULiaisonExecutiveDefenseKitAU14

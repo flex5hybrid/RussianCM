@@ -316,6 +316,8 @@
         amount: 20
       - id: RMCZipties
         amount: 30
+      - id: CMURiotBaton
+        amount: 3
 
 - type: entity
   parent: ColMarTechBase

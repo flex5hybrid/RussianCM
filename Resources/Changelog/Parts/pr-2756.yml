@@ -1,0 +1,10 @@
+author: TheHellFireo
+category: CMU
+changes:
+- message: Special UGV fuels increase wear on the drone itself. Targets take the same
+    impact as from a handheld flamer using the same fuel and tank.
+  type: Fix
+- message: Special UGV fuels don't get 2x damage increase
+  type: Fix
+time: '2026-12-04T12:25:39.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2756

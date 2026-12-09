@@ -1,0 +1,34 @@
+- type: entity
+  parent: RMCGunCaseBase
+  id: CMUExecutiveDefenseKitCase
+  name: Executive Defense Kit
+  description: A presentation-grade field case containing a golden Peregrine handcannon, six regular magazines, and a WY-TM982 pistol holster rig.
+  components:
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,15,1
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponPistolHandcannonGold
+    - id: RMCMagazinePistolHandcannon
+      amount: 6
+    - id: CMUBeltHolsterPistolWYTM982
+
+- type: entity
+  parent: RMCGunCaseBase
+  id: CMUSelfDefenseKitCase
+  name: Self Defense Kit
+  description: A compact field case containing a PK-7 electrostatic pistol, spare magazines, pepper spray, and a whistle.
+  components:
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,15,1
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponPistolPK7
+    - id: RMCMagazinePistolPK7
+      amount: 6
+    - id: CMUPepperSpray
+    - id: RMCWhistle

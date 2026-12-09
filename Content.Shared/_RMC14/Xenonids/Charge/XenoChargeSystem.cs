@@ -575,9 +575,18 @@ public sealed partial class XenoChargeSystem : EntitySystem
         if (args.Cancelled)
             return;
 
+        TryStartCharge(xeno, GetCoordinates(args.Coordinates));
+    }
+
+    /// <summary>
+    /// Starts the crusher-style charge toward the given coordinates. Shared so other abilities can reuse
+    /// the same movement, collision and hit handling.
+    /// </summary>
+    // CMU14 method
+    public void TryStartCharge(Entity<XenoChargeComponent> xeno, EntityCoordinates coordinates)
+    {
         _rmcPulling.TryStopAllPullsFromAndOn(xeno);
 
-        var coordinates = GetCoordinates(args.Coordinates);
         var origin = _transform.GetMapCoordinates(xeno);
         var targetMap = _transform.ToMapCoordinates(coordinates);
         var diff = targetMap.Position - origin.Position;

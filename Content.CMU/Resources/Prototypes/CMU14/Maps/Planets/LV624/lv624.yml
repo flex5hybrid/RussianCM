@@ -17,6 +17,7 @@
     - RMC
     - LACN
     - HAZOPS
+    - ProdigySF
     platoonsOpfor:
     - UPP
     - VAIPO

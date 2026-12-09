@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Eye;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Watch;
+using Content.Shared.Mobs; // CMU edit
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Popups;
@@ -39,6 +40,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
 
         SubscribeLocalEvent<XenoWatchedComponent, ComponentRemove>(OnWatchedRemove);
         SubscribeLocalEvent<XenoWatchedComponent, EntityTerminatingEvent>(OnWatchedRemove);
+        SubscribeLocalEvent<XenoWatchedComponent, MobStateChangedEvent>(OnWatchedMobStateChanged); // CMU edit
 
         SubscribeLocalEvent<XenoWatchingComponent, ComponentRemove>(OnWatchingRemove);
         SubscribeLocalEvent<XenoWatchingComponent, EntityTerminatingEvent>(OnWatchingRemove);
@@ -47,6 +49,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         SubscribeLocalEvent<ExpandICChatRecipientsEvent>(OnExpandRecipients);
 
         InitializeCMUWendigoPack(); // CMU14
+        InitializeCMUWatchWindow(); // CMU14
     }
 
     private void OnWatchedRemove<T>(Entity<XenoWatchedComponent> ent, ref T args)
@@ -68,6 +71,16 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
                 RemoveWatcher(watching, watching: link);
         }
     }
+
+    // CMU edit start
+    private void OnWatchedMobStateChanged(Entity<XenoWatchedComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Dead)
+            return;
+
+        OnWatchedRemove(ent, ref args);
+    }
+    // CMU edit end
 
     private void OnWatchingRemove<T>(Entity<XenoWatchingComponent> ent, ref T args)
     {
@@ -153,6 +166,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         }
 
         _ui.SetUiState(ent.Owner, XenoWatchUIKey.Key, new XenoWatchBuiState(xenos, hive.Comp.BurrowedLarva));
+        SendCMUWatchState(ent); // CMU14: richer watch window state
     }
 
     // CMU14: tactical maps may expose watch targets only to their living queen.

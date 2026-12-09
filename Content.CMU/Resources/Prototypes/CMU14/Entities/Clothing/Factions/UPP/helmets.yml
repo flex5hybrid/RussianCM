@@ -145,3 +145,15 @@
     sprite: CMU14/Clothing/UPP/helmets/uppconscripthelmetmask.rsi
   - type: Clothing
     sprite: CMU14/Clothing/UPP/helmets/uppconscripthelmetmask.rsi
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUUPP6B68Helmet
+  suffix: AU14
+  name: 6B68 helmet
+  description: The UPP Army's old standard issue helmet, given to new recruits and territorial guardsmen.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/UPP/helmets/6b68.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/UPP/helmets/6b68.rsi

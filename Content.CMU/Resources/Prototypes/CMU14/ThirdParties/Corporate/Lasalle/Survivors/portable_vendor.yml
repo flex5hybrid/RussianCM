@@ -82,5 +82,5 @@
       entries:
       - id: CMEncryptionKeyColony
         points: 5
-      - id: CMUEncryptionKeyLasalle
+      - id: CMUEncryptionKeyLasalleCombined
         points: 5

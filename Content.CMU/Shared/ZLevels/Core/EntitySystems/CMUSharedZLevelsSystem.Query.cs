@@ -143,6 +143,33 @@ public abstract partial class CMUSharedZLevelsSystem
     }
 
     /// <summary>
+    /// Whether something can stand at this world position on the entity's z-level. Solid, non-fall-through
+    /// floors are cheap; empty, fall-through and entity-opening tiles fall back to the real ground query so
+    /// grates, high ground and wall tops still count.
+    /// </summary>
+    [PublicAPI]
+    public bool IsStandableAtWorldPosition(Entity<CMUZPhysicsComponent?> target, Vector2 worldPosition)
+    {
+        if (!Resolve(target, ref target.Comp, false))
+            return true;
+
+        var xform = Transform(target);
+        if (xform.MapUid is not { } mapUid || !_zMapQuery.HasComp(mapUid))
+            return true;
+
+        if (TryResolveMovementGrid(mapUid, worldPosition, out var gridUid, out var grid) &&
+            _map.TryGetTileRef(gridUid, grid, worldPosition, out var tileRef) &&
+            !CMUZLevelOpeningCache.IsFallThroughTile(tileRef.Tile, TilDefMan) &&
+            !HasEntityOpening((gridUid, grid), tileRef.GridIndices))
+        {
+            return true;
+        }
+
+        var distance = DistanceToGroundAtWorldPosition(target, worldPosition, out var stickyGround, maxFloors: 1);
+        return stickyGround && MathF.Abs(distance) <= ZPhysicsSleepDistance;
+    }
+
+    /// <summary>
     /// The same world X/Y on the level <paramref name="offset"/> away from <paramref name="map"/>.
     /// </summary>
     [PublicAPI]

@@ -10,7 +10,8 @@
 - type: radioChannel
   id: CMULasalle
   name: chat-radio-lasalle
-  keycode: '&' # CM13 uses :3, which CMU gives to the CMB
+  keycode: '1' # .1
+  faction: lasalle
   frequency: 1401
   color: "#47a0bc"
   longRange: true
