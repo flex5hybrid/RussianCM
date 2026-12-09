@@ -23,6 +23,7 @@ using Content.Shared.Trigger.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Content.Shared._RuCM.Balance; // RuMC edit
 
 namespace Content.IntegrationTests._CMU14.Research;
 
@@ -188,10 +189,13 @@ public sealed class CMUFireConsistencyTest : GameTest
             var fires = Fires();
             Assert.Multiple(() =>
             {
-                Assert.That(fires, Has.Length.EqualTo(CircleTiles(CMUFuelProfileSystem.CircleRadius(FixedPoint2.New(20), 5))),
-                    "20u bursts into a √20 ≈ 4 tile circle");
+                // RuMC edit start
+                var radius = SEntMan.System<CMUFuelProfileSystem>().GrenadeRadius(FixedPoint2.New(20),
+                    Math.Min(5, Server.CfgMan.GetCVar(RuBalanceCVars.ChemGrenadeFireMaxRadius)));
+                Assert.That(fires, Has.Length.EqualTo(CircleTiles(radius)), $"20u bursts into a radius {radius} circle");
+                // RuMC edit end
                 foreach (var fire in fires)
-                    AssertTiered(fire, 30);
+                    AssertTiered(fire, Math.Min(30, Server.CfgMan.GetCVar(RuBalanceCVars.ChemGrenadeFireMaxIntensity))); // RuMC edit
                 foreach (var beaker in beakers)
                 {
                     Assert.That(solutions.TryGetSolution(beaker, "beaker", out _, out var left), Is.True);
