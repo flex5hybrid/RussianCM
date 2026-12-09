@@ -29,6 +29,7 @@ using Content.Shared.Vehicle.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
@@ -46,7 +47,7 @@ public sealed class CMUATGMTest : GameTest
     public override PoolSettings PoolSettings => PsDisconnected;
 
     [Test]
-    public async Task GroundATGMRequiresSkillAndSpotter()
+    public async Task OnlyGunshipATGMCanFireWithoutSkillOrFinder()
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
@@ -74,6 +75,8 @@ public sealed class CMUATGMTest : GameTest
                     "The ground tripod still requires ATGM skill.");
                 Assert.That(Attempt("CMUATGMMount", true), Is.True,
                     "A trained ground gunner still needs a separate spotter with the linked finder.");
+                Assert.That(Attempt("CMUATGMMountDropship", false), Is.False,
+                    "The gunship hardpoint can be fired and guided without a spotter or ATGM skill.");
             });
         });
     }
@@ -202,6 +205,61 @@ public sealed class CMUATGMTest : GameTest
                     Assert.That(missile.TrackedPosition.MapId, Is.EqualTo(transform.GetMapId(target)));
                     Assert.That(missile.Target.MapId, Is.EqualTo(transform.GetMapId(target)));
                 });
+            }
+            finally
+            {
+                SEntMan.DeleteEntity(upper);
+                SEntMan.DeleteEntity(lower);
+                SEntMan.DeleteEntity(network);
+            }
+        });
+    }
+
+    [Test]
+    public async Task DownwardShotLaunchesGuidedMissileOnLowerZLevel()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            var zLevels = Server.System<CMUZLevelsSystem>();
+            var shooting = Server.System<CMUZLevelShootingSystem>();
+            var atgm = Server.System<CMUATGMSystem>();
+            var guidance = Server.System<CMUATGMGuidanceSystem>();
+            var transform = Server.System<SharedTransformSystem>();
+            var network = zLevels.CreateZNetwork();
+            var lower = maps.CreateMap(runMapInit: true);
+            var upper = maps.CreateMap(runMapInit: true);
+            try
+            {
+                Assert.That(zLevels.TryAddMapsIntoZNetwork(network, new() { [lower] = 0, [upper] = 1 }), Is.True);
+
+                var source = new EntityCoordinates(upper, Vector2.Zero);
+                var target = new EntityCoordinates(lower, new Vector2(4, 0));
+                var gunner = SEntMan.SpawnEntity("CMMobHuman", source);
+                shooting.SetShootDown(gunner, true);
+
+                Assert.That(shooting.TryAdjustShotCoordinates(gunner, source, target, out var adjustedFrom, out var adjustedTo), Is.True);
+                Assert.That(transform.ToMapCoordinates(adjustedFrom).MapId, Is.EqualTo(transform.GetMapId(lower)),
+                    "The standard downward-shot path places the projectile on the lower map.");
+
+                var mount = SEntMan.SpawnEntity("CMUATGMMountDropship", source);
+                Assert.That(atgm.TryGetLauncher(mount, out var launcher), Is.True);
+                SEntMan.GetComponent<GunComponent>(launcher).ShootCoordinates = adjustedTo;
+
+                var targetEntity = SEntMan.SpawnEntity("CMMobHuman", target);
+                var projectile = SEntMan.SpawnEntity(ProjectileId, adjustedFrom);
+                SEntMan.GetComponent<ProjectileComponent>(projectile).Shooter = gunner;
+                SEntMan.EventBus.RaiseLocalEvent(launcher.Owner,
+                    new AmmoShotEvent { FiredProjectiles = new List<EntityUid> { projectile } });
+
+                Assert.That(transform.GetMapId(projectile), Is.EqualTo(transform.GetMapId(lower)));
+                Assert.That(guidance.TryApplyGuidance(gunner, target), Is.True,
+                    "The launched missile accepts cursor guidance on the lower map.");
+                Assert.That(SEntMan.GetComponent<CMUGuidedMissileComponent>(projectile).Target.MapId,
+                    Is.EqualTo(transform.GetMapId(lower)));
+
+                SEntMan.DeleteEntity(targetEntity);
+                SEntMan.DeleteEntity(projectile);
             }
             finally
             {

@@ -17,6 +17,7 @@ public sealed partial class GunshipHardpointAttachmentPointComponent : Component
         "RMCDropshipAttachmentDoorGun",
         "CMUDropshipAttachmentDoorGunM2C",
         "CMUDropshipAttachmentDoorGunMk86",
+        "CMUDropshipAttachmentDoorGunATGM",
         "CMUDropshipAttachmentDoorGunUTESC",
         "CMUDropshipAttachmentDoorGunGAU19M",
     };
