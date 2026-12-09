@@ -114,6 +114,7 @@
     - AU14JobGOVFOREngineeringTech
     - AU14JobGOVFORSquadRifleman
     - CMUJobGOVFORDroneOperator
+    - CMUJobGOVFORMortarOperator
     - AU14JobGOVFORAuxSupportSynth
     - AU14JobGOVFORWorkingJoe
     - AU14JobGOVFORDSPilot
@@ -149,6 +150,7 @@
     - AU14JobOPFORPlatoonCorpsman
     - AU14JobOPFORSquadRifleman
     - CMUJobOPFORDroneOperator
+    - CMUJobOPFORMortarOperator
     - AU14JobOPFOREngineeringTech
     - AU14JobOPFORNurse
     - AU14JobOPFORCombatCorrespondent

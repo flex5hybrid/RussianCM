@@ -108,6 +108,7 @@
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
+  - CMUGlassesStrap
 
 # ── Personal Protection (WY-SEC-TPPO > WY-SEC-PPO > WY-SEC-PPS) ─────────────
 - type: job
@@ -201,6 +202,7 @@
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
+  - CMUGlassesStrap
 
 # ── Personal Protection Coordinator (WY-SEC-PPC) ────────────────────────────
 - type: job
@@ -290,3 +292,4 @@
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
+  - CMUGlassesStrap

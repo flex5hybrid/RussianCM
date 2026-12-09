@@ -435,7 +435,7 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
         }
 
         var group = repairKind == CMURoboticLimbRepairKind.Brute ? BruteGroup : BurnGroup;
-        _partHealth.HealPartDamage(body, part, group, repaired, healPart: false);
+        _partHealth.AccountForRoboticRepair(body, part, group, repaired);
 
         return repaired;
     }

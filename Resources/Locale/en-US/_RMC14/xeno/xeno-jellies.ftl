@@ -52,4 +52,5 @@ rmc-hivemanagement-cant-be-devolved = { $name } can't be devolved!
 rmc-hivemanagement-cant-deevolve-larva = You cannot deevolve xenomorphs to larva.
 # cmu edit end
 rmc-hivemanagement-cant-deevolve-other-hive = You cannot deevolve a member of another hive!
+cmu-hivemanagement-cant-deevolve-incapacitated = { $name } is too injured to be deevolved!
 

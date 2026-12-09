@@ -1,0 +1,31 @@
+- type: construction
+  parent: RMC
+  id: CMUSlotMachineFlatpack
+  name: slot machine flatpack
+  description: A private slot machine kit. Assemble it on a clear tile with a multitool.
+  graph: CMUSlotMachineFlatpack
+  targetNode: flatpack
+  category: Furniture
+  spawnlist: AU14
+  objectType: Item
+  entityWhitelist:
+    components: [ CMUMobMember, CMUInsurgentCasinoMember ]
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUSlotMachineFlatpack
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: flatpack
+      steps:
+      - material: CMSteel
+        amount: 5
+        doAfter: 2
+      - material: CMGlass
+        amount: 2
+      - material: RMCCable
+        amount: 2
+  - node: flatpack
+    entity: CMUSlotMachinePrivateFlatpack

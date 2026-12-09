@@ -20625,5 +20625,136 @@
   id: 1174
   time: '2026-12-05T22:00:14.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2766
+- author: theselfish
+  changes:
+  - message: Colonist mask and Glasses loadout should be closer to one another.
+    type: Tweak
+  - message: Clothing accessory loadout selection. Only two items currently.
+    type: Add
+  id: 1175
+  time: '2026-12-06T06:56:41.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2771
+- author: TheHellFireo
+  changes:
+  - message: Xeno attacks and gunfire deal 60% less severance damage.
+    type: Tweak
+  - message: Queen's special delimb chance dropped from 40% to 26%. With all limbs
+      attached, the chance to lose a particular arm fell from 8% to 5.2%, and a particular
+      leg from 12% to 7.8%.
+    type: Tweak
+  - message: Standard and heavy buckshot take about five shells at close range or
+      three at point-blank to sever a fresh hand when every pellet hits it.
+    type: Tweak
+  id: 1176
+  time: '2026-12-06T11:15:42.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2778
+- author: TheHellFireo
+  changes:
+  - message: You can dig down from the surface beside mapped underground rooms on
+      Insurgency maps.
+    type: Fix
+  - message: "Removed the rectangular rock border on Z\u22121 of Shepherd\u2019s Pride."
+    type: Map
+  id: 1177
+  time: '2026-12-06T13:10:32.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2782
+- author: TheHellFireo
+  changes:
+  - message: Added Local LOOC Mute to the F7 Admin tab.
+    type: Admin
+  id: 1178
+  time: '2026-12-06T13:51:40.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2785
+- author: JaSeNeSaJ
+  changes:
+  - message: 'Sheperds'': New tree sprites.'
+    type: Add
+  - message: 'Sheperds'': Updated Jungle layout, new CLF bases, updated Nature Preserve
+      layout, added firewatch towers, and elevated colonist homes.'
+    type: Map
+  id: 1179
+  time: '2026-12-06T18:55:21.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2765
+- author: TheHellFireo
+  changes:
+  - message: Colony and Neroid mob members can craft a slot machine flatpack from
+      the Furniture menu with 5 metal sheets, 2 glass sheets and 2 lengths of cable.
+      Drop the flatpack on a clear tile and use a multitool to assemble it. Mob members
+      can claim private machines, tune payouts and inspect per-player results.
+    type: Add
+  - message: Slots show spinning reels above the cabinet and play the result sound
+      when the last reel lands.
+    type: Tweak
+  - message: Removed private slot machine flatpacks from shared requisitions.
+    type: Remove
+  id: 1180
+  time: '2026-12-06T20:05:18.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2786
+- author: troytroy400
+  changes:
+  - message: Explosions can now knock glasses off your face, from the eyes or mask
+      slot. Goggles, visors, sights, welding masks, gas masks and eyepatches stay
+      on.
+    type: Add
+  - message: Added the glasses strap. Use it on your glasses, or on someone wearing
+      glasses and they stay on when you're blown up. Remove it with a right-click
+      option.
+    type: Add
+  - message: Added the Mortar Operator role for GOVFOR and OPFOR.
+    type: Add
+  - message: Added fragmentation mortar shells.
+    type: Add
+  - message: Breaching charge rework. Charges now spray shrapnel behind the breached
+      spot and throw people away from whoever planted them. X17/NSPA/Riot charges
+      use rubber pellets.
+    type: Add
+  - message: Added a squad preference to character setup (Alpha/Sierra, Bravo/Tango,
+      Charlie/Uniform). Opting into the FOB squad still comes first and squads still
+      get their specialists and a reasonable role balance, but you'll be put in your
+      preferred squad when possible. Preference is not guaranteed, the needs of squad
+      composition comes first.
+    type: Add
+  - message: You can now tuck your worn ID card so it's on-mob isn't shown on your
+      character.
+    type: Add
+  - message: Dragging someone with both hands free is now faster but uses both hands.
+    type: Add
+  - message: Cassettes now have an autoplay option that plays the next song when one
+      ends.
+    type: Add
+  - message: GOVFOR and OPFOR's roundstart requisitions now send a crate of 25 random
+      mortar shells instead of a mortar kit, since the Mortar Operator has the mortar.
+    type: Tweak
+  - message: Crit crawling is no longer stopped by taking more hits. You can keep
+      crawling until you're halfway from crit to dead.
+    type: Tweak
+  - message: Portable surgical beds and medivac beds can no longer be dragged or rolled.
+      Pulling a patient on one pulls them off it.
+    type: Tweak
+  - message: Riflemen now have fireman 1 instead of 2.
+    type: Tweak
+  - message: Drivable humvees now use lore.
+    type: Tweak
+  - message: While dead and still in your body, you now hear the muffled unconscious
+      audio.
+    type: Tweak
+  - message: Intelligence Section jobs no longer show up in the colony character job
+      menu.
+    type: Tweak
+  - message: Glasses in the mask slot no longer fall out "of your mouth" when you
+      go unconscious.
+    type: Fix
+  id: 1181
+  time: '2026-12-07T01:39:06.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2779
+- author: theselfish
+  changes:
+  - message: NZ and UK are now TWE origin options.
+    type: Add
+  - message: English speaking origins get english as their free language.
+    type: Tweak
+  id: 1182
+  time: '2026-12-08T06:19:15.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2793
 Name: CMU
 Order: -1

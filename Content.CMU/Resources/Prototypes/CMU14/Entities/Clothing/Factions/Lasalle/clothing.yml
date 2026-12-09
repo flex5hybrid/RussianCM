@@ -96,7 +96,7 @@
   - type: CMArmor
     melee: 10
     bullet: 10
-    bio: 40
+    bio: 25
     explosionArmor: 10
 
 - type: entity
@@ -275,7 +275,7 @@
   - type: CMArmor
     melee: 20
     bullet: 25
-    bio: 50
+    bio: 25
 
 - type: entity
   parent: RMCArmorM4PMCNoLight
@@ -381,9 +381,8 @@
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesLasalleSecurity.rsi
 
-# The PMC gloves' armour and insulation without their punch damage.
 - type: entity
-  parent: RMCHandsVeteran
+  parent: AU14PVEHandsInsulatedBlackMarine
   id: CMUGlovesHIG
   name: "HIG Combat Gloves"
   description: "A pair of reinforced black combat gloves with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
@@ -392,10 +391,6 @@
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUGlovesHIG.rsi
-  - type: CMArmor
-    melee: 10
-    bullet: 5
-    explosionArmor: 5
 
 - type: entity
   parent: RMCBootsCorporate
@@ -409,7 +404,7 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsLasalleSecurity.rsi
 
 - type: entity
-  parent: RMCBootsPMC
+  parent: CMBootsBlack
   id: CMUBootsHIG
   name: "HIG Combat Boots"
   description: "A pair of reinforced black combat boots with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."
@@ -420,7 +415,7 @@
     sprite: CMU14/Clothing/Lasalle/CMUBootsHIG.rsi
 
 - type: entity
-  parent: RMCBootsPMCFilled
+  parent: CMBootsBlackFilled
   id: CMUBootsHIGFilled
   name: "HIG Combat Boots"
   description: "A pair of reinforced black combat boots with distinctive blue accents, standard issued to Lasalle Bionational - Hazard Intervention Group operators."

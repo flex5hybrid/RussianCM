@@ -214,7 +214,15 @@ public sealed class MohawkAttachmentsTest
             var weapons = entities.System<SharedDropshipWeaponSystem>();
             var rounds = entities.GetComponent<DropshipAmmoComponent>(gunAmmo);
             var before = rounds.Rounds;
-            Assert.That(weapons.TryFireWeapon(gun, new EntityCoordinates(ground, 20, 20), DropshipWeaponStrikeType.Direct), Is.True);
+            // cmu edit start: a direct CAS shot needs a fresh ground mark on the firing terminal.
+            var strike = new EntityCoordinates(ground, 20, 20);
+            var mark = entities.SpawnEntity(null, strike);
+            weapons.MakeDropshipTarget(mark, "TEST");
+            var markTerminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(
+                entities.SpawnEntity(null, new EntityCoordinates(ship, 0.5f, 0.5f)));
+            markTerminal.Target = mark;
+            Assert.That(weapons.TryFireWeapon(gun, strike, DropshipWeaponStrikeType.Direct, terminalComp: markTerminal), Is.True);
+            // cmu edit end
             Assert.That(rounds.Rounds, Is.EqualTo(before - rounds.RoundsPerShot));
             Assert.That(entities.QueryEntities<AmmoInFlightComponent>().Any(), Is.True);
             if (variant == "midway")

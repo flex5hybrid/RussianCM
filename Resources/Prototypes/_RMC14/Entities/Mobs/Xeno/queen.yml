@@ -285,7 +285,8 @@
   - type: StunOnExplosionReceived
     weak: false
   - type: XenoMeleeSever
-    chance: 0.4
+    # chance: 0.4 # CMU14
+    chance: 0.26 # CMU14
   - type: CommendationGiver
   - type: XenoInhands
     prefix: queen

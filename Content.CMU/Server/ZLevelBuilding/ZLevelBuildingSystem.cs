@@ -612,7 +612,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
                 if (IsCavernBoundary(below.Comp, index))
                 {
                     floors.Add((index, new Tile(floorDef.TileId)));
-                    spawns.Add(("CMUCavernBedrock", coords));
+                    spawns.Add((CavernBedrock, coords));
                     below.Comp.GeneratedTiles.Add(index);
                     continue;
                 }
@@ -684,7 +684,14 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
         _map.SetTiles(below.Comp.StoneGrid, grid, floors);
         foreach (var spawn in spawns)
-            Spawn(spawn.Prototype, spawn.Coordinates);
+        {
+            var entity = Spawn(spawn.Prototype, spawn.Coordinates);
+            if (spawn.Prototype == CavernBedrock && below.Comp.LocalizedToAuthoredLevel && depth == -1)
+            {
+                var index = _map.TileIndicesFor(below.Comp.StoneGrid, grid, spawn.Coordinates);
+                below.Comp.SurfaceEdgeBedrock[index] = entity;
+            }
+        }
 
         // RUMC: veins of ore and deposits are laid in a fresh chunk
         SpawnOreVeins(below.Comp.StoneGrid, grid, GetEffectiveOreVeins(settings, mapUid), origin, size, rockEntity);
@@ -902,13 +909,11 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
         if (TryComp<CMUZLevelMapComponent>(mapUid, out var zMap) && zMap.MapBelow is { } belowMap)
         {
-            if (IsSealedCavernTile(belowMap, worldPos))
-                return false;
-
             // A real, walkable authored floor below (a building floor) -> just step down onto it.
             if ((!TryComp<ZGeneratedStoneComponent>(belowMap, out var stoneMarker) || stoneMarker.LocalizedToAuthoredLevel) &&
                 HasWalkableFloorAt(belowMap, worldPos))
-                return DescendToFloor(digger, gridUid, xform.Coordinates, belowMap);
+                return TryResolveDigLanding(mapUid, worldPos, out _, excavate: true) &&
+                       DescendToFloor(digger, gridUid, xform.Coordinates, belowMap);
 
             // Our stone, or an empty/void level -> turn it into diggable stone and dig in.
             if (!EnsureStoneOnMap(belowMap, gridUid, worldPos, out var existingStone))
@@ -938,7 +943,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         var landingCoords = new MapCoordinates(worldPos, Comp<MapComponent>(below.Owner).MapId);
         var landingTile = _map.TileIndicesFor(below.Comp.StoneGrid, belowGrid, landingCoords);
 
-        if (IsCavernBoundary(below.Comp, landingTile))
+        if (!TryResolveDigLanding(sourceMap, worldPos, out _, excavate: true) || IsCavernBoundary(below.Comp, landingTile))
             return false;
 
         // RUMC: the source map is kept for the dungeon; the line that was here (kept): var settings = GetSettings(GetSourceMapForStone(below.Owner));
@@ -953,7 +958,8 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         EnsureStairLanding(below, belowGrid, landingTile);
         // RUMC: every rock and vein of the level is cleared; the line that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, settings.StoneRockEntity);
         // CMU14: the call that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, GetGeneratedRockIds(settings, below.Owner));
-        ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, GetGeneratedRockIds(settings, below.Owner), existingChunks, chunkSize);
+        ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, GetGeneratedRockIds(settings, below.Owner),
+            existingChunks, chunkSize, singleTile: below.Comp.SurfaceEdgeBedrock.ContainsKey(landingTile));
         TryScheduleBiomeDungeon(below, settingsSourceMap, landingTile); // RUMC: a dungeon may be laid at the landing of a layer that has them
 
         // One traversal stair on the LOWER (stone) level, and an OPEN shaft on the surface above it so the dig
@@ -1172,7 +1178,8 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
     private static bool IsCavernBoundary(ZGeneratedStoneComponent stone, Vector2i tile)
     {
-        if (stone.CavernFootprint is not { } footprint)
+        if (stone.CavernFootprint is not { } footprint ||
+            stone.SurfaceEdgeBedrock.TryGetValue(tile, out var wall) && wall == null)
             return false;
 
         // Include diagonals so corners cannot leave a route from the cave into protected terrain or void.
@@ -1188,15 +1195,25 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
     /// <summary>Whether a vertical entrance would breach a generated cave's bedrock or exterior void.</summary>
     public bool IsSealedCavernTile(EntityUid map, Vector2 position)
+        => IsSealedCavernTile(map, position, out _, out _);
+
+    private bool IsSealedCavernTile(EntityUid map, Vector2 position, out ZGeneratedStoneComponent? surfaceEdge, out Vector2i tile)
     {
+        surfaceEdge = null;
+        tile = default;
         if (!TryComp<ZGeneratedStoneComponent>(map, out var stone) || stone.CavernFootprint is not { } footprint ||
             !_gridQuery.TryComp(stone.StoneGrid, out var grid) || !TryComp<MapComponent>(map, out var mapComp))
             return false;
 
-        var tile = _map.TileIndicesFor(stone.StoneGrid, grid, new MapCoordinates(position, mapComp.MapId));
-        // Existing mapped floors retain ordinary vertical construction. Only empty space outside the
-        // footprint and the generated bedrock ring are sealed.
-        return footprint.Contains(tile) ? IsCavernBoundary(stone, tile) : !HasWalkableFloorAt(map, position);
+        tile = _map.TileIndicesFor(stone.StoneGrid, grid, new MapCoordinates(position, mapComp.MapId));
+        if (!footprint.Contains(tile))
+            return !HasWalkableFloorAt(map, position);
+        if (!IsCavernBoundary(stone, tile))
+            return false;
+
+        if (stone.LocalizedToAuthoredLevel && GetDepth(map) == -1)
+            surfaceEdge = stone;
+        return true;
     }
 
     /// <summary>An indestructible map-border wall: tagged as a wall but with no Damageable at all (the

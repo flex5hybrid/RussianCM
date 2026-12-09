@@ -45,6 +45,11 @@ public sealed partial class AreaSystem
            && area.Value.Comp.CeilingGraded
            && CeilingTierOf(area.Value.Comp) > 0;
 
+    public bool CMUIsOpenToSky(EntityCoordinates coordinates)
+        => CMUIsOnZNetwork(coordinates, out var map)
+            ? Ordnance.IsOpenToSky(map)
+            : CMUTryGetCeilingTier(coordinates, out _) == 0;
+
     public int CMUGeometricCeilingTier(MapCoordinates coordinates)
     {
         if (!_map.TryGetMap(coordinates.MapId, out var mapUid) || mapUid is not { } map)

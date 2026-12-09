@@ -2,7 +2,7 @@
 # Listed only by the Charon's Crucible planet.
 
 - type: partySpawn
-  id: CMULasalleSurvSpawnLarge
+  id: CMULasalleSurvSpawn
   leadersToSpawn:
     CMUJobLasalleSurvLiaison: 1
   gruntsToSpawn:
@@ -18,74 +18,18 @@
   spawnTogether: true
 
 - type: thirdParty
-  id: CMULasalleSurvLarge
+  id: CMULasalleSurv
   announceAsSurvivors: true
+  survivorReplacementGroup: HIG
   displayName: Lasalle Bionational Survivors
-  partyspawn: CMULasalleSurvSpawnLarge
+  partyspawn: CMULasalleSurvSpawn
   blacklistedGamemodes:
     - insurgency
     - forceonforce
     - colonyfall
   entrymethod: ground
   weight: 25
-  minplayers: 115
+  minplayers: 34
   maxplayers: 400
-  ghostsNeeded: 0
-  roundstart: true
-
-- type: partySpawn
-  id: CMULasalleSurvSpawnMedium
-  leadersToSpawn:
-    CMUJobLasalleSurvLiaison: 1
-  gruntsToSpawn:
-    CMUJobLasalleSurvSecurity: 1
-    CMUJobLasalleSurvColonist: 2
-    CMUJobLasalleSurvMedicalTechnician: 1
-    CMUJobLasalleSurvXenoarchaeologist: 1
-    CMUJobLasalleSurvIndustrialTechnician: 1
-  scalewithpop: false
-  spawnTogether: true
-
-- type: thirdParty
-  id: CMULasalleSurvMedium
-  announceAsSurvivors: true
-  displayName: Lasalle Bionational Survivors
-  partyspawn: CMULasalleSurvSpawnMedium
-  blacklistedGamemodes:
-    - insurgency
-    - forceonforce
-    - colonyfall
-  entrymethod: ground
-  weight: 25
-  minplayers: 75
-  maxplayers: 114
-  ghostsNeeded: 0
-  roundstart: true
-
-- type: partySpawn
-  id: CMULasalleSurvSpawnSmall
-  leadersToSpawn:
-    CMUJobLasalleSurvLiaison: 1
-  gruntsToSpawn:
-    CMUJobLasalleSurvSecurity: 1
-    CMUJobLasalleSurvColonist: 1
-    CMUJobLasalleSurvMedicalTechnician: 1
-    CMUJobLasalleSurvIndustrialTechnician: 1
-  scalewithpop: false
-  spawnTogether: true
-
-- type: thirdParty
-  id: CMULasalleSurvSmall
-  announceAsSurvivors: true
-  displayName: Lasalle Bionational Survivors
-  partyspawn: CMULasalleSurvSpawnSmall
-  blacklistedGamemodes:
-    - insurgency
-    - forceonforce
-    - colonyfall
-  entrymethod: ground
-  weight: 25
-  minplayers: 25
-  maxplayers: 74
   ghostsNeeded: 0
   roundstart: true

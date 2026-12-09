@@ -111,6 +111,7 @@
     shipFaction: govfor
     jobs:
       AU14JobGOVFORCombatCorrespondent: 3
+      CMUJobGOVFORMortarOperator: 1 # Distress Signal and Force on Force only
 
 - type: entity
   id: AddOpforAuxiliaryStaff
@@ -122,6 +123,19 @@
     shipFaction: opfor
     jobs:
       AU14JobOPFORCombatCorrespondent: 1
+      CMUJobOPFORMortarOperator: 1 # Force on Force only
+
+# GOVFOR roles for Force on Force only (AddGovfor and AddGovforAuxiliaryStaff are shared with Insurgency).
+- type: entity
+  id: CMUAddGovforForceOnForce
+  parent: BaseGameRule
+  name: Add GOVFOR Force on Force Roles
+  components:
+  - type: AddJobsRule
+    addToShip: true
+    shipFaction: govfor
+    jobs:
+      CMUJobGOVFORMortarOperator: 1
 
 - type: entity
   id: AddClf
