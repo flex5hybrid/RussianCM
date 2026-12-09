@@ -1,5 +1,5 @@
 using Content.Server.Chat.Systems;
-using Content.Server.CMU14.Threats.Mobs.Biomorph;
+using Content.Shared.Spreader;
 using Content.Server.Spreader;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Xenonids.Weeds;
@@ -30,6 +30,7 @@ namespace Content.Server.CMU14.Threats.Mobs.Biomorph;
 /// </summary>
 public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
 {
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -49,6 +50,7 @@ public sealed partial class BiomorphFleshKudzuSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<BiomorphFleshKudzuComponent, MapInitEvent>(OnKudzuMapInit);
         SubscribeLocalEvent<BiomorphFleshKudzuComponent, SpreadNeighborsEvent>(OnSpreadNeighbors,
             before: [typeof(KudzuSystem)]);
     }

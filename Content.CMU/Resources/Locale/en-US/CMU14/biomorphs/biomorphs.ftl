@@ -37,3 +37,5 @@ biomorph-mimic-draw-venom = A syringe of clotted, dark fluid slips free of your 
 name-identifier-format-biomorph = Biomorph-{$number}
 
 au14-threat-vote-option-biomorphs = Biomorph Threat
+
+cmu-biomorph-nest-needs-mature-tendon = A flesh nest needs mature tendons underneath it.
