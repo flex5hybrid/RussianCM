@@ -84,7 +84,7 @@ public sealed partial class CMUPayloadFireSystem : EntitySystem
         if (_transform.GetMapId(center) == MapId.Nullspace)
             return false;
 
-        var radius = CMUFuelProfileSystem.CircleRadius(merged.Volume, spec);
+        var radius = _fuel.GrenadeRadius(merged.Volume, spec.Radius); // RuMC edit
         _flammable.SpawnFireCircle(spec.BehaviourEntity, center, radius, spec);
 
         // The burst used the fuel up.

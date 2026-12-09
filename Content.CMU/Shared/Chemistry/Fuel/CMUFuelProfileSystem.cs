@@ -6,6 +6,10 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
+// RuMC edit start
+using Content.Shared._RuCM.Balance;
+using Robust.Shared.Configuration;
+// RuMC edit end
 
 namespace Content.Shared.CMU14.Chemistry.Fuel;
 
@@ -72,6 +76,34 @@ public sealed partial class CMUFuelProfileSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private RMCReagentSystem _reagent = default!;
+    // RuMC edit start
+    [Dependency] private IConfigurationManager _config = default!;
+
+    private int _grenadeMaxRadius;
+    private int _grenadeMaxIntensity;
+    private int _grenadeMaxDuration;
+    private int _grenadeFullVolume;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        Subs.CVar(_config, RuBalanceCVars.ChemGrenadeFireMaxRadius, value => _grenadeMaxRadius = value, true);
+        Subs.CVar(_config, RuBalanceCVars.ChemGrenadeFireMaxIntensity, value => _grenadeMaxIntensity = value, true);
+        Subs.CVar(_config, RuBalanceCVars.ChemGrenadeFireMaxDuration, value => _grenadeMaxDuration = value, true);
+        Subs.CVar(_config, RuBalanceCVars.ChemGrenadeFireFullVolume, value => _grenadeFullVolume = value, true);
+    }
+
+    /// <summary>Grenade fire radius: area grows with units, reaching <paramref name="maxRadius"/> at the full volume.</summary>
+    public int GrenadeRadius(FixedPoint2 units, int maxRadius)
+    {
+        if (_grenadeFullVolume <= 0)
+            return Math.Max(1, maxRadius);
+
+        var fraction = MathF.Min(1f, units.Float() / _grenadeFullVolume);
+        var radius = (int) MathF.Round(maxRadius * MathF.Sqrt(fraction), MidpointRounding.AwayFromZero);
+        return Math.Clamp(radius, 1, Math.Max(1, maxRadius));
+    }
+    // RuMC edit end
 
     /// <summary>
     /// Computes the fuel profile of <paramref name="solution"/>. Base stats are the volume-weighted mean of
@@ -396,6 +428,15 @@ public sealed partial class CMUFuelProfileSystem : EntitySystem
             radius = Math.Min(source == CMUFireSource.Molotov ? MolotovMaxRadius : MaxChemicalRadius, radius);
             if (IsBlueFire(behaviour))
                 behaviour = GenericFire;
+            // RuMC edit start
+            if (source == CMUFireSource.Explosion)
+            {
+                radius = Math.Min(_grenadeMaxRadius, radius);
+                intensity = Math.Min(_grenadeMaxIntensity, intensity);
+                duration = Math.Min(_grenadeMaxDuration, duration);
+                spreadDepth = CMUFireSpec.NoSpread;
+            }
+            // RuMC edit end
         }
 
         if (!allowBlue)

@@ -253,7 +253,7 @@
   name: cmu-job-name-lasalle-h-i-g-support-synthetic
   playTimeTracker: CMUJobLasalleHIGSupportSynthetic
   whitelisted: true
-  whitelistParent: CMUJobSyntheticWhitelist
+  whitelistParent: RuCMWhitelistMedium # RuMC edit
   isSynthetic: true
   ranks:
     RMCRankWeYaPMCSynthetic: []

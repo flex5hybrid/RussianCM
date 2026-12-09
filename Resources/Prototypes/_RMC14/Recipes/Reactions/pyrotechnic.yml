@@ -18,6 +18,7 @@
 
 - type: reaction
   id: RMCNapalmBad
+  conserveEnergy: false # RuMC edit
   impact: High
   priority: 5 # Before H2O to Water
   reactants:
@@ -53,6 +54,7 @@
 
 - type: reaction
   id: RMCCLF3Bad
+  conserveEnergy: false # RuMC edit
   impact: High
   priority: 5 # Before H2O to Water
   reactants:

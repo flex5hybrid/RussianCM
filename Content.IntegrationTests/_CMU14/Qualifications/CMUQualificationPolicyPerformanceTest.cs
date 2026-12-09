@@ -18,6 +18,7 @@ namespace Content.IntegrationTests.CMU14.Qualifications;
 [TestFixture]
 public sealed class CMUQualificationPolicyPerformanceTest : GameTest
 {
+    // RuMC edit: changes qualifications, CVars
     public override PoolSettings PoolSettings => new() { Connected = true, Destructive = true };
 
     [Test]
