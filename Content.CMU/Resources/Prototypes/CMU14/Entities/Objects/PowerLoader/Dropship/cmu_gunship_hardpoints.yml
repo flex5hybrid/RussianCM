@@ -85,9 +85,6 @@
     tags:
     - CMUGunshipATGMMissile
     - CMUGunshipHardpointMagazine
-  - type: DropshipFabricatorPrintable
-    category: Ammo
-    cost: 200
 
 - type: entity
   parent: CMUDropshipAttachmentAmmoM4332Flares
@@ -248,12 +245,12 @@
   parent: CMUDropshipAttachmentDoorGunM2C
   id: CMUDropshipAttachmentDoorGunATGM
   name: MTU-7 FOGO-ATGM Door Gunner Hardpoint System
-  description: A box that deploys a crew-served FOGO-ATGM wire-guided missile launcher. The gunner guides missiles with their cursor; a linked finder is optional for target locks. Fits on gunship hardpoint attachment points.
+  description: A decommissioned FOGO-ATGM door gunner hardpoint.
   components:
-  - type: DropshipFabricatorPrintable
-    cost: 700
-  - type: RMCEquipmentDeployer
-    deployPrototype: CMUATGMMountDropship
+  - type: RemoveComponents
+    components:
+    - type: DropshipFabricatorPrintable
+    - type: RMCEquipmentDeployer
 
 - type: entity
   parent: RMCDropshipAttachmentUtility

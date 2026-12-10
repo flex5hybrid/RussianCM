@@ -1,11 +1,14 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CMU14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
+using Content.Shared._RMC14.Dropship.Fabricator;
 using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Dropship.Utility.Systems;
 using Content.Shared._RMC14.Emplacements;
+using Content.Shared.CMU14.Dropship.AttachmentPoint;
 using Content.Shared.CMU14.Weapons.ATGM;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Foldable;
@@ -75,7 +78,6 @@ public sealed class CMUGunshipHardpointTest : GameTest
     [TestCase("RMCDropshipAttachmentDoorGun", "CMUMagazineML66DGunship")]
     [TestCase("CMUDropshipAttachmentDoorGunM2C", "CMUMagazineM2CGunship")]
     [TestCase("CMUDropshipAttachmentDoorGunMk86", "CMUMagazineMk86FragGunship")]
-    [TestCase("CMUDropshipAttachmentDoorGunATGM", "CMUATGMMissileGunship")]
     public async Task InstalledRackReloadsDryHardpointWeapon(string hardpointId, string ammoId)
     {
         var map = await Pair.CreateTestMap();
@@ -160,7 +162,8 @@ public sealed class CMUGunshipHardpointTest : GameTest
         await Server.WaitAssertion(() =>
         {
             rack = InstallRack(map.GridCoords);
-            weapon = DeployHardpoint("CMUDropshipAttachmentDoorGunATGM", map.GridCoords);
+            weapon = DeployHardpoint(M2CHardpointId, map.GridCoords);
+            EmptyWeapon(weapon);
             delay = SEntMan.GetComponent<GunshipHardpointAutoloadComponent>(weapon).ReloadDelay;
         });
 
@@ -168,12 +171,12 @@ public sealed class CMUGunshipHardpointTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.Zero);
-            FillRack(rack, "CMUATGMMissileGunship", 1, map.GridCoords);
+            FillRack(rack, M2CAmmoId, 1, map.GridCoords);
         });
         await RunSeconds((float) delay.TotalSeconds / 2);
         await Server.WaitAssertion(() => Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.Zero));
         await RunSeconds((float) delay.TotalSeconds / 2 + 0.2f);
-        await Server.WaitAssertion(() => Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.EqualTo(1)));
+        await Server.WaitAssertion(() => Assert.That(Server.System<SharedGunSystem>().GetAmmoCount(weapon), Is.GreaterThan(0)));
     }
 
     [Test]
@@ -225,26 +228,34 @@ public sealed class CMUGunshipHardpointTest : GameTest
     }
 
     [Test]
-    public async Task DropshipATGMIsDeployedWithoutAnchoring()
+    public async Task LexingtonATGMIsUnavailable()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            const string hardpoint = "CMUDropshipAttachmentDoorGunATGM";
+            var box = SEntMan.SpawnAttachedTo(hardpoint, map.GridCoords);
+            Install(box, HardpointPointId, map.GridCoords);
+            var point = SEntMan.GetComponent<TransformComponent>(box).ParentUid;
+            var allowed = SEntMan.GetComponent<GunshipHardpointAttachmentPointComponent>(point).AllowedAttachments;
+            var printables = Server.System<DropshipFabricatorSystem>().Printables.Select(id => id.Id);
+            Assert.Multiple(() =>
+            {
+                Assert.That(printables, Does.Not.Contain(hardpoint));
+                Assert.That(printables, Does.Not.Contain("CMUATGMMissileGunship"));
+                Assert.That(allowed.Contains(hardpoint), Is.False);
+                Assert.That(Server.System<SharedRMCEquipmentDeployerSystem>().TryDeploy(box, true), Is.False);
+            });
+        });
+    }
+
+    [Test]
+    public async Task GroundATGMMustBeAnchored()
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
         {
             var atgm = Server.System<CMUATGMSystem>();
-            var box = SEntMan.SpawnAttachedTo("CMUDropshipAttachmentDoorGunATGM", map.GridCoords);
-            Install(box, HardpointPointId, map.GridCoords);
-            var mount = SEntMan.GetEntity(SEntMan.GetComponent<RMCEquipmentDeployerComponent>(box).DeployEntity);
-            Assert.That(mount, Is.Not.Null);
-            Assert.That(atgm.IsDeployed(mount!.Value), Is.False, "A launcher stowed in its hardpoint box is not deployed.");
-
-            Assert.That(Server.System<SharedRMCEquipmentDeployerSystem>().TryDeploy(box, true), Is.True);
-            Assert.Multiple(() =>
-            {
-                Assert.That(SEntMan.GetComponent<TransformComponent>(mount.Value).Anchored, Is.False);
-                Assert.That(atgm.IsDeployed(mount.Value), Is.True);
-            });
-
-            // The ground launcher still has to be dug in.
             var ground = SEntMan.SpawnAttachedTo("CMUATGMMount", map.GridCoords);
             Server.System<FoldableSystem>().SetFolded(ground, SEntMan.GetComponent<FoldableComponent>(ground), false);
             Assert.That(atgm.IsDeployed(ground), Is.False);
