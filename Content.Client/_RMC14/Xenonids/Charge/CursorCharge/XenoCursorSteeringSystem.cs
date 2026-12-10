@@ -7,6 +7,7 @@ using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
+using Robust.Shared.Timing; // CMU14
 
 namespace Content.Client._RMC14.Xenonids.Charge.CursorCharge;
 
@@ -18,9 +19,12 @@ public sealed partial class XenoCursorSteeringSystem : EntitySystem
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    private Angle _lastSentAngle;
+    // CMU14: steering samples are independent of render FPS.
+    [Dependency] private IGameTiming _timing = default!;
+    private Angle? _lastSentAngle;
+    private TimeSpan _nextSample;
     private XenoCursorSteeringOverlay? _overlay;
-    public Vector2 CursorWorldPosition { get; private set; }
+    // CMU14: public Vector2 CursorWorldPosition { get; private set; } Unused outside steering.
 
     private const float MinCursorDistanceSq = 0.01f; // ~0.1 units from player
     private const float MinAngleDeltaRadians = 0.02f;
@@ -48,33 +52,48 @@ public sealed partial class XenoCursorSteeringSystem : EntitySystem
         }
     }
 
+    // CMU14 method
+    public NetCoordinates? GetCursorAim()
+    {
+        var aim = GetCursorCoordinates();
+        return aim.MapId != MapId.Nullspace ? GetNetCoordinates(_transform.ToCoordinates(aim)) : null;
+    }
+
+    // CMU14 method
+    private MapCoordinates GetCursorCoordinates()
+        => _eye.PixelToMap(_input.MouseScreenPosition);
+
+    // CMU14 method: send the latest course at most once per simulation tick interval.
     public override void FrameUpdate(float frameTime)
     {
-        if (_player.LocalEntity is not { } controlled)
+        if (_player.LocalEntity is not { } controlled
+            || !TryComp(controlled, out XenoChargerStateComponent? state)
+            || state.MoveState != XenoChargerMoveState.Charging)
+        {
+            _lastSentAngle = null;
+            _nextSample = default;
+            return;
+        }
+
+        var now = _timing.RealTime;
+        if (now < _nextSample)
             return;
 
-        var screenPos = _input.MouseScreenPosition;
-        var mapCoords = _eye.PixelToMap(screenPos);
-
-        if (mapCoords.MapId == MapId.Nullspace)
-            return;
-        // Always cache cursor position
-        CursorWorldPosition = mapCoords.Position;
-
-        // Only send network messages while actively charging
-        if (!TryComp(controlled, out XenoChargerStateComponent? state) || state.MoveState == XenoChargerMoveState.Idle)
+        _nextSample = now + _timing.TickPeriod;
+        var cursor = GetCursorCoordinates();
+        var origin = _transform.GetMapCoordinates(controlled);
+        if (cursor.MapId == MapId.Nullspace || cursor.MapId != origin.MapId)
             return;
 
-        var xenoPos = _transform.GetMapCoordinates(controlled).Position;
-        var diff = mapCoords.Position - xenoPos;
+        var diff = cursor.Position - origin.Position;
         if (diff.LengthSquared() < MinCursorDistanceSq)
             return;
 
-        var newAngle = diff.ToAngle();
-        if (Math.Abs((newAngle - _lastSentAngle).Reduced().Theta) < MinAngleDeltaRadians)
+        var heading = diff.ToAngle();
+        if (_lastSentAngle is { } last && Math.Abs(Angle.ShortestDistance(last, heading).Theta) < MinAngleDeltaRadians)
             return;
 
-        _lastSentAngle = newAngle;
-        RaiseNetworkEvent(new XenoCursorSteeringMessage { CursorWorldPosition = mapCoords.Position });
+        _lastSentAngle = heading;
+        RaiseNetworkEvent(new XenoCursorSteeringMessage { CursorWorldPosition = cursor.Position });
     }
 }
