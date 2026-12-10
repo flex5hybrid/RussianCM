@@ -20932,5 +20932,78 @@
   id: 1197
   time: '2026-12-09T11:31:10.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2798
+- author: P-MCT
+  changes:
+  - message: Working Joes can now be played by anyone with the command, ambassador
+      or Yautja whitelist. You can also alternatively unlock the role with 200 server
+      hours, as well as 8 hours in a dedicated engineering role.
+    type: Tweak
+  id: 1198
+  time: '2026-12-10T23:03:40.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2790
+- author: HolySSSS
+  changes:
+  - message: The CMP kit includes one Warden pamphlet. A GOVFOR or OPFOR military
+      police officer can read it to take the Warden designation.
+    type: Add
+  id: 1199
+  time: '2026-12-10T23:03:44.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2800
+- author: jok989372-lgtm
+  changes:
+  - message: The new Weyland-Yutani Commando Team is an admin-only event deployment.
+    type: Add
+  - message: "The Weyland\u2011Yutani R&D department is supplying new, latest\u2011\
+      generation M7X Apesuit units for its combat androids."
+    type: Add
+  - message: "The Weyland\u2011Yutani R&D department has modified the M5X for Dog\
+      \ Catchers."
+    type: Add
+  - message: The USCSS Nisshoku has arrived in the Neroid sector.
+    type: Add
+  - message: The WY PMC command has issued corporate clothing.
+    type: Add
+  - message: "The Weyland\u2011Yutani commandos shared their old armor with the PMC\
+      \ directors."
+    type: Add
+  id: 1200
+  time: '2026-12-10T23:03:48.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2728
+- author: ChumpShrimpson
+  changes:
+  - message: The WY Sierra Delta Team is an admin-only event deployment.
+    type: Add
+  - message: Ported CM13 WY Commando equipment.
+    type: Add
+  - message: Added the M57A2 "Terminator".
+    type: Add
+  - message: Fixed the LW-317, made variants for it.
+    type: Tweak
+  - message: Ported the L56 smartgun sprites from CM13.
+    type: Add
+  id: 1201
+  time: '2026-12-10T23:03:53.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2796
+- author: TheHellFireo
+  changes:
+  - message: The Lasalle HIG team on Charon's Crucible now only spawns when an admin
+      forces its nightmare scenario.
+    type: Admin
+  - message: Rogue survivor Working Joes now only appear in Colony Fall.
+    type: Tweak
+  - message: The character customization threat list now labels the Working Joes shipment
+      as Working Joes.
+    type: Fix
+  - message: Rogue survivor Working Joes now see their colonist directive in the character
+      menu.
+    type: Fix
+  - message: Character previews show the selected corporate skirt when it takes priority
+      over the default jumpsuit.
+    type: Fix
+  - message: Expedition wreck tool cases now follow the wreck's layout orientation.
+    type: Map
+  id: 1202
+  time: '2026-12-10T23:21:16.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2802
 Name: CMU
 Order: -1
