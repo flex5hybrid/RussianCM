@@ -703,6 +703,8 @@
         amount: 5
       - id: RMCJumpsuitLiaisonSkirt
         amount: 5
+      - id: AU14CivilianFlannelWhite
+        amount: 5
     - name: Footwear
       entries:
       - id: RMCBootsPMCFilled
