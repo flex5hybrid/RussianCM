@@ -19,10 +19,8 @@
     icon:
       sprite: _RuMC14/Interface/rumc14corpsynthicon.rsi
       state: wey_syn
-  - type: AssignSquad
-    whitelist:
-      tags:
-      - CMUSquadWYCorporate
+  - type: CMUAssignSquad
+    squad: CMUSquadWYCorporate
   ranks:
     RMCRankWeYaAdministrativeSynth:
     - !type:RoleTimeRequirement
