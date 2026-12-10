@@ -212,7 +212,7 @@ public sealed class YautjaHuntdataCleanupTest
                 var joinedLabels = string.Join("\n", labels);
 
                 Assert.That(
-                    labels.Any(label => label.Contains("You cannot undo the actions of a living brother or sister!", StringComparison.OrdinalIgnoreCase)),
+                    labels.Any(label => label.Contains(Loc.GetString("cmu-yautja-mark-unmark-not-owner"), StringComparison.OrdinalIgnoreCase)), // RuMC edit
                     Is.True,
                     $"CMSS13 unmark_honored()/unmark_dishonored() denies non-owner living hunters with the source text.\nActual labels:\n{joinedLabels}");
             });
@@ -295,12 +295,12 @@ public sealed class YautjaHuntdataCleanupTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(
-                        labels.Any(label => label.Contains($"{OwnerName} has marked {TargetName} as a Gear Carrier!", StringComparison.OrdinalIgnoreCase)),
+                        labels.Any(label => label.Contains(Loc.GetString("cmu-yautja-mark-gear-carrier-broadcast", ("hunter", OwnerName), ("target", TargetName)), StringComparison.OrdinalIgnoreCase)), // RuMC edit
                         Is.True,
                         $"CMSS13 mark_gear() broadcasts the gear-carrier transition.\nActual labels:\n{joinedLabels}");
 
                     Assert.That(
-                        labels.Any(label => label.Contains($"{OtherName} has un-marked {TargetName} as a Gear Carrier!", StringComparison.OrdinalIgnoreCase)),
+                        labels.Any(label => label.Contains(Loc.GetString("cmu-yautja-unmark-gear-carrier-broadcast", ("hunter", OtherName), ("target", TargetName)), StringComparison.OrdinalIgnoreCase)), // RuMC edit
                         Is.True,
                         $"CMSS13 unmark_gear() broadcasts the acting hunter, not necessarily the original marker.\nActual labels:\n{joinedLabels}");
                 });
@@ -381,11 +381,11 @@ public sealed class YautjaHuntdataCleanupTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(
-                        labels.Any(label => label.Contains($"You have claimed {PreyName} as your trophy.", StringComparison.OrdinalIgnoreCase)),
+                        labels.Any(label => label.Contains(Loc.GetString("cmu-yautja-prey-claim-self", ("target", PreyName)), StringComparison.OrdinalIgnoreCase)), // RuMC edit
                         Is.True,
                         $"CMSS13 butcher/trophy prey completion tells the hunter with the source text.\nActual labels:\n{joinedLabels}");
                     Assert.That(
-                        labels.Any(label => label.Contains($"{HunterName} has claimed {PreyName} as their trophy.", StringComparison.OrdinalIgnoreCase)),
+                        labels.Any(label => label.Contains(Loc.GetString("cmu-yautja-prey-claim-broadcast", ("hunter", HunterName), ("target", PreyName)), StringComparison.OrdinalIgnoreCase)), // RuMC edit
                         Is.True,
                         $"CMSS13 butcher/trophy prey completion broadcasts the claim to Yautja with the source text.\nActual labels:\n{joinedLabels}");
                 });

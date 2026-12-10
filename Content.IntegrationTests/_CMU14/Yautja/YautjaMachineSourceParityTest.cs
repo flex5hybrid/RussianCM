@@ -86,11 +86,13 @@ public sealed class YautjaMachineSourceParityTest
 
                 Assert.Multiple(() =>
                 {
-                    Assert.That(hunterText, Does.Contain("You can use this machine to clean the skin off limbs, and turn them into bones for your armor."));
-                    Assert.That(hunterText, Does.Contain("You first need to find a limb. Then you use a ceremonial dagger to prepare it."));
-                    Assert.That(hunterText, Does.Contain("After preparing the limb, you put it into the cauldron, removing the flesh, leaving you with a bone."));
-                    Assert.That(hunterText, Does.Contain("You will then clean and polish the resulting bones with a polishing rag, making it ready to be attached to your armor."));
-                    Assert.That(humanText, Does.Not.Contain("clean the skin off limbs"),
+                    // RuMC edit start
+                    Assert.That(hunterText, Does.Contain(Loc.GetString("cmu-yautja-cauldron-examine-1")));
+                    Assert.That(hunterText, Does.Contain(Loc.GetString("cmu-yautja-cauldron-examine-2")));
+                    Assert.That(hunterText, Does.Contain(Loc.GetString("cmu-yautja-cauldron-examine-3")));
+                    Assert.That(hunterText, Does.Contain(Loc.GetString("cmu-yautja-cauldron-examine-4")));
+                    Assert.That(humanText, Does.Not.Contain(Loc.GetString("cmu-yautja-cauldron-examine-1")),
+                    // RuMC edit end
                         "CMSS13 adds the cauldron instructions only when HAS_TRAIT(user, TRAIT_YAUTJA_TECH).");
                 });
 
