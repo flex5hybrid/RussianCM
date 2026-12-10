@@ -90,3 +90,17 @@
   - type: UniformAccessoryHolder
     startingAccessories:
     - RMCPatchWeYaBlackSquare
+
+- type: entity
+  parent: RMCBaseJacket
+  id: CM14JacketDirector
+  name: director's jacket
+  description: A jacket that belongs to someone very important. It is made of insulating material and offers minor protection from all forms of damage.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/director.rsi
+  - type: CMArmor
+    melee: 10 
+    bullet: 10 
+    bio: 10 
+    explosionArmor: 10 
