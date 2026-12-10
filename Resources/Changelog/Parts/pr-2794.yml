@@ -1,0 +1,7 @@
+author: AngryAl1123
+category: CMU
+changes:
+- message: Removed the Prodigy ERT from the INSFOR tech tree
+  type: Remove
+time: '2026-12-09T11:30:29.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2794

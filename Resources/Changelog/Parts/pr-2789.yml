@@ -1,0 +1,12 @@
+author: P-MCT
+category: CMU
+changes:
+- message: Lasalle HIG and rogue Working Joes now show as Hostile Survivor antagonists,
+    with briefings and standing orders in the character menu.
+  type: Add
+- message: HIG nightmare rounds are rarer (15%).
+  type: Tweak
+- message: Added the forcenightmare command to force a planet's nightmare scenario.
+  type: Admin
+time: '2026-12-09T11:11:12.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2789

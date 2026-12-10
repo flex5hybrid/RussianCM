@@ -1,0 +1,15 @@
+author: JaSeNeSaJ
+category: CMU
+changes:
+- message: 'Sheperds'': More starting stuff for the hospital, tavern, mob, and We-Yu.'
+  type: Add
+- message: 'Sheperds'': New hospital building, 3 floors and a basement.'
+  type: Map
+- message: 'Sheperds'': Increased colony medical job slots.'
+  type: Tweak
+- message: 'Sheperds'': Removed separate morgue building.'
+  type: Remove
+- message: 'Sheperds'': Fixed dense fog not being anchored.'
+  type: Fix
+time: '2026-12-09T11:29:20.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2799
