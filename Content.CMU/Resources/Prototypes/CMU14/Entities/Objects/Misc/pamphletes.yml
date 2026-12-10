@@ -18,6 +18,8 @@
       sprite: /Textures/CMU14/Interface/cmupamphleticons.rsi
       state: warden
     bypassLimit: true
-    # jobWhitelists:
-    # - popup: rmc-pamphlets-mp-warning
-    #   jobProto: CMMilitaryPolice
+    jobWhitelists:
+    - popup: rmc-pamphlets-mp-warning
+      jobProto: AU14JobGOVFORMilitaryPoliceMan
+    - popup: rmc-pamphlets-mp-warning
+      jobProto: AU14JobOPFORMilitaryPoliceMan
