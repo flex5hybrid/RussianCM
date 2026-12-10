@@ -87,7 +87,8 @@ public sealed class CMUExpeditionMapTest : GameTest
                             SEntMan.GetComponent<MetaDataComponent>(child).EntityPrototype?.ID == piece.Prototype)
                         {
                             wreckPieces++;
-                            Assert.That(transform.LocalRotation.EqualsApprox(Angle.FromDegrees(piece.QuarterTurns * 90)), Is.True);
+                            Assert.That(transform.LocalRotation.EqualsApprox(Angle.FromDegrees(piece.QuarterTurns * 90)), Is.True,
+                                $"{piece.Prototype} at {position} faces {transform.LocalRotation.Degrees} degrees, expected {piece.QuarterTurns * 90}.");
                         }
                         if (SEntMan.TryGetComponent<RMCWaterComponent>(child, out var water))
                         {

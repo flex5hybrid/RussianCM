@@ -2,6 +2,7 @@
 # Machine and hunt colonists quietly, led by an Early Warning Joe (promoted at deploy by CMUWorkingJoesShipmentRule).
 - type: threat
   id: CMUThreatWorkingJoesShipment
+  name: cmu-threat-working-joes-name
   # GrandMachineThreat is the Grand Machine's own prototype ID, which is its default cooldown group
   voteCooldownGroup: GrandMachineThreat
   lorePrimer: CMULorePrimerWorkingJoes

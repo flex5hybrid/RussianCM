@@ -56,7 +56,15 @@ public sealed class NubodySpeciesBridgeTest : GameTest
         EntityUid headHuman = default;
         var headEquipment = new Dictionary<string, EntityUid>();
 
-        await Server.WaitAssertion(() =>
+        // CMU14: collisions may end a throw during the tick that ejects the equipment.
+        var thrown = new HashSet<EntityUid>();
+        void RecordThrow(AddedComponentEventArgs args)
+        {
+            if (args.BaseArgs.Component is ThrownItemComponent)
+                thrown.Add(args.BaseArgs.Owner);
+        }
+
+        void SeverLimbs()
         {
             human = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
             gloves = SEntMan.SpawnEntity("ClothingHandsGlovesCombat", map.GridCoords);
@@ -121,8 +129,18 @@ public sealed class NubodySpeciesBridgeTest : GameTest
             var severHead = new BodyPartSeverAttemptEvent(headHuman, head, BodyPartType.Head, Surgical: true);
             SEntMan.EventBus.RaiseLocalEvent(head, ref severHead);
             Assert.That(severHead.Succeeded, Is.True);
-        });
-        await Pair.RunTicksSync(1);
+        }
+
+        await Server.WaitPost(() => SEntMan.ComponentAdded += RecordThrow);
+        try
+        {
+            await Server.WaitAssertion(SeverLimbs);
+            await Pair.RunTicksSync(1);
+        }
+        finally
+        {
+            await Server.WaitPost(() => SEntMan.ComponentAdded -= RecordThrow);
+        }
 
         await Server.WaitAssertion(() =>
         {
@@ -130,17 +148,17 @@ public sealed class NubodySpeciesBridgeTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(inventory.TryGetSlotEntity(human, "gloves", out _), Is.False);
-                Assert.That(SEntMan.HasComponent<ThrownItemComponent>(gloves), Is.True,
+                Assert.That(thrown.Contains(gloves), Is.True,
                     "gloves should be unequipped and flung with a severed arm");
                 Assert.That(inventory.TryGetSlotEntity(legHuman, "shoes", out _), Is.False);
-                Assert.That(SEntMan.HasComponent<ThrownItemComponent>(shoes), Is.True,
+                Assert.That(thrown.Contains(shoes), Is.True,
                     "shoes should be unequipped and flung with a severed leg");
             });
 
             foreach (var (slot, item) in headEquipment)
             {
                 Assert.That(inventory.TryGetSlotEntity(headHuman, slot, out _), Is.False, slot);
-                Assert.That(SEntMan.HasComponent<ThrownItemComponent>(item), Is.True,
+                Assert.That(thrown.Contains(item), Is.True,
                     $"{slot} equipment should be unequipped and flung with a severed head");
             }
         });
