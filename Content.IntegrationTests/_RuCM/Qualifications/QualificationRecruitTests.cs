@@ -72,7 +72,7 @@ public sealed class QualificationRecruitTests : GameTest
             var method = typeof(AntagSelectionSystem).GetMethod("IsMindValid",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null);
-            Assert.That(method!.Invoke(entities.System<AntagSelectionSystem>(), new object?[] { mind, antag }), Is.False,
+            Assert.That(method!.Invoke(entities.System<AntagSelectionSystem>(), new object?[] { (EntityUid?) mind.Owner, antag }), Is.False, // RuMC edit
                 "Mid-round antag selection must reject the Recruit job regardless of antagonist job filters");
         });
     }

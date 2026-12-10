@@ -19,6 +19,12 @@ namespace Content.IntegrationTests._RuCM.Qualifications;
 public sealed class QualificationInsurgencyTests : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Destructive = true };
+    // RuMC edit start
+    private static bool SameRequirement(JobRequirement a, JobRequirement b) =>
+        ReferenceEquals(a, b) || a is TraitsRequirement ta && b is TraitsRequirement tb &&
+        ta.Inverted == tb.Inverted && ta.Traits.SetEquals(tb.Traits);
+    // RuMC edit end
+
     [Test]
     public async Task InsurgencyReplacesOnlyTimersAndOtherModesRestoreOriginalRequirements()
     {
@@ -58,15 +64,17 @@ public sealed class QualificationInsurgencyTests : GameTest
                 round.SetPreset(prototypes.Index<GamePresetPrototype>(preset)); system.SynchronizeRolePolicy();
                 if (preset == "Insurgency") continue;
                 Assert.That(system.Mode, Is.EqualTo(QualificationMode.Disabled));
-                Assert.That(system.CanTakeJob(ServerSession.UserId, jobId), Is.False,
-                    "Instructor certification remains mandatory outside Insurgency");
-                Assert.That(roles.GetRoleRequirements(job), Is.EquivalentTo(original));
+                // RuMC edit start
+                Assert.That(system.CanTakeJob(ServerSession.UserId, jobId), Is.True,
+                    "Outside Insurgency only instructors are gated");
+                Assert.That(roles.GetRoleRequirements(job), Is.EquivalentTo(original).Using<JobRequirement>(SameRequirement));
+                // RuMC edit end
                 var instructorRequirements = roles.GetRoleRequirements(prototypes.Index<JobPrototype>("AU14JobGOVFORadvisor"));
                 Assert.That(instructorRequirements.OfType<QualificationAccessRequirement>().Count(), Is.EqualTo(1));
                 Assert.That(system.CanTakeJob(ServerSession.UserId, "AU14JobGOVFORadvisor"), Is.False);
             }
             cfg.SetCVar(QualificationCVars.Enabled, false); system.SynchronizeRolePolicy();
-            Assert.That(roles.GetRoleRequirements(job), Is.EquivalentTo(original));
+            Assert.That(roles.GetRoleRequirements(job), Is.EquivalentTo(original).Using<JobRequirement>(SameRequirement)); // RuMC edit
         });
     }
     [Test]

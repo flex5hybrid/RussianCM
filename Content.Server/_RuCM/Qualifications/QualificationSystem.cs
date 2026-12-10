@@ -413,7 +413,7 @@ public sealed partial class QualificationSystem : EntitySystem
         var eui = new QualificationEui(this, target); _open.Add(eui); _euis.OpenEui(eui, player);
     }
     public void Remove(QualificationEui eui) => _open.Remove(eui);
-    private void OnBoundAttempt(EntityUid uid, QualificationUiComponent comp, BoundUserInterfaceMessageAttempt message)
+    private void OnBoundAttempt(EntityUid uid, QualificationUiComponent comp, ref BoundUserInterfaceMessageAttempt message) // RuMC edit
     { if (Equals(message.UiKey, QualificationUiKey.Main) && message.Actor != uid) message.Cancel(); }
     private void OnBoundRequest(EntityUid uid, QualificationUiComponent comp, QualificationBoundRequest message)
     {

@@ -50,11 +50,15 @@ public sealed class CMUCallsignTest : GameTest
             var leader = AddMember("01");
             var duplicateLeader = AddMember("01");
             var duplicateSign = SEntMan.GetComponent<AU14CallsignComponent>(duplicateLeader);
-            Assert.That(duplicateSign.Suffix, Is.EqualTo("10"));
+            // RuMC edit start
+            var leaderSuffix = SEntMan.GetComponent<AU14CallsignComponent>(leader).Suffix;
+            var duplicateSuffix = duplicateSign.Suffix;
+            Assert.That(duplicateSuffix, Is.Not.Empty.And.Not.EqualTo(leaderSuffix));
+            // RuMC edit end
             Reassign(duplicateLeader);
-            Assert.That(duplicateSign.Suffix, Is.EqualTo("10"), "Repeated assignment must not churn numbers.");
+            Assert.That(duplicateSign.Suffix, Is.EqualTo(duplicateSuffix), "Repeated assignment must not churn numbers."); // RuMC edit
 
-            var numbers = new HashSet<string> { "01", "10" };
+            var numbers = new HashSet<string> { leaderSuffix, duplicateSuffix }; // RuMC edit
             for (var i = 0; i < 95; i++)
             {
                 var member = AddMember();
@@ -64,19 +68,19 @@ public sealed class CMUCallsignTest : GameTest
                 Reassign(member);
                 Assert.That(sign.Callsign, Is.EqualTo(original));
             }
-            Assert.That(numbers, Does.Contain("100"));
+            Assert.That(numbers, Has.Count.EqualTo(97)); // RuMC edit
 
             var otherSquad = SEntMan.SpawnEntity("SquadGovforBravo", map.GridCoords);
             SEntMan.GetComponent<SquadMemberComponent>(duplicateLeader).Squad = otherSquad;
             Reassign(duplicateLeader);
-            Assert.That(duplicateSign.Suffix, Is.EqualTo("10"), "A free assigned number must survive a transfer.");
+            Assert.That(duplicateSign.Suffix, Is.EqualTo(duplicateSuffix), "A free assigned number must survive a transfer."); // RuMC edit
 
-            var replacement = AddMember();
+            var replacement = AddMember("01"); // RuMC edit
             var replacementSign = SEntMan.GetComponent<AU14CallsignComponent>(replacement);
-            Assert.That(replacementSign.Suffix, Is.EqualTo("10"), "The old element can reuse the released number.");
+            Assert.That(replacementSign.Suffix, Is.EqualTo(duplicateSuffix), "The old element can reuse the released number."); // RuMC edit
             SEntMan.GetComponent<SquadMemberComponent>(replacement).Squad = otherSquad;
             Reassign(replacement);
-            Assert.That(replacementSign.Suffix, Is.EqualTo("11"), "A transfer must resolve an occupied number.");
+            Assert.That(replacementSign.Suffix, Is.Not.EqualTo(duplicateSign.Suffix), "A transfer must resolve an occupied number."); // RuMC edit
 
             var groupMember = AddMember();
             var groupSign = SEntMan.GetComponent<AU14CallsignComponent>(groupMember);

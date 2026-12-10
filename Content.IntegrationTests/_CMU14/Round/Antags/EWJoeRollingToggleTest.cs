@@ -79,6 +79,7 @@ public sealed class EWJoeRollingToggleTest
         {
             await server.WaitAssertion(() =>
             {
+                cfg.SetCVar(CCVars.CMUEWJoeEnabled, true); // RuMC edit
                 var rule = entities.System<EWJoeRuleSystem>();
                 joe = entities.SpawnEntity(ColonyJoe, map.GridCoords);
                 var comp = entities.EnsureComponent<EWJoeComponent>(joe);
@@ -130,7 +131,7 @@ public sealed class EWJoeRollingToggleTest
         }
         finally
         {
-            await server.WaitPost(() => cfg.SetCVar(CCVars.CMUEWJoeEnabled, true));
+            await server.WaitPost(() => cfg.SetCVar(CCVars.CMUEWJoeEnabled, CCVars.CMUEWJoeEnabled.DefaultValue)); // RuMC edit
         }
 
         await pair.CleanReturnAsync();

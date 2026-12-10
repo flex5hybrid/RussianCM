@@ -8,13 +8,13 @@ rmc-announcement-message-signed = [font size=16][bold][color=#CECECE]Сообщ�
     {$name}[/italic][/color][/font]
 rmc-announcement-message-raw = [font size=16][bold][color=#CECECE]{$author}[/color][/bold][/font][font size=16][color=red]
     {$message}
-rmc-announcement-ares-message = [color=#CECECE][font size=16][bold]ARES v3.2 Боевое распоряжение[/bold][/font][/color][color=red][font size=16][bold]
+rmc-announcement-ares-message = [color=#CECECE][font size=16][bold]APOLLO MK.II — Приоритетное оперативное распоряжение[/bold][/font][/color][color=#FFB454][font size=16][bold]
     {$message}[/bold][/font][/color]
 rmc-announcement-ares-lz-designated = Боевой приказ:
     {$name} назначен основной зоной высадки.
-rmc-announcement-ares-online = [color=#CECECE][font size=16][bold]ARES активирован[/bold][/font][/color][color=red][font size=16][bold]
+rmc-announcement-ares-online = [color=#CECECE][font size=16][bold]Центральный ИИ APOLLO — система в сети[/bold][/font][/color][color=#FFB454][font size=16][bold]
     {$message}[/bold][/font][/color]
-rmc-announcement-ares-map = [color=#CECECE][font size=16][bold]ККН Алмайер[/bold][/font][/color][color=red][font size=16][bold]
+rmc-announcement-ares-map = [color=#CECECE][font size=16][bold]{$ship}[/bold][/font][/color][color=#FFB454][font size=16][bold]
     {$message}[/bold][/font][/color]
 rmc-announcement-cooldown = Интервал между сообщениями - не менее {$seconds} секунд
 rmc-announcement-dropship-message = [color=#CECECE][font size=16][bold]Тревога: Десантный корабль[/bold][/font][/color][color=red][font size=16][bold]
@@ -26,7 +26,7 @@ rmc-announcement-delta = [color=#CECECE][font size=16][bold]СИСТЕМА СА�
 rmc-announcement-general-quarters = ТРЕВОГА! БОЕВАЯ ГОТОВНОСТЬ. ВСЕМ ЗАНЯТЬ БОЕВЫЕ ПОЗИЦИИ.
 rmc-announcement-dropship-hijack = Обнаружен несанкционированный взлёт десантного корабля из зоны операции. Вероятен угон. Автопилот отключён.
 rmc-announcement-dropship-hijack-hive = Королева приказала железной птице отправиться в металлический улей на небесах! Ликуйте!
-rmc-announcement-ares-command = [color=#CECECE][font size=16][bold]ARES v3.2[/bold][/font][/color][color=red][font size=16]
+rmc-announcement-ares-command = [color=#CECECE][font size=16][bold]APOLLO MK.II[/bold][/font][/color][color=#FFB454][font size=16]
     {$message}[/font][/color]
 rmc-announcement-unidentified-lifesigns = [color=#CECECE][font size=16][bold]Неопознанные биосигнатуры[/bold][/font][/color][color=red][font size=16][bold]
     На борту десантного корабля {$name} обнаружены неопознанные биосигнатуры ({$count}). Рекомендация: заблокировать внешние шлюзы, включая вентиляционные каналы.[/bold][/font][/color]

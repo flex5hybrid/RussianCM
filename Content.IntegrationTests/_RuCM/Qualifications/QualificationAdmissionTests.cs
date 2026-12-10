@@ -28,6 +28,12 @@ public sealed class QualificationAdmissionTests : GameTest
     public override PoolSettings PoolSettings => new() { Connected = true, Destructive = true };
     private static readonly string[] InstructorJobs =
         { "AU14JobGOVFORadvisor", "AU14JobGOVFORadvisorRMC", "AU14JobGOVFORadvisorUPP" };
+    // RuMC edit start
+    private static bool SameRequirement(JobRequirement a, JobRequirement b) =>
+        ReferenceEquals(a, b) || a is TraitsRequirement ta && b is TraitsRequirement tb &&
+        ta.Inverted == tb.Inverted && ta.Traits.SetEquals(tb.Traits);
+    // RuMC edit end
+
     private static QualificationStore Seed()
     {
         var seed = new QualificationStore();
@@ -159,7 +165,7 @@ public sealed class QualificationAdmissionTests : GameTest
                 Assert.That(Server.ResolveDependency<JobWhitelistManager>().IsAllowed(ServerSession, id), Is.True);
                 var actual = roles.GetRoleRequirements(prototypes.Index<JobPrototype>(id));
                 foreach (var requirement in requirements[id].Where(r => r is not OverallPlaytimeRequirement and not RoleTimeRequirement and not DepartmentTimeRequirement and not QualificationAccessRequirement))
-                    Assert.That(actual, Does.Contain(requirement), id);
+                    Assert.That(actual.Any(r => SameRequirement(r, requirement)), Is.True, id); // RuMC edit
                 Assert.That(actual.OfType<QualificationAccessRequirement>().Count(), Is.EqualTo(1));
             }
             Server.ResolveDependency<IConfigurationManager>().SetCVar(QualificationCVars.Enabled, false);
