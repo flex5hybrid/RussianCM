@@ -1166,6 +1166,9 @@ public sealed partial class HumanoidProfileEditor
 
     private static string GetThreatDisplayName(ThreatPrototype threat)
     {
+        if (threat.Name is { } name) // CMU14: use an authored threat name when available.
+            return Loc.GetString(name);
+
         var id = threat.ID;
         var suffix = string.Empty;
         if (id.EndsWith("OnMarker", StringComparison.OrdinalIgnoreCase))

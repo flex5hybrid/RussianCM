@@ -1,6 +1,14 @@
 using System.Numerics;
+using Content.Server._RMC14.MapInsert;
+using Content.Server.CMU14.Ops.ThirdParty;
+using Content.Server.CMU14.Round;
+using Content.Server.CMU14.Round.Nightmare;
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe;
+using Content.Server.GameTicking.Presets;
 using Content.Server.Ghost.Roles.Components;
+using Content.Shared._RMC14.Rules;
+using Content.Shared.CCVar;
+using Content.Shared.CMU14.Threats;
 using Content.Shared.NPC;
 using Robust.UnitTesting.Pool;
 using Content.Server.NPC.HTN;
@@ -23,6 +31,7 @@ using Content.Shared.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Systems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -122,6 +131,58 @@ public sealed class CMUWorkingJoeHostileTest
     public void SlotCountScalesWithSurvivorsAndCaps(int survivors, int perSurvivors, int max, int expected)
     {
         Assert.That(CMUSurvivorJoeSystem.GetSlotCount(survivors, perSurvivors, max), Is.EqualTo(expected));
+    }
+
+    [TestCase("ColonyFall", "CMUMobWorkingJoeSurvivorRogueLasalle")]
+    [TestCase("DistressSignal", "CMUMobWorkingJoeSurvivorLasalle")]
+    [TestCase("Insurgency", "CMUMobWorkingJoeSurvivorLasalle")]
+    public async Task OnlyColonyFallCanGenerateRogueSurvivorJoes(string preset, string expected)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var map = await pair.CreateTestMap();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var entities = pair.Server.EntMan;
+            var prototypes = pair.Server.ProtoMan;
+            entities.System<AuRoundSystem>().SetPreset(prototypes.Index<GamePresetPrototype>(preset));
+
+            var config = pair.Server.ResolveDependency<IConfigurationManager>();
+            config.SetCVar(CCVars.SurvivorJoeEnabled, true);
+            config.SetCVar(CCVars.SurvivorJoePerSurvivors, 1);
+            config.SetCVar(CCVars.SurvivorJoeMax, 1);
+            config.SetCVar(CCVars.SurvivorJoeHostileChance, 1f);
+
+            var survivor = entities.SpawnAtPosition(null, map.GridCoords);
+            var party = prototypes.Index<ThirdPartyPrototype>("CMULasalleSurv");
+            var spawned = new CMUSurvivorPartySpawnedEvent(party, [survivor]);
+            entities.EventBus.RaiseEvent(EventSource.Local, ref spawned);
+
+            var joe = entities.QueryEntities<CMUSurvivorJoeSlotComponent>().Single();
+            Assert.That(entities.GetComponent<MetaDataComponent>(joe.Owner).EntityPrototype?.ID, Is.EqualTo(expected));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task HIGIsAvailableToForceButNeverRolled()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var factory = pair.Server.ResolveDependency<IComponentFactory>();
+            var planet = pair.Server.ProtoMan.Index<EntityPrototype>("CMUPlanetCharonsCrucible");
+            Assert.That(planet.TryGetComponent<RMCPlanetMapPrototypeComponent>(out var map, factory), Is.True);
+            var scenarios = map!.NightmareScenarios!;
+            var scenario = scenarios.Single(s => s.ScenarioName == "lasalle_merc");
+            Assert.That(scenario.ScenarioProbability, Is.Zero);
+
+            var inserts = pair.Server.System<MapInsertSystem>();
+            Assert.That(inserts.SelectMapScenario([scenario]), Is.Empty);
+            pair.Server.System<CMUForcedNightmareSystem>().Force(scenario.ScenarioName);
+            Assert.That(inserts.SelectMapScenario(scenarios), Is.EqualTo(scenario.ScenarioName));
+            Assert.That(inserts.SelectMapScenario([scenario]), Is.Empty);
+        });
+        await pair.CleanReturnAsync();
     }
 
     [Test]

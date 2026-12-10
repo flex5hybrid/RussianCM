@@ -56,6 +56,9 @@ public sealed partial class MapInsertSystem : EntitySystem
 
         foreach (var scenario in scenarioList)
         {
+            if (scenario.ScenarioProbability <= 0f) // CMU14: zero-probability scenarios require forcenightmare.
+                continue;
+
             cumulativeProbability += scenario.ScenarioProbability;
             if (cumulativeProbability >= randomProbability)
             {
@@ -84,6 +87,10 @@ public sealed partial class MapInsertSystem : EntitySystem
         foreach (var variation in ent.Comp.Variations)
         {
             cumulativeProbability += variation.Probability;
+            if (variation.RequiresActiveNightmare && // CMU14: the bulk insert command cannot start an admin-only nightmare.
+                variation.NightmareScenario != _distressSignal.ActiveNightmareScenario)
+                continue;
+
             if (!forceSpawn &&
                 ((variation.NightmareScenario != _distressSignal.ActiveNightmareScenario) ||
                  cumulativeProbability < randomProbability))
