@@ -3,10 +3,11 @@
   abstract: true
   name: sign
   placement:
-    mode: SnapgridCenter
+    mode: PlaceFree # CMU14: was SnapgridCenter
     snap:
     - Wall
   components:
+  - type: CMUFreePlacement # CMU14
   - type: SpriteFade
   - type: Transform
     anchored: true

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "Proprietary Donor Ghost Asset License, non-commercial use only (see ../LICENSE.txt)",
+  "copyright": "Copyright (c) 2026 flex5hybrid/RussianCM. All rights reserved. Copying, redistribution or use of these sprites for commercial purposes is prohibited without prior written permission.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    { "name": "worker", "directions": 4 },
+    { "name": "medic", "directions": 4 },
+    { "name": "soldier", "directions": 4 },
+    { "name": "flamer", "directions": 4 },
+    { "name": "instructor", "directions": 4 },
+    { "name": "clf", "directions": 4 },
+    { "name": "commander", "directions": 4 }
+  ]
+}

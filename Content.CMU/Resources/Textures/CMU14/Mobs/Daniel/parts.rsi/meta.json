@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from cmss13-devs/cmss13 at commit f0ab437510b179890b01f9476ee2d111712a5c4b",
+  "source": "https://github.com/cmss13-devs/cmss13/blob/f0ab437510b179890b01f9476ee2d111712a5c4b/icons/mob/humans/species/r_daniel.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    { "name": "full" },
+    { "name": "head_f", "directions": 4 },
+    { "name": "head_m", "directions": 4 },
+    { "name": "l_arm", "directions": 4 },
+    { "name": "l_foot", "directions": 4 },
+    { "name": "l_hand", "directions": 4 },
+    { "name": "l_leg", "directions": 4 },
+    { "name": "r_arm", "directions": 4 },
+    { "name": "r_foot", "directions": 4 },
+    { "name": "r_hand", "directions": 4 },
+    { "name": "r_leg", "directions": 4 },
+    { "name": "torso_f", "directions": 4 },
+    { "name": "torso_m", "directions": 4 }
+  ]
+}

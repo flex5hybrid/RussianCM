@@ -128,20 +128,20 @@ cmu-medical-amputation-cured-infection = Вместе с конечностью 
 # ---- Категории хирургических инструментов ----------------------------
 cmu-medical-surgery-tool-category-scalpel = Скальпель
 cmu-medical-surgery-tool-category-hemostat = Гемостат
-cmu-medical-surgery-tool-category-retractor = Ранорасширитель
+cmu-medical-surgery-tool-category-retractor = Ретрактор
 cmu-medical-surgery-tool-category-cautery = Прижигатель
 cmu-medical-surgery-tool-category-bone_saw = Костная пила
 cmu-medical-surgery-tool-category-bone_setter = Костоправ
 cmu-medical-surgery-tool-category-bone_gel = Костный гель
 cmu-medical-surgery-tool-category-bone_graft = Костный трансплантат
-cmu-medical-surgery-tool-category-fix_o_vein = Фикс-О-Вейн
+cmu-medical-surgery-tool-category-fix_o_vein = Фиксатор вен
 cmu-medical-surgery-tool-category-organ_clamp = Зажим для органов
 cmu-medical-surgery-tool-category-scalpel_or_burn_kit = Скальпель или набор для обработки ожогов
 cmu-medical-surgery-tool-category-severed_limb = Подходящая конечность
 cmu-medical-surgery-tool-category-blowtorch = Зажжённая горелка
 cmu-medical-surgery-tool-category-cable_coil = Моток кабеля
 cmu-medical-surgery-tool-category-yautja_medicomp_stabilizer = Стабилизирующий гель
-cmu-medical-surgery-tool-category-yautja_medicomp_healing_gun = Лечебное ружьё
+cmu-medical-surgery-tool-category-yautja_medicomp_healing_gun = Лечебный пистолет
 cmu-medical-surgery-tool-category-yautja_medicomp_clamp = Зажим для ран
 # ---- Названия этапов операций ----------------------------------------
 cmu-medical-surgery-step-realign-simple-label = Совместить края простого перелома
@@ -183,6 +183,8 @@ cmu-medical-surgery-step-reattach-limb-label = Пришить оторванну
 cmu-medical-surgery-step-trim-necrotic-stump-label = Удалить некротизированные ткани культи
 cmu-medical-surgery-step-prep-reattach-socket-label = Подготовить место для пришивания конечности
 cmu-medical-surgery-step-debride-eschar-label = Удалить некротический струп
+cmu-medical-surgery-step-clamp-stump-artery-label = Пережать артерию культи
+cmu-medical-surgery-step-cauterize-stump-label = Прижечь культю
 # ---- Названия операций -----------------------------------------------
 cmu-medical-surgery-name-set-fracture = Вправление перелома
 cmu-medical-surgery-name-stop-internal-bleeding = Остановка внутреннего кровотечения
@@ -208,6 +210,7 @@ cmu-medical-surgery-name-remove-limb = Ампутация конечности
 cmu-medical-surgery-name-reattach-limb = Пришивание конечности
 cmu-medical-surgery-name-remove-larva = Удаление личинки
 cmu-medical-surgery-name-debride-eschar = Удаление некротического струпа
+cmu-medical-surgery-name-close-stump = Закрытие культи
 # ---- Автоматический хирург -------------------------------------------
 cmu-autodoc-window-title = Автохирург
 cmu-autodoc-no-patient = Нет пациента

@@ -1,0 +1,506 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/turf/floors/lava/lava_turf.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "catwalk",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "catwalk_alt",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "catwalk_glass",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_side_north",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "glow_basaltglow",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_corner_north",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_l_piece_north",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_lattice",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_side_east",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_side_west",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "catwalk_glass_solid",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_end_north",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_corner_east",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_corner_west",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "catwalk_glass_lattice",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_l_piece_east",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_l_piece_west",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "glow_basalt1",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "glow_basalt2",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "glow_basalt3",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "glow_basalt5",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "glow_basalt9",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_middle_north",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_corners_north",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_end_east",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_end_west",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "catwalk_glass_lattice_alt",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_corners_east",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_north",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_east",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_west",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_north_east_southwest",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_north_west_southeast",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_south_east_northwest",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_south_west_northeast",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_l_piece_south",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_side_south",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_corner_south",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_end_south",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_middle_south",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_corners_south",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        },
+        {
+            "name": "hot_lava_single_intersection_direction_south",
+            "delays": [
+                [
+                    2.0,
+                    2.0,
+                    2.0,
+                    2.0
+                ]
+            ]
+        }
+    ]
+}

@@ -1,6 +1,7 @@
 # United Americas
 - type: Origin
   id: UAMexico
+  passport: CMUPassportUANorthAmerica
   name: origin-ua-mexico-name
   description: origin-ua-mexico-description
   languages:
@@ -9,24 +10,28 @@
 
 - type: Origin
   id: UAColonies
+  passport: CMUPassportUALunarOffworld
   name: origin-ua-colonies-name
   description: origin-ua-colonies-description
   roundStart: true
 
 - type: Origin
   id: UAOther
+  passport: CMUPassportUACaribbean
   name: origin-ua-other-name
   description: origin-ua-other-description
   roundStart: true
 
 - type: Origin
   id: UALuna
+  passport: CMUPassportUALunarOffworld
   name: origin-ua-luna-name
   description: origin-ua-luna-description
   roundStart: true
 
 - type: Origin
   id: UACanada
+  passport: CMUPassportUANorthAmerica
   name: origin-ua-canada-name
   description: origin-ua-canada-description
   languages:
@@ -35,12 +40,14 @@
 
 - type: Origin
   id: UAAmerica
+  passport: CMUPassportUANorthAmerica
   name: origin-ua-america-name
   description: origin-ua-america-description
   roundStart: true
 
 - type: Origin
   id: UABrazil
+  passport: CMUPassportUASouthAmerica
   name: origin-ua-brazil-name
   description: origin-ua-brazil-description
   languages:
@@ -49,6 +56,7 @@
 
 - type: Origin
   id: UAArgentina
+  passport: CMUPassportUASouthAmerica
   name: origin-ua-argentina-name
   description: origin-ua-argentina-description
   languages:
@@ -57,15 +65,21 @@
 
 - type: Origin
   id: UAArtificialWomb
+  passport: CMUPassportUANorthAmerica
   name: origin-ua-artificial-womb-name
   description: origin-ua-artificial-womb-description
   languages:
     - TacticalSignLanguage
   roundStart: true
+  platoons:
+    - USCM
+    - HAZOPS
+  platoonDenial: origin-ua-artificial-womb-platoon-denied
 
 # Three World Empire
 - type: Origin
   id: TWEJapan
+  passport: CMUPassportTWE
   name: origin-twe-japan-name
   description: origin-twe-japan-description
   languages:
@@ -74,6 +88,7 @@
 
 - type: Origin
   id: TWEIndia
+  passport: CMUPassportTWE
   name: origin-twe-india-name
   description: origin-twe-india-description
   languages:
@@ -82,6 +97,7 @@
 
 - type: Origin
   id: TWEColony
+  passport: CMUPassportTWE
   name: origin-twe-colony-name
   description: origin-twe-colony-description
   languages:
@@ -90,6 +106,7 @@
 
 - type: Origin
   id: TWEMars
+  passport: CMUPassportTWE
   name: origin-twe-mars-name
   description: origin-twe-mars-description
   languages:
@@ -98,6 +115,7 @@
 
 - type: Origin
   id: TWELuna
+  passport: CMUPassportTWE
   name: origin-twe-luna-name
   description: origin-twe-luna-description
   languages:
@@ -106,12 +124,14 @@
 
 - type: Origin
   id: TWEAustralia
+  passport: CMUPassportTWE
   name: origin-twe-australia-name
   description: origin-twe-australia-description
   roundStart: true
 
 - type: Origin
   id: TWEOther
+  passport: CMUPassportTWE
   name: origin-twe-other-name
   description: origin-twe-other-description
   languages:
@@ -120,6 +140,7 @@
 
 - type: Origin
   id: TWETian
+  passport: CMUPassportTWE
   name: origin-twe-tian-name
   description: origin-twe-tian-description
   languages:
@@ -128,6 +149,7 @@
 
 - type: Origin
   id: TWENetherlands
+  passport: CMUPassportTWE
   name: origin-twe-netherlands-name
   description: origin-twe-netherlands-description
   languages:
@@ -136,6 +158,7 @@
 
 - type: Origin
   id: TWEIndonesia
+  passport: CMUPassportTWE
   name: origin-twe-indonesia-name
   description: origin-twe-indonesia-description
   languages:
@@ -144,6 +167,7 @@
 
 - type: Origin
   id: TWEPhilippines
+  passport: CMUPassportTWE
   name: origin-twe-philippines-name
   description: origin-twe-philippines-description
   languages:
@@ -152,6 +176,7 @@
 
 - type: Origin
   id: TWEKenya
+  passport: CMUPassportTWE
   name: origin-twe-kenya-name
   description: origin-twe-kenya-description
   languages:
@@ -160,6 +185,7 @@
 
 - type: Origin
   id: TWEIreland
+  passport: CMUPassportTWE
   name: origin-twe-ireland-name
   description: origin-twe-ireland-description
   languages:
@@ -170,6 +196,7 @@
 
 - type: Origin
   id: CCASouthAfrica
+  passport: CMUPassportCCA
   name: origin-cca-southafrica-name
   description: origin-cca-southafrica-description
   languages:
@@ -178,12 +205,14 @@
 
 - type: Origin
   id: CCAZimbabwe
+  passport: CMUPassportCCA
   name: origin-cca-zimbabwe-name
   description: origin-cca-zimbabwe-description
   roundStart: true
 
 - type: Origin
   id: CCANigeria
+  passport: CMUPassportCCA
   name: origin-cca-nigeria-name
   description: origin-cca-nigeria-description
   languages:
@@ -192,18 +221,21 @@
 
 - type: Origin
   id: CCABotswana
+  passport: CMUPassportCCA
   name: origin-cca-botswana-name
   description: origin-cca-botswana-description
   roundStart: true
 
 - type: Origin
   id: CCAColonies
+  passport: CMUPassportCCA
   name: origin-cca-colonies-name
   description: origin-cca-colonies-description
   roundStart: true
 
 - type: Origin
   id: CCATunisia
+  passport: CMUPassportCCA
   name: origin-cca-tunisia-name
   description: origin-cca-tunisia-description
   languages:
@@ -213,12 +245,14 @@
 
 - type: Origin
   id: CCAOther
+  passport: CMUPassportCCA
   name: origin-cca-other-name
   description: origin-cca-other-description
   roundStart: true
 
 - type: Origin
   id: CCALuna
+  passport: CMUPassportCCA
   name: origin-cca-luna-name
   description: origin-cca-luna-description
   roundStart: true
@@ -228,6 +262,7 @@
 
 - type: Origin
   id: UPPRussia
+  passport: CMUPassportUPP
   name: origin-upp-russia-name
   description: origin-upp-russia-description
   languages:
@@ -236,6 +271,7 @@
 
 - type: Origin
   id: UPPPoland
+  passport: CMUPassportUPP
   name: origin-upp-poland-name
   description: origin-upp-poland-description
   languages:
@@ -244,6 +280,7 @@
 
 - type: Origin
   id: UPPUkraine
+  passport: CMUPassportUPP
   name: origin-upp-ukraine-name
   description: origin-upp-ukraine-description
   languages:
@@ -252,6 +289,7 @@
 
 - type: Origin
   id: UPPGermany
+  passport: CMUPassportUPP
   name: origin-upp-germany-name
   description: origin-upp-germany-description
   languages:
@@ -260,6 +298,7 @@
 
 - type: Origin
   id: UPPHungary
+  passport: CMUPassportUPP
   name: origin-upp-hungary-name
   description: origin-upp-hungary-description
   languages:
@@ -268,6 +307,7 @@
 
 - type: Origin
   id: UPPCzech
+  passport: CMUPassportUPP
   name: origin-upp-czech-name
   description: origin-upp-czech-description
   languages:
@@ -276,6 +316,7 @@
 
 - type: Origin
   id: UPPSlovakia
+  passport: CMUPassportUPP
   name: origin-upp-slovakia-name
   description: origin-upp-slovakia-description
   languages:
@@ -284,6 +325,7 @@
 
 - type: Origin
   id: UPPRomania
+  passport: CMUPassportUPP
   name: origin-upp-romania-name
   description: origin-upp-romania-description
   languages:
@@ -292,6 +334,7 @@
 
 - type: Origin
   id: UPPLithuania
+  passport: CMUPassportUPP
   name: origin-upp-lithuania-name
   description: origin-upp-lithuania-description
   languages:
@@ -300,6 +343,7 @@
 
 - type: Origin
   id: UPPSweden
+  passport: CMUPassportUPP
   name: origin-upp-sweden-name
   description: origin-upp-sweden-description
   languages:
@@ -308,6 +352,7 @@
 
 - type: Origin
   id: UPPFinland
+  passport: CMUPassportUPP
   name: origin-upp-finland-name
   description: origin-upp-finland-description
   languages:
@@ -316,6 +361,7 @@
 
 - type: Origin
   id: UPPAlbania
+  passport: CMUPassportUPP
   name: origin-upp-albania-name
   description: origin-upp-albania-description
   languages:
@@ -324,6 +370,7 @@
 
 - type: Origin
   id: UPPSerbia
+  passport: CMUPassportUPP
   name: origin-upp-serbia-name
   description: origin-upp-serbia-description
   languages:
@@ -332,6 +379,7 @@
 
 - type: Origin
   id: UPPAlgeria
+  passport: CMUPassportUPP
   name: origin-upp-algeria-name
   description: origin-upp-algeria-description
   languages:
@@ -341,6 +389,7 @@
 
 - type: Origin
   id: UPPChina
+  passport: CMUPassportUPP
   name: origin-upp-china-name
   description: origin-upp-china-description
   languages:
@@ -349,6 +398,7 @@
 
 - type: Origin
   id: UPPLuna
+  passport: CMUPassportUPP
   name: origin-upp-luna-name
   description: origin-upp-luna-description
   languages:
@@ -357,6 +407,7 @@
 
 - type: Origin
   id: UPPVietnam
+  passport: CMUPassportUPP
   name: origin-upp-vietnam-name
   description: origin-upp-vietnam-description
   languages:
@@ -365,6 +416,7 @@
 
 - type: Origin
   id: UPPKorea
+  passport: CMUPassportUPP
   name: origin-upp-korea-name
   description: origin-upp-korea-description
   languages:
@@ -373,6 +425,7 @@
 
 - type: Origin
   id: UPPColonies
+  passport: CMUPassportUPP
   name: origin-upp-colonies-name
   description: origin-upp-colonies-description
   languages:
@@ -381,6 +434,7 @@
 
 - type: Origin
   id: UPPSpain
+  passport: CMUPassportUPP
   name: origin-upp-spain-name
   description: origin-upp-spain-description
   languages:
@@ -389,6 +443,7 @@
 
 - type: Origin
   id: UPPItaly
+  passport: CMUPassportUPP
   name: origin-upp-italy-name
   description: origin-upp-italy-description
   languages:
@@ -399,6 +454,7 @@
 
 - type: Origin
   id: ICSCPersia
+  passport: CMUPassportICSC
   name: origin-icsc-persia-name
   description: origin-icsc-persia-description
   languages:
@@ -407,6 +463,7 @@
 
 - type: Origin
   id: ICSCFrance
+  passport: CMUPassportICSC
   name: origin-icsc-france-name
   description: origin-icsc-france-description
   languages:
@@ -415,6 +472,7 @@
 
 - type: Origin
   id: ICSCKorea
+  passport: CMUPassportICSC
   name: origin-icsc-korea-name
   description: origin-icsc-korea-description
   languages:
@@ -423,6 +481,7 @@
 
 - type: Origin
   id: ICSCTurkey
+  passport: CMUPassportICSC
   name: origin-icsc-turkey-name
   description: origin-icsc-turkey-description
   languages:
@@ -431,6 +490,7 @@
 
 - type: Origin
   id: ICSCPakistan
+  passport: CMUPassportICSC
   name: origin-icsc-pakistan-name
   description: origin-icsc-pakistan-description
   languages:
@@ -441,6 +501,7 @@
 
 - type: Origin
   id: ProdigyNewSiam
+  passport: CMUPassportProdigy
   name: origin-prodigy-newsiam-name
   description: origin-prodigy-newsiam-description
   languages:

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.Dropship.TacticalLand;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
+using Content.Shared.CMU14.Weapons.Ranged.IFF;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Components;
@@ -105,7 +106,10 @@ public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
         var eye = _eye.CurrentEye;
         var viewBounds = _eye.GetWorldViewbounds();
         _seen.Clear();
-        GetIffFactions(pilot, _pilotIff);
+        if (HasComp<CMUIFFRemovedComponent>(pilot))
+            _pilotIff.Clear();
+        else
+            GetIffFactions(pilot, _pilotIff);
         AddHighlightsFromMap(pilot, hud.Dropship!.Value, eye.Position.MapId, viewBounds, null);
 
         if (hud.PilotPanning && hud.ViewOffset == 0 && !hud.RearView)
@@ -207,6 +211,9 @@ public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
 
     private ShaderInstance GetRelationshipShader(EntityUid pilot, EntityUid target)
     {
+        if (HasComp<CMUIFFRemovedComponent>(target))
+            return _neutralShader;
+
         var hasIdentification = GetIffFactions(target, _targetIff);
         var concealedClf = _targetIff.Contains(ClfIff)
             || !hasIdentification

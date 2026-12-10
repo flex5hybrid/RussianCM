@@ -49,6 +49,10 @@ public sealed partial class CMUGhostAppearanceSystem : EntitySystem
         if (source is not { } body || TerminatingOrDeleted(body))
             return;
 
+        // RuMC14: a sponsor ghost keeps the skin its player picked.
+        if (HasComp<Content.Shared._RMC14.DonorGhosts.RMCDonorGhostSkinComponent>(ghost))
+            return;
+
         var comp = EnsureComp<CMUGhostAppearanceComponent>(ghost);
         comp.Source = body;
         _references.Watch(ghost, body);

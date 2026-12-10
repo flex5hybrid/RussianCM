@@ -1,5 +1,6 @@
 ﻿- type: reaction
   id: RMCPotassiumExplosion
+  conserveEnergy: false # RuMC edit
   impact: High
   priority: 20
   reactants:

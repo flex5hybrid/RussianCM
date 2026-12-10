@@ -17,6 +17,7 @@
     - USCM
     - HAZOPS
     - RMC
+    - CMBCIU
     platoonsOpfor:
     - UPP
     - BEAR
@@ -29,6 +30,7 @@
     threats:
     - XenoThreat
     thirdpartyinterval: 1800
+    roundstartthirdpartiesonground: true # round-start survivors start at the map's third-party markers
     thirdparties:
     - IASFSurvBosenmori
     - IASFSurvBosenmoriPilot

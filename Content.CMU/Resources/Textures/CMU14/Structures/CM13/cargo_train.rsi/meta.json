@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13 (icons/obj/vehicles/vehicles.dmi)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "engine",
+      "directions": 4
+    },
+    {
+      "name": "engine_open",
+      "directions": 4
+    },
+    {
+      "name": "engine_overlay",
+      "directions": 4
+    },
+    {
+      "name": "trailer"
+    },
+    {
+      "name": "trailer_open"
+    },
+    {
+      "name": "keys"
+    }
+  ]
+}

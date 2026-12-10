@@ -2,7 +2,9 @@
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
   id: RMCWeaponRifleL83A2
   name: L83A2 rifle
-  description: A civilian grade caseless rifle utilised by TSEPA officers.
+  # cmu edit start: TSEPA renamed to NSPA
+  description: A civilian grade caseless rifle utilised by NSPA officers.
+  # cmu edit end
   suffix: Filled
   components:
   - type: Sprite

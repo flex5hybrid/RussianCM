@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "surveying_device",
+      "directions": 4
+    },
+    {
+      "name": "measuring_device",
+      "directions": 4
+    },
+    {
+      "name": "hula_girl"
+    }
+  ]
+}

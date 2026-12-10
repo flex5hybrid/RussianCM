@@ -14,7 +14,7 @@
   hidden: true
   minLimit: 0
   maxLimit: 20
-  loadouts: [ AU14ColonistLoadoutBayonetM5, AU14ColonistLoadoutKnifeDruzhina, AU14ColonistLoadoutKnifeTanto, AU14ColonistLoadoutKnifeTrench, AU14ColonistLoadoutMachete ]
+  loadouts: [ AU14ColonistLoadoutBayonetM5, AU14ColonistLoadoutKnifeDruzhina, AU14ColonistLoadoutKnifeTanto, AU14ColonistLoadoutKnifeTrench, AU14ColonistLoadoutMachete, AU14ColonistLoadoutKatana ]
 
 - type: loadoutGroup
   id: AU14ColonistSpecialGroupMedical
@@ -79,14 +79,6 @@
   minLimit: 0
   maxLimit: 20
   loadouts: [ AU14ColonistLoadoutSandals ]
-
-- type: loadoutGroup
-  id: AU14ColonistSpecialGroupEnduranceMelee
-  name: loadout-group-au14-colonist-special-endurancemelee
-  hidden: true
-  minLimit: 0
-  maxLimit: 20
-  loadouts: [ AU14ColonistLoadoutKatana ]
 
 - type: loadoutGroup
   id: AU14ColonistSpecialGroupVehicles
@@ -330,9 +322,6 @@
   inhand:
   - RMCKatana
   effects:
-  - !type:PerkRequirementLoadoutEffect
-    anyOf:
-    - AU14ColonistPerkMarksman
   - !type:PerkRequirementLoadoutEffect
     anyOf:
     - AU14ColonistPerkMartialArts

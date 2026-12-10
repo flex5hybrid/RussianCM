@@ -79,6 +79,7 @@ public partial class ChatBox : UIWidget
     private const int ChatBandInset = 10;
 
     private bool _syncingFilter;
+    private bool _filterPopupNeedsSync; // CMU14: apply pending settings before the popup opens.
     private bool LegacyPresentation => _forceLegacyPresentation || _legacyChatEnabled;
     /// <summary>
     ///     Body colour when <c>chat.color_whole_message</c> is off, so only the prefix carries the
@@ -139,6 +140,7 @@ public partial class ChatBox : UIWidget
         ChatInput.Input.OnFocusExit += OnFocusExit;
         ChatInput.ChannelSelector.OnChannelSelect += OnChannelSelect;
         ChatInput.FilterButton.Popup.OnChannelFilter += OnChannelFilter;
+        ChatInput.FilterButton.Popup.OnPopupOpen += ApplyPendingFilterSettings; // CMU14
         // cmu edit start
         ChatInput.SearchButton.OnToggled += OnSearchToggled;
         ChatInput.SearchInput.OnTextChanged += OnSearchTextChanged;
@@ -910,6 +912,19 @@ public partial class ChatBox : UIWidget
 
     private void SyncFilterPopup()
     {
+        // CMU14: each settings refresh builds tab, radio and style rows. Coalesce hidden refreshes.
+        _filterPopupNeedsSync = true;
+        if (ChatInput.FilterButton.Popup.Visible)
+            ApplyPendingFilterSettings();
+    }
+
+    private void ApplyPendingFilterSettings()
+    {
+        if (!_filterPopupNeedsSync)
+            return;
+
+        _filterPopupNeedsSync = false;
+        // CMU14 end
         var activeTab = GetActiveTab();
         var available = _controller.FilterableChannels;
 
@@ -1856,6 +1871,7 @@ public partial class ChatBox : UIWidget
         ChatInput.Input.OnFocusExit -= OnFocusExit;
         ChatInput.ChannelSelector.OnChannelSelect -= OnChannelSelect;
         ChatInput.FilterButton.Popup.OnChannelFilter -= OnChannelFilter;
+        ChatInput.FilterButton.Popup.OnPopupOpen -= ApplyPendingFilterSettings; // CMU14
         // cmu edit start
         ChatInput.SearchButton.OnToggled -= OnSearchToggled;
         ChatInput.SearchInput.OnTextChanged -= OnSearchTextChanged;

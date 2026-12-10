@@ -1,0 +1,37 @@
+ent-CMUMobDaniel = Daniel synthetic
+    .desc = A Weyland-Yutani maintenance synthetic designed for hazardous frontier facilities.
+ent-CMUJumpsuitDaniel = Daniel maintenance uniform
+    .desc = An orange maintenance uniform issued to Daniel-series synthetics.
+ent-CMUIDCardDaniel = Daniel ID card
+    .desc = {ent-CMIDCardBase.desc}
+
+cmu-job-name-daniel = Daniel
+
+cmu-emote-name-daniel-alert-suspicious-noise = Alert. Suspicious noise.
+cmu-emote-name-daniel-another-argument = Another argument.
+cmu-emote-name-daniel-are-you-sure-icant-be-of-assistance = Are you sure I can't be of assistance?
+cmu-emote-name-daniel-corridor-closed-for-maintenance = But I'm afraid this corridor is closed due to maintenance.
+cmu-emote-name-daniel-cease-fire = Cease fire.
+cmu-emote-name-daniel-clearing-the-query-queue = Clearing the query queue.
+cmu-emote-name-daniel-contact = Contact.
+cmu-emote-name-daniel-fatal-error = Fatal error.
+cmu-emote-name-daniel-dont-do-that = Don't do that.
+cmu-emote-name-daniel-engaging = Engaging.
+cmu-emote-name-daniel-ido-believe-so = I do believe so.
+cmu-emote-name-daniel-imay-be-synthetic-but-im-not-blind = I may be synthetic, but I'm not blind.
+cmu-emote-name-daniel-iwish-icould-help-you-further = I wish I could help you further.
+cmu-emote-name-daniel-im-afraid-icannot-permit-that = I'm afraid I cannot permit that.
+cmu-emote-name-daniel-im-sorry = I'm sorry.
+cmu-emote-name-daniel-is-there-anything-ican-do-to-help = Is there anything I can do to help?
+cmu-emote-name-daniel-creatures-destroyed-communications = It appears that these creatures have destroyed our communication system.
+cmu-emote-name-daniel-noise-variation-detected = Noise variation detected.
+cmu-emote-name-daniel-nothing-in-nothing-out = Nothing in, nothing out.
+cmu-emote-name-daniel-of-course = Of course.
+cmu-emote-name-daniel-patrolling-routine-engaged = Patrolling routine engaged.
+cmu-emote-name-daniel-initiating-seeking-protocol23 = Initiating seeking protocol 23.
+cmu-emote-name-daniel-sorry-ihave-no-idea = Sorry, I have no idea.
+cmu-emote-name-daniel-the-protocols-are-clear = The protocols are clear.
+cmu-emote-name-daniel-what-you-are-doing-is-only-right = What you're doing is only right.
+cmu-emote-name-daniel-where-are-you-going = Where are you going?
+cmu-emote-name-daniel-you-look-troubled = You look troubled.
+cmu-emote-name-daniel-following-containment-procedures = You were only following the Weyland-Yutani containment procedures.

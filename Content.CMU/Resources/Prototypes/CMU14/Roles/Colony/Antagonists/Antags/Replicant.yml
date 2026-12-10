@@ -48,8 +48,8 @@
     preset: AU14LanguageLearningPresetSynth
   - type: ColonyBounty
     bounty: 2600
-    reason: Malfunctioning synthetic infiltrator - assume no identity is genuine
-    recordName: Synth Infiltrator (Unknown)
+    reason: cmu-bounty-reason-replicant
+    recordName: cmu-bounty-record-replicant
     capturedFaxPaper: CMUPaperColonyAntagCaptured
   mindRoles:
   - MindRoleReplicant

@@ -68,6 +68,7 @@ public sealed partial class VehicleWeaponsMenu : FancyWindow
     {
         base.FrameUpdate(args);
         UpdateCooldownDisplay();
+        UpdateVehicleGauges(); // CMU14
     }
 
     public void Update(
@@ -78,14 +79,15 @@ public sealed partial class VehicleWeaponsMenu : FancyWindow
         bool canToggleAuto,
         bool autoEnabled)
     {
-        _ = vehicle;
+        // CMU14: _ = vehicle;
+        _vehicle = vehicle;
 
         _suppressStabilization = true;
         StabilizationToggle.Disabled = !canToggleStabilization;
         StabilizationToggle.Pressed = stabilizationEnabled;
         StabilizationToggle.Text = stabilizationEnabled
-            ? Loc.GetString("rmc-vehicle-weapons-ui-stabilization-on")
-            : Loc.GetString("rmc-vehicle-weapons-ui-stabilization-off");
+            ? Loc.GetString("cmu-vehicle-weapons-ui-stabilization-on")
+            : Loc.GetString("cmu-vehicle-weapons-ui-stabilization-off");
         _suppressStabilization = false;
 
         _suppressAuto = true;
@@ -100,6 +102,7 @@ public sealed partial class VehicleWeaponsMenu : FancyWindow
         _hardpoints.Clear();
         _hardpoints.AddRange(hardpoints);
 
+        UpdateVehicleGauges(); // CMU14
         SyncSelectedSlot();
         RebuildHardpointButtons();
         UpdateSelectedInfo();
@@ -135,7 +138,11 @@ public sealed partial class VehicleWeaponsMenu : FancyWindow
     private void RebuildHardpointButtons()
     {
         HardpointStrip.ReleaseChildren();
-        HardpointScroll.HScrollEnabled = _hardpoints.Count > 6;
+
+        const float buttonWidth = 48f;
+        var visibleButtonCount = Math.Min(_hardpoints.Count, 7);
+        HardpointScroll.MinSize = new Vector2(visibleButtonCount * buttonWidth, 56f);
+        HardpointScroll.HScrollEnabled = _hardpoints.Count > visibleButtonCount;
 
         var ordered = _hardpoints
             .OrderBy(h => VehicleTurretSlotIds.TryParse(h.SlotId, out _, out _) ? 1 : 0)
@@ -161,7 +168,7 @@ public sealed partial class VehicleWeaponsMenu : FancyWindow
             };
 
             button.ToolTip = GetHardpointDisplayName(hardpoint);
-            button.OnPressed += _ =>
+            button.OnPressed += _vehicle =>
             {
                 if (!hardpoint.Selectable)
                     return;

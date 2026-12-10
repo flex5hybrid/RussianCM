@@ -1,0 +1,378 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+# CM13 /obj/item/tool/weldpack: a back-worn 600u welding fuel carrier. Refills welders both ways (welder on the kit,
+# or the kit on a welder) and refills from fuel tanks like the technician welderpack. A lit welder sets it off half the
+# time (CMUWeldpack), and 75 damage blows it up, scaled to the fuel left.
+- type: entity
+  parent: BaseItem
+  id: CMUWeldpack
+  name: "Welding Kit"
+  description: "A heavy-duty, portable welding fluid carrier."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
+    state: icon
+  - type: Item
+    size: Large
+    sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+    sprite: CMU14/Objects/CM13/CMUWeldpack.rsi
+  - type: CMUWeldpack
+  - type: ExaminableSolution
+    solution: tank
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 600
+        reagents:
+        - ReagentId: WeldingFuel
+          Quantity: 600
+  - type: ReagentTank
+    tankType: Fuel
+  - type: DrainableSolution
+    solution: tank
+  - type: RefillableSolution
+    solution: tank
+  - type: DrawableSolution
+    solution: tank
+  - type: SolutionTransfer
+    transferAmount: 50
+    maxTransferAmount: 100
+    minTransferAmount: 10
+    canChangeTransferAmount: true
+  - type: RMCSolutionTransferWhitelist
+    popup: rmc-solution-transfer-whitelist-failed-not-welding-tank
+    sourceWhitelist:
+      components:
+      - RMCFlamerTank
+      - Welder
+    targetWhitelist:
+      tags:
+      - RMCTankFuel
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Explosive
+    explosionType: RMC
+    totalIntensity: 120 # the 1000u fuel tank's 200, per unit
+  - type: Destructible
+    generateOverkillThreshold: false # a big hit (or the lit welder) must still set it off, not silently delete it
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75 # CM13 health
+      behaviors:
+      - !type:SolutionExplosionBehavior
+        solution: tank
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: CMBedsheetBlue
+  id: CMUBedrollSheetBlue
+  name: "Bedroll Sheet"
+  description: "A surprisingly soft linen bedsheet."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBedrollSheetBlue.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUBedrollSheetBlue.rsi
+
+- type: entity
+  parent: CMBedsheetBlue
+  id: CMUBedrollSheetPink
+  name: "Bedroll Sheet"
+  description: "A surprisingly soft linen bedsheet."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBedrollSheetPink.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUBedrollSheetPink.rsi
+
+- type: entity
+  parent: RMCBriefcase
+  id: CMUBriefcaseFlap
+  name: "Flap-Closure Brown Briefcase"
+  description: "It's made of AUTHENTIC faux-leather and has a price-tag still attached. Its owner must be a real professional. This one is less rigid, made with a flap and softer leather."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBriefcaseFlap.rsi
+
+- type: entity
+  parent: CMElectroMatchbook
+  id: CMUMatchbookKoorlander
+  name: "Koorlander Matchbook"
+  description: "A small book of cheap paper matches. Good luck getting them to light."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUMatchbookKoorlander.rsi
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUMatchbookKoorlander.rsi
+
+- type: entity
+  parent: CMPamphlet
+  id: CMUPamphletScience
+  name: "Scientific Instructional Pamphlet"
+  description: "A pamphlet used to quickly impart vital knowledge of science, and how to operate its various egg-headed machineries and other research-qualitative practices."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUPamphletScience.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUPamphletScience.rsi
+  - type: SkillPamphlet
+    addSkills:
+      RMCSkillResearch: 1
+
+- type: entity
+  parent: RMCGlassesMedicalHUDGlasses
+  id: CMUGlassesSensorMateHUD
+  name: "SensorMate HUD"
+  description: "A much older heads-up display that displays the last known biometric data from suit sensors of any given individual."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUGlassesSensorMateHUD.rsi
+    layers:
+    - state: icon-on # starts switched on, like the ItemToggle
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: Clothing
+    sprite: CMU14/Objects/CM13/CMUGlassesSensorMateHUD.rsi
+    equippedPrefix: on
+  - type: Item
+    storedRotation: 0
+    heldPrefix: on
+
+# CM13 /obj/item/reagent_container/glass/watertank: the agricultural backpack sprayer. 250u, filled with water. Works
+# like the backpack water tank: the mister nozzle sits in the slot on its side and sprays from the tank on your back.
+- type: entity
+  parent: ClothingBackpackWaterTank
+  id: CMUBackpackSprayer
+  name: Backpack Watertank
+  description: A commercially-produced backpack tank, capable of holding and spraying various liquids. Widely used in the agricultural industry on colonies and in space stations.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBackpackSprayer.rsi
+    state: icon
+  - type: Clothing
+    slots: BACK
+    sprite: CMU14/Objects/CM13/CMUBackpackSprayer.rsi
+  - type: Item
+    size: Ginormous
+    sprite: CMU14/Objects/CM13/CMUBackpackSprayer.rsi
+  - type: Solution
+    solution:
+      maxVol: 250
+      reagents:
+      - ReagentId: Water
+        Quantity: 250
+  - type: ItemSlots
+    slots:
+      item:
+        priority: 2
+        startingItem: CMUBackpackSprayerNozzle
+        whitelist:
+          tags:
+          - SprayNozzle
+
+- type: entity
+  parent: CMUBackpackSprayer
+  id: CMUBackpackSprayerEmpty
+  suffix: Empty
+  components:
+  - type: Solution
+    solution:
+      maxVol: 250
+
+# CM13 /obj/item/reagent_container/spray/mister: the backpack sprayer's mister nozzle.
+- type: entity
+  parent: WeaponSprayNozzle
+  id: CMUBackpackSprayerNozzle
+  name: Water Mister
+  description: A mister nozzle attached to a water tank. This is what your reagents come out of.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBackpackSprayerNozzle.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUBackpackSprayerNozzle.rsi
+    size: Normal
+
+# CM13 /obj/item/device/analyzer/plant_analyzer: scan a tray, plant, seed packet or produce for its genetics.
+- type: entity
+  parent: BaseItem
+  id: CMUPlantAnalyzer
+  name: Plant Analyzer
+  description: A hand-held scanner that reads out the genetics of plants, seeds and produce.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUPlantAnalyzer.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUPlantAnalyzer.rsi
+    size: Small
+  - type: CMUPlantAnalyzer
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: CMWarningCone
+  id: CMUWarningConeOrange
+  name: "Warning Cone"
+  description: "This cone is trying to warn you of something!"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUWarningConeOrange.rsi
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUWarningConeOrange.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/CM13/CMUWarningConeOrange.rsi
+
+- type: entity
+  parent: CMWarningCone
+  id: CMUWarningConeRed
+  name: "Warning Cone"
+  description: "This cone is trying to warn you of something!"
+  suffix: "Red"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUWarningConeRed.rsi
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUWarningConeRed.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/CM13/CMUWarningConeRed.rsi
+
+- type: entity
+  parent: CMWarningCone
+  id: CMUWarningConeBlue
+  name: "Warning Cone"
+  description: "This cone is trying to warn you of something!"
+  suffix: "Blue"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUWarningConeBlue.rsi
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUWarningConeBlue.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/CM13/CMUWarningConeBlue.rsi
+
+- type: entity
+  parent: CMWarningCone
+  id: CMUWarningConeGreen
+  name: "Warning Cone"
+  description: "This cone is trying to warn you of something!"
+  suffix: "Green"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUWarningConeGreen.rsi
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUWarningConeGreen.rsi
+  - type: Clothing
+    sprite: CMU14/Objects/CM13/CMUWarningConeGreen.rsi
+
+- type: entity
+  parent: RMCFlashlightLantern
+  id: CMUFlashlightLanternTactical
+  name: "Lantern"
+  description: "An expensive looking lantern."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFlashlightLanternTactical.rsi
+
+- type: entity
+  parent: RMCRackParts
+  id: CMURackPartsLong
+  name: "Rack Parts"
+  description: "A kit for a storage rack with multiple metal shelves. Relatively cheap, useful for mass storage. Some assembly required."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMURackPartsLong.rsi
+
+- type: entity
+  parent: CMUInflatableWallFolded
+  id: CMUInflatableWallFoldedBlack
+  name: Inflatable Wall
+  description: A folded black membrane which rapidly expands into a large cubical shape on activation.
+  suffix: Black, Full
+  components:
+  - type: Stack
+    stackType: CMUInflatableWallFoldedBlack
+    count: 25
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+    state: folded_wall
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUInflatableWallFoldedBlack.rsi
+  - type: SpawnAfterInteract
+    prototype: CMUInflatableWallBlack
+    doAfter: 1
+    removeOnInteract: true
+
+- type: entity
+  parent: CMUInflatableWallFolded
+  id: CMUInflatableWallFoldedOrange
+  name: "Inflatable Wall"
+  description: "A folded membrane which rapidly expands into a large cubical shape on activation."
+  suffix: "Orange"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUInflatableWallFoldedOrange.rsi
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUInflatableWallFoldedOrange.rsi
+
+- type: entity
+  parent: CMUInflatableDoorFolded
+  id: CMUInflatableDoorFoldedBlack
+  name: Inflatable Door
+  description: A folded black membrane which rapidly expands into a simple door on activation.
+  suffix: Black, Full
+  components:
+  - type: Stack
+    stackType: CMUInflatableDoorFoldedBlack
+    count: 10
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/inflatable_black.rsi
+    state: folded_door
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUInflatableDoorFoldedBlack.rsi
+  - type: SpawnAfterInteract
+    prototype: CMUInflatableDoorBlack
+    doAfter: 1
+    removeOnInteract: true
+
+- type: entity
+  parent: CMUInflatableDoorFolded
+  id: CMUInflatableDoorFoldedOrange
+  name: "Inflatable Door"
+  description: "A folded membrane which rapidly expands into a simple door on activation."
+  suffix: "Orange"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUInflatableDoorFoldedOrange.rsi
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUInflatableDoorFoldedOrange.rsi
+
+- type: entity
+  parent: RMCFuelCan
+  id: CMUFuelCanAlt1
+  name: "Fuel Can"
+  description: "A jerry can. In space! Or maybe a colony."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFuelCanAlt1.rsi
+    state: icon
+
+- type: entity
+  parent: RMCFuelCan
+  id: CMUFuelCanAlt2
+  name: "Fuel Can"
+  description: "A jerry can. In space! Or maybe a colony."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFuelCanAlt2.rsi
+    state: icon

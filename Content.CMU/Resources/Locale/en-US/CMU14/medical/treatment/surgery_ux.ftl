@@ -30,6 +30,9 @@ cmu-medical-surgery-armed-heading = ARMED
 cmu-medical-surgery-in-progress-heading = IN PROGRESS
 cmu-medical-surgery-in-progress-subtitle = { $surgery } · { $part }
 cmu-medical-surgery-in-progress-credit = Last step by { $surgeon } · started { $elapsed } ago
+cmu-medical-surgery-elapsed-seconds = { $seconds }s
+cmu-medical-surgery-elapsed-minutes = { $minutes }m
+cmu-medical-surgery-elapsed-hours = { $hours }h{ $minutes }m
 cmu-medical-surgery-step-now = Step { $step }: { $label }
 cmu-medical-surgery-action-hint = Click { $part } with a { $tool }.
 cmu-medical-surgery-action-hint-no-tool = Click { $part } to continue.
@@ -52,6 +55,11 @@ cmu-medical-surgery-condition-incision-open = Open incision
 cmu-medical-surgery-condition-ribcage-open = Open ribcage
 cmu-medical-surgery-condition-skull-open = Open skull
 cmu-medical-surgery-condition-bones-open = Open bones
+cmu-medical-fracture-severity-none = none
+cmu-medical-fracture-severity-hairline = hairline
+cmu-medical-fracture-severity-simple = simple
+cmu-medical-fracture-severity-compound = compound
+cmu-medical-fracture-severity-shattered = shattered
 cmu-medical-surgery-condition-fracture = { $severity } fracture
 cmu-medical-surgery-condition-internal-bleed = Internal bleeding
 cmu-medical-surgery-condition-eschar = Eschar
@@ -78,6 +86,7 @@ cmu-medical-surgery-category-suture = Suture Organ
 cmu-medical-surgery-category-head_organ = Head Surgery
 cmu-medical-surgery-category-amputation = Remove Limb
 cmu-medical-surgery-category-reattach = Reattach Limb
+cmu-medical-surgery-category-stump = Stump Care
 cmu-medical-surgery-category-parasite = Parasite Removal
 cmu-medical-surgery-category-close_up = Close Up
 cmu-medical-surgery-category-general = Other
@@ -206,10 +215,20 @@ cmu-medical-surgery-step-suture-kidneys-label = Suture Kidneys
 cmu-medical-surgery-step-suture-heart-label = Suture Heart
 cmu-medical-surgery-step-suture-stomach-label = Suture Stomach
 cmu-medical-surgery-step-amputate-limb-label = Amputate Limb
-cmu-medical-surgery-step-reattach-limb-label = Reattach Severed Limb
+cmu-medical-surgery-step-reattach-limb-label = Reattach Limb
 cmu-medical-surgery-step-trim-necrotic-stump-label = Trim Necrotic Stump
 cmu-medical-surgery-step-prep-reattach-socket-label = Prep Reattachment Socket
 cmu-medical-surgery-step-debride-eschar-label = Debride Eschar
+cmu-medical-surgery-step-clamp-stump-artery-label = Clamp Stump Artery
+cmu-medical-surgery-step-cauterize-stump-label = Cauterize Stump
+cmu-medical-surgery-step-stabilize-wounds-label = Stabilize wounds
+cmu-medical-surgery-step-tend-wounds-label = Tend wounds
+cmu-medical-surgery-step-clamp-wounds-label = Clamp wounds
+cmu-medical-surgery-step-extract-parasite-label = Extract Parasite
+cmu-medical-surgery-step-cut-chassis-label = Cut Chassis Open
+cmu-medical-surgery-step-strip-wiring-label = Strip Damaged Wiring
+cmu-medical-surgery-step-reattach-synth-limb-label = Reattach Synth Limb
+cmu-medical-surgery-step-weld-chassis-label = Weld Chassis Shut
 
 # ---- Surgery names ---------------------------------------------------
 
@@ -237,6 +256,10 @@ cmu-medical-surgery-name-remove-limb = Remove Limb
 cmu-medical-surgery-name-reattach-limb = Reattach Limb
 cmu-medical-surgery-name-remove-larva = Remove Larva
 cmu-medical-surgery-name-debride-eschar = Debride Eschar
+cmu-medical-surgery-name-close-stump = Close Stump
+cmu-medical-surgery-name-tend-wounds = Tend wounds
+cmu-medical-surgery-name-parasite-extraction = Parasite Extraction
+cmu-medical-surgery-name-reattach-synth-limb = Reattach Synth Limb
 
 # ---- Autodoc ---------------------------------------------------------
 
@@ -368,7 +391,7 @@ cmu-body-scanner-line-no-data = No diagnostic data available.
 cmu-body-scanner-line-part = { $part }: { $details }
 cmu-body-scanner-part-health = HP { $current } / { $max }
 cmu-body-scanner-part-wounds = { $count } untreated wound(s)
-cmu-body-scanner-part-fracture = { $severity } fracture
+cmu-body-scanner-part-fracture = { CAPITALIZE($severity) } fracture
 cmu-body-scanner-part-bleed = internal bleed { $rate }/s
 cmu-body-scanner-part-eschar = eschar
 cmu-body-scanner-part-splinted = splinted
@@ -399,7 +422,7 @@ cmu-body-scanner-signal-heart-stopped = Heart: no activity detected
 cmu-body-scanner-signal-organ-damage = { $organ }: { $stage } organ damage
 cmu-body-scanner-signal-low-blood = Blood volume low: { $blood } / { $max }
 cmu-body-scanner-signal-internal-bleed = { $part }: internal bleed { $rate }/s
-cmu-body-scanner-signal-fracture = { $part }: { $severity } fracture
+cmu-body-scanner-signal-fracture = { $part }: { CAPITALIZE($severity) } fracture
 cmu-body-scanner-signal-wounds = { $part }: { $count } untreated wound(s)
 cmu-body-scanner-signal-trauma = { $part }: tissue trauma { $current } / { $max }
 cmu-body-scanner-signal-missing-organ = Missing { $organ } in { $part }
@@ -466,3 +489,6 @@ cmu-autodoc-regenerate-limb-surgery = Regenerate Limb
 
 cmu-body-scanner-calibration-elsewhere = Your active calibration belongs to another scanner visit. Its countdown continues.
 
+cmu-surgery-tool-bone-graft = a bone graft
+cmu-surgery-tool-organ-clamp = an organ clamp
+cmu-surgery-tool-fix-o-vein = a Fix-O-Vein

@@ -1,0 +1,196 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Hybrisa content that came across with it.
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUHybrisaPropHybrisaSignsHighVoltageSmall
+  name: "Warning Sign"
+  components:
+  # non-dense decor: no fixtures, so it never collides
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/decals.rsi
+    state: shockyTiny
+    drawdepth: WallMountedItems
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUHybrisaMachineryComputerHybrisaMiscSlotmachine
+  name: "Slot Machine"
+  description: "A slot machine. Feed it dollars, pull the lever and score the paylines like poker hands."
+  components:
+  # Wrench it loose and it can be dragged, slowly.
+  - type: Anchorable
+  - type: Pullable
+  - type: HeldSpeedModifier
+    walkModifier: 0.5
+    sprintModifier: 0.5
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/slot_machines.rsi
+    drawdepth: Overdoors
+    offset: 0.5,0.5
+    layers:
+    - state: slotmachine_idle
+      map: [ "enum.CMUSlotMachineVisuals.State" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CMUSlotMachineVisuals.State:
+        enum.CMUSlotMachineVisuals.State:
+          Off: { state: slotmachine_off }
+          Idle: { state: slotmachine_idle }
+          Spinning: { state: slotmachine_working }
+  - type: InteractionOutline
+  - type: ApcPowerReceiver
+    powerLoad: 50
+  - type: RMCPowerReceiver
+    channel: Equipment
+    idleLoad: 50
+    activeLoad: 50
+  - type: ActivatableUI
+    key: enum.CMUSlotMachineUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.CMUSlotMachineUiKey.Key:
+        type: CMUSlotMachineBui
+  - type: ActivatableUIBlacklist
+    blacklist:
+      components:
+      - Xeno
+  # CM13's reels (lemon, star, bomb, biohazard, apple, seven, dollar), with Balatro-style chip values. The bomb is a
+  # HE grenade, the biohazard a gold ingot, and a diamond was added. The seven (index 5) is still the jackpot.
+  # The owner can rename, re-value and reskin each symbol from symbolLibrary.
+  - type: CMUSlotMachine
+    symbolLibrary:
+    - RUMCPlasteelIngot
+    - IngotGold
+    - RUMCChromeIngot
+    - RUMCCobaltIngot
+    - RUMCCopperIngot
+    - RUMCGemEmeraldItem
+    - RUMCGemRubyItem
+    - RUMCGemDiamondItem
+    - AU14IED
+    - RMCCLFArmband
+    - RMCPatchSPPCEC
+    - CMUPatchLasalle
+    - CMUPatchSeegson
+    - AU14TWEPatch
+    - RMCPatchCLF
+    - RMCPatchFreelancerAlt
+    - RMCPatchFreelancer
+    - AU14PatchUSCM
+    - RMCPatchFallingFalconsFoxtrot
+    - RMCPatchWeYaBlack
+    - RMCPatchFallingFalconsEcho
+    - AU14PatchUSFlag
+    - AU14HAZOPShecuPatch
+    - RMCPatchFallingFalconsDelta
+    - RMCPatchFallingFalconsBravo
+    - RMCPatchFallingFalconsAlpha
+    - FoodBurgerCheese
+    - FoodOrange
+    - FoodLime
+    - FoodBanana
+    - FoodWatermelon
+    - FoodEggplant
+    - FoodCherry
+    - AU14ToolPickaxe
+    - RMCWeaponPistolHandcannonGold
+    - CMGrenadeHighExplosive
+    symbols:
+    - name: cmu-slot-symbol-lemon
+      sprite: { sprite: Objects/Specific/Hydroponics/lemon.rsi, state: produce }
+      chips: 6
+      suit: yellow
+    - name: cmu-slot-symbol-star
+      sprite: { sprite: Effects/crayondecals.rsi, state: star }
+      color: "#ffd23f"
+      chips: 8
+      suit: yellow
+    - name: cmu-slot-symbol-bomb
+      sprite: { entity: CMGrenadeHighExplosive }
+      chips: 10
+      suit: black
+    - name: cmu-slot-symbol-gold
+      sprite: { entity: IngotGold1 }
+      chips: 15
+      suit: yellow
+    - name: cmu-slot-symbol-apple
+      sprite: { sprite: Objects/Specific/Hydroponics/apple.rsi, state: produce }
+      chips: 6
+      suit: red
+    - name: cmu-slot-symbol-seven
+      sprite: { sprite: Effects/crayondecals.rsi, state: "7" }
+      color: "#ff8a1c"
+      chips: 25
+      weight: 1
+      suit: orange
+    - name: cmu-slot-symbol-dollar
+      sprite: { sprite: _RMC14/Objects/Misc/spacecash.rsi, state: spacecash_100 }
+      chips: 12
+      suit: green
+    - name: cmu-slot-symbol-diamond
+      sprite: { entity: RUMCGemDiamondItem }
+      chips: 35
+      weight: 1
+      suit: white
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 450
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+
+# Bought from the colony ASRS: not the colony's, it belongs to whoever claims it first. It arrives empty, and a
+# rigged one gives itself away a little more often.
+- type: entity
+  parent: CMUHybrisaMachineryComputerHybrisaMiscSlotmachine
+  id: CMUSlotMachinePrivate
+  suffix: Claim Ownership
+  components:
+  - type: CMUSlotMachine
+    colonyOwned: false
+    jackpot: 0
+    prizePool: 0
+    sparkMin: 120
+    sparkMax: 420
+
+- type: entity
+  parent: BaseFlatpack
+  id: CMUSlotMachinePrivateFlatpack
+  name: slot machine flatpack
+  description: A flatpack for a slot machine. Unpack it with a multitool.
+  components:
+  - type: Flatpack
+    entity: CMUSlotMachinePrivate
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUHybrisaPropHybrisaMiscMachineryScreensBluemultimonitorsmallOn
+  name: "Monitor"
+  components:
+  # non-dense decor: no fixtures, so it never collides
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/computers.rsi
+    state: bluemultimonitorsmall_on
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUHybrisaMachineryBigComputersComputerblackComputer5
+  name: "Computer"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/computers.rsi
+    state: blacksensor_comp3

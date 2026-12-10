@@ -19,19 +19,19 @@ public sealed partial class ColonyBountyComponent : Component
     /// Wanted reason shown on the criminal record.
     /// </summary>
     [DataField]
-    public string Reason = string.Empty;
+    public LocId? Reason;
 
     /// <summary>
     /// Exact station record name; otherwise <see cref="RecordNamePrefix"/> plus the antag's name.
     /// </summary>
     [DataField]
-    public string? RecordName;
+    public LocId? RecordName;
 
     /// <summary>
     /// Prefix prepended to the antag's name when creating the record.
     /// </summary>
     [DataField]
-    public string? RecordNamePrefix;
+    public LocId? RecordNamePrefix;
 
     /// <summary>
     /// Include the antag's fingerprints on the record.

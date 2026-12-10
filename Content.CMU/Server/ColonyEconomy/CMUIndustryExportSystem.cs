@@ -22,6 +22,8 @@ public sealed partial class CMUIndustryExportSystem : EntitySystem
     private readonly Dictionary<EntProtoId, double> _entityPrices = new();
     private readonly Dictionary<ProtoId<StackPrototype>, double> _stackPrices = new();
     private readonly Dictionary<string, double> _fluidPrices = new();
+    private readonly HashSet<EntProtoId> _nonSellableEntities = new();
+    private readonly HashSet<ProtoId<StackPrototype>> _nonSellableStacks = new();
 
     private readonly Dictionary<ProtoId<StackPrototype>, double> _ordinaryPrices = new();
     private readonly Dictionary<string, double> _roundSales = new();
@@ -35,6 +37,7 @@ public sealed partial class CMUIndustryExportSystem : EntitySystem
         SubscribeLocalEvent<ASRSSellableDebugToolComponent, AfterInteractEvent>(OnDebugToolAfterInteract);
         SubscribeLocalEvent<ASRSSellableComponent, PriceCalculationEvent>(OnSellablePrice);
         SubscribeLocalEvent<FluidTankComponent, PriceCalculationEvent>(OnTankPrice);
+        SubscribeLocalEvent<CMUIndustryExportComponent, PriceCalculationEvent>(OnCanisterPrice);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
@@ -49,9 +52,19 @@ public sealed partial class CMUIndustryExportSystem : EntitySystem
         _stackPrices.Clear();
         _fluidPrices.Clear();
         _ordinaryPrices.Clear();
+        _nonSellableEntities.Clear();
+        _nonSellableStacks.Clear();
 
         foreach (var price in ProtoMan.EnumeratePrototypes<CMUIndustryPricePrototype>())
         {
+            if (!price.Sellable)
+            {
+                if (price.Entity is { } excludedEntity)
+                    _nonSellableEntities.Add(excludedEntity);
+                if (price.Stack is { } excludedStack)
+                    _nonSellableStacks.Add(excludedStack);
+                continue;
+            }
             if (price.Stack is { } stack)
             {
                 _stackPrices.Add(stack, price.Price);
@@ -76,15 +89,34 @@ public sealed partial class CMUIndustryExportSystem : EntitySystem
 
     public double GetFluidUnitPrice(string reagent) => _fluidPrices.GetValueOrDefault(reagent);
 
+    public bool IsNonSellableIndustryProduct(EntityUid uid)
+        => TryComp<StackComponent>(uid, out var stack) && _nonSellableStacks.Contains(stack.StackTypeId)
+           || MetaData(uid).EntityPrototype is { } prototype &&
+              (_nonSellableEntities.Contains(prototype.ID) ||
+               prototype.ID.StartsWith("RUMCMachine", StringComparison.Ordinal) && !TryGetCanonicalUnitPrice(uid, out _));
+
     private void OnSellablePrice(Entity<ASRSSellableComponent> sellable, ref PriceCalculationEvent args)
     {
-        if (args.Handled || !TryGetCanonicalUnitPrice(sellable, out var price))
-            return;
+        if (!args.Handled && TryGetCanonicalUnitPrice(sellable, out _))
+            SetExportPrice(sellable, ref args);
+    }
 
-        if (TryComp<StackComponent>(sellable, out var stack))
-            price *= stack.Count;
+    private void OnTankPrice(Entity<FluidTankComponent> tank, ref PriceCalculationEvent args)
+    {
+        if (!args.Handled && HasComp<FluidFillableComponent>(tank))
+            SetExportPrice(tank, ref args);
+    }
 
-        args.Price = price;
+    private void OnCanisterPrice(Entity<CMUIndustryExportComponent> canister, ref PriceCalculationEvent args)
+    {
+        if (!args.Handled)
+            SetExportPrice(canister, ref args);
+    }
+
+    private void SetExportPrice(EntityUid uid, ref PriceCalculationEvent args)
+    {
+        TryGetExports(uid, out var product, out var fuel);
+        args.Price = (product?.Value ?? 0) + (fuel?.Value ?? 0);
         args.Handled = true;
     }
 
@@ -111,41 +143,75 @@ public sealed partial class CMUIndustryExportSystem : EntitySystem
             args.User);
     }
 
-    public bool CanExport(EntityUid uid)
-        => HasComp<ASRSSellableComponent>(uid)
-           || TryComp<StackComponent>(uid, out var stock) && _ordinaryPrices.ContainsKey(stock.StackTypeId)
-           || HasComp<CMUIndustryExportComponent>(uid)
-           || HasComp<FluidTankComponent>(uid) && HasComp<FluidFillableComponent>(uid);
+    public bool CanExport(EntityUid uid) => TryGetExports(uid, out _, out _);
 
-    // adds what this one entity exports by itself, not counting anything inside it
-    public void CollectExports(EntityUid uid, List<IndustryExport> into)
+    public bool CollectExports(EntityUid uid, List<IndustryExport> into)
     {
-        if (TryComp<ASRSSellableComponent>(uid, out var origin) && TryGetCanonicalUnitPrice(uid, out var unit))
-        {
-            if (TryComp<StackComponent>(uid, out var stack))
-                into.Add(new IndustryExport((origin.FromOreDeposit ? MinedOrder : "stack:") + stack.StackTypeId, unit * stack.Count));
-            else if (MetaData(uid).EntityPrototype is { } prototype)
-                into.Add(new IndustryExport("entity:" + prototype.ID, unit));
-        }
+        if (!TryGetExports(uid, out var product, out var fuel))
+            return false;
 
-        else if (TryComp<StackComponent>(uid, out var ordinary) && _ordinaryPrices.TryGetValue(ordinary.StackTypeId, out var offer))
-            into.Add(new IndustryExport("stack:" + ordinary.StackTypeId, offer * ordinary.Count));
+        if (product is { } shell)
+            into.Add(shell);
+        if (fuel is { } liquid)
+            into.Add(liquid);
+        return true;
+    }
+
+    // The vessel and its contents have separate origins. An ordinary canister earns
+    // only its pure fuel's value. A contaminated vessel earns neither amount.
+    private bool TryGetExports(EntityUid uid, out IndustryExport? product, out IndustryExport? fuel)
+    {
+        product = null;
+        fuel = null;
+        if (IsNonSellableIndustryProduct(uid))
+            return false;
 
         if (TryComp<FluidTankComponent>(uid, out var tank) && HasComp<FluidFillableComponent>(uid))
         {
+            if (tank.Contents.Count > 1)
+                return false;
             foreach (var (kind, amount) in tank.Contents)
-                AddFluid(kind, amount, into);
-        }
-
-        // a canister keeps its liquid in a solution on itself, it doesn't always have a solution manager
-        if (HasComp<CMUIndustryExportComponent>(uid))
-        {
-            foreach (var (_, solution) in _solutions.EnumerateSolutions((uid, (SolutionManagerComponent?) null)))
             {
-                foreach (var reagent in solution.Comp.Solution.Contents)
-                    AddFluid(reagent.Reagent.Prototype, reagent.Quantity.Float(), into);
+                if (!_fluidPrices.TryGetValue(kind, out var price))
+                    return false;
+                fuel = new IndustryExport("fluid:" + kind, price * amount);
             }
         }
+        else if (HasComp<CMUIndustryExportComponent>(uid))
+        {
+            string? kind = null;
+            double amount = 0;
+            foreach (var (_, solution) in _solutions.EnumerateSolutions((uid, (SolutionManagerComponent?) null)))
+            foreach (var reagent in solution.Comp.Solution.Contents)
+            {
+                var id = reagent.Reagent.Prototype.Id;
+                if (kind != null && kind != id)
+                    return false;
+                kind = id;
+                amount += reagent.Quantity.Double();
+            }
+
+            if (kind != null)
+            {
+                if (!_fluidPrices.TryGetValue(kind, out var price))
+                    return false;
+                fuel = new IndustryExport("fluid:" + kind, price * amount);
+            }
+        }
+
+        TryComp<StackComponent>(uid, out var stack);
+        if (TryComp<ASRSSellableComponent>(uid, out var origin) && TryGetCanonicalUnitPrice(uid, out var unit))
+        {
+            if (stack != null)
+                product = new IndustryExport((origin.FromOreDeposit ? MinedOrder : "stack:") + stack.StackTypeId, unit * stack.Count);
+            else if (MetaData(uid).EntityPrototype is { } prototype)
+                product = new IndustryExport("entity:" + prototype.ID, unit);
+        }
+        else if (stack != null && _ordinaryPrices.TryGetValue(stack.StackTypeId, out var offer))
+        {
+            product = new IndustryExport("stack:" + stack.StackTypeId, offer * stack.Count);
+        }
+        return product != null || fuel != null;
     }
 
     // Apply the common buyer's remaining order once per product, before the faction market quotes the load.
@@ -174,21 +240,5 @@ public sealed partial class CMUIndustryExportSystem : EntitySystem
         }
 
         return accepted;
-    }
-
-    private void AddFluid(string reagent, float amount, List<IndustryExport> into)
-    {
-        if (amount > 0 && _fluidPrices.TryGetValue(reagent, out var price) && price > 0)
-            into.Add(new IndustryExport("fluid:" + reagent, price * amount));
-    }
-
-    // generic price (price guns, other pricing) of a tank follows the same registry as the ASRS
-    private void OnTankPrice(Entity<FluidTankComponent> tank, ref PriceCalculationEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        foreach (var (kind, amount) in tank.Comp.Contents)
-            args.Price += amount * _fluidPrices.GetValueOrDefault(kind);
     }
 }

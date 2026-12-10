@@ -222,6 +222,7 @@ au14-job-name-wypmc-leader = Командир ЧВК
 au14-job-name-wypmc-smartgun-operator = Оператор смартгана ЧВК
 au14-job-name-wypmc-sniper = Снайпер ЧВК
 au14-job-name-wypmc-engineer = Боевой инженер ЧВК
+au14-job-name-wypmc-medic = Боевой санитар ЧВК
 au14-job-name-ipie-lawyer = Юрист ОЗИС
 au14-job-name-ipie-ppo = Личный телохранитель ОЗИС
 au14-ipie-lawyer-description = Вы - юрист отдела по пресечению нарушений прав интеллектуальной собственности корпорации Вейланд-Ютани. Защищайте права корпорации!

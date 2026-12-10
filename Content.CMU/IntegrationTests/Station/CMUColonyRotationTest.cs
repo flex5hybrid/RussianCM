@@ -57,6 +57,7 @@ public sealed class CMUColonyRotationTest : GameTest
         - AUwood
     """;
 
+    // RuMC edit: starts game rule
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true, Destructive = true };
 
     [Test]

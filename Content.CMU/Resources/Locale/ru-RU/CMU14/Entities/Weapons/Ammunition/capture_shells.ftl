@@ -1,0 +1,11 @@
+ent-CMUShellShotgunTranquilizer = горсть пуль-транквилизаторов
+    .desc = Полые пули 12-го калибра, доставляющие химические вещества в цель при попадании. Каждая вмещает до 5 ед. вещества. Заполняются с помощью шприца или мензурки.
+ent-CMUShellShotgunTranquilizerSomnazine = { ent-CMUShellShotgunTranquilizer }
+    .suffix = Сомнизин
+    .desc = { ent-CMUShellShotgunTranquilizer.desc }
+ent-CMUPelletShotgunTranquilizer = транквилизирующая пуля
+    .desc = Транквилизирующие пули Вейланд-Ютани для поимки живых образцов, снаряжённые сомнизином. Не продаются. Калибр 12.
+    .suffix = Сомнизин
+ent-CMUWeaponShotgunXM38Capture = { ent-RMCWeaponShotgunXM38 }
+    .desc = { ent-RMCWeaponShotgunXM38.desc }
+    .suffix = Для отлова

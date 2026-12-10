@@ -1,0 +1,666 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Charon's Crucible survivors, a roundstart third party.
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvColonist
+  roundRole: LasalleSurvColonist
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillConstruction: 1
+      RMCSkillEndurance: 2
+      RMCSkillFireman: 1
+      RMCSkillFirearms: 2
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvColonist
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: surv
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_civillian
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-colonist
+  ranks:
+    RMCRankCivilian: []
+  spawnMenuRoleName: Lasalle Colonist (Survivor)
+  startingGear: CMUGearLasalleSurvColonist
+  icon: "CMJobIconEmpty"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvMedicalTechnician
+  roundRole: LasalleSurvMedicalTechnician
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills # same as the LACN MASH Doctor
+    preset: AU14SkillPresetMilitaryDoctor
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvMedicalTechnician
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: surv
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_civillian
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-medical-technician
+  ranks:
+    RMCRankCivilianDoctor: []
+  spawnMenuRoleName: Lasalle Medical Technician (Survivor)
+  startingGear: CMUGearLasalleSurvMedicalTechnician
+  icon: "CMJobIconEmpty"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvXenoarchaeologist
+  roundRole: LasalleSurvXenoarchaeologist
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillConstruction: 1
+      RMCSkillEndurance: 2
+      RMCSkillFireman: 1
+      RMCSkillFirearms: 2
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 2
+      RMCSkillResearch: 1
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvXenoarchaeologist
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: surv
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_civillian
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-xenoarchaeologist
+  ranks:
+    RMCRankCivilianScientist: []
+  spawnMenuRoleName: Lasalle Xenoarchaeologist (Survivor)
+  startingGear: CMUGearLasalleSurvXenoarchaeologist
+  icon: "CMJobIconEmpty"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvXenobiologist
+  roundRole: LasalleSurvXenobiologist
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillConstruction: 1
+      RMCSkillEndurance: 2
+      RMCSkillFireman: 1
+      RMCSkillFirearms: 2
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 2
+      RMCSkillResearch: 1
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvXenobiologist
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: surv
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_civillian
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-xenobiologist
+  ranks:
+    RMCRankCivilianScientist: []
+  spawnMenuRoleName: Lasalle Xenobiologist (Survivor)
+  startingGear: CMUGearLasalleSurvXenobiologist
+  icon: "CMJobIconEmpty"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvXenofloraSpecialist
+  roundRole: LasalleSurvXenofloraSpecialist
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillConstruction: 1
+      RMCSkillEndurance: 2
+      RMCSkillFireman: 1
+      RMCSkillFirearms: 2
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 2
+      RMCSkillResearch: 1
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetScientist
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: surv
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_civillian
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-xenoflora-specialist
+  ranks:
+    RMCRankCivilianScientist: []
+  spawnMenuRoleName: Lasalle Xenoflora Specialist (Survivor)
+  startingGear: CMUGearLasalleSurvXenofloraSpecialist
+  icon: "CMJobIconEmpty"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvIndustrialTechnician
+  roundRole: LasalleSurvIndustrialTechnician
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills # same as the US Army armored Combat Engineer Tech
+    preset: AU14SkillPresetPlatoonCombatTechnician
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvIndustrialTechnician
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: surv
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_civillian
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-industrial-technician
+  ranks:
+    RMCRankCivilian: []
+  spawnMenuRoleName: Lasalle Industrial Technician (Survivor)
+  startingGear: CMUGearLasalleSurvIndustrialTechnician
+  icon: "CMJobIconEmpty"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvLiaison
+  roundRole: LasalleSurvLiaison
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills # same as the WY Corporate Liaison (Survivor)
+    skills:
+      RMCSkillResearch: 1
+      RMCSkillFireman: 1
+      RMCSkillVehicles: 1
+      RMCSkillDomestics: 1
+      RMCSkillFirearms: 1
+      RMCSkillIntel: 1
+      RMCSkillOverwatch: 1
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvLiaison
+  - type: CMVendorUser # their CMUPortableVendorLasalle briefcase
+    id: CMUJobLasalleSurvLiaison
+    points: 70
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_cl
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle_management
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-liaison
+  ranks:
+    AU14RankLBSeniorExecutive:
+    - !type:RoleTimeRequirement
+      role: AU14JobCivilianCorporateLiaison
+      time: 90000 # 25 hours
+    AU14RankLBExecutive:
+    - !type:RoleTimeRequirement
+      role: AU14JobCivilianCorporateLiaison
+      time: 36000 # 10 hours
+    AU14RankLBJuniorExecutive: []
+  spawnMenuRoleName: Lasalle Corporate Liaison (Survivor)
+  startingGear: CMUGearLasalleSurvLiaison
+  icon: "CMUJobIconLasalleLiaison"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvSecurity
+  roundRole: LasalleSurvSecurity
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorGoon
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvSecurity
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_sec
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+
+  name: cmu-job-name-lasalle-surv-security
+  ranks:
+    RMCRankCivilianOfficer: []
+  chevrons:
+    RMCRankCivilianOfficer:
+      entity: AU14ChevronLasalleSecurityOfficer
+      requirements: []
+  spawnMenuRoleName: Lasalle Corporate Security Guard (Survivor)
+  startingGear: CMUGearLasalleSurvSecurity
+  icon: "CMUJobIconLasalleSecurity"
+
+- type: job
+  parent: CMUJobLasalleSurvivorBase
+  id: CMUJobLasalleSurvSynthetic
+  roundRole: LasalleSurvSynthetic
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillCqc: 3
+      RMCSkillEngineer: 4
+      RMCSkillConstruction: 3
+      RMCSkillFirearms: 2
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 2
+      RMCSkillResearch: 1
+      RMCSkillMeleeWeapons: 2
+      RMCSkillPilot: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 3
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 2
+      RMCSkillJtac: 1
+      RMCSkillIntel: 1
+      RMCSkillDomestics: 2
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleSurvSynthetic
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_synth
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: JobPrefix
+    prefix: rmc-job-prefix-synth
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+  - type: Synth
+  - type: Language # the full synthetic set, as the colony synths and Working Joes get
+    preset: AU14LanguagePresetSynth
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+
+  name: cmu-job-name-lasalle-surv-synthetic
+  playTimeTracker: CMUJobLasalleSurvSynthetic
+  whitelisted: true
+  whitelistParent: RuCMWhitelistMedium # RuMC edit
+  isSynthetic: true
+  ranks:
+    RMCRankSyntheticColonist: []
+  spawnMenuRoleName: Lasalle Colony Synthetic (Survivor)
+  startingGear: CMUGearLasalleSurvSynthetic
+  icon: "CMUJobIconLasalleSynth"
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvColonist
+  name: Lasalle Colonist (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-colonist
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvColonist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvMedicalTechnician
+  name: Lasalle Medical Technician (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-medical-technician
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvMedicalTechnician
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvXenoarchaeologist
+  name: Lasalle Xenoarchaeologist (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-xenoarchaeologist
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvXenoarchaeologist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvXenobiologist
+  name: Lasalle Xenobiologist (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-xenobiologist
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvXenobiologist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvXenofloraSpecialist
+  name: Lasalle Xenoflora Specialist (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-xenoflora-specialist
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvXenofloraSpecialist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvIndustrialTechnician
+  name: Lasalle Industrial Technician (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-industrial-technician
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvIndustrialTechnician
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvLiaison
+  name: Lasalle Corporate Liaison (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-liaison
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvLiaison
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvSecurity
+  name: Lasalle Corporate Security Guard (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-security
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvSecurity
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleSurvSynthetic
+  name: Lasalle Colony Synthetic (Survivor)
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-surv-synthetic
+    description: cmu-lasalle-surv-description
+    reregister: false
+    job: CMUJobLasalleSurvSynthetic
+    raffle:
+      settings: short
+    rules: cmu-lasalle-surv-rules
+
+- type: startingGear
+  id: CMUGearLasalleSurvColonist
+  equipment:
+    back: RMCSatchelNorm
+    ears: CMHeadsetColony
+    id: AU14IDCardColonyColonist
+  storage:
+    back:
+    - CMSheetMetal20
+
+- type: startingGear
+  id: CMUGearLasalleSurvMedicalTechnician
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientistSurgicalWebbing
+    outerClothing: CMULabcoatLasalle
+    back: CMUSatchelLeatherWhite
+    shoes: CMUShoesSterile
+    gloves: CMUGlovesChemical
+    head: CMUHatScienceCoif
+    mask: CMMaskSterile
+    eyes: RMCGlassesMedicalHUDGlasses
+    ears: CMHeadsetColony
+    pocket1: CMUPouchSurvivalLasalle
+    belt: AU14BeltMedicBagSupportSynth
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMSheetMetal20
+
+- type: startingGear
+  id: CMUGearLasalleSurvXenoarchaeologist
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientistPurple
+    back: RMCSatchelLightpackBlack5Slot
+    shoes: CMUShoesSterile
+    eyes: RMCGlassesReagentHUDGlasses
+    ears: CMHeadsetColony
+    pocket1: CMUPouchSurvivalLasalle
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMSheetMetal20
+
+- type: startingGear
+  id: CMUGearLasalleSurvXenobiologist
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientistBlue
+    outerClothing: CMULabcoatLasalleBlue
+    back: CMUSatchelLeatherWhite
+    shoes: CMUShoesSterile
+    gloves: CMUGlovesChemical
+    eyes: CMUGlassesReagentHUDBlue
+    ears: CMHeadsetColony
+    pocket1: CMUPouchSurvivalLasalle
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMSheetMetal20
+
+- type: startingGear
+  id: CMUGearLasalleSurvXenofloraSpecialist
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleScientistGreen
+    outerClothing: CMULabcoatLasalleGreen
+    back: CMUSatchelHydroponics
+    shoes: CMUShoesSterile
+    gloves: CMUGlovesChemicalYellow
+    head: CMUHatScienceCoifGreen
+    eyes: RMCGlassesMarineRpg
+    ears: CMHeadsetColony
+    pocket1: CMUPouchSurvivalLasalle
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - RMCStoragePlantBag
+    - CMSheetMetal20
+
+- type: startingGear
+  id: CMUGearLasalleSurvIndustrialTechnician
+  equipment:
+    back: CMSatchelEngineer
+    ears: CMHeadsetColony
+    id: AU14IDCardColonyColonist
+  storage:
+    back:
+    - CMSheetMetal40
+    - CMSheetMetal20
+
+- type: startingGear
+  id: CMUGearLasalleSurvLiaison
+  equipment:
+    ears: CMUHeadsetDistressLasalle
+    id: CMUIDCardLasalleLiaison
+  inhand:
+  - CMUPortableVendorLasalle
+
+- type: startingGear
+  id: CMUGearLasalleSurvSecurity
+  equipment:
+    jumpsuit: CMUJumpsuitLasalleSecurityPatch
+    outerClothing: CMUArmorLasalleSecurity
+    back: RMCSatchelLightpackBlack5Slot
+    shoes: CMUBootsLasalleSecurity
+    gloves: CMUGlovesLasalleSecurity
+    head: CMUHelmetLasalleSecurity
+    mask: CMUMaskGasLasalle
+    ears: CMUHeadsetDistressLasalle
+    pocket1: CMUPouchSurvivalLasalle
+    pocket2: CMUPouchMagazineWEK17Filled
+    belt: CMUBeltMarineTM401
+    suitstorage: CMUWeaponRifleWEK17
+    id: CMUIDCardLasalleLiaison
+  storage:
+    back:
+    - CMUMagazineRifleWEK17
+    - CMSheetMetal20
+
+- type: startingGear
+  id: CMUGearLasalleSurvSynthetic
+  equipment:
+    id: CMUIDCardLasalleLiaison

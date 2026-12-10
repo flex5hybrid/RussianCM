@@ -93,6 +93,7 @@ cmu-guide-entry-research-chemistry = Химия
 cmu-guide-entry-research-rdt = Терминал исследовательских данных
 cmu-guide-entry-research-xrf = XRF-сканер
 cmu-guide-entry-research-simulator = Симулятор синтеза
+cmu-guide-entry-research-synthesizer = Химический синтезатор
 cmu-guide-entry-research-hydroponics = Гидропоника
 cmu-guide-entry-explosives = Взрывчатка
 

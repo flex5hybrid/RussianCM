@@ -865,6 +865,8 @@ namespace Content.Server.CMU14.Round
                 out var additionalBodyCount,
                 DistressSignalRandomThirdPartyShare));
 
+            RollRareThirdPartyArrivals(candidates, selected);
+
             SetSelectedThirdPartiesInSpawnOrder(selected);
             survivorCount = CalculateAnnouncedSurvivorCount(selected, party => bodyCounts[party]);
             _state.DistressSignalSurvivorCount = survivorCount;

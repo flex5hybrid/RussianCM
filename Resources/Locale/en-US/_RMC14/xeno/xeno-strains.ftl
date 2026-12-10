@@ -143,7 +143,7 @@ rmc-xeno-berserker-description = You lose:
   - A bit of your influence under frenzy pheromones.
   You gain:
   - Movement speed, a slight increase in armor, and gain a new set of abilities that make you a terrifying melee monster.
-  - Slashes heal you and grant up to five rage stacks. You can gain one stack every 1.25 seconds. Rage increases your armor, movement speed, attack speed, and healing per slash.
+  - Slashes heal you and grant up to five rage stacks. You can gain one stack every 0.875 seconds. Rage increases your armor, movement speed, attack speed, and healing per slash.
   - Apprehend to increase your movement speed and apply a slow on the next target you slash.
   - Eviscerate to unleash a devastating windmill attack that heals you for every enemy you hit after an immobilizing wind-up.
   - Clothesline flings your target and heals you. At three or more rage stacks, it heals you for more.

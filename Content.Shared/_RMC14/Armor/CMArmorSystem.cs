@@ -346,6 +346,7 @@ public sealed partial class CMArmorSystem : EntitySystem
     {
         var ev = new CMGetArmorEvent(args.TargetSlots, TargetPart: args.TargetPart, TargetZone: args.TargetZone);
         RaiseLocalEvent(ent, ref ev);
+        CMUAddZoneCoverage(ent, ref ev); // CMU14: suits that cover the hands and feet
 
         var armorPiercing = args.ArmorPiercing;
         if (args.Tool is { } tool && Exists(tool))

@@ -34,7 +34,7 @@
   - type: ItemSlots
     slots:
       turret-cannon:
-        startingItem: VehicleSPPTankRailgun
+        startingItem: VehicleUPPTankRailgun
         disableEject: true
         whitelist:
           components:
@@ -47,7 +47,7 @@
           - HardpointItem
 
 - type: entity
-  parent: VehicleSPPTankCupola
+  parent: VehicleUPPTankCupola
   id: RuMCVehicleCLFTankCupola
   name: T60P3M cupola
   description: A cupola-mounted weapon fitted to the CLF Behemoth.
@@ -186,7 +186,7 @@
           components:
           - HardpointItem
       support:
-        startingItem: VehicleSPPTankArtilleryModule
+        startingItem: VehicleUPPTankArtilleryModule
         disableEject: true
         whitelist:
           components:

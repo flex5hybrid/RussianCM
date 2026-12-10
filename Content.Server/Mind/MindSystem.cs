@@ -221,7 +221,7 @@ public sealed partial class MindSystem : SharedMindSystem
                 ? _transform.ToMapCoordinates(_gameTicker.GetObserverSpawnPoint())
                 : _transform.GetMapCoordinates(mind.OwnedEntity.Value);
 
-            entity = Spawn(GameTicker.ObserverPrototypeName, position);
+            entity = Spawn(EntityManager.System<Content.Server._RMC14.DonorGhosts.RMCDonorGhostSystem>().GetObserverPrototype(mind.UserId), position); // RuMC14: sponsor ghost skins
             component = EnsureComp<MindContainerComponent>(entity.Value);
             var ghostComponent = Comp<GhostComponent>(entity.Value);
             _ghosts.SetCanReturnToBody((entity.Value, ghostComponent), false);
