@@ -65,7 +65,8 @@
           Standby: { state: substation }
           Cranking: { state: charging }
           Online: { state: full }
-  - type: Damageable # RuMC edit Start
+  # RuMC edit start
+  - type: Damageable
     damageModifierSet: Metallic
   - type: Injurable
     damageContainer: Inorganic
@@ -81,7 +82,7 @@
         sound:
           collection: MetalBreak
   - type: Physics
-    bodyType: Dynamic
+    bodyType: Static
   - type: Fixtures
     fixtures:
       fix1:
@@ -92,7 +93,8 @@
         - FullTileMask
         layer:
         - WallLayer
-        density: 60 # RuMC edit End
+        density: 60
+  # RuMC edit end
 
 # Direct build like the pipe riser: the menu only lists isCM recipes and the
 # ATS board has no crafting source. Machine still auto-stocks on spawn.

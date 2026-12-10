@@ -136,7 +136,7 @@ public sealed class ASRSOrderDeliveryRegressionTest : GameTest
         {
             var uid = SEntMan.SpawnEntity("ASRSOrderDeliveryComputer", map.GridCoords);
             var computer = SEntMan.GetComponent<RequisitionsComputerComponent>(uid);
-            var categoryIndex = computer.Categories.FindIndex(category => category.Name == "RUMC Industry");
+            var categoryIndex = computer.Categories.FindIndex(category => category.Name == Loc.GetString("cmu-asrs-category-industry")); // RuMC edit
             Assert.That(categoryIndex, Is.GreaterThanOrEqualTo(0));
             var entries = computer.Categories[categoryIndex].Entries;
             var prospector = entries.Single(entry => entry.Crate.Id == "RUMCProspector");
