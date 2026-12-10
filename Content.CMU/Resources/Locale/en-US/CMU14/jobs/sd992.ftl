@@ -1,14 +1,14 @@
 ## WY Sierra Delta Enforcement Team 
 
-cmu-sd992-description = Sierra Delta teams are cleanup crews sent down to resecure Gamma Six level facilities and restart operations. 
-cmu-sd992-greeting = You are a Weyland-Yutani Sierra Delta Team Operator assigned to Squadron Omega Seven aboard the USCSS Kagutsuchi. Your orders are to resecure the local facility and assist the local Response Team, follow the director's orders.
+cmu-sd992-description = Sierra Delta teams are cleanup crews sent down to cleanse research facilities of rogue assets.
+cmu-sd992-greeting = You are a Weyland-Yutani Sierra Delta Team Operator assigned to Squadron Omega Seven aboard the USCSS Kagutsuchi. Your orders are to eliminate ALL rogue assets and to ensure none survive.
 cmu-sd992-name-leader = WY Delta Team Leader
 cmu-sd992-description-leader = The commander of Weyland-Yutani's Sierra Delta Team. Direct the operators, protect WY personnel and ensure Order Sierra Delta Nine Ninety Two is carried out without compromise.
-cmu-sd992-greeting-leader = You command the Weyland-Yutani Sierra Delta Team aboard the Kagutsuchi. Coordinate the operators, follow the director's mission priorities and neutralize threats to Company personnel or assets. No operator acts outside command authorization.
+cmu-sd992-greeting-leader = You command the Weyland-Yutani Sierra Delta Team aboard the Kagutsuchi. Coordinate the operators, follow the director's mission priorities and neutralize ALL rogue personnel or assets.
 cmu-sd992-prefix-leader = SD. TL.
 cmu-sd992-supervisors-director = The Director
 cmu-sd992-name-director = WY Delta Team Director
-cmu-sd992-description-director = The Weyland-Yutani director in charge of Sierra Delta Team operations. Set mission priorities, coordinate the Sierra Delta Team Leader and operators, protect Company personnel and assets, and ensure Order Sierra Delta Nine Ninety Two is carried out.
+cmu-sd992-description-director = The Weyland-Yutani director in charge of Sierra Delta Team operations. Set mission priorities, coordinate the Sierra Delta Team Leader and operators, protect Company personnel and assets, and ensure Order Sierra Delta Nine Nine Two is carried out.
 cmu-sd992-greeting-director = You are the Weyland-Yutani Director commanding Order Sierra Delta Nine Ninety Two aboard the USCSS Kagutsuchi. Direct the Sierra Delta Team Leader and operators, protect Company personnel and assets, and carry out the mission with the authority of Weyland-Yutani.
 cmu-sd992-prefix-director = SD. DIR.
 cmu-sd992-supervisors-directorate = The Weyland-Yutani Directorate
