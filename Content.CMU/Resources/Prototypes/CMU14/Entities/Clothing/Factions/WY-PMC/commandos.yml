@@ -29,6 +29,16 @@
     sprite: CMU14/Clothing/WY_PMC/commandos/wy_commando_armor_sl.rsi
 
 - type: entity
+  parent: CMUArmorWYCommandoSL
+  id: CMUArmorWYCommandoSLCO
+  components:
+  - type: CMArmor
+    melee: 25
+    bullet: 35
+    bio: 25
+    explosionArmor: 25
+
+- type: entity
   parent: CMUArmorWYCommando
   id: CMUArmorWYCommandoSmart
   name: M56 combat harness
