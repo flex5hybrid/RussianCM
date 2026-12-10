@@ -1,0 +1,11 @@
+author: theselfish
+category: CMU
+changes:
+- message: Thermos Flask in the loadout under canned drinks.
+  type: Add
+- message: Added a surgical mask to the loadout.
+  type: Add
+- message: Hopefully eliminated all duplicate categories in colonist jobs.
+  type: Tweak
+time: '2026-12-09T11:30:43.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2795

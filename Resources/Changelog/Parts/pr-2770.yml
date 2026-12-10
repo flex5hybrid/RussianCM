@@ -1,0 +1,7 @@
+author: byondsucks
+category: CMU
+changes:
+- message: Scissor Cut deals 60 base Slash, down from 75.
+  type: Tweak
+time: '2026-12-09T11:29:55.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2770
