@@ -126,7 +126,7 @@
       - id: AU14WYPMCBallCap
       - id: ArmorHelmetPMCDirector
       - id: RMCBootsPMCFilled
-      - id: RMCArmorPMCDirector
+      - id: CM14JacketDirector
 
 # Primary weapon kits. Vending a bundle hands out every listed item, so one pick gives the whole kit.
 - type: entity
