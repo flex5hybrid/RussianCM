@@ -1,0 +1,391 @@
+# Boots
+
+- type: entity
+  parent: CMBootsBlack
+  id: CMUBootsWhiteout
+  name: M7X greaves
+  description: A pair of heavily armored, acid-resistant boots, made to complete the M7X Apesuit.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_boots.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_boots.rsi
+
+- type: entity
+  parent: [RMCItemSlotM5Bayonet, CMUBootsWhiteout]
+  id: CMUWhiteoutBootsFilled
+  suffix: Filled
+
+- type: entity
+  parent: RMCScoutShoes
+  id: CMUBootsWhiteoutInvis
+  name: M7X Mark II greaves
+  description: A pair of heavily armored, optical camouflaged, acid-resistant boots, made to complete the M7X Mark II Apesuit.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_invis_boots.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_invis_boots.rsi
+
+# Armor
+
+- type: entity
+  parent: CMArmorM4PMCCommando
+  id: CMUArmorWhiteoutDC
+  name: M5X Apesuit
+  description: A complex system of overlapping plates intended to render the wearer all but impervious to small arms fire. A passive exoskeleton supports the weight of the armor, allowing a human to carry its massive bulk.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_armor_dc.rsi
+
+- type: entity
+  parent: CMArmorM4PMCCommando
+  id: CMUArmorWhiteout
+  name: M7X Apesuit
+  description: The Latest in the line of Apesuits from Weyland Yutani, designed for use by combat droids, it's more compact and mobile then the original allowing for more mobility.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_armor.rsi
+
+- type: entity
+  parent: CMArmorM4PMCCommando
+  id: CMUArmorWhiteoutInvis
+  name: M7X Mark II Apesuit
+  description: The M7X Mark II Apesuit. Following recent archaeological studies on highly classified sites, W-Y's R and D Department managed to reverse engineer a more compact invisibility cloak for this armour from some their discoveries.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_armor_invis.rsi
+  - type: SmartGunArmor
+
+# Powerpacks
+
+- type: entity
+  parent: RMCSatchelPMC
+  id: CMUPowerpackWhiteout
+  name: combat android powerpack
+  description: A heavy-duty powerpack carried by Weyland-Yutani combat androids.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_powerpack.rsi
+
+- type: entity
+  parent: RMCSatchelPMC
+  id: CMUBackpackDogCatcher
+  name: dog catcher bag
+  description: A heavy-duty bag carried by Weyland-Yutani Dog Catchers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_backpack_dc.rsi
+
+- type: entity
+  parent: CMSatchel
+  id: CMUPowerpackWhiteoutinvis
+  name: M7X Mark II optical camouflage powerpack
+  description: A heavy-duty powerpack carried by Weyland-Yutani combat androids. Powers the reverse-engineered optical camouflage system utilized by M7X Mark II Apesuit.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_powerpack_invis.rsi
+  - type: Storage
+    grid:
+    - 0,0,19,1 # 20 slots
+  - type: ThermalCloak
+    restrictWeapons: false
+    cloakedHideLayers:
+    - Tail
+    - Snout # I don't know if this is hugely problematic but better safe than sorry
+    movingOpacity: 0.025
+    whitelist:
+      components:
+      - ScoutWhitelist
+    cloakSound:
+      path: /Audio/_RMC14/Effects/Cloak/cloak_scout_on.ogg
+      params:
+        variation: 0.09
+    uncloakSound:
+      path: /Audio/_RMC14/Effects/Cloak/cloak_scout_off.ogg
+      params:
+        variation: 0.09
+  - type: Corrodible
+    isCorrodible: false
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+#     - CMUPathogenWalker # CMU14
+
+# Helmet
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUHelmetWhiteout
+  name: M7X helmet
+  description: A heavily armored helmet with retractable face plate, made to complete the M7X Apesuit.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet.rsi
+  - type: CMArmor
+    melee: 40
+    bullet: 40
+    bio: 35
+    explosionArmor: 15
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUHelmetWhiteoutInvis
+  name: M7X Mark II helmet
+  description: A heavily armored helmet with retractable face plate and optical camouflage technology, made to complete the M7X Mark II Apesuit.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_invis.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_invis.rsi
+  - type: CMArmor
+    melee: 40
+    bullet: 40
+    bio: 35
+    explosionArmor: 15
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUHelmetWhiteoutDC
+  name: M5X Apesuit helmet
+  description: A fully enclosed, armored helmet made to complete the M5X exoskeleton armor.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_dc.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_dc.rsi
+  - type: CMArmor
+    melee: 50
+    bullet: 30
+    bio: 50
+    explosionArmor: 15
+
+# Gloves
+
+- type: entity
+  parent: AU14GlovesBase
+  id: CMUGlovesWhiteout
+  name: M7X gauntlets
+  description: A pair of heavily armored gloves made to pair up the M7X Apesuit system.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_gloves.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_gloves.rsi
+
+- type: entity
+  parent: AU14GlovesBase
+  id: CMUGlovesWhiteoutDC
+  name: M5X gauntlets
+  description: A pair of heavily armored gloves made to pair up the M5X Apesuit system.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/gauntlets.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/gauntlets.rsi
+
+# Uniforms
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUUniformWhiteout
+  name: W-Y android combat uniform
+  description: An armored uniform worn by Weyland-Yutani combat androids. It is well protected while remaining light and comfortable.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_uniform.rsi
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingPMCWhiteout
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUUniformWhiteoutInvis
+  name: W-Y android combat uniform
+  description: An armored uniform compatible with optical camouflage, worn by Weyland-Yutani combat androids. It is well protected while remaining light and comfortable.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_uniform_invis.rsi
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingPMCWhiteout
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUUniformWhiteoutDC
+  name: W-Y commando Apesuit uniform
+  description: An armored uniform worn by Weyland-Yutani elite commandos. It is well protected while remaining light and comfortable.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_uniform_dc.rsi
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingPMCWhiteout
+
+# Medical
+
+- type: entity
+  parent: CMTraumaKit
+  abstract: true
+  id: CMUMedNanopaste
+  name: nanopaste
+  description: A tube of paste containing swarms of repair nanites. Very effective in repairing robotic machinery.
+  components:
+  - type: Sprite
+    sprite: CMU14/Bosenmori/Exact/fb260cc98192029dc5f2.rsi
+    state: source
+  - type: Item
+    heldPrefix: gauze
+  - type: Healing
+    damage:
+      types:
+        Blunt: -8
+        Slash: -8
+        Piercing: -8
+        Heat: -8
+    bloodlossModifier: -2
+    delay: 0
+    selfHealPenaltyMultiplier: 1
+  - type: Stack
+    stackType: CMUMedNanopaste
+    count: 10
+  - type: WoundTreater
+    treats: false
+    instantWoundTreatment: false
+    cmuStopsArterialBleeding: false
+    canUseUnskilled: false
+  - type: WhitelistPickupBy
+    whitelist:
+      components:
+        - Synth
+
+- type: stack
+  id: CMUMedNanopaste
+  name: nanopaste
+  spawn: CMUMedNanopaste
+  maxCount: 10
+
+- type: entity
+  id: CMUMedNanopaste10
+  parent: CMUMedNanopaste
+  suffix: Ten
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: CMFirstAidKit
+  id: CMUWhiteoutFirstAidKit
+  name: elite repair kit
+  description: An expensive looking, carbon finish kit box, has a big W-Y logo on front. Contains advanced equipment for repairing a damaged synthetic, including a reset key.
+  components:
+  - type: Sprite
+    sprite: CMU14/Medical/first_aid_kits.rsi
+    layers:
+    - state: whiteoutfirstaid
+    - state: kit_empty
+      map: [ "openLayer" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Medical/first_aid_kits.rsi
+    heldPrefix: whiteoutfirstaid
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,13,1 # 7 slots
+    whitelist:
+      tags:
+      - CMTraumaKit
+      - CableCoil
+      - RMCSynthResetKey
+      components:
+      - Welder
+      - TrayScanner
+  - type: StorageFill
+    contents:
+    - id: CMUMedNanopaste10
+      amount: 4
+    - id: RMCCableCoil
+    - id: RMCWelderIndustrial
+    - id: CMUSynthResetKeyWeyland
+
+- type: entity
+  parent: CMFirstAidKit
+  id: CMUWhiteoutRevivalKit
+  name: elite field revival kit
+  description: An expensive looking, carbon finish kit box, has a big W-Y logo on front. Contains advanced medical tools for providing medical aid to high priority figures.
+  components:
+  - type: Sprite
+    sprite: CMU14/Medical/first_aid_kits.rsi
+    layers:
+    - state: whiteoutfirstaid
+    - state: kit_empty
+      map: [ "openLayer" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Medical/first_aid_kits.rsi
+    heldPrefix: whiteoutfirstaid
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,13,1 # 7 slots
+    whitelist:
+      tags:
+      - DiscreteHealthAnalyzer
+      - Dropper
+      - Pill
+      - Bottle
+      - Syringe
+      - PillCanister
+      - CMTraumaKit
+      - CMBurnKit
+      - Ointment
+      - CMOintment
+      - Brutepack
+      - Bloodpack
+      - CMUSplintItem
+      - RMCPenlight
+      - CMAutoInjector
+      - RMCSyringeCase
+      - CMSurgicalLine
+      - CMSynthGraft
+      - CMRollerItem
+      - BodyBag
+      - Hypospray
+      - CMBloodPack
+      - CMSurgicalCase
+      - CMMedicalUpgradeKit
+      - RMCDefibrillatorCompact
+      components:
+      - Hypospray
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - CMMedicalUpgradeKit
+      - PillCanister
+      - CMSurgicalCase
+      - RMCSyringeCase
+  - type: StorageFill
+    contents:
+    - id: CMMedicalUpgradeKitFilledCommando
+      amount: 2
+    - id: CMUSplintItem
+    - id: CMUSyringeCaseFilledWhiteout
+    - id: CMSurgicalCaseFilled
+    - id: CMUDefibrillatorCompactSynth
+    - id: CMPortableSurgicalBedSpawnFolded
+
+- type: entity
+  parent: RMCSyringeCase
+  id: CMUSyringeCaseFilledWhiteout
+  suffix: Whiteout, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCIronAutoInjector
+    - id: CMEmergencyAutoInjector
+    - id: AU14OxycodoneAutoInjector

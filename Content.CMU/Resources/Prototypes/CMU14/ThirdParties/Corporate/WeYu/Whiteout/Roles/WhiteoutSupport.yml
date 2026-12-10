@@ -1,13 +1,13 @@
 - type: job
   parent: CMJobBase
-  id: CMUJobPMCWhiteoutGunner
+  id: CMUJobPMCWhiteoutSupport
   chevrons:
-    CMURankWYCommandoGunner:
-      entity: CMUChevronWYCommandoGunner
+    CMURankWYCommandoSupport:
+      entity: CMUChevronWYCommandoSupport
       requirements: []
   roundSide: ThirdParty
   roundForce: WY
-  roundRole: PMCWhiteoutGunner
+  roundRole: PMCWhiteoutSupport
   roundComponents:
   - type: TacticalMapIcon
     icon:
@@ -36,9 +36,9 @@
       RMCSkillNavigations: 1
       RMCSkillExecution: 1
       RMCSkillSmartGun: 1
-      RMCSkillSpecialistWeapons: 2
   - type: JobPrefix
-    prefix: cmu-whiteout-prefix-gunner
+    prefix: cmu-whiteout-prefix-support
+  - type: MarineOrders
   - type: NpcFactionMember
     factions:
     - AUWeYu
@@ -60,22 +60,27 @@
         Blunt: 35
   - type: Synth
     canUseGuns: true
+    generation: "rmc-species-synth-generation-first"
   - type: CMArmor
     immuneToAP: true
   - type: PyroWhitelist
-  name: cmu-job-title-whiteout-gunner
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  name: cmu-whiteout-name-support
   description: cmu-whiteout-description
-  playTimeTracker: CMUJobPMCWhiteoutGunner
+  playTimeTracker: CMUJobPMCWhiteoutSupport
   requirements:
   - !type:TotalDepartmentsTimeRequirement
     group: CMUDepartmentsMilitary
     time: 18000 # 5 hours
   ranks:
-    CMURankWYCommandoGunner: []
-  startingGear: CMUGearPMCWhiteoutGunner
-  spawnMenuRoleName: WY Whiteout Smartgunner (event)
+    CMURankWYCommandoSupport: []
+  startingGear: CMUGearPMCWhiteoutSupport
+  spawnMenuRoleName: WY Whiteout Support (event)
   greeting: cmu-whiteout-greeting
-  icon: RMCJobIconPMCGunner
+  icon: RMCJobIconPMCWhiteout
   joinNotifyCrew: false
   supervisors: cmu-whiteout-leader
   accessGroups:
@@ -84,8 +89,8 @@
 
 - type: entity
   parent: AU14BaseMobSpeciesOrganicWeYu
-  id: CMUJobPMCWhiteoutGunner
-  name: WY Whiteout Smartgunner
+  id: CMUJobPMCWhiteoutSupport
+  name: Whiteout Team Support Unit
   components:
   # Synths don't scream and keep their callsign instead of a random human name.
   - type: RandomHumanoidAppearance
@@ -104,49 +109,52 @@
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: cmu-whiteout-name-gunner
+    name: cmu-whiteout-name-support
     description: cmu-whiteout-description
     reregister: false
-    job: CMUJobPMCWhiteoutGunner
+    job: CMUJobPMCWhiteoutSupport
     raffle:
       settings: short
     rules: cmu-whiteout-rules
 
 - type: startingGear
-  id: CMUGearPMCWhiteoutGunner
+  id: CMUGearPMCWhiteoutSupport
   equipment:
-    id: CMUIDCardPMCWhiteoutGunner
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCSmartGunHarnessCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: ArmorHelmetPMCCommando
-    shoes: RMCBootsPMCCommandoFilled
+    id: CMUIDCardPMCWhiteoutSupport
+    jumpsuit: CMUUniformWhiteout
+    outerClothing: CMUArmorWhiteout
+    gloves: CMUGlovesWhiteout
+    head: CMUHelmetWhiteout
+    shoes: CMUWhiteoutBootsFilled
     mask: RMCMaskCoifPMC
     ears: RMCHeadsetDistressWeYa
-    back: RMCSatchelPMC
-    pocket1: RMCPouchDrumPMC
-    pocket2: RMCPouchDrumPMC
-    suitstorage: RMCSmartGunWhiteOut
+    back: CMUPowerpackWhiteout
+    belt: RMCWeaponFL3FlamerWhiteout
+    pocket1: RMCPouchMagazineLargePMC
+    pocket2: RMCPouchMagazineLargePMC
+    suitstorage: CMUWeaponSMGM63B2Whiteout
   storage:
     back:
-    - RMCExplosivePlastic
-    - RMCExplosivePlastic
-    - RMCExplosiveBreachingCharge
-    - RMCExplosiveBreachingCharge
-    - CMCrowbar
-    - RMCMagazineSmartGunirradiated
-    - RMCMagazineSmartGunirradiated
-    # The smartgun harness only takes small items, so the drums go in the satchel.
-    - RMCMagazineSmartGunirradiated
-    - RMCMagazineSmartGunirradiated
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutRevivalKit
+    - RMCTacticalPrybar
+    - CMHealthAnalyzer
+    outerClothing:
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
     pocket1:
-    - RMCMagazineSmartGunirradiated
-    - RMCMagazineSmartGunirradiated
-    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
     pocket2:
-    - RMCMagazineSmartGunirradiated
-    - RMCMagazineSmartGunirradiated
-    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
 
 - type: playTimeTracker
-  id: CMUJobPMCWhiteoutGunner
+  id: CMUJobPMCWhiteoutSupport

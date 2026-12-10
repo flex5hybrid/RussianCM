@@ -36,3 +36,26 @@
     blacklist:
       components:
       - Xeno
+
+- type: entity
+  parent: RMCKitBase
+  id: CMU14KitWYPMCCOArmor
+  name: WY PMC Director combat armor kit
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,9,1
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+      - id: CMUHelmetWYCommandoSL
+      - id: CMUArmorWYCommandoSLCO
+      - id: CMUFatiguesWYCommandoSL
+      - id: CMUGlovesWYCommandoSL
+      - id: CMUBackpackWYCommandoSL

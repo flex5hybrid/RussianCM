@@ -5,8 +5,9 @@
   leadersToSpawn:
     CMUJobPMCWhiteoutLeader: 1
   gruntsToSpawn:
-    CMUJobPMCWhiteoutGunner: 2
+    CMUJobPMCWhiteoutCloaker: 1
     CMUJobPMCWhiteout: 1 # carries the FL3 flamer
+    CMUJobPMCWhiteoutSupport: 1
     CMUJobPMCWhiteoutDogCatcher: 1
   scalewithpop: false
   spawnTogether: true
@@ -30,8 +31,9 @@
   leadersToSpawn:
     CMUJobPMCWhiteoutLeader: 1
   gruntsToSpawn:
-    CMUJobPMCWhiteoutGunner: 2
+    CMUJobPMCWhiteoutCloaker: 1
     CMUJobPMCWhiteout: 2
+    CMUJobPMCWhiteoutSupport: 1
   scalewithpop: false
   spawnTogether: true
 
