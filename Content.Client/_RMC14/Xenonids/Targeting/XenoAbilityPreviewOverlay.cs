@@ -602,7 +602,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
         var color = new Color(0.85f, 0.2f, 0.2f).WithAlpha(OutlineAlpha);
         var toCoordinates = _transform.ToCoordinates(player, mousePos);
-        var tiles = _line.DrawLine(xform.Coordinates, toCoordinates, TimeSpan.Zero, distance, out _, hitBlocker: false);
+        // CMU14: consume the caller-owned path during this draw.
+        var tiles = _line.DrawLine(xform.Coordinates, toCoordinates, TimeSpan.Zero, distance,
+            out _, hitBlocker: false, buffer: _previewLineTiles);
         if (tiles.Count == 0)
             return;
 
@@ -934,6 +936,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         return true;
     }
 
+    private readonly List<LineTile> _previewLineTiles = new(); // CMU14
+
     private void DrawLinePreview(
         in OverlayDrawArgs args,
         EntityUid player,
@@ -947,7 +951,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var toCoordinates = _transform.ToCoordinates(player, target);
         // CMU14: var tiles = _line.DrawLine(fromCoordinates, toCoordinates, TimeSpan.Zero, range, out var blocker, hitBlocker: true);
         var tiles = _line.DrawLine(fromCoordinates, toCoordinates, TimeSpan.Zero, range, out var blocker,
-            hitBlocker: !ignoreBarricades, ignoreBarricades: ignoreBarricades);
+            hitBlocker: !ignoreBarricades, ignoreBarricades: ignoreBarricades, buffer: _previewLineTiles); // CMU14
         if (tiles.Count == 0)
             return;
 
@@ -1071,23 +1075,33 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             return;
 
         var tileSize = grid.TileSize;
-        var tileSizeVec = new Vector2(tileSize, tileSize);
+        // CMU14: resolve the grid pose once and transform only tiles that contribute to the outline.
+        var gridToWorld = _transform.GetWorldMatrix(gridUid);
+        var east = new Vector2(tileSize, 0f);
+        var north = new Vector2(0f, tileSize);
 
         foreach (var indices in tiles)
         {
-            var baseLocal = new Vector2(indices.X * tileSize, indices.Y * tileSize);
-            var p00 = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, baseLocal)).Position;
-            var p10 = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, baseLocal + new Vector2(tileSize, 0f))).Position;
-            var p11 = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, baseLocal + tileSizeVec)).Position;
-            var p01 = _transform.ToMapCoordinates(new EntityCoordinates(gridUid, baseLocal + new Vector2(0f, tileSize))).Position;
+            var northEdge = !tiles.Contains(new Vector2i(indices.X, indices.Y + 1));
+            var southEdge = !tiles.Contains(new Vector2i(indices.X, indices.Y - 1));
+            var eastEdge = !tiles.Contains(new Vector2i(indices.X + 1, indices.Y));
+            var westEdge = !tiles.Contains(new Vector2i(indices.X - 1, indices.Y));
+            if (!northEdge && !southEdge && !eastEdge && !westEdge)
+                continue;
 
-            if (!tiles.Contains(new Vector2i(indices.X, indices.Y + 1)))
+            var baseLocal = new Vector2(indices.X * tileSize, indices.Y * tileSize);
+            var p00 = Vector2.Transform(baseLocal, gridToWorld);
+            var p10 = Vector2.Transform(baseLocal + east, gridToWorld);
+            var p11 = Vector2.Transform(baseLocal + east + north, gridToWorld);
+            var p01 = Vector2.Transform(baseLocal + north, gridToWorld);
+
+            if (northEdge)
                 DrawEdge(handle, p01, p11, color);
-            if (!tiles.Contains(new Vector2i(indices.X, indices.Y - 1)))
+            if (southEdge)
                 DrawEdge(handle, p00, p10, color);
-            if (!tiles.Contains(new Vector2i(indices.X + 1, indices.Y)))
+            if (eastEdge)
                 DrawEdge(handle, p10, p11, color);
-            if (!tiles.Contains(new Vector2i(indices.X - 1, indices.Y)))
+            if (westEdge)
                 DrawEdge(handle, p00, p01, color);
         }
     }
