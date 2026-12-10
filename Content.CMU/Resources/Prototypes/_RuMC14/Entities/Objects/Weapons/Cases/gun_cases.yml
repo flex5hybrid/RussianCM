@@ -121,6 +121,7 @@
     maxItemSize: Colossal
     grid:
     - 0,0,13,7
+  - type: RemoveOnlyStorage
   - type: StorageFill
     contents:
     - id: RMCVisorNightVision

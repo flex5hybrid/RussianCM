@@ -1156,7 +1156,7 @@ public sealed class ConditionDrivenSurgeryTest
                 Assert.That(regeneration, Is.Not.Null);
                 Assert.Multiple(() =>
                 {
-                    Assert.That(regeneration!.DisplayName, Is.EqualTo("Regenerate Limb"));
+                    Assert.That(regeneration!.DisplayName, Is.EqualTo(Loc.GetString("cmu-autodoc-regenerate-limb-surgery"))); // RuMC edit
                     Assert.That(GetAutodocProcedureDuration(regeneration), Is.EqualTo(90f));
                 });
 
