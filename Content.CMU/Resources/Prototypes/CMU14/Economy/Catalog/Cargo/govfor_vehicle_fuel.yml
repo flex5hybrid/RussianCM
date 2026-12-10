@@ -1,0 +1,14 @@
+- type: entity
+  id: CMUGovforVehicleFuelCatalog
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RequisitionsComputer
+    categories:
+    - name: Vehicle Fuel
+      entries:
+      - cost: 400
+        crate: AU14CrateBoxFusionCells
+      - cost: 150
+        crate: RMCFuelCan
+      - cost: 2500
+        crate: WeldingFuelTankFull
