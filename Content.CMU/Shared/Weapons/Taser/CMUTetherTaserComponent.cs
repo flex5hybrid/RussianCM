@@ -186,16 +186,13 @@ public enum CMUTaserShockStage : byte
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CMUTaserProbeComponent : Component;
 
-/// <summary>On someone with one or more taser probes in them, so they can pull them out.</summary>
+/// <summary>On someone with one or more taser wires running to them.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(CMUTetherTaserSystem))]
 public sealed partial class CMUTaserTetheredComponent : Component
 {
     [DataField, AutoNetworkedField]
     public HashSet<EntityUid> Tasers = new();
-
-    [DataField]
-    public TimeSpan PullOutDelay = TimeSpan.FromSeconds(2);
 }
 
 [Serializable, NetSerializable]

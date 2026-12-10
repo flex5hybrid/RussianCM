@@ -153,6 +153,7 @@ public sealed class NovemberFifteenRegressionTest : GameTest
     }
 
     // BUG-1391: armor is per zone, so the suit's 100 bio never reached the hands, feet or head
+    // (the USCM MOPP gloves and boots were later rebalanced to 10 bio, so only check they have some)
     [TestCase("RMCHandsVeteranCBRN")]
     [TestCase("RMCBootsCBRN")]
     [TestCase("AU14BootsCBRN")]
@@ -164,7 +165,7 @@ public sealed class NovemberFifteenRegressionTest : GameTest
         await Server.WaitAssertion(() =>
         {
             var uid = SEntMan.SpawnEntity(piece, map.GridCoords);
-            Assert.That(SEntMan.GetComponent<CMArmorComponent>(uid).Bio, Is.GreaterThanOrEqualTo(75));
+            Assert.That(SEntMan.GetComponent<CMArmorComponent>(uid).Bio, Is.GreaterThan(0), "each piece needs bio of its own");
         });
     }
 

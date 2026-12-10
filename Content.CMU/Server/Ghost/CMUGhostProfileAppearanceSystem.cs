@@ -41,6 +41,10 @@ public sealed partial class CMUGhostProfileAppearanceSystem : EntitySystem
         if (TryComp<CMUGhostAppearanceComponent>(ghost, out var existing) && existing.Source != null)
             return;
 
+        // RuMC14: a sponsor ghost keeps the skin its player picked.
+        if (HasComp<Content.Shared._RMC14.DonorGhosts.RMCDonorGhostSkinComponent>(ghost))
+            return;
+
         var profile = _gameTicker.GetPlayerProfile(player);
         if (!_prototypes.TryIndex(profile.Species, out var species))
             return;

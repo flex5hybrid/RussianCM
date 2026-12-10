@@ -1,0 +1,154 @@
+- type: soundCollection
+  id: CMUDanielAlertSuspiciousNoise
+  files:
+  - /Audio/CMU14/Voice/Daniel/alert_sus.ogg
+
+- type: soundCollection
+  id: CMUDanielAnotherArgument
+  files:
+  - /Audio/CMU14/Voice/Daniel/another_argument.ogg
+
+- type: soundCollection
+  id: CMUDanielAreYouSureICantBeOfAssistance
+  files:
+  - /Audio/CMU14/Voice/Daniel/are_you_sure_i_cant_be.ogg
+
+- type: soundCollection
+  id: CMUDanielCorridorClosedForMaintenance
+  files:
+  - /Audio/CMU14/Voice/Daniel/but_im_afraid.ogg
+
+- type: soundCollection
+  id: CMUDanielCeaseFire
+  files:
+  - /Audio/CMU14/Voice/Daniel/cease_fire.ogg
+
+- type: soundCollection
+  id: CMUDanielClearingTheQueryQueue
+  files:
+  - /Audio/CMU14/Voice/Daniel/clearing_the_queue.ogg
+
+- type: soundCollection
+  id: CMUDanielContact
+  files:
+  - /Audio/CMU14/Voice/Daniel/contact.ogg
+
+- type: soundCollection
+  id: CMUDanielFatalError
+  files:
+  - /Audio/CMU14/Voice/Daniel/death2.ogg
+
+- type: soundCollection
+  id: CMUDanielDontDoThat
+  files:
+  - /Audio/CMU14/Voice/Daniel/dont_do_that.ogg
+
+- type: soundCollection
+  id: CMUDanielEngaging
+  files:
+  - /Audio/CMU14/Voice/Daniel/engaging.ogg
+
+- type: soundCollection
+  id: CMUDanielIDoBelieveSo
+  files:
+  - /Audio/CMU14/Voice/Daniel/i_do_believe_so.ogg
+
+- type: soundCollection
+  id: CMUDanielIMayBeSyntheticButImNotBlind
+  files:
+  - /Audio/CMU14/Voice/Daniel/i_may_be_synthetic.ogg
+
+- type: soundCollection
+  id: CMUDanielIWishICouldHelpYouFurther
+  files:
+  - /Audio/CMU14/Voice/Daniel/i_wish_i_could_help_you.ogg
+
+- type: soundCollection
+  id: CMUDanielImAfraidICannotPermitThat
+  files:
+  - /Audio/CMU14/Voice/Daniel/im_afraid_i_cant.ogg
+
+- type: soundCollection
+  id: CMUDanielImSorry
+  files:
+  - /Audio/CMU14/Voice/Daniel/im_sorry.ogg
+
+- type: soundCollection
+  id: CMUDanielIsThereAnythingICanDoToHelp
+  files:
+  - /Audio/CMU14/Voice/Daniel/is_there_anything.ogg
+
+- type: soundCollection
+  id: CMUDanielCreaturesDestroyedCommunications
+  files:
+  - /Audio/CMU14/Voice/Daniel/it_appears_that.ogg
+
+- type: soundCollection
+  id: CMUDanielNoiseVariationDetected
+  files:
+  - /Audio/CMU14/Voice/Daniel/noise_variation.ogg
+
+- type: soundCollection
+  id: CMUDanielNothingInNothingOut
+  files:
+  - /Audio/CMU14/Voice/Daniel/nothing_in.ogg
+
+- type: soundCollection
+  id: CMUDanielOfCourse
+  files:
+  - /Audio/CMU14/Voice/Daniel/of_course.ogg
+
+- type: soundCollection
+  id: CMUDanielPatrollingRoutineEngaged
+  files:
+  - /Audio/CMU14/Voice/Daniel/patrolling_routine.ogg
+
+- type: soundCollection
+  id: CMUDanielInitiatingSeekingProtocol23
+  files:
+  - /Audio/CMU14/Voice/Daniel/seeking_protocol.ogg
+
+- type: soundCollection
+  id: CMUDanielSorryIHaveNoIdea
+  files:
+  - /Audio/CMU14/Voice/Daniel/sorry_i_have_no_idea.ogg
+
+- type: soundCollection
+  id: CMUDanielTheProtocolsAreClear
+  files:
+  - /Audio/CMU14/Voice/Daniel/the_protocols_are_clear.ogg
+
+- type: soundCollection
+  id: CMUDanielWhatYouAreDoingIsOnlyRight
+  files:
+  - /Audio/CMU14/Voice/Daniel/what_you_are_doing_is_only_right.ogg
+
+- type: soundCollection
+  id: CMUDanielWhereAreYouGoing
+  files:
+  - /Audio/CMU14/Voice/Daniel/where_are_you_going.ogg
+
+- type: soundCollection
+  id: CMUDanielYouLookTroubled
+  files:
+  - /Audio/CMU14/Voice/Daniel/you_look_troubled.ogg
+
+- type: soundCollection
+  id: CMUDanielFollowingContainmentProcedures
+  files:
+  - /Audio/CMU14/Voice/Daniel/you_were_only_following.ogg
+
+- type: soundCollection
+  id: CMUDanielDeath1
+  files:
+  - /Audio/CMU14/Voice/Daniel/death1.ogg
+
+- type: soundCollection
+  id: CMUDanielDeath2
+  files:
+  - /Audio/CMU14/Voice/Daniel/death2.ogg
+
+- type: soundCollection
+  id: CMUDanielDeath3
+  files:
+  - /Audio/CMU14/Voice/Daniel/death3.ogg

@@ -22,6 +22,7 @@ namespace Content.IntegrationTests.CMU14.Qualifications;
 [TestFixture]
 public sealed class CMURecruitAntagTests : GameTest
 {
+    // RuMC edit: changes player mind
     public override PoolSettings PoolSettings => new() { Connected = true, Destructive = true };
 
     [TestPrototypes]

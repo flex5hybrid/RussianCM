@@ -57,7 +57,7 @@
       "name": "monorailBend",
       "directions": 4
     },
-	{
+    {
       "name": "railroadStraight",
       "directions": 4
     },
@@ -68,6 +68,9 @@
     {
       "name": "railroadBumper",
       "directions": 4
+    },
+    {
+      "name": "reinforced_glass"
     }
   ]
 }

@@ -26,6 +26,7 @@ namespace Content.IntegrationTests.CMU14.Qualifications;
 [TestFixture, NonParallelizable]
 public sealed class CMUGovforTrainingTests : GameTest
 {
+    // RuMC edit: changes qualifications, round number
     public override PoolSettings PoolSettings => new() { Connected = true, Destructive = true };
     private EntityUid _teacherA, _teacherB, _recruit;
     private ICommonSession _other = default!, _student = default!;

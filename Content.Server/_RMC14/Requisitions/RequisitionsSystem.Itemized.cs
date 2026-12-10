@@ -114,6 +114,9 @@ public sealed partial class RequisitionsSystem
     private bool TryGetDeterministicManifest(RequisitionsEntry entry, out Dictionary<EntProtoId, int> manifest)
     {
         manifest = new Dictionary<EntProtoId, int>();
+        // CMU14: free supply shipments must be delivered intact.
+        if (entry.Crate == IndustryOreShipment || entry.Crate == IndustryOilShipment)
+            return false;
         if (entry.RoundLimit > 0) // CMU14: round-limited kits must remain whole crates.
             return false;
         if (!_prototypeManager.TryIndex<EntityPrototype>(entry.Crate, out var cratePrototype))

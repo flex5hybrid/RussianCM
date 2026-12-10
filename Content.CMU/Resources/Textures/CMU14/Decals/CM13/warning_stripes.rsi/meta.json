@@ -1,0 +1,50 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/warning_stripes.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "blank"
+        },
+        {
+            "name": "S"
+        },
+        {
+            "name": "E"
+        },
+        {
+            "name": "W"
+        },
+        {
+            "name": "SE-out"
+        },
+        {
+            "name": "SW-out"
+        },
+        {
+            "name": "N"
+        },
+        {
+            "name": "NE-out"
+        },
+        {
+            "name": "NW-out"
+        },
+        {
+            "name": "cargo_arrow_white_south"
+        },
+        {
+            "name": "cargo_arrow_white_west"
+        },
+        {
+            "name": "cargo_white"
+        },
+        {
+            "name": "test_warning_white"
+        }
+    ]
+}

@@ -42,6 +42,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using StaticLoc = Robust.Shared.Localization.Loc;
 
 namespace Content.Shared.CMU14.Medical.Treatment.Surgery;
 
@@ -279,9 +280,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
 
             CMUSurgeryStepMetadataEntry? stepMetadata = null;
             metadataByStep?.TryGetValue(stepId, out stepMetadata);
-            var label = stepMetadata?.Label ?? stepPrototype.Name;
-            if (Loc.TryGetString(label, out var localizedLabel))
-                label = localizedLabel;
+            var label = stepMetadata?.Label is { } labelId ? Loc.GetString(labelId) : stepPrototype.Name;
             var toolCategory = stepMetadata is null
                 ? ResolveLegacyStepToolCategory(step)
                 : stepMetadata.ToolCategory;
@@ -312,16 +311,12 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
         var validParts = metadata?.ValidParts.ToFrozenSet() ?? FrozenSet<BodyPartType>.Empty;
         var selfSurgeryValidParts = metadata?.SelfSurgeryValidParts.ToFrozenSet() ?? FrozenSet<BodyPartType>.Empty;
 
-        var displayName = metadata?.DisplayName ?? surgeryPrototype.Name;
-        if (Loc.TryGetString(displayName, out var localizedName))
-            displayName = localizedName;
-
         return new CMUSurgeryDefinition(
             surgeryId,
             surgeryPrototype,
             surgery.Priority,
             requirement,
-            displayName,
+            metadata?.DisplayName is { } nameId ? Loc.GetString(nameId) : surgeryPrototype.Name,
             metadata?.Category ?? string.Empty,
             metadata?.MinSkill ?? 0,
             metadata?.AllowSelfSurgery ?? false,
@@ -2145,12 +2140,30 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
 
     public static string FormatPartName(BodyPartType type, BodyPartSymmetry symmetry)
     {
-        var side = symmetry switch
+        var typeName = StaticLoc.GetString(type switch
         {
-            BodyPartSymmetry.Left => "Left ",
-            BodyPartSymmetry.Right => "Right ",
-            _ => string.Empty,
+            BodyPartType.Torso => "cmu-medical-body-part-type-torso",
+            BodyPartType.Head => "cmu-medical-body-part-type-head",
+            BodyPartType.Arm => "cmu-medical-body-part-type-arm",
+            BodyPartType.Hand => "cmu-medical-body-part-type-hand",
+            BodyPartType.Leg => "cmu-medical-body-part-type-leg",
+            BodyPartType.Foot => "cmu-medical-body-part-type-foot",
+            BodyPartType.Tail => "cmu-medical-body-part-type-tail",
+            _ => "cmu-medical-body-part-type-other",
+        });
+
+        var sideKey = symmetry switch
+        {
+            BodyPartSymmetry.Left => "cmu-medical-body-part-side-left",
+            BodyPartSymmetry.Right => "cmu-medical-body-part-side-right",
+            _ => null,
         };
-        return side + type;
+
+        if (sideKey == null)
+            return typeName;
+
+        return StaticLoc.GetString("cmu-medical-body-part-sided",
+            ("side", StaticLoc.GetString(sideKey)),
+            ("type", typeName));
     }
 }

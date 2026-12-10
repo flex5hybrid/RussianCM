@@ -26,12 +26,13 @@ public sealed partial class WorkingJoeVoiceBui : BoundUserInterface
         _window.OnClose += Close;
         _window.OnLineSelected += OnLineSelected;
 
+        var voice = EntMan.GetComponent<WorkingJoeVoiceComponent>(Owner);
         var lines = new List<WorkingJoeVoiceLine>();
         foreach (EmotePrototype emote in _proto.EnumeratePrototypes<EmotePrototype>())
         {
             if (emote.Whitelist?.Tags == null)
                 continue;
-            if (!emote.Whitelist.Tags.Contains("WorkingJoe"))
+            if (!emote.Whitelist.Tags.Contains(voice.VoiceTag))
                 continue;
 
             lines.Add(new()

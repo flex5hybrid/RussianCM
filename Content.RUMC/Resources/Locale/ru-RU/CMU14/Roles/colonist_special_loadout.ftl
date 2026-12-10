@@ -8,7 +8,6 @@ loadout-group-au14-colonist-special-engconstruction = Инженерное де�
 loadout-group-au14-colonist-special-research = Исследования
 loadout-group-au14-colonist-special-domestics = Бытовые навыки
 loadout-group-au14-colonist-special-endurance = Выносливость
-loadout-group-au14-colonist-special-endurancemelee = Выносливость и холодное оружие
 loadout-group-au14-colonist-special-vehicles = Транспорт
 
 colonist-skill-editor-loadout-AU14ColonistLoadoutKnuckles = Кастеты

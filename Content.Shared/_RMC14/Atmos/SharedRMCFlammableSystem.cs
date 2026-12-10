@@ -130,7 +130,9 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
         SubscribeLocalEvent<DirectionalTileFireOnTriggerComponent, RMCTriggerEvent>(OnDirectionTileFireTriggered);
 
-        SubscribeLocalEvent<RMCIgniteOnCollideComponent, StartCollideEvent>(OnIgniteCollide);
+        // CMU14: the direct hit reads the target's burn state before this contact can ignite it.
+        // SubscribeLocalEvent<RMCIgniteOnCollideComponent, StartCollideEvent>(OnIgniteCollide);
+        SubscribeLocalEvent<RMCIgniteOnCollideComponent, StartCollideEvent>(OnIgniteCollide, after: [typeof(SharedOnCollideSystem)]);
         SubscribeLocalEvent<RMCIgniteOnCollideComponent, DamageCollideEvent>(OnIgniteDamageCollide);
 
         SubscribeLocalEvent<SteppingOnFireComponent, CMGetArmorEvent>(OnSteppingOnFireGetArmor);
@@ -139,6 +141,12 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         SubscribeLocalEvent<CanBeFirePattedComponent, InteractHandEvent>(OnCanBeFirePattedInteractHand, before: new [] {typeof(InteractionPopupSystem), typeof(DamagePopupSystem)});
 
         SubscribeLocalEvent<FlammableComponent, IgnitedEvent>(OnFlammableIgnite);
+        // CMU14: track direct impacts for this continuous contact with fire.
+        if (_net.IsServer)
+        {
+            SubscribeLocalEvent<FlammableComponent, DamageChangedEvent>(OnTileFireImpact);
+            SubscribeLocalEvent<OnFireComponent, MoveEvent>(OnBurningMoved);
+        }
         SubscribeLocalEvent<FlammableComponent, RMCExtinguishedEvent>(OnFlammableExtinguished);
 
         SubscribeLocalEvent<PlasmaFrenzyComponent, IgnitedEvent>(OnPlasmaFrenzyIgnite);
@@ -1284,7 +1292,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
             {
                 // CMU14: fire growth and synthetic resistance.
                 // CMU14
-                DamageFromFire(uid, ignite.Intensity / 5f * flammable.Damage * fireProtection, interruptsDoAfters: false, penetrating: ignite.FirePenetrating);
+                DamageFromFire(uid, ignite.Intensity / 5f * flammable.Damage * fireProtection * stepping.StandingDamageScale, interruptsDoAfters: false, penetrating: ignite.FirePenetrating);
                 ent.Comp.UpdateAt = timing + ent.Comp.UpdateTime;
             }
         }
@@ -1516,9 +1524,15 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
                 stepping.ArmorMultiplier = 1;
 
                 var isStepping = false;
-                foreach (var contact in _physics.GetContactingEntities(uid, body, approximate: true))
+                // CMU14: a cached broadphase contact can outlast the target actually touching the flames.
+                // foreach (var contact in _physics.GetContactingEntities(uid, body, approximate: true))
+                foreach (var contact in _physics.GetContactingEntities(uid, body))
                 {
                     if (!_igniteOnCollideQuery.TryComp(contact, out var ignite))
+                        continue;
+
+                    // CMU14: sleeping bodies can retain a touching contact after a position change.
+                    if (!_physics.TryGetDistance(uid, contact, out var gap, bodyA: body) || gap > 0f)
                         continue;
 
                     ApplyTileEffect((uid, stepping), ignite, contact);

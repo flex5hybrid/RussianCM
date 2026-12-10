@@ -59,16 +59,33 @@ public sealed class RangefinderBui : BoundUserInterface
             var canOrbital = _topDownOrdnance.TryResolveImpactColumn(mapCoords, CMUTopDownOrdnanceKind.OrbitalBombardment, out var orbital);
             _window.BottomContainer.AddChild(AddRow("Supply Drop", _area.CanSupplyDrop(mapCoords)));
             _window.BottomContainer.AddChild(AddRow(GetOrdnanceLabel("Mortar", mortar), canMortar));
-            _window.BottomContainer.AddChild(AddRow("Close Air Support", _area.CanCAS(coords)));
+            // cmu edit start: on z-network maps CAS at a spot under a destroyable roof strikes that roof.
+            // _window.BottomContainer.AddChild(AddRow("Close Air Support", _area.CanCAS(coords)));
+            if (_area.CMUIsOnZNetwork(coords, out _))
+            {
+                var open = _topDownOrdnance.IsOpenToSky(mapCoords);
+                _window.BottomContainer.AddChild(AddRow(open ? "Close Air Support" : "Close Air Support (hits roof above)",
+                    _area.CMUCanCASTarget(coords)));
+            }
+            else
+            {
+                _window.BottomContainer.AddChild(AddRow("Close Air Support", _area.CanCAS(coords)));
+            }
+            // cmu edit end
             _window.BottomContainer.AddChild(AddRow(GetOrdnanceLabel("Orbital Bombardment", orbital), canOrbital));
         }
     }
 
     private static string GetOrdnanceLabel(string label, CMUTopDownOrdnanceResult? result)
     {
+        // cmu edit start
+        // return result is { Redirected: true }
+        //     ? $"{label} (top-down)"
+        //     : label;
         return result is { Redirected: true }
-            ? $"{label} (top-down)"
+            ? $"{label} (hits roof above)"
             : label;
+        // cmu edit end
     }
 
     private BoxContainer AddRow(string text, bool allowed)

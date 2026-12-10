@@ -18,15 +18,9 @@
   - type: CMAutomatedVendor
     sections:
     - name: Fatigues
-      excludeSquadSpecializations: [ USCMSpecFORECON ]
       entries:
       - id: AU14CamoUSCMFatigues
-        amount: 40
-    - name: cmu-vendor-section-upp-vdv-fatigues
-      choices: { CMUPlatoonFatigues: 1 }
-      squadSpecializations: [ USCMSpecFORECON ]
-      entries:
-      - id: AU14CamoUSCMFatigues
+        amount: 120
     - name: Footwear
       entries:
       - id: CMBootsBlackFilled
@@ -69,11 +63,6 @@
         amount: 10
       - id: RMCM5CameraGear
         amount: 30
-    - name: Headgear
-      squadSpecializations: [ USCMSpecFORECON ]
-      entries:
-      - id: RMCHeadBeretGreen
-        maxPerUser: 1
     - name: Heads Up Display
       entries:
       - id: RMCVisorSquad
@@ -81,7 +70,6 @@
       - id: RMCVisorWelding
         amount: 8
     - name: Armor
-      excludeSquadSpecializations: [ USCMSpecFORECON ]
       entries:
       - id: AU14CamoArmorM3Smooth
         amount: 65
@@ -89,14 +77,6 @@
         amount: 65
       - id: AU14CamoArmorM3Dimpled
         amount: 65
-    - name: Armor
-      squadSpecializations: [ USCMSpecFORECON ]
-      entries:
-      - id: AU14ArmorM3RForecon
-        maxPerUser: 1
-      - id: RMCArmorUDEPForecon
-        amount: 4
-        maxPerUser: 1
     - name: Armor Components
       entries:
       - id: AU14CamoKitArmor
@@ -231,7 +211,6 @@
       - id: AU14CamoHelmetGarbGasmask
         amount: 40
     - name: Patches
-      excludeSquadSpecializations: [ USCMSpecFORECON ]
       entries:
       - id: AU14PatchUAFlag
         amount: 80
@@ -239,17 +218,6 @@
         amount: 80
       - id: AU14PatchUSCM
         amount: 80
-    - name: Patches
-      squadSpecializations: [ USCMSpecFORECON ]
-      entries:
-      - id: AU14PatchUAFlag
-        amount: 80
-      - id: AU14PatchUSCM
-        amount: 80
-      - id: RMCPatchFORECON
-        amount: 80
-
-
 
 - type: entity
   parent: ColMarTechBase
@@ -799,11 +767,6 @@
     - AU14JobGOVFORSquadSergeantUPP
     - AU14JobGOVFORSquadSergeantWYPMC
     sections:
-    - name: cmu-vendor-section-sl-doctrine
-      takeAll: CMDoctrine
-      entries:
-      - id: USCMSquadSpecializationTablet
-        recommended: true
     - name: cmu-vendor-section-sl-scopes
       choices: { CMUSquadLeaderScope: 1 }
       entries:
@@ -1280,7 +1243,7 @@
       entries:
       - id: AU14CaseSentry
       - id: AU14CaseSentryFlamer
-      - id: CMUConstructionRobotKit
+      - id: CMUConstructionRobotVendorKit
       - id: CMUPlantedFlag
       - id: RMCM271A2BruteLauncherRigFilled
     - name: Sentry Gun Upgrade Kit
@@ -1545,6 +1508,7 @@
     - RMCMedevacStretcherFolded
     - AU14IVFoldableFolded
     - CMStasisBagFolded
+    - RMCPackBodybagsFull
     - CMSurgicalCaseFilled
     - RMCStandardAidKitPVE
     - RMCStandardAidKitPVE
@@ -1864,9 +1828,17 @@
     - name: Barrel Attachments
       entries:
       - id: RMCAttachmentExtendedBarrel
+        amount: 10
+      - id: RMCAttachmentSuppressorCompact
+        amount: 5
+      - id: RMCAttachmentSuppressor
+        amount: 5
+      - id: RMCAttachmentRecoilCompensator
+        amount: 6
+      - id: RMCAttachmentExtendedCompensator
         amount: 5
       - id: RMCAttachmentShotgunChoke
-        amount: 3
+        amount: 4
     - name: Rail Attachments
       entries:
       - id: CMUAttachmentNightVisionScope
@@ -1876,7 +1848,15 @@
       - id: RMCAttachmentRailFlashlight
         amount: 25
       - id: RMCAttachmentS42xTelescopicMiniscope
-        amount: 2
+        amount: 4
+      - id: RMCAttachmentS6ReflexSight
+        amount: 10
+      - id: RMCAttachmentS5MicroRedDotSight
+        amount: 7
+      - id: RMCAttachmentS5RedDotSight
+        amount: 10
+      - id: RMCAttachmentS84xTelescopicScope
+        amount: 3
       - id: RMCAttachmentB8SmartScope
         amount: 5
     - name: Underbarrel Attachments
@@ -1884,13 +1864,25 @@
       - id: RMCAttachmentFlashlightGrip
         amount: 15
       - id: RMCAttachmentVerticalGrip
-        amount: 5
+        amount: 15
       - id: RMCAttachmentBipod
-        amount: 5
+        amount: 8
       - id: RMCAttachmentUnderbarrelExtinguisher
-        amount: 5
+        amount: 10
       - id: RMCAttachmentU7UnderbarrelShotgun
-        amount: 3
+        amount: 6
+      - id: RMCAttachmentAngledGrip
+        amount: 10
+      - id: RMCAttachmentGyroscopicStabilizer
+        amount: 6
+      - id: RMCAttachmentBurstFireAssembly
+        amount: 6
+      - id: RMCAttachmentLaserSight
+        amount: 8
+      - id: RMCAttachmentMicroLaserSight
+        amount: 8
+      - id: RMCAttachmentMiniFlamethrower
+        amount: 6
     - name: Stock Attachments
       entries:
       - id: RMCAttachmentM54CStockCollapsible

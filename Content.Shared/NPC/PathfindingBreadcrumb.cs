@@ -120,4 +120,7 @@ public enum PathfindingBreadcrumbFlag : ushort
     /// Is there climbing involved
     /// </summary>
     Climb = 1 << 4,
+
+    // CMU14: tiles that hurt to stand on (uncovered lava), for NPCs that steer around them.
+    Hazard = 1 << 5,
 }

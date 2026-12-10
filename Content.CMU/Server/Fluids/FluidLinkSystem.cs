@@ -130,8 +130,7 @@ public sealed partial class FluidLinkSystem : EntitySystem
         }
         var pipe = Comp<FluidPipeComponent>(pipeUid);
         var port = machine.Comp.Ports.Find(p => p.Id == portId);
-        if (port == null || port.Links.Count >= port.MaxLinks
-            || (port.Kind != null && pipe.Kind != null && port.Kind != pipe.Kind))
+        if (port == null || port.Links.Count >= port.MaxLinks || !FluidSystem.AcceptsPipeKind(port, pipe.Kind))
         {
             _popup.PopupEntity(Loc.GetString("au14-fluid-link-no-port"), machine, user, PopupType.SmallCaution);
             return false;

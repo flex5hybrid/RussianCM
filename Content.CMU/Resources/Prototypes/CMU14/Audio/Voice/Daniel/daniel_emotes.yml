@@ -1,0 +1,335 @@
+- type: emote
+  id: DanielAlertSuspiciousNoise
+  name: cmu-emote-name-daniel-alert-suspicious-noise
+  category: Alert
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-alert-suspicious-noise
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielAnotherArgument
+  name: cmu-emote-name-daniel-another-argument
+  category: Statement
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-another-argument
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielAreYouSureICantBeOfAssistance
+  name: cmu-emote-name-daniel-are-you-sure-icant-be-of-assistance
+  category: Curious
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-are-you-sure-icant-be-of-assistance
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielCorridorClosedForMaintenance
+  name: cmu-emote-name-daniel-corridor-closed-for-maintenance
+  category: Warning
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-corridor-closed-for-maintenance
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielCeaseFire
+  name: cmu-emote-name-daniel-cease-fire
+  category: Warning
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-cease-fire
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielClearingTheQueryQueue
+  name: cmu-emote-name-daniel-clearing-the-query-queue
+  category: Statement
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-clearing-the-query-queue
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielContact
+  name: cmu-emote-name-daniel-contact
+  category: Alert
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-contact
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielFatalError
+  name: cmu-emote-name-daniel-fatal-error
+  category: Warning
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-fatal-error
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielDontDoThat
+  name: cmu-emote-name-daniel-dont-do-that
+  category: Warning
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-dont-do-that
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielEngaging
+  name: cmu-emote-name-daniel-engaging
+  category: Alert
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-engaging
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielIDoBelieveSo
+  name: cmu-emote-name-daniel-ido-believe-so
+  category: Positive
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-ido-believe-so
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielIMayBeSyntheticButImNotBlind
+  name: cmu-emote-name-daniel-imay-be-synthetic-but-im-not-blind
+  category: Observation
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-imay-be-synthetic-but-im-not-blind
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielIWishICouldHelpYouFurther
+  name: cmu-emote-name-daniel-iwish-icould-help-you-further
+  category: Farewell
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-iwish-icould-help-you-further
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielImAfraidICannotPermitThat
+  name: cmu-emote-name-daniel-im-afraid-icannot-permit-that
+  category: Warning
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-im-afraid-icannot-permit-that
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielImSorry
+  name: cmu-emote-name-daniel-im-sorry
+  category: Negative
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-im-sorry
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielIsThereAnythingICanDoToHelp
+  name: cmu-emote-name-daniel-is-there-anything-ican-do-to-help
+  category: Greeting
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-is-there-anything-ican-do-to-help
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielCreaturesDestroyedCommunications
+  name: cmu-emote-name-daniel-creatures-destroyed-communications
+  category: Observation
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-creatures-destroyed-communications
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielNoiseVariationDetected
+  name: cmu-emote-name-daniel-noise-variation-detected
+  category: Alert
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-noise-variation-detected
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielNothingInNothingOut
+  name: cmu-emote-name-daniel-nothing-in-nothing-out
+  category: Statement
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-nothing-in-nothing-out
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielOfCourse
+  name: cmu-emote-name-daniel-of-course
+  category: Positive
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-of-course
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielPatrollingRoutineEngaged
+  name: cmu-emote-name-daniel-patrolling-routine-engaged
+  category: Statement
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-patrolling-routine-engaged
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielInitiatingSeekingProtocol23
+  name: cmu-emote-name-daniel-initiating-seeking-protocol23
+  category: Statement
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-initiating-seeking-protocol23
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielSorryIHaveNoIdea
+  name: cmu-emote-name-daniel-sorry-ihave-no-idea
+  category: Negative
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-sorry-ihave-no-idea
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielTheProtocolsAreClear
+  name: cmu-emote-name-daniel-the-protocols-are-clear
+  category: Statement
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-the-protocols-are-clear
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielWhatYouAreDoingIsOnlyRight
+  name: cmu-emote-name-daniel-what-you-are-doing-is-only-right
+  category: Positive
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-what-you-are-doing-is-only-right
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielWhereAreYouGoing
+  name: cmu-emote-name-daniel-where-are-you-going
+  category: Curious
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-where-are-you-going
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielYouLookTroubled
+  name: cmu-emote-name-daniel-you-look-troubled
+  category: Concern
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-you-look-troubled
+  whitelist:
+    tags:
+    - Daniel
+
+- type: emote
+  id: DanielFollowingContainmentProcedures
+  name: cmu-emote-name-daniel-following-containment-procedures
+  category: Statement
+  icon: Interface/Emotes/scream.png
+  available: false
+  chatMessages:
+  - cmu-emote-name-daniel-following-containment-procedures
+  whitelist:
+    tags:
+    - Daniel

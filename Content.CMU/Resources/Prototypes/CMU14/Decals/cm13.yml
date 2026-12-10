@@ -1,0 +1,264 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: decal
+  id: CMUDecalLargeStainWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/64x64_bodybag_pile.rsi
+    state: large_stain_west
+
+- type: decal
+  id: CMUDecalLargeStainEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/64x64_bodybag_pile.rsi
+    state: large_stain_east
+
+- type: decal
+  id: CMUDecalLargeStainNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/64x64_bodybag_pile.rsi
+    state: large_stain_north
+
+- type: decal
+  id: CMUDecalLargeStainSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/64x64_bodybag_pile.rsi
+    state: large_stain_south
+
+- type: decal
+  id: CMUDecalCleanableDirtAltDirt
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/effects.rsi
+    state: stain
+
+- type: decal
+  id: CMUDecalMedicalDecalsTriagedecaldirNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/medical_decals.rsi
+    state: triagedecaldir_north
+
+- type: decal
+  id: CMUDecalMedicalDecalsTriagedecaldirSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/medical_decals.rsi
+    state: triagedecaldir_south
+
+- type: decal
+  id: CMUDecalMedicalDecalsTriagedecaldirWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/medical_decals.rsi
+    state: triagedecaldir_west
+
+- type: decal
+  id: CMUDecalMedicalDecalsTriagedecaldirEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/medical_decals.rsi
+    state: triagedecaldir_east
+
+- type: decal
+  id: CMUDecalWarningStripes
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: blank
+
+- type: decal
+  id: CMUDecalWarningStripesS
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: S
+
+- type: decal
+  id: CMUDecalWarningStripesE
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: E
+
+- type: decal
+  id: CMUDecalWarningStripesW
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: W
+
+- type: decal
+  id: CMUDecalWarningStripesSEOut
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: SE-out
+
+- type: decal
+  id: CMUDecalWarningStripesSWOut
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: SW-out
+
+- type: decal
+  id: CMUDecalWarningStripesN
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: N
+
+- type: decal
+  id: CMUDecalWarningStripesNEOut
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: NE-out
+
+- type: decal
+  id: CMUDecalWarningStripesNWOut
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: NW-out
+
+- type: decal
+  id: CMUDecalWarningStripesCargoArrowWhiteSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: cargo_arrow_white_south
+
+- type: decal
+  id: CMUDecalWarningStripesCargoArrowWhiteWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: cargo_arrow_white_west
+
+- type: decal
+  id: CMUDecalWarningStripesCargoWhite
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: cargo_white
+
+- type: decal
+  id: CMUDecalMedicalDecalsDocstripingdirSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/medical_decals.rsi
+    state: docstripingdir_south
+
+- type: decal
+  id: CMUDecalMedicalDecalsDocstripingdirEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/medical_decals.rsi
+    state: docstripingdir_east
+
+- type: decal
+  id: CMUDecalCleanableBloodGibs
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/blood.rsi
+    state: gib1
+
+- type: decal
+  id: CMUDecalCleanableBloodGibsRobot
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Mobs/CM13/robots.rsi
+    state: gib1
+
+- type: decal
+  id: CMUDecalCleanableDirtAltDirtStain
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/effects.rsi
+    state: stain_alt
+
+- type: decal
+  id: CMUDecalCleanableBloodGibsDown
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/blood.rsi
+    state: gibdown1
+
+- type: decal
+  id: CMUDecalWarningStripesTestWarningWhite
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CM13/warning_stripes.rsi
+    state: test_warning_white
+
+# CM13 /obj/effect/decal/cleanable/generic ("clutter", effects.dmi shards).
+- type: decal
+  id: CMUDecalCM13Clutter
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCleanable: true
+  sprite:
+    sprite: CMU14/Decals/CM13/effects.rsi
+    state: clutter

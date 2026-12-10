@@ -313,7 +313,7 @@ public sealed partial class CMUXenoOvermindSystem : EntitySystem
         if (ent.Comp.Eye is not { } eye)
             return;
 
-        RemCompDeferred<XenoWatchingComponent>(eye);
+        _xenoWatch.ClearEyeWatch(eye);
 
         if (TryComp(ent.Owner, out EyeComponent? eyeComp))
             _eye.SetTarget(ent.Owner, eye, eyeComp);

@@ -21,8 +21,8 @@
   - type: SerialKiller
   - type: ColonyBounty
     bounty: 2250
-    reason: Wanted for multiple homicides - suspect at large
-    recordName: Serial Killer (Unknown)
+    reason: cmu-bounty-reason-serial-killer
+    recordName: cmu-bounty-record-serial-killer
     includePrints: false # RuMC edit
     includeDna: false # RuMC edit
     includeLanguages: true

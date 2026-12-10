@@ -872,7 +872,11 @@ public sealed partial class OrbitalCannonSystem : EntitySystem
                 Dirty(uid, firing);
 
                 var planetEntCoordinates = _transform.ToCoordinates(terminalCoordinates);
-                _audio.PlayPvs(cannon.TravelSound, planetEntCoordinates, AudioParams.Default.WithMaxDistance(75));
+                // cmu edit start: heard on every level of the z-network.
+                // _audio.PlayPvs(cannon.TravelSound, planetEntCoordinates, AudioParams.Default.WithMaxDistance(75));
+                _zLevels.ProjectOrdnanceAudioAcrossZ(
+                    _audio.PlayPvs(cannon.TravelSound, planetEntCoordinates, AudioParams.Default.WithMaxDistance(75)));
+                // cmu edit end
 
                 CMUPopupColumnWarning(impactColumn, firing.FirstWarningRange, "rmc-ob-warning-one", "rmc-ob-warning-above-one"); // CMU14
             }
@@ -904,6 +908,7 @@ public sealed partial class OrbitalCannonSystem : EntitySystem
                     var sound = _audio.PlayPvs(cannon.AegisBoomSound, planetEntCoordinates, AudioParams.Default.WithMaxDistance(300));
                     if (sound != null)
                         _rmcPvs.AddGlobalOverride(sound.Value.Entity);
+                    _zLevels.ProjectOrdnanceAudioAcrossZ(sound); // cmu edit
                 }
             }
 

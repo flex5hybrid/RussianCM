@@ -45,8 +45,8 @@ public sealed partial class CLFSaboteurSystem : EntitySystem
                 saboteur.BountyPosted = true;
                 var bounty = EnsureComp<ColonyBountyComponent>(uid);
                 bounty.Bounty = 1200;
-                bounty.Reason = "CLF sabotage - infrastructure attack";
-                bounty.RecordName = "The Saboteur (Unknown)";
+                bounty.Reason = "cmu-bounty-reason-saboteur";
+                bounty.RecordName = "cmu-bounty-record-saboteur";
                 bounty.CapturedFaxPaper = "CMUPaperColonyAntagCaptured";
             }
 

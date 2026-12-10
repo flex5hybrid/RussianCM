@@ -2,6 +2,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Construction.Completions;
 using Content.Server.Construction.Components;
+using Content.Server.Construction.Conditions;
+using Content.Shared._RMC14.Construction;
 using Content.Shared._RMC14.Prototypes;
 using Content.Shared.Construction;
 using Content.Shared.Construction.NodeEntities;
@@ -31,12 +33,35 @@ public sealed partial class CMUConstructionRobotSystem
             !_prototypes.TryIndex(targetId, out EntityPrototype? output))
             return false;
 
+        ConstructionGraphEdge? finishEdge = null;
+        EntityPrototype? finished = null;
+        if (recipe.RobotFinishNode is { } finishNode)
+        {
+            // Follow the actual girder-to-wall edge so materials, tools and fuel match staged construction.
+            if (!output.TryComp<ConstructionComponent>(out var frame, EntityManager.ComponentFactory) ||
+                !_prototypes.TryIndex(frame.Graph, out var frameGraph) ||
+                !frameGraph.Nodes.TryGetValue(frame.Node, out var frameNode) || frameNode.Actions.Count != 0 ||
+                target.Actions.Count != 0 || frameNode.GetEdge(finishNode) is not { } edge ||
+                !frameGraph.Nodes.TryGetValue(finishNode, out var wallNode) || wallNode.TransformLogic.Length != 0 ||
+                wallNode.Entity is not StaticNodeEntity { Id: { } wallId } ||
+                !_prototypes.TryIndex(wallId, out finished) ||
+                !finished.TryComp<ConstructionComponent>(out var wall, EntityManager.ComponentFactory) ||
+                wall.Graph != frame.Graph || wall.Node != finishNode ||
+                edge.Completed.Any(action => action is not SnapToGrid) ||
+                !output.TryComp<TransformComponent>(out var frameTransform, EntityManager.ComponentFactory) ||
+                edge.Conditions.Any(condition => condition is not EntityAnchored anchored || anchored.Anchored != frameTransform.Anchored))
+                return false;
+
+            finishEdge = edge;
+        }
+
         // The in-game construction editor can replace prototypes directly between reload events.
         if (!_recipeCache.TryGetValue(recipeId, out var cached) ||
-            cached.Recipe != recipe || cached.Graph != graph || cached.Output != output)
+            cached.Recipe != recipe || cached.Graph != graph || cached.Output != output ||
+            cached.FinishEdge != finishEdge || cached.Finished != finished)
         {
-            plan = CompileBuildPlan(recipe, graph, output);
-            _recipeCache[recipeId] = new CachedRecipe(recipe, graph, output, plan);
+            plan = CompileBuildPlan(recipe, graph, output, finishEdge, finished);
+            _recipeCache[recipeId] = new CachedRecipe(recipe, graph, output, finishEdge, finished, plan);
         }
         else
         {
@@ -47,16 +72,19 @@ public sealed partial class CMUConstructionRobotSystem
     }
 
     private ConstructionRobotBuildPlan? CompileBuildPlan(ConstructionPrototype recipe, ConstructionGraphPrototype graph,
-        EntityPrototype output)
+        EntityPrototype output, ConstructionGraphEdge? finishEdge, EntityPrototype? finished)
     {
         // Construction startup initializes this node and performs its actions once.
         if (!output.TryComp<ConstructionComponent>(out var construction, EntityManager.ComponentFactory) ||
-            construction.Graph != recipe.Graph || construction.Node != recipe.TargetNode ||
+            finishEdge == null && (construction.Graph != recipe.Graph || construction.Node != recipe.TargetNode) ||
             !graph.Nodes.TryGetValue(recipe.StartNode, out var current) ||
             !graph.TryPath(recipe.StartNode, recipe.TargetNode, out var path) || path.Length == 0)
             return null;
 
+        var steps = new List<ConstructionGraphStep>();
         var materials = new Dictionary<string, int>();
+        var materialSteps = new List<(string Type, int Amount)>();
+        var stepDelays = new List<TimeSpan>();
         var delay = 0f;
         var fuel = 0f;
         var prefix = new HashSet<string> { current.Name };
@@ -80,34 +108,72 @@ public sealed partial class CMUConstructionRobotSystem
                 completions = edge.Completed;
             }
 
-            foreach (var step in edge.Steps)
-            {
-                if (step.Completed.Count != 0)
-                    return null;
-
-                delay += step.DoAfter;
-                switch (step)
-                {
-                    case MaterialConstructionGraphStep { Store.Length: 0 } material:
-                        var type = material.MaterialPrototypeId.Id;
-                        materials[type] = materials.GetValueOrDefault(type) + material.Amount;
-                        break;
-                    case ToolConstructionGraphStep tool when tool.Tool.Id == "Welding":
-                        fuel += tool.Fuel;
-                        break;
-                    case ToolConstructionGraphStep tool when tool.Tool.Id is "Anchoring" or "Prying" or "Screwing" or "Cutting":
-                        break;
-                    default:
-                        return null;
-                }
-            }
-
+            steps.AddRange(edge.Steps);
             prefix.Add(next.Name);
             current = next;
         }
 
-        return new ConstructionRobotBuildPlan(recipe, output.ID, materials, fuel,
-            TimeSpan.FromSeconds(Math.Max(1f, delay)), completions);
+        if (finishEdge != null)
+        {
+            steps.AddRange(finishEdge.Steps);
+            completions = finishEdge.Completed;
+        }
+
+        foreach (var step in steps)
+        {
+            if (step.Completed.Count != 0)
+                return null;
+
+            delay += step.DoAfter;
+            stepDelays.Add(TimeSpan.FromSeconds(step.DoAfter));
+            switch (step)
+            {
+                case MaterialConstructionGraphStep { Store.Length: 0 } material:
+                    var type = material.MaterialPrototypeId.Id;
+                    materials[type] = materials.GetValueOrDefault(type) + material.Amount;
+                    materialSteps.Add((type, material.Amount));
+                    break;
+                case ToolConstructionGraphStep tool when tool.Tool.Id == "Welding":
+                    fuel += tool.Fuel;
+                    break;
+                case ToolConstructionGraphStep tool when tool.Tool.Id is "Anchoring" or "Prying" or "Screwing" or "Cutting":
+                    break;
+                default:
+                    return null;
+            }
+        }
+
+        return new ConstructionRobotBuildPlan(recipe, (finished ?? output).ID, materials, fuel,
+            TimeSpan.FromSeconds(Math.Max(1f, delay)), completions, materialSteps, stepDelays, []);
+    }
+
+    private ConstructionRobotBuildPlan ApplyConstructionSkill(EntityUid robot, ConstructionRobotBuildPlan plan)
+    {
+        var materials = new Dictionary<string, int>();
+        var shortfalls = new Dictionary<string, int>();
+        foreach (var (type, amount) in plan.MaterialSteps)
+        {
+            var cost = new RMCConstructionCostEvent(robot, type, amount, amount);
+            RaiseLocalEvent(robot, ref cost, true);
+            var paid = Math.Max(1, cost.Cost);
+            materials[type] = materials.GetValueOrDefault(type) + paid;
+            shortfalls[type] = shortfalls.GetValueOrDefault(type) + Math.Max(0, amount - paid);
+        }
+
+        var delay = TimeSpan.Zero;
+        foreach (var stepDelay in plan.StepDelays)
+        {
+            var adjusted = new RMCConstructionDelayEvent(robot, stepDelay, stepDelay);
+            RaiseLocalEvent(robot, ref adjusted, true);
+            delay += TimeSpan.FromSeconds(Math.Max(0, adjusted.Delay.TotalSeconds));
+        }
+
+        return plan with
+        {
+            Materials = materials,
+            BuildDelay = TimeSpan.FromSeconds(Math.Max(1, delay.TotalSeconds)),
+            Shortfalls = shortfalls,
+        };
     }
 
     private static bool HasAlternateRoute(ConstructionGraphPrototype graph, ConstructionGraphNode current,
@@ -142,8 +208,9 @@ public sealed partial class CMUConstructionRobotSystem
     }
 
     private sealed record CachedRecipe(ConstructionPrototype Recipe, ConstructionGraphPrototype Graph,
-        EntityPrototype Output, ConstructionRobotBuildPlan? Plan);
+        EntityPrototype Output, ConstructionGraphEdge? FinishEdge, EntityPrototype? Finished, ConstructionRobotBuildPlan? Plan);
 
     private sealed record ConstructionRobotBuildPlan(ConstructionPrototype Prototype, string TargetPrototype,
-        Dictionary<string, int> Materials, float WeldingFuel, TimeSpan BuildDelay, IReadOnlyList<IGraphAction> Completions);
+        Dictionary<string, int> Materials, float WeldingFuel, TimeSpan BuildDelay, IReadOnlyList<IGraphAction> Completions,
+        List<(string Type, int Amount)> MaterialSteps, List<TimeSpan> StepDelays, Dictionary<string, int> Shortfalls);
 }
