@@ -14,9 +14,12 @@ public sealed partial class TallGrassOcclusionOverlay : Overlay
     private readonly EntityLookupSystem _lookup;
     private readonly SharedTransformSystem _transform;
     private readonly EntityQuery<SpriteComponent> _spriteQuery;
-    private readonly EntityQuery<TallGrassOcclusionComponent> _tallGrassQuery;
     private readonly EntityQuery<TransformComponent> _transformQuery;
-    private readonly HashSet<EntityUid> _intersecting = new();
+    // CMU14 Grass Lookup Begin: only grass is looked up, not every entity in view
+    // private readonly EntityQuery<TallGrassOcclusionComponent> _tallGrassQuery;
+    // private readonly HashSet<EntityUid> _intersecting = new();
+    private readonly HashSet<Entity<TallGrassOcclusionComponent>> _intersecting = new();
+    // CMU14 End
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
 
@@ -27,7 +30,7 @@ public sealed partial class TallGrassOcclusionOverlay : Overlay
         _lookup = _entity.System<EntityLookupSystem>();
         _transform = _entity.System<SharedTransformSystem>();
         _spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
-        _tallGrassQuery = _entity.GetEntityQuery<TallGrassOcclusionComponent>();
+        // _tallGrassQuery = _entity.GetEntityQuery<TallGrassOcclusionComponent>(); // CMU14
         _transformQuery = _entity.GetEntityQuery<TransformComponent>();
 
         ZIndex = (int) Content.Shared.DrawDepth.DrawDepth.OverMobs;
@@ -35,14 +38,24 @@ public sealed partial class TallGrassOcclusionOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        // CMU14 Grass Lookup Begin: the lookup walks everything in view, so skip it on maps without grass
+        if (_entity.Count<TallGrassOcclusionComponent>() == 0)
+            return;
+        // CMU14 End
+
         _intersecting.Clear();
         _lookup.GetEntitiesIntersecting(args.MapId, args.WorldAABB, _intersecting);
 
         var eyeRotation = args.Viewport.Eye?.Rotation ?? default;
-        foreach (var uid in _intersecting)
+        // CMU14 Grass Lookup Begin: the lookup already returns the grass component
+        // foreach (var uid in _intersecting)
+        // {
+        //     if (!_tallGrassQuery.TryComp(uid, out var grass) ||
+        //         !_spriteQuery.TryComp(uid, out var sprite) ||
+        foreach (var (uid, grass) in _intersecting)
         {
-            if (!_tallGrassQuery.TryComp(uid, out var grass) ||
-                !_spriteQuery.TryComp(uid, out var sprite) ||
+            if (!_spriteQuery.TryComp(uid, out var sprite) ||
+                // CMU14 End
                 !sprite.Visible ||
                 sprite.BaseRSI is not { } rsi ||
                 !rsi.TryGetState(grass.State, out var state) ||
