@@ -184,6 +184,13 @@ public sealed partial class CCVars
         CVarDef.Create("cmu.crt_display_refresh_rate", 24, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
+    ///     How often a panel under the CRT effect is drawn anew, per second; the effect itself runs every frame.
+    ///     0 draws it every frame. Moving or resizing the panel always draws it anew.
+    /// </summary>
+    public static readonly CVarDef<int> CMUCrtCaptureRate =
+        CVarDef.Create("cmu.crt_capture_rate", 0, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     ///     Distance in pixels between scanlines. The single most important number in the effect:
     ///     below about 3 the line and the gap stop resolving separately and the whole thing reads as
     ///     a flat darkening rather than as lines.
