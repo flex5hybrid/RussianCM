@@ -41,7 +41,6 @@
   - type: CMUGrantObjectives # Special Order 939's directives, listed in the character menu
     objectives:
     - CMURogueJoeDirectiveSpecimen
-    - CMURogueJoeDirectiveSurvivors
     - CMURogueJoeDirectiveWitnesses
     - CMURogueJoeDirectiveDemeanour
   - type: NpcFactionMember
