@@ -151,7 +151,7 @@ public sealed class NovemberTwentySevenRegressionTest : GameTest
 
             var rule = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
             var selection = SEntMan.AddComponent<AntagSelectionComponent>(rule);
-            var def = SProtoMan.Index<AntagSpecifierPrototype>("WeylandYutaniAgent");
+            var def = SProtoMan.Index<AntagSpecifierPrototype>("RuMCTestPocketAgent"); // RuMC edit
             var ev = new AfterAntagEntitySelectedEvent(null, agent, (rule, selection), def);
             SEntMan.EventBus.RaiseLocalEvent(rule, ref ev, true);
 
@@ -199,6 +199,21 @@ public sealed class NovemberTwentySevenRegressionTest : GameTest
         await Server.WaitRunTicks(2);
         await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(debris), Is.True));
     }
+
+    // RuMC edit start
+    [TestPrototypes]
+    private const string Prototypes = """
+    - type: startingGear
+      id: RuMCTestPocketAgentGear
+      equipment:
+        pocket1: CMUIDCardWYAgent
+        pocket2: CMUCorporateDataLink
+
+    - type: antagSpecifier
+      id: RuMCTestPocketAgent
+      startingGear: RuMCTestPocketAgentGear
+    """;
+    // RuMC edit end
 
     private IEnumerable<EntityUid> Contents(EntityUid uid)
     {

@@ -20,6 +20,7 @@ public sealed class CMUBoilerGunshipTest : GameTest
         EntityUid sky = default;
         EntityUid ship = default;
         EntityUid boiler = default;
+        var damage = 0f; // RuMC edit
         await Server.WaitAssertion(() =>
         {
             sky = SEntMan.System<SharedMapSystem>().CreateMap(out _, runMapInit: true);
@@ -29,6 +30,10 @@ public sealed class CMUBoilerGunshipTest : GameTest
             SEntMan.EnsureComponent<DropshipTacticalHoverComponent>(ship).GroundMap = map.MapUid;
             boiler = SEntMan.SpawnEntity("RMCXenoBoiler", map.GridCoords);
             var air = SEntMan.GetComponent<FighterBoilerAirDefenseComponent>(boiler);
+            // RuMC edit start
+            damage = air.GunshipDamage;
+            Assert.That(damage, Is.GreaterThan(0f), "The Boiler must have a gunship damage to test.");
+            // RuMC edit end
             air.AcquisitionTime = TimeSpan.FromSeconds(0.5);
             SEntMan.System<XenoPlasmaSystem>().SetPlasma((boiler, SEntMan.GetComponent<XenoPlasmaComponent>(boiler)), 800);
             SEntMan.System<FighterBoilerAirDefenseSystem>().SetWatching((boiler, air), true);
@@ -56,8 +61,10 @@ public sealed class CMUBoilerGunshipTest : GameTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<DropshipIntegrityComponent>(ship).Integrity,
-                Is.EqualTo(landDuringWindup ? 2000 : 1200),
-                "A launched shot deals 800 damage even after the Boiler stops watching; a cancelled shot deals none.");
+                // RuMC edit start
+                Is.EqualTo(landDuringWindup ? 2000 : 2000 - damage),
+                "A launched shot deals full damage even after the Boiler stops watching; a cancelled shot deals none.");
+                // RuMC edit end
             SEntMan.DeleteEntity(sky);
         });
     }

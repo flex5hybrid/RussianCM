@@ -97,7 +97,7 @@ public sealed class MohawkWeedsTest
                 maps.GridTileToLocal(ground, ground, GroundTile(new Vector2(-0.5f, -4.5f))));
             weeds.AssignSource(oldWeeds, source);
             oldWeedsNet = entities.GetNetEntity(oldWeeds);
-            var belly = entities.QueryEntities<MetaDataComponent>().Single(m => m.Comp.EntityName == "underside fuel lines");
+            var belly = entities.QueryEntities<MetaDataComponent>().Single(m => m.Comp.EntityPrototype?.SetName == "underside fuel lines"); // RuMC edit
             bellyNet = entities.GetNetEntity(belly.Owner);
             Assert.That(entities.System<MohawkSystem>().SetRampDeployed(ship, true, true), Is.True);
             foreach (var (_, lowerTile, groundTile) in rampTiles)

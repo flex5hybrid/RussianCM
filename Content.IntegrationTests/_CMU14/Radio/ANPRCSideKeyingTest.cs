@@ -76,7 +76,7 @@ public sealed class ANPRCSideKeyingTest
             var keyed = entMan.GetComponent<ANPRCFillCardComponent>(card);
             Assert.That(keyed.Faction, Is.EqualTo("govfor"));
             Assert.That(keyed.Designation, Is.EqualTo("KY-99A"));
-            Assert.That(entMan.GetComponent<MetaDataComponent>(card).EntityName, Is.EqualTo("GOVFOR COMSEC fill card"));
+            Assert.That(entMan.GetComponent<MetaDataComponent>(card).EntityName, Is.EqualTo(server.ProtoMan.Index<EntityPrototype>("ANPRCFillCardGOVFOR").Name)); // RuMC edit
         });
 
         await pair.CleanReturnAsync();

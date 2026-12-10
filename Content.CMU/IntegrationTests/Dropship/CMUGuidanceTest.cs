@@ -60,7 +60,7 @@ public sealed class CMUGuidanceTest : GameTest
             var verbs = new GetVerbsEvent<Verb>(user, designator, null,
                 SEntMan.GetComponent<HandsComponent>(user), true, true, true, new());
             SEntMan.EventBus.RaiseLocalEvent(designator, verbs);
-            verbs.Verbs.Single(v => v.Text == "Guidance programming").Act!();
+            verbs.Verbs.Single(v => v.Text == Loc.GetString("cmu-guidance-title")).Act!(); // RuMC edit
             SEntMan.EventBus.RaiseLocalEvent(designator, new CMUSetLaserCodeMessage("2222-2", true)
                 { Actor = user, UiKey = CMUGuidanceUi.Key });
             Assert.That(guidance.GetCode(designator), Is.EqualTo("2222-2"));
