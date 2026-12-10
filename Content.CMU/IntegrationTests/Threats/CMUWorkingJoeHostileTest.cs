@@ -910,8 +910,9 @@ public sealed class CMUWorkingJoeHostileTest
             entMan.System<SharedTransformSystem>().SetLocalRotation(door, Angle.FromDegrees(90));
             entMan.System<SharedTransformSystem>().AnchorEntity(door);
 
-            joe = entMan.SpawnEntity("CMUMobWorkingJoeHostile", map.GridCoords.Offset(new Vector2(0.5f, -5.5f)));
-            human = entMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(-0.5f, 5.5f)));
+            // Start on opposite sides of the door and within the Joe's sight range.
+            joe = entMan.SpawnEntity("CMUMobWorkingJoeHostile", map.GridCoords.Offset(new Vector2(0.5f, -2.5f)));
+            human = entMan.SpawnEntity("CMMobHuman", map.GridCoords.Offset(new Vector2(-0.5f, 4.5f)));
         });
 
         var through = false;
@@ -923,7 +924,7 @@ public sealed class CMUWorkingJoeHostileTest
             {
                 var xforms = server.System<SharedTransformSystem>();
                 // keep out of reach, but switch sides of the corridor so the Joe keeps re-targeting
-                xforms.SetCoordinates(human, map.GridCoords.Offset(new Vector2(step % 4 < 2 ? -0.5f : 0.5f, 6.5f)));
+                xforms.SetCoordinates(human, map.GridCoords.Offset(new Vector2(step % 4 < 2 ? -0.5f : 0.5f, 5.5f)));
                 through = xforms.GetWorldPosition(joe).Y > 1.5f;
             });
         }
