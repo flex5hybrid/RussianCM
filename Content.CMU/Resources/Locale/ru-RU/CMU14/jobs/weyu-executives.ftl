@@ -49,12 +49,6 @@ cmu-directorate-protection-name-coordinator = Координатор охран�
 cmu-directorate-protection-description-coordinator = Возглавляйте группу охраны, сопровождающую прибывшего члена Директората Вейланд-Ютани.
 cmu-directorate-protection-prefix-coordinator = КОД
 
-cmu-weyuexec-description-legalsupervisor = Представитель юридической службы компании на объекте. Каждый риск должен быть задокументирован, каждый свидетель — получить форму, а всё сказанное рядом с вами считается официально зафиксированным.
-cmu-weyuexec-name-legalspecialist = Юридический специалист Вейланд-Ютани
 cmu-weyuexec-description-legalspecialist = Младший сотрудник юридической службы, прикомандированный к группе руководства. Вы носите бумаги, чтобы никому другому не пришлось признавать, что они вообще существуют.
 cmu-weyuexec-prefix-sitedirector = ДИР
 cmu-weyuexec-prefix-chiefexecutive = ГЕН. ДИР
-
-cmu-weyuexec-prefix-divisionmanager = МЕН
-cmu-weyuexec-prefix-legalsupervisor = РУК
-cmu-weyuexec-prefix-legalspecialist = СПЕЦ
