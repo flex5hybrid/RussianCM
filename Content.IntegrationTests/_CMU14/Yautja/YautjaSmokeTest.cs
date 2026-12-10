@@ -6348,7 +6348,7 @@ public sealed class YautjaSmokeTest
                     Assert.That(active.Args.Used, Is.EqualTo(rag));
                     Assert.That(entMan.GetComponent<YautjaTrophyComponent>(humanBone).Polished, Is.False,
                         "CMSS13 only sets polished after the 5 second do_after completes.");
-                    Assert.That(entMan.GetComponent<MetaDataComponent>(humanBone).EntityName, Is.EqualTo("arm bone"));
+                    Assert.That(entMan.GetComponent<MetaDataComponent>(humanBone).EntityName, Is.EqualTo(entMan.GetComponent<MetaDataComponent>(humanBone).EntityPrototype!.Name)); // RuMC edit
                     Assert.That(entMan.TryGetComponent<YautjaTrophyRecordComponent>(techUser, out _), Is.False,
                         "Starting the source do_after should not grant polish score yet.");
                 });
@@ -6365,7 +6365,7 @@ public sealed class YautjaSmokeTest
                 Assert.Multiple(() =>
                 {
                     Assert.That(trophy.Polished, Is.True);
-                    Assert.That(entMan.GetComponent<MetaDataComponent>(humanBone).EntityName, Is.EqualTo("polished arm bone"));
+                    Assert.That(entMan.GetComponent<MetaDataComponent>(humanBone).EntityName, Is.EqualTo(Loc.GetString("cmu-yautja-trophy-polished-name", ("name", entMan.GetComponent<MetaDataComponent>(humanBone).EntityPrototype!.Name)))); // RuMC edit
                     Assert.That(record.PolishedTrophies, Is.EqualTo(1));
                     Assert.That(record.Score, Is.EqualTo(1));
                     Assert.That(ActivePolishDoAfters(entMan, techUser), Is.Zero);

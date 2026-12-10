@@ -4,7 +4,6 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Content.IntegrationTests.Fixtures;
-using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._RMC14.DonorCapes;
 using Content.Server._RMC14.LinkAccount;
 using Content.Server.GameTicking;
@@ -38,7 +37,6 @@ public sealed class DonorCapeSpawnTest : GameTest
     };
 
     [Test]
-    [RunOnSide(Side.Server)]
     public async Task SubscriberGetsCapeAfterInitialSpawnAndRoleAssignment()
     {
         var (mob, player, profile) = await SpawnControlledPlayer(3);
@@ -63,7 +61,6 @@ public sealed class DonorCapeSpawnTest : GameTest
         });
     }
 
-    [RunOnSide(Side.Server)]
     [TestCase(null, TestName = "NoSubscriptionDoesNotGrantCape")]
     [TestCase(2, TestName = "InsufficientTierDoesNotGrantCape")]
     public async Task NoSubscriptionOrInsufficientTierDoesNotGrantCape(int? priority)
@@ -78,7 +75,6 @@ public sealed class DonorCapeSpawnTest : GameTest
     }
 
     [Test]
-    [RunOnSide(Side.Server)]
     public async Task AntagonistAssignedAfterInitialSpawnDoesNotGetCape()
     {
         var (mob, player, profile) = await SpawnControlledPlayer(3);

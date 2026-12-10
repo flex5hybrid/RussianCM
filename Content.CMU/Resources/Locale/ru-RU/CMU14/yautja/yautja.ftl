@@ -391,6 +391,7 @@ cmu-yautja-rag-wiped = Вы начисто вытираете {$target}.
 cmu-yautja-trophy-source-unknown = неизвестная добыча
 cmu-yautja-trophy-polished-yes = отполирован
 cmu-yautja-trophy-polished-no = не отполирован
+cmu-yautja-trophy-polished-name = {$name} (полир.)
 cmu-yautja-trophy-examine = Источник: {$source}. Отделка: {$polished}.
 cmu-yautja-xeno-skull-name = трофейный череп {$caste}
 cmu-yautja-xeno-skull-desc = Очищенный череп, взятый с павшего {$caste}.

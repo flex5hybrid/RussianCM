@@ -38,9 +38,10 @@ public sealed class CMUApolloAnnouncementTest : GameTest
         var original = ServerSession!.AttachedEntity;
         var controller = _ui.GetUIController<ChatUIController>();
         var heard = new List<ChatMessage>();
+        var coreNet = NetEntity.Invalid; // RuMC edit
         void OnMessage(ChatMessage chat)
         {
-            if (chat.Channel == ChatChannel.Radio && chat.WrappedMessage.Contains("APOLLO"))
+            if (chat.Channel == ChatChannel.Radio && (chat.WrappedMessage.Contains("APOLLO") || chat.SenderEntity == coreNet)) // RuMC edit
                 heard.Add(chat);
         }
 
@@ -66,6 +67,7 @@ public sealed class CMUApolloAnnouncementTest : GameTest
                 SEntMan.EnsureComponent<IntrinsicRadioReceiverComponent>(listener);
                 SEntMan.EnsureComponent<ActiveRadioComponent>(listener).Channels.Add("radioOpforCommand");
                 core = SEntMan.SpawnAtPosition("AU14AICoreApolloGOVFOR", map.GridCoords);
+                coreNet = SEntMan.GetNetEntity(core); // RuMC edit
                 SEntMan.EnsureComponent<CMUClearRadioTransmissionComponent>(core);
                 Server.PlayerMan.SetAttachedEntity(ServerSession!, listener);
             });

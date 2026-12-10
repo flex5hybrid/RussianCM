@@ -8,6 +8,10 @@
   description: The DEFAC foodline's shutters. When they're up, the kitchen is open for business.
   components:
   - type: CMUKitchenShutter
+  # RuMC edit start
+  - type: RMCPodDoor
+    id: kitchen shutters
+  # RuMC edit end
 
 - type: entity
   parent: RMCPodDoorButtonBigRedShip

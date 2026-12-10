@@ -1424,8 +1424,7 @@ public sealed partial class YautjaTrophySystem : EntitySystem
         Dirty(ent);
 
         var name = MetaData(ent).EntityName;
-        if (!name.StartsWith("polished ", StringComparison.OrdinalIgnoreCase))
-            _meta.SetEntityName(ent, $"polished {name}");
+        _meta.SetEntityName(ent, Loc.GetString("cmu-yautja-trophy-polished-name", ("name", name))); // RuMC edit
 
         var record = EnsureComp<YautjaTrophyRecordComponent>(user);
         record.PolishedTrophies++;
