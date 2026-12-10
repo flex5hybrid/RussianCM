@@ -478,7 +478,7 @@
     - name: Pouches
       choices: { CMUBattalionCommanderPouch: 2 }
       entries:
-      - id: RMCPouchMagazineLarge
+      - id: RMCPouchMagazineLargePMC
         recommended: true
       - id: RMCPouchMagazinePistolLarge
       - id: RMCPouchGeneralLarge
