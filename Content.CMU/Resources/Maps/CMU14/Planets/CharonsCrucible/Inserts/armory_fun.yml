@@ -367,7 +367,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 4.2685204,3.663722
-- proto: RMCBoxShotgunHeavyDragonbreath
+- proto: RMCBoxShotgunIncendiaryBuckshot
   entities:
   - uid: 7
     components:

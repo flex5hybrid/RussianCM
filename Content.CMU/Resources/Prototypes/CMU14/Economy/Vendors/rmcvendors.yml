@@ -406,6 +406,8 @@
         amount: 3
       - id: AU14GuidebookLawMarine
         amount: 3
+      - id: CMURiotBaton
+        amount: 5
 
 #corpsman
 - type: entity

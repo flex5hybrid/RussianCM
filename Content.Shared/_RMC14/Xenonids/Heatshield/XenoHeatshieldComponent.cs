@@ -5,7 +5,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._RMC14.Xenonids.Heatshield;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(XenoHeatshieldSystem))]
+[Access(typeof(XenoHeatshieldSystem), Other = AccessPermissions.Read)] // CMU14: client HUD reads heat values
 public sealed partial class XenoHeatshieldComponent : Component
 {
     [DataField, AutoNetworkedField]

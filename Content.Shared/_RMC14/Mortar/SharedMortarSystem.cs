@@ -290,6 +290,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         var active = new ActiveMortarShellComponent
         {
+            User = user,
             Coordinates = _transform.ToCoordinates(coordinates),
             WarnAt = time + travelTime,
             ImpactWarnAt = time + travelTime + shell.ImpactWarningDelay,
@@ -689,7 +690,10 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         _transform.SetCoordinates(shell.Owner, shell.Comp.Coordinates);
 
-        var ev = new MortarShellLandEvent(shell.Comp.Coordinates);
+        EntityUid? user = shell.Comp.User is { } activeUser && Exists(activeUser)
+            ? activeUser
+            : null;
+        var ev = new MortarShellLandEvent(shell.Comp.Coordinates, user);
         RaiseLocalEvent(shell.Owner, ref ev);
 
         var exploded = TriggerMortarShellExplosion(shell.Owner);

@@ -589,6 +589,14 @@ public sealed partial class ManageHiveSystem : EntitySystem
             return false;
         }
 
+        // CMU edit start
+        if (_mobState.IsIncapacitated(watchedId))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-hivemanagement-cant-deevolve-incapacitated", ("name", Name(watchedId))), watchedId, manage, PopupType.MediumCaution);
+            return false;
+        }
+        // CMU edit end
+
         if (!TryComp(watchedId, out XenoDevolveComponent? devolve) ||
             devolve.DevolvesTo.Length == 0)
         {

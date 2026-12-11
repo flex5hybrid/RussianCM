@@ -123,6 +123,30 @@
 
 - type: entity
   parent: RMCCrateBase
+  id: CMUCrateAntiqueMusket
+  name: replica flintlock kit (musket, bayonet, 2 cartridges)
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUWeaponAntiqueMusket
+    - id: CMUMusketBayonet
+    - id: CMUMusketCartridge
+      amount: 2
+
+- type: entity
+  parent: RMCCrateBase
+  id: CMUCrateMusketSupplies
+  name: musket cartridge supplies (5 musket balls, 5 gunpowder)
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMusketBall
+      amount: 5
+    - id: MaterialGunpowder
+      amount: 5
+
+- type: entity
+  parent: RMCCrateBase
   id: CMUCrateBoxAR10Colony
   name: AR10 colony rifle crate (x1 AR10 colony rifle)
   components:
@@ -408,7 +432,7 @@
 - type: entity
   parent: RMCCrateBase
   id: AU14CrateBoxFusionCells
-  name: Fusion Cell Crate (4x WL-6 fuel cells)
+  name: Fusion Cell Crate (2x WL-6 fuel cells)
   components:
   - type: StorageFill
     contents:
@@ -499,6 +523,16 @@
   - type: StorageFill
     contents:
     - id: CMBackpack
+      amount: 3
+
+- type: entity
+  parent: RMCCrateBase
+  id: CMUCrateMiningSatchels
+  name: Mining Satchel Crate (3x industrial satchel)
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMSatchelEngineer
       amount: 3
 
 - type: entity

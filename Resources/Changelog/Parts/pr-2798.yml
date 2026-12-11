@@ -1,0 +1,21 @@
+author: 0tito
+category: CMU
+changes:
+- message: Hivelords can build resin ladders through open shafts. Both ends collapse
+    when the ladder loses support.
+  type: Add
+- message: Reworked the xeno watch window
+  type: Tweak
+- message: Reworked heatshield defender
+  type: Tweak
+- message: Fixed scab resin not having collision on some places
+  type: Fix
+- message: Fixed weeds not spreading on some roofs
+  type: Fix
+- message: Fixed Hive clusters not spreading hive weeds if theres weeds near on some
+    roofs
+  type: Fix
+- message: Acid turrets not spraying fire tiles
+  type: Fix
+time: '2026-12-09T11:31:10.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2798

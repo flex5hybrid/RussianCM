@@ -5,7 +5,7 @@ cmu-admin-verb-make-antag = Make {$antag}
 
 cmu-antag-arsonist-name = Arsonist
 cmu-antag-arsonist-objective = Watch it all burn.
-cmu-antag-arsonist-greeting = The colony took everything from you. Now, you’ll take everything from them. Scavenge what you can, improvise more incendiary weapons, and reduce everything they built to ash. When the flames spread, they’ll finally understand what it feels like to lose everything.
+cmu-antag-arsonist-greeting = The colony took everything from you. Now, you’ll take everything from them. The Molotovs you craft can spread fire across the floor. Scavenge what you can, improvise more incendiary weapons, and reduce everything they built to ash. When the flames spread, they’ll finally understand what it feels like to lose everything.
 
 reagent-name-cmu-phoron-fuel = Phoron Fuel Mix
 reagent-desc-cmu-phoron-fuel = A stabilized phoron slurry for incinerator units. Burns long, spreads on its own, and shrugs off extinguishers.
@@ -16,7 +16,7 @@ cmu-antag-bounty-hunter-greeting = You hunt people for a living, and this colony
 
 roles-antag-cannibal-name = Cannibal
 roles-antag-cannibal-objective = Feed your hunger, don't get caught
-cannibal-role-greeting = You have an unnatural hunger that can only be sated by human flesh. Your butcher's knife opens every opportunity. Don't get caught; the Marshals escalate for every meal.
+cannibal-role-greeting = Hunger comes quickly to you. Finish a piece of human flesh, raw or cooked, to heal your wounds. Keep your butcher's knife close. Each disappearance draws the Marshals' attention.
 
 roles-antag-clf-guerrilla-name = CLF Guerrilla
 roles-antag-clf-guerrilla-objective = Listen to your cell leader. Fight to free your home from the influence of governments and corporations.

@@ -1,0 +1,49 @@
+- type: entity
+  parent: RMCWeaponPistolM77
+  id: CMUWeaponPistolVP70MA6
+  name: VP70MA6
+  description: A newer variant of the Mod 88, produced by the WY PMC Dispatch Division for PPOs and regular Corporate Security. Features a lighter trigger and improved recoil mitigation.
+  components:
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    scatterWielded: 7.2
+    scatterUnwielded: 7.2
+    baseFireRate: 4.6
+    burstScatterMult: 3.6
+    modifiers:
+      Burst:
+        fireDelay: 0.141425
+        maxScatterModifier: 9
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 6
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.1
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCAttachmentSuppressorCompact
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        startingAttachable: CMU14AttachmentUnderbarrelTaser
+        whitelist:
+          tags:
+          - RMCAttachmentBurstFireAssembly
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+          - CMU14AttachmentUnderbarrelTaser

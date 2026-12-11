@@ -109,9 +109,11 @@ public sealed class MohawkAttachmentsTest
         await pair.CleanReturnAsync();
     }
 
-    [TestCase("omaha")]
-    [TestCase("midway")]
-    public async Task EnginesWeaponsAndMedevacOperateThroughTheCabinController(string variant)
+    // CMU14: each flight gets one firing pass. Exercise both Midway mounts on separate flights.
+    [TestCase("omaha", false)]
+    [TestCase("midway", false)]
+    [TestCase("midway", true)]
+    public async Task EnginesWeaponsAndMedevacOperateThroughTheCabinController(string variant, bool fireChinGun)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true, Connected = true });
         EntityUid ship = default;
@@ -185,7 +187,7 @@ public sealed class MohawkAttachmentsTest
                 chinGunComponent.IffConfigured = true;
                 var weaponPoint = entities.GetComponent<DropshipWeaponPointComponent>(chin);
                 chinGun = containers.GetContainer(chin, weaponPoint.WeaponContainerSlotId).ContainedEntities.Single();
-                chinAmmo = Install(chin, "CMUMohawkM90Ammo");
+                chinAmmo = Install(chin, "CMUMohawkM90AmmoKinetic");
             }
 
             medic = entities.SpawnEntity("CMMobHuman", new EntityCoordinates(ship, 0.5f, 0.5f));
@@ -212,12 +214,26 @@ public sealed class MohawkAttachmentsTest
             // Exercise CAS's fly-by gate while the real flight is in transit.
             entities.AddComponent<DropshipInFlyByComponent>(ship);
             var weapons = entities.System<SharedDropshipWeaponSystem>();
-            var rounds = entities.GetComponent<DropshipAmmoComponent>(gunAmmo);
-            var before = rounds.Rounds;
-            Assert.That(weapons.TryFireWeapon(gun, new EntityCoordinates(ground, 20, 20), DropshipWeaponStrikeType.Direct), Is.True);
-            Assert.That(rounds.Rounds, Is.EqualTo(before - rounds.RoundsPerShot));
-            Assert.That(entities.QueryEntities<AmmoInFlightComponent>().Any(), Is.True);
-            if (variant == "midway")
+            if (!fireChinGun)
+            {
+                var rounds = entities.GetComponent<DropshipAmmoComponent>(gunAmmo);
+                var before = rounds.Rounds;
+                // cmu edit start: a direct CAS shot needs a fresh ground mark on the firing terminal.
+                var strike = new EntityCoordinates(ground, 20, 20);
+                var mark = entities.SpawnEntity(null, strike);
+                weapons.MakeDropshipTarget(mark, "TEST");
+                var terminalUid = entities.SpawnEntity(null, new EntityCoordinates(ship, 0.5f, 0.5f));
+                var markTerminal = entities.AddComponent<DropshipTerminalWeaponsComponent>(terminalUid);
+                // CMU14: select the mark through the same system as the firing console.
+                // markTerminal.Target = mark;
+                weapons.SetTerminalTarget((terminalUid, markTerminal), mark);
+                Assert.That(markTerminal.Target, Is.EqualTo(mark));
+                Assert.That(weapons.TryFireWeapon(gun, strike, DropshipWeaponStrikeType.Direct, terminalComp: markTerminal), Is.True);
+                // cmu edit end
+                Assert.That(rounds.Rounds, Is.EqualTo(before - rounds.RoundsPerShot));
+                Assert.That(entities.QueryEntities<AmmoInFlightComponent>().Any(), Is.True);
+            }
+            else
             {
                 var seat = entities.QueryEntities<MohawkGunnerySeatComponent>().Single().Owner;
                 var gunner = entities.SpawnEntity("CMMobHuman", entities.GetComponent<TransformComponent>(seat).Coordinates);
@@ -241,6 +257,8 @@ public sealed class MohawkAttachmentsTest
                     Actor = gunner,
                     UiKey = DropshipTerminalWeaponsUi.Key,
                 });
+                Assert.That(terminal.Comp.Target, Is.EqualTo(flare));
+                var roundsBefore = entities.GetComponent<DropshipAmmoComponent>(chinAmmo).Rounds;
                 var config = pair.Server.ResolveDependency<IConfigurationManager>();
                 var casDebug = config.GetCVar(Content.Shared._RMC14.CCVar.RMCCVars.RMCDropshipCASDebug);
                 config.SetCVar(Content.Shared._RMC14.CCVar.RMCCVars.RMCDropshipCASDebug, true);
@@ -253,7 +271,7 @@ public sealed class MohawkAttachmentsTest
                 {
                     config.SetCVar(Content.Shared._RMC14.CCVar.RMCCVars.RMCDropshipCASDebug, casDebug);
                 }
-                Assert.That(entities.GetComponent<DropshipAmmoComponent>(chinAmmo).Rounds, Is.EqualTo(399));
+                Assert.That(entities.GetComponent<DropshipAmmoComponent>(chinAmmo).Rounds, Is.EqualTo(roundsBefore - 10));
             }
 
             var utility = entities.GetComponent<DropshipUtilityComponent>(medevac);

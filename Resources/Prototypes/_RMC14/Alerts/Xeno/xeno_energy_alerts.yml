@@ -1,3 +1,5 @@
+# CMU14: alert names and descriptions localized in
+# Content.CMU/Resources/Locale/en-US/CMU14/alerts/xeno_alerts.ftl.
 - type: alert
   id: XenoEnergyBase #used by default
   category: Energy
@@ -40,31 +42,33 @@
     state: power_display_0
   - sprite: /Textures/_RMC14/Interface/Alerts/xeno_energy.rsi
     state: power_display_empty
-  name: Energy reserves
-  description: Your stored energy. Used by different abilities
+  name: cmu-xeno-energy-alert-name
+  description: cmu-xeno-energy-alert-desc
   minSeverity: 0
   maxSeverity: 18
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyAcider
-  name: Acid reserves
-  description: Your stored acid. Used by different abilities. You can only passively generate up to 400.
+  name: cmu-xeno-acid-alert-name
+  description: cmu-xeno-acid-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyValkyrie
-  name: Fury
-  description: Your built-up rage. Used by different abilities.
+  name: cmu-xeno-fury-alert-name
+  description: cmu-xeno-fury-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyHealer
-  name: Transferred health
-  description: Your total health transferred. If full you'll revive after using sacrifice.
+  name: cmu-xeno-health-alert-name
+  description: cmu-xeno-health-alert-desc
 
 - type: alert
   parent: XenoEnergyBase
   id: XenoEnergyShards
-  name: Shards
-  description: Your built-up shards. Used by different abilities. You gain more armor with more shards.
+  name: cmu-xeno-shards-alert-name
+  description: cmu-xeno-shards-alert-desc
+
+# CMU14: XenoHeat alert moved to Content.CMU/Resources/Prototypes/CMU14/Alerts/xeno_heat.yml.

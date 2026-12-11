@@ -50,7 +50,8 @@
   requiresGovforVote: true
   strandedYautjaEnabled: true
   thirdPartyForceShuttle: true
-  dropshipFabricatorStartingPoints: 18000
+  # CMU14: dropshipFabricatorStartingPoints: 18000
+  dropshipFabricatorStartingPoints: 12000
   supportedPlanets:
 # - CMUPlanetStableGarrisonRedux # Govfor can hunker-down in Garrison; can be rushed by threats
 # - CMUPlanetStableGarrisonDistress # govfor spawns planetside
@@ -125,7 +126,7 @@
   thirdPartyInterval: 1800
   thirdPartyRatio: 0.10
   maxThirdParties: 4
-  dropshipFabricatorStartingPoints: 25000
+  dropshipFabricatorStartingPoints: 18000
   supportedPlanets:
   - ForceOnForcePlanetPool
   rules:
@@ -134,6 +135,7 @@
   - RemoveAllJobs
   - AddGovfor
   - AddGovforAuxiliaryStaff
+  - CMUAddGovforForceOnForce
   - AddOpfor
   - AddOpforAuxiliaryStaff
   - AddColonist

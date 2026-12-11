@@ -9,3 +9,12 @@ cmu-xeno-destrain-description = Return to your base caste, replacing your strain
 cmu-xeno-destrain-confirm = Destrain
 cmu-xeno-destrain-cooldown = You must wait {$minutes}m {$seconds}s before you can destrain again.
 
+
+cmu-xeno-heatshield-absorb-on = You lower your crest and begin absorbing heat.
+cmu-xeno-heatshield-absorb-off = You raise your crest, ending the absorb.
+cmu-xeno-heatshield-too-hot = You start to feel too hot.
+cmu-xeno-heatshield-overheat = Overheating!!
+cmu-xeno-heatshield-armor-melts = Your armor melts off!
+cmu-xeno-heatshield-recovered = Your heat defences regenerate.
+cmu-xeno-heatshield-not-enough-heat = You don't have enough heat.
+cmu-xeno-heatshield-absorbing-cant-use = You cannot use abilities while absorbing heat!

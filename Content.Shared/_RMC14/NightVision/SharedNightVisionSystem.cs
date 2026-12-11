@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker; // CMU14
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Scoping;
 using Content.Shared._RMC14.Visor;
@@ -20,6 +21,7 @@ namespace Content.Shared._RMC14.NightVision;
 
 public abstract partial class SharedNightVisionSystem : EntitySystem
 {
+    [Dependency] private SharedPointLightSystem _bloomLight = default!; // CMU14
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -294,6 +296,10 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
         var toggled = new RuMCBatteryDrainActiveChangedEvent(true); // RuMC edit
         RaiseLocalEvent(item, ref toggled); // RuMC edit
 
+        // CMU14: the bloom broadcasts its night vision with a world light.
+        if (HasComp<CMUPathogenWalkerMarkerComponent>(item))
+            _bloomLight.SetEnabled(item.Owner, true);
+
         if (!_timing.ApplyingState)
         {
             var defaultState = item.Comp.DefaultState;
@@ -415,6 +421,10 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
         _appearance.SetData(item, NightVisionItemVisuals.Active, false);
         var toggled = new RuMCBatteryDrainActiveChangedEvent(false); // RuMC edit
         RaiseLocalEvent(item, ref toggled); // RuMC edit
+
+        // CMU14: the bloom broadcasts its night vision with a world light.
+        if (HasComp<CMUPathogenWalkerMarkerComponent>(item))
+            _bloomLight.SetEnabled(item.Owner, false);
 
         if (TryComp(user, out NightVisionComponent? nightVision))
         {

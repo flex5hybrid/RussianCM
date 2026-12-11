@@ -7,3 +7,20 @@
   # A crate of ten costs 110 on requisitions; the headset's inherited price let it sell back for more.
   - type: StaticPrice
     price: 3
+
+- type: entity
+  parent: CMUHeadElectronicHearingProtection
+  id: CMUYautjaPreyHearingProtection
+  suffix: Yautja Prey
+  components:
+  - type: Clothing
+    slots:
+    - HEAD
+    - EARS
+    clothingVisuals:
+      ears:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/unmc_headset.rsi
+        state: equipped-HELMET
+      ears2:
+      - sprite: _RMC14/Objects/Clothing/Head/Hats/unmc_headset.rsi
+        state: equipped-HELMET

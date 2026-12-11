@@ -166,7 +166,11 @@ public sealed partial class XenoPylonSystem : SharedXenoPylonSystem
 
     private bool CanTrigger(EntityUid user)
     {
-        return _tagSystem.HasTag(user, XenoLarvaTag) && (_mobState.IsDead(user) || _mind.GetMind(user) == null);
+        // CMU14: A newly spawned larva can have no mind container.
+        // return _tagSystem.HasTag(user, XenoLarvaTag) && (_mobState.IsDead(user) || _mind.GetMind(user) == null);
+        return _tagSystem.HasTag(user, XenoLarvaTag) && (_mobState.IsDead(user) ||
+            !TryComp<Content.Shared.Mind.Components.MindContainerComponent>(user, out var container) ||
+            _mind.GetMind(user, container) == null);
     }
 
     private void OnHiveCoreStepTriggered(Entity<HiveCoreComponent> core, ref StepTriggeredOffEvent args)

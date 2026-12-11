@@ -256,3 +256,124 @@
   - type: CMChangeUserOnVend
     addComponents:
     - type: SniperWhitelist
+
+- type: entity
+  parent: RMCKitLoader
+  id: CMUProdigyKitLoader
+  name: Prodigy loader kit
+  description: "A large kit containing all the supplies needed to turn a Private into the loading assistant for a Prodigy Demolitions Specialist.\n\nNOTE: You cannot put items back inside this kit."
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUProdigyArmorVest
+    - id: CMUProdigyHelmetStandard
+    - id: RMCSatchelDemoSpec
+    - id: CMURocket110mm
+    - id: CMURocket110mmAntiArmor
+    - id: CMURocket110mmWhitePhosphorus
+    - id: RMCMK80
+    - id: CMMagazinePistolMK80
+      amount: 2
+    - id: RMCExplosivePlastic
+      amount: 2
+    - id: RMCBinoculars
+    - id: RMCPamphletLoader
+
+- type: entity
+  parent: RMCBaseEquipmentCase
+  id: CMUProdigyDemoSpecEquipmentCase
+  name: Prodigy demolitionist equipment case
+  description: "A large case containing a PZX-3 Anti-Tank Launcher, ballistic armor, five 110mm rockets, and additional pieces of equipment.\n\nNOTE: You cannot put items back inside this case."
+  components:
+  - type: Sprite
+    layers:
+    - state: closed
+      map: [ base ]
+    - state: demo
+      map: [ label ]
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,15,3
+  - type: StorageFill
+    contents:
+    - id: CMUProdigyArmorVest
+    - id: CMUProdigyHelmetStandard
+    - id: CMUProdigyBackpackRocket
+    - id: CMUWeaponLauncherProdigyPZX3
+    - id: CMURocket110mm
+      amount: 2
+    - id: CMURocket110mmAntiArmor
+      amount: 2
+    - id: CMURocket110mmWhitePhosphorus
+      amount: 1
+    - id: CMUWeaponPistolProdigyUSP
+    - id: CMUMagazinePistolUSP
+      amount: 2
+    - id: RMCExplosivePlastic
+      amount: 2
+    - id: RMCBinoculars
+    - id: CMUProdigyKitLoader
+  - type: CMChangeUserOnVend
+    addComponents:
+    - type: DemoSpecWhitelist
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - RMCKitLoader
+
+- type: entity
+  parent: RuMCSniperRifleSVAROGCase
+  id: CMUProdigyArcticSniperCase
+  name: PSX 'Arctic' Sniper Rifle Case
+  description: A gun case containing the PSX 'Arctic' sniper rifle and Prodigy ghillie equipment.
+  suffix: Prodigy
+  components:
+  - type: Item
+    size: Colossal
+  - type: Storage
+    maxItemSize: Colossal
+  - type: StorageFill
+    contents:
+    - id: CMUProdigyArmorGhillie
+      amount: 2
+    - id: CMUProdigyHelmetGhillie
+      amount: 2
+    - id: CMBackpackSniper
+    - id: AU14KitSpotter
+    - id: RMCVisorNightVision
+    - id: RMCScoutShoes
+    - id: CMUMagazineSniperProdigyIncendiary
+      amount: 4
+    - id: CMUMagazineSniperProdigy
+      amount: 7
+    - id: CMUMagazineSniperProdigyFlak
+      amount: 4
+    - id: CMUProdigySniperSpec
+  - type: CMChangeUserOnVend
+    addComponents:
+    - type: SniperWhitelist
+
+- type: entity
+  parent: RMCBaseEquipmentCase
+  id: CMUProdigyAA12ShotgunCase
+  name: AA-12 heavy shotgunner equipment case
+  description: A gun case containing an AA-12 automatic shotgun, box magazines, pointman armor, and a faceshield helmet.
+  components:
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,21,3
+  - type: StorageFill
+    contents:
+    - id: CMUWeaponProdigyHeavyShotgun
+    - id: CMUProdigyArmorPointman
+    - id: CMUProdigyHelmetFaceshield
+    - id: CMUWeaponProdigyAA12Buckshot
+      amount: 4
+    - id: CMUWeaponProdigyAA12Slugs
+      amount: 4
+    - id: CMUWeaponProdigyAA12Flechette
+      amount: 4
+    - id: CMUWeaponProdigyAA12Explosive
+      amount: 2

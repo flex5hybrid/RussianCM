@@ -57,6 +57,8 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
         SubscribeLocalEvent<XenoHeatshieldComponent, XenoThermoregulationActionEvent>(OnThermoregulationAction);
         SubscribeLocalEvent<XenoThermoregulatingComponent, GetMeleeAttackRateEvent>(OnThermoregulatingGetMeleeAttackRate);
         SubscribeLocalEvent<XenoThermoregulatingComponent, RefreshMovementSpeedModifiersEvent>(OnThermoregulatingRefreshSpeed);
+
+        InitializeCMUHeatshield(); // CMU14: heat, overheat, absorb and the new abilities
     }
 
     private void OnDamageModifyAfterResist(Entity<XenoHeatshieldComponent> xeno, ref DamageModifyAfterResistEvent args)
@@ -67,6 +69,8 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
             if (type == "Heat")
                 args.Damage.DamageDict[type] *= xeno.Comp.FireDamageMultiplier;
         }
+
+        ApplyCMUHeatshieldDamageModifiers(xeno, ref args); // CMU14: overheat and absorb modifiers
     }
 
     private void OnGetMeleeDamage(Entity<XenoHeatshieldComponent> xeno, ref GetMeleeDamageEvent args)
@@ -323,6 +327,8 @@ public sealed partial class XenoHeatshieldSystem : EntitySystem
     {
         if (_net.IsClient)
             return;
+
+        UpdateCMUHeatshield(frameTime); // CMU14: fuel jump trail and heat tick
 
         var time = _timing.CurTime;
         var query = EntityQueryEnumerator<XenoThermoregulatingComponent>();

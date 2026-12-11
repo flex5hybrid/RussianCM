@@ -3,6 +3,7 @@ using Content.Shared._RMC14.UniformAccessories;
 using Content.Shared.CMU14.Radio;
 using Content.Shared.Clothing;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Containers;
@@ -30,6 +31,8 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
         base.Initialize();
         InitializeInsurgentIssue();
 
+        SubscribeLocalEvent<AccessoryHeadsetComponent, GotEquippedEvent>(OnEquipped);
+
         // When the earpiece itself is inserted into / removed from a uniform's accessory container
         SubscribeLocalEvent<AccessoryHeadsetComponent, EntGotInsertedIntoContainerMessage>(OnInserted);
         SubscribeLocalEvent<AccessoryHeadsetComponent, EntGotRemovedFromContainerMessage>(OnRemoved);
@@ -50,6 +53,12 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
         args.Channel ??= component.DefaultChannel;
     }
 
+    private void OnEquipped(Entity<AccessoryHeadsetComponent> ent, ref GotEquippedEvent args)
+    {
+        if ((args.SlotFlags & SlotFlags.EARS) != 0)
+            GrantRadio(ent, args.EquipTarget);
+    }
+
     /// <summary>
     ///     Earpiece inserted into a uniform accessory container. If the uniform is currently worn, grant radio.
     /// </summary>
@@ -68,7 +77,7 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Earpiece removed from a uniform container. Remove radio from the wearer.
+    ///     Removing the earpiece from the ear slot or a uniform revokes its radio.
     /// </summary>
     private void OnRemoved(Entity<AccessoryHeadsetComponent> ent, ref EntGotRemovedFromContainerMessage args)
     {

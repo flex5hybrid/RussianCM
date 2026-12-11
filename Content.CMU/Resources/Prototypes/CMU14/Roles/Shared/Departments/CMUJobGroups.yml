@@ -120,3 +120,16 @@
     - AU14JobGOVFORFighterPilot
     - AU14JobGOVFORFighterSystemsOfficer
     - AU14JobGOVFORDCC
+
+# Engineer time that counts towards the Working Joe playtime unlock. Every GOVFOR/OPFOR squad combat tech variant
+# shares the AU14JobGOVFORSquadCombatTech tracker, so listing it covers them all.
+- type: entity
+  id: CMUJobsWorkingJoeEngineering
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: JobGroup
+    name: cmu-role-timer-working-joe-engineering-roles
+    color: "#A66300"
+    jobs:
+    - AU14JobGOVFORSquadCombatTech
+    - AU14JobCivilianEngineer

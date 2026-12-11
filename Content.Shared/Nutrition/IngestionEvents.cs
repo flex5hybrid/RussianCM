@@ -171,8 +171,12 @@ public record struct IngestedEvent(EntityUid User, EntityUid Target, Solution Sp
 [ByRefEvent]
 public readonly record struct FullyEatenEvent(EntityUid User)
 {
+    // CMU14: the recipient can differ from the user performing the feeding action.
+    public EntityUid Eater { get; init; } = User;
+
+    // CMU14: upstream described User as "The entity that ate the food."
     /// <summary>
-    /// The entity that ate the food.
+    /// The user who performed the feeding action.
     /// </summary>
     public readonly EntityUid User = User;
 }

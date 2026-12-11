@@ -3,11 +3,11 @@
   abstract: true
   parent: CMU14XenoPathogenBase
   id: CMU14XenoBloodbursterAberrationBase
-  name: Bloodburster
+  name: Aberration Bloodburster
   description: An aberration upon the honor of us all!
   components:
   - type: GhostRole
-    name: cmu-job-name-pathogen-bloodburster
+    name: cmu-job-name-pathogen-aberration-bloodburster
   - type: Sprite
     sprite: CMU14/Mobs/Xenonids/Pathogen/aberration_bloodburster.rsi
     layers:
@@ -101,7 +101,11 @@
         Piercing: 3.34
   - type: CMArmor
     explosionArmor: 5 # XENO_EXPLOSIVE_ARMOR_TIER_1
+  - type: CMUNeoCapture
+    struggleSpeed: 0.2
+    struggleDuration: 1.5
   - type: Tackle
+    marineStunDuration: 4
     min: 4
     max: 5
     chance: 0.4
@@ -128,7 +132,7 @@
   - type: RMCActionOrder
     id: CMU14XenoAberrationBloodburster
   - type: FixedIdentity
-    name: cmu-job-name-pathogen-bloodburster
+    name: cmu-job-name-pathogen-aberration-bloodburster
   - type: Speech
     speechSounds: Pathogen
   - type: BloodyLarva
@@ -143,7 +147,7 @@
 - type: entity
   parent: CMU14XenoBloodbursterAberrationBase
   id: CMU14XenoAberrationBloodburster
-  name: Bloodburster
+  name: Aberration Bloodburster
   components:
   - type: RMCGibOnDeath
     gibChance: 0.1

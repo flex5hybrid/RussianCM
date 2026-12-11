@@ -88,13 +88,8 @@
                         <!-- appearanceList -->
                         <BoxContainer Orientation="Vertical">
                             <BoxContainer Margin="10" Orientation="Vertical" HorizontalExpand="True">
-                                <!-- cmu edit start -->
-                                <BoxContainer HorizontalExpand="True" Visible="False">
+                                <!-- cmu edit start: squad preference moved above playtime perks -->
                                 <!-- cmu edit end -->
-                                    <Label Text="{Loc 'humanoid-profile-editor-preferred-squad-label'}" />
-                                    <Control HorizontalExpand="True" />
-                                    <OptionButton Name="SquadPreferenceButton" HorizontalAlignment="Right" />
-                                </BoxContainer>
                                 <!-- Armor Preference -->
                                 <!-- cmu edit start -->
                                 <BoxContainer HorizontalExpand="True" Visible="False">
@@ -103,6 +98,14 @@
                                     <Control HorizontalExpand="True"/>
                                     <OptionButton Name="ArmorPreferenceButton" HorizontalAlignment="Right" />
                                 </BoxContainer>
+                                <!-- cmu edit start: preferred squad for GOVFOR/OPFOR platoon roles -->
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-preferred-squad-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="SquadPreferenceButton" HorizontalAlignment="Right"
+                                                  ToolTip="{Loc 'cmu-humanoid-profile-editor-squad-preference-tooltip'}" />
+                                </BoxContainer>
+                                <!-- cmu edit end -->
                                 <!-- Playtime Perks -->
                                 <BoxContainer HorizontalExpand="True">
                                     <Label Text="{Loc 'humanoid-profile-editor-enable-playtime-perks'}" />

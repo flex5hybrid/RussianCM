@@ -2,11 +2,13 @@
 # Machine and hunt colonists quietly, led by an Early Warning Joe (promoted at deploy by CMUWorkingJoesShipmentRule).
 - type: threat
   id: CMUThreatWorkingJoesShipment
+  name: cmu-threat-working-joes-name
   # GrandMachineThreat is the Grand Machine's own prototype ID, which is its default cooldown group
   voteCooldownGroup: GrandMachineThreat
   lorePrimer: CMULorePrimerWorkingJoes
   roundstartspawns: CMUPartyWorkingJoesShipment
-  spawnExtraVoteMembers: false
+  # every held voter still available gets a body: extra members take the ship's free seats, within threatratio
+  spawnExtraVoteMembers: true
   xenofauna: false
   thirdpartyinterval: 9100
   whitelistedGamemodes:
@@ -27,7 +29,8 @@
   ungatedLeader: true
   # the players who rolled the threat spawn as soon as the delay ends; leftover seats become ghost roles
   skipInterestGate: true
-  spawnDelayMin: 600
+  # the shipment never lands before the 16 minute mark
+  spawnDelayMin: 960
   spawnDelayMax: 1200
 
 - type: partySpawn

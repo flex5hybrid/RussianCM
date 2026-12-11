@@ -13,3 +13,5 @@ cmu-dash-camera-removed = You take the dash camera off {THE($vehicle)}.
 cmu-dash-camera-already-shorted = The dash camera is already fried.
 cmu-dash-camera-shorting = You start shorting out the dash camera's electronics.
 cmu-dash-camera-shorted = The dash camera sparks and its light goes dark. It's no longer streaming.
+
+cmu-loadout-group-liaison-sidearm = Liaison sidearm

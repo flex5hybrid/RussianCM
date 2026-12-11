@@ -55,6 +55,8 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
 
+    private static readonly EntProtoId PreyHearingProtection = "CMUYautjaPreyHearingProtection";
+
     private bool _huntingGroundActivated;
 
     [ViewVariables(VVAccess.ReadWrite)]
@@ -515,11 +517,17 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
 
     private void SanitizePreyGear(YautjaHuntConsoleComponent console, EntityUid prey)
     {
-        StripHeadset(prey);
+        StripHeadset(prey, "ears");
 
         // serpents and youngbloods see in the dark by nature, only the party kits get cleaned up
         if (HasComp<XenoComponent>(prey) || HasComp<YautjaComponent>(prey))
             return;
+
+        StripHeadset(prey, "ears2");
+        var earSlot = _inventory.TryGetSlotEntity(prey, "ears", out _) ? "ears2" : "ears";
+        var protection = Spawn(PreyHearingProtection, Transform(prey).Coordinates);
+        if (!_inventory.TryEquip(prey, protection, earSlot, silent: true))
+            Del(protection);
 
         // the kit (and its job components) is all on by now, GhostRoleApplySpecial equips at MapInit
         var contained = new List<EntityUid>();
@@ -578,9 +586,9 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
     }
 
     // The preserve is its own game: prey may keep handheld shortwaves but never a worn headset reaching round comms.
-    private void StripHeadset(EntityUid prey)
+    private void StripHeadset(EntityUid prey, string slot)
     {
-        if (_inventory.TryGetSlotEntity(prey, "ears", out var worn)
+        if (_inventory.TryGetSlotEntity(prey, slot, out var worn)
             && HasComp<HeadsetComponent>(worn))
             Del(worn.Value);
     }

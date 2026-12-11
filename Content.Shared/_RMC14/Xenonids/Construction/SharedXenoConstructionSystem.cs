@@ -21,6 +21,8 @@ using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared._RMC14.Xenonids.Designer.Events;
 using Content.Shared.CMU14.Xenos;
+using Content.Shared.CMU14.ZLevels.Core; // CMU14
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind; // CMU14
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -315,6 +317,14 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         if (!_xenoWeeds.CanSpreadWeedsPopup(grid, _mapSystem.CoordinatesToTile(grid, grid, coordinates), xeno, null, args.UseOnSemiWeedable, true)) // CMU14
             return;
 
+        // CMU14: the alternate plant action also requires a connected frontier while in eye form.
+        if (_net.IsServer && HasComp<CMUXenoOvermindComponent>(xeno) && _queenEye.IsMovingRemoteEye(xeno)
+            && !CanPlantRemotePathogenNode(xeno, grid, coordinates))
+        {
+            _popup.PopupCoordinates(Loc.GetString("cmu-weed-path-severed"), coordinates, xeno.Owner);
+            return;
+        }
+
         if (!_xenoWeeds.CanPlaceWeedsPopup(xeno, grid, coordinates, args.LimitDistance))
             return;
 
@@ -357,6 +367,15 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return;
         }
 
+        // CMU14: Overmind expansion and node promotion must follow a living friendly weed network.
+        var needsPath = _net.IsServer && isInQueenEye && HasComp<CMUXenoOvermindComponent>(xeno);
+        EntityUid? liveSource = null;
+        if (needsPath && existing is { } patch && FindPathogenWeedSource(xeno, patch) == null)
+        {
+            _popup.PopupCoordinates(Loc.GetString("cmu-weed-path-severed"), coordinates, xeno.Owner);
+            return;
+        }
+
         _adjacentNodes.Clear();
         if (existing == null)
         {
@@ -369,6 +388,10 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 _adjacentNodes.Add(adjacent);
 
                 if (!_xenoWeeds.CanSpreadWeedsPopup(grid, tile, xeno, adjacent, false, true))
+                    continue;
+
+                // CMU14: attach new growth to the verified node.
+                if (needsPath && (liveSource = FindPathogenWeedSource(xeno, adjacent)) == null)
                     continue;
 
                 canSpread = true;
@@ -419,7 +442,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             _hive.SetSameHive(xeno.Owner, newWeeds);
 
             if (existing == null)
-                _xenoWeeds.AssignSource(newWeeds, _adjacentNodes.Last().Comp?.Source ?? _adjacentNodes.Last());
+                // CMU14: _xenoWeeds.AssignSource(newWeeds, _adjacentNodes.Last().Comp?.Source ?? _adjacentNodes.Last());
+                _xenoWeeds.AssignSource(newWeeds, liveSource ?? _adjacentNodes.Last().Comp?.Source ?? _adjacentNodes.Last()); // CMU14
         }
 
         _audio.PlayPredicted(xeno.Comp.BuildSound, coordinates, xeno.Owner);
@@ -989,6 +1013,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             _adminLogs.Add(LogType.RMCXenoConstruct, $"Xeno {ToPrettyString(xeno):xeno} constructed {ToPrettyString(structure):structure} at {coordinates}");
 
             if (TryComp(structure, out XenoSecretionLimitedComponent? limited) &&
+                // CMU14
+                !limited.Unlimited &&
                 limited.Id is { } limitedId)
             {
                 var list = EnsureComp<XenoSecretionListComponent>(xeno);
@@ -1595,12 +1621,24 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return 0;
     }
 
-    private bool TileSolidAndNotBlocked(EntityCoordinates target)
+    // CMU14: upstream
+    // private bool TileSolidAndNotBlocked(EntityCoordinates target)
+    private bool TileSolidAndNotBlocked(EntityCoordinates target, bool weeded)
     {
-        return _turf.GetTileRef(target) is { } tile &&
-               !IsSpaceForConstruction(tile) && // CMU14: multi-z roofs are isSpace but still floor
-               _turf.GetContentTileDefinition(tile).Sturdy &&
-               !_turf.IsTileBlocked(tile.GridUid, tile.GridIndices, Impassable,
+        // CMU14: upstream
+        // return _turf.GetTileRef(target) is { } tile &&
+               // !IsSpaceForConstruction(tile) && // CMU14: multi-z roofs are isSpace but still floor
+               // _turf.GetContentTileDefinition(tile).Sturdy &&
+               // !_turf.IsTileBlocked(tile.GridUid, tile.GridIndices, Impassable,
+        if (_turf.GetTileRef(target) is not { } tile)
+            return false;
+
+        // CMU14: a supported resin scab is a floor for subsequent hive construction.
+        var scab = weeded && _rmcMap.HasAnchoredEntityEnumerator<ResinFloorPatchComponent>(target);
+        if (tile.Tile.IsEmpty || (!scab && (IsSpaceForConstruction(tile) || !_turf.GetContentTileDefinition(tile).Sturdy)))
+            return false;
+
+        return !_turf.IsTileBlocked(tile.GridUid, tile.GridIndices, Impassable,
                    ignore: uid => IsClearableOnTile(uid, tile)) && // CMU14
                !_xenoNest.HasAdjacentNestFacing(target);
     }
@@ -1676,6 +1714,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         target = target.SnapToGrid(EntityManager);
+        // CMU14
+        var onWeeds = _xenoWeeds.IsOnWeeds((gridId, grid), target);
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
 
         if (IsNearVehiclePopup(xeno, target, popup))
@@ -1698,7 +1738,21 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                                 _prototype.TryIndex(openSpaceChoice, out var openSpaceProto) &&
                                 openSpaceProto.HasComp<XenoOpenSpaceConstructionComponent>(_compFactory);
 
-        if (checkWeeds && !buildsOnOpenSpace && !_xenoWeeds.IsOnWeeds((gridId, grid), target))
+        // CMU14: upstream
+        // if (checkWeeds && !buildsOnOpenSpace && !_xenoWeeds.IsOnWeeds((gridId, grid), target))
+        // CMU14: both the initial secretion and its completion use the construction placement rules.
+        if (buildChoice is { } id && _prototype.TryIndex(id, out var prototype))
+        {
+            var refusal = GetVerticalConstructionRefusal(xeno.Owner, target, prototype);
+            if (refusal != null)
+            {
+                if (popup)
+                    _popup.PopupCoordinates(refusal, target, xeno);
+                return XenoSecreteTileResult.Blocked;
+            }
+        }
+
+        if (checkWeeds && !buildsOnOpenSpace && !onWeeds)
         {
             if (popup)
                 _popup.PopupCoordinates(Loc.GetString("cm-xeno-construction-failed-need-weeds"), target, xeno);
@@ -1723,7 +1777,10 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             // Only into an actual hole. Building these over intact floor is what made scab resin behave like
             // a second floor layer instead of a patch.
             var openTile = _mapSystem.CoordinatesToTile(gridId, grid, target);
-            if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) && !openRef.Tile.IsEmpty &&
+            // CMU14: match constructed plating when a mapped breach is fall-through but nonempty.
+            // if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) && !openRef.Tile.IsEmpty &&
+            if (_mapSystem.TryGetTileRef(gridId, grid, openTile, out var openRef) &&
+                !CMUZLevelOpeningCache.IsFallThroughTile(openRef.Tile, _tile) &&
                 !IsLavaForConstruction(openRef)) // CMU14: lava too
             {
                 if (popup)
@@ -1732,7 +1789,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 return XenoSecreteTileResult.Blocked;
             }
         }
-        else if (!TileSolidAndNotBlocked(target))
+        // CMU14: upstream
+        // else if (!TileSolidAndNotBlocked(target))
+        else if (!TileSolidAndNotBlocked(target, onWeeds))
         {
             if (popup)
                 _popup.PopupCoordinates(Loc.GetString("cm-xeno-construction-failed-cant-build"), target, xeno);
@@ -1752,6 +1811,12 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
                 return XenoSecreteTileResult.Blocked;
             }
+
+            // CMU14
+            // Scab resin is floor cover rather than a structure: a weeded scab tile can still carry
+            // walls, doors and hive construction nodes. Sticky, fast and spike resin remain blockers.
+            if (onWeeds && HasComp<ResinFloorPatchComponent>(uid))
+                continue;
 
             if (_xenoConstructQuery.HasComp(uid) ||
                 _xenoEggQuery.HasComp(uid) ||
@@ -1782,6 +1847,24 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                     return XenoSecreteTileResult.Blocked;
                 }
             }
+        }
+
+        // CMU14
+        if (buildChoice is { } spacingChoice &&
+            _prototype.TryIndex(spacingChoice, out var spacingProto) &&
+            spacingProto.TryComp(out XenoConstructionSpacingComponent? spacing, _compFactory) &&
+            IsTooCloseToSpacedStructure(gridId, grid, tile, spacing.Radius, out _))
+        {
+            if (popup)
+            {
+                _popup.PopupCoordinates(
+                    Loc.GetString("rmc-xeno-construction-similar-too-close", ("structure", spacingProto.Name)),
+                    target,
+                    xeno,
+                    PopupType.MediumCaution);
+            }
+
+            return XenoSecreteTileResult.Blocked;
         }
 
         var insufficientPlasma = false;
@@ -1999,6 +2082,10 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             return true;
         }
 
+        // CMU14
+        if (comp.Unlimited)
+            return true;
+
         if (comp.Amount <= 0)
             return false;
 
@@ -2014,6 +2101,33 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         var built = limits.Count(nEnt => GetEntity(nEnt) is { Valid: true } ent && !TerminatingOrDeleted(ent));
         return built < comp.Amount;
+    }
+
+    // CMU14
+    private bool IsTooCloseToSpacedStructure(EntityUid gridId, MapGridComponent grid, Vector2i tile, int radius, out EntityUid? blocker)
+    {
+        blocker = null;
+        for (var x = -radius; x <= radius; x++)
+        {
+            for (var y = -radius; y <= radius; y++)
+            {
+                var pos = new Vector2i(tile.X + x, tile.Y + y);
+                var anchored = _mapSystem.GetAnchoredEntities(gridId, grid, pos);
+                while (anchored.MoveNext(out var uid))
+                {
+                    if (TerminatingOrDeleted(uid.Value) || EntityManager.IsQueuedForDeletion(uid.Value))
+                        continue;
+
+                    if (!HasComp<XenoConstructionSpacingComponent>(uid.Value))
+                        continue;
+
+                    blocker = uid.Value;
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private bool IsSupported(Entity<MapGridComponent> grid, EntityCoordinates coordinates)
@@ -2174,7 +2288,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return true;
     }
 
-    private bool IsNearVehicle(MapCoordinates mapCoords)
+    // CMU14: upstream
+    // private bool IsNearVehicle(MapCoordinates mapCoords)
+    public bool IsNearVehicle(MapCoordinates mapCoords)
     {
         if (mapCoords.MapId == MapId.Nullspace)
             return false;

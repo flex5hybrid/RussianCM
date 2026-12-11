@@ -7,7 +7,7 @@ namespace Content.Server.CMU14.Atmos;
 /// adjacent free tile with its own prototype. Children spawn with <see cref="Depth"/> - 1
 /// and a depth of 0 never spreads, bounding how far a burn can crawl from where it was lit.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class CMUSpreadingFireComponent : Component
 {
     /// <summary>
@@ -23,6 +23,6 @@ public sealed partial class CMUSpreadingFireComponent : Component
     [DataField]
     public TimeSpan SpreadEvery = TimeSpan.FromSeconds(8);
 
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextSpread;
 }

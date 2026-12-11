@@ -1,0 +1,43 @@
+- type: entity
+  parent: RMCSmartGun
+  id: CMUSmartGunM57A2Terminator
+  name: M57A2 "Terminator" smartgun
+  description: A special variant of the L56 Smartgun given to members of Sierra Delta cleanup teams. It consumes more energy than regular smartguns but hits harder. 
+  components:
+  - type: RMCSelectiveFire
+    baseFireRate: 9.775
+  - type: GunDamageModifier
+    multiplier: 0.805
+  - type: GunDrainBatteryOnShoot
+    baseDrain: 3.9
+  - type: ToggleableMotionDetector
+    batteryDrain: 0.75
+  - type: RMCLoreExaminable
+    content: cmu-lore-examinable-m57a2-terminator
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/WY/M57A2.rsi
+    layers:
+    - state: base
+      sprite: CMU14/Weapons/Guns/WY/M57A2.rsi
+    - state: bolt-open
+      sprite: CMU14/Weapons/Guns/WY/M57A2.rsi
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/Guns/WY/M57A2.rsi
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RMCMagazineSmartGunirradiated
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineSmartGunirradiated
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: RMCPowerCellSmartgun
+        whitelist:
+          components:
+          - SmartGunBattery

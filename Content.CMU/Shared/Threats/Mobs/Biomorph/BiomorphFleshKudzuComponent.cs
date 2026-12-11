@@ -97,4 +97,13 @@ public sealed partial class BiomorphFleshKudzuComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextInfectAt;
+
+    [DataField]
+    public bool Grown;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan? GrowAt;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan NextGrowthHealAt;
 }

@@ -1,0 +1,13 @@
+cmu-xeno-watch-hive-info = General Hive Information
+cmu-xeno-watch-hive-counts = Hive Counts
+cmu-xeno-watch-hive-list = Hive Xenoid List
+cmu-xeno-watch-total-sisters = Total Sisters: { $count }
+cmu-xeno-watch-burrowed-larva = Burrowed Larva: { $count }
+cmu-xeno-watch-slots-left = Slots left: { $slots }
+cmu-xeno-watch-tier = Tier { $tier }
+cmu-xeno-watch-evo = Evo: { $points }
+cmu-xeno-watch-set-leader = Set Leader
+cmu-xeno-watch-remove-leader = Remove Leader
+cmu-xeno-watch-heal = Heal
+cmu-xeno-watch-transfer-plasma = Transfer Plasma
+cmu-xeno-watch-stop = Stop Watching

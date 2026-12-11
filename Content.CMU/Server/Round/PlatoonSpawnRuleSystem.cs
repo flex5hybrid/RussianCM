@@ -186,7 +186,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                             // SpawnEntity has no rotation parameter, so spawn attached to keep the marker's rotation
                             var spawned = _entityManager.SpawnAttachedTo(vendorProto.ID, transform.Coordinates, rotation: transform.LocalRotation);
                             SetRequisitionsVendorAccess(spawned, markerComp.Class, shipFaction.Faction);
-                            SetVendorRadioFaction(spawned, shipFaction.Faction);
+                            SetVendorRadioFaction(spawned, markerComp, shipFaction.Faction);
                             if (_entityManager.TryGetComponent<RotaryPhoneComponent>(spawned, out var spawnedPhone))
                             {
                                 if (!string.IsNullOrEmpty(shipFaction.Faction))
@@ -239,7 +239,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                 continue;
             var spawnedEnt = _entityManager.SpawnAttachedTo(vendorProto.ID, transform.Coordinates, rotation: transform.LocalRotation);
             SetRequisitionsVendorAccess(spawnedEnt, markerComp.Class, markerComp.Govfor ? "govfor" : "opfor");
-            SetVendorRadioFaction(spawnedEnt, faction);
+            SetVendorRadioFaction(spawnedEnt, markerComp, faction);
             if (_entityManager.TryGetComponent<RotaryPhoneComponent>(spawnedEnt, out var spawnedPhone2))
             {
                 spawnedPhone2.Faction = markerComp.Govfor ? "govfor" : "opfor";
@@ -838,7 +838,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         return true;
     }
 
-    private void SetVendorRadioFaction(EntityUid vendor, string faction)
+    private void SetVendorRadioFaction(EntityUid vendor, VendorMarkerComponent marker, string faction)
     {
         var radio = faction switch
         {
@@ -862,6 +862,17 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                 entry.Id = radio;
                 changed = true;
             }
+        }
+
+        var spares = marker.GovforSpareHeadsets;
+        if (spares > 0 && faction == "govfor")
+        {
+            stock.Sections.Add(new CMVendorSection
+            {
+                Name = "Headsets",
+                Entries = [new CMVendorEntry { Id = "AU14HeadsetGovforMarine", Amount = spares, Max = spares, Multiplier = spares }],
+            });
+            changed = true;
         }
 
         if (changed)

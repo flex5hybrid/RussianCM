@@ -1,0 +1,6 @@
+- type: loadout
+  id: CMUThermosFlask
+  cost: 0
+  storage:
+    back:
+    - RMCWeYaThermos

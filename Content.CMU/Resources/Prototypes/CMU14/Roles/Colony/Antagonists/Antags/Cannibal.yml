@@ -18,6 +18,7 @@
     RMCSkillMeleeWeapons: 1
   components:
   - type: Cannibal
+  - type: CMUHeartyAppetite
   - type: SynthGunAccess
   mindRoles:
   - MindRoleCannibal

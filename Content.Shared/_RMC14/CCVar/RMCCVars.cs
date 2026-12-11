@@ -157,11 +157,11 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<int> RMCDropshipFabricatorStartingPoints =
         // CMU14 Start: raised round-start fabricator budget (was 10000)
-        CVarDef.Create("rmc.dropship_fabricator_starting_points", 17500, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("rmc.dropship_fabricator_starting_points", 12000, CVar.REPLICATED | CVar.SERVER);
         // CMU14 End
 
     public static readonly CVarDef<float> RMCDropshipFabricatorGainEverySeconds =
-        CVarDef.Create("rmc.dropship_fabricator_gain_every_seconds", 0.5f, CVar.REPLICATED | CVar.SERVER); // CMU14: increase dropship fabricator point generation
+        CVarDef.Create("rmc.dropship_fabricator_gain_every_seconds", 2f, CVar.REPLICATED | CVar.SERVER); // CMU14: formerly 0.5 seconds per point
 
     public static readonly CVarDef<bool> RMCDropshipCASDebug =
         CVarDef.Create("rmc.dropship_cas_debug", false, CVar.REPLICATED | CVar.SERVER);

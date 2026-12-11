@@ -83,9 +83,6 @@
   id: AU14JobOPFORWorkingJoe
   hidden: true
   requirements:
-  - !type:RoleTimeRequirement
-    role: AU14JobGOVFORAuxSupportSynth
-    time: 9000 # 2.5 hours
   - !type:TraitsRequirement
     inverted: true
     traits:

@@ -117,6 +117,7 @@
   # soundHit / soundSwing pull from the xeno emote pool — abominations
   # growl/hiss/roar on attack instead of using clean weapon SFX.
   - type: MeleeWeapon
+    widePrimary: true
     soundHit:
       collection: XenoGrowl
       params:

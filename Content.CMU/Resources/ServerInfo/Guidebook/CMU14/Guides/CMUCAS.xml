@@ -29,7 +29,9 @@
 
   ### Preparing a Loadout
 
-  Hand-loading a BOFORS magazine or Howitzer shell takes three uninterrupted seconds. Dedicated interior weapon points can be hand-loaded during flight; other mounts require landing. Loading cannot start or finish during takeoff at any mount. Four-shell HE, HE-FRAG, and Airburst racks cost 2800 points; HEAT racks cost 3000. BOFORS three-magazine trays cost 1500 for HE, 1650 for AP or Airburst, and 1800 for HEAT or Incendiary. Dedicated interior weapon points and ordinary utility points both accept compatible internal weapons; each dropship may install one internal weapon across those points. The JDAM clamp has a ten-second firing delay. Existing mini-rockets retain their eight-second travel time and two-second fire-mission delay.
+  Hand-load BOFORS magazines and howitzer shells while landed. Loading takes three uninterrupted seconds. Four HE or HEAT shells cost 3,000 points, four HE-FRAG or airburst shells cost 1,400, and four GPS shells cost 3,600. Three BOFORS AP or airburst magazines cost 1,350, and three HEAT or incendiary magazines cost 1,425.
+
+  A lethal pass spends a fresh ground mark and starts a 30-second aircraft cooldown. Select one firing step from up to two lethal mounts, or one heavy payload. Ground markers give four seconds of warning for regular loads and eight for heavy loads. On the impact deck an amber outline shows possible blast reach in open terrain. Walls can shelter players inside it. Aircraft illumination is available for observation.
 
   1. Print the weapon and its matching ammunition from the Dropship Part Fabricator.
   2. Use a powerloader to move and install heavy weapon attachments on compatible points.
@@ -57,7 +59,7 @@
      <GuideEntityEmbed Entity="CMUDropshipAmmoGAUFragmentation"/>
   [bold]PGU-110 "Hornet"[/bold]: Wide dispersion, fragmentation damage, and small explosive impacts. Choose it for groups of exposed infantry; it has low armor penetration and cannot penetrate overhead cover.
      <GuideEntityEmbed Entity="CMUDropshipAmmoGAUArmorPiercing"/>
-  [bold]PGU-115 "Lance"[/bold]: Narrow dispersion, high armor penetration, and up to two levels of overhead penetration. It uses focused direct damage rather than an explosive blast.
+  [bold]PGU-115 "Lance"[/bold]: Narrow dispersion and high armor penetration against exposed targets. It uses focused direct damage rather than an explosive blast.
      <GuideEntityEmbed Entity="CMUDropshipAmmoGAUIncendiary"/>
   [bold]PGU-120 "Cinder"[/bold]: Scattered incendiary impacts for area denial, with reduced direct damage. It cannot penetrate overhead cover.
 
@@ -74,12 +76,11 @@
   Each round retains its crate's damage and effects, so a burst can mix ammunition types. [bold]Next round[/bold] in the console identifies the next crate's payload; [bold]Bursts left[/bold] counts usable bursts across the carrier. The same sequence is used by direct CAS triggers and fire missions. Different GAU ammunition types cannot refill one another, and a carrier cannot be refilled by combining it with another carrier.
 
      <GuideEntityEmbed Entity="RMCDropshipAttachmentLaserCannon"/>
-  - [bold]Overview[/bold]: An area denial weapon that projects a laser to create a field of intense, albeit short-lived fires.
+  - [bold]Overview[/bold]: A laser cannon with interchangeable precision and area-effect batteries.
   - [bold]Firing Window[/bold]: Can be used during [color=#00FF00]Transit AND Fly-by runs[/color].
   - [bold]Ammunition & Characteristics[/bold]:
      <GuideEntityEmbed Entity="RMCDropshipAttachmentAmmoLaserCannon"/>
-  The cannon randomly covers a [color=#FFA500]7x7 area with 16 total fires[/color]. These fires have a very short duration but are of very high intensity, making them ideal for flushing enemies or temporary area denial.
-  The ammunition is very cost-efficient, with a full reload providing 10 shots. It boasts the [color=#ADD8E6]fastest travel time of any CAS weapon (1 second)[/color] and has a minimal [color=#FFD700]1-tile inaccuracy[/color].
+  The standard battery delivers five precision pulses. Each hit deals 45 Heat without leaving tile fire. The colored and Rapidfire batteries retain their own effects.
 
      <GuideEntityEmbed Entity="RMCDropshipAttachmentAmmoLaserCannonGreen"/>
   [bold]Green "Verdant"[/bold]: Ten triggers per battery, placing up to 24 fires within a five-tile radius. Fire tiles and ignition last ten seconds.
@@ -98,7 +99,7 @@
      <GuideEntityEmbed Entity="CMUDropshipAttachmentBOFORS"/>
   [bold]L/60 40mm BOFORS (ATC)[/bold]: Fits exterior weapon points and interior weapon-capable utility points. Each magazine holds twenty rounds; a trigger consumes five, providing [bold]four bursts per magazine[/bold]. All five ammunition types use genuine explosions, not GAU-style direct tile hits.
   - [bold]HE[/bold]: General explosive bombardment.
-  - [bold]AP[/bold]: Penetrates cover before a focused explosive detonation.
+  - [bold]AP[/bold]: Focused surface detonation against exposed armored targets.
   - [bold]Airburst[/bold]: Wider anti-infantry coverage, with selectable burst height.
   - [bold]HEAT[/bold]: A concentrated anti-armor explosive payload.
   - [bold]Incendiary[/bold]: Explosive impacts that also start fires.
@@ -115,7 +116,7 @@
   - [bold]HE Airburst[/bold]: Multiple dispersed explosive impacts from one physical shell. It does not use the BOFORS height selector.
 
      <GuideEntityEmbed Entity="CMUDropshipAttachmentJDAMBombClamp"/>
-  [bold]JDAM Bomb Clamp (BMB)[/bold]: Fits interior crew-compartment points only and holds one JDAM-family bomb. Use a powerloader to install the clamp and load its matching bomb into the point. HE provides a large blast; Incendiary adds fire; AP emphasizes penetration; Cluster disperses bomblets; Napalm blankets an area in fire. A cluster payload's displayed bomblet count does not mean the clamp holds several bombs.
+  [bold]JDAM Bomb Clamp (BMB)[/bold]: Fits interior crew-compartment points only and holds one JDAM-family bomb. Use a powerloader to install the clamp and load its matching bomb into the point. HE provides a large blast; Incendiary adds fire; AP opens up to nine tiles of one destructible roof layer; Cluster disperses six bomblets; Napalm blankets an area in fire. A cluster payload's displayed bomblet count does not mean the clamp holds several bombs.
 
   BOFORS, Howitzer, and the bomb clamp use the normal CAS firing workflow and require a fly-by rather than ordinary transport transit. [bold]An internal mount allows cabin servicing; it does not turn a CAS weapon into a landed turret.[/bold]
 
@@ -138,7 +139,7 @@
   - [bold]HEAT[/bold]: Anti-armor explosive payload.
   - [bold]Pressure / Thermobaric[/bold]: Pulls nearby targets toward the impact.
   - [bold]Flare[/bold]: Illuminates the impact area.
-  - [bold]White-phosphorus smoke[/bold]: Creates a smoke screen and burning phosphorus. Smoke is not harmless cover.
+  - [bold]White-phosphorus smoke[/bold]: Creates a smoke screen without laying tile fire.
   - [bold]Cluster Incendiary[/bold]: Releases six dispersed minirockets per trigger.
   - [bold]Weedkiller[/bold]: Delivers weedkiller over the impact area.
   Payloads differ in charge consumption, dispersion, and effects. Read the selected ammunition and remaining triggers instead of assuming every pack fires the same way.
@@ -169,7 +170,7 @@
       <Box>uses a system of [color=#FFFF00]"Dropship Points"[/color] to print these items.</Box>
   -   [bold]Replenishing Dropship Points[/bold]: There are two primary ways to obtain or replenish these crucial dropship points:
 
-  1. [bold]Passive Regeneration[/bold]: Dropship points regenerate passively over time, but at a [color=#FFA500]very slow rate[/color] (approximately 1 point every 3 seconds).
+  1. [bold]Passive Regeneration[/bold]: Dropship points regenerate passively over time, but at a [color=#FFA500]very slow rate[/color] (1 point every 2 seconds).
   This method is often insufficient for rapid re-arming during active operations.
 
   2. [bold]Command Intervention[/bold]: [color=#FFD700]The most effective and timely way to replenish spent dropship points is through Command intervention.[/color] Command staff can spend [color=#00FF00]"Intel Points"[/color] to purchase dropship points,
@@ -259,7 +260,7 @@
     - [bold]Cannot load[/bold]: Match the ammunition to the weapon, clear the occupied ammunition slot, and use the correct method: powerloader for heavy packs, both hands free for individual hand-loaded rounds.
     - [bold]Cannot fire[/bold]: Read the popup. Check flight mode, pilot skill, cooldown, loaded ammunition, and whether a fire mission is already active. Most CAS weapons cannot fire while landed.
     - [bold]Target disappeared[/bold]: Have the ground player designate again, then reselect the target.
-    - [bold]Strike rejected under cover[/bold]: Select ammunition with suitable overhead penetration. Dispersion can move an impact beneath protected cover even when the central target is valid.
+    - [bold]Strike rejected under cover[/bold]: Check Area Info. An ordinary shot hits the exposed roof. Use a dedicated AP breacher to open a destructible roof, then acquire a fresh ground mark. Protected areas block CAS.
     - [bold]Weapon jammed or faulted[/bold]: Examine the hardpoint for its fault reason, then multitool it (Pilot 2 or Engineering 1).
     - [bold]Belt still has rounds but will not fire[/bold]: Check that the carrier contains at least forty rounds in total. Partially used crates combine to supply a burst, but fewer than forty rounds across the entire carrier cannot start one.
     - [bold]Pattern/height button missing[/bold]: Pattern selection requires a Rapidfire laser battery; height selection requires a BOFORS Airburst magazine.

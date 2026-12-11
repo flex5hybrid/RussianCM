@@ -33,3 +33,145 @@
     sprite: CMU14/Clothing/ProdigySecurityForces/ArmedRepairTeam/PARTArmors/partsgo.rsi
   - type: Clothing
     sprite: CMU14/Clothing/ProdigySecurityForces/ArmedRepairTeam/PARTArmors/partsgo.rsi
+
+# PRODIGY_REDUX Helmets
+
+- type: entity
+  parent: [RMCMarineHelmetBase, RMCMarineHelmetWithLightBase]
+  id: CMUProdigyHelmetWithLightBase
+  abstract: true
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+    - state: icon
+      visible: false
+      map: [ "light" ]
+  - type: Clothing
+    equippedPrefix: off
+  - type: ToggleableVisuals
+    spriteLayer: light
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+
+- type: entity
+  parent: CMUProdigyHelmetWithLightBase
+  id: CMUProdigyHelmetStandard
+  name: Prodigy combat helmet
+  description: Standard-issue ballistic helmet used by Prodigy Security Forces infantry.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/helmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/helmet.rsi
+
+- type: entity
+  parent: CMUProdigyHelmetWithLightBase
+  id: CMUProdigyHelmetComms
+  name: Prodigy comms helmet
+  description: A Prodigy combat helmet outfitted with integrated tactical communications gear.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/commshelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/commshelmet.rsi
+
+- type: entity
+  parent: CMUProdigyHelmetWithLightBase
+  id: CMUProdigyHelmetCT
+  name: Prodigy combat technician helmet
+  description: A reinforced Prodigy combat helmet marked for combat technicians and engineers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/CThelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/CThelmet.rsi
+
+- type: entity
+  parent: CMUProdigyHelmetWithLightBase
+  id: CMUProdigyHelmetMedic
+  name: Prodigy medic helmet
+  description: A Prodigy combat helmet marked with medical insignia for field corpsmen.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/medichelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/medichelmet.rsi
+
+- type: entity
+  parent: CMUProdigyHelmetWithLightBase
+  id: CMUProdigyHelmetSL
+  name: Prodigy squad leader helmet
+  description: A Prodigy combat helmet issued to squad leaders, featuring command markings and reinforced optics mounts.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/SLhelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/armor/SLhelmet.rsi
+
+- type: entity
+  parent: CMUProdigyHelmetWithLightBase
+  id: CMUProdigyHelmetFaceshield
+  name: Prodigy faceshield helmet
+  description: A heavy Prodigy combat helmet equipped with a ballistic faceshield for pointmen and breaching teams.
+  components:
+  - type: IdentityBlocker
+  - type: ParasiteResistance
+    maxCount: 6
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/faceshieldhelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/faceshieldhelmet.rsi
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUProdigyHelmetGhillie
+  name: Prodigy ghillie helmet
+  description: A lightweight Prodigy helmet covered with a ghillie coif for sniper and recon operations.
+  components:
+  - type: IdentityBlocker
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliehelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliehelmet.rsi
+  - type: ItemCamouflage
+    camouflageVariations:
+      Jungle: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliehelmet.rsi
+      Desert: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/desert/ghilliehelmet.rsi
+      Snow: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/snow/ghilliehelmet.rsi
+      Classic: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliehelmet.rsi
+      Urban: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/ghillie/jungle/ghilliehelmet.rsi
+
+- type: entity
+  parent: CMUProdigyHelmetWithLightBase
+  id: CMUProdigyHelmetMP
+  name: Prodigy military police helmet
+  description: A ballistic helmet issued to Prodigy Corporation Military Police.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/MPs/MPhelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/MPs/MPhelmet.rsi
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUProdigyHelmetPilotBlack
+  name: Prodigy black flight helmet
+  description: A black flight helmet issued to Prodigy Corporation pilots and aircrew.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/blackpilothelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/blackpilothelmet.rsi
+
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMUProdigyHelmetPilotGreen
+  name: Prodigy green flight helmet
+  description: An olive-green flight helmet issued to Prodigy Corporation pilots and aircrew.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/greenpilothelmet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/pilots/greenpilothelmet.rsi

@@ -39,6 +39,9 @@ public sealed partial class FactionDefinition
     public int SchemaVersion = SchemaVersionCurrent;
 
     [DataField]
+    public bool CasinoPrivileges;
+
+    [DataField]
     public FactionMetadata Metadata = new();
 
     [DataField]

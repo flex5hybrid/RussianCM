@@ -1,6 +1,10 @@
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Watch;
 using Content.Shared.CMU14.Threats.Mobs.Wendigo.Pack;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.FixedPoint;
+using Robust.Shared.Player;
 
 namespace Content.Server._RMC14.Xenonids.Watch;
 
@@ -15,6 +19,7 @@ public sealed partial class XenoWatchSystem
             subs =>
             {
                 subs.Event<XenoWatchBuiMsg>(OnCMUWendigoPackWatchBui);
+                subs.Event<CMUXenoWatchBuiStopMsg>(OnCMUWendigoPackWatchStop);
             });
     }
 
@@ -38,18 +43,54 @@ public sealed partial class XenoWatchSystem
 
         _ui.OpenUi(ent.Owner, XenoWatchUIKey.Key, ent.Owner);
 
-        var members = new List<Xeno>();
+        if (BuildCMUWendigoPackState(ent) is { } state)
+            _ui.SetUiState(ent.Owner, XenoWatchUIKey.Key, state);
+    }
+
+    /// <summary>
+    /// Rebuilds the pack member list while a pack member has the watch window open.
+    /// </summary>
+    private void UpdateCMUWendigoPackWatches()
+    {
+        var query = EntityQueryEnumerator<CMUWendigoPackComponent>();
+        while (query.MoveNext(out var uid, out var pack))
+        {
+            // Xeno pack members use the hive watch list instead.
+            if (HasComp<XenoComponent>(uid) || !_ui.IsUiOpen(uid, XenoWatchUIKey.Key))
+                continue;
+
+            if (BuildCMUWendigoPackState((uid, pack)) is { } state)
+                _ui.SetUiState(uid, XenoWatchUIKey.Key, state);
+        }
+    }
+
+    private CMUXenoWatchBuiState BuildCMUWendigoPackState(Entity<CMUWendigoPackComponent> ent)
+    {
+        var members = new List<CMUXeno>();
         var query = EntityQueryEnumerator<CMUWendigoPackComponent, MetaDataComponent>();
         while (query.MoveNext(out var uid, out _, out var metaData))
         {
             if (uid == ent.Owner || _mobState.IsDead(uid))
                 continue;
 
-            members.Add(new Xeno(GetNetEntity(uid), Name(uid, metaData), metaData.EntityPrototype?.ID));
+            var health = FixedPoint2.New(1);
+            if (TryComp<DamageableComponent>(uid, out var damageable) &&
+                _cmuWatchThreshold.TryGetIncapPercentage(uid, _cmuWatchDamageable.GetTotalDamage((uid, damageable)), out var incap))
+            {
+                health = 1 - incap.Value;
+            }
+
+            members.Add(new CMUXeno(
+                GetNetEntity(uid),
+                Name(uid, metaData),
+                metaData.EntityPrototype?.ID,
+                health,
+                GetCMUPlasmaPercentage(uid),
+                0));
         }
 
         members.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
-        _ui.SetUiState(ent.Owner, XenoWatchUIKey.Key, new XenoWatchBuiState(members, 0));
+        return new CMUXenoWatchBuiState(members, 0, members.Count, 0, 0);
     }
 
     private void OnCMUWendigoPackWatchBui(Entity<CMUWendigoPackComponent> ent, ref XenoWatchBuiMsg args)
@@ -65,5 +106,13 @@ public sealed partial class XenoWatchSystem
         }
 
         Watch(ent.Owner, target.Value);
+    }
+
+    private void OnCMUWendigoPackWatchStop(Entity<CMUWendigoPackComponent> ent, ref CMUXenoWatchBuiStopMsg args)
+    {
+        if (HasComp<XenoComponent>(ent) || !TryComp(ent, out ActorComponent? actor))
+            return;
+
+        Unwatch(ent.Owner, actor.PlayerSession);
     }
 }

@@ -1,0 +1,160 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobPMCWhiteoutSupport
+  chevrons:
+    CMURankWYCommandoSupport:
+      entity: CMUChevronWYCommandoSupport
+      requirements: []
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: PMCWhiteoutSupport
+  roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: whiteout
+  - type: Skills
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillEndurance: 5
+      RMCSkillEngineer: 4
+      RMCSkillConstruction: 3
+      RMCSkillFirearms: 3
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 4
+      RMCSkillSurgery: 3
+      RMCSkillResearch: 1
+      RMCSkillMeleeWeapons: 2
+      RMCSkillPilot: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 5
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 3
+      RMCSkillJtac: 4
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 2
+      RMCSkillNavigations: 1
+      RMCSkillExecution: 1
+      RMCSkillSmartGun: 1
+  - type: JobPrefix
+    prefix: cmu-whiteout-prefix-support
+  - type: MarineOrders
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Language
+    preset: AU14LanguagePresetSynth
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+  - type: Synth
+    canUseGuns: true
+    generation: "rmc-species-synth-generation-first"
+  - type: CMArmor
+    immuneToAP: true
+  - type: PyroWhitelist
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  name: cmu-whiteout-name-support
+  description: cmu-whiteout-description
+  playTimeTracker: CMUJobPMCWhiteoutSupport
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
+  ranks:
+    CMURankWYCommandoSupport: []
+  startingGear: CMUGearPMCWhiteoutSupport
+  spawnMenuRoleName: WY Whiteout Support (event)
+  greeting: cmu-whiteout-greeting
+  icon: RMCJobIconPMCWhiteout
+  joinNotifyCrew: false
+  supervisors: cmu-whiteout-leader
+  accessGroups:
+  - CMUWYCommand
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobPMCWhiteoutSupport
+  name: Whiteout Team Support Unit
+  components:
+  # Synths don't scream and keep their callsign instead of a random human name.
+  - type: RandomHumanoidAppearance
+    randomizeName: false
+  - type: EmoteOnDamage
+    emoteChance: 0
+  - type: GhostTakeoverAvailable
+  - type: RandomMetadata
+    nameSegments:
+    - RMCNamesGreek
+    - RMCNamesNumbers
+    nameFormat: name-format-ert
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-whiteout-name-support
+    description: cmu-whiteout-description
+    reregister: false
+    job: CMUJobPMCWhiteoutSupport
+    raffle:
+      settings: short
+    rules: cmu-whiteout-rules
+
+- type: startingGear
+  id: CMUGearPMCWhiteoutSupport
+  equipment:
+    id: CMUIDCardPMCWhiteoutSupport
+    jumpsuit: CMUUniformWhiteout
+    outerClothing: CMUArmorWhiteout
+    gloves: CMUGlovesWhiteout
+    head: CMUHelmetWhiteout
+    shoes: CMUWhiteoutBootsFilled
+    mask: RMCMaskCoifPMC
+    ears: RMCHeadsetDistressWeYa
+    back: CMUPowerpackWhiteout
+    belt: RMCWeaponFL3FlamerWhiteout
+    pocket1: RMCPouchMagazineLargePMC
+    pocket2: RMCPouchMagazineLargePMC
+    suitstorage: CMUWeaponSMGM63B2Whiteout
+  storage:
+    back:
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutFirstAidKit
+    - CMUWhiteoutRevivalKit
+    - RMCTacticalPrybar
+    - CMHealthAnalyzer
+    outerClothing:
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    pocket1:
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    pocket2:
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
+
+- type: playTimeTracker
+  id: CMUJobPMCWhiteoutSupport

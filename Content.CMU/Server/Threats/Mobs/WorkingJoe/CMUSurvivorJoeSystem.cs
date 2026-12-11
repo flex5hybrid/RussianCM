@@ -4,6 +4,7 @@ using Content.Shared.CCVar;
 using Content.Shared.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Server.Chat.Managers;
 using Content.Server.Ghost.Roles.Components;
+using Content.Server.GameTicking;
 using Content.Shared.Chat;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind.Components;
@@ -33,6 +34,7 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     [Dependency] private AuRoundSystem _auRound = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private GameTicker _ticker = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -55,13 +57,10 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     {
         _survivors = 0;
         _joes = 0;
-        ResetScaledSlots();
     }
 
     private void OnSurvivorPartySpawned(ref CMUSurvivorPartySpawnedEvent ev)
     {
-        OnScaledSlotSurvivors(ev.Survivors.Count);
-
         if (!_config.GetCVar(CCVars.SurvivorJoeEnabled) ||
             _auRound.GetSelectedPlanet() is { SurvivorJoes: false })
         {
@@ -134,7 +133,8 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
         var hazmat = _random.Prob(_config.GetCVar(CCVars.SurvivorJoeHazmatChance));
         var hostileChance = _auRound.GetSelectedPlanet()?.SurvivorJoeHostileChance
             ?? _config.GetCVar(CCVars.SurvivorJoeHostileChance);
-        var hostile = _random.Prob(Math.Clamp(hostileChance, 0f, 1f));
+        var preset = _ticker.CurrentPreset?.ID ?? _auRound.SelectedPreset?.ID ?? _ticker.Preset?.ID;
+        var hostile = preset == "ColonyFall" && _random.Prob(Math.Clamp(hostileChance, 0f, 1f));
         var proto = variants == null
             ? (hostile, hazmat) switch
             {
@@ -171,7 +171,6 @@ public sealed partial class CMUSurvivorJoeSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        UpdateScaledSlots();
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<CMUSurvivorJoeSlotComponent>();

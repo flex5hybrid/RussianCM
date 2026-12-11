@@ -1,0 +1,35 @@
+- type: entity
+  parent: CMIDCardBase
+  categories: [ HideSpawnMenu ]
+  id: CMUIDCardPMCCommando
+  name: WY Commando ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobPMCCommando
+  - type: ItemIFF
+    factions:
+    - FactionWEYU
+
+- type: entity
+  parent: CMIDCardBase
+  categories: [ HideSpawnMenu ]
+  id: CMUIDCardPMCCommandoSmart
+  name: WY Commando smartgunner ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobPMCCommandoSmart
+  - type: ItemIFF
+    factions:
+    - FactionWEYU
+
+- type: entity
+  parent: CMIDCardBase
+  categories: [ HideSpawnMenu ]
+  id: CMUIDCardPMCCommandoSL
+  name: WY Commando leader ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobPMCCommandoSL
+  - type: ItemIFF
+    factions:
+    - FactionWEYU

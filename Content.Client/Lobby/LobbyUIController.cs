@@ -504,10 +504,14 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
         foreach (var roleLoadout in roleLoadouts)
         {
-            if (roleLoadout == null)
+            // CMU14: spawn gives earlier groups first choice of an equipment slot.
+            // if (roleLoadout == null)
+            if (roleLoadout == null || !_prototypeManager.TryIndex(roleLoadout.Role, out var role))
                 continue;
 
-            foreach (var group in roleLoadout.SelectedLoadouts.Values)
+            // CMU14: the preview replaces items, so apply higher-priority groups last.
+            // foreach (var group in roleLoadout.SelectedLoadouts.Values)
+            foreach (var (_, group) in roleLoadout.SelectedLoadouts.OrderByDescending(pair => role.Groups.IndexOf(pair.Key)))
             {
                 foreach (var loadout in group)
                 {

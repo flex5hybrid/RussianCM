@@ -26,3 +26,8 @@
   license: "CC-BY-SA-3.0"
   copyright: "Made by Vencallium for CMU-14"
   source: "https://discord.com/users/770821529331826689"
+
+- files: ["cas_breach.png", "cas_light.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Adapted from CM-SS13 overhead lattice and CMU outer hull plates by Vencallium."
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/icons/obj/structures/props/smoothlattice.dmi"

@@ -8,3 +8,4 @@ marking-AU14HumanHairElegant = Elegant Bun
 marking-AU14HumanHairLowBun = Low Bun
 marking-AU14HumanHairLowPonyTail = Low Ponytail
 marking-AU14HumanHairLowPonyTailAlt = Low Profile Ponytail
+marking-CMUHumanFacialHairFullEnglish = Full English

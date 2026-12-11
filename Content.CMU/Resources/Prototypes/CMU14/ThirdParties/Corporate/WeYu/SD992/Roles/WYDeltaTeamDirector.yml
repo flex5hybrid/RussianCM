@@ -1,0 +1,95 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobWYDeltaTeamDirector
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: WYDeltaTeamDirector
+  roundComponents:
+  - type: RegulationAppearance
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Skills
+    skills:
+      RMCSkillOverwatch: 3
+      RMCSkillEndurance: 3
+      RMCSkillFirearms: 2
+      RMCSkillCqc: 3
+      RMCSkillFireman: 3
+      RMCSkillPolice: 2
+      RMCSkillLeadership: 2
+      RMCSkillJtac: 4
+      RMCSkillMedical: 2
+      RMCSkillConstruction: 2
+      RMCSkillEngineer: 2
+      RMCSkillExecution: 1
+  - type: MarineOrders
+  - type: JobPrefix
+    prefix: cmu-sd992-prefix-director
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: pmc_sd
+  name: cmu-sd992-name-director
+  description: cmu-sd992-description-director
+  playTimeTracker: CMUJobWYDeltaTeamDirector
+  whitelisted: true
+  whitelistParent: CMUJobCommandWhitelist
+  ranks:
+    CMURankWYPMCSiteDirector: []
+  startingGear: CMUGearWYDeltaTeamDirector
+  spawnMenuRoleName: WY Delta Team Director (3rd party)
+  greeting: cmu-sd992-greeting-director
+  icon: RMCJobIconPMCDirector
+  joinNotifyCrew: false
+  supervisors: cmu-sd992-supervisors-directorate
+  accessGroups:
+  - CMUWYCommand
+  - CMUWYSecurity
+  - AUPrisonStaff
+  access:
+  - CMUAccessWYArmory
+  - CMUAccessWYResearch
+  hidden: false
+
+- type: playTimeTracker
+  id: CMUJobWYDeltaTeamDirector
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobWYDeltaTeamDirector
+  name: WY Delta Team Director (3rd party)
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYCorporate
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-sd992-name-director
+    description: cmu-sd992-description-director
+    reregister: false
+    job: CMUJobWYDeltaTeamDirector
+    raffle:
+      settings: short
+    rules: cmu-sd992-rules-director
+
+- type: startingGear
+  id: CMUGearWYDeltaTeamDirector
+  equipment:
+    id: CMUIDCardWYDeltaTeamDirector
+    jumpsuit: RMCJumpsuitVeteranPMCDirector
+    outerClothing: RMCArmorPMCDirector
+    head: ArmorHelmetPMCDirector
+    eyes: RMCGlassesMedicalHUDGlasses
+    gloves: RMCHandsVeteranPMC
+    shoes: RMCBootsPMCFilled
+    ears: RMCHeadsetDistressWeYa
+    belt: RMCMatebaBeltLuxuriousFilled
+    back: CMSatchel
+    pocket1: RMCPouchCommand
+    pocket2: AU14PouchIFAKFill
+  storage:
+    pocket1:
+    - RMCRangefinder

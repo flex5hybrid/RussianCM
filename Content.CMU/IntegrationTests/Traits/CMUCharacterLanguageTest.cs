@@ -35,7 +35,7 @@ public sealed class CMUCharacterLanguageTest : GameTest
     [Test]
     public async Task ColonistSpeaksColonyLanguageWithoutAutomaticEnglish()
     {
-        var language = await SpawnCharacter(Colonist, UppColony, new HumanoidCharacterProfile());
+        var language = await SpawnCharacter(Colonist, UppColony, new HumanoidCharacterProfile().WithOrigin(null));
 
         Assert.Multiple(() =>
         {
@@ -51,7 +51,7 @@ public sealed class CMUCharacterLanguageTest : GameTest
     public async Task EnglishTraitAddsEnglishButColonyLanguageStaysDefault()
     {
         HumanoidCharacterProfile profile = default!;
-        await Server.WaitPost(() => profile = new HumanoidCharacterProfile()
+        await Server.WaitPost(() => profile = new HumanoidCharacterProfile().WithOrigin(null)
             .WithTraitPreference(EnglishTrait, Server.ProtoMan));
 
         var language = await SpawnCharacter(Colonist, UppColony, profile);
@@ -69,7 +69,7 @@ public sealed class CMUCharacterLanguageTest : GameTest
     {
         // no platoon selected and GOVFOR isn't a colony job, so nothing else gives this rifleman a language
         await Server.WaitPost(() => Server.System<PlatoonSpawnRuleSystem>().SelectedGovforPlatoon = null);
-        var language = await SpawnCharacter(Rifleman, UppColony, new HumanoidCharacterProfile());
+        var language = await SpawnCharacter(Rifleman, UppColony, new HumanoidCharacterProfile().WithOrigin(null));
 
         Assert.Multiple(() =>
         {

@@ -1,6 +1,8 @@
 using Content.Shared.Buckle.Components;
 using Content.Shared.CMU14.Nutrition;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Standing;
 
 namespace Content.Shared.CMU14.Traits.Conditions;
@@ -62,19 +64,35 @@ public sealed partial class CMUWheelchairBoundSystem : EntitySystem
 /// <summary>Hearty appetite and high thirst speed up how fast hunger and thirst run down.</summary>
 public sealed partial class CMUSatiationTraitSystem : EntitySystem
 {
+    [Dependency] private SatiationSystem _satiation = default!;
+
     private const string Hunger = "Hunger";
     private const string Thirst = "Thirst";
 
     public override void Initialize()
     {
         SubscribeLocalEvent<CMUHeartyAppetiteComponent, CMUSatiationRateEvent>(OnHungerRate);
+        SubscribeLocalEvent<CMUHeartyAppetiteComponent, ComponentStartup>((uid, _, _) => RefreshHungerRate(uid));
+        SubscribeLocalEvent<CMUHeartyAppetiteComponent, ComponentShutdown>(OnAppetiteShutdown);
         SubscribeLocalEvent<CMUHighThirstComponent, CMUSatiationRateEvent>(OnThirstRate);
     }
 
     private void OnHungerRate(Entity<CMUHeartyAppetiteComponent> ent, ref CMUSatiationRateEvent args)
     {
-        if (args.Type == Hunger && args.Rate < 0)
+        if (args.Type == Hunger && args.Rate < 0 && ent.Comp.LifeStage < ComponentLifeStage.Stopping)
             args.Rate *= ent.Comp.Multiplier;
+    }
+
+    private void RefreshHungerRate(EntityUid uid)
+    {
+        // Roles can be assigned to a living character whose hunger rate is already cached.
+        if (LifeStage(uid) == EntityLifeStage.MapInitialized && TryComp<SatiationComponent>(uid, out var satiation))
+            _satiation.ModifyValue((uid, satiation), SatiationSystem.Hunger, 0f);
+    }
+
+    private void OnAppetiteShutdown(Entity<CMUHeartyAppetiteComponent> ent, ref ComponentShutdown args)
+    {
+        RefreshHungerRate(ent);
     }
 
     private void OnThirstRate(Entity<CMUHighThirstComponent> ent, ref CMUSatiationRateEvent args)

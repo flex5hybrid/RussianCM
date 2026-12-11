@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis; // CMU14
 using System.Linq;
 using Content.Shared.CMU14.Atmos; // CMU14
 using Content.Shared.CMU14.Chemistry.Fuel; // CMU14
+using Content.Shared.CMU14.Round.Antags.Arsonist; // CMU14
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Armor;
@@ -16,7 +17,9 @@ using Content.Shared._RMC14.OnCollide;
 using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Water; // CMU14
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Heatshield;
 using Content.Shared._RMC14.Xenonids.Plasma;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Chemistry.Components; // CMU14
@@ -82,6 +85,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private RMCWaterSystem _rmcWater = default!; // CMU14
     [Dependency] private CMUFuelProfileSystem _cmuFuel = default!; // CMU14
@@ -348,7 +352,23 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         if (!CanBeIgnited(args.Target, ent, ent.Comp.Intensity, true)) // Direct hits can ignore pyro/firesuit ignition resistance
             return;
 
-        Ignite(args.Target, ent.Comp.Intensity, ent.Comp.Duration, ent.Comp.MaxStacks);
+        var heatshieldFire = TryComp<HeatshieldFireSourceComponent>(ent, out var heatshieldSource);
+        if (heatshieldFire && _mobState.IsDead(args.Target))
+            return;
+
+        var wasOnFire = IsOnFire(new Entity<FlammableComponent?>(args.Target, null));
+
+        if (!heatshieldFire && HasComp<HeatshieldBurnComponent>(args.Target))
+            RemCompDeferred<HeatshieldBurnComponent>(args.Target);
+
+        if (!Ignite(args.Target, ent.Comp.Intensity, ent.Comp.Duration, ent.Comp.MaxStacks))
+            return;
+
+        if (heatshieldFire && !wasOnFire)
+        {
+            var burn = EnsureComp<HeatshieldBurnComponent>(args.Target);
+            burn.CorpseBurnDuration = heatshieldSource!.CorpseBurnDuration;
+        }
     }
 
     private void OnSteppingOnFireRemoved(Entity<SteppingOnFireComponent> ent, ref ComponentRemove args)
@@ -402,6 +422,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     {
         RemCompDeferred<OnFireComponent>(ent);
         RemCompDeferred<RMCFireBypassActiveComponent>(ent);
+        RemCompDeferred<HeatshieldBurnComponent>(ent);
     }
 
     public bool IsOnFire(Entity<FlammableComponent?> ent)
@@ -424,6 +445,14 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     }
 
     public virtual void AdjustStacks(Entity<FlammableComponent?> flammable, int stacks)
+    {
+    }
+
+    /// <summary>
+    /// Sets the exact number of fire stacks on an entity. Used by the Heatshield strain when it drains
+    /// burning hivemates so extinguish events fire correctly for fractional drains.
+    /// </summary>
+    public virtual void SetFireStacks(Entity<FlammableComponent?> flammable, float stacks)
     {
     }
 
@@ -838,6 +867,8 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         var coords = _transform.GetMoverCoordinates(container);
         var spawns = TryComp(container, out CraftsIntoMolotovComponent? craft) ? craft.Spawns : CMUDefaultMolotov;
         var uid = Spawn(spawns, coords);
+        if (HasComp<ArsonistComponent>(user))
+            EnsureComp<CMUArsonistMolotovComponent>(uid);
 
         var contents = _solutionContainer.SplitSolution(soln.Value, soln.Value.Comp.Solution.Volume);
         _solutionContainer.EnsureSolution(uid, CMUMolotovSolution, out var molotovSoln);
@@ -876,6 +907,15 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
         if (_net.IsClient)
             return true;
+
+        if (TryComp(molotov, out CMUArsonistMolotovComponent? arsonist) && spec.SpreadDepth != CMUFireSpec.NoSpread)
+        {
+            spec = spec with
+            {
+                SpreadDepth = Math.Max(arsonist.SpreadDepth, spec.SpreadDepth),
+                BehaviourEntity = spec.BehaviourEntity == CMUFuelProfileSystem.GenericFire ? arsonist.Fire : spec.BehaviourEntity,
+            };
+        }
 
         var radius = CMUFuelProfileSystem.CircleRadius(solution.Volume, spec);
         _solutionContainer.RemoveAllSolution(soln.Value);
@@ -1163,12 +1203,23 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         if (!HasComp<DamageableComponent>(other))
             return;
 
+        var heatshieldFire = TryComp<HeatshieldFireSourceComponent>(ent, out var heatshieldSource);
+
+        // Heatshield fire is for living targets only; corpses are never ignited or burned by it.
+        if (heatshieldFire && _mobState.IsDead(other))
+            return;
+
         EnsureComp<SteppingOnFireComponent>(other);
         var flammableEnt = new Entity<FlammableComponent?>(other, null);
         if (!Resolve(flammableEnt, ref flammableEnt.Comp, false))
             return;
 
         var wasOnFire = IsOnFire(flammableEnt);
+
+        // A normal fire touching the target takes over from any Heatshield corpse-fire rule.
+        if (!heatshieldFire && HasComp<HeatshieldBurnComponent>(other))
+            RemCompDeferred<HeatshieldBurnComponent>(other);
+
         if (checkIgnited && wasOnFire)
             return;
 
@@ -1184,6 +1235,12 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
         if (!Ignite(flammableEnt, ent.Comp.Intensity, ent.Comp.Duration, ent.Comp.MaxStacks))
             return;
+
+        if (heatshieldFire && !wasOnFire)
+        {
+            var burn = EnsureComp<HeatshieldBurnComponent>(other);
+            burn.CorpseBurnDuration = heatshieldSource!.CorpseBurnDuration;
+        }
 
         ChangeBurnColor(flammableEnt, ent.Comp.BurnColor);
 
@@ -1206,6 +1263,10 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
     private void ApplyTileEffect(Entity<SteppingOnFireComponent> ent, RMCIgniteOnCollideComponent ignite, EntityUid fireEntity)
     {
+        // Heatshield fire does not hurt corpses, not even through the per-tile burn tick.
+        if (_mobState.IsDead(ent.Owner) && HasComp<HeatshieldFireSourceComponent>(fireEntity))
+            return;
+
         var timing = _timing.CurTime;
 
         if (ignite.TileDamage is not { } tile)

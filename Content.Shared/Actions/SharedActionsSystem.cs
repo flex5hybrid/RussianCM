@@ -485,6 +485,15 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
         var targetAction = Comp<TargetActionComponent>(uid);
 
+        // CMU14: the queen still performs the whisper, but selects its recipient from the active eye.
+        if (comp.Event is Content.Shared._RMC14.Xenonids.Psychic.XenoPsychicWhisperActionEvent &&
+            TryComp(user, out Content.Shared._RMC14.Xenonids.Eye.QueenEyeActionComponent? queenEye) &&
+            queenEye.Eye is { } eye)
+        {
+            return _queenEye.CanWhisperFromEye((user, queenEye), eye, target, targetAction.Range);
+        }
+        // CMU14 End
+
         // not using the ValidateBaseTarget logic since its raycast fails if the target is e.g. a wall
         if (targetAction.CheckCanAccess)
         {

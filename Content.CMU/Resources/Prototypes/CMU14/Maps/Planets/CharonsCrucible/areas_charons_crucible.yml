@@ -748,6 +748,7 @@
   id: CMUAreaCharonsCrucibleExteriorUndergroundCaves
   name: "Underground Caves"
   components:
+  - type: CMUCasShelter
   - type: Sprite
     sprite: _RMC14/Areas/areas.rsi
     state: alarm_down
