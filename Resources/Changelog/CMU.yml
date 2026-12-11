@@ -22704,5 +22704,13 @@ Entries:
   id: 1338
   time: '2026-12-11T01:46:21.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2809
+- author: ArturUr1
+  time: '2026-12-11T20:02:26Z'
+  changes:
+  - type: Add
+    message: В меню персонализации добавлен синтетик Ве-Ю для выбора лодаутов. Самой
+      роли на картах нет. Исключительно админ спавн
+  id: 1339
+  url: https://github.com/flex5hybrid/RussianCM/pull/696
 Name: CMU
 Order: -1
