@@ -22729,5 +22729,13 @@ Entries:
     message: Правило о запрете на развертывание Командующего Офицера
   id: 1340
   url: https://github.com/flex5hybrid/RussianCM/pull/699
+- author: ArturUr1
+  time: '2026-12-11T20:36:34Z'
+  changes:
+  - type: Tweak
+    message: Синтетики убраны из цепочки командования говфор. Они более не могут принимать
+      командные полномочия
+  id: 1341
+  url: https://github.com/flex5hybrid/RussianCM/pull/700
 Name: CMU
 Order: -1
