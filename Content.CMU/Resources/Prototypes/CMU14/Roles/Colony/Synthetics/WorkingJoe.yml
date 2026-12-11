@@ -31,7 +31,7 @@
   # - !type:TotalJobsTimeRequirement
   #   group: CMUJobsWorkingJoeEngineering # Combat Technician + Colony Engineer, added together
   #   time: 28800 # 8 hours
-  # cmuWhitelistUnlockReason: cmu-job-workingjoe-whitelist-unlock
+  cmuWhitelistUnlockReason: cmu-job-workingjoe-whitelist-unlock
 # RuMC edit End
   requirements:
     - !type:TraitsRequirement
