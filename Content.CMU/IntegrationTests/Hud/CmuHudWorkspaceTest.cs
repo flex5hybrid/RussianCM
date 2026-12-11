@@ -488,6 +488,14 @@ public sealed class CmuHudWorkspaceTest : GameTest
             if (separated) ui.LoadScreen<SeparatedChatGameScreen>();
             else ui.LoadScreen<DefaultGameScreen>();
             CmuHudLayoutEditor? editor = null;
+            // RuMC edit start
+            var owned = new List<Control>();
+            T Own<T>(T control) where T : Control
+            {
+                owned.Add(control);
+                return control;
+            }
+            // RuMC edit end
             void Settle()
             {
                 for (var frame = 0; frame < 8; frame++)
@@ -501,9 +509,9 @@ public sealed class CmuHudWorkspaceTest : GameTest
                 var inventory = Descendants(screen).OfType<InventoryGui>().Single();
                 inventory.InventoryButton.Visible = true;
                 for (var i = 0; i < 7; i++)
-                    actions.ActionsContainer.AddChild(new ActionButton(Client.ResolveDependency<IEntityManager>()));
+                    actions.ActionsContainer.AddChild(Own(new ActionButton(Client.ResolveDependency<IEntityManager>()))); // RuMC edit
                 var equipment = Descendants(inventory).Single(c => c.Name == "EquipmentPanel");
-                equipment.AddChild(new Control { MinSize = new Vector2(190, 260) });
+                equipment.AddChild(Own(new Control { MinSize = new Vector2(190, 260) })); // RuMC edit
                 inventory.CMUSetEquipmentVisible(false);
                 Settle();
                 var nativeMenuPosition = controller.GetEntries().Single(e => e.Id == "menu").Control.GlobalPosition;
@@ -570,6 +578,11 @@ public sealed class CmuHudWorkspaceTest : GameTest
             finally
             {
                 editor?.Close();
+                // RuMC edit start
+                // Screen widgets outlive the test, drop what it adds
+                foreach (var control in owned)
+                    control.Orphan();
+                // RuMC edit end
                 cfg.SetCVar(Content.Shared.CCVar.CCVars.CMUHudLayout, previous);
                 ui.UnloadScreen();
             }
