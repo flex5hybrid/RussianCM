@@ -1,0 +1,102 @@
+- type: job
+  parent: AU14JobCivilianColonySynthetic
+  displayWeight: 20
+  id: RuMCJobCorporateSynthetic
+  name: rumc-job-name-civiliancorporatesynthetic
+  description: rumc-job-description-civiliancorporatesynthetic
+  playTimeTracker: RuMCJobCorporateSynthetic
+  roundForce: WY
+  roundRole: CorporateSynthetic
+  roundProfiles:
+  - AU14RoundJobProfileThirdParty
+  roundComponents:
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: JobPrefix
+    prefix: rumc-job-prefix-civiliancorporatesynthetic
+  - type: TacticalMapIcon
+    icon:
+      sprite: _RuMC14/Interface/rumc14corpsynthicon.rsi
+      state: wey_syn
+  - type: CMUAssignSquad
+    squad: CMUSquadWYCorporate
+  ranks:
+    RMCRankWeYaAdministrativeSynth:
+    - !type:RoleTimeRequirement
+      role: RuMCJobCorporateSynthetic
+      time: 180000 # 50 hours
+    RMCRankWeYaAssistantSynth:
+    - !type:RoleTimeRequirement
+      role: RuMCJobCorporateSynthetic
+      time: 108000 # 30 hours
+    RMCRankWeYaUtilitySynth: []
+  startingGear: RuMCGearCorporateSynthetic
+  icon: "RuMCJobIconWeYSynth"
+  supervisors: au14-job-supervisors-wy
+  spawnMenuRoleName: rumc-spawn-role-name-wy-corporate-synthetic
+  accessGroups:
+  - Colonist
+  - auwy
+  - aumed
+  - auengi
+  access:
+  - AU14AccessCorporateWEYULiaison
+
+- type: startingGear
+  id: RuMCGearCorporateSynthetic
+  equipment:
+    id: RuMCIDCardCorporateSynthetic
+    shoes: RMCBootsCorporate
+    ears: AU14ColonyWeylandHeadset
+    ears2: RMCM5CameraGear
+
+- type: entity
+  parent: AU14IDCardBaseCivilianNoIFF
+  id: RuMCIDCardCorporateSynthetic
+  name: Corporate Synthetic ID card
+  components:
+  - type: PresetIdCard
+    job: RuMCJobCorporateSynthetic
+  - type: ItemIFF
+    factions:
+    - FactionWEYU
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RuMCSpawnPointCorporateSynthetic
+  name: Spawn Point Corporate Synthetic
+  components:
+  - type: SpawnPoint
+    job_id: RuMCJobCorporateSynthetic
+  - type: Sprite
+    state: syn_spawn
+
+- type: playTimeTracker
+  id: RuMCJobCorporateSynthetic
+  isHumanoid: true
+
+- type: roleLoadout
+  id: JobRuMCJobCorporateSynthetic
+  points: 45
+  groups:
+  - SynthBackpackAU14
+  - WYCLJumpsuitAU14
+  - ColonySynthSuitAU14
+  - ColonySynthHeadwearAU14
+  - ColonySynthPouchesLeftAU14
+  - ColonySynthPouchesRightAU14
+  - ColonySynthSuitSpecialAU14
+  - ColonySynthBeltAU14
+  - SynthGlovesAU14
+  - SynthEquipmentAU14
+  - SynthAccesoriesSpecialAU14
+  - SynthGlassesAU14
+  - SynthMasksAU14
+  - ForceSynthResetKeyAU14
+  - PaperworkRMC
+  - RecreationalRMC
+  - CannedDrinksAU14
+  - SmokablesRMC
+  - EyewearRMC
+  - MasksRMC

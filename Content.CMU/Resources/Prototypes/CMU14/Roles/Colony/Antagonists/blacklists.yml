@@ -17,6 +17,7 @@
     - AU14JobCivilianCorporateAssistant
     - AU14JobWYGuard
     - AU14JobCivilianScientist
+    - RuMCJobCorporateSynthetic # RuMC edit
 
 - type: antagJobBlacklist
   id: AllColonyDepartmentHeadJobs
@@ -84,6 +85,7 @@
     - AU14JobOPFORAuxSupportSynth
     - AU14JobGOVFORWorkingJoe
     - AU14JobOPFORWorkingJoe
+    - RuMCJobCorporateSynthetic # RuMC edit
 
 - type: antagJobBlacklist
   id: AllGovforJobs
