@@ -269,18 +269,21 @@ public sealed class VehicleGameplayRegressionTest : GameTest
             mover.Position = map.GridCoords.Position;
             transform.SetLocalRotation(vehicle, Angle.FromDegrees(5));
             mover.CurrentSpeed = 0.5f;
+            // cmu edit start: drive movement also takes the terrain drive profile
+            var profile = Invoke<object>(Server.System<GridVehicleMoverSystem>(), "GetDriveProfile", vehicle, mover);
+            // cmu edit end
             Invoke<bool>(Server.System<GridVehicleMoverSystem>(), "UpdateDynamicDriveMovement",
-                vehicle, mover, grid, gridComp, 1f, 0f, 0.2f);
+                vehicle, mover, grid, gridComp, 1f, 0f, 0.2f, profile); // cmu edit
             Assert.That(Math.Abs(SEntMan.GetComponent<TransformComponent>(vehicle).LocalRotation.Degrees), Is.LessThan(0.01f));
             mover.CurrentSpeed = 0f;
             mover.AngularVelocityDegrees = 0f;
             mover.TurnInPlace = false;
             Invoke<bool>(Server.System<GridVehicleMoverSystem>(), "UpdateDynamicDriveMovement",
-                vehicle, mover, grid, gridComp, 0f, 1f, 0.2f);
+                vehicle, mover, grid, gridComp, 0f, 1f, 0.2f, profile); // cmu edit
             Assert.That(mover.AngularVelocityDegrees, Is.Zero);
             mover.TurnInPlace = true;
             Invoke<bool>(Server.System<GridVehicleMoverSystem>(), "UpdateDynamicDriveMovement",
-                vehicle, mover, grid, gridComp, 0f, 1f, 0.2f);
+                vehicle, mover, grid, gridComp, 0f, 1f, 0.2f, profile); // cmu edit
             Assert.That(mover.AngularVelocityDegrees, Is.GreaterThan(0f));
         });
     }

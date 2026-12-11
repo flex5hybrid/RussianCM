@@ -221,6 +221,10 @@ public sealed partial class RMCRepairableSystem : EntitySystem
 
         args.Handled = true;
 
+        // CMU14: another welder may already have replaced this wreck on the same tick.
+        if (EntityManager.IsQueuedForDeletion(repairable))
+            return;
+
         if (!CanRepairPopup(args.User, repairable))
             return;
 

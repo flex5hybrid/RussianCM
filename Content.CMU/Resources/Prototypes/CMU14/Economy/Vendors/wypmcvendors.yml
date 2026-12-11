@@ -316,6 +316,8 @@
         amount: 20
       - id: RMCZipties
         amount: 30
+      - id: CMURiotBaton
+        amount: 3
 
 - type: entity
   parent: ColMarTechBase
@@ -690,6 +692,18 @@
     - name: Fatigues
       entries:
       - id: RMCJumpsuitVeteranPMCLeaderNoWebbing
+        amount: 5
+      - id: CMJumpsuitLiaison
+        amount: 5
+      - id: CMJumpsuitLiaisonFormal
+        amount: 5
+      - id: CMJumpsuitLiaisonCharcoal
+        amount: 5
+      - id: RMCJumpsuitBlueWorkwear
+        amount: 5
+      - id: RMCJumpsuitLiaisonSkirt
+        amount: 5
+      - id: AU14CivilianFlannelWhite
         amount: 5
     - name: Footwear
       entries:

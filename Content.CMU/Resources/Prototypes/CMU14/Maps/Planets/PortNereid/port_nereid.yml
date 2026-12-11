@@ -16,6 +16,8 @@
     - USCM
     - RMC
     - HAZOPS
+    - VAIPO
+    - ProdigySF
     - CMBCIU
     platoonsOpfor:
     - UPP

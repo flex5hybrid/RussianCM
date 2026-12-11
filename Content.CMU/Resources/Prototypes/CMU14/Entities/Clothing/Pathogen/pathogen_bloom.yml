@@ -9,6 +9,10 @@
     sprite: CMU14/Objects/Xeno/Pathogen/pathogen_bloom.rsi
   - type: Clothing
     sprite: CMU14/Objects/Xeno/Pathogen/pathogen_bloom.rsi
+  - type: PointLight
+    enabled: false
+    radius: 2
+    color: "#a1db83"
   - type: NightVisionItem
     slotFlags: HEAD
     defaultState: Full  

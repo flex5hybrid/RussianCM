@@ -33,6 +33,20 @@ public sealed class ForceDeploymentBudgetTest : GameTest
           partyspawn: CMUTestBudgetSpawn
           entrymethod: ground
           announcearrival: ""
+        - type: partySpawn
+          id: CMUTestFiveSurvivors
+          leadersToSpawn:
+            CMUTestDeploymentBody: 1
+          gruntsToSpawn:
+            CMUTestDeploymentBody: 4
+        - type: thirdParty
+          id: CMUTestSharedSurvivors
+          partyspawn: CMUTestFiveSurvivors
+          roundstart: true
+          announceAsSurvivors: true
+          survivorReplacementGroup: HIG
+          entrymethod: ground
+          announcearrival: ""
         - type: threat
           id: CMUTestBudgetThreat
           roundstartspawns: CMUTestBudgetSpawn
@@ -159,6 +173,35 @@ public sealed class ForceDeploymentBudgetTest : GameTest
         await Server.WaitAssertion(() => Assert.That(BodyCount(), Is.EqualTo(3)));
         await RunSeconds(32);
         await Server.WaitAssertion(() => Assert.That(BodyCount(), Is.EqualTo(3)));
+    }
+
+    [TestCase(0, 5)]
+    [TestCase(1, 4)]
+    [TestCase(3, 3)]
+    public async Task NightmareRolesShareFiveDeclaredSlots(int markerCount, int expectedNormal)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.SpawnEntity("thirdpartyleaderspawnmarker", map.GridCoords);
+            SEntMan.SpawnEntity("thirdpartymemberspawnmarker", map.GridCoords);
+            for (var i = 0; i < markerCount; i++)
+                SEntMan.SpawnEntity("CMUSpawnerLasalleHIGOperator", map.GridCoords);
+
+            var party = Server.ProtoMan.Index<ThirdPartyPrototype>("CMUTestSharedSurvivors");
+            SEntMan.System<ThirdPartySystem>().SpawnThirdParty(party, Server.ProtoMan.Index(party.PartySpawn),
+                roundStart: true, overrideDropship: false);
+            var forces = SEntMan.System<ForceInterestSystem>();
+            typeof(ForceInterestSystem).GetField("_nextRefresh", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(forces, TimeSpan.Zero);
+            for (var i = 0; i < 12; i++)
+                forces.Update(0f);
+
+            var hig = SEntMan.EntityQuery<MetaDataComponent>()
+                .Count(meta => meta.EntityPrototype?.ID == "CMUJobLasalleHIGOperator");
+            Assert.That(BodyCount(), Is.EqualTo(expectedNormal));
+            Assert.That(BodyCount() + hig, Is.EqualTo(5));
+        });
     }
 
     private void QueueParty()

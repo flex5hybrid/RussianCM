@@ -1,4 +1,3 @@
-using Content.Shared.Coordinates;
 using Robust.Shared.Map;
 using Robust.Shared.Spawners;
 
@@ -11,17 +10,21 @@ namespace Content.Shared._RMC14.Dropship.Weapon;
 /// </summary>
 public abstract partial class SharedDropshipWeaponSystem
 {
-    /// <summary>Spawns the target marker on every other level of the column, despawning after its lifetime.</summary>
-    private void CMUSpawnColumnMarkers(EntityCoordinates target, float lifetime)
+    private EntityUid CMUSpawnColumnWarning(EntityCoordinates target, int radius, float lifetime)
     {
-        if (_net.IsClient || lifetime <= 0)
-            return;
-
+        var marker = Spawn("CMUCasEffectAnchor", target);
+        Configure(marker);
         var levels = _topDownOrdnance.GetColumnLevels(_transform.ToMapCoordinates(target));
         for (var i = 1; i < levels.Count; i++)
+            Configure(Spawn("CMUCasEffectAnchor", levels[i]));
+        return marker;
+
+        void Configure(EntityUid uid)
         {
-            var marker = Spawn(DropshipTargetMarker, levels[i]);
-            EnsureComp<TimedDespawnComponent>(marker).Lifetime = lifetime;
+            var footprint = EnsureComp<CMUCasFootprintComponent>(uid);
+            footprint.TileRadius = radius;
+            Dirty(uid, footprint);
+            EnsureComp<TimedDespawnComponent>(uid).Lifetime = lifetime;
         }
     }
 }

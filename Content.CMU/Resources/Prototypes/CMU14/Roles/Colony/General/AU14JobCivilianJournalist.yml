@@ -65,13 +65,14 @@
   groups:
   - JournalistSpecializationAU14
   - JournalistBagAU14
+  - ForceJournalistEssentialAU14
   - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
   - CivJumpsuitAU14
+  - CivJacketAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - ForceJournalistEssentialAU14
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14

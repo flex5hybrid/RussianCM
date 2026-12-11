@@ -101,6 +101,96 @@
     - 0,0,5,1 # 3 slots
   - type: FixedItemSizeStorage
 
+# PRODIGY_REDUX Uniforms
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUProdigyUniformStandard
+  name: Prodigy combat fatigues
+  description: Standard-issue Prodigy Security Forces combat fatigues, reinforced with ripstop fabric and light Kevlar weave.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi
+  - type: Appearance
+  - type: ItemCamouflage
+    camouflageVariations:
+      Jungle: CMU14/Clothing/PRODIGY_REDUX/infantry/jungle-woods/standarduniform.rsi
+      Desert: CMU14/Clothing/PRODIGY_REDUX/infantry/desert/standarduniform.rsi
+      Snow: CMU14/Clothing/PRODIGY_REDUX/infantry/snow/standarduniform.rsi
+      Classic: CMU14/Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi
+      Urban: CMU14/Clothing/PRODIGY_REDUX/infantry/urban/standarduniform.rsi
+  - type: Tag
+    tags:
+    - ProdigyUniform
+
+- type: entity
+  parent: RMCMarineUniformBase
+  id: CMUProdigyUniformMP
+  name: Prodigy military police uniform
+  description: A crisp, reinforced uniform issued to Prodigy Corporation Military Police personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/MPs/MPuniform.rsi
+  - type: RMCClothingFoldable
+    types:
+    - name: rmc-sleeves-verb
+      prefix: sleeves
+      priority: 1
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUProdigyUniformFormal
+  name: Prodigy officer formal uniform
+  description: A tailored formal service uniform worn by Prodigy Corporation commissioned officers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/officers/formaluniform.rsi
+
+- type: entity
+  parent: RMCMarineUniformBase
+  id: CMUProdigyUniformCO
+  name: Prodigy commanding officer uniform
+  description: An ornate, impeccably tailored uniform reserved for Prodigy Corporation Commanding Officers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/officers/CO/fancyclothes.rsi
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUProdigyUniformGrey
+  name: Prodigy grey support uniform
+  description: Standard grey utility uniform issued to Prodigy Corporation support personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/uniforms/greyuniform.rsi
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUProdigyUniformJeans
+  name: Prodigy denim work uniform
+  description: Durable denim trousers and work shirt worn by Prodigy Corporation support and engineering staff.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/uniforms/jeans.rsi
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUProdigyUniformKhaki
+  name: Prodigy khaki uniform
+  description: A lightweight khaki uniform worn by Prodigy Corporation support and logistics personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/uniforms/khaki.rsi
+
+- type: entity
+  parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
+  id: CMUProdigyUniformWhiteShirt
+  name: Prodigy white service shirt
+  description: A clean white collared shirt and dark trousers worn by Prodigy Corporation medical and science personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/uniforms/whiteshirt.rsi
+
 # TAGS
 
 - type: Tag

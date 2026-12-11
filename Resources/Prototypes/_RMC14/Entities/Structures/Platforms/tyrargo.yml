@@ -19,6 +19,9 @@
   suffix: Tyrargo
   description: A solid chunk of desolate rocks. Looks like you could climb it with some difficulty. It has been destroyed.
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformTyrargoRock
   - type: Sprite
     state: tyrargo_rock_platform_broken
   - type: Construction

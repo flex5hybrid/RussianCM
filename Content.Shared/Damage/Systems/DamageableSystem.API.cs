@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Synth;
+using Content.Shared.Body.Part; // CMU14
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
@@ -317,7 +318,13 @@ public sealed partial class DamageableSystem
 
         // The compatibility overload historically returned the clamped, supported delta rather than the
         // post-modifier attempted damage returned by ChangeDamage and the bool/out overload.
-        var evt = new DamageDealtEvent(damage, origin, interruptsDoAfters, tool, impact, before.TargetPartEntity, before.TargetZone);
+        // CMU14: retain the full local injury while committing the hand or foot's share to whole-body health.
+        // var evt = new DamageDealtEvent(damage, origin, interruptsDoAfters, tool, impact, before.TargetPartEntity, before.TargetZone);
+        var limbInjury = before.TargetPart is BodyPartType.Hand or BodyPartType.Foot
+            ? _partHealth.SplitExtremityGunshot(ent.Owner, before.TargetPartEntity, origin, tool, impact, ref damage)
+            : null;
+        var evt = new DamageDealtEvent(damage, origin, interruptsDoAfters, tool, impact, before.TargetPartEntity, before.TargetZone)
+            { LimbInjury = limbInjury };
         RaiseLocalEvent(ent, ref evt);
 
         actualDamage = evt.AppliedDamage ?? new DamageSpecifier();

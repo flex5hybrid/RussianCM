@@ -20,7 +20,11 @@ using Content.Shared._RMC14.Weapons.Ranged.Stacks;
 using Content.Shared._RMC14.Weapons.Ranged.AimedShot;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared._RMC14.Xenonids.Doom;
+using Content.Shared.Actions;
+using Content.Shared._RMC14.Weapons.Ranged.SmartGun;
 using Content.Shared.CMU14.Blackfoot;
+using Content.Shared.CMU14.Casino;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
 using Content.Shared.Damage;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
@@ -37,6 +41,60 @@ namespace Content.IntegrationTests.CMU14.Diagnostics;
 [TestFixture]
 public sealed class CMUServerLogLifetimeTest : GameTest
 {
+    [Test]
+    public async Task RemovingUnsynchronizedPointLightPreservesEntity()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var lighter = SEntMan.SpawnAtPosition("Lighter", map.GridCoords);
+            var light = SEntMan.GetComponent<Robust.Server.GameObjects.PointLightComponent>(lighter);
+            Assert.That(light.NetSyncEnabled, Is.False);
+            SEntMan.RemoveComponent(lighter, light);
+            Assert.That(SEntMan.HasComponent<Robust.Server.GameObjects.PointLightComponent>(lighter), Is.False);
+            Assert.That(SEntMan.EntityExists(lighter), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task DeletedSmartgunActionCanBeRegranted()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var gun = SEntMan.SpawnAtPosition("RMCSmartGunPMC", map.GridCoords);
+            var actions = Server.System<ActionContainerSystem>();
+            SEntMan.EventBus.RaiseLocalEvent(gun, new GetItemActionsEvent(actions, gun, gun));
+            var assist = SEntMan.GetComponent<GunAimAssistComponent>(gun);
+            var action = assist.Action!.Value;
+            SEntMan.DeleteEntity(action);
+            Assert.That(assist.Action, Is.Null);
+            SEntMan.GetComponentState(SEntMan.EventBus, assist, null, GameTick.Zero);
+            SEntMan.EventBus.RaiseLocalEvent(gun, new GetItemActionsEvent(actions, gun, gun));
+            Assert.That(SEntMan.EntityExists(assist.Action), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task DeletedOwnerAndWalkerReferencesCanBeSerializedBeforeTheNextTick()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var machine = SEntMan.SpawnAtPosition("CMUSlotMachinePrivate", map.GridCoords);
+            var actor = SEntMan.SpawnAtPosition(null, map.GridCoords);
+            var slot = SEntMan.GetComponent<CMUSlotMachineComponent>(machine);
+            var walker = SEntMan.EnsureComponent<CMUPathogenWalkerComponent>(machine);
+            slot.Owner = actor;
+            walker.Hive = actor;
+            walker.MarkerItem = actor;
+            SEntMan.DeleteEntity(actor);
+
+            SEntMan.GetComponentState(SEntMan.EventBus, slot, null, GameTick.Zero);
+            SEntMan.GetComponentState(SEntMan.EventBus, walker, null, GameTick.Zero);
+        });
+    }
+
     [Test]
     public async Task QueenEyeReleasesDeletedWatchTarget()
     {

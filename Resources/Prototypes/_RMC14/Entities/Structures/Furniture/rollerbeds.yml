@@ -95,15 +95,71 @@
   - type: Strap
     enabled: false
 
+# cmu edit start: the portable surgical bed stays where it is unfolded. It no longer inherits the roller bed,
+# whose Pullable (from BaseItem and RollerBed) and RMCRetargetBucklePull let it be dragged and rolled with the patient.
+#- type: entity
+#  parent: CMRollerBed
+#  id: CMPortableSurgicalBed
+#  name: portable surgical bed
+#  description: A collapsible surgical bed. It's not perfect, but it's the best you'll get short of an actual surgical table.
+#  components:
+#  - type: Item
+#    heldPrefix: surgical
+#  - type: Sprite
+#    layers:
+#    - state: surgical_down
+#      map: [ "unfoldedLayer" ]
+#    - state: surgical_folded
+#      map: [ "foldedLayer" ]
+#      visible: false
+#    - state: surgical_up
+#      map: [ "buckledLayer" ]
+#      visible: false
+#  - type: Appearance
+#  - type: ReceiverXenoClaws
+#    minimumClawStrength: ImpossiblySharp
+#  - type: PhysicalComposition
+#    materialComposition:
+#      RMCPlastic: 6000
+
 - type: entity
-  parent: CMRollerBed
+  parent: [ RMCRollerBedDestruction, BaseDeployFoldable, CMCorrodible ]
   id: CMPortableSurgicalBed
   name: portable surgical bed
   description: A collapsible surgical bed. It's not perfect, but it's the best you'll get short of an actual surgical table.
   components:
+  - type: Tag
+    tags:
+    - CMRollerItem
+    - CMRollerBed
   - type: Item
+    size: Small
     heldPrefix: surgical
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Animateable
+  - type: CollisionWake
+  - type: GravityAffected
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Effects/drop.ogg
+      params:
+        volume: 2
+  - type: DamageExaminable
+  - type: RMCItemPickup
+  - type: RMCMesonsNonviewable
+  - type: CMUZPhysics
+  - type: Transform
+    noRot: true
   - type: Sprite
+    sprite: _RMC14/Structures/Furniture/rollerbeds.rsi
+    noRot: true
+    drawdepth: Items
     layers:
     - state: surgical_down
       map: [ "unfoldedLayer" ]
@@ -113,12 +169,56 @@
     - state: surgical_up
       map: [ "buckledLayer" ]
       visible: false
+  - type: Physics
+    bodyType: Dynamic
+    fixedRotation: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 20
+        mask:
+        - MobMask
+  - type: Strap
+    position: Down
+    rotation: -90
+    buckleOffset: "0,0.15"
+    buckleOnInteractHand: False
   - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.StrapVisuals.State:
+        buckledLayer:
+          True: { visible: true }
+          False: { visible: false }
+      enum.FoldedVisuals.State: # Copypasta from BaseFoldable b/c collections don't merge when overriding component prototypes.
+        foldedLayer:
+          True: { visible: true }
+          False: { visible: false }
+        unfoldedLayer:
+          True: { visible: false }
+          False: { visible: true }
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - suitstorage
+  - type: Foldable
+    fitIntoEntityStorage: true
+  - type: RMCStrapNoDrawDepthChange
   - type: ReceiverXenoClaws
     minimumClawStrength: ImpossiblySharp
   - type: PhysicalComposition
     materialComposition:
       RMCPlastic: 6000
+  - type: StaticPrice
+    price: 120
+# cmu edit end
 
 - type: entity
   parent: CMPortableSurgicalBed

@@ -85,10 +85,7 @@ public sealed class MohawkAmmoTest : GameTest
                 return take.Ammo.Single().Entity!.Value;
             }
             string Prototype(EntityUid entity) => SEntMan.GetComponent<MetaDataComponent>(entity).EntityPrototype!.ID;
-            // Ember is airborne-only and alternation skips feeds the gun cannot fire, so alternate in flight.
-            SEntMan.EnsureComponent<Content.Shared.Shuttles.Components.FTLComponent>(map.Grid).State =
-                Content.Shared.Shuttles.Systems.FTLState.Travelling;
-            SEntMan.EnsureComponent<DropshipInFlyByComponent>(map.Grid);
+            // HEAP and Ember are ground-only and alternation skips feeds the gun cannot fire, so alternate on the ground.
             chin.AlternateFeeds = true;
             Assert.That(Prototype(Consume()), Is.EqualTo("CMUMohawkM90HEAP"));
             Assert.That(chin.ActiveFeed, Is.EqualTo(1));

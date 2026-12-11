@@ -3,6 +3,8 @@
   id: RMCPelletHeavyShotgunBuckshot
   name: heavy buckshot
   components:
+  - type: CMUProjectileSeverance # CMU14
+    multiplier: 0.15
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
     layers:

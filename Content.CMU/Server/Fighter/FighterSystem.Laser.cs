@@ -109,7 +109,7 @@ public sealed partial class FighterSystem
         var position = _transform.GetWorldPosition(uid);
         if (!aircraft.Comp.Battlefield.Contains(position)) return false;
         target = new(GetNetEntity(uid), Loc.GetString(owner.Pilot ? "cmu-fighter-pilot-laser" : "cmu-fighter-officer-laser"),
-            position, _areas.CMUCanCASTarget(Transform(uid).Coordinates), true, laser.ExpiresAt, laser.Incoming);
+            position, false, true, laser.ExpiresAt, laser.Incoming); // Aircraft laser is an observation point.
         return true;
     }
 

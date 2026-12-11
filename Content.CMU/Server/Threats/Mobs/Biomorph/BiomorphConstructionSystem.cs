@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Shared._RMC14.Map;
+using Content.Shared.CMU14.Threats.Mobs.Biomorph;
 using Content.Shared.CMU14.Threats.Mobs.Biomorph.Abilities;
 using Content.Shared.Popups;
 using Robust.Shared.Timing;
@@ -8,6 +10,7 @@ namespace Content.Server.CMU14.Threats.Mobs.Biomorph;
 
 public sealed partial class BiomorphConstructionSystem : EntitySystem
 {
+    [Dependency] private RMCMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -68,6 +71,14 @@ public sealed partial class BiomorphConstructionSystem : EntitySystem
         {
             _popup.PopupEntity(Loc.GetString("biomorph-secrete-nest-cooldown"), ent, ent);
 
+            return;
+        }
+
+        if (choice == ent.Comp.NestProto &&
+            (!_map.HasAnchoredEntityEnumerator<BiomorphFleshKudzuComponent>(args.Target, out var tendon) ||
+             !tendon.Comp.Grown))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-biomorph-nest-needs-mature-tendon"), ent, ent);
             return;
         }
 

@@ -88,3 +88,25 @@
 
 - type: Tag
   id: AU14TeleBaton
+
+# GOVFOR standard issue baton: Weaker officers' and law enforcement batons, but still drains the same amount of stamina as the officers'. No skill lock. 
+- type: entity
+  parent: AU14TeleBaton
+  id: CMURiotBaton
+  name: rubber-coated telescopic baton
+  description: "A standard-issue telescopic baton with a thick rubber exterior for riot-control and less-lethal applications. Great for discouraging aggression without causing too much damage but still good enough to put someone on the ground."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/Melee/rubbertelebaton.rsi
+    layers:
+    - state: telebaton_off
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: RMCStaminaDamageOnHit
+    damage: 15 # 7 hits
+  - type: ItemToggleMeleeWeapon
+    activatedDamage:
+      types:
+        Blunt: 15
+  - type: MeleeRequiresSkill
+    skills:
+      RMCSkillPolice: 0

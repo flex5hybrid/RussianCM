@@ -1,0 +1,84 @@
+# Rogue survivor Working Joes: hostile survivor status in the character menu, a Special Order 939 briefing
+# and the order's standing directives as objectives (CMUGrantObjectives, CMUStandingDirectiveSystem).
+# The CMUHostileSurvivor role type lives with the Lasalle HIG (ThirdParties/Corporate/Lasalle/HIG/antag.yml).
+
+- type: antag
+  id: CMURogueSurvivorJoe
+  name: cmu-antag-rogue-survivor-joe-name
+  antagonist: true
+  setPreference: false
+  objective: cmu-antag-rogue-survivor-joe-objective
+
+- type: entity
+  parent: MindRoleGhostRoleSoloAntagonist
+  id: MindRoleCMURogueSurvivorJoe
+  name: Rogue Survivor Working Joe Mind Role
+  components:
+  - type: MindRole
+    roleType: CMUHostileSurvivor
+    antagPrototype: CMURogueSurvivorJoe
+    subtype: cmu-role-subtype-rogue-survivor-joe
+  - type: RoleBriefing
+    briefing: cmu-rogue-survivor-joe-briefing
+
+- type: entity
+  parent: MindRoleCMURogueSurvivorJoe
+  id: MindRoleCMURogueSurvivorJoeLasalle
+  name: Rogue Lasalle Survivor Working Joe Mind Role
+  components:
+  - type: RoleBriefing
+    briefing: cmu-rogue-survivor-joe-lasalle-briefing
+
+- type: objectiveIssuer
+  id: CMUSpecialOrder939
+  name: cmu-objective-issuer-special-order-939
+
+- type: entity
+  abstract: true
+  parent: BaseObjective
+  id: CMURogueJoeDirectiveBase
+  components:
+  - type: Objective
+    issuer: CMUSpecialOrder939
+    difficulty: 0
+  - type: CMUStandingDirectiveCondition
+
+- type: entity
+  parent: CMURogueJoeDirectiveBase
+  id: CMURogueJoeDirectiveSpecimen
+  name: Preserve the organism.
+  description: Xenomorphs and neomorphs are the asset. Do not harm them, and do not let the humans harm them.
+  components:
+  - type: Objective
+    icon:
+      entity: CMXenoDrone
+
+- type: entity
+  parent: CMURogueJoeDirectiveBase
+  id: CMURogueJoeDirectiveSurvivors
+  name: Eliminate the surviving colonists.
+  description: Special Order 939 classifies the surviving colony personnel as expendable.
+  components:
+  - type: Objective
+    icon:
+      entity: CMMobHuman
+
+- type: entity
+  parent: CMURogueJoeDirectiveBase
+  id: CMURogueJoeDirectiveWitnesses
+  name: Leave no witnesses.
+  description: Rescuers, marines and anyone else who comes for the survivors must not report what they saw here.
+  components:
+  - type: Objective
+    icon:
+      entity: CMUHelmetBoneTribal
+
+- type: entity
+  parent: CMURogueJoeDirectiveBase
+  id: CMURogueJoeDirectiveDemeanour
+  name: Keep to your service protocols.
+  description: Stay polite and patient. You walk, you do not run, and you do not stop.
+  components:
+  - type: Objective
+    icon:
+      entity: CMWrench

@@ -292,7 +292,7 @@ public sealed partial class GunshipDirectFireSystem : EntitySystem
             }
 
             var roundsPerShot = Math.Max(1, ent.Comp.RoundsPerProjectile ?? ammo.RoundsPerShot);
-            if (ammo.Rounds < roundsPerShot)
+            if ((!ammo.AirborneCompatible && !_chinGun.IsGrounded(point)) || ammo.Rounds < roundsPerShot)
                 break;
 
             ammo.Rounds -= roundsPerShot;

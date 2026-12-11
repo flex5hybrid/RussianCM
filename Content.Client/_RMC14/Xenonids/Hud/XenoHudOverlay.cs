@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Energy;
 using Content.Shared._RMC14.Xenonids.Dancer;
 using Content.Shared._RMC14.Xenonids.Despoiler;
+using Content.Shared._RMC14.Xenonids.Heatshield;
 using Content.Shared._RMC14.Xenonids.Maturing;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Plasma;
@@ -112,6 +113,7 @@ public sealed partial class XenoHudOverlay : Overlay
     private readonly EntityQuery<XenoEnergyComponent> _xenoEnergyQuery;
     private readonly EntityQuery<XenoMaturingComponent> _xenoMaturingQuery;
     private readonly EntityQuery<XenoPlasmaComponent> _xenoPlasmaQuery;
+    private readonly EntityQuery<XenoHeatshieldComponent> _xenoHeatshieldQuery;
     private readonly EntityQuery<TransformComponent> _xformQuery;
     private readonly EntityQuery<XenoShieldComponent> _xenoShieldQuery;
     private readonly EntityQuery<EntityActiveInvisibleComponent> _invisQuery;
@@ -143,6 +145,7 @@ public sealed partial class XenoHudOverlay : Overlay
         _xenoEnergyQuery = _entity.GetEntityQuery<XenoEnergyComponent>();
         _xenoMaturingQuery = _entity.GetEntityQuery<XenoMaturingComponent>();
         _xenoPlasmaQuery = _entity.GetEntityQuery<XenoPlasmaComponent>();
+        _xenoHeatshieldQuery = _entity.GetEntityQuery<XenoHeatshieldComponent>();
         _xformQuery = _entity.GetEntityQuery<TransformComponent>();
         _xenoShieldQuery = _entity.GetEntityQuery<XenoShieldComponent>();
         _invisQuery = _entity.GetEntityQuery<EntityActiveInvisibleComponent>();
@@ -238,7 +241,9 @@ public sealed partial class XenoHudOverlay : Overlay
             }
 
             UpdateHealth((uid, xeno, sprite, mobState), handle);
-            UpdatePlasma((uid, xeno, sprite), handle);
+            if (!_xenoHeatshieldQuery.HasComp(uid))
+                UpdatePlasma((uid, xeno, sprite), handle);
+            UpdateHeat((uid, xeno, sprite), handle);
             UpdateShields((uid, xeno, sprite), handle);
             UpdateEnergy((uid, xeno, sprite), handle);
             UpdateHypertension((uid, xeno, sprite), handle);
@@ -678,6 +683,36 @@ public sealed partial class XenoHudOverlay : Overlay
 
         var position = new Vector2(xOffset, yOffset);
         handle.DrawTexture(texture, position);
+    }
+
+    // Heatshield rework: heat replaces the plasma bar for the Defender Heatshield strain.
+    private void UpdateHeat(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle)
+    {
+        var (uid, xeno, sprite) = ent;
+        if (!_xenoHeatshieldQuery.TryComp(uid, out var comp) || comp.MaxHeat <= 0)
+            return;
+
+        var level = ContentHelpers.RoundToLevels(comp.Heat, comp.MaxHeat, 11);
+        var icon = PlasmaIcons[level];
+        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+
+        var color = comp.Heat >= comp.MaxHeat
+            ? Color.FromHex("#FF2A1A")
+            : comp.Heat >= comp.OverheatWarningThreshold
+                ? Color.FromHex("#FF6A1A")
+                : Color.FromHex("#FFB347");
+
+        if (comp.Overheated)
+        {
+            var pulse = 0.6f + 0.4f * MathF.Sin((float) _timing.CurTime.TotalSeconds * 6f);
+            color = color.WithAlpha(pulse);
+        }
+
+        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
+        var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X;
+
+        handle.DrawTexture(texture, new Vector2(xOffset, yOffset), color);
     }
 
     // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.

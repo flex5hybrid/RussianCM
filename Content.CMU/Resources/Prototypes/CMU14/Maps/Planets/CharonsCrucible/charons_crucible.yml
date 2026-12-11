@@ -21,17 +21,17 @@
     allegiance: Neutral
     camouflage: Classic
     announcement: "An automated distress signal has been received from Lasalle Bionational's Ecological Research Site on the volcanic world of LV-376, also known as 'Charon's Crucible'. All communications with the colony have since been lost. A response force has been dispatched to investigate."
-    # - Nightmare scenario: a Lasalle Bionational HIG kill team is already on site (35% of rounds).
+    # Admin-only HIG deployment via forcenightmare.
     nightmareScenarios:
     - scenarioName: lasalle_merc
-      scenarioProbability: 0.25
+      scenarioProbability: 0
     platoonsGovfor:
     - USCM
     - WEYU
     - RMC
     - CMBCIU
     - HAZOPS
-    - CMBCIU
+    - ProdigySF
     platoonsOpfor:
     - UPP
     defaultgovfor: HAZOPS
@@ -41,15 +41,9 @@
     daycycleenabled: false
     thirdpartyinterval: 1800
     roundstartthirdpartiesonground: true # Lasalle survivors start at the map's third-party markers
-    # Survivor Working Joes (CMUSurvivorJoeSystem). survivorjoes: false turns them off on this planet.
-    # survivorjoehostilechance is the chance (0 to 1) each Joe slot is hostile, e.g. 0.10, 0.37, 0.50 or 0.85.
-    # Leave either out to use the server's cmu.survivor_joe settings.
-    survivorjoes: true
-    survivorjoehostilechance: 0.5
+    survivorjoes: false # The declared roster is shared by Lasalle survivors and nightmare HIG.
     thirdparties:
-    - CMULasalleSurvLarge
-    - CMULasalleSurvMedium
-    - CMULasalleSurvSmall
+    - CMULasalleSurv
     - FreeCompanyRaiders
     - NSPAInvestigationParty
     - ProfessorVonBandolier

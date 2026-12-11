@@ -306,9 +306,12 @@
   parent: RMCBaseUniformAccessory
   id: AU14OPFORIOHeadset
   name: OPFOR Intel earpiece
-  description: A small, concealable earpiece used by Intelligence operatives. Virtually invisible when worn, it clips discreetly onto a uniform, this one has a built in camera for remote viewing.
+  description: A concealable radio with a built-in camera for remote viewing. Wear it in your ear or clip it to your uniform to use intelligence comms.
   suffix: OPFOR, IO
   components:
+  - type: Clothing
+    slots:
+    - ears
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: cmb_headset

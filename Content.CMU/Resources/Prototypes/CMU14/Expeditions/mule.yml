@@ -30,11 +30,21 @@
     color: "#A69B87"
 
 - type: entity
-  parent: CMUExpeditionSupply
+  parent: RMCSecureCaseDouble
   id: CMUExpeditionMuleToolCase
   components:
+  - type: Transform
+    noRot: false
   - type: Sprite
     sprite: _RMC14/Structures/Storage/Crates/casedouble.rsi
-    state: base
-    noRot: false
+    noRot: true
     color: "#979185"
+    layers:
+    - state: base
+      map: ["enum.StorageVisualLayers.Base"]
+  - type: CrateOpenable
+    spawn:
+    - id: RMCPlankWood2
+      amount: 1
+    - id: RMCSecureCase
+      amount: 1

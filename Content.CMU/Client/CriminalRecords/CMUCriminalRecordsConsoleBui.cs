@@ -40,12 +40,10 @@ public sealed class CMUCriminalRecordsConsoleBui(EntityUid owner, Enum uiKey) : 
     {
         base.Open();
 
-        var maxLength = EntMan.TryGetComponent(Owner, out CriminalRecordsConsoleComponent? console)
-            ? console.MaxStringLength
-            : 256u;
+        EntMan.TryGetComponent(Owner, out CriminalRecordsConsoleComponent? console);
 
         _window = this.CreateWindow<CMUCriminalRecordsWindow>();
-        _window.Setup(Owner, maxLength);
+        _window.Setup(Owner, console?.MaxStringLength ?? 256u, console?.CMUReadOnly ?? false);
         _window.OnKeySelected += key => SendMessage(new SelectStationRecord(key));
         _window.OnFiltersChanged += (type, value) => SendMessage(new SetStationRecordFilter(type, value));
         _window.OnStatusFilter += status => SendMessage(new CriminalRecordSetStatusFilter(status));
@@ -132,6 +130,7 @@ public sealed partial class CMUCriminalRecordsWindow : DefaultWindow
     private EntityUid _console;
     private uint _maxLength = 256;
     private bool _access;
+    private bool _readOnly;
     private uint? _selected;
     private int _recordCount;
     private StationRecordFilterType _filter = StationRecordFilterType.Name;
@@ -289,15 +288,16 @@ public sealed partial class CMUCriminalRecordsWindow : DefaultWindow
         BuildFirearms();
     }
 
-    public void Setup(EntityUid console, uint maxLength)
+    public void Setup(EntityUid console, uint maxLength, bool readOnly)
     {
         _console = console;
         _maxLength = maxLength;
+        _readOnly = readOnly;
     }
 
     public void UpdateState(CriminalRecordsConsoleState state)
     {
-        _access = _player.LocalSession?.AttachedEntity is { } player && _accessReader.IsAllowed(player, _console);
+        _access = !_readOnly && _player.LocalSession?.AttachedEntity is { } player && _accessReader.IsAllowed(player, _console);
         CrtConsoleKit.SetTag(_accessPanel, _accessTag,
             Loc.GetString(_access ? "cmu-criminal-records-access-granted" : "cmu-criminal-records-access-read-only"),
             _access ? CrtTerminalPalette.Accent : CrtTerminalPalette.Caution);
@@ -363,11 +363,14 @@ public sealed partial class CMUCriminalRecordsWindow : DefaultWindow
         SetWrapping(_subheading, _showFirearms
             ? Loc.GetString("cmu-firearm-registry-subheading", ("count", _firearms.Count))
             : Loc.GetString("cmu-criminal-records-subheading", ("count", _recordCount)), CrtTerminalPalette.TextDim);
-        SetWrapping(_footer, Loc.GetString(_showFirearms
-            ? "cmu-firearm-registry-footer"
-            : _access
-                ? "cmu-criminal-records-footer-edit"
-                : "cmu-criminal-records-footer-read-only"), CrtTerminalPalette.TextDim);
+        var footer = (_showFirearms, _readOnly, _access) switch
+        {
+            (true, _, _) => "cmu-firearm-registry-footer",
+            (_, true, _) => "cmu-criminal-records-footer-orbital",
+            (_, _, true) => "cmu-criminal-records-footer-edit",
+            _ => "cmu-criminal-records-footer-read-only",
+        };
+        SetWrapping(_footer, Loc.GetString(footer), CrtTerminalPalette.TextDim);
     }
 
     private void BuildList(Dictionary<uint, string> listing)
@@ -483,44 +486,8 @@ public sealed partial class CMUCriminalRecordsWindow : DefaultWindow
         identity.AddChild(identityRow);
         _detail.AddChild(identity);
 
-        // Status: one button per status, four to a row.
-        var statusSection = Section("cmu-criminal-records-set-status");
-        var statuses = new GridContainer { Columns = 4, HSeparationOverride = 4, VSeparationOverride = 4, HorizontalExpand = true };
-        foreach (var status in Enum.GetValues<SecurityStatus>())
-        {
-            var button = new Button
-            {
-                Text = StatusName(status).ToUpperInvariant(),
-                ToggleMode = true,
-                Pressed = status == record.Status,
-                Disabled = !_access,
-                HorizontalExpand = true,
-            };
-            // The button style replaces the pressed look, so only the current status is lit in its colour.
-            CmuButtonStyles.Apply(button, status != record.Status
-                ? CmuButtonStyles.Variant.Neutral
-                : status switch
-                {
-                    SecurityStatus.Wanted or SecurityStatus.Hostile => CmuButtonStyles.Variant.Danger,
-                    SecurityStatus.Suspected or SecurityStatus.Paroled => CmuButtonStyles.Variant.Caution,
-                    _ => CmuButtonStyles.Variant.Affirm,
-                });
-            button.Label.FontOverride = _kit.Small;
-            button.Label.ClipText = true;
-            button.ToolTip = StatusName(status);
-            var captured = status;
-            button.OnPressed += _ =>
-            {
-                button.Pressed = captured == record.Status;
-                if (captured != record.Status)
-                    SetStatus(captured);
-            };
-            statuses.AddChild(button);
-        }
-
-        statusSection.AddChild(statuses);
-        if (!_access)
-            statusSection.AddChild(CrtConsoleKit.Wrapping(Loc.GetString("cmu-criminal-records-no-access"), CrtTerminalPalette.Caution));
+        if (!_readOnly)
+            AddStatusControls(record);
 
         // Particulars.
         var info = Section("cmu-criminal-records-particulars");
@@ -629,6 +596,48 @@ public sealed partial class CMUCriminalRecordsWindow : DefaultWindow
             add.OnPressed += _ => AddHistory();
             history.AddChild(add);
         }
+    }
+
+    private void AddStatusControls(CriminalRecord record)
+    {
+        // Status: one button per status, four to a row.
+        var statusSection = Section("cmu-criminal-records-set-status");
+        var statuses = new GridContainer { Columns = 4, HSeparationOverride = 4, VSeparationOverride = 4, HorizontalExpand = true };
+        foreach (var status in Enum.GetValues<SecurityStatus>())
+        {
+            var button = new Button
+            {
+                Text = StatusName(status).ToUpperInvariant(),
+                ToggleMode = true,
+                Pressed = status == record.Status,
+                Disabled = !_access,
+                HorizontalExpand = true,
+            };
+            // The button style replaces the pressed look, so only the current status is lit in its colour.
+            CmuButtonStyles.Apply(button, status != record.Status
+                ? CmuButtonStyles.Variant.Neutral
+                : status switch
+                {
+                    SecurityStatus.Wanted or SecurityStatus.Hostile => CmuButtonStyles.Variant.Danger,
+                    SecurityStatus.Suspected or SecurityStatus.Paroled => CmuButtonStyles.Variant.Caution,
+                    _ => CmuButtonStyles.Variant.Affirm,
+                });
+            button.Label.FontOverride = _kit.Small;
+            button.Label.ClipText = true;
+            button.ToolTip = StatusName(status);
+            var captured = status;
+            button.OnPressed += _ =>
+            {
+                button.Pressed = captured == record.Status;
+                if (captured != record.Status)
+                    SetStatus(captured);
+            };
+            statuses.AddChild(button);
+        }
+
+        statusSection.AddChild(statuses);
+        if (!_access)
+            statusSection.AddChild(CrtConsoleKit.Wrapping(Loc.GetString("cmu-criminal-records-no-access"), CrtTerminalPalette.Caution));
     }
 
     private void BuildFirearms()

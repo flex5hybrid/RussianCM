@@ -68,6 +68,11 @@
     head: RMCArmorHelmetPMCCorporateHybrisa
 
 - type: loadout
+  id: CMUWYArmorHelmetPMCRiot
+  equipment:
+    head: CMUArmorHelmetPMCRiotSWAT
+
+- type: loadout
   id: WYArmorHelmetPMCKutjevoSecurityAU14
   equipment:
     head: RMCArmorHelmetPMCKutjevoSecurity
@@ -99,6 +104,11 @@
   id: WYArmorM1CorporateSecurityAU14
   equipment:
     outerClothing: CMUArmorM4PMCCorporate
+
+- type: loadout
+  id: CMUWYArmorVestWeYa
+  equipment:
+    outerClothing: RMCArmorVestWeYa
 
 - type: loadout
   id: WYArmorM2A1CCorporateSecurityAU14
@@ -168,6 +178,7 @@
   - CMUWYHeadBallCapBlack
   - CMUWYHeadSergeantLeadCap
   - WYHeadCapWeylandYutaniDarkAU14
+  - CMUWYHeadBeretWeylandYutani
   - WYArmorHelmetPMCCorporateAU14
   - WYArmorHelmetPMCCorporateHybrisaAU14
 

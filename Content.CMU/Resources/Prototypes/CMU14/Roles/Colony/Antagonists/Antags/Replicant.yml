@@ -5,6 +5,7 @@
   - RuMCNoColonialAntagsJobs # RuMC edit
   - AllGovforCommandStaff
   - AllOpforCommandStaff
+  - AllCLFJobs
   briefing:
     text: replicant-role-greeting
     color: MediumOrchid

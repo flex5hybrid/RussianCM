@@ -5,6 +5,7 @@ using Content.Server._RMC14.TacticalMap;
 using Content.Server.Chat.Managers;
 using Content.Shared.CMU14.CCVar;
 using Content.Server.CMU14.Callsigns;
+using Content.Server.CMU14.Language;
 using Content.Shared.CMU14.Callsigns;
 using Content.Server.Chat.Systems;
 using Content.Server.Power.EntitySystems;
@@ -53,6 +54,7 @@ public sealed partial class ANPRCRadioSystem : EntitySystem
     [Dependency] private TunableFrequencySystem _tunable = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private MaskedVoiceSystem _maskedVoice = default!;
     [Dependency] private ANPRCCryptoSystem _crypto = default!;
     [Dependency] private ANPRCFrequencyPlanSystem _freqPlan = default!;
     [Dependency] private ANPRCGarbleSystem _garble = default!;
@@ -816,7 +818,7 @@ public sealed partial class ANPRCRadioSystem : EntitySystem
             return callsign.Callsign;
         }
 
-        return Name(source);
+        return _maskedVoice.GetMaskedName(source) ?? Name(source);
     }
 
     private static bool HasPreset(ANPRCRadioComponent radio, string channelId)

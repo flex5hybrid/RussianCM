@@ -33,7 +33,9 @@ public sealed partial class GunAimAssistComponent : Component
     public SoundSpecifier ToggleSound = new SoundPathSpecifier("/Audio/_RMC14/Machines/click.ogg");
 
     [DataField, AutoNetworkedField]
-    public EntityUid? Target;
+    // CMU14: Keep the lock identifier valid for serialization after its target despawns.
+    // public EntityUid? Target;
+    public NetEntity? Target;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan TargetExpires;

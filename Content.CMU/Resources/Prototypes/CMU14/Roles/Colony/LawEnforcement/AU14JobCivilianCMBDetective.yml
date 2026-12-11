@@ -50,7 +50,6 @@
     - CMUFearOfBlood
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   startingGear: AU14GearCivilianCMBDetective

@@ -35,6 +35,7 @@
       RMCSkillSmartGun: 1
   - type: JobPrefix
     prefix: cmu-whiteout-prefix-leader
+  - type: MarineOrders
   - type: NpcFactionMember
     factions:
     - AUWeYu
@@ -56,9 +57,14 @@
         Blunt: 35
   - type: Synth
     canUseGuns: true
+    generation: "rmc-species-synth-generation-first"
   - type: CMArmor
     immuneToAP: true
   - type: PyroWhitelist
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
   name: cmu-whiteout-name-leader
   description: cmu-whiteout-description-leader
   playTimeTracker: CMUJobPMCWhiteoutLeader
@@ -81,7 +87,7 @@
 - type: entity
   parent: AU14BaseMobSpeciesOrganicWeYu
   id: CMUJobPMCWhiteoutLeader
-  name: WY Whiteout Commando Leader
+  name: Whiteout Team Leading Unit
   components:
   # Synths don't scream and keep their callsign instead of a random human name.
   - type: RandomHumanoidAppearance
@@ -112,27 +118,27 @@
   id: CMUGearPMCWhiteoutLeader
   equipment:
     id: CMUIDCardPMCWhiteoutLeader
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: ArmorHelmetPMCCommando
-    shoes: RMCBootsPMCCommandoFilled
+    jumpsuit: CMUUniformWhiteout
+    outerClothing: CMUArmorWhiteout
+    gloves: CMUGlovesWhiteout
+    head: CMUHelmetWhiteout
+    shoes: CMUWhiteoutBootsFilled
     mask: RMCMaskCoifPMC
     ears: RMCHeadsetDistressWeYa
-    back: RMCSatchelPMC
-    belt: RMCWeaponFL3FlamerWhiteout
+    back: CMUPowerpackWhiteout
+    belt: RMCBeltHolsterPistolWeYaMK80Fill
     pocket1: RMCPouchMagazineLargePMC
     pocket2: RMCPouchMagazineLargePMC
     suitstorage: RMCWeaponRifleM54C2Whiteout
   storage:
     back:
     - RMCExplosivePlastic
-    - RMCExplosivePlastic
     - RMCExplosiveBreachingCharge
     - RMCExplosiveBreachingCharge
-    - CMCrowbar
-    - RMCTankFlamerFL3Whiteout
-    - RMCTankFlamerFL3Whiteout
+    - CMUWhiteoutFirstAidKit
+    - RMCTacticalPrybar
+    - RMCBoxZiptie
+    - RMCPacketGrenadeFlashBang
     outerClothing:
     - RMCMagazineRifleM54CHEAP
     - RMCMagazineRifleM54CHEAP

@@ -67,7 +67,7 @@ public sealed partial class ParallaxOverlay : Overlay
             ShaderInstance? shader;
 
             if (!string.IsNullOrEmpty(layer.Config.Shader))
-                shader = _prototypeManager.Index<ShaderPrototype>(layer.Config.Shader).Instance();
+                shader = CMUGetLayerShader(layer.Config); // CMU14: layers can bind textures to their shader
             else
                 shader = null;
 

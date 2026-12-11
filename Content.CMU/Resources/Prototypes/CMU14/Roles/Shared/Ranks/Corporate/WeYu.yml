@@ -129,10 +129,16 @@
   paygrade: WY-COM
 
 - type: rank
-  id: CMURankWYCommandoGunner
-  name: Corporate Commando Gunner
-  prefix: WYCDO. GNR.
-  paygrade: WY-GUN
+  id: CMURankWYCommandoCloaker
+  name: Corporate Commando Cloaker
+  prefix: WYCDO. CLO.
+  paygrade: WY-CLO
+
+- type: rank
+  id: CMURankWYCommandoSupport
+  name: Corporate Commando Support
+  prefix: WYCDO. SUP.
+  paygrade: WY-SUP
 
 - type: rank
   id: CMURankWYCommandoDogCatcher

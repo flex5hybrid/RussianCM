@@ -1,0 +1,17 @@
+- type: entity
+  parent: CMBootsBlack
+  id: CMUProdigyBootsShort
+  name: Prodigy tactical boots
+  description: Standard-issue short combat boots for Prodigy Security Forces personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/boot-gloves/shortboots.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/boot-gloves/shortboots.rsi
+
+- type: entity
+  parent: [RMCItemSlotM5Bayonet, CMUProdigyBootsShort]
+  id: CMUProdigyBootsShortFilled
+  suffix: Filled

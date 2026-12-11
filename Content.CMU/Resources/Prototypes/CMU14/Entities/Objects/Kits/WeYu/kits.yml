@@ -1,0 +1,61 @@
+- type: entity
+  parent: BaseStorageItem
+  id: AU14CBRNKitWeYu
+  name: WeYu CBRN Kit
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Tools/CBRN/uscm.rsi
+    state: closed
+  - type: Item
+    size: Small
+  - type: Storage
+    grid:
+    - 0,0,7,1
+    maxItemSize: Small
+  - type: Openable
+    sound:
+      collection: CMFoodRip
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.OpenableVisuals.Opened:
+        enum.OpenableVisuals.Layer:
+          True: { state: "open" }
+          False: { state: "closed" }
+  - type: StorageFill
+    contents:
+    - id: RMCHoodBioWeYaAlt
+    - id: AU14SuitBioWeYu
+    - id: AU14NaloxoneAutoInjector
+    - id: AU14NaloxoneAutoInjector
+    - id: CMTricordrazineAutoInjector
+    - id: RMCGeigerCounter
+  - type: FixedItemSizeStorage
+  - type: RemoveOnlyStorage
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+
+- type: entity
+  parent: RMCKitBase
+  id: CMU14KitWYPMCCOArmor
+  name: WY PMC Director combat armor kit
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,9,1
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+      - id: CMUHelmetWYCommandoSL
+      - id: CMUArmorWYCommandoSLCO
+      - id: CMUFatiguesWYCommandoSL
+      - id: CMUGlovesWYCommandoSL
+      - id: CMUBackpackWYCommandoSL

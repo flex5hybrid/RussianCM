@@ -1,0 +1,145 @@
+- type: entity
+  parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
+  id: CMUWeaponProdigyG3DMR
+  name: H&K G3 designated marksman rifle
+  description: A modernized variant of the classic H&K G3 rifle, designed for precision shooting at medium to long ranges. It features a semi-automatic firing mode, a longer barrel for improved accuracy, and is chambered in 7.62x54R. The G3 DMR is equipped with a scope for enhanced stability and target acquisition, making it a reliable choice for marksmen in various combat scenarios.
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/G3dmr/32x32.rsi
+    layers:
+    - state: base
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/G3dmr/icon.rsi
+    - state: icon
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/G3dmr/icon.rsi
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/G3dmr/icon.rsi
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Item
+    size: Large
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/G3dmr/32x32.rsi
+    layers:
+  - type: Tag
+    tags:
+    - CMUWeaponProdigyG3DMR
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 12
+  - type: Gun
+    shotsPerBurst: 1
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_type88.ogg
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    recoilWielded: 1
+    scatterWielded: 1
+    baseFireRate: 3
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 3
+  - type: WieldableSpeedModifiers
+    base: 0.5
+    light: 0.69
+    medium: 0.75
+    heavy: 0.806
+  - type: WieldDelay
+    baseDelay: 1.2
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineRifleG3DMR
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineRifleG3DMR
+  - type: GunRequiresWield
+  - type: GunDualWielding
+    weaponGroup: Rifle
+  - type: GunPointBlank
+  - type: WieldedCrosshair
+    rsi:
+      sprite: _RMC14/Interface/MousePointer/sniper_mouse.rsi
+      state: all
+  - type: Corrodible
+    isCorrodible: false
+  - type: GunIFF
+    enabled: false
+  - type: RMCNameItemOnVend
+    item: PrimaryGun
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCM5Bayonet
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBipod
+          - RMCAttachmentVerticalGrip
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.80, 0.06
+      rmc-aslot-underbarrel: 0.31875, -0.243
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+      - CMUPathogenWalker
+  - type: AttachableVisuals
+  - type: AttachableToggleable
+    actionName: Look through the S8 4x Telescopic Scope
+    actionDesc: An AEGIS S8 telescopic eye piece. Fixed at 4x zoom.
+  - type: AttachableToggleableSimpleActivate
+  - type: Scope
+    zoomLevels:
+    - zoom: 1.6
+      offset: 14
+      allowMovement: false
+      doAfter: 0
+  - type: AttachableSpeedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+      walk: -0.23
+      sprint: -0.35
+  - type: AttachableWieldDelayMods
+    modifiers:
+    - delay: 0.4
+
+
+- type: entity
+  parent: CMMagazineSniperM96S
+  id: CMUMagazineRifleG3DMR
+  name: "G3 marksman magazine (7.62x54mmR)"
+  description: A magazine of type 88 marksman ammo.
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineSniper
+    - CMUMagazineRifleG3DMR
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - RMCCartridgeSniperType88
+    proto: RMCCartridgeSniperType88
+    capacity: 20
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/g3mag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+
+
+

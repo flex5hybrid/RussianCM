@@ -408,7 +408,7 @@ public sealed partial class HumanoidProfileEditor
         {
             selector.LockRequirements(reason);
         }
-        else if (Profile != null && job.IsSynthetic != Profile.Synthetic)
+        else if (Profile != null && job.IsSynthetic != Profile.Synthetic && !job.CMUAnyCharacter) // CMU14: Joes that others can unlock take any character
         {
             selector.LockRequirements(FormattedMessage.FromUnformatted(
                 Loc.GetString(job.IsSynthetic
@@ -750,6 +750,9 @@ public sealed partial class HumanoidProfileEditor
                 "Working Joe",
                 "Auxiliary",
                 "DroneOperator",
+                // cmu edit start
+                "MortarOperator",
+                // cmu edit end
                 "Nurse",
                 "EngineeringTech",
                 "Correspondent"))

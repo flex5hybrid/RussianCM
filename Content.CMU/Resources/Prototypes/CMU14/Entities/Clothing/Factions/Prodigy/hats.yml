@@ -41,3 +41,104 @@
     sprite: CMU14/Objects/Clothing/Prodigy/greycap.rsi
   - type: Clothing
     sprite: CMU14/Objects/Clothing/Prodigy/greycap.rsi
+
+# PRODIGY_REDUX Hats
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyBeanieBlack
+  name: Prodigy black beanie
+  description: A warm black knit beanie issued to Prodigy Corporation personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/blackbeanie.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/blackbeanie.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyBeanieGreen
+  name: Prodigy green beanie
+  description: A warm olive-green knit beanie issued to Prodigy Corporation personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/greenbeanie.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/greenbeanie.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyCapBlack
+  name: Prodigy black patrol cap
+  description: A black patrol cap with Prodigy Corporation insignia.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/blackcap.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/blackcap.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyCapGreen
+  name: Prodigy green patrol cap
+  description: An olive-green patrol cap with Prodigy Corporation insignia.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/greencap.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/hats/greencap.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyBeretMP
+  name: Prodigy military police beret
+  description: A beret worn by Prodigy Corporation Military Police personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/MPs/MPberet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/MPs/MPberet.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyBeretOfficer
+  name: Prodigy officer beret
+  description: A beret worn by Prodigy Corporation commissioned officers.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/officers/officerberet.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/officers/officerberet.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyCapEngineer
+  name: Prodigy engineering cap
+  description: A cap issued to Prodigy Corporation engineering and technical staff.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/hats/engineercap.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/hats/engineercap.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyHardhat
+  name: Prodigy hardhat
+  description: A protective hardhat issued to Prodigy Corporation engineering and construction personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/hats/hardhat.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/hats/hardhat.rsi
+
+- type: entity
+  parent: ClothingHeadBase
+  id: CMUProdigyCapMedic
+  name: Prodigy medical cap
+  description: A cap issued to Prodigy Corporation medical staff.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/hats/mediccap.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/support personal/hats/mediccap.rsi

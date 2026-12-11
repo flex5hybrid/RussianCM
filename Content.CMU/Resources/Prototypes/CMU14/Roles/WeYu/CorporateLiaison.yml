@@ -59,10 +59,14 @@
   description: au14-job-description-civiliancorporateliaison
   setPreference: true
   ranks:
-    RMCRankWeYaAssistantManager: # RuMC edit 
+    RMCRankWeYaDivisionManager:
     - !type:RoleTimeRequirement
-       role: AU14JobCivilianCorporateLiaison
-       time: 360000 # 100 hours
+      role: AU14JobCivilianCorporateLiaison
+      time: 540000 # 150 hours
+    RMCRankWeYaAssistantManager: # RuMC edit
+    - !type:RoleTimeRequirement
+      role: AU14JobCivilianCorporateLiaison
+      time: 360000 # 100 hours
     RMCRankWeYaExecutiveSupervisor:
     - !type:RoleTimeRequirement
       role: AU14JobCivilianCorporateLiaison
@@ -116,6 +120,7 @@
   id: JobAU14JobCivilianCorporateLiaison
   points: 7
   groups:
+  - CMULiaisonSidearmAU14
   - CivSatchelAU14
   - PaperworkRMC
   - WYCLJumpsuitAU14

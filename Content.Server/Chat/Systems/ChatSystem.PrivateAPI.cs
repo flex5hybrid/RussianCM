@@ -106,7 +106,8 @@ public sealed partial class ChatSystem
         var obfuscatedMessage = ObfuscateMessageReadability(message, 0.2f);
 
         // get the entity's name by visual identity (if no override provided).
-        string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
+        // CMU14: string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
+        string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? _maskedVoice.GetMaskedName(source) ?? Identity.Name(source, EntityManager).Name);
         // get the entity's name by voice (if no override provided).
         string name;
         if (nameOverride != null)

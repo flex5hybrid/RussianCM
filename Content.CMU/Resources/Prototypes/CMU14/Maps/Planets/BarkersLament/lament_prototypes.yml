@@ -16,6 +16,8 @@
   name: destroyed rock edge
   description: A solid chunk of desolate rocks. Looks like you could climb it with some difficulty. It has been destroyed.
   components:
+  - type: RMCRepairableReplace
+    prototype: CMUPlatformLamentRock
   - type: Sprite
     state: strata_platform_broken
   - type: Construction

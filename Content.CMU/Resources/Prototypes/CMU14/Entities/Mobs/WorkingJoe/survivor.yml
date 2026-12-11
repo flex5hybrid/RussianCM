@@ -35,7 +35,14 @@
     description: cmu-ghost-role-survivor-joe-rogue-description
     rules: cmu-ghost-role-survivor-joe-rogue-rules
     mindRoles:
-    - MindRoleGhostRoleSoloAntagonist
+    - MindRoleCMURogueSurvivorJoe # hostile survivor status, Special Order 939 briefing (rogue_antag.yml)
+  - type: CMUSurvivorJoeSlot
+    greeting: cmu-survivor-joe-rogue-greeting
+  - type: CMUGrantObjectives # Special Order 939's directives, listed in the character menu
+    objectives:
+    - CMURogueJoeDirectiveSpecimen
+    - CMURogueJoeDirectiveWitnesses
+    - CMURogueJoeDirectiveDemeanour
   - type: NpcFactionMember
     factions:
     - CMUHostileWorkingJoe

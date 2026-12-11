@@ -1,0 +1,148 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobPMCCommando
+  chevrons:
+    CMURankWYCommando:
+      entity: CMUChevronWYCommando
+      requirements: []
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: PMCCommando
+  roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: whiteout
+  - type: Skills
+    skills:
+        RMCSkillCqc: 3
+        RMCSkillFirearms: 3
+        RMCSkillPolice: 2
+        RMCSkillFireman: 3
+        RMCSkillConstruction: 1
+        RMCSkillEngineer: 1
+        RMCSkillEndurance: 4
+        RMCSkillJtac: 1
+        RMCSkillVehicles: 1
+        RMCSkillMeleeWeapons: 1
+        RMCSkillSurgery: 2
+        RMCSkillMedical: 2
+  - type: JobPrefix
+    prefix: au14-job-prefix-AU14JobGOVFORSquadRiflemanWYPMC
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Language
+    spokenLanguages:
+    - English
+    - Japanese
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - Japanese
+    - TacticalSignLanguage
+    currentLanguage: TacticalSignLanguage
+    defaultLanguage: TacticalSignLanguage
+  name: cmu-commando-name
+  description: cmu-commando-description
+  playTimeTracker: CMUJobPMCCommando
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
+  ranks:
+    CMURankWYCommando: []
+  startingGear: CMUGearPMCCommando
+  spawnMenuRoleName: WY Commando Operative (event)
+  greeting: cmu-commando-greeting
+  icon: CMUJobIconWYCommando
+  joinNotifyCrew: false
+  supervisors: cmu-commando-leader
+  accessGroups:
+  - CMUWYCommand
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobPMCCommando
+  name: WY Commando Operative
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-commando-name
+    description: cmu-commando-description
+    reregister: false
+    job: CMUJobPMCCommando
+    raffle:
+      settings: short
+    rules: cmu-commando-rules
+
+- type: startingGear
+  id: CMUGearPMCCommando
+  equipment:
+    id: CMUIDCardPMCCommando
+    jumpsuit: CMUFatiguesWYCommando
+    outerClothing: CMUArmorWYCommando
+    gloves: CMUGlovesWYCommando
+    head: CMUHelmetWYCommando
+    shoes: RMCBootsPMCCommandoFilled
+    mask: RMCMaskCoifPMC
+    ears: AU14ColonyWeylandHeadset
+    back: CMUBackpackWYCommando
+    belt: RMCBeltPMC
+    pocket1: RMCPouchToolsSocMarineRaiderFill
+    pocket2: RMCPouchMedicalSocDutchUnmarked
+    suitstorage: RMCWeaponRifleM54C2Whiteout
+    eyes: CMGlassesM42ScoutSight
+  storage:
+    head:
+    - RMCAttachmentRailFlashlight
+    back:
+    - CMStunbaton
+    - RMCMotionDetector
+    - RMCBoxZiptie
+    - RMCRadioHandheldColonyOff
+    - CMRollerBedSpawnFolded
+    - RMCSynthResetKeySMART
+    - AU14CMDefibrillator
+    - CMURevivalKitWYCommando
+    outerClothing:
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    belt:
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CIncendiary
+    - RMCMagazineRifleM54CIncendiary
+    - RMCMagazineRifleM54CIncendiary
+    pocket2:
+    - CMHealthAnalyzer
+    - CMUpgradedTraumaKit10
+    - CMUpgradedTraumaKit10
+    - CMUpgradedBurnKit10
+    - CMUpgradedBurnKit10
+    - AU14PillCanisterOsteoCalc
+    - RMCPillCanisterMeralyneBicaridine
+    - RMCPillCanisterIron
+    - CMPillCanisterKelotaneDermaline
+    - CMPillCanisterDylovene
+    - CMTricordrazineAutoInjector
+    - AU14PillCanisterOxycodone
+    - CMDexalinPlusAutoInjector
+
+- type: playTimeTracker
+  id: CMUJobPMCCommando
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconWYCommando
+  icon:
+    sprite: CMU14/Clothing/WY_PMC/commandos/icons.rsi
+    state: commando

@@ -30,6 +30,9 @@ public sealed partial record SpawnVariation
     [DataField]
     public string NightmareScenario = string.Empty;
 
+    [DataField] // CMU14: require the active nightmare even when forcing map inserts.
+    public bool RequiresActiveNightmare;
+
     [DataField]
     public Vector2 Offset;
 

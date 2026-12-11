@@ -27,6 +27,10 @@
   - type: Damageable
   - type: Injurable
     damageContainer: StructuralXeno
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 0.85
   - type: Destructible
     thresholds:
     - trigger:
@@ -55,10 +59,12 @@
       types:
         Slash: 100
   - type: AcidPillar
+  - type: XenoConstructionSpacing
   - type: XenoConstructionPlasmaCost
     plasma: 250
   - type: XenoSecretionLimited
     id: HiveAcidPillarXeno
+    unlimited: true
   - type: DeletedByWeedKiller
   - type: Flammable
     fireSpread: false

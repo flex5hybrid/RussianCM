@@ -48,7 +48,6 @@
     - CMUFearOfBlood
     - CMUAlcoholic
     - CMUDrugAddict
-    - CMUBadLeg
   canBeAntag: false
   ranks:
     RMCRankCivilian: []

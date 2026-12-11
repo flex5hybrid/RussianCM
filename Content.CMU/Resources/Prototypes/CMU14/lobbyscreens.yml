@@ -71,3 +71,9 @@
   id: RuCMU14LobbyTuffGuy
   background: /Textures/CMU14/Lobby/tuff_guy.png
 # RuMC edit end
+
+- type: lobbyBackground
+  id: CMU14PyrosLastStand
+  background: /Textures/CMU14/Lobby/PyrosLastStand.png
+  title: cmu-lobby-background-cmu14PyrosLastStand-title
+  artist: cmu-lobby-background-cmu14PyrosLastStand-artist

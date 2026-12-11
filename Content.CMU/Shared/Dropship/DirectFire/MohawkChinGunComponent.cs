@@ -68,7 +68,7 @@ public sealed partial class MohawkChinGunComponent : Component
     [DataField]
     public TimeSpan AirburstTravelTime = TimeSpan.FromSeconds(2);
     [DataField]
-    public TimeSpan AirburstMarkerDuration = TimeSpan.FromSeconds(1);
+    public TimeSpan AirburstMarkerDuration = TimeSpan.FromSeconds(4);
     public TimeSpan AuthorizedUntil;
     public EntityCoordinates? PendingManualShot;
     public float DesiredAimDegrees;

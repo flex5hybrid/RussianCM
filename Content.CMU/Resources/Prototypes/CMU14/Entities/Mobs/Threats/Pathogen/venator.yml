@@ -12,8 +12,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      650: Critical
-      750: Dead
+      600: Critical
+      700: Dead
     stateAlertDict:
       Alive: XenoHealth
       Critical: XenoCrit
@@ -128,7 +128,11 @@
     xenoArmor: 30
   - type: XenoClaws
     clawType: VerySharp
+  - type: CMUNeoCapture
+    struggleSpeed: 0.4
+    struggleDuration: 1.25
   - type: Tackle
+    marineStunDuration: 6
     min: 2
     max: 5
     chance: 0.45
@@ -174,6 +178,11 @@
   id: CMU14XenoVenatorBloodletter
   suffix: Bloodletter
   components:
+  - type: CMUNeoCapture
+    struggleSpeed: 0.3
+    struggleDuration: 2
+  - type: Tackle
+    marineStunDuration: 5
   - type: Sprite
     sprite: CMU14/Mobs/Xenonids/Pathogen/Venator/bloodletter_venator.rsi
   - type: Xeno
@@ -237,7 +246,7 @@
   - type: XenoLifesteal  
     basePercentage: 0.065  
     maxPercentage: 0.085  
-    minHeal: 30  
+    minHeal: 20
     maxHeal: 60
   - type: RMCGibOnDeath
     gibChance: 0.1

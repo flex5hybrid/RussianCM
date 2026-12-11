@@ -43,6 +43,8 @@
   passport: CMUPassportUANorthAmerica
   name: origin-ua-america-name
   description: origin-ua-america-description
+  languages:
+    - English
   roundStart: true
 
 - type: Origin
@@ -87,6 +89,15 @@
   roundStart: true
 
 - type: Origin
+  id: TWEUK
+  passport: CMUPassportTWE
+  name: origin-twe-uk-name
+  description: origin-twe-uk-description
+  languages:
+    - English
+  roundStart: true
+
+- type: Origin
   id: TWEIndia
   passport: CMUPassportTWE
   name: origin-twe-india-name
@@ -127,6 +138,17 @@
   passport: CMUPassportTWE
   name: origin-twe-australia-name
   description: origin-twe-australia-description
+  languages:
+    - English
+  roundStart: true
+
+- type: Origin
+  id: TWENewZealand
+  passport: CMUPassportTWE
+  name: origin-twe-newzealand-name
+  description: origin-twe-newzealand-description
+  languages:
+    - English
   roundStart: true
 
 - type: Origin

@@ -1,0 +1,58 @@
+# Heatshield Defender rework: fire left behind by Fuel Jump.
+- type: entity
+  parent: RMCTileFire
+  id: CMUTileFireFuelTrail
+  suffix: Fuel Trail
+  components:
+  - type: TileFire
+    id: CMUTileFireFuelTrail
+    duration: 10
+    extinguishInstantly: true
+  - type: RMCIgniteOnCollide
+    intensity: 10
+    duration: 9
+    maxStacks: 20
+    tileDamage:
+      types:
+        Heat: 0.1
+    burnColor: "#EE6515"
+  - type: DamageOnCollide
+    damageDead: false
+    fire: true
+    ignoreResistances: true
+    damage:
+      types:
+        Heat: 5
+  - type: HeatshieldFireSource
+    corpseBurnDuration: 2
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.75
+    sprintSpeedModifier: 0.75
+
+# Heatshield Defender rework: Fire Sweep tile fire. Stats are set at spawn time.
+- type: entity
+  parent: RMCTileFire
+  id: CMUTileFireHeatSweep
+  suffix: Heat Sweep
+  components:
+  - type: TileFire
+    id: CMUTileFireHeatSweep
+    duration: 10
+  - type: DamageOnCollide
+    damageDead: false
+    directHitMultiplier: 0.5
+    ignoreResistances: true
+    fire: true
+    damage:
+      types:
+        Heat: 20
+  - type: RMCIgniteOnCollide
+    intensity: 40
+    duration: 50
+    maxStacks: 40
+    tileDamage:
+      types:
+        Heat: 0.25
+    burnColor: "#00B8FF"
+  - type: HeatshieldFireSource
+    corpseBurnDuration: 2

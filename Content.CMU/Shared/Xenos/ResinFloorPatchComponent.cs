@@ -17,8 +17,7 @@ public sealed partial class ResinFloorPatchComponent : Component
     [DataField]
     public string Tile = "Plating";
 
-    /// <summary>True when this patch created the tile beneath it, and so should remove it again on death.
-    /// False when it was built over existing floor, which must survive the resin being cut.</summary>
-    [ViewVariables]
-    public bool PlacedTile;
+    /// <summary>Human construction support marker owned by this patch when it created a floor.</summary>
+    [DataField]
+    public EntityUid? SupportMarker;
 }

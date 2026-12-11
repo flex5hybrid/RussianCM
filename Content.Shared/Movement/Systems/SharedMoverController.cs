@@ -15,6 +15,8 @@ using Content.Shared.Tag;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.CMU14.TileMovement;
 using Content.Shared.CMU14.Movement; // CMU14
+using Content.Shared.CMU14.ZLevels.Core.Components; // CMU14
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems; // CMU14
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -70,6 +72,7 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] protected EntityQuery<PullableComponent> PullableQuery = default!;
     [Dependency] protected EntityQuery<TransformComponent> XformQuery = default!;
     [Dependency] protected EntityQuery<CMUTileMovementComponent> TileMovementQuery = default!;
+    [Dependency] protected EntityQuery<CMUWalkingLedgeGuardComponent> WalkingLedgeGuardQuery = default!; // CMU14
     [Dependency] protected EntityQuery<GhostComponent> GhostQuery = default!; // CMU14
 
     private static readonly ProtoId<TagPrototype> FootstepSoundTag = "FootstepSound";
@@ -451,6 +454,16 @@ public abstract partial class SharedMoverController : VirtualController
 
         if (!weightless || touching)
             Accelerate(ref velocity, in wishDir, accel, frameTime);
+
+        // CMU14: while walking, clamp movement at the edge of a tile with no standable ground.
+        if (!mover.Sprinting &&
+            velocity != Vector2.Zero &&
+            WalkingLedgeGuardQuery.HasComp(uid))
+        {
+            var ledgeGuard = new CMUWalkingLedgeGuardEvent(velocity, frameTime);
+            RaiseLocalEvent(uid, ref ledgeGuard);
+            velocity = ledgeGuard.Velocity;
+        }
 
         SetWishDir((uid, mover), wishDir);
 
@@ -1250,7 +1263,10 @@ public abstract partial class SharedMoverController : VirtualController
     {
         // A relayed mover controls another entity, so its own static body (for example an
         // oviposited queen) must not prevent the movable relay target from receiving input.
-        if (RelayQuery.HasComp(entity))
+        // Only active relays count: during ComponentShutdown the component still exists but
+        // is no longer relaying, and skipping the check there would leave CanMove enabled
+        // after the relay is gone (e.g. a static queen leaving her eye).
+        if (RelayQuery.TryComp(entity, out var relay) && relay.LifeStage == ComponentLifeStage.Running)
             return;
 
         // If we don't have a physics component, or have a static body type then we can't move.
