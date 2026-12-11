@@ -34,7 +34,7 @@
   description: cmu-sd992-description-director
   playTimeTracker: CMUJobWYDeltaTeamDirector
   whitelisted: true
-  whitelistParent: CMUJobCommandWhitelist
+  whitelistParent: RuCMWhitelistHard # RuMC edit
   ranks:
     CMURankWYPMCSiteDirector: []
   startingGear: CMUGearWYDeltaTeamDirector
