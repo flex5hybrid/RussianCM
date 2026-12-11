@@ -14,4 +14,6 @@ crayon-category-2-alphanum = Numbers and letters
 crayon-category-3-symbols = Symbols
 crayon-category-4-info = Signs
 crayon-category-5-graffiti = Graffiti
+crayon-category-6-stencils = Stencils
+crayon-category-7-stencils = Stencil Markings
 crayon-category-random = Random
