@@ -1,0 +1,156 @@
+
+- type: entity
+  parent: RMCTentBase
+  id: CMUTentExtraLargeBase
+  abstract: true
+  name: XL Field Tent
+  description: A standard Field Tent. This one is an extra large general purpose version, with a wide entrance and two side areas. Unfold in a suitable location for mega FOB vibes. ENTRANCE TO THE SOUTH.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Misc/Tents/deployedtents.rsi
+    offset: 3,-1 # 288x160 canvas: its center sits at tent-local (3,-1)
+    layers:
+    - state: xl_frame
+    - state: xl_canvas
+      map: [ "enum.ItemCamouflageLayers.Layer" ]
+    - state: xl_roof
+      map: [ "enum.ItemCamouflageLayers.Layer2", "standard_roof" ]
+  - type: RMCSpriteFade
+    targetAlpha: 0.0
+    changeRate: 6.0
+    reactToMouse: false
+    fadeLayers:
+    - "standard_roof"
+  - type: Fixtures
+    fixtures:
+      fix1: # Left Wall
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-2.5,-1.4,0.5"
+        density: 20000
+        hard: true
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - Opaque
+        - InteractImpassable
+      fix-2: # Right Wall
+        shape:
+          !type:PhysShapeAabb
+          bounds: "7.4,-2.5,7.5,0.5"
+        density: 20000
+        hard: true
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - Opaque
+        - InteractImpassable
+      fix-3: # Back Wall
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-0.6,7.5,0.5"
+        density: 20000
+        hard: true
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - Opaque
+        - InteractImpassable
+      fix-4: # Front Wall, West of Entrance
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-2.5,1.5,-2.4"
+        density: 20000
+        hard: true
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - Opaque
+        - InteractImpassable
+      fix-5: # Front Wall, East of Entrance
+        shape:
+          !type:PhysShapeAabb
+          bounds: "4.5,-2.5,7.5,-2.4"
+        density: 20000
+        hard: true
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - Opaque
+        - InteractImpassable
+      fix-6: # Entrance Left Wall
+        shape:
+          !type:PhysShapeAabb
+          bounds: "1.5,-3.5,1.6,-2.5"
+        density: 20000
+        hard: true
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - Opaque
+        - InteractImpassable
+      fix-7: # Entrance Right Wall
+        shape:
+          !type:PhysShapeAabb
+          bounds: "4.4,-3.5,4.5,-2.5"
+        density: 20000
+        hard: true
+        mask:
+        - FullTileMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - Opaque
+        - InteractImpassable
+
+# General variant (e.g. for a command tent setup later)
+- type: entity
+  parent: CMUTentExtraLargeBase
+  id: CMUTentExtraLarge
+
+# Military Police variant
+- type: entity
+  parent: CMUTentExtraLargeBase
+  id: CMUTentExtraLargeMP
+  name: XL Military Police Tent
+  description: An extra large Military Police Tent, marked with red lines. Unfold in a suitable location to maximize order enforcement. ENTRANCE TO THE SOUTH.
+  components:
+  - type: Sprite
+    layers:
+    - state: xl_frame
+    - state: xl_canvas
+      map: [ "enum.ItemCamouflageLayers.Layer" ]
+    - state: mp_xl_canvas # red lines, not camouflaged
+    - state: xl_roof
+      map: [ "enum.ItemCamouflageLayers.Layer2", "standard_roof" ]
+    - state: mp_xl_roof
+      map: [ "mp_xl_roof" ]
+    - state: mplogo
+      map: [ "mplogo" ]
+  - type: RMCSpriteFade
+    targetAlpha: 0.0
+    changeRate: 6.0
+    reactToMouse: false
+    fadeLayers:
+    - "standard_roof"
+    - "mp_xl_roof"
+    - "mplogo"

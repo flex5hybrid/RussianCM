@@ -1,0 +1,44 @@
+- type: entity
+  parent: BaseItem
+  id: CMUTentExtraLargeFolded
+  name: folded XL field tent
+  description: A standard Field Tent. This one is an extra large general purpose version, with a wide entrance and two side areas. Unfold in a suitable location for mega FOB vibes. ENTRANCE TO THE SOUTH.
+  components:
+    - type: Item
+      size: Huge
+      sprite: _RMC14/Objects/Tents/foldedtents.rsi # inhands reuse the RMC tent RSI
+    - type: Sprite
+      sprite: CMU14/Objects/Misc/Tents/foldedtents.rsi
+      layers:
+        - state: xl_tent # TODO (art)
+    - type: RMCDeployable
+      deployTime: 10
+      collapseTime: 10
+      deployArea:
+        !type:PhysShapeAabb
+        bounds: "-0.4,0.6,8.4,5.4" # The non-perfect rectangle allows the tent to be placed close to the walls
+      collapseToolPrototype: CMEntrenchingTool
+      areaBlockedCheck: true
+      failIfNotSurface: true
+      deploySetups:
+        - prototype: CMUTentExtraLarge
+          neverRedeployableSetup: false
+          mode: ReactiveParental
+          anchor: true
+          offset: -3, 0
+          angle: 0
+
+- type: entity
+  parent: BaseItem
+  id: CMUTentExtraLargeMPFolded
+  name: folded XL Military Police Tent
+  description: An extra large Military Police Tent, marked with red lines. Unfold in a suitable location to maximize order enforcement. ENTRANCE TO THE SOUTH.
+  components:
+    - type: Item
+      size: Huge
+      sprite: _RMC14/Objects/Tents/foldedtents.rsi # inhands reuse the RMC tent RSI
+    - type: Sprite
+      sprite: CMU14/Objects/Misc/Tents/foldedtents.rsi
+      layers:
+        - state: xl_tent # TODO (art)
+        - state: mp_xl # TODO (art), MP marking with red lines
