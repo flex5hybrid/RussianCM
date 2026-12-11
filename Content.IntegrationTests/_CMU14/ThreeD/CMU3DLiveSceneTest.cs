@@ -142,7 +142,7 @@ public sealed class CMU3DLiveSceneTest : GameTest
             await Client.WaitAssertion(() =>
             {
                 var scene = Client.System<CMU3DLiveSceneSystem>();
-                Settle(scene, snapshot => snapshot.Any(box => box.Source == ToClientUid(chair))); // RuMC edit
+                scene.FrameUpdate(1);
                 var boxes = Snapshot(View(scene)).Where(box => box.Source == ToClientUid(chair)).ToArray();
                 Assert.That(boxes, Is.Not.Empty, "The 3D view needs geometry beyond the adjacent 2D stair preview.");
                 Assert.That(boxes.All(box => box.Center.Z > 5), Is.True, "The replicated floor must retain its height.");
@@ -158,7 +158,7 @@ public sealed class CMU3DLiveSceneTest : GameTest
             await Client.WaitAssertion(() =>
             {
                 var scene = Client.System<CMU3DLiveSceneSystem>();
-                Settle(scene, boxes => boxes.Any(box => box.Source == ToClientUid(distantChair))); // RuMC edit
+                scene.FrameUpdate(1);
                 var snapshot = Snapshot(View(scene));
                 Assert.That(snapshot.Any(box => box.Source == ToClientUid(distantChair)), Is.True,
                     "Moving the actor must move the remote-floor PVS origins too.");
@@ -363,14 +363,6 @@ public sealed class CMU3DLiveSceneTest : GameTest
 
     private static IReadOnlyList<CMU3DSceneBox> Snapshot(CMU3DSceneControl view) =>
         GetPrivate<List<CMU3DSceneBox>>(view, "_snapshot");
-
-    // RuMC edit start: slow hosts need more than one frame
-    private static void Settle(CMU3DLiveSceneSystem scene, Func<IReadOnlyList<CMU3DSceneBox>, bool> done)
-    {
-        for (var i = 0; i < 300 && !done(Snapshot(View(scene))); i++)
-            scene.FrameUpdate(1);
-    }
-    // RuMC edit end
 
     private static T GetPrivate<T>(object instance, string field) =>
         (T) instance.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(instance)!;

@@ -359,6 +359,17 @@ public static partial class CMUVendorLocalization
         ["Webbing, Brown"] = "cmu-vendor-item-webbing-brown",
         ["wood x50"] = "cmu-vendor-item-wood-x50",
         ["Wrist Blades"] = "cmu-vendor-item-wrist-blades",
+        // RuMC edit start
+        ["Combat (grenade packets)"] = "cmu-vendor-item-combat-grenade-packets",
+        ["Combat Technician (engineer set)"] = "cmu-vendor-item-combat-technician-engineer-set",
+        ["IFAK pouch"] = "cmu-vendor-item-ifak-pouch",
+        ["M280 pattern smart gun operator drum belt (Full)"] = "cmu-vendor-item-m280-pattern-smart-gun-operator-drum-belt-full",
+        ["M41A MK1 magazine (x10)"] = "cmu-vendor-item-m41a-mk1-magazine-x10",
+        ["Mateba high impact speedloader (x4)"] = "cmu-vendor-item-mateba-high-impact-speedloader-x4",
+        ["Mateba revolver"] = "cmu-vendor-item-mateba-revolver",
+        ["Medical (Hospital Corpsman set)"] = "cmu-vendor-item-medical-hospital-corpsman-set",
+        ["large general pouch (smart gun drums)"] = "cmu-vendor-item-large-general-pouch-smart-gun-drums",
+        // RuMC edit end
     };
 
     public static string GetItemName(CMVendorEntry entry, EntityPrototype prototype, ILocalizationManager localization)
