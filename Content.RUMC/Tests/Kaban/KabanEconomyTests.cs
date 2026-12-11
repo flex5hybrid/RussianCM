@@ -346,6 +346,12 @@ public sealed partial class KabanEconomyTests(bool postgres)
     [Test]
     public async Task UpgradeAndDowngradeTouchOnlyOwnedTablesAndPreserveExistingAccounts()
     {
+        if (!postgres)
+        {
+            await UpgradeFromOldSqliteSchemaPreservesExistingAccounts();
+            return;
+        }
+
         await using var db = Open();
         var preferences = new Preference { UserId = _user, AdminOOCColor = "#123456", SelectedCharacterSlot = 0 };
         preferences.Profiles.Add(new Profile
@@ -365,6 +371,31 @@ public sealed partial class KabanEconomyTests(bool postgres)
         Assert.That(await db.Player.CountAsync(), Is.EqualTo(3));
         Assert.That(await db.Set<KabanWallet>().CountAsync(), Is.Zero);
         Assert.That(db.Database.HasPendingModelChanges(), Is.False);
+    }
+
+    // SQLite can't revert CM14 column drops
+    private async Task UpgradeFromOldSqliteSchemaPreservesExistingAccounts()
+    {
+        foreach (var path in new[] { _file, _file + "-wal", _file + "-shm" })
+            File.Delete(path);
+
+        await using (var old = Open())
+        {
+            await old.GetService<IMigrator>().MigrateAsync("20261015000000_ProfileGearFlavorText");
+            await old.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO player (user_id, first_seen_time, last_seen_time, last_seen_address, last_seen_user_name) VALUES ({_user}, {Now}, {Now}, {"127.0.0.1"}, {UserName(_user)})");
+            await old.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO preference (user_id, admin_ooc_color, selected_character_slot) VALUES ({_user}, {"#123456"}, {0})");
+        }
+
+        await using var db = Open();
+        await db.Database.MigrateAsync();
+        Assert.That((await db.Player.SingleAsync()).UserId, Is.EqualTo(_user));
+        Assert.That((await db.Preference.SingleAsync()).AdminOOCColor, Is.EqualTo("#123456"));
+        Assert.That(await db.Set<KabanWallet>().CountAsync(), Is.Zero);
+        Assert.That(await db.Set<KabanProduct>().CountAsync(), Is.GreaterThan(0));
+        Assert.That(db.Database.HasPendingModelChanges(), Is.False);
+        Assert.That(await db.Database.GetPendingMigrationsAsync(), Is.Empty);
     }
 
     [Test]

@@ -244,23 +244,24 @@ public sealed class KabanRoundForcingTests : GameTest
         var (policy, db, choice, purchase) = await SetupPurchase("mode");
         await Server.WaitPost(() => Server.System<GameTicker>().RestartRound());
         await Until(() => Server.System<AuRoundSystem>().SelectedPreset?.ID == choice.Mode);
-        string adminPlanet = "";
+        // Any other mode open to this player count
+        var admin = policy.ForceOptions!.First(o => o.Mode != choice.Mode);
+        var adminPlanet = admin.Planet;
         await Server.WaitPost(() =>
         {
             // Exercise the administrative lock and the same stop/set path used by round commands.
             Server.System<GameTicker>().PauseStart();
-            Server.System<CMUPresetVoteSystem>().LockPresets(["DistressSignal"]);
+            Server.System<CMUPresetVoteSystem>().LockPresets([admin.Mode]);
             var round = Server.System<AuRoundSystem>();
             round.StopVoteSequence();
-            Server.System<GameTicker>().SetGamePreset("DistressSignal");
-            adminPlanet = policy.ForceOptions!.First(o => o.Mode == "DistressSignal").Planet;
+            Server.System<GameTicker>().SetGamePreset(admin.Mode);
             Assert.That(round.SetPlanet(adminPlanet), Is.True);
         });
         await Pair.RunTicksSync(35 * 60);
         await Server.WaitAssertion(() =>
         {
             var round = Server.System<AuRoundSystem>();
-            Assert.That(round.SelectedPreset!.ID, Is.EqualTo("DistressSignal"));
+            Assert.That(round.SelectedPreset!.ID, Is.EqualTo(admin.Mode));
             Assert.That(round.GetSelectedPlanetId(), Is.EqualTo(adminPlanet));
             Assert.That(Server.ResolveDependency<IVoteManager>().ActiveVotes, Is.Empty,
                 "The cancelled paid sequence's 32-second callback must not create another vote.");

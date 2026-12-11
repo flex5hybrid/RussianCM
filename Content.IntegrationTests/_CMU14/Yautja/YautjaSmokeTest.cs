@@ -6196,8 +6196,11 @@ public sealed class YautjaSmokeTest
                 var labels = popups.WorldLabels.Select(label => label.Text).ToList();
                 Assert.Multiple(() =>
                 {
-                    Assert.That(labels, Does.Contain("You foolishly reach out for the hunting trap..."));
-                    Assert.That(labels, Does.Contain("You get caught in the hunting trap!"));
+                    // RuMC edit start
+                    var trapName = Loc.GetString("ent-CMUYautjaHuntingTrap");
+                    Assert.That(labels, Does.Contain(Loc.GetString("cmu-yautja-trap-non-yautja-trigger", ("trap", trapName))));
+                    Assert.That(labels, Does.Contain(Loc.GetString("cmu-yautja-trap-triggered", ("trap", trapName))));
+                    // RuMC edit end
                 });
             });
         }

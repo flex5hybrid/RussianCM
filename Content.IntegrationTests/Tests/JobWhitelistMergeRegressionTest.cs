@@ -222,8 +222,18 @@ public sealed class JobWhitelistMergeRegressionTest : GameTest
             }
         });
 
+        var previousWhitelist = false; // RuMC edit
         try
         {
+            // RuMC edit start
+            await Server.WaitPost(() =>
+            {
+                previousWhitelist = _configuration.GetCVar(CCVars.GameRoleWhitelist);
+                _configuration.SetCVar(CCVars.GameRoleWhitelist, true);
+            });
+            await Pair.RunTicksSync(10);
+            await Client.WaitAssertion(() => Assert.That(Client.CfgMan.GetCVar(CCVars.GameRoleWhitelist), Is.True));
+            // RuMC edit end
             await EnsureRemoved(session.UserId, tier);
             await EnsureRemoved(session.UserId, role);
             await CheckTier(false);
@@ -234,6 +244,7 @@ public sealed class JobWhitelistMergeRegressionTest : GameTest
         }
         finally
         {
+            await Server.WaitPost(() => _configuration.SetCVar(CCVars.GameRoleWhitelist, previousWhitelist)); // RuMC edit
             await EnsureRemoved(session.UserId, tier);
             await EnsureRemoved(session.UserId, role);
         }

@@ -105,7 +105,7 @@ public sealed class CMUBasketballTest : GameTest
                 "The scoreboard says which team scored, like a player speaking.");
 
             basketball.SetTeamName(boardEnt, CMUBasketballTeam.Left, "   ");
-            Assert.That(basketball.GetTeamName(boardEnt, CMUBasketballTeam.Left), Is.EqualTo("Left"),
+            Assert.That(basketball.GetTeamName(boardEnt, CMUBasketballTeam.Left), Is.EqualTo(Loc.GetString("cmu-basketball-side-left")), // RuMC edit
                 "A blank name resets the side to its default.");
         });
     }
@@ -129,7 +129,7 @@ public sealed class CMUBasketballTest : GameTest
             deviceLink.LinkDefaults(null, right, board);
             deviceLink.LinkDefaults(null, reset, board);
 
-            Assert.That(SEntMan.GetComponent<MetaDataComponent>(left).EntityName, Is.EqualTo("left basketball hoop"),
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(left).EntityName, Is.EqualTo(Loc.GetString("ent-CMUBasketballHoopLeft")), // RuMC edit
                 "Entity names come from the locale files so forks can translate them.");
 
             var comp = SEntMan.GetComponent<CMUBasketballScoreboardComponent>(board);
@@ -161,7 +161,7 @@ public sealed class CMUBasketballTest : GameTest
 
             Assert.That(comp.Winner, Is.EqualTo(CMUBasketballTeam.Left));
             Assert.That(comp.LeftScore, Is.EqualTo(12));
-            Assert.That(spoken.Messages, Has.Some.Contains("wins, 12 to 2"));
+            Assert.That(spoken.Messages, Has.Some.Contains(Loc.GetString("cmu-basketball-win", ("team", basketball.GetTeamName(boardEnt, CMUBasketballTeam.Left)), ("score", 12), ("otherScore", 2)))); // RuMC edit
 
             basketball.TryDunkItem(rightHoop, ball);
             Assert.That(comp.RightScore, Is.EqualTo(2), "A finished game ignores baskets.");
