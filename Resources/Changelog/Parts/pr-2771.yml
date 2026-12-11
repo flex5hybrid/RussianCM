@@ -1,9 +1,0 @@
-author: theselfish
-category: CMU
-changes:
-- message: Colonist mask and Glasses loadout should be closer to one another.
-  type: Tweak
-- message: Clothing accessory loadout selection. Only two items currently.
-  type: Add
-time: '2026-12-06T06:56:41.0000000+00:00'
-url: https://github.com/cmss13-devs/ColonialMarines14/pull/2771

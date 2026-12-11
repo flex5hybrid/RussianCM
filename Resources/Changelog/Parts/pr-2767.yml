@@ -1,8 +1,0 @@
-author: HolySSSS
-category: CMU
-changes:
-- message: Fixed security belts' whitelists for MP and WEYU. Sam Browne isn't more
-    unique now.
-  type: Fix
-time: '2026-12-04T23:01:12.0000000+00:00'
-url: https://github.com/cmss13-devs/ColonialMarines14/pull/2767

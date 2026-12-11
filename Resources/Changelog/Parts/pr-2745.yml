@@ -1,8 +1,0 @@
-author: RomiGur
-category: CMU
-changes:
-- message: Localized hardcoded text in INSFOR factions, medicine, surgery and colony
-    bounties
-  type: Code
-time: '2026-12-04T20:08:38.0000000+00:00'
-url: https://github.com/cmss13-devs/ColonialMarines14/pull/2745

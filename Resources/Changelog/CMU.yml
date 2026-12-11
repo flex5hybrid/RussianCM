@@ -21883,6 +21883,8 @@ Entries:
   - message: Special UGV fuels increase wear on the drone itself. Targets take the
       same impact as from a handheld flamer using the same fuel and tank.
     type: Fix
+  - message: Special UGV fuels don't get 2x damage increase
+    type: Fix
   id: 1289
   time: '2026-12-04T12:25:39.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2756
@@ -22001,78 +22003,6 @@ Entries:
     message: Апстрим на 05.12.2026
   id: 1298
   url: https://github.com/flex5hybrid/RussianCM/pull/672
-- author: ArturUr1
-  time: '2026-12-06T08:54:56Z'
-  changes:
-  - type: Tweak
-    message: Броня биозащиты синтетиков понерфлена. Значения приведены к MOPP
-  id: 1299
-  url: https://github.com/flex5hybrid/RussianCM/pull/674
-- author: Rotorino
-  time: '2026-12-07T11:10:42Z'
-  changes:
-  - type: Add
-    message: Добавлен синтетик Даниэль с собственной внешностью, формой и набором
-      голосовых реплик.
-  - type: Admin
-    message: Даниэль доступен для создания администраторами.
-  id: 1300
-  url: https://github.com/flex5hybrid/RussianCM/pull/679
-- author: RomiGur
-  time: '2026-12-07T16:20:44Z'
-  changes:
-  - type: Remove
-    message: Удалены специализации отрядов
-  - type: Remove
-    message: Ящик бангалоров для пусковой M4332 больше нельзя напечатать в фабрикаторе
-      десантного корабля(временное изменение; ожидаем балансировку со стороны CMU)
-  - type: Tweak
-    message: Жилет SAS теперь замедляет на 15% вместо 5%
-  id: 1301
-  url: https://github.com/flex5hybrid/RussianCM/pull/681
-- author: ArturUr1
-  time: '2026-12-07T19:37:11Z'
-  changes:
-  - type: Remove
-    message: Био-сьюты МК-1 удалены из лодаута синтетиков
-  id: 1302
-  url: https://github.com/flex5hybrid/RussianCM/pull/683
-- author: Undervunders
-  time: '2026-12-08T15:32:24Z'
-  changes:
-  - type: Tweak
-    message: ПЗРК больше нельзя сломать.
-  - type: Tweak
-    message: Заправка шаттлов теперь занимает 18 минут вместо одной. До завершения
-      заправки взлёт на шаттлах говфора и опфора невозможен.
-  id: 1303
-  url: https://github.com/flex5hybrid/RussianCM/pull/686
-- author: ArturUr1
-  time: '2026-12-08T19:26:34Z'
-  changes:
-  - type: Add
-    message: Дипломатический иммунитет послов в общие положения колониального кодекса
-  - type: Tweak
-    message: В единый кодекс военной юстиции внесен ВрИО КО в правовую иерархию
-  - type: Tweak
-    message: В СОП в раздел департаментов внесен ВрИО КО как имеющий право отменить
-      решение НВП
-  - type: Tweak
-    message: В раздел командных правил добавлено права и обязанности отряда "Фокстрот".
-      Данный отряд больше нельзя отправлять на штурмовые задачи
-  id: 1304
-  url: https://github.com/flex5hybrid/RussianCM/pull/677
-- author: RomiGur
-  time: '2026-12-09T22:13:46Z'
-  changes:
-  - type: Tweak
-    message: Огонь химических гранат ограничен
-  - type: Fix
-    message: Калий с водой(и еще несколько реакций) больше не нагревают смесь
-  - type: Tweak
-    message: Катане в лодауте колониста нужен только мастер единоборств
-  id: 1305
-  url: https://github.com/flex5hybrid/RussianCM/pull/689
 - author: TheHellFireo
   changes:
   - message: The Orbital Arbiter and Counselor start with 50 credits in cash and a
@@ -22091,8 +22021,8 @@ Entries:
     type: Tweak
   - message: The liaison's residence on Stable Redux has a personal wardrobe.
     type: Map
-  - message: "With your face concealed, select **Mask my voice** in Languages to speak\
-      \ as \u201CA masked voice.\u201D Uncovering your face clears the setting."
+  - message: With your face concealed, select **Mask my voice** in Languages to speak
+      as “A masked voice.” Uncovering your face clears the setting.
     type: Add
   - message: Intelligence Officers can right-click themselves to go undercover, hiding
       their rank in speech, distinctive speech styling, and faction on examine. Their
@@ -22204,8 +22134,8 @@ Entries:
   - message: Applying acid to a broken fence takes one second, matching an intact
       fence.
     type: Fix
-  - message: "Xeno chat preserves \u201Ctax,\u201D its inflections, and alternate\
-      \ spellings instead of changing them to \u201Cbuild.\u201D"
+  - message: Xeno chat preserves “tax,” its inflections, and alternate spellings instead
+      of changing them to “build.”
     type: Fix
   id: 1307
   time: '2026-12-05T21:57:25.0000000+00:00'
@@ -22218,75 +22148,68 @@ Entries:
       below are ordinary marine tackle, then opening carry speed and duration, then
       sustained carry speed.
     type: Tweak
-  - message: "Bloodburster \u2014 8 \u2192 4 s tackle, 20% for 1.5 s \u2192 30% carry.\
-      \ 100 / 150 critical/dead damage, 8 base sprint."
+  - message: Bloodburster — 8 → 4 s tackle, 20% for 1.5 s → 30% carry. 100 / 150 critical/dead
+      damage, 8 base sprint.
     type: Tweak
-  - message: "Aberration Bloodburster \u2014 8 \u2192 4 s tackle, 20% for 1.5 s \u2192\
-      \ 60% carry. 50 / 100 critical/dead damage, 8 base sprint."
+  - message: Aberration Bloodburster — 8 → 4 s tackle, 20% for 1.5 s → 60% carry.
+      50 / 100 critical/dead damage, 8 base sprint.
     type: Tweak
-  - message: "Popper \u2014 4 s tackle, 15% for 1 s \u2192 20% carry. 50 / 75 critical/dead\
-      \ damage, 7.5 base sprint. Popper ghost roles unlock 3 minutes after player\
-      \ death. Up to 3 sacs, placed within 1.5 tiles for 200 plasma each. Off friendly\
-      \ weeds, a standing Popper takes 0.5 blunt per second. Rest pauses decay."
+  - message: Popper — 4 s tackle, 15% for 1 s → 20% carry. 50 / 75 critical/dead damage,
+      7.5 base sprint. Popper ghost roles unlock 3 minutes after player death. Up
+      to 3 sacs, placed within 1.5 tiles for 200 plasma each. Off friendly weeds,
+      a standing Popper takes 0.5 blunt per second. Rest pauses decay.
     type: Tweak
-  - message: "Sprinter \u2014 8 \u2192 5 s tackle, 20% for 2 s \u2192 50% carry. 270\
-      \ / 360 critical/dead damage, 10 base sprint. Claws 25 \u2192 30 per hit at\
-      \ 2 hits/s. Pounce knockdown 2 s."
+  - message: Sprinter — 8 → 5 s tackle, 20% for 2 s → 50% carry. 270 / 360 critical/dead
+      damage, 10 base sprint. Claws 25 → 30 per hit at 2 hits/s. Pounce knockdown
+      2 s.
     type: Tweak
-  - message: "Haze \u2014 6\u20138 \u2192 5 s tackle, 35% for 1.5 s \u2192 60% walk\
-      \ / 54% sprint (2.28 / 2.565 tiles/s with the common pull modifier) carry. 300\
-      \ / 400 critical/dead damage, 4.5 \u2192 5 base sprint. Pheromones \xD72."
+  - message: Haze — 6–8 → 5 s tackle, 35% for 1.5 s → 60% walk / 54% sprint (2.28
+      / 2.565 tiles/s with the common pull modifier) carry. 300 / 400 critical/dead
+      damage, 4.5 → 5 base sprint. Pheromones ×2.
     type: Tweak
-  - message: "Healer Haze \u2014 6\u20138 \u2192 5 s tackle, 35% for 1.5 s \u2192\
-      \ 60% carry. 400 / 550 critical/dead damage, 5 base sprint. Pheromones \xD7\
-      3."
+  - message: Healer Haze — 6–8 → 5 s tackle, 35% for 1.5 s → 60% carry. 400 / 550
+      critical/dead damage, 5 base sprint. Pheromones ×3.
     type: Tweak
-  - message: "T2 Neomorph \u2014 6\u20138 \u2192 5 s tackle, 25% for 2 s \u2192 60%\
-      \ carry. 475 / 575 \u2192 425 / 525 critical/dead damage, 8.5 base sprint. Leap\
-      \ 40 \u2192 50 damage over 4 tiles, 0 s knockdown. Base build time 1 \u2192\
-      \ 2 s."
+  - message: T2 Neomorph — 6–8 → 5 s tackle, 25% for 2 s → 60% carry. 475 / 575 →
+      425 / 525 critical/dead damage, 8.5 base sprint. Leap 40 → 50 damage over 4
+      tiles, 0 s knockdown. Base build time 1 → 2 s.
     type: Tweak
-  - message: "Blight \u2014 6\u20138 \u2192 5 s tackle, 20% for 2 s \u2192 45% carry.\
-      \ 410 / 510 critical/dead damage, 9 base sprint. Invisible pounce knocks down\
-      \ for 5 s."
+  - message: Blight — 6–8 → 5 s tackle, 20% for 2 s → 45% carry. 410 / 510 critical/dead
+      damage, 9 base sprint. Invisible pounce knocks down for 5 s.
     type: Tweak
-  - message: "Aberration \u2014 6\u20138 \u2192 5 s tackle, 25% for 2 s \u2192 60%\
-      \ carry. 650 / 750 \u2192 550 / 650 critical/dead damage, 8.5 base sprint. Crush\
-      \ and Stomp go from independent 12 / 18 s cooldowns to a shared 15 s. Stomp\
-      \ deals 65\u201380 blunt in a 90\xB0 cone reaching 4 tiles."
+  - message: Aberration — 6–8 → 5 s tackle, 25% for 2 s → 60% carry. 650 / 750 → 550
+      / 650 critical/dead damage, 8.5 base sprint. Crush and Stomp go from independent
+      12 / 18 s cooldowns to a shared 15 s. Stomp deals 65–80 blunt in a 90° cone
+      reaching 4 tiles.
     type: Tweak
-  - message: "Brute \u2014 10\u201312 \u2192 7 s tackle, 50% for 1.5 s \u2192 70%\
-      \ carry. 750 / 850 critical/dead damage, 4 base sprint. Armor 30, explosion\
-      \ armor 50. Loses its \xD73 pheromone emission. It can still receive pheromones."
+  - message: Brute — 10–12 → 7 s tackle, 50% for 1.5 s → 70% carry. 750 / 850 critical/dead
+      damage, 4 base sprint. Armor 30, explosion armor 50. Loses its ×3 pheromone
+      emission. It can still receive pheromones.
     type: Tweak
-  - message: "Root \u2014 10\u201312 \u2192 6 s tackle, 40% for 1.5 s \u2192 64% carry.\
-      \ 1000 / 1100 \u2192 550 / 650 critical/dead damage, 4.5 base sprint. Tentacle\
-      \ Slam healing 125 \u2192 50. Armor 30, explosion armor 60."
+  - message: Root — 10–12 → 6 s tackle, 40% for 1.5 s → 64% carry. 1000 / 1100 → 550
+      / 650 critical/dead damage, 4.5 base sprint. Tentacle Slam healing 125 → 50.
+      Armor 30, explosion armor 60.
     type: Tweak
-  - message: "Venator \u2014 6\u20138 \u2192 6 s tackle, 40% for 1.25 s \u2192 60%\
-      \ carry. 650 / 750 \u2192 600 / 700 critical/dead damage, 6 base sprint."
+  - message: Venator — 6–8 → 6 s tackle, 40% for 1.25 s → 60% carry. 650 / 750 → 600
+      / 700 critical/dead damage, 6 base sprint.
     type: Tweak
-  - message: "Bloodletter \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192 60%\
-      \ carry. 750 / 850 critical/dead damage, 6.5 base sprint. Lifesteal floor 30\
-      \ \u2192 20 per proc. Ceiling 60."
+  - message: Bloodletter — 6–8 → 5 s tackle, 30% for 2 s → 60% carry. 750 / 850 critical/dead
+      damage, 6.5 base sprint. Lifesteal floor 30 → 20 per proc. Ceiling 60.
     type: Tweak
-  - message: "Harbinger \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192 60%\
-      \ carry. 650 / 750 critical/dead damage, 6 base sprint. Flurry Rush 30 \u2192\
-      \ 40 slash. Cyclone\u2019s 3 opening pulses deal 30 total. Hitting at least\
-      \ 2 distinct enemies unlocks 3 extra cycles."
+  - message: Harbinger — 6–8 → 5 s tackle, 30% for 2 s → 60% carry. 650 / 750 critical/dead
+      damage, 6 base sprint. Flurry Rush 30 → 40 slash. Cyclone’s 3 opening pulses
+      deal 30 total. Hitting at least 2 distinct enemies unlocks 3 extra cycles.
     type: Tweak
-  - message: "Conditor \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192 70% carry.\
-      \ 560 / 660 \u2192 500 / 600 critical/dead damage, 6.5 base sprint. Pheromones\
-      \ \xD73 \u2192 \xD72."
+  - message: Conditor — 6–8 → 5 s tackle, 30% for 2 s → 70% carry. 560 / 660 → 500
+      / 600 critical/dead damage, 6.5 base sprint. Pheromones ×3 → ×2.
     type: Tweak
-  - message: "Overmind (physical) \u2014 6\u20138 \u2192 5 s tackle, 30% for 2 s \u2192\
-      \ 60% carry. 600 / 700 critical/dead damage, 6.5 base sprint. Pheromones \xD7\
-      4. Remote weed expansion 0.5 \u2192 1 s per tile."
+  - message: Overmind (physical) — 6–8 → 5 s tackle, 30% for 2 s → 60% carry. 600
+      / 700 critical/dead damage, 6.5 base sprint. Pheromones ×4. Remote weed expansion
+      0.5 → 1 s per tile.
     type: Tweak
-  - message: "Matriarch \u2014 8\u201310 \u2192 6 s tackle, 45% for 1.5 s \u2192 60%\
-      \ carry. 800 / 1600 critical/dead damage, 4 base sprint. Pheromones \xD76 and\
-      \ 300 shard capacity. Mycotoxin can inject a critical or dead host at 3 tiles\
-      \ after a 3 s channel."
+  - message: Matriarch — 8–10 → 6 s tackle, 45% for 1.5 s → 60% carry. 800 / 1600
+      critical/dead damage, 4 base sprint. Pheromones ×6 and 300 shard capacity. Mycotoxin
+      can inject a critical or dead host at 3 tiles after a 3 s channel.
     type: Tweak
   - message: Root has a 600-point ally reserve. The 50-plasma, 30-tile link absorbs
       50% for 10 s on a 30 s cooldown. It absorbs 100% for critical hive allies within
@@ -22332,12 +22255,23 @@ Entries:
   id: 1310
   time: '2026-12-06T06:56:41.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2771
+- author: ArturUr1
+  time: '2026-12-06T08:54:56Z'
+  changes:
+  - type: Tweak
+    message: Броня биозащиты синтетиков понерфлена. Значения приведены к MOPP
+  id: 1299
+  url: https://github.com/flex5hybrid/RussianCM/pull/674
 - author: TheHellFireo
   changes:
   - message: Xeno attacks and gunfire deal 60% less severance damage.
     type: Tweak
   - message: Standard and heavy buckshot take about five shells at close range or
       three at point-blank to sever a fresh hand when every pellet hits it.
+    type: Tweak
+  - message: Queen's special delimb chance dropped from 40% to 26%. With all limbs
+      attached, the chance to lose a particular arm fell from 8% to 5.2%, and a particular
+      leg from 12% to 7.8%.
     type: Tweak
   id: 1311
   time: '2026-12-06T11:15:42.0000000+00:00'
@@ -22347,7 +22281,7 @@ Entries:
   - message: You can dig down from the surface beside mapped underground rooms on
       Insurgency maps.
     type: Fix
-  - message: "Removed the rectangular rock border on Z\u22121 of Shepherd\u2019s Pride."
+  - message: Removed the rectangular rock border on Z−1 of Shepherd’s Pride.
     type: Map
   id: 1312
   time: '2026-12-06T13:10:32.0000000+00:00'
@@ -22441,6 +22375,35 @@ Entries:
   id: 1316
   time: '2026-12-07T01:39:06.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2779
+- author: Rotorino
+  time: '2026-12-07T11:10:42Z'
+  changes:
+  - type: Add
+    message: Добавлен синтетик Даниэль с собственной внешностью, формой и набором
+      голосовых реплик.
+  - type: Admin
+    message: Даниэль доступен для создания администраторами.
+  id: 1300
+  url: https://github.com/flex5hybrid/RussianCM/pull/679
+- author: RomiGur
+  time: '2026-12-07T16:20:44Z'
+  changes:
+  - type: Remove
+    message: Удалены специализации отрядов
+  - type: Remove
+    message: Ящик бангалоров для пусковой M4332 больше нельзя напечатать в фабрикаторе
+      десантного корабля(временное изменение; ожидаем балансировку со стороны CMU)
+  - type: Tweak
+    message: Жилет SAS теперь замедляет на 15% вместо 5%
+  id: 1301
+  url: https://github.com/flex5hybrid/RussianCM/pull/681
+- author: ArturUr1
+  time: '2026-12-07T19:37:11Z'
+  changes:
+  - type: Remove
+    message: Био-сьюты МК-1 удалены из лодаута синтетиков
+  id: 1302
+  url: https://github.com/flex5hybrid/RussianCM/pull/683
 - author: theselfish
   changes:
   - message: NZ and UK are now TWE origin options.
@@ -22450,6 +22413,31 @@ Entries:
   id: 1317
   time: '2026-12-08T06:19:15.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2793
+- author: Undervunders
+  time: '2026-12-08T15:32:24Z'
+  changes:
+  - type: Tweak
+    message: ПЗРК больше нельзя сломать.
+  - type: Tweak
+    message: Заправка шаттлов теперь занимает 18 минут вместо одной. До завершения
+      заправки взлёт на шаттлах говфора и опфора невозможен.
+  id: 1303
+  url: https://github.com/flex5hybrid/RussianCM/pull/686
+- author: ArturUr1
+  time: '2026-12-08T19:26:34Z'
+  changes:
+  - type: Add
+    message: Дипломатический иммунитет послов в общие положения колониального кодекса
+  - type: Tweak
+    message: В единый кодекс военной юстиции внесен ВрИО КО в правовую иерархию
+  - type: Tweak
+    message: В СОП в раздел департаментов внесен ВрИО КО как имеющий право отменить
+      решение НВП
+  - type: Tweak
+    message: В раздел командных правил добавлено права и обязанности отряда "Фокстрот".
+      Данный отряд больше нельзя отправлять на штурмовые задачи
+  id: 1304
+  url: https://github.com/flex5hybrid/RussianCM/pull/677
 - author: sunsetxyz
   changes:
   - message: 'Rules | Insurgency Rules: IOs are now properly defined; they may enter
@@ -22626,6 +22614,17 @@ Entries:
   id: 1332
   time: '2026-12-09T11:31:10.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2798
+- author: RomiGur
+  time: '2026-12-09T22:13:46Z'
+  changes:
+  - type: Tweak
+    message: Огонь химических гранат ограничен
+  - type: Fix
+    message: Калий с водой(и еще несколько реакций) больше не нагревают смесь
+  - type: Tweak
+    message: Катане в лодауте колониста нужен только мастер единоборств
+  id: 1305
+  url: https://github.com/flex5hybrid/RussianCM/pull/689
 - author: P-MCT
   changes:
   - message: Working Joes can now be played by anyone with the command, ambassador
@@ -22647,18 +22646,16 @@ Entries:
   changes:
   - message: The new Weyland-Yutani Commando Team is an admin-only event deployment.
     type: Add
-  - message: "The Weyland\u2011Yutani R&D department is supplying new, latest\u2011\
-      generation M7X Apesuit units for its combat androids."
+  - message: The Weyland‑Yutani R&D department is supplying new, latest‑generation
+      M7X Apesuit units for its combat androids.
     type: Add
-  - message: "The Weyland\u2011Yutani R&D department has modified the M5X for Dog\
-      \ Catchers."
+  - message: The Weyland‑Yutani R&D department has modified the M5X for Dog Catchers.
     type: Add
   - message: The USCSS Nisshoku has arrived in the Neroid sector.
     type: Add
   - message: The WY PMC command has issued corporate clothing.
     type: Add
-  - message: "The Weyland\u2011Yutani commandos shared their old armor with the PMC\
-      \ directors."
+  - message: The Weyland‑Yutani commandos shared their old armor with the PMC directors.
     type: Add
   id: 1335
   time: '2026-12-10T23:03:48.0000000+00:00'

@@ -1,8 +1,0 @@
-author: TheHellFireo
-category: CMU
-changes:
-- message: Fixed a case where one marine could walk through another while only the
-    other marine was pushed back.
-  type: Fix
-time: '2026-12-04T02:11:45.0000000+00:00'
-url: https://github.com/cmss13-devs/ColonialMarines14/pull/2751
