@@ -1,0 +1,87 @@
+- type: entity
+  parent: VehicleHumveeBase
+  id: CM14VehicleHumveeMP 
+  name: M2427 Military Police JTMV
+  description: An M2427 JTMV Military Police Vehicle. A lightly armored military police vehicle outfitted for field operations.
+  components:
+  - type: ContainerContainer
+    containers:
+      roof: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
+      front: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
+      wheel-1: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
+  - type: HardpointState
+  - type: VehicleWheelSlots
+    slots:
+    - wheel-1
+  - type: VehicleHardpointVisuals
+    layers: []
+  - type: CMUEmergencyLights
+  - type: PointLight
+    radius: 6
+  - type: Damageable
+    damageModifierSet: VehicleFrameHumvee
+  - type: Injurable
+    damageContainer: StructuralMarine
+  - type: HardpointIntegrity
+    maxIntegrity: 1000
+    bypassEntryOnZero: true
+    integrity: 1000
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/humvee/mphumvee.rsi
+    layers:
+    - map: [ base ]
+      state: humvee_base
+    - map: [ damaged_frame ]
+      state: damaged_frame
+      visible: false
+    - map: [ support ]
+      state: ATTACH
+      visible: false
+    - map: [ support-2 ]
+      state: ATTACH
+      visible: false
+    - map: [ rmc-wheels ]
+      state: wheels_1
+  - type: HardpointSlots
+    vehicleFamily: Humvee
+    slots:
+    - id: roof
+      disableEject: true
+      hardpointType: RoofAttachment
+      slotType: RoofAttachment
+      visualLayer: support
+      insertDelay: 1.5
+      required: false
+    - id: wheel-1
+      disableEject: true
+      hardpointType: Wheel
+      slotType: Wheel
+      insertDelay: 1.5
+  - type: VehicleEnter
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/CopMonoSupron.yml
+    enterDoAfter: 1.0
+    exitDoAfter: 1.0
+    maxPassengers: 8
+    maxXenos: 2
+    entryPoints:
+    - offset: -1,0.8
+      radius: 0.45
+      interiorCoords: -1.3,1
+    - offset: -1,-0.1
+      radius: 0.45
+      interiorCoords: -0.7,1
+    - offset: 1,0.8
+      radius: 0.45
+      interiorCoords: -1.3,1
+    - offset: 1,-0.1
+      radius: 0.45
+      interiorCoords: -0.7,1
