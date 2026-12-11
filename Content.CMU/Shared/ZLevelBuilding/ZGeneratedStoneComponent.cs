@@ -34,9 +34,9 @@ public sealed partial class ZGeneratedStoneComponent : Component
     [ViewVariables]
     public HashSet<Vector2i>? CavernFootprint;
 
-    /// <summary>Generated edge walls on authored Z-1. A null entry records a completed surface entrance.</summary>
+    /// <summary>Generated bedrock at the edge of an authored underground level. A null entry marks an excavated landing.</summary>
     [ViewVariables]
-    public readonly Dictionary<Vector2i, EntityUid?> SurfaceEdgeBedrock = new();
+    public readonly Dictionary<Vector2i, EntityUid?> AuthoredEdgeBedrock = new();
 
     // RUMC Layers Begin: what the generation of a layer of depth remembers: whether its dungeon was tried, the seed of its caves, and the caves themselves
     [ViewVariables]
