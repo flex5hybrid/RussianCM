@@ -1,7 +1,7 @@
 - type: entity
   parent: RMCJacketWindbreaker
-  id: RuMCCivilianJacketGreen
-  name: green jacket
+  id: RuMCCivilianJacketM62
+  name: m62 jacket
   description: A nice jacket, designed to keep you warm in cold weather.
   components:
   - type: Sprite
