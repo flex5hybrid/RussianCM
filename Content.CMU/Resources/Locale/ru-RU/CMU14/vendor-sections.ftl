@@ -545,3 +545,8 @@ cmu-vendor-category-twe-royal-marines-commander-apparel-only-use-your-current-fa
 cmu-vendor-category-upp-commander-apparel-only-use-your-current-faction = одежда командира СПН (только для своей фракции)
 cmu-vendor-category-vehicle-equipment = снаряжение для техники
 cmu-vendor-category-wy-commander-apparel-only-use-your-current-faction = одежда командира Вейланд-Ютани (только для своей фракции)
+cmu-vendor-category-armor-attachments = модули брони
+cmu-vendor-category-limited-munitions-equipment = боеприпасы и снаряжение ограниченной выдачи
+cmu-vendor-category-red-alert-equipment-emergencies-only = снаряжение для красного кода (только для чрезвычайных ситуаций)
+cmu-vendor-category-sentry-gun-upgrade-kit-incompatible-with-the-minigun-sentry = комплект улучшения турели (несовместим с турелью-миниганом)
+cmu-vendor-category-weapon-platform = оружейная платформа

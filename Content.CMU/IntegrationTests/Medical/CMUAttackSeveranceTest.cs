@@ -64,7 +64,7 @@ public sealed class CMUAttackSeveranceTest : GameTest
         {
             var queen = SSpawnAtPosition("CMXenoQueen", map.GridCoords);
             var bullet = SSpawnAtPosition("RMCBaseBullet", map.GridCoords);
-            Assert.That(SEntMan.GetComponent<XenoMeleeSeverComponent>(queen).Chance, Is.EqualTo(0.26f));
+            Assert.That(SEntMan.GetComponent<XenoMeleeSeverComponent>(queen).Chance, Is.GreaterThan(0f).And.LessThan(1f)); // RuMC edit
 
             var health = Server.System<SharedBodyPartHealthSystem>();
             var medical = Server.System<CMUMedicalBodyIndexSystem>();

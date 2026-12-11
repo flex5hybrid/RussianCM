@@ -469,6 +469,11 @@ public static partial class CMUVendorLocalization
         ["UPP Commander Apparel (only use your current faction)"] = "cmu-vendor-category-upp-commander-apparel-only-use-your-current-faction",
         ["Vehicle Equipment"] = "cmu-vendor-category-vehicle-equipment",
         ["WY Commander Apparel (only use your current faction)"] = "cmu-vendor-category-wy-commander-apparel-only-use-your-current-faction",
+        ["Armor Attachments"] = "cmu-vendor-category-armor-attachments",
+        ["Limited Munitions & Equipment"] = "cmu-vendor-category-limited-munitions-equipment",
+        ["Red Alert equipment (Emergencies only)"] = "cmu-vendor-category-red-alert-equipment-emergencies-only",
+        ["Sentry Gun Upgrade Kit (incompatible with the minigun sentry)"] = "cmu-vendor-category-sentry-gun-upgrade-kit-incompatible-with-the-minigun-sentry",
+        ["Weapon Platform"] = "cmu-vendor-category-weapon-platform",
         // RuMC edit end
     };
 

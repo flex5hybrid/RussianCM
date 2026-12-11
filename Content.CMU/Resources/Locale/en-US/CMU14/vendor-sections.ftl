@@ -460,3 +460,8 @@ cmu-vendor-category-twe-royal-marines-commander-apparel-only-use-your-current-fa
 cmu-vendor-category-upp-commander-apparel-only-use-your-current-faction = UPP Commander Apparel (only use your current faction)
 cmu-vendor-category-vehicle-equipment = Vehicle Equipment
 cmu-vendor-category-wy-commander-apparel-only-use-your-current-faction = WY Commander Apparel (only use your current faction)
+cmu-vendor-category-armor-attachments = Armor Attachments
+cmu-vendor-category-limited-munitions-equipment = Limited Munitions & Equipment
+cmu-vendor-category-red-alert-equipment-emergencies-only = Red Alert equipment (Emergencies only)
+cmu-vendor-category-sentry-gun-upgrade-kit-incompatible-with-the-minigun-sentry = Sentry Gun Upgrade Kit (incompatible with the minigun sentry)
+cmu-vendor-category-weapon-platform = Weapon Platform

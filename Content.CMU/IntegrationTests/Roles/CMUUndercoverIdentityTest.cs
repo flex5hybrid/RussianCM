@@ -36,7 +36,7 @@ public sealed class CMUUndercoverIdentityTest : GameTest
 
             var examine = Server.System<IdExaminableSystem>();
             var onDuty = examine.GetInfo(officer);
-            Assert.That(onDuty, Does.Contain("Government Forces"));
+            Assert.That(onDuty, Does.Contain(Loc.GetString("au14-department-govforces"))); // RuMC edit
             Assert.That(SEntMan.GetSpeechBubbleStyle(officer), Is.EqualTo("commanderSpeech"));
             Assert.That(squads.TryGetSquadMemberColor(officer, out var originalColor), Is.True);
 

@@ -381,7 +381,10 @@ public sealed class CmuHudWorkspaceTest : GameTest
                 var point = new ScreenCoordinates(button.GlobalPixelRect.Center, button.Root!.Window!.Id);
                 var hit = ui.MouseGetControl(point);
                 Assert.That(hit?.GetSelfAndLogicalAncestors().Contains(button), Is.True,
-                    "The moved button must remain clickable at its visible position.");
+                    // RuMC edit start
+                    "The moved button must remain clickable at its visible position. " +
+                    $"Hit: {string.Join(" < ", hit?.GetSelfAndLogicalAncestors().Take(6).Select(c => c.GetType().Name) ?? [])}");
+                    // RuMC edit end
                 controller.Reset(entry.Id);
                 Arrange();
                 Assert.That(entry.Control.GlobalPosition.X, Is.EqualTo(natural.X).Within(2));
