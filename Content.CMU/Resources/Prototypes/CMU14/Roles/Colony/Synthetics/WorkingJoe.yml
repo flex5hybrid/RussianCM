@@ -13,20 +13,26 @@
   isSynthetic: true
   # Also open to ambassador, command and Yautja whitelists, or to anyone with the playtime below (JobPrototype.CMUWhitelistUnlocks).
   cmuWhitelistAlternatives:
-  - CMUJobCommandWhitelist
+# RuMC edit Start
+  # - CMUJobCommandWhitelist
+  # - CMUYautjaHunter
+  # - AU14JobCivilianAmbassadorUPP
+  # - AU14JobCivilianAmbassadorUA
+  # - AU14JobCivilianAmbassadorTWE
+  # - AU14JobCivilianAmbassadorICSC
+  # - AU14JobCivilianAmbassadorCCA
+  - RuCMWhitelistEasy 
+  - RuCMWhitelistMedium 
+  - RuCMWhitelistHard 
   - CMUYautjaHunter
-  - AU14JobCivilianAmbassadorUPP
-  - AU14JobCivilianAmbassadorUA
-  - AU14JobCivilianAmbassadorTWE
-  - AU14JobCivilianAmbassadorICSC
-  - AU14JobCivilianAmbassadorCCA
-  cmuWhitelistPlaytimeBypass:
-  - !type:OverallPlaytimeRequirement
-    time: 720000 # 200 hours
-  - !type:TotalJobsTimeRequirement
-    group: CMUJobsWorkingJoeEngineering # Combat Technician + Colony Engineer, added together
-    time: 28800 # 8 hours
-  cmuWhitelistUnlockReason: cmu-job-workingjoe-whitelist-unlock
+  # cmuWhitelistPlaytimeBypass:
+  # - !type:OverallPlaytimeRequirement
+  #   time: 720000 # 200 hours
+  # - !type:TotalJobsTimeRequirement
+  #   group: CMUJobsWorkingJoeEngineering # Combat Technician + Colony Engineer, added together
+  #   time: 28800 # 8 hours
+  # cmuWhitelistUnlockReason: cmu-job-workingjoe-whitelist-unlock
+# RuMC edit End
   requirements:
     - !type:TraitsRequirement
       inverted: true
