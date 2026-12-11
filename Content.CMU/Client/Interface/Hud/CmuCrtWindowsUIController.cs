@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Client.CMU14.ThreeD; // RuMC edit
+using Content.Client.CMU14.ThreeD.Scene; // RuMC edit
 using Content.Client.UserInterface.Controls;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
@@ -48,6 +50,8 @@ public sealed class CmuCrtWindowsUIController : UIController
         {
             if (window.Parent == null || window.Children.Any(child => child is CmuCrtWindowSurface))
                 continue;
+            if (HasTreeBoundView(window)) // RuMC edit
+                continue; // RuMC edit
 
             // These native window types use Control's overlay measure/arrange. The neutral
             // surface preserves that layout; the BaseWindow keeps its parent and bounds.
@@ -61,6 +65,19 @@ public sealed class CmuCrtWindowsUIController : UIController
             window.AddChild(surface);
         }
     }
+
+    // RuMC edit start
+    // 3D views release on tree exit, reparenting would blank them
+    private static bool HasTreeBoundView(Control control)
+    {
+        foreach (var child in control.Children)
+        {
+            if (child is CMU3DSceneControl or CMU3DPreviewControl || HasTreeBoundView(child))
+                return true;
+        }
+        return false;
+    }
+    // RuMC edit end
 
     // Chrome renders normally into its enclosing capture, never through a second material.
     public static void DrawFill(DrawingHandleScreen handle, UIBox2 box, Color colour)
