@@ -1084,8 +1084,8 @@ ent-CMUYautjaTrophyBelt = трофей пояс
 ent-CMUYautjaPolishingRag = Снаряжение яутжа
     .desc = astonishingly тонкий, hand-tailored предмет exotic cloth.
 
-ent-CMUYautjaHuntingTrap = охотничий trap
-    .desc = чудовищный яутжа устройство используемый для trapping и killing добыча.
+ent-CMUYautjaHuntingTrap = капкан яутжа
+    .desc = Жуткое устройство для ловли и убийства добычи.
 
 ent-CMUYautjaHarpoon = большой harpoon
     .desc = огромный металл шип с крюк at end. It's carved с таинственный инопланетный надпись.

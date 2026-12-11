@@ -62,7 +62,7 @@ public sealed class DonorCapeSpawnTest : GameTest
     }
 
     [TestCase(null, TestName = "NoSubscriptionDoesNotGrantCape")]
-    [TestCase(2, TestName = "InsufficientTierDoesNotGrantCape")]
+    [TestCase(4, TestName = "InsufficientTierDoesNotGrantCape")]
     public async Task NoSubscriptionOrInsufficientTierDoesNotGrantCape(int? priority)
     {
         var (mob, player, profile) = await SpawnControlledPlayer(priority);

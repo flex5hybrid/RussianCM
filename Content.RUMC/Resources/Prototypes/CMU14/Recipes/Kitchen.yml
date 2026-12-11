@@ -348,6 +348,9 @@
   - type: Construction
     graph: AU14CustomGraphRMCKitchenKnifeChefRuMC
     node: target
+  - type: PhysicalComposition
+    materialComposition:
+      CMSteel: 7500
 
 - type: construction
   id: AU14CustomRMCKitchenKnifeChefRuMC

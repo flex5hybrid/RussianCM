@@ -160,6 +160,18 @@ public sealed partial class KabanWindow : DefaultWindow
         return input;
     }
 
+    // RSI: load via state
+    private static Texture LoadIcon(string path)
+    {
+        var cache = IoCManager.Resolve<IResourceCache>();
+        const string rsiIcon = ".rsi/icon.png";
+        if (!path.EndsWith(rsiIcon, StringComparison.Ordinal))
+            return cache.GetTexture(path);
+
+        var rsi = cache.GetResource<RSIResource>(path[..^"/icon.png".Length]).RSI;
+        return rsi.TryGetState("icon", out var state) ? state.Frame0 : Texture.Transparent;
+    }
+
     private static TextureRect Icon(string name, int size = 32, Color? tint = null)
     {
         var path = name switch
@@ -175,11 +187,11 @@ public sealed partial class KabanWindow : DefaultWindow
             "flex3" or "flex5" or "refresh" => "/Textures/CMU14/Interface/Icons/arrows-rotate.svg.192dpi.png",
             "discord" or "rename" => "/Textures/CMU14/Interface/Icons/link.svg.192dpi.png",
             "govfor" or "opfor" => "/Textures/Interface/character.svg.192dpi.png",
-            _ => "/Textures/CMU14/Interface/Icons/server.svg.192dpi.png",
+            _ => "/Textures/CMU14/Interface/Icons/hard-drive.svg.192dpi.png",
         };
         return new TextureRect
         {
-            Texture = IoCManager.Resolve<IResourceCache>().GetTexture(path),
+            Texture = LoadIcon(path),
             MinSize = new(size, size), MaxSize = new(size, size), CanShrink = true,
             Stretch = TextureRect.StretchMode.KeepAspectCentered,
             VerticalAlignment = VAlignment.Center, HorizontalAlignment = HAlignment.Center,
