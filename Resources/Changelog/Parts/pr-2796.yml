@@ -1,0 +1,15 @@
+author: ChumpShrimpson
+category: CMU
+changes:
+- message: The WY Sierra Delta Team is an admin-only event deployment.
+  type: Add
+- message: Ported CM13 WY Commando equipment.
+  type: Add
+- message: Added the M57A2 "Terminator".
+  type: Add
+- message: Fixed the LW-317, made variants for it.
+  type: Tweak
+- message: Ported the L56 smartgun sprites from CM13.
+  type: Add
+time: '2026-12-10T23:03:53.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2796

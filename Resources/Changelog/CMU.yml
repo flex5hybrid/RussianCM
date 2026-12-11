@@ -21005,5 +21005,13 @@
   id: 1202
   time: '2026-12-10T23:21:16.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2802
+- author: TheHellFireo
+  changes:
+  - message: Shovels can dig into empty landings beside mapped walls on underground
+      levels, including the sewers on Stable Garrison Redux.
+    type: Fix
+  id: 1203
+  time: '2026-12-11T01:46:21.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2809
 Name: CMU
 Order: -1
