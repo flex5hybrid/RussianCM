@@ -1,0 +1,10 @@
+- type: entity
+  parent: RMCJacketWindbreaker
+  id: RuMCCivilianJacketGreen
+  name: green jacket
+  description: A nice jacket, designed to keep you warm in cold weather.
+  components:
+  - type: Sprite
+    sprite: _RuMC14/Clothing/Civilian/Jacket/greenjacket.rsi
+  - type: Clothing
+    sprite: _RuMC14/Clothing/Civilian/Jacket/greenjacket.rsi
