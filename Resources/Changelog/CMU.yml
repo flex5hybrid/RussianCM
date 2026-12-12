@@ -22737,5 +22737,13 @@ Entries:
       командные полномочия
   id: 1341
   url: https://github.com/flex5hybrid/RussianCM/pull/700
+- author: ArturUr1
+  time: '2026-12-12T08:08:55Z'
+  changes:
+  - type: Add
+    message: Добавлено уточнение в правилах о том, что Командующий Офицер обязан всеми
+      силами беречь свою жизнь. Ему нельзя идти впереди штурмовых отрядов.
+  id: 1342
+  url: https://github.com/flex5hybrid/RussianCM/pull/703
 Name: CMU
 Order: -1
