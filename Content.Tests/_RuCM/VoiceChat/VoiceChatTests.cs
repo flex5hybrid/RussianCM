@@ -44,8 +44,8 @@ public sealed class VoiceChatTests
     [Test]
     public void RadioSwitchSoundsAreDistinctAndBounded()
     {
-        var down = RadioSound.Key(true);
-        var up = RadioSound.Key(false);
+        ReadOnlySpan<short> down = RadioSound.Key(true);
+        ReadOnlySpan<short> up = RadioSound.Key(false);
         Assert.That(down.Length, Is.InRange(1, VoiceFormat.SampleRate / 5));
         Assert.That(up.Length, Is.InRange(1, VoiceFormat.SampleRate / 5));
         Assert.That(down.SequenceEqual(up), Is.False);
