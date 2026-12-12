@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Content.RUMC\Tests\**\*.cs" Link="RUMC\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\Content.RUMC\IntegrationTests\**\*.cs" Link="RUMC\IntegrationTests\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NUnit" />

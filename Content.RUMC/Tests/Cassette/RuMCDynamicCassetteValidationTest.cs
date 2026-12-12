@@ -1,24 +1,24 @@
 using System;
 using System.Buffers.Binary;
 using System.Linq;
-using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using NUnit.Framework;
 
 namespace Content.Tests.CMU14.Cassette;
 
 [TestFixture]
-public sealed class CMUDynamicCassetteValidationTest
+public sealed class RuMCDynamicCassetteValidationTest
 {
     [Test]
     public void AcceptsBoundedVorbisStream()
     {
-        Assert.That(CMUDynamicCassetteLimits.IsValidOggVorbis(MakeStream(60)), Is.True);
+        Assert.That(RuMCDynamicCassetteLimits.IsValidOggVorbis(MakeStream(60)), Is.True);
     }
 
     [Test]
     public void RejectsStereoForPositionalPlayback()
     {
-        Assert.That(CMUDynamicCassetteLimits.IsValidOggVorbis(MakeStream(60, channels: 2)), Is.False);
+        Assert.That(RuMCDynamicCassetteLimits.IsValidOggVorbis(MakeStream(60, channels: 2)), Is.False);
     }
 
     [Test]
@@ -33,23 +33,23 @@ public sealed class CMUDynamicCassetteValidationTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(CMUDynamicCassetteLimits.IsValidOggVorbis(invalidMagic), Is.False);
-            Assert.That(CMUDynamicCassetteLimits.IsValidOggVorbis(missingSetupHeader), Is.False);
-            Assert.That(CMUDynamicCassetteLimits.IsValidOggVorbis(valid[..^1]), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidOggVorbis(invalidMagic), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidOggVorbis(missingSetupHeader), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidOggVorbis(valid[..^1]), Is.False);
         });
     }
 
     [Test]
     public void RejectsExcessiveDecodedDuration()
     {
-        Assert.That(CMUDynamicCassetteLimits.IsValidOggVorbis(
-            MakeStream(CMUDynamicCassetteLimits.MaxDurationSeconds + 1)), Is.False);
+        Assert.That(RuMCDynamicCassetteLimits.IsValidOggVorbis(
+            MakeStream(RuMCDynamicCassetteLimits.MaxDurationSeconds + 1)), Is.False);
     }
 
     [Test]
     public void RejectsExcessiveSampleRate()
     {
-        Assert.That(CMUDynamicCassetteLimits.IsValidOggVorbis(MakeStream(60, sampleRate: 96000)), Is.False);
+        Assert.That(RuMCDynamicCassetteLimits.IsValidOggVorbis(MakeStream(60, sampleRate: 96000)), Is.False);
     }
 
     [Test]
@@ -57,12 +57,12 @@ public sealed class CMUDynamicCassetteValidationTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(CMUDynamicCassetteLimits.IsTitleValid("track"), Is.True);
-            Assert.That(CMUDynamicCassetteLimits.IsTitleValid(new string('a', 128)), Is.True);
-            Assert.That(CMUDynamicCassetteLimits.IsTitleValid(new string('я', 64)), Is.True);
-            Assert.That(CMUDynamicCassetteLimits.IsTitleValid(string.Empty), Is.False);
-            Assert.That(CMUDynamicCassetteLimits.IsTitleValid(new string('я', 65)), Is.False);
-            Assert.That(CMUDynamicCassetteLimits.IsTitleValid("track\uD800"), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsTitleValid("track"), Is.True);
+            Assert.That(RuMCDynamicCassetteLimits.IsTitleValid(new string('a', 128)), Is.True);
+            Assert.That(RuMCDynamicCassetteLimits.IsTitleValid(new string('я', 64)), Is.True);
+            Assert.That(RuMCDynamicCassetteLimits.IsTitleValid(string.Empty), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsTitleValid(new string('я', 65)), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsTitleValid("track\uD800"), Is.False);
         });
     }
 
@@ -71,11 +71,11 @@ public sealed class CMUDynamicCassetteValidationTest
     {
         Assert.Multiple(() =>
         {
-            Assert.That(CMUDynamicCassetteLimits.IsValidUtf8("кассета"u8), Is.True);
-            Assert.That(CMUDynamicCassetteLimits.IsValidUtf8([0xC0, 0xAF]), Is.False);
-            Assert.That(CMUDynamicCassetteLimits.IsValidUtf8([0xED, 0xA0, 0x80]), Is.False);
-            Assert.That(CMUDynamicCassetteLimits.IsValidUtf8([0xF4, 0x90, 0x80, 0x80]), Is.False);
-            Assert.That(CMUDynamicCassetteLimits.IsValidUtf8([0xE2, 0x82]), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidUtf8("кассета"u8), Is.True);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidUtf8([0xC0, 0xAF]), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidUtf8([0xED, 0xA0, 0x80]), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidUtf8([0xF4, 0x90, 0x80, 0x80]), Is.False);
+            Assert.That(RuMCDynamicCassetteLimits.IsValidUtf8([0xE2, 0x82]), Is.False);
         });
     }
 

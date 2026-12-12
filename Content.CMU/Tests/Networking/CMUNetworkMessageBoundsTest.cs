@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Content.Shared.Administration;
 using Content.Shared.Chat;
-using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette; // RuCM edit
 using Content.Shared.Eui;
 using Content.Shared.Mapping;
 using Content.Shared.Players;
@@ -50,14 +50,14 @@ public sealed class CMUNetworkMessageBoundsTest
         yield return Case(new MentorMessagesReceivedMsg(), fixedLength: true);
         yield return Case(new RMCExcludedTimersMsg());
         yield return Case(new MappingMapDataMessage(), prefix: b => b.WriteVariableInt32(1));
-        yield return Case(new CMUCassetteUploadStartMsg(), prefix: b => b.Write(Guid.Empty.ToByteArray()), suffix: "Title");
-        yield return Case(new CMUCassetteUploadChunkMsg(), prefix: b =>
+        yield return Case(new RuMCCassetteUploadStartMsg(), prefix: b => b.Write(Guid.Empty.ToByteArray()), suffix: "Title");
+        yield return Case(new RuMCCassetteUploadChunkMsg(), prefix: b =>
         {
             b.Write(Guid.Empty.ToByteArray());
             b.WriteVariableInt32(0);
         }, suffix: "Audio");
-        yield return Case(new CMUCassetteTrackDataMsg(), prefix: b => b.Write(Guid.Empty.ToByteArray()));
-        yield return Case(new CMUCassetteTrackCacheMsg(), prefix: b =>
+        yield return Case(new RuMCCassetteTrackDataMsg(), prefix: b => b.Write(Guid.Empty.ToByteArray()));
+        yield return Case(new RuMCCassetteTrackCacheMsg(), prefix: b =>
         {
             b.Write(Guid.Empty.ToByteArray());
             b.Write(byte.MaxValue);
@@ -116,7 +116,7 @@ public sealed class CMUNetworkMessageBoundsTest
         Assert.That(receivedMentors.Messages, Is.EqualTo(mentors.Messages));
         Assert.That(receivedMentors.IsHistory, Is.True);
 
-        var cache = new CMUCassetteTrackCacheMsg
+        var cache = new RuMCCassetteTrackCacheMsg
         {
             RequestId = Guid.Parse("f5bb8042-a3b2-491e-8161-315c31ab1343"),
             TrackIds = new[]
@@ -125,7 +125,7 @@ public sealed class CMUNetworkMessageBoundsTest
                 Guid.Parse("e2bf70f3-22fa-4607-bf64-7c60ec7c297f"),
             },
         };
-        var receivedCache = RoundTrip(cache, new CMUCassetteTrackCacheMsg());
+        var receivedCache = RoundTrip(cache, new RuMCCassetteTrackCacheMsg());
         Assert.Multiple(() =>
         {
             Assert.That(receivedCache.RequestId, Is.EqualTo(cache.RequestId));
@@ -137,36 +137,43 @@ public sealed class CMUNetworkMessageBoundsTest
     public void CassetteTransferMessagesUseBoundedOrderedUploads()
     {
         var permit = Guid.Parse("4e15d9a8-a8d5-4f84-b4f6-61ce78ea26cb");
-        var start = new CMUCassetteUploadStartMsg
+        var start = new RuMCCassetteUploadStartMsg
         {
             Permit = permit,
             Title = "Трек",
-            TotalBytes = CMUDynamicCassetteLimits.MaxUploadChunkBytes,
+            TotalBytes = RuMCDynamicCassetteLimits.MaxUploadChunkBytes,
         };
-        var receivedStart = RoundTrip(start, new CMUCassetteUploadStartMsg());
+        var receivedStart = RoundTrip(start, new RuMCCassetteUploadStartMsg());
 
-        var data = new byte[CMUDynamicCassetteLimits.MaxUploadChunkBytes];
+        var data = new byte[RuMCDynamicCassetteLimits.MaxUploadChunkBytes];
         data[^1] = 42;
-        var chunk = new CMUCassetteUploadChunkMsg
+        var chunk = new RuMCCassetteUploadChunkMsg
         {
             Permit = permit,
             Offset = 0,
             Data = data,
         };
-        var receivedChunk = RoundTrip(chunk, new CMUCassetteUploadChunkMsg());
+        var receivedChunk = RoundTrip(chunk, new RuMCCassetteUploadChunkMsg());
+        // RuCM edit Start
+        var trackId = Guid.Parse("a057f84f-215e-4730-864f-a15105f578d4");
+        var ready = new RuMCCassetteTrackReadyMsg { TrackId = trackId };
+        var receivedReady = RoundTrip(ready, new RuMCCassetteTrackReadyMsg());
+        // RuCM edit End
 
         Assert.Multiple(() =>
         {
             Assert.That(start.DeliveryMethod, Is.EqualTo(NetDeliveryMethod.ReliableOrdered));
             Assert.That(chunk.DeliveryMethod, Is.EqualTo(NetDeliveryMethod.ReliableOrdered));
-            Assert.That(new CMUCassetteTrackDataMsg().DeliveryMethod,
+            Assert.That(new RuMCCassetteTrackDataMsg().DeliveryMethod,
                 Is.EqualTo(NetDeliveryMethod.ReliableUnordered));
+            Assert.That(ready.DeliveryMethod, Is.EqualTo(NetDeliveryMethod.ReliableOrdered)); // RuCM edit
             Assert.That(receivedStart.Permit, Is.EqualTo(permit));
             Assert.That(receivedStart.Title, Is.EqualTo(start.Title));
             Assert.That(receivedStart.TotalBytes, Is.EqualTo(start.TotalBytes));
             Assert.That(receivedChunk.Permit, Is.EqualTo(permit));
             Assert.That(receivedChunk.Offset, Is.Zero);
             Assert.That(receivedChunk.Data, Is.EqualTo(data));
+            Assert.That(receivedReady.TrackId, Is.EqualTo(trackId)); // RuCM edit
         });
     }
 

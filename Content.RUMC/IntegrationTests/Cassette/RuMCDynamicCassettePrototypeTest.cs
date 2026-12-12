@@ -1,4 +1,4 @@
-using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using Content.Shared.Hands;
 using Content.Shared._RMC14.Cassette;
 using Robust.Shared.Map;
@@ -6,7 +6,7 @@ using Robust.Shared.Map;
 namespace Content.IntegrationTests.CMU14.Cassette;
 
 [TestFixture]
-public sealed class CMUDynamicCassettePrototypeTest
+public sealed class RuMCDynamicCassettePrototypeTest
 {
     [Test]
     public async Task CustomTapeAndPortableSpeakerHaveRequiredComponents()
@@ -19,15 +19,15 @@ public sealed class CMUDynamicCassettePrototypeTest
             {
                 var entities = server.EntMan;
                 var originalCustomTape = entities.SpawnEntity("RMCCassetteTapeCustom", MapCoordinates.Nullspace);
-                Assert.That(entities.HasComponent<CMUDynamicCassetteComponent>(originalCustomTape), Is.False,
+                Assert.That(entities.HasComponent<RuMCDynamicCassetteComponent>(originalCustomTape), Is.False,
                     "The original custom cassette must keep its client-local behavior.");
 
-                var tape = entities.SpawnEntity("CMUCassetteTapeCustomRitoka", MapCoordinates.Nullspace);
-                var dynamicCassette = entities.GetComponent<CMUDynamicCassetteComponent>(tape);
+                var tape = entities.SpawnEntity("RuMCCassetteTapeCustomRitoka", MapCoordinates.Nullspace);
+                var dynamicCassette = entities.GetComponent<RuMCDynamicCassetteComponent>(tape);
                 var cassetteTape = entities.GetComponent<CassetteTapeComponent>(tape);
                 Assert.Multiple(() =>
                 {
-                    Assert.That(dynamicCassette.MaxTracks, Is.EqualTo(CMUDynamicCassetteLimits.MaxTracksPerCassette));
+                    Assert.That(dynamicCassette.MaxTracks, Is.EqualTo(RuMCDynamicCassetteLimits.MaxTracksPerCassette));
                     Assert.That(dynamicCassette.Tracks, Is.Empty);
                     Assert.That(dynamicCassette.Titles, Is.Empty);
                     Assert.That(cassetteTape.Songs, Is.Empty);
@@ -53,11 +53,11 @@ public sealed class CMUDynamicCassettePrototypeTest
                         Is.EqualTo(nameAfterFirstPickup));
                 });
 
-                var speaker = entities.SpawnEntity("CMUCassetteSpeakerPortable", MapCoordinates.Nullspace);
+                var speaker = entities.SpawnEntity("RuMCCassetteSpeakerPortable", MapCoordinates.Nullspace);
                 Assert.Multiple(() =>
                 {
                     Assert.That(entities.HasComponent<CassettePlayerComponent>(speaker), Is.True);
-                    Assert.That(entities.HasComponent<CMUPublicCassettePlayerComponent>(speaker), Is.True);
+                    Assert.That(entities.HasComponent<RuMCPublicCassettePlayerComponent>(speaker), Is.True);
                     Assert.That(entities.HasComponent<Content.Shared.Clothing.Components.ClothingComponent>(speaker), Is.False,
                         "The boombox must be usable in the world instead of being worn in an equipment slot.");
                 });
