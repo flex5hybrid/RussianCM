@@ -22745,5 +22745,13 @@ Entries:
       силами беречь свою жизнь. Ему нельзя идти впереди штурмовых отрядов.
   id: 1342
   url: https://github.com/flex5hybrid/RussianCM/pull/703
+- author: ArturUr1
+  time: '2026-12-12T09:46:12Z'
+  changes:
+  - type: Fix
+    message: Рабочие Джо больше не могут быть раундстартовыми антагонистами. Не касается
+      специального Джо антага на КФ
+  id: 1343
+  url: https://github.com/flex5hybrid/RussianCM/pull/704
 Name: CMU
 Order: -1
