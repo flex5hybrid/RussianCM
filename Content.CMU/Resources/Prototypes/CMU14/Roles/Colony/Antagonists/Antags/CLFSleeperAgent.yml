@@ -95,7 +95,6 @@
   id: CLFSleeperAgentCommand
   jobWhitelist:
     - AU14JobCivilianCorporateLiaison
-    - AU14JobCivilianCMBMarshal
     - AU14JobCivilianColonyAdministrator
     - AU14JobGOVFORPlatOp
     - AU14JobGOVFORAdjutant

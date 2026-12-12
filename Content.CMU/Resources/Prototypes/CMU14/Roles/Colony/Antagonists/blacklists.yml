@@ -230,7 +230,10 @@
   jobs:
     - AU14JobCivilianColonyAdministrator
     - AU14JobCivilianCMBMarshal
+    - AU14JobCivilianCMBDeputy
+    - AU14JobCivilianCMBDetective
     - AU14JobCivilianNSPAInspector
+    - AU14JobCivilianNSPAConstable
     - AU14JobCivilianAmbassadorCCA
     - AU14JobCivilianAmbassadorICSC
     - AU14JobCivilianAmbassadorTWE
@@ -286,12 +289,4 @@
     - AU14JobGOVFOROfficerMPUPP
     - AU14JobGOVFOROfficerMPWYPMC
     - AU14JobCivilianCorporateLiaison
-# RuMC edit end
-
-# RuMC edit start
-- type: antagJobBlacklist
-  id: RuMCLawJobs
-  jobs:
-    - AU14JobCivilianCMBDeputy
-    - AU14JobCivilianNSPAConstable
 # RuMC edit end
