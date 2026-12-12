@@ -150,7 +150,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
     internal readonly record struct Speaker(string Name, VoiceRoute Route, string Channel, TimeSpan LastHeard, MsgVoicePlayback Packet);
     internal IReadOnlyDictionary<Guid, Speaker> Speakers => _speakers;
     internal bool Active => _cfg.GetCVar(VoiceChatConfig.Enabled) && _net.IsConnected;
-    internal bool Available => VoiceAudioBackend.Current != null;
+    internal bool Available => !BrowserMode || BrowserMic;
     internal bool Verified { get; private set; }
 
     internal VoiceInputDiagnostics Diagnostics
@@ -216,6 +216,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeNetworkEvent<BrowserVoiceState>(OnBrowserState);
         _clyde.OnWindowFocused += OnFocused;
         SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnDetached);
         SubscribeLocalEvent<GetVerbsEvent<ExamineVerb>>(AddMuteVerb);
@@ -242,6 +243,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     private void ResetConnection()
     {
+        BrowserReady = BrowserMic = false;
+        _requestedUntil = TimeSpan.Zero;
         _localHeld = _radioHeld = false;
         EndCapture(closeDevice: true);
         foreach (var stream in _streams.Values)
@@ -463,7 +466,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         });
     }
 
-    private bool CanTransmit => Active && !_shuttingDown && _clyde.IsFocused && _ui.KeyboardFocused == null
+    private bool CanTransmit => Available && Active && !_shuttingDown && _clyde.IsFocused && _ui.KeyboardFocused == null
         && _players.LocalEntity is { } body && !HasComp<GhostComponent>(body);
 
     private void Hold(bool radio, bool held)
@@ -575,7 +578,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     private void BeginCapture(VoiceInputMode mode, VoiceRoute? route, VoicePresetId preset)
     {
-        if (VoiceAudioBackend.Current is not { } backend || _shuttingDown || !_clyde.IsFocused)
+        if (!Available || _shuttingDown || !_clyde.IsFocused)
             return;
 
         if (LocalAudioActive || Transmitting != null && mode != VoiceInputMode.Transmit)
@@ -583,7 +586,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         if (_input?.Diagnostics.Failed == true)
             CloseInput();
 
-        _input ??= backend.OpenInput(Device);
+        _browserPreset = preset;
         _captureRoute = route;
         _inputMode = mode;
         _stream = unchecked((ushort) (_stream + 1));
@@ -594,6 +597,13 @@ public sealed partial class VoiceChatSystem : EntitySystem
         if (mode == VoiceInputMode.Check)
             _checkUntil = _timing.RealTime + TimeSpan.FromSeconds(7);
 
+        if (BrowserReady)
+        {
+            Status = Checking ? "rucm-voice-mic-calibration" : Previewing ? "rucm-voice-preview-active" : "rucm-voice-status-idle";
+            UpdateBrowser(true);
+            return;
+        }
+        _input ??= VoiceAudioBackend.Current!.OpenInput(Device);
         _input.SetMode(mode, mode switch
         {
             VoiceInputMode.Transmit => CreateProcessor(preset),
@@ -613,6 +623,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     internal void SetPreviewPreset(VoicePresetId preset)
     {
+        if (Previewing)
+            _browserPreset = preset;
         if (_inputMode == VoiceInputMode.MonitorProcessed)
             Interlocked.Exchange(ref _previewParameters, GetProcessingParameters(preset));
     }
@@ -670,8 +682,11 @@ public sealed partial class VoiceChatSystem : EntitySystem
         }
         _sidetoneDecoder?.Dispose();
         _sidetoneDecoder = null;
+        var stopping = _inputMode != VoiceInputMode.Idle;
         _captureRoute = null;
         _inputMode = VoiceInputMode.Idle;
+        if (stopping)
+            UpdateBrowser(true);
         Interlocked.Exchange(ref _previewParameters, null);
         if (closeDevice)
             CloseInput();
@@ -707,7 +722,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     internal void OnPlayback(MsgVoicePlayback msg)
     {
-        if (!Active || VoiceAudioBackend.Current is not { } backend
+        if (!Active || BrowserMode && !BrowserReady
             || msg.Route == VoiceRoute.Ooc && !OocEnabled
             || msg.Route is not (VoiceRoute.Local or VoiceRoute.Radio or VoiceRoute.Hive or VoiceRoute.Ooc))
         {
@@ -720,7 +735,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             : msg.Name;
         if (msg.Route != VoiceRoute.Radio)
             _speakers[msg.Speaker] = new Speaker(name, msg.Route, msg.ChannelName, now, msg);
-        if (IsMuted(msg.Speaker))
+        if (IsMuted(msg.Speaker) || VoiceAudioBackend.Current is not { } backend)
             return;
 
         if (!_streams.TryGetValue(msg.Speaker, out var stream))
@@ -748,6 +763,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         if (Transmitting == VoiceRoute.Radio && radio == null && !HasHandheld)
             EndCapture();
         UpdateInput(now);
+        UpdateBrowser();
         if (_cue?.QueuedFrames == 0)
         {
             _cue.Dispose();
@@ -820,6 +836,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
             return;
         }
 
+        if (BrowserReady && Checking && now >= _checkUntil - TimeSpan.FromSeconds(7 - VoiceMicrophoneCheck.CalibrationFrames * VoiceFormat.FrameSeconds))
+            Status = "rucm-voice-mic-listening";
         if (Checking && now >= _checkUntil)
         {
             Status = "rucm-voice-mic-too-quiet";
@@ -832,6 +850,9 @@ public sealed partial class VoiceChatSystem : EntitySystem
                 EndCapture();
             return;
         }
+
+        if (BrowserReady)
+            return;
 
         if (_inputMode == VoiceInputMode.Idle)
         {
@@ -938,11 +959,11 @@ public sealed partial class VoiceChatSystem : EntitySystem
         var now = _timing.RealTime;
         foreach (var (id, speaker) in _speakers)
         {
-            if (!IsMuted(id) || now - speaker.LastHeard > TimeSpan.FromMilliseconds(350))
+            if (!BrowserReady && !IsMuted(id) || now - speaker.LastHeard > TimeSpan.FromMilliseconds(350))
                 continue;
             if (speaker.Route == VoiceRoute.Local && !TryGetVisibleSpeaker(speaker.Packet, out _))
                 continue;
-            yield return new Activity(id, speaker.Name, speaker.Channel, speaker.Route, 0, false, speaker.Packet);
+            yield return new Activity(id, speaker.Name, speaker.Channel, speaker.Route, IsMuted(id) ? 0 : 0.2f, false, speaker.Packet);
         }
     }
 
