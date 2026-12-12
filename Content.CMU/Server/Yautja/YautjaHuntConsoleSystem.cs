@@ -517,6 +517,10 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
     {
         StripHeadset(prey);
 
+        var portables = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
+        if (portables.GetMountedRadioForWearer(prey) is { } mounted)
+            Del(mounted);
+
         // serpents and youngbloods see in the dark by nature, only the party kits get cleaned up
         if (HasComp<XenoComponent>(prey) || HasComp<YautjaComponent>(prey))
             return;
@@ -580,9 +584,6 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
     // The preserve is its own game: prey may keep handheld shortwaves but never a worn headset reaching round comms.
     private void StripHeadset(EntityUid prey)
     {
-        var portables = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
-        if (portables.GetMountedRadioForWearer(prey) is { } mounted)
-            Del(mounted);
         if (_inventory.TryGetSlotEntity(prey, "ears", out var worn)
             && HasComp<HeadsetComponent>(worn))
             Del(worn.Value);
