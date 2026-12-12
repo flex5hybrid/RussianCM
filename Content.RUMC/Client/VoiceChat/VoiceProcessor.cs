@@ -9,6 +9,7 @@ internal readonly record struct VoiceInputSettings(float GainDb, bool Agc, bool 
 internal sealed class VoiceProcessor
 {
     private readonly VoicePitchShifter _shifter = new();
+    private readonly VoiceEqualizer _equalizer = new();
     private float _lastInput;
     private float _highPass;
     private float _noiseFloor = 0.001f;
@@ -32,6 +33,7 @@ internal sealed class VoiceProcessor
         var presetGain = MathF.Pow(10f, preset.Gain / 20f);
         var spectralShift = preset.Pitch != 0 || preset.Formants != 0;
         var modulationHz = profile == VoicePresetId.Xeno ? 71f : 39f;
+        _equalizer.Configure(preset.Eq);
 
         // Follow soft background quickly downward and slowly upward. Freeze the
         // estimate on strong onsets so the expander does not classify speech as noise.
@@ -65,10 +67,12 @@ internal sealed class VoiceProcessor
                 if (_cycle > MathF.Tau)
                     _cycle -= MathF.Tau;
                 var grit = MathF.Sin(_cycle) * (0.7f * sample + 0.3f * _body);
-                sample = sample * (1f - 0.32f * preset.Texture) + grit * preset.Texture;
+                var depth = profile is VoicePresetId.Xeno or VoicePresetId.Yautja
+                    ? preset.Texture : preset.Texture * 0.22f;
+                sample = sample * (1f - 0.32f * depth) + grit * depth;
             }
 
-            sample *= presetGain;
+            sample = _equalizer.Process(sample) * presetGain;
             const float ceiling = 0.89f;
             var targetLimiter = ceiling / MathF.Max(ceiling, MathF.Abs(sample));
             // Instantaneous attack catches the first peak; release avoids pumping between samples.
@@ -93,6 +97,7 @@ internal sealed class VoicePitchShifter
     private readonly Complex[] _spectrum = new Complex[Size];
     private readonly double[] _previousPhase = new double[Bins];
     private readonly double[] _outputPhase = new double[Bins];
+    private readonly int[] _peak = new int[Bins];
     private readonly double[] _frequencies = new double[Bins];
     private readonly double[] _magnitude = new double[Bins];
     private readonly double[] _logPrefix = new double[Bins + 1];
@@ -143,6 +148,22 @@ internal sealed class VoicePitchShifter
             _envelope[bin] = (_logPrefix[last] - _logPrefix[first]) / (last - first);
         }
 
+        // Keep the relative phases of bins belonging to one harmonic. Advancing
+        // them independently smears transients and produces a metallic chorus.
+        for (var bin = 0; bin < Bins; bin++)
+        {
+            var peak = bin;
+            for (var nearby = Math.Max(1, bin - 2); nearby <= Math.Min(Bins - 2, bin + 2); nearby++)
+            {
+                if (_magnitude[nearby] > _magnitude[peak])
+                    peak = nearby;
+            }
+            _peak[bin] = peak;
+            _outputPhase[bin] = !_primed || pitch == 1f
+                ? _previousPhase[bin]
+                : Math.IEEERemainder(_outputPhase[bin] + _frequencies[bin] * pitch, Math.Tau);
+        }
+
         Array.Clear(_spectrum);
         for (var bin = 1; bin < Bins - 1; bin++)
         {
@@ -150,22 +171,13 @@ internal sealed class VoicePitchShifter
             if (origin >= Bins - 1)
                 break;
 
-            if (_primed)
-            {
-                // Advance by the instantaneous source frequency plus the fractional bin offset.
-                _outputPhase[bin] = Math.IEEERemainder(
-                    _outputPhase[bin] + Interpolate(_frequencies, origin) * pitch,
-                    Math.Tau);
-            }
-            else
-            {
-                _outputPhase[bin] = _previousPhase[(int) MathF.Round(origin)];
-            }
-
+            var source = (int) MathF.Round(origin);
+            var peak = _peak[source];
+            var phase = _outputPhase[peak] + (_previousPhase[source] - _previousPhase[peak]);
             var desiredEnvelope = Interpolate(_envelope, bin / formants);
             var originalEnvelope = Interpolate(_envelope, origin);
-            var magnitude = Interpolate(_magnitude, origin) * Math.Exp(Math.Clamp(desiredEnvelope - originalEnvelope, -1.4, 1.4));
-            _spectrum[bin] = Complex.FromPolarCoordinates(magnitude, _outputPhase[bin]);
+            var magnitude = Interpolate(_magnitude, origin) * Math.Exp(Math.Clamp(desiredEnvelope - originalEnvelope, -0.85, 0.85));
+            _spectrum[bin] = Complex.FromPolarCoordinates(magnitude, phase);
             _spectrum[Size - bin] = Complex.Conjugate(_spectrum[bin]);
         }
 

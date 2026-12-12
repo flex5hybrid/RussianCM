@@ -35,6 +35,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private Content.Server._RMC14.Admin.RMCChatBansManager _chatBans = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private CmtvSystem _camera = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
@@ -43,7 +44,14 @@ public sealed partial class VoiceChatSystem : EntitySystem
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private LanguageSystem _language = default!;
     [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private PortableRadioSystem _portableRadios = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
+
+    [Dependency] private Content.Shared._RMC14.Marines.Skills.SkillsSystem _skills = default!;
+    [Dependency] private Content.Shared.Inventory.InventorySystem _inventory = default!;
+
+    // Never relay the original Opus payload while the speaker is gagged.
+    private static readonly byte[] Hum = [0];
 
     private readonly Dictionary<INetChannel, Connection> _connections = new();
     private readonly HashSet<EntityUid> _radioListeners = new();
@@ -65,6 +73,10 @@ public sealed partial class VoiceChatSystem : EntitySystem
         public ushort VoiceStream;
         public EntityUid Body;
         public VoiceRoute Route;
+        public SpeechLevel Speech;
+        public bool Gagged;
+        public EntityUid? Radio;
+        public Guid Transmission;
         public string Channel = "";
         public VoiceStatus RadioStatus;
         public readonly List<Recipient> Recipients = new();
@@ -84,6 +96,16 @@ public sealed partial class VoiceChatSystem : EntitySystem
         _players.PlayerStatusChanged += OnStatusChanged;
         SubscribeLocalEvent<PlayerAttachedEvent>(OnAttached);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
+        SubscribeNetworkEvent<SelectPortableRadioChannelEvent>(OnSelectRadioChannel);
+    }
+
+    private void OnSelectRadioChannel(SelectPortableRadioChannelEvent request, EntitySessionEventArgs args)
+    {
+        if (request.Channel is { Length: <= 96 } && args.SenderSession.AttachedEntity is { } wearer
+            && _actionBlocker.CanInteract(wearer, null) && _portableRadios.TryGetActiveRadio(wearer, out var radio))
+        {
+            _portableRadios.SelectChannel(radio, request.Channel);
+        }
     }
 
     public override void Shutdown()
@@ -185,6 +207,14 @@ public sealed partial class VoiceChatSystem : EntitySystem
             return;
         }
 
+        if (msg.Route == VoiceRoute.Ooc)
+        {
+            if (_cfg.GetCVar(VoiceChatConfig.Ooc) && _cfg.GetCVar(Content.Shared.CCVar.CCVars.OocEnabled)
+                && !_chatBans.IsChatBanned(session.UserId, Content.Shared.Database.ChatType.Ooc))
+                SendOoc(session, msg);
+            return;
+        }
+
         if (msg.Route is not (VoiceRoute.Local or VoiceRoute.Radio or VoiceRoute.Hive)
             || !CanPlay(session)
             || _ticker.RunLevel != GameRunLevel.InRound
@@ -195,15 +225,41 @@ public sealed partial class VoiceChatSystem : EntitySystem
             return;
         }
 
-        if (msg.Route != VoiceRoute.Local && HasComp<AU14SilenceOrderComponent>(source))
+        var gagged = HasComp<Content.Shared.Speech.Components.MumbleAccentComponent>(source)
+            || (_inventory.TryGetSlotEntity(source, "mask", out var mask)
+                && HasComp<Content.Shared.Speech.Components.MumbleAccentComponent>(mask));
+        var quiet = HasComp<AU14SilenceOrderComponent>(source);
+        if (msg.Route != VoiceRoute.Local && (quiet || gagged))
             return;
 
-        if (state.Body != source || state.Route != msg.Route || state.VoiceStream != msg.Stream
+        var speech = quiet || gagged ? SpeechLevel.Whisper : msg.Route == VoiceRoute.Local ? msg.Speech : SpeechLevel.Normal;
+        EntityUid? radio = null;
+        if (msg.Route == VoiceRoute.Radio)
+        {
+            if (!_portableRadios.TryGetActiveRadio(source, out var current))
+            {
+                if (state.RadioStatus != VoiceStatus.NoRadio)
+                    SendStatus(session.Channel, VoiceStatus.NoRadio);
+                state.RadioStatus = VoiceStatus.NoRadio;
+                state.Recipients.Clear();
+                state.Radio = null;
+                return;
+            }
+            radio = current;
+        }
+
+        if (state.Speech != speech || state.Gagged != gagged || state.Radio != radio
+            || state.Body != source || state.Route != msg.Route || state.VoiceStream != msg.Stream
             || state.Channel != msg.RadioChannel || now >= state.RefreshAt)
         {
-            var newTransmission = state.Body != source || state.Route != msg.Route || state.VoiceStream != msg.Stream
+            var newTransmission = state.Radio != radio || state.Body != source || state.Route != msg.Route || state.VoiceStream != msg.Stream
                 || state.Channel != msg.RadioChannel;
+            if (newTransmission && radio != null)
+                state.Transmission = Guid.NewGuid();
             state.RefreshAt = now + TimeSpan.FromMilliseconds(120);
+            state.Speech = speech;
+            state.Gagged = gagged;
+            state.Radio = radio;
             state.Body = source;
             state.Route = msg.Route;
             state.VoiceStream = msg.Stream;
@@ -223,8 +279,28 @@ public sealed partial class VoiceChatSystem : EntitySystem
             var packet = recipient.Packet;
             packet.Stream = msg.Stream;
             packet.Sequence = msg.Sequence;
-            packet.Audio = msg.Audio;
+            packet.Audio = gagged ? Hum : msg.Audio;
             _net.ServerSendMessage(packet, recipient.Session.Channel);
+        }
+    }
+
+    private void SendOoc(ICommonSession sender, MsgVoiceUpload msg)
+    {
+        var packet = new MsgVoicePlayback
+        {
+            Speaker = sender.UserId.UserId,
+            Entity = NetEntity.Invalid,
+            Name = sender.Name,
+            Route = VoiceRoute.Ooc,
+            Gain = 255,
+            Stream = msg.Stream,
+            Sequence = msg.Sequence,
+            Audio = msg.Audio,
+        };
+        foreach (var target in _players.Sessions)
+        {
+            if (target != sender && target.Status == SessionStatus.InGame)
+                _net.ServerSendMessage(packet, target.Channel);
         }
     }
 
@@ -283,7 +359,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
         var voiceName = new TransformSpeakerNameEvent(source, Name(source));
         RaiseLocalEvent(source, voiceName);
         var position = _transform.GetMapCoordinates(source);
-        var range = HasComp<AU14SilenceOrderComponent>(source) ? VoiceFormat.WhisperRange : VoiceFormat.LocalRange;
+        var range = VoiceFormat.Range(state.Speech);
+        var priority = (byte) Math.Clamp(_skills.GetSkill(source, "RMCSkillLeadership"), 0, 255);
         var channelName = "";
         var hive = route == VoiceRoute.Hive && HasComp<XenoComponent>(source) ? _hive.GetHive(source)?.Owner : null;
         if (route == VoiceRoute.Hive && (hive == null || !_chat.CanTransmitHivemind(source)))
@@ -291,7 +368,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
         if (route == VoiceRoute.Radio)
         {
-            if (!_radio.TryGetVoiceRadio(source, state.Channel, out var headset, out var channel) || channel == null)
+            if (!_radio.TryGetVoiceRadio(source, out var headset, out var channel) || channel == null)
                 return VoiceStatus.NoRadio;
 
             _radioListeners.Clear();
@@ -343,11 +420,13 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
             state.Recipients.Add(new Recipient(session, listener, new MsgVoicePlayback
             {
-                Speaker = sender.UserId.UserId,
+                Speaker = route == VoiceRoute.Radio ? state.Transmission : sender.UserId.UserId,
                 Entity = route == VoiceRoute.Local ? GetNetEntity(source) : NetEntity.Invalid,
                 Route = route,
-                Name = _chat.GetSpeakerNameForListener(source, listener, voiceName.VoiceName),
+                Name = route == VoiceRoute.Radio ? "" : _chat.GetSpeakerNameForListener(source, listener, voiceName.VoiceName),
                 ChannelName = channelName,
+                Speech = state.Speech,
+                Priority = route == VoiceRoute.Radio ? (byte) 0 : priority,
                 Gain = (byte) gain,
                 Muffled = muffled,
             }));

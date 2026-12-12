@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original field radio pixel art for RuCM, 2026.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "civil" },
+    { "name": "military" },
+    { "name": "worn-civil", "directions": 4 },
+    { "name": "worn-military", "directions": 4 }
+  ]
+}

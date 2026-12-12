@@ -4,7 +4,6 @@ using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Access;
 using Content.Shared.CMU14.Threats;
-using Content.Shared.Inventory;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
@@ -22,7 +21,6 @@ public sealed partial class CMUThirdPartyCallerSystem : EntitySystem
 
     [Dependency] private SharedIdCardSystem _ids = default!;
     [Dependency] private SharedAccessSystem _access = default!;
-    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
 
     private static readonly ProtoId<AccessLevelPrototype> IntelOffice = "CMUAccessGovforIntelRoom";
@@ -41,8 +39,8 @@ public sealed partial class CMUThirdPartyCallerSystem : EntitySystem
             TryComp<AccessComponent>(card, out var access) && !access.Tags.Contains(IntelOffice))
             _access.TrySetTags(card, [.. access.Tags, IntelOffice], access);
 
-        if (!_inventory.TryGetSlotEntity(member, "ears", out var headset) ||
-            !TryComp<EncryptionKeyHolderComponent>(headset, out var holder))
+        if (!TryComp(member, out WearingHeadsetComponent? wearing) ||
+            !TryComp<EncryptionKeyHolderComponent>(wearing.Headset, out var holder))
             return;
 
         var keyId = faction == "govfor" ? GovforIntelKey : OpforIntelKey;

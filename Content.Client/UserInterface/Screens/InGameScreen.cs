@@ -11,7 +11,6 @@ namespace Content.Client.UserInterface.Screens;
 /// </summary>
 public abstract class InGameScreen : UIScreen
 {
-    // CMU14: voice uses a reserved footer adjacent to the game UI.
     private readonly VoiceChatHud _voiceHud;
     internal Vector2 HudContentSize { get; private set; }
 
@@ -19,8 +18,12 @@ public abstract class InGameScreen : UIScreen
     {
         _voiceHud = new VoiceChatHud { Name = "RuCMVoiceHud" };
         AddChild(_voiceHud);
-        LayoutContainer.SetAnchorPreset(_voiceHud, LayoutPreset.BottomWide);
-        LayoutContainer.SetGrowVertical(_voiceHud, GrowDirection.Constrain);
+    }
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        _voiceHud.SetPositionLast();
     }
 
     // CMU14: custom placement is the final layout pass, preserving native input and ownership.
@@ -28,11 +31,23 @@ public abstract class InGameScreen : UIScreen
     {
         var controller = UserInterfaceManager.GetUIController<Content.Client.CMU14.Interface.Hud.CmuHudLayoutController>();
         controller.RestoreNatural(this);
-        var footer = _voiceHud.Reserve(finalSize.Y);
-        HudContentSize = new Vector2(finalSize.X, finalSize.Y - footer);
-        LayoutContainer.SetMarginBottom(_voiceHud, footer);
-        base.ArrangeOverride(HudContentSize);
-        controller.Arrange(this, HudContentSize);
+        HudContentSize = finalSize;
+        base.ArrangeOverride(finalSize);
+        controller.Arrange(this, finalSize);
+
+        var right = Math.Clamp(ChatBox.GlobalPosition.X - GlobalPosition.X - 10, 0, finalSize.X);
+        if (right < 180)
+            right = MathF.Max(0, finalSize.X - 12);
+        var top = MathF.Min(112, finalSize.Y * 0.22f);
+        foreach (var child in Children)
+        {
+            if (child is not Content.Client.UserInterface.Systems.Alerts.Widgets.AlertsUI alerts)
+                continue;
+            if (alerts.Position.X < right && alerts.Position.X + alerts.Width > right - 212)
+                top = MathF.Max(top, alerts.Position.Y + alerts.HudContentHeight + 6);
+        }
+        var bottom = MathF.Max(top, MathF.Min(top + 270, finalSize.Y - 80));
+        _voiceHud.Arrange(new UIBox2(MathF.Max(0, right - 212), top, right, bottom));
         return finalSize;
     }
 

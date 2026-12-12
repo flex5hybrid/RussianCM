@@ -65,13 +65,15 @@ public sealed partial class AddColonistRuleSystem : GameRuleSystem<AddColonistRu
         if (rule == null)
             return;
 
-        if (_inventory.TryGetSlotEntity(ev.Mob, "ears", out var existing)
-            && HasComp<HeadsetComponent>(existing))
+        if (HasComp<WearingHeadsetComponent>(ev.Mob)
+            || (_inventory.TryGetSlotEntity(ev.Mob, "ears", out var existing) && HasComp<HeadsetComponent>(existing)))
             return;
 
         var headset = Spawn(rule.Headset, Transform(ev.Mob).Coordinates);
         if (!_inventory.TryEquip(ev.Mob, headset, "ears", silent: true, force: true))
             _logs.Warning($"could not equip {rule.Headset} on a spawned {ev.JobId} colonist");
+        else
+            EntityManager.System<Content.Server.Radio.EntitySystems.HeadsetSystem>().IssuePersonalRadio(ev.Mob);
     }
 
     private AddColonistRuleComponent? GetColonistRule(string? jobId)

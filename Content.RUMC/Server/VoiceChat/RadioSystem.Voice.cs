@@ -1,3 +1,4 @@
+using Content.Shared._RuCM.VoiceChat;
 using Content.Shared.Chat;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
@@ -9,27 +10,22 @@ namespace Content.Server.Radio.EntitySystems;
 // CMU14: live audio shares the physical radio path with text.
 public sealed partial class RadioSystem
 {
+    [Dependency] private PortableRadioSystem _portableRadios = default!;
+
     public bool TryGetVoiceRadio(
         EntityUid speaker,
-        string requestedChannel,
         out EntityUid headset,
         out RadioChannelPrototype? channel)
     {
         headset = default;
         channel = null;
-        if (!TryComp(speaker, out WearingHeadsetComponent? wearing)
-            || !TryComp(wearing.Headset, out HeadsetComponent? equipped)
-            || !equipped.Enabled
-            || !equipped.IsEquipped
-            || Transform(wearing.Headset).ParentUid != speaker
-            || !TryComp(wearing.Headset, out EncryptionKeyHolderComponent? keys))
+        if (!_portableRadios.TryGetActiveRadio(speaker, out var radio)
+            || !TryComp(radio, out EncryptionKeyHolderComponent? keys))
         {
             return false;
         }
 
-        var id = requestedChannel.Length == 0
-            ? keys.DefaultChannel ?? SharedChatSystem.CommonChannel.Id
-            : requestedChannel;
+        var id = _portableRadios.GetChannel(radio, keys);
 
         if (!keys.Channels.Contains(id)
             || keys.ReadOnlyChannels.Contains(id)
@@ -38,7 +34,7 @@ public sealed partial class RadioSystem
             return false;
         }
 
-        headset = wearing.Headset;
+        headset = radio;
         channel = prototype;
         return true;
     }
@@ -91,6 +87,13 @@ public sealed partial class RadioSystem
         if (!radio.ReceiveAllChannels
             && (!radio.Channels.Contains(channel.ID)
                 || TryComp(receiver, out IntercomComponent? intercom) && !intercom.SupportedChannels.Contains(channel.ID)))
+        {
+            return false;
+        }
+
+        if (HasComp<PortableRadioComponent>(receiver)
+            && (!TryComp(receiver, out EncryptionKeyHolderComponent? keys)
+                || _portableRadios.GetChannel(receiver, keys) != channel.ID))
         {
             return false;
         }

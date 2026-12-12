@@ -6,12 +6,15 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._RuCM.VoiceChat;
 
+public enum SpeechLevel : byte { Normal, Whisper, Shout }
+
 public enum VoiceRoute : byte
 {
     Local,
     Radio,
     MicrophoneCheck,
     Hive,
+    Ooc,
 }
 
 public enum VoiceStatus : byte
@@ -30,6 +33,25 @@ public static class VoiceFormat
     public const int MaxPacketSize = 400;
     public const float LocalRange = 10f;
     public const float WhisperRange = 3f;
+    public const float ShoutRange = 18f;
+
+    public static float Range(SpeechLevel speech) => speech switch
+    {
+        SpeechLevel.Whisper => WhisperRange,
+        SpeechLevel.Shout => ShoutRange,
+        _ => LocalRange,
+    };
+
+    public static float SpeechGain(SpeechLevel speech) => speech switch
+    {
+        SpeechLevel.Whisper => 0.46f,
+        SpeechLevel.Shout => 1.4f,
+        _ => 1f,
+    };
+
+    public static float PriorityGain(int strongest, int speaker) =>
+        MathF.Max(0.25f, MathF.Pow(0.64f, Math.Max(0, strongest - speaker)));
+
     // Matches the server's existing per-session burst budget.
     public const int InputBufferFrames = 8;
     public const int PreRollFrames = 3;
@@ -45,6 +67,7 @@ public abstract class VoiceFrameMessage : NetMessage
     public override MsgGroups MsgGroup => MsgGroups.Entity;
     public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.Unreliable;
 
+    public SpeechLevel Speech;
     public VoiceRoute Route;
     public ushort Sequence;
     public ushort Stream;
@@ -53,6 +76,9 @@ public abstract class VoiceFrameMessage : NetMessage
     protected void ReadFrame(NetIncomingMessage buffer)
     {
         Route = (VoiceRoute) buffer.ReadByte();
+        Speech = (SpeechLevel) buffer.ReadByte();
+        if (!Enum.IsDefined(Speech))
+            throw new InvalidDataException("Invalid speech level.");
         Sequence = buffer.ReadUInt16();
         Stream = buffer.ReadUInt16();
         var length = buffer.ReadUInt16();
@@ -65,6 +91,7 @@ public abstract class VoiceFrameMessage : NetMessage
     protected void WriteFrame(NetOutgoingMessage buffer)
     {
         buffer.Write((byte) Route);
+        buffer.Write((byte) Speech);
         buffer.Write(Sequence);
         buffer.Write(Stream);
         buffer.Write((ushort) Audio.Length);
@@ -109,6 +136,7 @@ public sealed class MsgVoicePlayback : VoiceFrameMessage
     public NetEntity Entity;
     public string Name = "";
     public string ChannelName = "";
+    public byte Priority;
     public byte Gain;
     public bool Muffled;
 
@@ -119,6 +147,7 @@ public sealed class MsgVoicePlayback : VoiceFrameMessage
         Entity = buffer.ReadNetEntity();
         Name = buffer.ReadString();
         ChannelName = buffer.ReadString();
+        Priority = buffer.ReadByte();
         Gain = buffer.ReadByte();
         Muffled = buffer.ReadByte() != 0;
     }
@@ -130,6 +159,7 @@ public sealed class MsgVoicePlayback : VoiceFrameMessage
         buffer.Write(Entity);
         buffer.Write(Name);
         buffer.Write(ChannelName);
+        buffer.Write(Priority);
         buffer.Write(Gain);
         buffer.Write((byte) (Muffled ? 1 : 0));
     }

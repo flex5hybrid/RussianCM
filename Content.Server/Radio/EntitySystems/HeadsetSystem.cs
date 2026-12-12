@@ -24,6 +24,7 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         SubscribeLocalEvent<HeadsetComponent, EncryptionChannelsChangedEvent>(OnKeysChanged);
 
         SubscribeLocalEvent<WearingHeadsetComponent, EntitySpokeEvent>(OnSpeak);
+        InitializePortableRadios(); // CMU14
     }
 
     private void OnKeysChanged(EntityUid uid, HeadsetComponent component, EncryptionChannelsChangedEvent args)
@@ -34,7 +35,8 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
     private void UpdateRadioChannels(EntityUid uid, HeadsetComponent headset, EncryptionKeyHolderComponent? keyHolder = null)
     {
         // make sure to not add ActiveRadioComponent when headset is being deleted
-        if (!headset.Enabled || MetaData(uid).EntityLifeStage >= EntityLifeStage.Terminating)
+        if (HasComp<Content.Shared._RuCM.VoiceChat.ActiveHeadphonesComponent>(uid)
+            || !headset.Enabled || MetaData(uid).EntityLifeStage >= EntityLifeStage.Terminating)
             return;
 
         if (!Resolve(uid, ref keyHolder))
@@ -48,6 +50,12 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
 
     private void OnSpeak(EntityUid uid, WearingHeadsetComponent component, EntitySpokeEvent args)
     {
+        if (args.Channel != null && HasComp<Content.Shared._RuCM.VoiceChat.PortableRadioComponent>(component.Headset)
+            && (!_portables.TryGetActiveRadio(uid, out var current) || current != component.Headset
+                || !TryComp(current, out EncryptionKeyHolderComponent? holder)
+                || _portables.GetChannel(current, holder) != args.Channel.ID))
+            return;
+
         if (args.Channel != null
             && TryComp(component.Headset, out EncryptionKeyHolderComponent? keys)
             && keys.Channels.Contains(args.Channel.ID))
@@ -69,9 +77,7 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         base.OnGotEquipped(uid, component, args);
         if (component.IsEquipped && component.Enabled)
         {
-            var wearing = EnsureComp<WearingHeadsetComponent>(args.EquipTarget);
-            wearing.Headset = uid;
-            Dirty(args.EquipTarget, wearing);
+            RefreshWearingRadio(args.EquipTarget, uid); // CMU14
             UpdateRadioChannels(uid, component);
         }
     }
@@ -80,7 +86,7 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
     {
         base.OnGotUnequipped(uid, component, args);
         RemComp<ActiveRadioComponent>(uid);
-        RemComp<WearingHeadsetComponent>(args.EquipTarget);
+        RefreshWearingRadio(args.EquipTarget); // CMU14
     }
 
     public void SetEnabled(EntityUid uid, bool value, HeadsetComponent? component = null)
@@ -98,15 +104,13 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         {
             RemCompDeferred<ActiveRadioComponent>(uid);
 
-            if (component.IsEquipped)
-                RemCompDeferred<WearingHeadsetComponent>(Transform(uid).ParentUid);
+            // CMU14: the parent is the armor for a clipped radio.
+            if (component.IsEquipped && _portables.GetWearer(uid) is { } disabledWearer)
+                RefreshWearingRadio(disabledWearer);
         }
-        else if (component.IsEquipped)
+        else if (component.IsEquipped && _portables.GetWearer(uid) is { } wearer) // CMU14
         {
-            var wearer = Transform(uid).ParentUid;
-            var wearing = EnsureComp<WearingHeadsetComponent>(wearer);
-            wearing.Headset = uid;
-            Dirty(wearer, wearing);
+            RefreshWearingRadio(wearer, uid); // CMU14
             UpdateRadioChannels(uid, component);
         }
     }
@@ -117,7 +121,10 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         // this is currently done this way because receiving radio messages on an entity otherwise requires that entity
         // to have an ActiveRadioComponent
 
-        var parent = Transform(uid).ParentUid;
+        if (HasComp<Content.Shared._RuCM.VoiceChat.PortableRadioComponent>(uid)
+            && (!component.IsEquipped || _portables.GetWearer(uid) == null))
+            return;
+        var parent = _portables.GetWearer(uid) ?? Transform(uid).ParentUid; // CMU14
 
         if (parent.IsValid())
         {

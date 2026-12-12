@@ -15,8 +15,7 @@ internal enum VoiceHudPosition
     Off,
 }
 
-/// <summary>Communications strip in the game screen's reserved footer, sized in UI units.</summary>
-internal sealed class VoiceChatHud : BoxContainer
+internal sealed class VoiceChatHud : Control
 {
     private const int CardGap = 6;
     private readonly IEntitySystemManager _systems = IoCManager.Resolve<IEntitySystemManager>();
@@ -24,34 +23,43 @@ internal sealed class VoiceChatHud : BoxContainer
     private readonly List<VoiceChatSystem.Activity> _active = new();
     private VoiceHudPosition _position;
     private bool _compact;
-    private float _reserved;
+    private readonly Button _radio = new() { Text = "◉  RF" };
+    private readonly Button _speech = new();
+    private RadioPanel? _panel;
     private bool _clearCards;
 
     public VoiceChatHud()
     {
         MouseFilter = MouseFilterMode.Ignore;
         RectClipContent = true;
-        SeparationOverride = CardGap;
-        Margin = new Thickness(8, 3);
+        AddChild(_speech);
+        AddChild(_radio);
+        _speech.OnPressed += _ =>
+        {
+            if (_systems.TryGetEntitySystem<VoiceChatSystem>(out var voice))
+                voice.Speech = (SpeechLevel) (((int) voice.Speech + 1) % 3);
+        };
+        _radio.OnPressed += _ =>
+        {
+            if (!_systems.TryGetEntitySystem<VoiceChatSystem>(out var voice))
+                return;
+            if (_panel is { IsOpen: true })
+                _panel.Close();
+            else
+            {
+                _panel = new RadioPanel(voice);
+                _panel.OpenCentered();
+            }
+        };
     }
 
     protected override void ExitedTree()
     {
+        _panel?.Close();
         _clearCards = true;
         foreach (var card in _cards)
             card.Modulate = Color.White.WithAlpha(0f);
         base.ExitedTree();
-    }
-
-    public float Reserve(float screenHeight)
-    {
-        if (!_systems.TryGetEntitySystem<VoiceChatSystem>(out var voice) || !voice.Active || !voice.Available
-            || voice.HudPosition == VoiceHudPosition.Off || screenHeight < 240)
-        {
-            return 0;
-        }
-
-        return voice.CompactHud ? 38 : 54;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -68,23 +76,24 @@ internal sealed class VoiceChatHud : BoxContainer
         var voice = _systems.TryGetEntitySystem<VoiceChatSystem>(out var system) ? system : null;
         var position = voice?.HudPosition ?? VoiceHudPosition.Off;
         var compact = voice?.CompactHud ?? false;
-        var reserve = Reserve(Parent?.Height ?? 0);
-        if (_position != position || _compact != compact || _reserved != reserve)
+        var available = voice is { Active: true, Available: true } && Height > 0;
+        _radio.Visible = voice?.ActiveRadio != null;
+        _speech.Visible = available;
+        if (voice != null)
+            _speech.Text = Loc.GetString($"rucm-speech-{voice.Speech.ToString().ToLowerInvariant()}");
+        if (_position != position || _compact != compact)
         {
             _position = position;
             _compact = compact;
-            _reserved = reserve;
-            Parent?.InvalidateArrange();
+            InvalidateArrange();
         }
-
-        var available = voice is { Active: true, Available: true } && _position != VoiceHudPosition.Off && Height > 0;
+        available &= position != VoiceHudPosition.Off;
         _active.Clear();
         if (available && voice != null)
             _active.AddRange(voice.GetActivity());
 
-        var preferredWidth = _compact ? 136f : 186f;
-        var maxCards = Math.Clamp((int) ((Width + CardGap) / (preferredWidth + CardGap)), 1, 4);
-        var cardWidth = MathF.Min(preferredWidth, Width);
+        var maxCards = Math.Clamp((int) ((Height - 36) / (_compact ? 38 : 54)), 0, 4);
+        var cardWidth = Width;
         var elapsed = args.DeltaSeconds;
         for (var index = _cards.Count - 1; index >= 0; index--)
         {
@@ -107,7 +116,7 @@ internal sealed class VoiceChatHud : BoxContainer
         }
 
         // TX owns a slot even when every RX position is occupied.
-        if (_active.Count > 0 && _active[0].Transmit && _cards.Count >= maxCards)
+        if (maxCards > 0 && _active.Count > 0 && _active[0].Transmit && _cards.Count >= maxCards)
         {
             var last = _cards[^1];
             RemoveChild(last);
@@ -118,7 +127,7 @@ internal sealed class VoiceChatHud : BoxContainer
         {
             if (_cards.Count >= maxCards)
                 break;
-            var card = new ActivityCard(activity, _compact) { SetWidth = cardWidth };
+            var card = new ActivityCard(activity, _compact, voice!) { SetWidth = cardWidth };
             _cards.Add(card);
             AddChild(card);
         }
@@ -126,23 +135,15 @@ internal sealed class VoiceChatHud : BoxContainer
 
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
-        var width = 0f;
-        foreach (var card in _cards)
-            width += card.SetWidth;
-        width += Math.Max(0, _cards.Count - 1) * CardGap;
-        var offset = _position switch
-        {
-            VoiceHudPosition.Left => 0f,
-            VoiceHudPosition.Center => (finalSize.X - width) / 2f,
-            _ => finalSize.X - width,
-        };
-
+        var split = MathF.Max(0, finalSize.X - 68);
+        _speech.Arrange(new UIBox2(0, 0, split, 30));
+        _radio.Arrange(new UIBox2(split + 3, 0, MathF.Max(split + 3, finalSize.X), 30));
+        var top = 36f;
+        var height = _compact ? 32f : 48f;
         foreach (var card in _cards)
         {
-            var cardWidth = card.SetWidth;
-            var right = MathF.Min(finalSize.X, MathF.Max(0, offset + cardWidth));
-            card.Arrange(new UIBox2(Math.Clamp(offset, 0, right), 0, right, finalSize.Y));
-            offset += cardWidth + CardGap;
+            card.Arrange(new UIBox2(0, top, finalSize.X, top + height));
+            top += height + CardGap;
         }
         return finalSize;
     }
@@ -157,14 +158,17 @@ internal sealed class VoiceChatHud : BoxContainer
         private readonly Label _channel = new() { ClipText = true, HorizontalExpand = true };
         private readonly Label _direction = new();
         private readonly SignalDisplay _signal = new() { MinWidth = 29, MinHeight = 10 };
+        private readonly VoiceChatSystem _voice;
+        private readonly VoiceMuteButton? _mute;
         private float _opacity;
         private float _remaining = 0.18f;
 
         public VoiceChatSystem.Activity Activity { get; private set; }
 
-        public ActivityCard(VoiceChatSystem.Activity activity, bool compact)
+        public ActivityCard(VoiceChatSystem.Activity activity, bool compact, VoiceChatSystem voice)
         {
-            MouseFilter = MouseFilterMode.Ignore;
+            _voice = voice;
+            MouseFilter = MouseFilterMode.Pass;
             RectClipContent = true;
             PanelOverride = _plate;
             Modulate = Color.White.WithAlpha(0f);
@@ -173,9 +177,20 @@ internal sealed class VoiceChatHud : BoxContainer
                 SeparationOverride = 5,
                 Children = { _direction, _name, _signal },
             };
+            if (!activity.Transmit)
+            {
+                var mute = new VoiceMuteButton();
+                _mute = mute;
+                mute.OnPressed += _ =>
+                {
+                    voice.ToggleMute(Activity.Speaker);
+                    mute.SetMuted(voice.IsMuted(Activity.Speaker));
+                };
+                top.AddChild(mute);
+            }
             var layout = new BoxContainer
             {
-                Orientation = LayoutOrientation.Vertical,
+                Orientation = BoxContainer.LayoutOrientation.Vertical,
                 SeparationOverride = 1,
                 Margin = new Thickness(5, 1),
                 Children = { top, _channel },
@@ -187,6 +202,7 @@ internal sealed class VoiceChatHud : BoxContainer
         public void UpdateActivity(VoiceChatSystem.Activity activity, bool compact)
         {
             Activity = activity;
+            _mute?.SetMuted(_voice.IsMuted(activity.Speaker));
             var accent = activity.Route switch
             {
                 VoiceRoute.Radio => Color.FromHex("#E7B369"),
@@ -196,6 +212,7 @@ internal sealed class VoiceChatHud : BoxContainer
             var channel = activity.Channel.Length > 0 ? activity.Channel : Loc.GetString(activity.Route switch
             {
                 VoiceRoute.Radio => "rucm-voice-radio",
+                VoiceRoute.Ooc => "rucm-ooc-label",
                 VoiceRoute.Hive => "rucm-voice-hive",
                 _ => "rucm-voice-local",
             });

@@ -525,8 +525,8 @@ public sealed partial class RadioSystem : SharedRadioSystem
         if (HasComp<IntrinsicRadioReceiverComponent>(receiver))
             return receiver;
 
-        var wearer = Transform(receiver).ParentUid;
-        if (wearer.IsValid() &&
+        // CMU14: a personal radio can be clipped inside worn armor.
+        if (_portableRadios.GetWearer(receiver) is { } wearer &&
             TryComp<WearingHeadsetComponent>(wearer, out var wearing) &&
             wearing.Headset == receiver)
         {

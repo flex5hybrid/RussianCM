@@ -10,6 +10,73 @@ namespace Content.Tests._RuCM.VoiceChat;
 public sealed class VoiceChatTests
 {
     [Test]
+    public void SpeechLevelsChangeBothRangeAndGain()
+    {
+        Assert.That(VoiceFormat.Range(SpeechLevel.Whisper), Is.EqualTo(3f));
+        Assert.That(VoiceFormat.Range(SpeechLevel.Normal), Is.EqualTo(10f));
+        Assert.That(VoiceFormat.Range(SpeechLevel.Shout), Is.EqualTo(18f));
+        Assert.That(VoiceFormat.SpeechGain(SpeechLevel.Whisper), Is.LessThan(1f));
+        Assert.That(VoiceFormat.SpeechGain(SpeechLevel.Normal), Is.EqualTo(1f));
+        Assert.That(VoiceFormat.SpeechGain(SpeechLevel.Shout), Is.GreaterThan(1f));
+    }
+
+    [Test]
+    public void LeadershipAttenuatesOnlyLowerRanksAndNeverSilencesThem()
+    {
+        Assert.That(VoiceFormat.PriorityGain(2, 2), Is.EqualTo(1f));
+        Assert.That(VoiceFormat.PriorityGain(2, 3), Is.EqualTo(1f));
+        Assert.That(VoiceFormat.PriorityGain(2, 1), Is.LessThan(1f));
+        Assert.That(VoiceFormat.PriorityGain(2, 0), Is.LessThan(VoiceFormat.PriorityGain(2, 1)));
+        Assert.That(VoiceFormat.PriorityGain(10, 0), Is.EqualTo(0.25f));
+    }
+
+    [Test]
+    public void HeadphonesHaveDistinctEnvironmentalProfiles()
+    {
+        const string step = "/Audio/Effects/Footsteps/carpet1.ogg";
+        Assert.That(ActiveHeadphonesSystem.Adjustment(null, step, -12), Is.Zero);
+        Assert.That(ActiveHeadphonesSystem.Adjustment(HearingMode.Scout, step, -12), Is.Positive);
+        Assert.That(ActiveHeadphonesSystem.Adjustment(HearingMode.Guard, step, -12), Is.Zero);
+        Assert.That(ActiveHeadphonesSystem.Adjustment(HearingMode.Guard, step, 0), Is.Negative);
+        Assert.That(ActiveHeadphonesSystem.Adjustment(HearingMode.Comms, step, -12), Is.Negative);
+    }
+
+    [Test]
+    public void RadioSwitchSoundsAreDistinctAndBounded()
+    {
+        var down = RadioSound.Key(true);
+        var up = RadioSound.Key(false);
+        Assert.That(down.Length, Is.InRange(1, VoiceFormat.SampleRate / 5));
+        Assert.That(up.Length, Is.InRange(1, VoiceFormat.SampleRate / 5));
+        Assert.That(down.SequenceEqual(up), Is.False);
+        Assert.That(VoiceFormat.GetSignalLevel(down), Is.Positive);
+        Assert.That(VoiceFormat.GetSignalLevel(up), Is.Positive);
+    }
+
+    [Test]
+    public void FormantOnlyProcessingPreservesFundamental()
+    {
+        var processor = new VoiceProcessor();
+        var frame = new short[VoiceFormat.FrameSamples];
+        var crossings = 0;
+        short previous = 0;
+        for (var i = 0; i < 60; i++)
+        {
+            FillTone(frame, i * frame.Length, 220);
+            processor.Process(frame, new VoicePreset(0, 2, 0, 0), VoicePresetId.Natural);
+            if (i < 10)
+                continue;
+            foreach (var value in frame)
+            {
+                if (previous <= 0 && value > 0)
+                    crossings++;
+                previous = value;
+            }
+        }
+        Assert.That(crossings, Is.EqualTo(220).Within(3));
+    }
+
+    [Test]
     public void ConstantInputDoesNotPassMicrophoneCheck()
     {
         var frame = new short[VoiceFormat.FrameSamples];

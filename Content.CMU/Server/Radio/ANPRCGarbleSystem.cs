@@ -406,9 +406,7 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
 
     private EntityUid? GetReceiverAnprc(EntityUid headset)
     {
-        var wearer = Transform(headset).ParentUid;
-
-        if (!wearer.IsValid())
+        if (EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>().GetWearer(headset) is not { } wearer)
             return null;
 
         return TryComp(wearer, out WearingANPRCComponent? wearing)

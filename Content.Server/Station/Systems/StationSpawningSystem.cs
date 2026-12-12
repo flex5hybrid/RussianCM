@@ -352,6 +352,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
             ApplyRegulationAppearance(jobEntity, profile);
             ApplyTeamFaction(jobEntity, team);
+            EntityManager.System<Content.Server.Radio.EntitySystems.HeadsetSystem>().IssuePersonalRadio(jobEntity);
 
             if (HasComp<YautjaComponent>(jobEntity) &&
                 !IsBadBloodFactionMember(jobEntity))
@@ -416,13 +417,12 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         {
             var origGear = _prototypeManager.Index<StartingGearPrototype>(originalPrototype.StartingGear);
             // var newGear intentionally unused
-            // Remove current headset (if any)
-            if (InventorySystem.TryGetSlotEntity(entity.Value, "ears", out var currentHeadset))
+            // CMU14: replacement job gear must preserve the original job's radio assignment.
+            if (InventorySystem.TryGetSlotEntity(entity.Value, "ears", out var currentHeadset)
+                && HasComp<Content.Shared.Radio.Components.HeadsetComponent>(currentHeadset))
                 Del(currentHeadset.Value);
 
-            // Always check if the ears slot is empty after equipping new starting gear
-            var hasHeadset = InventorySystem.TryGetSlotEntity(entity.Value, "ears", out var _);
-            if (!hasHeadset && origGear.Equipment.TryGetValue("ears", out var headsetId))
+            if (origGear.Equipment.TryGetValue("ears", out var headsetId))
             {
                 var headset = Spawn(headsetId, Comp<TransformComponent>(entity.Value).Coordinates);
                 InventorySystem.TryEquip(entity.Value, headset, "ears");
@@ -505,8 +505,10 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         // cmu edit end
 
         ApplyTeamFaction(entity.Value, team);
+        EntityManager.System<Content.Server.Radio.EntitySystems.HeadsetSystem>().IssuePersonalRadio(entity.Value);
         return entity.Value;
     }
+
 
     private void AssignRoundStartSquad(
         EntityUid entity,
