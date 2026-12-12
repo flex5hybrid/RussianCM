@@ -10,6 +10,7 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Pulling.Events;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map; // CMU14
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -47,7 +48,7 @@ public sealed partial class XenoChargerMovementSystem : EntitySystem
     // Public transition API — the only place MoveState changes
     // -------------------------------------------------------------------------
 
-    public void StartCharge(EntityUid xeno)
+    public void StartCharge(EntityUid xeno, MapCoordinates? aim = null) // CMU14
     {
         _rmcPulling.TryStopAllPullsFromAndOn(xeno);
 
@@ -55,6 +56,10 @@ public sealed partial class XenoChargerMovementSystem : EntitySystem
 
         var currentRotation = _transform.GetWorldRotation(xeno);
         var currentHeading = currentRotation.ToWorldVec().ToAngle();
+        // CMU14: start along the requested course or use the body's heading when the aim is too close.
+        var origin = _transform.GetMapCoordinates(xeno);
+        if (aim is { } cursor && cursor.MapId == origin.MapId && TryGetHeading(cursor.Position - origin.Position, out var heading))
+            currentHeading = heading;
         stateComp.TargetHeading = currentHeading;
         stateComp.CurrentHeading = currentHeading;
 
@@ -138,12 +143,9 @@ public sealed partial class XenoChargerMovementSystem : EntitySystem
         var stateComp = state.Comp;
         var xenoComp = xeno.Comp;
 
-        if (!stateComp.HeadingInitialized)
-            return;
-
+        // CMU14: the action has already initialized the heading.
         // Speed scales up with stage.
         var speed = xenoComp.BaseSpeed + stateComp.Stage * xenoComp.SpeedPerStage;
-        var vel = stateComp.CurrentHeading.ToVec() * speed;
 
         // Accumulate distance and increment stage.
         var distThisFrame = speed * frameTime;
@@ -174,7 +176,7 @@ public sealed partial class XenoChargerMovementSystem : EntitySystem
 
 
         _physics.SetAwake((xeno, physics), true);
-        _physics.SetLinearVelocity(xeno, vel, body: physics);
+        _physics.SetLinearVelocity(xeno, stateComp.CurrentHeading.ToVec() * speed, body: physics); // CMU14: match velocity to the updated heading.
 
         _transform.SetWorldRotation(xeno, GetWorldRotation(stateComp.CurrentHeading));
 
@@ -222,25 +224,25 @@ public sealed partial class XenoChargerMovementSystem : EntitySystem
         if (!TryComp(controlled, out XenoChargerStateComponent? comp))
             return;
 
-        if (comp.MoveState == XenoChargerMoveState.Idle)
+        // CMU14: the action initializes CurrentHeading. Later messages only set the steering target.
+        if (comp.MoveState != XenoChargerMoveState.Charging)
             return;
 
         var playerPos = _transform.GetMapCoordinates(controlled).Position;
-        var diff = msg.CursorWorldPosition - playerPos;
-        if (diff.LengthSquared() < 0.01f)
-            return;
+        if (TryGetHeading(msg.CursorWorldPosition - playerPos, out var heading))
+            comp.TargetHeading = heading;
+    }
 
-        comp.TargetHeading = diff.ToAngle();
+    // CMU14 method
+    private static bool TryGetHeading(Vector2 offset, out Angle heading)
+    {
+        var distanceSquared = offset.LengthSquared();
+        heading = default;
+        if (!float.IsFinite(distanceSquared) || distanceSquared < 0.01f)
+            return false;
 
-        if (!comp.HeadingInitialized)
-        {
-            comp.CurrentHeading = diff.ToAngle();
-            comp.HeadingInitialized = true;
-        }
-
-        // Snap current heading on the first tick before any movement has occurred
-        if (comp.Stage == 0 && comp.DistanceTraveled < 0.01f)
-            comp.CurrentHeading = comp.TargetHeading;
+        heading = offset.ToAngle();
+        return true;
     }
 
     private void OnMoveInput(Entity<XenoChargerStateComponent> ent, ref MoveInputEvent args)
