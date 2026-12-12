@@ -223,6 +223,9 @@ public abstract partial class SharedUniformAccessorySystem : EntitySystem
         return false;
     }
 
+    public bool AllowsCategory(UniformAccessoryHolderComponent holder, string category) =>
+        holder.AllowedCategories.Contains(category);
+
     public bool TryInsertUniformAccessory(EntityUid accessory, EntityUid holder, EntityUid user)
     {
         if (!TryComp(accessory, out UniformAccessoryComponent? accessoryComp))
@@ -244,7 +247,7 @@ public abstract partial class SharedUniformAccessorySystem : EntitySystem
             return false;
         }
 
-        if (!holderComp.AllowedCategories.Contains(accessoryComp.Category))
+        if (!AllowsCategory(holderComp, accessoryComp.Category))
         {
             _popup.PopupEntity(Loc.GetString("rmc-uniform-accessory-fail-not-allowed"), user, user, PopupType.SmallCaution);
             return false;
