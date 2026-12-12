@@ -23,6 +23,7 @@ internal sealed class VoiceChatWindow : FancyWindow
     private float _clipHold;
     private readonly OptionButton _device = new();
     private readonly BoxContainer _speakers = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
+    private readonly Button _browser = new();
     private readonly Button _check = new();
     private readonly Button _preview = new();
     private readonly Button _previewRaw = new();
@@ -66,15 +67,24 @@ internal sealed class VoiceChatWindow : FancyWindow
         Heading(input, "rucm-section-input");
         _status.ClipText = true;
         input.AddChild(_status);
-        input.AddChild(Row("rucm-voice-device", _device));
-        _device.OnItemSelected += SelectDevice;
-        FillDevices();
-        input.AddChild(Row("rucm-voice-meter-rms", _rms));
-        input.AddChild(Row("rucm-voice-meter-peak", _peak));
-        input.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _levels, _clipping } });
-        input.AddChild(_advice);
-        input.AddChild(Toggle("rucm-details", false, show => _diagnostics.Visible = show));
-        input.AddChild(_diagnostics);
+        if (voice.BrowserMode)
+        {
+            _browser.OnPressed += _ => voice.ToggleBrowser();
+            input.AddChild(_browser);
+            _recordSample.Visible = _playSample.Visible = _sampleStatus.Visible = false;
+        }
+        else
+        {
+            input.AddChild(Row("rucm-voice-device", _device));
+            _device.OnItemSelected += SelectDevice;
+            FillDevices();
+            input.AddChild(Row("rucm-voice-meter-rms", _rms));
+            input.AddChild(Row("rucm-voice-meter-peak", _peak));
+            input.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _levels, _clipping } });
+            input.AddChild(_advice);
+            input.AddChild(Toggle("rucm-details", false, show => _diagnostics.Visible = show));
+            input.AddChild(_diagnostics);
+        }
 
         _check.OnPressed += _ => voice.StartMicrophoneCheck();
         _preview.OnPressed += _ => voice.StartPreview(_editing, raw: false);
@@ -345,8 +355,14 @@ internal sealed class VoiceChatWindow : FancyWindow
 
     private void Refresh()
     {
-        _status.Text = Loc.GetString(!_voice.Available ? "rucm-voice-client-required"
-            : !_voice.Active ? "rucm-voice-off" : _voice.Status);
+        _browser.Disabled = !_voice.Active || !_voice.BrowserConfigured;
+        _browser.Text = Loc.GetString(_voice.BrowserReady ? "rucm-browser-disconnect" : "rucm-browser-connect");
+        _browser.ToolTip = _voice.BrowserOrigin;
+        _status.Text = Loc.GetString(!_voice.Active ? "rucm-voice-off"
+            : _voice.BrowserMode && !_voice.BrowserConfigured ? "rucm-voice-client-required"
+            : _voice.BrowserMode && !_voice.BrowserReady ? "rucm-browser-help"
+            : _voice.BrowserReady && !_voice.BrowserMic ? "rucm-browser-listening"
+            : _voice.Status);
         foreach (var (slider, label) in _readouts)
             label.Text = slider.Value.ToString("0.##", CultureInfo.CurrentCulture);
         var stats = _voice.Diagnostics;

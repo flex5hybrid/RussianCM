@@ -1,6 +1,10 @@
 rucm-voice-title = Голосовой чат
 rucm-voice-status-idle = Удерживайте клавишу передачи, чтобы говорить.
-rucm-voice-client-required = Для голосового чата нужен установленный клиент RuCM.
+rucm-voice-client-required = Сервер не настроил голосовой чат через браузер.
+rucm-browser-connect = Открыть голосовой чат в браузере
+rucm-browser-disconnect = Отключить браузер
+rucm-browser-help = Выберите микрофон в браузере и оставьте вкладку открытой.
+rucm-browser-listening = Только прослушивание. Включить микрофон можно во вкладке.
 rucm-voice-mic-required = Проверьте микрофон в голосовом чате перед входом в раунд.
 rucm-voice-mic-listening = Говорите обычным голосом. Сервер проверяет сигнал микрофона.
 rucm-voice-mic-ok = Микрофон проверен для текущего подключения.

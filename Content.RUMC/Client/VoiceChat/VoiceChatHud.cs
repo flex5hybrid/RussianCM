@@ -76,9 +76,9 @@ internal sealed class VoiceChatHud : Control
         var voice = _systems.TryGetEntitySystem<VoiceChatSystem>(out var system) ? system : null;
         var position = voice?.HudPosition ?? VoiceHudPosition.Off;
         var compact = voice?.CompactHud ?? false;
-        var available = voice is { Active: true, Available: true } && Height > 0;
+        var available = voice is { Active: true } && (voice.Available || voice.BrowserReady) && Height > 0;
         _radio.Visible = voice?.ActiveRadio != null;
-        _speech.Visible = available;
+        _speech.Visible = available && voice?.Available == true;
         if (voice != null)
             _speech.Text = Loc.GetString($"rucm-speech-{voice.Speech.ToString().ToLowerInvariant()}");
         if (_position != position || _compact != compact)

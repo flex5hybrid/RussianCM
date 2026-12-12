@@ -1,6 +1,10 @@
 rucm-voice-title = Voice chat
 rucm-voice-status-idle = Hold a push-to-talk key to speak.
-rucm-voice-client-required = Voice chat requires the installed RuCM client.
+rucm-voice-client-required = Browser voice is not configured on this server.
+rucm-browser-connect = Open voice chat in browser
+rucm-browser-disconnect = Disconnect browser
+rucm-browser-help = Choose your microphone in the browser and keep the tab open.
+rucm-browser-listening = Listen only. Enable your microphone in the browser tab.
 rucm-voice-mic-required = Check your microphone in Voice chat before entering the round.
 rucm-voice-mic-listening = Speak normally. The server checks the microphone signal.
 rucm-voice-mic-ok = Microphone verified for this connection.

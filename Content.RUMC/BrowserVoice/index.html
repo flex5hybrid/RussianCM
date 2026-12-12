@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RuCM · Голосовой чат</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1116;color:#e9f1f3;font:16px/1.5 system-ui;display:grid;place-items:center;min-height:100vh}
+main{background:#121f28;border:1px solid #324550;padding:clamp(18px,5vw,40px);width:min(94%,540px);border-radius:16px}
+small{font:bold 13px monospace;letter-spacing:.14em;color:#80e1ca}h1{margin:.3em 0;font-size:28px}
+p{color:#bfd0d7}output{display:block;border-left:3px solid #80e1ca;padding:10px;background:#0c161d}
+button,select{font:inherit;font-weight:600;padding:11px;color:inherit;border:1px solid #41545e;background:#20323d;border-radius:8px;cursor:pointer}
+select,meter{width:100%;margin:8px 0}button:hover{border-color:#80e1ca}button:disabled{opacity:.45;cursor:default}
+#mic{background:#80e1ca;color:#0a2023}#stop{color:#ffbaad}div{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button{flex:auto}
+</style>
+<main>
+<small>RUCM / VOICE</small>
+<h1>Голосовой чат</h1>
+<output id="status" aria-live="polite">Подключитесь и вернитесь в игру</output>
+<p>Оставьте вкладку открытой. Игра управляет передачей речи и проверкой микрофона. Для прослушивания микрофон не нужен.</p>
+<label>Устройство ввода<select id="device"><option value="">По умолчанию</option></select></label>
+<meter id="level" min="0" max="1" high=".9" optimum=".55" value="0"></meter>
+<div><button id="mic">Включить микрофон</button><button id="listen">Только слушать</button></div>
+<section hidden id="test">
+<small>ПРОБА ГОЛОСА · ЛОКАЛЬНО</small>
+<div><button id="record">Записать до 15 секунд</button><button id="play" disabled>Прослушать</button></div>
+Настройте голос и эквалайзер в игре через F12. Запись хранится в памяти вкладки.
+</section>
+<div><button id="stop">Отключиться</button></div>
+</main>
+<script src="./voice.js"></script>
+</html>
