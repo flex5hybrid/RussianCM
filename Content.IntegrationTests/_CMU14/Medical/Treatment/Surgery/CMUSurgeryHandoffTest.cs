@@ -116,7 +116,7 @@ public sealed class CMUSurgeryHandoffTest
                 var popups = pair.Client.EntMan.System<ClientPopupSystem>();
                 Assert.That(
                     popups.WorldLabels.Any(label => label.Text ==
-                        "The patient is in too much pain to continue surgery. Use anesthesia or strong painkillers before trying again."),
+                        Loc.GetString("cmu-medical-surgery-step-pain-uncontrolled")), // RuMC edit
                     Is.True);
             });
 

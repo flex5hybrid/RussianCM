@@ -77,7 +77,7 @@ public sealed class MohawkUndercarriageTest
 
             // Fuel-line artwork has its origin over an empty cell. It must be
             // attached even before moving, without adding an invisible floor.
-            var belly = entities.QueryEntities<MetaDataComponent>().Single(m => m.Comp.EntityName == "underside fuel lines");
+            var belly = entities.QueryEntities<MetaDataComponent>().Single(m => m.Comp.EntityPrototype?.SetName == "underside fuel lines"); // RuMC edit
             Assert.That(entities.GetComponent<TransformComponent>(belly.Owner).ParentUid, Is.EqualTo(lower));
             var children = entities.GetComponent<TransformComponent>(lower).ChildEnumerator;
             while (children.MoveNext(out var child))

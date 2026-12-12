@@ -78,7 +78,7 @@ public sealed class LarvaQueueJoinXenoUiTest
         await server.WaitAssertion(() =>
         {
             Assert.That(player.AttachedEntity, Is.EqualTo(ghost));
-            AssertConfirmDialog(entMan, ghost, "a burrowed larva");
+            AssertConfirmDialog(entMan, ghost, Loc.GetString("rmc-xeno-larva-queue-burrowed-larva")); // RuMC edit
         });
 
         await ConfirmDialog(pair, ghostNet);
@@ -1094,9 +1094,15 @@ public sealed class LarvaQueueJoinXenoUiTest
     private static void AssertConfirmDialog(IEntityManager entMan, EntityUid ghost, string xenoName)
     {
         Assert.That(entMan.TryGetComponent<DialogComponent>(ghost, out var dialog), Is.True);
-        Assert.That(dialog!.Title, Is.EqualTo("Join as Xeno"));
+        Assert.That(dialog!.Title, Is.EqualTo(Loc.GetString("rmc-xeno-larva-queue-confirm-title"))); // RuMC edit
         Assert.That(dialog.Message.Text, Does.Contain(xenoName));
-        Assert.That(dialog.Options.Select(o => o.Text), Is.EqualTo(new[] { "Click here to confirm", "Decline" }));
+        // RuMC edit start
+        Assert.That(dialog.Options.Select(o => o.Text), Is.EqualTo(new[]
+        {
+            Loc.GetString("rmc-xeno-larva-queue-confirm-option"),
+            Loc.GetString("rmc-xeno-larva-queue-confirm-decline-option"),
+        }));
+        // RuMC edit end
     }
 
     private static async Task ConfirmDialog(TestPair pair, NetEntity ghostNet)

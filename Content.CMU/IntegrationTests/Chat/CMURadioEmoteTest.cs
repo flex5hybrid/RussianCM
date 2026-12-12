@@ -56,7 +56,7 @@ public sealed class CMURadioEmoteTest : GameTest
             probe.Wrapped.Clear();
             chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
             Assert.That(probe.Wrapped, Has.Count.EqualTo(1));
-            Assert.That(probe.Wrapped[0], Does.Contain("says"));
+            Assert.That(probe.Wrapped[0], Does.Match("[\"“]Radio check\\.[\"”]")); // RuMC edit
 
             SEntMan.DeleteEntity(speaker);
             SEntMan.DeleteEntity(receiver);

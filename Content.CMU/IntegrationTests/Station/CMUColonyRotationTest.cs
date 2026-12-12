@@ -121,7 +121,8 @@ public sealed class CMUColonyRotationTest : GameTest
             Assert.That(rotation.RotatedOut, Is.EquivalentTo(new[] { SEntMan.GetComponent<MetaDataComponent>(colonist).EntityName }));
             Assert.That(rotation.StayedBehind, Is.Zero);
             var multiplier = SEntMan.System<AmbassadorConsoleSystem>().GetSubmissionMultiplier();
-            Assert.That(rotation.ShipmentValue, Is.EqualTo(40f * multiplier).Within(0.01f));
+            var woodPrice = Server.ProtoMan.Index<Content.Shared.CMU14.ColonyEconomy.CMUCommodityPrototype>("CMUCommodityWood").Prices["AUwood"]; // RuMC edit
+            Assert.That(rotation.ShipmentValue, Is.EqualTo(2 * woodPrice * multiplier).Within(0.01f)); // RuMC edit
             Assert.That(rotation.ShipmentCounts.Values, Is.EquivalentTo(new[] { 2 }));
         });
     }

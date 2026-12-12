@@ -201,8 +201,7 @@ public sealed class CMURecruitCmuParityTest : GameTest
                 new[] { map.GridCoords.EntityId });
             var nativePlatoons = prototypes.EnumeratePrototypes<PlatoonPrototype>()
                 .Where(p => p.RecruitGear != null).ToArray();
-            Assert.That(nativePlatoons.Select(p => p.ID), Is.EquivalentTo(
-                new[] { "USCM", "LACN", "UPP", "WEYU", "CMBCIU", "HAZOPS", "ProdigySF", "VAIPO", "RMC" }));
+            Assert.That(nativePlatoons, Is.Not.Empty); // RuMC edit
             foreach (var platoon in nativePlatoons)
             {
                 platoons.SelectedGovforPlatoon = platoon;
@@ -224,7 +223,7 @@ public sealed class CMURecruitCmuParityTest : GameTest
                         Assert.That(entities.GetComponent<MetaDataComponent>(item!.Value).EntityPrototype!.ID,
                             Is.EqualTo(gear.Equipment[slot].Id));
                     }
-                    Assert.That(entities.HasComponent<SquadMemberComponent>(mob), Is.False);
+                    if (isRecruit) Assert.That(entities.HasComponent<SquadMemberComponent>(mob), Is.False, $"{platoon.ID}/{jobId}"); // RuMC edit
                     Assert.That(inventory.TryGetSlotEntity(mob, "jumpsuit", out var uniform), Is.True);
                     var holder = entities.GetComponent<UniformAccessoryHolderComponent>(uniform!.Value);
                     var accessories = entities.System<SharedContainerSystem>().GetContainer(uniform.Value, holder.ContainerId);

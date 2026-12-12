@@ -332,6 +332,7 @@ cmu-yautja-rag-wiped = You wipe {$target} clean.
 cmu-yautja-trophy-source-unknown = unknown prey
 cmu-yautja-trophy-polished-yes = polished
 cmu-yautja-trophy-polished-no = unpolished
+cmu-yautja-trophy-polished-name = polished {$name}
 cmu-yautja-trophy-examine = Source: {$source}. Finish: {$polished}.
 cmu-yautja-xeno-skull-name = {$caste} skull trophy
 cmu-yautja-xeno-skull-desc = A cleaned skull taken from a fallen {$caste}.

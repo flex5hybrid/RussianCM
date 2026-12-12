@@ -1,4 +1,4 @@
-﻿rmc-bioscan-ares-announcement = [color=white][font size=16][bold]ARES v3.2 Статус биосканирования[/bold][/font][/color][color=red][font size=14][bold]
+﻿rmc-bioscan-ares-announcement = [color=#CECECE][font size=16][bold]APOLLO MK.II — Статус биосканирования[/bold][/font][/color][color=#FFB454][font size=14][bold]
     {$message}[/bold][/font][/color]
 
 rmc-bioscan-ares = Биосканирование завершено.

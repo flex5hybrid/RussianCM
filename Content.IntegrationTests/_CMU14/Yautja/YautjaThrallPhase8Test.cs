@@ -45,6 +45,7 @@ public sealed class YautjaThrallPhase8Test
         EntityUid firstBracer = default;
         EntityUid secondBracer = default;
         EntityUid? previousAttached = null;
+        var expectedDenial = string.Empty; // RuMC edit
 
         try
         {
@@ -75,6 +76,10 @@ public sealed class YautjaThrallPhase8Test
                 Assert.That(comp.Reason, Is.EqualTo("saved a hunter"));
                 Assert.That(marks.IsMarkedBy(thrall, YautjaMarkKind.Thrall, firstHunter), Is.True);
                 Assert.That(marks.IsMarkedBy(thrall, YautjaMarkKind.Thrall, secondHunter), Is.False);
+                // RuMC edit start
+                expectedDenial = Loc.GetString("cmu-yautja-thrall-already-claimed",
+                    ("target", thrall), ("hunter", firstHunter), ("reason", "saved a hunter"));
+                // RuMC edit end
             });
 
             await pair.ReallyBeIdle(10);
@@ -87,9 +92,7 @@ public sealed class YautjaThrallPhase8Test
                 var joinedLabels = string.Join("\n", labels);
 
                 Assert.That(
-                    labels.Any(label =>
-                        label.Contains("has already been thralled by", StringComparison.OrdinalIgnoreCase) &&
-                        label.Contains("saved a hunter", StringComparison.OrdinalIgnoreCase)),
+                    labels.Any(label => label.Contains(expectedDenial, StringComparison.OrdinalIgnoreCase)), // RuMC edit
                     Is.True,
                     $"CMSS13 mark_thralled() repeat denial says the target has already been thralled by the first hunter for the first reason.\nActual labels:\n{joinedLabels}");
             });
@@ -805,9 +808,15 @@ public sealed class YautjaThrallPhase8Test
         Assert.That(entMan.TryGetComponent(master, out DialogComponent? dialog), Is.True);
         Assert.Multiple(() =>
         {
-            Assert.That(dialog!.Title, Is.EqualTo("Self Destruct Thrall"));
-            Assert.That(dialog.Message.Text, Is.EqualTo("Are you sure you want to detonate this human's bracer? There is no stopping this process"));
-            Assert.That(dialog.Options.Select(option => option.Text), Is.EqualTo(new[] { "Yes", "No" }));
+            // RuMC edit start
+            Assert.That(dialog!.Title, Is.EqualTo(Loc.GetString("cmu-yautja-thrall-self-destruct-dialog-title")));
+            Assert.That(dialog.Message.Text, Is.EqualTo(Loc.GetString("cmu-yautja-thrall-self-destruct-confirm", ("species", "human"))));
+            Assert.That(dialog.Options.Select(option => option.Text), Is.EqualTo(new[]
+            {
+                Loc.GetString("cmu-yautja-self-destruct-confirm-yes"),
+                Loc.GetString("cmu-yautja-self-destruct-confirm-no"),
+            }));
+            // RuMC edit end
         });
     }
 

@@ -58,7 +58,7 @@
   playTimeTracker: CMUJobWYDeltaTeamMedicalSpecialistSynthetic
   isSynthetic: true
   whitelisted: true
-  whitelistParent: CMUJobSyntheticWhitelist
+  whitelistParent: RuCMWhitelistMedium # RuMC edit
   ranks:
     RMCRankWeYaPMCSynthetic: []
   startingGear: CMUGearWYDeltaTeamMedicalSpecialistSynthetic

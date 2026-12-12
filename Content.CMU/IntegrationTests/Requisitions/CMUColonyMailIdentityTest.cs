@@ -33,10 +33,14 @@ public sealed class CMUColonyMailIdentityTest : GameTest
             var contents = Server.System<SharedContainerSystem>().GetContainer(crate, "entity_storage").ContainedEntities;
             var receipt = contents.Single(uid => SEntMan.HasComponent<PaperComponent>(uid));
             var parcel = contents.Single(uid => uid != receipt);
-            Assert.That(SComp<MetaDataComponent>(parcel).EntityDescription, Does.Contain("Colonist"));
-            Assert.That(SComp<PaperComponent>(receipt).Content, Does.Contain("Colonist"));
-            Assert.That(SComp<MetaDataComponent>(parcel).EntityDescription, Does.Not.Contain("Sapper"));
-            Assert.That(SComp<PaperComponent>(receipt).Content, Does.Not.Contain("Sapper"));
+            // RuMC edit start
+            var colonist = Loc.GetString("faction-roster-console-colonist-job");
+            var sapper = SProtoMan.Index<JobPrototype>("AU14JobCLFSapper").LocalizedName;
+            Assert.That(SComp<MetaDataComponent>(parcel).EntityDescription, Does.Contain(colonist));
+            Assert.That(SComp<PaperComponent>(receipt).Content, Does.Contain(colonist));
+            Assert.That(SComp<MetaDataComponent>(parcel).EntityDescription, Does.Not.Contain(sapper));
+            Assert.That(SComp<PaperComponent>(receipt).Content, Does.Not.Contain(sapper));
+            // RuMC edit end
         });
     }
 }

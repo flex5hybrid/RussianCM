@@ -835,9 +835,15 @@ public sealed class YautjaHivebreakerThrallRuntimeTest
         Assert.That(entMan.TryGetComponent(target, out DialogComponent? dialog), Is.True);
         Assert.Multiple(() =>
         {
-            Assert.That(dialog!.Title, Is.EqualTo("Submit?"));
-            Assert.That(dialog.Message.Text, Is.EqualTo("Do you wish to be Enthralled by the Bad Blood?"));
-            Assert.That(dialog.Options.Select(option => option.Text), Is.EqualTo(new[] { "Yes", "No" }));
+            // RuMC edit start
+            Assert.That(dialog!.Title, Is.EqualTo(Loc.GetString("cmu-yautja-hivebreaker-consent-title")));
+            Assert.That(dialog.Message.Text, Is.EqualTo(Loc.GetString("cmu-yautja-hivebreaker-consent-message")));
+            Assert.That(dialog.Options.Select(option => option.Text), Is.EqualTo(new[]
+            {
+                Loc.GetString("cmu-yautja-self-destruct-confirm-yes"),
+                Loc.GetString("cmu-yautja-self-destruct-confirm-no"),
+            }));
+            // RuMC edit end
             Assert.That(dialog.CloseAt, Is.Not.Null);
         });
     }

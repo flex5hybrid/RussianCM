@@ -907,28 +907,28 @@ ent-CMUYautjaCasterEradicatorBolt = плазменный уничтожител�
 ent-CMUYautjaHumanSkullTrophy = череп
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanLeftArmBoneTrophy = arm костяной
+ent-CMUYautjaHumanLeftArmBoneTrophy = кость руки
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanRightArmBoneTrophy = arm костяной
+ent-CMUYautjaHumanRightArmBoneTrophy = кость руки
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanLeftHandBoneTrophy = рука костяной
+ent-CMUYautjaHumanLeftHandBoneTrophy = кость кисти
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanRightHandBoneTrophy = рука костяной
+ent-CMUYautjaHumanRightHandBoneTrophy = кость кисти
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanLeftLegBoneTrophy = leg костяной
+ent-CMUYautjaHumanLeftLegBoneTrophy = кость ноги
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanRightLegBoneTrophy = leg костяной
+ent-CMUYautjaHumanRightLegBoneTrophy = кость ноги
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanLeftFootBoneTrophy = foot костяной
+ent-CMUYautjaHumanLeftFootBoneTrophy = кость стопы
     .desc = Кость, которая выглядит человеческой.
 
-ent-CMUYautjaHumanRightFootBoneTrophy = foot костяной
+ent-CMUYautjaHumanRightFootBoneTrophy = кость стопы
     .desc = Кость, которая выглядит человеческой.
 
 ent-CMUYautjaHumanRibcageTrophy = Снаряжение яутжа
@@ -1084,8 +1084,8 @@ ent-CMUYautjaTrophyBelt = трофей пояс
 ent-CMUYautjaPolishingRag = Снаряжение яутжа
     .desc = astonishingly тонкий, hand-tailored предмет exotic cloth.
 
-ent-CMUYautjaHuntingTrap = охотничий trap
-    .desc = чудовищный яутжа устройство используемый для trapping и killing добыча.
+ent-CMUYautjaHuntingTrap = капкан яутжа
+    .desc = Жуткое устройство для ловли и убийства добычи.
 
 ent-CMUYautjaHarpoon = большой harpoon
     .desc = огромный металл шип с крюк at end. It's carved с таинственный инопланетный надпись.

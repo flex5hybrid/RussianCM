@@ -17,6 +17,7 @@ def main() -> int:
         "CLA",
         "MIT",
         "Proprietary Donor Cape Asset License (see ../LICENSE.txt)",
+        "Proprietary Donor Ghost Asset License, non-commercial use only (see ../LICENSE.txt)",  # RuMC edit
         "AGPL-3.0-only",  # CMU14: permit AGPL-licensed sprites.
     ):
         if license_name not in licenses:

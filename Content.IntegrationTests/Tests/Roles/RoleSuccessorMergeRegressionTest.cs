@@ -383,7 +383,7 @@ public sealed class RoleSuccessorMergeRegressionTest : GameTest
         JobPriority priority,
         out NetUserId player)
     {
-        object?[] args = [job, priority, GetJobCandidates(system, profiles), default(NetUserId)];
+        object?[] args = [job, priority, GetJobCandidates(system, profiles), default(NetUserId), int.MaxValue]; // RuMC edit: kabanSeats
         var result = (bool) typeof(StationJobsSystem)
             .GetMethod("TryPickCandidate", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(system, args)!;
