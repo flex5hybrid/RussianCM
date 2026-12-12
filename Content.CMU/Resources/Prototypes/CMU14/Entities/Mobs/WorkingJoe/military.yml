@@ -31,9 +31,32 @@
 - type: entity
   parent: AU14MobWorkingJoe
   id: AU14MobWorkingJoeOPFOR
-  suffix: AU14, OPFOR
+  suffix: CMU14, Dzho Automaton # RuCM edit
   components:
   - type: AU14CallToAttentionImmune
+  # RuCM edit Start
+  - type: Synth
+    canUseGuns: true
+  - type: RuMCDzhoRestriction
+  - type: Skills
+    preset: CMUSkillPresetDzhoAutomaton
+  - type: RMCRandomName
+    baseName: cmu-species-name-dzho-automaton
+    postFix: cmu-species-name-dzho-automaton-postfix
+    maxNumber: 9999
+  - type: WorkingJoeVoice
+    voiceTag: CMUUPPJoeVoice
+    soundPrefix: CMU
+    deathSounds:
+    - CMUUPPJoeDeath1
+    - CMUUPPJoeDeath2
+    - CMUUPPJoeDeath3
+    - CMUUPPJoeDeath4
+    - CMUUPPJoeDeath5
+  - type: NpcFactionMember
+    factions:
+    - AUUpp
+  # RuCM edit End
   # - type: GhostTakeoverAvailable
   # - type: GhostRoleApplySpecial
   # - type: GhostRole
@@ -54,6 +77,27 @@
   id: AU14GearOPFORWorkingJoe
   equipment:
     id: AU14IDCardOPFORWorkingJoe
-    ears: AU14HeadsetWorkingJoe
+    # ears: AU14HeadsetWorkingJoe # RuCM edit: replaced with the OPFOR MP headset
+    # head: RuMCSeegsonCap # RuMC edit: replaced with the Dzho Automaton uniform
+    # RuCM edit Start
+    shoes: CMBootsBlack
+    jumpsuit: AU14JoeUPP
+    gloves: RMCHandsVeteranSPP
+    ears: AU14HeadsetOpforMarineMP
     ears2: RMCM5CameraGear
-    head: RuMCSeegsonCap # RuMC edit
+    belt: RuMCBeltHolsterPistolDzhoFull
+    back: RuMCUPPNavalInfantryBackpack
+    pocket1: RuMCUPPPouchToolsFull
+    pocket2: RMCPouchConstructionFillFull
+  storage:
+    back:
+    - AU14SprayCleanerExperimental
+    - RMCBucketJanitorial
+    - CMMop
+    - RMCTelescopicBaton
+    - RMCZipties
+    - RMCZipties
+    - RMCSynthResetKeyHyperdyne
+    - RMCLightReplacer
+  inhand: []
+  # RuCM edit End

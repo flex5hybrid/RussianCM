@@ -56,6 +56,15 @@ public sealed partial class WorkingJoeVoiceSystem : EntitySystem
         if (!_proto.TryIndex(args.EmoteId, out EmotePrototype? emote))
             return;
 
+        // RuCM edit Start
+        if (emote.Whitelist?.Tags == null || !emote.Whitelist.Tags.Contains(ent.Comp.VoiceTag))
+            return;
+
+        string soundId = ent.Comp.SoundPrefix + args.EmoteId;
+        if (!_proto.HasIndex<SoundCollectionPrototype>(soundId))
+            return;
+        // RuCM edit End
+
         if (emote.ChatMessages.Count > 0)
         {
             string msg = Loc.GetString(_random.Pick(emote.ChatMessages));
@@ -66,7 +75,6 @@ public sealed partial class WorkingJoeVoiceSystem : EntitySystem
                 nameOverride: null);
         }
 
-        string soundId = ent.Comp.SoundPrefix + args.EmoteId;
         var sound = new SoundCollectionSpecifier(soundId);
         _audio.PlayPvs(sound, ent.Owner);
     }
