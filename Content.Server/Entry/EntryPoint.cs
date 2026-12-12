@@ -103,6 +103,7 @@ namespace Content.Server.Entry
             base.Init();
             Dependencies.BuildGraph();
             Dependencies.InjectDependencies(this);
+            // InitializeCMUDynamicCassetteNetwork(); // RuCM edit: moved into Content.RUMC
             InitializeRuMCDynamicCassetteNetwork(); // RuCM edit
 
             LoadConfigPresets(_cfg, _res, _log.GetSawmill("configpreset"));

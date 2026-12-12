@@ -1,5 +1,5 @@
 using Content.Client._RuMC14.Cassette; // RuCM edit
-using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using Content.Shared._RuMC14.Cassette; // RuCM edit
 using Robust.Shared.Network;
 
@@ -11,18 +11,18 @@ public sealed partial class EntryPoint
 
     private void InitializeRuMCDynamicCassetteNetwork() // RuCM edit
     {
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteUploadPermitRequestMsg>();
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteUploadStartMsg>();
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteUploadChunkMsg>();
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteUploadPermitMsg>(message =>
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteUploadPermitRequestMsg>();
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteUploadStartMsg>();
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteUploadChunkMsg>();
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteUploadPermitMsg>(message =>
             _entitySystemManager.GetEntitySystem<RuMCDynamicCassetteSystem>().OnUploadPermit(message)); // RuCM edit
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteTrackDataMsg>(message =>
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteTrackDataMsg>(message =>
             _entitySystemManager.GetEntitySystem<RuMCDynamicCassetteSystem>().OnTrackData(message)); // RuCM edit
         _cmuCassetteNet.RegisterNetMessage<RuMCCassetteTrackReadyMsg>(); // RuCM edit
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteTrackCacheRequestMsg>(message =>
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteTrackCacheRequestMsg>(message =>
             _entitySystemManager.GetEntitySystem<RuMCDynamicCassetteSystem>().OnTrackCacheRequest(message)); // RuCM edit
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteTrackCacheMsg>();
-        _cmuCassetteNet.RegisterNetMessage<CMUCassetteUploadResultMsg>(message =>
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteTrackCacheMsg>();
+        _cmuCassetteNet.RegisterNetMessage<RuMCCassetteUploadResultMsg>(message =>
             _entitySystemManager.GetEntitySystem<RuMCDynamicCassetteSystem>().OnUploadResult(message)); // RuCM edit
     }
 }

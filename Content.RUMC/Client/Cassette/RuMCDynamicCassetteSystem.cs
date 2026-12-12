@@ -1,4 +1,4 @@
-using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using Content.Shared.GameTicking;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Network;
@@ -17,13 +17,13 @@ public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
     private PendingUpload? _pendingUpload;
     private PendingUpload? _uploadInFlight;
 
-    public event Action<CMUCassetteUploadStatus, Guid>? UploadFinished;
+    public event Action<RuMCCassetteUploadStatus, Guid>? UploadFinished;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        _resources.AddRoot(CMUDynamicCassetteLimits.ContentPrefix, _content);
+        _resources.AddRoot(RuMCDynamicCassetteLimits.ContentPrefix, _content);
 
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(_ => ClearRoundData());
     }
@@ -36,7 +36,7 @@ public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
         {
             _pendingUpload = null;
             _uploadInFlight = null;
-            UploadFinished?.Invoke(CMUCassetteUploadStatus.InvalidPermit, default);
+            UploadFinished?.Invoke(RuMCCassetteUploadStatus.InvalidPermit, default);
         }
     }
 
@@ -44,8 +44,8 @@ public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
     {
         if (_pendingUpload != null ||
             _uploadInFlight != null ||
-            !CMUDynamicCassetteLimits.IsTitleValid(title) ||
-            !CMUDynamicCassetteLimits.IsValidOggVorbis(trackData))
+            !RuMCDynamicCassetteLimits.IsTitleValid(title) ||
+            !RuMCDynamicCassetteLimits.IsValidOggVorbis(trackData))
         {
             return false;
         }
@@ -54,15 +54,15 @@ public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
         _pendingUpload = new PendingUpload(networkCassette,
             title,
             trackData,
-            _timing.CurTime + CMUDynamicCassetteLimits.UploadPermitLifetime);
-        _net.ClientSendMessage(new CMUCassetteUploadPermitRequestMsg
+            _timing.CurTime + RuMCDynamicCassetteLimits.UploadPermitLifetime);
+        _net.ClientSendMessage(new RuMCCassetteUploadPermitRequestMsg
         {
             Cassette = networkCassette,
         });
         return true;
     }
 
-    internal void OnUploadPermit(CMUCassetteUploadPermitMsg message)
+    internal void OnUploadPermit(RuMCCassetteUploadPermitMsg message)
     {
         if (_pendingUpload is not { } pending || pending.Cassette != message.Cassette)
             return;
@@ -70,19 +70,19 @@ public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
         _pendingUpload = null;
         _uploadInFlight = pending with
         {
-            ExpiresAt = _timing.CurTime + CMUDynamicCassetteLimits.UploadPermitLifetime,
+            ExpiresAt = _timing.CurTime + RuMCDynamicCassetteLimits.UploadPermitLifetime,
         };
-        _net.ClientSendMessage(new CMUCassetteUploadStartMsg
+        _net.ClientSendMessage(new RuMCCassetteUploadStartMsg
         {
             Permit = message.Permit,
             Title = pending.Title,
             TotalBytes = pending.TrackData.Length,
         });
 
-        for (var offset = 0; offset < pending.TrackData.Length; offset += CMUDynamicCassetteLimits.MaxUploadChunkBytes)
+        for (var offset = 0; offset < pending.TrackData.Length; offset += RuMCDynamicCassetteLimits.MaxUploadChunkBytes)
         {
-            var length = Math.Min(CMUDynamicCassetteLimits.MaxUploadChunkBytes, pending.TrackData.Length - offset);
-            _net.ClientSendMessage(new CMUCassetteUploadChunkMsg
+            var length = Math.Min(RuMCDynamicCassetteLimits.MaxUploadChunkBytes, pending.TrackData.Length - offset);
+            _net.ClientSendMessage(new RuMCCassetteUploadChunkMsg
             {
                 Permit = message.Permit,
                 Offset = offset,
@@ -91,34 +91,34 @@ public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
         }
     }
 
-    internal void OnTrackData(CMUCassetteTrackDataMsg message)
+    internal void OnTrackData(RuMCCassetteTrackDataMsg message)
     {
-        if (!CMUDynamicCassetteLimits.IsValidOggVorbis(message.Data))
+        if (!RuMCDynamicCassetteLimits.IsValidOggVorbis(message.Data))
             return;
 
-        _content.AddOrUpdateFile(CMUDynamicCassetteLimits.RelativePath(message.TrackId), message.Data);
+        _content.AddOrUpdateFile(RuMCDynamicCassetteLimits.RelativePath(message.TrackId), message.Data);
         RememberTrack(message.TrackId);
         ConfirmTrackReady(message.TrackId);
     }
 
-    internal void OnTrackCacheRequest(CMUCassetteTrackCacheRequestMsg message)
+    internal void OnTrackCacheRequest(RuMCCassetteTrackCacheRequestMsg message)
     {
         var trackIds = new Guid[_knownTracks.Count];
         _knownTracks.CopyTo(trackIds);
-        _net.ClientSendMessage(new CMUCassetteTrackCacheMsg
+        _net.ClientSendMessage(new RuMCCassetteTrackCacheMsg
         {
             RequestId = message.RequestId,
             TrackIds = trackIds,
         });
     }
 
-    internal void OnUploadResult(CMUCassetteUploadResultMsg message)
+    internal void OnUploadResult(RuMCCassetteUploadResultMsg message)
     {
-        if (message.Status == CMUCassetteUploadStatus.Success &&
+        if (message.Status == RuMCCassetteUploadStatus.Success &&
             message.TrackId != Guid.Empty &&
             _uploadInFlight is { } upload)
         {
-            _content.AddOrUpdateFile(CMUDynamicCassetteLimits.RelativePath(message.TrackId), upload.TrackData);
+            _content.AddOrUpdateFile(RuMCDynamicCassetteLimits.RelativePath(message.TrackId), upload.TrackData);
             RememberTrack(message.TrackId);
             ConfirmTrackReady(message.TrackId);
         }
@@ -141,7 +141,7 @@ public sealed partial class RuMCDynamicCassetteSystem : EntitySystem
         if (_knownTracks.Contains(trackId))
             return;
 
-        if (_knownTracks.Count >= CMUDynamicCassetteLimits.MaxTracksPerRound)
+        if (_knownTracks.Count >= RuMCDynamicCassetteLimits.MaxTracksPerRound)
         {
             var forgottenTrack = Guid.Empty;
             foreach (var knownTrack in _knownTracks)

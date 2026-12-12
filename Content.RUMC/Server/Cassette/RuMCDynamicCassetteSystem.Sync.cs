@@ -1,4 +1,4 @@
-using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using Content.Shared._RMC14.Cassette;
 using Content.Shared._RuMC14.Cassette;
 using Robust.Server.Player;
@@ -27,7 +27,7 @@ public sealed partial class RuMCDynamicCassetteSystem
 
     private void OnPublicPlayback(Entity<CassettePlayerComponent> player, ref RuMCPublicCassettePlaybackEvent args)
     {
-        if (!TryComp(args.Cassette, out CMUDynamicCassetteComponent? cassette) ||
+        if (!TryComp(args.Cassette, out RuMCDynamicCassetteComponent? cassette) ||
             args.Track < 0 ||
             args.Track >= cassette.Tracks.Count)
         {
@@ -110,7 +110,7 @@ public sealed partial class RuMCDynamicCassetteSystem
                 continue;
             }
 
-            _net.ServerSendMessage(new CMUCassetteTrackDataMsg
+            _net.ServerSendMessage(new RuMCCassetteTrackDataMsg
             {
                 TrackId = delivery.TrackId,
                 Data = trackData,
@@ -193,10 +193,10 @@ public sealed partial class RuMCDynamicCassetteSystem
         }
 
         player = resolvedPlayer;
-        if (!HasComp<CMUPublicCassettePlayerComponent>(speaker) ||
+        if (!HasComp<RuMCPublicCassettePlayerComponent>(speaker) ||
             !_containers.TryGetContainer(speaker, player.ContainerId, out var container) ||
             !container.ContainedEntities.TryFirstOrNull(out var cassette) ||
-            !TryComp(cassette, out CMUDynamicCassetteComponent? dynamicCassette) ||
+            !TryComp(cassette, out RuMCDynamicCassetteComponent? dynamicCassette) ||
             player.Tape < 0 ||
             player.Tape >= dynamicCassette.Tracks.Count ||
             dynamicCassette.Tracks[player.Tape] != playback.TrackId)
@@ -225,7 +225,7 @@ public sealed partial class RuMCDynamicCassetteSystem
         if (playback.State != AudioState.Playing)
             return;
 
-        var sound = new SoundPathSpecifier(CMUDynamicCassetteLimits.FullPath(playback.TrackId));
+        var sound = new SoundPathSpecifier(RuMCDynamicCassetteLimits.FullPath(playback.TrackId));
         var duration = _audio.GetAudioLength(_audio.ResolveSound(sound));
         var position = playback.Position(_timing.CurTime);
         if (!player.AudioParams.Loop && position >= duration)

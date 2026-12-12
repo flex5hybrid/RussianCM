@@ -6,9 +6,9 @@ using Robust.Shared.Network;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
-namespace Content.Shared.CMU14.Cassette;
+namespace Content.Shared._RuMC14.Cassette;
 
-public static class CMUDynamicCassetteLimits
+public static class RuMCDynamicCassetteLimits
 {
     public const int MaxTracksPerCassette = 3;
     public const int MaxTrackBytes = 3 * 1024 * 1024;
@@ -258,7 +258,7 @@ public static class CMUDynamicCassetteLimits
     }
 }
 
-public enum CMUCassetteUploadStatus : byte
+public enum RuMCCassetteUploadStatus : byte
 {
     Success,
     InvalidEntity,
@@ -271,7 +271,7 @@ public enum CMUCassetteUploadStatus : byte
     RateLimited,
 }
 
-public sealed class CMUCassetteUploadPermitRequestMsg : NetMessage
+public sealed class RuMCCassetteUploadPermitRequestMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
 
@@ -288,7 +288,7 @@ public sealed class CMUCassetteUploadPermitRequestMsg : NetMessage
     }
 }
 
-public sealed class CMUCassetteUploadPermitMsg : NetMessage
+public sealed class RuMCCassetteUploadPermitMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
 
@@ -308,7 +308,7 @@ public sealed class CMUCassetteUploadPermitMsg : NetMessage
     }
 }
 
-public sealed class CMUCassetteUploadStartMsg : NetMessage
+public sealed class RuMCCassetteUploadStartMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
     public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered;
@@ -322,18 +322,18 @@ public sealed class CMUCassetteUploadStartMsg : NetMessage
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
         Permit = buffer.ReadGuid();
-        Title = ReadBoundedString(buffer, CMUDynamicCassetteLimits.MaxTitleBytes);
+        Title = ReadBoundedString(buffer, RuMCDynamicCassetteLimits.MaxTitleBytes);
         TotalBytes = buffer.ReadVariableInt32();
-        if (TotalBytes <= 0 || TotalBytes > CMUDynamicCassetteLimits.MaxTrackBytes)
-            throw new InvalidOperationException($"Cassette payload length {TotalBytes} exceeds the limit {CMUDynamicCassetteLimits.MaxTrackBytes}.");
+        if (TotalBytes <= 0 || TotalBytes > RuMCDynamicCassetteLimits.MaxTrackBytes)
+            throw new InvalidOperationException($"Cassette payload length {TotalBytes} exceeds the limit {RuMCDynamicCassetteLimits.MaxTrackBytes}.");
     }
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
     {
         buffer.Write(Permit);
-        WriteBoundedString(buffer, Title, CMUDynamicCassetteLimits.MaxTitleBytes);
-        if (TotalBytes <= 0 || TotalBytes > CMUDynamicCassetteLimits.MaxTrackBytes)
-            throw new InvalidOperationException($"Cassette payload length {TotalBytes} exceeds the limit {CMUDynamicCassetteLimits.MaxTrackBytes}.");
+        WriteBoundedString(buffer, Title, RuMCDynamicCassetteLimits.MaxTitleBytes);
+        if (TotalBytes <= 0 || TotalBytes > RuMCDynamicCassetteLimits.MaxTrackBytes)
+            throw new InvalidOperationException($"Cassette payload length {TotalBytes} exceeds the limit {RuMCDynamicCassetteLimits.MaxTrackBytes}.");
         buffer.WriteVariableInt32(TotalBytes);
     }
 
@@ -359,7 +359,7 @@ public sealed class CMUCassetteUploadStartMsg : NetMessage
     internal static string ReadBoundedString(NetIncomingMessage buffer, int maximumBytes)
     {
         var bytes = ReadBoundedBytes(buffer, maximumBytes);
-        if (!CMUDynamicCassetteLimits.IsValidUtf8(bytes))
+        if (!RuMCDynamicCassetteLimits.IsValidUtf8(bytes))
             throw new InvalidOperationException("Cassette title contains invalid UTF-8.");
 
         return Encoding.UTF8.GetString(bytes);
@@ -367,7 +367,7 @@ public sealed class CMUCassetteUploadStartMsg : NetMessage
 
     internal static void WriteBoundedString(NetOutgoingMessage buffer, string value, int maximumBytes)
     {
-        if (!CMUDynamicCassetteLimits.IsTitleValid(value))
+        if (!RuMCDynamicCassetteLimits.IsTitleValid(value))
             throw new InvalidOperationException("Cassette title is invalid.");
 
         var bytes = Encoding.UTF8.GetBytes(value);
@@ -375,7 +375,7 @@ public sealed class CMUCassetteUploadStartMsg : NetMessage
     }
 }
 
-public sealed class CMUCassetteUploadChunkMsg : NetMessage
+public sealed class RuMCCassetteUploadChunkMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
     public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableOrdered;
@@ -390,18 +390,18 @@ public sealed class CMUCassetteUploadChunkMsg : NetMessage
     {
         Permit = buffer.ReadGuid();
         Offset = buffer.ReadVariableInt32();
-        Data = CMUCassetteUploadStartMsg.ReadBoundedBytes(buffer, CMUDynamicCassetteLimits.MaxUploadChunkBytes);
+        Data = RuMCCassetteUploadStartMsg.ReadBoundedBytes(buffer, RuMCDynamicCassetteLimits.MaxUploadChunkBytes);
     }
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
     {
         buffer.Write(Permit);
         buffer.WriteVariableInt32(Offset);
-        CMUCassetteUploadStartMsg.WriteBoundedBytes(buffer, Data, CMUDynamicCassetteLimits.MaxUploadChunkBytes);
+        RuMCCassetteUploadStartMsg.WriteBoundedBytes(buffer, Data, RuMCDynamicCassetteLimits.MaxUploadChunkBytes);
     }
 }
 
-public sealed class CMUCassetteTrackDataMsg : NetMessage
+public sealed class RuMCCassetteTrackDataMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
     public override NetDeliveryMethod DeliveryMethod => NetDeliveryMethod.ReliableUnordered;
@@ -414,17 +414,17 @@ public sealed class CMUCassetteTrackDataMsg : NetMessage
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
         TrackId = buffer.ReadGuid();
-        Data = CMUCassetteUploadStartMsg.ReadBoundedBytes(buffer, CMUDynamicCassetteLimits.MaxTrackBytes);
+        Data = RuMCCassetteUploadStartMsg.ReadBoundedBytes(buffer, RuMCDynamicCassetteLimits.MaxTrackBytes);
     }
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
     {
         buffer.Write(TrackId);
-        CMUCassetteUploadStartMsg.WriteBoundedBytes(buffer, Data, CMUDynamicCassetteLimits.MaxTrackBytes);
+        RuMCCassetteUploadStartMsg.WriteBoundedBytes(buffer, Data, RuMCDynamicCassetteLimits.MaxTrackBytes);
     }
 }
 
-public sealed class CMUCassetteTrackCacheRequestMsg : NetMessage
+public sealed class RuMCCassetteTrackCacheRequestMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
 
@@ -441,7 +441,7 @@ public sealed class CMUCassetteTrackCacheRequestMsg : NetMessage
     }
 }
 
-public sealed class CMUCassetteTrackCacheMsg : NetMessage
+public sealed class RuMCCassetteTrackCacheMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
 
@@ -452,8 +452,8 @@ public sealed class CMUCassetteTrackCacheMsg : NetMessage
     {
         RequestId = buffer.ReadGuid();
         var count = buffer.ReadByte();
-        if (count > CMUDynamicCassetteLimits.MaxTracksPerRound)
-            throw new InvalidOperationException($"Cassette track cache count {count} exceeds the limit {CMUDynamicCassetteLimits.MaxTracksPerRound}.");
+        if (count > RuMCDynamicCassetteLimits.MaxTracksPerRound)
+            throw new InvalidOperationException($"Cassette track cache count {count} exceeds the limit {RuMCDynamicCassetteLimits.MaxTracksPerRound}.");
 
         buffer.AssertAtLeastSize(count * 16);
         TrackIds = new Guid[count];
@@ -463,8 +463,8 @@ public sealed class CMUCassetteTrackCacheMsg : NetMessage
 
     public override void WriteToBuffer(NetOutgoingMessage buffer, IRobustSerializer serializer)
     {
-        if (TrackIds.Length > CMUDynamicCassetteLimits.MaxTracksPerRound)
-            throw new InvalidOperationException($"Cassette track cache count {TrackIds.Length} exceeds the limit {CMUDynamicCassetteLimits.MaxTracksPerRound}.");
+        if (TrackIds.Length > RuMCDynamicCassetteLimits.MaxTracksPerRound)
+            throw new InvalidOperationException($"Cassette track cache count {TrackIds.Length} exceeds the limit {RuMCDynamicCassetteLimits.MaxTracksPerRound}.");
 
         buffer.Write(RequestId);
         buffer.Write((byte) TrackIds.Length);
@@ -473,16 +473,16 @@ public sealed class CMUCassetteTrackCacheMsg : NetMessage
     }
 }
 
-public sealed class CMUCassetteUploadResultMsg : NetMessage
+public sealed class RuMCCassetteUploadResultMsg : NetMessage
 {
     public override MsgGroups MsgGroup => MsgGroups.Command;
 
-    public CMUCassetteUploadStatus Status;
+    public RuMCCassetteUploadStatus Status;
     public Guid TrackId;
 
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
-        Status = (CMUCassetteUploadStatus) buffer.ReadByte();
+        Status = (RuMCCassetteUploadStatus) buffer.ReadByte();
         TrackId = buffer.ReadGuid();
     }
 

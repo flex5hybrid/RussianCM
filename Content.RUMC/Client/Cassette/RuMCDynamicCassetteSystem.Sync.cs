@@ -1,4 +1,4 @@
-using Content.Shared.CMU14.Cassette;
+using Content.Shared._RuMC14.Cassette;
 using Content.Shared._RuMC14.Cassette;
 
 namespace Content.Client._RuMC14.Cassette;

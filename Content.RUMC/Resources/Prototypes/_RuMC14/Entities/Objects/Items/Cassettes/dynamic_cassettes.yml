@@ -1,15 +1,15 @@
 - type: entity
   parent: RMCCassetteTapeCustom
-  id: CMUCassetteTapeCustomRitoka
+  id: RuMCCassetteTapeCustomRitoka
   components:
-  - type: CMUDynamicCassette
+  - type: RuMCDynamicCassette
 
 - type: entity
   parent: BaseItem
-  id: CMUCassetteSpeakerPortable
+  id: RuMCCassetteSpeakerPortable
   components:
   - type: Sprite
-    sprite: CMU14/Objects/Devices/boombox.rsi
+    sprite: _RuMC14/Objects/Devices/boombox.rsi
     layers:
     - state: boombox
     - state: boombox_working_overlay
@@ -17,9 +17,9 @@
       visible: false
   - type: Item
     size: Large
-    sprite: CMU14/Objects/Devices/boombox.rsi
+    sprite: _RuMC14/Objects/Devices/boombox.rsi
     heldPrefix: boombox
-  - type: CMUPublicCassettePlayer
+  - type: RuMCPublicCassettePlayer
   - type: CassettePlayer
     audioParams:
       volume: -6
