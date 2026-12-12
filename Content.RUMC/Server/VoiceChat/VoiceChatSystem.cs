@@ -236,7 +236,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         EntityUid? radio = null;
         if (msg.Route == VoiceRoute.Radio)
         {
-            if (!_portableRadios.TryGetActiveRadio(source, out var current))
+            if (!_radio.TryGetVoiceRadio(source, msg.RadioChannel, out var current, out _))
             {
                 if (state.RadioStatus != VoiceStatus.NoRadio)
                     SendStatus(session.Channel, VoiceStatus.NoRadio);
@@ -368,7 +368,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
         if (route == VoiceRoute.Radio)
         {
-            if (!_radio.TryGetVoiceRadio(source, out var headset, out var channel) || channel == null)
+            if (!_radio.TryGetVoiceRadio(source, state.Channel, out var headset, out var channel) || channel == null)
                 return VoiceStatus.NoRadio;
 
             _radioListeners.Clear();

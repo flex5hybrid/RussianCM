@@ -188,12 +188,15 @@ public sealed partial class VoiceChatSystem : EntitySystem
         : null;
 
     private string _legacyChannel = "";
+    [Dependency] private Content.Shared.CMU14.Radio.CMUVoiceRadioSystem _handhelds = default!;
+    private bool HasHandheld => _players.LocalEntity is { } user && _handhelds.TryGetRadio(user, out _);
     internal EntityUid? ActiveRadio => _players.LocalEntity is { } body && _portableRadios.TryGetActiveRadio(body, out var radio)
         ? radio : null;
     internal string Frequency => TunedChannel is { Length: > 0 } id && _protos.TryIndex<RadioChannelPrototype>(id, out var channel)
         ? channel.Frequency.FormatMegahertz() + " MHz" : "—";
 
-    internal string TunedChannel => ActiveRadio is { } radio && TryComp(radio, out EncryptionKeyHolderComponent? keys)
+    internal string TunedChannel => _players.LocalEntity is { } user && _handhelds.TryGetRadio(user, out var handheld)
+        && _handhelds.TryGetChannel(handheld, out var preset) ? preset.ID : ActiveRadio is { } radio && TryComp(radio, out EncryptionKeyHolderComponent? keys)
         ? _portableRadios.GetChannel(radio, keys) : "";
     internal string RadioChannel => CompOrNull<PortableRadioComponent>(ActiveRadio)?.Channel ?? _legacyChannel;
     internal string Device => _cfg.GetCVar(VoiceChatConfig.Device);
@@ -487,7 +490,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             return;
         }
 
-        if (route == VoiceRoute.Radio && ActiveRadio == null)
+        if (route == VoiceRoute.Radio && ActiveRadio == null && !HasHandheld)
         {
             EndCapture();
             Status = "rucm-voice-no-radio";
@@ -742,7 +745,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         _observedChannel = channel;
         if (Transmitting == VoiceRoute.Radio)
             _transmitChannel = channel;
-        if (Transmitting == VoiceRoute.Radio && radio == null)
+        if (Transmitting == VoiceRoute.Radio && radio == null && !HasHandheld)
             EndCapture();
         UpdateInput(now);
         if (_cue?.QueuedFrames == 0)
@@ -946,7 +949,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
     internal string GetTransmitChannel()
     {
         var channel = Transmitting == VoiceRoute.Radio ? _transmitChannel : _legacyChannel;
-        if (ActiveRadio is { } radio && TryComp(radio, out EncryptionKeyHolderComponent? keys))
+        if (!HasHandheld && ActiveRadio is { } radio && TryComp(radio, out EncryptionKeyHolderComponent? keys))
         {
             if (HasComp<PortableRadioComponent>(radio))
                 channel = _portableRadios.GetChannel(radio, keys);
