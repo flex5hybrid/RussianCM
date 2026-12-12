@@ -22753,5 +22753,12 @@ Entries:
       специального Джо антага на КФ
   id: 1343
   url: https://github.com/flex5hybrid/RussianCM/pull/704
+- author: ArturUr1
+  time: '2026-12-12T19:18:14Z'
+  changes:
+  - type: Add
+    message: Добавлена куртка М62 в лодаут колонистов по просьбе Хосе Кортеса
+  id: 1344
+  url: https://github.com/flex5hybrid/RussianCM/pull/702
 Name: CMU
 Order: -1
