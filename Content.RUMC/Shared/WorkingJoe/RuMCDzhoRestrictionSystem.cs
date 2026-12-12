@@ -1,4 +1,4 @@
-using Content.Shared.Armor;
+using Content.Shared._RMC14.Armor;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Weapons.Ranged.Components;
@@ -25,7 +25,7 @@ public sealed class RuMCDzhoRestrictionSystem : EntitySystem
 
     private void OnEquipAttempt(Entity<RuMCDzhoRestrictionComponent> ent, ref IsEquippingTargetAttemptEvent args)
     {
-        if (HasComp<ArmorComponent>(args.Equipment))
+        if (HasComp<CMArmorComponent>(args.Equipment) || HasComp<CMHardArmorComponent>(args.Equipment))
             args.Cancel();
     }
 
