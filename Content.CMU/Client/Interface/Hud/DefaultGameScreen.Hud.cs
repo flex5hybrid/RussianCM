@@ -47,9 +47,10 @@ public sealed partial class DefaultGameScreen
         _cmuApplyingLayout = true;
         try
         {
+            var availableHeight = HudContentSize.Y > 0 ? HudContentSize.Y : Height;
             var requested = _cmuPendingChatSize ?? (_cmuChatSized
                 ? new Vector2(Chat.GetValue<float>(MarginBottomProperty), Chat.GetValue<float>(MarginLeftProperty))
-                : new Vector2(Height * 0.52f, -Math.Clamp(Width * 0.29f, 320, 420) - 10));
+                : new Vector2(availableHeight * 0.52f, -Math.Clamp(Width * 0.29f, 320, 420) - 10));
             _cmuPendingChatSize = null;
             var maxWidth = MathF.Max(1, Width - 100);
             var minWidth = MathF.Min(320, maxWidth);
@@ -57,10 +58,10 @@ public sealed partial class DefaultGameScreen
             var width = float.IsFinite(requested.Y) && requested.Y < -10 ? -requested.Y - 10 : 360;
             width = Math.Clamp(width, minWidth, maxWidth);
             // Keep the lower part of the game view open beneath the floating chat.
-            var maxBottom = MathF.Max(11, Height - 288);
+            var maxBottom = MathF.Max(11, availableHeight - 288);
             var minHeight = MathF.Min(220, maxBottom - 10);
             Chat.MinSize = new Vector2(minWidth, minHeight);
-            var bottom = float.IsFinite(requested.X) && requested.X > 0 ? requested.X : Height * 0.52f;
+            var bottom = float.IsFinite(requested.X) && requested.X > 0 ? requested.X : availableHeight * 0.52f;
             bottom = Math.Clamp(bottom, 10 + minHeight, maxBottom);
             SetMarginTop(Chat, 10);
             SetMarginLeft(Chat, -width - 10);

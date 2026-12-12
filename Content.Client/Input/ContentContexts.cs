@@ -99,6 +99,10 @@ namespace Content.Client.Input
 
             // actions should be common (for ghosts, mobs, etc)
             common.AddFunction(ContentKeyFunctions.OpenActionsMenu);
+            // CMU14: push-to-talk and the lobby microphone panel.
+            common.AddFunction(CMUKeyFunctions.CMUTalkLocal);
+            common.AddFunction(CMUKeyFunctions.CMUTalkRadio);
+            common.AddFunction(CMUKeyFunctions.CMUVoiceChat);
             common.AddFunction(CMUKeyFunctions.CMUOpenPhraseWheel); // CMU14: quick phrase wheel
 
             foreach (var boundKey in ContentKeyFunctions.GetHotbarBoundKeys())

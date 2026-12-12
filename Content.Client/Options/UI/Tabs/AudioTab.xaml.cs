@@ -56,6 +56,10 @@ public sealed partial class AudioTab : Control
             SliderVolumeInterface,
             scale: ContentAudioSystem.InterfaceMultiplier);
 
+        // CMU14: RuCM positional voice and radio playback.
+        Control.AddOptionPercentSlider(Content.Shared._RuCM.VoiceChat.VoiceChatConfig.Volume,
+            SliderVolumeVoice, 0f, 1.5f);
+
         // CMU14: own slider so round ambience can be muted without muting jukeboxes and boomboxes.
         Control.AddOptionPercentSlider(
             CCVars.CMUJukeboxVolume,

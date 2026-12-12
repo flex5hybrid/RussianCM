@@ -171,6 +171,7 @@ namespace Content.Client.Entry
             _overlayManager.AddOverlay(new RadiationPulseOverlay());
             _overlayManager.AddOverlay(new ScreechShockWaveOverlay());
             _chatManager.Initialize();
+            Content.Client._RuCM.VoiceChat.VoiceChatNetworking.Register(); // CMU14: message registration survives reconnects.
             _clientPreferencesManager.Initialize();
             _euiManager.Initialize();
             _voteManager.Initialize();

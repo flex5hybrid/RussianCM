@@ -690,9 +690,7 @@ public sealed partial class ChatUIController : UIController
             // TODO: this logic is iffy (checking if controlling something that's NOT a ghost), is there a better way to check this?
             if (_ghost is not { IsGhost: true })
             {
-                CanSendChannels |= ChatSelectChannel.Local;
-                CanSendChannels |= ChatSelectChannel.Whisper;
-                CanSendChannels |= ChatSelectChannel.Radio;
+                CanSendChannels |= ChatSelectChannel.Local | ChatSelectChannel.Whisper | ChatSelectChannel.Radio;
                 CanSendChannels |= ChatSelectChannel.Emotes;
             }
         }

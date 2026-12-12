@@ -11,6 +11,7 @@
     containers:
       key_slots: !type:Container
   - type: Headset
+  - type: ActiveHeadphones
   - type: EncryptionKeyHolder
     keySlots: 4 # TODO RMC14 3 when intrinsic channels are all done
   - type: Clothing

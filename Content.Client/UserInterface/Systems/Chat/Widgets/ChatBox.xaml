@@ -50,6 +50,7 @@
             <cmuChat:CmuChatOutputPanel Name="LegacyContents" Access="Public" Visible="False" HorizontalExpand="True" VerticalExpand="True" Margin="8 8 8 4" ShowScrollDownButton="True" />
             <!-- Flush to the chat panel's left, right and bottom borders; its own stylebox adds only
                  the top rule. -->
+            <Button Name="VoiceOoc" Visible="False" HorizontalExpand="True" />
             <controls:ChatInputBox HorizontalExpand="True" Name="ChatInput" Access="Public" Margin="0"/>
         </BoxContainer>
     </hud:CmuHudPanel>

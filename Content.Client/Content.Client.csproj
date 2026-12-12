@@ -5,6 +5,13 @@
     <OutputType Condition="'$(FullRelease)' != 'True'">Exe</OutputType>
     <WarningsAsErrors>RA0032;nullable;CS8785</WarningsAsErrors>
   </PropertyGroup>
+  <!-- CMU14: a native capability belongs to the installed executable, not downloadable content. -->
+  <PropertyGroup Condition="'$(FullRelease)' != 'True'">
+    <DefineConstants>$(DefineConstants);RUCM_STANDALONE_VOICE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(FullRelease)' != 'True'">
+    <ProjectReference Include="../Content.RUMC/VoiceAudio/RuCM.VoiceAudio.csproj" />
+  </ItemGroup>
   <Import Project="../MSBuild/Content.props" />
   <ItemGroup>
     <PackageReference Include="Nett" />

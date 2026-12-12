@@ -436,6 +436,9 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.FocusEmote);
             AddButton(ContentKeyFunctions.FocusWhisperChat);
             AddButton(ContentKeyFunctions.FocusRadio);
+            AddButton(CMUKeyFunctions.CMUTalkLocal); // CMU14
+            AddButton(CMUKeyFunctions.CMUTalkRadio); // CMU14
+            AddButton(CMUKeyFunctions.CMUVoiceChat); // CMU14
             AddButton(ContentKeyFunctions.FocusLOOC);
             AddButton(ContentKeyFunctions.FocusOOC);
             AddButton(ContentKeyFunctions.FocusAdminChat);

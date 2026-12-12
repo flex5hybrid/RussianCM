@@ -683,6 +683,8 @@ namespace Content.Server.GameTicking
                 return;
             }
 
+            if (!VoiceGate.EnsureCanPlay(player)) return; // CMU14: require verified capture before spawning.
+
             if (IsThreatVoteRoundJoinBlocked(player))
                 return;
 
@@ -1020,6 +1022,7 @@ namespace Content.Server.GameTicking
         public void JoinAsObserver(ICommonSession player)
         {
             if (!DiscordGate.EnsureCanPlay(player)) return; // CMU14
+            if (!VoiceGate.EnsureCanPlay(player)) return; // CMU14: observer entry is also a round admission.
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
                 return;

@@ -1,0 +1,75 @@
+- type: entity
+  parent: BaseItem
+  id: RuCMCivilianPortableRadio
+  name: civilian portable radio
+  description: A compact radio with a short antenna and a single key slot. Hold it or clip it to body armor.
+  components:
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      key_slots: !type:Container
+  - type: Headset
+  - type: PortableRadio
+    civilian: true
+  - type: EncryptionKeyHolder
+    keySlots: 1
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMEncryptionKeyColony
+  - type: Sprite
+    sprite: _RuCM/Objects/portable_radio.rsi
+    state: civil
+
+- type: entity
+  parent: BaseItem
+  id: RuCMIssuedPortableRadio
+  name: military portable radio
+  description: A field radio with a long antenna, a channel selector and four key slots. Hold it or clip it to body armor.
+  components:
+  - type: Item
+    size: Small
+  - type: ContainerContainer
+    containers:
+      key_slots: !type:Container
+  - type: Headset
+  - type: PortableRadio
+  - type: EncryptionKeyHolder
+    keySlots: 4
+  - type: Sprite
+    sprite: _RuCM/Objects/portable_radio.rsi
+    state: military
+
+- type: entity
+  parent: RuCMIssuedPortableRadio
+  id: RuCMMilitaryPortableRadio
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMEncryptionKeyCommon
+
+- type: entity
+  parent: CMHeadset
+  id: RuCMHeadphonesScout
+  name: Scout active headphones
+  components:
+  - type: ActiveHeadphones
+    mode: Scout
+
+- type: entity
+  parent: CMHeadset
+  id: RuCMHeadphonesGuard
+  name: Guard active headphones
+  components:
+  - type: ActiveHeadphones
+    mode: Guard
+
+- type: entity
+  parent: CMHeadset
+  id: RuCMHeadphonesComms
+  name: Comms active headphones
+  components:
+  - type: ActiveHeadphones
+    mode: Comms

@@ -32,10 +32,10 @@ public sealed partial class CMUExpeditionAgentSystem
     private bool RadioReady(EntityUid uid, out EntityUid headset)
     {
         headset = default;
-        if (!_inventory.TryGetSlotEntity(uid, "ears", out var item) || !TryComp<HeadsetComponent>(item, out var radio) ||
-            !radio.Enabled || !radio.IsEquipped || !TryComp<EncryptionKeyHolderComponent>(item, out var keys) || keys.Channels.Count == 0)
+        if (!TryComp(uid, out WearingHeadsetComponent? wearing) || !TryComp<HeadsetComponent>(wearing.Headset, out var radio) ||
+            !radio.Enabled || !radio.IsEquipped || !TryComp<EncryptionKeyHolderComponent>(wearing.Headset, out var keys) || keys.Channels.Count == 0)
             return false;
-        headset = item.Value;
+        headset = wearing.Headset;
         return true;
     }
 

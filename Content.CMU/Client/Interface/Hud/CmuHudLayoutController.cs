@@ -76,7 +76,7 @@ public sealed class CmuHudLayoutController : UIController, IOnStateExited<Gamepl
         // Controllers run after the engine's layout queue. A descendant can arrange itself
         // without arranging InGameScreen; reconcile only placements that actually drifted.
         if (_settings.Items.Count > 0)
-            Arrange(screen, screen.Size);
+            Arrange(screen, screen.HudContentSize);
     }
 
     public void OpenEditor()

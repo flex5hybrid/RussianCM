@@ -110,6 +110,8 @@ public sealed partial class TestPair : RobustIntegrationTest.TestPair
         var opts = base.ServerOptions();
 
         opts.LoadTestAssembly = false;
+        // CMU14: headless gameplay tests have no audio input.
+        opts.CVarOverrides[Content.Shared._RuCM.VoiceChat.VoiceChatConfig.Enabled.Name] = "false";
         opts.ContentStart = true;
         opts.Options = new()
         {

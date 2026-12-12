@@ -128,10 +128,54 @@ public partial class ChatBox : UIWidget
     private HashSet<string> _whitelist = BuildMarkupWhitelist(StyleNano.CrtUiEnabled);
     // RMC14
 
+    private bool _holdingOoc;
+
+    private void ReleaseOoc()
+    {
+        if (!_holdingOoc)
+            return;
+        _holdingOoc = false;
+        if (_entManager.EntitySysManager.TryGetEntitySystem<Content.Client._RuCM.VoiceChat.VoiceChatSystem>(out var voice))
+            voice.HoldOoc(false);
+    }
+
+    protected override void ExitedTree()
+    {
+        ReleaseOoc();
+        base.ExitedTree();
+    }
+
+    protected override void FrameUpdate(Robust.Shared.Timing.FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+        if (SelectedChannel != ChatSelectChannel.OOC
+            || !_entManager.EntitySysManager.TryGetEntitySystem<Content.Client._RuCM.VoiceChat.VoiceChatSystem>(out var voice)
+            || !voice.OocEnabled || !voice.Available)
+        {
+            VoiceOoc.Visible = false;
+            ReleaseOoc();
+            return;
+        }
+        VoiceOoc.Visible = true;
+        var sending = voice.Transmitting == Content.Shared._RuCM.VoiceChat.VoiceRoute.Ooc;
+        VoiceOoc.Text = Loc.GetString(sending ? "rucm-ooc-live" : "rucm-ooc-hold");
+        VoiceOoc.Modulate = sending ? Color.FromHex("#FFA384") : Color.White;
+    }
+
     public ChatBox()
     {
         RobustXamlLoader.Load(this);
         _sawmill = _log.GetSawmill("chat");
+        VoiceOoc.OnButtonDown += _ =>
+        {
+            if (SelectedChannel != ChatSelectChannel.OOC ||
+                !_entManager.EntitySysManager.TryGetEntitySystem<Content.Client._RuCM.VoiceChat.VoiceChatSystem>(out var voice))
+                return;
+            voice.HoldOoc(true);
+            _holdingOoc = voice.Transmitting == Content.Shared._RuCM.VoiceChat.VoiceRoute.Ooc;
+        };
+        VoiceOoc.OnButtonUp += _ => ReleaseOoc();
+        VoiceOoc.OnMouseExited += _ => ReleaseOoc();
 
         ChatInput.Input.OnTextEntered += OnTextEntered;
         ChatInput.Input.OnKeyBindDown += OnInputKeyBindDown;

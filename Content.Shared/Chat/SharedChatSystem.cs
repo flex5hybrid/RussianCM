@@ -212,6 +212,18 @@ public abstract partial class SharedChatSystem : EntitySystem
                 ? ProtoMan.Index<RadioChannelPrototype>(HivemindChannel)
                 : ProtoMan.Index<RadioChannelPrototype>(CommonChannel);
 
+            if (channel.ID == CommonChannel.Id)
+            {
+                var radios = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
+                if (radios.TryGetActiveRadio(source, out var radio)
+                    && TryComp(radio, out Content.Shared.Radio.Components.EncryptionKeyHolderComponent? keys))
+                {
+                    var selected = radios.GetChannel(radio, keys);
+                    if (selected.Length > 0 && ProtoMan.TryIndex<RadioChannelPrototype>(selected, out var tuned))
+                        channel = tuned;
+                }
+            }
+
             // RMC14
             if (channel?.ID == HivemindChannel.Id &&
                 !CanUseHivemind(source, hive, quiet))
@@ -297,6 +309,12 @@ public abstract partial class SharedChatSystem : EntitySystem
 
         return true;
     }
+
+    // CMU14: voice uses the same living queen and hive membership rules as text.
+    public bool CanTransmitHivemind(EntityUid source) =>
+        HasComp<XenoComponent>(source)
+        && !IsHivebrokenXeno(source)
+        && CanUseHivemind(source, _hive.GetHive(source), quiet: true);
 
     private bool CanUseHivemind(EntityUid source, Entity<HiveComponent>? hive, bool quiet)
     {

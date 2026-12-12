@@ -106,6 +106,14 @@ namespace Content.Server.GameTicking
                         break;
                     }
 
+                    // CMU14: even a reconnect must verify capture before controlling a character.
+                    if (!VoiceGate.CanPlay(session) && (mind != null || !LobbyEnabled))
+                    {
+                        StartUserDataLoad(session);
+                        VoiceGate.WaitForBody(session);
+                        break;
+                    }
+
                     if (mind == null)
                     {
                         if (LobbyEnabled)
@@ -287,6 +295,7 @@ namespace Content.Server.GameTicking
         public void PlayerJoinGame(ICommonSession session, bool silent = false)
         {
             if (!DiscordGate.EnsureCanPlay(session)) return; // CMU14
+            if (VoiceGate.HasPendingBody(session)) return; // CMU14: a direct transfer was held in the lobby.
             LogSlowJoinTransition(session, "GameTicker sending game join");
 
             if (!silent)

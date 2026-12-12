@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Radio; // CMU14: issued portable radios can be clipped.
 using Content.Shared.CMU14.ZLevels.Ordnance;
 // CMU14: use actual z-network membership for the physical roof readout.
 // using Content.Shared.CMU14.ZLevels.Core.Components;
@@ -18,6 +19,7 @@ namespace Content.Shared._RMC14.TacticalMap;
 
 public sealed partial class AreaInfoSystem : EntitySystem
 {
+    [Dependency] private CMUVoiceRadioSystem _portableRadio = default!; // CMU14
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private InventorySystem _inv = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -38,6 +40,7 @@ public sealed partial class AreaInfoSystem : EntitySystem
     {
         SubscribeLocalEvent<GrantAreaInfoComponent, GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<GrantAreaInfoComponent, GotUnequippedEvent>(OnGotUnequipped);
+        SubscribeLocalEvent<GrantAreaInfoComponent, CMUVoiceRadioMountEvent>(OnPortableRadioMount); // CMU14
         SubscribeLocalEvent<AreaInfoComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<AreaInfoComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<AreaInfoComponent, ComponentShutdown>(OnShutdown);
@@ -60,6 +63,16 @@ public sealed partial class AreaInfoSystem : EntitySystem
         EnsureComp<AreaInfoComponent>(args.EquipTarget);
     }
 
+    // CMU14: preserve the issued equipment feature when the radio is moved to armor.
+    private void OnPortableRadioMount(Entity<GrantAreaInfoComponent> ent, ref CMUVoiceRadioMountEvent change)
+    {
+        if (change.Mounted)
+            EnsureComp<AreaInfoComponent>(change.Wearer);
+        else if (!_inv.TryGetInventoryEntity<GrantAreaInfoComponent>(change.Wearer, out _)
+            && !_portableRadio.HasMountedFeature<GrantAreaInfoComponent>(change.Wearer))
+            RemCompDeferred<AreaInfoComponent>(change.Wearer);
+    }
+
     private void OnGotUnequipped(Entity<GrantAreaInfoComponent> ent, ref GotUnequippedEvent args)
     {
         if (_timing.ApplyingState)
@@ -67,7 +80,8 @@ public sealed partial class AreaInfoSystem : EntitySystem
 
         if ((ent.Comp.Slots & args.SlotFlags) == 0)
             return;
-        if (!_inv.TryGetInventoryEntity<GrantAreaInfoComponent>(args.EquipTarget, out _))
+        if (!_inv.TryGetInventoryEntity<GrantAreaInfoComponent>(args.EquipTarget, out _)
+            && !_portableRadio.HasMountedFeature<GrantAreaInfoComponent>(args.EquipTarget)) // CMU14
             RemCompDeferred<AreaInfoComponent>(args.EquipTarget);
     }
     private void OnMapInit(Entity<AreaInfoComponent> ent, ref MapInitEvent args)
