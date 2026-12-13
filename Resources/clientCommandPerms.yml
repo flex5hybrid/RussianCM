@@ -40,6 +40,7 @@
     - chatwindow
     # cmu edit start
     - toggleselfghost
+    - rucm_replay # CMU14
     # cmu edit end
 
 - Flags: DEBUG
