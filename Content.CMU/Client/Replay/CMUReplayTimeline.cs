@@ -126,6 +126,10 @@ internal sealed class CMUReplayPreview : Control
         if (Clip == null || Image == null)
             return;
         var scale = ActualPixels ? 1f : Math.Min((float) PixelWidth / Clip.Width, (float) PixelHeight / Clip.Height);
+        // Small fractional enlargements duplicate isolated pixel columns in moving sprites.
+        // Leave the native grid intact whenever there is less than 12.5% extra room.
+        if (scale is > 1f and < 1.125f)
+            scale = 1f;
         var left = MathF.Round((PixelWidth - Clip.Width * scale) / 2);
         var top = MathF.Round((PixelHeight - Clip.Height * scale) / 2);
         handle.DrawTextureRect(Image, UIBox2.FromDimensions(left, top,

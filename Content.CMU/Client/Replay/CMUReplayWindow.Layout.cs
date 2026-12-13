@@ -40,7 +40,7 @@ internal sealed partial class CMUReplayWindow
         if (_layoutPasses < 3)
         {
             _layoutPasses++;
-            RecenterWindow(new Vector2(0.5f, 0.5f));
+            RecenterWindow(new Vector2(0.5f, 0.51f));
         }
 
         if (Size != _layoutSize && Width > 0 && Height > 0)

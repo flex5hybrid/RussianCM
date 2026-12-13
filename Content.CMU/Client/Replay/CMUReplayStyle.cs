@@ -84,8 +84,8 @@ internal sealed class CMUReplayHeaderButton : BaseButton
         if (!Expand)
             return;
         var length = MathF.Round(12 * unit);
-        var a = Maximized ? low : high;
-        handle.DrawRect(UIBox2.FromDimensions(Maximized ? a : a + thickness - length, a, length, thickness), color);
-        handle.DrawRect(UIBox2.FromDimensions(a, Maximized ? a + thickness - length : a, thickness, length), color);
+        var far = high + thickness - length;
+        handle.DrawRect(UIBox2.FromDimensions(Maximized ? low : far, Maximized ? high : low, length, thickness), color);
+        handle.DrawRect(UIBox2.FromDimensions(Maximized ? low : high, Maximized ? far : low, thickness, length), color);
     }
 }

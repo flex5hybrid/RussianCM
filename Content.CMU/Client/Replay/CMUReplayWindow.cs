@@ -499,7 +499,10 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         finally
         {
             if (revision == _revision)
+            {
                 _loading = false;
+                Refresh();
+            }
         }
     }
 
@@ -590,6 +593,11 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _play.Text = L("play");
         _cursor = Math.Clamp(index, 0, _clip.Frames.Length - 1);
         UpdateTime();
+        if (_chat.GetChild(0) is VScrollBar scroll)
+        {
+            scroll.Visible = scroll.Page < scroll.MaxValue;
+            scroll.Value = scroll.MaxValue;
+        }
     }
 
     private void ToggleMarker()
