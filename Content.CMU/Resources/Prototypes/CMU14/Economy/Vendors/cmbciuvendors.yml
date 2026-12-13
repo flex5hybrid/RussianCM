@@ -1462,6 +1462,10 @@
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
         amount: 1
+      - id: CMUTentExtraLargeBase
+        amount: 1
+      - id: CMUTentExtraLargeMP
+        amount: 1
 
 - type: entity
   parent: ColMarTechBase

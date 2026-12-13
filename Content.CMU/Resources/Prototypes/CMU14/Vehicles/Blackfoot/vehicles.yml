@@ -510,7 +510,7 @@
   parent: VehicleBlackfootTransportBase
   id: VehicleBlackfootMPBase
   abstract: true
-  name: AD-71E Blackfoot (MP)
+  name: AD-71E Blackfoot
   description: A military police variant of the AD-71E Blackfoot VTOL aircraft, intended for rapid transport of military police and prisoners.
   components:
   - type: Sprite
