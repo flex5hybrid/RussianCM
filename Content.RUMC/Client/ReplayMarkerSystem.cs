@@ -1,8 +1,6 @@
 #if RUCM_REPLAY
-using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
-using Content.Shared.Mobs.Components;
 using Robust.Client.Player;
 using Robust.Shared.Timing;
 
@@ -16,19 +14,22 @@ public sealed partial class ReplayMarkerSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<DamageableComponent, DamageChangedEvent>(Damage);
-        SubscribeLocalEvent<MobStateComponent, MobStateChangedEvent>(State);
+        // YautjaCloakSystem owns DamageableComponent + DamageChangedEvent.
+        // Damage is directed, so observe it through the target's mandatory transform.
+        // MobStateChangedEvent is also broadcast and carries its own entity id.
+        SubscribeLocalEvent<TransformComponent, DamageChangedEvent>(Damage);
+        SubscribeLocalEvent<MobStateChangedEvent>(State);
     }
 
-    private void Damage(Entity<DamageableComponent> ent, ref DamageChangedEvent ev)
+    private void Damage(Entity<TransformComponent> ent, ref DamageChangedEvent ev)
     {
-        if (ev.DamageIncreased && ent.Owner == _players.LocalEntity && _timing.IsFirstTimePredicted)
+        if (Robust.Client.VideoReplay.Replay.Active && ev.DamageIncreased && ent.Owner == _players.LocalEntity && _timing.IsFirstTimePredicted)
             Robust.Client.VideoReplay.Replay.Mark("Урон");
     }
 
-    private void State(Entity<MobStateComponent> ent, ref MobStateChangedEvent ev)
+    private void State(MobStateChangedEvent ev)
     {
-        if (ev.NewMobState == MobState.Dead && ent.Owner == _players.LocalEntity && _timing.IsFirstTimePredicted)
+        if (ev.NewMobState == MobState.Dead && ev.Target == _players.LocalEntity && _timing.IsFirstTimePredicted)
             Robust.Client.VideoReplay.Replay.Mark("Гибель");
     }
 }
