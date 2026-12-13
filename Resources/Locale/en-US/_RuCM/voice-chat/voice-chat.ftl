@@ -81,7 +81,8 @@ rucm-voice-eq-500 = Boxiness
 rucm-voice-eq-1000 = Midrange and vowel definition
 rucm-voice-eq-2500 = Presence and consonant definition
 rucm-voice-eq-5000 = Sibilance and air
-rucm-voice-eq-guide = [bold]Tune with your own voice[/bold]
+rucm-voice-eq-guide =
+    [bold]Tune with your own voice[/bold]
     Record one phrase and compare it after each change. Start with 1–3 dB adjustments.
     Cut 120–250 Hz to tame rumble or boominess and try a small cut at 500 Hz if the voice sounds boxy.
     Boost around 2,500 Hz for clearer consonants. Cut 5,000 Hz if S and SH sound harsh.

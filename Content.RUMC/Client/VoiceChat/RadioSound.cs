@@ -7,7 +7,7 @@ internal static class RadioSound
 {
     private static readonly short[] Open = Render(true);
     private static readonly short[] Close = Render(false);
-    public static short[] Key(bool down) => down ? Open : Close;
+    public static ReadOnlySpan<short> Key(bool down) => down ? Open : Close;
 
     private static short[] Render(bool down)
     {

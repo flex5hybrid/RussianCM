@@ -56,10 +56,8 @@ public sealed class CMUVoiceRadioSystem : EntitySystem
 
         // Legacy loadouts may still issue a portable set through the ears slot.
         if (TryComp(user, out WearingHeadsetComponent? worn)
-            && worn.Headset.IsValid()
-            && TryComp(worn.Headset, out CMUVoiceRadioComponent? issued)
-            && TryComp(worn.Headset, out TransformComponent? transform)
-            && transform.ParentUid == user)
+            && Transform(worn.Headset).ParentUid == user
+            && TryComp(worn.Headset, out CMUVoiceRadioComponent? issued))
         {
             radio = (worn.Headset, issued);
             return true;
@@ -72,14 +70,13 @@ public sealed class CMUVoiceRadioSystem : EntitySystem
     public bool TryGetArmorWearer(EntityUid armor, out EntityUid wearer)
     {
         wearer = default;
-        if (!TryComp(armor, out TransformComponent? transform)
-            || !_inventory.TryGetContainingSlot(armor, out var slot)
+        if (!_inventory.TryGetContainingSlot(armor, out var slot)
             || (slot.SlotFlags & (SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING)) == 0)
         {
             return false;
         }
 
-        wearer = transform.ParentUid;
+        wearer = Transform(armor).ParentUid;
         return wearer.IsValid();
     }
 
@@ -98,10 +95,9 @@ public sealed class CMUVoiceRadioSystem : EntitySystem
 
     /// <summary>Whether a player can operate this particular radio independently of their current VOIP route.</summary>
     public bool CanControl(EntityUid user, EntityUid radio) =>
-        radio.IsValid() && TryComp(radio, out TransformComponent? transform)
-        && (_hands.TryGetActiveItem(user, out var held) && held == radio
-            || TryGetMountedWearer(radio, out var wearer) && wearer == user
-            || TryComp(user, out WearingHeadsetComponent? worn) && worn.Headset == radio && transform.ParentUid == user);
+        _hands.TryGetActiveItem(user, out var held) && held == radio
+        || TryGetMountedWearer(radio, out var wearer) && wearer == user
+        || TryComp(user, out WearingHeadsetComponent? worn) && worn.Headset == radio && Transform(radio).ParentUid == user;
 
     public bool TryGetMountedRadio(EntityUid armor, out Entity<CMUVoiceRadioComponent> radio)
     {

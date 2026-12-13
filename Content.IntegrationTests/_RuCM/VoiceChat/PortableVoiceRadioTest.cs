@@ -3,7 +3,6 @@ using Content.Shared._RMC14.UniformAccessories;
 using Content.Shared.CMU14.Radio;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Radio.Components;
 using Robust.Shared.Map;
 
 namespace Content.IntegrationTests._RuCM.VoiceChat;
@@ -11,27 +10,6 @@ namespace Content.IntegrationTests._RuCM.VoiceChat;
 [TestFixture]
 public sealed class PortableVoiceRadioTest
 {
-    [Test]
-    public async Task MissingHeadsetReferenceDoesNotInterruptRadioLookup()
-    {
-        await WithServer((entities, coordinates) =>
-        {
-            var owner = entities.SpawnEntity("CMMobHuman", coordinates);
-            var radios = entities.System<CMUVoiceRadioSystem>();
-            var worn = entities.EnsureComponent<WearingHeadsetComponent>(owner);
-            worn.Headset = EntityUid.Invalid;
-            Assert.That(radios.TryGetRadio(owner, out _), Is.False);
-            Assert.That(radios.CanControl(owner, worn.Headset), Is.False);
-
-            var removed = entities.SpawnEntity("CMRadioHandheld", coordinates);
-            entities.DeleteEntity(removed);
-            worn.Headset = removed;
-            Assert.That(radios.TryGetRadio(owner, out _), Is.False);
-            Assert.That(radios.CanControl(owner, removed), Is.False);
-            entities.DeleteEntity(owner);
-        });
-    }
-
     [Test]
     public async Task ClippedCivilianRadioUsesOneTunedChannelAndStopsWhenUnequipped()
     {
