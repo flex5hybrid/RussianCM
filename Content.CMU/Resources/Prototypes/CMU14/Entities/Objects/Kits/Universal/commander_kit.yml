@@ -23,7 +23,7 @@
   parent: AU14KitPlatoonOfficer
   id: CMUCommanderVendorBox
   name: battalion commander vendor box
-  description: Contains separate deployers for the Battalion Commander's clothing and combat vendors.
+  description: Contains separate deployers for the Battalion Commander's clothing vendor, combat vendor, and overwatch console.
   components:
   - type: Item
     size: Normal
@@ -35,6 +35,7 @@
     contents:
     - id: CMUCommanderClothingVendorDeployer
     - id: CMUCommanderCombatVendorDeployer
+    - id: CMUCommanderOverwatchConsoleDeployer
 
 - type: entity
   abstract: true
@@ -64,3 +65,13 @@
   - type: CMUCommanderVendorDeployer
     vendor: CMUBattalionCommanderCombatVendorDistressFOF
     insurgencyVendor: CMUBattalionCommanderCombatVendorInsurgency
+
+- type: entity
+  parent: CMUCommanderVendorDeployerBase
+  id: CMUCommanderOverwatchConsoleDeployer
+  name: overwatch console deployer
+  description: Hold this deployer and click a clear floor tile to set up your side's overwatch console.
+  components:
+  - type: CMUCommanderVendorDeployer
+    vendor: RMCOverwatchConsoleGovfor
+    opforVendor: RMCOverwatchConsoleOpfor

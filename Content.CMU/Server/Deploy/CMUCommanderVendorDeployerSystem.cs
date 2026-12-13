@@ -1,5 +1,6 @@
 using Content.Server.CMU14.Round;
 using Content.Server.GameTicking;
+using Content.Shared._RMC14.Marines;
 using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -21,6 +22,8 @@ public sealed partial class CMUCommanderVendorDeployerComponent : Component
 
     [DataField]
     public EntProtoId? InsurgencyVendor;
+    [DataField]
+    public EntProtoId? OpforVendor;
 }
 
 public sealed partial class CMUCommanderVendorDeployerSystem : EntitySystem
@@ -50,7 +53,12 @@ public sealed partial class CMUCommanderVendorDeployerSystem : EntitySystem
 
         args.Handled = true;
         var preset = _ticker.CurrentPreset?.ID ?? _ticker.Preset?.ID ?? _round.SelectedPreset?.ID;
-        var vendor = preset == "Insurgency" ? ent.Comp.InsurgencyVendor ?? ent.Comp.Vendor : ent.Comp.Vendor;
+        var vendor = ent.Comp.Vendor;
+        if (ent.Comp.OpforVendor is { } opforVendor && CompOrNull<MarineComponent>(args.User)?.Faction == "opfor")
+            vendor = opforVendor;
+        else if (preset == "Insurgency" && ent.Comp.InsurgencyVendor is { } insurgencyVendor)
+            vendor = insurgencyVendor;
+
         if (!_turf.TryGetTileRef(args.ClickLocation, out var tile) || tile.Value.Tile.IsEmpty ||
             !TryComp(tile.Value.GridUid, out MapGridComponent? grid) ||
             !ProtoMan.TryIndex(vendor, out var prototype) ||
@@ -60,8 +68,17 @@ public sealed partial class CMUCommanderVendorDeployerSystem : EntitySystem
             return;
         }
 
-        // Use the rack's collision shape against anchored obstructions, as flatpacks do.
+        // Overwatch consoles use non-hard fixtures but still need a clear place to deploy.
         var (layer, mask) = SharedPhysicsSystem.GetHardCollision(fixtures);
+        if (layer == 0 && mask == 0)
+        {
+            foreach (var fixture in fixtures.Fixtures.Values)
+            {
+                layer |= fixture.CollisionLayer;
+                mask |= fixture.CollisionMask;
+            }
+        }
+
         if (!_anchorable.TileFree((tile.Value.GridUid, grid), tile.Value.GridIndices, layer, mask))
         {
             _popup.PopupEntity(Loc.GetString("cmu-commander-vendor-tile-blocked"), ent, args.User);
@@ -69,10 +86,10 @@ public sealed partial class CMUCommanderVendorDeployerSystem : EntitySystem
         }
 
         var position = _map.GridTileToLocal(tile.Value.GridUid, grid, tile.Value.GridIndices);
-        var rack = SpawnAttachedTo(vendor, position);
-        if (!Transform(rack).Anchored && !_transform.AnchorEntity(rack, tile.Value))
+        var structure = SpawnAttachedTo(vendor, position);
+        if (!Transform(structure).Anchored && !_transform.AnchorEntity(structure, tile.Value))
         {
-            QueueDel(rack);
+            QueueDel(structure);
             _popup.PopupEntity(Loc.GetString("cmu-commander-vendor-tile-blocked"), ent, args.User);
             return;
         }

@@ -3,6 +3,8 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
+using Content.Shared._RMC14.Marines;
+using Content.Shared._RMC14.Overwatch;
 using Content.Shared._RMC14.Vendors;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -16,17 +18,19 @@ public sealed class CMUCommanderVendorBoxTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false };
 
-    [TestCase("DistressSignal", "CMUBattalionCommanderCombatVendorDistressFOF")]
-    [TestCase("ForceOnForce", "CMUBattalionCommanderCombatVendorDistressFOF")]
-    [TestCase("Insurgency", "CMUBattalionCommanderCombatVendorInsurgency")]
-    public async Task KitBoxDeploysEachRackSeparately(string preset, string combatVendor)
+    [TestCase("DistressSignal", "CMUBattalionCommanderCombatVendorDistressFOF", "govfor", "RMCOverwatchConsoleGovfor")]
+    [TestCase("ForceOnForce", "CMUBattalionCommanderCombatVendorDistressFOF", "opfor", "RMCOverwatchConsoleOpfor")]
+    [TestCase("Insurgency", "CMUBattalionCommanderCombatVendorInsurgency", "govfor", "RMCOverwatchConsoleGovfor")]
+    public async Task KitBoxDeploysEachStructureSeparately(string preset, string combatVendor, string faction, string overwatchConsole)
     {
         var map = await Pair.CreateTestMap();
         EntityUid user = default;
         EntityUid combatDeployer = default;
+        EntityUid overwatchDeployer = default;
         var clothingTile = map.GridCoords.Offset(new Vector2(1.5f, 0.5f));
         var combatTile = map.GridCoords.Offset(new Vector2(-0.5f, 0.5f));
         var emptyTile = map.GridCoords.Offset(new Vector2(0.5f, 1.5f));
+        var overwatchTile = map.GridCoords.Offset(new Vector2(0.5f, -0.5f));
         var ticker = Server.System<GameTicker>();
         var currentPreset = typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!;
         GamePresetPrototype? previous = null;
@@ -40,17 +44,20 @@ public sealed class CMUCommanderVendorBoxTest : GameTest
                 var maps = Server.System<SharedMapSystem>();
                 maps.SetTile(map.Grid, new Vector2i(-1, 0), map.Tile.Tile);
                 maps.SetTile(map.Grid, new Vector2i(1, 0), map.Tile.Tile);
+                maps.SetTile(map.Grid, new Vector2i(0, -1), map.Tile.Tile);
 
                 var position = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
                 user = SEntMan.SpawnAttachedTo("CMMobHuman", position);
+                SEntMan.EnsureComponent<MarineComponent>(user).Faction = faction;
                 var kit = SEntMan.SpawnAttachedTo("CMUKitPlatoonCommander", position);
                 var contents = SComp<StorageComponent>(kit).Container.ContainedEntities;
                 Assert.That(contents, Has.Count.EqualTo(8));
                 var box = contents.Single(item => PrototypeId(item) == "CMUCommanderVendorBox");
                 var deployers = SComp<StorageComponent>(box).Container.ContainedEntities;
-                Assert.That(deployers, Has.Count.EqualTo(2));
+                Assert.That(deployers, Has.Count.EqualTo(3));
                 var clothingDeployer = deployers.Single(item => PrototypeId(item) == "CMUCommanderClothingVendorDeployer");
                 combatDeployer = deployers.Single(item => PrototypeId(item) == "CMUCommanderCombatVendorDeployer");
+                overwatchDeployer = deployers.Single(item => PrototypeId(item) == "CMUCommanderOverwatchConsoleDeployer");
 
                 SEntMan.SpawnAttachedTo("CMCrowbar", clothingTile);
                 Assert.That(Server.System<SharedHandsSystem>().TryPickup(user, clothingDeployer), Is.True);
@@ -61,6 +68,7 @@ public sealed class CMUCommanderVendorBoxTest : GameTest
                 Assert.That(SEntMan.IsQueuedForDeletion(clothingDeployer), Is.True);
                 Assert.That(RacksOnGrid(map.Grid.Owner), Is.EquivalentTo(new[] { "CMUBattalionCommanderVendor" }));
                 Assert.That(deployers, Does.Contain(combatDeployer));
+                Assert.That(deployers, Does.Contain(overwatchDeployer));
             });
 
             await RunTicksSync(1);
@@ -72,6 +80,21 @@ public sealed class CMUCommanderVendorBoxTest : GameTest
                 Place(user, combatDeployer, combatTile);
                 Assert.That(SEntMan.IsQueuedForDeletion(combatDeployer), Is.True);
                 Assert.That(RacksOnGrid(map.Grid.Owner), Is.EquivalentTo(new[] { "CMUBattalionCommanderVendor", combatVendor }));
+            });
+
+            await RunTicksSync(1);
+            await Server.WaitAssertion(() =>
+            {
+                Assert.That(Server.System<SharedHandsSystem>().TryPickup(user, overwatchDeployer), Is.True);
+                Place(user, overwatchDeployer, clothingTile);
+                Assert.That(SEntMan.IsQueuedForDeletion(overwatchDeployer), Is.False);
+                Place(user, overwatchDeployer, overwatchTile);
+                Assert.That(SEntMan.IsQueuedForDeletion(overwatchDeployer), Is.True);
+
+                var console = SEntMan.EntityQuery<OverwatchConsoleComponent, TransformComponent>()
+                    .Single(entry => entry.Item2.GridUid == map.Grid.Owner).Item2;
+                Assert.That(PrototypeId(console.Owner), Is.EqualTo(overwatchConsole));
+                Assert.That(console.Anchored, Is.True);
             });
         }
         finally
