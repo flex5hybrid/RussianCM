@@ -54,6 +54,8 @@ namespace Content.Client.Lobby.UI
             LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
 
             LeaveButton.OnPressed += _ => _consoleHost.ExecuteCommand("disconnect");
+            // CMU14: local Replay library
+            ReplayButton.OnPressed += _ => UserInterfaceManager.GetUIController<Content.Client.CMU14.Replay.CMUReplayUIController>().Open();
             OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow();
             VoiceChatButton.OnPressed += _ => IoCManager.Resolve<IEntitySystemManager>()
                 .GetEntitySystem<Content.Client._RuCM.VoiceChat.VoiceChatSystem>().OpenSettings(); // CMU14

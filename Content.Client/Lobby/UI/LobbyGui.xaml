@@ -192,6 +192,9 @@
                                     <!-- CMU14 End -->
                                     <vote:VoteCallMenuButton Name="CallVoteButton" StyleClasses="CrtCommandCell"
                                                              HorizontalExpand="True" VerticalExpand="True" />
+                                    <!-- CMU14: local Replay library -->
+                                    <Button Name="ReplayButton" Access="Public" StyleClasses="CrtCommandCell"
+                                            Text="{Loc 'cmu-replay-title'}" HorizontalExpand="True" VerticalExpand="True" />
                                     <Button Name="OptionsButton" Access="Public" StyleClasses="CrtCommandCell"
                                             Text="{Loc 'ui-lobby-options-button'}" HorizontalExpand="True" VerticalExpand="True" />
                                     <Button Name="LeaveButton" Access="Public" StyleClasses="CrtCommandCell"

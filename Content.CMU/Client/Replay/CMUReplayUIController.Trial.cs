@@ -109,7 +109,7 @@ public sealed partial class CMUReplayUIController
             return;
         }
 
-        SaveBuffer();
+        SaveBuffer(trial: true);
         if (_profiles.Count == 0)
         {
             FinishTrial();

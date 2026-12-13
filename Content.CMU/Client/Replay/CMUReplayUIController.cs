@@ -199,6 +199,11 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
 
     public override void FrameUpdate(FrameEventArgs args)
     {
+        if (_toast != null && _clock.ElapsedMilliseconds >= _toastUntil)
+        {
+            _toast.Orphan();
+            _toast = null;
+        }
         if (_game == null)
             return;
 
@@ -499,7 +504,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         SaveBuffer();
     }
 
-    internal void SaveBuffer(int seconds = 300)
+    internal void SaveBuffer(int seconds = 300, bool trial = false)
     {
         if (!HasFrames)
         {
@@ -511,10 +516,10 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         {
             Lossless = Height == 0,
             Chat = _chat.Where(line => line.At >= frames[0].At && line.At <= frames[^1].At).ToArray(),
-        }, _round);
+        }, _round, trial);
     }
 
-    internal async void Save(CMUReplayClip clip, int round = 0, bool imported = false)
+    internal async void Save(CMUReplayClip clip, int round = 0, bool trial = false, CMUReplayArchive? imported = null)
     {
         if (Saving)
         {
@@ -522,21 +527,37 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             return;
         }
         Saving = true;
-        var origin = imported ? "Import" : round == 0 ? "Edit" : $"R{round}";
-        var name = $"RuCM-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}Z-{origin}-{(clip.Hud ? "HUD" : "World")}.mkv";
         try
         {
             var storage = Storage;
-            await Task.Run(() =>
+            var now = DateTime.UtcNow;
+            var fork = _config.GetCVar(Robust.Shared.CVars.BuildForkId);
+            var version = _config.GetCVar(Robust.Shared.CVars.BuildVersion);
+            var build = $"{(string.IsNullOrWhiteSpace(fork) ? "RussianCM" : fork)} {version}".Trim();
+            var archive = imported ?? new CMUReplayArchive(clip, now, build, round);
+            var name = await Task.Run(() =>
             {
                 storage.CreateDir(Directory);
-                var path = Directory / name;
-                var part = Directory / (name + ".part");
+                // The lab reads standalone Matroska files for frame-by-frame measurements.
+                var file = trial
+                    ? $"RuCM-{now:yyyyMMdd-HHmmss-fff}Z-R{round}-{(clip.Hud ? "HUD" : "World")}.mkv"
+                    : CMUReplayArchive.NextName(now.ToLocalTime(), imported == null ? "auto" : "import",
+                        candidate => storage.Exists(Directory / candidate));
+                var part = Directory / (file + ".part");
                 using (var stream = storage.Open(part, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                    clip.Write(stream);
-                storage.Rename(part, path);
+                {
+                    if (trial)
+                        clip.Write(stream);
+                    else
+                        archive.Write(stream);
+                }
+                storage.Rename(part, Directory / file);
+                return file;
             });
-            Notify(Loc.GetString("cmu-replay-saved", ("name", name)));
+            if (trial)
+                Notify(Loc.GetString("cmu-replay-saved", ("name", name)));
+            else
+                ShowSaved(name);
             _studio?.Reload(name);
         }
         catch (Exception e)

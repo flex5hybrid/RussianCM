@@ -28,7 +28,9 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
     private readonly Label _status = new() { HorizontalExpand = true, ClipText = true };
     private readonly Label _notice = new() { ClipText = true, FontColorOverride = Color.LightCyan };
     private readonly Label _time = new() { HorizontalExpand = true, ClipText = true };
-    private readonly OptionButton _library = new() { HorizontalExpand = true };
+    private readonly PanelContainer _lower;
+    private readonly Button _vertical;
+    private readonly Button _pixelButton;
     private readonly CMUReplayTimeline _timeline = new();
     private readonly CMUReplayPreview _crop = new();
     private readonly OutputPanel _chat = new() { VerticalExpand = true, HorizontalExpand = true };
@@ -77,41 +79,8 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
     private bool _decoding;
     private bool _loading;
     private bool _released;
-    private int _previewFrames;
     private int _layoutPasses;
     private readonly BoxContainer _side;
-
-    // Explicit menu-only UI regression capture. Only the game render target is read.
-    internal void RequestPreview(string mode)
-    {
-        ShowLibrary(mode == "library");
-        _demoSelection = mode == "portrait";
-        _previewFrames = 20;
-    }
-
-    private void CapturePreview()
-    {
-        _clyde.Screenshot(ScreenshotType.Final, image =>
-        {
-            using (image)
-            {
-                if (_released || _owner.InGame || !IsOpen)
-                    return;
-                try
-                {
-                    _owner.Storage.CreateDir(CMUReplayUIController.Directory);
-                    var path = CMUReplayUIController.Directory / $"Studio-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.png";
-                    using var file = _owner.Storage.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                    SixLabors.ImageSharp.ImageExtensions.SaveAsPng(image, file);
-                    _owner.Log.Info($"Replay preview saved: {path}");
-                }
-                catch (Exception)
-                {
-                    _owner.Notify(L("write-error"));
-                }
-            }
-        });
-    }
 
     private readonly BoxContainer _filesPanel;
     private readonly BoxContainer _tools;
@@ -135,14 +104,13 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
     private Vector2 _restore;
     private int _preset = 1;
     private bool _portrait;
-    private bool _demoSelection;
 
     public CMUReplayWindow(CMUReplayUIController owner, IClyde clyde)
     {
         _owner = owner;
         _clyde = clyde;
         MinSize = new Vector2(700, 432);
-        SetSize = InitialSize(UserInterfaceManager.RootControl.Size);
+
 
         // These are the stock DefaultWindow title bar and content hosts.
         ((PanelContainer) GetChild(0)).PanelOverride = new StyleBoxFlat(CMUReplayStyle.Ink);
@@ -156,41 +124,62 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _title.ClipText = false;
         _title.MouseFilter = MouseFilterMode.Stop;
         _root = Column(Contents);
-        _filesPanel = Column(_root);
+        _settings = Column(_root);
+        _filesPanel = Row(_root);
+        _filesPanel.VerticalExpand = true;
         _title.OnKeyBindDown += ev =>
         {
             if (ev.Function != EngineKeyFunctions.UIClick)
                 return;
-            ShowLibrary(!_filesPanel.Visible);
+            if (_filesPanel.Visible)
+                _settings.Visible = !_settings.Visible;
+            else
+                ShowLibrary(true);
             ev.Handle();
         };
         bar.GetChild(1).Visible = false;
         bar.AddChild(new Control { HorizontalExpand = true });
         _expand.ToolTip = L("expand");
         _expand.OnPressed += _ => ToggleWindowSize();
-        _close.OnPressed += _ => Close();
+        _close.OnPressed += _ =>
+        {
+            if (_filesPanel.Visible)
+                Close();
+            else
+                ShowLibrary(true);
+        };
         bar.AddChild(_expand);
         bar.AddChild(_close);
 
-        var library = Row(_filesPanel);
-        _library.Filterable = true;
-        library.AddChild(_library);
-        _library.OnItemSelected += item =>
+        _filesPanel.AddChild(_listPanel);
+        var scroll = new ScrollContainer { HScrollEnabled = false };
+        _listPanel.AddChild(scroll);
+        _entries = Column(scroll);
+        var details = new PanelContainer
         {
-            _library.SelectId(item.Id);
-            LoadSelected();
-            ShowLibrary(false);
+            HorizontalExpand = true,
+            RectClipContent = true,
+            PanelOverride = new CMUReplayStyle(CMUReplayStyle.Panel, 10),
         };
+        _filesPanel.AddChild(details);
+        _info = Column(details);
+        _info.AddChild(_name);
+        _info.AddChild(_metadata);
+        _info.AddChild(new Control { VerticalExpand = true });
+        _info.AddChild(_validation);
+        var choices = Row(_info);
+        _openFolder = Add(choices, L("folder"), OpenFolder);
+        choices.AddChild(new Control { HorizontalExpand = true });
+        _launch = Add(choices, L("play"), PlaySelection);
+        _launch.Disabled = true;
+
+        var library = Row(_settings);
         _import = Add(library, L("import"), Import);
         _import.ToolTip = L("import-help");
         _refresh = Add(library, L("refresh"), () => Reload());
         _delete = Add(library, L("delete"), Delete);
-        Add(library, L("folder"), OpenFolder);
-        var settings = Column(_filesPanel);
-        settings.Visible = false;
-        Add(library, L("settings"), () => settings.Visible = !settings.Visible);
-        Add(library, L("viewer"), () => ShowLibrary(false)).StyleBoxOverride = new CMUReplayStyle(CMUReplayStyle.Selected);
-        var capture = Row(settings);
+        library.AddChild(_status);
+        var capture = Row(_settings);
         _enabled = new CheckBox { Text = L("buffer"), Pressed = owner.Enabled };
         _enabled.OnToggled += args => owner.SetEnabled(args.Pressed);
         capture.AddChild(_enabled);
@@ -200,18 +189,13 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _height = Select(capture, CMUReplayUIController.Heights, owner.Height, "p", owner.SetHeight);
         _height.ToolTip = L("native-hint");
         Select(capture, CMUReplayUIController.Rates, owner.Fps, " FPS", owner.SetRate);
-        capture.AddChild(_status);
-        var actions = Row(settings);
+        var actions = Row(_settings);
         _manual = Add(actions, L("manual"), owner.ToggleManual);
         _duration = Select(actions, new[] { 15, 30, 60, 120, 300 }, 300, " s", _ => { });
         _save = Add(actions, L("save"), () => owner.SaveBuffer(_duration.SelectedId));
         Add(actions, L("mark-live"), owner.Mark);
-        Add(actions, L("save-cut"), () =>
-        {
-            if (_clip != null)
-                owner.Save(_clip.Trim(_start, _end));
-        });
-        settings.AddChild(new Label { Text = L("privacy"), ClipText = true, FontColorOverride = Color.LightGray });
+        Add(actions, L("settings-close"), () => _settings.Visible = false);
+        _settings.AddChild(new Label { Text = L("privacy"), ClipText = true, FontColorOverride = Color.LightGray });
 
         _body = Row(_root);
         _body.VerticalExpand = true;
@@ -242,14 +226,21 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _tools.HorizontalAlignment = HAlignment.Center;
         _tools.Margin = new Thickness(0, 0, 0, 8);
         Add(_tools, "−1", () => Seek(_cursor - 1));
-        _play = Add(_tools, L("play"), Play);
         Add(_tools, "+1", () => Seek(_cursor + 1));
         Add(_tools, L("mark"), ToggleMarker);
         Add(_tools, L("next-mark"), NextMarker);
-        var pixels = Add(_tools, "1:1", () => _crop.ActualPixels = !_crop.ActualPixels);
-        pixels.OnPressed += _ => pixels.StyleBoxOverride =
+        Add(_tools, L("save-cut"), () =>
+        {
+            if (_clip != null && _source != null)
+            {
+                var clip = _clip.Trim(_start, _end);
+                _owner.Save(clip, imported: _source with { Clip = clip });
+            }
+        });
+        _pixelButton = Add(_tools, "1:1", () => _crop.ActualPixels = !_crop.ActualPixels);
+        _pixelButton.OnPressed += _ => _pixelButton.StyleBoxOverride =
             new CMUReplayStyle(_crop.ActualPixels ? CMUReplayStyle.Selected : CMUReplayStyle.Button);
-        pixels.ToolTip = L("pixels");
+        _pixelButton.ToolTip = L("pixels");
 
         _side = Column(_body);
         var chatPanel = new PanelContainer
@@ -266,17 +257,12 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _chat.StyleBoxOverride = new StyleBoxEmpty();
         _chatBody.AddChild(_chat);
 
-        _export = Add(_side, L("export"), () =>
-        {
-            _armed = true;
-            _notice.Text = L("check");
-            Refresh();
-        });
+        _export = Add(_side, L("export"), () => BeginExport(false));
+        _vertical = Add(_side, L("vertical"), () => BeginExport(true));
         _cancel = Add(_side, L("cancel"), () =>
         {
-            _armed = false;
             _owner.CancelExport();
-            Refresh();
+            SetEditing(false);
         });
         _presets = Row(_side);
         for (var i = 0; i < _heights.Length; i++)
@@ -302,9 +288,9 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _tall.OnTextChanged += _ => ChooseSize(-1);
         ChooseSize(1);
 
-        var lower = new PanelContainer { PanelOverride = new CMUReplayStyle(CMUReplayStyle.Panel, 3) };
-        _root.AddChild(lower);
-        _playback = Column(lower);
+        _lower = new PanelContainer { PanelOverride = new CMUReplayStyle(CMUReplayStyle.Panel, 3) };
+        _root.AddChild(_lower);
+        _playback = Column(_lower);
         var timeline = Row(_playback);
         timeline.SeparationOverride = 0;
         _time.HorizontalExpand = false;
@@ -320,19 +306,38 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _notice.HorizontalExpand = true;
         _notice.VerticalAlignment = VAlignment.Center;
         _transport.AddChild(_notice);
+        _play = Add(_transport, L("play"), Play);
+        _play.StyleBoxOverride = Primary();
         _confirmRender = Add(_transport, L("confirm-video"), Render);
-        _confirmRender.StyleBoxOverride = new CMUReplayStyle(Color.FromHex("#228BDB"), 5, Color.FromHex("#105BCB"));
+        _confirmRender.StyleBoxOverride = Primary();
         ShowLibrary(true);
-        ApplyLayout(SetSize);
+        SetEditing(false);
         Reload();
-        Refresh();
     }
 
-    private void ShowLibrary(bool visible)
+    private void BeginExport(bool portrait)
     {
-        _filesPanel.Visible = visible;
-        Title = L(visible ? "title" : "viewer");
-        _title.ToolTip = L(visible ? "viewer" : "library");
+        if (_clip == null || _owner.Exporting)
+            return;
+        Seek(_cursor);
+        _portrait = portrait;
+        ChooseSize(_preset < 0 ? 1 : _preset);
+        SetEditing(true);
+    }
+
+    private void SetEditing(bool value)
+    {
+        _armed = _crop.Editing = _timeline.Editing = value;
+        _vertical.Visible = _play.Visible = !value;
+        _cancel.Visible = _presets.Visible = _customRow.Visible = _confirmRender.Visible = value;
+        if (!value && _clip != null)
+        {
+            _start = 0;
+            _end = _clip.Frames.Length - 1;
+            UpdateTime();
+        }
+        ApplyLayout(Size.X > 0 && Size.Y > 0 ? Size : SetSize);
+        Refresh();
     }
 
     private static BoxContainer Column(Control parent)
@@ -375,10 +380,9 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         if (!CMUReplayVideo.ValidSize(_crop.OutputWidth, _crop.OutputHeight))
         {
             _owner.Notify(L("invalid-size"));
-            _armed = false;
+            _notice.Text = L("invalid-size");
             return;
         }
-        _armed = false;
         Seek(_cursor);
         _owner.Render(_clip.Trim(_start, _end), _crop.OutputWidth, _crop.OutputHeight);
         Refresh();
@@ -440,72 +444,6 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         return options;
     }
 
-    internal void Reload(string? select = null)
-    {
-        try
-        {
-            _files = _owner.Storage.DirectoryEntries(CMUReplayUIController.Directory)
-                .Where(name => name.StartsWith("RuCM-", StringComparison.Ordinal) &&
-                               name.EndsWith(".mkv", StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(name => name, StringComparer.Ordinal).ToArray();
-            _library.Clear();
-            for (var i = 0; i < _files.Length; i++)
-                _library.AddItem(_files[i], i);
-            if (_files.Length != 0)
-                _library.Select(Math.Max(0, Array.IndexOf(_files, select)));
-            LoadSelected();
-        }
-        catch (Exception)
-        {
-            _owner.Notify(L("read-error"));
-        }
-    }
-
-    private async void LoadSelected()
-    {
-        ClearPreview();
-        _confirm = null;
-        _delete.Text = L("delete");
-        _loading = _files.Length > 0;
-        if (!_loading)
-            return;
-
-        var revision = _revision;
-        var path = CMUReplayUIController.Directory / _files[_library.SelectedId];
-        var storage = _owner.Storage;
-        _placeholder.Text = L("loading");
-        try
-        {
-            var clip = await Task.Run(() =>
-            {
-                using var stream = storage.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-                return CMUReplayClip.Read(stream);
-            });
-            if (revision != _revision)
-                return;
-            _clip = clip;
-            _end = clip.Frames.Length - 1;
-            _crop.Clip = _timeline.Clip = clip;
-            _timeline.End = _end;
-            if (clip.Chat.Length == 0)
-                _chat.AddText(L("no-chat"));
-            Seek(0);
-        }
-        catch (Exception)
-        {
-            if (revision == _revision)
-                _placeholder.Text = L("read-error");
-        }
-        finally
-        {
-            if (revision == _revision)
-            {
-                _loading = false;
-                Refresh();
-            }
-        }
-    }
-
     private async void Import()
     {
         if (_dialog || _owner.Saving || _loading)
@@ -514,13 +452,13 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         try
         {
             var dialogs = IoCManager.Resolve<IFileDialogManager>();
-            var filter = new FileDialogFilters(new FileDialogFilters.Group("mkv", "part"));
+            var filter = new FileDialogFilters(new FileDialogFilters.Group("zip", "mkv", "part"));
             using var stream = await dialogs.OpenFile(filter, FileAccess.Read);
             if (stream == null || _released)
                 return;
-            var clip = await Task.Run(() => CMUReplayClip.Read(stream));
+            var archive = await Task.Run(() => CMUReplayArchive.Read(stream));
             if (!_released)
-                _owner.Save(clip, imported: true);
+                _owner.Save(archive.Clip, imported: archive);
         }
         catch (Exception)
         {
@@ -547,9 +485,8 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
 
     private void Delete()
     {
-        if (_files.Length == 0 || _loading)
+        if (_selected is not { } name || _loading)
             return;
-        var name = _files[_library.SelectedId];
         if (_confirm != name)
         {
             _confirm = name;
@@ -669,25 +606,14 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         base.FrameUpdate(args);
         UpdateLayoutSize();
 
-        // Optional local regression screenshot exercises the same orientation and range controls.
-        if (_demoSelection && !_loading && _clip != null && _shown >= 0)
-        {
-            _demoSelection = false;
-            _portrait = true;
-            ChooseSize(1);
-            _start = _clip.FrameAt(_clip.Duration / 5);
-            _end = _clip.FrameAt(_clip.Duration * 3 / 10);
-            Seek(_end);
-        }
-        if (_previewFrames > 0 && _layoutPasses >= 3 && !_loading && (_clip == null || _shown == _cursor) && --_previewFrames == 0)
-            CapturePreview();
+        UpdatePreview();
         _update -= args.DeltaSeconds;
         if (_update <= 0)
         {
             _update = 0.2f;
             Refresh();
         }
-        if (_clip == null || _released)
+        if (_clip == null || _released || _filesPanel.Visible)
             return;
         if (_clock.IsRunning)
         {
@@ -709,7 +635,9 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         if (_chat.GetChild(0) is VScrollBar scroll)
             scroll.Visible = scroll.Page < scroll.MaxValue;
         _status.Text = _owner.Status();
-        _notice.Text = _owner.Exporting ? $"{_owner.Progress}%" : _armed ? L("check") : _owner.Notice;
+        _notice.Text = _owner.Exporting ? $"{_owner.Progress}%" : _owner.Notice;
+        if (_armed && string.IsNullOrEmpty(_notice.Text))
+            _notice.Text = L("check");
         _notice.ToolTip = _notice.Text;
         _confirmRender.Disabled = _clip == null || _owner.Exporting;
         _confirmRender.Modulate = _confirmRender.Disabled ? Color.Gray : Color.White;
@@ -723,9 +651,14 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _play.Disabled = _clip == null;
         _import.Disabled = _loading || _dialog || _owner.Saving;
         _refresh.Disabled = _loading || _dialog;
-        _library.Disabled = _loading || _files.Length == 0;
-        _delete.Disabled = _loading || _files.Length == 0;
-        _export.Disabled = _clip == null || _owner.Exporting || _armed;
+        _delete.Disabled = _loading || _selected == null;
+        _export.Disabled = _vertical.Disabled = _clip == null || _owner.Exporting || _armed;
+        var disabled = _loading || _clip == null;
+        if (_launch.Disabled != disabled)
+        {
+            _launch.Disabled = disabled;
+            _launch.StyleBoxOverride = disabled ? new CMUReplayStyle(CMUReplayStyle.Button) : Primary();
+        }
     }
 
     private async void Decode(CMUReplayClip clip, int index)
@@ -761,7 +694,8 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
             if (clip == _clip)
             {
                 ClearPreview();
-                _placeholder.Text = L("read-error");
+                _validation.Text = L("read-error");
+                ShowLibrary(true);
             }
         }
         finally
@@ -775,20 +709,27 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _revision++;
         _clock.Reset();
         _clip = null;
+        _source = null;
+        _metadata.ToolTip = null;
         _shown = -1;
         _start = _end = _cursor = 0;
         _time.Text = "0:00 / 0:00";
         _chat.Clear();
         _chatLines = 0;
-        _armed = false;
+        _crop.ActualPixels = false;
+        _pixelButton.StyleBoxOverride = new CMUReplayStyle(CMUReplayStyle.Button);
         _crop.Clip = _timeline.Clip = null;
         _play.Text = L("play");
+        _speedIndex = 2;
+        _speed.Text = "x1";
         _timeline.Current = _timeline.Start = _timeline.End = 0;
         _crop.Image = null;
         _texture?.Dispose();
         _texture = null;
         _placeholder.Visible = true;
         _placeholder.Text = L("select");
+        if (!_released && _armed)
+            SetEditing(false);
     }
 
     public void Release()

@@ -249,6 +249,63 @@ public sealed class CMUReplayClipTest
     }
 
     [Test]
+    public void ReplayArchiveContainsPortableVideoWithOriginalMetadata()
+    {
+        var recorded = new DateTime(2026, 12, 13, 12, 7, 0, DateTimeKind.Utc);
+        var clip = Example() with { Chat = new[] { new CMUReplayLine(4120, "test", true) } };
+        using var output = new MemoryStream();
+        new CMUReplayArchive(clip, recorded, "RussianCM 42", 9).Write(output);
+        output.Position = 0;
+        var archive = CMUReplayArchive.Read(output);
+        Assert.That(archive.RecordedUtc, Is.EqualTo(recorded));
+        Assert.That(archive.Build, Is.EqualTo("RussianCM 42"));
+        Assert.That(archive.Round, Is.EqualTo(9));
+        Assert.That(archive.Clip.Duration, Is.EqualTo(200));
+        Assert.That(archive.Clip.Chat[0].At, Is.EqualTo(20));
+        Assert.That(archive.Clip.Frames[1].Marker, Is.True);
+        Assert.That(archive.Clip.Frames[1].Data, Is.EqualTo(clip.Frames[1].Data));
+    }
+
+    [Test]
+    public void SaveKeepsBothExistingAndInterruptedReplays()
+    {
+        var day = new DateTime(2026, 12, 13);
+        Assert.That(CMUReplayArchive.NextName(day, "auto", _ => false), Is.EqualTo("13_12_26_auto.zip"));
+        Assert.That(CMUReplayArchive.NextName(day, "auto",
+            s => s is "13_12_26_auto.zip" or "13_12_26_auto_2.zip.part"), Is.EqualTo("13_12_26_auto_3.zip"));
+    }
+
+    [Test]
+    public void LegacyMkvRemainsPlayable()
+    {
+        using var output = new MemoryStream();
+        SharpClip().Write(output);
+        output.Position = 0;
+        var archive = CMUReplayArchive.Read(output, "RuCM-20261213-150704-023Z-R2-World.mkv");
+        Assert.That(archive.RecordedUtc, Is.EqualTo(new DateTime(2026, 12, 13, 15, 7, 4, 23, DateTimeKind.Utc)));
+        Assert.That(archive.Clip.Lossless, Is.True);
+        Assert.That(archive.Clip.Frames.Length, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void DamagedOrUnrelatedZipCannotStartPlayback()
+    {
+        using var output = new MemoryStream();
+        new CMUReplayArchive(Example(), null, "", 0).Write(output);
+        output.SetLength(output.Length - 1);
+        output.Position = 0;
+        Assert.Throws<InvalidDataException>(() => CMUReplayArchive.Read(output));
+        using var unrelated = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(unrelated, System.IO.Compression.ZipArchiveMode.Create, true))
+        {
+            zip.CreateEntry("replay.mkv");
+            zip.CreateEntry("../rucm.txt");
+        }
+        unrelated.Position = 0;
+        Assert.Throws<InvalidDataException>(() => CMUReplayArchive.Read(unrelated));
+    }
+
+    [Test]
     public void FullDiskPropagatesWriteFailure()
     {
         using var fixedSize = new MemoryStream(new byte[512], writable: true);

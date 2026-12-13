@@ -9,13 +9,14 @@ namespace Content.Client.CMU14.Replay;
 internal sealed class CMUReplayTimeline : Control
 {
     internal CMUReplayClip? Clip;
+    internal bool Editing;
     internal int Current;
     internal int Start;
     internal int End;
     internal Action<int>? Seek;
     internal Action<int, int>? SelectRange;
     private int _drag;
-    private float Inset => Height * 0.125f;
+    private float Inset => Height * 5.25f / (Editing ? 42 : 25);
     private float Fraction(float x) => Math.Clamp((x - Inset) / Math.Max(1, Width - Inset * 2), 0f, 1f);
 
     public CMUReplayTimeline()
@@ -38,7 +39,7 @@ internal sealed class CMUReplayTimeline : Control
         if (args.Function != EngineKeyFunctions.UIClick || Clip == null)
             return;
         var pos = Fraction(args.RelativePosition.X);
-        _drag = args.RelativePosition.Y < Height * 0.6f ? 1 :
+        _drag = !Editing || args.RelativePosition.Y < Height * 0.6f ? 1 :
             pos < (Ratio(Start) + Ratio(End)) / 2 ? 2 : 3;
         MoveHandle(args.RelativePosition.X);
         args.Handle();
@@ -74,7 +75,7 @@ internal sealed class CMUReplayTimeline : Control
 
     protected override void Draw(DrawingHandleScreen h)
     {
-        var u = PixelHeight / 42f;
+        var u = PixelHeight / (Editing ? 42f : 25f);
         var edge = 5.25f * u;
         var w = Math.Max(1, PixelWidth - 2 * edge);
         var upper = 13 * u;
@@ -93,14 +94,17 @@ internal sealed class CMUReplayTimeline : Control
         }
 
         Capsule(0, upper - edge, PixelWidth, 2 * edge, rail);
-        Capsule(edge, lower - 2 * u, w, 4 * u, rail);
+
         if (Clip == null)
             return;
         if (cur > edge)
             Capsule(0, upper - edge, cur + edge, 2 * edge, progress);
-        h.DrawRect(UIBox2.FromDimensions(a, lower - 2 * u, b - a, 4 * u), CMUReplayStyle.Selected);
         Capsule(cur - edge, upper - 10.5f * u, 2 * edge, 21 * u,
             Clip.Frames[Current].Marker ? CMUReplayStyle.Cyan : grip);
+        if (!Editing)
+            return;
+        Capsule(edge, lower - 2 * u, w, 4 * u, rail);
+        h.DrawRect(UIBox2.FromDimensions(a, lower - 2 * u, b - a, 4 * u), CMUReplayStyle.Selected);
         Capsule(a - 3 * u, lower - 7 * u, 6 * u, 14 * u, grip);
         Capsule(b - 3 * u, lower - 7 * u, 6 * u, 14 * u, grip);
     }
@@ -113,6 +117,7 @@ internal sealed class CMUReplayPreview : Control
     internal Texture? Image;
     internal int OutputWidth;
     internal int OutputHeight;
+    internal bool Editing;
     internal bool ActualPixels;
 
     public CMUReplayPreview()
@@ -135,7 +140,7 @@ internal sealed class CMUReplayPreview : Control
         handle.DrawTextureRect(Image, UIBox2.FromDimensions(left, top,
             MathF.Round(Clip.Width * scale), MathF.Round(Clip.Height * scale)));
 
-        if (!CMUReplayVideo.ValidSize(OutputWidth, OutputHeight))
+        if (!Editing || !CMUReplayVideo.ValidSize(OutputWidth, OutputHeight))
             return;
         var crop = CMUReplayVideo.Crop(Clip.Width, Clip.Height, OutputWidth, OutputHeight);
         var x = left + MathF.Round(crop.X * scale);

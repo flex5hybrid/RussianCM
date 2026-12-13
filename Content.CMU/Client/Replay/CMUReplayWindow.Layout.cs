@@ -11,8 +11,15 @@ namespace Content.Client.CMU14.Replay;
 
 internal sealed partial class CMUReplayWindow
 {
-    private Vector2 InitialSize(Vector2 available) => Vector2.Max(MinSize,
-        new Vector2(MathF.Round(available.X * 0.951f), MathF.Round(available.Y * 0.928f)));
+    private Vector2 InitialSize(Vector2 available)
+    {
+        if (_filesPanel.Visible)
+        {
+            var scale = Math.Min(available.X / 1267, available.Y / 733);
+            return Vector2.Max(MinSize, new Vector2(MathF.Round(scale * 860), MathF.Round(scale * 480)));
+        }
+        return Vector2.Max(MinSize, new Vector2(MathF.Round(available.X * 0.951f), MathF.Round(available.Y * 0.928f)));
+    }
 
     private void ToggleWindowSize()
     {
@@ -47,7 +54,7 @@ internal sealed partial class CMUReplayWindow
             ApplyLayout(Size);
 
         var pointer = UserInterfaceManager.MousePositionScaled.Position;
-        _tools.Visible = _clip != null && _crop.GlobalRect.Contains(pointer) &&
+        _tools.Visible = !_filesPanel.Visible && _clip != null && _crop.GlobalRect.Contains(pointer) &&
                          pointer.Y >= _crop.GlobalRect.Bottom - 58;
     }
 
@@ -55,7 +62,9 @@ internal sealed partial class CMUReplayWindow
     private void ApplyLayout(Vector2 size)
     {
         _layoutSize = size;
-        var scale = Math.Clamp(Math.Min(size.X / 1200, size.Y / 681), 0.78f, 2.5f);
+        var scale = _filesPanel.Visible
+            ? Math.Clamp(Math.Min(size.X / 860, size.Y / 480), 0.8f, 2.5f)
+            : Math.Clamp(Math.Min(size.X / 1200, size.Y / 681), 0.78f, 2.5f);
         int Px(float n) => (int) MathF.Round(n * scale);
         var inset = Px(12);
         var gutter = Px(8);
@@ -73,6 +82,11 @@ internal sealed partial class CMUReplayWindow
         _expand.VerticalAlignment = _close.VerticalAlignment = VAlignment.Center;
         Contents.Margin = new Thickness(inset, Px(11), inset, inset);
         _root.SeparationOverride = _body.SeparationOverride = gutter;
+        if (_filesPanel.Visible)
+        {
+            LayoutLibrary(scale, size, small, Mono(13));
+            return;
+        }
         _side.SetWidth = sideWidth;
         _side.SeparationOverride = Px(9);
         _chatBody.Margin = new Thickness(Px(10), Px(8), Px(10), Px(8));
@@ -83,7 +97,7 @@ internal sealed partial class CMUReplayWindow
         _times.FontOverride = small;
         _playback.Margin = new Thickness(Px(10), Px(6), Px(10), Px(9));
         _playback.SeparationOverride = Px(5);
-        _timeline.SetHeight = Px(42);
+        _timeline.SetHeight = Px(_armed ? 42 : 25);
         _time.SetWidth = Px(128);
         _time.Margin = new Thickness(0, Px(4), 0, 0);
         _time.FontOverride = small;
@@ -91,6 +105,7 @@ internal sealed partial class CMUReplayWindow
         _minus.SetWidth = _plus.SetWidth = Px(46);
         _speed.SetWidth = Px(78);
         _confirmRender.SetWidth = Px(141);
+        _play.SetWidth = Px(158);
 
         void SizeButton(Button button, Font font)
         {
@@ -98,8 +113,10 @@ internal sealed partial class CMUReplayWindow
             button.Label.FontOverride = font;
         }
 
-        SizeButton(_export, regular);
-        SizeButton(_cancel, regular);
+        SizeButton(_export, small);
+        SizeButton(_vertical, small);
+        SizeButton(_play, small);
+        SizeButton(_cancel, small);
         SizeButton(_custom, regular);
         SizeButton(_confirmRender, regular);
         SizeButton(_minus, regular);
