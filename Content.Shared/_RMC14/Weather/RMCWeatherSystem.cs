@@ -74,6 +74,10 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         if (!_area.IsWeatherEnabled((uid, grid), tileRef.GridIndices))
             return false;
 
+        // Area grids bypass the generic upper-floor check in SharedWeatherSystem.
+        if (_config.GetCVar(WinterCVars.Enabled) && _zLevels.HasTileAbove(tileRef.GridIndices, uid))
+            return false;
+
         var anchoredEntities = _mapSystem.GetAnchoredEntities(uid, grid, tileRef.GridIndices);
 
         while (anchoredEntities.MoveNext(out var ent))
