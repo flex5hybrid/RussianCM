@@ -58,7 +58,7 @@ public sealed partial class MainMenuControl : Control
         var currentUserName = configMan.GetCVar(CVars.PlayerName);
         UsernameBox.Text = currentUserName;
 #if RUCM_REPLAY
-        ReplayStudioButton.Visible = OperatingSystem.IsWindows();
+        ReplayStudioButton.Visible = Robust.Client.VideoReplay.Replay.Installed;
         ReplayStudioButton.OnPressed += _ => Robust.Client.VideoReplay.Replay.Open();
 #endif
     }
