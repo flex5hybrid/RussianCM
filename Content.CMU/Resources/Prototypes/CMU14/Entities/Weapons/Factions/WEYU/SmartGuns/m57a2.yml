@@ -140,6 +140,9 @@
       map: [ "enum.GunVisualLayers.Base" ]
   - type: Clothing
     sprite: CMU14/Weapons/Guns/WY/M57A2.rsi
+    slots:
+    - suitStorage
+    - Back
   - type: ItemSlots
     slots:
       gun_magazine:

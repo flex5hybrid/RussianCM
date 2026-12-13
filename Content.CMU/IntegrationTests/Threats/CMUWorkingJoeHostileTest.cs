@@ -52,6 +52,7 @@ public sealed class CMUWorkingJoeHostileTest
             enabled: false
           - type: Door
             pryTime: 1
+            occludes: false # closing re-enables a door's occluder: the Joe must see the human to go for the door
 
         - type: entity
           parent: CMAirlockGlass
@@ -458,6 +459,9 @@ public sealed class CMUWorkingJoeHostileTest
             {
                 while (steering.FindPryingTool(joe) is { } tool)
                     entMan.DeleteEntity(tool);
+
+                // the rare maintenance jack (5%) is handed over on the first update and pries doors too
+                entMan.GetComponent<CMUHostileWorkingJoeComponent>(joe).PendingWeapon = null;
             }
         });
 
