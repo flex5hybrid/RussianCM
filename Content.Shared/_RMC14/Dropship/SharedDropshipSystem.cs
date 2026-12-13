@@ -9,6 +9,7 @@ using Content.Shared.CMU14.Dropship.GunshipControls; // CMU14
 using Content.Shared.CMU14.Xenomorphs.Pathogen;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Overmind; // CMU14
 using Content.Shared._RMC14.AntiAir; // CMU14: IX-50 MGAD
+using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
 using Content.Shared._RMC14.Areas;
@@ -52,6 +53,7 @@ using Robust.Shared.Prototypes;
 // CMU14: Force on Force roles, hijacking, announcements and identification.
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Shared._RMC14.Dropship;
 
@@ -86,6 +88,8 @@ public abstract partial class SharedDropshipSystem : EntitySystem
 
     private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabDropshipLogs";
     private static readonly ProtoId<JobPrototype> QueenRole = "CMXenoQueen";
+    private static readonly EntProtoId<CMUAnnouncementPresetComponent> LZDesignatedOverlay = "CMUAnnouncementMarineCommand";
+    private static readonly EntProtoId<CMUAnnouncementPresetComponent> LZDesignatedAutoOverlay = "CMUAnnouncementMarineCommandNoPortrait";
 
     public override void Initialize()
     {
@@ -1382,7 +1386,20 @@ public abstract partial class SharedDropshipSystem : EntitySystem
         RefreshUI();
 
         var message = Loc.GetString("rmc-announcement-ares-lz-designated", ("name", Name(lz)));
-        _marineAnnounce.AnnounceARESStaging(actor, message, null, null, desiredFaction);
+        // RMC14: on-screen LZ notice, CMU14 keeps the faction filter.
+        var overlayText = Loc.GetString("cmu-announcement-lz-designated-overlay", ("name", Name(lz)));
+        // CMU14: GOVFOR and OPFOR command get the classic portrait card their signed announcements use
+        var classicPortrait = Exists(actor) &&
+                              SharedMarineAnnounceSystem.ResolveAnnouncementFaction(desiredFaction) is "govfor" or "opfor";
+        CMUAnnouncementOverlay? overlay = classicPortrait
+            ? null
+            : Exists(actor)
+                ? new CMUAnnouncementOverlay(LZDesignatedOverlay, overlayText, actor)
+                : new CMUAnnouncementOverlay(LZDesignatedAutoOverlay, overlayText);
+
+        _marineAnnounce.AnnounceARESStaging(actor, message, null, null, desiredFaction, overlay: overlay);
+        if (classicPortrait)
+            _marineAnnounce.AnnounceClassicPortrait(actor, overlayText, desiredFaction); // CMU14
 
         return true;
     }

@@ -21,6 +21,7 @@ using Content.Shared.CMU14.Marines; // CMU14
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.Dropship.TacticalLand;
 using Content.Shared._RMC14.AlertLevel;
+using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.CCVar;
@@ -33,6 +34,7 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.ControlComputer;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rules;
+using Content.Shared.CMU14.Particles; // CMU14
 using Content.Shared._RMC14.Telephone;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Announce;
@@ -67,6 +69,7 @@ using ThirdPartyDropshipAutoReturnComponent = Content.Server.CMU14.Ops.ThirdPart
 using ThirdPartyDropshipDeactivatedConsoleComponent = Content.Server.CMU14.Ops.ThirdParty.ThirdPartyDropshipDeactivatedConsoleComponent;
 using ThirdPartyDropshipReturnDestinationComponent = Content.Server.CMU14.Ops.ThirdParty.ThirdPartyDropshipReturnDestinationComponent;
 using ThirdPartyDropshipReturnedComponent = Content.Server.CMU14.Ops.ThirdParty.ThirdPartyDropshipReturnedComponent;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Server._RMC14.Dropship;
 
@@ -83,6 +86,7 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private MarineAnnounceSystem _marineAnnounce = default!;
     [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private CMUParticleEffectSystem _particleEffects = default!; // CMU14: particle explosions
     [Dependency] private PhysicsSystem _physics = default!;
     [Dependency] private PointLightSystem _pointLight = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -174,7 +178,7 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
             map = _multiDeck.GetGroundMap(ent, fromMap);
         if (map != null && IsShipMap(map.Value))
         {
-            var ev = new DropshipLaunchedFromWarshipEvent(ent);
+            var ev = new DropshipLaunchedFromWarshipEvent(ent, map.Value); // RMC14: warship for the first deployment card
             RaiseLocalEvent(ent, ref ev, true);
         }
 
@@ -546,6 +550,20 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
                 ent.Comp.ArrivalSoundEntity = audio.Value.Entity;
                 Dirty(ent);
             }
+
+            // CMU14: dust kicked up under the landing dropship
+            var dustTime = ftl.StateTime.End - _timing.CurTime - dropship.LandingDustCutoff;
+            if (dropship.LandingDust is { } landingDust && dustTime > TimeSpan.Zero)
+            {
+                var coords = _transform.GetMapCoordinates(destination);
+                float? radius = null;
+                if (TryComp(ent.Comp.Ship, out MapGridComponent? shipGrid))
+                    radius = Math.Max(shipGrid.LocalAABB.Width, shipGrid.LocalAABB.Height) * dropship.LandingDustRadiusPerTile;
+
+                var dustEv = new CMUParticleEffectEvent([landingDust], coords, duration: dustTime, radius: radius);
+                _particleEffects.PlayPvs(dustEv);
+            }
+            // CMU14
         }
 
         _tacticalLand.SpawnLandingWarning(ent, args.Relayer, ftl);
@@ -587,6 +605,21 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
         if (!hijack && user is { } actor && !CanUseNavigation(computer, actor))
         {
             _popup.PopupEntity(Loc.GetString("cmu-dropship-navigation-access-denied"), computer, actor);
+            return false;
+        }
+
+        // CMU14: a recall-only home pad takes a dropship only when the ship recalls it, never from its own pilots
+        if (!hijack && user is { } recallPilot && IsRecallOnlyDestination(destination))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-dropship-recall-only-destination"), computer, recallPilot, PopupType.MediumCaution);
+            return false;
+        }
+
+        // CMU14: an own-pads-only dropship (the LBV Vigilance's Remedy) flies only to its faction's pads
+        if (!hijack && user is { } ownPilot && TryComp(destination, out DropshipDestinationComponent? ownDestination) &&
+            IsForeignDestination(computer, ownDestination))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-fof-dropship-wrong-faction"), computer, ownPilot, PopupType.MediumCaution);
             return false;
         }
 
@@ -801,6 +834,10 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
                 }
 
                 hyperspaceTime += _config.GetCVar(CCVars.FTLArrivalTime);
+
+                // CMU14: a console with a fixed flight time (the Remedy) flies exactly that long, arrival included.
+                if (!flyBy && computer.Comp.FlightTime is { } fixedFlight)
+                    hyperspaceTime = (float) fixedFlight.TotalSeconds;
             }
         }
 
@@ -917,8 +954,8 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
                 {
                     // Human faction hijack announcements
                     var marineText = Loc.GetString("rmc-announcement-dropship-hijack-human");
-                    _marineAnnounce.AnnounceARESStaging(dropshipId.Value, marineText, dropship.MarineHijackSound, new LocId("rmc-announcement-dropship-message"), victimFaction);
-                    _marineAnnounce.AnnounceAlertLevel(RMCAlertLevels.Red, marineText);
+                    _marineAnnounce.AnnounceARESStaging(dropshipId.Value, marineText, dropship.MarineHijackSound, new LocId("rmc-announcement-dropship-message"), victimFaction,
+                        overlay: new CMUAnnouncementOverlay(_alertLevelSystem.GetOverlay(RMCAlertLevels.Red), marineText)); // RMC14
                 }
                 else
                 {
@@ -928,8 +965,8 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
                     Audio.PlayPvs(dropship.LocalHijackSound, dropshipId.Value);
 
                     var marineText = Loc.GetString("rmc-announcement-dropship-hijack");
-                    _marineAnnounce.AnnounceARESStaging(dropshipId.Value, marineText, dropship.MarineHijackSound, new LocId("rmc-announcement-dropship-message"), victimFaction);
-                    _marineAnnounce.AnnounceAlertLevel(RMCAlertLevels.Red, marineText);
+                    _marineAnnounce.AnnounceARESStaging(dropshipId.Value, marineText, dropship.MarineHijackSound, new LocId("rmc-announcement-dropship-message"), victimFaction,
+                        overlay: new CMUAnnouncementOverlay(_alertLevelSystem.GetOverlay(RMCAlertLevels.Red), marineText)); // RMC14
                 }
 
                 var generalQuartersText = Loc.GetString("rmc-announcement-general-quarters");
@@ -1020,6 +1057,9 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
                     continue;
 
                 if (HasComp<Content.Shared.CMU14.Dropship.TacticalLand.EphemeralDropshipDestinationComponent>(uid))
+                    continue;
+
+                if (IsRecallOnlyDestination(uid) || IsForeignDestination(computer, comp)) // CMU14: only the ship can call its dropship home; own-pads-only dropships list only their pads
                     continue;
 
                 if (TryComp(uid, out ThirdPartyDropshipReturnDestinationComponent? returnDestination) &&
@@ -1650,8 +1690,8 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
                 }
 
                 var crashAnnouncement = Loc.GetString("rmc-announcement-emergency-dropship-crash");
-                _marineAnnounce.AnnounceToMarines(crashAnnouncement, dropship.CrashWarningSound, faction: crashFaction);
-                _marineAnnounce.AnnounceAlertLevel(RMCAlertLevels.Delta, crashAnnouncement);
+                _marineAnnounce.AnnounceToMarines(crashAnnouncement, dropship.CrashWarningSound, faction: crashFaction,
+                    overlay: new CMUAnnouncementOverlay(_alertLevelSystem.GetOverlay(RMCAlertLevels.Delta), crashAnnouncement)); // RMC14
                 continue;
             }
 

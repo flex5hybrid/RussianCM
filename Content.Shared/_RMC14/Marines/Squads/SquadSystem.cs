@@ -36,6 +36,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Shared.CMU14.Squads; // cmu edit
 
@@ -47,6 +48,7 @@ public sealed partial class SquadSystem : EntitySystem
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private EncryptionKeySystem _encryptionKey = default!;
+    [Dependency] private Content.Shared.CMU14.Chat.CommandSpeech.CommandSpeechSystem _commandSpeech = default!; // CMU14
     [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
     [Dependency] private SharedIdCardSystem _id = default!;
     [Dependency] private SharedCMInventorySystem _cmInventory = default!;
@@ -63,6 +65,7 @@ public sealed partial class SquadSystem : EntitySystem
     [Dependency] private SharedAwardRecommendationSystem _awardRecommendation = default!;
     [Dependency] private SharedRMCBanSystem _rmcBan = default!;
     [Dependency] private SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private IGameTiming _timing = default!; // RMC14
 
     private static readonly ProtoId<JobPrototype> SquadLeaderJob = "CMSquadLeader";
     private static readonly ProtoId<JobPrototype> IntelOfficerJob = "CMIntelOfficer";
@@ -267,6 +270,7 @@ public sealed partial class SquadSystem : EntitySystem
     {
         // Disable recommendation ability when squad leader is demoted
         _awardRecommendation.SetCanRecommend(ent, false);
+        _commandSpeech.OnSquadLeaderRemoved(ent); // CMU14: RMC-14/RMC-14#10523
     }
 
     private void OnSquadLeaderTerminating(Entity<SquadLeaderComponent> ent, ref EntityTerminatingEvent args)
@@ -773,6 +777,20 @@ public sealed partial class SquadSystem : EntitySystem
             return false;
 
         return member.Comp.Squad is { } memberSquad && memberSquad == squad;
+    }
+
+    public bool TryStartAnnouncementCooldown(Entity<SquadTeamComponent> squad, out TimeSpan remaining)
+    {
+        var time = _timing.CurTime;
+        if (time < squad.Comp.NextAnnouncement)
+        {
+            remaining = squad.Comp.NextAnnouncement - time;
+            return false;
+        }
+
+        squad.Comp.NextAnnouncement = time + squad.Comp.AnnouncementCooldown;
+        remaining = TimeSpan.Zero;
+        return true;
     }
 
     public void PromoteSquadLeader(Entity<SquadMemberComponent?> toPromote, EntityUid user, SpriteSpecifier.Rsi icon)

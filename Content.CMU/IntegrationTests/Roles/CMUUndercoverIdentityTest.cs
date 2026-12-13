@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.CMU14.Chat;
+using Content.Shared.CMU14.Chat.CommandSpeech;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Megaphone;
 using Content.Shared.Access.Systems;
@@ -37,6 +38,9 @@ public sealed class CMUUndercoverIdentityTest : GameTest
             var examine = Server.System<IdExaminableSystem>();
             var onDuty = examine.GetInfo(officer);
             Assert.That(onDuty, Does.Contain("Government Forces"));
+            // RMC-14/RMC-14#10523: command speech starts off and is toggled with an action
+            Assert.That(SEntMan.GetSpeechBubbleStyle(officer), Is.Null);
+            Server.System<CommandSpeechSystem>().SetCommandSpeech(officer, true);
             Assert.That(SEntMan.GetSpeechBubbleStyle(officer), Is.EqualTo("commanderSpeech"));
             Assert.That(squads.TryGetSquadMemberColor(officer, out var originalColor), Is.True);
 

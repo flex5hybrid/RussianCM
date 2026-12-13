@@ -9,6 +9,9 @@
   - type: ShowMarineIcons # see the rest of the Lasalle staff
     factions:
     - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
   - type: NpcFactionMember
     factions:
     - CMULasalle
@@ -45,6 +48,9 @@
   - type: ShowMarineIcons # see the rest of the Lasalle staff
     factions:
     - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
   - type: NpcFactionMember
     factions:
     - CMULasalle
@@ -75,6 +81,9 @@
   roundRole: LasalleSurvXenoarchaeologist
   roundComponents:
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -116,6 +125,9 @@
   - type: ShowMarineIcons # see the rest of the Lasalle staff
     factions:
     - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
   - type: NpcFactionMember
     factions:
     - CMULasalle
@@ -153,6 +165,9 @@
   roundRole: LasalleSurvXenofloraSpecialist
   roundComponents:
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -194,6 +209,9 @@
   - type: ShowMarineIcons # see the rest of the Lasalle staff
     factions:
     - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
   - type: NpcFactionMember
     factions:
     - CMULasalle
@@ -224,6 +242,9 @@
   roundRole: LasalleSurvLiaison
   roundComponents:
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -276,6 +297,9 @@
   - type: ShowMarineIcons # see the rest of the Lasalle staff
     factions:
     - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
   - type: NpcFactionMember
     factions:
     - CMULasalle
@@ -310,6 +334,9 @@
   roundRole: LasalleSurvSynthetic
   roundComponents:
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember

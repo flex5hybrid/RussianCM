@@ -21,6 +21,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
     public const string GovforFaction = "GOVFOR";
     public const string ClfFaction = "CLF";
     public const string WeYuFaction = "WEYU";
+    public const string LasalleFaction = "LASALLE"; // CMU14
 
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
@@ -128,6 +129,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
             ent.Comp.WeYu = true; // CMU14
             ent.Comp.Abomination = true; // CMU14
             ent.Comp.Yautja = true; // CMU14
+            ent.Comp.Lasalle = true; // CMU14
             ent.Comp.LiveUpdate = true;
         }
 
@@ -227,6 +229,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
         bool WantsClf() => faction == null || faction == ClfFaction;
         bool WantsYautja() => faction == null || faction is "YAUTJA" or "PREDATOR";
         bool WantsWeYu() => faction == null || faction == WeYuFaction;
+        bool WantsLasalle() => faction == null || faction == LasalleFaction; // CMU14
 
         var blips = _computerBlipBuffers.TryPop(out var buffer) ? buffer : new Dictionary<int, TacticalMapBlip>();
         try
@@ -260,6 +263,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
             AddIf(WantsClf() || sensorsOnline, map.ClfBlips);
             AddIf(WantsWeYu(), map.WeYuBlips);
             AddIf(WantsYautja(), map.YautjaBlips);
+            AddIf(WantsLasalle(), map.LasalleBlips); // CMU14
 
                 // Ensure infrastructure (comms, sensors, tunnels) is always visible on computers
             // Track their entity ids so we can exclude them from enemy-sprite replacement.
@@ -497,6 +501,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
             "GOVFOR" => map.GovforBlips,
             "CLF" => map.ClfBlips,
             "YAUTJA" or "PREDATOR" => map.YautjaBlips,
+            LasalleFaction => map.LasalleBlips, // CMU14
             _ => null,
         };
 
@@ -542,6 +547,8 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem // CMU14 Cl
             return weyuBlip;
         if (map.YautjaBlips.TryGetValue(entityId, out var yautjaBlip)) // CMU14
             return yautjaBlip; // CMU14
+        if (map.LasalleBlips.TryGetValue(entityId, out var lasalleBlip)) // CMU14
+            return lasalleBlip; // CMU14
         return null;
     }
 }

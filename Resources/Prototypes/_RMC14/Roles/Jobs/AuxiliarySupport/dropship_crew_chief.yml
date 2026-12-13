@@ -1,6 +1,7 @@
 ﻿- type: job
   parent: CMJobBase
   id: CMDropshipCrewChief
+  firstDeploymentAssignment: cmu-announcement-first-deployment-assignment-flight-crew # RMC14
   name: cm-job-name-dcc
   description: cm-job-description-dcc
   setPreference: false

@@ -7,6 +7,8 @@ using Content.Shared._RMC14.CCVar;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
+using Content.Client.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Client.Options.UI.Tabs;
 
@@ -26,6 +28,21 @@ public sealed partial class AccessibilityTab
 
         Control.AddOptionDropDown(RMCCVars.RMCAnnouncementStyle, AnnouncementStyleDropDown, announcementEntries);
         AddPerAnnouncementOverrides();
+        AddOverlayOptions();
+    }
+
+    /// <summary>
+    /// CMU14: layout and count options for the RMC-14 announcement overlay cards (the Lasalle H.I.G), placed under
+    /// the legacy per-announcement overrides.
+    /// </summary>
+    private void AddOverlayOptions()
+    {
+        if (AnnouncementPresetOverridesContainer.Parent is not { } section)
+            return;
+
+        var options = new CMUAnnouncementOptions();
+        section.AddChild(options);
+        options.Register(Control);
     }
 
     private void AddPerAnnouncementOverrides()

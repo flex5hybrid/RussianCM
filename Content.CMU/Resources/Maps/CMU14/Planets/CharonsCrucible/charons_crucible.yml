@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 12/06/2026 15:16:25
-  entityCount: 29882
+  entityCount: 29881
 maps:
 - 1
 grids:
@@ -46051,13 +46051,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 82.5,81.5
-- proto: AU14SpawnerRandomWeYuSupply
-  entities:
-  - uid: 52
-    components:
-    - type: Transform
-      parent: 1
-      pos: 31.5,165.5
 - proto: AU14SprayCleaner
   entities:
   - uid: 41192

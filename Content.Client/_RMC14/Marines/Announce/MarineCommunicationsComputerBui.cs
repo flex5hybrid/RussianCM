@@ -118,7 +118,7 @@ public sealed class MarineCommunicationsComputerBui(EntityUid owner, Enum uiKey)
 
         _window.Text.OnTextChanged += args => OnTextChanged((int) Rope.CalcTotalLength(args.TextRope));
 
-        _window.Send.OnPressed += _ => SendPredictedMessage(new MarineCommunicationsComputerMsg( Rope.Collapse(_window.Text.TextRope)));
+        _window.Send.OnPressed += _ => SendPredictedMessage(new MarineCommunicationsComputerMsg(Rope.Collapse(_window.Text.TextRope)));
         OnStateUpdate();
         OnTextChanged(0);
     }
@@ -169,9 +169,11 @@ public sealed class MarineCommunicationsComputerBui(EntityUid owner, Enum uiKey)
         {
             // TODO RMC14 estimated time until escape pod launch
             if (_confirmingEvacuation)
-                _window.EvacuationButton.Text = "Confirm?";
+                _window.EvacuationButton.Text = Loc.GetString("cmu-announcement-evacuation-confirm"); // RMC14
             else
-                _window.EvacuationButton.Text = evaccomputer.Evacuating ? "Cancel Evacuation" : "Initiate Evacuation";
+                _window.EvacuationButton.Text = evaccomputer.Evacuating // RMC14
+                    ? Loc.GetString("cmu-announcement-evacuation-cancel")
+                    : Loc.GetString("cmu-announcement-evacuation-initiate");
 
             _window.EvacuationButton.Disabled = !evaccomputer.CanEvacuate;
         }

@@ -169,6 +169,8 @@ namespace Content.Server.CMU14.Round
 
         private List<ThirdPartyPrototype> _selectedThirdParties => _state.SelectedThirdParties;
         public IReadOnlyList<ThirdPartyPrototype> SelectedThirdParties => _state.SelectedThirdParties;
+        /// <summary>HIG announced in the lobby alongside the locked survivors.</summary>
+        public int DistressSignalHIGCount => _state.DistressSignalHIGCount;
 
         private HashSet<ThirdPartyPrototype> _spawnedThirdParties => _state.SpawnedThirdParties;
         public IReadOnlySet<ThirdPartyPrototype> SpawnedThirdParties => _spawnedThirdParties;
@@ -747,7 +749,7 @@ namespace Content.Server.CMU14.Round
 
         /// <summary>
         ///     Locks a safe Distress Signal third-party roster before the post-roundstart threat vote.
-        ///     Revalidation at round start replaces a roster that no longer fits the ready population.
+        ///     Revalidation at round start replaces a roster that no longer fits the population.
         /// </summary>
         public bool TryLockDistressSignalThirdParties(out int survivorCount, bool revalidate = false)
         {
@@ -761,8 +763,8 @@ namespace Content.Server.CMU14.Round
                 return false;
             }
 
-            // Threat voting and spawning use ready profiles, not everyone connected to the server.
-            var playerCount = _gameTicker.ReadyPlayerCount();
+            // Everyone connected, like the rest of round selection (survivor brackets go by server population).
+            var playerCount = _playerManager.PlayerCount;
             var platoonSpawnRule = _entityManager.EntitySysManager.GetEntitySystem<PlatoonSpawnRuleSystem>();
             var govforId = platoonSpawnRule.SelectedGovforPlatoon?.ID;
             var opforId = platoonSpawnRule.SelectedOpforPlatoon?.ID;
@@ -863,13 +865,14 @@ namespace Content.Server.CMU14.Round
 
             survivorCount = CalculateAnnouncedSurvivorCount(selected, party => bodyCounts[party]);
             _state.DistressSignalSurvivorCount = survivorCount;
+            _state.DistressSignalHIGCount = CalculateAnnouncedHIGCount(selected);
             _state.DistressSignalThirdPartiesLocked = true;
             _state.DistressSignalThirdPartyFillCompleted = false;
             LockVehiclePopulation(_playerManager.PlayerCount);
 
             _sawmill.Info(
                 $"[AuRoundSystem] Locked Distress Signal third parties before round start: selected={
-                    selected.Count}, readyPlayers={playerCount}, bodies={selectedBodyCount + additionalBodyCount}/{bodyBudget}, survivors={survivorCount}, eligibleThreats=[{
+                    selected.Count}, players={playerCount}, bodies={selectedBodyCount + additionalBodyCount}/{bodyBudget}, survivors={survivorCount}, eligibleThreats=[{
                         string.Join(", ", eligibleThreatIds)}].");
 
             return true;
@@ -892,6 +895,16 @@ namespace Content.Server.CMU14.Round
             return (
                 threatLimits.Min(limit => Math.Max(0, limit.MaxThirdParties)),
                 threatLimits.Min(limit => Math.Max(0, limit.BodyBudget)));
+        }
+
+        /// <summary>The HIG the announced survivor parties bring with them (their <c>lobbyHIGGroups</c>).</summary>
+        internal static int CalculateAnnouncedHIGCount(IEnumerable<ThirdPartyPrototype> selected)
+        {
+            return selected
+                .Where(party => party.RoundStart && party.AnnounceAsSurvivors)
+                .Sum(party => party.ScaledSpawns
+                    .Where(group => party.LobbyHIGGroups.Contains(group.Key))
+                    .Sum(group => Math.Max(0, group.Value)));
         }
 
         internal static int CalculateAnnouncedSurvivorCount(

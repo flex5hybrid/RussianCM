@@ -138,6 +138,14 @@ public sealed partial class AmmoInFlightComponent : Component
     [DataField, AutoNetworkedField]
     public RMCFire? Fire;
 
+    // CMU14: particle explosions
+    [DataField]
+    public EntProtoId? FallEffect;
+
+    [DataField]
+    public TimeSpan FallAt;
+    // CMU14
+
     [DataField, AutoNetworkedField]
     public TimeSpan MarkerDuration;
 }

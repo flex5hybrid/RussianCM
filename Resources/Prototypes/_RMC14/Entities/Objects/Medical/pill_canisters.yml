@@ -436,7 +436,7 @@
   parent: RMCPillCanisterNoSkill
   id: RMCPillCanisterDexalinPlusNoSkill
   name: dexalin plus pill bottle
-  description: It's an airtight container for storing medication. It's labeled "Dexalin Plus (10u, 15u OD) Used to instantly treat oxygen deprivation."
+  description: It's an airtight container for storing medication. It's labeled "Dexalin Plus (5u, 5u OD) Used to instantly treat oxygen deprivation." # CMU14: 5u pills
   suffix: DexalinPlus, 16, No Skill
   components:
   - type: Item

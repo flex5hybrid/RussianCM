@@ -32,8 +32,7 @@
   - type: ANPRCRadioUser # command staff are radio trained, backup manpack operators
   - type: Skills
     preset: AU14SkillPresetOfficerEngineer
-  - type: RMCSpeechBubbleSpecificStyle
-    speechStyleClass: commanderSpeech
+  - type: InnateCommandSpeech # RMC-14/RMC-14#10523: command speech is toggled with an action
   - type: JobPrefix
     prefix: au14-job-prefix-govforengineering
   - type: TacticalMapIcon

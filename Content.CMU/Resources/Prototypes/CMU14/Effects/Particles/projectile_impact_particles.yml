@@ -1,0 +1,19 @@
+# Ported from RMC-14 (https://github.com/RMC-14/RMC-14/pull/11402); effects largely from CM-SS13 PVE.
+- type: entity
+  id: CMUProjectileImpactParticleSettings
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ProjectileImpactParticleSettings
+    mobHitBlood: true # CMU: set false for no blood particles when bullets or melee hit a mob
+    referenceDamage: 40
+    minIntensity: 0.5
+    maxIntensity: 1.6
+    metalDebris: CMUImpactDebrisSparks
+    metalModifierSets:
+    - Metallic
+    - StructuralMetallic
+    - StructuralMarine
+    - VehicleFrameTank
+    - VehicleFrameAPC
+    - VehicleFrameARC
+    - VehicleFrameCLFVan

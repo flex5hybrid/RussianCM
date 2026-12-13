@@ -9,6 +9,12 @@
     "states": [
         {
             "name": "lasalle_logo_worn"
+        },
+        {
+            "name": "lasalle_logo"
+        },
+        {
+            "name": "lasalle_logo_symbol"
         }
     ]
 }

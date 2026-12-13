@@ -153,7 +153,7 @@ public sealed class CMUWorkingJoeHostileTest
             config.SetCVar(CCVars.SurvivorJoeHostileChance, 1f);
 
             var survivor = entities.SpawnAtPosition(null, map.GridCoords);
-            var party = prototypes.Index<ThirdPartyPrototype>("CMULasalleSurv");
+            var party = prototypes.Index<ThirdPartyPrototype>("CMULasalleSurvLarge");
             var spawned = new CMUSurvivorPartySpawnedEvent(party, [survivor]);
             entities.EventBus.RaiseEvent(EventSource.Local, ref spawned);
 
@@ -164,7 +164,7 @@ public sealed class CMUWorkingJoeHostileTest
     }
 
     [Test]
-    public async Task HIGIsAvailableToForceButNeverRolled()
+    public async Task HIGRollsOneRoundInFiveAndCanBeForced()
     {
         await using var pair = await PoolManager.GetServerClient();
         await pair.Server.WaitAssertion(() =>
@@ -174,13 +174,11 @@ public sealed class CMUWorkingJoeHostileTest
             Assert.That(planet.TryGetComponent<RMCPlanetMapPrototypeComponent>(out var map, factory), Is.True);
             var scenarios = map!.NightmareScenarios!;
             var scenario = scenarios.Single(s => s.ScenarioName == "lasalle_merc");
-            Assert.That(scenario.ScenarioProbability, Is.Zero);
+            Assert.That(scenario.ScenarioProbability, Is.EqualTo(0.2f).Within(0.0001f));
 
             var inserts = pair.Server.System<MapInsertSystem>();
-            Assert.That(inserts.SelectMapScenario([scenario]), Is.Empty);
             pair.Server.System<CMUForcedNightmareSystem>().Force(scenario.ScenarioName);
             Assert.That(inserts.SelectMapScenario(scenarios), Is.EqualTo(scenario.ScenarioName));
-            Assert.That(inserts.SelectMapScenario([scenario]), Is.Empty);
         });
         await pair.CleanReturnAsync();
     }
@@ -363,7 +361,8 @@ public sealed class CMUWorkingJoeHostileTest
         await using var pair = await PoolManager.GetServerClient();
         var joes = pair.Server.System<CMUSurvivorJoeSystem>();
 
-        Assert.That(joes.GetVariants("CMULasalleSurv")?.ID, Is.EqualTo("Lasalle"));
+        Assert.That(joes.GetVariants("CMULasalleSurvLarge")?.ID, Is.EqualTo("Lasalle"));
+        Assert.That(joes.GetVariants("CMULasalleSurvSmall")?.ID, Is.EqualTo("Lasalle"));
         Assert.That(joes.GetVariants("SomeOtherSurvivorParty")?.ID, Is.EqualTo("Default"));
 
         await pair.CleanReturnAsync();

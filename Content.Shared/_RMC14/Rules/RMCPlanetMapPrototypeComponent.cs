@@ -188,4 +188,11 @@ public sealed partial record RMCNightmareScenario
 
     [DataField]
     public float ScenarioProbability = 1.0f;
+
+    /// <summary>
+    /// CMU14: round-start survivor party per size bracket (small, medium, large) for <c>forcenightmare</c>,
+    /// so an admin can test a bracket without the player count it normally needs.
+    /// </summary>
+    [DataField]
+    public Dictionary<string, ProtoId<ThirdPartyPrototype>> Brackets = new();
 }

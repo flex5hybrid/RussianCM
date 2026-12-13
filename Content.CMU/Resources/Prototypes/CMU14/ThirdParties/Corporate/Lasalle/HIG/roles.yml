@@ -1,12 +1,21 @@
 # LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
-# Hazard Intervention Group kill team. Its bodies are mapped into the lasalle_merc nightmare inserts, not called in as a party.
+# Hazard Intervention Group kill team. In the small nightmare party its bodies are mapped into the lasalle_merc
+# inserts with their full kit; the medium and large parties wake aboard the LBV Vigilance instead (Vigilance variants below)
+# and gear up at the role vendors (HIG/vendors.yml). The generic variants at the bottom carry no Charon's Crucible orders.
 
 - type: job
   parent: CMUJobLasalleHIGBase
   id: CMUJobLasalleHIGOperator
   roundRole: LasalleHIGOperator
   roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-3, 1-4, 1-5, 1-6, 1-7 ]
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -24,6 +33,10 @@
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
       state: background_lasalle
   - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
   - type: RMCAllowSuitStorage
   - type: Language # English by default, plus the team's tactical signing
     spokenLanguages:
@@ -51,7 +64,14 @@
   id: CMUJobLasalleHIGMedicalSpecialist
   roundRole: LasalleHIGMedicalSpecialist
   roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-2 ]
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -69,6 +89,10 @@
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
       state: background_lasalle
   - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
   - type: RMCAllowSuitStorage
   - type: Language # English by default, plus the team's tactical signing
     spokenLanguages:
@@ -96,7 +120,14 @@
   id: CMUJobLasalleHIGTechnicalSpecialist
   roundRole: LasalleHIGTechnicalSpecialist
   roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-1 ]
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -114,6 +145,10 @@
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
       state: background_lasalle
   - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
   - type: RMCAllowSuitStorage
   - type: Language # English by default, plus the team's tactical signing
     spokenLanguages:
@@ -141,7 +176,16 @@
   id: CMUJobLasalleHIGTeamLeader
   roundRole: LasalleHIGTeamLeader
   roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ ROMEO ]
+  - type: CMUCallsignEditor # can edit the HIG callsign terminal
+    factions: [ lasalle ]
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -151,7 +195,7 @@
     preset: CMUSkillPresetLasalleHIGTeamLeader
   - type: ANPRCRadioUser # runs the AN/PRC-117G backpack like an RTO
   - type: EquipEntityPreset
-    preset: CMUSurvivorPresetLasalleHIGRecycler
+    preset: CMUSurvivorPresetLasalleHIGTeamLeader
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
@@ -160,6 +204,10 @@
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
       state: background_lasalle
   - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
   - type: RMCAllowSuitStorage
   - type: Language # English by default, plus the team's tactical signing
     spokenLanguages:
@@ -188,7 +236,14 @@
   id: CMUJobLasalleHIGSupportSynthetic
   roundRole: LasalleHIGSupportSynthetic
   roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-8 ]
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -222,6 +277,10 @@
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
       state: background_lasalle
   - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
   - type: RMCAllowSuitStorage
   - type: DemoSpecWhitelist
   - type: GrenadeSpecWhitelist
@@ -266,7 +325,16 @@
   id: CMUJobLasalleHIGOperationsCommander
   roundRole: LasalleHIGOperationsCommander
   roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 6 ]
+  - type: CMUCallsignEditor # can edit the HIG callsign terminal
+    factions: [ lasalle ]
   - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
     factions:
     - CMULasalle
   - type: NpcFactionMember
@@ -284,6 +352,10 @@
       sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
       state: background_lasalle
   - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
   - type: RMCAllowSuitStorage
   - type: ANPRCRadioUser # RTO trained: can run the AN/PRC-117G backpack
   - type: Language # English by default, plus the team's tactical signing
@@ -313,7 +385,10 @@
   id: CMUJobLasalleHIGOperator
   name: HIG Operator (HIG)
   components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
   - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -339,7 +414,10 @@
   id: CMUJobLasalleHIGMedicalSpecialist
   name: HIG Medical Specialist (HIG)
   components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
   - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -365,7 +443,10 @@
   id: CMUJobLasalleHIGTechnicalSpecialist
   name: HIG Technical Specialist (HIG)
   components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
   - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -391,7 +472,11 @@
   id: CMUJobLasalleHIGTeamLeader
   name: HIG Team Leader (HIG)
   components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: InnateCommandSpeech # HIG leaders toggle command speech with an action (RMC-14/RMC-14#10523)
   - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -417,7 +502,10 @@
   id: CMUJobLasalleHIGSupportSynthetic
   name: HIG Support Synthetic (HIG)
   components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
   - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -443,7 +531,11 @@
   id: CMUJobLasalleHIGOperationsCommander
   name: HIG Operations Commander (HIG)
   components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: InnateCommandSpeech # HIG leaders toggle command speech with an action (RMC-14/RMC-14#10523)
   - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -578,7 +670,6 @@
     - CMUFieldOxygenTankHAZOPSFilled
     outerClothing:
     - CMUMREFSR
-    - CMUVisorNightVisionLasalle
 
 - type: startingGear
   id: CMUGearLasalleHIGSupportSynthetic
@@ -624,7 +715,7 @@
     pocket1: AU14PouchToolsFilledComtech
     pocket2: CMUPouchIFAKLasalleCommanderFill
     belt: CMUBeltHolsterPistolLasalleB92FS
-    suitstorage: CMUWeaponSMGAM36
+    suitstorage: CMUWeaponSMGAM36Recycler
     id: CMUIDCardLasalleLiaison
   storage:
     back:
@@ -634,7 +725,6 @@
     - CMUMagazineSMGAM36Rechargeable
     - CMUMagazineSMGAM36Rechargeable
     - CMPackFlare
-    - CMUVisorNightVisionLasalle
     head:
     - RMCAttachmentRailFlashlight
     - CMUFieldOxygenTankHAZOPSFilled
@@ -664,3 +754,1054 @@
       RMCSkillOverwatch: 1
       RMCSkillJtac: 4
       RMCSkillIntel: 2
+
+# ---------------------------------------------------------------------------------------------------------------------
+# LBV Vigilance (large nightmare party): the same roles, waking bare in the hypersleep bay. They draw their kit from their
+# role vendor (HIG/vendors.yml), take orders from the overwatch officer and fly down in the Remedy.
+
+- type: startingGear
+  id: CMUGearLasalleHIGHypersleep
+  equipment:
+    jumpsuit: CMUJumpsuitHIG
+    id: CMUIDCardLasalleLiaison
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleVigilanceHIGOperator
+  roundRole: LasalleHIGOperator
+  greeting: cmu-lasalle-hig-vigilance-greeting
+  roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-3, 1-4, 1-5, 1-6, 1-7 ]
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCStandard
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_merc
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-operator
+  ranks:
+    RMCRankWeYaOperator: []
+  chevrons:
+    RMCRankWeYaOperator:
+      entity: AU14ChevronLasalleOperator
+      requirements: []
+  spawnMenuRoleName: HIG Operator (HIG, Vigilance)
+  startingGear: CMUGearLasalleHIGHypersleep # wakes bare in hypersleep; the role vendor holds the kit
+  icon: "CMUJobIconLasalleMerc"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleVigilanceHIGMedicalSpecialist
+  roundRole: LasalleHIGMedicalSpecialist
+  greeting: cmu-lasalle-hig-vigilance-greeting
+  roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-2 ]
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCMedic
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_med
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-medical-specialist
+  ranks:
+    RMCRankWeYaMedicalSpecialist: []
+  chevrons:
+    RMCRankWeYaMedicalSpecialist:
+      entity: AU14ChevronLasalleMedicalSpecialist
+      requirements: []
+  spawnMenuRoleName: HIG Medical Specialist (HIG, Vigilance)
+  startingGear: CMUGearLasalleHIGHypersleep # wakes bare in hypersleep; the role vendor holds the kit
+  icon: "CMUJobIconLasalleMedic"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleVigilanceHIGTechnicalSpecialist
+  roundRole: LasalleHIGTechnicalSpecialist
+  greeting: cmu-lasalle-hig-vigilance-greeting
+  roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-1 ]
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCEngineer
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_engi
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-technical-specialist
+  ranks:
+    RMCRankWeYaCorporateTechnician: []
+  chevrons:
+    RMCRankWeYaCorporateTechnician:
+      entity: AU14ChevronLasalleCorporateTechnician
+      requirements: []
+  spawnMenuRoleName: HIG Technical Specialist (HIG, Vigilance)
+  startingGear: CMUGearLasalleHIGHypersleep # wakes bare in hypersleep; the role vendor holds the kit
+  icon: "CMUJobIconLasalleEngi"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleVigilanceHIGTeamLeader
+  roundRole: LasalleHIGTeamLeader
+  greeting: cmu-lasalle-hig-vigilance-greeting
+  roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ ROMEO ]
+  - type: CMUCallsignEditor # can edit the HIG callsign terminal
+    factions: [ lasalle ]
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: CMUSkillPresetLasalleHIGTeamLeader
+  - type: ANPRCRadioUser # runs the AN/PRC-117G backpack like an RTO
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_leader
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
+
+  name: cmu-job-name-lasalle-h-i-g-team-leader
+  ranks:
+    RMCRankWeYaTeamLeader: []
+  chevrons:
+    RMCRankWeYaTeamLeader:
+      entity: AU14ChevronLasalleTeamLeader
+      requirements: []
+  spawnMenuRoleName: HIG Team Leader (HIG, Vigilance)
+  startingGear: CMUGearLasalleHIGHypersleep # wakes bare in hypersleep; the role vendor holds the kit
+  icon: "CMUJobIconLasalleLeader"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleVigilanceHIGSupportSynthetic
+  roundRole: LasalleHIGSupportSynthetic
+  greeting: cmu-lasalle-hig-vigilance-greeting
+  roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 1-8 ]
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillEngineer: 4
+      RMCSkillConstruction: 3
+      RMCSkillFirearms: 2
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 4
+      RMCSkillSurgery: 3
+      RMCSkillResearch: 1
+      RMCSkillMeleeWeapons: 2
+      RMCSkillPilot: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 5
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 2
+      RMCSkillJtac: 3
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 2
+      RMCSkillNavigations: 1
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_synth
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: JobPrefix
+    prefix: rmc-job-prefix-synth
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+  - type: Synth
+  - type: Language # the full synthetic set, as the colony synths and Working Joes get
+    preset: AU14LanguagePresetSynth
+    currentLanguage: English # speaks English like the rest of the team
+    defaultLanguage: English
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+
+  name: cmu-job-name-lasalle-h-i-g-support-synthetic
+  playTimeTracker: CMUJobLasalleHIGSupportSynthetic
+  whitelisted: true
+  whitelistParent: CMUJobSyntheticWhitelist
+  isSynthetic: true
+  ranks:
+    RMCRankWeYaPMCSynthetic: []
+  spawnMenuRoleName: HIG Support Synthetic (HIG, Vigilance)
+  startingGear: CMUGearLasalleHIGHypersleep # wakes bare in hypersleep; the role vendor holds the kit
+  icon: "CMUJobIconLasalleSynth"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleVigilanceHIGOperationsCommander
+  roundRole: LasalleHIGOperationsCommander
+  greeting: cmu-lasalle-hig-vigilance-greeting
+  roundComponents:
+  - type: CMUFixedCallsign # Charon's Crucible callsign on the Lasalle net
+    faction: lasalle
+    word: OBSIDIAN
+    suffixes: [ 6 ]
+  - type: CMUCallsignEditor # can edit the HIG callsign terminal
+    factions: [ lasalle ]
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: CMUSkillPresetLasalleHIGOperationsCommander
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_com
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: ANPRCRadioUser # RTO trained: can run the AN/PRC-117G backpack
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
+
+  name: cmu-job-name-lasalle-h-i-g-operations-commander
+  ranks:
+    RMCRankWeYaFieldOperaionsLeader: []
+  chevrons:
+    RMCRankWeYaFieldOperaionsLeader:
+      entity: AU14ChevronLasalleFieldOperationsLeader
+      requirements: []
+  spawnMenuRoleName: HIG Operations Commander (HIG, Vigilance)
+  startingGear: CMUGearLasalleHIGHypersleep # wakes bare in hypersleep; the role vendor holds the kit
+  icon: "CMUJobIconLasalleCom"
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleVigilanceHIGOperator
+  name: HIG Operator (HIG, Vigilance)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-operator
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleVigilanceHIGOperator
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-vigilance-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveMuster
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleVigilanceHIGMedicalSpecialist
+  name: HIG Medical Specialist (HIG, Vigilance)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-medical-specialist
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleVigilanceHIGMedicalSpecialist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-vigilance-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveMuster
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleVigilanceHIGTechnicalSpecialist
+  name: HIG Technical Specialist (HIG, Vigilance)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-technical-specialist
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleVigilanceHIGTechnicalSpecialist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-vigilance-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveMuster
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleVigilanceHIGTeamLeader
+  name: HIG Team Leader (HIG, Vigilance)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: InnateCommandSpeech # HIG leaders toggle command speech with an action (RMC-14/RMC-14#10523)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-team-leader
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleVigilanceHIGTeamLeader
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-vigilance-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveMuster
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleVigilanceHIGSupportSynthetic
+  name: HIG Support Synthetic (HIG, Vigilance)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-support-synthetic
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleVigilanceHIGSupportSynthetic
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-vigilance-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveMuster
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUJobLasalleVigilanceHIGOperationsCommander
+  name: HIG Operations Commander (HIG, Vigilance)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: InnateCommandSpeech # HIG leaders toggle command speech with an action (RMC-14/RMC-14#10523)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-operations-commander
+    description: cmu-lasalle-hig-description
+    reregister: false
+    job: CMUJobLasalleVigilanceHIGOperationsCommander
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-vigilance-rules
+    mindRoles:
+    - MindRoleCMULasalleHIG # Hostile Survivor in the character menu, with the CM13 briefing
+  - type: CMUVigilanceOperative # the Vigilance hears when the last groundside life sign goes dark
+  - type: CMUGrantObjectives # the standing orders, listed in the character menu
+    objectives:
+    - CMULasalleHIGDirectiveMuster
+    - CMULasalleHIGDirectiveLiquidate
+    - CMULasalleHIGDirectiveData
+    - CMULasalleHIGDirectiveSpecimens
+    - CMULasalleHIGDirectiveLeaks
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Generic HIG: full kit, no Charon's Crucible orders or briefing. For call-ins and admin spawns anywhere.
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGGenericOperator
+  roundRole: LasalleHIGOperator
+  greeting: cmu-lasalle-hig-generic-greeting
+  description: cmu-lasalle-hig-generic-description
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCStandard
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIG
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_merc
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-operator
+  ranks:
+    RMCRankWeYaOperator: []
+  chevrons:
+    RMCRankWeYaOperator:
+      entity: AU14ChevronLasalleOperator
+      requirements: []
+  spawnMenuRoleName: HIG Operator (HIG, Generic)
+  startingGear: CMUGearLasalleHIGOperator
+  icon: "CMUJobIconLasalleMerc"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGGenericMedicalSpecialist
+  roundRole: LasalleHIGMedicalSpecialist
+  greeting: cmu-lasalle-hig-generic-greeting
+  description: cmu-lasalle-hig-generic-description
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCMedic
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIGRecycler
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_med
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-medical-specialist
+  ranks:
+    RMCRankWeYaMedicalSpecialist: []
+  chevrons:
+    RMCRankWeYaMedicalSpecialist:
+      entity: AU14ChevronLasalleMedicalSpecialist
+      requirements: []
+  spawnMenuRoleName: HIG Medical Specialist (HIG, Generic)
+  startingGear: CMUGearLasalleHIGMedicalSpecialist
+  icon: "CMUJobIconLasalleMedic"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGGenericTechnicalSpecialist
+  roundRole: LasalleHIGTechnicalSpecialist
+  greeting: cmu-lasalle-hig-generic-greeting
+  description: cmu-lasalle-hig-generic-description
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: RMCSkillPresetSurvivorWeYaPMCEngineer
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIGTechnicalSpecialist
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_engi
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+
+  name: cmu-job-name-lasalle-h-i-g-technical-specialist
+  ranks:
+    RMCRankWeYaCorporateTechnician: []
+  chevrons:
+    RMCRankWeYaCorporateTechnician:
+      entity: AU14ChevronLasalleCorporateTechnician
+      requirements: []
+  spawnMenuRoleName: HIG Technical Specialist (HIG, Generic)
+  startingGear: CMUGearLasalleHIGTechnicalSpecialist
+  icon: "CMUJobIconLasalleEngi"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGGenericTeamLeader
+  roundRole: LasalleHIGTeamLeader
+  greeting: cmu-lasalle-hig-generic-greeting
+  description: cmu-lasalle-hig-generic-description
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: CMUSkillPresetLasalleHIGTeamLeader
+  - type: ANPRCRadioUser # runs the AN/PRC-117G backpack like an RTO
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleHIGTeamLeader
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_leader
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
+
+  name: cmu-job-name-lasalle-h-i-g-team-leader
+  ranks:
+    RMCRankWeYaTeamLeader: []
+  chevrons:
+    RMCRankWeYaTeamLeader:
+      entity: AU14ChevronLasalleTeamLeader
+      requirements: []
+  spawnMenuRoleName: HIG Team Leader (HIG, Generic)
+  startingGear: CMUGearLasalleHIGTeamLeader
+  icon: "CMUJobIconLasalleLeader"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGGenericSupportSynthetic
+  roundRole: LasalleHIGSupportSynthetic
+  greeting: cmu-lasalle-hig-generic-greeting
+  description: cmu-lasalle-hig-generic-description
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillEngineer: 4
+      RMCSkillConstruction: 3
+      RMCSkillFirearms: 2
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 4
+      RMCSkillSurgery: 3
+      RMCSkillResearch: 1
+      RMCSkillMeleeWeapons: 2
+      RMCSkillPilot: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 5
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 2
+      RMCSkillJtac: 3
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 2
+      RMCSkillNavigations: 1
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_synth
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
+  - type: PyroWhitelist
+  - type: JobPrefix
+    prefix: rmc-job-prefix-synth
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+  - type: Synth
+  - type: Language # the full synthetic set, as the colony synths and Working Joes get
+    preset: AU14LanguagePresetSynth
+    currentLanguage: English # speaks English like the rest of the team
+    defaultLanguage: English
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+
+  name: cmu-job-name-lasalle-h-i-g-support-synthetic
+  playTimeTracker: CMUJobLasalleHIGSupportSynthetic
+  whitelisted: true
+  whitelistParent: CMUJobSyntheticWhitelist
+  isSynthetic: true
+  ranks:
+    RMCRankWeYaPMCSynthetic: []
+  spawnMenuRoleName: HIG Support Synthetic (HIG, Generic)
+  startingGear: CMUGearLasalleHIGSupportSynthetic
+  icon: "CMUJobIconLasalleSynth"
+
+- type: job
+  parent: CMUJobLasalleHIGBase
+  id: CMUJobLasalleHIGGenericOperationsCommander
+  roundRole: LasalleHIGOperationsCommander
+  greeting: cmu-lasalle-hig-generic-greeting
+  description: cmu-lasalle-hig-generic-description
+  roundComponents:
+  - type: ShowMarineIcons # see the rest of the Lasalle staff
+    factions:
+    - CMULasalle
+  - type: CMUIntrinsicMarineIcons # the icons stay when the headset comes off
+    factions:
+    - CMULasalle
+  - type: NpcFactionMember
+    factions:
+    - CMULasalle
+  - type: Skills
+    preset: CMUSkillPresetLasalleHIGOperationsCommander
+  - type: EquipEntityPreset
+    preset: CMUSurvivorPresetLasalleNoGun
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: ls_com
+    background:
+      sprite: /Textures/CMU14/Interface/Lasalle/lasalle_map_blips.rsi
+      state: background_lasalle
+  - type: MotionDetectorTracked
+  - type: CMUAnnouncementGroupMember # hears the Vigilance overwatch tablet
+    groups:
+    - LasalleHIG
+  - type: LasalleMapTracked # on the private Lasalle tactical map
+  - type: RMCAllowSuitStorage
+  - type: ANPRCRadioUser # RTO trained: can run the AN/PRC-117G backpack
+  - type: Language # English by default, plus the team's tactical signing
+    spokenLanguages:
+    - English
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - TacticalSignLanguage
+    currentLanguage: English
+    defaultLanguage: English
+  - type: MarineOrders # leads the team with orders
+
+  name: cmu-job-name-lasalle-h-i-g-operations-commander
+  ranks:
+    RMCRankWeYaFieldOperaionsLeader: []
+  chevrons:
+    RMCRankWeYaFieldOperaionsLeader:
+      entity: AU14ChevronLasalleFieldOperationsLeader
+      requirements: []
+  spawnMenuRoleName: HIG Operations Commander (HIG, Generic)
+  startingGear: CMUGearLasalleHIGOperationsCommander
+  icon: "CMUJobIconLasalleCom"
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUMobLasalleHIGOperator
+  name: HIG Operator (HIG, Generic)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-operator
+    description: cmu-lasalle-hig-generic-description
+    reregister: false
+    job: CMUJobLasalleHIGGenericOperator
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-generic-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUMobLasalleHIGMedicalSpecialist
+  name: HIG Medical Specialist (HIG, Generic)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-medical-specialist
+    description: cmu-lasalle-hig-generic-description
+    reregister: false
+    job: CMUJobLasalleHIGGenericMedicalSpecialist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-generic-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUMobLasalleHIGTechnicalSpecialist
+  name: HIG Technical Specialist (HIG, Generic)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-technical-specialist
+    description: cmu-lasalle-hig-generic-description
+    reregister: false
+    job: CMUJobLasalleHIGGenericTechnicalSpecialist
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-generic-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUMobLasalleHIGTeamLeader
+  name: HIG Team Leader (HIG, Generic)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: InnateCommandSpeech # HIG leaders toggle command speech with an action (RMC-14/RMC-14#10523)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-team-leader
+    description: cmu-lasalle-hig-generic-description
+    reregister: false
+    job: CMUJobLasalleHIGGenericTeamLeader
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-generic-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUMobLasalleHIGSupportSynthetic
+  name: HIG Support Synthetic (HIG, Generic)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-support-synthetic
+    description: cmu-lasalle-hig-generic-description
+    reregister: false
+    job: CMUJobLasalleHIGGenericSupportSynthetic
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-generic-rules
+
+- type: entity
+  parent: CMUBaseMobSpeciesOrganicLasalle
+  id: CMUMobLasalleHIGOperationsCommander
+  name: HIG Operations Commander (HIG, Generic)
+  components:
+  - type: CMULasalleHIG # HIG-only kit and consoles (the Remedy)
+  - type: InnateCommandSpeech # HIG leaders toggle command speech with an action (RMC-14/RMC-14#10523)
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLasalleHIG # on the Lasalle overwatch console
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-job-name-lasalle-h-i-g-operations-commander
+    description: cmu-lasalle-hig-generic-description
+    reregister: false
+    job: CMUJobLasalleHIGGenericOperationsCommander
+    raffle:
+      settings: short
+    rules: cmu-lasalle-hig-generic-rules

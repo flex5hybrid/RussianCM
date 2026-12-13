@@ -11,12 +11,15 @@ using Content.Shared.Popups;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Server._RMC14.Announce;
 
 public sealed partial class XenoAnnounceSystem : SharedXenoAnnounceSystem
 {
-    private const string QueenAnnouncementPreset = "XenoQueen";
+    // RMC14: queen announcements without an explicit overlay still get the Queen card.
+    private static readonly EntProtoId<CMUAnnouncementPresetComponent> QueenAnnouncementOverlay = "CMUAnnouncementXenoQueen";
 
     /// <summary>Row tint for xeno announcements. A ground, not a highlight - the title and body sit on it.</summary>
     private static readonly Color AnnouncementBackground = Color.FromHex("#2A1740");
@@ -27,12 +30,12 @@ public sealed partial class XenoAnnounceSystem : SharedXenoAnnounceSystem
     [Dependency] private IAdminLogManager _adminLogs = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IChatManager _chat = default!;
-    [Dependency] private GeneralAnnounceSystem _generalAnnounce = default!;
+    [Dependency] private CMUAnnouncementOverlaySystem _announcementOverlay = default!; // RMC14
     [Dependency] private SharedPopupSystem _popup = default!;
 
-    public override void Announce(EntityUid source, Filter filter, string message, string wrapped, SoundSpecifier? sound = null, PopupType? popup = null, bool needsQueen = false)
+    public override void Announce(EntityUid source, Filter filter, string message, string wrapped, SoundSpecifier? sound = null, PopupType? popup = null, bool needsQueen = false, CMUAnnouncementOverlay? overlay = null)
     {
-        base.Announce(source, filter, message, wrapped, sound, popup, needsQueen);
+        base.Announce(source, filter, message, wrapped, sound, popup, needsQueen, overlay);
 
         if (needsQueen)
         {
@@ -52,23 +55,13 @@ public sealed partial class XenoAnnounceSystem : SharedXenoAnnounceSystem
         if (source.IsValid())
             _adminLogs.Add(LogType.RMCXenoAnnounce, $"{ToPrettyString(source):source} xeno announced message: {message}");
 
-        if (source.IsValid() && IsQueenAnnouncementSource(source))
-        {
-            var request = new AnnouncementRequest
-            {
-                Message = message,
-                Preset = QueenAnnouncementPreset,
-                Target = AnnouncementTarget.Xenos,
-                Speaker = source,
-                Source = source,
-                ShowSprite = false,
-            };
-
-            _generalAnnounce.AnnounceAdvanced(request, filter);
-        }
+        // RMC14: the Queen's words carry their own overlay; other queen notices fall back to the Queen card.
+        if (overlay == null && source.IsValid() && IsQueenAnnouncementSource(source))
+            overlay = new CMUAnnouncementOverlay(QueenAnnouncementOverlay, message, source);
 
         _chat.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, wrapped, source, false, true, null, hidePopup: true, backgroundColorOverride: AnnouncementBackground, accentColorOverride: AnnouncementAccent);
         _audio.PlayGlobal(sound, filter, true);
+        _announcementOverlay.Show(overlay, filter); // RMC14
 
         if (popup == null)
             return;
