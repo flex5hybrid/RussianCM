@@ -472,6 +472,11 @@
         whitelist:
           tags:
           - RMCAttachmentU1GrenadeLauncher
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.81, -0.0305
+      rmc-aslot-rail: 0.1, 0.12
+      rmc-aslot-underbarrel: 0.42, -0.31
 
 - type: entity
   parent: AU14WeaponRifleL90B
