@@ -1,5 +1,5 @@
 - type: entity
-  parent: ClothingEyesBase
+  parent: [ ClothingEyesBase, RuMCBatteryDrainSight ] # RuMC edit
   id: AU14GlassesSmartGunSightUPP
   name: RVS-37 head rig
   description: Developed for use with the RFVS-37, the Integrated Auto-Rifleman Optronic Device enables the riflemen of the UPP SOF to visually search for targets in low-visibility conditions, while also enabling safe use of the weapon itself.
@@ -14,6 +14,9 @@
   - type: Clothing
     sprite: CMU14/Clothing/UPP/eyes/rvs37_sight.rsi
   - type: NightVisionItem
+    actionId: RMCActionToggleSmartGunSight # RuMC edit
+    enableOnEquip: false # RuMC edit
+    green: true # RuMC edit
     skills:
       RMCSkillSmartGun: 1
   - type: ClothingRequireEquipped

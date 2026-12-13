@@ -131,7 +131,7 @@
 # Helmet NVGs
 
 - type: entity
-  parent: RMCHelmetGarbNightVision
+  parent: [ RMCHelmetGarbNightVision, RuMCBatteryDrainSight ] # RuMC edit
   id: CMUProdigyHelmetGarbNightVision
   name: Prodigy aircrew night vision goggles
   description: Flip-down night vision goggles issued to Prodigy Corporation pilots and aircrew. Clip them into a helmet and pull them down to see in the dark.

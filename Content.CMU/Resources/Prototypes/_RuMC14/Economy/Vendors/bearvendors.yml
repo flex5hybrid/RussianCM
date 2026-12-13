@@ -900,8 +900,8 @@
       - id: RuMCGunAK13Case
       - id: RuMCGunAK4047Case
       - id: RuMCGunPP13MCase
-      - id: RuMCGunVALCase_alt
-        amount: 1
+      # - id: RuMCGunVALCase_alt # RuMC edit
+      #   amount: 1
     - name: au14-vendor-section-weapon-ammunition
       entries:
       - id: RuMCMagazinePP13M
@@ -1226,6 +1226,11 @@
   components:
   - type: CMUVendGunsOnSafety
   - type: CMURequisitionsVendor
+  # RuMC edit start: ASRS settings
+  - type: RuMCFactionRequisitions
+    exclude:
+    - RuMCRifleVAL
+  # RuMC edit end
   - type: AccessReader
     access: [["AU14AccessGovforReq"], ["AU14AccessOpforReq"]]
   - type: Sprite
@@ -1252,18 +1257,18 @@
         amount: 40
     - name: au14-vendor-section-special-firearms
       entries:
-      - id: RMCWeaponRifleType71
-        amount: 2
+      # - id: RMCWeaponRifleType71 # RuMC edit
+      #   amount: 2
       - id: RMCWeaponRifleType71C
-        amount: 1
-      - id: AU14WeaponRifleAG80
-        amount: 3
-      - id: RMCWeaponSMGType64
-        amount: 3
-      - id: RMCWeaponPistolT73Empty
-        amount: 2
-      - id: RMCWeaponPistolT74
-        amount: 2
+        amount: 2 # RuMC edit: 1 -> 2
+      # - id: AU14WeaponRifleAG80 # RuMC edit
+      #   amount: 3
+      # - id: RMCWeaponSMGType64 # RuMC edit
+      #   amount: 3
+      # - id: RMCWeaponPistolT73Empty # RuMC edit
+      #   amount: 2
+      # - id: RMCWeaponPistolT74 # RuMC edit
+      #   amount: 2
       - id: RMCWeaponPistolNPZ92
         amount: 2
       - id: RMCWeaponRevolverZHNK72Empty
@@ -1271,13 +1276,17 @@
       - id: RMCWeaponSMGType19
         amount: 3
       - id: RMCWeaponShotgunType23
-        amount: 3
+        amount: 1 # RuMC edit: 3 -> 1
       - id: RuMCWeaponShotgunMR35
         amount: 2
       - id: RuMCUTES-CCase
         amount: 1
       - id: RuMCHammer
-        amount: 3
+        amount: 1 # RuMC edit: 3 -> 1
+      # RuMC edit start
+      - id: RuMCRifleVAL
+        amount: 1
+      # RuMC edit end
     - name: au14-vendor-section-primary-ammunition
       entries:
       - id: RMCMagazineRifleAK4047
@@ -1293,7 +1302,7 @@
       - id: RuMCMagazineRifleAK4047Tracer
         amount: 15
       - id: RuMCMagazineRifleAK4047buben
-        amount: 5
+        amount: 1 # RuMC edit: 5 -> 1
       - id: RuMCMagazinePP13M
         amount: 200
       - id: RuMCMagazinePP13MAP
@@ -1301,11 +1310,11 @@
       - id: RuMCMagazinePP13MTracer
         amount: 15
       - id: RuMCMagazineVAL
-        amount: 100
+        amount: 20 # RuMC edit: 100 -> 20
       - id: RuMCMagazineVALAP
         amount: 5
       - id: RuMCMagazineVALTracer
-        amount: 15
+        amount: 10 # RuMC edit: 15 -> 10
       - id: RuMCMagazinePKP_MS
         amount: 20
       - id: RuMCMagazinePKP_MSTracer
@@ -1316,14 +1325,14 @@
         amount: 3
       - id: RuMCMagazineRifleType71Tracer
         amount: 10
-      - id: AU14MagazineRifleAG80
-        amount: 50
-      - id: AU14MagazineRifleAG80AP
-        amount: 3
-      - id: AU14MagazineRifleAG80Ext
-        amount: 3
-      - id: RuMCMagazineRifleAG80Tracer
-        amount: 10
+      # - id: AU14MagazineRifleAG80 # RuMC edit
+      #   amount: 50
+      # - id: AU14MagazineRifleAG80AP # RuMC edit
+      #   amount: 3
+      # - id: AU14MagazineRifleAG80Ext # RuMC edit
+      #   amount: 3
+      # - id: RuMCMagazineRifleAG80Tracer # RuMC edit
+      #   amount: 10
       - id: RMCBoxShotgunSlugs
         amount: 20
       - id: RMCBoxShotgunHeavyBuckshot
@@ -1334,8 +1343,8 @@
         amount: 20
     - name: au14-vendor-section-secondary-ammunition
       entries:
-      - id: RMCMagazinePistolT73
-        amount: 100
+      # - id: RMCMagazinePistolT73 # RuMC edit
+      #   amount: 100
       - id: RMCMagazinePistolT74Impact
         amount: 2
       - id: RMCMagazinePistolNP92
@@ -1356,14 +1365,14 @@
         amount: 1
       - id: RuMCBoxBulletsRifle10x24mmAP
         amount: 1
-      - id: RuMCBoxMagazineSMGType64
-        amount: 10
+      # - id: RuMCBoxMagazineSMGType64 # RuMC edit
+      #   amount: 10
       - id: RuMCBoxBulletsSMG10x20mm
         amount: 5
-      - id: RuMCBoxMagazineRifleAG80
-        amount: 10
-      - id: RuMCBoxBulletsRifleAG80
-        amount: 1
+      # - id: RuMCBoxMagazineRifleAG80 # RuMC edit
+      #   amount: 10
+      # - id: RuMCBoxBulletsRifleAG80 # RuMC edit
+      #   amount: 1
 #      - id: RuMCBoxMagazineRifleAG80EXT
 #        amount: 1
 #      - id: RuMCBoxMagazineRifleAG80AP
@@ -1378,8 +1387,8 @@
 #        amount: 1
       - id: RuMCBoxBulletsRifleType71AP
         amount: 1
-      - id: RuMCBoxMagazinePistolType73
-        amount: 5
+      # - id: RuMCBoxMagazinePistolType73 # RuMC edit
+      #   amount: 5
       - id: RuMCBoxMagazinePistolNP92
         amount: 5
       - id: RuMCBoxBulletsPistol762x25mm

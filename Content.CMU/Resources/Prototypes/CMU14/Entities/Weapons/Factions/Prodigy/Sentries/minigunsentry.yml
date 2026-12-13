@@ -39,7 +39,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: GunDamageModifier
-    multiplier: 0.6
+    multiplier: 0.35 # RuMC edit: 0.6 -> 0.35
   - type: Fixtures
     fixtures:
       fix1:

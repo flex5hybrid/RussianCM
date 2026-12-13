@@ -1197,8 +1197,8 @@
         amount: 2
       - id: CMUWeaponRevolverLACNJudge
         amount: 5
-      - id: CMUFighterManpad
-        amount: 1
+      # - id: CMUFighterManpad # RuMC edit
+      #   amount: 1
     - name: primary ammunition
       entries:
       - id: AU14WeaponRifleKramerMagazineStandard
@@ -1223,8 +1223,8 @@
         amount: 6
       - id: CMUMagazineKramer30mmHEAP
         amount: 2
-      - id: CMURocket70mm
-        amount: 4
+      # - id: CMURocket70mm # RuMC edit
+      #   amount: 4
     - name: secondary ammunition
       entries:
       - id: CMMagazinePistolM1984

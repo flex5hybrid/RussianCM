@@ -119,6 +119,13 @@
   - type: IdentityBlocker
   - type: ParasiteResistance
     maxCount: 6
+  # RuMC edit start
+  - type: CMArmor
+    melee: 20
+    bullet: 30
+    bio: 20
+    explosionArmor: 10
+  # RuMC edit end
   - type: Sprite
     sprite: CMU14/Clothing/PRODIGY_REDUX/infantry/NONCAMO/WS stuff/faceshieldhelmet.rsi
   - type: Clothing
