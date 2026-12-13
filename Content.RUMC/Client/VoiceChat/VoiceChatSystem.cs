@@ -80,8 +80,20 @@ public sealed partial class VoiceChatSystem : EntitySystem
         }
     }
     internal SpeechLevel Speech { get; set; }
-    [Dependency] private Robust.Client.State.IStateManager _state = default!;
-    internal bool PresetLocked => _state.CurrentState is Content.Client.Gameplay.GameplayStateBase;
+    internal bool EqualizerEnabled => _cfg.GetCVar(VoiceChatConfig.EqualizerEnabled);
+    internal bool Transcribing => _cfg.GetCVar(VoiceChatConfig.Transcribe);
+    private readonly Dictionary<Guid, float> _volumes = new();
+    internal float SpeakerVolume(Guid id) => _volumes.GetValueOrDefault(id, 1f);
+
+    internal void SetSpeakerVolume(Guid id, float gain)
+    {
+        if (!float.IsFinite(gain))
+            return;
+        if (gain == 1f)
+            _volumes.Remove(id);
+        else
+            _volumes[id] = Math.Clamp(gain, 0f, 2f);
+    }
     internal bool OocEnabled => Active && _cfg.GetCVar(VoiceChatConfig.Ooc)
         && _cfg.GetCVar(Content.Shared.CCVar.CCVars.OocEnabled);
     private bool CanSendOoc => OocEnabled && !_shuttingDown && _clyde.IsFocused && Available;
@@ -166,7 +178,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             };
         }
     }
-    internal float InputGain => Math.Clamp(FiniteGain(_cfg.GetCVar(VoiceChatConfig.InputGain)), -18f, 24f);
+    internal float InputGain => Math.Clamp(FiniteGain(_cfg.GetCVar(VoiceChatConfig.InputGain)), -18f, 12f);
     internal bool AutomaticGain => _cfg.GetCVar(VoiceChatConfig.AutomaticGain);
     internal bool NoiseSuppression => _cfg.GetCVar(VoiceChatConfig.NoiseSuppression);
     internal bool CompactHud => _cfg.GetCVar(VoiceChatConfig.CompactHud);
@@ -181,7 +193,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
     internal bool HasSample => _voiceSample.Length != 0;
     internal double SampleSeconds => (double) (RecordingSample ? Diagnostics.RecordedSamples : _voiceSample.Length)
         / VoiceFormat.SampleRate;
-    private bool LocalAudioActive => Previewing || RecordingSample || PlayingSample;
+    private bool LocalAudioActive => Previewing || RecordingSample || PlayingSample || BrowserRecording || BrowserPlaying;
     internal string Status { get; private set; } = "rucm-voice-status-idle";
     internal VoiceRoute? Transmitting => _captureRoute is VoiceRoute.Local or VoiceRoute.Radio or VoiceRoute.Hive or VoiceRoute.Ooc
         ? _captureRoute
@@ -190,14 +202,36 @@ public sealed partial class VoiceChatSystem : EntitySystem
     private string _legacyChannel = "";
     [Dependency] private Content.Shared.CMU14.Radio.CMUVoiceRadioSystem _handhelds = default!;
     private bool HasHandheld => _players.LocalEntity is { } user && _handhelds.TryGetRadio(user, out _);
-    internal EntityUid? ActiveRadio => _players.LocalEntity is { } body && _portableRadios.TryGetActiveRadio(body, out var radio)
-        ? radio : null;
+    internal EntityUid? ActiveRadio
+    {
+        get
+        {
+            if (_players.LocalEntity is not { } body)
+                return null;
+            if (_portableRadios.TryGetActiveRadio(body, out var radio))
+                return radio;
+            return !HasHandheld && _portableRadios.TryJoeChannel(body, "", out _) ? body : null;
+        }
+    }
+
     internal string Frequency => TunedChannel is { Length: > 0 } id && _protos.TryIndex<RadioChannelPrototype>(id, out var channel)
         ? channel.Frequency.FormatMegahertz() + " MHz" : "—";
 
-    internal string TunedChannel => _players.LocalEntity is { } user && _handhelds.TryGetRadio(user, out var handheld)
-        && _handhelds.TryGetChannel(handheld, out var preset) ? preset.ID : ActiveRadio is { } radio && TryComp(radio, out EncryptionKeyHolderComponent? keys)
-        ? _portableRadios.GetChannel(radio, keys) : "";
+    internal string TunedChannel
+    {
+        get
+        {
+            if (_players.LocalEntity is { } user && _handhelds.TryGetRadio(user, out var handheld)
+                && _handhelds.TryGetChannel(handheld, out var preset))
+                return preset.ID;
+            if (ActiveRadio is not { } radio)
+                return "";
+            if (TryComp(radio, out EncryptionKeyHolderComponent? keys))
+                return _portableRadios.GetChannel(radio, keys);
+            return _portableRadios.TryJoeChannel(radio, _legacyChannel, out var intrinsic) ? intrinsic.ID : "";
+        }
+    }
+
     internal string RadioChannel => CompOrNull<PortableRadioComponent>(ActiveRadio)?.Channel ?? _legacyChannel;
     internal string Device => _cfg.GetCVar(VoiceChatConfig.Device);
     internal float Volume
@@ -244,6 +278,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
     private void ResetConnection()
     {
         BrowserReady = BrowserMic = false;
+        _tools = 0;
         _requestedUntil = TimeSpan.Zero;
         _localHeld = _radioHeld = false;
         EndCapture(closeDevice: true);
@@ -253,6 +288,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         _cue?.Dispose();
         _cue = null;
         _speakers.Clear();
+        _volumes.Clear();
         Verified = false;
         _legacyChannel = "";
         Status = "rucm-voice-status-idle";
@@ -300,6 +336,15 @@ public sealed partial class VoiceChatSystem : EntitySystem
     internal List<(string Id, string Name)> GetChannels()
     {
         var result = new List<(string, string)> { ("", Loc.GetString("rucm-voice-radio-default")) };
+        if (ActiveRadio is { } joe && joe == _players.LocalEntity && TryComp(joe, out IntrinsicRadioTransmitterComponent? tx))
+        {
+            foreach (var id in tx.Channels.OrderBy(id => id.Id, StringComparer.Ordinal))
+            {
+                if (_protos.TryIndex(id, out RadioChannelPrototype? assigned))
+                    result.Add((id.Id, assigned.LocalizedName));
+            }
+            return result;
+        }
         if (ActiveRadio is not { } radio || !TryComp(radio, out EncryptionKeyHolderComponent? keys))
         {
             return result;
@@ -363,7 +408,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     internal void SelectPreset(VoicePresetId id)
     {
-        if (PresetLocked || id is VoicePresetId.Yautja or VoicePresetId.Xeno)
+        if (id is VoicePresetId.Yautja or VoicePresetId.Xeno)
             return;
         HumanPreset = id;
         SavePresets();
@@ -371,8 +416,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     internal void SetPreset(VoicePresetId id, VoicePreset preset)
     {
-        if (PresetLocked)
-            return;
         _presets[id] = preset.Clamp();
         WritePresets();
         RefreshPreview();
@@ -606,7 +649,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         _input ??= VoiceAudioBackend.Current!.OpenInput(Device);
         _input.SetMode(mode, mode switch
         {
-            VoiceInputMode.Transmit => CreateProcessor(preset),
+            VoiceInputMode.Transmit => CreateProcessor(preset, live: true),
             VoiceInputMode.MonitorProcessed => CreateProcessor(preset, live: true),
             _ => null,
         });
@@ -618,8 +661,14 @@ public sealed partial class VoiceChatSystem : EntitySystem
         };
     }
 
+    private VoicePreset EffectivePreset(VoicePresetId id)
+    {
+        var p = GetPreset(id).Clamp();
+        return EqualizerEnabled ? p : p with { Eq = default };
+    }
+
     private ProcessingParameters GetProcessingParameters(VoicePresetId preset) =>
-        new(preset, GetPreset(preset), new VoiceInputSettings(InputGain, AutomaticGain, NoiseSuppression));
+        new(preset, EffectivePreset(preset), new VoiceInputSettings(InputGain, AutomaticGain, NoiseSuppression));
 
     internal void SetPreviewPreset(VoicePresetId preset)
     {
@@ -632,7 +681,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
     private void RefreshPreview()
     {
         if (_previewParameters is { } parameters)
-            SetPreviewPreset(parameters.Profile);
+            Interlocked.Exchange(ref _previewParameters, GetProcessingParameters(parameters.Profile));
     }
 
     private VoiceInputProcessor CreateProcessor(VoicePresetId preset, bool live = false)
@@ -762,6 +811,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
             _transmitChannel = channel;
         if (Transmitting == VoiceRoute.Radio && radio == null && !HasHandheld)
             EndCapture();
+        if (_previewParameters is { } live && live.Preset != EffectivePreset(live.Profile))
+            RefreshPreview();
         UpdateInput(now);
         UpdateBrowser();
         if (_cue?.QueuedFrames == 0)
@@ -788,7 +839,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             }
 
             var pan = 0f;
-            if (stream.LastPacket is { Route: VoiceRoute.Local } packet
+            if (stream.LastPacket is { Route: VoiceRoute.Local, Muffled: false } packet
                 && TryGetEntity(packet.Entity, out var entity)
                 && TryComp<TransformComponent>(entity.Value, out var transform))
             {
@@ -799,7 +850,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
             var duck = stream.LastPacket?.Route == VoiceRoute.Local
                 ? VoiceFormat.PriorityGain(highest, stream.LastPacket?.Priority ?? 0) : 1f;
-            stream.Update(now, pan, Volume, duck, linked);
+            stream.Update(now, pan, Volume * SpeakerVolume(id), duck, linked);
         }
 
         foreach (var id in _expired)
@@ -1012,13 +1063,26 @@ public sealed partial class VoiceChatSystem : EntitySystem
         return true;
     }
 
-    internal IEnumerable<(EntityUid Entity, float Level)> VisibleTalkers()
+    internal IEnumerable<(EntityUid Entity, float Level, SpeechLevel Speech)> VisibleTalkers()
     {
         if (Transmitting == VoiceRoute.Local && _players.LocalEntity is { } local)
         {
-            var level = Diagnostics.Output.Rms;
+            var level = BrowserReady ? 0.18f : Diagnostics.Output.Rms; // Browser mic levels stay on the device.
             if (level > 0.001f)
-                yield return (local, level);
+                yield return (local, level, Speech);
+        }
+
+        if (BrowserReady)
+        {
+            var now = _timing.RealTime;
+            foreach (var (id, speaker) in _speakers)
+            {
+                if (speaker.Route == VoiceRoute.Local && !IsMuted(id)
+                    && now - speaker.LastHeard < TimeSpan.FromMilliseconds(350)
+                    && TryGetVisibleSpeaker(speaker.Packet, out var entity))
+                    yield return (entity, 0.18f, speaker.Packet.Speech);
+            }
+            yield break;
         }
 
         foreach (var stream in _streams.Values)
@@ -1026,7 +1090,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             if (stream.LastPacket is { Route: VoiceRoute.Local } packet && stream.Level > 0.001f
                 && TryGetVisibleSpeaker(packet, out var entity))
             {
-                yield return (entity, stream.Level);
+                yield return (entity, stream.Level, packet.Speech);
             }
         }
     }
