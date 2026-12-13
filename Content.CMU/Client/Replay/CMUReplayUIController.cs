@@ -32,6 +32,12 @@ namespace Content.Client.CMU14.Replay;
 [CVarDefs]
 public static class CMUReplayClientCVars
 {
+    public static readonly CVarDef<bool> GameAudio =
+        CVarDef.Create("cmu.replay_game_audio", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RgbReadback =
+        CVarDef.Create("cmu.replay_rgb_readback", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<bool> GpuConversion =
         CVarDef.Create("cmu.replay_gpu_conversion", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 }
@@ -67,6 +73,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
     private int _round;
     private int _generation;
     private bool _pending;
+    private long? _stagedRead;
     private CMUReplayAvc? _encoder;
     private bool _encoding;
     private Action? _queued;
@@ -101,6 +108,11 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         _config.OnValueChanged(CCVars.CMUReplayHeight, _ => Configure());
         _config.OnValueChanged(CCVars.CMUReplayFps, _ => Configure());
         _config.OnValueChanged(CMUReplayClientCVars.GpuConversion, _ => Configure());
+        _config.OnValueChanged(CMUReplayClientCVars.GameAudio, _ =>
+        {
+            _sounds.Clear();
+            _newSounds.Clear();
+        });
 
         _input.SetInputCommand(ContentKeyFunctions.ReplaySaveClip, InputCmdHandler.FromDelegate(_ => SaveBuffer()));
         _input.SetInputCommand(ContentKeyFunctions.ReplayManual, InputCmdHandler.FromDelegate(_ => ToggleManual()));
@@ -123,10 +135,10 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                     case "manual": ToggleManual(); break;
                     case "mark": Mark(); break;
                     case "bench":
-                        if (args.Length == 1 || args.Length == 2 && args[1] is "hud" or "matrix")
+                        if (args.Length == 1 || args.Length == 2 && args[1] is "hud" or "matrix" or "audio")
                             StartTrial(args.Length == 1 ? "world" : args[1]);
                         else
-                            shell.WriteError("rucm_replay bench [hud|matrix]");
+                            shell.WriteError("rucm_replay bench [hud|matrix|audio]");
                         break;
                     case "status":
                         shell.WriteLine(Status());
@@ -200,8 +212,17 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         _generation++;
         _buffer.Clear();
         _chat.Clear();
+        _sounds.Clear();
+        _newSounds.Clear();
+        _nextSound = 0;
+        _soundError = false;
         _pacer.Reset();
         _markNext = false;
+        if (_stagedRead != null)
+        {
+            _stagedRead = null;
+            _pending = false;
+        }
         _target?.Dispose();
         _target = null;
         _converter?.Dispose();
@@ -237,6 +258,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         }
 
         var now = _clock.ElapsedMilliseconds;
+        ObserveSound(now);
         if (now < _refresh)
             return;
         _refresh = now + 250;
@@ -294,6 +316,22 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             _stable = 0;
             _interval = Math.Max(_interval, Math.Min(250, _interval * 1.3));
         }
+        // Let the GPU finish the YUV pass before asking Clyde for the transfer.
+        // Never defer when the game frame period approaches the capture interval.
+        if (_stagedRead is { } at)
+        {
+            _stagedRead = null;
+            try
+            {
+                ReadTarget(at, _generation, true);
+            }
+            catch (Exception e)
+            {
+                _pending = false;
+                Failure(e);
+            }
+            return;
+        }
         if (clock < _next)
             return;
 
@@ -306,7 +344,10 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             _next = clock + _interval * 0.75;
             _skipped++;
             _stable = 0;
-            _pacer.MissDeadline();
+            // A cold encoder can span both the first IDR and its queued frame.
+            // These still count as dropped frames, but are not sustained pressure.
+            if (_accepted >= 2)
+                _pacer.MissDeadline();
             return;
         }
 
@@ -399,13 +440,27 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                 handle.Modulate = old;
             }
 
-            _target.CopyPixelsToMemory<Rgba32>(image => Encode(image, generation, now, null, packed));
+            if (packed && _pacer.CanDefer(BaseInterval))
+                _stagedRead = now;
+            else
+                ReadTarget(now, generation, packed);
         }
         catch (Exception e)
         {
             _pending = false;
             Failure(e);
         }
+    }
+
+    private void ReadTarget(long at, int generation, bool packed)
+    {
+        if (_target == null)
+            throw new InvalidOperationException();
+        // A packed pixel only needs RGB. Some drivers natively transfer RGBA faster.
+        if (packed && _config.GetCVar(CMUReplayClientCVars.RgbReadback) && _target.Size.X % 4 == 0)
+            _target.CopyPixelsToMemory<Rgb24>(image => Encode(image, generation, at, null, true));
+        else
+            _target.CopyPixelsToMemory<Rgba32>(image => Encode(image, generation, at, null, packed));
     }
 
     private static void MaskOverlays(Control root, List<UIBox2i> masks)
@@ -466,7 +521,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                 _readMs += start - at;
                 _encodedMs += _clock.ElapsedMilliseconds - start;
                 _accepted++;
-                if (++_stable >= Fps * 3)
+                if (++_stable >= Math.Max(12, Fps / 2))
                 {
                     _interval = Math.Max(BaseInterval, _interval - Math.Max(1, _interval / 10));
                     _stable = 0;
@@ -556,11 +611,11 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         {
             Avc = true,
             Chat = _chat.Where(line => line.At >= frames[0].At && line.At <= frames[^1].At).ToArray(),
-        }, _round, trial, start: first);
+        }, _round, trial, start: first, sounds: _sounds.ToArray());
     }
 
     internal async void Save(CMUReplayClip clip, int round = 0, bool trial = false, CMUReplayArchive? imported = null,
-        int start = 0, int? end = null, bool edit = false)
+        int start = 0, int? end = null, bool edit = false, CMUReplaySound[]? sounds = null)
     {
         if (Saving)
         {
@@ -583,6 +638,15 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                 {
                     clip = clip.Trim(start, end ?? clip.Frames.Length - 1);
                     archive = archive with { Clip = clip };
+                }
+                if (sounds is { Length: > 0 })
+                {
+                    var samples = CMUReplaySound.Mix(clip, sounds, path => _resources.ContentFileRead(path),
+                        path => Log.Warning($"Replay could not mix game resource {path}"));
+                    clip = clip with { Audio = samples };
+                    archive = archive with { Clip = clip };
+                    if (trial)
+                        Log.Info($"ReplaySound points={sounds.Length} samples={samples.Length} rate={CMUReplayClip.AudioRate} origin_ms={clip.Frames[0].At}");
                 }
                 // The lab reads standalone Matroska files for frame-by-frame measurements.
                 var file = trial

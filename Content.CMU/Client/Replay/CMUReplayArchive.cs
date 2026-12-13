@@ -10,7 +10,7 @@ namespace Content.Client.CMU14.Replay;
 /// <summary>A portable video clip with its original build and timestamp, independent of engine replay versions.</summary>
 internal sealed record CMUReplayArchive(CMUReplayClip Clip, DateTime? RecordedUtc, string Build, int Round)
 {
-    private const int MaxVideo = CMUReplayBuffer.MaxBytes + 4 * 1024 * 1024;
+    private const int MaxVideo = CMUReplayClip.MaxFile;
     private const string Video = "replay.mkv";
     private const string Metadata = "rucm.txt";
     private const string Signature = "RuCM Replay 1";

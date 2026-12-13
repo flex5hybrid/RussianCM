@@ -36,6 +36,8 @@ internal sealed class CMUReplayPacer
         return true;
     }
 
+    public bool CanDefer(double interval) => _usual > 0 && _usual * 3 < interval;
+
     public void BeginReadback()
     {
         _watched = 2;

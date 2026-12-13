@@ -14,8 +14,9 @@ internal sealed partial class CMUReplayAvc
         if (image.Width != (packed ? _width / 2 : _width) || image.Height != _height)
             throw new InvalidDataException();
         _bitmap.SetLength(0);
-        if (_bitmap.Capacity < 128 + _width * _height * 4)
-            _bitmap.Capacity = 128 + _width * _height * 4;
+        var capacity = 128 + image.Width * image.Height * 4;
+        if (_bitmap.Capacity < capacity)
+            _bitmap.Capacity = capacity;
         image.SaveAsBmp(_bitmap);
         var bgr = _bitmap.GetBuffer();
         var offset = BitConverter.ToInt32(bgr, 10);

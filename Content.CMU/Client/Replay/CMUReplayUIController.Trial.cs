@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Robust.Client.Audio;
+using Robust.Shared.Audio;
+using Robust.Shared.Player;
 
 namespace Content.Client.CMU14.Replay;
 
@@ -14,6 +17,8 @@ public sealed partial class CMUReplayUIController
     private bool _trialCapture;
 
     private bool _beforeTrialHud;
+    private bool _trialAudio;
+    private int _trialCue;
     private readonly Queue<(bool Hud, int Height, int Fps)> _profiles = new();
 
     private void StartTrial(string mode)
@@ -25,6 +30,8 @@ public sealed partial class CMUReplayUIController
         }
 
         _beforeTrialHud = Hud;
+        _trialAudio = mode == "audio";
+        _trialCue = 0;
         _profiles.Clear();
         _profiles.Enqueue((mode == "hud", Height, Fps));
         if (mode == "matrix")
@@ -72,6 +79,16 @@ public sealed partial class CMUReplayUIController
             _trialStart = now + 10000;
         if (now < _trialStart)
             return;
+        // The same local sound runs in both phases. Each mark is assigned to the next video frame.
+        if (_trialAudio && _trialCue < 4 && now - _trialStart >= 1500 + _trialCue * 5000)
+        {
+            EntityManager.System<AudioSystem>().PlayGlobal(new ResolvedPathSpecifier("/Audio/Effects/beep1.ogg"),
+                Filter.Local(), false);
+            if (_trialCapture)
+                _markNext = true;
+            Log.Info($"ReplayCue capture={_trialCapture} time_ms={(long) now}");
+            _trialCue++;
+        }
         if (_trialLast >= _trialStart)
             _trial.Add(now - _trialLast);
         _trialLast = now;
@@ -84,12 +101,13 @@ public sealed partial class CMUReplayUIController
         var avgFps = 1000 / _trial.Average();
         var phase = _trialCapture ? "capture" : "baseline";
         Log.Info(string.Format(CultureInfo.InvariantCulture,
-            "ReplayTrial phase={0} frames={1} fps={2:F3} p50_ms={3:F3} p95_ms={4:F3} p99_ms={5:F3} encoded={6} skipped={7} read_ms={8} encode_ms={9} bytes={10} width={11} height={12} target={13} requested_height={14} hud={15} retained={16} lossless={17} source_width={18} source_height={19} codec=h264 gpu_conversion={20}",
+            "ReplayTrial phase={0} frames={1} fps={2:F3} p50_ms={3:F3} p95_ms={4:F3} p99_ms={5:F3} encoded={6} skipped={7} read_ms={8} encode_ms={9} bytes={10} width={11} height={12} target={13} requested_height={14} hud={15} retained={16} lossless={17} source_width={18} source_height={19} codec=h264 gpu_conversion={20} rgb_readback={21}",
             new object[]
             {
                 phase, count, avgFps, Percentile(0.50), Percentile(0.95), Percentile(0.99),
                 _accepted, _skipped, _readMs, _encodedMs, _buffer.Bytes, _size.X, _size.Y, Fps, Height, Hud ? 1 : 0, _buffer.Count,
                 0, _sourceSize.X, _sourceSize.Y, !Hud && _gpuConversion ? 1 : 0,
+                !Hud && _gpuConversion && _config.GetCVar(CMUReplayClientCVars.RgbReadback) && _size.X % 8 == 0 ? 1 : 0,
             }));
 
         if (!_trialCapture)
@@ -98,6 +116,7 @@ public sealed partial class CMUReplayUIController
             Reset();
             _trial.Clear();
             _trialStart = now + 3000;
+            _trialCue = 0;
             _trialCapture = true;
             return;
         }

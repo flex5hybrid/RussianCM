@@ -395,6 +395,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         if (_clock.IsRunning && _clip != null)
         {
             _origin = _clip.Frames[_cursor].At;
+            StartAudio();
             _clock.Restart();
         }
     }
@@ -518,6 +519,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         if (_cursor >= _end || _cursor < _start)
             Seek(_start);
         _origin = _clip.Frames[_cursor].At;
+        StartAudio();
         _clock.Restart();
         _play.Text = L("pause");
     }
@@ -526,6 +528,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
     {
         if (_clip == null)
             return;
+        _audioSource?.Pause();
         _clock.Reset();
         _play.Text = L("play");
         _cursor = Math.Clamp(index, 0, _clip.Frames.Length - 1);
@@ -617,6 +620,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
             return;
         if (_clock.IsRunning)
         {
+            SyncAudio();
             var next = _clip.FrameAt(_origin + (long) (_clock.Elapsed.TotalMilliseconds * _speeds[_speedIndex]));
             if (next >= _end)
                 Seek(_end);
@@ -710,6 +714,8 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
     private void ClearPreview()
     {
         _revision++;
+        DisposeAudio();
+        _audioUnavailable = false;
         _clock.Reset();
         _clip = null;
         _decoder = null;

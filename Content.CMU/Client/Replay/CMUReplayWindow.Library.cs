@@ -41,6 +41,7 @@ internal sealed partial class CMUReplayWindow
         Title = L(visible ? "title" : "viewer");
         _title.ToolTip = L(visible ? "manage" : "library");
         _close.ToolTip = visible ? null : L("library");
+        _audioSource?.Pause();
         _clock.Reset();
         if (visible && _armed)
             SetEditing(false);
@@ -162,7 +163,7 @@ internal sealed partial class CMUReplayWindow
                     Loc.GetString("cmu-replay-recorded", ("date", recorded)),
                     Loc.GetString("cmu-replay-length", ("time", Time(_clip.Duration))),
                     Loc.GetString("cmu-replay-build", ("build", build)),
-                    $"RuCM Replay · {_clip.Width} × {_clip.Height} · {_clip.Codec}",
+                    $"RuCM Replay · {_clip.Width} × {_clip.Height} · {_clip.Codec} · {L(_clip.Audio.Length > 0 ? "audio" : "silent")}",
                 });
                 _metadata.ToolTip = _metadata.Text;
                 _validation.Text = L("valid");

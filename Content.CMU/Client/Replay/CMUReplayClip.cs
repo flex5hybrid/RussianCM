@@ -76,12 +76,25 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
     private const uint Segment = 0x18538067;
     private const uint Magic = 0x52434D31; // RCM1 in a legal EBML Void, ignored by other players.
 
+    internal const int AudioRate = 24000;
+    internal const int SamplesPerMs = AudioRate / 1000;
+    internal const int MaxFile = CMUReplayBuffer.MaxBytes + 20 * 1024 * 1024;
+    public short[] Audio { get; init; } = Array.Empty<short>();
     public bool Avc { get; init; }
     public bool Lossless { get; init; }
     public string Codec => Avc ? "H.264" : Lossless ? "PNG" : "JPEG";
     public CMUReplayLine[] Chat { get; init; } = Array.Empty<CMUReplayLine>();
 
     public long Duration => Frames[^1].At - Frames[0].At;
+
+    public int MediaMs => checked((int) Duration + FrameMs(Frames.Length - 1));
+
+    public int FrameMs(int index)
+    {
+        if (index + 1 < Frames.Length)
+            return checked((int) (Frames[index + 1].At - Frames[index].At));
+        return index == 0 ? 100 : Math.Clamp((int) (Frames[index].At - Frames[index - 1].At), 1, 1000);
+    }
 
     public CMUReplayClip Trim(int start, int end)
     {
@@ -99,11 +112,19 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
                 frames[i] = encoder.Encode(image, frames[i].At) with { Marker = frames[i].Marker };
             }
         }
-        return this with
+        var result = this with
         {
             Frames = frames,
             Chat = Chat.Where(line => line.At >= Frames[start].At && line.At <= Frames[end].At).ToArray(),
         };
+        if (Audio.Length == 0)
+            return result;
+        var samples = new short[result.MediaMs * SamplesPerMs];
+        var offset = checked((int) (Frames[start].At - Frames[0].At) * SamplesPerMs);
+        // Never include sound from beyond the selected end, even if the new last frame is longer.
+        var limit = checked((int) (Frames[end].At - Frames[start].At) + FrameMs(end));
+        Array.Copy(Audio, offset, samples, 0, Math.Min(samples.Length, limit * SamplesPerMs));
+        return result with { Audio = samples };
     }
 
     public int FrameAt(long at)
@@ -171,9 +192,34 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         Header(stream, Segment, 0x0FFFFFFF); // unknown length for streaming
     }
 
-    private static void WriteTrack(Stream stream, int width, int height, bool hud, bool lossless, bool avc)
+    private static void WriteTrack(Stream stream, int width, int height, bool hud, bool lossless, bool avc, bool hasAudio)
     {
-        Group(stream, 0x1654AE6B, tracks => Group(tracks, 0xAE, track =>
+        Group(stream, 0x1654AE6B, tracks =>
+        {
+            WriteVideoTrack(tracks, width, height, hud, lossless, avc);
+            if (!hasAudio)
+                return;
+            Group(tracks, 0xAE, track =>
+            {
+                UInt(track, 0xD7, 2);
+                UInt(track, 0x73C5, 2);
+                UInt(track, 0x83, 2);
+                Text(track, 0x86, "A_PCM/INT/LIT");
+                Text(track, 0x536E, "RuCM / Game");
+                Group(track, 0xE1, audio =>
+                {
+                    Header(audio, 0xB5, 8);
+                    Number(audio, BitConverter.DoubleToInt64Bits(AudioRate), 8);
+                    UInt(audio, 0x9F, 1);
+                    UInt(audio, 0x6264, 16);
+                });
+            });
+        });
+    }
+
+    private static void WriteVideoTrack(Stream tracks, int width, int height, bool hud, bool lossless, bool avc)
+    {
+        Group(tracks, 0xAE, track =>
         {
             UInt(track, 0xD7, 1);
             UInt(track, 0x73C5, 1);
@@ -208,7 +254,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
                 UInt(video, 0xB0, width);
                 UInt(video, 0xBA, height);
             });
-        }));
+        });
     }
 
     public void Write(Stream stream)
@@ -218,13 +264,16 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
 
         if (!Frames[0].Key || Avc && (Lossless || ((Width | Height) & 1) != 0))
             throw new InvalidDataException();
+        var sound = Audio.Length > 0;
+        if (sound && Audio.Length != MediaMs * SamplesPerMs)
+            throw new InvalidDataException();
         Preamble(stream);
         var origin = stream.Position;
         Header(stream, 0xEC, 13);
         Number(stream, Magic, 4);
         Number(stream, Width, 2);
         Number(stream, Height, 2);
-        Number(stream, (Hud ? 1 : 0) | (Lossless ? 2 : 0) | (Avc ? 4 : 0), 1);
+        Number(stream, (Hud ? 1 : 0) | (Lossless ? 2 : 0) | (Avc ? 4 : 0) | (sound ? 8 : 0), 1);
         Number(stream, Frames.Length, 4);
 
         Group(stream, 0x1549A966, s =>
@@ -233,25 +282,44 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             Text(s, 0x4D80, "RuCM Replay");
             Text(s, 0x5741, "RussianCM Content");
             Header(s, 0x4489, 8);
-            var tail = Frames.Length == 1 ? 100 : Math.Clamp(Frames[^1].At - Frames[^2].At, 1, 1000);
-            Number(s, BitConverter.DoubleToInt64Bits(Duration + tail), 8);
+            Number(s, BitConverter.DoubleToInt64Bits(MediaMs), 8);
         });
-        WriteTrack(stream, Width, Height, Hud, Lossless, Avc);
+        WriteTrack(stream, Width, Height, Hud, Lossless, Avc, sound);
 
         var cues = new List<(int Time, int Position)>();
-        foreach (var frame in Frames)
+        var pcm = sound ? new byte[8192] : Array.Empty<byte>();
+        for (var i = 0; i < Frames.Length; i++)
         {
+            var frame = Frames[i];
             var time = checked((int) (frame.At - Frames[0].At));
             if (frame.Key && (Avc || cues.Count == 0 || time - cues[^1].Time >= 2000 || frame.Marker))
                 cues.Add((time, checked((int) (stream.Position - origin))));
 
-            Header(stream, Cluster, 9 + 6 + 9 + frame.Data.Length);
+            var samples = sound ? FrameMs(i) * SamplesPerMs : 0;
+            Header(stream, Cluster, 24 + frame.Data.Length + (sound ? 9 + 2 * samples : 0));
             UInt(stream, 0xE7, time);
             Header(stream, 0xEC, 1);
             stream.WriteByte(frame.Marker ? (byte) 1 : (byte) 0);
             Header(stream, 0xA3, frame.Data.Length + 4);
             Number(stream, frame.Key ? 0x81000080 : 0x81000000, 4);
             stream.Write(frame.Data, 0, frame.Data.Length);
+            if (!sound)
+                continue;
+            Header(stream, 0xA3, 4 + 2 * samples);
+            Number(stream, 0x82000080, 4);
+            var pos = time * SamplesPerMs;
+            while (samples > 0)
+            {
+                var chunk = Math.Min(samples, pcm.Length / 2);
+                for (var j = 0; j < chunk; j++)
+                {
+                    var value = Audio[pos++];
+                    pcm[2 * j] = (byte) value;
+                    pcm[2 * j + 1] = (byte) (value >> 8);
+                }
+                stream.Write(pcm, 0, chunk * 2);
+                samples -= chunk;
+            }
         }
 
         // Optional local transcript. The rendered MP4 deliberately has no transcript.
@@ -377,7 +445,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
 
     public static CMUReplayClip Read(Stream stream)
     {
-        if (!stream.CanSeek || stream.Length > CMUReplayBuffer.MaxBytes + 4 * 1024 * 1024)
+        if (!stream.CanSeek || stream.Length > MaxFile)
             throw new InvalidDataException();
         using var expected = new MemoryStream();
         Preamble(expected);
@@ -393,19 +461,22 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         var hud = (flags & 1) != 0;
         var lossless = (flags & 2) != 0;
         var avc = (flags & 4) != 0;
+        var sound = (flags & 8) != 0;
         var count = ReadUInt(stream, 4);
-        if (width is < 1 or > 2560 || height is < 1 or > 1440 || flags > 5 ||
+        if (width is < 1 or > 2560 || height is < 1 or > 1440 || flags > 13 || (flags & 7) > 5 ||
             avc && ((width | height) & 1) != 0 || count is 0 or > CMUReplayBuffer.MaxFrames)
             throw new InvalidDataException();
 
         Expect(stream, 0x1549A966, 4);
         stream.Seek(Size(stream), SeekOrigin.Current);
         using var track = new MemoryStream();
-        WriteTrack(track, width, height, hud, lossless, avc);
+        WriteTrack(track, width, height, hud, lossless, avc, sound);
         foreach (var b in track.ToArray())
             Expect(stream, b, 1);
 
         var frames = new CMUReplayFrame[count];
+        using var pcm = new MemoryStream();
+        var chunk = sound ? new byte[8192] : Array.Empty<byte>();
         var budget = CMUReplayBuffer.MaxBytes;
         var keyIndex = 0;
         for (var i = 0; i < frames.Length; i++)
@@ -422,7 +493,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             var marked = ReadUInt(stream, 1);
             Expect(stream, 0xA3, 1);
             var bytes = Size(stream) - 4;
-            if (marked > 1 || bytes is < 1 or > CMUReplayBuffer.MaxFrame || bytes > budget || size != bytes + 24)
+            if (marked > 1 || bytes is < 1 or > CMUReplayBuffer.MaxFrame || bytes > budget || (!sound && size != bytes + 24))
                 throw new InvalidDataException();
             budget -= bytes;
             var block = ReadUInt(stream, 4);
@@ -440,6 +511,21 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             else
                 CheckJpeg(data, width, height);
             frames[i] = new CMUReplayFrame(at, data, marked == 1, key);
+            if (!sound)
+                continue;
+            Expect(stream, 0xA3, 1);
+            var remaining = Size(stream) - 4;
+            if (remaining <= 0 || remaining % (2 * SamplesPerMs) != 0 || size != bytes + 33 + remaining ||
+                pcm.Length != at * (2 * SamplesPerMs) || pcm.Length + remaining > 301000 * SamplesPerMs * 2)
+                throw new InvalidDataException();
+            Expect(stream, 0x82000080, 4);
+            while (remaining > 0)
+            {
+                var length = Math.Min(chunk.Length, remaining);
+                stream.ReadExactly(chunk, 0, length);
+                pcm.Write(chunk, 0, length);
+                remaining -= length;
+            }
         }
         var chat = Array.Empty<CMUReplayLine>();
         var next = ReadUInt(stream, 1);
@@ -472,6 +558,15 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         var cues = Size(stream);
         if (cues == 0 || stream.Position + cues != stream.Length)
             throw new InvalidDataException();
-        return new CMUReplayClip(width, height, hud, frames) { Chat = chat, Lossless = lossless, Avc = avc };
+        var result = new CMUReplayClip(width, height, hud, frames) { Chat = chat, Lossless = lossless, Avc = avc };
+        if (!sound)
+            return result;
+        if (pcm.Length != result.MediaMs * SamplesPerMs * 2)
+            throw new InvalidDataException();
+        var raw = pcm.GetBuffer();
+        var samples = new short[pcm.Length / 2];
+        for (var i = 0; i < samples.Length; i++)
+            samples[i] = (short) (raw[2 * i] | (raw[2 * i + 1] << 8));
+        return result with { Audio = samples };
     }
 }

@@ -70,8 +70,7 @@ internal static class CMUReplayVideo
         {
             token.ThrowIfCancellationRequested();
             var frame = clip.Frames[i];
-            var ms = i + 1 < clip.Frames.Length ? (int) (clip.Frames[i + 1].At - frame.At)
-                : i == 0 ? 100 : Math.Clamp((int) (frame.At - clip.Frames[i - 1].At), 1, 1000);
+            var ms = clip.FrameMs(i);
             if (durations.Count > 0 && durations[^1].Ms == ms)
                 durations[^1] = (durations[^1].Count + 1, ms);
             else
@@ -96,9 +95,31 @@ internal static class CMUReplayVideo
             Tag(output, "mdat");
             offsets[i] = output.Position;
             output.Write(packet.Data, 0, sizes[i]);
-            progress((i + 1) * 100 / clip.Frames.Length);
+            progress((i + 1) * (clip.Audio.Length == 0 ? 100 : 90) / clip.Frames.Length);
         }
 
+        token.ThrowIfCancellationRequested();
+        var audioSizes = new List<int>();
+        var audioOffsets = new List<long>();
+        if (clip.Audio.Length > 0)
+        {
+            if (clip.Audio.Length != total * CMUReplayClip.SamplesPerMs)
+                throw new InvalidDataException();
+            var aac = new CMUReplayAac();
+            using var packet = new MemoryStream(768);
+            for (var at = 0; at < clip.Audio.Length + CMUReplayAac.Step; at += CMUReplayAac.Step)
+            {
+                token.ThrowIfCancellationRequested();
+                packet.SetLength(0);
+                var size = aac.Write(packet, clip.Audio, at);
+                Put(output, size + 8);
+                Tag(output, "mdat");
+                audioOffsets.Add(output.Position);
+                audioSizes.Add(size);
+                packet.WriteTo(output);
+                progress(90 + 10 * at / (clip.Audio.Length + CMUReplayAac.Step));
+            }
+        }
         token.ThrowIfCancellationRequested();
         Box(output, "moov", movie =>
         {
@@ -115,7 +136,7 @@ internal static class CMUReplayVideo
                 Put(s, 0, 8);
                 Put(s, 0, 8);
                 Put(s, 0, 8);
-                Put(s, 2);
+                Put(s, audioSizes.Count == 0 ? 2 : 3);
             });
             Box(movie, "trak", track =>
             {
@@ -160,6 +181,110 @@ internal static class CMUReplayVideo
                             Box(s, "url ", url => Put(url, 1));
                         }));
                         Box(info, "stbl", table => WriteSamples(table, width, height, durations, sizes, offsets, sync));
+                    });
+                });
+            });
+            if (audioSizes.Count > 0)
+                WriteAudioTrack(movie, clip.MediaMs, clip.Audio.Length, audioSizes, audioOffsets);
+        });
+        if (audioSizes.Count > 0)
+            progress(100);
+    }
+
+    private static void WriteAudioTrack(Stream movie, int ms, int samples, List<int> sizes, List<long> offsets)
+    {
+        const int delay = CMUReplayAac.Step;
+        const int rate = CMUReplayClip.AudioRate;
+        Box(movie, "trak", track =>
+        {
+            Box(track, "tkhd", s =>
+            {
+                Put(s, 7);
+                Put(s, 0, 8);
+                Put(s, 2);
+                Put(s, 0);
+                Put(s, ms);
+                Put(s, 0, 8);
+                Put(s, 0);
+                Put(s, 0x01000000);
+                Matrix(s);
+                Put(s, 0, 8);
+            });
+            // Skip the AAC overlap delay in media time, not in the video clock.
+            Box(track, "edts", edits => Box(edits, "elst", s =>
+            {
+                Put(s, 0);
+                Put(s, 1);
+                Put(s, ms);
+                Put(s, delay);
+                Put(s, 65536);
+            }));
+            Box(track, "mdia", media =>
+            {
+                Box(media, "mdhd", s =>
+                {
+                    Put(s, 0, 8);
+                    Put(s, 0);
+                    Put(s, rate);
+                    Put(s, samples + delay);
+                    Put(s, 0x55C40000);
+                });
+                Box(media, "hdlr", s =>
+                {
+                    Put(s, 0, 8);
+                    Tag(s, "soun");
+                    Put(s, 0, 8);
+                    Put(s, 0);
+                    Tag(s, "RuCM Game\0");
+                });
+                Box(media, "minf", info =>
+                {
+                    Box(info, "smhd", s => Put(s, 0, 8));
+                    Box(info, "dinf", d => Box(d, "dref", s =>
+                    {
+                        Put(s, 0);
+                        Put(s, 1);
+                        Box(s, "url ", url => Put(url, 1));
+                    }));
+                    Box(info, "stbl", table =>
+                    {
+                        Box(table, "stsd", desc =>
+                        {
+                            Put(desc, 0);
+                            Put(desc, 1);
+                            Box(desc, "mp4a", s =>
+                            {
+                                Put(s, 1, 8);
+                                Put(s, 0, 8);
+                                Put(s, 1, 2);
+                                Put(s, 16, 2);
+                                Put(s, 0);
+                                Put(s, rate << 16);
+                                Box(s, "esds", es =>
+                                {
+                                    Put(es, 0);
+                                    // ES, MPEG-4 audio decoder, AAC-LC 24 kHz mono ASC and SL descriptors.
+                                    Put(es, 0x03190002);
+                                    Put(es, 0, 1);
+                                    Put(es, 0x04114015);
+                                    Put(es, 768, 3);
+                                    Put(es, 144000);
+                                    Put(es, 0);
+                                    Put(es, 0x05021308);
+                                    Put(es, 0x060102, 3);
+                                });
+                            });
+                        });
+                        Box(table, "stts", s =>
+                        {
+                            Put(s, 0);
+                            Put(s, 2);
+                            Put(s, sizes.Count - 1);
+                            Put(s, delay);
+                            Put(s, 1);
+                            Put(s, samples + delay - (sizes.Count - 1) * delay);
+                        });
+                        WriteChunks(table, sizes, offsets);
                     });
                 });
             });
@@ -212,18 +337,23 @@ internal static class CMUReplayVideo
                 Put(s, ms);
             }
         });
+        WriteChunks(table, sizes, offsets);
+    }
+
+    private static void WriteChunks(Stream table, IReadOnlyList<int> sizes, IReadOnlyList<long> offsets)
+    {
         Box(table, "stsc", s => { Put(s, 0); Put(s, 1); Put(s, 1); Put(s, 1); Put(s, 1); });
         Box(table, "stsz", s =>
         {
             Put(s, 0, 8);
-            Put(s, sizes.Length);
+            Put(s, sizes.Count);
             foreach (var size in sizes)
                 Put(s, size);
         });
         Box(table, "co64", s =>
         {
             Put(s, 0);
-            Put(s, offsets.Length);
+            Put(s, offsets.Count);
             foreach (var offset in offsets)
                 Put(s, offset, 8);
         });

@@ -451,6 +451,102 @@ public sealed class CMUReplayClipTest
     }
 
     [Test]
+    public void AudioMatchesTrimmedVariableTimeAndExportsWithAac()
+    {
+        var original = Example();
+        var pcm = new short[original.MediaMs * CMUReplayClip.SamplesPerMs];
+        for (var i = 0; i < pcm.Length; i++)
+            pcm[i] = (short) (i - 200);
+        var clip = (original with { Audio = pcm }).Trim(1, 2);
+        Assert.That(clip.Audio, Has.Length.EqualTo(160 * 24));
+        Assert.That(clip.Audio[0], Is.EqualTo(pcm[20 * 24]));
+        Assert.That(clip.Audio[^1], Is.EqualTo(pcm[180 * 24 - 1]));
+        using var buffer = new MemoryStream();
+        new CMUReplayArchive(clip, DateTime.UtcNow, "test", 42).Write(buffer);
+        buffer.Position = 0;
+        var saved = CMUReplayArchive.Read(buffer).Clip;
+        Assert.That(saved.Audio, Is.EqualTo(clip.Audio));
+        using var output = new MemoryStream();
+        CMUReplayVideo.Render(output, saved, 64, 36, default, _ => { });
+        var boxes = System.Text.Encoding.ASCII.GetString(output.ToArray());
+        Assert.That(boxes, Does.Contain("mp4a").And.Contain("elst").And.Contain("soun"));
+    }
+
+    [Test]
+    public void AudioTrimPadsSilencePastSelectedEnd()
+    {
+        var src = Example();
+        src.Frames[2] = src.Frames[2] with { At = 4298 };
+        var pcm = new short[src.MediaMs * 24];
+        Array.Fill(pcm, (short) 100);
+        var clip = (src with { Audio = pcm }).Trim(1, 2);
+        Assert.That(clip.Audio[180 * 24 - 1], Is.EqualTo(100));
+        Assert.That(clip.Audio[180 * 24], Is.Zero);
+        Assert.That(clip.Audio[^1], Is.Zero);
+    }
+
+    [Test]
+    public void SilentClipsStaySilentAndMismatchedAudioIsRejected()
+    {
+        var src = Example();
+        using var file = new MemoryStream();
+        src.Write(file);
+        file.Position = 0;
+        Assert.That(CMUReplayClip.Read(file).Audio, Is.Empty);
+        var invalid = src with { Audio = new short[] { 1, 2, 3 } };
+        Assert.Throws<InvalidDataException>(() => invalid.Write(new MemoryStream()));
+    }
+
+    [Test]
+    public void AudioMixUsesPlaybackOffsetsAndLoadsEachAssetOnce()
+    {
+        var clip = Example();
+        var path = "/Audio/example.wav";
+        var points = new[]
+        {
+            new CMUReplaySound(path, 1, 4120, 0.01f, 1, 0.5f),
+            new CMUReplaySound(path, 1, 4132, 0.022f, 1, 0.5f),
+            new CMUReplaySound(path, 2, 4120, 0.01f, 1, 0.25f),
+        };
+        var count = 0;
+        Stream Load(string name)
+        {
+            count++;
+            Assert.That(name, Is.EqualTo(path));
+            using var wave = new MemoryStream();
+            using var w = new BinaryWriter(wave);
+            w.Write(0x46464952);
+            w.Write(2436);
+            w.Write(0x45564157);
+            w.Write(0x20746D66);
+            w.Write(16);
+            w.Write((short) 1);
+            w.Write((short) 1);
+            w.Write(24000);
+            w.Write(48000);
+            w.Write((short) 2);
+            w.Write((short) 16);
+            w.Write(0x61746164);
+            w.Write(2400);
+            for (var i = 0; i < 1200; i++)
+                w.Write((short) (i >= 239 ? 16000 : 0));
+            return new MemoryStream(wave.ToArray());
+        }
+        var audio = CMUReplaySound.Mix(clip, points, Load, _ => Assert.Fail());
+        Assert.That(count, Is.EqualTo(1));
+        Assert.That(audio[479], Is.Zero);
+        Assert.That(audio[480], Is.InRange(11990, 12000));
+        Assert.That(audio[48 * 24], Is.Zero);
+        var launch = new[] { new CMUReplaySound(path, 3, 4140, 0.02f, 1, 1, 30) };
+        var anchored = CMUReplaySound.Mix(clip, launch, Load, _ => Assert.Fail());
+        Assert.That(anchored[470], Is.Zero);
+        Assert.That(anchored[481], Is.GreaterThan(11000));
+        var skipped = false;
+        Assert.That(CMUReplaySound.Mix(clip, points, _ => throw new IOException(), _ => skipped = true), Is.Empty);
+        Assert.That(skipped, Is.True);
+    }
+
+    [Test]
     public void FullDiskPropagatesWriteFailure()
     {
         using var fixedSize = new MemoryStream(new byte[512], writable: true);
