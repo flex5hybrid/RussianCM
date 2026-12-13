@@ -150,7 +150,7 @@ public sealed class CMUVoiceRadioControlSystem : EntitySystem
         while (slots.MoveNext(out var slot))
         {
             if (slot.ContainedEntity is not { } armor || !TryComp(armor, out UniformAccessoryHolderComponent? holder)
-                || !_accessories.AllowsCategory(holder, "Utility"))
+                || !holder.AllowedCategories.Contains("Utility"))
             {
                 continue;
             }
