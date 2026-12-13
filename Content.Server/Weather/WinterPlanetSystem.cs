@@ -4,7 +4,6 @@ using Content.Server.GameTicking;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Weather;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
-using Content.Shared.Weather;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map.Components;
 
@@ -18,7 +17,7 @@ public sealed partial class WinterPlanetSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
 
     [Dependency] private CMUSharedZLevelsSystem _levels = default!;
-    [Dependency] private SharedWeatherSystem _weather = default!;
+    [Dependency] private GameTicker _ticker = default!;
     private float _elapsed;
 
     // Some voted planets are stations. Only opt in surfaces with authored weather areas.
@@ -60,8 +59,9 @@ public sealed partial class WinterPlanetSystem : EntitySystem
         if (_elapsed < 1f)
             return;
 
-        var seconds = _elapsed;
-        _elapsed = 0;
+        _elapsed %= 1f;
+        var minute = _ticker.RunLevel == GameRunLevel.PreRoundLobby ? 0 :
+            Math.Max(0, (int) _ticker.RoundDuration().TotalMinutes);
         var enabled = _config.GetCVar(WinterCVars.Enabled);
         var cycles = EntityQueryEnumerator<RMCWeatherCycleComponent>();
         while (cycles.MoveNext(out var source, out _))
@@ -69,9 +69,6 @@ public sealed partial class WinterPlanetSystem : EntitySystem
             if (Transform(source).MapUid is not { } map)
                 continue;
 
-            var id = Transform(source).MapID;
-            var rate = _weather.HasWeather(id, "WeatherSnowfallMedium") ? 1f / 30f :
-                _weather.HasWeather(id, "WeatherSnowfallLight") ? 1f / 45f : 0f;
             foreach (var floor in _levels.GetAllNetworkMaps(map))
             {
                 if (!enabled)
@@ -81,14 +78,20 @@ public sealed partial class WinterPlanetSystem : EntitySystem
                 }
 
                 var cover = EnsureComp<WinterSnowComponent>(floor);
-                cover.Elapsed += seconds * rate;
-                if (cover.Elapsed < 1f)
+                if (cover.TrailChanged)
+                {
+                    DirtyField(floor, cover, nameof(WinterSnowComponent.ClearedAt));
+                    cover.TrailChanged = false;
+                }
+
+                if (minute <= cover.Snowfall)
                     continue;
 
-                var pulses = (int) cover.Elapsed;
-                cover.Elapsed -= pulses;
-                cover.Snowfall += pulses;
+                cover.Snowfall = minute;
                 DirtyField(floor, cover, nameof(WinterSnowComponent.Snowfall));
+                foreach (var tile in cover.Traffic.Keys)
+                    if (minute - cover.Traffic[tile].Minute >= 5)
+                        cover.Traffic.Remove(tile);
 
                 // Once filled, a cleared tile is indistinguishable from untouched snow.
                 var changed = false;

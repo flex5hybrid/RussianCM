@@ -38,7 +38,7 @@ public sealed class WinterSnowTest
         cover.ClearedAt[tile] = cover.Snowfall;
         Assert.That(cover.Depth(tile), Is.Zero);
         Assert.That(cover.Depth(Vector2i.Zero), Is.EqualTo(8));
-        cover.Snowfall++;
+        cover.Snowfall += 4;
         Assert.That(cover.Depth(tile), Is.EqualTo(1));
     }
 
@@ -50,9 +50,9 @@ public sealed class WinterSnowTest
         {
             var tile = new Vector2i(x, -3);
             Assert.That(SnowLayers.Depth(tile, 0, null), Is.EqualTo(1));
-            heights.Add(SnowLayers.Depth(tile, 5, null));
+            heights.Add(SnowLayers.Depth(tile, 3, null));
             var previous = 0;
-            for (var pulse = 0; pulse <= 20; pulse++)
+            for (var pulse = 0; pulse <= 30; pulse++)
             {
                 var depth = SnowLayers.Depth(tile, 50 + pulse, 50);
                 Assert.That(depth, Is.InRange(previous, previous + 1));
@@ -60,8 +60,53 @@ public sealed class WinterSnowTest
             }
 
             Assert.That(previous, Is.EqualTo(8));
-            Assert.That(SnowLayers.Depth(tile, 70, null), Is.EqualTo(previous));
+            Assert.That(SnowLayers.Depth(tile, 80, null), Is.EqualTo(previous));
         }
         Assert.That(heights.Count, Is.GreaterThan(1));
+    }
+
+    [Test]
+    public void UntouchedSnowFirstReachesEightAtMinuteThirty()
+    {
+        for (var x = -16; x <= 16; x++)
+        {
+            var tile = new Vector2i(x, 3);
+            for (var minute = 0; minute < 30; minute++)
+                Assert.That(SnowLayers.Depth(tile, minute, null), Is.InRange(1, 7));
+
+            Assert.That(SnowLayers.Depth(tile, 30, null), Is.EqualTo(8));
+            Assert.That(SnowLayers.Depth(tile, 59, 30), Is.EqualTo(7));
+            Assert.That(SnowLayers.Depth(tile, 60, 30), Is.EqualTo(8));
+        }
+    }
+
+    [Test]
+    public void RepeatedCrossingsRemoveOneLayerAtATimeAndThePathRefills()
+    {
+        var cover = new WinterSnowComponent { Snowfall = 30 };
+        var tile = new Vector2i(2, 4);
+        for (var depth = 8; depth > 0; depth--)
+        {
+            for (var i = 0; i < 3; i++)
+                cover.Cross(tile);
+            Assert.That(cover.Depth(tile), Is.EqualTo(depth));
+            cover.Cross(tile);
+            Assert.That(cover.Depth(tile), Is.EqualTo(depth - 1));
+        }
+
+        Assert.That(cover.Depth(Vector2i.Zero), Is.EqualTo(8));
+        cover.Snowfall = 60;
+        Assert.That(cover.Depth(tile), Is.EqualTo(8));
+    }
+
+    [Test]
+    public void OldPartialTrafficDoesNotCountTowardNewPath()
+    {
+        var cover = new WinterSnowComponent { Snowfall = 30 };
+        for (var i = 0; i < 3; i++)
+            cover.Cross(Vector2i.Zero);
+        cover.Snowfall += 5;
+        cover.Cross(Vector2i.Zero);
+        Assert.That(cover.Depth(Vector2i.Zero), Is.EqualTo(8));
     }
 }

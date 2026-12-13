@@ -10,6 +10,7 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
@@ -38,6 +39,7 @@ public sealed partial class SnowMovementSystem : EntitySystem
     private TimeSpan _next;
     private readonly Dictionary<(EntityUid, Vector2i), bool> _open = new();
     private TimeSpan _expire;
+    private readonly Dictionary<EntityUid, (EntityUid Grid, Vector2i Tile, TimeSpan Time)> _positions = new();
 
     public override void Initialize()
     {
@@ -114,6 +116,9 @@ public sealed partial class SnowMovementSystem : EntitySystem
         if (now >= _expire)
         {
             _open.Clear();
+            foreach (var id in _positions.Keys)
+                if (now - _positions[id].Time > TimeSpan.FromSeconds(1))
+                    _positions.Remove(id);
             _expire = now + TimeSpan.FromSeconds(0.5);
         }
 
@@ -145,6 +150,20 @@ public sealed partial class SnowMovementSystem : EntitySystem
 
             if (!TryComp<PhysicsComponent>(uid, out var body) || body.BodyStatus != BodyStatus.OnGround)
                 depth = 0;
+
+            if (cover != null && HasComp<ActorComponent>(uid))
+            {
+                if (depth > 0 && _positions.TryGetValue(uid, out var previous) &&
+                    previous.Grid == xform.ParentUid && previous.Tile != tile &&
+                    Math.Abs(tile.X - previous.Tile.X) <= 1 && Math.Abs(tile.Y - previous.Tile.Y) <= 1 &&
+                    now - previous.Time < TimeSpan.FromSeconds(0.25) &&
+                    TryComp<InputMoverComponent>(uid, out var walking) && walking.HasDirectionalMovement && walking.CanMove)
+                {
+                    cover.Cross(tile);
+                    depth = cover.Depth(tile);
+                }
+                _positions[uid] = (xform.ParentUid, tile, now);
+            }
 
             if (depth == SnowLayers.Maximum && TryComp<InputMoverComponent>(uid, out var mover) &&
                 mover.HasDirectionalMovement && mover.CanMove)
@@ -187,6 +206,7 @@ public sealed partial class SnowMovementSystem : EntitySystem
 
     private void Clear(EntityUid grid, WinterSnowComponent cover, Vector2i tile)
     {
+        cover.Traffic.Remove(tile);
         cover.ClearedAt[tile] = cover.Snowfall;
         DirtyField(grid, cover, nameof(WinterSnowComponent.ClearedAt));
     }

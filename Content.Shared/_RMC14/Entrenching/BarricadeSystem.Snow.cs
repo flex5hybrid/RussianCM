@@ -83,6 +83,7 @@ public sealed partial class BarricadeSystem
             return;
 
         args.Handled = true;
+        snow.Comp.Traffic.Remove(tile);
         snow.Comp.ClearedAt[tile] = snow.Comp.Snowfall;
         DirtyField(snow.Owner, snow.Comp, nameof(WinterSnowComponent.ClearedAt));
         _audio.PlayPvs(tool.Comp.DigSound, tool.Owner);
