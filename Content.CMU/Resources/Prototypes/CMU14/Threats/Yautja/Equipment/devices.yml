@@ -188,7 +188,6 @@
     containers:
       key_slots:
       - CMUYautjaEncryptionKey
-  - type: CMUVoiceRadio
   - type: Headset
     requiredSlot: GLOVES
   - type: EncryptionKeyHolder
@@ -201,8 +200,6 @@
       ChainGauntlet: CMUYautjaChainGauntlet
   - type: UserInterface
     interfaces:
-      enum.CMUVoiceRadioUiKey.Key:
-        type: CMUVoiceRadioBui
       enum.YautjaBracerUIKey.Key:
         type: YautjaBracerBui
       enum.YautjaMarkUIKey.Key:

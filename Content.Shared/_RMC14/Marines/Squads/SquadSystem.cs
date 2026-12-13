@@ -604,10 +604,12 @@ public sealed partial class SquadSystem : EntitySystem
 
     private void AdjustCommonKeyForMember(EntityUid marine, ProtoId<RadioChannelPrototype>? removeRadio, ProtoId<RadioChannelPrototype>? addRadio)
     {
-        // CMU14: portable radios can be held or clipped onto armor.
-        var radios = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
-        foreach (var headset in radios.EnumeratePersonalRadios(marine))
+        var slots = _inventory.GetSlotEnumerator(marine, SlotFlags.EARS);
+        while (slots.MoveNext(out var slot))
         {
+            if (slot.ContainedEntity is not { } headset)
+                continue;
+
             if (!TryComp(headset, out Content.Shared.Radio.Components.EncryptionKeyHolderComponent? holder))
                 continue;
 
@@ -815,10 +817,12 @@ public sealed partial class SquadSystem : EntitySystem
         _marineOrders.EnsureOrderActions((toPromote.Owner, orders));
 
         var squad = toPromote.Comp?.Squad;
-        // CMU14: preserve squad leader radio grants for portable radios.
-        var radios = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
-        foreach (var contained in radios.EnumeratePersonalRadios(toPromote.Owner))
+        var slots = _inventory.GetSlotEnumerator(toPromote.Owner, SlotFlags.EARS);
+        while (slots.MoveNext(out var slot))
         {
+            if (slot.ContainedEntity is not { } contained)
+                continue;
+
             if (squad != null && TryComp(contained, out EncryptionKeyHolderComponent? holder))
             {
                 newLeader.Headset = contained;
