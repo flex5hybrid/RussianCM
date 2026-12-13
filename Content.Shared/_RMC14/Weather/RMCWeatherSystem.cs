@@ -5,6 +5,7 @@ using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Content.Shared.Weather;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -17,6 +18,7 @@ namespace Content.Shared._RMC14.Weather;
 
 public sealed partial class RMCWeatherSystem : EntitySystem
 {
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedRoofSystem _roof = default!;
@@ -40,6 +42,18 @@ public sealed partial class RMCWeatherSystem : EntitySystem
 
     private void OnMapInit(Entity<RMCWeatherCycleComponent> ent, ref MapInitEvent args)
     {
+        if (_config.GetCVar(WinterCVars.Enabled))
+        {
+            // The source cycle also drives the other floors of a CMU z-network.
+            ent.Comp.WeatherEvents = new()
+            {
+                new() { WeatherType = "WeatherSnowfallLight", Duration = TimeSpan.FromMinutes(3) },
+                new() { WeatherType = "WeatherSnowfallMedium", Duration = TimeSpan.FromMinutes(2) },
+            };
+            ent.Comp.MinTimeBetweenEvents = TimeSpan.FromMinutes(6);
+            ent.Comp.MinTimeVariance = TimeSpan.FromMinutes(4);
+        }
+
         if (ent.Comp.WeatherEvents.Count <= 0)
             return;
 
@@ -118,7 +132,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             cycle.LastEventCooldown -= TimeSpan.FromSeconds(frameTime);
 
             // Process whether to start a weather event
-            if(cycle.LastEventCooldown <= TimeSpan.Zero)
+            if (cycle.LastEventCooldown <= TimeSpan.Zero && cycle.WeatherEvents.Count > 0)
             {
                 var weatherPick = _random.Pick(cycle.WeatherEvents);
                 cycle.CurrentEvent = weatherPick;
