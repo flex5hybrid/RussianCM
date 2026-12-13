@@ -49,6 +49,7 @@ jobs:
       prs_json: ${{ steps.pr.outputs.prs_json }}
       removed_json: ${{ steps.pr.outputs.removed_json }}
       merge_sha: ${{ steps.merge.outputs.sha }}
+      engine_sha: ${{ steps.merge.outputs.engine_sha }} # CMU14
       private-build-sha: ${{ steps.private.outputs.sha }}
       merged_json: ${{ steps.merge.outputs.merged_json }}
       conflicts_json: ${{ steps.merge.outputs.conflicts_json }}
@@ -142,6 +143,8 @@ jobs:
 
           pull_list="$(echo "$merged_json" | jq -r 'map("#" + (.number | tostring)) | join(", ")')"
           git diff --binary --output=test-merge.patch "${{ steps.pr.outputs.base_sha }}"
+          # CMU14: carry only the merged gitlink to the privileged publisher.
+          echo "engine_sha=$(git rev-parse HEAD:RobustToolbox)" >> "$GITHUB_OUTPUT"
           git reset --soft "${{ steps.pr.outputs.base_sha }}"
 
           if git diff --cached --quiet; then
@@ -191,6 +194,21 @@ jobs:
           sparse-checkout: |
             Tools
             .github/actions/build-public-package
+            .github/actions/setup-public-package
+
+      # CMU14: setup runs beside the full checkout on the same package runner.
+      - uses: ./.github/actions/setup-public-package
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        background: true
+        with:
+          audio-token: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
+
+      - uses: actions/checkout@v7
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        with:
+          ref: ${{ needs.prepare.outputs.base_sha }}
+          path: publish-source
+          persist-credentials: false
 
       - uses: actions/download-artifact@v8.0.2
         with:
@@ -215,14 +233,14 @@ jobs:
           if [ "$(echo "$CMU_TEST_MERGE_PRS" | jq length)" -gt 0 ]; then patch_args+=(--patch .test-merge/test-merge.patch); fi
           python3 Tools/request_private_package.py --source-sha "$SOURCE_SHA" --platform "$PLATFORM" "${patch_args[@]}" "${audio_args[@]}"
 
+      - wait-all:
+
       # CMU14: Build from the public source unless private packaging is explicitly enabled.
       - name: Build public package
         if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
         uses: ./.github/actions/build-public-package
         with:
-          source-sha: ${{ needs.prepare.outputs.base_sha }}
           platform: ${{ matrix.platform }}
-          audio-token: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
           patch: .test-merge/test-merge.patch
 
       - name: Upload ${{ matrix.name }} package
@@ -246,89 +264,36 @@ jobs:
     # CMU14: Use GitHub-hosted publish runners.
     # runs-on: blacksmith-4vcpu-ubuntu-2404
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25 # CMU14: includes the announcement.
     needs:
       - prepare
       - package
-    # CMU14: a GitHub label update can fail after the build has already been published.
-    outputs:
-      cdn_publish: ${{ steps.cdn.outputs.published }} # CMU14: a CDN skip does not change the live build.
+    # CMU14: publish only with the invoking revision's tools. The patch stays on the build side.
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.prepare.outputs.base_sha }}
-          persist-credentials: true
-          submodules: false
-
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          name: test-merge-patch
-          path: .test-merge
-
-      - name: Apply test merge patch
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ -s .test-merge/test-merge.patch ]; then
-            git apply --index --binary .test-merge/test-merge.patch
-          else
-            echo "No content changes to apply."
-          fi
-
-      - name: Checkout RobustToolbox
-        run: |
-          git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
-          git submodule update --init --depth=1 RobustToolbox
-          # CMU14: publishing reads the version from the merged engine checkout.
-          # cd RobustToolbox
-          # git fetch --unshallow --tags origin
-
-      # CMU14: matrix job retries can leave multiple artifacts with the same name.
-      - name: Select latest verified packages
-        id: artifacts
-        uses: actions/github-script@v9.0.0
-        with:
-          script: |
-            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: context.runId,
-              per_page: 100,
-            });
-            const ids = ['client', 'server-linux-x64', 'server-win-x64'].map(platform => {
-              const candidates = artifacts.filter(artifact =>
-                artifact.name === `test-merge-release-${platform}` && !artifact.expired &&
-                artifact.workflow_run?.head_sha === context.sha);
-              candidates.sort((a, b) => b.id - a.id);
-              if (!candidates.length) throw new Error(`Missing verified ${platform} artifact`);
-              return candidates[0].id;
-            });
-            core.setOutput('ids', ids.join(','));
-
-      - uses: actions/download-artifact@v8.0.2
-        with:
-          artifact-ids: ${{ steps.artifacts.outputs.ids }}
-          path: release
-          merge-multiple: true
-
-      - name: Show package sizes
-        run: ls -lh release/
-
-      # CMU14: Use the invoking workflow's retry-capable publisher and label script, independent of PR patches.
-      - name: Checkout publish tooling
-        uses: actions/checkout@v7
-        with:
           ref: ${{ github.sha }}
-          path: .publish-tooling
+          persist-credentials: false
           sparse-checkout: |
             Tools
             .github/scripts
+            .github/actions/download-release
+
+      - uses: actions/checkout@v7
+        with:
+          repository: cmss13-devs/RobustToolbox
+          ref: ${{ needs.prepare.outputs.engine_sha }}
+          path: RobustToolbox
           persist-credentials: false
+          sparse-checkout: MSBuild
+
+      - uses: ./.github/actions/download-release
+        with:
+          prefix: test-merge-release
 
       - name: Publish test merge version
         id: cdn # CMU14: announce only once the CDN publish succeeds.
-        run: python3 .publish-tooling/Tools/publish_multi_request.py --upload-workers 1 # CMU14
+        run: python3 Tools/publish_multi_request.py --upload-workers 1 # CMU14
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           PUBLISH_VERSION: ${{ needs.prepare.outputs.merge_sha }}
@@ -346,32 +311,17 @@ jobs:
           REMOVED_JSON: ${{ needs.prepare.outputs.removed_json }}
         with:
           script: |
-            await require('./.publish-tooling/.github/scripts/test_merge.js').finalize({github, context, core});
+            await require('./.github/scripts/test_merge.js').finalize({github, context, core});
 
-  # CMU14: announce from the workflow revision so test-merged code never runs with the webhook.
-  announce:
-    name: Announce test merges in the Discord changelog
-    needs: [prepare, publish]
-    if: >-
-      !cancelled() && needs.publish.outputs.cdn_publish == 'true' &&
-      needs.prepare.outputs.merge_sha != needs.prepare.outputs.base_sha &&
-      needs.prepare.outputs.merged_json != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          sparse-checkout: Tools
-
-      - name: Install changelog dependencies
-        run: python3 -m pip install requests pyyaml
-
-      - name: Post the published PR list
-        run: python3 Tools/actions_announce_test_merges.py
+      # CMU14: use this trusted checkout even if updating the labels failed.
+      - name: Announce published test merges
+        if: >-
+          !cancelled() && steps.cdn.outputs.published == 'true' &&
+          needs.prepare.outputs.merge_sha != needs.prepare.outputs.base_sha &&
+          needs.prepare.outputs.merged_json != '[]'
+        run: |
+          python3 -m pip install requests pyyaml
+          python3 Tools/actions_announce_test_merges.py
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
           MERGED_JSON: ${{ needs.prepare.outputs.merged_json }}

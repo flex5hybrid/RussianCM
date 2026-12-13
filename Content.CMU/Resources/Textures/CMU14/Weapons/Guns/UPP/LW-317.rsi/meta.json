@@ -28,6 +28,14 @@
       "directions": 4
     },
     {
+      "name": "LW-317_INHAND_LEFT_WIELDED",
+      "directions": 4
+    },
+    {
+      "name": "LW-317_INHAND_RIGHT_WIELDED",
+      "directions": 4
+    },
+    {
       "name": "equipped-BACKPACK",
       "directions": 4
     },

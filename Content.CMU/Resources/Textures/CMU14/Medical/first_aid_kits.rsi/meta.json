@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/8835",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "whiteoutfirstaid"
+    },
+    {
+      "name": "kit_empty"
+    },
+    {
+      "name": "whiteoutfirstaid-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "whiteoutfirstaid-inhand-left",
+      "directions": 4
+    }
+  ]
+}

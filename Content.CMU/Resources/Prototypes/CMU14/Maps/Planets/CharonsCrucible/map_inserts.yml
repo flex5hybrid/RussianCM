@@ -21,6 +21,7 @@
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_insert.yml"
       probability: 1
       nightmareScenario: lasalle_merc
+      requiresActiveNightmare: true
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase
@@ -32,6 +33,7 @@
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_omicron.yml"
       probability: 1
       nightmareScenario: lasalle_merc
+      requiresActiveNightmare: true
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase
@@ -43,6 +45,7 @@
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_hydro.yml"
       probability: 1
       nightmareScenario: lasalle_merc
+      requiresActiveNightmare: true
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase
@@ -54,6 +57,7 @@
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lasalle_merc_armory.yml"
       probability: 1
       nightmareScenario: lasalle_merc
+      requiresActiveNightmare: true
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase
@@ -75,6 +79,7 @@
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/lava_bridge_battle.yml"
       probability: 0.5
       nightmareScenario: lasalle_merc
+      requiresActiveNightmare: true
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase
@@ -96,6 +101,7 @@
     - spawn: "/Maps/CMU14/Planets/CharonsCrucible/Inserts/silo_field.yml"
       probability: 0.8
       nightmareScenario: lasalle_merc
+      requiresActiveNightmare: true
 
 - type: entity
   parent: CMUMapInsertCharonsCrucibleBase

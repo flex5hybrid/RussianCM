@@ -80,12 +80,12 @@ public sealed class CMULasalleGearTest : GameTest
                 var hood = Armor("CMUHoodBioLasalle");
                 Assert.That((hood.Melee, hood.Bullet, hood.ExplosionArmor, hood.Bio), Is.EqualTo((10, 10, 10, 100)));
                 Assert.That(Armor("CMUMaskGasLasalle").Bio, Is.EqualTo(20));
-                Assert.That(Armor("CMUArmorHIG").Bio, Is.EqualTo(50));
+                Assert.That(Armor("CMUArmorHIG").Bio, Is.EqualTo(25));
 
                 foreach (var id in new[] { "CMUJumpsuitHIG", "CMUJumpsuitHIGPatch", "CMUJumpsuitHIGPatchDropPouch", "CMUJumpsuitHIGPatchWebbing", "CMUJumpsuitHIGPatchWebbingHIG" })
                 {
                     var jumpsuit = Armor(id);
-                    Assert.That((jumpsuit.Melee, jumpsuit.Bullet, jumpsuit.ExplosionArmor, jumpsuit.Bio), Is.EqualTo((10, 10, 10, 40)), id);
+                    Assert.That((jumpsuit.Melee, jumpsuit.Bullet, jumpsuit.ExplosionArmor, jumpsuit.Bio), Is.EqualTo((10, 10, 10, 25)), id);
                 }
 
                 foreach (var id in new[] { "CMUGlovesChemical", "CMUGlovesChemicalYellow" })

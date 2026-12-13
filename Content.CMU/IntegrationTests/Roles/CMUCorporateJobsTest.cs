@@ -62,6 +62,8 @@ public sealed class CMUCorporateJobsTest
                 "The research supervisor doesn't have the scientist's wardrobe.");
 
             var liaison = Groups("AU14JobCivilianCorporateLiaison");
+            // The liaison's sidearm is issued separately from the shared office wardrobe.
+            Assert.That(liaison.Remove("CMULiaisonSidearmAU14"), Is.True);
             foreach (var job in OfficeJobs)
                 Assert.That(Groups(job), Is.SupersetOf(liaison), $"{job} doesn't have the liaison's wardrobe.");
         });

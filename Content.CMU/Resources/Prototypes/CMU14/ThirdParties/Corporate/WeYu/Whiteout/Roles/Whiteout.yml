@@ -38,6 +38,7 @@
       RMCSkillSmartGun: 1
   - type: JobPrefix
     prefix: cmu-whiteout-prefix
+  - type: MarineOrders
   - type: NpcFactionMember
     factions:
     - AUWeYu
@@ -59,9 +60,14 @@
         Blunt: 35
   - type: Synth
     canUseGuns: true
+    generation: "rmc-species-synth-generation-first"
   - type: CMArmor
     immuneToAP: true
   - type: PyroWhitelist
+  - type: DemoSpecWhitelist
+  - type: GrenadeSpecWhitelist
+  - type: ScoutWhitelist
+  - type: SniperWhitelist
   name: cmu-job-title-whiteout
   description: cmu-whiteout-description
   playTimeTracker: CMUJobPMCWhiteout
@@ -115,14 +121,14 @@
   id: CMUGearPMCWhiteout
   equipment:
     id: CMUIDCardPMCWhiteout
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: ArmorHelmetPMCCommando
-    shoes: RMCBootsPMCCommandoFilled
+    jumpsuit: CMUUniformWhiteout
+    outerClothing: CMUArmorWhiteout
+    gloves: CMUGlovesWhiteout
+    head: CMUHelmetWhiteout
+    shoes: CMUWhiteoutBootsFilled
     mask: RMCMaskCoifPMC
     ears: RMCHeadsetDistressWeYa
-    back: RMCSatchelPMC
+    back: CMUPowerpackWhiteout
     belt: RMCWeaponFL3FlamerWhiteout
     pocket1: RMCPouchMagazineLargePMC
     pocket2: RMCPouchMagazineLargePMC
@@ -133,22 +139,23 @@
     - RMCExplosivePlastic
     - RMCExplosiveBreachingCharge
     - RMCExplosiveBreachingCharge
-    - CMCrowbar
+    - RMCTacticalPrybar
     - RMCTankFlamerFL3Whiteout
     - RMCTankFlamerFL3Whiteout
+    - CMUWhiteoutFirstAidKit
     outerClothing:
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
     pocket1:
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
     pocket2:
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
 
 - type: playTimeTracker
   id: CMUJobPMCWhiteout
@@ -163,7 +170,7 @@
     slots:
       gun_magazine:
         name: Magazine
-        startingItem: CMMagazineRifleM54C
+        startingItem: CMMagazineRifleM54CAP # bro this is death squad
         insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
         ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_unload.ogg
         priority: 2

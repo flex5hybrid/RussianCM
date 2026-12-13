@@ -55,6 +55,16 @@
 
 - type: entity
   parent: CMURogueJoeDirectiveBase
+  id: CMURogueJoeDirectiveSurvivors
+  name: Eliminate the surviving colonists.
+  description: Special Order 939 classifies the surviving colony personnel as expendable.
+  components:
+  - type: Objective
+    icon:
+      entity: CMMobHuman
+
+- type: entity
+  parent: CMURogueJoeDirectiveBase
   id: CMURogueJoeDirectiveWitnesses
   name: Leave no witnesses.
   description: Rescuers, marines and anyone else who comes for the survivors must not report what they saw here.

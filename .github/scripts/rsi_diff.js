@@ -2,7 +2,7 @@
 module.exports = async ({github, context}) => {
   const { execFileSync } = require('node:child_process');
   const pr = context.payload.pull_request;
-  // Never check out or execute PR code in pull_request_target.
+  // Never check out or execute PR code on the trusted metadata runner.
   const records = execFileSync('git', [
     'diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--name-status', '-z',
     '--diff-filter=ADM', `${pr.base.sha}...${pr.head.sha}`, '--', ':(glob)**/*.rsi/*.png'

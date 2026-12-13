@@ -45,6 +45,55 @@ class CiTests(unittest.TestCase):
                 self.assertEqual(values["gameplay"], "true")
                 self.assertGreater(len(json.loads(values["matrix"])["lane"]), 0)
 
+    def test_metadata_checks_live_pr_before_writing(self):
+        harness = """
+const assert = require('node:assert/strict');
+const resolve = require('./.github/scripts/label_pr.js');
+const writes = [];
+const pr = {
+  number: 12, state: 'open', base: {ref: 'master'},
+  head: {repo: {id: 55, fork: true}, ref: 'feature', sha: 'abc'}, labels: [],
+};
+const github = {rest: {
+  pulls: {
+    get: ({pull_number}) => { assert.equal(pull_number, pr.number); return {data: pr}; },
+    update: args => writes.push(args.state),
+  },
+  issues: {
+    listLabelsOnIssue: () => ({data: pr.labels}),
+    removeLabel: args => writes.push(args.name),
+    createComment: () => writes.push('comment'),
+  }
+}};
+async function check(overrides = {}) {
+  const run = {path: '.github/workflows/ci.yml', event: 'pull_request', display_title: 'PR #12 opened · text',
+               head_repository: {id: 55}, head_branch: pr.head.ref, head_sha: 'abc', pull_requests: [], ...overrides};
+  return resolve({github, context: {repo: {}, payload: {workflow_run: run}}});
+}
+(async () => {
+  assert.equal((await check()).pr.number, 12);
+  pr.head.ref = 'master';
+  for (const invalid of [{path: 'other'}, {head_sha: 'old'}, {head_repository: {id: 4}},
+                         {head_branch: 'other'}, {pull_requests: [{number: 11}]},
+                         {display_title: 'PR #12 closed · text'}, {event: 'push'}])
+    assert.equal(await check(invalid), undefined);
+  assert.deepEqual(writes, []);
+  await check();
+  assert.deepEqual(writes, ['comment', 'closed']);
+  pr.state = 'closed';
+  pr.labels = [{name: 'Test Merge'}, {name: 'Balance'}];
+  await check({display_title: 'PR #12 closed · text'});
+  assert.deepEqual(writes, ['comment', 'closed', 'Test Merge']);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+        subprocess.run(["node", "-e", harness], check=True, timeout=15)
+
+    def test_docs_only_requires_a_nonempty_markdown_diff(self):
+        self.assertTrue(ci.docs_only(["README.md", "Docs/example.md"]))
+        for paths in ([], None, ["README.md", "old.cs"], [".github/workflows/ci.yml"],
+                      ["Content.CMU/Resources/example.md"], ["Docs/README.md.cs"], ["RobustToolbox"]):
+            self.assertFalse(ci.docs_only(paths))
+
     def test_map_scan_falls_back_when_the_diff_or_validation_inputs_change(self):
         changes = ["Resources/Maps/old name.yml", "Content.CMU/Resources/Maps/new name.yml", "README.md"]
         self.assertEqual(ci.map_candidates(changes), changes)
@@ -93,6 +142,12 @@ class CiTests(unittest.TestCase):
             self.assertEqual(values["unit"], "true")
             self.assertEqual(json.loads((root / ".ci/plan.json").read_text())["source_sha"], tested_merge)
             self.assertEqual(json.loads((root / ".ci/map-candidates.json").read_text()), ["feature.cs"])
+            self.assertEqual(json.loads((root / ".ci/changed-paths.json").read_text()), ["feature.cs"])
+            # CMU14: master pushes can supersede an earlier map edit.
+            env.update(GITHUB_REF="refs/heads/master", CI_BASE_SHA=git("rev-parse", "HEAD^1"))
+            subprocess.run([sys.executable, str(RUNNER), "plan", "--event", "push"], cwd=root,
+                           env=env, capture_output=True, check=True)
+            self.assertIsNone(json.loads((root / ".ci/map-candidates.json").read_text()))
 
     def execute(self, code, *, timeout=5, old_result=False):
         with tempfile.TemporaryDirectory() as directory:

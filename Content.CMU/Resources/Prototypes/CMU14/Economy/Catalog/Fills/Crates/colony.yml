@@ -432,7 +432,7 @@
 - type: entity
   parent: RMCCrateBase
   id: AU14CrateBoxFusionCells
-  name: Fusion Cell Crate (4x WL-6 fuel cells)
+  name: Fusion Cell Crate (2x WL-6 fuel cells)
   components:
   - type: StorageFill
     contents:

@@ -150,7 +150,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
         if (!_cfg.GetCVar(CCVars.GameRoleWhitelist) && jobId != BoostyYautjaWhitelist.JobId)
             return true;
 
-        return !jobPrototype.Whitelisted || IsWhitelistedInternal(jobId);
+        return !jobPrototype.Whitelisted || IsWhitelistedInternal(jobId) || CMUIsUnlockedOtherwise(jobPrototype, out _); // CMU14
     }
 
     /// <summary>
@@ -333,7 +333,11 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
                 return true;
         // RMC14-Whitelist-Tweak-End
 
-            reason = FormattedMessage.FromUnformatted(Loc.GetString("role-not-whitelisted"));
+            // CMU14: other whitelists or playtime can unlock some jobs; say what is still missing
+            if (CMUIsUnlockedOtherwise(job, out var cmuReason))
+                return true;
+
+            reason = cmuReason ?? FormattedMessage.FromUnformatted(Loc.GetString("role-not-whitelisted"));
             return false;
         }
 

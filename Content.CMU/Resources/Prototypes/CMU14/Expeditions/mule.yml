@@ -33,6 +33,8 @@
   parent: RMCSecureCaseDouble
   id: CMUExpeditionMuleToolCase
   components:
+  - type: Transform
+    noRot: false
   - type: Sprite
     sprite: _RMC14/Structures/Storage/Crates/casedouble.rsi
     noRot: true

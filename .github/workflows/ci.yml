@@ -1,12 +1,23 @@
 # CMU14: validate content and collect one verdict per run.
 name: CI
+# CMU14: route PR metadata to Labels. Only test-merged closures need a label runner.
+run-name: >-
+  ${{ github.event_name == 'pull_request' &&
+      (github.event.action == 'closed' &&
+       !contains(github.event.pull_request.labels.*.name, 'Test Merge') &&
+       !contains(github.event.pull_request.labels.*.name, 'TM: Live') &&
+       !contains(github.event.pull_request.labels.*.name, 'TM: Conflict') &&
+       !contains(github.event.pull_request.labels.*.name, 'TM: Outdated') &&
+       format('Closed PR #{0}', github.event.number) ||
+       format('PR #{0} {1} · {2}', github.event.number, github.event.action, github.event.pull_request.title)) ||
+      github.event.head_commit.message || github.ref_name }}
 
 on:
   push:
     branches: [master, staging, stable]
   merge_group:
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review, closed] # CMU14: closures only signal Labels.
     branches: [master, staging, stable]
 
 permissions:
@@ -15,11 +26,12 @@ permissions:
   pull-requests: read
 
 concurrency:
-  # CMU14: only PR revisions supersede each other. Every master push needs its own verdict.
-  # group: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && format('ci-pr-{0}', github.event.pull_request.number) || ((github.event_name == 'push' && github.ref == 'refs/heads/master') && format('ci-{0}', github.ref) || format('ci-{0}-{1}', github.ref, github.run_id)) }}
-  # cancel-in-progress: ${{ (github.event_name == 'pull_request' && github.event.pull_request.draft != true) || (github.event_name == 'push' && github.ref == 'refs/heads/master') }}
-  group: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-{0}-{1}', github.ref, github.run_id) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft != true }}
+  # CMU14: supersede old PR revisions and intermediate master pushes. Keep merge queue entries independent.
+  group: >-
+    ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && format('ci-pr-{0}', github.event.number) ||
+        github.event_name == 'push' && github.ref == 'refs/heads/master' && 'ci-master' ||
+        format('ci-run-{0}', github.run_id) }}
+  cancel-in-progress: true
 
 env:
   DOTNET_VERSION: 10.0.x
@@ -29,35 +41,62 @@ jobs:
   build:
     name: Build
     # CMU14: release gameplay as soon as the checked build and test plan are available.
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.action != 'closed')
     runs-on: ubuntu-latest
     timeout-minutes: 80
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      docs: ${{ steps.scope.outputs.docs }} # CMU14
     steps:
       - uses: actions/checkout@v7
         with:
           # CMU14: include the first parent of the tested PR merge commit.
           fetch-depth: 2
-          submodules: true
           persist-credentials: false
+
+      # CMU14: only an unambiguous docs-only PR can bypass the runtime.
+      - name: Classify the tested PR merge
+        id: scope
+        if: github.event_name == 'pull_request'
+        run: python3 Tools/_CMU14/ci.py scope
+
+      - name: Check CRLF
+        background: true # CMU14: reads the tracked tree while submodules initialize.
+        run: python3 Tools/check_crlf.py
+
+      - name: Initialize engine and build dependencies
+        if: steps.scope.outputs.docs != 'true'
+        run: git submodule update --init --recursive --depth=1 --jobs=4
+
+      # CMU14: overlap the SDK and NuGet restore with test planning and source compression.
+      - uses: actions/setup-dotnet@v6.1.0
+        if: steps.scope.outputs.docs != 'true'
+        background: true
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            **/*.props
+            **/*.targets
+            **/packages.lock.json
 
       # CMU14: stream tracked sources straight from Git and compress once for the gameplay workers.
       - name: Pack source tree
-        id: pack-source
+        if: steps.scope.outputs.docs != 'true'
         background: true
         shell: bash
         run: |
           git archive --format=tar HEAD | zstd -q -1 -T2 -o source-tree.tar.zst
-          git -C RobustToolbox archive --format=tar HEAD -- Resources | zstd -q -1 -T2 -o toolbox-resources.tar.zst
+          git -C RobustToolbox archive --format=tar HEAD -- Resources Schemas | zstd -q -1 -T2 -o toolbox-resources.tar.zst
 
       - uses: actions/setup-python@v7.1.0
+        if: steps.scope.outputs.docs != 'true'
         with:
           python-version: "3.13"
-          cache: pip
-          cache-dependency-path: .github/Schemas/*requirements.txt
 
       - name: Find previous CI evidence
+        if: steps.scope.outputs.docs != 'true'
         id: history
         uses: actions/github-script@v9.0.0
         with:
@@ -76,7 +115,7 @@ jobs:
           merge-multiple: true
 
       - name: Read baseline history
-        if: steps.history.outputs.baseline_run != ''
+        if: steps.history.outputs.baseline_run != '' && steps.history.outputs.baseline_run != steps.history.outputs.latest_run
         continue-on-error: true
         uses: actions/download-artifact@v8.0.2
         with:
@@ -87,7 +126,10 @@ jobs:
           merge-multiple: true
 
       - name: Read trusted history
-        if: steps.history.outputs.trusted_run != ''
+        if: >-
+          steps.history.outputs.trusted_run != '' &&
+          steps.history.outputs.trusted_run != steps.history.outputs.latest_run &&
+          steps.history.outputs.trusted_run != steps.history.outputs.baseline_run
         continue-on-error: true
         uses: actions/download-artifact@v8.0.2
         with:
@@ -120,6 +162,7 @@ jobs:
       #
       # CMU14: plan from the checked-out tree and its event base, including on reruns.
       - name: Plan test execution
+        if: steps.scope.outputs.docs != 'true'
         id: plan
         env:
           CI_EVENT: ${{ github.event_name }}
@@ -132,7 +175,22 @@ jobs:
           python3 Tools/_CMU14/ci.py plan --event "$CI_EVENT"
           cp Tools/_CMU14/watch_yaml.py .ci/watch_yaml.py
 
+      - name: List tracked validation inputs
+        if: steps.scope.outputs.docs != 'true'
+        shell: python
+        run: |
+          import json
+          import subprocess
+          from pathlib import Path
+          tracked = subprocess.check_output(["git", "ls-files", "--recurse-submodules", "-z"]).decode().split("\0")
+          files = [path for path in tracked if path]
+          Path(".ci/attributions.json").write_text(json.dumps([path for path in files if "attributions." in path]))
+          maps = Path(".ci/map-candidates.json")
+          if json.loads(maps.read_text()) is None:
+              maps.write_text(json.dumps([path for path in files if "Resources/Maps/" in path]))
+
       - name: Share test plan
+        if: steps.scope.outputs.docs != 'true'
         uses: actions/upload-artifact@v7
         with:
           include-hidden-files: true
@@ -141,19 +199,19 @@ jobs:
           path: |
             .ci/plan.json
             .ci/map-candidates.json
+            .ci/attributions.json
+            .ci/changed-paths.json
             .ci/watch_yaml.py
           overwrite: true
           retention-days: 7
 
-      - name: Check CRLF
-        run: python3 Tools/check_crlf.py
-
       # CMU14: a Destructive pair boots a fresh server and client for the next test; demand a stated reason.
       - name: Check test pair flags
+        if: steps.scope.outputs.docs != 'true'
         run: python3 Tools/_CMU14/check_test_pairs.py
 
       - name: Reject RobustToolbox submodule updates in PRs
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.scope.outputs.docs != 'true'
         uses: actions/github-script@v9.0.0
         env:
           SUBMODULE_EXEMPT_USERS: "maertayn"
@@ -200,6 +258,7 @@ jobs:
 
       # CMU14: accept upstream releases and the exact CM14 fork revision for launcher 297.0.1.
       - name: Verify RobustToolbox release pin
+        if: steps.scope.outputs.docs != 'true'
         run: |
           SHA=$(git ls-tree HEAD RobustToolbox | awk '{print $3}')
           if [ "$SHA" = "4659b1c8a0d06ccecb3cccdd413f989e7baefdeb" ] &&
@@ -212,68 +271,12 @@ jobs:
             exit 1
           fi
 
-      - name: Initialize nested build dependencies
-        run: git submodule update --init --recursive --depth=1
+      - wait-all:
 
-      - wait: pack-source
-
-      - uses: actions/setup-dotnet@v6.1.0
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-          cache: true
-          cache-dependency-path: |
-            **/*.csproj
-            **/*.props
-            **/*.targets
-            **/packages.lock.json
-
-      - name: Restore dependencies
-        run: dotnet restore Content.YAMLLinter/Content.YAMLLinter.csproj
-
-      - name: Build once
-        run: dotnet build Content.YAMLLinter/Content.YAMLLinter.csproj --configuration ${{ env.CONFIGURATION }} --no-restore --property:WarningLevel=0 /m
-
-      # CMU14: group identical dependencies from different outputs in the compression window.
-      # Keep their original paths so each extracted test runtime has independent files.
-      - name: Pack test binaries
-        id: pack-binaries
-        background: true
-        shell: bash
-        run: |
-          find -L bin/Content.{Client,Server,IntegrationTests} -print0 |
-            LC_ALL=C sort -z -t/ -k3 |
-            tar -chf - --hard-dereference --no-recursion --null -T - |
-            zstd -q -1 -T2 --long=26 -o test-build.tar.zst
-
-      - name: Pack validation binaries
-        shell: bash
-        run: |
-          tar -chf - bin/Content.{YAMLLinter,Tests,Client,Server} |
-            zstd -q -1 -T2 -o validation-build.tar.zst
-
-      - name: Upload validation binaries
-        uses: actions/upload-artifact@v7
-        with:
-          name: validation-build
-          path: validation-build.tar.zst
-          compression-level: 0
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 1
-
-      - wait: pack-binaries
-
-      - name: Upload test binaries
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-build
-          overwrite: true
-          path: test-build.tar.zst
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
-
+      # CMU14: upload sources during compilation.
       - name: Upload source tree
+        if: steps.scope.outputs.docs != 'true'
+        background: true
         uses: actions/upload-artifact@v7
         with:
           name: source-tree
@@ -285,17 +288,81 @@ jobs:
           retention-days: 1
           compression-level: 0
 
+      - name: Restore dependencies
+        if: steps.scope.outputs.docs != 'true'
+        run: dotnet restore Content.YAMLLinter/Content.YAMLLinter.csproj
+
+      - name: Build once
+        if: steps.scope.outputs.docs != 'true'
+        run: dotnet build Content.YAMLLinter/Content.YAMLLinter.csproj --configuration ${{ env.CONFIGURATION }} --no-restore --property:WarningLevel=0 /m
+
+      # CMU14: group identical dependencies from different outputs in the compression window.
+      # Keep their original paths so each extracted test runtime has independent files.
+      - name: Pack test binaries
+        if: steps.scope.outputs.docs != 'true'
+        background: true
+        shell: bash
+        run: |
+          find -L bin/Content.{Client,Server,IntegrationTests} -print0 |
+            LC_ALL=C sort -z -t/ -k3 |
+            tar -chf - --hard-dereference --no-recursion --null -T - |
+            zstd -q -1 -T2 --long=26 -o test-build.tar.zst
+
+      - name: Pack validation binaries
+        if: steps.scope.outputs.docs != 'true'
+        shell: bash
+        run: |
+          # CMU14: keep duplicate DLLs close together in the compression window.
+          find -L bin/Content.{YAMLLinter,Tests,Client,Server} -print0 |
+            LC_ALL=C sort -z -t/ -k3 |
+            tar -chf - --hard-dereference --no-recursion --null -T - |
+            zstd -q -1 -T2 --long=26 -o validation-build.tar.zst
+
+      - wait-all:
+
+      - name: Upload validation binaries
+        background: true # CMU14: both archives are independent.
+        if: steps.scope.outputs.docs != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: validation-build
+          path: validation-build.tar.zst
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+      - name: Upload test binaries
+        if: steps.scope.outputs.docs != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-build
+          overwrite: true
+          path: test-build.tar.zst
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - wait-all:
+
   validation:
     name: Validation
     needs: build
+    if: needs.build.outputs.docs != 'true' # CMU14
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v7
+      # CMU14: prepare the SDK during artifact downloads.
+      - uses: actions/setup-dotnet@v6.1.0
+        background: true
         with:
-          fetch-depth: 2
-          submodules: true
-          persist-credentials: false
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # CMU14: restore the same tested source as gameplay, without a second recursive checkout.
+      - uses: actions/download-artifact@v8.0.2
+        background: true
+        with:
+          name: source-tree
 
       - uses: actions/download-artifact@v8.0.2
         with:
@@ -306,12 +373,13 @@ jobs:
         with:
           name: validation-build
 
-      - name: Restore validation binaries
-        run: tar --zstd -xf validation-build.tar.zst
+      - wait-all:
 
-      - uses: actions/setup-dotnet@v6.1.0
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Restore validation sources and binaries
+        run: |
+          tar --zstd -xf source-tree.tar.zst
+          tar --zstd -xf toolbox-resources.tar.zst -C RobustToolbox
+          tar --zstd -xf validation-build.tar.zst
 
       - name: Run YAML Linter
         run: timeout 12m dotnet bin/Content.YAMLLinter/Content.YAMLLinter.dll
@@ -356,19 +424,6 @@ jobs:
       - name: Install asset validators
         run: python3 -m pip install pillow jsonschema yamale -r .github/Schemas/rga_requirements.txt -r .github/Schemas/mapfile_requirements.txt
 
-      - name: List tracked validation inputs
-        shell: python
-        run: |
-          import json
-          import subprocess
-          from pathlib import Path
-          tracked = subprocess.check_output(["git", "ls-files", "--recurse-submodules", "-z"]).decode().split("\0")
-          files = [path for path in tracked if path]
-          Path(".ci/attributions.json").write_text(json.dumps([path for path in files if "attributions." in path]))
-          maps = Path(".ci/map-candidates.json")
-          if json.loads(maps.read_text()) is None:
-              maps.write_text(json.dumps([path for path in files if "Resources/Maps/" in path]))
-
       - name: Validate attributions
         run: |
           python3 .github/scripts/validate_yamale.py \
@@ -391,6 +446,7 @@ jobs:
         uses: ./.github/map_checker
         with:
           changed-only: 'true'
+          changed-paths: .ci/changed-paths.json # CMU14
 
       - name: Validate RSIs
         run: |
@@ -402,6 +458,7 @@ jobs:
     # name: Tests
     name: Tests (${{ matrix.lane.index }}/${{ matrix.lane.total }}) ${{ matrix.lane.name }}
     needs: build
+    if: needs.build.outputs.docs != 'true' # CMU14
     runs-on: ${{ vars.CMU_GAMEPLAY_RUNNER == 'cmu-gameplay-14' && 'cmu-gameplay-14' || 'ubuntu-latest' }}
     # CMU14: minute 35 is the skip-launch line and 36 the backstop; a dead runner costs the job timeout plus GitHub's cancel grace.
     # CMU14: the four-minute source download bound must fail before the skip-launch line; test_adaptive_ci.py pins that ordering.
@@ -427,9 +484,23 @@ jobs:
           CI_YAML_TOKEN: ${{ github.token }}
         run: python3 .ci/watch_yaml.py --check
 
+      # CMU14: install the SDK during the runtime downloads.
+      - name: Gameplay setup - install .NET
+        background: true
+        uses: actions/setup-dotnet@v6.1.0
+        timeout-minutes: 3
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # CMU14: download the binaries alongside the larger source archive.
+      - name: Gameplay setup - download test build
+        background: true
+        uses: actions/download-artifact@v8.0.2
+        timeout-minutes: 4
+        with:
+          name: test-build
+
       # CMU14: restore the exact source tree packaged by Build for every gameplay lane.
-      # CMU14: the retry helper uses this step name to recognize source download timeouts.
-      # CMU14: bound the source download inside the five-minute setup budget so a stall fails here, retryable, before the skip-launch line.
       - name: Lane ${{ matrix.lane.name }}
         uses: actions/download-artifact@v8.0.2
         timeout-minutes: 4
@@ -437,7 +508,6 @@ jobs:
           name: source-tree
           path: .
 
-      # CMU14: retry only confirmed pre-test setup timeouts.
       - name: Gameplay setup - restore source
         timeout-minutes: 3
         run: |
@@ -445,23 +515,13 @@ jobs:
           tar --zstd -xf toolbox-resources.tar.zst -C RobustToolbox
           rm source-tree.tar.zst toolbox-resources.tar.zst
 
-      - name: Gameplay setup - download test build
-        uses: actions/download-artifact@v8.0.2
-        timeout-minutes: 4
-        with:
-          name: test-build
+      - wait-all:
 
       - name: Gameplay setup - restore test binaries
         timeout-minutes: 3
         run: |
           tar --zstd -xf test-build.tar.zst bin/Content.IntegrationTests bin/Content.Client bin/Content.Server
           rm test-build.tar.zst
-
-      - name: Gameplay setup - install .NET
-        uses: actions/setup-dotnet@v6.1.0
-        timeout-minutes: 3
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Gameplay setup - prepare runtime content
         timeout-minutes: 2
@@ -590,20 +650,20 @@ jobs:
 
   required-checks:
     name: Required Checks
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: always() && (github.event_name != 'pull_request' || (github.event.pull_request.draft == false && github.event.action != 'closed'))
     needs: [build, validation, integration-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-        if: needs.build.result == 'success'
+        if: needs.build.result == 'success' && needs.build.outputs.docs != 'true'
         id: checkout
         with:
           sparse-checkout: Tools/_CMU14
           persist-credentials: false
 
       - uses: actions/download-artifact@v8.0.2
-        if: needs.build.result == 'success'
+        if: needs.build.result == 'success' && needs.build.outputs.docs != 'true'
         id: plan
         with:
           name: ci-plan
@@ -611,7 +671,7 @@ jobs:
 
       - name: Gather observations
         id: observations
-        if: needs.build.result == 'success'
+        if: needs.build.result == 'success' && needs.build.outputs.docs != 'true'
         continue-on-error: true
         uses: actions/download-artifact@v8.0.2
         with:
@@ -621,13 +681,13 @@ jobs:
 
       - name: Check completeness and record history
         id: coverage
-        if: always() && needs.build.result == 'success'
+        if: always() && needs.build.result == 'success' && needs.build.outputs.docs != 'true'
         # CMU14: include coverage in the verdict after the remaining steps finish.
         run: GITHUB_STEP_SUMMARY="$RUNNER_TEMP/ci-coverage.md" python3 Tools/_CMU14/adaptive_ci.py collect
 
       - name: Save history for future runs
         id: history
-        if: always() && needs.build.result == 'success'
+        if: always() && needs.build.result == 'success' && needs.build.outputs.docs != 'true'
         uses: actions/upload-artifact@v7
         with:
           include-hidden-files: true
@@ -649,6 +709,12 @@ jobs:
             const fs = require('node:fs');
             const path = require('node:path');
             const results = JSON.parse(process.env.RESULTS);
+            // CMU14: require a successful docs check and exactly two intentionally skipped suites.
+            if (results.build?.outputs?.docs === 'true' && results.build.result === 'success' &&
+                results.validation?.result === 'skipped' && results['integration-tests']?.result === 'skipped') {
+              await core.summary.addRaw('Documentation-only PR. Line endings passed.').write();
+              return;
+            }
             const names = {build: 'Build', validation: 'Validation', 'integration-tests': 'Gameplay tests'};
             const describe = (label, status) => `${label} · ${status === 'failure' ? 'failed' : status}`;
             const failed = Object.entries(results)

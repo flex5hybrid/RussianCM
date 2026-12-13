@@ -13,11 +13,11 @@
 - type: entity
   parent: CMIDCardBase
   categories: [ HideSpawnMenu ]
-  id: CMUIDCardPMCWhiteoutGunner
-  name: WY whiteout smartgunner ID card
+  id: CMUIDCardPMCWhiteoutCloaker
+  name: WY whiteout cloaker ID card
   components:
   - type: PresetIdCard
-    job: CMUJobPMCWhiteoutGunner
+    job: CMUJobPMCWhiteoutCloaker
   - type: ItemIFF
     factions:
     - FactionWEYU
@@ -25,11 +25,11 @@
 - type: entity
   parent: CMIDCardBase
   categories: [ HideSpawnMenu ]
-  id: CMUIDCardPMCSynthetic
-  name: WY PMC synthetic ID card
+  id: CMUIDCardPMCWhiteoutSupport
+  name: WY whiteout support ID card
   components:
   - type: PresetIdCard
-    job: CMUJobPMCSynthetic
+    job: CMUJobPMCWhiteoutSupport
   - type: ItemIFF
     factions:
     - FactionWEYU
@@ -54,6 +54,18 @@
   components:
   - type: PresetIdCard
     job: CMUJobPMCWhiteoutDogCatcher
+  - type: ItemIFF
+    factions:
+    - FactionWEYU
+
+- type: entity
+  parent: CMIDCardBase
+  categories: [ HideSpawnMenu ]
+  id: CMUIDCardWYDeltaTeamMedicalSpecialistSynthetic
+  name: WY Sierra Delta Team medical specialist synthetic ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobWYDeltaTeamMedicalSpecialistSynthetic
   - type: ItemIFF
     factions:
     - FactionWEYU

@@ -32,9 +32,7 @@ jobs:
       CHANGELOG_CATEGORY: ${{ inputs.category || 'CMU' }} # CMU14: pass the category as one argument.
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: >
-      vars.DONT_UPDATE_CHANGELOG != 'true'
-      && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    if: vars.DONT_UPDATE_CHANGELOG != 'true' # CMU14
     outputs:
       changes_detected: ${{ steps.auto-commit.outputs.changes_detected }}
       commit_hash: ${{ steps.auto-commit.outputs.commit_hash }}
@@ -42,6 +40,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          # CMU14: limit the checkout to the generator, its inputs and the webhook script.
+          sparse-checkout: |
+            Tools
+            Resources/Changelog
+
+      # CMU14: both the generator and webhook import these packages.
+      - name: Install changelog dependencies
+        run: python3 -m pip install requests pyyaml
 
       - name: Parse PRs into Parts
         # CMU14: keep manual input out of shell source.
@@ -59,32 +66,20 @@ jobs:
         #   Resources/Changelog/Parts --category ${{ inputs.category || 'CMU' }}
         run: Tools/update_changelog.py Resources/Changelog/CMU.yml Resources/Changelog/Parts --category="$CHANGELOG_CATEGORY"
 
-      - uses: stefanzweifel/git-auto-commit-action@v7.2.1
+      - uses: stefanzweifel/git-auto-commit-action@v7.3.0
         id: auto-commit
         with:
           commit_message: "Auto-update changelog [skip ci]"
           commit_author: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
 
-  discord-webhook:
-    name: Discord webhook
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: update
-    if: needs.update.outputs.changes_detected == 'true'
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.update.outputs.commit_hash }}
-          fetch-depth: 2
-
-      - name: Install dependencies
-        run: pip install requests pyyaml
-
-      - name: Run Discord changelog script
-        run: Tools/actions_changelogs_since_last_run.py
+      # CMU14: the new commit and its parent are already on this runner.
+      - name: Announce the committed changelog
+        if: steps.auto-commit.outputs.changes_detected == 'true'
+        run: |
+          test "$(git rev-parse HEAD)" = "$CHANGELOG_COMMIT"
+          python3 Tools/actions_changelogs_since_last_run.py
         env:
+          CHANGELOG_COMMIT: ${{ steps.auto-commit.outputs.commit_hash }}
           CHANGELOG_FILE: Resources/Changelog/CMU.yml
           CHANGELOG_PREVIOUS_REF: HEAD^
           DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}

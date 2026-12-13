@@ -267,6 +267,8 @@
       amount: 3
     - id: AU14StampCMP
       amount: 1
+    - id: CMUPamphletWarden
+      amount: 1
 
 - type: entity
   parent: AU14KitPlatoonOfficer

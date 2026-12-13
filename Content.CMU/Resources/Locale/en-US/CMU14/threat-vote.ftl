@@ -1,4 +1,5 @@
 au14-threat-ghost-role-name = Threat
+cmu-threat-working-joes-name = Working Joes
 au14-threat-leader-ghost-role-name = Threat Leader
 au14-threat-ghost-role-description = Join as an unclaimed round threat body.
 au14-threat-ghost-role-rules = You are a round threat. Follow your threat objectives.

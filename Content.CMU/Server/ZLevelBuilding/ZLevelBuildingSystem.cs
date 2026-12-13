@@ -481,24 +481,21 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         stone.StoneGrid = stoneGrid;
         stone.LocalizedToAuthoredLevel = localized;
         InheritCavernFootprint(sourceGrid, belowMap, stone);
-        if (localized && stone.CavernFootprint == null && _gridQuery.TryComp(sourceGrid, out var sourceGridComp) &&
+        if (localized && _gridQuery.TryComp(sourceGrid, out var sourceGridComp) &&
             _gridQuery.TryComp(stoneGrid, out var stoneGridComp))
         {
-            stone.CavernFootprint = new();
+            // An authored floor above may lie outside its own cave footprint (for example, the Redux sewer).
+            // Include those floors even if a previous surface dig initialized that footprint first.
+            var footprint = stone.CavernFootprint ??= new();
             foreach (var sourceTile in _map.GetAllTiles(sourceGrid, sourceGridComp))
             {
                 var position = _map.GridTileToWorldPos(sourceGrid, sourceGridComp, sourceTile.GridIndices);
-                var index = _map.TileIndicesFor(stoneGrid, stoneGridComp, new MapCoordinates(position, belowMapComp.MapId));
-                if ((!_map.TryGetTileRef(stoneGrid, stoneGridComp, index, out var mapped) || mapped.Tile.IsEmpty) &&
-                    !TileHasAnchored(stoneGrid, stoneGridComp, index))
-                    stone.CavernFootprint.Add(index);
+                footprint.Add(_map.TileIndicesFor(stoneGrid, stoneGridComp, new MapCoordinates(position, belowMapComp.MapId)));
             }
-        }
-        else if (localized && stone.CavernFootprint is { } inherited && _gridQuery.TryComp(stoneGrid, out var inheritedGrid))
-        {
-            inherited.RemoveWhere(index =>
-                _map.TryGetTileRef(stoneGrid, inheritedGrid, index, out var mapped) && !mapped.Tile.IsEmpty ||
-                TileHasAnchored(stoneGrid, inheritedGrid, index));
+
+            footprint.RemoveWhere(index =>
+                _map.TryGetTileRef(stoneGrid, stoneGridComp, index, out var mapped) && !mapped.Tile.IsEmpty ||
+                TileHasAnchored(stoneGrid, stoneGridComp, index));
         }
         if (!localized)
             SetGeneratedGravity(belowMap);
@@ -686,10 +683,10 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         foreach (var spawn in spawns)
         {
             var entity = Spawn(spawn.Prototype, spawn.Coordinates);
-            if (spawn.Prototype == CavernBedrock && below.Comp.LocalizedToAuthoredLevel && depth == -1)
+            if (spawn.Prototype == CavernBedrock && below.Comp.LocalizedToAuthoredLevel && depth < 0)
             {
                 var index = _map.TileIndicesFor(below.Comp.StoneGrid, grid, spawn.Coordinates);
-                below.Comp.SurfaceEdgeBedrock[index] = entity;
+                below.Comp.AuthoredEdgeBedrock[index] = entity;
             }
         }
 
@@ -959,7 +956,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         // RUMC: every rock and vein of the level is cleared; the line that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, settings.StoneRockEntity);
         // CMU14: the call that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, GetGeneratedRockIds(settings, below.Owner));
         ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, GetGeneratedRockIds(settings, below.Owner),
-            existingChunks, chunkSize, singleTile: below.Comp.SurfaceEdgeBedrock.ContainsKey(landingTile));
+            existingChunks, chunkSize, singleTile: below.Comp.AuthoredEdgeBedrock.ContainsKey(landingTile));
         TryScheduleBiomeDungeon(below, settingsSourceMap, landingTile); // RUMC: a dungeon may be laid at the landing of a layer that has them
 
         // One traversal stair on the LOWER (stone) level, and an OPEN shaft on the surface above it so the dig
@@ -1179,7 +1176,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     private static bool IsCavernBoundary(ZGeneratedStoneComponent stone, Vector2i tile)
     {
         if (stone.CavernFootprint is not { } footprint ||
-            stone.SurfaceEdgeBedrock.TryGetValue(tile, out var wall) && wall == null)
+            stone.AuthoredEdgeBedrock.TryGetValue(tile, out var wall) && wall == null)
             return false;
 
         // Include diagonals so corners cannot leave a route from the cave into protected terrain or void.
@@ -1197,9 +1194,9 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     public bool IsSealedCavernTile(EntityUid map, Vector2 position)
         => IsSealedCavernTile(map, position, out _, out _);
 
-    private bool IsSealedCavernTile(EntityUid map, Vector2 position, out ZGeneratedStoneComponent? surfaceEdge, out Vector2i tile)
+    private bool IsSealedCavernTile(EntityUid map, Vector2 position, out ZGeneratedStoneComponent? authoredEdge, out Vector2i tile)
     {
-        surfaceEdge = null;
+        authoredEdge = null;
         tile = default;
         if (!TryComp<ZGeneratedStoneComponent>(map, out var stone) || stone.CavernFootprint is not { } footprint ||
             !_gridQuery.TryComp(stone.StoneGrid, out var grid) || !TryComp<MapComponent>(map, out var mapComp))
@@ -1211,8 +1208,8 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         if (!IsCavernBoundary(stone, tile))
             return false;
 
-        if (stone.LocalizedToAuthoredLevel && GetDepth(map) == -1)
-            surfaceEdge = stone;
+        if (stone.LocalizedToAuthoredLevel && GetDepth(map) < 0)
+            authoredEdge = stone;
         return true;
     }
 

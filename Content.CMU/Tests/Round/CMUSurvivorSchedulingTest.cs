@@ -124,8 +124,24 @@ public sealed class CMUSurvivorSchedulingTest : ContentUnitTest
 
         // 100 connected players and a 20-body template must not override the four planned threat bodies.
         Assert.That(survivors, Is.EqualTo(4));
+        Assert.That(_round.VehiclePopulation, Is.EqualTo(100), "Vehicle access uses connected players, including unready players.");
         Assert.That(_round.SelectedThirdParties.Select(party => party.ID),
             Is.EqualTo(new[] { "CMUTestSmallSurvivors" }));
+    }
+
+    [Test]
+    public void VehicleAccessUsesTheFirstCountUntilTheLobbyResets()
+    {
+        var state = new AuRoundSelectionState();
+        state.LockVehiclePopulation(79);
+        state.LockVehiclePopulation(120);
+        Assert.That(state.VehiclePopulation, Is.EqualTo(79));
+        state.ResetDistressSignalThirdPartyLock();
+        Assert.That(state.VehiclePopulation, Is.Null);
+        state.LockVehiclePopulation(100);
+        Assert.That(state.VehiclePopulation, Is.EqualTo(100));
+        state.Reset();
+        Assert.That(state.VehiclePopulation, Is.Null);
     }
 
     [Test]

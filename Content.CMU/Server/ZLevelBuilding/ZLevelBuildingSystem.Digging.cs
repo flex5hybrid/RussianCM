@@ -67,23 +67,23 @@ public sealed partial class ZLevelBuildingSystem
         if (!TryComp<CMUZLevelMapComponent>(sourceMap, out var source) || source.MapBelow is not { } lower ||
             !IsSealedCavernTile(lower, position, out var edge, out var tile))
             return true;
-        if (source.Depth != 0 || edge == null)
+        if (edge == null)
             return false;
 
         if (!excavate)
         {
-            edge.SurfaceEdgeBedrock.TryGetValue(tile, out bedrock);
+            edge.AuthoredEdgeBedrock.TryGetValue(tile, out bedrock);
             return true;
         }
 
         // A fast dig can finish before prefetch has generated the landing chunk.
         EnsureChunkAt((lower, edge), lower, tile);
         var grid = Comp<MapGridComponent>(edge.StoneGrid);
-        if (edge.SurfaceEdgeBedrock.TryGetValue(tile, out bedrock) && bedrock is { } wall &&
+        if (edge.AuthoredEdgeBedrock.TryGetValue(tile, out bedrock) && bedrock is { } wall &&
             _map.GetAnchoredEntities(edge.StoneGrid, grid, tile).Contains(wall))
             QueueDel(wall);
 
-        edge.SurfaceEdgeBedrock[tile] = null;
+        edge.AuthoredEdgeBedrock[tile] = null;
         EnsureStairLanding((lower, edge), grid, tile);
         return true;
     }

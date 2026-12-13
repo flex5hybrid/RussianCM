@@ -1,0 +1,106 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobWYDeltaTeamLeader
+  chevrons:
+    CMURankWYPMCTeamLeader:
+      entity: CMUChevronWYPMCTeamLeader
+      requirements: []
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: WYDeltaTeamLeader
+  roundComponents:
+  - type: RegulationAppearance
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Skills
+    skills:
+      RMCSkillOverwatch: 3
+      RMCSkillEndurance: 3
+      RMCSkillFirearms: 4
+      RMCSkillCqc: 3
+      RMCSkillFireman: 3
+      RMCSkillPolice: 3
+      RMCSkillLeadership: 3
+      RMCSkillJtac: 3
+      RMCSkillMedical: 2
+      RMCSkillConstruction: 3
+      RMCSkillEngineer: 3
+      RMCSkillSmartGun: 1
+  - type: MarineOrders
+  - type: SquadArmorWearer
+  - type: JobPrefix
+    prefix: cmu-sd992-prefix-leader
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: pmc_ld
+  name: cmu-sd992-name-leader
+  description: cmu-sd992-description-leader
+  playTimeTracker: CMUJobWYDeltaTeamLeader
+  ranks:
+    CMURankWYPMCTeamLeader: []
+  startingGear: CMUGearWYDeltaTeamLeader
+  spawnMenuRoleName: WY Delta Team Leader (3rd party)
+  greeting: cmu-sd992-greeting-leader
+  icon: "RMCJobIconPMCLeader"
+  joinNotifyCrew: false
+  supervisors: cmu-sd992-supervisors-director
+  accessGroups:
+  - CMUWYSecurity
+  - AUPrisonStaff
+  access:
+  - CMUAccessWYArmory
+  - CMUAccessWYResearch
+  hidden: false
+
+- type: playTimeTracker
+  id: CMUJobWYDeltaTeamLeader
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobWYDeltaTeamLeader
+  name: WY Delta Team Leader (3rd party)
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-sd992-name-leader
+    description: cmu-sd992-description-leader
+    reregister: false
+    job: CMUJobWYDeltaTeamLeader
+    raffle:
+      settings: short
+    rules: cmu-wybio-rules
+
+- type: startingGear
+  id: CMUGearWYDeltaTeamLeader
+  equipment:
+    id: AU14IDCardColonyCorporateLiaison
+    jumpsuit: AU14WYPMCFatigues
+    outerClothing: AU14WYPMCArmor
+    head: CMU14WYPMCM5XHelmet
+    eyes: RMCGlassesMedicalHUDGlasses
+    gloves: CMUHandsVeteranPMC
+    shoes: RMCBootsPMCFilled
+    ears: RMCHeadsetDistressWeYa
+    belt: RMCMK80BeltPMCFilled
+    back: RMCSatchelPMC
+    pocket1: RMCPouchMagazineLargePMC
+    pocket2: AU14PouchIFAKFill
+    suitstorage: RMCWeaponRifleM54C2
+  storage:
+    pocket1:
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    back:
+    - RMCRangefinder
+    - RMCHandcuffs
+    - RMCHandcuffs
+    - RMCMREWeYaPMC

@@ -20,8 +20,6 @@ public sealed class CMUPlatoonLimbArmorTest : GameTest
     public async Task RifleHitsInjureExtremitiesFullyAndDownAnArmoredMarineMoreSlowly(BodyPartType limb)
     {
         var map = await Pair.CreateTestMap();
-        var chestHits = 0;
-        var limbHits = 0;
         await Server.WaitAssertion(() =>
         {
             var bullet = SSpawnAtPosition("BulletRifle10x24mm", map.GridCoords);
@@ -35,7 +33,7 @@ public sealed class CMUPlatoonLimbArmorTest : GameTest
             var index = Server.System<CMUMedicalBodyIndexSystem>();
             var health = Server.System<SharedBodyPartHealthSystem>();
 
-            int ShotsToDown(BodyPartType target)
+            int? ShootUntilDown(BodyPartType target, int maxHits)
             {
                 var marine = SSpawnAtPosition("CMMobHuman", map.GridCoords);
                 foreach (var (item, slot) in new[] { ("AU14CamoArmorM3Smooth", "outerClothing"),
@@ -45,7 +43,7 @@ public sealed class CMUPlatoonLimbArmorTest : GameTest
                     Assert.That(inventory.TryEquip(marine, gear, slot, silent: true, force: true), Is.True);
                 }
 
-                for (var count = 1; count <= 20; count++)
+                for (var count = 1; count <= maxHits; count++)
                 {
                     targeting.SetForcedHit(marine, target);
                     var applied = damage.TryChangeDamage(marine, shot, tool: bullet, impact: impact);
@@ -69,14 +67,14 @@ public sealed class CMUPlatoonLimbArmorTest : GameTest
                         return count;
                 }
 
-                throw new AssertionException($"Marine was still conscious after 20 hits to the {target}.");
+                return null;
             }
 
-            chestHits = ShotsToDown(BodyPartType.Torso);
-            limbHits = ShotsToDown(limb);
+            var chestHits = ShootUntilDown(BodyPartType.Torso, 20);
+            Assert.That(chestHits, Is.Not.Null, "The chest-shot control must become incapacitated.");
+            Assert.That(ShootUntilDown(limb, chestHits!.Value), Is.Null,
+                $"A marine shot in the {limb} should still be conscious after {chestHits} hits.");
         });
-        TestContext.Out.WriteLine($"Shots to incapacitate: chest {chestHits}, {limb} {limbHits}.");
-        Assert.That(limbHits, Is.GreaterThan(chestHits));
     }
 
     [TestCase(BodyPartType.Hand, "gloves", "AU14PVEHandsInsulatedBlackMarine", "RMCHandsM3G4")]

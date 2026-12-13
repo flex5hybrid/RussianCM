@@ -1,0 +1,125 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobWYDeltaTeamMedicalSpecialistSynthetic
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: WYDeltaTeamMedicalSpecialistSynthetic
+  roundComponents:
+  - type: RegulationAppearance
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: pmc_syn
+  - type: Skills
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillEndurance: 1
+      RMCSkillEngineer: 4
+      RMCSkillConstruction: 3
+      RMCSkillFirearms: 2
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 4
+      RMCSkillSurgery: 4
+      RMCSkillResearch: 1
+      RMCSkillMeleeWeapons: 2
+      RMCSkillPilot: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 5
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 2
+      RMCSkillJtac: 3
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 2
+      RMCSkillNavigations: 1
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+  - type: Synth
+  - type: JobPrefix
+    prefix: cmu-sd992-prefix-medical-synthetic
+  - type: Language
+    preset: AU14LanguagePresetSynth
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+  name: cmu-sd992-name-medical-synthetic
+  description: cmu-sd992-description-medical-synthetic
+  playTimeTracker: CMUJobWYDeltaTeamMedicalSpecialistSynthetic
+  isSynthetic: true
+  whitelisted: true
+  whitelistParent: CMUJobSyntheticWhitelist
+  ranks:
+    RMCRankWeYaPMCSynthetic: []
+  startingGear: CMUGearWYDeltaTeamMedicalSpecialistSynthetic
+  spawnMenuRoleName: WY Sierra Delta Team Medical Specialist Synthetic (3rd party)
+  greeting: cmu-sd992-greeting-medical-synthetic
+  icon: RMCJobIconPMCSynthetic
+  joinNotifyCrew: false
+  supervisors: cmu-sd992-supervisors-director
+  accessGroups:
+  - CMUWYCommand
+  - CMUWYSecurity
+  - AUPrisonStaff
+  access:
+  - CMUAccessWYArmory
+  - CMUAccessWYResearch
+  hidden: false
+
+- type: playTimeTracker
+  id: CMUJobWYDeltaTeamMedicalSpecialistSynthetic
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobWYDeltaTeamMedicalSpecialistSynthetic
+  name: WY Sierra Delta Team Medical Specialist Synthetic (3rd party)
+  components:
+  - type: EmoteOnDamage
+    emoteChance: 0
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-sd992-name-medical-synthetic
+    description: cmu-sd992-description-medical-synthetic
+    reregister: false
+    job: CMUJobWYDeltaTeamMedicalSpecialistSynthetic
+    raffle:
+      settings: short
+    rules: cmu-sd992-rules-medical-synthetic
+
+- type: startingGear
+  id: CMUGearWYDeltaTeamMedicalSpecialistSynthetic
+  equipment:
+    head: ArmorHelmetPMCOfficer
+    ears: RMCHeadsetDistressWeYa
+    back: RMCPMCSyntheticSmartpack
+    belt: RMCBeltMedicBagPMCFilled
+    suitstorage: RMCScabbardMacheteFilled
+    jumpsuit: RMCJumpsuitVeteranPMCSynth
+    outerClothing: RMCArmorM4PMCSynthFilled
+    shoes: RMCBootsPMCFilled
+    eyes: RMCGlassesMedicalHUDGlasses
+    id: CMUIDCardWYDeltaTeamMedicalSpecialistSynthetic
+    pocket1: RMCPouchToolsSocFilledSynthetic
+    pocket2: RMCPouchConstructionFillLowGrade
+  storage:
+    back:
+    - RMCUniversalRecorder
+    - AU14CMDefibrillator
+  inhand:
+  - RMCMotionDetector
+  - CMFirstAidKitFilled

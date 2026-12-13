@@ -33,7 +33,7 @@
       count: 1
 
 # Distress Signal and Force on Force clear the planet's jobs, so no colony Working Joe is there to corrupt.
-# Their rules (rolled by DistressAntags and FoFAntags) spawn one on the planet instead, as an antag ghost role.
+# Manually starting these rules spawns planetside antag ghost roles.
 # Taking it needs the synthetic whitelist and no role ban from the colony Working Joe job (the spawner's
 # GhostRole job), plus the antag's bans and playtime; the job's trait requirements are skipped and
 # preferences are not consulted. EWJoeRuleSystem places it at a colony Joe spawn point on the planet, else
@@ -70,7 +70,7 @@
       proto: EWJoeDistressHost
       count: 1
 
-# Force on Force (rolled by FoFAntags at 35%): the same ghost-role Joe, 1 below 150 players and 2 from 150,
+# Force on Force variant: the same ghost-role Joe, 1 below 150 players and 2 from 150,
 # never more than 2. It keeps the EWJoeDistressHost specifier, so EWJoeRuleSystem's gates still match it.
 - type: entity
   id: EWJoeFoF
@@ -126,7 +126,7 @@
   id: EWJoeRole
   name: roles-antag-ew-joe-name
   setPreference: true
-  # Colony Fall, Insurgency, Distress Signal and Force on Force (in the last two its own rule spawns a colony Working Joe on the planet as a ghost role)
+  # Colony Fall rolls this role for eligible colony Working Joes.
   objective: roles-antag-ew-joe-objective
 
 # Level table. Index = level. Each level's actions and components make up the Joe's kit (E0-E6,

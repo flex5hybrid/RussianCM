@@ -13,6 +13,18 @@
 - type: entity
   parent: CMIDCardBase
   categories: [ HideSpawnMenu ]
+  id: CMUIDCardWYDeltaTeamDirector
+  name: WY Delta Team director ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobWYDeltaTeamDirector
+  - type: ItemIFF
+    factions:
+    - FactionWEYU
+
+- type: entity
+  parent: CMIDCardBase
+  categories: [ HideSpawnMenu ]
   id: CMUIDCardWeYuChiefExecutive
   name: WY chief executive ID card
   components:

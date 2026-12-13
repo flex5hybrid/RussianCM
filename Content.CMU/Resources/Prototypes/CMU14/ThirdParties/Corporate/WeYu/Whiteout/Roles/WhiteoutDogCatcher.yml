@@ -34,6 +34,7 @@
       RMCSkillSpecialistWeapons: 2
   - type: JobPrefix
     prefix: cmu-whiteout-prefix-dogcatcher
+  - type: MarineOrders
   - type: NpcFactionMember
     factions:
     - AUWeYu
@@ -80,7 +81,7 @@
 - type: entity
   parent: AU14BaseMobSpeciesOrganicWeYu
   id: CMUJobPMCWhiteoutDogCatcher
-  name: WY Whiteout Dog Catcher
+  name: Whiteout Team Dog Catcher Unit
   components:
   # Synths don't scream and keep their callsign instead of a random human name.
   - type: RandomHumanoidAppearance
@@ -111,27 +112,38 @@
   id: CMUGearPMCWhiteoutDogCatcher
   equipment:
     id: CMUIDCardPMCWhiteoutDogCatcher
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: ArmorHelmetPMCCommando
+    jumpsuit: CMUUniformWhiteoutDC
+    outerClothing: CMUArmorWhiteoutDC
+    gloves: CMUGlovesWhiteoutDC
+    head: CMUHelmetWhiteoutDC
     shoes: RMCBootsPMCCommandoFilled
     mask: RMCMaskCoifPMC
+    belt: RMCBeltHolsterSMGPouch
     ears: RMCHeadsetDistressWeYa
-    back: RMCSatchelPMC
+    back: CMUBackpackDogCatcher
     pocket1: RMCPouchShotgunLarge
     pocket2: RMCPouchShotgunLarge
     suitstorage: CMUWeaponShotgunXM38Capture
   storage:
     back:
-    - CMCrowbar
+    - RMCExplosivePlastic
+    - RMCExplosivePlastic
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - RMCTacticalPrybar
+    - CMUWhiteoutFirstAidKit
     - CMUShellShotgunTranquilizerSomnazine
     - CMUShellShotgunTranquilizerSomnazine
     - CMUShellShotgunTranquilizerSomnazine
+    belt:
+    - CMUWeaponSMGM63B2Whiteout
+    - RMCMagazineSMGM63HEAP
+    - RMCMagazineSMGM63HEAP
     outerClothing:
-    - CMShellShotgunBuckshot
-    - CMShellShotgunBuckshot
+    - CMShellShotgunIncendiary
+    - CMShellShotgunIncendiary
     pocket1:
+    - CMUShellShotgunTranquilizerSomnazine
     - CMUShellShotgunTranquilizerSomnazine
     - CMUShellShotgunTranquilizerSomnazine
     - CMUShellShotgunTranquilizerSomnazine
@@ -139,6 +151,8 @@
     - CMUShellShotgunTranquilizerSomnazine
     - CMUShellShotgunTranquilizerSomnazine
     - CMUShellShotgunTranquilizerSomnazine
+    - CMUShellShotgunTranquilizerSomnazine
 
 - type: playTimeTracker
   id: CMUJobPMCWhiteoutDogCatcher
+

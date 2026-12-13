@@ -83,11 +83,20 @@
 
 - type: entity
   parent: AU14ChevronWeYuEnforcerSenior
-  id: CMUChevronWYCommandoGunner
-  name: corporate commando gunner chevron
+  id: CMUChevronWYCommandoSupport
+  name: corporate commando support chevron
   components:
   - type: RankChanger
-    rank: CMURankWYCommandoGunner
+    rank: CMURankWYCommandoSupport
+    override: true
+
+- type: entity
+  parent: AU14ChevronWeYuEnforcerSenior
+  id: CMUChevronWYCommandoCloaker
+  name: corporate commando cloaker chevron
+  components:
+  - type: RankChanger
+    rank: CMURankWYCommandoCloaker
     override: true
 
 - type: entity

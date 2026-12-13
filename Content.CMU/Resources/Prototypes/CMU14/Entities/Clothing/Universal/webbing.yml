@@ -283,7 +283,7 @@
           amount: 5
 
 - type: entity
-  parent: CMWebbingBase
+  parent: CMWebbingSurgicalGreen
   id: CMU14DropSurgicalGreen
   name: green surgical drop pouch
   description: A greenish synthcotton drop pouch purpose-made for holding surgical tools.
@@ -292,54 +292,6 @@
   - type: Sprite
     sprite: CMU14/Clothing/UniversalWebbing/drop_surgical_green.rsi
     state: webbing
-  - type: Webbing
-    components:
-    - type: Storage
-      maxItemSize: Small
-      grid:
-      - 0,0,13,3 # 14 slots
-      whitelist:
-        tags:
-        - CMTraumaKit
-        - CMBurnKit
-        - CMSurgicalLine
-        - CMSynthGraft
-        - CMUCastItem
-        components:
-        - CMSurgeryTool
-    - type: FixedItemSizeStorage
-    - type: RMCStorageEjectHand
-      state: Open
-  - type: Storage
-    maxItemSize: Small
-    grid:
-    - 0,0,13,3 # 14 slots
-    whitelist:
-      tags:
-      - CMTraumaKit
-      - CMBurnKit
-      - CMSurgicalLine
-      - CMSynthGraft
-      - CMUCastItem
-      components:
-      - CMSurgeryTool
-  - type: FixedItemSizeStorage
-  - type: StorageFill
-    contents:
-    - id: CMScalpel
-    - id: CMHemostat
-    - id: CMRetractor
-    - id: CMTraumaKit10
-    - id: CMCautery
-    - id: CMCircularSaw
-    - id: CMSurgicalDrill
-    - id: CMBoneGel
-    - id: CMBonesetter
-    - id: CMUBoneGraftItem
-    - id: CMUOrganClampItem
-    - id: CMSurgicalLine
-    - id: CMSynthGraft
-    - id: CMUCastItem
 
 - type: entity
   parent: CMU14DropSurgicalGreen

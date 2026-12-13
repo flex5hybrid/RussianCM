@@ -1,0 +1,75 @@
+- type: entity
+  parent: RMCMarineHelmetBase
+  id: CMU14WYPMCM5XHelmet
+  name: M5X helmet
+  description: A fully enclosed armored helmet built to integrate with the M5-X exoskeleton. The inside of the helmet smells like a hospital.
+  components:
+  - type: Item
+    size: Normal
+    storedRotation: 0
+    heldPrefix: off
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/M5x Helmet.rsi
+    state: icon
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/M5x Helmet.rsi
+    slots:
+    - HEAD
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+    equippedPrefix: off
+  - type: CMArmor
+    melee: 45
+    bullet: 40
+    bio: 30
+    explosionArmor: 25
+  - type: CMHardArmor
+  - type: RMCBulkyArmor
+  - type: Corrodible
+    isCorrodible: false
+  - type: ParasiteResistance
+    maxCount: 100
+  - type: RMCEarProtection
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+    - Snout
+    - FacialHair
+  - type: ItemTogglePointLight
+  - type: RMCSuitLight
+  - type: PointLight
+    enabled: false
+    radius: 5
+    offset: 0,-0.85
+    rotation: 90
+    softness: 5
+    autoRot: true
+    netsync: false
+    color: "#e41c1f"
+    lightMask: EllipseWide
+  - type: OverwatchCamera
+  - type: SquadArmor
+    layer: Helmet
+    slot: HEAD
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Head/Helmets/helmet_overlays.rsi
+      state: std-helmet
+    leaderRsi:
+      sprite: _RMC14/Objects/Clothing/Head/Helmets/helmet_overlays.rsi
+      state: sql-helmet
+  - type: CycleableVisor
+    offIcon:
+      sprite: _RMC14/Objects/Clothing/helmet_visors.rsi
+      state: sight_up
+    containers:
+    - rmc_visor_one
+    - rmc_visor_two
+  - type: IntegratedVisors
+    visorsToAdd:
+    - RMCVisorSquadIntegrated
+  - type: CMUItemStain
+    wornStates:
+      head: m10helmet_blood

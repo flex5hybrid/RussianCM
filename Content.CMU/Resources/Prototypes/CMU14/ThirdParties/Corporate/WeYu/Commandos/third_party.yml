@@ -1,0 +1,25 @@
+# Admin-only - the player and ghost
+# thresholds can't be met in a real round, so it only arrives when game staff call it.
+- type: partySpawn
+  id: WYPMCCommandoSpawn
+  leadersToSpawn:
+    CMUJobPMCCommandoSL: 1
+  gruntsToSpawn:
+    CMUJobPMCCommandoSmart: 1
+    CMUJobPMCCommando: 2
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: WYPMCCommandos
+  displayName: Weyland-Yutani Commando Team
+  announceAsSurvivors: true
+  partyspawn: WYPMCCommandoSpawn
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_pmc_shuttle.yml
+  weight: 1
+  minplayers: 500
+  maxplayers: 600
+  ghostsNeeded: 600
+  roundstart: false
+

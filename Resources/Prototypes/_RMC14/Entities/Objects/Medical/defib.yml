@@ -168,6 +168,12 @@
       params:
         volume: -6
         maxDistance: 6
+  - type: Tag
+    tags:
+    - RMCDefibrillatorCompact
+
+- type: Tag
+  id: RMCDefibrillatorCompact
   # cmu edit end
 
 - type: entity
@@ -183,7 +189,7 @@
       components:
         - Synth
   - type: RMCSynthItemRestriction
-
+  
 # TODO RMC14: synth reset key sprites currently all use a makeshift_key placeholder.
 # Replace them with original art that does not include Alien media logos.
 - type: entity

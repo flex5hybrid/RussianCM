@@ -15,6 +15,7 @@ namespace Content.Server._RMC14.Requisitions;
 public sealed partial class RequisitionsSystem
 {
     private static readonly EntProtoId ASRSAppraisalTool = "CMUASRSAppraisalTool";
+    private static readonly EntProtoId GovforVehicleFuelCatalog = "CMUGovforVehicleFuelCatalog";
     private static readonly EntProtoId RUMCProspectorTool = "RUMCProspector";
     private static readonly EntProtoId IndustryOreShipment = "CMUASRSRandomOreShipment";
     private static readonly EntProtoId IndustryOilShipment = "CMUASRSCrudeOilBarrel";
@@ -188,10 +189,33 @@ public sealed partial class RequisitionsSystem
             {
                 if (entry.Crate.Id == "CMUCrateHazardGear")
                     entry.Crate = "CMUCrateHazardGearMilitary";
+
+                // Light vehicles share some of these bins with armor. Keep the existing shelf sizes.
+                if (comp.Faction == "govfor" && entry.Crate.Id is
+                    "CMUCrateVehicleAmmoCupolaMixed" or "CMUCrateVehicleAmmoCupolaTracer" or
+                    "CMUCrateVehicleAmmoCupolaMixed_UPP" or "CMUCrateVehicleAmmoCupolaTracer_UPP" or
+                    "CMUCrateVehicleAmmoGrenadeLauncherMixed" or "RMCCrateVehicleAmmoRotaryCannon")
+                    entry.StockReplenishDelay = TimeSpan.FromHours(2);
+            }
+        }
+
+        if (comp.Faction == "govfor")
+        {
+            var fuelCatalog = (RequisitionsComputerComponent) _prototypeManager.Index(GovforVehicleFuelCatalog)
+                .Components["RequisitionsComputer"].Component;
+            var existing = comp.Categories.SelectMany(category => category.Entries).Select(entry => entry.Crate).ToHashSet();
+            foreach (var category in _serialization.CreateCopy(fuelCatalog.Categories, notNullableOverride: true))
+            {
+                category.Entries.RemoveAll(entry => existing.Contains(entry.Crate));
+                if (category.Entries.Count > 0)
+                    comp.Categories.Add(category);
             }
         }
 
         AppendFactionVendorGear(consoleUid, comp);
+
+        if (comp.Faction == "govfor")
+            SplitGovforLauncherCrates(comp);
     }
 
     private void AppendFactionVendorGear(EntityUid consoleUid, RequisitionsComputerComponent comp)
