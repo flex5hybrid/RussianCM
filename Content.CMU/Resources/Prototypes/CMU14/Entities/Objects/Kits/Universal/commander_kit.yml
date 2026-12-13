@@ -17,3 +17,50 @@
     - id: RMCArmorVestCommandingOfficer
     - id: RMCArmorM3CO
     - id: CMArmorHelmetM11CCO
+    - id: CMUCommanderVendorBox
+
+- type: entity
+  parent: AU14KitPlatoonOfficer
+  id: CMUCommanderVendorBox
+  name: battalion commander vendor box
+  description: Contains separate deployers for the Battalion Commander's clothing and combat vendors.
+  components:
+  - type: Item
+    size: Normal
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,3,1
+  - type: StorageFill
+    contents:
+    - id: CMUCommanderClothingVendorDeployer
+    - id: CMUCommanderCombatVendorDeployer
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: CMUCommanderVendorDeployerBase
+  description: Hold this deployer and click a clear floor tile to set up the rack.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+    state: closed
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: CMUCommanderVendorDeployerBase
+  id: CMUCommanderClothingVendorDeployer
+  name: battalion commander clothing vendor deployer
+  components:
+  - type: CMUCommanderVendorDeployer
+    vendor: CMUBattalionCommanderVendor
+
+- type: entity
+  parent: CMUCommanderVendorDeployerBase
+  id: CMUCommanderCombatVendorDeployer
+  name: battalion commander combat vendor deployer
+  components:
+  - type: CMUCommanderVendorDeployer
+    vendor: CMUBattalionCommanderCombatVendorDistressFOF
+    insurgencyVendor: CMUBattalionCommanderCombatVendorInsurgency

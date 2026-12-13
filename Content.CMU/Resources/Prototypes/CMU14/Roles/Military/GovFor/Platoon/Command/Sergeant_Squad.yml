@@ -38,6 +38,7 @@
     preset: AU14SkillPresetPlatoonSergeant
     skills:
       CMUSkillRadio: 1
+      RMCSkillMedical: 1
   - type: RMCSpeechBubbleSpecificStyle
     speechStyleClass: commanderSpeech
   - type: JobPrefix

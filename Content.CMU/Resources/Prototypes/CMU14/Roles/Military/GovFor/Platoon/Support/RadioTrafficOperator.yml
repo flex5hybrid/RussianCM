@@ -5,7 +5,7 @@
   id: AU14JobRadioTrafficOperatorBaseAbstract
   name: au14-job-name-radiotrafficoperator
   description: au14-job-description-radiotrafficoperator
-  icon: "AU14JobIconRTO"
+  icon: "AU14JobIconFTL"
   spawnMenuRoleName: cmu-spawn-role-radio-traffic-operator-govfor
   startingGear: AU14GearGOVFORRadioTrafficOperator
   dummyStartingGear: AU14GearGOVFORRadioTrafficOperatorDummy
@@ -32,13 +32,13 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/au14govforjobicons.rsi
-      state: govfor_rto
+      state: govfor_ftl
   roundForceComponents:
     OPFOR:
     - type: TacticalMapIcon
       icon:
         sprite: /Textures/CMU14/Interface/au14opforjobicons.rsi
-        state: rto
+        state: ftl
 
   requirements:
   - !type:TotalDepartmentsTimeRequirement
@@ -130,7 +130,7 @@
   id: AU14JobOPFORRadioTrafficOperator
   roundSide: Opfor
   roundForce: OPFOR
-  icon: "AU14JobIconOPFORRTO"
+  icon: "AU14JobIconOPFORFTL"
   spawnMenuRoleName: Radio Traffic Operator (OPFOR)
   supervisors: au14-job-supervisors-opfor
   startingGear: AU14GearopforRadioTrafficOperator

@@ -27503,7 +27503,6 @@ entities:
       - CMUIdJobGovforFTL
       - CMUIdJobGovforCommand
       - CMUIdJobGovforRifleman
-      jobGroups: []
 - proto: CMUMugRack
   entities:
   - uid: 2389
