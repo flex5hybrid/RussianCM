@@ -23,6 +23,72 @@ public sealed class CMUReplayClipTest
         });
     }
 
+    private static CMUReplayClip SharpClip()
+    {
+        using var image = new Image<Rgba32>(64, 36);
+        for (var y = 0; y < image.Height; y++)
+        for (var x = 0; x < image.Width; x++)
+            image[x, y] = GridPixel(x, y);
+        using var stream = new MemoryStream();
+        image.SaveAsPng(stream);
+        return new CMUReplayClip(64, 36, false, new CMUReplayFrame[] { new(10, stream.ToArray()) })
+        {
+            Lossless = true,
+        };
+    }
+
+    private static Rgba32 GridPixel(int x, int y) =>
+        (x + y) % 2 == 0 ? new Rgba32(12, 88, 247, 255) : new Rgba32(255, 51, 10, 255);
+
+    [Test]
+    public void NativePreviewPreservesSinglePixelDetails()
+    {
+        using var saved = new MemoryStream();
+        SharpClip().Trim(0, 0).Write(saved);
+        saved.Position = 0;
+        var clip = CMUReplayClip.Read(saved);
+        Assert.That(clip.Lossless, Is.True);
+        Assert.That(clip.Hud, Is.False);
+        using var input = new MemoryStream(clip.Frames[0].Data);
+        using var image = Image.Load<Rgba32>(input);
+        for (var y = 0; y < image.Height; y++)
+        for (var x = 0; x < image.Width; x++)
+            Assert.That(image[x, y], Is.EqualTo(GridPixel(x, y)));
+        using var mp4 = new MemoryStream();
+        CMUReplayVideo.Render(mp4, clip, 64, 36, CancellationToken.None, _ => { });
+        Assert.That(mp4.ToArray().AsSpan().IndexOf(new byte[] { 255, 216, 255 }), Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void NativeJpegExportCopiesOriginalSamples()
+    {
+        using var output = new MemoryStream();
+        var clip = Example();
+        CMUReplayVideo.Render(output, clip, 64, 36, CancellationToken.None, _ => { });
+        Assert.That(output.ToArray().AsSpan().IndexOf(clip.Frames[0].Data), Is.GreaterThan(0));
+    }
+
+    [TestCase("dimensions")]
+    [TestCase("codec")]
+    [TestCase("animation")]
+    [TestCase("truncated")]
+    public void RejectForeignPngProfile(string error)
+    {
+        var clip = SharpClip();
+        var bytes = clip.Frames[0].Data;
+        switch (error)
+        {
+            case "dimensions": clip = clip with { Width = 63 }; break;
+            case "codec": clip = clip with { Lossless = false }; break;
+            case "animation": "acTL"u8.CopyTo(bytes.AsSpan(37)); break;
+            case "truncated": clip.Frames[0] = new CMUReplayFrame(10, bytes[..^1]); break;
+        }
+        using var saved = new MemoryStream();
+        clip.Write(saved);
+        saved.Position = 0;
+        Assert.Throws<InvalidDataException>(() => CMUReplayClip.Read(saved));
+    }
+
     [TestCase(0, false)]
     [TestCase(1, false)]
     [TestCase(6, true)]
@@ -65,12 +131,12 @@ public sealed class CMUReplayClipTest
     {
         var buffer = new CMUReplayBuffer();
         var data = new byte[CMUReplayBuffer.MaxFrame];
-        for (var i = 0; i < 20; i++)
+        for (var i = 0; i < 4 + CMUReplayBuffer.MaxBytes / data.Length; i++)
             buffer.Add(new CMUReplayFrame(i, data));
         Assert.That(buffer.Bytes, Is.EqualTo(CMUReplayBuffer.MaxBytes));
         Assert.That(buffer.First, Is.EqualTo(4));
-        Assert.Throws<InvalidDataException>(() => buffer.Add(new CMUReplayFrame(19, data)));
-        Assert.Throws<InvalidDataException>(() => buffer.Add(new CMUReplayFrame(20, Array.Empty<byte>())));
+        Assert.Throws<InvalidDataException>(() => buffer.Add(new CMUReplayFrame(buffer.Last, data)));
+        Assert.Throws<InvalidDataException>(() => buffer.Add(new CMUReplayFrame(buffer.Last + 1, Array.Empty<byte>())));
     }
 
     [Test]
@@ -89,7 +155,7 @@ public sealed class CMUReplayClipTest
         Assert.That(loaded.FrameAt(80), Is.EqualTo(1));
         Assert.That(loaded.FrameAt(4000), Is.EqualTo(2));
         Assert.That(loaded.Duration, Is.EqualTo(180));
-        Assert.That(loaded.Frames[^1].Jpeg, Is.EqualTo(source.Frames[^1].Jpeg));
+        Assert.That(loaded.Frames[^1].Data, Is.EqualTo(source.Frames[^1].Data));
         Assert.Throws<ArgumentOutOfRangeException>(() => source.Trim(2, 1));
     }
 

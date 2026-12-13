@@ -15,10 +15,12 @@ internal sealed class CMUReplayTimeline : Control
     internal Action<int>? Seek;
     internal Action<int, int>? SelectRange;
     private int _drag;
+    private float Inset => Height * 0.125f;
+    private float Fraction(float x) => Math.Clamp((x - Inset) / Math.Max(1, Width - Inset * 2), 0f, 1f);
 
     public CMUReplayTimeline()
     {
-        MinHeight = 42;
+        SetHeight = 42;
         HorizontalExpand = true;
         MouseFilter = MouseFilterMode.Stop;
     }
@@ -35,7 +37,7 @@ internal sealed class CMUReplayTimeline : Control
         base.KeyBindDown(args);
         if (args.Function != EngineKeyFunctions.UIClick || Clip == null)
             return;
-        var pos = Math.Clamp((args.RelativePosition.X - 5) / Math.Max(1, Width - 10), 0, 1);
+        var pos = Fraction(args.RelativePosition.X);
         _drag = args.RelativePosition.Y < Height * 0.6f ? 1 :
             pos < (Ratio(Start) + Ratio(End)) / 2 ? 2 : 3;
         MoveHandle(args.RelativePosition.X);
@@ -59,7 +61,7 @@ internal sealed class CMUReplayTimeline : Control
     {
         if (Clip == null)
             return;
-        var ratio = Math.Clamp((x - 5) / Math.Max(1, Width - 10), 0f, 1f);
+        var ratio = Fraction(x);
         var frame = Clip.FrameAt(Clip.Frames[0].At + (long) Math.Round(ratio * Clip.Duration));
         if (_drag == 2)
             frame = Start = Math.Min(End, frame);
@@ -72,52 +74,81 @@ internal sealed class CMUReplayTimeline : Control
 
     protected override void Draw(DrawingHandleScreen h)
     {
-        var w = Math.Max(1, PixelWidth - 10);
-        var upper = PixelHeight * 0.30f;
-        var lower = PixelHeight * 0.78f;
-        var cur = 5 + w * Ratio(Current);
-        var a = 5 + w * Ratio(Start);
-        var b = 5 + w * Ratio(End);
-        var rail = Color.FromHex("#111112");
-        h.DrawRect(UIBox2.FromDimensions(5, upper - 5, w, 10), rail);
-        h.DrawRect(UIBox2.FromDimensions(5, lower - 2, w, 4), rail);
+        var u = PixelHeight / 42f;
+        var edge = 5.25f * u;
+        var w = Math.Max(1, PixelWidth - 2 * edge);
+        var upper = 13 * u;
+        var lower = 33 * u;
+        var cur = edge + w * Ratio(Current);
+        var a = edge + w * Ratio(Start);
+        var b = edge + w * Ratio(End);
+        var rail = Color.FromHex("#070F1D");
+        var progress = Color.FromHex("#19578E");
+        var grip = Color.FromHex("#DFECFC");
+
+        void Capsule(float x, float y, float width, float height, Color color)
+        {
+            CMUReplayStyle.RoundedRect(h, UIBox2.FromDimensions(x, y, width, height),
+                Math.Min(width, height) / 2, color);
+        }
+
+        Capsule(0, upper - edge, PixelWidth, 2 * edge, rail);
+        Capsule(edge, lower - 2 * u, w, 4 * u, rail);
         if (Clip == null)
             return;
-        h.DrawRect(UIBox2.FromDimensions(5, upper - 5, cur - 5, 10), Color.FromHex("#2E6840"));
-        h.DrawRect(UIBox2.FromDimensions(a, lower - 2, b - a, 4), Color.FromHex("#C26B14"));
-        h.DrawRect(UIBox2.FromDimensions(cur - 5, upper - 10, 10, 20),
-            Clip.Frames[Current].Marker ? Color.Orange : Color.LightGray);
-        h.DrawRect(UIBox2.FromDimensions(a - 3, lower - 7, 6, 14), Color.LightGray);
-        h.DrawRect(UIBox2.FromDimensions(b - 3, lower - 7, 6, 14), Color.LightGray);
+        if (cur > edge)
+            Capsule(0, upper - edge, cur + edge, 2 * edge, progress);
+        h.DrawRect(UIBox2.FromDimensions(a, lower - 2 * u, b - a, 4 * u), CMUReplayStyle.Selected);
+        Capsule(cur - edge, upper - 10.5f * u, 2 * edge, 21 * u,
+            Clip.Frames[Current].Marker ? CMUReplayStyle.Cyan : grip);
+        Capsule(a - 3 * u, lower - 7 * u, 6 * u, 14 * u, grip);
+        Capsule(b - 3 * u, lower - 7 * u, 6 * u, 14 * u, grip);
     }
 }
 
-internal sealed class CMUReplayCropOverlay : Control
+/// <summary>Texture and trim guides use the same source coordinates as the export.</summary>
+internal sealed class CMUReplayPreview : Control
 {
     internal CMUReplayClip? Clip;
+    internal Texture? Image;
     internal int OutputWidth;
     internal int OutputHeight;
+    internal bool ActualPixels;
 
-    public CMUReplayCropOverlay()
+    public CMUReplayPreview()
     {
-        MouseFilter = MouseFilterMode.Ignore;
+        MouseFilter = MouseFilterMode.Stop;
+        RectClipContent = true;
     }
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        if (Clip == null || !CMUReplayVideo.ValidSize(OutputWidth, OutputHeight))
+        if (Clip == null || Image == null)
             return;
-        var scale = Math.Min((float) PixelWidth / Clip.Width, (float) PixelHeight / Clip.Height);
+        var scale = ActualPixels ? 1f : Math.Min((float) PixelWidth / Clip.Width, (float) PixelHeight / Clip.Height);
+        var left = MathF.Round((PixelWidth - Clip.Width * scale) / 2);
+        var top = MathF.Round((PixelHeight - Clip.Height * scale) / 2);
+        handle.DrawTextureRect(Image, UIBox2.FromDimensions(left, top,
+            MathF.Round(Clip.Width * scale), MathF.Round(Clip.Height * scale)));
+
+        if (!CMUReplayVideo.ValidSize(OutputWidth, OutputHeight))
+            return;
         var crop = CMUReplayVideo.Crop(Clip.Width, Clip.Height, OutputWidth, OutputHeight);
-        var w = crop.Width * scale;
-        var h = crop.Height * scale;
-        var x = (PixelWidth - w) / 2;
-        var y = (PixelHeight - h) / 2;
-        var shade = Color.Black.WithAlpha(0.65f);
-        handle.DrawRect(UIBox2.FromDimensions(0, 0, PixelWidth, y), shade);
-        handle.DrawRect(UIBox2.FromDimensions(0, y + h, PixelWidth, y), shade);
-        handle.DrawRect(UIBox2.FromDimensions(0, y, x, h), shade);
-        handle.DrawRect(UIBox2.FromDimensions(x + w, y, x, h), shade);
-        handle.DrawRect(UIBox2.FromDimensions(x, y, w, h), Color.FromHex("#D27812"), false);
+        var x = left + MathF.Round(crop.X * scale);
+        var y = top + MathF.Round(crop.Y * scale);
+        var w = MathF.Round(crop.Width * scale);
+        var h = MathF.Round(crop.Height * scale);
+        var shade = Color.Black.WithAlpha(0.61f);
+        handle.DrawRect(new UIBox2(left, top, left + Clip.Width * scale, y), shade);
+        handle.DrawRect(new UIBox2(left, y + h, left + Clip.Width * scale, top + Clip.Height * scale), shade);
+        handle.DrawRect(new UIBox2(left, y, x, y + h), shade);
+        handle.DrawRect(new UIBox2(x + w, y, left + Clip.Width * scale, y + h), shade);
+
+        var line = Math.Max(1, MathF.Round(PixelWidth / 420f));
+        var blue = Color.FromHex("#209BFF");
+        handle.DrawRect(UIBox2.FromDimensions(x, y, w, line), blue);
+        handle.DrawRect(UIBox2.FromDimensions(x, y + h - line, w, line), blue);
+        handle.DrawRect(UIBox2.FromDimensions(x, y, line, h), blue);
+        handle.DrawRect(UIBox2.FromDimensions(x + w - line, y, line, h), blue);
     }
 }

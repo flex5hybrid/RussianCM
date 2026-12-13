@@ -34,7 +34,7 @@ namespace Content.Client.Viewport
         private IClydeViewport? _viewport;
 
         // CMU14: sample the completed main pass without rendering the world a second time.
-        internal Texture? ReplayTexture => _viewport?.RenderTarget.Texture;
+        internal IRenderTexture? ReplayTarget => _viewport?.RenderTarget;
         private IEye? _eye;
         private Vector2i _viewportSize;
         private int _curRenderScale;

@@ -8,13 +8,13 @@ namespace Content.Client.CMU14.Replay;
 
 internal sealed record CMUReplayLine(long At, string Text, bool Emote);
 
-internal sealed record CMUReplayFrame(long At, byte[] Jpeg, bool Marker = false);
+internal sealed record CMUReplayFrame(long At, byte[] Data, bool Marker = false);
 
-/// <summary>Frames are immutable. Saving snapshots only copies references, never the JPEG payload.</summary>
+/// <summary>Frames are immutable. Saving snapshots only copies references, never the frame payload.</summary>
 internal sealed class CMUReplayBuffer
 {
     internal const int MaxBytes = 128 * 1024 * 1024;
-    internal const int MaxFrame = 8 * 1024 * 1024;
+    internal const int MaxFrame = 16 * 1024 * 1024;
     internal const int MaxFrames = 18001;
     private readonly Queue<CMUReplayFrame> _frames = new();
 
@@ -26,15 +26,15 @@ internal sealed class CMUReplayBuffer
 
     public void Add(CMUReplayFrame frame)
     {
-        if (frame.Jpeg.Length is 0 or > MaxFrame || Count != 0 && frame.At <= Last)
+        if (frame.Data.Length is 0 or > MaxFrame || Count != 0 && frame.At <= Last)
             throw new InvalidDataException();
 
-        while (Count > 0 && (frame.At - First > 300000 || Bytes + frame.Jpeg.Length > MaxBytes || Count >= MaxFrames))
-            Bytes -= _frames.Dequeue().Jpeg.Length;
+        while (Count > 0 && (frame.At - First > 300000 || Bytes + frame.Data.Length > MaxBytes || Count >= MaxFrames))
+            Bytes -= _frames.Dequeue().Data.Length;
 
         _frames.Enqueue(frame);
         Last = frame.At;
-        Bytes += frame.Jpeg.Length;
+        Bytes += frame.Data.Length;
     }
 
     public CMUReplayFrame[] Snapshot(long since) => _frames.Where(f => f.At >= since).ToArray();
@@ -47,7 +47,7 @@ internal sealed class CMUReplayBuffer
 }
 
 /// <summary>
-/// A narrow Matroska profile. Each JPEG is an independent keyframe, timestamps are real milliseconds.
+/// A narrow Matroska profile. Each image is an independent keyframe, timestamps are real milliseconds.
 /// No native codec, filesystem access or external process. The reader accepts only our own profile.
 /// </summary>
 internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayFrame[] Frames)
@@ -56,6 +56,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
     private const uint Segment = 0x18538067;
     private const uint Magic = 0x52434D31; // RCM1 in a legal EBML Void, ignored by other players.
 
+    public bool Lossless { get; init; }
     public CMUReplayLine[] Chat { get; init; } = Array.Empty<CMUReplayLine>();
 
     public long Duration => Frames[^1].At - Frames[0].At;
@@ -93,7 +94,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             stream.WriteByte((byte) (value >> (8 * i)));
     }
 
-    // Four-byte EBML sizes make packet headers constant length. The largest packet is capped at 8 MiB.
+    // Four-byte EBML sizes make packet headers constant length. The largest packet is capped at 16 MiB.
     private static void Header(Stream stream, uint id, int length)
     {
         Number(stream, id, id > 0xFFFFFF ? 4 : id > 0xFFFF ? 3 : id > 0xFF ? 2 : 1);
@@ -136,6 +137,40 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         Header(stream, Segment, 0x0FFFFFFF); // unknown length for streaming
     }
 
+    private static void WriteTrack(Stream stream, int width, int height, bool hud, bool lossless)
+    {
+        Group(stream, 0x1654AE6B, tracks => Group(tracks, 0xAE, track =>
+        {
+            UInt(track, 0xD7, 1);
+            UInt(track, 0x73C5, 1);
+            UInt(track, 0x83, 1);
+            Text(track, 0x86, lossless ? "V_MS/VFW/FOURCC" : "V_MJPEG");
+            if (lossless)
+            {
+                // Matroska VfW CodecPrivate: little-endian BITMAPINFOHEADER for independent PNG frames.
+                Header(track, 0x63A2, 40);
+                Number(track, 0x28000000, 4);
+                Number(track, width & 255, 1);
+                Number(track, width >> 8, 1);
+                Number(track, 0, 2);
+                Number(track, height & 255, 1);
+                Number(track, height >> 8, 1);
+                Number(track, 0, 2);
+                Number(track, 0x01002000, 4); // 1 plane, 32 bpp
+                Number(track, 0x4D504E47, 4); // MPNG
+                Number(track, 0, 8);
+                Number(track, 0, 8);
+                Number(track, 0, 4);
+            }
+            Text(track, 0x536E, hud ? "RuCM / HUD" : "RuCM / World");
+            Group(track, 0xE0, video =>
+            {
+                UInt(video, 0xB0, width);
+                UInt(video, 0xBA, height);
+            });
+        }));
+    }
+
     public void Write(Stream stream)
     {
         if (Frames.Length is 0 or > CMUReplayBuffer.MaxFrames || Width is < 1 or > 2560 || Height is < 1 or > 1440)
@@ -147,7 +182,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         Number(stream, Magic, 4);
         Number(stream, Width, 2);
         Number(stream, Height, 2);
-        Number(stream, Hud ? 1 : 0, 1);
+        Number(stream, (Hud ? 1 : 0) | (Lossless ? 2 : 0), 1);
         Number(stream, Frames.Length, 4);
 
         Group(stream, 0x1549A966, s =>
@@ -159,19 +194,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             var tail = Frames.Length == 1 ? 100 : Math.Clamp(Frames[^1].At - Frames[^2].At, 1, 1000);
             Number(s, BitConverter.DoubleToInt64Bits(Duration + tail), 8);
         });
-        Group(stream, 0x1654AE6B, tracks => Group(tracks, 0xAE, track =>
-        {
-            UInt(track, 0xD7, 1);
-            UInt(track, 0x73C5, 1);
-            UInt(track, 0x83, 1);
-            Text(track, 0x86, "V_MJPEG");
-            Text(track, 0x536E, Hud ? "RuCM / HUD" : "RuCM / World");
-            Group(track, 0xE0, video =>
-            {
-                UInt(video, 0xB0, Width);
-                UInt(video, 0xBA, Height);
-            });
-        }));
+        WriteTrack(stream, Width, Height, Hud, Lossless);
 
         var cues = new List<(int Time, int Position)>();
         foreach (var frame in Frames)
@@ -180,13 +203,13 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             if (cues.Count == 0 || time - cues[^1].Time >= 2000 || frame.Marker)
                 cues.Add((time, checked((int) (stream.Position - origin))));
 
-            Header(stream, Cluster, 9 + 6 + 9 + frame.Jpeg.Length);
+            Header(stream, Cluster, 9 + 6 + 9 + frame.Data.Length);
             UInt(stream, 0xE7, time);
             Header(stream, 0xEC, 1);
             stream.WriteByte(frame.Marker ? (byte) 1 : (byte) 0);
-            Header(stream, 0xA3, frame.Jpeg.Length + 4);
+            Header(stream, 0xA3, frame.Data.Length + 4);
             Number(stream, 0x81000080, 4); // track 1, relative time 0, keyframe
-            stream.Write(frame.Jpeg, 0, frame.Jpeg.Length);
+            stream.Write(frame.Data, 0, frame.Data.Length);
         }
 
         // Optional local transcript. The rendered MP4 deliberately has no transcript.
@@ -276,6 +299,40 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         throw new InvalidDataException();
     }
 
+    // Only the static RGB/RGBA subset emitted by our recorder. Exclude animation,
+    // compressed profiles and text chunks before handing a file to ImageSharp.
+    private static void CheckPng(byte[] data, int width, int height)
+    {
+        using var s = new MemoryStream(data, false);
+        Expect(s, 0x89504E47, 4);
+        Expect(s, 0x0D0A1A0A, 4);
+        Expect(s, 13, 4);
+        Expect(s, 0x49484452, 4); // IHDR
+        Expect(s, (uint) width, 4);
+        Expect(s, (uint) height, 4);
+        Expect(s, 8, 1);
+        if (ReadUInt(s, 1) is not (2 or 6))
+            throw new InvalidDataException();
+        Expect(s, 0, 3);
+        s.Seek(4, SeekOrigin.Current); // CRC
+        var pixels = false;
+        while (s.Position + 12 <= s.Length)
+        {
+            var length = ReadUInt(s, 4);
+            var id = ReadUInt(s, 4);
+            if (length > s.Length - s.Position - 4)
+                break;
+            if (id == 0x49454E44 && pixels && length == 0 && s.Position + 4 == s.Length) // IEND
+                return;
+            if (id == 0x49444154) // IDAT
+                pixels |= length > 0;
+            else if (pixels || id != 0x70485973 || length != 9) // pHYs
+                break;
+            s.Seek(length + 4, SeekOrigin.Current);
+        }
+        throw new InvalidDataException();
+    }
+
     public static CMUReplayClip Read(Stream stream)
     {
         if (!stream.CanSeek || stream.Length > CMUReplayBuffer.MaxBytes + 4 * 1024 * 1024)
@@ -290,16 +347,19 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         Expect(stream, Magic, 4);
         var width = (int) ReadUInt(stream, 2);
         var height = (int) ReadUInt(stream, 2);
-        var hud = ReadUInt(stream, 1);
+        var flags = ReadUInt(stream, 1);
+        var hud = (flags & 1) != 0;
+        var lossless = (flags & 2) != 0;
         var count = ReadUInt(stream, 4);
-        if (width is < 1 or > 2560 || height is < 1 or > 1440 || hud > 1 || count is 0 or > CMUReplayBuffer.MaxFrames)
+        if (width is < 1 or > 2560 || height is < 1 or > 1440 || flags > 3 || count is 0 or > CMUReplayBuffer.MaxFrames)
             throw new InvalidDataException();
 
-        foreach (var id in new uint[] { 0x1549A966, 0x1654AE6B })
-        {
-            Expect(stream, id, 4);
-            stream.Seek(Size(stream), SeekOrigin.Current);
-        }
+        Expect(stream, 0x1549A966, 4);
+        stream.Seek(Size(stream), SeekOrigin.Current);
+        using var track = new MemoryStream();
+        WriteTrack(track, width, height, hud, lossless);
+        foreach (var b in track.ToArray())
+            Expect(stream, b, 1);
 
         var frames = new CMUReplayFrame[count];
         var budget = CMUReplayBuffer.MaxBytes;
@@ -323,7 +383,10 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             Expect(stream, 0x81000080, 4);
             var data = new byte[bytes];
             stream.ReadExactly(data, 0, data.Length);
-            CheckJpeg(data, width, height);
+            if (lossless)
+                CheckPng(data, width, height);
+            else
+                CheckJpeg(data, width, height);
             frames[i] = new CMUReplayFrame(at, data, marked == 1);
         }
         var chat = Array.Empty<CMUReplayLine>();
@@ -357,6 +420,6 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         var cues = Size(stream);
         if (cues == 0 || stream.Position + cues != stream.Length)
             throw new InvalidDataException();
-        return new CMUReplayClip(width, height, hud == 1, frames) { Chat = chat };
+        return new CMUReplayClip(width, height, hud, frames) { Chat = chat, Lossless = lossless };
     }
 }

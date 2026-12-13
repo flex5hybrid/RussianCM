@@ -84,11 +84,12 @@ public sealed partial class CMUReplayUIController
         var avgFps = 1000 / _trial.Average();
         var phase = _trialCapture ? "capture" : "baseline";
         Log.Info(string.Format(CultureInfo.InvariantCulture,
-            "ReplayTrial phase={0} frames={1} fps={2:F3} p50_ms={3:F3} p95_ms={4:F3} p99_ms={5:F3} encoded={6} skipped={7} read_ms={8} encode_ms={9} bytes={10} width={11} height={12} target={13} requested_height={14} hud={15} retained={16}",
+            "ReplayTrial phase={0} frames={1} fps={2:F3} p50_ms={3:F3} p95_ms={4:F3} p99_ms={5:F3} encoded={6} skipped={7} read_ms={8} encode_ms={9} bytes={10} width={11} height={12} target={13} requested_height={14} hud={15} retained={16} lossless={17} source_width={18} source_height={19}",
             new object[]
             {
                 phase, count, avgFps, Percentile(0.50), Percentile(0.95), Percentile(0.99),
                 _accepted, _skipped, _readMs, _encodedMs, _buffer.Bytes, _size.X, _size.Y, Fps, Height, Hud ? 1 : 0, _buffer.Count,
+                Height == 0 ? 1 : 0, _sourceSize.X, _sourceSize.Y,
             }));
 
         if (!_trialCapture)

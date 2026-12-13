@@ -74,12 +74,7 @@ internal static class CMUReplayVideo
                 durations.Add((1, ms));
             total += ms;
 
-            using var input = new MemoryStream(frame.Jpeg, false);
-            using var image = Image.Load<Rgba32>(input);
-            using var scaled = image.Clone(op => op.Crop(crop).Resize(width, height));
-            token.ThrowIfCancellationRequested();
-            using var bytes = new MemoryStream();
-            scaled.SaveAsJpeg(bytes);
+            using var bytes = EncodeFrame(frame, clip, crop, width, height, token);
             sizes[i] = (int) bytes.Length;
             Put(output, bytes.Length + 8);
             Tag(output, "mdat");
@@ -153,6 +148,22 @@ internal static class CMUReplayVideo
                 });
             });
         });
+    }
+
+    private static MemoryStream EncodeFrame(CMUReplayFrame frame, CMUReplayClip clip, Rectangle crop,
+        int width, int height, CancellationToken token)
+    {
+        var native = clip.Width == width && clip.Height == height;
+        if (native && !clip.Lossless)
+            return new MemoryStream(frame.Data, false); // Remux existing JPEG samples without generation loss.
+
+        using var input = new MemoryStream(frame.Data, false);
+        using var image = Image.Load<Rgba32>(input);
+        using var scaled = native ? null : image.Clone(op => op.Crop(crop).Resize(width, height));
+        token.ThrowIfCancellationRequested();
+        var output = new MemoryStream();
+        (scaled ?? image).SaveAsJpeg(output);
+        return output;
     }
 
     private static void WriteSamples(Stream table, int width, int height,
