@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Weather;
 using Content.Shared.Light.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Stealth.Components;
+using Content.Shared.Sprite;
 using Content.Shared.Weather;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -25,12 +26,14 @@ public sealed partial class WinterSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
     [Dependency] private IResourceCache _resources = default!;
 
     private readonly HashSet<EntityUid> _floors = new();
     private readonly Dictionary<EntityUid, Step> _last = new();
     private readonly Queue<Step> _prints = new();
     private readonly Dictionary<(EntityUid, Vector2i), bool> _exposed = new();
+    private const string CanopyShader = "RuCMSnowCanopy";
     private TimeSpan _refresh;
     private TimeSpan _sample;
     private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(35);
@@ -76,6 +79,7 @@ public sealed partial class WinterSystem : EntitySystem
                 while (covers.MoveNext(out var uid, out _))
                     _floors.Add(uid);
             }
+            RefreshTreeSnow();
         }
 
         while (_prints.TryPeek(out var oldest) && now - oldest.Time >= Lifetime)
@@ -136,12 +140,52 @@ public sealed partial class WinterSystem : EntitySystem
     {
         if (tile.Tile.IsEmpty || !TryComp<WinterSnowComponent>(uid, out var cover) || cover.Depth(tile.GridIndices) == 0)
             return false;
+        return HasOpenSky(uid, grid, tile);
+    }
+
+    private bool HasOpenSky(EntityUid uid, MapGridComponent grid, TileRef tile)
+    {
         var key = (uid, tile.GridIndices);
         if (_exposed.TryGetValue(key, out var exposed))
             return exposed;
 
         TryComp<RoofComponent>(uid, out var roof);
         return _exposed[key] = _weather.CanWeatherAffect((uid, grid, roof), tile);
+    }
+
+    private void RefreshTreeSnow()
+    {
+        var trees = EntityQueryEnumerator<SpriteFadeComponent, SpriteComponent, TransformComponent>();
+        while (trees.MoveNext(out var uid, out _, out var sprite, out var xform))
+        {
+            if (!_sprites.TryGetLayer((uid, sprite), 0, out var layer, false))
+                continue;
+
+            var ours = layer.ShaderPrototype?.Id == CanopyShader;
+            if (!ours && (layer.Shader != null || layer.ShaderPrototype != null))
+                continue;
+
+            var path = layer.ActualRsi?.Path.CanonPath;
+            var tree = path != null && (path.EndsWith("/flora_trees.rsi", StringComparison.Ordinal) ||
+                                        path.EndsWith("/flora_treeslarge.rsi", StringComparison.Ordinal));
+            if (!tree && !ours)
+                continue;
+
+            // The canopy keeps its snow when the path around the trunk is shoveled.
+            var gridId = xform.ParentUid;
+            var snowy = tree && _floors.Contains(gridId) &&
+                TryComp<MapGridComponent>(gridId, out var grid) &&
+                _map.TryGetTileRef(gridId, grid, xform.Coordinates, out var tile) &&
+                !tile.Tile.IsEmpty && HasOpenSky(gridId, grid, tile);
+
+            if (snowy == ours)
+                continue;
+
+            if (snowy)
+                sprite.LayerSetShader(0, CanopyShader);
+            else
+                sprite.LayerSetShader(0, null, null);
+        }
     }
 
     private sealed class BurialOverlay(WinterSystem system, Texture texture) : Overlay

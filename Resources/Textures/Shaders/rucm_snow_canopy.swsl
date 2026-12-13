@@ -1,0 +1,11 @@
+// The two deciduous tree atlases use green highlights on branch tops and
+// red-brown wood. Keep the bark, silhouettes, sprite fading and lighting intact.
+void fragment() {
+    highp vec4 leaf = zTexture(UV);
+    highp float green = leaf.g - max(leaf.r, leaf.b);
+    highp float frost = smoothstep(0.002, 0.012, green);
+    highp float exposure = smoothstep(0.048, 0.23, leaf.g);
+    highp vec3 snow = mix(vec3(0.22, 0.33, 0.43), vec3(0.93, 0.97, 1.0), exposure);
+    leaf.rgb = mix(leaf.rgb, snow, frost);
+    COLOR = leaf;
+}

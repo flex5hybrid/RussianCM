@@ -1,0 +1,4 @@
+- type: shader
+  id: RuCMSnowCanopy
+  kind: source
+  path: "/Textures/Shaders/rucm_snow_canopy.swsl"
