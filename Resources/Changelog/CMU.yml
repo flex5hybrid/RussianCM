@@ -21038,5 +21038,19 @@
   id: 1204
   time: '2026-12-11T23:13:55.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2812
+- author: TheHellFireo
+  changes:
+  - message: All tier 2 and 3 xenos can Z-jump. Castes without a plasma pool have
+      a 20-second cooldown.
+    type: Add
+  - message: Z-jumps knock victims down for at most half a second. Landing on your
+      starting level slows you by 20% for two seconds instead of knocking you down.
+    type: Tweak
+  - message: Working Joes are protected from player faction conversions and automatic
+      Early Warning Joe assignment outside Colony Fall.
+    type: Fix
+  id: 1205
+  time: '2026-12-12T15:54:07.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2817
 Name: CMU
 Order: -1
