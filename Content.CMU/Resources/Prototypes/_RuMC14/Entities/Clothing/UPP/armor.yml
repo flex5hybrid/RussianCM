@@ -52,7 +52,7 @@
   description: Heavy-duty armored webbing for Norcomm Liu personnel. Reinforced plates protect against industrial hazards, shrapnel, and heavy machinery accidents. Built for workers in high-risk environments.
   components:
   - type: Sprite
-    sprite: _RuMC14/Clothing/NorcommLiu/armor/Pioner_Armor_Webbing.rsi
+    sprite: _RuMC14/Clothing/NorcommLiu/armor/PIONER_Armor_Webbing.rsi
   - type: CMArmor
     melee: 10
     bullet: 5
@@ -66,7 +66,7 @@
   description: Standard protective armor for Norcomm Liu engineers and technicians. Lightweight plates offer basic protection without restricting movement, allowing workers to perform repairs and maintenance in the field.
   components:
   - type: Sprite
-    sprite: _RuMC14/Clothing/NorcommLiu/armor/Pioner_Armor.rsi
+    sprite: _RuMC14/Clothing/NorcommLiu/armor/PIONER_Armor.rsi
   - type: CMArmor
     melee: 10
     bullet: 5

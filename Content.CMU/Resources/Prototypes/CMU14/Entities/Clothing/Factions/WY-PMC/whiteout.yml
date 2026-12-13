@@ -7,11 +7,11 @@
   description: A pair of heavily armored, acid-resistant boots, made to complete the M7X Apesuit.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_boots.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_boots.rsi
     layers:
     - state: icon
   - type: Clothing
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_boots.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_boots.rsi
 
 - type: entity
   parent: [RMCItemSlotM5Bayonet, CMUBootsWhiteout]
@@ -25,11 +25,11 @@
   description: A pair of heavily armored, optical camouflaged, acid-resistant boots, made to complete the M7X Mark II Apesuit.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_invis_boots.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_invis_boots.rsi
     layers:
     - state: icon
   - type: Clothing
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_invis_boots.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_invis_boots.rsi
 
 # Armor
 
@@ -40,7 +40,7 @@
   description: A complex system of overlapping plates intended to render the wearer all but impervious to small arms fire. A passive exoskeleton supports the weight of the armor, allowing a human to carry its massive bulk.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_armor_dc.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_armor_dc.rsi
 
 - type: entity
   parent: CMArmorM4PMCCommando
@@ -49,7 +49,7 @@
   description: The Latest in the line of Apesuits from Weyland Yutani, designed for use by combat droids, it's more compact and mobile then the original allowing for more mobility.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_armor.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_armor.rsi
 
 - type: entity
   parent: CMArmorM4PMCCommando
@@ -58,7 +58,7 @@
   description: The M7X Mark II Apesuit. Following recent archaeological studies on highly classified sites, W-Y's R and D Department managed to reverse engineer a more compact invisibility cloak for this armour from some their discoveries.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_armor_invis.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_armor_invis.rsi
   - type: SmartGunArmor
 
 # Powerpacks
@@ -70,7 +70,7 @@
   description: A heavy-duty powerpack carried by Weyland-Yutani combat androids.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_powerpack.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_powerpack.rsi
 
 - type: entity
   parent: RMCSatchelPMC
@@ -79,7 +79,7 @@
   description: A heavy-duty bag carried by Weyland-Yutani Dog Catchers.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_backpack_dc.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_backpack_dc.rsi
 
 - type: entity
   parent: CMSatchel
@@ -88,7 +88,7 @@
   description: A heavy-duty powerpack carried by Weyland-Yutani combat androids. Powers the reverse-engineered optical camouflage system utilized by M7X Mark II Apesuit.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_powerpack_invis.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_powerpack_invis.rsi
   - type: Storage
     grid:
     - 0,0,19,1 # 20 slots
@@ -126,9 +126,9 @@
   description: A heavily armored helmet with retractable face plate, made to complete the M7X Apesuit.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_helmet.rsi
   - type: Clothing
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_helmet.rsi
   - type: CMArmor
     melee: 40
     bullet: 40
@@ -142,9 +142,9 @@
   description: A heavily armored helmet with retractable face plate and optical camouflage technology, made to complete the M7X Mark II Apesuit.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_invis.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_helmet_invis.rsi
   - type: Clothing
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_invis.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_helmet_invis.rsi
   - type: CMArmor
     melee: 40
     bullet: 40
@@ -158,9 +158,9 @@
   description: A fully enclosed, armored helmet made to complete the M5X exoskeleton armor.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_dc.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_helmet_dc.rsi
   - type: Clothing
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_helmet_dc.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_helmet_dc.rsi
   - type: CMArmor
     melee: 50
     bullet: 30
@@ -176,9 +176,9 @@
   description: A pair of heavily armored gloves made to pair up the M7X Apesuit system.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_gloves.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_gloves.rsi
   - type: Clothing
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_gloves.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_gloves.rsi
 
 - type: entity
   parent: AU14GlovesBase
@@ -200,7 +200,7 @@
   description: An armored uniform worn by Weyland-Yutani combat androids. It is well protected while remaining light and comfortable.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_uniform.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_uniform.rsi
   - type: WebbingClothing
     startingWebbing: RMCWebbingPMCWhiteout
 
@@ -211,7 +211,7 @@
   description: An armored uniform compatible with optical camouflage, worn by Weyland-Yutani combat androids. It is well protected while remaining light and comfortable.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_uniform_invis.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_uniform_invis.rsi
   - type: WebbingClothing
     startingWebbing: RMCWebbingPMCWhiteout
 
@@ -222,7 +222,7 @@
   description: An armored uniform worn by Weyland-Yutani elite commandos. It is well protected while remaining light and comfortable.
   components:
   - type: Sprite
-    sprite: CMU14/Clothing/WY_PMC/whiteout/whiteout_uniform_dc.rsi
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/whiteout_uniform_dc.rsi
   - type: WebbingClothing
     startingWebbing: RMCWebbingPMCWhiteout
 
