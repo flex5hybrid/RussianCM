@@ -19,16 +19,7 @@ public sealed partial class VoiceChatSystem
     private readonly Dictionary<ICommonSession, Utterance> _speaking = new();
     private readonly Queue<Utterance> _pendingLogs = new();
     private HttpClient? _recognizer;
-    private RecognitionJob? _processing;
-
-    // A stopped session drops its job. Late completion cannot overwrite a newer transcript.
-    private sealed class RecognitionJob(Utterance audio)
-    {
-        public readonly Utterance Audio = audio;
-        public string? Text;
-        public volatile bool Completed;
-    }
-
+    private (Utterance Audio, Task<string?> Result)? _processing;
     private TimeSpan _warnAfter;
 
     private sealed record Utterance(ICommonSession Speaker, int Round, ushort Stream, VoiceRoute Route,
@@ -105,11 +96,11 @@ public sealed partial class VoiceChatSystem
 
         if (_processing is { } work)
         {
-            if (!work.Completed)
+            if (!work.Result.IsCompleted)
                 return;
             _processing = null;
             var clip = work.Audio;
-            if (work.Text is not { } text)
+            if (work.Result.Result is not { } text)
                 WarnTranscription("local recognition failed, check whisper-server");
             else if (text.Length > 0 && clip.Round == _ticker.RoundId)
             {
@@ -134,14 +125,7 @@ public sealed partial class VoiceChatSystem
             UseCookies = false,
         }) { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 65536 };
         // No ECS or admin log calls from the worker. Only bounded in-memory audio crosses the loopback.
-        var job = new RecognitionJob(next);
-        _processing = job;
-        _ = Task.Run(async () =>
-        {
-            job.Text = await Recognize(client, port, next.Frames).ConfigureAwait(false);
-            // Publish the text before the game thread observes completion.
-            job.Completed = true;
-        });
+        _processing = (next, Task.Run(() => Recognize(client, port, next.Frames)));
     }
 
     private static async Task<string?> Recognize(HttpClient client, int port, List<byte[]> frames)
