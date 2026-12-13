@@ -19,6 +19,9 @@ public sealed partial class CMUZPhysicsComponent : Component
     [DataField, AutoNetworkedField]
     public float Velocity;
 
+    // Consumed at the first ground contact, never by a ceiling collision.
+    public bool FellThroughLevel;
+
     /// <summary>
     /// The current height of the entity within the current Z-level.
     /// Takes values from 0 to 1. If the value rises above 1, the entity moves up to the next level and the value is normalized.
