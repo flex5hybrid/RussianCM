@@ -20,6 +20,21 @@ public static class SnowLayers
 {
     public const int Maximum = 8;
 
+    public static bool Cushions(int depth) => depth >= 6;
+
+    public static float Speed(int depth) => depth switch
+    {
+        <= 0 => 1f,
+        1 => 0.95f,
+        2 => 0.90f,
+        3 => 0.82f,
+        4 => 0.72f,
+        5 => 0.60f,
+        6 => 0.45f,
+        7 => 0.28f,
+        _ => 0f,
+    };
+
     public static int Depth(Vector2i tile, int snowfall, int? clearedAt)
     {
         // Adjacent tiles share a wind exposure band. Avoid randomized runtime hashes.

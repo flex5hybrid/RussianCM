@@ -49,6 +49,7 @@ public sealed partial class BarricadeSystem : EntitySystem
         _barricadeQuery = GetEntityQuery<BarricadeComponent>();
 
         SubscribeLocalEvent<EntrenchingToolComponent, AfterInteractEvent>(OnAfterInteract);
+        SubscribeLocalEvent<Content.Shared._RMC14.Weather.SnowMovementComponent, InteractUsingEvent>(OnDigOut);
         SubscribeLocalEvent<EntrenchingToolComponent, ClearSnowDoAfterEvent>(OnClearSnow);
         SubscribeLocalEvent<EntrenchingToolComponent, EntrenchingToolDoAfterEvent>(OnDoAfter);
         SubscribeLocalEvent<EntrenchingToolComponent, ItemToggledEvent>(OnItemToggled);

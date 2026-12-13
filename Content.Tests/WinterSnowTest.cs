@@ -9,6 +9,28 @@ namespace Content.Tests;
 public sealed class WinterSnowTest
 {
     [Test]
+    public void EveryLayerSlowsMovementAndOnlyTheLastBlocksIt()
+    {
+        Assert.That(SnowLayers.Speed(0), Is.EqualTo(1f));
+        for (var depth = 1; depth <= SnowLayers.Maximum; depth++)
+        {
+            Assert.That(SnowLayers.Speed(depth), Is.LessThan(SnowLayers.Speed(depth - 1)));
+            Assert.That(SnowLayers.Speed(depth) == 0f, Is.EqualTo(depth == 8));
+        }
+    }
+
+    [Test]
+    public void OnlyDeepDriftsCushionLandingsAndClearingRemovesProtection()
+    {
+        for (var depth = 0; depth <= 8; depth++)
+            Assert.That(SnowLayers.Cushions(depth), Is.EqualTo(depth >= 6));
+
+        var tile = new Vector2i(-4, 7);
+        Assert.That(SnowLayers.Cushions(SnowLayers.Depth(tile, 30, null)), Is.True);
+        Assert.That(SnowLayers.Cushions(SnowLayers.Depth(tile, 30, 30)), Is.False);
+    }
+
+    [Test]
     public void ClearingResetsOnlyTheSelectedTileUntilFreshSnow()
     {
         var tile = new Vector2i(1, 2);
