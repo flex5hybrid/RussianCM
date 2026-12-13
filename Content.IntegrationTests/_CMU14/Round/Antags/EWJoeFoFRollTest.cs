@@ -19,7 +19,8 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests._CMU14.Round.Antags;
 
 /// <summary>
-/// Early Warning Joe rolls naturally in Colony Fall, Distress Signal and Force on Force. The Force on Force variant offers
+/// Early Warning Joe rolls naturally only in Colony Fall; Distress Signal and Force on Force no longer roll it, but an admin
+/// can still start their ghost-role rule. The Force on Force variant offers
 /// 1-2 ghost-role Joes scaled by player count, never more than 2 (ARCH-01). The ghost role is gated by the
 /// synthetic whitelist only and previews a Working Joe (COUPLING-01).
 /// </summary>
@@ -47,7 +48,7 @@ public sealed class EWJoeFoFRollTest
         """;
 
     [Test]
-    public async Task NaturalRollsIncludeJoeAndFoFRollsCapAtTwo()
+    public async Task OnlyColonyFallRollsJoeAndFoFRuleCapsAtTwo()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -61,14 +62,14 @@ public sealed class EWJoeFoFRollTest
             Assert.That(protos.Index<GamePresetPrototype>(FoFPreset).Rules, Does.Contain(new EntProtoId(FoFRoller)));
             Assert.That(protos.Index<EntityPrototype>(FoFRoller).TryGetComponent(out DistressAntagsRuleComponent? roller, entities.ComponentFactory));
             Assert.That(roller!.Rules, Is.Not.Null);
-            Assert.That(roller.Rules!.ContainsKey(FoFRule), "Force on Force rolls its own ghost-role Joe");
+            Assert.That(roller.Rules!.ContainsKey(FoFRule), Is.False, "Force on Force no longer rolls a ghost-role Joe");
 
-            // Each mode rolls the Joe naturally, and antag demand never raises the Colony Fall chance.
+            // Only Colony Fall rolls the Joe naturally, and antag demand never raises its chance.
             Assert.Multiple(() =>
             {
                 Assert.That(ColonyAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.AntagId));
                 Assert.That(ColonyAntagsRuleSystem.DemandExemptRules, Does.Contain(EWJoeRuleSystem.AntagId));
-                Assert.That(DistressAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.DistressAntagId));
+                Assert.That(DistressAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.DistressAntagId), Is.False);
             });
 
             // the rolled rule is the planet ghost-role Joe on the Distress host specifier, so the rule system's gates match it
@@ -102,7 +103,7 @@ public sealed class EWJoeFoFRollTest
                 }
             });
 
-            // a table entry that always wins adds the FoF rule
+            // a table entry that always wins still selects nobody outside Colony Fall (#2817): the rule ends itself
             cfg.SetCVar(CCVars.CMUEWJoeEnabled, true);
             var ticker = entities.System<GameTicker>();
             List<EntityUid> FoFRules() => ticker.GetAddedGameRules()
@@ -111,9 +112,9 @@ public sealed class EWJoeFoFRollTest
             var before = FoFRules();
             ticker.AddGameRule(ForcedRoller);
             var added = FoFRules().Except(before).ToList();
-            Assert.That(added, Has.Count.EqualTo(1), "the forced roll adds one FoF rule");
-            Assert.That(entities.HasComponent<AntagSelectionComponent>(added[0]), "which can still select");
-            Assert.That(entities.HasComponent<EndedGameRuleComponent>(added[0]), Is.False);
+            Assert.That(added.Where(uid => entities.HasComponent<AntagSelectionComponent>(uid) &&
+                                           !entities.HasComponent<EndedGameRuleComponent>(uid)), Is.Empty,
+                "a forced roll outside Colony Fall leaves no FoF rule that can select");
         });
 
         await pair.CleanReturnAsync();
