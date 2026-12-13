@@ -1,4 +1,3 @@
-using Content.Shared.CMU14.Radio; // CMU14: issued portable radios can be clipped.
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Marines.Skills.Pamphlets;
@@ -23,7 +22,6 @@ namespace Content.Shared._RMC14.Tracker.SquadLeader;
 
 public sealed partial class SquadLeaderTrackerSystem : EntitySystem
 {
-    [Dependency] private CMUVoiceRadioSystem _portableRadio = default!; // CMU14
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private IComponentFactory _factory = default!;
@@ -67,7 +65,6 @@ public sealed partial class SquadLeaderTrackerSystem : EntitySystem
 
         SubscribeLocalEvent<GrantSquadLeaderTrackerComponent, GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<GrantSquadLeaderTrackerComponent, GotUnequippedEvent>(OnGotUnequipped);
-        SubscribeLocalEvent<GrantSquadLeaderTrackerComponent, CMUVoiceRadioMountEvent>(OnPortableRadioMount); // CMU14
 
         SubscribeLocalEvent<SquadLeaderTrackerComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<SquadLeaderTrackerComponent, BoundUIClosedEvent>(OnTrackerUiClosed);
@@ -128,27 +125,11 @@ public sealed partial class SquadLeaderTrackerSystem : EntitySystem
         if ((ent.Comp.Slots & args.SlotFlags) == 0)
             return;
 
-        GrantTracker(ent.Comp, args.EquipTarget);
-    }
-
-    // CMU14: apply tracker equipment settings from an inventory slot or radio clip.
-    private void GrantTracker(GrantSquadLeaderTrackerComponent equipment, EntityUid wearer)
-    {
-        var leaderTracker = EnsureComp<SquadLeaderTrackerComponent>(wearer);
-        leaderTracker.TrackerModes = equipment.TrackerModes;
+        var leaderTracker = EnsureComp<SquadLeaderTrackerComponent>(args.EquipTarget);
+        leaderTracker.TrackerModes = ent.Comp.TrackerModes;
         leaderTracker.ManualMode = false;
-        SetMode((wearer, leaderTracker), equipment.DefaultMode);
-        Dirty(wearer, leaderTracker);
-    }
-
-    // CMU14: preserve the issued equipment feature when the radio is moved to armor.
-    private void OnPortableRadioMount(Entity<GrantSquadLeaderTrackerComponent> ent, ref CMUVoiceRadioMountEvent change)
-    {
-        if (change.Mounted)
-            GrantTracker(ent.Comp, change.Wearer);
-        else if (!_inventory.TryGetInventoryEntity<GrantSquadLeaderTrackerComponent>(change.Wearer, out _)
-            && !_portableRadio.HasMountedFeature<GrantSquadLeaderTrackerComponent>(change.Wearer))
-            RemCompDeferred<SquadLeaderTrackerComponent>(change.Wearer);
+        SetMode((args.EquipTarget, leaderTracker), ent.Comp.DefaultMode);
+        Dirty(args.EquipTarget, leaderTracker);
     }
 
     private void OnGotUnequipped(Entity<GrantSquadLeaderTrackerComponent> ent, ref GotUnequippedEvent args)
@@ -159,8 +140,7 @@ public sealed partial class SquadLeaderTrackerSystem : EntitySystem
         if ((ent.Comp.Slots & args.SlotFlags) == 0)
             return;
 
-        if (!_inventory.TryGetInventoryEntity<GrantSquadLeaderTrackerComponent>(args.EquipTarget, out _)
-            && !_portableRadio.HasMountedFeature<GrantSquadLeaderTrackerComponent>(args.EquipTarget)) // CMU14
+        if (!_inventory.TryGetInventoryEntity<GrantSquadLeaderTrackerComponent>(args.EquipTarget, out _))
             RemCompDeferred<SquadLeaderTrackerComponent>(args.EquipTarget);
     }
 

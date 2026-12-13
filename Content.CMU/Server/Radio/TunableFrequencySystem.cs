@@ -580,7 +580,9 @@ public sealed partial class TunableFrequencySystem : EntitySystem
         ent.Comp.TunedFrequency = frequency;
         Dirty(ent);
 
-        if (EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>().GetWearer(ent.Owner) is { } wearer &&
+        var wearer = Transform(ent.Owner).ParentUid;
+
+        if (wearer.IsValid() &&
             TryComp(wearer, out TunedFrequencyComponent? tuned) &&
             tuned.Source == ent.Owner)
         {

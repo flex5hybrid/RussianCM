@@ -319,10 +319,12 @@ public sealed partial class CMChatSystem : SharedCMChatSystem
 
         var time = _timing.CurTime;
         Entity<HeadsetMultiBroadcastComponent>? headset = null;
-        // CMU14: use the same equipped radio discovery for multi-channel text commands.
-        var radios = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
-        foreach (var contained in radios.EnumeratePersonalRadios(source))
+        var ears = _inventory.GetSlotEnumerator(source, SlotFlags.EARS);
+        while (ears.MoveNext(out var ear))
         {
+            if (ear.ContainedEntity is not { } contained)
+                continue;
+
             if (TryComp(contained, out HeadsetMultiBroadcastComponent? headsetComp))
             {
                 headset = (contained, headsetComp);

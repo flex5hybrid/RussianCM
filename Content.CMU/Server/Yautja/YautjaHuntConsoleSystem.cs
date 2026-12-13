@@ -519,10 +519,6 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
     {
         StripHeadset(prey, "ears");
 
-        var portables = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
-        if (portables.GetMountedRadioForWearer(prey) is { } mounted)
-            Del(mounted);
-
         // serpents and youngbloods see in the dark by nature, only the party kits get cleaned up
         if (HasComp<XenoComponent>(prey) || HasComp<YautjaComponent>(prey))
             return;
