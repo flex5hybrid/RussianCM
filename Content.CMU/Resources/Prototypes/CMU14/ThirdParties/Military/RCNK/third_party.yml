@@ -16,6 +16,10 @@
   announceAsSurvivors: true
   displayName: RCNK Heavy Infantry Squad
   partyspawn: CMURCNKHeavyInfantrySquadSpawn
+  whitelistedGamemodes:
+  - insurgency
+  whitelistedInsurgencyFactions:
+  - CMUInsforNeroidKuomintang
   entrymethod: shuttle
   dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
   weight: 0
@@ -66,6 +70,10 @@
   announceAsSurvivors: true
   displayName: RCNK Light Infantry Platoon
   partyspawn: CMURCNKLightInfantryPlatoonSpawn
+  whitelistedGamemodes:
+  - insurgency
+  whitelistedInsurgencyFactions:
+  - CMUInsforNeroidKuomintang
   entrymethod: shuttle
   dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
   weight: 0

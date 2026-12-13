@@ -101,6 +101,6 @@ public sealed partial class InsurgencyFactionSelectionSystem : EntitySystem
             _excluded.TryGetValue(voter, out var veto) && veto.Contains(id))).OrderBy(group => group.Key).First();
         var winners = finalists.GroupBy(id => voters.Count(voter => _votes.TryGetValue(voter, out var choice) && choice == id))
             .OrderByDescending(group => group.Key).First().ToList();
-        _apply.ApplyFaction(candidates[_random.Pick(winners)].Definition);
+        _apply.ApplyFaction(candidates[_random.Pick(winners)]);
     }
 }

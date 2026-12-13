@@ -8,6 +8,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Configuration;
 using System.Linq;
 using Content.Server.CMU14.Threats;
+using Content.Server.CMU14.Insurgency;
 using Content.Server.GameTicking.Presets;
 using Content.Shared.Maps;
 using Content.Server.Voting;
@@ -384,12 +385,15 @@ namespace Content.Server.CMU14.Round
                 return true;
 
             var platoonSpawnRuleSystem = _entityManager.EntitySysManager.GetEntitySystem<PlatoonSpawnRuleSystem>();
+            var factionId =
+                _entityManager.EntitySysManager.GetEntitySystem<InsurgencyFactionApplySystem>().GetActiveFactionId();
             return IsThirdPartyAllowed(
                 proto,
                 _selectedPreset.ID,
                 SelectedThreat?.ID,
                 platoonSpawnRuleSystem.SelectedGovforPlatoon?.ID,
                 platoonSpawnRuleSystem.SelectedOpforPlatoon?.ID,
+                factionId,
                 _playerManager.PlayerCount);
         }
 
@@ -407,6 +411,25 @@ namespace Content.Server.CMU14.Round
                 currentThreat,
                 govforPlatoon,
                 opforPlatoon,
+                playerCount);
+        }
+
+        private static bool IsThirdPartyAllowed(
+            ThirdPartyPrototype proto,
+            string currentGamemode,
+            string? currentThreat,
+            string? govforPlatoon,
+            string? opforPlatoon,
+            string? activeInsurgencyFaction,
+            int playerCount)
+        {
+            return AuRoundSelectionRules.IsThirdPartyAllowed(
+                proto,
+                currentGamemode,
+                currentThreat,
+                govforPlatoon,
+                opforPlatoon,
+                activeInsurgencyFaction,
                 playerCount);
         }
 

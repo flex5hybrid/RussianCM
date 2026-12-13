@@ -32,6 +32,9 @@ public sealed partial class ThirdPartyPrototype : IPrototype, IInheritingPrototy
     [DataField("whitelistedThreats")]
     public List<string> WhitelistedThreats { get; private set; } = new();
 
+    [DataField]
+    public List<string> WhitelistedInsurgencyFactions { get; private set; } = new();
+
     // The preferred field is the string 'entrymethod' (values: "ground", "shuttle", "parachute").
     [DataField("entrymethod")]
     public string? EntryMethod { get; private set; }
