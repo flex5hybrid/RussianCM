@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._RMC14.Weather;
+using Content.Shared._RMC14.Flora;
 using Content.Shared.Light.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Stealth.Components;
@@ -33,7 +34,9 @@ public sealed partial class WinterSystem : EntitySystem
     private readonly Dictionary<EntityUid, Step> _last = new();
     private readonly Queue<Step> _prints = new();
     private readonly Dictionary<(EntityUid, Vector2i), bool> _exposed = new();
+    internal const string GrassShader = "RuCMSnowGrass";
     private const string CanopyShader = "RuCMSnowCanopy";
+    private int _floraBatch;
     private TimeSpan _refresh;
     private TimeSpan _sample;
     private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(35);
@@ -79,8 +82,12 @@ public sealed partial class WinterSystem : EntitySystem
                 while (covers.MoveNext(out var uid, out _))
                     _floors.Add(uid);
             }
-            RefreshTreeSnow();
         }
+
+        // Spread roof lookups for dense vegetation across five samples.
+        _floraBatch = (_floraBatch + 1) % 5;
+        RefreshTreeSnow();
+        RefreshGrassSnow();
 
         while (_prints.TryPeek(out var oldest) && now - oldest.Time >= Lifetime)
             _prints.Dequeue();
@@ -153,12 +160,39 @@ public sealed partial class WinterSystem : EntitySystem
         return _exposed[key] = _weather.CanWeatherAffect((uid, grid, roof), tile);
     }
 
+    private void RefreshGrassSnow()
+    {
+        var grasses = EntityQueryEnumerator<TallGrassOcclusionComponent, SpriteComponent, TransformComponent>();
+        while (grasses.MoveNext(out var uid, out _, out var sprite, out var xform))
+        {
+            if ((uint) uid.GetHashCode() % 5 != _floraBatch ||
+                !_sprites.TryGetLayer((uid, sprite), 0, out var layer, false))
+                continue;
+
+            var ours = layer.ShaderPrototype?.Id == GrassShader;
+            if (!ours && (layer.Shader != null || layer.ShaderPrototype != null))
+                continue;
+
+            var gridId = xform.ParentUid;
+            var snowy = _floors.Contains(gridId) && TryComp<MapGridComponent>(gridId, out var grid) &&
+                _map.TryGetTileRef(gridId, grid, xform.Coordinates, out var tile) && Exposed(gridId, grid, tile);
+            if (snowy == ours)
+                continue;
+
+            if (snowy)
+                sprite.LayerSetShader(0, GrassShader);
+            else
+                sprite.LayerSetShader(0, null, null);
+        }
+    }
+
     private void RefreshTreeSnow()
     {
         var trees = EntityQueryEnumerator<SpriteFadeComponent, SpriteComponent, TransformComponent>();
         while (trees.MoveNext(out var uid, out _, out var sprite, out var xform))
         {
-            if (!_sprites.TryGetLayer((uid, sprite), 0, out var layer, false))
+            if ((uint) uid.GetHashCode() % 5 != _floraBatch ||
+                !_sprites.TryGetLayer((uid, sprite), 0, out var layer, false))
                 continue;
 
             var ours = layer.ShaderPrototype?.Id == CanopyShader;

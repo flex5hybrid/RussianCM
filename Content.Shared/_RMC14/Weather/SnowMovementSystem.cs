@@ -3,7 +3,6 @@ using Content.Shared.Light.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
-using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Weather;
 using Robust.Shared.GameStates;
@@ -33,7 +32,6 @@ public sealed partial class SnowMovementSystem : EntitySystem
     [Dependency] private IGameTiming _time = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
-    [Dependency] private MovementSpeedModifierSystem _speed = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     private TimeSpan _next;
@@ -44,14 +42,16 @@ public sealed partial class SnowMovementSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SnowMovementComponent, RefreshMovementSpeedModifiersEvent>(OnSpeed);
         SubscribeLocalEvent<SnowMovementComponent, UpdateCanMoveEvent>(OnCanMove);
     }
 
-    private void OnSpeed(Entity<SnowMovementComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    // Both the local prediction and the server use the replicated tile depth.
+    public float Speed(EntityUid uid, EntityCoordinates coordinates)
     {
-        var speed = SnowLayers.Speed(ent.Comp.Depth);
-        args.ModifySpeed(speed, speed);
+        if (!HasComp<WinterSnowComponent>(coordinates.EntityId) || !HasComp<MobStateComponent>(uid))
+            return 1f;
+
+        return SnowLayers.Speed(Depth(coordinates, out _, out _));
     }
 
     private void OnCanMove(Entity<SnowMovementComponent> ent, ref UpdateCanMoveEvent args)
@@ -60,12 +60,12 @@ public sealed partial class SnowMovementSystem : EntitySystem
             args.Cancel();
     }
 
-    private int Depth(TransformComponent xform, out WinterSnowComponent? cover, out Vector2i tile, bool landing = false)
+    private int Depth(EntityCoordinates coordinates, out WinterSnowComponent? cover, out Vector2i tile, bool landing = false)
     {
         tile = default;
-        var grid = xform.ParentUid;
+        var grid = coordinates.EntityId;
         if (!TryComp(grid, out cover) || !TryComp<MapGridComponent>(grid, out var map) ||
-            !_map.TryGetTileRef(grid, map, xform.Coordinates, out var target) || target.Tile.IsEmpty)
+            !_map.TryGetTileRef(grid, map, coordinates, out var target) || target.Tile.IsEmpty)
             return 0;
 
         tile = target.GridIndices;
@@ -84,7 +84,7 @@ public sealed partial class SnowMovementSystem : EntitySystem
             return false;
 
         var xform = Transform(uid);
-        var depth = Depth(xform, out _, out var tile, true);
+        var depth = Depth(xform.Coordinates, out _, out var tile, true);
         if (!SnowLayers.Cushions(depth))
             return false;
 
@@ -98,7 +98,6 @@ public sealed partial class SnowMovementSystem : EntitySystem
             state.Release = _time.CurTime + TimeSpan.FromSeconds(depth);
             Dirty(uid, state);
             _blocker.UpdateCanMove(uid);
-            _speed.RefreshMovementSpeedModifiers(uid);
             _popup.PopupEntity(Loc.GetString("rucm-snow-buried"), uid, uid);
         }
 
@@ -109,7 +108,7 @@ public sealed partial class SnowMovementSystem : EntitySystem
     {
         base.Update(frameTime);
         var now = _time.CurTime;
-        if (_net.IsClient || now < _next)
+        if (now < _next)
             return;
 
         _next = now + TimeSpan.FromSeconds(0.1);
@@ -122,6 +121,9 @@ public sealed partial class SnowMovementSystem : EntitySystem
             _expire = now + TimeSpan.FromSeconds(0.5);
         }
 
+        if (_net.IsClient)
+            return;
+
         var movers = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
         while (movers.MoveNext(out var uid, out _, out var xform))
         {
@@ -129,7 +131,7 @@ public sealed partial class SnowMovementSystem : EntitySystem
             if (state == null && !HasComp<WinterSnowComponent>(xform.ParentUid))
                 continue;
 
-            var depth = Depth(xform, out var cover, out var tile);
+            var depth = Depth(xform.Coordinates, out var cover, out var tile);
             var same = state != null && state.Grid == xform.ParentUid && state.Tile == tile;
             if (state is { Buried: true })
             {
@@ -179,28 +181,16 @@ public sealed partial class SnowMovementSystem : EntitySystem
                     Clear(xform.ParentUid, cover!, tile);
                     depth = 0;
                 }
-            }
-            else if (state != null)
-                state.Release = default;
-
-            if (depth == 0)
-            {
-                if (state != null)
+                if (depth > 0)
                 {
-                    RemComp<SnowMovementComponent>(uid);
-                    _speed.RefreshMovementSpeedModifiers(uid);
+                    state.Grid = xform.ParentUid;
+                    state.Tile = tile;
+                    continue;
                 }
-                continue;
             }
 
-            state ??= EnsureComp<SnowMovementComponent>(uid);
-            state.Grid = xform.ParentUid;
-            state.Tile = tile;
-            if (state.Depth == depth)
-                continue;
-            state.Depth = depth;
-            Dirty(uid, state);
-            _speed.RefreshMovementSpeedModifiers(uid);
+            if (state != null)
+                RemComp<SnowMovementComponent>(uid);
         }
     }
 

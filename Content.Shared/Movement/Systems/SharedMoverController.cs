@@ -49,6 +49,7 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private Content.Shared._RMC14.Weather.SnowMovementSystem _snowMovement = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -424,6 +425,8 @@ public abstract partial class SharedMoverController : VirtualController
 //             wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed, out var sprintInput);
 // RuMC edit end
             wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
+            if (wishDir != Vector2.Zero && physicsComponent.BodyStatus == BodyStatus.OnGround)
+                wishDir *= _snowMovement.Speed(uid, xform.Coordinates);
 
             if (wishDir != Vector2.Zero)
             {
@@ -874,6 +877,10 @@ public abstract partial class SharedMoverController : VirtualController
             return true;
         }
 
+        // Keep the same snow sample through a tile step, including the timeout calculation.
+        if (physicsComponent.BodyStatus == BodyStatus.OnGround)
+            movementSpeed *= _snowMovement.Speed(physicsUid, tileMovement.SlideActive ? tileMovement.Origin : targetTransform.Coordinates);
+
         // A stopped mover cannot finish or start a slide. In particular, a zero-distance
         // centering slide at zero speed produces NaN when calculating its duration.
         if ((!float.IsFinite(movementSpeed) || movementSpeed <= 0f) &&
@@ -1152,6 +1159,8 @@ public abstract partial class SharedMoverController : VirtualController
                     MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
             }
 
+            if (physicsComponent.BodyStatus == BodyStatus.OnGround)
+                movementVelocity *= _snowMovement.Speed(physicsUid, tileMovement.Origin);
             movementVelocity = parentRotation.RotateVec(movementVelocity);
 
             if (!float.IsFinite(movementVelocity.X) || !float.IsFinite(movementVelocity.Y))

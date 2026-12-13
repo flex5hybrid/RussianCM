@@ -1,0 +1,8 @@
+// The blades are grayscale. Replace the map tint, preserving alpha and the occlusion silhouette.
+void fragment() {
+    highp vec4 blade = zTexture(UV);
+    highp float tip = smoothstep(0.018, 0.125, blade.g);
+    blade.rgb = mix(vec3(0.055, 0.115, 0.125), vec3(0.88, 0.95, 1.0), tip);
+    MODULATE.rgb = vec3(1.0);
+    COLOR = blade;
+}
