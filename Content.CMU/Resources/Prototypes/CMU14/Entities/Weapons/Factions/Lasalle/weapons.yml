@@ -225,13 +225,14 @@
     color: "#bfe3ff"
 
 # An instant laser ray, drawn as a growing beam (CMULaserBeam).
-# Damage drops off like the M54C's rifle round (10% of it a tile past 7 tiles) and nothing reaches past 24.
+# The beam loses 3.5 damage per tile past seven and stops at 24 tiles.
 - type: entity
   id: CMUBulletLaserAM36
   name: A-M36 Laser Ray
   categories: [ HideSpawnMenu ]
   components:
   - type: HitscanAmmo
+  - type: RMCBullet # Apply bullet resistance to the piercing portion.
   - type: HitscanBasicRaycast
     maxDistance: 24
   - type: HitscanBasicVisuals
@@ -252,6 +253,13 @@
         Heat: 15
         Piercing: 10
         Asphyxiation: 3
+  # Match the M41A Mk1's armor curve on T1/T2 carapaces. At 4.693 shots/s this
+  # targets roughly 20% less time to kill than the rifle at full damage.
+  - type: CMUHitscanXenoDamage
+    damage:
+      types:
+        Piercing: 46.5
+    armorPiercingAdjustment: -5
   - type: CMUHitscanDamageFalloff
     thresholds:
     - range: 7

@@ -13,6 +13,6 @@ public sealed class CMUVigilanceNavigationBui(EntityUid owner, Enum uiKey) : Bou
         base.Open();
         _window = this.CreateWindow<CMUVigilanceNavigationWindow>();
         _window.Console = Owner;
-        _window.OnEngage += () => SendMessage(new CMUVigilanceEngageFtlBuiMsg());
+        _window.OnEngage += confirm => SendMessage(new CMUVigilanceEngageFtlBuiMsg(confirm));
     }
 }

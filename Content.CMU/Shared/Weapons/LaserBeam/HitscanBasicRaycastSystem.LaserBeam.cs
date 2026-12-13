@@ -87,7 +87,7 @@ public sealed partial class HitscanBasicRaycastSystem
     /// client can draw the beam from where it sees its own mob instead of where the server last had it.
     /// Returns null for shots that aren't laser beams.
     /// </summary>
-    public SharedGunSystem.HitscanEvent? CMUPredictBeam(EntityUid hitscan, EntityUid shooter, EntityUid? target, EntityCoordinates from, Vector2 direction)
+    public SharedGunSystem.HitscanEvent? CMUPredictBeam(EntityUid hitscan, EntityUid shooter, EntityUid gun, EntityUid? target, EntityCoordinates from, Vector2 direction)
     {
         if (!HasComp<CMULaserBeamComponent>(hitscan) || !TryComp(hitscan, out HitscanBasicRaycastComponent? raycast))
             return null;
@@ -111,6 +111,7 @@ public sealed partial class HitscanBasicRaycastSystem
             : results.FirstOrNull(hit => hit.HitEntity == target
                                          || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true);
 
+        result = CMUBarricadeIntercept(result, mapCoords, direction, raycast.MaxDistance, shooter, gun);
         var distance = result?.Distance ?? raycast.MaxDistance;
         return CMUBuildEffects(from, distance, direction.ToAngle(), hitscan, hitEntity: result?.HitEntity);
     }

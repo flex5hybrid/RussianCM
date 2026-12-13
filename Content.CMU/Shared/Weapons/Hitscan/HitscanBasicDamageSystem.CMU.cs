@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Armor;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.CMU14.Particles;
 using Content.Shared.CMU14.Weapons.Hitscan;
 using Content.Shared.CMU14.Weapons.LaserBeam;
@@ -25,6 +26,24 @@ public sealed partial class HitscanBasicDamageSystem
                HasComp<CMUEnergyImpactComponent>(hitscan)
             ? hitscan
             : null;
+    }
+
+    // Apply the same fractional range loss to either profile. The ray keeps its normal
+    // damage and penetration against humans, structures, larvae and higher castes.
+    private DamageSpecifier CMUHitDamage(EntityUid hitscan, in HitscanRaycastFiredData data,
+        DamageSpecifier baseDamage, out int armorPiercing)
+    {
+        armorPiercing = 0;
+        var damage = CMUApplyFalloff(hitscan, data, baseDamage * _damage.UniversalHitscanDamageModifier);
+        if (TryComp(hitscan, out CMUHitscanXenoDamageComponent? profile) &&
+            TryComp(data.HitEntity, out XenoComponent? xeno) && xeno.Tier is 1 or 2 &&
+            baseDamage.GetTotal() > 0)
+        {
+            armorPiercing = profile.ArmorPiercingAdjustment;
+            return profile.Damage * (damage.GetTotal() / baseDamage.GetTotal());
+        }
+
+        return damage;
     }
 
     private DamageSpecifier CMUApplyFalloff(EntityUid hitscan, in HitscanRaycastFiredData data, DamageSpecifier damage)

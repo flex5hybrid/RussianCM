@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client.CMU14.Interface;
 using Content.Shared.CMU14.CharonsCrucible.Vigilance;
+using Robust.Client.Player;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Timing;
@@ -13,11 +14,10 @@ namespace Content.Client.CMU14.CharonsCrucible.Vigilance;
 /// </summary>
 public sealed class CMUVigilanceNavigationWindow : DefaultWindow
 {
-    public event Action? OnEngage;
+    public event Action<bool>? OnEngage;
     public EntityUid Console;
 
-    private static readonly TimeSpan ArmWindow = TimeSpan.FromSeconds(5);
-
+    private readonly IPlayerManager _player = IoCManager.Resolve<IPlayerManager>();
     private readonly IEntityManager _entities = IoCManager.Resolve<IEntityManager>();
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
     private readonly CrtConsoleKit _kit = new();
@@ -27,7 +27,7 @@ public sealed class CMUVigilanceNavigationWindow : DefaultWindow
     private readonly Label _drive;
     private readonly Button _engage;
     private readonly Label _hint;
-    private TimeSpan? _armedUntil;
+    private bool _confirm;
 
     public CMUVigilanceNavigationWindow()
     {
@@ -62,7 +62,7 @@ public sealed class CMUVigilanceNavigationWindow : DefaultWindow
         };
         CmuButtonStyles.Apply(_engage, CmuButtonStyles.Variant.Danger);
         _engage.Label.FontOverride = _kit.Huge;
-        _engage.OnPressed += _ => Engage();
+        _engage.OnPressed += _ => OnEngage?.Invoke(_confirm);
         _kit.Root.AddChild(_engage);
 
         _hint = CrtConsoleKit.Text(string.Empty, _kit.Small, CrtTerminalPalette.TextDim);
@@ -70,19 +70,6 @@ public sealed class CMUVigilanceNavigationWindow : DefaultWindow
         _kit.Root.AddChild(_hint);
 
         Contents.AddChild(_kit.Tube);
-    }
-
-    private void Engage()
-    {
-        var now = _timing.CurTime;
-        if (_armedUntil is not { } until || now > until)
-        {
-            _armedUntil = now + ArmWindow;
-            return;
-        }
-
-        _armedUntil = null;
-        OnEngage?.Invoke();
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -93,6 +80,7 @@ public sealed class CMUVigilanceNavigationWindow : DefaultWindow
             return;
 
         var now = _timing.CurTime;
+        _confirm = console.CanConfirm(_player.LocalEntity, now);
         string status, drive, button, hint;
         Color color;
         if (console.InTransit)
@@ -112,13 +100,13 @@ public sealed class CMUVigilanceNavigationWindow : DefaultWindow
             button = "cmu-vigilance-ftl-engaged";
             hint = Loc.GetString("cmu-vigilance-ftl-hint-transit");
         }
-        else if (_armedUntil is { } until && now <= until)
+        else if (_confirm)
         {
             status = "cmu-vigilance-ftl-status-armed";
             color = CrtTerminalPalette.Alert;
             drive = Loc.GetString("cmu-vigilance-ftl-drive-ready");
             button = "cmu-vigilance-ftl-confirm";
-            hint = Loc.GetString("cmu-vigilance-ftl-hint-confirm", ("seconds", Math.Ceiling((until - now).TotalSeconds)));
+            hint = Loc.GetString("cmu-vigilance-ftl-hint-confirm", ("seconds", Math.Ceiling((console.ConfirmUntil - now).TotalSeconds)));
         }
         else
         {

@@ -19,6 +19,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
@@ -148,7 +149,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
             !TryComp<BodyPartComponent>(part, out var anatomy) || anatomy.Body != body ||
             anatomy.PartType is not (BodyPartType.Hand or BodyPartType.Foot) ||
             !IsGunDamage(origin, tool) ||
-            (tool != null && impact.Delivery != DamageImpactDelivery.Projectile))
+            (tool != null && impact.Delivery != DamageImpactDelivery.Projectile && !HasComp<HitscanBasicDamageComponent>(tool)))
             return null;
 
         var injury = ExtractLocalizableDamage(damage);
@@ -170,7 +171,8 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
     private bool IsGunDamage(EntityUid? origin, EntityUid? tool)
         => HasComp<RMCBulletComponent>(tool) ||
            (TryComp<ProjectileComponent>(tool, out var projectile) && HasComp<GunComponent>(projectile.Weapon)) ||
-           (tool == null && HasComp<GunComponent>(origin)); // Hitscan uses the gun as its origin.
+           // Hitscan supplies the gun as origin and may carry the ray for penetration and effects.
+           (HasComp<GunComponent>(origin) && (tool == null || HasComp<HitscanBasicDamageComponent>(tool)));
 
     /// <summary>Records the exact applied aggregate share before regional injury can trigger severance.</summary>
     public void TrackBodyDamage(EntityUid body, EntityUid part, DamageSpecifier damage)

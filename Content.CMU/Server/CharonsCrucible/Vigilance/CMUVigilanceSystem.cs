@@ -3,6 +3,7 @@ using Content.Server._RMC14.Dropship;
 using Content.Server.Chat.Managers;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Rules;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
 using Content.Shared.CMU14.CharonsCrucible.Vigilance;
 using Content.Shared.CMU14.Dropship;
@@ -32,6 +33,8 @@ namespace Content.Server.CMU14.CharonsCrucible.Vigilance;
 /// </summary>
 public sealed partial class CMUVigilanceSystem : EntitySystem
 {
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private DropshipSystem _dropship = default!;
@@ -48,6 +51,7 @@ public sealed partial class CMUVigilanceSystem : EntitySystem
         SubscribeLocalEvent<CMUVigilanceRecallConsoleComponent, ActivateInWorldEvent>(OnRecallActivate);
         SubscribeLocalEvent<CMUVigilanceRecallConsoleComponent, GetVerbsEvent<AlternativeVerb>>(OnRecallGetVerbs);
         SubscribeLocalEvent<CMUVigilanceDepartureConsoleComponent, CMUVigilanceEngageFtlBuiMsg>(OnEngageFtl);
+        SubscribeLocalEvent<CMUVigilanceDepartureConsoleComponent, BoundUIClosedEvent>(OnNavigationClosed);
         SubscribeLocalEvent<CMUVigilanceOperativeComponent, MobStateChangedEvent>(OnOperativeStateChanged);
     }
 
@@ -134,30 +138,47 @@ public sealed partial class CMUVigilanceSystem : EntitySystem
         return true;
     }
 
-    /// <summary>The FTL screen asks for confirmation itself, so its engage message is already confirmed.</summary>
-    private void OnEngageFtl(Entity<CMUVigilanceDepartureConsoleComponent> ent, ref CMUVigilanceEngageFtlBuiMsg args)
+    private void OnNavigationClosed(Entity<CMUVigilanceDepartureConsoleComponent> ent, ref BoundUIClosedEvent args)
     {
-        TryDepart(ent, args.Actor, confirmed: true);
+        if (Equals(args.UiKey, CMUVigilanceNavigationUiKey.Key) && ent.Comp.ArmedBy == args.Actor)
+            Disarm(ent);
     }
 
-    /// <summary>First use asks for confirmation; a second use within the window sets course for company space.</summary>
-    public bool TryDepart(Entity<CMUVigilanceDepartureConsoleComponent> console, EntityUid? user, bool confirmed = false)
+    private void Disarm(Entity<CMUVigilanceDepartureConsoleComponent> console)
     {
+        console.Comp.ArmedBy = null;
+        console.Comp.ConfirmUntil = TimeSpan.Zero;
+        Dirty(console);
+    }
+
+    private void OnEngageFtl(Entity<CMUVigilanceDepartureConsoleComponent> console, ref CMUVigilanceEngageFtlBuiMsg args)
+    {
+        var user = args.Actor;
+        if (!_ui.IsUiOpen(console.Owner, CMUVigilanceNavigationUiKey.Key, user) ||
+            !_blocker.CanInteract(user, console.Owner) ||
+            !_interaction.InRangeUnobstructed(user, console.Owner))
+            return;
+
         if (HasDeparted(console))
         {
             Popup(console, user, "cmu-vigilance-departure-already");
-            return false;
+            return;
         }
 
         var now = _timing.CurTime;
-        if (!confirmed && now > console.Comp.ConfirmUntil)
+        if (!args.Confirm)
         {
+            console.Comp.ArmedBy = user;
             console.Comp.ConfirmUntil = now + console.Comp.ConfirmWindow;
             Dirty(console);
             Popup(console, user, "cmu-vigilance-departure-confirm");
-            return false;
+            return;
         }
 
+        if (!console.Comp.CanConfirm(user, now))
+            return;
+
+        Disarm(console);
         console.Comp.Departed = true;
         Dirty(console);
         GroundDropship(console.Comp.DropshipFaction);
@@ -173,7 +194,6 @@ public sealed partial class CMUVigilanceSystem : EntitySystem
 
         console.Comp.TravelAt = now + console.Comp.TravelDelay;
         Dirty(console);
-        return true;
     }
 
     public override void Update(float frameTime)
@@ -184,6 +204,9 @@ public sealed partial class CMUVigilanceSystem : EntitySystem
         var query = EntityQueryEnumerator<CMUVigilanceDepartureConsoleComponent>();
         while (query.MoveNext(out var uid, out var console))
         {
+            if (console.ArmedBy != null && now >= console.ConfirmUntil)
+                Disarm((uid, console));
+
             if (console.TravelAt is not { } at || now < at)
                 continue;
 

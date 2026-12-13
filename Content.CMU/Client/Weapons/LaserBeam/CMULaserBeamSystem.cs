@@ -52,7 +52,7 @@ public sealed partial class CMULaserBeamSystem : EntitySystem
         if (shot == null || user == null || user != _player.LocalEntity || !_timing.IsFirstTimePredicted)
             return;
 
-        if (_raycast.CMUPredictBeam(shot.Value, user.Value, gun.Comp.Target, from, direction) is not { CMUBeam: { } beam } ev)
+        if (_raycast.CMUPredictBeam(shot.Value, user.Value, gun.Owner, gun.Comp.Target, from, direction) is not { CMUBeam: { } beam } ev)
             return;
 
         var predicted = new PredictedBeam(beam, _timing.RealTime + PredictionTimeout);

@@ -51,6 +51,7 @@
     tags:
     - AU14WeaponPistolRXFM5
     - Sidearm
+  - type: GunIDLock
   - type: GunIFF
     enabled: false
 
@@ -59,6 +60,11 @@
   id: AU14RXFM5LaserShot
   categories: [ HideSpawnMenu ]
   components:
+  - type: RMCBullet
+  - type: CMUHitscanDamageFalloff
+    thresholds:
+    - range: 7
+      falloff: 6.625 # Same fraction of base damage per tile as the A-M36.
   - type: HitscanBasicDamage
     damage:
       types:

@@ -44,12 +44,17 @@ public sealed partial class CMUVigilanceDepartureConsoleComponent : Component
     [DataField]
     public string DropshipFaction = "lasallehig";
 
-    /// <summary>A second use before this time confirms the departure.</summary>
-    [DataField]
-    public TimeSpan ConfirmUntil = TimeSpan.Zero;
+    [DataField, AutoNetworkedField]
+    public EntityUid? ArmedBy;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan ConfirmUntil;
 
     [DataField]
-    public TimeSpan ConfirmWindow = TimeSpan.FromSeconds(10);
+    public TimeSpan ConfirmWindow = TimeSpan.FromSeconds(5);
+
+    public bool CanConfirm(EntityUid? user, TimeSpan now)
+        => user != null && ArmedBy == user && now < ConfirmUntil;
 
     [DataField]
     public SoundSpecifier? DepartureSound = new SoundPathSpecifier("/Audio/_RMC14/Announcements/ARES/attention_jingle.ogg");
@@ -86,9 +91,12 @@ public enum CMUVigilanceNavigationUiKey : byte
     Key,
 }
 
-/// <summary>The FTL screen's engage button, pressed a second time to confirm.</summary>
+/// <summary>The second press only confirms a pending order from the same operator.</summary>
 [Serializable, NetSerializable]
-public sealed class CMUVigilanceEngageFtlBuiMsg : BoundUserInterfaceMessage;
+public sealed class CMUVigilanceEngageFtlBuiMsg(bool confirm) : BoundUserInterfaceMessage
+{
+    public readonly bool Confirm = confirm;
+}
 
 /// <summary>A Hazard Intervention Group operative the Vigilance tracks the groundside life signs of.</summary>
 [RegisterComponent, NetworkedComponent]
