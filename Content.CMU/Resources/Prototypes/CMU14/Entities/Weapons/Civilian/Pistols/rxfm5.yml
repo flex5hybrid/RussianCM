@@ -51,7 +51,6 @@
     tags:
     - AU14WeaponPistolRXFM5
     - Sidearm
-  - type: GunIDLock
   - type: GunIFF
     enabled: false
 

@@ -90,7 +90,6 @@ public sealed class CMUHIGWeaponTest : GameTest
             var shooter = SEntMan.SpawnAtPosition(null, origin);
             var laser = SSpawnAtPosition(Laser, origin);
             var sidearm = SSpawnAtPosition("AU14WeaponPistolRXFM5", origin);
-            Assert.That(SEntMan.HasComponent<GunIDLockComponent>(sidearm), Is.True);
             const string pistolRay = "AU14RXFM5LaserShot";
 
             float Damage(EntityUid gun, string ray, BodyPartType part, int range, bool armored = false)

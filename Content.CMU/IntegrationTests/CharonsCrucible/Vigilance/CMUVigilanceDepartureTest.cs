@@ -27,7 +27,7 @@ public sealed class CMUVigilanceDepartureTest : GameTest
             void Press(EntityUid user, bool confirm)
             {
                 var message = new CMUVigilanceEngageFtlBuiMsg(confirm) { Actor = user, UiKey = key };
-                SEntMan.EventBus.RaiseLocalEvent(console, ref message);
+                SEntMan.EventBus.RaiseLocalEvent(console, message);
             }
 
             Press(first, false);
