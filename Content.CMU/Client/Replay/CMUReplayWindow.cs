@@ -67,6 +67,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
     private readonly OptionButton _duration;
     private OwnedTexture? _texture;
     private CMUReplayClip? _clip;
+    private CMUReplayAvc? _decoder;
     private string[] _files = Array.Empty<string>();
     private string? _confirm;
     private int _revision;
@@ -233,8 +234,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         {
             if (_clip != null && _source != null)
             {
-                var clip = _clip.Trim(_start, _end);
-                _owner.Save(clip, imported: _source with { Clip = clip });
+                _owner.Save(_clip, imported: _source, start: _start, end: _end, edit: true);
             }
         });
         _pixelButton = Add(_tools, "1:1", () => _crop.ActualPixels = !_crop.ActualPixels);
@@ -384,7 +384,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
             return;
         }
         Seek(_cursor);
-        _owner.Render(_clip.Trim(_start, _end), _crop.OutputWidth, _crop.OutputHeight);
+        _owner.Render(_clip, _start, _end, _crop.OutputWidth, _crop.OutputHeight);
         Refresh();
     }
 
@@ -566,7 +566,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
             return;
         var frame = _clip.Frames[_cursor];
         _time.Text = $"{Time(frame.At)} / {Time(_clip.Duration)}";
-        _time.ToolTip = $"{_clip.Width} × {_clip.Height}  {(_clip.Lossless ? "PNG" : "JPEG")}    #{_cursor + 1}   {frame.At / 1000d:0.000} s   [{_start + 1} – {_end + 1}]";
+        _time.ToolTip = $"{_clip.Width} × {_clip.Height}  {_clip.Codec}    #{_cursor + 1}   {frame.At / 1000d:0.000} s   [{_start + 1} – {_end + 1}]";
         _timeline.Current = _cursor;
         _timeline.Start = _start;
         _timeline.End = _end;
@@ -666,8 +666,11 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _decoding = true;
         try
         {
+            var decoder = clip.Avc ? _decoder ??= new CMUReplayAvc(clip.Width, clip.Height) : null;
             using var image = await Task.Run(() =>
             {
+                if (decoder != null)
+                    return decoder.Decode(clip, index);
                 using var stream = new MemoryStream(clip.Frames[index].Data, false);
                 return Image.Load<Rgba32>(stream);
             });
@@ -709,6 +712,7 @@ internal sealed partial class CMUReplayWindow : DefaultWindow
         _revision++;
         _clock.Reset();
         _clip = null;
+        _decoder = null;
         _source = null;
         _metadata.ToolTip = null;
         _shown = -1;

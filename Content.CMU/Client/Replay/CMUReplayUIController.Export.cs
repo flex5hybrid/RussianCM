@@ -14,7 +14,7 @@ public sealed partial class CMUReplayUIController
     internal int Progress => Interlocked.CompareExchange(ref _progress, 0, 0);
     internal void CancelExport() => _export?.Cancel();
 
-    internal async void Render(CMUReplayClip selection, int width, int height)
+    internal async void Render(CMUReplayClip source, int first, int last, int width, int height)
     {
         if (Exporting || !CMUReplayVideo.ValidSize(width, height))
             return;
@@ -27,6 +27,8 @@ public sealed partial class CMUReplayUIController
             var storage = Storage;
             await Task.Run(() =>
             {
+                var selection = first == 0 && last == source.Frames.Length - 1 ? source : source.Trim(first, last);
+                cancel.Token.ThrowIfCancellationRequested();
                 storage.CreateDir(Directory);
                 var part = Directory / (name + ".part");
                 var started = false;

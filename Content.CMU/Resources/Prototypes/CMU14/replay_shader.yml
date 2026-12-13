@@ -1,0 +1,4 @@
+- type: shader
+  id: CMUReplayYuv
+  kind: source
+  path: "/Textures/Shaders/CMU14/replay_yuv.swsl"

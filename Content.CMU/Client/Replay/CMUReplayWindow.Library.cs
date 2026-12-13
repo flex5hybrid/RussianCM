@@ -24,6 +24,10 @@ internal sealed partial class CMUReplayWindow
     private readonly Label _validation = new() { ClipText = true, FontColorOverride = Color.FromHex("#BECEE4") };
     private readonly Button _openFolder;
     private readonly Button _launch;
+    private static readonly Stylesheet FileStyle = new(new StyleRule[]
+    {
+        StylesheetHelpers.Element<Label>().Prop(Label.StylePropertyAlignMode, Label.AlignMode.Left),
+    });
     private readonly List<Button> _rows = new();
     private string? _selected;
     private CMUReplayArchive? _source;
@@ -87,6 +91,7 @@ internal sealed partial class CMUReplayWindow
                 var button = Add(_entries, file[..^4], () => SelectFile(file));
                 button.ClipText = true;
                 button.TextAlign = Label.AlignMode.Left;
+                button.Label.Stylesheet = FileStyle;
                 button.ToolTip = file;
                 _rows.Add(button);
             }
@@ -157,7 +162,7 @@ internal sealed partial class CMUReplayWindow
                     Loc.GetString("cmu-replay-recorded", ("date", recorded)),
                     Loc.GetString("cmu-replay-length", ("time", Time(_clip.Duration))),
                     Loc.GetString("cmu-replay-build", ("build", build)),
-                    $"RuCM Replay · {_clip.Width} × {_clip.Height} · {(_clip.Lossless ? "PNG" : "JPEG")}",
+                    $"RuCM Replay · {_clip.Width} × {_clip.Height} · {_clip.Codec}",
                 });
                 _metadata.ToolTip = _metadata.Text;
                 _validation.Text = L("valid");

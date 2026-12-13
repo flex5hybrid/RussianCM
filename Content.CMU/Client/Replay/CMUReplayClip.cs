@@ -8,7 +8,7 @@ namespace Content.Client.CMU14.Replay;
 
 internal sealed record CMUReplayLine(long At, string Text, bool Emote);
 
-internal sealed record CMUReplayFrame(long At, byte[] Data, bool Marker = false);
+internal sealed record CMUReplayFrame(long At, byte[] Data, bool Marker = false, bool Key = true);
 
 /// <summary>Frames are immutable. Saving snapshots only copies references, never the frame payload.</summary>
 internal sealed class CMUReplayBuffer
@@ -29,15 +29,35 @@ internal sealed class CMUReplayBuffer
         if (frame.Data.Length is 0 or > MaxFrame || Count != 0 && frame.At <= Last)
             throw new InvalidDataException();
 
-        while (Count > 0 && (frame.At - First > 300000 || Bytes + frame.Data.Length > MaxBytes || Count >= MaxFrames))
+        while (Count > 0 && (!_frames.Peek().Key || frame.At - First > 300000 || Bytes + frame.Data.Length > MaxBytes || Count >= MaxFrames))
             Bytes -= _frames.Dequeue().Data.Length;
 
+        if (Count == 0 && !frame.Key)
+            throw new InvalidDataException();
         _frames.Enqueue(frame);
         Last = frame.At;
         Bytes += frame.Data.Length;
     }
 
-    public CMUReplayFrame[] Snapshot(long since) => _frames.Where(f => f.At >= since).ToArray();
+    public CMUReplayFrame[] Snapshot(long since)
+    {
+        // Keep the preceding IDR for decoding only. Trim removes the prefix on the save worker.
+        var start = 0;
+        var index = 0;
+        foreach (var frame in _frames)
+        {
+            if (frame.At >= since)
+            {
+                if (frame.Key)
+                    start = index;
+                break;
+            }
+            if (frame.Key)
+                start = index;
+            index++;
+        }
+        return since > Last ? Array.Empty<CMUReplayFrame>() : _frames.Skip(start).ToArray();
+    }
 
     public void Clear()
     {
@@ -47,7 +67,7 @@ internal sealed class CMUReplayBuffer
 }
 
 /// <summary>
-/// A narrow Matroska profile. Each image is an independent keyframe, timestamps are real milliseconds.
+/// A narrow Matroska profile. AVC access units or legacy independent images with millisecond timestamps.
 /// No native codec, filesystem access or external process. The reader accepts only our own profile.
 /// </summary>
 internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayFrame[] Frames)
@@ -56,7 +76,9 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
     private const uint Segment = 0x18538067;
     private const uint Magic = 0x52434D31; // RCM1 in a legal EBML Void, ignored by other players.
 
+    public bool Avc { get; init; }
     public bool Lossless { get; init; }
+    public string Codec => Avc ? "H.264" : Lossless ? "PNG" : "JPEG";
     public CMUReplayLine[] Chat { get; init; } = Array.Empty<CMUReplayLine>();
 
     public long Duration => Frames[^1].At - Frames[0].At;
@@ -65,9 +87,21 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
     {
         if (start < 0 || end < start || end >= Frames.Length)
             throw new ArgumentOutOfRangeException();
+        var frames = Frames.Skip(start).Take(end - start + 1).ToArray();
+        if (Avc && !frames[0].Key)
+        {
+            // Rebuild only the leading partial GOP, so no frame preceding the requested cut leaks.
+            var decoder = new CMUReplayAvc(Width, Height);
+            var encoder = new CMUReplayAvc(Width, Height);
+            for (var i = 0; i < frames.Length && !frames[i].Key; i++)
+            {
+                using var image = decoder.Decode(this, start + i);
+                frames[i] = encoder.Encode(image, frames[i].At) with { Marker = frames[i].Marker };
+            }
+        }
         return this with
         {
-            Frames = Frames.Skip(start).Take(end - start + 1).ToArray(),
+            Frames = frames,
             Chat = Chat.Where(line => line.At >= Frames[start].At && line.At <= Frames[end].At).ToArray(),
         };
     }
@@ -137,15 +171,21 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         Header(stream, Segment, 0x0FFFFFFF); // unknown length for streaming
     }
 
-    private static void WriteTrack(Stream stream, int width, int height, bool hud, bool lossless)
+    private static void WriteTrack(Stream stream, int width, int height, bool hud, bool lossless, bool avc)
     {
         Group(stream, 0x1654AE6B, tracks => Group(tracks, 0xAE, track =>
         {
             UInt(track, 0xD7, 1);
             UInt(track, 0x73C5, 1);
             UInt(track, 0x83, 1);
-            Text(track, 0x86, lossless ? "V_MS/VFW/FOURCC" : "V_MJPEG");
-            if (lossless)
+            Text(track, 0x86, avc ? "V_MPEG4/ISO/AVC" : lossless ? "V_MS/VFW/FOURCC" : "V_MJPEG");
+            if (avc)
+            {
+                var config = CMUReplayAvc.Configuration(width, height);
+                Header(track, 0x63A2, config.Length);
+                track.Write(config, 0, config.Length);
+            }
+            else if (lossless)
             {
                 // Matroska VfW CodecPrivate: little-endian BITMAPINFOHEADER for independent PNG frames.
                 Header(track, 0x63A2, 40);
@@ -176,13 +216,15 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         if (Frames.Length is 0 or > CMUReplayBuffer.MaxFrames || Width is < 1 or > 2560 || Height is < 1 or > 1440)
             throw new InvalidDataException();
 
+        if (!Frames[0].Key || Avc && (Lossless || ((Width | Height) & 1) != 0))
+            throw new InvalidDataException();
         Preamble(stream);
         var origin = stream.Position;
         Header(stream, 0xEC, 13);
         Number(stream, Magic, 4);
         Number(stream, Width, 2);
         Number(stream, Height, 2);
-        Number(stream, (Hud ? 1 : 0) | (Lossless ? 2 : 0), 1);
+        Number(stream, (Hud ? 1 : 0) | (Lossless ? 2 : 0) | (Avc ? 4 : 0), 1);
         Number(stream, Frames.Length, 4);
 
         Group(stream, 0x1549A966, s =>
@@ -194,13 +236,13 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             var tail = Frames.Length == 1 ? 100 : Math.Clamp(Frames[^1].At - Frames[^2].At, 1, 1000);
             Number(s, BitConverter.DoubleToInt64Bits(Duration + tail), 8);
         });
-        WriteTrack(stream, Width, Height, Hud, Lossless);
+        WriteTrack(stream, Width, Height, Hud, Lossless, Avc);
 
         var cues = new List<(int Time, int Position)>();
         foreach (var frame in Frames)
         {
             var time = checked((int) (frame.At - Frames[0].At));
-            if (cues.Count == 0 || time - cues[^1].Time >= 2000 || frame.Marker)
+            if (frame.Key && (Avc || cues.Count == 0 || time - cues[^1].Time >= 2000 || frame.Marker))
                 cues.Add((time, checked((int) (stream.Position - origin))));
 
             Header(stream, Cluster, 9 + 6 + 9 + frame.Data.Length);
@@ -208,7 +250,7 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             Header(stream, 0xEC, 1);
             stream.WriteByte(frame.Marker ? (byte) 1 : (byte) 0);
             Header(stream, 0xA3, frame.Data.Length + 4);
-            Number(stream, 0x81000080, 4); // track 1, relative time 0, keyframe
+            Number(stream, frame.Key ? 0x81000080 : 0x81000000, 4);
             stream.Write(frame.Data, 0, frame.Data.Length);
         }
 
@@ -350,19 +392,22 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         var flags = ReadUInt(stream, 1);
         var hud = (flags & 1) != 0;
         var lossless = (flags & 2) != 0;
+        var avc = (flags & 4) != 0;
         var count = ReadUInt(stream, 4);
-        if (width is < 1 or > 2560 || height is < 1 or > 1440 || flags > 3 || count is 0 or > CMUReplayBuffer.MaxFrames)
+        if (width is < 1 or > 2560 || height is < 1 or > 1440 || flags > 5 ||
+            avc && ((width | height) & 1) != 0 || count is 0 or > CMUReplayBuffer.MaxFrames)
             throw new InvalidDataException();
 
         Expect(stream, 0x1549A966, 4);
         stream.Seek(Size(stream), SeekOrigin.Current);
         using var track = new MemoryStream();
-        WriteTrack(track, width, height, hud, lossless);
+        WriteTrack(track, width, height, hud, lossless, avc);
         foreach (var b in track.ToArray())
             Expect(stream, b, 1);
 
         var frames = new CMUReplayFrame[count];
         var budget = CMUReplayBuffer.MaxBytes;
+        var keyIndex = 0;
         for (var i = 0; i < frames.Length; i++)
         {
             Expect(stream, Cluster, 4);
@@ -380,14 +425,21 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
             if (marked > 1 || bytes is < 1 or > CMUReplayBuffer.MaxFrame || bytes > budget || size != bytes + 24)
                 throw new InvalidDataException();
             budget -= bytes;
-            Expect(stream, 0x81000080, 4);
+            var block = ReadUInt(stream, 4);
+            var key = block == 0x81000080;
+            if (!key && (!avc || block != 0x81000000 || i == 0 || i - keyIndex > 254))
+                throw new InvalidDataException();
+            if (key)
+                keyIndex = i;
             var data = new byte[bytes];
             stream.ReadExactly(data, 0, data.Length);
-            if (lossless)
+            if (avc)
+                CMUReplayAvc.CheckPacket(data, key);
+            else if (lossless)
                 CheckPng(data, width, height);
             else
                 CheckJpeg(data, width, height);
-            frames[i] = new CMUReplayFrame(at, data, marked == 1);
+            frames[i] = new CMUReplayFrame(at, data, marked == 1, key);
         }
         var chat = Array.Empty<CMUReplayLine>();
         var next = ReadUInt(stream, 1);
@@ -420,6 +472,6 @@ internal sealed record CMUReplayClip(int Width, int Height, bool Hud, CMUReplayF
         var cues = Size(stream);
         if (cues == 0 || stream.Position + cues != stream.Length)
             throw new InvalidDataException();
-        return new CMUReplayClip(width, height, hud, frames) { Chat = chat, Lossless = lossless };
+        return new CMUReplayClip(width, height, hud, frames) { Chat = chat, Lossless = lossless, Avc = avc };
     }
 }

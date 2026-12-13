@@ -20,7 +20,7 @@ public sealed partial class CMUReplayUIController
         _indicator.Visible = false;
         Log.Info(Loc.GetString("cmu-replay-saved", ("name", name)));
 
-        var scale = Math.Clamp(UIManager.RootControl.Width / 1900f, 0.72f, 1.5f);
+        var scale = Math.Clamp(UIManager.RootControl.Width / 1267f, 0.85f, 1.65f);
         int Px(float n) => (int) MathF.Round(n * scale);
         var fonts = IoCManager.Resolve<IResourceCache>();
         var icon = new PanelContainer

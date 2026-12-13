@@ -55,7 +55,8 @@ public sealed class CMUReplayClipTest
             Assert.That(image[x, y], Is.EqualTo(GridPixel(x, y)));
         using var mp4 = new MemoryStream();
         CMUReplayVideo.Render(mp4, clip, 64, 36, CancellationToken.None, _ => { });
-        Assert.That(mp4.ToArray().AsSpan().IndexOf(new byte[] { 255, 216, 255 }), Is.GreaterThan(0));
+        using var rendered = DecodeFirstAvcSample(mp4, 64, 36);
+        Assert.That(rendered.Width, Is.EqualTo(64));
     }
 
     [Test]
@@ -74,13 +75,28 @@ public sealed class CMUReplayClipTest
         Assert.That(b[64, 32], Is.EqualTo(next[64, 32]));
     }
 
+    private static Image<Rgba32> DecodeFirstAvcSample(MemoryStream output, int width, int height)
+    {
+        var bytes = output.ToArray();
+        var header = System.Text.Encoding.ASCII.GetString(bytes);
+        Assert.That(header, Does.Contain("avc1").And.Contain("avcC").And.Not.Contain("mp4v"));
+        var mdat = header.IndexOf("mdat", StringComparison.Ordinal);
+        Assert.That(mdat, Is.GreaterThan(4));
+        var size = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(mdat - 4, 4));
+        var sample = bytes[(mdat + 4)..(mdat - 4 + size)];
+        var track = new CMUReplayClip(width, height, false, new[] { new CMUReplayFrame(0, sample) }) { Avc = true };
+        return new CMUReplayAvc(width, height).Decode(track, 0);
+    }
+
     [Test]
-    public void NativeJpegExportCopiesOriginalSamples()
+    public void LegacyJpegExportTranscodesToAvc()
     {
         using var output = new MemoryStream();
         var clip = Example();
         CMUReplayVideo.Render(output, clip, 64, 36, CancellationToken.None, _ => { });
-        Assert.That(output.ToArray().AsSpan().IndexOf(clip.Frames[0].Data), Is.GreaterThan(0));
+        Assert.That(output.ToArray().AsSpan().IndexOf(clip.Frames[0].Data), Is.EqualTo(-1));
+        using var picture = DecodeFirstAvcSample(output, 64, 36);
+        Assert.That((int) picture[20, 12].B, Is.EqualTo(71).Within(5));
     }
 
     [TestCase("dimensions")]
@@ -102,6 +118,23 @@ public sealed class CMUReplayClipTest
         clip.Write(saved);
         saved.Position = 0;
         Assert.Throws<InvalidDataException>(() => CMUReplayClip.Read(saved));
+    }
+
+    [Test]
+    public void BackoffCountsSlowRequestsInsteadOfDeadlines()
+    {
+        var pacer = new CMUReplayPacer();
+        for (var i = 0; i < 6; i++)
+            pacer.MissDeadline();
+        Assert.That(pacer.Backlogged(), Is.False);
+        Assert.That(pacer.Backlogged(), Is.False);
+        pacer.MissDeadline();
+        Assert.That(pacer.Backlogged(), Is.False);
+        pacer.MissDeadline();
+        Assert.That(pacer.Backlogged(), Is.True);
+        pacer.MissDeadline();
+        pacer.Reset();
+        Assert.That(pacer.Backlogged(), Is.False);
     }
 
     [TestCase(0, false)]
@@ -227,6 +260,8 @@ public sealed class CMUReplayClipTest
     [TestCase(3840, 2160, true)]
     [TestCase(1080, 1920, true)]
     [TestCase(1000, 1000, true)]
+    [TestCase(1281, 720, false)]
+    [TestCase(1920, 1079, false)]
     [TestCase(4096, 4096, false)]
     [TestCase(0, 1080, false)]
     [TestCase(16, 999999, false)]
@@ -303,6 +338,116 @@ public sealed class CMUReplayClipTest
         }
         unrelated.Position = 0;
         Assert.Throws<InvalidDataException>(() => CMUReplayArchive.Read(unrelated));
+    }
+
+    private static CMUReplayClip Video()
+    {
+        const int width = 82;
+        const int height = 50;
+        using var img = new Image<Rgba32>(width, height, new Rgba32(12, 42, 71, 255));
+        var encoder = new CMUReplayAvc(width, height);
+        var frames = new CMUReplayFrame[66];
+        for (var i = 0; i < frames.Length; i++)
+        {
+            if (i > 1)
+            {
+                for (var x = 0; x < width; x++)
+                for (var y = 0; y < height; y++)
+                    img[x, y] = x >= i && x < i + 12 ? new Rgba32(246, 212, 73, 255) : new Rgba32(12, 42, 71, 255);
+            }
+            frames[i] = encoder.Encode(img, 100 + i * 34);
+        }
+        return new CMUReplayClip(width, height, false, frames) { Avc = true };
+    }
+
+    [Test]
+    public void PackedGpuRowsPreserveLumaOrderAndChroma()
+    {
+        const int w = 34, h = 18;
+        // A red field. Rows carry Cb and Cr alternately, two Y samples per packed pixel.
+        using var packed = new Image<Rgba32>(w / 2, h);
+        for (var y = 0; y < h; y++)
+        for (var x = 0; x < w / 2; x++)
+            packed[x, y] = new Rgba32(82, 82, (byte) (y % 2 == 0 ? 90 : 240), 255);
+        var encoder = new CMUReplayAvc(w, h);
+        var frame = encoder.Encode(packed, 0, true);
+        var clip = new CMUReplayClip(w, h, false, new[] { frame }) { Avc = true };
+        using var actual = new CMUReplayAvc(w, h).Decode(clip, 0);
+        Assert.That(actual[0, 0].R, Is.GreaterThan(246));
+        Assert.That(actual[w - 1, h - 1].G, Is.LessThan(6));
+        Assert.That(actual[w - 1, h - 1].B, Is.LessThan(6));
+    }
+
+    [Test]
+    public void AvcUsesPredictiveFramesAndSeeksFromNearestIdr()
+    {
+        var clip = Video();
+        Assert.That(clip.Frames[0].Key, Is.True);
+        Assert.That(clip.Frames[1].Key, Is.False);
+        Assert.That(clip.Frames[1].Data.Length, Is.LessThan(20));
+        Assert.That(clip.Frames[59].Key, Is.True);
+        using var file = new MemoryStream();
+        new CMUReplayArchive(clip, null, "", 42).Write(file);
+        file.Position = 0;
+        var loaded = CMUReplayArchive.Read(file).Clip;
+        Assert.That(loaded.Avc, Is.True);
+        Assert.That(loaded.Duration, Is.EqualTo(clip.Duration));
+        var decoder = new CMUReplayAvc(82, 50);
+        foreach (var i in new[] { 0, 1, 22, 65, 3, 60, 33 })
+        {
+            using var picture = decoder.Decode(loaded, i);
+            Assert.That(picture[0, 15].R, Is.LessThan(25));
+            if (i >= 2)
+                Assert.That(picture[i + 6, 15].R, Is.GreaterThan(220));
+        }
+    }
+
+    [Test]
+    public void CuttingOnDeltaRebuildsOnlyLeadingGroup()
+    {
+        var clip = Video();
+        var cut = clip.Trim(12, 64);
+        Assert.That(cut.Frames[0].Key, Is.True);
+        Assert.That(cut.Frames[1].Key, Is.False);
+        Assert.That(cut.Frames[59 - 12].Data, Is.SameAs(clip.Frames[59].Data));
+        var decoder = new CMUReplayAvc(82, 50);
+        using var pic = decoder.Decode(cut, 0);
+        Assert.That(pic[18, 19].R, Is.GreaterThan(220));
+        using var output = new MemoryStream();
+        CMUReplayVideo.Render(output, cut, 82, 50, CancellationToken.None, _ => { });
+        var data = output.ToArray();
+        var text = System.Text.Encoding.ASCII.GetString(data);
+        Assert.That(text, Does.Contain("avc1").And.Contain("avcC").And.Contain("stss"));
+        var start = text.IndexOf("mdat", StringComparison.Ordinal) + 4;
+        Assert.That(data[start..(start + cut.Frames[0].Data.Length)], Is.EqualTo(cut.Frames[0].Data));
+    }
+
+    [Test]
+    public void EvictionNeverExposesAnOrphanedDelta()
+    {
+        var buffer = new CMUReplayBuffer();
+        buffer.Add(new CMUReplayFrame(0, new byte[7]));
+        buffer.Add(new CMUReplayFrame(50, new byte[7], Key: false));
+        buffer.Add(new CMUReplayFrame(1000, new byte[7]));
+        buffer.Add(new CMUReplayFrame(1500, new byte[7], Key: false));
+        Assert.That(buffer.Snapshot(1001)[0].At, Is.EqualTo(1000));
+        buffer.Add(new CMUReplayFrame(300001, new byte[7]));
+        Assert.That(buffer.First, Is.EqualTo(1000));
+        Assert.That(buffer.Bytes, Is.EqualTo(21));
+        Assert.Throws<InvalidDataException>(() =>
+            new CMUReplayBuffer().Add(new CMUReplayFrame(33, new byte[7], Key: false)));
+    }
+
+    [Test]
+    public void CorruptAvcAndMissingReferenceAreRejected()
+    {
+        var clip = Video();
+        var decoder = new CMUReplayAvc(82, 50);
+        var packet = clip.Frames[1].Data;
+        packet[^1] = 0;
+        Assert.Throws<InvalidDataException>(() => decoder.Decode(clip, 1));
+        clip.Frames[0] = clip.Frames[0] with { Key = false };
+        Assert.Throws<InvalidDataException>(() => new CMUReplayAvc(82, 50).Decode(clip, 0));
     }
 
     [Test]

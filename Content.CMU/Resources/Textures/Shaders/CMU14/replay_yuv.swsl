@@ -1,0 +1,19 @@
+// Two adjacent luma samples per pixel. The blue channel alternates Cb and Cr
+// on adjacent rows. Render-target UVs have their origin at the bottom left.
+uniform highp vec2 OutputPixel;
+
+void fragment()
+{
+    highp vec2 halfStep = vec2(0.5 * OutputPixel.x, 0.0);
+    highp float top = mod(floor(UV.y / OutputPixel.y), 2.0);
+    highp vec2 other = UV + vec2(0.0, (1.0 - 2.0 * top) * OutputPixel.y);
+    highp vec3 a = zToSrgb(zTexture(UV - halfStep)).rgb;
+    highp vec3 b = zToSrgb(zTexture(UV + halfStep)).rgb;
+    highp vec3 c = zToSrgb(zTexture(other - halfStep)).rgb;
+    highp vec3 d = zToSrgb(zTexture(other + halfStep)).rgb;
+    highp vec3 y = vec3(66.0, 129.0, 25.0) / 256.0;
+    highp vec3 chroma = mix(vec3(112.0, -94.0, -18.0), vec3(-38.0, -74.0, 112.0), top);
+    COLOR = vec4(dot(a, y) + 16.0 / 255.0,
+                 dot(b, y) + 16.0 / 255.0,
+                 dot(a + b + c + d, chroma) / 1024.0 + 128.0 / 255.0, 1.0);
+}

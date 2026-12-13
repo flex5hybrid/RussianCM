@@ -9,11 +9,11 @@ using SixLabors.ImageSharp.Processing;
 
 namespace Content.Client.CMU14.Replay;
 
-/// <summary>ISO BMFF video with JPEG visual samples (object type 0x6C). One frame in flight, no native dependencies.</summary>
+/// <summary>AVC in ISO BMFF. Native-size AVC is remuxed; legacy clips and crops are transcoded.</summary>
 internal static class CMUReplayVideo
 {
     internal static bool ValidSize(int width, int height) =>
-        width is >= 16 and <= 4096 && height is >= 16 and <= 4096 && width * height <= 4096 * 2160;
+        width is >= 16 and <= 4096 && height is >= 16 and <= 4096 && ((width | height) & 1) == 0 && width * height <= 4096 * 2160;
 
     // Share exact integer crop geometry between the Studio preview and the encoder.
     internal static Rectangle Crop(int sourceWidth, int sourceHeight, int width, int height)
@@ -61,7 +61,11 @@ internal static class CMUReplayVideo
         var offsets = new long[clip.Frames.Length];
         var durations = new List<(int Count, int Ms)>();
         long total = 0;
-        Box(output, "ftyp", f => { Tag(f, "isom"); Put(f, 512); Tag(f, "isomiso2mp41"); });
+        var sync = new List<int>();
+        var copy = clip.Avc && clip.Width == width && clip.Height == height;
+        var encoder = copy ? null : new CMUReplayAvc(width, height);
+        var decoder = !copy && clip.Avc ? new CMUReplayAvc(clip.Width, clip.Height) : null;
+        Box(output, "ftyp", f => { Tag(f, "isom"); Put(f, 512); Tag(f, "isomiso2avc1mp41"); });
         for (var i = 0; i < clip.Frames.Length; i++)
         {
             token.ThrowIfCancellationRequested();
@@ -74,12 +78,24 @@ internal static class CMUReplayVideo
                 durations.Add((1, ms));
             total += ms;
 
-            using var bytes = EncodeFrame(frame, clip, crop, width, height, token);
-            sizes[i] = (int) bytes.Length;
-            Put(output, bytes.Length + 8);
+            var packet = frame;
+            if (encoder != null)
+            {
+                using var input = new MemoryStream(frame.Data, false);
+                using var image = decoder == null ? Image.Load<Rgba32>(input) : decoder.Decode(clip, i);
+                using var scaled = clip.Width == width && clip.Height == height
+                    ? null
+                    : image.Clone(op => op.Crop(crop).Resize(width, height));
+                token.ThrowIfCancellationRequested();
+                packet = encoder.Encode(scaled ?? image, frame.At);
+            }
+            if (packet.Key)
+                sync.Add(i + 1);
+            sizes[i] = packet.Data.Length;
+            Put(output, sizes[i] + 8);
             Tag(output, "mdat");
             offsets[i] = output.Position;
-            bytes.WriteTo(output);
+            output.Write(packet.Data, 0, sizes[i]);
             progress((i + 1) * 100 / clip.Frames.Length);
         }
 
@@ -143,37 +159,21 @@ internal static class CMUReplayVideo
                             Put(s, 1);
                             Box(s, "url ", url => Put(url, 1));
                         }));
-                        Box(info, "stbl", table => WriteSamples(table, width, height, durations, sizes, offsets));
+                        Box(info, "stbl", table => WriteSamples(table, width, height, durations, sizes, offsets, sync));
                     });
                 });
             });
         });
     }
 
-    private static MemoryStream EncodeFrame(CMUReplayFrame frame, CMUReplayClip clip, Rectangle crop,
-        int width, int height, CancellationToken token)
-    {
-        var native = clip.Width == width && clip.Height == height;
-        if (native && !clip.Lossless)
-            return new MemoryStream(frame.Data, false); // Remux existing JPEG samples without generation loss.
-
-        using var input = new MemoryStream(frame.Data, false);
-        using var image = Image.Load<Rgba32>(input);
-        using var scaled = native ? null : image.Clone(op => op.Crop(crop).Resize(width, height));
-        token.ThrowIfCancellationRequested();
-        var output = new MemoryStream();
-        (scaled ?? image).SaveAsJpeg(output);
-        return output;
-    }
-
     private static void WriteSamples(Stream table, int width, int height,
-        List<(int Count, int Ms)> durations, int[] sizes, long[] offsets)
+        List<(int Count, int Ms)> durations, int[] sizes, long[] offsets, List<int> sync)
     {
         Box(table, "stsd", desc =>
         {
             Put(desc, 0);
             Put(desc, 1);
-            Box(desc, "mp4v", s =>
+            Box(desc, "avc1", s =>
             {
                 Put(s, 1, 8);
                 Put(s, 0, 8);
@@ -188,17 +188,19 @@ internal static class CMUReplayVideo
                     Put(s, 0, 8);
                 Put(s, 24, 2);
                 Put(s, 65535, 2);
-                Box(s, "esds", codec =>
+                Box(s, "avcC", codec =>
                 {
-                    Put(codec, 0);
-                    var descriptor = new byte[]
-                    {
-                        3, 21, 0, 1, 0, 4, 13, 0x6C, 0x11, 0, 0, 0,
-                        0, 0, 0, 0, 0, 0, 0, 0, 6, 1, 2,
-                    };
-                    codec.Write(descriptor, 0, descriptor.Length);
+                    var config = CMUReplayAvc.Configuration(width, height);
+                    codec.Write(config, 0, config.Length);
                 });
             });
+        });
+        Box(table, "stss", s =>
+        {
+            Put(s, 0);
+            Put(s, sync.Count);
+            foreach (var sample in sync)
+                Put(s, sample);
         });
         Box(table, "stts", s =>
         {

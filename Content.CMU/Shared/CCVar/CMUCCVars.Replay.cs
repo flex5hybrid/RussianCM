@@ -12,5 +12,5 @@ public sealed partial class CCVars
         CVarDef.Create("cmu.replay_height", 0, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<int> CMUReplayFps =
-        CVarDef.Create("cmu.replay_fps", 10, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("cmu.replay_fps", 30, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

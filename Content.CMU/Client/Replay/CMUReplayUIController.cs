@@ -19,6 +19,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Console;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Input.Binding;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using SixLabors.ImageSharp;
@@ -28,9 +29,17 @@ using Color = Robust.Shared.Maths.Color;
 
 namespace Content.Client.CMU14.Replay;
 
+[CVarDefs]
+public static class CMUReplayClientCVars
+{
+    public static readonly CVarDef<bool> GpuConversion =
+        CVarDef.Create("cmu.replay_gpu_conversion", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+}
+
 [UsedImplicitly]
 public sealed partial class CMUReplayUIController : UIController, IOnStateChanged<GameplayState>
 {
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IInputManager _input = default!;
     [Dependency] private IResourceManager _resources = default!;
@@ -50,14 +59,18 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
     private ClientGameTicker? _ticker;
     private CMUReplayWindow? _studio;
     private IRenderTexture? _target;
+    private ShaderInstance? _converter;
+    private bool _gpuConversion;
+    private static readonly ProtoId<ShaderPrototype> ConversionShader = "CMUReplayYuv";
     private Vector2i _size;
     private Vector2i _sourceSize;
     private int _round;
     private int _generation;
     private bool _pending;
-    private CMUReplayPng? _png;
+    private CMUReplayAvc? _encoder;
+    private bool _encoding;
+    private Action? _queued;
     private double _interval;
-    private int _misses;
     private int _stable;
     private double _next;
     private long _refresh;
@@ -87,6 +100,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         _config.OnValueChanged(CCVars.CMUReplayEnabled, _ => Configure(), true);
         _config.OnValueChanged(CCVars.CMUReplayHeight, _ => Configure());
         _config.OnValueChanged(CCVars.CMUReplayFps, _ => Configure());
+        _config.OnValueChanged(CMUReplayClientCVars.GpuConversion, _ => Configure());
 
         _input.SetInputCommand(ContentKeyFunctions.ReplaySaveClip, InputCmdHandler.FromDelegate(_ => SaveBuffer()));
         _input.SetInputCommand(ContentKeyFunctions.ReplayManual, InputCmdHandler.FromDelegate(_ => ToggleManual()));
@@ -129,12 +143,14 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         var height = _config.GetCVar(CCVars.CMUReplayHeight);
         var fps = _config.GetCVar(CCVars.CMUReplayFps);
         height = Heights.Contains(height) ? height : 0;
-        fps = Rates.Contains(fps) ? fps : 10;
-        if (Enabled != enabled || Height != height)
+        fps = Rates.Contains(fps) ? fps : 30;
+        var gpu = _config.GetCVar(CMUReplayClientCVars.GpuConversion);
+        if (Enabled != enabled || Height != height || gpu != _gpuConversion)
         {
             FinishManual();
             Reset();
         }
+        _gpuConversion = gpu;
         Enabled = enabled;
         Height = height;
         Fps = fps;
@@ -188,13 +204,15 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         _markNext = false;
         _target?.Dispose();
         _target = null;
-        _png = null;
+        _converter?.Dispose();
+        _converter = null;
+        _encoder = null;
         _size = _sourceSize = default;
         _faulted = false;
         _next = 0;
         _accepted = _skipped = _readMs = _encodedMs = 0;
-        _interval = Fps > 0 ? BaseInterval : 100;
-        _stable = _misses = 0;
+        _interval = Fps > 0 ? BaseInterval : 1000d / 30;
+        _stable = 0;
     }
 
     public override void FrameUpdate(FrameEventArgs args)
@@ -288,11 +306,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             _next = clock + _interval * 0.75;
             _skipped++;
             _stable = 0;
-            if (++_misses >= 2)
-            {
-                _interval = Math.Min(500, _interval + Math.Max(5, _interval / 4));
-                _misses = 0;
-            }
+            _pacer.MissDeadline();
             return;
         }
 
@@ -325,18 +339,21 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             }
 
             var input = Hud ? _clyde.ScreenSize : source.Size;
-            if (input.X <= 0 || input.Y <= 0)
+            if (input.X < 2 || input.Y < 2)
                 return;
             if (_size == default)
             {
                 _sourceSize = input;
                 var scale = Math.Min(1d, Math.Min((Height == 0 ? 1440d : Height) / input.Y, 2560d / input.X));
-                _size = new Vector2i(Math.Max(1, (int) Math.Round(input.X * scale)),
-                    Math.Max(1, (int) Math.Round(input.Y * scale)));
+                // AVC 4:2:0 needs even dimensions. Avoid an unnecessary resize at native resolution.
+                _size = new Vector2i(Math.Max(2, (int) Math.Round(input.X * scale) & ~1),
+                    Math.Max(2, (int) Math.Round(input.Y * scale) & ~1));
             }
 
             // Keep fractional 30/60 Hz cadence but never try to catch up a paused game.
-            _next = clock - _next < _interval / 4 ? _next + _interval : clock + _interval;
+            if (_pacer.Backlogged())
+                _interval = Math.Min(500, _interval + Math.Max(5, _interval / 4));
+            _next = clock - _next < _interval ? _next + _interval : clock + _interval;
             _pacer.BeginReadback();
             _pending = true;
             var generation = _generation;
@@ -346,15 +363,23 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                 return;
             }
 
-            // The viewport already contains the native world pixels. Only downsample for
-            // a smaller recording profile, avoiding a second texture pass at native size.
-            if (source.Size == _size)
+            // Pack 4:2:0 before readback. The fallback keeps the same video profile
+            // on drivers where a second render target is more expensive than the transfer.
+            var packed = _gpuConversion;
+            if (!packed && source.Size == _size)
             {
                 source.CopyPixelsToMemory<Rgba32>(image => Encode(image, generation, now, null));
                 return;
             }
 
-            _target ??= _clyde.CreateRenderTarget(_size, RenderTargetColorFormat.Rgba8Srgb, name: "cmu-replay");
+            var targetSize = packed ? new Vector2i(_size.X / 2, _size.Y) : _size;
+            if (packed && _converter == null)
+            {
+                _converter = _prototypes.Index(ConversionShader).InstanceUnique();
+                _converter.SetParameter("OutputPixel", new System.Numerics.Vector2(1f / _size.X, 1f / _size.Y));
+            }
+            _target ??= _clyde.CreateRenderTarget(targetSize,
+                packed ? RenderTargetColorFormat.Rgba8 : RenderTargetColorFormat.Rgba8Srgb, name: "cmu-replay");
             var handle = args.DrawingHandle;
             var old = handle.Modulate;
             try
@@ -362,15 +387,19 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                 handle.RenderInRenderTarget(_target, () =>
                 {
                     handle.Modulate = Color.White;
-                    handle.DrawTextureRect(source.Texture, UIBox2.FromDimensions(0, 0, _size.X, _size.Y));
+                    if (packed)
+                        handle.UseShader(_converter);
+                    handle.DrawTextureRect(source.Texture, UIBox2.FromDimensions(0, 0, targetSize.X, targetSize.Y));
                 }, Color.Black);
             }
             finally
             {
+                if (packed)
+                    handle.UseShader(null);
                 handle.Modulate = old;
             }
 
-            _target.CopyPixelsToMemory<Rgba32>(image => Encode(image, generation, now, null));
+            _target.CopyPixelsToMemory<Rgba32>(image => Encode(image, generation, now, null, packed));
         }
         catch (Exception e)
         {
@@ -388,20 +417,31 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         }
     }
 
-    // Each callback owns its image. Only the worker touches pixel data, all
-    // accounting and buffer commits remain on the game thread across resets.
-    private async void Encode<T>(Image<T> image, int generation, long at, List<UIBox2i>? masks)
+    // At most one readback/queued image and one encoder job. Allow the GPU to run
+    // concurrently without ever feeding a prediction chain out of timestamp order.
+    private async void Encode<T>(Image<T> image, int generation, long at, List<UIBox2i>? masks, bool packed = false)
         where T : unmanaged, IPixel<T>
     {
+        if (_encoding)
+        {
+            _queued = () => Encode(image, generation, at, masks, packed);
+            return;
+        }
+        _encoding = true;
+        _pending = false;
         try
         {
             using (image)
             {
-                if (generation != _generation)
+                if (generation != _generation || _faulted ||
+                    _buffer.Count > 0 && at - _buffer.Last > 300000)
+                {
+                    if (generation == _generation && !_faulted)
+                        Reset();
                     return;
+                }
                 var size = _size;
-                // One reusable bitmap and row buffer, owned exclusively until the callback completes.
-                var png = Height == 0 ? _png ??= new CMUReplayPng() : null;
+                var encoder = _encoder ??= new CMUReplayAvc(size.X, size.Y);
                 var start = _clock.ElapsedMilliseconds;
                 var data = await Task.Run(() =>
                 {
@@ -415,15 +455,10 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                                 image[x, y] = default;
                         }
                     }
-                    using var scaled = image.Width == size.X && image.Height == size.Y
+                    using var scaled = packed || image.Width == size.X && image.Height == size.Y
                         ? null
                         : image.Clone(op => op.Resize(size.X, size.Y));
-                    if (png != null)
-                        return png.Encode(scaled ?? image);
-
-                    using var bytes = new MemoryStream();
-                    (scaled ?? image).SaveAsJpeg(bytes);
-                    return bytes.ToArray();
+                    return encoder.Encode(scaled ?? image, at, packed);
                 });
                 if (generation != _generation || _faulted)
                     return;
@@ -434,10 +469,10 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                 if (++_stable >= Fps * 3)
                 {
                     _interval = Math.Max(BaseInterval, _interval - Math.Max(1, _interval / 10));
-                    _stable = _misses = 0;
+                    _stable = 0;
                 }
 
-                _buffer.Add(new CMUReplayFrame(at, data, _markNext));
+                _buffer.Add(_markNext ? data with { Marker = true } : data);
                 _markNext = false;
                 if (Manual && (_buffer.Bytes > CMUReplayBuffer.MaxBytes - CMUReplayBuffer.MaxFrame ||
                                _buffer.Duration >= 299000))
@@ -451,7 +486,10 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         }
         finally
         {
-            _pending = false;
+            _encoding = false;
+            var queued = _queued;
+            _queued = null;
+            queued?.Invoke();
         }
     }
 
@@ -511,15 +549,18 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             Notify(Loc.GetString("cmu-replay-empty"));
             return;
         }
-        var frames = _buffer.Snapshot(_buffer.Last - seconds * 1000L);
+        var since = _buffer.Last - seconds * 1000L;
+        var frames = _buffer.Snapshot(since);
+        var first = Array.FindIndex(frames, f => f.At >= since);
         Save(new CMUReplayClip(_size.X, _size.Y, Hud, frames)
         {
-            Lossless = Height == 0,
+            Avc = true,
             Chat = _chat.Where(line => line.At >= frames[0].At && line.At <= frames[^1].At).ToArray(),
-        }, _round, trial);
+        }, _round, trial, start: first);
     }
 
-    internal async void Save(CMUReplayClip clip, int round = 0, bool trial = false, CMUReplayArchive? imported = null)
+    internal async void Save(CMUReplayClip clip, int round = 0, bool trial = false, CMUReplayArchive? imported = null,
+        int start = 0, int? end = null, bool edit = false)
     {
         if (Saving)
         {
@@ -538,10 +579,15 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             var name = await Task.Run(() =>
             {
                 storage.CreateDir(Directory);
+                if (start != 0 || end != null)
+                {
+                    clip = clip.Trim(start, end ?? clip.Frames.Length - 1);
+                    archive = archive with { Clip = clip };
+                }
                 // The lab reads standalone Matroska files for frame-by-frame measurements.
                 var file = trial
                     ? $"RuCM-{now:yyyyMMdd-HHmmss-fff}Z-R{round}-{(clip.Hud ? "HUD" : "World")}.mkv"
-                    : CMUReplayArchive.NextName(now.ToLocalTime(), imported == null ? "auto" : "import",
+                    : CMUReplayArchive.NextName(now.ToLocalTime(), edit ? "edit" : imported == null ? "auto" : "import",
                         candidate => storage.Exists(Directory / candidate));
                 var part = Directory / (file + ".part");
                 using (var stream = storage.Open(part, FileMode.CreateNew, FileAccess.Write, FileShare.None))
