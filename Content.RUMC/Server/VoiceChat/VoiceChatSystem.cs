@@ -40,7 +40,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
     [Dependency] private CmtvSystem _camera = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
-    [Dependency] private Content.Shared._RMC14.Vehicle.VehicleSystem _vehicles = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private LanguageSystem _language = default!;
@@ -51,8 +50,10 @@ public sealed partial class VoiceChatSystem : EntitySystem
     [Dependency] private Content.Shared._RMC14.Marines.Skills.SkillsSystem _skills = default!;
     [Dependency] private Content.Shared.Inventory.InventorySystem _inventory = default!;
 
+    // Never relay the original Opus payload while the speaker is gagged.
+    private static readonly byte[] Hum = [0];
+
     private readonly Dictionary<INetChannel, Connection> _connections = new();
-    private readonly Dictionary<ICommonSession, ChatSystem.ICChatRecipientData> _relays = new();
     private readonly HashSet<EntityUid> _radioListeners = new();
 
     private sealed class Connection : IDisposable
@@ -78,17 +79,10 @@ public sealed partial class VoiceChatSystem : EntitySystem
         public EntityUid? Radio;
         public Guid Transmission;
         public string Channel = "";
-        public string LogChannel = "";
         public VoiceStatus RadioStatus;
         public readonly List<Recipient> Recipients = new();
 
-        public readonly VoiceLanguageMask LanguageMask = new();
-
-        public void Dispose()
-        {
-            CheckDecoder?.Dispose();
-            LanguageMask.Dispose();
-        }
+        public void Dispose() => CheckDecoder?.Dispose();
     }
 
     private readonly record struct Recipient(ICommonSession Session, EntityUid Body, MsgVoicePlayback Packet, byte Pan);
@@ -101,22 +95,8 @@ public sealed partial class VoiceChatSystem : EntitySystem
         _net.RegisterNetMessage<MsgVoicePlayback>(accept: NetMessageAccept.Client);
         _net.RegisterNetMessage<MsgVoiceStatus>(accept: NetMessageAccept.Client);
         _players.PlayerStatusChanged += OnStatusChanged;
-        SubscribeNetworkEvent<BrowserVoiceTool>(UseBrowserTool);
         SubscribeNetworkEvent<BrowserVoicePair>(PairBrowser);
         SubscribeNetworkEvent<BrowserVoiceControl>(ControlBrowser);
-        Subs.CVar(_cfg, VoiceChatConfig.Transcribe, enabled =>
-        {
-            if (!enabled)
-            {
-                StopTranscription();
-                return;
-            }
-            foreach (var session in _players.Sessions)
-            {
-                if (session.Status == SessionStatus.InGame)
-                    _chatManager.DispatchServerMessage(session, Loc.GetString("rucm-voice-transcription-notice"));
-            }
-        }, false);
         StartBrowserGateway();
         SubscribeLocalEvent<PlayerAttachedEvent>(OnAttached);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
@@ -135,7 +115,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
     public override void Shutdown()
     {
         _players.PlayerStatusChanged -= OnStatusChanged;
-        StopTranscription();
         _gateway?.Dispose();
         foreach (var peer in _browserPeers.Values)
             peer.Dispose();
@@ -194,10 +173,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     private void OnStatusChanged(object? sender, SessionStatusEventArgs ev)
     {
-        if (ev.NewStatus == SessionStatus.InGame && _cfg.GetCVar(VoiceChatConfig.Transcribe))
-            _chatManager.DispatchServerMessage(ev.Session, Loc.GetString("rucm-voice-transcription-notice"));
-        if (ev.NewStatus == SessionStatus.Disconnected)
-            FinishPhrase(ev.Session);
         if (ev.NewStatus == SessionStatus.Disconnected && _browserPeers.Remove(ev.Session.Channel, out var peer))
             peer.Dispose();
         if (ev.NewStatus == SessionStatus.Disconnected && _connections.Remove(ev.Session.Channel, out var state))
@@ -254,10 +229,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         {
             if (_cfg.GetCVar(VoiceChatConfig.Ooc) && _cfg.GetCVar(Content.Shared.CCVar.CCVars.OocEnabled)
                 && !_chatBans.IsChatBanned(session.UserId, Content.Shared.Database.ChatType.Ooc))
-            {
-                CollectVoice(session, msg, SpeechLevel.Normal, "");
                 SendOoc(session, msg);
-            }
             return;
         }
 
@@ -317,16 +289,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
             state.RadioStatus = status;
         }
 
-        if (!gagged && state.RadioStatus == VoiceStatus.Verified)
-            CollectVoice(session, msg, speech, state.LogChannel);
-
-        if (state.Recipients.Count == 0)
-            return;
-
-        // Language can change during a held transmission, even while the recipient list is cached.
-        var filterLanguage = !gagged && msg.Route is (VoiceRoute.Local or VoiceRoute.Radio);
-        var language = filterLanguage ? _chat.GetCurrentLanguageForSpeech(source) : default;
-        byte[]? replacement = null;
         foreach (var recipient in state.Recipients)
         {
             if (recipient.Session.AttachedEntity != recipient.Body || recipient.Session.Status != SessionStatus.InGame)
@@ -335,8 +297,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             var packet = recipient.Packet;
             packet.Stream = msg.Stream;
             packet.Sequence = msg.Sequence;
-            var understands = !filterLanguage || _language.CanUnderstand(recipient.Body, language);
-            packet.Audio = state.LanguageMask.Select(msg, gagged, understands, ref replacement);
+            packet.Audio = gagged ? Hum : msg.Audio;
             DeliverVoice(packet, recipient.Session, recipient.Pan);
         }
     }
@@ -412,21 +373,12 @@ public sealed partial class VoiceChatSystem : EntitySystem
     {
         state.Recipients.Clear();
         var route = state.Route;
+        var speech = _chat.GetCurrentLanguageForSpeech(source);
         var voiceName = new TransformSpeakerNameEvent(source, Name(source));
         RaiseLocalEvent(source, voiceName);
         var position = _transform.GetMapCoordinates(source);
-        _relays.Clear();
         var range = VoiceFormat.Range(state.Speech);
-        // The IC relays enforce adjacent floors, openings, vehicle seats and hulls.
-        var exterior = position;
-        if (route == VoiceRoute.Local)
-        {
-            RaiseLocalEvent(new ExpandICChatRecipientsEvent(source, range, _relays));
-            if (_vehicles.TryGetVehicleFromInterior(source, out var hull) && hull is { } vehicle)
-                exterior = _transform.GetMapCoordinates(vehicle);
-        }
         var priority = (byte) Math.Clamp(_skills.GetSkill(source, "RMCSkillLeadership"), 0, 255);
-        state.LogChannel = "";
         var channelName = "";
         var hive = route == VoiceRoute.Hive && HasComp<XenoComponent>(source) ? _hive.GetHive(source)?.Owner : null;
         if (route == VoiceRoute.Hive && (hive == null || !_chat.CanTransmitHivemind(source)))
@@ -441,7 +393,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
             if (!_radio.GetVoiceListeners(source, headset, channel, _radioListeners, continuation))
                 return VoiceStatus.RadioUnavailable;
             channelName = channel.LocalizedName;
-            state.LogChannel = channel.ID;
         }
 
         foreach (var session in _players.Sessions)
@@ -463,35 +414,23 @@ public sealed partial class VoiceChatSystem : EntitySystem
                         continue;
                     break;
                 case VoiceRoute.Radio:
-                    if (!_radioListeners.Contains(listener))
+                    if (!_radioListeners.Contains(listener) || !_language.CanUnderstand(listener, speech))
                         continue;
                     break;
                 case VoiceRoute.Local:
                     var target = _transform.GetMapCoordinates(listener);
                     var distance = Vector2.Distance(position.Position, target.Position);
-                    var relay = position.MapId != target.MapId;
-                    if (relay)
+                    if (position.MapId != target.MapId || distance >= range
+                        || !_language.CanUnderstand(listener, speech))
                     {
-                        if (_relays.TryGetValue(session, out var via) && !via.Observer)
-                            distance = via.Range;
-                        else
-                        {
-                            // Passengers may have their camera inside the vehicle instead of looking out.
-                            var outside = target;
-                            if (_vehicles.TryGetVehicleFromInterior(listener, out var hullUid) && hullUid is { } receiverHull)
-                                outside = _transform.GetMapCoordinates(receiverHull);
-                            if (outside.MapId != exterior.MapId)
-                                continue;
-                            distance = Vector2.Distance(exterior.Position, outside.Position);
-                        }
-                    }
-                    if (distance >= range)
                         continue;
-                    pan = relay ? (byte) 128 : (byte) (128 + 127 * Math.Clamp((position.Position.X - target.Position.X) / 4f, -0.94f, 0.94f));
+                    }
+
+                    pan = (byte) (128 + 127 * Math.Clamp((position.Position.X - target.Position.X) / 4f, -0.94f, 0.94f));
                     var unconscious = HasComp<CMUMuffledHearingComponent>(listener);
                     if (unconscious && distance > CMUMuffledHearingComponent.Range)
                         continue;
-                    muffled = relay || unconscious || !_examine.InRangeUnOccluded(position, target, range, predicate: null);
+                    muffled = unconscious || !_examine.InRangeUnOccluded(position, target, range, predicate: null);
                     var attenuation = 1f - distance / range;
                     gain = (int) (255 * attenuation * attenuation * (muffled ? 0.42f : 1f));
                     if (gain == 0)

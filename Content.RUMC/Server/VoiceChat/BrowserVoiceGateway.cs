@@ -139,8 +139,6 @@ internal sealed class BrowserPeer(string ticket, ConcurrentDictionary<string, Br
     public volatile bool Microphone;
     public volatile bool Closed;
     public bool Expired => !Connected && Environment.TickCount64 - _issued > 120000;
-    public volatile ushort Tools;
-    public ushort AnnouncedTools;
     public bool Announced;
     public bool AnnouncedMic;
     public BrowserVoiceControl? Control;
@@ -199,8 +197,6 @@ internal sealed class BrowserPeer(string ticket, ConcurrentDictionary<string, Br
                 Microphone = buffer[0] == 1;
                 Connected = true;
             }
-            else if (frame.Count == 2 && Microphone)
-                Tools = (ushort) (buffer[0] | (buffer[1] << 8));
             else if (frame.Count > 2 && Microphone)
                 _incoming.Writer.TryWrite(buffer[..frame.Count]);
         }

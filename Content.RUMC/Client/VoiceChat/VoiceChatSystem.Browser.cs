@@ -10,20 +10,6 @@ public sealed partial class VoiceChatSystem
     private TimeSpan _nextBrowserControl;
     private TimeSpan _requestedUntil;
     private VoicePresetId _browserPreset;
-    private ushort _tools;
-    internal int DeviceCount => _tools & 31;
-    internal int BrowserDevice => (_tools >> 8) & 31;
-    internal bool CanRecord => (_tools & 32) != 0;
-    internal bool BrowserRecording => (_tools & 64) != 0;
-    internal bool BrowserSample => (_tools & 128) != 0;
-    internal bool BrowserPlaying => (_tools & 8192) != 0;
-
-    internal void UseBrowserTool(int action)
-    {
-        if (BrowserMic && _inputMode == VoiceInputMode.Idle && action is >= 0 and <= 33)
-            RaiseNetworkEvent(new BrowserVoiceTool((byte) action));
-    }
-
     internal bool BrowserMode => VoiceAudioBackend.Current == null;
     internal bool BrowserReady { get; private set; }
     internal bool BrowserMic { get; private set; }
@@ -45,7 +31,6 @@ public sealed partial class VoiceChatSystem
             return;
         BrowserReady = state.Connected;
         BrowserMic = BrowserReady && state.Microphone;
-        _tools = BrowserMic ? state.Tools : (ushort) 0;
         if (!BrowserMic)
             StopAllInput();
         _nextBrowserControl = TimeSpan.Zero;
@@ -68,8 +53,7 @@ public sealed partial class VoiceChatSystem
         if (!BrowserReady || !Active || _shuttingDown || !force && _timing.RealTime < _nextBrowserControl)
             return;
         _nextBrowserControl = _timing.RealTime + TimeSpan.FromMilliseconds(350);
-        var p = EffectivePreset(_inputMode == VoiceInputMode.Idle ? CharacterPreset : _browserPreset);
-        var adjusted = _volumes.Take(512).ToArray();
+        var p = GetPreset(_inputMode == VoiceInputMode.Idle ? CharacterPreset : _browserPreset);
         RaiseNetworkEvent(new BrowserVoiceControl
         {
             Route = _captureRoute is { } route ? (byte) route
@@ -77,11 +61,9 @@ public sealed partial class VoiceChatSystem
             Speech = (byte) Speech,
             Stream = _stream,
             Channel = TunedChannel,
-            Adjusted = adjusted.Select(p => p.Key).ToArray(),
-            Gains = adjusted.Select(p => p.Value).ToArray(),
             Muted = Muted.Take(512).ToArray(),
             Settings = [Volume, InputGain, AutomaticGain ? 1 : 0, NoiseSuppression ? 1 : 0,
-                Sidetone ? 1 : 0, Linked ? 1 : 0, p.Pitch, p.Formants, p.Texture, p.Gain - p.Eq.HeadroomDb(),
+                Sidetone ? 1 : 0, Linked ? 1 : 0, p.Pitch, p.Formants, p.Texture, p.Gain,
                 p.Eq.Bass, p.Eq.Body, p.Eq.LowMid, p.Eq.Mid, p.Eq.Presence, p.Eq.Air, (float) Speech],
         });
     }

@@ -541,6 +541,5 @@ public enum LogType
     /// A third party was called in from a console.
     /// </summary>
     CMUThirdPartyCall = 20000,
-    Audio = 20001,
     // cmu edit end
 }

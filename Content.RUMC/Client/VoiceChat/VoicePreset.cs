@@ -35,10 +35,10 @@ internal readonly record struct VoicePreset(float Pitch, float Formants, float T
     };
 
     public VoicePreset Clamp() => new(
-        Limit(Pitch, -5, 4),
+        Limit(Pitch, -7, 5),
         Limit(Formants, -4, 4),
-        Limit(Texture, 0, 0.68f),
-        Limit(Gain, -12, 4),
+        Limit(Texture, 0, 0.85f),
+        Limit(Gain, -12, 12),
         Eq.Clamp());
 
     private static float Limit(float value, float min, float max) =>

@@ -9,8 +9,6 @@ internal readonly record struct VoiceInputSettings(float GainDb, bool Agc, bool 
 internal sealed class VoiceProcessor
 {
     private readonly VoicePitchShifter _shifter = new();
-    private VoiceEq _lastEq;
-    private float _headroom;
     private readonly VoiceEqualizer _equalizer = new();
     private float _lastInput;
     private float _highPass;
@@ -32,12 +30,7 @@ internal sealed class VoiceProcessor
         var pitch = MathF.Pow(2f, preset.Pitch / 12f);
         var formants = MathF.Pow(2f, preset.Formants / 12f);
         var manualGain = MathF.Pow(10f, settings.GainDb / 20f);
-        if (_lastEq != preset.Eq)
-        {
-            _lastEq = preset.Eq;
-            _headroom = _lastEq.HeadroomDb();
-        }
-        var presetGain = MathF.Pow(10f, (preset.Gain - _headroom) / 20f);
+        var presetGain = MathF.Pow(10f, preset.Gain / 20f);
         var spectralShift = preset.Pitch != 0 || preset.Formants != 0;
         var modulationHz = profile == VoicePresetId.Xeno ? 71f : 39f;
         _equalizer.Configure(preset.Eq);

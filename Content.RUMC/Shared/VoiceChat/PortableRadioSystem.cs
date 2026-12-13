@@ -110,17 +110,6 @@ public sealed partial class PortableRadioSystem : EntitySystem
         return armorSlot.Owner;
     }
 
-    public bool TryJoeChannel(EntityUid user, string requested, out RadioChannelPrototype channel)
-    {
-        channel = null!;
-        if (!HasComp<Content.Shared.CMU14.Threats.Mobs.WorkingJoe.WorkingJoeVoiceComponent>(user)
-            || !TryComp(user, out IntrinsicRadioTransmitterComponent? transmitter))
-            return false;
-
-        var id = requested.Length == 0 ? "radioAI" : requested;
-        return transmitter.Channels.Contains(id) && _prototypes.TryIndex<RadioChannelPrototype>(id, out channel!);
-    }
-
     public bool TryGetActiveRadio(EntityUid wearer, out EntityUid radio)
     {
         radio = default;

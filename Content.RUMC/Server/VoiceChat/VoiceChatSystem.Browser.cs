@@ -54,19 +54,10 @@ public sealed partial class VoiceChatSystem
         RaiseNetworkEvent(new BrowserVoiceState(peer?.Ticket ?? "", false, false), session);
     }
 
-    private void UseBrowserTool(BrowserVoiceTool msg, EntitySessionEventArgs args)
-    {
-        if (msg.Action <= 33 && _browserPeers.TryGetValue(args.SenderSession.Channel, out var peer)
-            && peer.Microphone && peer.Control is { Route: 255 } && peer.Lease >= _timing.RealTime)
-            peer.Send(JsonSerializer.SerializeToUtf8Bytes(new { Tool = msg.Action }));
-    }
-
     private void ControlBrowser(BrowserVoiceControl msg, EntitySessionEventArgs args)
     {
         if (!_browserPeers.TryGetValue(args.SenderSession.Channel, out var peer) || !peer.Connected
             || msg.Settings is not { Length: 17 } || msg.Muted is not { Length: <= 512 }
-            || msg.Adjusted is not { Length: <= 512 } || msg.Gains == null || msg.Gains.Length != msg.Adjusted.Length
-            || msg.Gains.Any(g => !float.IsFinite(g) || g < 0 || g > 2)
             || msg.Channel is not { Length: <= 96 } || msg.Speech > 2
             || msg.Route is > 4 and < 253 || msg.Settings.Any(v => !float.IsFinite(v)))
             return;
@@ -78,15 +69,11 @@ public sealed partial class VoiceChatSystem
         peer.LastControl = now;
         peer.Control = msg;
         peer.Lease = now + TimeSpan.FromSeconds(1.3);
-        var gains = new Dictionary<string, float>();
-        for (var i = 0; i < msg.Adjusted.Length; i++)
-            gains[string.Join(".", msg.Adjusted[i].ToByteArray())] = msg.Gains[i];
-        peer.Send(JsonSerializer.SerializeToUtf8Bytes(new { msg.Route, msg.Stream, msg.Settings, msg.Channel, Gains = gains }));
+        peer.Send(JsonSerializer.SerializeToUtf8Bytes(new { msg.Route, msg.Stream, msg.Settings, msg.Channel }));
     }
 
     public override void Update(float frameTime)
     {
-        UpdateTranscription();
         if (_browserPeers.Count == 0)
             return;
         foreach (var (channel, peer) in _browserPeers.ToArray())
@@ -104,12 +91,11 @@ public sealed partial class VoiceChatSystem
                 RaiseNetworkEvent(new BrowserVoiceState("", false, false), session);
                 continue;
             }
-            if (peer.Connected && (!peer.Announced || peer.AnnouncedMic != peer.Microphone || peer.AnnouncedTools != peer.Tools))
+            if (peer.Connected && (!peer.Announced || peer.AnnouncedMic != peer.Microphone))
             {
                 peer.Announced = true;
                 peer.AnnouncedMic = peer.Microphone;
-                peer.AnnouncedTools = peer.Tools;
-                RaiseNetworkEvent(new BrowserVoiceState("", true, peer.AnnouncedMic) { Tools = peer.Tools }, session);
+                RaiseNetworkEvent(new BrowserVoiceState("", true, peer.AnnouncedMic), session);
             }
 
             for (var i = 0; i < VoiceFormat.InputBufferFrames && peer.Read(out var frame); i++)

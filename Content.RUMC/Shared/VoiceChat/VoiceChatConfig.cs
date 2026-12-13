@@ -8,15 +8,6 @@ public static class VoiceChatConfig
     public static readonly CVarDef<bool> Enabled =
         CVarDef.Create("rucm.voice_enabled", true, CVar.SERVER | CVar.REPLICATED);
 
-    public static readonly CVarDef<bool> EqualizerEnabled =
-        CVarDef.Create("rucm.voice_equalizer_enabled", true, CVar.SERVER | CVar.REPLICATED);
-
-    public static readonly CVarDef<bool> Transcribe =
-        CVarDef.Create("rucm.voice_transcribe", false, CVar.SERVER | CVar.REPLICATED);
-
-    public static readonly CVarDef<int> TranscriptionPort =
-        CVarDef.Create("rucm.voice_transcription_port", 18248, CVar.SERVERONLY);
-
     // Public HTTPS base URL, optionally ending in /voice. The gateway only listens on loopback.
     public static readonly CVarDef<string> BrowserOrigin =
         CVarDef.Create("rucm.voice_browser_origin", "", CVar.SERVER | CVar.REPLICATED);
