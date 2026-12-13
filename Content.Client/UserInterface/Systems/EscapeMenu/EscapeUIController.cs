@@ -130,6 +130,13 @@ public sealed partial class EscapeUIController : UIController, IOnStateEntered<G
             _console.ExecuteCommand("disconnect");
         };
 
+        // CMU14: local Replay Studio
+        _escapeWindow.ReplayButton.OnPressed += _ =>
+        {
+            CloseEscapeWindow();
+            UIManager.GetUIController<Content.Client.CMU14.Replay.CMUReplayUIController>().Open();
+        };
+
         _escapeWindow.OptionsButton.OnPressed += _ =>
         {
             CloseEscapeWindow();

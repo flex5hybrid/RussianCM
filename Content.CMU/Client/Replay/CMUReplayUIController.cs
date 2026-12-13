@@ -1,0 +1,547 @@
+using System;
+using Stopwatch = System.Diagnostics.Stopwatch;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Content.Client.Gameplay;
+using Content.Client.GameTicking.Managers;
+using Content.Client.UserInterface.Systems.Chat.Widgets;
+using Content.Shared.CCVar;
+using Content.Shared.Input;
+using Content.Shared.Chat;
+using JetBrains.Annotations;
+using Robust.Client.Graphics;
+using Robust.Client.Input;
+using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controllers;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration;
+using Robust.Shared.Console;
+using Robust.Shared.ContentPack;
+using Robust.Shared.Input.Binding;
+using Robust.Shared.Timing;
+using Robust.Shared.Utility;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
+using Color = Robust.Shared.Maths.Color;
+
+namespace Content.Client.CMU14.Replay;
+
+[UsedImplicitly]
+public sealed partial class CMUReplayUIController : UIController, IOnStateChanged<GameplayState>
+{
+    [Dependency] private IClyde _clyde = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IConsoleHost _console = default!;
+
+    internal static readonly ResPath Directory = new("/RuCM-Replay");
+    internal static readonly int[] Heights = { 360, 720, 1080, 1440 };
+    internal static readonly int[] Rates = { 5, 10, 15, 30, 60 };
+
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly CMUReplayBuffer _buffer = new();
+    private readonly Queue<CMUReplayLine> _chat = new();
+    private readonly CMUReplayPacer _pacer = new();
+    private readonly Label _indicator = new() { MouseFilter = Control.MouseFilterMode.Ignore };
+    private GameplayState? _game;
+    private ClientGameTicker? _ticker;
+    private CMUReplayWindow? _studio;
+    private IRenderTexture? _target;
+    private Vector2i _size;
+    private int _round;
+    private int _generation;
+    private int _pending;
+    private double _interval;
+    private int _misses;
+    private int _stable;
+    private double _next;
+    private long _refresh;
+    private long _noticeUntil;
+    private long _readMs;
+    private long _encodedMs;
+    private long _accepted;
+    private long _skipped;
+    private bool _faulted;
+    private string _notice = string.Empty;
+
+    internal bool Enabled { get; private set; }
+    internal bool Manual { get; private set; }
+    internal bool Hud { get; private set; }
+    internal int Height { get; private set; }
+    internal int Fps { get; private set; }
+    internal bool Saving { get; private set; }
+    internal bool InGame => _game != null;
+    internal bool HasFrames => _buffer.Count > 0;
+    internal IWritableDirProvider Storage => _resources.UserData;
+    internal string Notice => _notice;
+    private bool Active => (Enabled || Manual || _trialCapture) && !_faulted;
+    private double BaseInterval => 1000d / Fps;
+
+    public override void Initialize()
+    {
+        _config.OnValueChanged(CCVars.CMUReplayEnabled, _ => Configure(), true);
+        _config.OnValueChanged(CCVars.CMUReplayHeight, _ => Configure());
+        _config.OnValueChanged(CCVars.CMUReplayFps, _ => Configure());
+
+        _input.SetInputCommand(ContentKeyFunctions.ReplaySaveClip, InputCmdHandler.FromDelegate(_ => SaveBuffer()));
+        _input.SetInputCommand(ContentKeyFunctions.ReplayManual, InputCmdHandler.FromDelegate(_ => ToggleManual()));
+        _input.SetInputCommand(ContentKeyFunctions.ReplayStudio, InputCmdHandler.FromDelegate(_ => Open()));
+        _console.RegisterCommand("rucm_replay", Loc.GetString("cmu-replay-title"),
+            "rucm_replay [save|manual|status|mark|bench]", (shell, _, args) =>
+            {
+                switch (args.Length == 0 ? "" : args[0])
+                {
+                    case "": Open(); break;
+                    case "preview":
+                        if (!InGame)
+                        {
+                            if (_studio == null)
+                                Open();
+                            _studio?.RequestPreview();
+                        }
+                        break;
+                    case "save": SaveBuffer(); break;
+                    case "manual": ToggleManual(); break;
+                    case "mark": Mark(); break;
+                    case "bench":
+                        if (args.Length == 1 || args.Length == 2 && args[1] is "hud" or "matrix")
+                            StartTrial(args.Length == 1 ? "world" : args[1]);
+                        else
+                            shell.WriteError("rucm_replay bench [hud|matrix]");
+                        break;
+                    case "status":
+                        shell.WriteLine(Status());
+                        shell.WriteLine($"frames={_accepted} skipped={_skipped} read_ms={_readMs} encode_ms={_encodedMs}");
+                        break;
+                    default: shell.WriteError("rucm_replay [save|manual|status|mark|bench]"); break;
+                }
+            });
+    }
+
+    private void Configure()
+    {
+        var enabled = _config.GetCVar(CCVars.CMUReplayEnabled);
+        var height = _config.GetCVar(CCVars.CMUReplayHeight);
+        var fps = _config.GetCVar(CCVars.CMUReplayFps);
+        height = Heights.Contains(height) ? height : 360;
+        fps = Rates.Contains(fps) ? fps : 10;
+        if (Enabled != enabled || Height != height)
+        {
+            FinishManual();
+            Reset();
+        }
+        Enabled = enabled;
+        Height = height;
+        Fps = fps;
+        _interval = BaseInterval;
+    }
+
+    internal void SetEnabled(bool value) => _config.SetCVar(CCVars.CMUReplayEnabled, value);
+    internal void SetHeight(int value) => _config.SetCVar(CCVars.CMUReplayHeight, value);
+    internal void SetRate(int value) => _config.SetCVar(CCVars.CMUReplayFps, value);
+
+    internal void SetHud(bool value)
+    {
+        if (Hud == value)
+            return;
+        FinishManual();
+        Reset();
+        Hud = value;
+    }
+
+    public void OnStateEntered(GameplayState state)
+    {
+        _game = state;
+        _ticker = EntityManager.System<ClientGameTicker>();
+        _round = _ticker.RoundId;
+        UIManager.OnPostDrawUIRoot += Capture;
+        _indicator.Visible = false;
+        if (Enabled)
+            Notify(Loc.GetString("cmu-replay-hint", ("key", _input.GetKeyFunctionButtonString(ContentKeyFunctions.ReplaySaveClip))));
+        _indicator.Margin = new Thickness(12, 8, 0, 0);
+        UIManager.StateRoot.AddChild(_indicator);
+    }
+
+    public void OnStateExited(GameplayState state)
+    {
+        UIManager.OnPostDrawUIRoot -= Capture;
+        _indicator.Orphan();
+        CancelTrial();
+        FinishManual();
+        Reset();
+        Hud = false;
+        _game = null;
+        _ticker = null;
+    }
+
+    private void Reset()
+    {
+        _generation++;
+        _buffer.Clear();
+        _chat.Clear();
+        _pacer.Reset();
+        _markNext = false;
+        _target?.Dispose();
+        _target = null;
+        _size = default;
+        _faulted = false;
+        _next = 0;
+        _accepted = _skipped = _readMs = _encodedMs = 0;
+        _interval = Fps > 0 ? BaseInterval : 100;
+        _stable = _misses = 0;
+    }
+
+    public override void FrameUpdate(FrameEventArgs args)
+    {
+        if (_game == null)
+            return;
+
+        if (_trial != null)
+            UpdateTrial();
+
+        if (_ticker != null && _round != _ticker.RoundId)
+        {
+            CancelTrial();
+            FinishManual();
+            Reset();
+            _round = _ticker.RoundId;
+        }
+
+        var now = _clock.ElapsedMilliseconds;
+        if (now < _refresh)
+            return;
+        _refresh = now + 250;
+        // Keep the idle overlay to a single rectangle. Text relayout and glyphs are only needed for notices.
+        _indicator.Visible = _faulted || now < _noticeUntil;
+        if (_indicator.Visible)
+        {
+            _indicator.FontColorOverride = Manual || _faulted ? Color.OrangeRed : Color.LightCyan;
+            _indicator.Text = _notice;
+        }
+    }
+
+    internal string Status()
+    {
+        if (_faulted)
+            return Loc.GetString("cmu-replay-failed");
+        if (!Active)
+            return Loc.GetString("cmu-replay-off");
+        if (!InGame)
+            return Loc.GetString("cmu-replay-wait");
+        var mode = Manual ? "REC" : "Replay";
+        return $"{mode}   {_buffer.Duration / 60000:00}:{_buffer.Duration / 1000 % 60:00}   " +
+               $"{_buffer.Bytes / 1048576d:0.0} MiB   ≤ {1000d / _interval:0.#} FPS";
+    }
+
+    internal void Notify(string message)
+    {
+        _notice = message;
+        _noticeUntil = _clock.ElapsedMilliseconds + 4000;
+        _refresh = 0;
+        Log.Info(message);
+    }
+
+    private void Failure(Exception error)
+    {
+        Log.Warning($"Replay capture stopped: {error.Message}");
+        _faulted = true;
+        Manual = false;
+        Notify(Loc.GetString("cmu-replay-failed"));
+    }
+
+    // Only the main game root is eligible. Sampling never causes an extra game render.
+    private void Capture(PostDrawUIRootEventArgs args)
+    {
+        if (!Active || _game == null || args.Root != UIManager.RootControl || _studio is { IsOpen: true })
+            return;
+
+        var clock = _clock.Elapsed.TotalMilliseconds;
+        var now = (long) clock;
+        if (_clyde.MainWindow.IsMinimized)
+            return;
+        args.DrawingHandle.DrawRect(UIBox2.FromDimensions(8, 8, 7, 7), Manual ? Color.OrangeRed : Color.LightCyan);
+        if (_pacer.Observe(clock))
+        {
+            _stable = 0;
+            _interval = Math.Max(_interval, Math.Min(250, _interval * 1.3));
+        }
+        if (clock < _next)
+            return;
+
+        if (_pending != 0)
+        {
+            _next = clock + _interval;
+            _skipped++;
+            _stable = 0;
+            if (++_misses >= 2)
+            {
+                _interval = Math.Min(500, _interval + Math.Max(5, _interval / 4));
+                _misses = 0;
+            }
+            return;
+        }
+
+        try
+        {
+            var source = _game.Viewport?.Viewport.ReplayTexture;
+            if (source == null)
+                return;
+
+            List<UIBox2i>? masks = null;
+            if (Hud)
+            {
+                // The popup root also owns persistent HUD controls. Its mere presence is not a dialog.
+                var chat = UIManager.ActiveScreen?.GetWidget<ChatBox>() ??
+                           UIManager.ActiveScreen?.GetWidget<ResizableChatBox>();
+                if (chat == null || chat.Root != args.Root || UIManager.KeyboardFocused is { VisibleInTree: true })
+                {
+                    _next = clock + _interval;
+                    if (_trial != null && _skipped++ == 0)
+                        Log.Info($"ReplayTrial HUD paused. Chat found={chat != null}, focus={UIManager.KeyboardFocused?.GetType().Name}");
+                    return;
+                }
+
+                masks = new List<UIBox2i>();
+                if (chat.VisibleInTree)
+                    masks.Add(chat.GlobalPixelRect);
+                MaskOverlays(UIManager.WindowRoot, masks);
+                MaskOverlays(UIManager.ModalRoot, masks);
+                MaskOverlays(UIManager.PopupRoot, masks);
+            }
+
+            var input = Hud ? _clyde.ScreenSize : source.Size;
+            if (input.X <= 0 || input.Y <= 0)
+                return;
+            if (_size == default)
+            {
+                var scale = Math.Min(1d, Math.Min((double) Height / input.Y, 2560d / input.X));
+                _size = new Vector2i(Math.Max(1, (int) Math.Round(input.X * scale)),
+                    Math.Max(1, (int) Math.Round(input.Y * scale)));
+            }
+
+            // Keep fractional 30/60 Hz cadence but never try to catch up a paused game.
+            _next = clock - _next < _interval / 4 ? _next + _interval : clock + _interval;
+            _pacer.BeginReadback();
+            _pending = 1;
+            var generation = _generation;
+            if (Hud)
+            {
+                _clyde.Screenshot(ScreenshotType.Final, image => Encode(image, generation, now, masks));
+                return;
+            }
+
+            _target ??= _clyde.CreateRenderTarget(_size, RenderTargetColorFormat.Rgba8Srgb, name: "cmu-replay");
+            var handle = args.DrawingHandle;
+            var old = handle.Modulate;
+            try
+            {
+                handle.RenderInRenderTarget(_target, () =>
+                {
+                    handle.Modulate = Color.White;
+                    handle.DrawTextureRect(source, UIBox2.FromDimensions(0, 0, _size.X, _size.Y));
+                }, Color.Black);
+            }
+            finally
+            {
+                handle.Modulate = old;
+            }
+
+            _target.CopyPixelsToMemory<Rgba32>(image => Encode(image, generation, now, null));
+        }
+        catch (Exception e)
+        {
+            _pending = 0;
+            Failure(e);
+        }
+    }
+
+    private static void MaskOverlays(Control root, List<UIBox2i> masks)
+    {
+        foreach (var child in root.Children)
+        {
+            if (child.VisibleInTree && child.PixelSize.X > 0 && child.PixelSize.Y > 0)
+                masks.Add(child.GlobalPixelRect);
+        }
+    }
+
+    // An exclusive readback owns its image. At most one readback OR worker is live, including across resets.
+    private async void Encode<T>(Image<T> image, int generation, long at, List<UIBox2i>? masks)
+        where T : unmanaged, IPixel<T>
+    {
+        try
+        {
+            using (image)
+            {
+                if (generation != _generation)
+                    return;
+                var size = _size;
+                var start = _clock.ElapsedMilliseconds;
+                var data = await Task.Run(() =>
+                {
+                    if (masks != null)
+                    {
+                        // Redact the source before resampling so interpolation cannot leak the edges.
+                        foreach (var rect in masks)
+                        {
+                            for (var y = Math.Max(0, rect.Top - 4); y < Math.Min(image.Height, rect.Bottom + 4); y++)
+                            for (var x = Math.Max(0, rect.Left - 4); x < Math.Min(image.Width, rect.Right + 4); x++)
+                                image[x, y] = default;
+                        }
+                    }
+                    using var scaled = image.Width == size.X && image.Height == size.Y
+                        ? null
+                        : image.Clone(op => op.Resize(size.X, size.Y));
+                    using var bytes = new MemoryStream();
+                    (scaled ?? image).SaveAsJpeg(bytes);
+                    return bytes.ToArray();
+                });
+                if (generation != _generation)
+                    return;
+
+                _readMs += start - at;
+                _encodedMs += _clock.ElapsedMilliseconds - start;
+                _accepted++;
+                if (++_stable >= Fps * 3)
+                {
+                    _interval = Math.Max(BaseInterval, _interval - Math.Max(1, _interval / 10));
+                    _stable = _misses = 0;
+                }
+
+                _buffer.Add(new CMUReplayFrame(at, data, _markNext));
+                _markNext = false;
+                if (Manual && (_buffer.Bytes > CMUReplayBuffer.MaxBytes - CMUReplayBuffer.MaxFrame ||
+                               _buffer.Duration >= 299000))
+                    FinishManual();
+            }
+        }
+        catch (Exception e)
+        {
+            if (generation == _generation)
+                Failure(e);
+        }
+        finally
+        {
+            _pending = 0;
+        }
+    }
+
+    private bool _markNext;
+
+    internal void OnChat(ChatMessage msg)
+    {
+        if (!Active || !InGame || _studio is { IsOpen: true } ||
+            msg.Channel is not (ChatChannel.Local or ChatChannel.Emotes))
+            return;
+
+        var text = FormattedMessage.RemoveMarkupPermissive(msg.WrappedMessage).Trim();
+        if (text.Length == 0)
+            return;
+        if (_chat.Count >= 512)
+            _chat.Dequeue();
+        _chat.Enqueue(new CMUReplayLine(_clock.ElapsedMilliseconds, text[..Math.Min(text.Length, 500)],
+            msg.Channel == ChatChannel.Emotes));
+    }
+
+    internal void Mark()
+    {
+        if (!Active || !InGame)
+            return;
+        _markNext = true;
+        Notify(Loc.GetString("cmu-replay-marked"));
+    }
+
+    internal void ToggleManual()
+    {
+        if (Manual)
+        {
+            FinishManual();
+            return;
+        }
+        if (!InGame || Saving)
+            return;
+
+        Reset();
+        Manual = true;
+        Notify(Loc.GetString("cmu-replay-recording"));
+        _studio?.Close();
+    }
+
+    private void FinishManual()
+    {
+        if (!Manual)
+            return;
+        Manual = false;
+        SaveBuffer();
+    }
+
+    internal void SaveBuffer(int seconds = 300)
+    {
+        if (!HasFrames)
+        {
+            Notify(Loc.GetString("cmu-replay-empty"));
+            return;
+        }
+        var frames = _buffer.Snapshot(_buffer.Last - seconds * 1000L);
+        Save(new CMUReplayClip(_size.X, _size.Y, Hud, frames)
+        {
+            Chat = _chat.Where(line => line.At >= frames[0].At && line.At <= frames[^1].At).ToArray(),
+        }, _round);
+    }
+
+    internal async void Save(CMUReplayClip clip, int round = 0, bool imported = false)
+    {
+        if (Saving)
+        {
+            Notify(Loc.GetString("cmu-replay-busy"));
+            return;
+        }
+        Saving = true;
+        var origin = imported ? "Import" : round == 0 ? "Edit" : $"R{round}";
+        var name = $"RuCM-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}Z-{origin}-{(clip.Hud ? "HUD" : "World")}.mkv";
+        try
+        {
+            var storage = Storage;
+            await Task.Run(() =>
+            {
+                storage.CreateDir(Directory);
+                var path = Directory / name;
+                var part = Directory / (name + ".part");
+                using (var stream = storage.Open(part, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    clip.Write(stream);
+                storage.Rename(part, path);
+            });
+            Notify(Loc.GetString("cmu-replay-saved", ("name", name)));
+            _studio?.Reload(name);
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"Replay save failed: {e.Message}");
+            Notify(Loc.GetString("cmu-replay-write-error"));
+        }
+        finally
+        {
+            Saving = false;
+        }
+    }
+
+    public void Open()
+    {
+        if (_studio is { IsOpen: true })
+        {
+            _studio.Close();
+            return;
+        }
+
+        var window = new CMUReplayWindow(this, _clyde);
+        _studio = window;
+        window.OnClose += () =>
+        {
+            window.Release();
+            _studio = null;
+        };
+        window.OpenCentered();
+    }
+}

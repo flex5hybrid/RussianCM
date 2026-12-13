@@ -646,7 +646,15 @@ public sealed partial class UserAHelpUIHandler : IAHelpUIHandler
             StyleClasses = { StyleNano.StyleClassCrtScreenPanel }
         };
         rootPanel.AddChild(_chatPanel);
-        _window.Contents.AddChild(rootPanel);
+        // CMU14: preserve incident footage locally without transmitting it through the text relay.
+        var column = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
+        column.AddChild(rootPanel);
+        var replay = IoCManager.Resolve<IUserInterfaceManager>()
+            .GetUIController<Content.Client.CMU14.Replay.CMUReplayUIController>();
+        var save = new Button { Text = Loc.GetString("cmu-replay-incident"), ToolTip = Loc.GetString("cmu-replay-local") };
+        save.OnPressed += _ => replay.SaveBuffer(30);
+        column.AddChild(save);
+        _window.Contents.AddChild(column);
         CrtLobbyTheme.ApplyWindow(_window, includeChat: true, useCrtTypography: false);
 
         var introMessage = new SharedBwoinkSystem.BwoinkTextMessage( _ownerId, SharedBwoinkSystem.SystemUserId, BuildIntroText());

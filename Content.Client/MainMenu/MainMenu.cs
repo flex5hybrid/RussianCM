@@ -44,6 +44,9 @@ namespace Content.Client.MainMenu
             _userInterfaceManager.StateRoot.AddChild(_mainMenuControl);
 
             _mainMenuControl.QuitButton.OnPressed += QuitButtonPressed;
+            // CMU14: local Replay Studio
+            _mainMenuControl.ReplayButton.OnPressed += _ =>
+                _userInterfaceManager.GetUIController<Content.Client.CMU14.Replay.CMUReplayUIController>().Open();
             _mainMenuControl.OptionsButton.OnPressed += OptionsButtonPressed;
             _mainMenuControl.DirectConnectButton.OnPressed += DirectConnectButtonPressed;
             _mainMenuControl.AddressBox.OnTextEntered += AddressBoxEntered;

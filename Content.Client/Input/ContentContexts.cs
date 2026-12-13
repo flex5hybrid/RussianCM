@@ -31,6 +31,10 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.OpenAHelp);
             common.AddFunction(ContentKeyFunctions.TakeScreenshot);
             common.AddFunction(ContentKeyFunctions.TakeScreenshotNoUI);
+            // CMU14: local Replay controls
+            common.AddFunction(ContentKeyFunctions.ReplaySaveClip);
+            common.AddFunction(ContentKeyFunctions.ReplayManual);
+            common.AddFunction(ContentKeyFunctions.ReplayStudio);
             common.AddFunction(ContentKeyFunctions.ToggleFullscreen);
             common.AddFunction(ContentKeyFunctions.MoveStoredItem);
             common.AddFunction(ContentKeyFunctions.RotateStoredItem);

@@ -32,6 +32,9 @@ namespace Content.Client.Viewport
 
         // Internal viewport creation is deferred.
         private IClydeViewport? _viewport;
+
+        // CMU14: sample the completed main pass without rendering the world a second time.
+        internal Texture? ReplayTexture => _viewport?.RenderTarget.Texture;
         private IEye? _eye;
         private Vector2i _viewportSize;
         private int _curRenderScale;

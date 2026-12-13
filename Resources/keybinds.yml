@@ -4,6 +4,7 @@ binds:
   type: State
   key: F8
   mod1: Alt
+  mod2: Shift
 - function: UIClick
   type: State
   key: MouseLeft
@@ -530,6 +531,19 @@ binds:
 - function: TakeScreenshot
   type: State
   key: F2
+# CMU14: local Replay controls
+- function: ReplaySaveClip
+  type: State
+  key: F8
+  mod1: Alt
+- function: ReplayManual
+  type: State
+  key: F5
+  mod1: Control
+- function: ReplayStudio
+  type: State
+  key: F8
+  mod1: Control
 - function: TakeScreenshotNoUI
   type: State
   key: F2

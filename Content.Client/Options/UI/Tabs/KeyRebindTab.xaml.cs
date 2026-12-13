@@ -467,6 +467,10 @@ namespace Content.Client.Options.UI.Tabs
             AddHeader("ui-options-header-misc");
             AddButton(ContentKeyFunctions.TakeScreenshot);
             AddButton(ContentKeyFunctions.TakeScreenshotNoUI);
+            // CMU14: local Replay controls
+            AddButton(ContentKeyFunctions.ReplaySaveClip);
+            AddButton(ContentKeyFunctions.ReplayManual);
+            AddButton(ContentKeyFunctions.ReplayStudio);
             AddButton(ContentKeyFunctions.ToggleFullscreen);
 
             AddHeader("ui-options-header-hotbar");

@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace Content.Client.CMU14.Replay;
+
+public sealed partial class CMUReplayUIController
+{
+    // Explicit, local A/B measurement. Never changes archived user settings.
+    private List<double>? _trial;
+    private double _trialStart;
+    private double _trialLast;
+    private bool _trialCapture;
+
+    private bool _beforeTrialHud;
+    private readonly Queue<(bool Hud, int Height, int Fps)> _profiles = new();
+
+    private void StartTrial(string mode)
+    {
+        if (_trial != null || Enabled || Manual || Saving || HasFrames)
+        {
+            Log.Warning("ReplayTrial refused: stop recording and clear the buffer before testing.");
+            return;
+        }
+
+        _beforeTrialHud = Hud;
+        _profiles.Clear();
+        _profiles.Enqueue((mode == "hud", Height, Fps));
+        if (mode == "matrix")
+        {
+            foreach (var height in new[] { 720, 1080, 1440 })
+            foreach (var fps in new[] { 30, 60 })
+                _profiles.Enqueue((true, height, fps));
+        }
+        Reset();
+        _trial = new List<double>();
+        _trialStart = 0;
+        Log.Info("ReplayTrial armed. Waiting for gameplay.");
+    }
+
+    private void FinishTrial()
+    {
+        _trial = null;
+        _profiles.Clear();
+        _trialCapture = false;
+        Hud = _beforeTrialHud;
+        Reset();
+        Configure();
+    }
+
+    private void CancelTrial()
+    {
+        if (_trial == null)
+            return;
+        FinishTrial();
+        Log.Warning("ReplayTrial incomplete.");
+    }
+
+    private void UpdateTrial()
+    {
+        if (_trial == null)
+            return;
+        if (Enabled || Manual || _studio is { IsOpen: true } || _faulted)
+        {
+            CancelTrial();
+            return;
+        }
+
+        var now = _clock.Elapsed.TotalMilliseconds;
+        if (_trialStart == 0)
+            _trialStart = now + 10000;
+        if (now < _trialStart)
+            return;
+        if (_trialLast >= _trialStart)
+            _trial.Add(now - _trialLast);
+        _trialLast = now;
+        if (now - _trialStart < 20000 || _trial.Count == 0)
+            return;
+
+        _trial.Sort();
+        var count = _trial.Count;
+        double Percentile(double p) => _trial[(int) Math.Ceiling(count * p) - 1];
+        var avgFps = 1000 / _trial.Average();
+        var phase = _trialCapture ? "capture" : "baseline";
+        Log.Info(string.Format(CultureInfo.InvariantCulture,
+            "ReplayTrial phase={0} frames={1} fps={2:F3} p50_ms={3:F3} p95_ms={4:F3} p99_ms={5:F3} encoded={6} skipped={7} read_ms={8} encode_ms={9} bytes={10} width={11} height={12} target={13} requested_height={14} hud={15} retained={16}",
+            new object[]
+            {
+                phase, count, avgFps, Percentile(0.50), Percentile(0.95), Percentile(0.99),
+                _accepted, _skipped, _readMs, _encodedMs, _buffer.Bytes, _size.X, _size.Y, Fps, Height, Hud ? 1 : 0, _buffer.Count,
+            }));
+
+        if (!_trialCapture)
+        {
+            (Hud, Height, Fps) = _profiles.Dequeue();
+            Reset();
+            _trial.Clear();
+            _trialStart = now + 3000;
+            _trialCapture = true;
+            return;
+        }
+
+        if (_accepted == 0 || Saving)
+        {
+            FinishTrial();
+            Log.Warning("ReplayTrial invalid: no encoded frames or previous save incomplete.");
+            return;
+        }
+
+        SaveBuffer();
+        if (_profiles.Count == 0)
+        {
+            FinishTrial();
+            Log.Info("ReplayTrial measurements finished.");
+            return;
+        }
+
+        _trialCapture = false;
+        _trial.Clear();
+        _trialStart = now + 3000;
+        Reset();
+    }
+}

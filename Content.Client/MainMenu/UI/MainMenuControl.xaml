@@ -52,6 +52,9 @@
                     StyleIdentifier="mainMenu"
                     StyleClasses="OpenBoth"
                     Access="Public" />
+                <!-- CMU14: local Replay Studio -->
+                <Button Name="ReplayButton" Access="Public" Text="{Loc 'cmu-replay-title'}"
+                        TextAlign="Center" StyleClasses="OpenBoth" StyleIdentifier="mainMenu" />
                 <Button Name="OptionsButton"
                         Access="Public"
                         Text="{Loc 'main-menu-options-button'}"

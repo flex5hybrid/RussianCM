@@ -64,6 +64,11 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction OpenAdminMenu = "OpenAdminMenu";
         public static readonly BoundKeyFunction TakeScreenshot = "TakeScreenshot";
         public static readonly BoundKeyFunction TakeScreenshotNoUI = "TakeScreenshotNoUI";
+
+        // CMU14: local Replay controls
+        public static readonly BoundKeyFunction ReplaySaveClip = "ReplaySaveClip";
+        public static readonly BoundKeyFunction ReplayManual = "ReplayManual";
+        public static readonly BoundKeyFunction ReplayStudio = "ReplayStudio";
         public static readonly BoundKeyFunction ToggleFullscreen = "ToggleFullscreen";
         public static readonly BoundKeyFunction Point = "Point";
         public static readonly BoundKeyFunction RotateCameraWithMouse = "RotateCameraWithMouse";

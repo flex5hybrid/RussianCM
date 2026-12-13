@@ -318,6 +318,10 @@ public partial class ChatBox : UIWidget
             if (fromHistory || !visible)
                 return;
 
+            // CMU14: only new messages actually displayed to the local player.
+            if (VisibleInTree && MatchesSearch(msg))
+                UserInterfaceManager.GetUIController<Content.Client.CMU14.Replay.CMUReplayUIController>().OnChat(msg);
+
             if (msg is { Read: false, AudioPath: { } })
                 _entManager.System<AudioSystem>().PlayGlobal(new ResolvedPathSpecifier(msg.AudioPath), Filter.Local(), false, AudioParams.Default.WithVolume(msg.AudioVolume));
 
@@ -353,6 +357,10 @@ public partial class ChatBox : UIWidget
 
         // cmu edit start
         var matchesSearch = MatchesSearch(msg);
+        // CMU14: do not copy hidden tabs, replays of history or filtered messages.
+        if (VisibleInTree && matchesSearch && (shownInActive || shownInSecondary))
+            UserInterfaceManager.GetUIController<Content.Client.CMU14.Replay.CMUReplayUIController>().OnChat(msg);
+
         if (shownInActive && matchesSearch)
             AddLine(msg, Contents, _primaryRepeatQueue);
 
