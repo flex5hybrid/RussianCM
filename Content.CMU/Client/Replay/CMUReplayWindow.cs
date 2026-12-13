@@ -251,8 +251,8 @@ internal sealed class CMUReplayWindow : DefaultWindow
         Add(transport, "−1", () => Seek(_cursor - 1));
         _play = Add(transport, L("play"), Play);
         Add(transport, "+1", () => Seek(_cursor + 1));
-        Add(transport, "◆", ToggleMarker).ToolTip = L("mark");
-        Add(transport, "◆›", NextMarker).ToolTip = L("next-mark");
+        Add(transport, L("mark"), ToggleMarker);
+        Add(transport, L("next-mark"), NextMarker);
         _notice.HorizontalExpand = true;
         transport.AddChild(_notice);
         _confirmRender = Add(transport, L("confirm-video"), Render);
