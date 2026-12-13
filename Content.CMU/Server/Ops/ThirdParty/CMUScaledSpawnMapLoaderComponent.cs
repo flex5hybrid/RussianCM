@@ -1,7 +1,8 @@
+using Content.Shared.CMU14.Threats;
 using Content.Shared.Maps;
 using Robust.Shared.Prototypes;
 
-namespace Content.Shared.CMU14.Threats;
+namespace Content.Server.CMU14.Ops.ThirdParty;
 
 /// <summary>
 ///     Mapped on a planet insert whose survivor-scaled ghost roles spawn off-world: when a survivor party with one of

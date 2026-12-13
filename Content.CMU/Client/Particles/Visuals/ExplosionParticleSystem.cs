@@ -27,6 +27,7 @@ public sealed partial class ExplosionParticleSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private IClientGameTiming _timing = default!;
     [Dependency] private ParticleTileColorSystem _tileColor = default!;
     [Dependency] private ITileDefinitionManager _tileDefinition = default!;
@@ -101,6 +102,10 @@ public sealed partial class ExplosionParticleSystem : EntitySystem
 
     private void PlayTier(ExplosionParticleTier tier, MapCoordinates coords, Vector2? direction = null)
     {
+        // the explosion's map can be gone by the time its state reaches the client (round restart, test teardown)
+        if (coords.MapId == MapId.Nullspace || !_mapSystem.MapExists(coords.MapId))
+            return;
+
         if (direction is { } dir && dir.LengthSquared() > 0.0001f)
         {
             var normalized = Vector2.Normalize(dir);
