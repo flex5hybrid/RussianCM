@@ -142,25 +142,30 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         string? faction = null,
         CMUAnnouncementOverlay? overlay = null)
     {
+        string? eavesdropNet = null; // CMU14
         if (filter == null)
         {
             var targetFaction = ResolveAnnouncementFaction(faction);
+            eavesdropNet = targetFaction; // CMU14
             filter = Filter.Empty().AddWhereAttachedEntity(e =>
             {
                 if (IsCMUAnnouncementExcluded(e)) // CMU14
                     return false;
 
-                if (TryComp<MarineComponent>(e, out var marine))
-                    return IsMarineAnnouncementRecipient(marine.Faction, targetFaction) &&
-                           CanHearAnnouncement(e, targetFaction); // CMU14: RMC-14#11337, heard through the headset
+                if (TryComp<MarineComponent>(e, out var marine) &&
+                    IsMarineAnnouncementRecipient(marine.Faction, targetFaction) &&
+                    CanHearAnnouncement(e, targetFaction)) // CMU14: RMC-14#11337, heard through the headset
+                {
+                    return true;
+                }
 
-                return HasComp<GhostComponent>(e);
+                return HasComp<GhostComponent>(e) || IsEavesdropping(e, targetFaction); // CMU14: captured headsets
             });
         }
 
         // TODO RMC14
         if (excludeSurvivors)
-            filter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
+            RemoveSurvivors(filter, eavesdropNet); // CMU14: filter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
 
         _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, message, default, false, true, null);
         _audio.PlayGlobal(sound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
@@ -213,7 +218,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
             : BuildMarineAnnouncementFilter(faction);
 
         // CMU14: format the APOLLO header after applying listener comprehension.
-        filter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
+        RemoveSurvivors(filter, string.IsNullOrWhiteSpace(faction) ? null : ResolveAnnouncementFaction(faction));
         _apollo.SendChat(filter, message, heard => FormatARESStaging(announcement, heard, ship), faction);
         _audio.PlayGlobal(sound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
         _announcementOverlay.Show(overlay, filter); // RMC14
@@ -281,7 +286,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
             : Filter.Empty().AddPlayers(filter.Recipients);
 
         if (excludeSurvivors)
-            uiFilter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
+            RemoveSurvivors(uiFilter, ResolveAnnouncementFaction(faction));
 
         _generalAnnounce.AnnounceAdvanced(request, uiFilter);
     }
@@ -294,11 +299,14 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
             if (IsCMUAnnouncementExcluded(e)) // CMU14
                 return false;
 
-            if (TryComp<MarineComponent>(e, out var marine))
-                return IsMarineAnnouncementRecipient(marine.Faction, targetFaction) &&
-                       CanHearAnnouncement(e, targetFaction); // CMU14: RMC-14#11337, heard through the headset
+            if (TryComp<MarineComponent>(e, out var marine) &&
+                IsMarineAnnouncementRecipient(marine.Faction, targetFaction) &&
+                CanHearAnnouncement(e, targetFaction)) // CMU14: RMC-14#11337, heard through the headset
+            {
+                return true;
+            }
 
-            return HasComp<GhostComponent>(e);
+            return HasComp<GhostComponent>(e) || IsEavesdropping(e, targetFaction); // CMU14: captured headsets
         });
     }
 

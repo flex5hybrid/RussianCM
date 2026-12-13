@@ -25,7 +25,8 @@ public sealed partial class MarineAnnounceSystem
         var filter = Filter.Empty().AddWhereAttachedEntity(e =>
             HasComp<GhostComponent>(e) ||
             TryComp(e, out CMUAnnouncementGroupMemberComponent? member) && member.Groups.Contains(group.Group) &&
-            (group.Net is not { } net || CanHearAnnouncement(e, net))); // heard through a headset on the group's net
+            (group.Net is not { } net || CanHearAnnouncement(e, net)) || // heard through a headset on the group's net
+            group.Net is { } groupNet && IsEavesdropping(e, groupNet)); // or by an outsider through a captured one
 
         _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, wrapped, wrapped, default, false, true, null);
         if (group.Sound != null)
