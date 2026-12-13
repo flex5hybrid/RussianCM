@@ -29,9 +29,8 @@ public sealed class CMUReplayClipTest
         for (var y = 0; y < image.Height; y++)
         for (var x = 0; x < image.Width; x++)
             image[x, y] = GridPixel(x, y);
-        using var stream = new MemoryStream();
-        image.SaveAsPng(stream);
-        return new CMUReplayClip(64, 36, false, new CMUReplayFrame[] { new(10, stream.ToArray()) })
+        var data = new CMUReplayPng().Encode(image);
+        return new CMUReplayClip(64, 36, false, new CMUReplayFrame[] { new(10, data) })
         {
             Lossless = true,
         };
@@ -57,6 +56,22 @@ public sealed class CMUReplayClipTest
         using var mp4 = new MemoryStream();
         CMUReplayVideo.Render(mp4, clip, 64, 36, CancellationToken.None, _ => { });
         Assert.That(mp4.ToArray().AsSpan().IndexOf(new byte[] { 255, 216, 255 }), Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void PngWorkerHandlesPaddingAndReusesStorageWithoutOverwritingOldFrames()
+    {
+        var encoder = new CMUReplayPng();
+        using var first = new Image<Rgba32>(137, 71, new Rgba32(12, 27, 119, 255));
+        first[14, 70] = new Rgba32(243, 88, 42, 255);
+        var original = encoder.Encode(first);
+        using var next = new Image<Rgba32>(65, 33, new Rgba32(103, 166, 12, 255));
+        var last = encoder.Encode(next);
+        using var a = Image.Load<Rgba32>(new MemoryStream(original));
+        using var b = Image.Load<Rgba32>(new MemoryStream(last));
+        Assert.That(a[14, 70], Is.EqualTo(first[14, 70]));
+        Assert.That(a[0, 0], Is.EqualTo(first[0, 0]));
+        Assert.That(b[64, 32], Is.EqualTo(next[64, 32]));
     }
 
     [Test]

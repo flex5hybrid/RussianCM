@@ -39,7 +39,9 @@ internal sealed class CMUReplayPacer
         }
 
         // Repeated stalls are meaningful. A single slow frame during a map transition is not.
-        if (_usual > 0 && delta > _usual * 1.35 + 0.15)
+        // At high refresh rates, normal scheduling noise can exceed a third
+        // of a frame. Require a material absolute delay as well as a relative one.
+        if (_usual > 0 && delta > _usual + Math.Max(2.5, _usual * 0.35 + 0.15))
             _slow = true;
         if (--_watched > 0)
             return false;

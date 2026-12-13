@@ -54,8 +54,8 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
     private Vector2i _sourceSize;
     private int _round;
     private int _generation;
-    private int _pending;
-    private bool _reading;
+    private bool _pending;
+    private CMUReplayPng? _png;
     private double _interval;
     private int _misses;
     private int _stable;
@@ -188,6 +188,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         _markNext = false;
         _target?.Dispose();
         _target = null;
+        _png = null;
         _size = _sourceSize = default;
         _faulted = false;
         _next = 0;
@@ -273,10 +274,9 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         if (clock < _next)
             return;
 
-        // A second encoder can absorb a slow lossless frame. Keep the much larger
-        // HUD path serial and never have two GPU readbacks in flight.
-        var limit = Height == 0 && !Hud && _size.X * _size.Y <= 1920 * 1080 ? 2 : 1;
-        if (_reading || _pending >= limit)
+        // A late callback may finish just after the deadline. Do not lose an
+        // entire recording interval or queue more work in that case.
+        if (_pending)
         {
             if (clock < _next + _interval * 0.25)
                 return;
@@ -333,8 +333,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
             // Keep fractional 30/60 Hz cadence but never try to catch up a paused game.
             _next = clock - _next < _interval / 4 ? _next + _interval : clock + _interval;
             _pacer.BeginReadback();
-            _pending++;
-            _reading = true;
+            _pending = true;
             var generation = _generation;
             if (Hud)
             {
@@ -370,11 +369,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         }
         catch (Exception e)
         {
-            if (_reading)
-            {
-                _reading = false;
-                _pending--;
-            }
+            _pending = false;
             Failure(e);
         }
     }
@@ -393,7 +388,6 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
     private async void Encode<T>(Image<T> image, int generation, long at, List<UIBox2i>? masks)
         where T : unmanaged, IPixel<T>
     {
-        _reading = false;
         try
         {
             using (image)
@@ -401,7 +395,8 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                 if (generation != _generation)
                     return;
                 var size = _size;
-                var lossless = Height == 0;
+                // One reusable bitmap and row buffer, owned exclusively until the callback completes.
+                var png = Height == 0 ? _png ??= new CMUReplayPng() : null;
                 var start = _clock.ElapsedMilliseconds;
                 var data = await Task.Run(() =>
                 {
@@ -418,21 +413,15 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
                     using var scaled = image.Width == size.X && image.Height == size.Y
                         ? null
                         : image.Clone(op => op.Resize(size.X, size.Y));
+                    if (png != null)
+                        return png.Encode(scaled ?? image);
+
                     using var bytes = new MemoryStream();
-                    if (lossless)
-                        (scaled ?? image).SaveAsPng(bytes);
-                    else
-                        (scaled ?? image).SaveAsJpeg(bytes);
+                    (scaled ?? image).SaveAsJpeg(bytes);
                     return bytes.ToArray();
                 });
                 if (generation != _generation || _faulted)
                     return;
-                // A slow encoder must never rewind a newer committed frame.
-                if (HasFrames && at <= _buffer.Last)
-                {
-                    _skipped++;
-                    return;
-                }
 
                 _readMs += start - at;
                 _encodedMs += _clock.ElapsedMilliseconds - start;
@@ -457,7 +446,7 @@ public sealed partial class CMUReplayUIController : UIController, IOnStateChange
         }
         finally
         {
-            _pending--;
+            _pending = false;
         }
     }
 
