@@ -204,8 +204,11 @@ public sealed partial class WinterSystem : EntitySystem
                 var depth = cover.Depth(index);
                 var size = grid.TileSize;
                 var max = min + new Vector2(size);
+                // Depth changes the tint, never the opacity of the snow surface.
+                var shade = (SnowLayers.Maximum - depth) / 7f;
+                var tint = new Color(1f - 0.16f * shade, 1f - 0.10f * shade, 1f - 0.04f * shade, 1f);
                 handle.DrawTextureRectRegion(texture, new Box2(min, max),
-                    Color.White.WithAlpha(0.32f + depth * 0.085f), new UIBox2(left, 0, left + 32, 32));
+                    tint, new UIBox2(left, 0, left + 32, 32));
 
                 // Render a blue cut face and bright lip along steps down to the south.
                 var drop = depth - cover.Depth(index - new Vector2i(0, 1));

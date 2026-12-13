@@ -102,10 +102,12 @@ public sealed partial class StencilOverlay : Overlay
 
     private sealed class CachedResources : IDisposable
     {
+        public ShaderInstance? Snowfall;
         public IRenderTexture? Blep;
 
         public void Dispose()
         {
+            Snowfall?.Dispose();
             Blep?.Dispose();
         }
     }

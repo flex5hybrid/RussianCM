@@ -1,0 +1,8 @@
+- type: shader
+  id: RuCMSnowfall
+  kind: source
+  path: "/Textures/Shaders/rucm_snowfall.swsl"
+  stencil:
+    ref: 1
+    op: Keep
+    func: NotEqual

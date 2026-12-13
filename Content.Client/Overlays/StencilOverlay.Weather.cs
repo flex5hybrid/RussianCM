@@ -3,11 +3,15 @@ using Content.Shared._RMC14.Weather;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Weather;
 using Robust.Client.Graphics;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Client.Overlays;
 
 public sealed partial class StencilOverlay
 {
+    private static readonly ProtoId<ShaderPrototype> SnowfallShader = "RuCMSnowfall";
+
     private void DrawWeather(
         in OverlayDrawArgs args,
         HashSet<Entity<WeatherStatusEffectComponent, StatusEffectComponent>> weathers)
@@ -42,8 +46,16 @@ public sealed partial class StencilOverlay
             var alpha = _weather.GetWeatherPercent((uid, status));
             var sprite = _sprite.GetFrame(weather.Sprite, curTime);
 
-            // Draw the rain
-            worldHandle.UseShader(_protoManager.Index(StencilDraw).Instance());
+            if (weather.Sprite is SpriteSpecifier.Rsi { RsiState: "snowfall_light" or "snowfall_med" or "snowfall_heavy" })
+            {
+                var resources = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
+                var shader = resources.Snowfall ??= _protoManager.Index(SnowfallShader).InstanceUnique();
+                shader.SetParameter("blocked", stencil.Texture);
+                shader.SetParameter("feather", new Vector2(1.5f / worldBounds.Box.Width, 1.5f / worldBounds.Box.Height));
+                worldHandle.UseShader(shader);
+            }
+            else
+                worldHandle.UseShader(_protoManager.Index(StencilDraw).Instance());
             _parallax.DrawParallax(worldHandle,
                 worldAABB,
                 sprite,

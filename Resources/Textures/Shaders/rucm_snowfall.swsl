@@ -1,0 +1,40 @@
+// The stencil still excludes interiors. Fade only on the exposed side of a roof.
+uniform sampler2D blocked;
+uniform highp vec2 feather;
+
+highp float edgeAt(highp vec2 p, highp vec2 d) {
+    highp float horizontal = max(texture2D(blocked, p + vec2(d.x, 0.0)).a,
+                                 texture2D(blocked, p - vec2(d.x, 0.0)).a);
+    highp float vertical = max(texture2D(blocked, p + vec2(0.0, d.y)).a,
+                               texture2D(blocked, p - vec2(0.0, d.y)).a);
+    return max(horizontal, vertical);
+}
+
+void fragment() {
+    highp vec4 snow = zTexture(UV);
+    if (snow.a < 0.001) {
+        discard;
+    }
+
+    // Stagger the four sampling distances to avoid bands along long straight walls.
+    highp vec2 p = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy;
+    highp float jitter = fract(52.982 * fract(dot(FRAGCOORD.xy, vec2(0.06711, 0.00584))));
+    highp vec2 stepSize = feather * 0.25;
+    highp float shade = edgeAt(p, stepSize * jitter)
+                      + edgeAt(p, stepSize * (1.0 + jitter))
+                      + edgeAt(p, stepSize * (2.0 + jitter))
+                      + edgeAt(p, stepSize * (3.0 + jitter));
+
+    // Keep the original heavy storm haze. Snowflake pixels are solid in all three states.
+    highp float coverage = smoothstep(0.0, 1.0, 1.0 - shade * 0.25);
+    if (abs(snow.a - 0.88235) < 0.005) {
+        snow.a *= coverage;
+    } else {
+        // Thin out flakes at the boundary without making individual flakes translucent.
+        if (coverage <= jitter) {
+            discard;
+        }
+        snow.a = 1.0;
+    }
+    COLOR = snow;
+}
