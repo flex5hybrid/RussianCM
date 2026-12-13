@@ -47,6 +47,8 @@ namespace Content.Server.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 /// </summary>
 public sealed partial class CMUHijackedJoeSystem : EntitySystem
 {
+    [Dependency] private WorkingJoeConversionSystem _joeConversion = default!;
+
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private EuiManager _eui = default!;
@@ -219,7 +221,7 @@ public sealed partial class CMUHijackedJoeSystem : EntitySystem
         if (!HasComp<CMUJoeConversionComponent>(user) || _mobState.IsIncapacitated(user))
             return false;
 
-        if (!HasComp<SynthComponent>(target) || !_mobState.IsDead(target))
+        if (!HasComp<SynthComponent>(target) || !_mobState.IsDead(target) || _joeConversion.IsProtected(target))
             return false;
 
         if (HasComp<EWJoeComponent>(target)

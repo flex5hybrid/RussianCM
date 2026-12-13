@@ -2,6 +2,8 @@ using Content.Shared.CMU14.Yautja;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared.CMU14.Threats.Mobs.Xeno.ZJump;
+using Content.Shared.Movement.Systems;
 using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.ZLevels;
@@ -200,6 +202,22 @@ public abstract partial class CMUSharedZLevelsSystem
         WakeZPhysics(nullableEnt);
     }
 
+    [Dependency] private MovementModStatusSystem _jumpMovement = default!;
+
+    private bool FinishZJump(EntityUid uid)
+    {
+        if (!TryComp(uid, out CMUXenoZJumpComponent? jump) || jump.TakeoffMap is not { } origin)
+            return false;
+
+        jump.TakeoffMap = null;
+        Dirty(uid, jump);
+        if (Transform(uid).MapUid != origin)
+            return false;
+
+        _jumpMovement.TryUpdateMovementSpeedModDuration(uid, "CMUZJumpLandingSlowdown", TimeSpan.FromSeconds(2), 0.8f);
+        return true;
+    }
+
     private void OnFallDamage(Entity<DamageableComponent> ent, ref CMUZLevelHitEvent args)
     {
         // CMU14: a Yautja descent is a controlled landing - CM-SS13 gives the species no fall damage from dropping a
@@ -213,7 +231,8 @@ public abstract partial class CMUSharedZLevelsSystem
             return;
 
         var knockdownTime = MathF.Min(args.ImpactPower * 0.25f, 5f);
-        _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(knockdownTime), true);
+        if (!args.SameLevelJump)
+            _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(knockdownTime), true);
 
         var damageType = _proto.Index(BluntDamageType);
         var damageAmount = MathF.Pow(args.ImpactPower, 2);
@@ -244,7 +263,7 @@ public abstract partial class CMUSharedZLevelsSystem
             if (victim == ent.Owner || IsBuckledTo(victim, ent.Owner))
                 continue;
 
-            var knockdownTime = impactSeconds;
+            var knockdownTime = args.ZJump ? MathF.Min(impactSeconds, 0.5f) : impactSeconds;
             if (fallingSize != null && HasComp<XenoComponent>(victim) &&
                 TryComp<RMCSizeComponent>(victim, out var victimSize) && fallingSize.Size < victimSize.Size)
                 knockdownTime = MathF.Min(knockdownTime, SmallerBodyKnockdownCapSeconds);
@@ -396,6 +415,8 @@ public abstract partial class CMUSharedZLevelsSystem
                 }
             }
 
+            var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+            var sameLevelJump = jumping && hasGroundContact && zPhys.Velocity <= 0 && FinishZJump(uid);
             if (hasGroundContact && ShouldBounceOnGroundContact(zPhys.Velocity)) //Theres a ground
             {
                 if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
@@ -405,7 +426,7 @@ public abstract partial class CMUSharedZLevelsSystem
 
                     if (_debugFalling)
                         DebugLogFalling(uid, "land-event", $"impact={MathF.Abs(zPhys.Velocity):F3}");
-                    RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                    RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
                     var land = new LandEvent(null, true);
                     RaiseLocalEvent(uid, ref land);
                 }
@@ -827,7 +848,8 @@ public abstract partial class CMUSharedZLevelsSystem
         {
             if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
             {
-                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, jumping));
                 var land = new LandEvent(null, true);
                 RaiseLocalEvent(uid, ref land);
             }
@@ -875,9 +897,11 @@ public abstract partial class CMUSharedZLevelsSystem
             _physics.SetBodyStatus(uid, physics, BodyStatus.OnGround);
         }
 
+        var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+        var sameLevelJump = jumping && FinishZJump(uid);
         if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
         {
-            RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+            RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
             var land = new LandEvent(null, true);
             RaiseLocalEvent(uid, ref land);
         }
@@ -2194,7 +2218,9 @@ public sealed class CMUZLevelFallEvent : EntityEventArgs;
 /// It is called on an entity when it hits the floor or ceiling with force.
 /// </summary>
 /// <param name="impactPower">The speed at the moment of impact. Always positive</param>
-public sealed class CMUZLevelHitEvent(float impactPower) : EntityEventArgs
+public sealed class CMUZLevelHitEvent(float impactPower, bool zJump = false, bool sameLevelJump = false) : EntityEventArgs
 {
+    public bool ZJump = zJump;
+    public bool SameLevelJump = sameLevelJump;
     public float ImpactPower = impactPower;
 }
