@@ -1,4 +1,3 @@
-using Content.Shared.CMU14.Particles; // CMU14
 using Content.Shared.Doors.Components;
 using Content.Shared.Shuttles.Systems;
 using Robust.Shared.Audio;
@@ -144,15 +143,4 @@ public sealed partial class DropshipComponent : Component
     /// <summary>Withdrawal evacuation is in flight — cannot be cancelled.</summary>
     [DataField, AutoNetworkedField]
     public bool WithdrawEvacuating;
-
-    // CMU14: landing dust
-    [DataField]
-    public ProtoId<ParticleEffectPrototype>? LandingDust = "CMUDropshipLandingDust";
-
-    [DataField]
-    public TimeSpan LandingDustCutoff = TimeSpan.FromSeconds(0.9);
-
-    [DataField]
-    public float LandingDustRadiusPerTile = 0.375f;
-    // CMU14
 }

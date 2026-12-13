@@ -34,7 +34,6 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.ControlComputer;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rules;
-using Content.Shared.CMU14.Particles; // CMU14
 using Content.Shared._RMC14.Telephone;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Announce;
@@ -86,7 +85,6 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private MarineAnnounceSystem _marineAnnounce = default!;
     [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private CMUParticleEffectSystem _particleEffects = default!; // CMU14: particle explosions
     [Dependency] private PhysicsSystem _physics = default!;
     [Dependency] private PointLightSystem _pointLight = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -550,20 +548,6 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
                 ent.Comp.ArrivalSoundEntity = audio.Value.Entity;
                 Dirty(ent);
             }
-
-            // CMU14: dust kicked up under the landing dropship
-            var dustTime = ftl.StateTime.End - _timing.CurTime - dropship.LandingDustCutoff;
-            if (dropship.LandingDust is { } landingDust && dustTime > TimeSpan.Zero)
-            {
-                var coords = _transform.GetMapCoordinates(destination);
-                float? radius = null;
-                if (TryComp(ent.Comp.Ship, out MapGridComponent? shipGrid))
-                    radius = Math.Max(shipGrid.LocalAABB.Width, shipGrid.LocalAABB.Height) * dropship.LandingDustRadiusPerTile;
-
-                var dustEv = new CMUParticleEffectEvent([landingDust], coords, duration: dustTime, radius: radius);
-                _particleEffects.PlayPvs(dustEv);
-            }
-            // CMU14
         }
 
         _tacticalLand.SpawnLandingWarning(ent, args.Relayer, ftl);

@@ -2446,40 +2446,6 @@
   startRotationVariance: 180
   rotationSpeedVariance: 60
 
-# Dropship landing
-
-- type: particleEffect
-  id: CMUDropshipLandingDust
-  sprites:
-  - sprite: CMU14/Particles/smoke_32.rsi
-    state: smoke
-  startColor: "#FFFFFFFF"
-  endColor: "#FFFFFFFF"
-  alphaOverLifetime:
-    - time: 0.0
-      value: 0.16
-    - time: 1.0
-      value: 0.0
-  sizeOverLifetime:
-    - time: 0
-      value: 1.0
-    - time: 1
-      value: 2.6
-  lifetime: 0.8
-  lifetimeVariance: 0
-  speed: 0
-  speedVariance: 0
-  particleSize: 1.5
-  sizeVariance: 0.333
-  emissionRate: 200
-  maxCount: 1000
-  duration: 10
-  spreadAngle: 0
-  rotationSpeedVariance: 200
-  shape:
-    type: CircleFill
-    radius: 4
-
 - type: particleEffect
   id: CMUFallingOrdnanceTrail
   sprites:
