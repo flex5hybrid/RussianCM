@@ -63,7 +63,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
         public bool Verified;
         public bool WaitingForBody;
         public TimeSpan NextNotice;
-        public TimeSpan NextBrowser;
         public IOpusDecoder? CheckDecoder;
         public TimeSpan LastCheckFrame;
         public VoiceMicrophoneCheck MicrophoneCheck;
@@ -85,7 +84,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         public void Dispose() => CheckDecoder?.Dispose();
     }
 
-    private readonly record struct Recipient(ICommonSession Session, EntityUid Body, MsgVoicePlayback Packet, byte Pan);
+    private readonly record struct Recipient(ICommonSession Session, EntityUid Body, MsgVoicePlayback Packet);
 
     public bool Required => _cfg.GetCVar(VoiceChatConfig.Enabled) && _cfg.GetCVar(VoiceChatConfig.RequireMicrophone);
 
@@ -95,9 +94,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
         _net.RegisterNetMessage<MsgVoicePlayback>(accept: NetMessageAccept.Client);
         _net.RegisterNetMessage<MsgVoiceStatus>(accept: NetMessageAccept.Client);
         _players.PlayerStatusChanged += OnStatusChanged;
-        SubscribeNetworkEvent<BrowserVoicePair>(PairBrowser);
-        SubscribeNetworkEvent<BrowserVoiceControl>(ControlBrowser);
-        StartBrowserGateway();
         SubscribeLocalEvent<PlayerAttachedEvent>(OnAttached);
         SubscribeLocalEvent<GameRunLevelChangedEvent>(OnRunLevelChanged);
         SubscribeNetworkEvent<SelectPortableRadioChannelEvent>(OnSelectRadioChannel);
@@ -115,10 +111,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
     public override void Shutdown()
     {
         _players.PlayerStatusChanged -= OnStatusChanged;
-        _gateway?.Dispose();
-        foreach (var peer in _browserPeers.Values)
-            peer.Dispose();
-        _browserPeers.Clear();
         foreach (var connection in _connections.Values)
             connection.Dispose();
         _connections.Clear();
@@ -173,8 +165,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     private void OnStatusChanged(object? sender, SessionStatusEventArgs ev)
     {
-        if (ev.NewStatus == SessionStatus.Disconnected && _browserPeers.Remove(ev.Session.Channel, out var peer))
-            peer.Dispose();
         if (ev.NewStatus == SessionStatus.Disconnected && _connections.Remove(ev.Session.Channel, out var state))
             state.Dispose();
     }
@@ -201,21 +191,13 @@ public sealed partial class VoiceChatSystem : EntitySystem
             return;
         }
 
-        ProcessVoice(session, msg);
-    }
-
-    private void ProcessVoice(ICommonSession session, MsgVoiceUpload msg)
-    {
-        var state = GetConnection(session.Channel);
+        var state = GetConnection(msg.MsgChannel);
         var now = _timing.RealTime;
         state.Budget = Math.Min(8, state.Budget + (now - state.LastPacket).TotalSeconds * 55);
         state.LastPacket = now;
         if (state.Budget < 1)
             return;
         state.Budget--;
-        // A code-3 Opus packet needs a second byte for the frame count.
-        if (msg.Audio.Length == 0 || msg.Audio.Length == 1 && (msg.Audio[0] & 3) == 3)
-            return;
         if (OpusPacketInfo.GetNumSamples(msg.Audio, VoiceFormat.SampleRate) != VoiceFormat.FrameSamples)
             return;
 
@@ -298,7 +280,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
             packet.Stream = msg.Stream;
             packet.Sequence = msg.Sequence;
             packet.Audio = gagged ? Hum : msg.Audio;
-            DeliverVoice(packet, recipient.Session, recipient.Pan);
+            _net.ServerSendMessage(packet, recipient.Session.Channel);
         }
     }
 
@@ -318,7 +300,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
         foreach (var target in _players.Sessions)
         {
             if (target != sender && target.Status == SessionStatus.InGame)
-                DeliverVoice(packet, target);
+                _net.ServerSendMessage(packet, target.Channel);
         }
     }
 
@@ -406,7 +388,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
             var gain = 255;
             var muffled = false;
-            byte pan = 128;
             switch (route)
             {
                 case VoiceRoute.Hive:
@@ -426,7 +407,6 @@ public sealed partial class VoiceChatSystem : EntitySystem
                         continue;
                     }
 
-                    pan = (byte) (128 + 127 * Math.Clamp((position.Position.X - target.Position.X) / 4f, -0.94f, 0.94f));
                     var unconscious = HasComp<CMUMuffledHearingComponent>(listener);
                     if (unconscious && distance > CMUMuffledHearingComponent.Range)
                         continue;
@@ -449,7 +429,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
                 Priority = route == VoiceRoute.Radio ? (byte) 0 : priority,
                 Gain = (byte) gain,
                 Muffled = muffled,
-            }, pan));
+            }));
         }
 
         return VoiceStatus.Verified;
