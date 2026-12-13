@@ -31,6 +31,23 @@ function stop(message) {
     document.querySelectorAll("button,select").forEach(b => b.disabled = true);
     statusText(message + " Для подключения снова откройте F12 в игре.");
 }
+function tools() {
+    if (!input || ws?.readyState !== WebSocket.OPEN) return;
+    const device = el("device");
+    // Keep hardware names and identifiers in the tab.
+    ws.send(Uint8Array.of(Math.min(31,device.length - 1) | (window.MediaRecorder ? 32 : 0)
+        | (recorder?.state === "recording" ? 64 : 0) | (sample ? 128 : 0),
+        (device.selectedIndex & 31) | (localPlayer ? 32 : 0)));
+}
+function useTool(action) {
+    if (!input || !live() || control.Route !== 255 || el("mic").disabled) return;
+    if (action === 32 && window.MediaRecorder) el("record").click();
+    else if (action === 33 && sample) el("play").click();
+    else if (action >= 0 && action < 32 && action < el("device").length) {
+        el("device").selectedIndex = action;
+        start(true);
+    }
+}
 function announce() {
     if (ws?.readyState === WebSocket.OPEN) ws.send(Uint8Array.of(input ? 1 : 0));
 }
@@ -103,7 +120,7 @@ function play(p, data, meta) {
     let highest = priority;
     if (!route) for (const other of peers.values())
         if (ctx.currentTime - other.last < .35) highest = Math.max(highest, other.priority);
-    const volume = s[0] * level / 255 * ([1,.46,1.4][speech] || 1) * (radio && !s[5] ? .77 : 1)
+    const volume = s[0] * (control.Gains?.[p.id] ?? 1) * level / 255 * ([1,.46,1.4][speech] || 1) * (radio && !s[5] ? .77 : 1)
         * Math.max(.25, Math.pow(.64, highest - priority));
     const buffer = ctx.createBuffer(1, 960, 48000);
     const out = buffer.getChannelData(0);
@@ -143,7 +160,9 @@ function play(p, data, meta) {
 }
 function receive(bytes) {
     if (bytes[0] !== 170) {
-        update(JSON.parse(new TextDecoder().decode(bytes)));
+        const command = JSON.parse(new TextDecoder().decode(bytes));
+        if ("Tool" in command) useTool(command.Tool);
+        else update(command);
         return;
     }
     if (!live() || bytes.length <= 25) return;
@@ -151,7 +170,7 @@ function receive(bytes) {
     let p = peers.get(key);
     if (!p) {
         if (peers.size >= 32) return;
-        p = {time:0, stamp:0, pending:new Map(), close() {
+        p = {id:bytes.slice(6,22).join("."), time:0, stamp:0, pending:new Map(), close() {
             if (p.decoder.state !== "closed") p.decoder.close();
             peers.delete(key);
         }};
@@ -178,7 +197,7 @@ function receive(bytes) {
     p.stamp += 20000;
 }
 function createEq(node) {
-    const eq = [100,250,600,1300,3200,8000].map(frequency => {
+    const eq = [120,250,500,1000,2500,5000].map(frequency => {
         const f = ctx.createBiquadFilter();
         f.type = "peaking";
         f.frequency.value = frequency;
@@ -189,7 +208,7 @@ function createEq(node) {
     return eq;
 }
 function applyEq(eq,s) {
-    eq.forEach((f,i) => f.gain.setTargetAtTime(s[10+i] + (i === 1 ? -s[7] : i === 4 ? s[7] : 0), ctx.currentTime, .02));
+    eq.forEach((f,i) => f.gain.setTargetAtTime(Math.max(-6, Math.min(6, s[10+i] + (i === 1 ? -s[7] : i === 4 ? s[7] : 0))), ctx.currentTime, .02));
 }
 async function connect() {
     if (ctx) return;
@@ -212,6 +231,7 @@ async function connect() {
         announce();
         heartbeat = setInterval(() => {
             announce();
+            tools();
             for (const p of peers.values()) if (ctx.currentTime - p.last > .8) p.close();
             if (!live()) statusText("Ожидание игры · передача остановлена");
         }, 1000);
@@ -252,6 +272,7 @@ async function start(mic) {
         for (const d of devices) if (d.kind === "audioinput")
             el("device").add(new Option(d.label || "Микрофон",d.deviceId));
         el("device").value = deviceId;
+        tools();
     } catch {
         if (!ws) return stop("Ошибка аудио. Попробуйте Chrome или Edge.");
         disableMic();
@@ -277,8 +298,10 @@ el("record").onclick = () => {
         if (stopped || !e.data.size) return;
         sample = await ctx.decodeAudioData(await e.data.arrayBuffer());
         el("play").disabled = false;
+        tools();
     };
     rec.start();
+    tools();
     setTimeout(() => { if (rec.state === "recording") rec.stop(); },15000);
 };
 el("play").onclick = () => {
@@ -287,6 +310,7 @@ el("play").onclick = () => {
     if (localPlayer) return localPlayer.stop();
     if (!live()) return;
     localPlayer = player;
+    tools();
     sampleNode = new AudioWorkletNode(ctx,"voice-capture",{numberOfInputs:2,outputChannelCount:[1],channelCount:1,channelCountMode:"explicit"});
     sampleFilters = createEq(sampleNode);
     applyEq(sampleFilters,control.Settings);
@@ -300,6 +324,7 @@ el("play").onclick = () => {
         sampleNode.disconnect();
         sampleNode.port.close();
         localPlayer = sampleNode = sampleFilters = null;
+        tools();
         el("play").textContent = "Прослушать";
     };
     player.start();

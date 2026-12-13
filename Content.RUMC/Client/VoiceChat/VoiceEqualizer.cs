@@ -4,7 +4,7 @@ namespace Content.Client._RuCM.VoiceChat;
 
 internal readonly record struct VoiceEq(float Bass, float Body, float LowMid, float Mid, float Presence, float Air)
 {
-    public const float LimitDb = 12f;
+    public const float LimitDb = 6f;
     public const int Count = 6;
     public static readonly int[] Frequencies = new int[Count] { 120, 250, 500, 1000, 2500, 5000 };
 
@@ -29,6 +29,15 @@ internal readonly record struct VoiceEq(float Bass, float Body, float LowMid, fl
         5 => this with { Air = gain },
         _ => throw new ArgumentOutOfRangeException(nameof(band)),
     };
+
+    // Reserve headroom for overlapping boosts. Cuts and a flat curve stay at unity.
+    public float HeadroomDb()
+    {
+        var peak = 0f;
+        for (var i = 0; i < Count; i++)
+            peak = MathF.Max(peak, VoiceEqualizer.ResponseDb(this, Frequencies[i]));
+        return Math.Clamp(peak, 0, 12);
+    }
 
     public VoiceEq Clamp() => new(ClampBand(Bass), ClampBand(Body), ClampBand(LowMid),
         ClampBand(Mid), ClampBand(Presence), ClampBand(Air));

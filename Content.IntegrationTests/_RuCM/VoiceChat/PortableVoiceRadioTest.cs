@@ -12,6 +12,23 @@ namespace Content.IntegrationTests._RuCM.VoiceChat;
 public sealed class PortableVoiceRadioTest
 {
     [Test]
+    public async Task WorkingJoeCanTransmitOnlyOnAssignedChannels()
+    {
+        await WithServer((entities, coordinates) =>
+        {
+            var joe = entities.SpawnEntity("AU14MobWorkingJoeColony", coordinates);
+            var paths = entities.System<RadioSystem>();
+            Assert.That(paths.TryGetVoiceRadio(joe, "", out var device, out var initial), Is.True);
+            Assert.That(device, Is.EqualTo(joe));
+            Assert.That(initial.ID, Is.EqualTo("radioAI"));
+            Assert.That(paths.TryGetVoiceRadio(joe, "Colony", out _, out var colony), Is.True);
+            Assert.That(colony.ID, Is.EqualTo("Colony"));
+            Assert.That(paths.TryGetVoiceRadio(joe, "radioGovforCommand", out _, out _), Is.False);
+            entities.DeleteEntity(joe);
+        });
+    }
+
+    [Test]
     public async Task MissingHeadsetReferenceDoesNotInterruptRadioLookup()
     {
         await WithServer((entities, coordinates) =>

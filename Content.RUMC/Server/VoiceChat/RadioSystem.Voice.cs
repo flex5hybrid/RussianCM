@@ -31,6 +31,13 @@ public sealed partial class RadioSystem
             return true;
         }
 
+        if (!_voiceRadios.TryGetRadio(speaker, out _) && _portableRadios.TryJoeChannel(speaker, requestedChannel, out var intrinsic))
+        {
+            device = speaker;
+            channel = intrinsic;
+            return true;
+        }
+
         if (!_voiceRadios.TryGetRadio(speaker, out var radio) || !_voiceRadios.IsPowered(radio)
             || !_voiceRadios.TryGetChannel(radio, out var selected)
             || requestedChannel != "" && requestedChannel != selected.ID

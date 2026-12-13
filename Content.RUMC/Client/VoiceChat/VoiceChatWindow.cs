@@ -35,9 +35,8 @@ internal sealed class VoiceChatWindow : FancyWindow
     private readonly Button _activate = new();
     private readonly OptionButton _profiles = new();
     private readonly Button _reset = new();
-    private readonly Label _lock = new();
-    private readonly Label _inputLock = new();
-    private readonly List<BaseButton> _settingsButtons = new();
+    private readonly Label _eqNotice = new();
+    private readonly Label _notice = new();
     private readonly Slider _pitch;
     private readonly Slider _formants;
     private readonly Slider _texture;
@@ -62,8 +61,8 @@ internal sealed class VoiceChatWindow : FancyWindow
         var input = AddTab(tabs, "rucm-voice-tab-input");
         var changer = AddTab(tabs, "rucm-voice-tab-changer");
         var eq = AddTab(tabs, "rucm-eq-tab");
-        _inputLock.Text = Loc.GetString("rucm-settings-lobby");
-        input.AddChild(_inputLock);
+        _notice.Text = Loc.GetString("rucm-voice-transcription-notice");
+        input.AddChild(_notice);
         Heading(input, "rucm-section-input");
         _status.ClipText = true;
         input.AddChild(_status);
@@ -71,7 +70,9 @@ internal sealed class VoiceChatWindow : FancyWindow
         {
             _browser.OnPressed += _ => voice.ToggleBrowser();
             input.AddChild(_browser);
-            _recordSample.Visible = _playSample.Visible = _sampleStatus.Visible = false;
+            _sampleStatus.Visible = false;
+            input.AddChild(Row("rucm-voice-device", _device));
+            _device.OnItemSelected += args => voice.UseBrowserTool(args.Id);
         }
         else
         {
@@ -95,14 +96,14 @@ internal sealed class VoiceChatWindow : FancyWindow
             Children = { _check, _previewRaw },
         });
 
-        var inputGain = AddSlider(input, "rucm-voice-input-gain", -18f, 24f, 0.5f, voice.SetInputGain);
+        var inputGain = AddSlider(input, "rucm-voice-input-gain", -18f, 12f, 0.5f, voice.SetInputGain);
         inputGain.SetValueWithoutEvent(voice.InputGain);
         input.AddChild(Toggle("rucm-voice-auto-gain", voice.AutomaticGain, voice.SetAutomaticGain));
         input.AddChild(Toggle("rucm-voice-noise-suppression", voice.NoiseSuppression, voice.SetNoiseSuppression));
 
         Heading(changer, "rucm-section-voice");
-        _lock.Text = Loc.GetString("rucm-preset-locked");
-        changer.AddChild(_lock);
+        _eqNotice.Text = Loc.GetString("rucm-voice-eq-disabled");
+        eq.AddChild(_eqNotice);
         var presets = _profiles;
         foreach (var id in Enum.GetValues<VoicePresetId>())
             presets.AddItem(Loc.GetString($"rucm-voice-preset-{id.ToString().ToLowerInvariant()}"), (int) id);
@@ -130,18 +131,24 @@ internal sealed class VoiceChatWindow : FancyWindow
             SeparationOverride = 8,
             Children = { _activate, reset },
         });
-        _pitch = AddSlider(changer, "rucm-voice-pitch", -7f, 5f, 0.1f, value => UpdatePreset(GetEdited() with { Pitch = value }));
+        _pitch = AddSlider(changer, "rucm-voice-pitch", -5f, 4f, 0.1f, value => UpdatePreset(GetEdited() with { Pitch = value }));
         _formants = AddSlider(changer, "rucm-voice-formants", -4f, 4f, 0.1f, value => UpdatePreset(GetEdited() with { Formants = value }));
-        _texture = AddSlider(changer, "rucm-voice-texture", 0, 0.85f, 0.01f, value => UpdatePreset(GetEdited() with { Texture = value }));
-        _gain = AddSlider(changer, "rucm-voice-gain", -12f, 12f, 0.5f, value => UpdatePreset(GetEdited() with { Gain = value }));
+        _texture = AddSlider(changer, "rucm-voice-texture", 0, 0.68f, 0.01f, value => UpdatePreset(GetEdited() with { Texture = value }));
+        _gain = AddSlider(changer, "rucm-voice-gain", -12f, 4f, 0.5f, value => UpdatePreset(GetEdited() with { Gain = value }));
         _recordSample.OnPressed += _ =>
         {
-            voice.ToggleSampleRecording();
+            if (voice.BrowserMode)
+                voice.UseBrowserTool(32);
+            else
+                voice.ToggleSampleRecording();
             RefreshSampleControls();
         };
         _playSample.OnPressed += _ =>
         {
-            voice.ToggleSamplePlayback(_editing);
+            if (voice.BrowserMode)
+                voice.UseBrowserTool(33);
+            else
+                voice.ToggleSamplePlayback(_editing);
             RefreshSampleControls();
         };
         _playSample.ToolTip = Loc.GetString("rucm-voice-sample-play-tooltip");
@@ -188,7 +195,6 @@ internal sealed class VoiceChatWindow : FancyWindow
         Heading(input, "rucm-section-playback");
         input.AddChild(Toggle("rucm-sidetone", voice.Sidetone, voice.SetSidetone));
         var distance = new OptionButton();
-        _settingsButtons.Add(distance);
         foreach (var level in Enum.GetValues<SpeechLevel>())
             distance.AddItem(Loc.GetString($"rucm-speech-{level.ToString().ToLowerInvariant()}"), (int) level);
         distance.SelectId((int) voice.Speech);
@@ -297,8 +303,6 @@ internal sealed class VoiceChatWindow : FancyWindow
     private CheckBox Toggle(string label, bool value, Action<bool> onChanged)
     {
         var check = new CheckBox { Text = Loc.GetString(label), Pressed = value };
-        if (label != "rucm-details")
-            _settingsButtons.Add(check);
         check.OnToggled += args => onChanged(args.Pressed);
         return check;
     }
@@ -355,6 +359,24 @@ internal sealed class VoiceChatWindow : FancyWindow
 
     private void Refresh()
     {
+        if (_voice.BrowserMode)
+        {
+            if (_deviceNames.Count != _voice.DeviceCount + 1)
+            {
+                _device.Clear();
+                _deviceNames.Clear();
+                for (var i = 0; i <= _voice.DeviceCount; i++)
+                {
+                    var name = i == 0 ? Loc.GetString("rucm-voice-device-default")
+                        : Loc.GetString("rucm-voice-device") + " " + i;
+                    _deviceNames.Add(name);
+                    _device.AddItem(name, i);
+                }
+            }
+            _device.TrySelectId(_voice.BrowserDevice);
+            _device.Disabled = !_voice.BrowserMic || _voice.Checking || _voice.Previewing
+                || _voice.Transmitting != null || _voice.BrowserRecording || _voice.BrowserPlaying;
+        }
         _browser.Disabled = !_voice.Active || !_voice.BrowserConfigured;
         _browser.Text = Loc.GetString(_voice.BrowserReady ? "rucm-browser-disconnect" : "rucm-browser-connect");
         _browser.ToolTip = _voice.BrowserOrigin;
@@ -386,16 +408,11 @@ internal sealed class VoiceChatWindow : FancyWindow
         _preview.Text = Loc.GetString(_voice.Previewing && !_voice.PreviewRaw ? "rucm-voice-stop" : "rucm-voice-preview");
         _previewRaw.Text = Loc.GetString(_voice.PreviewRaw ? "rucm-voice-stop" : "rucm-voice-preview-raw");
         _preview.Disabled = _previewRaw.Disabled = !_voice.Available;
-        var locked = _voice.PresetLocked;
-        _inputLock.Visible = _device.Disabled = locked;
-        foreach (var button in _settingsButtons)
-            button.Disabled = locked;
-        foreach (var slider in _readouts.Keys)
-            slider.Disabled = locked;
-        _lock.Visible = _reset.Disabled = _profiles.Disabled = locked;
+        _notice.Visible = _voice.Transcribing;
+        _eqNotice.Visible = !_voice.EqualizerEnabled;
         foreach (var slider in _eqSliders)
-            slider.Disabled = locked;
-        _activate.Disabled = locked || _editing == _voice.HumanPreset || _editing is VoicePresetId.Yautja or VoicePresetId.Xeno;
+            slider.Disabled = !_voice.EqualizerEnabled;
+        _activate.Disabled = _editing == _voice.HumanPreset || _editing is VoicePresetId.Yautja or VoicePresetId.Xeno;
         RefreshSampleControls();
 
         var recent = _voice.Speakers.OrderByDescending(pair => _voice.IsMuted(pair.Key))
@@ -431,12 +448,22 @@ internal sealed class VoiceChatWindow : FancyWindow
                 _voice.ToggleMute(id);
                 mute.SetMuted(_voice.IsMuted(id));
             };
-            var nameLabel = new Label { Text = speaker.Name, HorizontalExpand = true };
+            var nameLabel = new Label { Text = speaker.Name, HorizontalExpand = true, ClipText = true };
+            var volume = new Slider { MinWidth = 112, MinValue = 0, MaxValue = 2 };
+            var percent = new Label { MinWidth = 48 };
+            volume.SetValueWithoutEvent(_voice.SpeakerVolume(id));
+            percent.Text = $"{volume.Value * 100:0}%";
+            volume.OnValueChanged += _ =>
+            {
+                var gain = MathF.Round(volume.Value * 100) / 100;
+                _voice.SetSpeakerVolume(id, gain);
+                percent.Text = $"{gain * 100:0}%";
+            };
             var routeLabel = new Label { Text = route };
             var row = new BoxContainer
             {
                 SeparationOverride = 6,
-                Children = { nameLabel, routeLabel, mute },
+                Children = { nameLabel, routeLabel, volume, percent, mute },
             };
             _speakerRows.Add(id, (row, nameLabel, routeLabel, mute));
             _speakers.AddChild(row);
@@ -445,6 +472,16 @@ internal sealed class VoiceChatWindow : FancyWindow
 
     private void RefreshSampleControls()
     {
+        if (_voice.BrowserMode)
+        {
+            var busy = !_voice.BrowserMic || !_voice.CanRecord || _voice.Checking || _voice.Previewing
+                || _voice.Transmitting != null;
+            _recordSample.Text = Loc.GetString(_voice.BrowserRecording ? "rucm-voice-sample-record-stop" : "rucm-voice-sample-record");
+            _playSample.Text = Loc.GetString(_voice.BrowserPlaying ? "rucm-voice-sample-play-stop" : "rucm-voice-sample-play");
+            _recordSample.Disabled = busy || _voice.BrowserPlaying;
+            _playSample.Disabled = busy || _voice.BrowserRecording || !_voice.BrowserSample;
+            return;
+        }
         if (_displayedSpectrum != _voice.SampleSpectrum)
         {
             _displayedSpectrum = _voice.SampleSpectrum;

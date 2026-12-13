@@ -4,7 +4,7 @@ class VoiceCapture extends AudioWorkletProcessor {
         this.ring = new Float32Array(4096);
         this.frame = new Float32Array(960);
         this.index = this.phase = this.used = this.peak = 0;
-        this.gain = 1;
+        this.gain = this.limiter = 1;
         this.route = 255;
         this.until = 0;
         this.port.onmessage = ({data: c}) => {
@@ -51,7 +51,10 @@ class VoiceCapture extends AudioWorkletProcessor {
             this.index = (this.index + 1) & 4095;
             if (!bypass) x *= 1 + .45 * s[8] * Math.sin(211 * (currentTime + i / sampleRate));
             this.gain += .002 * ((s[2] ? Math.min(1, .7 / (Math.abs(x) + .001)) : 1) - this.gain);
-            x = Math.tanh(x * this.gain);
+            x *= this.gain;
+            const limit = .89 / Math.max(.89, Math.abs(x));
+            this.limiter = Math.min(limit, this.limiter + .00027);
+            x *= this.limiter;
             out[i] = x * s[0] * (local ? .65 : s[4] && !bypass ? .32 : 0);
             if (!local) {
                 this.frame[this.used++] = x;

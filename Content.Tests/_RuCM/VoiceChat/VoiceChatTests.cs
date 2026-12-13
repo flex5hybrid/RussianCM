@@ -1,6 +1,7 @@
 using System;
 using Content.Client._RuCM.VoiceChat;
 using Content.RuCM.VoiceAudio;
+using Content.Server._RuCM.VoiceChat;
 using Content.Shared._RuCM.VoiceChat;
 using NUnit.Framework;
 
@@ -112,6 +113,82 @@ public sealed class VoiceChatTests
         var measured = crossings / (40 * VoiceFormat.FrameSeconds);
         var expected = sourceFrequency * Math.Pow(2, preset.Pitch / 12.0);
         Assert.That(measured, Is.EqualTo(expected).Within(8));
+    }
+
+    [TestCase(VoiceRoute.Hive)]
+    [TestCase(VoiceRoute.Ooc)]
+    public void LanguageMaskLeavesOtherChannelsAlone(VoiceRoute route)
+    {
+        using var mask = new VoiceLanguageMask();
+        var msg = new MsgVoiceUpload { Route = route, Audio = [1, 2, 3] };
+        byte[]? replacement = null;
+        Assert.That(mask.Select(msg, false, false, ref replacement), Is.SameAs(msg.Audio));
+        Assert.That(replacement, Is.Null);
+    }
+
+    [TestCase(VoiceRoute.Local)]
+    [TestCase(VoiceRoute.Radio)]
+    public void UnknownLanguageUsesSeparatePlayableAudio(VoiceRoute route)
+    {
+        var backend = new NativeVoiceAudio();
+        using var encoder = backend.CreateEncoder();
+        using var decoder = backend.CreateDecoder();
+        using var mask = new VoiceLanguageMask();
+        var pcm = new short[VoiceFormat.FrameSamples];
+        var decoded = new short[pcm.Length];
+        for (ushort i = 0; i < 12; i++)
+        {
+            FillTone(pcm, i * pcm.Length, 220);
+            var msg = new MsgVoiceUpload { Route = route, Stream = 1, Sequence = i, Audio = encoder.Encode(pcm) };
+            var original = (byte[]) msg.Audio.Clone();
+            byte[]? replacement = null;
+            var masked = mask.Select(msg, false, false, ref replacement);
+            Assert.That(masked, Is.Not.EqualTo(original));
+            Assert.That(mask.Select(msg, false, true, ref replacement), Is.EqualTo(original));
+            Assert.That(mask.Select(msg, false, false, ref replacement), Is.SameAs(masked));
+            Assert.That(mask.Select(msg, true, false, ref replacement), Is.EqualTo(new byte[] { 0 }));
+            Assert.That(decoder.Decode(masked, decoded, false), Is.True);
+        }
+        Assert.That(VoiceFormat.GetSignalLevel(decoded), Is.GreaterThan(VoiceMicrophoneCheck.AbsoluteFloor));
+    }
+
+    [Test]
+    public void SpeechRecognitionReceivesMono16KhzWave()
+    {
+        var backend = new NativeVoiceAudio();
+        using var encoder = backend.CreateEncoder();
+        var frames = new System.Collections.Generic.List<byte[]>();
+        var pcm = new short[VoiceFormat.FrameSamples];
+        for (var i = 0; i < 10; i++)
+        {
+            FillTone(pcm, i * pcm.Length, 220);
+            frames.Add(encoder.Encode(pcm));
+        }
+
+        var wave = Content.Server._RuCM.VoiceChat.VoiceChatSystem.ToWave(frames);
+        Assert.That(wave.Length, Is.EqualTo(44 + 320 * 2 * frames.Count));
+        Assert.That(BitConverter.ToInt16(wave, 22), Is.EqualTo(1));
+        Assert.That(BitConverter.ToInt32(wave, 24), Is.EqualTo(16000));
+        Assert.That(BitConverter.ToInt32(wave, 40), Is.EqualTo(wave.Length - 44));
+    }
+
+    [Test]
+    public void EqualizerLimitsStackedBoosts()
+    {
+        var eq = new VoiceEq(99, 99, 99, 99, 99, 99).Clamp();
+        Assert.That(eq.Bass, Is.EqualTo(6f));
+        Assert.That(eq.HeadroomDb(), Is.GreaterThanOrEqualTo(6f));
+        Assert.That(default(VoiceEq).HeadroomDb(), Is.Zero);
+        var preset = new VoicePreset(0, 0, 0, 99, eq).Clamp();
+        var samples = new short[VoiceFormat.FrameSamples];
+        var processor = new VoiceProcessor();
+        for (var i = 0; i < 12; i++)
+        {
+            FillTone(samples, samples.Length * i, 1000);
+            processor.Process(samples, preset, VoicePresetId.Natural, new VoiceInputSettings(12, false, false),
+                VoiceSignalLevel.Measure(samples));
+            Assert.That(VoiceSignalLevel.Measure(samples).Peak, Is.LessThanOrEqualTo(0.891f));
+        }
     }
 
     [Test]

@@ -6,14 +6,14 @@ const report = result => fetch("/result",{method:"POST",body:result});
 onerror = (msg,url,line)=>report(msg+" "+url+":"+line);
 onunhandledrejection = e=> report(String(e.reason));
 const sendCommand=route=>ws.onmessage({data:new TextEncoder().encode(JSON.stringify({
- Route:route,Stream:1,Settings:[.8,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],Channel:""})).buffer});
+ Route:route,Stream:1,Gains:{[new Uint8Array(16).join(".")]:.5},Settings:[.8,12,1,0,0,0,0,0,0,-6,6,6,6,6,6,6,0],Channel:""})).buffer});
 class Socket {
  static OPEN=1;
  readyState=1;
  bufferedAmount=0;
  constructor(url){if(url!=="wss://"+location.host+"/voice/voice")throw Error(url);setTimeout(()=>this.onopen(),10)}
  send(data){
-    if(typeof data==="string"||data.length===1)return;
+    if(typeof data==="string"||data.length<=2)return;
     ++n;
     if (control.Route !== 0 || data[0] !== 1 || data.length>402) return report("unexpected frame");
     const response=new Uint8Array(25+data.length-2);
@@ -34,18 +34,28 @@ play=(...args)=>{original(...args);played++};
  await start(true);
  await new Promise(r=>setTimeout(r,200));
  if(!input || !ws) return report("setup failed "+el("status").textContent);
+ let lastGain;
+ const createGain=ctx.createGain.bind(ctx);
+ ctx.createGain=()=>lastGain=createGain();
  sendCommand(253);
  await new Promise(r=>setTimeout(r,300));
  if(n)return report("preview escaped");
  sendCommand(0);
  await new Promise(r=>setTimeout(r,650));
  if(n<5 || played<3)return report("audio failed "+n+" / "+played+" "+el("status").textContent);
+ if(!lastGain || Math.abs(lastGain.gain.value-.4)>.001) return report("speaker volume failed");
  await new Promise(r=>setTimeout(r,800));
  const froze=n;
  await new Promise(r=>setTimeout(r,300));
  if(n!==froze)return report("watchdog failed");
  sendCommand(255);
- report("PASS encoded="+n+" played="+played+" preview and watchdog silent");
+ useTool(32);
+ await new Promise(r=>setTimeout(r,330));
+ if(recorder?.state!=="recording") return report("record control failed");
+ useTool(32);
+ await new Promise(r=>setTimeout(r,400));
+ if(!sample || n!==froze) return report("local recording failed");
+ report("PASS volume, EQ, local sample, encoded="+n+" played="+played+" preview and watchdog silent");
 })();
 `;
 const server=http.createServer((req,res)=>{
