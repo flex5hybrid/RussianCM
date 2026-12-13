@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Shared._RMC14.Weather;
-using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.Light.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Stealth.Components;
@@ -26,7 +25,6 @@ public sealed partial class WinterSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
-    [Dependency] private CMUSharedZLevelsSystem _levels = default!;
     [Dependency] private IResourceCache _resources = default!;
 
     private readonly HashSet<EntityUid> _floors = new();
@@ -36,7 +34,7 @@ public sealed partial class WinterSystem : EntitySystem
     private TimeSpan _refresh;
     private TimeSpan _sample;
     private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(35);
-    private readonly record struct Step(EntityUid Grid, Vector2 Position, Vector2 Offset, TimeSpan Time);
+    private readonly record struct Step(EntityUid Grid, Vector2 Position, Vector2 Offset, TimeSpan Time, int Snowfall = 0);
 
     public override void Initialize()
     {
@@ -71,10 +69,9 @@ public sealed partial class WinterSystem : EntitySystem
             _floors.Clear();
             if (_config.GetCVar(WinterCVars.Enabled))
             {
-                var cycles = EntityQueryEnumerator<RMCWeatherCycleComponent>();
-                while (cycles.MoveNext(out var uid, out _))
-                    if (Transform(uid).MapUid is { } map)
-                        _floors.UnionWith(_levels.GetAllNetworkMaps(map));
+                var covers = EntityQueryEnumerator<WinterSnowComponent>();
+                while (covers.MoveNext(out var uid, out _))
+                    _floors.Add(uid);
             }
         }
 
@@ -124,7 +121,7 @@ public sealed partial class WinterSystem : EntitySystem
 
             if (_prints.Count >= 1024)
                 _prints.Dequeue();
-            _prints.Enqueue(step);
+            _prints.Enqueue(step with { Snowfall = Comp<WinterSnowComponent>(grid).Snowfall });
         }
 
         foreach (var id in _last.Keys)
@@ -134,7 +131,7 @@ public sealed partial class WinterSystem : EntitySystem
 
     private bool Exposed(EntityUid uid, MapGridComponent grid, TileRef tile)
     {
-        if (tile.Tile.IsEmpty)
+        if (tile.Tile.IsEmpty || !TryComp<WinterSnowComponent>(uid, out var cover) || cover.Depth(tile.GridIndices) == 0)
             return false;
         var key = (uid, tile.GridIndices);
         if (_exposed.TryGetValue(key, out var exposed))
@@ -154,7 +151,8 @@ public sealed partial class WinterSystem : EntitySystem
                 return;
 
             var uid = system._map.GetMap(args.MapId);
-            if (!system._floors.Contains(uid) || !system.TryComp<MapGridComponent>(uid, out var grid))
+            if (!system._floors.Contains(uid) || !system.TryComp<MapGridComponent>(uid, out var grid) ||
+                !system.TryComp<WinterSnowComponent>(uid, out var cover))
                 return;
 
             var handle = args.WorldHandle;
@@ -168,13 +166,45 @@ public sealed partial class WinterSystem : EntitySystem
                 var index = tile.GridIndices;
                 var left = ((index.X * 17 + index.Y * 31) & 0x7fffffff) % 6 * 32;
                 var min = (Vector2) index * grid.TileSize;
-                handle.DrawTextureRectRegion(texture, new Box2(min, min + new Vector2(grid.TileSize)),
-                    Color.White.WithAlpha(0.68f), new UIBox2(left, 0, left + 32, 32));
+                var depth = cover.Depth(index);
+                var size = grid.TileSize;
+                var max = min + new Vector2(size);
+                handle.DrawTextureRectRegion(texture, new Box2(min, max),
+                    Color.White.WithAlpha(0.32f + depth * 0.085f), new UIBox2(left, 0, left + 32, 32));
+
+                // Render a blue cut face and bright lip along steps down to the south.
+                var drop = depth - cover.Depth(index - new Vector2i(0, 1));
+                if (drop > 0)
+                {
+                    var top = min.Y + drop * size / 32f;
+                    handle.DrawRect(new Box2(min.X, min.Y, max.X, top), new Color(0.34f, 0.51f, 0.68f, 0.66f));
+                    handle.DrawRect(new Box2(min.X, top, max.X, top + size / 32f), Color.White.WithAlpha(0.86f));
+                }
+
+                // Small wind ridges remain visible even on a fully buried plain.
+                var seed = unchecked((uint) (index.X * 7919 ^ index.Y * 104729));
+                seed ^= seed >> 7;
+                if (depth >= 4 && seed % 6 == 0)
+                {
+                    var pixel = size / 32f;
+                    var origin = min + new Vector2(3 + (seed >> 5) % 8, 6 + (seed >> 10) % 12) * pixel;
+                    var shadow = new Color(0.52f, 0.67f, 0.81f, 0.66f);
+                    var light = Color.White.WithAlpha(0.88f);
+                    // Stepped silhouette aligned to the 32-pixel tile, with a shaded lee side.
+                    for (var strip = 0; strip < 5; strip++)
+                    {
+                        var height = 1 + (2 - Math.Abs(2 - strip)) * (depth - 2) / 3;
+                        var start = origin + new Vector2(strip * 4, strip / 2) * pixel;
+                        handle.DrawRect(new Box2(start, start + new Vector2(4, height) * pixel), shadow);
+                        var crest = start + new Vector2(0, height) * pixel;
+                        handle.DrawRect(new Box2(crest, crest + new Vector2(4, 2) * pixel), light);
+                    }
+                }
             }
 
             foreach (var step in system._prints)
             {
-                if (step.Grid != uid || !args.WorldAABB.Contains(step.Position) ||
+                if (step.Grid != uid || step.Snowfall != cover.Snowfall || !args.WorldAABB.Contains(step.Position) ||
                     !system.Exposed(uid, grid, system._map.GetTileRef(uid, grid, new EntityCoordinates(uid, step.Position))))
                     continue;
 

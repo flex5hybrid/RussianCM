@@ -49,6 +49,7 @@ public sealed partial class BarricadeSystem : EntitySystem
         _barricadeQuery = GetEntityQuery<BarricadeComponent>();
 
         SubscribeLocalEvent<EntrenchingToolComponent, AfterInteractEvent>(OnAfterInteract);
+        SubscribeLocalEvent<EntrenchingToolComponent, ClearSnowDoAfterEvent>(OnClearSnow);
         SubscribeLocalEvent<EntrenchingToolComponent, EntrenchingToolDoAfterEvent>(OnDoAfter);
         SubscribeLocalEvent<EntrenchingToolComponent, ItemToggledEvent>(OnItemToggled);
         SubscribeLocalEvent<EntrenchingToolComponent, SandbagFillDoAfterEvent>(OnSandbagFillDoAfter);
@@ -125,7 +126,8 @@ public sealed partial class BarricadeSystem : EntitySystem
             return;
         }
 
-        StartDigging(tool, args.User, args.ClickLocation);
+        if (args.Target != null || !TryClearSnow(tool, args.User, args.ClickLocation))
+            StartDigging(tool, args.User, args.ClickLocation);
         args.Handled = true;
     }
 
