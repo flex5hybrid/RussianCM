@@ -64,6 +64,7 @@ internal sealed class VoiceChatWindow : FancyWindow
         var eq = AddTab(tabs, "rucm-eq-tab");
         _inputLock.Text = Loc.GetString("rucm-settings-lobby");
         input.AddChild(_inputLock);
+        input.AddChild(new Label { Text = "Другие игроки могут записывать слышимые разговоры." });
         Heading(input, "rucm-section-input");
         _status.ClipText = true;
         input.AddChild(_status);

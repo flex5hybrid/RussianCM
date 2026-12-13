@@ -212,6 +212,10 @@ namespace Content.Client.Viewport
                 _queuedScreenshots.Clear();
             }
 
+#if RUCM_REPLAY
+            if (Robust.Client.VideoReplay.Replay.Enabled && IoCManager.Resolve<IEyeManager>().MainViewport == this)
+                Robust.Client.VideoReplay.Replay.World(_clyde, _viewport!);
+#endif
             var drawBox = GetDrawBox();
             var drawBoxGlobal = drawBox.Translated(GlobalPixelPosition);
             _viewport.RenderScreenOverlaysBelow(handle, this, drawBoxGlobal);

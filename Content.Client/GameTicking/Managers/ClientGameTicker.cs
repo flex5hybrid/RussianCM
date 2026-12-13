@@ -177,6 +177,10 @@ namespace Content.Client.GameTicking.Managers
             _roundElapsedTimeReceivedAt = _timing.RealTime;
             IsGameStarted = message.IsRoundStarted;
 
+#if RUCM_REPLAY
+            if (IsGameStarted)
+                Robust.Client.VideoReplay.Replay.Round(RoundId);
+#endif
             RoundStatusUpdated?.Invoke();
         }
 

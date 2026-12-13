@@ -8,6 +8,7 @@
   <!-- CMU14: a native capability belongs to the installed executable, not downloadable content. -->
   <PropertyGroup Condition="'$(FullRelease)' != 'True'">
     <DefineConstants>$(DefineConstants);RUCM_STANDALONE_VOICE</DefineConstants>
+    <DefineConstants Condition="Exists('../RobustToolbox/Robust.Client/VideoReplay/Replay.cs') and '$(RuCMReplay)' != 'false'">$(DefineConstants);RUCM_REPLAY</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(FullRelease)' != 'True'">
     <ProjectReference Include="../Content.RUMC/VoiceAudio/RuCM.VoiceAudio.csproj" />

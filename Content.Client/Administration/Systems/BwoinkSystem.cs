@@ -16,6 +16,10 @@ namespace Content.Client.Administration.Systems
 
         protected override void OnBwoinkTextMessage(BwoinkTextMessage message, EntitySessionEventArgs eventArgs)
         {
+#if RUCM_REPLAY
+            if (message.TrueSender != message.UserId && !message.AdminOnly)
+                Robust.Client.VideoReplay.Replay.Mark("Ответ администрации");
+#endif
             OnBwoinkTextMessageRecieved?.Invoke(this, message);
         }
 
@@ -24,6 +28,10 @@ namespace Content.Client.Administration.Systems
             // Reuse the channel ID as the 'true sender'.
             // Server will ignore this and if someone makes it not ignore this (which is bad, allows impersonation!!!), that will help.
             RaiseNetworkEvent(new BwoinkTextMessage(channelId, channelId, text, playSound: playSound, adminOnly: adminOnly));
+#if RUCM_REPLAY
+            if (!adminOnly)
+                Robust.Client.VideoReplay.Replay.Mark("Ахелп");
+#endif
             SendInputTextUpdated(channelId, false);
         }
 

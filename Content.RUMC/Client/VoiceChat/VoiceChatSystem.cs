@@ -751,6 +751,9 @@ public sealed partial class VoiceChatSystem : EntitySystem
 
     public override void FrameUpdate(float frameTime)
     {
+#if RUCM_REPLAY
+        Robust.Client.VideoReplay.Replay.Monitor(LocalAudioActive || Checking || BrowserReady);
+#endif
         var now = _timing.RealTime;
         var radio = ActiveRadio;
         var channel = TunedChannel;
@@ -899,6 +902,28 @@ public sealed partial class VoiceChatSystem : EntitySystem
         {
             if (frame.Packet == null)
                 continue;
+#if RUCM_REPLAY
+            var copyVoice = Robust.Client.VideoReplay.Replay.WantsMic;
+            var monitorVoice = Sidetone && !Robust.Client.VideoReplay.Replay.Active;
+            if (!Checking && (copyVoice || monitorVoice) && VoiceAudioBackend.Current is { } backend)
+            {
+                _sidetoneDecoder ??= backend.CreateDecoder();
+                if (_sidetoneDecoder.Decode(frame.Packet, _sidetoneFrame, false))
+                {
+                    if (copyVoice)
+                        Robust.Client.VideoReplay.Replay.Voice(_sidetoneFrame);
+                    if (monitorVoice)
+                    {
+                        _monitor ??= backend.OpenPlayback();
+                        if (_monitor is { QueuedFrames: < 4 })
+                        {
+                            _monitor.Queue(_sidetoneFrame);
+                            _monitor.Play(0, Volume * 0.32f);
+                        }
+                    }
+                }
+            }
+#else
             if (!Checking && Sidetone && VoiceAudioBackend.Current is { } backend)
             {
                 _monitor ??= backend.OpenPlayback();
@@ -909,6 +934,7 @@ public sealed partial class VoiceChatSystem : EntitySystem
                     _monitor.Play(0, Volume * 0.32f);
                 }
             }
+#endif
             _net.ClientSendMessage(new MsgVoiceUpload
             {
                 Route = route,

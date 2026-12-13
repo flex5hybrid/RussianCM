@@ -625,6 +625,16 @@ public sealed partial class UserAHelpUIHandler : IAHelpUIHandler
         if (_window is { Disposed: false })
             return false;
         _chatPanel = new BwoinkPanel(text => SendMessageAction?.Invoke(_ownerId, text, true, false));
+#if RUCM_REPLAY
+        var attachment = new Robust.Client.UserInterface.Controls.Button { Text = "Прикрепить запись RuCM Replay" };
+        var panel = _chatPanel;
+        attachment.OnPressed += _ => Robust.Client.VideoReplay.Replay.Open(receipt =>
+        {
+            if (_chatPanel == panel && panel.IsInsideTree)
+                SendMessageAction?.Invoke(_ownerId, receipt, true, false);
+        });
+        panel.AddChild(attachment);
+#endif
         _chatPanel.InputTextChanged += text => InputTextChanged?.Invoke(_ownerId, text);
         // 600x360 - roughly 20% up from the 500x300 this opened at before. No SetSize: MinSize alone
         // is what the window opens at when nothing forces it larger, and DefaultWindow has none.

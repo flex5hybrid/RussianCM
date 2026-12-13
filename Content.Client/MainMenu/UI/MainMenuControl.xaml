@@ -52,6 +52,9 @@
                     StyleIdentifier="mainMenu"
                     StyleClasses="OpenBoth"
                     Access="Public" />
+                <Button Name="ReplayStudioButton" Visible="False"
+                        Text="RuCM Replay Studio" TextAlign="Center" StyleClasses="OpenBoth"
+                        StyleIdentifier="mainMenu" />
                 <Button Name="OptionsButton"
                         Access="Public"
                         Text="{Loc 'main-menu-options-button'}"
