@@ -1,11 +1,14 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._RMC14.Dropship;
+using Content.Server._RMC14.Rules;
 using Content.Shared.Bed.Cryostorage;
 using Content.Server.GameTicking;
+using Content.Server.CMU14.Round;
 using Content.Server.CMU14.Fax;
 using Content.Server.Mind;
 using Content.Shared._RMC14.Dropship;
+using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Marines.HyperSleep;
 using Content.Shared.CMU14.Dropship;
 using Content.Shared.CMU14.Round;
@@ -14,6 +17,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Maps;
 using Content.Shared.CMU14.Objectives.Directives;
 using Content.Shared.CMU14.Threats;
+using Robust.Server.Player;
 using Robust.Shared.Containers;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.Map;
@@ -31,6 +35,8 @@ namespace Content.Server.CMU14.Ops.ThirdParty;
 ///     (<see cref="CMUScaledSpawnMapLoaderComponent"/>). A party with a <c>survivorReplacementGroup</c> instead has
 ///     those markers take slots in its roster (<see cref="GetMarkers"/>, <see cref="TrySpawnNext"/>).
 ///     The bodies are ordinary ghost roles from the moment they spawn. Unused spawners stay for a later party.
+///     A nightmare scenario with brackets (the Charon's Crucible HIG) brings its scaled spawns even when no survivor
+///     party carried them in (<see cref="UpdateNightmare"/>).
 /// </summary>
 public sealed partial class CMUSurvivorScaledSpawnSystem : EntitySystem
 {
@@ -46,6 +52,9 @@ public sealed partial class CMUSurvivorScaledSpawnSystem : EntitySystem
     [Dependency] private CMUGovforCicFaxSystem _govforCicFax = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private ITileDefinitionManager _tileDefs = default!;
+    [Dependency] private AuRoundSystem _auRound = default!;
+    [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
+    [Dependency] private IPlayerManager _players = default!;
 
     /// <summary>
     ///     Dropships waiting to land. The landing pad can sit in a map insert, which MapInsertSystem merges into the
@@ -56,17 +65,84 @@ public sealed partial class CMUSurvivorScaledSpawnSystem : EntitySystem
 
     private readonly HashSet<ProtoId<GameMapPrototype>> _loadedMaps = new();
 
+    private static readonly TimeSpan NightmareFallbackDelay = TimeSpan.FromSeconds(10);
+
+    /// <summary>When to check that the nightmare's scaled spawns came in. Null when there is nothing to check.</summary>
+    private TimeSpan? _nightmareCheckAt;
+
+    /// <summary>Whether a survivor party already spawned scaled bodies this round.</summary>
+    private bool _scaledSpawnsSpawned;
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<CMUSurvivorPartySpawnedEvent>(OnSurvivorPartySpawned);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<RulePlayerJobsAssignedEvent>(OnJobsAssigned);
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
         _loadedMaps.Clear();
         _pendingLandings.Clear();
+        _nightmareCheckAt = null;
+        _scaledSpawnsSpawned = false;
+    }
+
+    private void OnJobsAssigned(RulePlayerJobsAssignedEvent ev)
+    {
+        ScheduleNightmareCheck();
+    }
+
+    /// <summary>Checks shortly that the active nightmare's scaled spawns came in, spawning them if not.</summary>
+    public void ScheduleNightmareCheck()
+    {
+        _nightmareCheckAt = _timing.CurTime + NightmareFallbackDelay;
+    }
+
+    private void UpdateNightmare()
+    {
+        if (_nightmareCheckAt is not { } at || _timing.CurTime < at)
+            return;
+
+        _nightmareCheckAt = null;
+        if (_scaledSpawnsSpawned || !TryGetNightmareBracket(out var party))
+            return;
+
+        Log.Info($"Nightmare {_distressSignal.ActiveNightmareScenario} is active but no survivor party brought its bodies: spawning the {party.ID} bracket's.");
+        SpawnScaled(party, new List<EntityUid>());
+    }
+
+    /// <summary>The active nightmare's bracket party for the current player count, if the nightmare has brackets.</summary>
+    private bool TryGetNightmareBracket(out ThirdPartyPrototype party)
+    {
+        party = default!;
+        // The RMC CMDistressSignal rule loads its own planet; the CMU presets keep it in AuRoundSystem.
+        var planet = _gameTicker.IsGameRuleActive<CMDistressSignalRuleComponent>()
+            ? _distressSignal.SelectedPlanet
+            : _auRound.GetSelectedPlanet();
+
+        if (_distressSignal.ActiveNightmareScenario is not { Length: > 0 } active ||
+            planet?.NightmareScenarios?.FirstOrDefault(s => s.ScenarioName == active) is not { } scenario ||
+            scenario.Brackets.Count == 0)
+        {
+            return false;
+        }
+
+        var brackets = scenario.Brackets.Values
+            .Select(id => _prototypes.TryIndex(id, out var proto) ? proto : null)
+            .OfType<ThirdPartyPrototype>()
+            .OrderBy(proto => proto.MinPlayers)
+            .ToList();
+
+        if (brackets.Count == 0)
+            return false;
+
+        // The bracket whose range holds the player count, the smallest below every range, the largest above.
+        var players = _players.PlayerCount;
+        party = brackets.FirstOrDefault(proto => players >= proto.MinPlayers && players <= proto.MaxPlayers) ??
+                (players < brackets[0].MinPlayers ? brackets[0] : brackets[^1]);
+        return true;
     }
 
     /// <summary>
@@ -107,23 +183,32 @@ public sealed partial class CMUSurvivorScaledSpawnSystem : EntitySystem
 
     private void OnSurvivorPartySpawned(ref CMUSurvivorPartySpawnedEvent ev)
     {
-        if (ev.Party.ScaledSpawns.Count == 0)
+        SpawnScaled(ev.Party, ev.Survivors);
+    }
+
+    /// <summary>Spawns the party's <c>scaledSpawns</c> and briefs <paramref name="survivors"/> on their objectives.</summary>
+    private void SpawnScaled(ThirdPartyPrototype party, List<EntityUid> survivors)
+    {
+        if (party.ScaledSpawns.Count == 0)
             return;
 
-        LoadSpawnMaps(ev.Party.ScaledSpawns.Keys);
+        LoadSpawnMaps(party.ScaledSpawns.Keys);
         var objectives = new HashSet<EntProtoId>();
         var spawned = 0;
-        foreach (var (group, count) in ev.Party.ScaledSpawns)
+        foreach (var (group, count) in party.ScaledSpawns)
         {
-            spawned += SpawnGroup(group, count, objectives, ev.Party.ScaledSpawnsEveryRole.Contains(group));
+            spawned += SpawnGroup(group, count, objectives, party.ScaledSpawnsEveryRole.Contains(group));
         }
 
+        if (spawned > 0)
+            _scaledSpawnsSpawned = true;
+
         // only a round that actually got its nightmare bodies (the spawners are mapped on the nightmare insert alone)
-        if (spawned > 0 && ev.Party.GovforCicFax is { } cicFax)
-            _govforCicFax.Schedule(cicFax, ev.Party.GovforCicFaxSender, ev.Party.GovforCicFaxDelay);
+        if (spawned > 0 && party.GovforCicFax is { } cicFax)
+            _govforCicFax.Schedule(cicFax, party.GovforCicFaxSender, party.GovforCicFaxDelay);
 
         if (objectives.Count > 0)
-            BriefSurvivors(ev.Survivors, objectives);
+            BriefSurvivors(survivors, objectives);
     }
 
     /// <summary>
@@ -238,6 +323,7 @@ public sealed partial class CMUSurvivorScaledSpawnSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
+        UpdateNightmare();
         if (_pendingLandings.Count == 0)
             return;
 

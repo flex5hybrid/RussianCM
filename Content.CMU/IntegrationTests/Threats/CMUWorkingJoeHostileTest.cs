@@ -145,6 +145,8 @@ public sealed class CMUWorkingJoeHostileTest
             var entities = pair.Server.EntMan;
             var prototypes = pair.Server.ProtoMan;
             entities.System<AuRoundSystem>().SetPreset(prototypes.Index<GamePresetPrototype>(preset));
+            // a planet with no survivorjoehostilechance of its own: a pooled server keeps the last test's planet
+            Assert.That(entities.System<AuRoundSystem>().SetPlanet("AUPlanetSorokyne"), Is.True);
 
             var config = pair.Server.ResolveDependency<IConfigurationManager>();
             config.SetCVar(CCVars.SurvivorJoeEnabled, true);
