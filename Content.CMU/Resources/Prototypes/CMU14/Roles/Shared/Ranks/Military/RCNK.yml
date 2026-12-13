@@ -1,0 +1,54 @@
+# Revolutionary Council of the Neroid Kuomintang
+- type: rank
+  id: CMURankRCNKRecruit
+  name: Jī-teng Peng
+  prefix: 2nd Sdt.
+  paygrade: E1
+
+- type: rank
+  id: CMURankRCNKPrivate
+  name: It-teng Peng
+  prefix: 1st Sdt.
+  paygrade: E2
+
+- type: rank
+  id: CMURankRCNKPrivateTrained
+  name: Siong-teng Peng
+  prefix: SSdt.
+  paygrade: E3
+
+- type: rank
+  id: CMURankRCNKCorporal
+  name: Ha-su
+  prefix: Ha.
+  paygrade: E4
+
+- type: rank
+  id: CMURankRCNKMasterCorporal
+  name: Chung-sṳ
+  prefix: ChngSu.
+  paygrade: E5
+
+- type: rank
+  id: CMURankRCNKSergeant
+  name: Song-sṳ
+  prefix: SngSu.
+  paygrade: E6
+ 
+- type: rank
+  id: CMURankRCNKSecondLieutenant
+  name: Siau-ui
+  prefix: SiUi.
+  paygrade: O1
+
+- type: rank
+  id: CMURankRCNKLieutenant
+  name: Tiong-ui
+  prefix: TingUi.
+  paygrade: O2
+
+- type: rank
+  id: CMURankRCNKCaptain
+  name: Siong-ui
+  prefix: SingUi.
+  paygrade: O3

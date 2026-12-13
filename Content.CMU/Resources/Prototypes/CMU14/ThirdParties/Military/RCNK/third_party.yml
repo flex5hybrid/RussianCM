@@ -1,0 +1,830 @@
+# Revolutionary Council of the Neroid Kuomintang light infantry platoon.
+
+- type: partySpawn
+  id: CMURCNKHeavyInfantrySquadSpawn
+  leadersToSpawn:
+    CMUJobRCNKHeavyInfantrySquadLeader: 1
+  gruntsToSpawn:
+    CMUJobRCNKHeavyInfantryMedic: 1
+    CMUJobRCNKHeavyInfantryAntiTankSpecialist: 1
+    CMUJobRCNKHeavyInfantrySniper: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMURCNKHeavyInfantrySquad
+  announceAsSurvivors: true
+  displayName: RCNK Heavy Infantry Squad
+  partyspawn: CMURCNKHeavyInfantrySquadSpawn
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
+  weight: 0
+  minplayers: 0
+  maxplayers: 400
+  ghostsNeeded: 4
+  roundstart: false
+
+- type: entity
+  parent: SquadBase
+  id: CMUSquadRCNKHeavyInfantry
+  name: RCNK Heavy Infantry
+  components:
+  - type: SquadTeam
+    color: "#a84a3a"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_spp
+    canSupplyDrop: false
+    group: RCNK
+  - type: Tag
+    tags:
+    - CMUSquadRCNKHeavyInfantry
+
+- type: Tag
+  id: CMUSquadRCNKHeavyInfantry
+
+- type: partySpawn
+  id: CMURCNKLightInfantryPlatoonSpawn
+  leadersToSpawn:
+    CMUJobRCNKLightInfantrySquadLeader: 1
+    CMUJobRCNKLightInfantryFireteamLeader: 1
+  gruntsToSpawn:
+    CMUJobRCNKLightInfantryRifleman: 10
+    CMUJobRCNKLightInfantryMedicalSpecialist: 1
+    CMUJobRCNKLightInfantryMachinegunner: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMURCNKLightInfantryPlatoon
+  announceAsSurvivors: true
+  displayName: RCNK Light Infantry Platoon
+  partyspawn: CMURCNKLightInfantryPlatoonSpawn
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
+  weight: 0
+  minplayers: 0
+  maxplayers: 400
+  ghostsNeeded: 12
+  roundstart: false
+
+- type: entity
+  parent: SquadBase
+  id: CMUSquadRCNKLightInfantry
+  name: RCNK Light Infantry
+  components:
+  - type: SquadTeam
+    color: "#a84a3a"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_spp
+    canSupplyDrop: false
+    group: RCNK
+  - type: Tag
+    tags:
+    - CMUSquadRCNKLightInfantry
+
+- type: Tag
+  id: CMUSquadRCNKLightInfantry
+
+- type: entity
+  parent: CMMobHuman
+  id: CMUBaseMobSpeciesRCNKLightInfantry
+  abstract: true
+  suffix: RCNK, Light Infantry
+  components:
+  - type: GhostTakeoverAvailable
+  - type: RandomHumanoidAppearance
+
+- type: startingGear
+  id: CMUGearRCNKLightInfantryBase
+  equipment:
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+  storage:
+    belt:
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    back:
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - RMCMRECLF
+  inhand:
+  - CMUWeaponRifleLW317
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKLightInfantrySquadLeader
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKLightInfantrySquadLeader
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonSeniorSergeant
+  - type: MarineOrders
+  - type: RMCTrackable
+  - type: SquadLeader
+  - type: RMCPointing
+  name: RCNK Squad Leader
+  description: Lead the RCNK light infantry platoon.
+  playTimeTracker: CMUJobRCNKLightInfantrySquadLeader
+  ranks:
+    CMURankRCNKCaptain: []
+  chevrons:
+    RCNK_Captain:
+      entity: CMUChevronRCNKCaptain
+      requirements: []
+  spawnMenuRoleName: RCNK Squad Leader
+  startingGear: CMUGearRCNKLightInfantrySquadLeader
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKLightInfantrySquadLeader
+  name: RCNK Squad Leader
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Squad Leader
+    description: Lead the RCNK light infantry platoon.
+    reregister: false
+    job: CMUJobRCNKLightInfantrySquadLeader
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearRCNKLightInfantrySquadLeader
+  equipment:
+    id: CMUIDCardRCNKLightInfantrySquadLeader
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: CM14WeaponRifleType45
+  storage:
+    belt:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    back:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKLightInfantryFireteamLeader
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKLightInfantryFireteamLeader
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonSergeant
+  - type: MarineOrders
+  - type: RMCTrackable
+  - type: RMCPointing
+  name: RCNK Fireteam Leader
+  description: Assist your Squad Leader, fight and die with your comrades in the AO.
+  playTimeTracker: CMUJobRCNKLightInfantryFireteamLeader
+  ranks:
+    CMURankRCNKSergeant: []
+  chevrons:
+    RCNK_Sergeant:
+      entity: CMUChevronRCNKSergeant
+      requirements: []
+  spawnMenuRoleName: RCNK Fireteam Leader
+  startingGear: CMUGearRCNKLightInfantryFireteamLeader
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKLightInfantryFireteamLeader
+  name: RCNK Fireteam Leader
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Fireteam Leader
+    description: Assist your Squad leader, fight and die with your comrades in the AO.
+    reregister: false
+    job: CMUJobRCNKLightInfantryFireteamLeader
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearRCNKLightInfantryBase
+  id: CMUGearRCNKLightInfantryFireteamLeader
+  equipment:
+    id: CMUIDCardRCNKLightInfantryFireteamLeader
+    pocket2: AU14PouchIFAKFill
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKLightInfantryRifleman
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKLightInfantryRifleman
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonRifleman
+  - type: RMCPointing
+  name: RCNK Rifleman
+  description: Your comrades are requesting assistance. Fight and die with them.
+  playTimeTracker: CMUJobRCNKLightInfantryRifleman
+  ranks:
+    CMURankRCNKPrivate: []
+  chevrons:
+    RCNK_Private:
+      entity: CMUChevronRCNKPrivate
+      requirements: []
+  spawnMenuRoleName: RCNK Rifleman
+  startingGear: CMUGearRCNKLightInfantryRifleman
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKLightInfantryRifleman
+  name: RCNK Rifleman
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Rifleman
+    description: Your comrades are requesting assistance. Fight and die with them.
+    reregister: false
+    job: CMUJobRCNKLightInfantryRifleman
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearRCNKLightInfantryBase
+  id: CMUGearRCNKLightInfantryRifleman
+  equipment:
+    id: CMUIDCardRCNKLightInfantryRifleman
+    pocket2: AU14PouchIFAKFill
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKLightInfantryMedicalSpecialist
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKLightInfantryMedicalSpecialist
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonHospitalCorpsman
+  - type: RMCPointing
+  name: RCNK Medical Specialist
+  description: Keep your comrades alive, preserve them while extinguishing the unionists.
+  playTimeTracker: CMUJobRCNKLightInfantryMedicalSpecialist
+  ranks:
+    CMURankRCNKPrivateTrained: []
+  chevrons:
+    RCNK_TrainedPrivate:
+      entity: CMUChevronRCNKPrivateTrained
+      requirements: []
+  spawnMenuRoleName: RCNK Medical Specialist
+  startingGear: CMUGearRCNKLightInfantryMedicalSpecialist
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKLightInfantryMedicalSpecialist
+  name: RCNK Medical Specialist
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Medical Specialist
+    description: Keep your patients alive, while keeping the Communards away.
+    reregister: false
+    job: CMUJobRCNKLightInfantryMedicalSpecialist
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearRCNKLightInfantryBase
+  id: CMUGearRCNKLightInfantryMedicalSpecialist
+  equipment:
+    id: CMUIDCardRCNKLightInfantryMedicalSpecialist
+    eyes: RMCGlassesMedicalHUDGlasses
+    gloves: CMHandsLatex
+    belt: CMBeltMedicBagFilled
+    back: RMCSatchelSPPMedic
+    pocket1: RMCPouchMedkitFillSPP
+    pocket2: AU14PouchMedicalFilled
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKLightInfantryMachinegunner
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKLightInfantryMachinegunner
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonAutomaticRifleman
+  - type: RMCPointing
+  name: RCNK Machine Gunner
+  description: Support your platoon, use your Machinegun to fill the unionists with lead.
+  playTimeTracker: CMUJobRCNKLightInfantryMachinegunner
+  ranks:
+    CMURankRCNKPrivateTrained: []
+  chevrons:
+    RCNK_TrainedPrivate:
+      entity: CMUChevronRCNKPrivateTrained
+      requirements: []
+  spawnMenuRoleName: RCNK Machine Gunner
+  startingGear: CMUGearRCNKLightInfantryMachinegunner
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKLightInfantryMachinegunner
+  name: RCNK Machine Gunner
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Machine Gunner
+    description: Support your platoon, keep the Unionist's heads down while your comrades kill them.
+    reregister: false
+    job: CMUJobRCNKLightInfantryMachinegunner
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearRCNKLightInfantryMachinegunner
+  equipment:
+    id: CMUIDCardRCNKLightInfantryMachinegunner
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: RMCWeaponLMGQYJ72
+  storage:
+    belt:
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    back:
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKHeavyInfantrySquadLeader
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKHeavyInfantrySquadLeader
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonSeniorSergeant
+  - type: MarineOrders
+  - type: RMCTrackable
+  - type: SquadLeader
+  - type: RMCPointing
+  name: RCNK Heavy Infantry Squad Leader
+  description: Lead the RCNK heavy infantry squad.
+  playTimeTracker: CMUJobRCNKHeavyInfantrySquadLeader
+  ranks:
+    CMURankRCNKCaptain: []
+  chevrons:
+    RCNK_Captain:
+      entity: CMUChevronRCNKCaptain
+      requirements: []
+  spawnMenuRoleName: RCNK Heavy Infantry Squad Leader
+  startingGear: CMUGearRCNKHeavyInfantrySquadLeader
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKHeavyInfantrySquadLeader
+  name: RCNK Heavy Infantry Squad Leader
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Heavy Infantry Squad Leader
+    description: Lead the RCNK heavy infantry squad.
+    reregister: false
+    job: CMUJobRCNKHeavyInfantrySquadLeader
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearRCNKHeavyInfantrySquadLeader
+  equipment:
+    id: CMUIDCardRCNKHeavyInfantrySquadLeader
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: CM14WeaponRifleType45
+  storage:
+    belt:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    back:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKHeavyInfantryMedic
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKHeavyInfantryMedic
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonHospitalCorpsman
+  - type: RMCPointing
+  name: RCNK Heavy Infantry Medic
+  description: Treat and revive the RCNK heavy infantry squad.
+  playTimeTracker: CMUJobRCNKHeavyInfantryMedic
+  ranks:
+    CMURankRCNKPrivateTrained: []
+  chevrons:
+    RCNK_TrainedPrivate:
+      entity: CMUChevronRCNKPrivateTrained
+      requirements: []
+  spawnMenuRoleName: RCNK Heavy Infantry Medic
+  startingGear: CMUGearRCNKHeavyInfantryMedic
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKHeavyInfantryMedic
+  name: RCNK Heavy Infantry Medic
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Heavy Infantry Medic
+    description: Treat and revive the RCNK heavy infantry squad.
+    reregister: false
+    job: CMUJobRCNKHeavyInfantryMedic
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearRCNKLightInfantryBase
+  id: CMUGearRCNKHeavyInfantryMedic
+  equipment:
+    id: CMUIDCardRCNKHeavyInfantryMedic
+    eyes: RMCGlassesMedicalHUDGlasses
+    gloves: CMHandsLatex
+    belt: CMBeltMedicBagFilled
+    back: RMCSatchelSPPMedic
+    pocket1: RMCPouchMedkitFillSPP
+    pocket2: AU14PouchMedicalFilled
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonRifleman
+  - type: RMCPointing
+  name: RCNK Anti-Tank Specialist
+  description: Destroy armored and fortified Unionist targets with your rocket launcher.
+  playTimeTracker: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  ranks:
+    CMURankRCNKCorporal: []
+  chevrons:
+    RCNK_Corporal:
+      entity: CMUChevronRCNKCorporal
+      requirements: []
+  spawnMenuRoleName: RCNK Anti-Tank Specialist
+  startingGear: CMUGearRCNKHeavyInfantryAntiTankSpecialist
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  name: RCNK Anti-Tank Specialist
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Anti-Tank Specialist
+    description: Destroy armored and fortified Unionist targets with the HJRA-12.
+    reregister: false
+    job: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearRCNKHeavyInfantryAntiTankSpecialist
+  equipment:
+    id: CMUIDCardRCNKHeavyInfantryAntiTankSpecialist
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: RMCWeaponLauncherHJRA12
+  storage:
+    back:
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12HE
+    - RMCRocketHJRA12HE
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobRCNKHeavyInfantrySniper
+  roundSide: ThirdParty
+  roundForce: RCNK
+  roundRole: CMUJobRCNKHeavyInfantrySniper
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadRCNKHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonRifleman
+  - type: SniperWhitelist
+  - type: SpotterWhitelist
+  - type: RMCPointing
+  name: RCNK Sniper
+  description: Take down HVTs with your heavy rifle.
+  playTimeTracker: CMUJobRCNKHeavyInfantrySniper
+  ranks:
+    CMURankRCNKCorporal: []
+  chevrons:
+    RCNK_Corporal:
+      entity: CMUChevronRCNKCorporal
+      requirements: []
+  spawnMenuRoleName: RCNK Sniper
+  startingGear: CMUGearRCNKHeavyInfantrySniper
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUJobRCNKHeavyInfantrySniper
+  name: RCNK Sniper
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadRCNKHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: RCNK Sniper
+    description: Provide overwatch for your comrades.
+    reregister: false
+    job: CMUJobRCNKHeavyInfantrySniper
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearRCNKHeavyInfantrySniper
+  equipment:
+    id: CMUIDCardRCNKHeavyInfantrySniper
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: RMCType88SniperRifle
+  storage:
+    belt:
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    back:
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    - RMCMRECLF
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKLightInfantrySquadLeader
+  name: RCNK squad leader ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKLightInfantrySquadLeader
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKLightInfantryFireteamLeader
+  name: RCNK fireteam leader ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKLightInfantryFireteamLeader
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKLightInfantryRifleman
+  name: RCNK rifleman ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKLightInfantryRifleman
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKLightInfantryMedicalSpecialist
+  name: RCNK medical specialist ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKLightInfantryMedicalSpecialist
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKLightInfantryMachinegunner
+  name: RCNK machine gunner ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKLightInfantryMachinegunner
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKHeavyInfantrySquadLeader
+  name: RCNK heavy infantry squad leader ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKHeavyInfantrySquadLeader
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKHeavyInfantryMedic
+  name: RCNK heavy infantry medic ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKHeavyInfantryMedic
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKHeavyInfantryAntiTankSpecialist
+  name: RCNK heavy infantry anti-tank specialist ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardRCNKHeavyInfantrySniper
+  name: RCNK heavy infantry sniper ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobRCNKHeavyInfantrySniper
+
+- type: playTimeTracker
+  id: CMUJobRCNKLightInfantrySquadLeader
+
+- type: playTimeTracker
+  id: CMUJobRCNKLightInfantryFireteamLeader
+
+- type: playTimeTracker
+  id: CMUJobRCNKLightInfantryRifleman
+
+- type: playTimeTracker
+  id: CMUJobRCNKLightInfantryMedicalSpecialist
+
+- type: playTimeTracker
+  id: CMUJobRCNKLightInfantryMachinegunner
+
+- type: playTimeTracker
+  id: CMUJobRCNKHeavyInfantrySquadLeader
+
+- type: playTimeTracker
+  id: CMUJobRCNKHeavyInfantryMedic
+
+- type: playTimeTracker
+  id: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+
+- type: playTimeTracker
+  id: CMUJobRCNKHeavyInfantrySniper
