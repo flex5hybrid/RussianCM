@@ -21052,5 +21052,29 @@
   id: 1205
   time: '2026-12-12T15:54:07.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2817
+- author: ArturUr1
+  changes:
+  - message: The synthetic's surgical drops now have the same contents as the surgical
+      webbings.
+    type: Tweak
+  id: 1206
+  time: '2026-12-13T12:09:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2815
+- author: theselfish
+  changes:
+  - message: Purged various RMCisms in descriptions, names, etc.
+    type: Tweak
+  id: 1207
+  time: '2026-12-13T12:10:18.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2816
+- author: ChumpShrimpson
+  changes:
+  - message: Unparented the M57 "Terminator" smartgun's sprite issues.
+    type: Fix
+  - message: fixed the attachment offsets for the L90A3/b and the VP70MA6
+    type: Fix
+  id: 1208
+  time: '2026-12-13T12:11:01.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2807
 Name: CMU
 Order: -1
