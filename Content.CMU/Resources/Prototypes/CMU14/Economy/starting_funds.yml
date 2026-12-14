@@ -129,7 +129,7 @@
   - AU14JobGOVFORMilitaryPoliceMan
   - AU14JobGOVFORDCC
   - AU14JobGOVFORVehicleCrewman
-  - AU14JobGOVFORRadioTrafficOperator
+  - AU14JobGOVFORRadioTelephoneOperator
   - AU14JobGOVFORWeaponsSpecialist
   - CMUJobGOVFORDroneOperator
   - CMUJobGOVFORMortarOperator
@@ -143,7 +143,7 @@
   - AU14JobOPFORMilitaryPoliceMan
   - AU14JobOPFORDCC
   - AU14JobOPFORVehicleCrewman
-  - AU14JobOPFORRadioTrafficOperator
+  - AU14JobOPFORRadioTelephoneOperator
   - AU14JobOPFORWeaponsSpecialist
   - CMUJobOPFORDroneOperator
   - CMUJobOPFORMortarOperator

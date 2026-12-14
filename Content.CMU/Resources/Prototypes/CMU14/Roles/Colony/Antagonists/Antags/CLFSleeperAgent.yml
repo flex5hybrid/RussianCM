@@ -41,7 +41,7 @@
   jobWhitelist:
     - AU14JobGOVFORSquadRifleman
     - AU14JobGOVFORSquadAutomaticRifleman
-    - AU14JobGOVFORRadioTrafficOperator
+    - AU14JobGOVFORRadioTelephoneOperator
     - AU14JobGOVFORCombatCorrespondent
     - AU14JobGOVFORDCC
     - AU14JobGOVFORNurse
@@ -50,7 +50,7 @@
     - AU14JobGOVFORSquadCombatTech
     - AU14JobOPFORSquadRifleman
     - AU14JobOPFORSquadAutomaticRifleman
-    - AU14JobOPFORRadioTrafficOperator
+    - AU14JobOPFORRadioTelephoneOperator
     - AU14JobOPFORCombatCorrespondent
     - AU14JobOPFORDCC
     - AU14JobOPFORNurse

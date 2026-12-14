@@ -7,7 +7,7 @@ namespace Content.Shared.CMU14.util
         PlatOp,
         SectionSergeant,
         SquadSergeant,
-        RadioTrafficOperator,
+        RadioTelephoneOperator,
         SquadCombatTech,
         SquadAutomaticRifleman,
         PlatoonCorpsman,

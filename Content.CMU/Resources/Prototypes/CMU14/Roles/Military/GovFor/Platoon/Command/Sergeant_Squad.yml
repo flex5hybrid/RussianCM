@@ -71,7 +71,7 @@
     group: CMUDepartmentsMilitary
     time: 18000 # 5 hours
   - !type:RoleTimeRequirement
-    role: AU14JobGOVFORRadioTrafficOperator
+    role: AU14JobGOVFORRadioTelephoneOperator
     time: 18000 # 5 hours
   - !type:TraitsRequirement
     inverted: true
@@ -232,7 +232,7 @@
     group: CMUDepartmentsMilitary
     time: 18000 # 5 hours
   - !type:RoleTimeRequirement
-    role: AU14JobGOVFORRadioTrafficOperator
+    role: AU14JobGOVFORRadioTelephoneOperator
     time: 18000 # 5 hours
   spawnMenuRoleName: Squad Leader (UPP)
   overwatchRoleName: Squad Leader
@@ -248,7 +248,7 @@
     group: CMUDepartmentsMilitary
     time: 18000 # 5 hours
   - !type:RoleTimeRequirement
-    role: AU14JobGOVFORRadioTrafficOperator
+    role: AU14JobGOVFORRadioTelephoneOperator
     time: 18000 # 5 hours
   name: PMC Squad Leader
   ranks:

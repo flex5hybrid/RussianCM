@@ -60,7 +60,7 @@
     #   prefix: au14-job-prefix-govforintelCMBCIU
   requirements:
   - !type:RoleTimeRequirement
-    role: AU14JobGOVFORRadioTrafficOperator
+    role: AU14JobGOVFORRadioTelephoneOperator
     time: 7200 # 2 hours
   - !type:AgeRequirement
     requiredAge: 25
@@ -205,7 +205,7 @@
   roundForce: UPP
   requirements:
   - !type:RoleTimeRequirement
-    role: AU14JobGOVFORRadioTrafficOperator
+    role: AU14JobGOVFORRadioTelephoneOperator
     time: 7200 # 2 hours
   name: Intelligence Officer
   spawnMenuRoleName: Intelligence Officer (UPP)
@@ -222,7 +222,7 @@
   roundForce: WYPMC
   requirements:
   - !type:RoleTimeRequirement
-    role: AU14JobGOVFORRadioTrafficOperator
+    role: AU14JobGOVFORRadioTelephoneOperator
     time: 7200 # 2 hours
   name: PMC Intelligence Analyst
   spawnMenuRoleName: Intelligence Officer (WYPMC)

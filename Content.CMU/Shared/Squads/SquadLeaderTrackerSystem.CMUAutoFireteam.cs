@@ -24,11 +24,11 @@ public sealed partial class SquadLeaderTrackerSystem
     private static readonly HashSet<ProtoId<JobPrototype>> CMUFireteamLeaderJobs = new()
     {
         "CMFireteamLeader",
-        "AU14JobGOVFORRadioTrafficOperator",
-        "AU14JobOPFORRadioTrafficOperator",
-        "AU14JobGOVFORRadioTrafficOperatorRMC",
-        "AU14JobGOVFORRadioTrafficOperatorUPP",
-        "AU14JobGOVFORRadioTrafficOperatorWYPMC",
+        "AU14JobGOVFORRadioTelephoneOperator",
+        "AU14JobOPFORRadioTelephoneOperator",
+        "AU14JobGOVFORRadioTelephoneOperatorRMC",
+        "AU14JobGOVFORRadioTelephoneOperatorUPP",
+        "AU14JobGOVFORRadioTelephoneOperatorWYPMC",
     };
 
     /// <summary>

@@ -2,23 +2,23 @@
   abstract: true
   parent: AU14JobMilitaryBase
   displayWeight: 3
-  id: AU14JobRadioTrafficOperatorBaseAbstract
-  name: au14-job-name-radiotrafficoperator
-  description: au14-job-description-radiotrafficoperator
+  id: AU14JobRadioTelephoneOperatorBaseAbstract
+  name: au14-job-name-radiotelephoneoperator
+  description: au14-job-description-radiotelephoneoperator
   icon: "AU14JobIconFTL"
-  spawnMenuRoleName: cmu-spawn-role-radio-traffic-operator-govfor
-  startingGear: AU14GearGOVFORRadioTrafficOperator
-  dummyStartingGear: AU14GearGOVFORRadioTrafficOperatorDummy
-  playTimeTracker: AU14JobGOVFORRadioTrafficOperator
+  spawnMenuRoleName: cmu-spawn-role-radio-telephone-operator-govfor
+  startingGear: AU14GearGOVFORRadioTelephoneOperator
+  dummyStartingGear: AU14GearGOVFORRadioTelephoneOperatorDummy
+  playTimeTracker: AU14JobGOVFORRadioTelephoneOperator
   accessGroups:
   - AU14GovforSquad
   - AU14GovforFTL
 
 - type: job
   abstract: true
-  parent: AU14JobRadioTrafficOperatorBaseAbstract
-  id: AU14JobRadioTrafficOperatorBase
-  roundRole: RadioTrafficOperator
+  parent: AU14JobRadioTelephoneOperatorBaseAbstract
+  id: AU14JobRadioTelephoneOperatorBase
+  roundRole: RadioTelephoneOperator
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
@@ -28,7 +28,7 @@
   - type: Skills
     preset: AU14SkillPresetPlatoonRTO
   - type: JobPrefix
-    prefix: au14-job-prefix-radiotrafficoperator
+    prefix: au14-job-prefix-radiotelephoneoperator
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/au14govforjobicons.rsi
@@ -72,11 +72,11 @@
       requirements: []
 
 - type: playTimeTracker
-  id: AU14JobGOVFORRadioTrafficOperator
+  id: AU14JobGOVFORRadioTelephoneOperator
   isHumanoid: true
 
 - type: startingGear
-  id: AU14GearGOVFORRadioTrafficOperator
+  id: AU14GearGOVFORRadioTelephoneOperator
   equipment:
     id: AU14IDCardGOVFORRadioTrafficOperator
     ears: AU14HeadsetGovforMarine
@@ -86,7 +86,7 @@
 
 
 - type: startingGear
-  id: AU14GearGOVFORRadioTrafficOperatorDummy
+  id: AU14GearGOVFORRadioTelephoneOperatorDummy
   equipment:
     outerClothing: AU14ArmorM3JungleThree
     shoes: AU14BootsJungle
@@ -97,22 +97,22 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointGOVFORRadioTrafficOperator
-  name: Spawn Point GOVFOR Radio Traffic Operator
+  name: Spawn Point GOVFOR Radio Telephone Operator
   components:
   - type: SpawnPoint
-    job_id: AU14JobGOVFORRadioTrafficOperator
+    job_id: AU14JobGOVFORRadioTelephoneOperator
   - type: Sprite
     state: syn_spawn
 
 - type: job
-  parent: AU14JobRadioTrafficOperatorBase
-  id: AU14JobGOVFORRadioTrafficOperator
+  parent: AU14JobRadioTelephoneOperatorBase
+  id: AU14JobGOVFORRadioTelephoneOperator
   hidden: false
   setPreference: true
   basePlaytimeTracker: true
 
 - type: roleLoadout
-  id: JobAU14JobGOVFORRadioTrafficOperator
+  id: JobAU14JobGOVFORRadioTelephoneOperator
   points: 7
   groups:
   - EyewearRMCPVE
@@ -126,23 +126,23 @@
   - SmokablesRMC
 
 - type: job
-  parent: AU14JobRadioTrafficOperatorBase
-  id: AU14JobOPFORRadioTrafficOperator
+  parent: AU14JobRadioTelephoneOperatorBase
+  id: AU14JobOPFORRadioTelephoneOperator
   roundSide: Opfor
   roundForce: OPFOR
   icon: "AU14JobIconOPFORFTL"
-  spawnMenuRoleName: Radio Traffic Operator (OPFOR)
+  spawnMenuRoleName: Radio Telephone Operator (OPFOR)
   supervisors: au14-job-supervisors-opfor
-  startingGear: AU14GearopforRadioTrafficOperator
-  dummyStartingGear: AU14GearopforRadioTrafficOperatorDummy
-  playTimeTracker: AU14JobOPFORRadioTrafficOperator
+  startingGear: AU14GearopforRadioTelephoneOperator
+  dummyStartingGear: AU14GearopforRadioTelephoneOperatorDummy
+  playTimeTracker: AU14JobOPFORRadioTelephoneOperator
   accessGroups:
   - AU14OpforSquad
   - AU14OpforFTL
-  useLoadoutOfJob: AU14JobGOVFORRadioTrafficOperator
+  useLoadoutOfJob: AU14JobGOVFORRadioTelephoneOperator
 
 - type: startingGear
-  id: AU14GearopforRadioTrafficOperator
+  id: AU14GearopforRadioTelephoneOperator
   equipment:
     id: AU14JobIDCardOPFORRadioTrafficOperator
     ears: AU14HeadsetOpforMarine
@@ -151,11 +151,11 @@
     pocket2: ANPRCFreqCardOPFOR
 
 - type: playTimeTracker
-  id: AU14JobOPFORRadioTrafficOperator
+  id: AU14JobOPFORRadioTelephoneOperator
   isHumanoid: true
 
 - type: startingGear
-  id: AU14GearopforRadioTrafficOperatorDummy
+  id: AU14GearopforRadioTelephoneOperatorDummy
   equipment:
     outerClothing: AU14ArmorM3JungleThree
     shoes: AU14BootsJungle
@@ -166,38 +166,38 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointopforRadioTrafficOperator
-  name: Spawn Point opfor Radio Traffic Operator
+  name: Spawn Point opfor Radio Telephone Operator
   components:
   - type: SpawnPoint
-    job_id: AU14JobOPFORRadioTrafficOperator
+    job_id: AU14JobOPFORRadioTelephoneOperator
   - type: Sprite
     state: syn_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointGOVFORRadioTelephoneOperator
-  name: Spawn Point GOVFOR Radio Traffic Operator
+  name: Spawn Point GOVFOR Radio Telephone Operator
   components:
   - type: SpawnPoint
-    job_id: AU14JobGOVFORRadioTrafficOperator
+    job_id: AU14JobGOVFORRadioTelephoneOperator
   - type: Sprite
     state: syn_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
   id: AU14SpawnPointopforRadioTelephoneOperator
-  name: Spawn Point opfor Radio Traffic Operator
+  name: Spawn Point opfor Radio Telephone Operator
   components:
   - type: SpawnPoint
-    job_id: AU14JobOPFORRadioTrafficOperator
+    job_id: AU14JobOPFORRadioTelephoneOperator
   - type: Sprite
     state: syn_spawn
 
 - type: job
-  parent: AU14JobRadioTrafficOperatorBase
-  id: AU14JobGOVFORRadioTrafficOperatorRMC
+  parent: AU14JobRadioTelephoneOperatorBase
+  id: AU14JobGOVFORRadioTelephoneOperatorRMC
   roundForce: RMC
-  spawnMenuRoleName: Radio Traffic Operator (TWE RMC)
+  spawnMenuRoleName: Radio Telephone Operator (TWE RMC)
   ranks:
     RMC_Corporal:
     - !type:RoleTimeRequirement
@@ -210,25 +210,25 @@
     RMC_Marine: []
 
 - type: job
-  parent: AU14JobRadioTrafficOperatorBase
-  id: AU14JobGOVFORRadioTrafficOperatorUPP
+  parent: AU14JobRadioTelephoneOperatorBase
+  id: AU14JobGOVFORRadioTelephoneOperatorUPP
   roundForce: UPP
-  spawnMenuRoleName: Radio Traffic Operator (UPP)
+  spawnMenuRoleName: Radio Telephone Operator (UPP)
   ranks:
     UPP_SeniorGefreiter:
     - !type:RoleTimeRequirement
-      role: AU14JobGOVFORRadioTrafficOperator
+      role: AU14JobGOVFORRadioTelephoneOperator
       time: 108000 # 30 hours
     UPP_Gefreiter: []
 
 - type: job
-  parent: AU14JobRadioTrafficOperatorBase
-  id: AU14JobGOVFORRadioTrafficOperatorWYPMC
+  parent: AU14JobRadioTelephoneOperatorBase
+  id: AU14JobGOVFORRadioTelephoneOperatorWYPMC
   roundForce: WYPMC
-  spawnMenuRoleName: Radio Traffic Operator (WYPMC)
+  spawnMenuRoleName: Radio Telephone Operator (WYPMC)
   ranks:
     AU14RankWeYuSeniorOperator:
     - !type:RoleTimeRequirement
-      role: AU14JobGOVFORRadioTrafficOperator
+      role: AU14JobGOVFORRadioTelephoneOperator
       time: 108000 # 30 hours
     AU14RankWeYuOperator: []

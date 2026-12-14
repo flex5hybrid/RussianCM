@@ -590,7 +590,7 @@ public sealed partial class HumanoidProfileEditor
         {
             return ("support", Loc.GetString("humanoid-profile-editor-segment-support"));
         }
-        if (job.RoundRole is "RadioTrafficOperator" || // CMU14: RTOs are infantry NCOs.
+        if (job.RoundRole is "RadioTelephoneOperator" || // CMU14: RTOs are infantry NCOs.
             ContainsAny(id, name, "Leader", "Sergeant", "RadioTelephone"))
             return ("leader", Loc.GetString("humanoid-profile-editor-segment-leader"));
 

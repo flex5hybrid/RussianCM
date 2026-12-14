@@ -50,11 +50,11 @@ public sealed class CMURtoRadioTest : GameTest
         });
     }
 
-    [TestCase("AU14JobGOVFORRadioTrafficOperator")]
-    [TestCase("AU14JobOPFORRadioTrafficOperator")]
-    [TestCase("AU14JobGOVFORRadioTrafficOperatorRMC")]
-    [TestCase("AU14JobGOVFORRadioTrafficOperatorUPP")]
-    [TestCase("AU14JobGOVFORRadioTrafficOperatorWYPMC")]
+    [TestCase("AU14JobGOVFORRadioTelephoneOperator")]
+    [TestCase("AU14JobOPFORRadioTelephoneOperator")]
+    [TestCase("AU14JobGOVFORRadioTelephoneOperatorRMC")]
+    [TestCase("AU14JobGOVFORRadioTelephoneOperatorUPP")]
+    [TestCase("AU14JobGOVFORRadioTelephoneOperatorWYPMC")]
     public async Task RadioOperatorVariantsShareTheStandardSkillPreset(string jobId)
     {
         var map = await Pair.CreateTestMap();

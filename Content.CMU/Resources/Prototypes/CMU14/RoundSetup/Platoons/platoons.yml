@@ -376,7 +376,7 @@
         entity: CMU14ChevronLACNSecondClassCorporal
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       CMU14RankLACNSecondClassCorporal:
         entity: CMU14ChevronLACNSecondClassCorporal
         requirements: []
@@ -725,7 +725,7 @@
         entity: AU14ChevronUPPNICorporal
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       UPP_Plutonowy:
         entity: AU14ChevronUPPNIPlutonowy
         requirements: []
@@ -771,7 +771,7 @@
   #   PlatOp: AU14JobGOVFORPlatOpUPP
   #   # SectionSergeant: AU14JobGOVFORSectionSergeantUPP # unused
   #   SquadSergeant: AU14JobGOVFORSquadSergeantUPP
-  #   RadioTrafficOperator: AU14JobGOVFORRadioTrafficOperatorUPP
+  #   RadioTelephoneOperator: AU14JobGOVFORRadioTelephoneOperatorUPP
   #   SquadCombatTech: AU14JobGOVFORSquadCombatTechUPP
   #   SquadAutomaticRifleman: AU14JobGOVFORSquadAutomaticRiflemanUPP
   #   PlatoonCorpsman: AU14JobGOVFORPlatoonCorpsmanUPP
@@ -810,8 +810,8 @@
   vendorSet: UPP
   rations: AU14MREUPP
   startingGearJobOverrides:
-    AU14JobGOVFORRadioTrafficOperator: CMUGearUPPGOVFORRadioTrafficOperator
-    AU14JobOPFORRadioTrafficOperator: CMUGearUPPOPFORRadioTrafficOperator
+    AU14JobGOVFORRadioTelephoneOperator: CMUGearUPPGOVFORRadioTelephoneOperator
+    AU14JobOPFORRadioTelephoneOperator: CMUGearUPPOPFORRadioTelephoneOperator
   platoonPatch: /Textures/CMU14/Clothing/Patches/naval_patch.rsi/icon.png
   chevronOverrides:
     AU14JobPlatCoBase:
@@ -1086,7 +1086,7 @@
         entity: AU14ChevronUPPNICorporal
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       UPP_Plutonowy:
         entity: AU14ChevronUPPNIPlutonowy
         requirements: []
@@ -1132,7 +1132,7 @@
   #   PlatOp: AU14JobGOVFORPlatOpUPP
   #   # SectionSergeant: AU14JobGOVFORSectionSergeantUPP # unused
   #   SquadSergeant: AU14JobGOVFORSquadSergeantUPP
-  #   RadioTrafficOperator: AU14JobGOVFORRadioTrafficOperatorUPP
+  #   RadioTelephoneOperator: AU14JobGOVFORRadioTelephoneOperatorUPP
   #   SquadCombatTech: AU14JobGOVFORSquadCombatTechUPP
   #   SquadAutomaticRifleman: AU14JobGOVFORSquadAutomaticRiflemanUPP
   #   PlatoonCorpsman: AU14JobGOVFORPlatoonCorpsmanUPP
@@ -1433,7 +1433,7 @@
         entity: AU14ChevronWeYuEnforcer
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       AU14RankWeYuEnforcer:
         entity: AU14ChevronWeYuEnforcer
         requirements: []
@@ -1481,7 +1481,7 @@
   #   PlatOp: AU14JobGOVFORPlatOpWYPMC
   #   # SectionSergeant: AU14JobGOVFORSectionSergeantWYPMC # unused
   #   SquadSergeant: AU14JobGOVFORSquadSergeantWYPMC
-  #   RadioTrafficOperator: AU14JobGOVFORRadioTrafficOperatorWYPMC
+  #   RadioTelephoneOperator: AU14JobGOVFORRadioTelephoneOperatorWYPMC
   #   SquadCombatTech: AU14JobGOVFORSquadCombatTechWYPMC
   #   SquadAutomaticRifleman: AU14JobGOVFORSquadAutomaticRiflemanWYPMC
   #   PlatoonCorpsman: AU14JobGOVFORPlatoonCorpsmanWYPMC
@@ -1715,7 +1715,7 @@
         entity: AU14ChevronCMBDeputy
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       AU14RankCMBDeputy:
         entity: AU14ChevronCMBDeputy
         requirements: []
@@ -1978,7 +1978,7 @@
         entity: CMU14ChevronVASCSpecialist
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       VAI_VASCSpecialist:
         entity: CMU14ChevronVASCSpecialist
         requirements: []
@@ -2297,7 +2297,7 @@
         entity: AU14ChevronRMCCorporal
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       RMC_Corporal:
         entity: AU14ChevronRMCCorporal
         requirements: []
@@ -2341,7 +2341,7 @@
   #   PlatOp: AU14JobGOVFORPlatOpRMC
   #   SectionSergeant: AU14JobGOVFORSectionSergeantRMC
   #   SquadSergeant: AU14JobGOVFORSquadSergeantRMC
-  #   RadioTrafficOperator: AU14JobGOVFORRadioTrafficOperatorRMC
+  #   RadioTelephoneOperator: AU14JobGOVFORRadioTelephoneOperatorRMC
   #   SquadCombatTech: AU14JobGOVFORSquadCombatTechRMC
   #   SquadAutomaticRifleman: AU14JobGOVFORSquadAutomaticRiflemanRMC
   #   PlatoonCorpsman: AU14JobGOVFORPlatoonCorpsmanRMC
@@ -2436,7 +2436,7 @@
     AU14JobGOVFOROfficerMedical: CMUGearProdigyGOVFOROfficerMedical
     AU14JobGOVFORPlatCo: CMUGearProdigyGOVFORPlatCo
     AU14JobGOVFORAdjutant: CMUGearProdigyGOVFORAdjutant
-    AU14JobGOVFORRadioTrafficOperator: CMUGearProdigyGOVFORRadioTrafficOperator
+    AU14JobGOVFORRadioTelephoneOperator: CMUGearProdigyGOVFORRadioTelephoneOperator
     AU14JobGOVFORadvisor: CMUGearProdigyGOVFORadvisor
     AU14JobGOVFOROfficerIntel: CMUGearProdigyGOVFOROfficerIntel
     AU14JobGOVFOROfficerMP: CMUGearProdigyGOVFOROfficerMP
@@ -2446,7 +2446,7 @@
     AU14JobOPFOROfficerMedical: CMUGearProdigyOPFOROfficerMedical
     AU14JobOPFORPlatCo: CMUGearProdigyOPFORPlatCo
     AU14JobOPFORAdjutant: CMUGearProdigyOPFORAdjutant
-    AU14JobOPFORRadioTrafficOperator: CMUGearProdigyOPFORRadioTrafficOperator
+    AU14JobOPFORRadioTelephoneOperator: CMUGearProdigyOPFORRadioTelephoneOperator
     AU14JobOPFORadvisor: CMUGearProdigyOPFORadvisor
     AU14JobOPFOROfficerIntel: CMUGearProdigyOPFOROfficerIntel
     AU14JobOPFOROfficerMP: CMUGearProdigyOPFOROfficerMP
@@ -2699,7 +2699,7 @@
         entity: AU14ChevronPrDSeniorOperator
         requirements: []
 
-    AU14JobRadioTrafficOperatorBase:
+    AU14JobRadioTelephoneOperatorBase:
       AU14RankPrDSeniorOperator:
         entity: AU14ChevronPrDSeniorOperator
         requirements: []

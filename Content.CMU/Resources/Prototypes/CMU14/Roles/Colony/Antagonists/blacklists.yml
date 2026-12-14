@@ -107,7 +107,7 @@
     - AU14JobGOVFORMilitaryPoliceMan
     - AU14JobGOVFORSectionSergeant
     - AU14JobGOVFORSquadSergeant
-    - AU14JobGOVFORRadioTrafficOperator
+    - AU14JobGOVFORRadioTelephoneOperator
     - AU14JobGOVFORSquadAutomaticRifleman
     - AU14JobGOVFORSquadCombatTech
     - AU14JobGOVFORWeaponsSpecialist
@@ -143,7 +143,7 @@
     - AU14JobOPFORMilitaryPoliceMan
     - AU14JobOPFORSectionSergeant
     - AU14JobOPFORSquadSergeant
-    - AU14JobOPFORRadioTrafficOperator
+    - AU14JobOPFORRadioTelephoneOperator
     - AU14JobOPFORSquadAutomaticRifleman
     - AU14JobOPFORSquadCombatTech
     - AU14JobOPFORWeaponsSpecialist

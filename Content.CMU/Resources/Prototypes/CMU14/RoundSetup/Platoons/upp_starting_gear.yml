@@ -1,5 +1,5 @@
 - type: startingGear
-  id: CMUGearUPPGOVFORRadioTrafficOperator
+  id: CMUGearUPPGOVFORRadioTelephoneOperator
   equipment:
     back: ANPRC117GRadioFilled
     pocket1: ANPRCFillCardGOVFOR
@@ -9,7 +9,7 @@
     head: AU14UPPPeakedFTL
     
 - type: startingGear
-  id: CMUGearUPPOPFORRadioTrafficOperator
+  id: CMUGearUPPOPFORRadioTelephoneOperator
   equipment:
     back: ANPRC117GRadioOPFORFilled
     pocket1: ANPRCFillCardOPFOR
