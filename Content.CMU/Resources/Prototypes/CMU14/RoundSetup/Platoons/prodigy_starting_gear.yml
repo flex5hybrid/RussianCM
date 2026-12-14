@@ -262,7 +262,7 @@
     back: ANPRC117GRadioFilled
     pocket1: ANPRCFillCardGOVFOR
     pocket2: ANPRCFreqCard
-    id: AU14JobIDCardGOVFORRadioTrafficOperator
+    id: AU14IDCardGOVFORRadioTrafficOperator
     ears: AU14HeadsetGovforMarineFTL
     jumpsuit: CMUProdigyUniformStandard
     head: CMUProdigyHelmetSL

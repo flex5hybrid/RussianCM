@@ -16,6 +16,8 @@
   whitelisted: true
   whitelistParent: CMUJobCommandWhitelist
   displayWeight: 10
+  access:
+  - CMUAccessGovforCommandingOfficer
   accessGroups:
   - AU14GovforCommand
   - aulegacygroupcommand # NOTE: should remove & hard migrate
@@ -128,6 +130,8 @@
   supervisors: au14-job-supervisors-opforplatco
   startingGear: AU14GearOPFORPlatCo
   dummyStartingGear: AU14GearOPFORPlatCoDummy
+  access:
+  - CMUAccessOpforCommandingOfficer
   accessGroups:
   - AU14OpforCommand
 
