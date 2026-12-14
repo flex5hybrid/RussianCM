@@ -2,6 +2,7 @@
   id: StrikeOrganizer
   prefRoles: [ StrikeOrganizerRole ]
   jobBlacklistGroup:
+  - RuMCNoColonialAntagsJobs # RuMC edit
   - AllGovforJobs
   - AllOpforJobs
   - AllCLFJobs
