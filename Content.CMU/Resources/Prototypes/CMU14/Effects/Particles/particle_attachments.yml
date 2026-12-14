@@ -171,6 +171,17 @@
   - type: ParticleDebris
     effect: null
 
+# Xeno resin walls, membranes and doors: no hit particles at all (no debris, smoke or flash).
+- type: cmuEntityComponentPatch
+  id: CMUParticlesDebrisResin
+  entities:
+  - CMBaseWallXeno
+  - DoorXenoResin
+  components:
+  - type: ParticleDebris
+    effect: null
+    hitSmoke: false
+
 - type: cmuEntityComponentPatch
   id: CMUParticlesDebrisIce
   entities:
