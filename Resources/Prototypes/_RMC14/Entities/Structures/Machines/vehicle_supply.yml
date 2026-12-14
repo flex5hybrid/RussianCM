@@ -103,7 +103,6 @@
     - name: M2427 Military Police JTMV
       vehicle: CM14VehicleHumveeMP
       factoryModules:
-      - VehicleHumveeWheel
       - VehicleHumveeOverlight
       group: vehicle-support
       hardpoints:
