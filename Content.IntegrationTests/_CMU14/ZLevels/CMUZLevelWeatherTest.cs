@@ -58,6 +58,7 @@ public sealed class CMUZLevelWeatherTest : GameTest
     [Test]
     public async Task OnlyTheGroundKeepsAWeatherCycle()
     {
+        await OverrideCVar(Side.Server, WinterCVars.Enabled, false); // RuMC edit: winter rewrites map cycles
         await Server.WaitAssertion(() =>
         {
             var maps = Server.System<SharedMapSystem>();
