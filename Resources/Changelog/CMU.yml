@@ -22753,5 +22753,26 @@ Entries:
       специального Джо антага на КФ
   id: 1343
   url: https://github.com/flex5hybrid/RussianCM/pull/704
+- author: ArturUr1
+  time: '2026-12-12T19:18:14Z'
+  changes:
+  - type: Add
+    message: Добавлена куртка М62 в лодаут колонистов по просьбе Хосе Кортеса
+  id: 1344
+  url: https://github.com/flex5hybrid/RussianCM/pull/702
+- author: flex5hybrid
+  time: '2026-12-12T21:15:49Z'
+  changes:
+  - type: Add
+    message: Добавлен позиционный голосовой чат с гарнитурами, ульем и редактируемыми
+      голосовыми пресетами.
+  - type: Add
+    message: В лобби доступна проверка микрофона, а в голосовом меню можно заглушить
+      отдельного игрока.
+  - type: Tweak
+    message: Обычная речь персонажей и радио перешли на голос. OOC, LOOC и локальные
+      эмоуты доступны текстом.
+  id: 1345
+  url: https://github.com/flex5hybrid/RussianCM/pull/687
 Name: CMU
 Order: -1

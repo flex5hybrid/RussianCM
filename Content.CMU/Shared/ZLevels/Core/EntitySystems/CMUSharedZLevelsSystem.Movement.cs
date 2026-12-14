@@ -93,6 +93,7 @@ public abstract partial class CMUSharedZLevelsSystem
     private int _profileZMoveSnapSweepSamples;
     private int _profileZMoveSnapSweepHighGroundChecks;
     private bool _debugFalling;
+    [Dependency] private Content.Shared._RMC14.Weather.SnowMovementSystem _snowMovement = default!;
     [Dependency] private PullingSystem _pulling = default!;
 
     private void InitMovement()
@@ -398,6 +399,9 @@ public abstract partial class CMUSharedZLevelsSystem
 
             if (hasGroundContact && ShouldBounceOnGroundContact(zPhys.Velocity)) //Theres a ground
             {
+                var cushioned = zPhys.FellThroughLevel && _snowMovement.TryCushionLanding(uid);
+                zPhys.FellThroughLevel = false;
+
                 if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
                 {
                     if (profiling)
@@ -405,10 +409,14 @@ public abstract partial class CMUSharedZLevelsSystem
 
                     if (_debugFalling)
                         DebugLogFalling(uid, "land-event", $"impact={MathF.Abs(zPhys.Velocity):F3}");
-                    RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                    if (!cushioned)
+                        RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
                     var land = new LandEvent(null, true);
                     RaiseLocalEvent(uid, ref land);
                 }
+
+                if (cushioned)
+                    zPhys.Velocity = 0f;
 
                 var velocityBeforeBounce = zPhys.Velocity;
                 zPhys.Velocity = -zPhys.Velocity * zPhys.Bounciness;
@@ -803,6 +811,7 @@ public abstract partial class CMUSharedZLevelsSystem
                     {
                         if (_debugFalling)
                             DebugLogFalling(uid, "fall-event", "raised=true");
+                        zPhys.FellThroughLevel = true;
                         var fallEv = new CMUZLevelFallEvent();
                         RaiseLocalEvent(uid, fallEv);
                     }
@@ -875,14 +884,18 @@ public abstract partial class CMUSharedZLevelsSystem
             _physics.SetBodyStatus(uid, physics, BodyStatus.OnGround);
         }
 
+        var cushioned = zPhys.FellThroughLevel && _snowMovement.TryCushionLanding(uid);
+        zPhys.FellThroughLevel = false;
+
         if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
         {
-            RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+            if (!cushioned)
+                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
             var land = new LandEvent(null, true);
             RaiseLocalEvent(uid, ref land);
         }
 
-        if (stickyGround)
+        if (stickyGround || cushioned)
             zPhys.Velocity = 0f;
         else
             zPhys.Velocity = -zPhys.Velocity * zPhys.Bounciness;
