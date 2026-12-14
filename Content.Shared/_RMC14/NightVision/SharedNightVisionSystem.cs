@@ -367,6 +367,8 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
                 nightVision.VignetteStrength = item.Comp.VignetteStrength;
                 Dirty(user, nightVision);
             }
+
+            NightVisionChanged((user, nightVision)); // RuMC edit: startup ran before the item settings
         }
 
         Dirty(item);

@@ -160,7 +160,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 80
+        Piercing: 70 # RuMC edit: 80 -> 70
   - type: DamageImpactProfile
     projectile:
       contact: Generic
@@ -168,7 +168,7 @@
       energy: High
   - type: RMCProjectileDamageFalloff
     thresholds:
-    - range: 32
+    - range: 22 # RuMC edit: 32 -> 22
       falloff: 9999
       ignoreModifiers: true
   - type: CMArmorPiercing

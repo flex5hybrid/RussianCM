@@ -231,12 +231,14 @@
         crate: AU14KitWeaponMar40
       - cost: 500
         crate: AU14KitWeaponMar30
-      - cost: 1500
-        crate: RuMCCrateAH12
-        maxStock: 1
-      - cost: 800
-        crate: RuMCCrateVAL
-        maxStock: 2
+      # RuMC edit start
+      # - cost: 1500
+      #   crate: RuMCCrateAH12
+      #   maxStock: 1
+      # - cost: 800
+      #   crate: RuMCCrateVAL
+      #   maxStock: 2
+      # RuMC edit end
     #  - cost: 250
     #    crate: RMCCrateMK80
     #  - cost: 400

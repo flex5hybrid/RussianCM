@@ -60,8 +60,8 @@
         amount: 40
       - id: CMUProdigyHelmetComms
         amount: 10
-      - id: CMUProdigyHelmetMedic
-        amount: 10
+      # - id: CMUProdigyHelmetMedic # RuMC edit
+      #   amount: 10
       - id: CMUProdigyCapBlack
         amount: 20
       - id: CMUProdigyCapGreen
@@ -104,8 +104,8 @@
         amount: 20
       - id: CMUProdigyArmorGarbCTToolVest
         amount: 10
-      - id: CMUProdigyArmorGarbMedicalVest
-        amount: 10
+      # - id: CMUProdigyArmorGarbMedicalVest # RuMC edit
+      #   amount: 10
     - name: Backpack
       entries:
       - id: CMUProdigySatchel
@@ -404,7 +404,7 @@
       - id: CMUProdigyBeltMedical
       - id: CMUProdigySatchelMedical
     - name: Medical Armor
-      choices: { CMUPlatoonMedicalArmor: 3 }
+      choices: { CMUPlatoonMedicalArmor: 5 } # RuMC edit: 3 -> 5
       entries:
       - id: CMUArmorProdigyFlakVestMedical
       - id: CMUProdigyMedicalVest
@@ -412,6 +412,8 @@
       - id: CMUProdigyLabApron
       - id: CMUProdigyScientistCoat
       - id: CMUProdigyCapMedic
+      - id: CMUProdigyHelmetMedic # RuMC edit
+      - id: CMUProdigyArmorGarbMedicalVest # RuMC edit
     - name: Personal-defence weapon
       choices: { CMUPlatoonPDW: 1 }
       entries:
@@ -925,10 +927,10 @@
       takeAll: CMStandard
       entries:
       - id: CMUProdigyHelmetSL
-      - id: CMUProdigyHelmetGarbNightVision
+      # - id: CMUProdigyHelmetGarbNightVision # RuMC edit
       - id: CMUProdigyBeltGrenadeSL
       - id: CMUWeaponLauncherProdigySL
-      - id: RMCPacketGrenadeIncendiaryFilled
+      # - id: RMCPacketGrenadeIncendiaryFilled # RuMC edit
       - id: CMPacketGrenadeHighExplosiveFilled
       - id: AU14PacketGrenadeTearGasFilled
       - id: RMCPacketGrenadeSmokeFilled
@@ -1127,6 +1129,11 @@
   components:
   - type: CMUVendGunsOnSafety
   - type: CMURequisitionsVendor
+  # RuMC edit start: ASRS settings
+  - type: RuMCFactionRequisitions
+    exclude:
+    - CMUWeaponProdigyG3DMR
+  # RuMC edit end
   - type: AccessReader
     access: [ ["AU14AccessGovforReq"] ]
   - type: Sprite
@@ -1154,19 +1161,19 @@
     - name: special issue firearms
       entries:
       - id: CMUWeaponProdigyAUGAX
-        amount: 5
+        amount: 4 # RuMC edit: 5 -> 4
       - id: CMUWeaponProdigyAUGX
-        amount: 5
+        amount: 4 # RuMC edit: 5 -> 4
       - id: CMUWeaponProdigyG3DMR
-        amount: 2
+        amount: 1 # RuMC edit: 2 -> 1
       - id: CMUWeaponShotgunProdigyKSG
-        amount: 4
+        amount: 2 # RuMC edit: 4 -> 2
       - id: AU14WeaponRevolverM2019Empty
         amount: 2
       - id: AU14Mk86Case
         amount: 1
       - id: CMUGAUMount
-        amount: 2
+        amount: 1 # RuMC edit: 2 -> 1
       - id: CMUDShKMount
         amount: 1
       - id: CMU14KitWeaponGlock77
@@ -1176,27 +1183,27 @@
       - id: CMUWeaponProdigyMCSXMagazine
         amount: 200
       - id: CMUWeaponProdigyMCSXMagazineWP
-        amount: 15
+        amount: 5 # RuMC edit: 15 -> 5
       - id: CMUWeaponProdigyMCSXMagazineAP
-        amount: 50
+        amount: 15 # RuMC edit: 50 -> 15
       - id: CMUMagazineSMGVectorX
         amount: 200
       - id: CMUMagazineSMGVectorXAP
-        amount: 50
+        amount: 15 # RuMC edit: 50 -> 15
       - id: CMUMagazineSMGVectorXWP
-        amount: 15
+        amount: 5 # RuMC edit: 15 -> 5
       - id: CMUWeaponProdigyAUGXMagazine
         amount: 100
       - id: CMUWeaponProdigyAUGXMagazineAP
-        amount: 50
+        amount: 15 # RuMC edit: 50 -> 15
       - id: CMUWeaponProdigyAUGXMagazineWP
-        amount: 20
+        amount: 5 # RuMC edit: 20 -> 5
       - id: CMUMagazineRifleG3DMR
-        amount: 100
+        amount: 20 # RuMC edit: 100 -> 20
       - id: CMUMagazineDShKProdigyBox
         amount: 25
-      - id: RMCBoxShotgunHDSG
-        amount: 5
+      # - id: RMCBoxShotgunHDSG # RuMC edit
+      #   amount: 5
       - id: RMCBoxShotgunBuckshot
         amount: 20
       - id: RMCBoxShotgunFlechette

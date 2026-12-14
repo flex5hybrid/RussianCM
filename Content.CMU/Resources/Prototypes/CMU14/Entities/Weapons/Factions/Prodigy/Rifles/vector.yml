@@ -28,7 +28,7 @@
     recoilUnwielded: 1
     scatterWielded: 10
     scatterUnwielded: 14
-    baseFireRate: 9
+    baseFireRate: 7.5 # RuMC edit: 9 -> 7.5
     burstScatterMult: 4
     modifiers:
       Burst:
@@ -46,7 +46,7 @@
     accuracyMultiplier: 1.15
     accuracyMultiplierUnwielded: 0.75
   - type: GunDamageModifier
-    multiplier: 1.2
+    multiplier: 0.8 # RuMC edit: 1.2 -> 0.8
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -239,6 +239,8 @@
     - RMCAttachmentStock
     - CMUAttachmentProdigyVectorStockCollapsible
   - type: AttachableToggleable
+    doAfterBreakOnMove: false # RuMC edit
+    doAfter: 0.5 # RuMC edit
     icon:
       sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/attachments/vectorstock.rsi
       state: foldable_stock

@@ -158,10 +158,10 @@
     walkModifier: 0.64
     sprintModifier: 0.64
   - type: CMArmor
-    melee: 35
-    bullet: 40
-    bio: 25
-    explosionArmor: 35
+    melee: 30 # RuMC edit: 35 -> 30
+    bullet: 35 # RuMC edit: 40 -> 35
+    bio: 20 # RuMC edit: 25 -> 20
+    explosionArmor: 25 # RuMC edit: 35 -> 25
   - type: CMHardArmor
 
 - type: entity
@@ -227,7 +227,7 @@
   - type: Storage
     maxItemSize: Small
     grid:
-    - 0,0,5,1
+    - 0,0,7,1 # RuMC edit: 3 -> 4 slots
   - type: RMCAllowSuitStorageUserWhitelist
     defaultWhitelist:
       components:

@@ -24,7 +24,7 @@
     baseFireRate: 1
     burstScatterMult: 5
   - type: BallisticAmmoProvider
-    capacity: 24
+    capacity: 16 # RuMC edit: 24 -> 16
     whitelist:
       tags:
       - RMCShellShotgunBuckshot

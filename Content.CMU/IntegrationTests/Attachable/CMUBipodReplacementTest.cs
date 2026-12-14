@@ -7,7 +7,7 @@ namespace Content.IntegrationTests.CMU14.Attachable;
 [TestFixture]
 public sealed class CMUBipodReplacementTest : InteractionTest
 {
-    [TestCase("RMCWeaponLMGQYJ72", false)]
+    [TestCase("RMCWeaponLMGQYJ72", true)] // RuMC edit
     [TestCase("RMCWeaponLMGM60", true)]
     public async Task SwapMountedBipod(string gunPrototype, bool canReplace)
     {

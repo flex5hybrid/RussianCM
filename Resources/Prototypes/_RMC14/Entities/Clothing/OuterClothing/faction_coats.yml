@@ -11,6 +11,11 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Bureau/trench_brown.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Bureau/trench_brown.rsi
+  # RuMC edit start
+  - type: Storage
+    grid:
+    - 0,0,3,1 # 2 slots
+  # RuMC edit end
 
 - type: entity
   parent: RMCCoatBureauTrenchCoatBrown
@@ -51,6 +56,11 @@
     bullet: 15
     bio: 10
     explosionArmor: 10
+  # RuMC edit start
+  - type: Storage
+    grid:
+    - 0,0,3,1 # 2 slots
+  # RuMC edit end
 
 - type: entity
   parent: RMCCoatBureauDeputy
@@ -148,6 +158,11 @@
     bullet: 15
     bio: 10
     explosionArmor: 10
+  # RuMC edit start
+  - type: Storage
+    grid:
+    - 0,0,3,1 # 2 slots
+  # RuMC edit end
 
 - type: entity
   parent: RMCCoatTSEPA

@@ -120,7 +120,7 @@
         amount: 1
         points: 10
       - id: RMCWeaponLauncherDisposableFolded
-        amount: 8 # RuMC edit: 1 -> 8
+        amount: 12 # RuMC edit: 1 -> 12
         points: 5 # RuMC edit: 8 -> 5
       - id: RMCWeaponFlamerColony
         amount: 1
@@ -131,6 +131,11 @@
       - id: RMCWeaponLMGM60
         amount: 1
         points: 15
+      # RuMC edit start
+      - id: RMCWeaponLMGQYJ72
+        amount: 2
+        points: 15
+      # RuMC edit end
       - id: RMCM2CMount
         amount: 1
         points: 17
@@ -140,13 +145,18 @@
       - id: CMUATGMMissile
         amount: 6
         points: 15
+      # RuMC edit start
+      - id: CMUFighterManpadNoIFF
+        amount: 1
+        points: 10
+      # RuMC edit end
     - name: Attachments
       entries:
       - id: CMUAttachmentNightVisionScope
         amount: 3
         points: 6 # RuMC edit: 3 -> 6
       - id: AU14AttachmentTwoPointSling
-        amount: 5
+        amount: 30 # RuMC edit: 5 -> 30
         points: 0
       - id: RMCAttachmentS42xTelescopicMiniscope
         amount: 4
@@ -285,6 +295,11 @@
       - id: RMCMagazineLMGM60
         amount: 5
         points: 2
+      # RuMC edit start
+      - id: RMCMagazineLMGQYJ72
+        amount: 10
+        points: 2
+      # RuMC edit end
       - id: RMCMagazineM2C
         amount: 5
         points: 4
@@ -300,6 +315,11 @@
       - id: RMCRocketHJRA12Incen
         amount: 1
         points: 12
+      # RuMC edit start
+      - id: CMURocket70mm
+        amount: 10
+        points: 2
+      # RuMC edit end
     - name: Explosives
       entries:
       - id: RMCGrenadeMolotov
