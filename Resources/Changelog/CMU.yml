@@ -22813,5 +22813,12 @@ Entries:
     message: Все роли правопорядка колонии больше не могут стать антагонистами.
   id: 1347
   url: https://github.com/flex5hybrid/RussianCM/pull/695
+- author: ArturUr1
+  time: '2026-12-14T15:24:24Z'
+  changes:
+  - type: Add
+    message: Добавлены доступы ОКБ корпоративному синту Ве-Ю
+  id: 1348
+  url: https://github.com/flex5hybrid/RussianCM/pull/710
 Name: CMU
 Order: -1
