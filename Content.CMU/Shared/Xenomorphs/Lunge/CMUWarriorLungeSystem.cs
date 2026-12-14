@@ -98,6 +98,8 @@ public sealed partial class CMUWarriorLungeSystem : EntitySystem
                 continue;
 
             var warriorEnd = _physics.GetPhysicsTransform(warrior);
+            TryComp(warrior, out FixturesComponent? warriorFixtures);
+            TryComp(warrior, out PhysicsComponent? warriorBody);
             EntityUid? first = null;
             var earliest = float.PositiveInfinity;
             foreach (var (target, start) in step.TargetStarts)
@@ -111,10 +113,13 @@ public sealed partial class CMUWarriorLungeSystem : EntitySystem
                 if (!targetEnd.InRange(end, XenoLungeSystem.LandingReach))
                     continue;
 
-                var fraction = LungeContactFraction(warrior, step.WarriorStart, warriorEnd,
-                    target, start, _physics.GetPhysicsTransform(target));
-                if (!float.IsFinite(fraction) || fraction > lastFraction || fraction > earliest ||
-                    fraction == earliest && first is { } other && target.CompareTo(other) >= 0)
+                // Only search while this contact can still win, including ties at the earliest fraction.
+                TryComp(target, out FixturesComponent? targetFixtures);
+                TryComp(target, out PhysicsComponent? targetBody);
+                var fraction = LungeContactFraction((warrior, warriorFixtures, warriorBody), step.WarriorStart, warriorEnd,
+                    (target, targetFixtures, targetBody), start, _physics.GetPhysicsTransform(target),
+                    MathF.Min(1f, MathF.Min(lastFraction, earliest)));
+                if (!float.IsFinite(fraction) || fraction == earliest && first is { } other && target.CompareTo(other) >= 0)
                     continue;
 
                 var atHit = new MapCoordinates(Vector2.Lerp(step.Origin.Position, end.Position, fraction), end.MapId);
@@ -155,8 +160,9 @@ public sealed partial class CMUWarriorLungeSystem : EntitySystem
             (body.CollisionLayer & (int) CollisionGroup.ThrownItem) != 0 && _xeno.CanAbilityAttackTarget(warrior, target);
     }
 
-    private float LungeContactFraction(EntityUid warrior, PhysicsTransform start, PhysicsTransform end,
-        EntityUid target, PhysicsTransform targetStart, PhysicsTransform targetEnd)
+    private float LungeContactFraction(Entity<FixturesComponent?, PhysicsComponent?> warrior,
+        PhysicsTransform start, PhysicsTransform end, Entity<FixturesComponent?, PhysicsComponent?> target,
+        PhysicsTransform targetStart, PhysicsTransform targetEnd, float maxFraction)
     {
         var travel = end.Position - start.Position;
         var targetTravel = targetEnd.Position - targetStart.Position;
@@ -168,11 +174,12 @@ public sealed partial class CMUWarriorLungeSystem : EntitySystem
         // close a gap faster than their relative translation plus both angular sweep bounds.
         // All distance queries use the same fraction for both bodies, including at t = 0.
         var fraction = 0f;
-        for (var i = 0; i < 32 && fraction <= 1f; i++)
+        for (var i = 0; i < 32 && fraction <= maxFraction; i++)
         {
             var a = new PhysicsTransform(start.Position + fraction * travel, start.Quaternion2D.Angle + turn * fraction);
             var b = new PhysicsTransform(targetStart.Position + fraction * targetTravel, targetStart.Quaternion2D.Angle + targetTurn * fraction);
-            if (!_physics.TryGetNearest(warrior, target, out _, out _, out var gap, a, b))
+            if (!_physics.TryGetNearest(warrior, target, out _, out _, out var gap, a, b,
+                    warrior.Comp1, target.Comp1, warrior.Comp2, target.Comp2))
                 break;
 
             if (gap <= PhysicsConstants.LinearSlop)
