@@ -14,7 +14,6 @@
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
-  - VehicleBlackfootMP
   name: cmu-platoon-uscm-name
   lorePrimer: AU14PrimerPlatoonUSCM
   Allegiance: UA
@@ -48,7 +47,6 @@
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
-  - VehicleBlackfootMP
   name: cmu-platoon-lacn-name
   lorePrimer: AU14PrimerPlatoonLACN
   Allegiance: UA
@@ -1140,7 +1138,6 @@
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
-  - VehicleBlackfootMP
   name: cmu-platoon-weyu-name
   # The platoon's own satchel in place of the standard one.
   startingGearOverrides:
@@ -1485,7 +1482,6 @@
   - AU14VehicleCivVan
   - AU14VehicleCivEMSAmbulance
   - VehicleBlackfootTransport
-  - VehicleBlackfootMP
   - VehicleAPC
   - CMUVehicleAPCWolfpack
   - VehicleAPCMed
@@ -1732,7 +1728,6 @@
   - VehicleHumveeTransport
   - CM14VehicleHumveeMP
   - VehicleBlackfootTransport
-  - VehicleBlackfootMP
   name: cmu-platoon-hazops-name
   lorePrimer: AU14PrimerPlatoonHAZOPS
   Allegiance: UA
@@ -1765,7 +1760,6 @@
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
-  - VehicleBlackfootMP
   - VehicleAev
   name: cmu-platoon-vaipo-name
   lorePrimer: AU14PrimerPlatoonVAIPO

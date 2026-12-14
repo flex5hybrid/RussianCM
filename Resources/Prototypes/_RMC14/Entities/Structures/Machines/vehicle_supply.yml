@@ -396,20 +396,6 @@
       - VehicleBlackfootLaunchers
       - VehicleBlackfootDoorGun
 
-    # CMU14: MP variant, same bundle as the other Blackfoots.
-    - name: AD-71E Blackfoot (MP)
-      vehicle: VehicleBlackfootMP
-      group: vehicle-vtol
-      bundle:
-      - CMUBlackfootLandingPadFoldedProp
-      - CMUBlackfootFuelPumpCrate
-      - CMUBlackfootFlightComputerCrate
-      - CMUBlackfootAerospaceTug
-      hardpoints:
-      - VehicleBlackfootThrusters
-      - VehicleBlackfootLaunchers
-    # CMU14 End
-
 #    - name: AE-71E VTOL (Recon) # Temporarily unavailable from vehicle storage.
 #      vehicle: VehicleBlackfootRecon
 #      group: vehicle-support
