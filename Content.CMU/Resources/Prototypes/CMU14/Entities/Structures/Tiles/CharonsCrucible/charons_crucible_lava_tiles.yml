@@ -18,11 +18,10 @@
       - Catwalk
       components:
       - ResinFloorPatch
-    multipliers:
-    - multiplier: 0
-      whitelist:
-        components:
-        - CMULavaProtection
+    damage: # every second while standing in it, through any armour, heat suit or fire immunity
+      types:
+        Heat: 5
+    multipliers: # heat suits (CMULavaProtection) still burn: the lava's damage ignores protection
     - multiplier: 0.8
       whitelist:
         components:
