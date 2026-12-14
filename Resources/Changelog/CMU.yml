@@ -22774,5 +22774,37 @@ Entries:
       эмоуты доступны текстом.
   id: 1345
   url: https://github.com/flex5hybrid/RussianCM/pull/687
+- author: RomiGur
+  time: '2026-12-14T13:54:16Z'
+  changes:
+  - type: Code
+    message: 'Новая система для настройки отдельных предметов в разделе АСХВ «faction
+      requisitions»: их можно скрыть, задать им свою цену или ограничить запас'
+  - type: Tweak
+    message: G3 DMR (Продиджи), снайперская винтовка Тип 88 (СПН) и ВАЛ (Медведи)
+      больше не продаются в faction requisitions
+  - type: Tweak
+    message: Ослаблено оружие и броня Продиджи
+  - type: Tweak
+    message: Урон Тип 88 снижен
+  - type: Tweak
+    message: Пересмотрены вендоры по ассортименту и количеству Продиджи, СПН, Медведи,
+      ЛАКФ и КОФ
+  - type: Tweak
+    message: Сошки ПКП-72 снова можно снять
+  - type: Tweak
+    message: ПНВ Продиджи, M1A1 и RVS-37 работают от батареи
+  - type: Fix
+    message: При включении ПНВ больше не мелькает картинка без фильтра
+  - type: Fix
+    message: Очки RVS-37 правильно поворачиваются вместе с игроком
+  - type: Fix
+    message: Исправлена ошибка атмоса при смене объема тайла с общей атмосферой
+  - type: Fix
+    message: Исправлена ошибка стака у стреляных гильз на клиенте
+  - type: Fix
+    message: Позиционные звуки, которые были в стерео, теперь затухают с расстоянием
+  id: 1346
+  url: https://github.com/flex5hybrid/RussianCM/pull/715
 Name: CMU
 Order: -1
