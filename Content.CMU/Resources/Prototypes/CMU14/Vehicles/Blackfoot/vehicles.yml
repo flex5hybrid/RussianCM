@@ -543,6 +543,7 @@
       state: damage
       visible: false
   - type: CMUEmergencyLights
+    offset: "0.15, -0.75"
   - type: ItemSlots
     slots:
       thrusters:
