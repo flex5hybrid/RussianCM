@@ -22806,5 +22806,12 @@ Entries:
     message: Позиционные звуки, которые были в стерео, теперь затухают с расстоянием
   id: 1346
   url: https://github.com/flex5hybrid/RussianCM/pull/715
+- author: xPressed
+  time: '2026-12-14T15:11:17Z'
+  changes:
+  - type: Tweak
+    message: Все роли правопорядка колонии больше не могут стать антагонистами.
+  id: 1347
+  url: https://github.com/flex5hybrid/RussianCM/pull/695
 Name: CMU
 Order: -1
