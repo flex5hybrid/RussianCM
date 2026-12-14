@@ -1,45 +1,27 @@
 - type: partySpawn
-  id: CLFReinforcementsSpawnIntel
+  id: CLFVanguardSquadSpawn
   leadersToSpawn:
-    AU14IntelThirdPartyCLFInsurgentReinforcements: 1
+    CMUJobCLFVanguardSquadLeader: 1
   gruntsToSpawn:
-    AU14IntelThirdPartyCLFInsurgentReinforcements: 4
+    CMUJobCLFVanguardAmmoBearer: 1
+    CMUJobCLFVanguardAntiTankRifleman: 1
+    CMUJobCLFVanguardLoader: 1
   scalewithpop: false
   spawnTogether: true
 
 - type: thirdParty
-  id: CLFCellReinforcementsIntel
-  startingCash: null # the cell carries no colony cash
+  id: CLFVanguardSquad
+  displayName: CLF Vanguard squad
+  startingCash: null
   allowSavedCharacters: true
   announceAsSurvivors: true
-  partyspawn: CLFReinforcementsSpawnIntel
+  partyspawn: CLFVanguardSquadSpawn
   entrymethod: shuttle
   dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
   weight: 1
   minplayers: 0
   maxplayers: 600
-  ghostsNeeded: 600
-  roundstart: false
-
-- type: partySpawn
-  id: CLFReinforcementsSpawnIntelMachineGunner
-  leadersToSpawn:
-    AU14IntelThirdPartyCLFInsurgentReinforcementsMachineGunner: 1
-  scalewithpop: false
-  spawnTogether: true
-
-- type: thirdParty
-  id: CLFCellReinforcementsIntelMachineGunner
-  startingCash: null # the cell carries no colony cash
-  allowSavedCharacters: true
-  announceAsSurvivors: true
-  partyspawn: CLFReinforcementsSpawnIntelMachineGunner
-  entrymethod: shuttle
-  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
-  weight: 1
-  minplayers: 0
-  maxplayers: 600
-  ghostsNeeded: 600
+  ghostsNeeded: 4
   roundstart: false
 
 - type: partySpawn
@@ -84,8 +66,35 @@
   ghostsNeeded: 600
   roundstart: false
 
+- type: partySpawn
+  id: CLFReinforcementPlatoonSpawn
+  leadersToSpawn:
+    CMUJobCLFPlatoonKommissar: 1
+    CMUJobCLFPlatoonAssistantKommissar: 1
+  gruntsToSpawn:
+    CMUJobCLFPlatoonCombatLifesaver: 1
+    AU14IntelThirdPartyCLFInsurgentReinforcementsMachineGunner: 1
+    CMUJobCLFPlatoonRifleman: 14
+  scalewithpop: false
+  spawnTogether: true
+
 - type: thirdParty
-  parent: CLFCellReinforcementsIntel
+  id: CLFReinforcementPlatoon
+  displayName: CLF Reinforcement Platoon
+  startingCash: null
+  allowSavedCharacters: true
+  announceAsSurvivors: true
+  partyspawn: CLFReinforcementPlatoonSpawn
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
+  weight: 15
+  minplayers: 0
+  maxplayers: 600
+  ghostsNeeded: 17
+  roundstart: false
+
+- type: thirdParty
+  parent: CLFReinforcementPlatoon
   id: CLFCellReinforcementsSurv
   displayName: CLF Insurgent Cell (Survivors)
   entrymethod: ground
