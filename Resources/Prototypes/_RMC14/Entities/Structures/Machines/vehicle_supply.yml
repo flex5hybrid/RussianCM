@@ -101,7 +101,7 @@
 
     # CMU14: MP variant, same depot issue as the other Humvees.
     - name: M2427 Military Police JTMV
-    - vehicle: CM14VehicleHumveeMP
+      vehicle: CM14VehicleHumveeMP
       factoryModules:
       - VehicleHumveeWheel
       - VehicleHumveeOverlight
