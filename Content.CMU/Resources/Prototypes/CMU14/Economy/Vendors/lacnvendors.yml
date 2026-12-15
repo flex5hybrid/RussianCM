@@ -1465,9 +1465,9 @@
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
         amount: 1
-      - id: CMUTentExtraLargeBase
+      - id: CMUTentExtraLargeFolded
         amount: 1
-      - id: CMUTentExtraLargeMP
+      - id: CMUTentExtraLargeMPFolded
         amount: 1
     - name: Flag
       entries:
