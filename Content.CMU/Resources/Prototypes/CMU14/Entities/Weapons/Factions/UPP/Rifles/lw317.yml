@@ -112,7 +112,6 @@
     baseFireModes:
     - SemiAuto
     - Burst
-    - FullAuto
     recoilUnwielded: 3
     scatterWielded: 10
     scatterUnwielded: 12
