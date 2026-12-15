@@ -190,6 +190,12 @@ public sealed partial record RMCNightmareScenario
     public float ScenarioProbability = 1.0f;
 
     /// <summary>
+    /// CMU14: fewest connected players for the scenario to be rolled. <c>forcenightmare</c> ignores it.
+    /// </summary>
+    [DataField]
+    public int MinPlayers;
+
+    /// <summary>
     /// CMU14: round-start survivor party per size bracket (small, medium, large) for <c>forcenightmare</c>,
     /// so an admin can test a bracket without the player count it normally needs.
     /// </summary>

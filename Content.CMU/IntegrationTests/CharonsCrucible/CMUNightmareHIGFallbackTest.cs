@@ -8,8 +8,8 @@ using Robust.Shared.GameObjects;
 namespace Content.IntegrationTests.CMU14.CharonsCrucible;
 
 /// <summary>
-/// A Charon's Crucible nightmare round with no Lasalle survivor party (low population, a mode that blacklists them,
-/// or forcenightmare without a bracket) still wakes its HIG from the insert's spawners.
+/// A Charon's Crucible nightmare round with no Lasalle survivor party (a mode that blacklists them, or forcenightmare
+/// below 50 players or without a bracket) still wakes its HIG from the insert's spawners.
 /// </summary>
 [TestFixture]
 public sealed class CMUNightmareHIGFallbackTest : GameTest

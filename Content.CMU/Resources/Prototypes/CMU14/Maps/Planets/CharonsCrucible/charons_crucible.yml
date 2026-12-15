@@ -25,6 +25,7 @@
     nightmareScenarios:
     - scenarioName: lasalle_merc
       scenarioProbability: 0.2
+      minPlayers: 50 # connected players, the small bracket's floor; below it rounds are plain Charon's rounds
       brackets: # forcenightmare CMUPlanetCharonsCrucible lasalle_merc <bracket>: survivor party, and so the HIG size
         small: CMULasalleSurvSmall # 4 HIG
         medium: CMULasalleSurvMedium # 6 HIG aboard the LBV Vigilance, plus their overwatch officer

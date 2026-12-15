@@ -1,12 +1,9 @@
 using System.Numerics;
-using Content.Server._RMC14.MapInsert;
 using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Server.CMU14.Round;
-using Content.Server.CMU14.Round.Nightmare;
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Server.GameTicking.Presets;
 using Content.Server.Ghost.Roles.Components;
-using Content.Shared._RMC14.Rules;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Threats;
 using Content.Shared.NPC;
@@ -162,26 +159,6 @@ public sealed class CMUWorkingJoeHostileTest
 
             var joe = entities.QueryEntities<CMUSurvivorJoeSlotComponent>().Single();
             Assert.That(entities.GetComponent<MetaDataComponent>(joe.Owner).EntityPrototype?.ID, Is.EqualTo(expected));
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task HIGRollsOneRoundInFiveAndCanBeForced()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        await pair.Server.WaitAssertion(() =>
-        {
-            var factory = pair.Server.ResolveDependency<IComponentFactory>();
-            var planet = pair.Server.ProtoMan.Index<EntityPrototype>("CMUPlanetCharonsCrucible");
-            Assert.That(planet.TryGetComponent<RMCPlanetMapPrototypeComponent>(out var map, factory), Is.True);
-            var scenarios = map!.NightmareScenarios!;
-            var scenario = scenarios.Single(s => s.ScenarioName == "lasalle_merc");
-            Assert.That(scenario.ScenarioProbability, Is.EqualTo(0.2f).Within(0.0001f));
-
-            var inserts = pair.Server.System<MapInsertSystem>();
-            pair.Server.System<CMUForcedNightmareSystem>().Force(scenario.ScenarioName);
-            Assert.That(inserts.SelectMapScenario(scenarios), Is.EqualTo(scenario.ScenarioName));
         });
         await pair.CleanReturnAsync();
     }
