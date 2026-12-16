@@ -54,6 +54,7 @@
       - RMCFloorTileBuild
       - RMCMetalRodBuild
       - RMCWallGirderBuild
+      - CMUFalseWallBuild # CMU14
       - RMCWindowFrameBuild
       # Airlock assembly
       # large airlock assembly

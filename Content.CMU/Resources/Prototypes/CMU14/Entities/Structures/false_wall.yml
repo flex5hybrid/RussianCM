@@ -1,0 +1,22 @@
+- type: entity
+  parent: BaseSecretDoor
+  id: CMUFalseWall
+  name: wall
+  description: A huge chunk of metal used to separate rooms.
+  suffix: sliding false wall
+  components:
+  - type: CMUFalseWall
+  - type: IconSmooth
+    mode: Corners
+    key: walls
+    additionalKeys: [windows, doors]
+    base: metal
+  - type: Sprite
+    sprite: _RMC14/Structures/Walls/metal.rsi
+    layers:
+    - sprite: Structures/Doors/Misc/secret-door.rsi
+      state: closed
+      map: [enum.DoorVisualLayers.Base]
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/metal.rsi
+    state: metal0

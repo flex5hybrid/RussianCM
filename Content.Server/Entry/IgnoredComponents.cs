@@ -6,6 +6,7 @@ namespace Content.Server.Entry
         public static string[] List => new[] {
             "ConstructionGhost",
             "IconSmooth",
+            "CMUFalseWall", // CMU14: client-only wall smoothing.
             "InteractionOutline",
             "Marker",
             "GuidebookControlsTest",
