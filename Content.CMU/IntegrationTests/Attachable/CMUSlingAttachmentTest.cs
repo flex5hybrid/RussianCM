@@ -21,6 +21,23 @@ public sealed class CMUSlingAttachmentTest : GameTest
     private const string Underbarrel = "rmc-aslot-underbarrel";
 
     [Test]
+    public async Task ReplicaHasOnlyADedicatedCarrySlot()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var user = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            var replica = SEntMan.SpawnEntity("CMUWeaponAntiqueMusket", map.GridCoords);
+            var holder = SEntMan.GetComponent<AttachableHolderComponent>(replica);
+            var sling = SEntMan.SpawnEntity("AU14AttachmentTwoPointSling", map.GridCoords);
+            var system = Server.System<AttachableHolderSystem>();
+            Assert.That(system.Attach((replica, holder), sling, user), Is.True);
+            Assert.That(system.HasCMUSling(replica), Is.True);
+            Assert.That(system.HasSlot((replica, holder), Rail), Is.False);
+        });
+    }
+
+    [Test]
     public async Task SlingHandoffStaysInRecipientsHandUntilTheyDropIt()
     {
         var map = await Pair.CreateTestMap();

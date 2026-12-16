@@ -105,7 +105,7 @@
         - type: StationJobs
           availableJobs:
             AU14JobCivilianColonist: [-1, -1]
-            AU14JobCivilianJournalist: [1, 1]
+            AU14JobCivilianJournalist: [2, 2]
 
             # Colony Service
             AU14JobCivilianHeadOfService: [1, 1]
@@ -125,6 +125,7 @@
             AU14JobCivilianCorporateLiaison: [1, 1]
             AU14JobCivilianCorporateAssistant: [1, 1]
 
+            CMUJobCorporateLeadResearcher: [1, 1]
             AU14JobCivilianScientist: [3, 3]
             AU14JobWYGuard: [2, 2]
 

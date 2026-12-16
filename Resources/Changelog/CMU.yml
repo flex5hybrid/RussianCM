@@ -21076,5 +21076,382 @@
   id: 1208
   time: '2026-12-13T12:11:01.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2807
+- author: TheHellFireo
+  changes:
+  - message: Leadership roles missing their orders, including the strike organizer,
+      can now issue them.
+    type: Fix
+  - message: All ten UNISC jobs now have role-specific tactical map icons.
+    type: Fix
+  - message: All three USCM military police response roles can open the GOVFOR brig.
+    type: Fix
+  - message: TWE volunteer medics now start in the correct uniform without the extra
+      ammunition.
+    type: Fix
+  - message: UPP support synthetics now wear UPP clothing, receive a GROM headset
+      and start with Russian selected among their synthetic languages.
+    type: Fix
+  - message: GROM squad leaders now have the medical skill needed to use their starting
+      rig.
+    type: Fix
+  - message: Treadnailer boots now offer the same protection as standard black boots.
+    type: Fix
+  - message: Short-duration xenomorph restraints now have a distinct name so you can
+      tell them apart from strong restraints.
+    type: Fix
+  - message: TWE combat technicians can now select the missing support rig from their
+      gear vendor.
+    type: Fix
+  - message: Working Joes can set a pose again.
+    type: Fix
+  - message: Mob bosses and goons now understand the local colony language.
+    type: Fix
+  - message: Station AIs now understand and speak their intended synthetic languages.
+    type: Fix
+  - message: Hearing loss and lisps no longer scramble visible signs in regular or
+      tactical sign language.
+    type: Fix
+  - message: Restored the missing M3-G4 armor and helmets to four specialist cases,
+      including the grenadier kit.
+    type: Fix
+  - message: UPP and TWE ambassadors now belong to their own delegations and carry
+      matching IDs.
+    type: Fix
+  - message: The Lasalle survivor faction now appears on alliance consoles.
+    type: Fix
+  - message: First-generation synthetics keep their chosen skin color when their eyes
+      change color with intent.
+    type: Fix
+  - message: Prodigy can now plant its own flag and keep its allegiance through both
+      upgrades.
+    type: Fix
+  - message: Deputy windbreakers now allow the same suit storage as deputy parkas.
+    type: Fix
+  - message: UPP reinforcements now learn the colony language alongside their native
+      languages.
+    type: Fix
+  - message: Conscious Working Joes can speak while cuffed or with both hands full.
+    type: Fix
+  - message: UA engineers now have the combat technician job icon and the engineer
+      marker on the tactical map.
+    type: Fix
+  - message: Corrected the Colonial Marshal Bureau name on insignia, in briefings
+      and on official paperwork.
+    type: Fix
+  - message: Undercover intelligence officers no longer reveal their military prefix
+      over the radio.
+    type: Fix
+  - message: Spare IDs and armbands in your hands or pockets no longer override the
+      title you wear.
+    type: Fix
+  - message: Examining a Mob member or their ID now shows their colonist cover, even
+      with the card tucked away. Their access stays the same.
+    type: Fix
+  - message: Colonist, engineer and liaison cover IDs take the first user's name and
+      keep it when passed to another person.
+    type: Fix
+  - message: Witnesses can misremember at most one trait. Descriptions with fewer
+      than three traits stay accurate.
+    type: Fix
+  - message: Covert roles can receive their full cash payout and stow extra gear in
+      carried bags when job equipment fills their slots.
+    type: Fix
+  - message: Starting gear now tries free hands and carried storage first. Extras
+      that cannot fit are discarded so they no longer pile up at spawn.
+    type: Fix
+  - message: Volunteers can now enter the cockpit of the shared volunteer shuttle.
+    type: Fix
+  - message: Requisitions can now deliver replacement wheels for UPP vans.
+    type: Fix
+  - message: Electronics vendors now stock the correct boards for colony heaters,
+      freezers and condensers.
+    type: Fix
+  - message: Slot machines can now be built with the low-voltage cable available on
+      the colony.
+    type: Fix
+  - message: Faxed documents keep their original stationery and layout across all
+      70 paper templates.
+    type: Fix
+  - message: Only the named recipient can open addressed colony mail. Paper labels
+      survive opening the parcel.
+    type: Fix
+  - message: Construction robots no longer repair hostile Working Joes.
+    type: Fix
+  - message: Handcrafted wooden tiles now form usable stacks and can be laid on wooden
+      plating.
+    type: Fix
+  - message: Concrete and reinforced concrete walls now show their building instructions
+      and the correct names for bags of concrete.
+    type: Fix
+  - message: The industry recipe finder and workstation product lists now include
+      machine assembly recipes.
+    type: Fix
+  - message: Barricade upgrades and refunds now require an anchored barricade with
+      no other barricade occupying the same edge.
+    type: Fix
+  - message: Fire-resistant gear now prevents indirect ignition from ambient heat,
+      heat damage and nearby flames. Direct hits can still ignite the wearer.
+    type: Fix
+  - message: Scanners now label suppressed internal bleeding. Surgeons can still treat
+      it until the bleed is permanently clamped.
+    type: Fix
+  - message: Synthetics now get a processor fault warning when disoriented instead
+      of a headache message.
+    type: Fix
+  - message: Patients under anesthesia or sufficient pain relief no longer scream
+      during surgery.
+    type: Fix
+  - message: Legendary research recipes no longer repeat properties and reserve the
+      encrypted slot for Ciphering.
+    type: Fix
+  - message: The autodoc continues at other sites after a failed step. It keeps the
+      patient inside and saves unfinished work at the affected site for retry.
+    type: Fix
+  - message: Throwing an item through a closed ladder hatch now opens the hatch and
+      checks it again before release.
+    type: Fix
+  - message: Cave-ins now leave both ends of stairs and ladders clear.
+    type: Fix
+  - message: Full-height support beams and pillars now stop a fall so you no longer
+      get stuck inside them.
+    type: Fix
+  - message: Jeep exits now check that the passenger fits before letting them dismount
+      beside a wall.
+    type: Fix
+  - message: Starting a second ladder climb no longer leaves you between levels. Moving
+      away cancels the original climb.
+    type: Fix
+  - message: Ladders no longer let you climb through a dropship overhead.
+    type: Fix
+  - message: Interior bedrock no longer seals off mapped stair approaches. Miners
+      can dig through sewer edges inside the map boundary.
+    type: Fix
+  - message: Cave-ins no longer drop rocks or bury people under open shafts or water
+      without a solid roof.
+    type: Fix
+  - message: Standing up or being put down no longer launches you with leftover momentum.
+    type: Fix
+  - message: Hosts now line up with their nests and patients with their roller beds,
+      even after a fall.
+    type: Fix
+  - message: Vehicles now distinguish raised and folded barricades. A blocked crossing
+      no longer repeatedly damages the wheels or hull.
+    type: Fix
+  - message: Heavy vehicles no longer damage themselves on breakable windows, window
+      frames, filing cabinets or retractable railings.
+    type: Fix
+  - message: Long vehicles follow the stairs under their center as they cross a ramp,
+      reducing stalls and sudden tipping.
+    type: Fix
+  - message: A barricade along one edge of a ladder landing no longer blocks the climb
+      when there is safe footing beside it.
+    type: Fix
+  - message: CLF prey on the hunting preserve no longer start with hidden radios.
+    type: Fix
+  - message: Xenomorph prey assigned a fixed caste on the preserve can no longer evolve
+      or devolve.
+    type: Fix
+  - message: When a walker role passes to another ghost, the previous offer closes
+      and only the new recipient can accept.
+    type: Fix
+  - message: Neomorphs can use tunnels placed on the map whether the hive is selected
+      immediately or by vote.
+    type: Fix
+  - message: Existing wall weeds now follow the stronger weed source when it takes
+      over the floor beneath them.
+    type: Fix
+  - message: Using a held cleanser vial from the context menu now applies it to the
+      selected item.
+    type: Fix
+  - message: Deployed falcons no longer trigger traps.
+    type: Fix
+  - message: Picked-up herbs now sit where you put them down instead of keeping their
+      original decorative offset.
+    type: Fix
+  - message: Riders without a host can now use their larval vocal emote.
+    type: Fix
+  - message: Garden weeds and both kinds of garden nodes now keep their distinctive
+      tint when the hive changes color.
+    type: Fix
+  - message: Xenomorph ghost sprites now switch between idle and running animations
+      as they move.
+    type: Fix
+  - message: Pending larva offers follow eligible role changes with the original deadline.
+      A temporary gap between bodies no longer costs a player their queue spot.
+    type: Fix
+  - message: Allied weeds and resin now apply the correct movement speed while hive
+      information loads, reducing stutter.
+    type: Fix
+  - message: Evolving into the Overmind now requires the same playtime as Queen, including
+      10 hours as a xenomorph, 5 as a drone and 3 at tier three.
+    type: Fix
+  - message: The multi-team ghost intel panel now shows the correct colony communications
+      and power status.
+    type: Fix
+  - message: The HAZOPS lore page opens correctly again, and a spelling error has
+      been fixed.
+    type: Fix
+  - message: The guidebook, its index and related interface labels now consistently
+      use xenomorph and facehugger terminology.
+    type: Fix
+  - message: The chemistry guide now opens large lists of elements, medicines and
+      other reagents on linked pages so the index loads reliably.
+    type: Fix
+  - message: The game window now opens with CM14 as its default title.
+    type: Fix
+  - message: Both administrative lists now show kings and queens as tier four.
+    type: Fix
+  - message: Threat Member now shows playtime for each caste without counting those
+      hours twice.
+    type: Fix
+  - message: Rotated items now sit in the center of their inventory slots, and stored
+      baguettes use the correct bread sprite.
+    type: Fix
+  - message: Alcohol bottles and other items with missing hand sprites now appear
+      in the correct hand.
+    type: Fix
+  id: 1209
+  time: '2026-12-16T09:15:44.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2827
+- author: TheHellFireo
+  changes:
+  - message: Colony Fall now appears in the game mode vote with up to 90 players,
+      up from 65.
+    type: Tweak
+  - message: Map, GOVFOR and OPFOR votes skip the previous round's winner whenever
+      another eligible option exists.
+    type: Tweak
+  - message: Distress Signal now labels threat reports as preliminary. A positive
+      identification has a 5% chance to name another eligible threat, and everyone
+      gets the same report.
+    type: Tweak
+  - message: Replicants no longer roll as random antagonists in Distress Signal.
+    type: Remove
+  - message: In Distress Signal, the GOVFOR commander or adjutant can mark suspected
+      hive collaborators in purple on GOVFOR HUDs and clear the mark. The mark reflects
+      suspicion only.
+    type: Add
+  - message: Each hive can sustain eight walkers by default. Pending offers and revivals
+      reserve slots, and servers can adjust the limit.
+    type: Tweak
+  - message: Raijin Hydroelectric excludes the dynamic gunship and small Lexington
+      from starting dropship selection until the missing roofs are mapped.
+    type: Map
+  - message: Force on Force vote wins and round-end announcements can now ping a dedicated
+      Discord role in server status. Servers can change or disable the mention.
+    type: Admin
+  - message: Calling in an unpaid Weyland-Yutani loan can charge the colony only once
+      per loan. The button disables after the first call.
+    type: Fix
+  - message: Only the CLF cell leader, radio operator and physicians can spend intel
+      on reinforcements. Other purchases remain available to the cell.
+    type: Tweak
+  - message: Intel consoles now charge purchases only to the console's own faction.
+      Rejected call-ins spend no points and start no cooldown.
+    type: Fix
+  - message: The CLF reinforcement console is anchored in the base and can no longer
+      be dragged away.
+    type: Fix
+  - message: CLF veterans now have the same level 3 engineering skill as guerrillas.
+    type: Fix
+  - message: Regular CLF reinforcements arrive with a basic vest. Specialist loadouts
+      stay the same.
+    type: Tweak
+  - message: CLF cell members see a recognition marker for their sleeper agent.
+    type: Add
+  - message: CLF broadcasts use larger text on a darker background, stay visible for
+      18 seconds and no longer flicker or glitch.
+    type: Tweak
+  - message: Examining an ID or PDA shows the printed identity without revealing the
+      holder's hidden faction.
+    type: Fix
+  - message: The Mob boss can invite nearby players to join the family. The Mob can
+      recruit two people per round, and declined invitations cost no slots.
+    type: Add
+  - message: The Mob starts with $500 on the boss's desk at the Shepherd's casino.
+    type: Map
+  - message: Seven maps now allow two journalists to start together.
+    type: Map
+  - message: Scientists earn Professor at 25 hours. The Lead Researcher holds the
+      Distinguished Professor rank, with a lead slot added to 12 maps.
+    type: Tweak
+  - message: CMB and NSPA players can choose any rank they have unlocked for their
+      job.
+    type: Add
+  - message: The Tourist trait lets colonists keep their chosen languages without
+      automatically learning the local language.
+    type: Add
+  - message: GOVFOR and OPFOR drone operators now have engineering access on their
+      own side.
+    type: Fix
+  - message: Both the regular UPP Kommissar and the intel call-in receive the Division
+      Kommissar's Mateba kit and Execution level 1.
+    type: Tweak
+  - message: Intelligence officers can wear brown, gray or tan clip-on trench coats
+      over armor.
+    type: Add
+  - message: Brown trench coats are available in CIU command stock and the Marshal's
+      wardrobe.
+    type: Add
+  - message: Using spotter binoculars no longer switches off active night vision.
+    type: Fix
+  - message: AK4047 and Type 71 AP magazines now have green inventory bands.
+    type: Tweak
+  - message: Replica muskets now have a dedicated sling slot.
+    type: Add
+  - message: The T-20 fire response coat has 20 melee resistance, down from 30, and
+      no longer prevents damage from burning tiles.
+    type: Tweak
+  - message: The Yautja HUD asks for confirmation before activating self-destruct
+      for the wearer or a fallen hunter being dragged. Cancellation stays immediate.
+    type: Fix
+  - message: Hypospray injections take half as long on allies and can still be interrupted.
+    type: Tweak
+  - message: Grab a hanging player a second time from a safe adjacent tile to pull
+      them up while their ledge prompt is active.
+    type: Add
+  - message: Chairs that spawn folded can be picked up. Folding chairs now deal 8
+      damage one-handed and still deal 11 when wielded.
+    type: Fix
+  - message: Examine a construction UGV for instructions on claiming it, assigning
+      jobs and supply crates, moving it and refueling it.
+    type: Add
+  - message: Build a sliding false wall with six metal sheets. It matches the nearest
+      compatible constructed wall within three tiles and defaults to metal.
+    type: Add
+  - message: Craft a protest sign from two planks, write up to 60 characters and show
+      it to nearby players every five seconds.
+    type: Add
+  - message: Craft a wooden cane from two planks or pick up a replacement from the
+      hospital vendor, which stocks five canes.
+    type: Add
+  - message: Colony requisitions sells a $25 wallet that fits in the ID slot and holds
+      both a passport and an ID. The inserted card provides access.
+    type: Add
+  - message: Autolathes can now print mops.
+    type: Add
+  - message: Autolathes can now print portable fire extinguishers.
+    type: Add
+  - message: Colony requisitions sells fishing rods for $150. Every whole catch, including
+      rare fish, yields one fillet when butchered.
+    type: Add
+  - message: Cash can catch fire. Bills burn away after five seconds unless extinguished.
+    type: Add
+  - message: Pet a cat to hear it purr and see hearts. You can still pick it up separately.
+    type: Add
+  - message: Cats land without injury when there is ground below them. Bottomless
+      chasms remain dangerous.
+    type: Tweak
+  - message: Rain gradually washes blood and chemical puddles off exposed tiles. Sheltered
+      puddles stay put.
+    type: Add
+  - message: Added a regression test for the WEYU platoon's existing PMC ration selection.
+    type: Code
+  - message: Added a regression test that keeps Runaway Synth and Replicant out of
+      the Distress Signal antagonist roll.
+    type: Code
+  id: 1210
+  time: '2026-12-16T09:21:32.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2828
 Name: CMU
 Order: -1

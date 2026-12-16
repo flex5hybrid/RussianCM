@@ -17,5 +17,5 @@
 # everyone else who holds a professorship.
 - type: rank
   id: CMURankWYResearchSupervisor
-  name: Research Supervisor
-  prefix: Res. Spvsr.
+  name: Distinguished Professor
+  prefix: Dist. Prof.

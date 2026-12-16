@@ -1,0 +1,33 @@
+- type: entity
+  parent: BaseItem
+  id: CMUWallet
+  name: leather wallet
+  description: A slim wallet with an ID window and a pocket for a passport. Wear it in your ID slot.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Misc/Books/passports.rsi
+    state: other
+    color: "#b78360"
+  - type: Appearance
+  - type: Item
+    size: Small
+  - type: Clothing
+    slots: [idcard]
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      PDA-id: !type:ContainerSlot {}
+      PDA-pen: !type:ContainerSlot {}
+      PDA-pai: !type:ContainerSlot {}
+  # Use the standard ID carrier so access checks, examination and card readers see the same card.
+  - type: Pda
+    idSlot:
+      name: access-id-card-component-default
+      whitelist:
+        components: [IdCard]
+    penSlot:
+      name: cmu-wallet-passport
+      whitelist:
+        tags: [CMUPassport]
+    paiSlot:
+      locked: true

@@ -1782,7 +1782,7 @@
       - id: CMUSentryProdigyMinigun
       - id: AU14CaseSentryFlamer
       - id: CMUConstructionRobotKit
-      - id: CMUPlantedFlag
+      - id: CMUPlantedFlagProdigy
       - id: RMCM271A2BruteLauncherRigFilled
     - name: Sentry Gun Upgrade Kit (incompatible with the minigun sentry)
       entries:

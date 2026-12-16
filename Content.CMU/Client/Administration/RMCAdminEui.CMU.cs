@@ -65,7 +65,7 @@ public sealed partial class RMCAdminEui
                     ? proto.Name
                     : Loc.GetString("cmu-admin-transform-variant", ("name", proto.Name), ("variant", proto.EditorSuffix));
                 _cmuTransforms.Add(new CMUTransformChoice(
-                    proto.ID, name, category, xeno.Tier, proto.Description));
+                    proto.ID, name, category, xeno.DisplayTier, proto.Description));
             }
 
             if (proto.HasComp<HiveComponent>(_compFactory))
