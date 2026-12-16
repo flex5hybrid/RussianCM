@@ -117,11 +117,10 @@ public sealed partial class EWJoeRuleSystem : GameRuleSystem<EWJoeRuleComponent>
     /// <summary>Open <see cref="AdminOverride"/> scopes.</summary>
     private int _adminOverride;
 
-    /// <summary>
-    /// FLOW-07: the switch, or an admin's "Make Early Warning Joe" in progress. The override bypasses only the
-    /// switch; the Grand Machine stand-down (D10) still applies.
-    /// </summary>
-    private bool Active => Enabled || _adminOverride > 0;
+    public bool AllowsAutomaticAssignment => GameTicker.CurrentPreset?.ID == "ColonyFall";
+
+    // Admin assignment bypasses the mode and CVar gates, but still respects the Grand Machine stand-down.
+    private bool Active => _adminOverride > 0 || (Enabled && AllowsAutomaticAssignment);
 
     /// <summary>
     /// FLOW-07: while the returned scope is open, a rule added or an antag selected ignores the ewjoemechanics
@@ -192,7 +191,7 @@ public sealed partial class EWJoeRuleSystem : GameRuleSystem<EWJoeRuleComponent>
         if (!Active)
         {
             _adminLogger.Add(LogType.AntagSelection, LogImpact.Low,
-                $"Early Warning Joe rule ended before selection: the antag is disabled (ewjoemechanics)");
+                $"Early Warning Joe rule ended before selection: automatic assignment is disabled or outside Colony Fall");
             GameTicker.EndGameRule(uid, gameRule);
             // antag selection still walks ended rules; without its selection component this one picks nobody
             RemComp<AntagSelectionComponent>(uid);
@@ -387,6 +386,9 @@ public sealed partial class EWJoeRuleSystem : GameRuleSystem<EWJoeRuleComponent>
     /// </summary>
     public bool PromoteToEWJoe(EntityUid body, int startingLevel, EWJoeSource source)
     {
+        if (source != EWJoeSource.Admin && !AllowsAutomaticAssignment)
+            return false;
+
         if (HasComp<EWJoeComponent>(body) || !_mind.TryGetMind(body, out var mindId, out var mind))
             return false;
 

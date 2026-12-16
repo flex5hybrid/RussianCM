@@ -55,12 +55,12 @@ rmc-guide-entry-comms-sensors = Comms and Sensors
 rmc-guide-entry-mortar = Mortar
 
 # Xenonids
-rmc-guide-entry-xenonid-castes = Xenonid Castes
-rmc-guide-entry-xenonid-tier-one = Tier 1 Xenonids
+rmc-guide-entry-xenonid-castes = Xenomorph Castes
+rmc-guide-entry-xenonid-tier-one = Tier 1 Xenomorphs
 rmc-guide-entry-defender = Defender Guide
 rmc-guide-entry-sentinel = Sentinel Guide
 rmc-guide-entry-runner = Runner Guide
-rmc-guide-entry-xenonid-tier-two = Tier 2 Xenonids
+rmc-guide-entry-xenonid-tier-two = Tier 2 Xenomorphs
 rmc-guide-entry-warrior = Warrior Guide
 rmc-guide-entry-spitter = Spitter Guide
 rmc-guide-entry-lurker = Lurker Guide
@@ -70,7 +70,7 @@ rmc-guide-entry-designer = Designer Hivelord Guide
 rmc-guide-entry-burrower = Burrower Guide
 rmc-guide-entry-carrier = Carrier Guide
 rmc-guide-entry-eggsac = Eggsac Guide
-rmc-guide-entry-xenonid-tier-three = Tier 3 Xenonids
+rmc-guide-entry-xenonid-tier-three = Tier 3 Xenomorphs
 rmc-guide-entry-crusher = Crusher Guide
 rmc-guide-entry-praetorian = Praetorian Guide
 rmc-guide-entry-valkyrie = Valkyrie Guide
@@ -80,11 +80,11 @@ rmc-guide-entry-ravager = Ravager Guide
 rmc-guide-entry-boiler = Boiler Guide
 rmc-guide-entry-sapper = Sapper Guide
 rmc-guide-entry-queen = Queen Guide
-rmc-guide-entry-parasite = Parasite Guide
-rmc-guide-entry-xenonid-structures = Xenonid Structures
+rmc-guide-entry-parasite = Facehugger Guide
+rmc-guide-entry-xenonid-structures = Xenomorph Structures
 rmc-guide-entry-hive-structures = Hive Structures Guide
 rmc-guide-entry-resin-holes = Resin Holes Guide
-rmc-guide-entry-xenonid-map = Xenonid Map Icons
+rmc-guide-entry-xenonid-map = Xenomorph Map Icons
 
 # Food and chemistry
 rmc-guide-entry-cooking = Cooking Recipes

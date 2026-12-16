@@ -74,6 +74,9 @@
       - id: AU14CivilianTanTrenchCoat
       - id: AU14CivilianBrownTrenchCoat
       - id: AU14CivilianGrayTrenchCoat
+      - id: CMUClipOnBrownTrenchCoat
+      - id: CMUClipOnGrayTrenchCoat
+      - id: CMUClipOnTanTrenchCoat
       - id: RMCJacketWindbreakerGrey
       - id: RMCJacketWindbreakerBrown
       - id: AU14CivilianJacketGrayPufferVest

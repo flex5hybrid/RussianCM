@@ -23,7 +23,7 @@
 - type: entity
   parent: RMCBaseMapIcon
   id: RMCParasiteMapIcon
-  name: Parasite
+  name: Facehugger # CMU14
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite

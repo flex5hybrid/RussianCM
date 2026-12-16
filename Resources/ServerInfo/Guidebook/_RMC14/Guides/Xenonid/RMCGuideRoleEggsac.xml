@@ -1,3 +1,4 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
   # Яйцевой мешок, штамм уровня 2
   <GuideEntityEmbed Entity="RMCXenoCarrierEggsac"/>

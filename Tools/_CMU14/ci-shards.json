@@ -16,6 +16,7 @@
   },
   {
     "name": "gameplay_serial",
+    "min_parts": 2,
     "filter": "FullyQualifiedName~RMC14.PlanetMapLoadTests. | FullyQualifiedName~CMU14.Dropship.MohawkLandingTest. | FullyQualifiedName~CMU14.Movement. | FullyQualifiedName~CMU14.ThreeD. | FullyQualifiedName~CMU14.Yautja.YautjaSmokeTest.",
     "merged_from": ["map_loading", "cmu_threed", "cmu_yautja_smoke"]
   },

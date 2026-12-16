@@ -1,12 +1,15 @@
-using Content.Shared.FixedPoint;
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CMU14.Threats.Mobs.Xeno.ZJump;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(CMUXenoZJumpSystem))]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, Access(typeof(CMUXenoZJumpSystem), typeof(CMUSharedZLevelsSystem))]
 public sealed partial class CMUXenoZJumpComponent : Component
 {
+    [AutoNetworkedField]
+    public EntityUid? TakeoffMap;
+
     [DataField, AutoNetworkedField]
     public EntityUid? Action;
 

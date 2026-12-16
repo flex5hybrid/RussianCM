@@ -378,7 +378,7 @@
   parent: CMPamphletLanguage
   id: CMPamphletLanguageXenonid
   name: Xenobiologist's file
-  description: A heavily redacted Weston-Yamada research summary. It details the clicks, hisses, and pheromonal triggers of the 'Xenonid' in high detail. Attempting these sounds makes your throat ache and your skin crawl.
+  description: A heavily redacted Weyland-Yutani research summary. It details the clicks, hisses, and pheromonal triggers of the 'Xenomorph' in high detail. Attempting these sounds makes your throat ache and your skin crawl.
   components:
   - type: SkillPamphlet
     language: Xeno

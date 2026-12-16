@@ -48,7 +48,8 @@
   - type: VehicleTurret
     rotateToCursor: true
     stabilizedRotation: false
-    rotationSpeed: 180
+    # CMU14: rotationSpeed: 180
+    rotationSpeed: 90
     showOverlay: true
     useDirectionalOffsets: true
     overlayRsi: _RMC14/Structures/Vehicles/humvee.rsi
@@ -114,6 +115,9 @@
   name: humvee turret
   description: A roof-mounted humvee turret pre-fitted with its ARC cannon.
   components:
+  # CMU14: keep the ARC variant's original handling.
+  - type: VehicleTurret
+    rotationSpeed: 180
   - type: ItemSlots
     slots:
       turret-cannon:
@@ -130,7 +134,10 @@
 
 - type: entity
   parent: VehicleHumveeHardpointBase
-  id: VehicleHumveeCannon
+  # CMU14: id: VehicleHumveeCannon
+  # Only the standard Humvee inherits the heat cycle defined in CMU content.
+  id: CMUVehicleHumveeCannonBase
+  abstract: true
   # CMU14: name: humvee cannon
   # CMU14: description: A fixed forward cannon for a humvee hardpoint.
   name: 10mm M56V humvee GPMG
@@ -195,7 +202,8 @@
     vehicleState: humveecannon_0
 
 - type: entity
-  parent: VehicleHumveeCannon
+  # CMU14: parent: VehicleHumveeCannon
+  parent: CMUVehicleHumveeCannonBase
   id: VehicleHumveeARCCannon
   name: 20mm RE700V-B humvee-mounted
   description: A burst-fire cannon configured for an ARC humvee turret.

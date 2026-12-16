@@ -179,7 +179,7 @@ cmu-runaway-synth-fax-list = Witness descriptions:
 wanted-poster-verb-text = Print wanted posters
 wanted-poster-printed = Printed {$count} wanted posters.
 wanted-poster-none = No active bounties to print.
-wanted-poster-content = {$name} is wanted by the Colonial Marshals Bureau.
+wanted-poster-content = {$name} is wanted by the Colonial Marshal Bureau.
 
     Bounty: ${$bounty}, payable on capture.
 

@@ -253,7 +253,7 @@ public sealed partial class CMUContractsWindow : DefaultWindow
 
                 if (corporate && !state.Withdrawn)
                 {
-                    var callIn = new Button { Text = Loc.GetString("cmu-contracts-call-in") };
+                    var callIn = new Button { Text = Loc.GetString("cmu-contracts-call-in"), Disabled = loan.CalledIn };
                     callIn.OnPressed += _ => OnCallInLoan?.Invoke(borrower);
                     box.AddChild(callIn);
                 }

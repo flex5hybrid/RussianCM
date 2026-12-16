@@ -646,6 +646,9 @@
     - 0,0,0,3
     storedRotation: -45
     cmuStoredRotation: 55 # CMU14: align the rising sprite with its vertical storage footprint.
+    storedSprite: # CMU14: use the bread frame without world offsets.
+      sprite: Objects/Consumable/Food/Baked/bread.rsi
+      state: baguette
     inhandVisuals:
       left:
       - state: baguette-inhand-left

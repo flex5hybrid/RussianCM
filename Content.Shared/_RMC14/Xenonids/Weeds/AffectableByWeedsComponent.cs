@@ -17,4 +17,8 @@ public sealed partial class AffectableByWeedsComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool OnXenoFastResin;
+
+    // CMU14: keep the server's alliance decision if the hive is outside client visibility.
+    [AutoNetworkedField]
+    public bool CMUAlliedContact;
 }

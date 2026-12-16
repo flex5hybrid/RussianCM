@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseItem
+  id: CMUProtestSign
+  name: protest sign
+  description: Use in hand to write a slogan or hold it up. Right-click to change the text.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/brbsign.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: CMUProtestSign

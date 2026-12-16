@@ -333,6 +333,10 @@
         maxStock: 2
         stockReplenishDelay: 300
       - cost: 3800
+        crate: CMUCrateVehiclePartWheelVanUPP
+        maxStock: 2
+        stockReplenishDelay: 300
+      - cost: 3800
         crate: CMUCrateVehiclePartWheelAPCUPP
         maxStock: 2
         stockReplenishDelay: 300

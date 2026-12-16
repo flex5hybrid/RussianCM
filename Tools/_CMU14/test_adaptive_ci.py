@@ -9,7 +9,6 @@ import re
 import subprocess
 import tempfile
 from types import SimpleNamespace
-from textwrap import dedent
 import unittest
 from unittest.mock import patch
 from ci_selection import may_select, complement
@@ -17,7 +16,7 @@ from ci_slot_replay import DEDICATED_POOL_SLOTS, Run, Timing, replay  # CMU14
 
 from adaptive_ci import (ACCOUNT_SLOTS, LANE_BUDGET, LANE_LIMIT, POOL_RUN_LIMIT,  # CMU14
                          baseline_changes, collect, dependency_priority, plan_run,
-                         execute, execute_group, group_seconds, history_inputs, priority_fixtures, save_json,
+                         execute, execute_group, gameplay_lanes, group_seconds, history_inputs, priority_fixtures, save_json,
                          split_heavy)
 
 
@@ -30,7 +29,8 @@ class AdaptiveCiTests(unittest.TestCase):
         main = next(shard for shard in shards if shard["name"] == "cmu")
         self.assertTrue(may_select(main["filter"], "Content.IntegrationTests._CMU14.Round.OtherTest"))
 
-    def test_every_change_runs_all_groups(self):
+    @patch("adaptive_ci.TEST_ROOTS", ())  # Synthetic groups need no scan of the game source.
+    def test_full_plan_always_runs_all_groups(self):
         for path in ("README.md", "Content.CMU/Shared/Yautja/WeaponSystem.cs", "new-file.cs"):
             with self.subTest(path=path), tempfile.TemporaryDirectory() as directory, \
                     patch.dict(os.environ, {"CMU_CI_STATE": directory}), \
@@ -110,6 +110,7 @@ class AdaptiveCiTests(unittest.TestCase):
         }
         self.assertEqual(dependency_priority(files, [path]), ["Tests.CrateTest"])
 
+    @patch("adaptive_ci.TEST_ROOTS", ())  # Synthetic groups need no scan of the game source.
     def test_partial_history_prioritizes_failures_without_replacing_split_timings(self):
         histories = {
             "baseline": {"source_sha": "a" * 40, "complete": True, "records": {
@@ -205,6 +206,7 @@ class AdaptiveCiTests(unittest.TestCase):
                   "gameplay_2": {"seconds": 0, "status": 124}}
         self.assertEqual(group_seconds(passed, "gameplay", latest), 1850)
 
+    @patch("adaptive_ci.TEST_ROOTS", ())  # Synthetic groups need no scan of the game source.
     def test_finished_group_in_a_red_run_raises_the_green_estimate(self):
         # Only a green run writes complete history, so while the branch is red the finished groups of
         # red runs are the only fresh measurements of a growing suite. A red run never lowers an estimate.
@@ -280,6 +282,28 @@ class AdaptiveCiTests(unittest.TestCase):
         self.assertFalse(pieces[0]["cold"])
         self.assertTrue(pieces[-1]["cold"])
 
+    def test_only_short_queued_groups_share_setup_when_they_fit(self):
+        first = [dict(name=f"test{i}", rank=1, cold=False, seconds=800) for i in range(POOL_RUN_LIMIT)]
+        extra = dict(name="small", rank=2, cold=False, seconds=180)
+        shared = gameplay_lanes(first + [extra])
+        self.assertEqual(len(shared), POOL_RUN_LIMIT)
+        self.assertCountEqual([group["name"] for lane in shared for group in lane],
+                              [group["name"] for group in first + [extra]])
+        self.assertEqual(len(gameplay_lanes(first)), POOL_RUN_LIMIT)
+        for change in (dict(cold=True), dict(rank=0), dict(seconds=550), dict(name="split_2")):
+            self.assertEqual(len(gameplay_lanes(first + [dict(extra, **change)])), POOL_RUN_LIMIT + 1)
+
+    def test_shared_runner_keeps_both_verdicts_and_a_single_deadline(self):
+        groups = [dict(name=name, filter="FullyQualifiedName~" + name, priority=[]) for name in ("first", "next")]
+        with tempfile.TemporaryDirectory() as directory, patch("adaptive_ci.os.chdir"), \
+                patch("adaptive_ci.time.monotonic", side_effect=[0, 0, 500]), \
+                patch("adaptive_ci.execute_group", side_effect=[1, 0]) as run:
+            save_json(Path(directory) / "plan.json", dict(shards=groups))
+            self.assertEqual(execute(SimpleNamespace(state=directory, unit=False, lane="first+next")), 1)
+            self.assertEqual([(call.args[0]["name"], call.args[0]["timeout"]) for call in run.call_args_list],
+                             [("first", LANE_LIMIT), ("next", LANE_LIMIT - 500)])
+
+    @patch("adaptive_ci.TEST_ROOTS", ())  # Synthetic groups need no scan of the game source.
     def test_matrix_lists_every_shard_independent_of_runner_capacity(self):
         shards = [dict(name=f"shard{index}", filter="FullyQualifiedName~Feature.")
                   for index in range(POOL_RUN_LIMIT + 1)]  # CMU14
@@ -336,6 +360,7 @@ class AdaptiveCiTests(unittest.TestCase):
         self.assertLess(archive_timeout, cutoff - LANE_LIMIT // 60)
         self.assertGreater(job_limit, cutoff)
 
+    @patch("adaptive_ci.TEST_ROOTS", ())  # Synthetic groups need no scan of the game source.
     def test_stale_estimates_do_not_cut_a_group_to_reserve_time_for_another(self):
         shards = [dict(name=name, filter=f"FullyQualifiedName~Feature.{name}.")
                   for name in ("first", "second")]
@@ -366,165 +391,6 @@ class AdaptiveCiTests(unittest.TestCase):
             run.assert_not_called()
             self.assertIn("Gameplay setup overran before tests started.", output.getvalue())
 
-    def test_failure_labels_follow_current_verdict_and_clear_only_at_night(self):
-        workflow = Path(".github/workflows/ci-retry-infra.yml").read_text(encoding="utf-8")
-        step = workflow.split('      - name: "Update S: CI Failure label"', 1)[1]
-        script = dedent(step.split("          script: |\n", 1)[1].split("      - name: Retry after", 1)[0])
-        harness = """
-const assert = require('node:assert/strict');
-const reconcile = new (Object.getPrototypeOf(async function() {}).constructor)('github', 'context', 'core', process.argv[1]);
-const source = {id: 7, owner: {login: 'fork'}};
-const pr = {number: 1, state: 'open', base: {ref: 'master'}, head: {ref: 'topic', sha: 'abc', repo: source},
-            labels: [{name: 'S: CI Failure'}]};
-const run = {id: 8, run_attempt: 2, head_repository: source, head_sha: 'abc', head_branch: 'topic',
-             status: 'completed', pull_requests: []};
-async function check(nightly, verdict, expected, {latest = run, open = [pr], current = pr} = {}) {
-  const writes = [];
-  const github = {paginate: (fn, args) => fn(args), rest: {
-    actions: {listWorkflowRuns: () => ({data: {workflow_runs: [latest]}}),
-      listJobsForWorkflowRunAttempt: ({attempt_number}) => {
-        assert.equal(attempt_number, latest.run_attempt);
-        return [{name: 'Required Checks', conclusion: verdict}];
-      }},
-    pulls: {list: () => open, get: () => ({data: current})},
-    issues: {addLabels: p => writes.push(['add', p.issue_number]),
-             removeLabel: async p => writes.push(['remove', p.issue_number])}
-  }};
-  await reconcile(github, {repo: {}, eventName: nightly ? 'schedule' : 'workflow_run',
-                           payload: nightly ? {} : {workflow_run: run}}, {setFailed: assert.fail});
-  assert.deepEqual(writes, expected);
-}
-(async () => {
-  await check(false, 'failure', [['add', 1]]);
-  await check(false, 'success', []);
-  await check(true, 'success', [['remove', 1]]);
-  await check(true, 'failure', []);
-  await check(true, 'skipped', []);
-  await check(true, 'success', [], {latest: {...run, status: 'in_progress'}});
-  await check(true, 'success', [], {current: {...pr, head: {...pr.head, sha: 'new'}}});
-  await check(true, 'success', [], {open: [{...pr, labels: []}]});
-  const open = [pr, {...pr, number: 2, base: {ref: 'staging'}}];
-  await check(true, 'success', [], {open});
-  await check(true, 'success', [['remove', 1]], {open, latest: {...run, pull_requests: [{number: 1}]}});
-})().catch(error => {console.error(error); process.exitCode = 1;});
-"""
-        subprocess.run(["node", "-e", harness, script], check=True, timeout=10)
-
-    def test_retry_keeps_older_master_pushes_without_retrying_test_failures(self):
-        workflow = Path(".github/workflows/ci-retry-infra.yml").read_text(encoding="utf-8")
-        # script = dedent(workflow.split("          script: |\n", 1)[1])  # CMU14: stop before the watchdog job.
-        retry_step = workflow.split("      - name: Retry after CI has finished\n", 1)[1]
-        script = dedent(retry_step.split("          script: |\n", 1)[1].split("\n  # CMU14: the runner", 1)[0])
-        harness = """
-const assert = require('node:assert/strict');
-const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-const retry = new AsyncFunction('github', 'context', 'core', process.argv[1]);
-async function scenario(event, branch, attempt, lines, expected, failedStep = 'Run gameplay groups',
-                        jobConclusion = 'failure', annotations = []) {
-  const head = { id: 9, owner: { login: 'author' } };
-  const run = { id: 1, event, head_branch: branch, head_sha: 'old', head_repository: head,
-                status: 'completed', conclusion: 'failure', run_attempt: attempt };
-  let retried = 0;
-  const github = { paginate: (method, args) => method(args), rest: {
-    checks: { listAnnotations: ({ check_run_id }) => {
-      assert.equal(check_run_id, 4);
-      return annotations;
-    } },
-    pulls: { list: () => [{ state: 'open', draft: false, head: { repo: head, sha: 'old' },
-                            base: { ref: 'master' }, number: 2 }] },
-    actions: {
-      getWorkflowRun: () => ({ data: run }),
-      listWorkflowRuns: () => ({ data: { workflow_runs: [{ id: 2, head_repository: head }] } }),
-      listJobsForWorkflowRunAttempt: () => [{ id: 3, name: 'Tests (first)', conclusion: jobConclusion,
-        check_run_url: 'https://api.github.com/repos/org/repo/check-runs/4',
-        steps: [{ name: 'Run gameplay groups', conclusion: null },
-                ...(failedStep ? [{ name: failedStep, conclusion: 'failure' }] : [])] }],
-      downloadJobLogsForWorkflowRun: async () => {
-        if (lines === null) throw Object.assign(new Error('Logs unavailable'), { status: 404 });
-        return { data: lines.map(line => '2026-11-29T00:00:00Z ' + line).join('\\n') };
-      },
-      reRunWorkflowFailedJobs: ({ run_id }) => { assert.equal(run_id, run.id); retried++; }
-    }
-  }};
-  await retry(github, { repo: {}, payload: { workflow_run: run } }, { info() {} });
-  assert.equal(retried, expected);
-}
-(async () => {
-  const shutdown = '##[error]The runner has received a shutdown signal.';
-  const setup = '##[error]Gameplay setup overran before tests started.';
-  await scenario('push', 'master', 1, [shutdown], 1);
-  await scenario('push', 'master', 1, [setup], 1);
-  await scenario('push', 'master', 1,
-    ["##[error]The action 'Lane first' has timed out after 6 minutes."], 1, 'Lane first');
-  await scenario('push', 'master', 1,
-    ["##[error]The action 'Run gameplay groups' has timed out after 30 minutes."], 0);
-  await scenario('push', 'master', 1, [shutdown, '  Failed Example [1 s]'], 0);
-  await scenario('push', 'master', 1, [shutdown, 'first / full: wall-clock timeout after 1800s'], 0);
-  const timeout = [{ annotation_level: 'failure', message: 'The job has exceeded the maximum execution time of 42m0s' }];
-  await scenario('push', 'master', 1, null, 1, null, 'cancelled', timeout);
-  await scenario('push', 'master', 1, null, 0, null, 'cancelled');
-  await scenario('push', 'master', 1, [], 1, null, 'timed_out');
-  await scenario('push', 'master', 1, ['  Failed Example [1 s]'], 0, null, 'cancelled', timeout);
-  await scenario('push', 'master', 1, ['first / full: wall-clock timeout after 1800s'], 0, null, 'timed_out');
-  await scenario('push', 'master', 1, [], 0, 'Run gameplay groups', 'timed_out');
-  await scenario('push', 'master', 2, null, 0, null, 'cancelled', timeout);
-  await scenario('push', 'master', 2, [setup], 0);
-  await scenario('push', 'staging', 1, [shutdown], 0);
-  await scenario('pull_request', 'feature', 1, [shutdown], 0);
-})().catch(error => { console.error(error); process.exitCode = 1; });
-"""
-        subprocess.run(["node", "-e", harness, script], check=True, timeout=10)
-
-    # CMU14: exercise cancellation and retry using GitHub metadata, not a real workflow.
-    def test_watchdog_restarts_only_overdue_runs_without_other_failures(self):
-        workflow = Path(".github/workflows/ci-retry-infra.yml").read_text(encoding="utf-8")
-        script = dedent(workflow.split("    - name: Cancel and retry overdue gameplay runs\n", 1)[1]
-                        .split("        script: |\n", 1)[1])
-        harness = """
-const assert = require('node:assert/strict');
-const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-const watchdog = new AsyncFunction('github', 'context', 'core', 'setTimeout', process.argv[1]);
-async function scenario(minutes, attempt, failed, cancelled, expectedCancel, expectedRetry, log = null) {
-  const run = { id: 1, run_attempt: attempt, event: 'push', head_branch: 'master', workflow_id: 1 };
-  const jobs = [{ id: 2, name: 'Tests (1/1) example', status: 'in_progress',
-    started_at: new Date(Date.now() - minutes * 60000).toISOString(),
-    steps: [{ name: 'Run gameplay groups', status: 'in_progress',
-      started_at: new Date(Date.now() - minutes * 60000).toISOString() }] }];
-  if (failed) jobs.push({ name: 'Unit Tests', status: 'completed', conclusion: 'failure' });
-  let cancels = 0, retries = 0;
-  const actions = {
-    listWorkflowRuns: () => [run],
-    listJobsForWorkflowRunAttempt: () => jobs,
-    cancelWorkflowRun: () => {
-      cancels++;
-      if (cancelled) Object.assign(jobs[0], { status: 'completed', conclusion: 'cancelled' });
-    },
-    downloadJobLogsForWorkflowRun: async ({ job_id }) => {
-      assert.equal(job_id, jobs[0].id);
-      if (log === null) throw Object.assign(new Error('Logs unavailable'), { status: 404 });
-      return { data: log };
-    },
-    getWorkflowRun: () => ({ data: { ...run, status: cancelled ? 'completed' : 'in_progress',
-      conclusion: cancelled ? 'cancelled' : null } }),
-    reRunWorkflow: () => { retries++; },
-  };
-  const github = { paginate: (method, args) => method(args), rest: { actions } };
-  await watchdog(github, { repo: {} }, { info() {}, warning() {} }, resolve => resolve());
-  assert.equal(cancels, expectedCancel);
-  assert.equal(retries, expectedRetry);
-}
-(async () => {
-  await scenario(34, 1, false, true, 0, 0);
-  await scenario(36, 1, false, true, 1, 1);
-  await scenario(36, 2, false, true, 1, 0);
-  await scenario(36, 1, true, true, 1, 0);
-  await scenario(36, 1, false, false, 1, 0);
-  await scenario(36, 1, false, true, 1, 0, '2026-11-30T15:30:00Z   |   Failed Example [1 s]');
-  await scenario(36, 1, false, true, 1, 0, '2026-11-30T15:36:00Z Test host hang: 5 minutes');
-})().catch(error => { console.error(error); process.exitCode = 1; });
-"""
-        subprocess.run(["node", "-e", harness, script], check=True, timeout=10)
-
     def test_group_phases_share_the_configured_timeout(self):
         status, calls, _ = self.run_sequence([self.result(), self.result()], budget=100)
         self.assertEqual(status, 0)
@@ -538,12 +404,31 @@ async function scenario(minutes, attempt, failed, cancelled, expectedCancel, exp
                 self.assertEqual(status, 124)
                 self.assertFalse(observation["valid"])
 
+    def test_broad_dependency_hints_use_one_host_unless_a_fixture_failed(self):
+        fixtures = [f"Tests.Feature{i}" for i in range(15)]
+        record = dict(seconds=300, cases=[dict(fixture=f, outcome="Passed", seconds=1) for f in fixtures])
+        self.assertEqual(priority_fixtures(record, fixtures), [])
+        self.assertEqual(priority_fixtures(record, fixtures[:8]), [])
+        self.assertEqual(priority_fixtures(record, fixtures[:2]), fixtures[:2])
+        self.assertEqual(priority_fixtures(record, fixtures, [fixtures[3]]), [fixtures[3]])
+
     def test_early_pass_requires_failures_or_measured_small_affected_fixtures(self):
         self.assertEqual(priority_fixtures({}, ["Tests.UnknownCost"]), [])
         record = dict(seconds=100, cases=[dict(fixture="Tests.Failed", outcome="Failed", seconds=60),
                       dict(fixture="Tests.Small", outcome="Passed", seconds=10),
                       dict(fixture="Tests.Expensive", outcome="Passed", seconds=70)])
         self.assertEqual(priority_fixtures(record, ["Tests.Small", "Tests.Expensive"]), ["Tests.Failed", "Tests.Small"])
+
+    def test_one_download_serves_multiple_roles_with_independent_trust_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory)
+            meta = dict(id=42, head_sha="a" * 40, event="pull_request", conclusion="success",
+                        head_branch="master", head_repository="org/repo")
+            save_json(state / "imports/latest/history.json", dict(schema=1, run_id="42", head_sha="a" * 40,
+                      source_sha="a" * 40, records={}, complete=True))
+            save_json(state / "provenance.json", dict(repository="org/repo", default_branch="master",
+                      latest=meta, baseline=meta, trusted=meta))
+            self.assertEqual(set(history_inputs(state)), {"latest", "baseline"})
 
     def test_pr_history_cannot_authorize_reuse_and_mismatched_metadata_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

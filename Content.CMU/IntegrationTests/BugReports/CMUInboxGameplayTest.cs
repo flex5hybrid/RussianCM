@@ -1,5 +1,8 @@
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._RMC14.Dropship;
+using Content.Server._RMC14.Rules;
+using Content.Server.CMU14.Round;
 using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Server.CMU14.Round.Antags.Rider;
 using Content.Server.CMU14.Yautja;
@@ -8,22 +11,31 @@ using Content.Server.Ghost.Roles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Dropship;
+using Content.Shared._RMC14.Language.Components;
+using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rules;
+using Content.Shared._RMC14.Xenonids.Construction.Tunnel;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared.Actions;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.CMU14.DamageTracking;
 using Content.Shared.CMU14.Threats;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.Inventory;
+using Content.Shared.Mind;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Radio.Components;
+using Content.Shared.Roles;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Tools.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.CMU14.BugReports;
 
@@ -31,6 +43,165 @@ namespace Content.IntegrationTests.CMU14.BugReports;
 public sealed class CMUInboxGameplayTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task NeomorphsInheritOnlyMapTunnels(bool deferredVote)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var prime = SSpawnAtPosition("CMXenoHive", map.GridCoords);
+            var pathogen = SSpawnAtPosition("CMUPathogenHive", map.GridCoords);
+            var original = SSpawnAtPosition("XenoTunnel", map.GridCoords);
+            var round = Server.System<AuRoundSystem>();
+            var threat = SProtoMan.Index<ThreatPrototype>("NeomorphsThreat");
+            round.SetSelectedThreat(deferredVote ? null : threat);
+            Server.System<CMDistressSignalRuleSystem>().SetFriendlyHives(prime, pathogen);
+            var mapped = Server.System<EntityLookupSystem>().GetEntitiesInRange<XenoTunnelComponent>(map.GridCoords, 2f)
+                .Single(t => t.Owner != original);
+            var tunnels = Server.System<XenoTunnelSystem>();
+            Assert.That(tunnels.TryPlaceTunnel(prime, "New xeno tunnel",
+                map.GridCoords.Offset(new System.Numerics.Vector2(3, 0)), out var dug), Is.True);
+
+            if (deferredVote)
+                round.SetSelectedThreat(threat);
+
+            var hives = Server.System<SharedXenoHiveSystem>();
+            Assert.That(hives.GetHive(mapped.Owner)?.Owner, Is.EqualTo(pathogen));
+            Assert.That(hives.GetHive(dug!.Value)?.Owner, Is.EqualTo(prime));
+            Assert.That(tunnels.TryGetHiveTunnelName(mapped, out var name), Is.True);
+            Assert.That(tunnels.TryPlaceTunnel(prime, name,
+                map.GridCoords.Offset(new System.Numerics.Vector2(5, 0)), out _), Is.True,
+                "The old hive must release the transferred name");
+        });
+    }
+
+    [Test]
+    public async Task ClaimingAWalkerCancelsThePreviousOfferTimeout()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid body = default;
+        EntityUid claimant = default;
+        await Server.WaitAssertion(() =>
+        {
+            body = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var walker = SEntMan.EnsureComponent<CMUPathogenWalkerComponent>(body);
+            walker.OfferExpiresAt = Server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMilliseconds(100);
+            var minds = Server.System<SharedMindSystem>();
+            claimant = minds.CreateMind(null);
+            minds.TransferTo(claimant, body);
+            Assert.That(walker.OfferResolved, Is.True);
+            Assert.That(walker.OfferExpiresAt, Is.Null);
+        });
+        await Server.WaitRunTicks(20);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Server.System<SharedMindSystem>().TryGetMind(body, out var current, out _), Is.True);
+            Assert.That(current, Is.EqualTo(claimant));
+            Assert.That(SEntMan.HasComponent<GhostTakeoverAvailableComponent>(body), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task StationAisKnowHumanLanguagesAndStartInEnglish()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var id in new[] { "AU14AICoreApolloCivilian", "AU14AICoreApolloGOVFOR", "AU14AICoreApolloOPFOR",
+                         "AU14AICoreFARTHURGOVFOR", "AU14AICoreFARTHUROPFOR", "AU14AICoreMUTHURCivilian" })
+            {
+                var core = SSpawnAtPosition(id, map.GridCoords);
+                var language = SEntMan.GetComponent<LanguageComponent>(core);
+                Assert.That(language.CurrentLanguage?.Id, Is.EqualTo("English"), id);
+                Assert.That(language.DefaultLanguage?.Id, Is.EqualTo("English"), id);
+                Assert.That(language.UnderstoodLanguages.Any(l => l.Id == "Russian"), Is.True, id);
+                Assert.That(language.SpokenLanguages.Any(l => l.Id == "Binary"), Is.True, id);
+            }
+        });
+    }
+
+    [TestCase("AU14JobUPPGROMSquadleader")]
+    [TestCase("AU14UPPGROMRRUSquadleader")]
+    public async Task GromLeadersCanUseTheirMedicalRig(string prototype)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var leader = SSpawnAtPosition(prototype, map.GridCoords);
+            var skills = Server.System<SkillsSystem>();
+            Assert.That(skills.GetSkill(leader, "RMCSkillMedical"), Is.EqualTo(2));
+            Assert.That(skills.GetSkill(leader, "RMCSkillLeadership"), Is.EqualTo(3));
+            Assert.That(skills.GetSkill(leader, "RMCSkillSurgery"), Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task CallInLeadersReceiveOrdersAndTheirTeamsReceiveMapIcons()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var actions = Server.System<SharedActionsSystem>();
+            foreach (var role in new[]
+                     {
+                         "RUMCJobUPPMercLeader", "CMUJobUSArmyIntelOfficer", "CMUJobUPPLineLeader",
+                         "CMUJobLasalleSurvMedicalTechnician",
+                     })
+            {
+                var member = SSpawnAtPosition(role, map.GridCoords);
+                var ids = actions.GetActions(member)
+                    .Select(a => SEntMan.GetComponent<MetaDataComponent>(a.Owner).EntityPrototype?.ID).ToList();
+                Assert.That(ids, Does.Contain("ActionMarineMove"), role);
+                Assert.That(ids, Does.Contain("ActionMarineHold"), role);
+                Assert.That(ids, Does.Contain("ActionMarineFocus"), role);
+            }
+
+            var unisc = SProtoMan.EnumeratePrototypes<JobPrototype>().Where(job => job.RoundForce == "UNISC").ToList();
+            Assert.That(unisc, Is.Not.Empty);
+            foreach (var job in unisc)
+                Assert.That(job.RoundComponents.ContainsKey("TacticalMapIcon"), Is.True, job.ID);
+        });
+    }
+
+    [Test]
+    public async Task CalledMilitaryPoliceCanEnterTheBrig()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            foreach (var role in new[] { "CMUJobUSCMMPTeamLeader", "CMUJobUSCMMPOfficer", "CMUJobUSCMMPOfficerShotgun" })
+            {
+                var member = SSpawnAtPosition(role, map.GridCoords);
+                Assert.That(Server.System<SharedIdCardSystem>().TryFindIdCard(member, out var card), Is.True);
+                var tags = SEntMan.GetComponent<AccessComponent>(card).Tags;
+                Assert.That(tags.Contains("AU14AccessGovforSecurity"), Is.True, role);
+                Assert.That(tags.Contains("AU14AccessOpforSecurity"), Is.False, role);
+                Assert.That(tags.Contains("AU14AccessGovforCommand"), Is.False, role);
+                Assert.That(tags.Contains("AU14AccessGovforPilot"), Is.False, role);
+            }
+        });
+    }
+
+    [Test]
+    public async Task UppLineSyntheticHasAHeadsetAndUnderstandsSyntheticLanguages()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var synth = SSpawnAtPosition("CMUJobUPPLineSynthetic", map.GridCoords);
+            var inventory = Server.System<InventorySystem>();
+            Assert.That(inventory.TryGetSlotEntity(synth, "ears", out var headset), Is.True);
+            Assert.That(SEntMan.HasComponent<HeadsetComponent>(headset), Is.True);
+            Assert.That(inventory.TryGetSlotEntity(synth, "outerClothing", out var armor), Is.True);
+            Assert.That(SEntMan.GetComponent<MetaDataComponent>(armor!.Value).EntityPrototype?.ID, Is.EqualTo("RMCArmorSPPSupportSynth"));
+            var language = SEntMan.GetComponent<LanguageComponent>(synth);
+            Assert.That(language.SpokenLanguages.Any(l => l.Id == "Binary"), Is.True);
+            Assert.That(language.SpokenLanguages.Any(l => l.Id == "Portuguese"), Is.True);
+            Assert.That(language.DefaultLanguage?.Id, Is.EqualTo("Russian"));
+        });
+    }
 
     [TestCase("CMUJobUSArmyIntelOfficer", "govfor", "radioGovforIntel", "radioOpforIntel")]
     [TestCase("CMUJobUSArmyIntelAnalyst", "opfor", "radioOpforIntel", "radioGovforIntel")]

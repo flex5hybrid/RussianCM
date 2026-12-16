@@ -8,6 +8,12 @@ namespace Content.Server.CMU14.Round;
 
 internal static class AuRoundSelectionRules
 {
+    internal static void ExcludePrevious<T>(List<T> choices, string? previous, Func<T, string> id)
+    {
+        if (previous != null && choices.Any(choice => id(choice) != previous))
+            choices.RemoveAll(choice => id(choice) == previous);
+    }
+
     public static bool IsExplicitlyWhitelistedForGamemode(ThirdPartyPrototype proto, string gamemode)
     {
         return ContainsIgnoreCase(proto.WhitelistedGamemodes, gamemode);

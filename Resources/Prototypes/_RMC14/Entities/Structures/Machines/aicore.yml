@@ -1,7 +1,7 @@
 - type: entity
   id: RMCAICore
   name: ARES v3.2
-  description: This is the artificial intelligence system for the UNS Almayer. Like many other military-grade AI systems, this one was manufactured by We-Yu.
+  description: This is the artificial intelligence system for the USS Almayer. Like many other military-grade AI systems, this one was manufactured by We-Yu.
   placement:
     mode: SnapgridCenter
   components: #has no collission in 13 they have invisible walls behind it
@@ -130,8 +130,8 @@
 - type: entity
   id: RMCAICoreProcessorHERMES
   parent: RMCAICoreProcessor
-  name: ARES Processor (HERMES)
-  description: The external component of ARES' HERMES processor. Primarily responsible for coordinating Average Joes and Maintenance Drones. It definitely wasn't stolen from Novaris Industries.
+  name: APOLLO Processor
+  description: The external component of APOLLO's processor. Primarily responsible for coordinating Working Joes. It definitely wasn't stolen from Seegson.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Machines/AIStuff/aicoremachinery.rsi
@@ -193,8 +193,8 @@
 - type: entity
   parent: RMCCommunicationsConsoleBase
   id: RMCAIConsoleHERMES
-  name: HERMES Maintenance Controller
-  description: A console built to facilitate Average Joes and their operation, allowing for simple allocation of resources.
+  name: APOLLO Maintenance Controller
+  description: A console built to facilitate Working Joes and their operation, allowing for simple allocation of resources.
   components:
   - type: Sprite
     drawdepth: SmallObjects

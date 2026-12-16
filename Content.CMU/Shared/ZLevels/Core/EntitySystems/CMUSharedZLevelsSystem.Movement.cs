@@ -1,7 +1,10 @@
+using Content.Shared.CMU14.Falling;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared.CMU14.Threats.Mobs.Xeno.ZJump;
+using Content.Shared.Movement.Systems;
 using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.ZLevels;
@@ -201,12 +204,28 @@ public abstract partial class CMUSharedZLevelsSystem
         WakeZPhysics(nullableEnt);
     }
 
+    [Dependency] private MovementModStatusSystem _jumpMovement = default!;
+
+    private bool FinishZJump(EntityUid uid)
+    {
+        if (!TryComp(uid, out CMUXenoZJumpComponent? jump) || jump.TakeoffMap is not { } origin)
+            return false;
+
+        jump.TakeoffMap = null;
+        Dirty(uid, jump);
+        if (Transform(uid).MapUid != origin)
+            return false;
+
+        _jumpMovement.TryUpdateMovementSpeedModDuration(uid, "CMUZJumpLandingSlowdown", TimeSpan.FromSeconds(2), 0.8f);
+        return true;
+    }
+
     private void OnFallDamage(Entity<DamageableComponent> ent, ref CMUZLevelHitEvent args)
     {
         // CMU14: a Yautja descent is a controlled landing - CM-SS13 gives the species no fall damage from dropping a
         // level, so this returns before both the knockdown and the Blunt damage. YautjaComponent is the species marker
         // (CMUMobYautja, and a youngblood gains it when the role is taken); plain humans keep normal fall damage.
-        if (HasComp<YautjaComponent>(ent.Owner))
+        if (HasComp<YautjaComponent>(ent.Owner) || HasComp<CMUSoftLandingComponent>(ent.Owner))
             return;
 
         // CMU14: a CMUZLeap leaper (the Early Warning Joe) lands a dropped level like a yautja
@@ -214,7 +233,8 @@ public abstract partial class CMUSharedZLevelsSystem
             return;
 
         var knockdownTime = MathF.Min(args.ImpactPower * 0.25f, 5f);
-        _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(knockdownTime), true);
+        if (!args.SameLevelJump)
+            _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(knockdownTime), true);
 
         var damageType = _proto.Index(BluntDamageType);
         var damageAmount = MathF.Pow(args.ImpactPower, 2);
@@ -232,7 +252,8 @@ public abstract partial class CMUSharedZLevelsSystem
     /// </summary>
     private void OnFallAreaImpact(Entity<PhysicsComponent> ent, ref CMUZLevelHitEvent args)
     {
-        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
+        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) ||
+            HasComp<CMUSoftLandingComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
             return;
 
         _fallImpactVictims.Clear();
@@ -245,7 +266,7 @@ public abstract partial class CMUSharedZLevelsSystem
             if (victim == ent.Owner || IsBuckledTo(victim, ent.Owner))
                 continue;
 
-            var knockdownTime = impactSeconds;
+            var knockdownTime = args.ZJump ? MathF.Min(impactSeconds, 0.5f) : impactSeconds;
             if (fallingSize != null && HasComp<XenoComponent>(victim) &&
                 TryComp<RMCSizeComponent>(victim, out var victimSize) && fallingSize.Size < victimSize.Size)
                 knockdownTime = MathF.Min(knockdownTime, SmallerBodyKnockdownCapSeconds);
@@ -397,6 +418,8 @@ public abstract partial class CMUSharedZLevelsSystem
                 }
             }
 
+            var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+            var sameLevelJump = jumping && hasGroundContact && zPhys.Velocity <= 0 && FinishZJump(uid);
             if (hasGroundContact && ShouldBounceOnGroundContact(zPhys.Velocity)) //Theres a ground
             {
                 var cushioned = zPhys.FellThroughLevel && _snowMovement.TryCushionLanding(uid);
@@ -410,7 +433,7 @@ public abstract partial class CMUSharedZLevelsSystem
                     if (_debugFalling)
                         DebugLogFalling(uid, "land-event", $"impact={MathF.Abs(zPhys.Velocity):F3}");
                     if (!cushioned)
-                        RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                        RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
                     var land = new LandEvent(null, true);
                     RaiseLocalEvent(uid, ref land);
                 }
@@ -836,7 +859,8 @@ public abstract partial class CMUSharedZLevelsSystem
         {
             if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
             {
-                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, jumping));
                 var land = new LandEvent(null, true);
                 RaiseLocalEvent(uid, ref land);
             }
@@ -884,13 +908,15 @@ public abstract partial class CMUSharedZLevelsSystem
             _physics.SetBodyStatus(uid, physics, BodyStatus.OnGround);
         }
 
+        var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+        var sameLevelJump = jumping && FinishZJump(uid);
         var cushioned = zPhys.FellThroughLevel && _snowMovement.TryCushionLanding(uid);
         zPhys.FellThroughLevel = false;
 
         if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
         {
             if (!cushioned)
-                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
             var land = new LandEvent(null, true);
             RaiseLocalEvent(uid, ref land);
         }
@@ -1086,11 +1112,27 @@ public abstract partial class CMUSharedZLevelsSystem
             stickyGround |= sampleStickyGround;
         }
 
-        if (CMUVehicleSupportFootprint.ShouldRejectSupport(
-                supported,
-                _vehicleSupportSamples.Count,
-                vehicleTraversal.EdgeTipUnsupportedFraction,
-                falling))
+        var tipping = CMUVehicleSupportFootprint.ShouldRejectSupport(
+            supported, _vehicleSupportSamples.Count, vehicleTraversal.EdgeTipUnsupportedFraction, falling);
+
+        // A long hull straddles different heights on a narrow staircase. The
+        // highest corner can move it up a floor before its center reaches the
+        // crest, or the edge test can drop it back to the foot of the stairs.
+        // Only let an actual stair under the center override the footprint.
+        if (!falling && (tipping || stickyGround) && target.Comp is { } body)
+        {
+            var center = worldPosition + worldRotation.RotateVec(localBounds.Center);
+            var centerDistance = QueryGroundDistance(target.Owner, xform.MapUid, center,
+                body.LocalPosition, body.Velocity, out var centerSticky, maxFloors, out _, out var onHighGround);
+            if (onHighGround && centerSticky)
+            {
+                stickyGround = true;
+                distance = centerDistance;
+                return true;
+            }
+        }
+
+        if (tipping)
         {
             if (_debugFalling)
                 DebugLogFalling(
@@ -1166,7 +1208,21 @@ public abstract partial class CMUSharedZLevelsSystem
         out bool stickyGround,
         int maxFloors,
         out ZFallCheck? fallCheck)
+        => QueryGroundDistance(target, mapUid, worldPos, localPosition, velocity, out stickyGround,
+            maxFloors, out fallCheck, out _);
+
+    private float QueryGroundDistance(
+        EntityUid target,
+        EntityUid? mapUid,
+        Vector2 worldPos,
+        float localPosition,
+        float velocity,
+        out bool stickyGround,
+        int maxFloors,
+        out ZFallCheck? fallCheck,
+        out bool onHighGround)
     {
+        onHighGround = false;
         fallCheck = null;
         stickyGround = false;
         if (mapUid is not { } resolvedMap ||
@@ -1228,6 +1284,7 @@ public abstract partial class CMUSharedZLevelsSystem
 
             if (foundHighGround)
             {
+                onHighGround = hasHighGroundOnTile;
                 if (profiling)
                     _profileZDistanceHighGroundHits++;
 
@@ -1242,7 +1299,7 @@ public abstract partial class CMUSharedZLevelsSystem
             // A wall fills the full height of its own level, so its top is a walkable surface on the level above.
             // Without this check an entity crossing an upper-level opening over a wall falls down into that wall,
             // because z-physics previously recognized only floor tiles and explicit high-ground components.
-            if (floor > 0 && HasWallAt(checkingGridUid, checkingGrid, checkingTile))
+            if (floor > 0 && HasWallAt(checkingGridUid, checkingGrid, checkingTile, includeVerticalSupports: true))
             {
                 // The wall's top is a flat walkable surface, not an airborne contact. Mark it sticky just like
                 // flat high-ground so horizontal movement cannot leave the entity in the frictionless/sliding
@@ -1343,12 +1400,15 @@ public abstract partial class CMUSharedZLevelsSystem
         _map.FindGridsIntersecting(mapUid, bounds, ref candidates);
     }
 
-    private bool HasWallAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private bool HasWallAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile, bool includeVerticalSupports = false)
     {
         var anchoredEntities = _map.GetAnchoredEntities(gridUid, grid, tile);
         while (anchoredEntities.MoveNext(out var anchored))
         {
-            if (HasComp<ZLevelWallSupportComponent>(anchored))
+            // Full-height beams and pillars have walkable tops, but are not opaque walls.
+            if (HasComp<ZLevelWallSupportComponent>(anchored) ||
+                (includeVerticalSupports && TryComp<StructuralSupportComponent>(anchored, out var support) &&
+                 support.IsVerticalSupport))
                 return true;
         }
 
@@ -2207,7 +2267,9 @@ public sealed class CMUZLevelFallEvent : EntityEventArgs;
 /// It is called on an entity when it hits the floor or ceiling with force.
 /// </summary>
 /// <param name="impactPower">The speed at the moment of impact. Always positive</param>
-public sealed class CMUZLevelHitEvent(float impactPower) : EntityEventArgs
+public sealed class CMUZLevelHitEvent(float impactPower, bool zJump = false, bool sameLevelJump = false) : EntityEventArgs
 {
+    public bool ZJump = zJump;
+    public bool SameLevelJump = sameLevelJump;
     public float ImpactPower = impactPower;
 }
