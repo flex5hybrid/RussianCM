@@ -12,6 +12,7 @@ using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -50,6 +51,7 @@ namespace Content.Server.CMU14.Xenomorphs.Pathogen.Walker;
 
 public sealed partial class CMUPathogenWalkerSystem : EntitySystem
 {
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -81,12 +83,54 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<CMUWalkerCapacityEvent>(OnCheckCapacity);
         SubscribeLocalEvent<CMUMycotoxinInjectDoReanimateEvent>(OnReanimate);
         SubscribeLocalEvent<CMUPathogenWalkerComponent, MobStateChangedEvent>(OnWalkerDeath);
         SubscribeLocalEvent<CMUPathogenWalkerComponent, ExaminedEvent>(OnWalkerExamined);
         SubscribeNetworkEvent<CMUPathogenWalkerAcceptNetEvent>(OnAcceptNet);
         SubscribeNetworkEvent<CMUPathogenWalkerDeclineNetEvent>(OnDeclineNet);
         SubscribeLocalEvent<BodyPartComponent, BodyPartSeveredEvent>(OnWalkerSevered);
+    }
+
+    private EntityUid? WalkerHive(EntityUid injector)
+    {
+        if (_hive.GetHive(injector) is { } hive)
+            return hive.Owner;
+
+        var hives = EntityQueryEnumerator<HiveComponent, MetaDataComponent>();
+        while (hives.MoveNext(out var uid, out _, out var meta))
+        {
+            if (meta.EntityPrototype?.ID == "CMUPathogenHive")
+                return uid;
+        }
+
+        return null;
+    }
+
+    private void OnCheckCapacity(ref CMUWalkerCapacityEvent args)
+    {
+        args.Full = IsFull(WalkerHive(args.Injector));
+    }
+
+    private bool IsFull(EntityUid? hive)
+    {
+        var remaining = _config.GetCVar(CMUWalkerCVars.MaxWalkersPerHive);
+        if (remaining <= 0)
+            return true;
+
+        // Pending offers and scheduled revivals reserve a slot. Permanently dead bodies do not.
+        var walkers = AllEntityQuery<CMUPathogenWalkerComponent, MobStateComponent>();
+        while (walkers.MoveNext(out var uid, out var walker, out var mob))
+        {
+            if (walker.Hive != hive || TerminatingOrDeleted(uid) ||
+                mob.CurrentState == MobState.Dead && walker.ReviveAt == null && walker.OfferExpiresAt == null)
+                continue;
+
+            if (--remaining == 0)
+                return true;
+        }
+
+        return false;
     }
 
     private void OnReanimate(CMUMycotoxinInjectDoReanimateEvent ev)
@@ -100,27 +144,15 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         if (HasComp<SynthComponent>(target) || HasComp<YautjaComponent>(target))
             return;
 
+        // Passive conversions reach this handler without the channel's validation.
+        var hive = WalkerHive(injector);
+        if (IsFull(hive))
+            return;
+
         var walker = EnsureComp<CMUPathogenWalkerComponent>(target);
-
-        // walkers join whoever injected them, a corrupted neo made prime walkers before
-        if (_hive.GetHive(injector) is { } injectorHive)
-        {
-            _hive.SetHive(target, injectorHive.Owner);
-            walker.Hive = injectorHive.Owner;
-        }
-        else
-        {
-            var hives = EntityQueryEnumerator<HiveComponent, MetaDataComponent>();
-            while (hives.MoveNext(out var hiveUid, out _, out var meta))
-            {
-                if (meta.EntityPrototype?.ID != "CMUPathogenHive")
-                    continue;
-
-                _hive.SetHive(target, hiveUid);
-                walker.Hive = hiveUid;
-                break;
-            }
-        }
+        walker.Hive = hive;
+        if (hive is { } hiveUid)
+            _hive.SetHive(target, hiveUid);
 
         RemComp<CMUOrganBlindnessComponent>(target);
         RemComp<CMUOrganVisionImpairmentComponent>(target);

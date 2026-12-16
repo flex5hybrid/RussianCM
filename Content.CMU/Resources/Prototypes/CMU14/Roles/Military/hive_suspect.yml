@@ -1,0 +1,7 @@
+- type: factionIcon
+  id: CMUHiveSuspectIcon
+  priority: 13
+  visibleToGhosts: false
+  icon:
+    sprite: /Textures/_RMC14/Interface/health_hud_holocard.rsi
+    state: hudhcpurple
