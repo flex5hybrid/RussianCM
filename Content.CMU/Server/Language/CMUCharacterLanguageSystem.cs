@@ -144,7 +144,10 @@ public sealed partial class CMUCharacterLanguageSystem : EntitySystem
     {
         var side = _roundJobProfiles.GetRoundSide(job);
         if (IsColonyJob(job, side))
-            ApplyColonyLanguages(ent);
+        {
+            if (side != RoundJobSide.Civilian || !HasComp<CMUTouristComponent>(ent))
+                ApplyColonyLanguages(ent);
+        }
         else if (side == RoundJobSide.Govfor && IsInsurgencyColonySpeaker(job))
             TeachColonyLanguage(ent);
 
