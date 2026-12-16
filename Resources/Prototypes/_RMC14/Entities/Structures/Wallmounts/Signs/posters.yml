@@ -143,8 +143,8 @@
 - type: entity
   parent: CMPosterBase
   id: CMPosterSilicon
-  name: "YOU ALWAYS KNOW A SILICON."
-  description: "YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON."
+  name: "YOU ALWAYS KNOW A WORKING JOE."
+  description: "YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE."
   components:
   - type: Sprite
     state: silicon
@@ -153,7 +153,7 @@
   parent: CMPosterBase
   id: CMPosterMissJanuary
   name: "'Miss January' pinup"
-  description: "This poster features Roxanne Straski. She was the January 2180 centerfold in House Bunny Gentleman's Magazine. Don't ask how you know that."
+  description: "This poster features Roxanne Straski. She was the January 2180 centerfold in Playboy Gentleman's Magazine. Don't ask how you know that."
   components:
   - type: Sprite
     state: miss_january
@@ -180,7 +180,7 @@
   parent: CMPosterBase
   id: CMPosterAssaultRifle
   name: "assault rifle pinup"
-  description: "The AEGIS Model 54 Derivative 'C' Assault Rifle Mark One. The only pinup you'll ever need."
+  description: "The M41A Pulse Rifle Mark One. The only pinup you'll ever need."
   components:
   - type: Sprite
     state: assault_rifle
@@ -189,7 +189,7 @@
   parent: CMPosterBase
   id: CMPosterMissJuly
   name: "'Miss July' pinup"
-  description: "This poster features Audrey Rainwater standing in a jacuzzi. She was the July 2180 centerfold in House Bunny Gentleman's Magazine. Don't ask how you know that."
+  description: "This poster features Audrey Rainwater standing in a jacuzzi. She was the July 2180 centerfold in Playboy Gentleman's Magazine. Don't ask how you know that."
   components:
   - type: Sprite
     state: miss_july
@@ -198,7 +198,7 @@
   parent: CMPosterBase
   id: CMPosterMissApril
   name: "'Miss April' pinup"
-  description: "This poster features Juliette Simmons. She was the April 2179 centerfold in House Bunny Gentleman's Magazine. Don't ask how you know that."
+  description: "This poster features Juliette Simmons. She was the April 2179 centerfold in Playboy Gentleman's Magazine. Don't ask how you know that."
   components:
   - type: Sprite
     state: miss_april
@@ -279,7 +279,7 @@
   parent: CMPosterBase
   id: CMPosterMissFebruary
   name: "'Miss February' pinup"
-  description: "This poster features Miranda Noel. She was the February 2180 centerfold in House Bunny Gentleman's Magazine. Don't ask how you know that."
+  description: "This poster features Miranda Noel. She was the February 2180 centerfold in Playboy Gentleman's Magazine. Don't ask how you know that."
   components:
   - type: Sprite
     state: miss_february
@@ -770,7 +770,7 @@
   - type: Sprite
     state: daniel_7
 
-# UNMC Marine Corp
+# US Colonial Marines
 - type: entity
   parent: CMPosterBase
   id: CMPosterMarineCorp1
@@ -802,7 +802,7 @@
   parent: CMPosterMarineCorp1
   id: CMPosterMarineCorp4
   name: "marine corp poster"
-  description: "This poster depicts the logo of the UN Marine Corps, Oorah!"
+  description: "This poster depicts the logo of the US Colonial Marines, Oorah!"
   components:
   - type: Sprite
     state: marine_corp_4
@@ -810,8 +810,8 @@
 - type: entity
   parent: CMPosterMarineCorp1
   id: CMPosterMarineCorp5
-  name: "UN marine corp poster"
-  description: "YOU GIVE US WINGS, WINGS OF LIBERTY - United Nations Marine Corp."
+  name: "US Colonial Marines poster"
+  description: "Victory by Wings - United States Colonial Marines."
   components:
   - type: Sprite
     state: marine_corp_5
@@ -819,8 +819,8 @@
 - type: entity
   parent: CMPosterMarineCorp1
   id: CMPosterMarineCorp6
-  name: "UN marine corp poster"
-  description: "UNMC MARINES - FIRST TO FIGHT."
+  name: "US Colonial Marines poster"
+  description: "USCM - FIRST TO FIGHT."
   components:
   - type: Sprite
     state: marine_corp_6
@@ -828,8 +828,8 @@
 - type: entity
   parent: CMPosterMarineCorp1
   id: CMPosterMarineCorp7
-  name: "UN marine corp poster"
-  description: "No one stands alone with the United Nations Marine Corp - JOIN US!"
+  name: "US Colonial Marines poster"
+  description: "No one stands alone with the United States Colonial Marines - JOIN US!"
   components:
   - type: Sprite
     state: marine_corp_7
@@ -837,8 +837,8 @@
 - type: entity
   parent: CMPosterMarineCorp1
   id: CMPosterFORECON
-  name: "UN marine corp poster"
-  description: "Join the elite 'Recon Division of the United Nations Marine Corps', and become the unseen force that strikes fear into the hearts of our enemies. Harness your instinct, adaptability, and unwavering focus as you navigate hostile territories on distant planets."
+  name: "USCM poster"
+  description: "Join the elite 'Recon Division of the United States Colonial Marines', and become the unseen force that strikes fear into the hearts of our enemies. Harness your instinct, adaptability, and unwavering focus as you navigate hostile territories on distant planets."
   components:
   - type: Sprite
     state: forecon

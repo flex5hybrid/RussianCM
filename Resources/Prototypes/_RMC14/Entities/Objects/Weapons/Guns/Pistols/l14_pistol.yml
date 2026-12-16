@@ -3,7 +3,7 @@
   id: RMCWeaponPistolL14
   name: L14 combat pistol
   suffix: PVE
-  description: The L14 is the standard issue sidearm of the Royal Crown Marines, and the product of an inordinate amount of time and capital investment by the TSE. It is a compact but accurate high-capacity combat pistol chambered in 9mm, capable of tight two-round bursts. This piece can usually be found on junior officers and supporting roles within the RCM.
+  description: The L14 is the standard issue sidearm of the Royal Crown Marines, and the product of an inordinate amount of time and capital investment by the TWE. It is a compact but accurate high-capacity combat pistol chambered in 9mm, capable of tight two-round bursts. This piece can usually be found on junior officers and supporting roles within the RCM.
   components:
   - type: Tag
     tags:
@@ -103,7 +103,7 @@
     magState: mag
   - type: RefillableByBulletBox
     bulletType: CMUBoxBulletsPistol9MM
-    
+
 - type: entity
   parent: RMCMagazinePistolL14
   id: RMCMagazinePistolL14AP
@@ -134,7 +134,7 @@
     magState: mag
   - type: RefillableByBulletBox
     bulletType: CMUBoxBulletsPistol9MMAP
-    
+
 - type: Tag
   id: RMCWeaponPistolL14
 
