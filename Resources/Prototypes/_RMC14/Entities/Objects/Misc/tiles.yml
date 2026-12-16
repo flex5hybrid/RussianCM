@@ -46,7 +46,7 @@
     stackType: RMCTileWood
   - type: Construction
     graph: RMCTileWood
-    node: start
+    node: RMCTileWood # CMU14: completed crafting node
 
 - type: stack
   id: RMCTileSteel
