@@ -33,7 +33,7 @@ public sealed class CMUSlingAttachmentTest : GameTest
             var system = Server.System<AttachableHolderSystem>();
             Assert.That(system.Attach((replica, holder), sling, user), Is.True);
             Assert.That(system.HasCMUSling(replica), Is.True);
-            Assert.That(holder.Slots.ContainsKey(Rail), Is.False);
+            Assert.That(system.HasSlot((replica, holder), Rail), Is.False);
         });
     }
 
