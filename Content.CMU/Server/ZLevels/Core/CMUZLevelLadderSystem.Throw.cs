@@ -32,6 +32,10 @@ public sealed partial class CMUZLevelLadderSystem
         args.Handled = true;
 
         var user = args.User;
+        // As with climbing, the first interaction pushes the hatch open.
+        if (TryOpenClosedHatch(ent, user))
+            return;
+
         var item = args.Used;
         var doAfter = new DoAfterArgs(EntityManager, user, ThrowDelay, new CMUZLevelLadderThrowDoAfterEvent(offset), ent, ent, item)
         {
@@ -64,6 +68,7 @@ public sealed partial class CMUZLevelLadderSystem
         var user = args.User;
         if (!_hands.IsHolding(user, item) ||
             !_interaction.InRangeUnobstructed(user, ent.Owner, ent.Comp.Range) ||
+            TryOpenClosedHatch(ent, user) ||
             !_hands.TryDrop(user, item, Transform(ent).Coordinates))
         {
             return;
