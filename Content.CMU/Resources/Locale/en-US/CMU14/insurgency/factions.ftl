@@ -119,18 +119,18 @@ cmu-insfor-faction-new-neroid-coalition-recruited =
     We fight the oppressors of the current regime so we may one day live in a free and fair society!
     For the Corporation! For the People!
 
-# CMUInsforNeroidKuomintang
-cmu-insfor-faction-neroid-kuomintang-title = Revolutionary Council of the Neroid Kuomintang
-cmu-insfor-faction-neroid-kuomintang-desc =
-    The Revolutionary Council of the Neroid Kuomintang (RCNK) are the remnants of a failed revolt during the absorption of the CANC into the UPP. Mostly made up of disgruntled CANC veterans and deserters from the UPP.
-    Many members view the UPP as vile occupiers and its ideology as putrid filth. They all follow Dr. Sun Yat-sen's ideology of a free and democratic nation.
+# CMUInsforHeavenlyKingdom
+cmu-insfor-faction-heavenly-kingdom-title = Legion of the Golden Dragon
+cmu-insfor-faction-heavenly-kingdom-desc =
+    The Legion of the Golden Dragon are a fanatical religious group whose goals and are incomprehensible to those uninitiated.
+    From outside intelligence sources, they aim for the dissolution of the UPP and the establsihment of a Heavenly Kingdom in Neroid.
 
-    Gameplay: The RCNK are built for fast, hit-and-run tactics using their AT and plentiful biological/chemical weapons.
-cmu-insfor-faction-neroid-kuomintang-roleplay =
-    You are essentially a well equipped bandit army. Make ample use of your plentiful chemical/biological weapons to make the occupiers choke on their blood.
-    Follow your cell lead and designated 2ic's orders. Purge the Unionist filth, and free this colony or die trying.
-cmu-insfor-faction-neroid-kuomintang-recruited =
-    You have enlisted into the RCNK's forces. Defeat the occupiers and institute the three principals of the people.
+    Gameplay: The LGD are built for fast, hit-and-run tactics using their AT and plentiful biological/chemical weapons.
+cmu-insfor-faction-heavenly-kingdom-roleplay =
+    You and your comrades are essentially a group of well armed mental patients. Make ample use of your plentiful chemical/biological weapons to make the devils choke on their blood.
+    Follow your cell lead and designated 2ic's orders. Purge the Unionist filth, and free this colony or die trying!
+cmu-insfor-faction-heavenly-kingdom-recruited =
+    You have joined the Legion of the Golden Dragon. Follow your senior brother and free this colony from sin!
 
 # CMUInsforTrueCLF
 cmu-insfor-faction-true-clf-title = True Colonial Liberation Front

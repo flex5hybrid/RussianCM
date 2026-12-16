@@ -1,25 +1,25 @@
-# Revolutionary Council of the Neroid Kuomintang light infantry platoon.
+# Legion of the Golden Dragon light infantry platoon.
 
 - type: partySpawn
-  id: CMURCNKHeavyInfantrySquadSpawn
+  id: CMULGDHeavyInfantrySquadSpawn
   leadersToSpawn:
-    CMUJobRCNKHeavyInfantrySquadLeader: 1
+    CMUJobLGDHeavyInfantrySquadLeader: 1
   gruntsToSpawn:
-    CMUJobRCNKHeavyInfantryMedic: 1
-    CMUJobRCNKHeavyInfantryAntiTankSpecialist: 1
-    CMUJobRCNKHeavyInfantrySniper: 1
+    CMUJobLGDHeavyInfantryMedic: 1
+    CMUJobLGDHeavyInfantryAntiTankSpecialist: 1
+    CMUJobLGDHeavyInfantrySniper: 1
   scalewithpop: false
   spawnTogether: true
 
 - type: thirdParty
-  id: CMURCNKHeavyInfantrySquad
+  id: CMULGDHeavyInfantrySquad
   announceAsSurvivors: true
-  displayName: RCNK Heavy Infantry Squad
-  partyspawn: CMURCNKHeavyInfantrySquadSpawn
+  displayName: Heavenly Martyr Squad
+  partyspawn: CMULGDHeavyInfantrySquadSpawn
   whitelistedGamemodes:
   - insurgency
   whitelistedInsurgencyFactions:
-  - CMUInsforNeroidKuomintang
+  - CMUInsforHeavenlyKingdom
   entrymethod: shuttle
   dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
   weight: 0
@@ -30,8 +30,8 @@
 
 - type: entity
   parent: SquadBase
-  id: CMUSquadRCNKHeavyInfantry
-  name: RCNK Heavy Infantry
+  id: CMUSquadLGDHeavyInfantry
+  name: Heavy Martyr Squad
   components:
   - type: SquadTeam
     color: "#a84a3a"
@@ -45,31 +45,31 @@
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_spp
     canSupplyDrop: false
-    group: RCNK
+    group: LGD
   - type: Tag
     tags:
-    - CMUSquadRCNKHeavyInfantry
+    - CMUSquadLGDHeavyInfantry
 
 - type: Tag
-  id: CMUSquadRCNKHeavyInfantry
+  id: CMUSquadLGDHeavyInfantry
 
 - type: partySpawn
-  id: CMURCNKLightInfantryPlatoonSpawn
+  id: CMULGDLightInfantryPlatoonSpawn
   leadersToSpawn:
-    CMUJobRCNKLightInfantrySquadLeader: 1
-    CMUJobRCNKLightInfantryFireteamLeader: 1
+    CMUJobLGDLightInfantrySquadLeader: 1
+    CMUJobLGDLightInfantryFireteamLeader: 1
   gruntsToSpawn:
-    CMUJobRCNKLightInfantryRifleman: 10
-    CMUJobRCNKLightInfantryMedicalSpecialist: 1
-    CMUJobRCNKLightInfantryMachinegunner: 1
+    CMUJobLGDLightInfantryRifleman: 10
+    CMUJobLGDLightInfantryMedicalSpecialist: 1
+    CMUJobLGDLightInfantryMachinegunner: 1
   scalewithpop: false
   spawnTogether: true
 
 - type: thirdParty
-  id: CMURCNKLightInfantryPlatoon
+  id: CMULGDLightInfantryPlatoon
   announceAsSurvivors: true
-  displayName: RCNK Light Infantry Platoon
-  partyspawn: CMURCNKLightInfantryPlatoonSpawn
+  displayName: Legion of the Golden Dragon Light Infantry Platoon
+  partyspawn: CMULGDLightInfantryPlatoonSpawn
   whitelistedGamemodes:
   - insurgency
   whitelistedInsurgencyFactions:
@@ -84,8 +84,8 @@
 
 - type: entity
   parent: SquadBase
-  id: CMUSquadRCNKLightInfantry
-  name: RCNK Light Infantry
+  id: CMUSquadLGDLightInfantry
+  name: Heavenly Martyr Infantry Platoon
   components:
   - type: SquadTeam
     color: "#a84a3a"
@@ -99,25 +99,25 @@
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_spp
     canSupplyDrop: false
-    group: RCNK
+    group: LGD
   - type: Tag
     tags:
-    - CMUSquadRCNKLightInfantry
+    - CMUSquadLGDLightInfantry
 
 - type: Tag
-  id: CMUSquadRCNKLightInfantry
+  id: CMUSquadLGDLightInfantry
 
 - type: entity
   parent: CMMobHuman
-  id: CMUBaseMobSpeciesRCNKLightInfantry
+  id: CMUBaseMobSpeciesLGDLightInfantry
   abstract: true
-  suffix: RCNK, Light Infantry
+  suffix: Legion of the Golden Dragon, Light Infantry
   components:
   - type: GhostTakeoverAvailable
   - type: RandomHumanoidAppearance
 
 - type: startingGear
-  id: CMUGearRCNKLightInfantryBase
+  id: CMUGearLGDLightInfantryBase
   equipment:
     jumpsuit: CMUCANCUniformT52
     outerClothing: CMUCANCArmorT62
@@ -143,57 +143,57 @@
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKLightInfantrySquadLeader
+  id: CMUJobLGDLightInfantrySquadLeader
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKLightInfantrySquadLeader
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantrySquadLeader
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKLightInfantry
+      - CMUSquadLGDLightInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonSeniorSergeant
   - type: MarineOrders
   - type: RMCTrackable
   - type: SquadLeader
   - type: RMCPointing
-  name: RCNK Squad Leader
-  description: Lead the RCNK light infantry platoon.
-  playTimeTracker: CMUJobRCNKLightInfantrySquadLeader
+  name: Heavenly Martyr Platoon Leader
+  description: Lead your unit to victory, glory to the jade throne!
+  playTimeTracker: CMUJobLGDLightInfantrySquadLeader
   ranks:
-    CMURankRCNKCaptain: []
+    CMURankLGDCaptain: []
   chevrons:
-    RCNK_Captain:
-      entity: CMUChevronRCNKCaptain
+    LGD_Captain:
+      entity: CMUChevronLGDCaptain
       requirements: []
-  spawnMenuRoleName: RCNK Squad Leader
-  startingGear: CMUGearRCNKLightInfantrySquadLeader
+  spawnMenuRoleName: Heavenly Martyr Platoon leader
+  startingGear: CMUGearLGDLightInfantrySquadLeader
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKLightInfantrySquadLeader
-  name: RCNK Squad Leader
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantrySquadLeader
+  name: Martyr Platoon leader
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKLightInfantry
+    squad: CMUSquadLGDLightInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Squad Leader
-    description: Lead the RCNK light infantry platoon.
+    name: Martyr Platoon Leader
+    description: Lead your men to victory, glory to our most righteous cause!
     reregister: false
-    job: CMUJobRCNKLightInfantrySquadLeader
+    job: CMUJobLGDLightInfantrySquadLeader
     raffle:
       settings: short
 
 - type: startingGear
-  id: CMUGearRCNKLightInfantrySquadLeader
+  id: CMUGearLGDLightInfantrySquadLeader
   equipment:
-    id: CMUIDCardRCNKLightInfantrySquadLeader
+    id: CMUIDCardLGDLightInfantrySquadLeader
     jumpsuit: CMUCANCUniformT52
     outerClothing: CMUCANCArmorT62
     shoes: CMBootsBrownFilled
@@ -218,163 +218,163 @@
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKLightInfantryFireteamLeader
+  id: CMUJobLGDLightInfantryFireteamLeader
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKLightInfantryFireteamLeader
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryFireteamLeader
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKLightInfantry
+      - CMUSquadLGDLightInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonSergeant
   - type: MarineOrders
   - type: RMCTrackable
   - type: RMCPointing
-  name: RCNK Fireteam Leader
+  name: Legion of the Golden Dragon Fireteam Leader
   description: Assist your Squad Leader, fight and die with your comrades in the AO.
-  playTimeTracker: CMUJobRCNKLightInfantryFireteamLeader
+  playTimeTracker: CMUJobLGDLightInfantryFireteamLeader
   ranks:
-    CMURankRCNKSergeant: []
+    CMURankLGDSergeant: []
   chevrons:
-    RCNK_Sergeant:
-      entity: CMUChevronRCNKSergeant
+    LGD_Sergeant:
+      entity: CMUChevronLGDSergeant
       requirements: []
-  spawnMenuRoleName: RCNK Fireteam Leader
-  startingGear: CMUGearRCNKLightInfantryFireteamLeader
+  spawnMenuRoleName: Legion of the Golden Dragon Fireteam Leader
+  startingGear: CMUGearLGDLightInfantryFireteamLeader
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKLightInfantryFireteamLeader
-  name: RCNK Fireteam Leader
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryFireteamLeader
+  name: Legion of the Golden Dragon Fireteam Leader
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKLightInfantry
+    squad: CMUSquadLGDLightInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Fireteam Leader
+    name: Legion of the Golden Dragon Fireteam Leader
     description: Assist your Squad leader, fight and die with your comrades in the AO.
     reregister: false
-    job: CMUJobRCNKLightInfantryFireteamLeader
+    job: CMUJobLGDLightInfantryFireteamLeader
     raffle:
       settings: short
 
 - type: startingGear
-  parent: CMUGearRCNKLightInfantryBase
-  id: CMUGearRCNKLightInfantryFireteamLeader
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDLightInfantryFireteamLeader
   equipment:
-    id: CMUIDCardRCNKLightInfantryFireteamLeader
+    id: CMUIDCardLGDLightInfantryFireteamLeader
     pocket2: AU14PouchIFAKFill
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKLightInfantryRifleman
+  id: CMUJobLGDLightInfantryRifleman
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKLightInfantryRifleman
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryRifleman
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKLightInfantry
+      - CMUSquadLGDLightInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonRifleman
   - type: RMCPointing
-  name: RCNK Rifleman
+  name: Legion of the Golden Dragon Rifleman
   description: Your comrades are requesting assistance. Fight and die with them.
-  playTimeTracker: CMUJobRCNKLightInfantryRifleman
+  playTimeTracker: CMUJobLGDLightInfantryRifleman
   ranks:
-    CMURankRCNKPrivate: []
+    CMURankLGDPrivate: []
   chevrons:
-    RCNK_Private:
-      entity: CMUChevronRCNKPrivate
+    LGD_Private:
+      entity: CMUChevronLGDPrivate
       requirements: []
-  spawnMenuRoleName: RCNK Rifleman
-  startingGear: CMUGearRCNKLightInfantryRifleman
+  spawnMenuRoleName: Legion of the Golden Dragon Rifleman
+  startingGear: CMUGearLGDLightInfantryRifleman
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKLightInfantryRifleman
-  name: RCNK Rifleman
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryRifleman
+  name: Legion of the Golden Dragon Rifleman
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKLightInfantry
+    squad: CMUSquadLGDLightInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Rifleman
+    name: Legion of the Golden Dragon Rifleman
     description: Your comrades are requesting assistance. Fight and die with them.
     reregister: false
-    job: CMUJobRCNKLightInfantryRifleman
+    job: CMUJobLGDLightInfantryRifleman
     raffle:
       settings: short
 
 - type: startingGear
-  parent: CMUGearRCNKLightInfantryBase
-  id: CMUGearRCNKLightInfantryRifleman
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDLightInfantryRifleman
   equipment:
-    id: CMUIDCardRCNKLightInfantryRifleman
+    id: CMUIDCardLGDLightInfantryRifleman
     pocket2: AU14PouchIFAKFill
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKLightInfantryMedicalSpecialist
+  id: CMUJobLGDLightInfantryMedicalSpecialist
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKLightInfantryMedicalSpecialist
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryMedicalSpecialist
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKLightInfantry
+      - CMUSquadLGDLightInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonHospitalCorpsman
   - type: RMCPointing
-  name: RCNK Medical Specialist
+  name: Legion of the Golden Dragon Medical Specialist
   description: Keep your comrades alive, preserve them while extinguishing the unionists.
-  playTimeTracker: CMUJobRCNKLightInfantryMedicalSpecialist
+  playTimeTracker: CMUJobLGDLightInfantryMedicalSpecialist
   ranks:
-    CMURankRCNKPrivateTrained: []
+    CMURankLGDPrivateTrained: []
   chevrons:
-    RCNK_TrainedPrivate:
-      entity: CMUChevronRCNKPrivateTrained
+    LGD_TrainedPrivate:
+      entity: CMUChevronLGDPrivateTrained
       requirements: []
-  spawnMenuRoleName: RCNK Medical Specialist
-  startingGear: CMUGearRCNKLightInfantryMedicalSpecialist
+  spawnMenuRoleName: Legion of the Golden Dragon Medical Specialist
+  startingGear: CMUGearLGDLightInfantryMedicalSpecialist
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKLightInfantryMedicalSpecialist
-  name: RCNK Medical Specialist
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryMedicalSpecialist
+  name: Legion of the Golden Dragon Medical Specialist
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKLightInfantry
+    squad: CMUSquadLGDLightInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Medical Specialist
+    name: Legion of the Golden Dragon Medical Specialist
     description: Keep your patients alive, while keeping the Communards away.
     reregister: false
-    job: CMUJobRCNKLightInfantryMedicalSpecialist
+    job: CMUJobLGDLightInfantryMedicalSpecialist
     raffle:
       settings: short
 
 - type: startingGear
-  parent: CMUGearRCNKLightInfantryBase
-  id: CMUGearRCNKLightInfantryMedicalSpecialist
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDLightInfantryMedicalSpecialist
   equipment:
-    id: CMUIDCardRCNKLightInfantryMedicalSpecialist
+    id: CMUIDCardLGDLightInfantryMedicalSpecialist
     eyes: RMCGlassesMedicalHUDGlasses
     gloves: CMHandsLatex
     belt: CMBeltMedicBagFilled
@@ -384,54 +384,54 @@
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKLightInfantryMachinegunner
+  id: CMUJobLGDLightInfantryMachinegunner
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKLightInfantryMachinegunner
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryMachinegunner
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKLightInfantry
+      - CMUSquadLGDLightInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonAutomaticRifleman
   - type: RMCPointing
-  name: RCNK Machine Gunner
+  name: Legion of the Golden Dragon Machine Gunner
   description: Support your platoon, use your Machinegun to fill the unionists with lead.
-  playTimeTracker: CMUJobRCNKLightInfantryMachinegunner
+  playTimeTracker: CMUJobLGDLightInfantryMachinegunner
   ranks:
-    CMURankRCNKPrivateTrained: []
+    CMURankLGDPrivateTrained: []
   chevrons:
-    RCNK_TrainedPrivate:
-      entity: CMUChevronRCNKPrivateTrained
+    LGD_TrainedPrivate:
+      entity: CMUChevronLGDPrivateTrained
       requirements: []
-  spawnMenuRoleName: RCNK Machine Gunner
-  startingGear: CMUGearRCNKLightInfantryMachinegunner
+  spawnMenuRoleName: Legion of the Golden Dragon Machine Gunner
+  startingGear: CMUGearLGDLightInfantryMachinegunner
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKLightInfantryMachinegunner
-  name: RCNK Machine Gunner
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryMachinegunner
+  name: Legion of the Golden Dragon Machine Gunner
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKLightInfantry
+    squad: CMUSquadLGDLightInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Machine Gunner
+    name: Legion of the Golden Dragon Machine Gunner
     description: Support your platoon, keep the Unionist's heads down while your comrades kill them.
     reregister: false
-    job: CMUJobRCNKLightInfantryMachinegunner
+    job: CMUJobLGDLightInfantryMachinegunner
     raffle:
       settings: short
 
 - type: startingGear
-  id: CMUGearRCNKLightInfantryMachinegunner
+  id: CMUGearLGDLightInfantryMachinegunner
   equipment:
-    id: CMUIDCardRCNKLightInfantryMachinegunner
+    id: CMUIDCardLGDLightInfantryMachinegunner
     jumpsuit: CMUCANCUniformT52
     outerClothing: CMUCANCArmorT62
     shoes: CMBootsBrownFilled
@@ -455,57 +455,57 @@
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKHeavyInfantrySquadLeader
+  id: CMUJobLGDHeavyInfantrySquadLeader
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKHeavyInfantrySquadLeader
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantrySquadLeader
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKHeavyInfantry
+      - CMUSquadLGDHeavyInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonSeniorSergeant
   - type: MarineOrders
   - type: RMCTrackable
   - type: SquadLeader
   - type: RMCPointing
-  name: RCNK Heavy Infantry Squad Leader
-  description: Lead the RCNK heavy infantry squad.
-  playTimeTracker: CMUJobRCNKHeavyInfantrySquadLeader
+  name: Legion of the Golden Dragon Heavy Infantry Squad Leader
+  description: Lead the Legion of the Golden Dragon heavy infantry squad.
+  playTimeTracker: CMUJobLGDHeavyInfantrySquadLeader
   ranks:
-    CMURankRCNKCaptain: []
+    CMURankLGDCaptain: []
   chevrons:
-    RCNK_Captain:
-      entity: CMUChevronRCNKCaptain
+    LGD_Captain:
+      entity: CMUChevronLGDCaptain
       requirements: []
-  spawnMenuRoleName: RCNK Heavy Infantry Squad Leader
-  startingGear: CMUGearRCNKHeavyInfantrySquadLeader
+  spawnMenuRoleName: Legion of the Golden Dragon Heavy Infantry Squad Leader
+  startingGear: CMUGearLGDHeavyInfantrySquadLeader
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKHeavyInfantrySquadLeader
-  name: RCNK Heavy Infantry Squad Leader
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantrySquadLeader
+  name: Legion of the Golden Dragon Heavy Infantry Squad Leader
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKHeavyInfantry
+    squad: CMUSquadLGDHeavyInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Heavy Infantry Squad Leader
-    description: Lead the RCNK heavy infantry squad.
+    name: Legion of the Golden Dragon Heavy Infantry Squad Leader
+    description: Lead the Legion of the Golden Dragon heavy infantry squad.
     reregister: false
-    job: CMUJobRCNKHeavyInfantrySquadLeader
+    job: CMUJobLGDHeavyInfantrySquadLeader
     raffle:
       settings: short
 
 - type: startingGear
-  id: CMUGearRCNKHeavyInfantrySquadLeader
+  id: CMUGearLGDHeavyInfantrySquadLeader
   equipment:
-    id: CMUIDCardRCNKHeavyInfantrySquadLeader
+    id: CMUIDCardLGDHeavyInfantrySquadLeader
     jumpsuit: CMUCANCUniformT52
     outerClothing: CMUCANCArmorT62
     shoes: CMBootsBrownFilled
@@ -530,55 +530,55 @@
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKHeavyInfantryMedic
+  id: CMUJobLGDHeavyInfantryMedic
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKHeavyInfantryMedic
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantryMedic
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKHeavyInfantry
+      - CMUSquadLGDHeavyInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonHospitalCorpsman
   - type: RMCPointing
-  name: RCNK Heavy Infantry Medic
-  description: Treat and revive the RCNK heavy infantry squad.
-  playTimeTracker: CMUJobRCNKHeavyInfantryMedic
+  name: Legion of the Golden Dragon Heavy Infantry Medic
+  description: Treat and revive the Legion of the Golden Dragon heavy infantry squad.
+  playTimeTracker: CMUJobLGDHeavyInfantryMedic
   ranks:
-    CMURankRCNKPrivateTrained: []
+    CMURankLGDPrivateTrained: []
   chevrons:
-    RCNK_TrainedPrivate:
-      entity: CMUChevronRCNKPrivateTrained
+    LGD_TrainedPrivate:
+      entity: CMUChevronLGDPrivateTrained
       requirements: []
-  spawnMenuRoleName: RCNK Heavy Infantry Medic
-  startingGear: CMUGearRCNKHeavyInfantryMedic
+  spawnMenuRoleName: Legion of the Golden Dragon Heavy Infantry Medic
+  startingGear: CMUGearLGDHeavyInfantryMedic
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKHeavyInfantryMedic
-  name: RCNK Heavy Infantry Medic
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantryMedic
+  name: Legion of the Golden Dragon Heavy Infantry Medic
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKHeavyInfantry
+    squad: CMUSquadLGDHeavyInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Heavy Infantry Medic
-    description: Treat and revive the RCNK heavy infantry squad.
+    name: Legion of the Golden Dragon Heavy Infantry Medic
+    description: Treat and revive the Legion of the Golden Dragon heavy infantry squad.
     reregister: false
-    job: CMUJobRCNKHeavyInfantryMedic
+    job: CMUJobLGDHeavyInfantryMedic
     raffle:
       settings: short
 
 - type: startingGear
-  parent: CMUGearRCNKLightInfantryBase
-  id: CMUGearRCNKHeavyInfantryMedic
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDHeavyInfantryMedic
   equipment:
-    id: CMUIDCardRCNKHeavyInfantryMedic
+    id: CMUIDCardLGDHeavyInfantryMedic
     eyes: RMCGlassesMedicalHUDGlasses
     gloves: CMHandsLatex
     belt: CMBeltMedicBagFilled
@@ -588,54 +588,54 @@
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  id: CMUJobLGDHeavyInfantryAntiTankSpecialist
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantryAntiTankSpecialist
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKHeavyInfantry
+      - CMUSquadLGDHeavyInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonRifleman
   - type: RMCPointing
-  name: RCNK Anti-Tank Specialist
+  name: Legion of the Golden Dragon Anti-Tank Specialist
   description: Destroy armored and fortified Unionist targets with your rocket launcher.
-  playTimeTracker: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  playTimeTracker: CMUJobLGDHeavyInfantryAntiTankSpecialist
   ranks:
-    CMURankRCNKCorporal: []
+    CMURankLGDCorporal: []
   chevrons:
-    RCNK_Corporal:
-      entity: CMUChevronRCNKCorporal
+    LGD_Corporal:
+      entity: CMUChevronLGDCorporal
       requirements: []
-  spawnMenuRoleName: RCNK Anti-Tank Specialist
-  startingGear: CMUGearRCNKHeavyInfantryAntiTankSpecialist
+  spawnMenuRoleName: Legion of the Golden Dragon Anti-Tank Specialist
+  startingGear: CMUGearLGDHeavyInfantryAntiTankSpecialist
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKHeavyInfantryAntiTankSpecialist
-  name: RCNK Anti-Tank Specialist
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantryAntiTankSpecialist
+  name: Legion of the Golden Dragon Anti-Tank Specialist
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKHeavyInfantry
+    squad: CMUSquadLGDHeavyInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Anti-Tank Specialist
+    name: Legion of the Golden Dragon Anti-Tank Specialist
     description: Destroy armored and fortified Unionist targets with the HJRA-12.
     reregister: false
-    job: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+    job: CMUJobLGDHeavyInfantryAntiTankSpecialist
     raffle:
       settings: short
 
 - type: startingGear
-  id: CMUGearRCNKHeavyInfantryAntiTankSpecialist
+  id: CMUGearLGDHeavyInfantryAntiTankSpecialist
   equipment:
-    id: CMUIDCardRCNKHeavyInfantryAntiTankSpecialist
+    id: CMUIDCardLGDHeavyInfantryAntiTankSpecialist
     jumpsuit: CMUCANCUniformT52
     outerClothing: CMUCANCArmorT62
     shoes: CMBootsBrownFilled
@@ -657,56 +657,56 @@
 
 - type: job
   parent: CMJobBase
-  id: CMUJobRCNKHeavyInfantrySniper
+  id: CMUJobLGDHeavyInfantrySniper
   roundSide: ThirdParty
-  roundForce: RCNK
-  roundRole: CMUJobRCNKHeavyInfantrySniper
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantrySniper
   roundComponents:
   - type: AssignSquad
     whitelist:
       tags:
-      - CMUSquadRCNKHeavyInfantry
+      - CMUSquadLGDHeavyInfantry
   - type: Skills
     preset: AU14SkillPresetPlatoonRifleman
   - type: SniperWhitelist
   - type: SpotterWhitelist
   - type: RMCPointing
-  name: RCNK Sniper
+  name: Legion of the Golden Dragon Sniper
   description: Take down HVTs with your heavy rifle.
-  playTimeTracker: CMUJobRCNKHeavyInfantrySniper
+  playTimeTracker: CMUJobLGDHeavyInfantrySniper
   ranks:
-    CMURankRCNKCorporal: []
+    CMURankLGDCorporal: []
   chevrons:
-    RCNK_Corporal:
-      entity: CMUChevronRCNKCorporal
+    LGD_Corporal:
+      entity: CMUChevronLGDCorporal
       requirements: []
-  spawnMenuRoleName: RCNK Sniper
-  startingGear: CMUGearRCNKHeavyInfantrySniper
+  spawnMenuRoleName: Legion of the Golden Dragon Sniper
+  startingGear: CMUGearLGDHeavyInfantrySniper
   joinNotifyCrew: false
   hidden: false
 
 - type: entity
-  parent: CMUBaseMobSpeciesRCNKLightInfantry
-  id: CMUJobRCNKHeavyInfantrySniper
-  name: RCNK Sniper
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantrySniper
+  name: Legion of the Golden Dragon Sniper
   components:
   - type: GhostRoleApplySpecial
-    squad: CMUSquadRCNKHeavyInfantry
+    squad: CMUSquadLGDHeavyInfantry
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
     allowMovement: true
-    name: RCNK Sniper
+    name: Legion of the Golden Dragon Sniper
     description: Provide overwatch for your comrades.
     reregister: false
-    job: CMUJobRCNKHeavyInfantrySniper
+    job: CMUJobLGDHeavyInfantrySniper
     raffle:
       settings: short
 
 - type: startingGear
-  id: CMUGearRCNKHeavyInfantrySniper
+  id: CMUGearLGDHeavyInfantrySniper
   equipment:
-    id: CMUIDCardRCNKHeavyInfantrySniper
+    id: CMUIDCardLGDHeavyInfantrySniper
     jumpsuit: CMUCANCUniformT52
     outerClothing: CMUCANCArmorT62
     shoes: CMBootsBrownFilled
@@ -731,108 +731,108 @@
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKLightInfantrySquadLeader
-  name: RCNK squad leader ID card
+  id: CMUIDCardLGDLightInfantrySquadLeader
+  name: Legion of the Golden Dragon squad leader ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKLightInfantrySquadLeader
+    job: CMUJobLGDLightInfantrySquadLeader
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKLightInfantryFireteamLeader
-  name: RCNK fireteam leader ID card
+  id: CMUIDCardLGDLightInfantryFireteamLeader
+  name: Legion of the Golden Dragon fireteam leader ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKLightInfantryFireteamLeader
+    job: CMUJobLGDLightInfantryFireteamLeader
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKLightInfantryRifleman
-  name: RCNK rifleman ID card
+  id: CMUIDCardLGDLightInfantryRifleman
+  name: Legion of the Golden Dragon rifleman ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKLightInfantryRifleman
+    job: CMUJobLGDLightInfantryRifleman
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKLightInfantryMedicalSpecialist
-  name: RCNK medical specialist ID card
+  id: CMUIDCardLGDLightInfantryMedicalSpecialist
+  name: Legion of the Golden Dragon medical specialist ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKLightInfantryMedicalSpecialist
+    job: CMUJobLGDLightInfantryMedicalSpecialist
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKLightInfantryMachinegunner
-  name: RCNK machine gunner ID card
+  id: CMUIDCardLGDLightInfantryMachinegunner
+  name: Legion of the Golden Dragon machine gunner ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKLightInfantryMachinegunner
+    job: CMUJobLGDLightInfantryMachinegunner
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKHeavyInfantrySquadLeader
-  name: RCNK heavy infantry squad leader ID card
+  id: CMUIDCardLGDHeavyInfantrySquadLeader
+  name: Legion of the Golden Dragon heavy infantry squad leader ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKHeavyInfantrySquadLeader
+    job: CMUJobLGDHeavyInfantrySquadLeader
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKHeavyInfantryMedic
-  name: RCNK heavy infantry medic ID card
+  id: CMUIDCardLGDHeavyInfantryMedic
+  name: Legion of the Golden Dragon heavy infantry medic ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKHeavyInfantryMedic
+    job: CMUJobLGDHeavyInfantryMedic
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKHeavyInfantryAntiTankSpecialist
-  name: RCNK heavy infantry anti-tank specialist ID card
+  id: CMUIDCardLGDHeavyInfantryAntiTankSpecialist
+  name: Legion of the Golden Dragon heavy infantry anti-tank specialist ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+    job: CMUJobLGDHeavyInfantryAntiTankSpecialist
 
 - type: entity
   parent: CMIDCardBase
-  id: CMUIDCardRCNKHeavyInfantrySniper
-  name: RCNK heavy infantry sniper ID card
+  id: CMUIDCardLGDHeavyInfantrySniper
+  name: Legion of the Golden Dragon heavy infantry sniper ID card
   categories: [ HideSpawnMenu ]
   components:
   - type: PresetIdCard
-    job: CMUJobRCNKHeavyInfantrySniper
+    job: CMUJobLGDHeavyInfantrySniper
 
 - type: playTimeTracker
-  id: CMUJobRCNKLightInfantrySquadLeader
+  id: CMUJobLGDLightInfantrySquadLeader
 
 - type: playTimeTracker
-  id: CMUJobRCNKLightInfantryFireteamLeader
+  id: CMUJobLGDLightInfantryFireteamLeader
 
 - type: playTimeTracker
-  id: CMUJobRCNKLightInfantryRifleman
+  id: CMUJobLGDLightInfantryRifleman
 
 - type: playTimeTracker
-  id: CMUJobRCNKLightInfantryMedicalSpecialist
+  id: CMUJobLGDLightInfantryMedicalSpecialist
 
 - type: playTimeTracker
-  id: CMUJobRCNKLightInfantryMachinegunner
+  id: CMUJobLGDLightInfantryMachinegunner
 
 - type: playTimeTracker
-  id: CMUJobRCNKHeavyInfantrySquadLeader
+  id: CMUJobLGDHeavyInfantrySquadLeader
 
 - type: playTimeTracker
-  id: CMUJobRCNKHeavyInfantryMedic
+  id: CMUJobLGDHeavyInfantryMedic
 
 - type: playTimeTracker
-  id: CMUJobRCNKHeavyInfantryAntiTankSpecialist
+  id: CMUJobLGDHeavyInfantryAntiTankSpecialist
 
 - type: playTimeTracker
-  id: CMUJobRCNKHeavyInfantrySniper
+  id: CMUJobLGDHeavyInfantrySniper

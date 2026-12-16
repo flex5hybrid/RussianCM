@@ -1,12 +1,12 @@
 - type: cmuInsurgencyFaction
-  id: CMUInsforNeroidKuomintang
+  id: CMUInsforHeavenlyKingdom
   ballotId: 19
   definition:
     metadata:
-      title: cmu-insfor-faction-neroid-kuomintang-title
-      description: cmu-insfor-faction-neroid-kuomintang-desc
-      roleplayText: cmu-insfor-faction-neroid-kuomintang-roleplay
-      recruitedMessage: cmu-insfor-faction-neroid-kuomintang-recruited
+      title: cmu-insfor-faction-heavenly-kingdom-title
+      description: cmu-insfor-faction-heavenly-kingdom-desc
+      roleplayText: cmu-insfor-faction-heavenly-kingdom-roleplay
+      recruitedMessage: cmu-insfor-faction-heavenly-kingdom-recruited
       opposedGovforFactions:
       - UPP
       - RMC
@@ -25,20 +25,20 @@
       - CMAutolathe
       - CrayonBox
       vendorDefinitions:
-      - name: RCNK Equipment Vendor
+      - name: Legionary Equipment Vendor
         baseModel: AU14RMCclothingequipmentvendor
         sections:
         - name: Field Armor
           entries:
           - id: CMUCANCArmorT62
-            max: 15
+            max: 25
           - id: AU14UPPArmorMinimalisticNRA
           - id: CMUCANCGk77Helmet
           - id: RMCHeadCapSPPPolBlack
         - name: Biological Warfare Protection
           entries:
           - id: AU146B79
-            max: 10
+            max: 25
           - id: AU14NRAT79
           - id: RMCMaskGasSPP
         - name: Field Equipment
@@ -51,7 +51,7 @@
           - id: CMFirstAidKitFilled
           - id: RMCFlashlight
           - id: AU14CLFHeadset
-      - name: RCNK Uniform Vendor
+      - name: Legionary Uniform Vendor
         baseModel: AU14CivilianClothingVendor
         sections:
         - name: Revolutionary Uniforms
@@ -63,7 +63,7 @@
           - id: CMBootsBlackFilled
           - id: CMBootsBrownFilled
           - id: CMBootsGreyFilled
-      - name: RCNK CANC Armory Vendor
+      - name: Legion of the Golden Dragon CANC Armory Vendor
         baseModel: AU14AircrewWeaponsVendor
         sections:
         - name: Main Arms
@@ -88,11 +88,11 @@
           - id: RMCWeaponLMGQYJ72
             points: 45
           - id: RMCMagazineLMGQYJ72
-            points: 15
+            points: 10
         - name: Side Arms
           entries:
           - id: CMUWeaponPistolType57
-            points: 3
+            points: 4
           - id: CMUMagazinePistolType57
             points: 2
         - name: Special Weapons
@@ -102,18 +102,18 @@
             points: 20
           - id: RMCRocketHJRA12AT
             amount: 15
-            points: 11
+            points: 9
           - id: RMCRocketHJRA12HE
             amount: 15
-            points: 9
+            points: 15
           - id: RMCRocketHJRA12Incen
             amount: 15
-            points: 12
+            points: 15
         - name: Explosives
           entries:
           - id: AU14PacketGrenadeNeuroRMCFilled
-            points: 25
+            points: 30
           - id: AU14PacketGrenadeSmokePoisonUPPFilled
-            points: 25
+            points: 15
           - id: AU14GrenadeHighExplosiveUPP
-            points: 20
+            points: 25
