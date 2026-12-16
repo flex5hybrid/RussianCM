@@ -54,6 +54,7 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
 
         shell.WriteLine("CMU Z render debug:");
         shell.WriteLine($"  sample: #{stats.Sequence}, result={stats.SkipReason}");
+        shell.WriteLine($"  world scale: requested={stats.RequestedScale}x, applied={stats.AppliedScale}x, crowd mode={_config.GetCVar(CMUZRenderSettings.CrowdScale)}");
         shell.WriteLine(
             $"  cvars: enabled={_config.GetCVar(CMUZLevelsCVars.Enabled)}, " +
             $"render={_config.GetCVar(CMUZLevelsCVars.RenderEnabled)}, " +

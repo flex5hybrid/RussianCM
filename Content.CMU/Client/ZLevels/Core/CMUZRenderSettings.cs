@@ -12,6 +12,10 @@ public sealed class CMUZRenderSettings
     public static readonly CVarDef<bool> Crop =
         CVarDef.Create("cmu.zlevels.crop", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    // 0 follows the user's normal viewport, 1 adapts to crowds, 2 always uses one render pixel per art pixel.
+    public static readonly CVarDef<int> CrowdScale =
+        CVarDef.Create("cmu.zlevels.crowd_scale", 1, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<bool> SplitRegions =
         CVarDef.Create("cmu.zlevels.split_regions", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
@@ -46,11 +50,11 @@ public sealed partial class CMUZQualityCommand : IConsoleCommand
 
     public string Command => "cmu_zquality";
     public string Description => "Change client multi-Z rendering quality.";
-    public string Help => "cmu_zquality performance|balanced|ultra";
+    public string Help => "cmu_zquality combat|performance|balanced|ultra";
 
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        if (args.Length != 1 || args[0] is not ("performance" or "balanced" or "ultra"))
+        if (args.Length != 1 || args[0] is not ("combat" or "performance" or "balanced" or "ultra"))
         {
             shell.WriteLine(Help);
             return;
@@ -58,16 +62,25 @@ public sealed partial class CMUZQualityCommand : IConsoleCommand
 
         var (depth, scale, lights) = args[0] switch
         {
-            "performance" => (2, 0.5f, 8),
+            "combat" or "performance" => (2, 0.5f, 8),
             "balanced" => (3, 0.75f, 16),
             _ => (8, 1f, 16),
         };
-        _config.SetCVar(CMUZRenderSettings.AdaptiveRefresh, args[0] == "performance");
+        var fast = args[0] is "performance" or "combat";
+        _config.SetCVar(CMUZRenderSettings.CrowdScale, args[0] switch
+        {
+            "combat" => 2,
+            "ultra" => 0,
+            _ => 1,
+        });
+        _config.SetCVar(CMUZRenderSettings.AdaptiveRefresh, fast);
         _config.SetCVar(CMUZRenderSettings.ClientDepth, depth);
         _config.SetCVar(CMUZRenderSettings.SecondaryScale, scale);
         _config.SetCVar(CMUZLevelsCVars.MaxProjectedLightsPerLevel, lights);
-        _config.SetCVar(CMUZLevelsCVars.BlurEnabled, args[0] != "performance");
-        _config.SetCVar(CMUZLevelsCVars.WeatherLowerLayers, args[0] != "performance");
+        _config.SetCVar(CMUZLevelsCVars.BlurEnabled, !fast);
+        _config.SetCVar(CMUZLevelsCVars.WeatherLowerLayers, !fast);
+        if (args[0] == "combat")
+            shell.WriteLine("Main viewport capped at 1x. Use cmu_zquality ultra to restore normal scaling.");
         shell.WriteLine($"Multi-Z {args[0]} uses up to {CMUZRenderSettings.Depth(_config)} lower floors and {scale:P0} secondary resolution.");
     }
 }

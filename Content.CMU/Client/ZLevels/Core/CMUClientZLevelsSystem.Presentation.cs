@@ -129,6 +129,8 @@ public sealed partial class CMUClientZLevelsSystem
             if (_spritePresentation.Count != 0)
                 _spriteTree.UpdateTreePositions();
             _spritePresentation.Clear();
+            _hudPass = null;
+            _hudTargets.Clear();
             _renderingPresentation = false;
         }
     }

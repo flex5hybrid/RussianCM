@@ -14,15 +14,23 @@ Commands:
 
 ## Multi-Z graphics
 
-The main floor and the direct look-up view keep their original resolution. Lower floors,
-the stair preview and the faint upper layer use a separate resolution setting. The default
-is 75% per axis with the original depth limit. The server can impose a smaller maximum.
+The main viewport normally uses your selected render scale. Automatic scaling checks the
+average frame time every half second. Two consecutive samples of at least 20 ms with
+12 or more mobs in view cap the main viewport at 1×. The usual scale returns after
+three seconds with fewer than eight mobs in view. This can soften the world image,
+including direct look-up. The field of view and UI size stay the same. A viewport
+already at 1× has no extra pixels to remove.
 
-| Client console command | Lower floors | Secondary resolution | Projected lights per level | Blur and lower weather | Adaptive refresh |
-| --- | ---: | ---: | ---: | --- | --- |
-| `cmu_zquality performance` | 2 | 50% | 8 | Off | On |
-| `cmu_zquality balanced` | 3 | 75% | 16 | On | Off |
-| `cmu_zquality ultra` | 8 | 100% | 16 | On | Off |
+Lower floors, the stair preview and the faint upper layer use a separate multiplier.
+It defaults to 75% per axis with the original depth limit. The server can impose a
+smaller maximum.
+
+| Client console command | Main scale | Lower floors | Secondary resolution | Projected lights per level | Blur and lower weather | Adaptive refresh |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `cmu_zquality combat` | 1× | 2 | 50% | 8 | Off | On |
+| `cmu_zquality performance` | Automatic | 2 | 50% | 8 | Off | On |
+| `cmu_zquality balanced` | Automatic | 3 | 75% | 16 | On | Off |
+| `cmu_zquality ultra` | User setting | 8 | 100% | 16 | On | Off |
 
 The presets change archived client preferences. Lower floors use five blur samples at reduced
 resolution and nine at native resolution when blur is enabled. To tune the renderer independently,
@@ -30,6 +38,7 @@ use the following client console settings.
 
 | Setting and default | Effect |
 | --- | --- |
+| `cvar cmu.zlevels.crowd_scale 1` | Use 0 for normal scaling, 1 for automatic, or 2 to cap the main viewport at 1×. |
 | `cvar cmu.zlevels.secondary_scale 0.75` | Scales each axis of secondary views between 0.5 and 1. |
 | `cvar cmu.zlevels.client_depth 8` | Caps lower floors within the server limit. |
 | `cvar cmu.zlevels.crop true` | Draws a padded region around the visible openings. |
@@ -48,7 +57,12 @@ can be restored together. A moving sprite on a cached layer invalidates that lay
 Native full-size direct drawing bypasses image reuse. To compare against full-size drawing,
 set the scale to 1 and cropping to false while keeping the other settings fixed.
 
-During a capture, `cmu_zrender_debug` reports the latest viewport. The `z-secondary` row
+With a steady camera and unchanged openings, the client checks for projected lights
+at up to 30 Hz while active and 10 Hz while idle. Moving lights may take an extra
+frame to update and a newly lit floor can take up to 100 ms to appear.
+
+During a capture, `cmu_zrender_debug` reports the latest viewport. The `world-scale`
+row records the requested and applied render scales. The `z-secondary` row
 in each log snapshot compares the pixel count of secondary world passes with the equivalent
 full-size passes. It excludes the main world, direct look-up and image copies. The log
 also records region count, reused passes, static passes reused and CPU time spent submitting

@@ -191,11 +191,31 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             return;
         }
 
-        // nothing projected last time and nothing alive to fade: the opening search found no usable light,
-        // so re-checking at full frame rate is wasted work. new lights still show up within IdleRecheck
+        // Most combat frames have no portals, or dozens of unchanged light sources. Reuse
+        // the current projected lights between discovery passes. Never delay a tile change,
+        // a new camera, an eye transition or a change of viewing floor.
         var realNow = _timing.RealTime;
-        if (_projectedLights.Count == 0 && realNow < _idleUntil)
+        var eye = _eyeManager.CurrentEye;
+        var revision = _zLevels.OpeningCache.Revision;
+        var position = eye.Position.Position + eye.Offset;
+        var key = new LightView(playerUid, playerMapUid, eye.Position.MapId, eye.Rotation, eye.Scale,
+            viewer.LookUp, viewer.StairPreviewUp, revision, maxPerLevel, maxGlobal);
+        if (ReferenceEquals(_lastProjectionEye, eye) && _lastLightView == key &&
+            realNow < _idleUntil && Vector2.DistanceSquared(_lastProjectionPosition, position) < 0.25f)
+        {
+            if (_diagnosticsEnabled)
+            {
+                stats.SkipReason = "reuse projected lights";
+                stats.ActiveProjectedLights = _projectedLights.Count;
+                stats.TotalMs = GetElapsedMilliseconds(totalStart);
+            }
             return;
+        }
+
+        _lastProjectionEye = eye;
+        _lastLightView = key;
+        _lastProjectionPosition = position;
+        _idleUntil = TimeSpan.Zero;
 
         var projectLowerReceivers = _config.GetCVar(CMUZLevelsCVars.ProjectedLightingLowerReceivers);
         var projectLowerSources = _config.GetCVar(CMUZLevelsCVars.ProjectedLightingLowerSources);
@@ -247,8 +267,10 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         {
             if (_diagnosticsEnabled)
                 stats.SkipReason = "no visible current openings";
-            _sourceLightBuckets.Clear();
-            ReconcileProjectedLights(_candidates, maxPerLevel, maxGlobal, currentFrame, visibilityGraceSeconds);
+            ClearSourceLightBuckets();
+            if (_projectedLights.Count > 0)
+                ReconcileProjectedLights(_candidates, maxPerLevel, maxGlobal, currentFrame, visibilityGraceSeconds);
+            _idleUntil = realNow + (_projectedLights.Count == 0 ? IdleRecheck : ActiveRecheck);
             if (_diagnosticsEnabled)
             {
                 stats.ActiveProjectedLights = GetActiveProjectedLightCount();
@@ -407,7 +429,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         }
 
         ReconcileProjectedLights(_candidates, maxPerLevel, maxGlobal, currentFrame, visibilityGraceSeconds);
-        _idleUntil = _candidates.Count == 0 && _projectedLights.Count == 0 ? realNow + IdleRecheck : TimeSpan.Zero;
+        _idleUntil = realNow + (_candidates.Count == 0 && _projectedLights.Count == 0 ? IdleRecheck : ActiveRecheck);
         if (_diagnosticsEnabled)
         {
             stats.CandidateMs = GetElapsedMilliseconds(candidateStart);
@@ -1050,6 +1072,12 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
     // allocating inside the engine) and almost all of them come back blocked. lights and walls barely move,
     // so hold each answer briefly. a door opening or a light moving shows up within RayCacheLifetime
     private static readonly TimeSpan RayCacheLifetime = TimeSpan.FromSeconds(0.5);
+    private readonly record struct LightView(EntityUid Viewer, EntityUid Map, MapId EyeMap, Angle Rotation,
+        Vector2 Scale, bool LookUp, bool Stairs, uint Revision, int PerLevel, int Global);
+    private LightView? _lastLightView;
+    private Robust.Shared.Graphics.IEye? _lastProjectionEye;
+    private Vector2 _lastProjectionPosition;
+    private static readonly TimeSpan ActiveRecheck = TimeSpan.FromSeconds(1d / 30);
     private static readonly TimeSpan IdleRecheck = TimeSpan.FromSeconds(0.1);
     private TimeSpan _idleUntil;
     private const int RayCacheLimit = 8192;

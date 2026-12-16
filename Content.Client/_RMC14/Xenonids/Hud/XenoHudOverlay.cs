@@ -178,6 +178,7 @@ public sealed partial class XenoHudOverlay : Overlay
             isXeno = true;
         }
         _hudGeometry.Clear(); // CMU14: share geometry only within this viewport draw.
+        _cmuHudFrames.Clear(); // CMU14: animated frames are shared only within this draw.
         var handle = args.WorldHandle;
         var eyeRot = args.Viewport.Eye?.Rotation ?? default;
 
@@ -281,7 +282,8 @@ public sealed partial class XenoHudOverlay : Overlay
             var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matrix);
 
-            var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            var texture = GetHudFrame(icon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -312,7 +314,8 @@ public sealed partial class XenoHudOverlay : Overlay
 
             var level = Math.Clamp(comp.Current, 0, 4);
             var icon = AcidStackIcons[level];
-            var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            var texture = GetHudFrame(icon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -350,8 +353,10 @@ public sealed partial class XenoHudOverlay : Overlay
                 ? IntoxicatedHighRing
                 : IntoxicatedRing;
 
-            var amountTexture = _sprite.GetFrame(amountIcon, _timing.CurTime);
-            var ringTexture = _sprite.GetFrame(ringIcon, _timing.CurTime);
+            // CMU14: var amountTexture = _sprite.GetFrame(amountIcon, _timing.CurTime);
+            var amountTexture = GetHudFrame(amountIcon);
+            // CMU14: var ringTexture = _sprite.GetFrame(ringIcon, _timing.CurTime);
+            var ringTexture = GetHudFrame(ringIcon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) amountTexture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) amountTexture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -385,7 +390,8 @@ public sealed partial class XenoHudOverlay : Overlay
 
             var rankIndex = Math.Clamp(comp.Rank, 0, 7);
             var icon = RankIcons[rankIndex];
-            var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            var texture = GetHudFrame(icon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -489,7 +495,8 @@ public sealed partial class XenoHudOverlay : Overlay
             var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matrix);
 
-            var texture = _sprite.GetFrame(SlowIcon, _timing.CurTime);
+            // CMU14: var texture = _sprite.GetFrame(SlowIcon, _timing.CurTime);
+            var texture = GetHudFrame(SlowIcon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -522,7 +529,8 @@ public sealed partial class XenoHudOverlay : Overlay
             var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matrix);
 
-            var texture = _sprite.GetFrame(StunIcon, _timing.CurTime);
+            // CMU14: var texture = _sprite.GetFrame(StunIcon, _timing.CurTime);
+            var texture = GetHudFrame(StunIcon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -552,7 +560,8 @@ public sealed partial class XenoHudOverlay : Overlay
 
             var level = Math.Min(comp.CurrentStage, comp.InfectedIcons.Length - 1);
             var icon = comp.InfectedIcons[level];
-            var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+            var texture = GetHudFrame(icon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -583,7 +592,8 @@ public sealed partial class XenoHudOverlay : Overlay
             var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matrix);
 
-            var texture = _sprite.GetFrame(SynthIcon, _timing.CurTime);
+            // CMU14: var texture = _sprite.GetFrame(SynthIcon, _timing.CurTime);
+            var texture = GetHudFrame(SynthIcon);
 
             var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
             var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
@@ -649,9 +659,11 @@ public sealed partial class XenoHudOverlay : Overlay
         if (!rsi.TryGetState(icon.RsiState, out _))
             return;
 
-        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        var texture = GetHudFrame(icon);
 
-        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        // CMU14: var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var bounds = _hudGeometry[uid].Bounds;
         var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
         var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X;
 
@@ -675,9 +687,11 @@ public sealed partial class XenoHudOverlay : Overlay
         // CMU14 Begin
         var icon = PlasmaIcons[level];
         // CMU14 End
-        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        var texture = GetHudFrame(icon);
 
-        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        // CMU14: var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var bounds = _hudGeometry[uid].Bounds;
         var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
         var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X;
 
@@ -694,7 +708,8 @@ public sealed partial class XenoHudOverlay : Overlay
 
         var level = ContentHelpers.RoundToLevels(comp.Heat, comp.MaxHeat, 11);
         var icon = PlasmaIcons[level];
-        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        var texture = GetHudFrame(icon);
 
         var color = comp.Heat >= comp.MaxHeat
             ? Color.FromHex("#FF2A1A")
@@ -708,7 +723,8 @@ public sealed partial class XenoHudOverlay : Overlay
             color = color.WithAlpha(pulse);
         }
 
-        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        // CMU14: var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var bounds = _hudGeometry[uid].Bounds;
         var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
         var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X;
 
@@ -724,9 +740,11 @@ public sealed partial class XenoHudOverlay : Overlay
 
         var level = Math.Clamp(hyper.Stacks, 0, hyper.MaxStacks);
         var icon = GetHypertensionIcon(level); // CMU14: cache custom prototype levels too.
-        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        var texture = GetHudFrame(icon);
 
-        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        // CMU14: var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var bounds = _hudGeometry[uid].Bounds;
         var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
         var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X + (float) texture.Width / EyeManager.PixelsPerMeter;
 
@@ -762,9 +780,11 @@ public sealed partial class XenoHudOverlay : Overlay
         // CMU14 Begin
         var icon = ShieldIcons[level];
         // CMU14 End
-        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        var texture = GetHudFrame(icon);
 
-        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        // CMU14: var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var bounds = _hudGeometry[uid].Bounds;
         var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float)texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
         var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float)texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X;
 
@@ -791,9 +811,11 @@ public sealed partial class XenoHudOverlay : Overlay
         // CMU14 Begin
         var icon = EnergyIcons[level];
         // CMU14 End
-        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        // CMU14: var texture = _sprite.GetFrame(icon, _timing.CurTime);
+        var texture = GetHudFrame(icon);
 
-        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        // CMU14: var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var bounds = _hudGeometry[uid].Bounds;
         var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
         var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X;
 
@@ -806,7 +828,8 @@ public sealed partial class XenoHudOverlay : Overlay
             // CMU14 Begin
             var icon2 = EnergyCapIcons[level2];
             // CMU14 End
-            var texture2 = _sprite.GetFrame(icon2, _timing.CurTime);
+            // CMU14: var texture2 = _sprite.GetFrame(icon2, _timing.CurTime);
+            var texture2 = GetHudFrame(icon2);
             handle.DrawTexture(texture2, position);
         }
     }

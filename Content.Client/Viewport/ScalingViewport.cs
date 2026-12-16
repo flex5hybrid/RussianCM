@@ -177,6 +177,7 @@ namespace Content.Client.Viewport
 
         protected override void Draw(IRenderHandle handle)
         {
+            RefreshCrowdScale(); // CMU14: only the main world can opt into a lower render scale.
             EnsureViewportCreated();
 
             DebugTools.AssertNotNull(_viewport);
@@ -313,6 +314,10 @@ namespace Content.Client.Viewport
 
             // Always has to be at least one to avoid passing 0,0 to the viewport constructor
             renderScale = Math.Max(1, renderScale);
+            // CMU14: preserve logical field of view and match the target's actual scale.
+            _requestedScale = renderScale;
+            if (_oneToOne)
+                renderScale = 1;
 
             _curRenderScale = renderScale;
 

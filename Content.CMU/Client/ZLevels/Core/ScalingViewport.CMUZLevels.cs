@@ -141,7 +141,7 @@ public sealed partial class ScalingViewport
         _zRenderPlan.Reset(LowerRenderGracePending());
         _zRenderDiagnostics = _cfg.GetCVar(CMUZLevelsCVars.ClientDiagnosticsEnabled);
         if (_zRenderDiagnostics)
-            LastZRenderDebugStats.Reset();
+            LastZRenderDebugStats.Reset(_requestedScale, _curRenderScale);
         var totalStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
 
         var zLevelsEnabled = _cfg.GetCVar(CMUZLevelsCVars.Enabled);
@@ -1158,7 +1158,7 @@ public sealed partial class ScalingViewport
         _zRenderDiagnostics = _cfg.GetCVar(CMUZLevelsCVars.ClientDiagnosticsEnabled);
         if (_zRenderDiagnostics)
         {
-            LastZRenderDebugStats.Reset();
+            LastZRenderDebugStats.Reset(_requestedScale, _curRenderScale);
             LastZRenderDebugStats.SkipReason = reason;
             LastZRenderDebugStats.BasePassRendered = true;
         }
@@ -1187,6 +1187,8 @@ public sealed partial class ScalingViewport
         public int Sequence;
         public bool UsedZRender;
         public bool BasePassRendered;
+        public int RequestedScale;
+        public int AppliedScale;
         public string SkipReason = "not rendered yet";
         public MapId BaseMapId = MapId.Nullspace;
         public EntityUid? BaseMapUid;
@@ -1249,8 +1251,10 @@ public sealed partial class ScalingViewport
         public double StairPreviewRenderMs;
         public readonly List<int> LowerRenderedDepths = new();
 
-        public void Reset()
+        public void Reset(int requestedScale, int appliedScale)
         {
+            RequestedScale = requestedScale;
+            AppliedScale = appliedScale;
             Sequence++;
             UsedZRender = false;
             BasePassRendered = false;
