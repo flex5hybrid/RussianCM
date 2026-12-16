@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.CMU14.Fireman;
 using Content.Shared.Chasm;
 using Content.Shared.CMU14.Chasm;
 using Content.Shared.Ghost.Components;
@@ -49,6 +50,7 @@ public sealed partial class CMUTerrainChasmSystem : EntitySystem
         SubscribeLocalEvent<ActorComponent, MoveEvent>(OnActorMove);
         SubscribeLocalEvent<CMUTerrainChasmComponent, EntityStartFallingAttemptEvent>(OnFall);
         SubscribeLocalEvent<CMUChasmLedgeGripComponent, ComponentRemove>(OnRelease);
+        SubscribeLocalEvent<CMUAggressiveGrabbedEvent>(OnRescueGrab);
         SubscribeNetworkEvent<CMUChasmLedgePressEvent>(OnPress);
     }
 
@@ -141,12 +143,12 @@ public sealed partial class CMUTerrainChasmSystem : EntitySystem
         return false;
     }
 
-    private bool CanHold(EntityUid uid)
+    private bool CanHold(EntityUid uid, bool hanging = false)
     {
         return HasComp<ActorComponent>(uid) && !HasComp<GhostComponent>(uid) && _mob.IsAlive(uid) &&
             !HasComp<ThrownItemComponent>(uid) && !HasComp<KnockedDownComponent>(uid) &&
             !HasComp<StunnedComponent>(uid) && !HasComp<ChasmFallingComponent>(uid) &&
-            !(TryComp<PullableComponent>(uid, out var pulled) && pulled.BeingPulled);
+            (hanging || !TryComp<PullableComponent>(uid, out var pulled) || !pulled.BeingPulled);
     }
 
     private void OnFall(Entity<CMUTerrainChasmComponent> ent, ref EntityStartFallingAttemptEvent args)
@@ -222,6 +224,26 @@ public sealed partial class CMUTerrainChasmSystem : EntitySystem
             !_turf.IsTileBlocked(tile.Value, CollisionGroup.Impassable | CollisionGroup.BarricadeImpassable);
     }
 
+    // The first pull must leave the prompt running long enough for the second grab.
+    private void OnRescueGrab(ref CMUAggressiveGrabbedEvent args)
+    {
+        var target = args.Target;
+        if (!TryComp(target, out CMUChasmLedgeGripComponent? grip) || !CheckGrip(target, grip) ||
+            Transform(args.Carrier).GridUid != grip.ReturnTo.EntityId ||
+            !TryComp<MapGridComponent>(grip.ReturnTo.EntityId, out var grid))
+            return;
+
+        var tile = _map.LocalToTile(grip.ReturnTo.EntityId, grid, Transform(args.Carrier).Coordinates);
+        var landing = _map.GridTileToLocal(grip.ReturnTo.EntityId, grid, tile);
+        var position = _transform.WithEntityId(Transform(target).Coordinates, grip.ReturnTo.EntityId);
+        if (!CanLand(landing) || Vector2.DistanceSquared(position.Position, landing.Position) > 2f * grid.TileSize * grid.TileSize)
+            return;
+
+        _transform.SetCoordinates(target, landing);
+        RemComp<CMUChasmLedgeGripComponent>(target);
+        _popup.PopupEntity(Loc.GetString("cmu-chasm-rescued", ("rescuer", args.Carrier), ("target", target)), target);
+    }
+
     private void OnPress(CMUChasmLedgePressEvent msg, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } uid || !TryComp<CMUChasmLedgeGripComponent>(uid, out var grip) ||
@@ -292,7 +314,7 @@ public sealed partial class CMUTerrainChasmSystem : EntitySystem
         }
 
         var position = _transform.WithEntityId(xform.Coordinates, tile.Value.GridUid);
-        if (_timing.CurTime < grip.Expires && CanHold(uid) &&
+        if (_timing.CurTime < grip.Expires && CanHold(uid, hanging: true) &&
             Vector2.DistanceSquared(position.Position, grip.ReturnTo.Position) <= 2f * grid.TileSize * grid.TileSize)
             return true;
 

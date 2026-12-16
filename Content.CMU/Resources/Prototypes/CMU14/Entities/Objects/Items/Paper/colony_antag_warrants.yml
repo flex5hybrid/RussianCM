@@ -9,9 +9,9 @@
     stampState: paper_stamp-cmb
     stampedBy:
     - stampedColor: "#b0901b"
-      stampedName: Colonial Marshals Bureau
+      stampedName: Colonial Marshal Bureau
     content: >2-
-                     [color=#0f2042]⬢[/color] [head=2]Colonial Marshals Bureau[/head] [color=#0f2042]⬢[/color]
+                     [color=#0f2042]⬢[/color] [head=2]Colonial Marshal Bureau[/head] [color=#0f2042]⬢[/color]
                       [color=#e2b842]★[/color] [italic][color=#8a9baf]Interstellar Jurisdiction // Sector Office[/italic] [color=#e2b842]★[/color]
       [head=2][bold][color=#0f2042]===================================[/color][/bold][/head][/color]
       [bold]REGISTRY DETAILS :[/bold]  [bold]Form: [/bold][color=#0f2042]CMB-C-SYNTH[/color]
@@ -24,7 +24,7 @@
 
       Sheriff,
 
-      • Colonial Marshals Bureau has confirmed that a [color=DarkRed][bold]malfunctioning synthetic infiltrator[/bold][/color] is operating within your jurisdiction. No prints or biometric data are on file; assume no identity is genuine.
+      • Colonial Marshal Bureau has confirmed that a [color=DarkRed][bold]malfunctioning synthetic infiltrator[/bold][/color] is operating within your jurisdiction. No prints or biometric data are on file; assume no identity is genuine.
 
       • A bounty of [bolditalic][color=OliveDrab]$2,600[/color][/bolditalic] has been authorized for the unit's capture or destruction. The case file is available on your Records Console.
 
@@ -34,7 +34,7 @@
 
       [color=#0f2042]⬢ [mono]Additional Information.[/mono] ⬢[/color]
 
-      [color=#0f2042]Property of the Colonial Marshals Bureau. Unauthorized alteration, interception, or failure to route this directive through official CMB channels is a direct violation of Interstellar Colonial Law.[/color][/color]
+      [color=#0f2042]Property of the Colonial Marshal Bureau. Unauthorized alteration, interception, or failure to route this directive through official CMB channels is a direct violation of Interstellar Colonial Law.[/color][/color]
 
 - type: entity
   parent: CMUPaperCMB
@@ -45,9 +45,9 @@
     stampState: paper_stamp-cmb
     stampedBy:
     - stampedColor: "#b0901b"
-      stampedName: Colonial Marshals Bureau
+      stampedName: Colonial Marshal Bureau
     content: >2-
-                     [color=#0f2042]⬢[/color] [head=2]Colonial Marshals Bureau[/head] [color=#0f2042]⬢[/color]
+                     [color=#0f2042]⬢[/color] [head=2]Colonial Marshal Bureau[/head] [color=#0f2042]⬢[/color]
                       [color=#e2b842]★[/color] [italic][color=#8a9baf]Interstellar Jurisdiction // Sector Office[/italic] [color=#e2b842]★[/color]
       [head=2][bold][color=#0f2042]===================================[/color][/bold][/head][/color]
       [bold]REGISTRY DETAILS :[/bold]  [bold]Form: [/bold][color=#0f2042]CMB-C-WYOPS[/color]
@@ -70,7 +70,7 @@
 
       [color=#0f2042]⬢ [mono]Additional Information.[/mono] ⬢[/color]
 
-      [color=#0f2042]Property of the Colonial Marshals Bureau. Unauthorized alteration, interception, or failure to route this directive through official CMB channels is a direct violation of Interstellar Colonial Law.[/color][/color]
+      [color=#0f2042]Property of the Colonial Marshal Bureau. Unauthorized alteration, interception, or failure to route this directive through official CMB channels is a direct violation of Interstellar Colonial Law.[/color][/color]
 
 - type: entity
   parent: CMUPaperCMB
@@ -81,9 +81,9 @@
     stampState: paper_stamp-cmb
     stampedBy:
     - stampedColor: "#b0901b"
-      stampedName: Colonial Marshals Bureau
+      stampedName: Colonial Marshal Bureau
     content: >2-
-                     [color=#0f2042]⬢[/color] [head=2]Colonial Marshals Bureau[/head] [color=#0f2042]⬢[/color]
+                     [color=#0f2042]⬢[/color] [head=2]Colonial Marshal Bureau[/head] [color=#0f2042]⬢[/color]
                       [color=#e2b842]★[/color] [italic][color=#8a9baf]Interstellar Jurisdiction // Sector Office[/italic] [color=#e2b842]★[/color]
       [head=2][bold][color=#0f2042]===================================[/color][/bold][/head][/color]
       [bold]REGISTRY DETAILS :[/bold]  [bold]Form: [/bold][color=#0f2042]CMB-C-ESPON[/color]
@@ -106,4 +106,4 @@
 
       [color=#0f2042]⬢ [mono]Additional Information.[/mono] ⬢[/color]
 
-      [color=#0f2042]Property of the Colonial Marshals Bureau. Unauthorized alteration, interception, or failure to route this directive through official CMB channels is a direct violation of Interstellar Colonial Law.[/color][/color]
+      [color=#0f2042]Property of the Colonial Marshal Bureau. Unauthorized alteration, interception, or failure to route this directive through official CMB channels is a direct violation of Interstellar Colonial Law.[/color][/color]

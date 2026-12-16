@@ -1,3 +1,4 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
   #Resin Holes
 
@@ -24,5 +25,5 @@
   - [bold]Strong acid traps[/bold]: Filled by burrowers, has a long stun and high damage.
   - [bold]Neurotoxin gas trap[/bold]: Filled by a boiler with the neurotoxin gas type selected, sprays out neurotoxin gas which gives them debuffs that disorient, stun and damage
   - [bold]Acid gas trap[/bold]: Filled by boilers with acid gas selected, sprays out acid gas which does high damage to hosts.
-  - [bold]Parasite trap[/bold]: Stuns a host when they step on it. The parasite will then jump out and infect the host. Filled by any caste that can pick up a parasite, however most commonly made by carriers.
+  - [bold]Facehugger trap[/bold]: Stuns a host when they step on it. The facehugger will then jump out and infect the host. Filled by any caste that can pick up a facehugger, however most commonly made by carriers.
 </Document>

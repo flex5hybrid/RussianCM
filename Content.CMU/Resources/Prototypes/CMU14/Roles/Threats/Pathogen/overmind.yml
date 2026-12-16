@@ -3,6 +3,16 @@
   id: CMU14JobPathogenOvermind
   name: cmu-job-name-pathogen-overmind
   playTimeTracker: CMU14JobPathogenOvermind
+  requirements:
+  - !type:TotalJobsTimeRequirement
+    group: CMJobsXeno
+    time: 36000 # 10 hours
+  - !type:TotalJobsTimeRequirement
+    group: CMJobsXenoDrones
+    time: 18000 # 5 hours
+  - !type:TotalJobsTimeRequirement
+    group: CMJobsXenoTierThree
+    time: 10800 # 3 hours
   supervisors: cm-job-supervisors-nobody
  
 - type: playTimeTracker

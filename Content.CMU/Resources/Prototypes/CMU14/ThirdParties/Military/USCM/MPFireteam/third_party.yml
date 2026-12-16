@@ -60,6 +60,8 @@
   supervisors: cmu-job-supervisors-uscm-mp
   accessGroups:
   - AU14GovforSquad
+  access:
+  - AU14AccessGovforSecurity
   hidden: true
 
 - type: entity
@@ -132,6 +134,8 @@
   supervisors: cmu-job-supervisors-uscm-mp
   accessGroups:
   - AU14GovforSquad
+  access:
+  - AU14AccessGovforSecurity
   hidden: true
 
 - type: entity
@@ -204,6 +208,8 @@
   supervisors: cmu-job-supervisors-uscm-mp
   accessGroups:
   - AU14GovforSquad
+  access:
+  - AU14AccessGovforSecurity
   hidden: true
 
 - type: entity

@@ -13,6 +13,7 @@
     whitelist:
       tags:
       - AU14SquadIASF
+  - type: MarineOrders
   - type: Skills
     preset: AU14SkillPresetPlatoonDP
   - type: JobPrefix

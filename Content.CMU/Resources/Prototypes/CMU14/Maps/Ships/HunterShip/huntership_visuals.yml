@@ -14889,7 +14889,6 @@
   id: CMUHunterShipPlacedCMUYautjaAdvancedBruisePackBruteHerbsSouthOffset4x9
   components:
   - type: Sprite
-    offset: 0.125,0.2813
     overrideDir: South
 
 - type: entity
@@ -14897,7 +14896,6 @@
   id: CMUHunterShipPlacedCMUYautjaAdvancedBruisePackBruteHerbsSouthOffset6x0
   components:
   - type: Sprite
-    offset: 0.1875,0
     overrideDir: South
 
 - type: entity
@@ -14905,7 +14903,6 @@
   id: CMUHunterShipPlacedCMUYautjaAdvancedBruisePackBruteHerbsSouthOffset7x7
   components:
   - type: Sprite
-    offset: 0.2188,0.2188
     overrideDir: South
 
 - type: entity
@@ -14963,7 +14960,6 @@
   id: CMUHunterShipPlacedCMUYautjaAdvancedOintmentBurnHerbsSouthOffset1x1
   components:
   - type: Sprite
-    offset: 0.0313,0.0313
     overrideDir: South
 
 - type: entity
@@ -14971,7 +14967,6 @@
   id: CMUHunterShipPlacedCMUYautjaAdvancedOintmentBurnHerbsSouthOffset8x1
   components:
   - type: Sprite
-    offset: 0.25,0.0313
     overrideDir: South
 
 - type: entity
@@ -14979,7 +14974,6 @@
   id: CMUHunterShipPlacedCMUYautjaAdvancedOintmentBurnHerbsSouthOffsetNeg6x0
   components:
   - type: Sprite
-    offset: -0.1875,0
     overrideDir: South
 
 - type: entity
@@ -35670,7 +35664,7 @@
 - type: entity
   parent: Zipties
   id: CMUHunterShipPlacedZiptiesLegcuffSouthOffset0x4
-  name: "Strong xeno restraints"
+  name: "standard xeno restraints"
   description: "Use this to hold xenomorphic creatures safely."
   suffix: Hunter Ship CM14 exact wrapper
   components:

@@ -71,6 +71,7 @@
 #    - ActionXenoRoyalJelly
 #    - ActionXenoMarkResin
     tier: 0
+    cmuDisplayTier: 4 # CMU14: admin display only
     bypassTierCount: true
     showInWatchWindowFilter: false # CMU14: keep the queen out of the watch window tier filter
     unlockAt: 0

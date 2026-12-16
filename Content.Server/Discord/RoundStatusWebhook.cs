@@ -193,7 +193,9 @@ public static class RoundStatusWebhook
         string? presetId,
         string? distressSignalRole,
         string? colonyFallRole,
-        string? insurgencyRole)
+        // CMU14 string? insurgencyRole)
+        string? insurgencyRole,
+        string? forceOnForceRole = null)
     {
         if (string.IsNullOrWhiteSpace(presetId))
             return null;
@@ -203,6 +205,10 @@ public static class RoundStatusWebhook
 
         if (presetId.Equals("ColonyFall", StringComparison.OrdinalIgnoreCase))
             return NullIfEmpty(colonyFallRole);
+
+        // CMU14
+        if (presetId.Equals("ForceOnForce", StringComparison.OrdinalIgnoreCase))
+            return NullIfEmpty(forceOnForceRole);
 
         if (presetId.Equals("Insurgency", StringComparison.OrdinalIgnoreCase))
             return NullIfEmpty(insurgencyRole);
@@ -216,12 +222,15 @@ public static class RoundStatusWebhook
         string? roundEndRole,
         string? distressSignalRole,
         string? colonyFallRole,
-        string? insurgencyRole)
+        // CMU14 string? insurgencyRole)
+        string? insurgencyRole,
+        string? forceOnForceRole = null)
     {
         if (includeRoundEndRole && NullIfEmpty(roundEndRole) is { } endRole)
             yield return endRole;
 
-        if (GetGamemodeRole(presetId, distressSignalRole, colonyFallRole, insurgencyRole) is { } gamemodeRole)
+        // CMU14 if (GetGamemodeRole(presetId, distressSignalRole, colonyFallRole, insurgencyRole) is { } gamemodeRole)
+        if (GetGamemodeRole(presetId, distressSignalRole, colonyFallRole, insurgencyRole, forceOnForceRole) is { } gamemodeRole)
             yield return gamemodeRole;
     }
 

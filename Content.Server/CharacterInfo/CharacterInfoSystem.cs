@@ -115,11 +115,12 @@ public sealed partial class CharacterInfoSystem : EntitySystem
         AddCLFStandingOrders(lorePrimerLines, entity);
         AddAtmCardLines(lorePrimerLines, entity); // CMU14: ATM card details in character notes
 
-        // Check inventory and hands for JobTitleChangerComponent
+        // CMU14: carried cards and armbands do not change the displayed job.
         if (TryComp(entity, out InventoryComponent? _))
         {
             var invSys = EntityManager.System<InventorySystem>();
-            foreach (var item in invSys.GetHandOrInventoryEntities(entity))
+            var slots = invSys.GetSlotEnumerator(entity, SlotFlags.WITHOUT_POCKET); // CMU14
+            while (slots.NextItem(out var item))
             {
                 if (TryComp<JobTitleChangerComponent>(item, out var changer) && !string.IsNullOrWhiteSpace(changer.JobTitle))
                 {
@@ -249,6 +250,9 @@ public sealed partial class CharacterInfoSystem : EntitySystem
             return;
 
         _roundKnowledgeLine = _random.Pick(candidates);
+        // CMU14: the report is shared for the whole round, including late arrivals.
+        if ((_ticker.CurrentPreset?.ID ?? _ticker.Preset?.ID) == "DistressSignal")
+            _roundKnowledgeLine = PreliminaryThreatReport(primer, _roundKnowledgeLine);
     }
 
     private void AddRoundKnowledgeLine(List<string> lines)

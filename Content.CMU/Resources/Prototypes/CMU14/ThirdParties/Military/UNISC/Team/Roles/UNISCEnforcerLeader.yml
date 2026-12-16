@@ -6,6 +6,10 @@
   roundForce: UNISC
   roundRole: AU14JobUNISCEnforcerLeader
   roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: cmp
   - type: AssignSquad
     whitelist:
       tags:

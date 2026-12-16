@@ -54,3 +54,8 @@ cmu-construction-robot-hud-construction = Construction
 cmu-construction-robot-hud-repair = Repair
 cmu-construction-robot-hud-hazard = Avoiding danger
 cmu-construction-robot-plan-only = A construction UGV must build this plan.
+cmu-construction-robot-examine-help =
+    Wear the smart-welding visor and right-click the UGV to take ownership.
+    Place construction plans and use the visor controls to manage jobs and movement.
+    Keep materials near the plans or right-click a supply crate to assign it to the UGV.
+    Drag a welding fuel tank onto the UGV to refuel it.

@@ -5,6 +5,7 @@
   description: A large cabinet with drawers.
   suffix: Empty
   components:
+  - type: CMULightObstacle # CMU14
   - type: XenoCrusherChargable
     instantDestroy: true
     passOnDestroy: true
