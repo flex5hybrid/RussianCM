@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Falling;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper;
 using System.Diagnostics.CodeAnalysis;
@@ -223,7 +224,7 @@ public abstract partial class CMUSharedZLevelsSystem
         // CMU14: a Yautja descent is a controlled landing - CM-SS13 gives the species no fall damage from dropping a
         // level, so this returns before both the knockdown and the Blunt damage. YautjaComponent is the species marker
         // (CMUMobYautja, and a youngblood gains it when the role is taken); plain humans keep normal fall damage.
-        if (HasComp<YautjaComponent>(ent.Owner))
+        if (HasComp<YautjaComponent>(ent.Owner) || HasComp<CMUSoftLandingComponent>(ent.Owner))
             return;
 
         // CMU14: a CMUZLeap leaper (the Early Warning Joe) lands a dropped level like a yautja
@@ -250,7 +251,8 @@ public abstract partial class CMUSharedZLevelsSystem
     /// </summary>
     private void OnFallAreaImpact(Entity<PhysicsComponent> ent, ref CMUZLevelHitEvent args)
     {
-        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
+        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) ||
+            HasComp<CMUSoftLandingComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
             return;
 
         _fallImpactVictims.Clear();
