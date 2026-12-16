@@ -1,3 +1,4 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
   # Sniper Specialist: The Long-Range Solution
 
@@ -6,7 +7,7 @@
 
   This guide covers both the Anti-material Sniper and Sniper specialist
 
-  So, you've picked the Sniper specialist, or you're stepping up as their vital Spotter? Wonderful! You're about to become a critical asset on the battlefield, capable of halting Xenonid advances, eliminating high-value targets, and instilling a healthy dose of fear into the enemy. Let’s get started, shall we?
+  So, you've picked the Sniper specialist, or you're stepping up as their vital Spotter? Wonderful! You're about to become a critical asset on the battlefield, capable of halting Xenomorph advances, eliminating high-value targets, and instilling a healthy dose of fear into the enemy. Let’s get started, shall we?
 
   # The Sniper's Equipment
   When you open your specialist kit, you'll find several key pieces of gear:
@@ -19,7 +20,7 @@
 
   ## Understanding Aimed Shot & Enhancements: The Core of Your Craft
 
-  The Aimed Shot is your signature ability. When successfully channeled and fired, it deals significant damage and, crucially, applies a [color=#ADD8E6][bold]debuff[/bold][/color] to the target depending on ammo. This debuff works on [italic]ANY[/italic] target, including Queens and Tier 3 Xenonids.
+  The Aimed Shot is your signature ability. When successfully channeled and fired, it deals significant damage and, crucially, applies a [color=#ADD8E6][bold]debuff[/bold][/color] to the target depending on ammo. This debuff works on [italic]ANY[/italic] target, including Queens and Tier 3 Xenomorphs.
 
   Both the Sniper's Targeting Laser and the Spotter's "Spot" ability enhance the Aimed Shot by reducing its channel time, along with the distance to the target:
 
@@ -63,7 +64,7 @@
 
   <Box> Ammunition Types & Their Aimed Shot Effects: </Box>
   <Box>[bold]Flak Ammo[/bold]</Box>
-  -Normal Shot: Deals direct damage and AoE spread damage to nearby entities, especially effective against groups or Xenonids.
+  -Normal Shot: Deals direct damage and AoE spread damage to nearby entities, especially effective against groups or Xenomorphs.
   -Aimed Shot Effect: If it hits the designated target, it deals increased damage and applies a [color=#ADD8E6]powerful SUPERSLOW[/color] debuff, crippling their movement.
   <Box>[bold]Incendiary Ammo[/bold]</Box>
   -Normal Shot: Deals direct damage and ignites targets with [color=#FFA500]intense fire[/color].
@@ -83,7 +84,7 @@
   -Larger/tougher targets and denser obstacles will reduce damage and range more significantly.
   <Box>[bold]Aimed Shot Effect[/bold]:</Box>
   -On top of its powerful base damage (factoring in penetration), an Aimed Shot inflicts [italic]substantial bonus damage[/italic].
-  -This bonus damage often scales with the target's size and current health, making it exceptionally effective against large, high-health enemies like T3 Xenonids or Queens, often dealing a significant percentage of their current health as additional damage.
+  -This bonus damage often scales with the target's size and current health, making it exceptionally effective against large, high-health enemies like T3 Xenomorphs or Queens, often dealing a significant percentage of their current health as additional damage.
   -[bold]Consecutive Hit Bonus:[/bold] Repeatedly hitting the [italic]same target[/italic] with Aimed Shots can increase the potency of this bonus damage, rewarding sustained focus on a single, high-value enemy. Hitting a different target will reset this damage ramp-up.
 
   ## General Sniper & Spotter Tactics

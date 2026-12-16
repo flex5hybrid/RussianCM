@@ -190,20 +190,12 @@ public sealed partial class ItemGridPiece : Control, IEntityControl // CMU14: co
             var scale = 2 * UIScale;
             var sprite = _entityManager.System<SpriteSystem>().Frame0(storageSprite);
 
-            var sizeDifference = ((boundingGrid.Size + Vector2i.One) * _centerTexture.Size * 2 - sprite.Size) * UIScale;
-
-            var spriteBox = new Box2Rotated(
-                Box2.FromTwoPoints(Vector2.Zero, new Vector2(sprite.Width * scale, sprite.Height * scale)),
-                -iconRotation,
-                Vector2.Zero);
-            var root = spriteBox.CalcBoundingBox().BottomLeft;
-            var pos = PixelPosition * 2
-                      + (Parent?.GlobalPixelPosition ?? Vector2.Zero)
-                      + sizeDifference
-                      + iconOffset;
-
-            handle.SetTransform(pos, iconRotation);
-            var box = new UIBox2(root, root + sprite.Size * scale);
+            // CMU14: rotate around the same cell center as a regular item.
+            // A rotated bounding box corner is not the texture origin.
+            var center = GlobalPixelPosition + PixelPosition + iconPosition;
+            var halfSize = sprite.Size * (scale * 0.5f);
+            handle.SetTransform(center, iconRotation);
+            var box = new UIBox2(-halfSize, halfSize);
             handle.DrawTextureRect(sprite, box);
             handle.SetTransform(GlobalPixelPosition, Angle.Zero);
         }
