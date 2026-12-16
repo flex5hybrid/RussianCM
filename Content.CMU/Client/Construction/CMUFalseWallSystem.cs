@@ -75,7 +75,8 @@ public sealed partial class CMUFalseWallSystem : EntitySystem
         {
             var state = sprite.LayerData[index].State.ToString();
             if (!string.IsNullOrEmpty(state) && char.IsDigit(state[^1]))
-                _sprites.LayerSetRsi((ent.Owner, sprite), index, sheet, prefix + state[^1]);
+                // Keep the suffix a string. String + char emits a span constructor blocked by the launcher.
+                _sprites.LayerSetRsi((ent.Owner, sprite), index, sheet, prefix + state[^1..]);
         }
 
         UpdateVisibility(ent, sprite);
