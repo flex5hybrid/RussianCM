@@ -103,3 +103,5 @@ cmu-industry-recipes-path-external = ↳ Obtain this outside the recorded RUMC p
 cmu-industry-recipes-path-cycle = ↳ This route loops back to an earlier material; use another listed route.
 cmu-industry-recipes-path-depth = ↳ Path continues; open the ingredient's guide entry for the remaining stages.
 cmu-reagent-name-asrs-crude-oil = ASRS crude oil feedstock
+
+cmu-industry-recipes-build-machines = Build a machine

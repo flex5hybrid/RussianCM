@@ -120,7 +120,12 @@ public sealed partial class TechSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var team = !string.IsNullOrEmpty(args.Team) && args.Team != Team.None ? args.Team : ent.Comp.Team;
+        // CMU14: Only the console determines which team's points a purchase may spend.
+        // var team = !string.IsNullOrEmpty(args.Team) && args.Team != Team.None ? args.Team : ent.Comp.Team;
+        var team = ent.Comp.Team;
+        if (!string.IsNullOrEmpty(args.Team) && args.Team != Team.None && args.Team != team)
+            return;
+        // CMU14 end
 
         var tree = _intel.EnsureTechTree(team);
         if (tree.Comp.Tree.Tier < args.Tier ||
@@ -136,6 +141,10 @@ public sealed partial class TechSystem : EntitySystem
             Log.Warning($"{ToPrettyString(args.Actor)} tried to buy tech option with invalid index {args.Index}");
             return;
         }
+
+        // CMU14: validate before spending intel or consuming a shared cooldown.
+        if (team == Team.CLF && option.Events.Exists(ev => ev is TechPartySpawnEvent) && !CanCallCellSupport(args.Actor))
+            return;
 
         if (option.TimeLock  > _ticker.RoundDuration())
             return;

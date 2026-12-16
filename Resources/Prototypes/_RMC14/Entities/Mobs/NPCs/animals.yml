@@ -464,6 +464,17 @@
   description: It's a black cat
   components:
   - type: RMCCatHunter
+  # CMU14: separate petting from pickup.
+  - type: CMUPettable
+  - type: InteractionPopup
+    successChance: 0.9
+    interactSuccessString: petting-success-cat
+    interactFailureString: petting-failure-generic
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/_RMC14/Voice/Felinid/cat_purr1.ogg
+  - type: CMUSoftLanding
+  # CMU14 end
   - type: Sprite
     drawdepth: Mobs
     sprite: Mobs/Pets/cat.rsi

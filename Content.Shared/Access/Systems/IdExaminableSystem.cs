@@ -1,15 +1,10 @@
-using System.Linq; // CMU14
-using Content.Shared.CMU14.Intel; // CMU14
 using Content.Shared.Access.Components;
 using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.CMU14.Util;
-using Content.Shared.NPC.Components; // CMU14
-using Content.Shared.NPC.Prototypes; // CMU14
 using Content.Shared.PDA;
 using Content.Shared.Verbs;
 using Content.Shared._RMC14.UniformAccessories;
-using Robust.Shared.Prototypes; // CMU14
 using Robust.Shared.Utility;
 using Robust.Shared.Containers;
 
@@ -18,11 +13,9 @@ namespace Content.Shared.Access.Systems;
 public sealed partial class IdExaminableSystem : EntitySystem
 {
     [Dependency] private ExamineSystemShared _examineSystem = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!; // CMU14
     [Dependency] private InventorySystem _inventorySystem = default!;
     [Dependency] private SharedContainerSystem _containerSystem = default!;
 
-    private readonly HashSet<string> _factionNameBuffer = new(); // CMU14
 
     public override void Initialize()
     {
@@ -68,13 +61,13 @@ public sealed partial class IdExaminableSystem : EntitySystem
                 TryComp<IdCardComponent>(pda.ContainedId, out var idCardFromPda))
             {
                 var jobTitle = GetOverridingJobTitle(uid, idCardFromPda.LocalizedJobTitle);
-                return WithFactions(uid, GetNameAndJob(idCardFromPda, jobTitle)); // CMU14
+                return GetNameAndJob(idCardFromPda, jobTitle); // CMU14: only display the identity printed on the card.
             }
             // ID Card
             if (TryComp(idUid, out IdCardComponent? idCard))
             {
                 var jobTitle = GetOverridingJobTitle(uid, idCard.LocalizedJobTitle);
-                return WithFactions(uid, GetNameAndJob(idCard, jobTitle)); // CMU14
+                return GetNameAndJob(idCard, jobTitle); // CMU14: only display the identity printed on the card.
             }
         }
         // If no ID card, check for a JobTitleChangerComponent directly (equipped or uniform accessories)
@@ -85,35 +78,6 @@ public sealed partial class IdExaminableSystem : EntitySystem
             return Loc.GetString("access-id-card-component-owner-name-job-title-text", ("jobSuffix", $" ({overrideJobTitle})"));
         }
         return null;
-    }
-
-    private string WithFactions(EntityUid wearer, string info) // CMU14 Method
-    {
-        if (EntityManager.IsUndercover(wearer)) // CMU14
-            return info;
-
-        if (!TryComp<NpcFactionMemberComponent>(wearer, out var member))
-            return info;
-
-        _factionNameBuffer.Clear();
-        foreach (var faction in member.Factions)
-        {
-            if (_prototypes.TryIndex(faction, out NpcFactionPrototype? proto)
-                && !proto.Hidden // CMU14: covert factions (CLF) must not leak on examine
-                && proto.Name != null)
-            // CMU14 Hardcode localization Begin: removing hardcode for easy localization in downstreams
-            {
-                var displayName = Loc.TryGetString($"cmu-faction-name-{proto.ID}", out var localized)
-                    ? localized
-                    : proto.Name;
-                _factionNameBuffer.Add(displayName);
-            }
-            // CMU14 End
-        }
-
-        return _factionNameBuffer.Count == 0
-            ? info
-            : info + "\n" + Loc.GetString("cmu-id-examine-faction", ("factions", string.Join("\n", _factionNameBuffer.OrderBy(n => n))));
     }
 
     private string GetNameAndJob(IdCardComponent id, string? overrideJobTitle = null)
@@ -136,7 +100,9 @@ public sealed partial class IdExaminableSystem : EntitySystem
         // Check all equipped items for a JobTitleChangerComponent with Override=true
         if (TryComp(uid, out InventoryComponent? inventory))
         {
-            foreach (var item in _inventorySystem.GetHandOrInventoryEntities(uid))
+            // CMU14: titles only apply while worn, including accessories on the worn uniform.
+            var slots = _inventorySystem.GetSlotEnumerator((uid, inventory), SlotFlags.WITHOUT_POCKET);
+            while (slots.NextItem(out var item))
             {
                 // Directly on equipped item
                 if (TryComp<JobTitleChangerComponent>(item, out var changer) && changer.Override && !string.IsNullOrWhiteSpace(changer.JobTitle))

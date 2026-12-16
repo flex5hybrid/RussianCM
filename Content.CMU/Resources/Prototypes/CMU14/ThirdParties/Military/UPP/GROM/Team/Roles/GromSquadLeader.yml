@@ -1,3 +1,13 @@
+- type: entity
+  parent: AU14SkillPresetPlatoonSeniorSergeant
+  id: CMUSkillPresetGROMSquadLeader
+  name: GROM squad leader
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillMedical: 2
+
 - type: job
   parent: CMJobBase
   id: AU14UPPGROMSquadleader
@@ -14,7 +24,7 @@
       tags:
       - AU14SquadGROM # for future when there's a dedicated map for them, right now does nothing
   - type: Skills
-    preset: AU14SkillPresetPlatoonSeniorSergeant
+    preset: CMUSkillPresetGROMSquadLeader
   - type: JobPrefix
     prefix: au-14-job-prefix-uppgrom-squadleader
   - type: MarineOrders

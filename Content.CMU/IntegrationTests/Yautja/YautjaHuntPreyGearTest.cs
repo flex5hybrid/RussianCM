@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server.CMU14.Yautja;
 using Content.Shared.CMU14.Clothing;
 using Content.Shared.CMU14.Hearing;
+using Content.Shared.CMU14.Radio;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Xenonids;
@@ -111,6 +112,7 @@ public sealed class YautjaHuntPreyGearTest
                 foreach (var item in contained)
                 {
                     var itemProto = entMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID ?? string.Empty;
+                    Assert.That(entMan.HasComponent<AccessoryHeadsetComponent>(item), Is.False, $"{proto} carries a concealed radio");
                     Assert.That(itemProto, Does.Not.Contain("irradiated").IgnoreCase, $"{proto} carries {itemProto}");
                     Assert.That(entMan.HasComponent<NightVisionItemComponent>(item) ||
                                 entMan.HasComponent<NightVisionVisorComponent>(item),

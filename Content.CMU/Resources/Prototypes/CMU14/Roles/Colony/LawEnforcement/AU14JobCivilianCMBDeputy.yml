@@ -51,19 +51,19 @@
   ranks:
     RMCRankCivilian: []
   chevrons:
-    SrDeputy:
+    AU14RankCMBSrDeputy:
       entity: AU14ChevronCMBSrDeputy
       requirements:
       - !type:RoleTimeRequirement
         role: AU14JobCivilianCMBDeputy
         time: 72000 # 20 hours
-    Deputy:
+    AU14RankCMBDeputy:
       entity: AU14ChevronCMBDeputy
       requirements:
       - !type:RoleTimeRequirement
         role: AU14JobCivilianCMBDeputy
         time: 7200 # 2 hours
-    ProbDeputy:
+    AU14RankCMBProbDeputy:
       entity: AU14ChevronCMBProbDeputy
       requirements: []
   startingGear: AU14GearCivilianCMBDeputy

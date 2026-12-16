@@ -43,7 +43,8 @@ public readonly record struct CMULoanInfo(
     int InterestPercent,
     int Owed,
     int InstallmentsLeft,
-    bool StartingDebt);
+    bool StartingDebt,
+    bool CalledIn = false);
 
 [Serializable, NetSerializable]
 public sealed class CMUContractsBuiState : BoundUserInterfaceState

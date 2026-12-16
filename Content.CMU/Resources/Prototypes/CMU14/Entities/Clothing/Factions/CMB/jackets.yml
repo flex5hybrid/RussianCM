@@ -15,6 +15,12 @@
     bullet: 15
     bio: 10
     explosionArmor: 10
+  # Keep the deputy parka's storage rules when the jacket equips.
+  - type: RMCAllowSuitStorageUserWhitelist
+    allowedWhitelist: RMCAllowSuitStorageClothingExternalWebbing
+    user:
+      components:
+      - Inventory
   - type: AllowSuitStorage
     whitelist:
       components:

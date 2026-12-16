@@ -85,6 +85,11 @@ namespace Content.Server.CMU14.Round
         private RMCPlanetMapPrototypeComponent? SelectedPlanetMap { get; set; }
 
         private readonly AuRoundSelectionState _state = new();
+        // Survives vote restarts. Only a completed round changes the exclusions.
+        private string? _lastPlanet;
+        private string? _lastGovfor;
+        private string? _lastOpfor;
+
         private readonly AuRoundVoteSequenceTracker _voteSequence = new();
         private readonly ISawmill _sawmill = Logger.GetSawmill("content");
 
@@ -177,10 +182,19 @@ namespace Content.Server.CMU14.Round
         internal void MarkThirdPartySpawned(ThirdPartyPrototype party)
             => _spawnedThirdParties.Add(party);
 
+        private void RememberLastRound(RoundEndTextAppendEvent args)
+        {
+            var platoons = _entityManager.System<PlatoonSpawnRuleSystem>();
+            _lastPlanet = _selectedPlanet?.MapId;
+            _lastGovfor = platoons.SelectedGovforPlatoon?.ID;
+            _lastOpfor = platoons.SelectedOpforPlatoon?.ID;
+        }
+
         public override void Initialize()
         {
 
             base.Initialize();
+            SubscribeLocalEvent<RoundEndTextAppendEvent>(RememberLastRound);
             SubscribeLocalEvent<LoadingMapsEvent>(OnLoadingMaps);
             SubscribeLocalEvent<PostGameMapLoad>(OnPostGameMapLoad);
             _voteSequence.Reset();
@@ -323,6 +337,7 @@ namespace Content.Server.CMU14.Round
                     return;
                 }
 
+                AuRoundSelectionRules.ExcludePrevious(planetProtos, _lastPlanet, p => p.Planet.MapId);
                 var planets = planetProtos
                     .Select(planet => planet.Planet)
                     .ToList();
@@ -1000,7 +1015,7 @@ namespace Content.Server.CMU14.Round
                 };
             }
 
-            List<(string text, object data)> BuildVoteOptions(List<ProtoId<PlatoonPrototype>> platoons)
+            List<(string text, object data)> BuildVoteOptions(List<ProtoId<PlatoonPrototype>> platoons, string? previous)
             {
                 var options = new List<(string text, object data)>();
                 foreach (var platoonId in platoons)
@@ -1011,10 +1026,11 @@ namespace Content.Server.CMU14.Round
                     options.Add((Loc.GetString(platoon.Name), platoon));
                 }
 
+                AuRoundSelectionRules.ExcludePrevious(options, previous, o => ((PlatoonPrototype) o.data).ID);
                 return options;
             }
 
-            var optionsplatoons = BuildVoteOptions(govforPlatoons);
+            var optionsplatoons = BuildVoteOptions(govforPlatoons, _lastGovfor);
             if (presetProto.RequiresGovforVote && optionsplatoons.Count > 0)
             {
                 var voteopt = new VoteOptions
@@ -1068,7 +1084,7 @@ namespace Content.Server.CMU14.Round
                 };
             }
 
-            optionsplatoons = BuildVoteOptions(opforPlatoons);
+            optionsplatoons = BuildVoteOptions(opforPlatoons, _lastOpfor);
             if (presetProto.RequiresOpforVote && optionsplatoons.Count > 0)
             {
                 var voteopt = new VoteOptions

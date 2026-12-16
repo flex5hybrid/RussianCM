@@ -297,3 +297,4 @@ cmu-tech-upp-td-platoon-announce = A Territorial Defense platoon has been mobili
 cmu-tech-govfor-lacn-commandos = LACN Commando Fireteam
 cmu-tech-govfor-lacn-commandos-desc = Summon a five-man LACN commando fireteam with a breaching pointman and an automatic rifleman.
 cmu-tech-govfor-lacn-commandos-announce = An LACN commando fireteam has been dispatched to aid with the operation.
+cmu-tech-cell-call-in-restricted = Only the cell leader, radio operator or physician can call for outside support.

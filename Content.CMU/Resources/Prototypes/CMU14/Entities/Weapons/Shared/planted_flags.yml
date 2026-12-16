@@ -451,3 +451,35 @@
   - type: CMUFlagAllegiance
     allegiances: [ TWE ]
     reinforcements: CMUFlagReinforcementsRMC
+
+- type: entity
+  parent: CMUPlantedFlag
+  id: CMUPlantedFlagProdigy
+  name: Prodigy planted flag
+  description: A JIMA flag issued to the Prodigy Security Forces.
+  components:
+  - type: CMUFlagAllegiance
+    allegiances: [ Prodigy ]
+    reinforcements: null
+  - type: CMUPlantedFlag
+    upgrades: [ CMUPlantedFlagProdigyExtendedRange, CMUPlantedFlagProdigyWarbanner ]
+
+- type: entity
+  parent: CMUPlantedFlagExtendedRange
+  id: CMUPlantedFlagProdigyExtendedRange
+  name: extended Prodigy planted flag
+  description: A JIMA flag issued to the Prodigy Security Forces.
+  components:
+  - type: CMUFlagAllegiance
+    allegiances: [ Prodigy ]
+    reinforcements: null
+
+- type: entity
+  parent: CMUPlantedFlagWarbanner
+  id: CMUPlantedFlagProdigyWarbanner
+  name: Prodigy war banner
+  description: A JIMA flag issued to the Prodigy Security Forces.
+  components:
+  - type: CMUFlagAllegiance
+    allegiances: [ Prodigy ]
+    reinforcements: null

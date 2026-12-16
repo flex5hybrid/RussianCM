@@ -652,9 +652,15 @@ public sealed partial class FiremanCarrySystem : EntitySystem
     {
         try
         {
-            foreach (var (target, _) in _toReparent)
+            foreach (var (target, carrier) in _toReparent) // CMU14
             {
                 if (TerminatingOrDeleted(target))
+                    continue;
+
+                // CMU14: discard an old release if the target has since been picked up or strapped in.
+                var xform = Transform(target);
+                if (xform.ParentUid != carrier ||
+                    TryComp<FiremanCarriableComponent>(target, out var carriable) && carriable.BeingCarried)
                     continue;
 
                 var coordinates = _transform.GetMoverCoordinates(target);
@@ -662,6 +668,10 @@ public sealed partial class FiremanCarrySystem : EntitySystem
                     continue;
 
                 _transform.SetCoordinates(target, coordinates);
+                // CMU14: clear motion introduced by the reparent itself.
+                xform.ActivelyLerping = false;
+                if (!HasComp<ThrownItemComponent>(target) && TryComp(target, out PhysicsComponent? physics))
+                    _physics.ResetDynamics(target, physics);
             }
         }
         finally

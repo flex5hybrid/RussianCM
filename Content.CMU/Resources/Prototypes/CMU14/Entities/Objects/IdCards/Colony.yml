@@ -135,22 +135,26 @@
 - type: entity
   parent: CMIDCardBase
   id: AU14IDCardMobBoss
-  name: Mob boss ID card
+  name: colonist ID card
+  suffix: Mob boss
   components:
-  - type: PresetIdCard
-    job: AU14JobMobBoss
-  - type: JobTitleChanger
-    jobTitle: Colonist
+  - type: Access
+    groups:
+    - aumob
+  - type: IdCard
+    jobTitle: au14-job-name-civiliancolonist
 
 - type: entity
   parent: CMIDCardBase
   id: AU14IDCardMobGoon
-  name: Mob goon ID card
+  name: colonist ID card
+  suffix: Mob goon
   components:
-  - type: PresetIdCard
-    job: AU14JobMobGoon
-  - type: JobTitleChanger
-    jobTitle: Colonist
+  - type: Access
+    groups:
+    - aumob
+  - type: IdCard
+    jobTitle: au14-job-name-civiliancolonist
 
 # ├──[ CORPORATE ]───────────────────────────────────────────────────┤
 - type: entity

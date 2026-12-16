@@ -648,6 +648,28 @@ public sealed class CMUConstructionRobotTest : InteractionTest
     }
 
     [Test]
+    public async Task RobotIgnoresHostileJoe()
+    {
+        var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
+        var hostile = await Spawn("AU14MobWorkingJoeGOVFOR", TargetCoords);
+        await Server.WaitPost(() =>
+        {
+            var verbs = Server.System<SharedVerbSystem>();
+            var claim = verbs.GetLocalVerbs(ToServer(robot), SPlayer, typeof(Verb))
+                .Single(verb => verb.Text == Loc.GetString("cmu-construction-robot-verb-take"));
+            verbs.ExecuteVerb(claim, SPlayer, ToServer(robot));
+            SEntMan.EnsureComponent<Content.Shared.CMU14.Threats.Mobs.WorkingJoe.CMUHostileWorkingJoeComponent>(ToServer(hostile));
+            Server.System<TagSystem>().AddTag(ToServer(robot), "InstantDoAfters");
+            Server.System<DamageableSystem>().SetDamage(
+                (ToServer(hostile), Comp<DamageableComponent>(hostile)),
+                new DamageSpecifier(SProtoMan.Index<DamageTypePrototype>("Blunt"), FixedPoint2.New(50)));
+        });
+        await RunSeconds(5);
+        await Server.WaitAssertion(() =>
+            Assert.That(Server.System<DamageableSystem>().GetTotalDamage(ToServer(hostile)).Float(), Is.GreaterThanOrEqualTo(50)));
+    }
+
+    [Test]
     public async Task RobotBuildsHescoWalls()
     {
         var robot = await Spawn("CMUConstructionRobot", PlayerCoords);
