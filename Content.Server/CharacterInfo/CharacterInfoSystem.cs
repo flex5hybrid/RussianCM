@@ -250,6 +250,9 @@ public sealed partial class CharacterInfoSystem : EntitySystem
             return;
 
         _roundKnowledgeLine = _random.Pick(candidates);
+        // CMU14: the report is shared for the whole round, including late arrivals.
+        if ((_ticker.CurrentPreset?.ID ?? _ticker.Preset?.ID) == "DistressSignal")
+            _roundKnowledgeLine = PreliminaryThreatReport(primer, _roundKnowledgeLine);
     }
 
     private void AddRoundKnowledgeLine(List<string> lines)

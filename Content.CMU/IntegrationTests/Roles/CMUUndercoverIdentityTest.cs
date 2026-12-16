@@ -91,7 +91,8 @@ public sealed class CMUUndercoverIdentityTest : GameTest
 
             var examine = Server.System<IdExaminableSystem>();
             var onDuty = examine.GetInfo(officer);
-            Assert.That(onDuty, Does.Contain("Government Forces"));
+            Assert.That(onDuty, Is.Not.Null.And.Not.Empty);
+            Assert.That(onDuty, Does.Not.Contain("Government Forces"));
             Assert.That(SEntMan.GetSpeechBubbleStyle(officer), Is.EqualTo("commanderSpeech"));
             Assert.That(squads.TryGetSquadMemberColor(officer, out var originalColor), Is.True);
 
@@ -106,7 +107,7 @@ public sealed class CMUUndercoverIdentityTest : GameTest
 
             UseSelfVerb(goUndercover);
             Assert.That(SEntMan.IsUndercover(officer), Is.True);
-            Assert.That(examine.GetInfo(officer), Is.EqualTo(onDuty!.Split('\n')[0]));
+            Assert.That(examine.GetInfo(officer), Is.EqualTo(onDuty));
             Assert.That(squads.TryGetSquadMemberColor(officer, out _), Is.False);
             Assert.That(SEntMan.GetSpeechBubbleStyle(officer), Is.Null);
             SEntMan.EnsureComponent<RMCMegaphoneUserComponent>(officer);

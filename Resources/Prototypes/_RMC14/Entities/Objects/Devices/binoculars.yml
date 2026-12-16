@@ -194,6 +194,8 @@
   - type: Corrodible
     isCorrodible: false
   - type: Spotting
+  - type: Scope # CMU14
+    canUseNightVision: true
   - type: TargetingLaser
     laserState: laser_beam_spotter
     laserAlpha: 1

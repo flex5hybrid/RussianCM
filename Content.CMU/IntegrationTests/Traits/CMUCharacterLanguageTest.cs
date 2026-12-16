@@ -48,6 +48,20 @@ public sealed class CMUCharacterLanguageTest : GameTest
     }
 
     [Test]
+    public async Task TouristKeepsChosenLanguageWithoutAutomaticallyLearningMandarin()
+    {
+        HumanoidCharacterProfile profile = default!;
+        await Server.WaitPost(() => profile = new HumanoidCharacterProfile().WithOrigin(null)
+            .WithTraitPreference(EnglishTrait, Server.ProtoMan)
+            .WithTraitPreference("CMUTourist", Server.ProtoMan));
+
+        var language = await SpawnCharacter(Colonist, UppColony, profile);
+        Assert.That(language.SpokenLanguages, Does.Contain(English));
+        Assert.That(language.SpokenLanguages, Does.Not.Contain(Mandarin));
+        Assert.That(language.UnderstoodLanguages, Does.Not.Contain(Mandarin));
+    }
+
+    [Test]
     public async Task EnglishTraitAddsEnglishButColonyLanguageStaysDefault()
     {
         HumanoidCharacterProfile profile = default!;
