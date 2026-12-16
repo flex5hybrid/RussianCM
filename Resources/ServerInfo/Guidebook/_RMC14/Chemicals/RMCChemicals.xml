@@ -5,13 +5,14 @@
 
   Knowing different types of chemicals and their effects is important for being able to manage injury and danger.
 
+  <!-- CMU14: Load the largest groups on their own pages to stay within the client style update limit. -->
   ## Elements
-  <GuideReagentGroupEmbed Group="Elements"/>
+  [textlink="Browse elements" link="Elements"]
 
   \n
 
   ## Medicine
-  <GuideReagentGroupEmbed Group="Medicine"/>
+  [textlink="Browse medications" link="RMCMedicine"]
 
   \n
 
@@ -52,6 +53,6 @@
 
 
   ## Other
-  <GuideReagentGroupEmbed Group="Unknown"/>
+  [textlink="Browse other reagents" link="Others"]
 
 </Document>

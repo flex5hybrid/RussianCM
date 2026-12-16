@@ -127,7 +127,29 @@ public sealed class CMUCharacterLanguageTest : GameTest
         });
     }
 
+    [TestCase("CMUJobUPPLineMedic", "Russian")]
+    [TestCase("CMUJobUPPLineCommando", "Russian")]
+    [TestCase("AU14UPPGROMRifleman", "Polish")]
+    public async Task UppCallinsLearnColonyLanguage(string role, string native)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Server.System<AuRoundSystem>().SetPlanet("CMUPlanetVaradero"), Is.True);
+            var mob = SEntMan.SpawnEntity("CMMobHuman", map.GridCoords);
+            SEntMan.EnsureComponent<GhostRoleComponent>(mob).JobProto = role;
+            var job = Server.ProtoMan.Index<JobPrototype>(role);
+            Assert.That(Server.System<RoundJobProfileSystem>().ApplyJobProfile(mob, job), Is.True);
+            var language = SEntMan.GetComponent<LanguageComponent>(mob);
+            Assert.That(language.SpokenLanguages, Does.Contain(Portuguese));
+            Assert.That(language.UnderstoodLanguages, Does.Contain(Portuguese));
+            Assert.That(language.SpokenLanguages, Does.Contain(new ProtoId<LanguagePrototype>(native)));
+        });
+    }
+
     [TestCase(ClfReinforcement)]
+    [TestCase("AU14JobMobBoss")]
+    [TestCase("AU14JobMobGoon")]
     [TestCase("AU14JobCultist")]
     public async Task ColonyGhostRolesDefaultToColonyLanguage(string role)
     {

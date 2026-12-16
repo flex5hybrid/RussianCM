@@ -123,6 +123,7 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: spp_pvt
+  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillEndurance: 2
@@ -287,6 +288,7 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: rmc_rifleman
+  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillEndurance: 2
@@ -451,6 +453,7 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: private
+  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillEndurance: 2
@@ -615,6 +618,7 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: spp_pvt
+  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillEndurance: 2
@@ -914,7 +918,7 @@
   id: RUMCGearTWEMedic
   equipment:
     head: RMCHeadParaBeret
-    jumpsuit: RMCJumpsuitMarineParaPDW90
+    jumpsuit: RMCJumpsuitMarinePara
     outerClothing: RMCArmorParaVest
     gloves: RMCHandsVeteranRoyalMarine
     shoes: RMCBootsRoyalFilled
@@ -971,7 +975,7 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
-      state: rmc_rifleman
+      state: rmc_medic
   - type: Skills
     skills:
       RMCSkillEndurance: 2
@@ -1236,7 +1240,7 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
-      state: private
+      state: engi
   - type: Skills
     skills:
       RMCSkillEndurance: 2
@@ -1253,7 +1257,7 @@
   startingGear: RUMCGearUAEngineer
   spawnMenuRoleName: Engineer UA (ambassador unit)
   greeting: rumc-unit-rumcjobuaengineer-greeting
-  icon: RMCJobIconFreelancerStandard
+  icon: CMJobIconCombatTech
   joinNotifyCrew: false
   supervisors: rumc-unit-supervisors
   accessGroups:

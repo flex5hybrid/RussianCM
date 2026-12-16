@@ -80,7 +80,9 @@ public sealed partial class BrainSystem : SharedBrainSystem
             brain.DisorientationBlurDuration,
             brain.DisorientationBlurStrength);
         _popup.PopupEntity(
-            Loc.GetString("cmu-medical-brain-disorientation"),
+            Loc.GetString(HasComp<Content.Shared._RMC14.Synth.SynthComponent>(body)
+                ? "cmu-medical-processor-disorientation"
+                : "cmu-medical-brain-disorientation"),
             body,
             body,
             PopupType.MediumCaution);

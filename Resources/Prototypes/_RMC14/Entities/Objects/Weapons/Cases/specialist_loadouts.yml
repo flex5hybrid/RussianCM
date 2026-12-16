@@ -59,8 +59,7 @@
   parent: RMCBaseEquipmentCase
   id: RMCGrenadeSpecEquipmentCase
   name: heavy grenadier equipment case
-  # CMU14: armor and helmet are no longer included; localized description matches the contents.
-  # description: "A large case containing a heavy-duty multi-shot M83 grenade launcher, M3-G4 grenadier armor and helmet, significant amount of various 30mm grenades and additional pieces of equipment.\n\nNOTE: You cannot put items back inside this case."
+  # CMU14: localized description in grenadier-case.ftl
   components:
   - type: Sprite
     layers:
@@ -71,9 +70,12 @@
   - type: Storage
     maxItemSize: Huge
     grid:
-    - 0,0,21,3
+    - 0,0,21,4 # CMU14: space for the protective gear
   - type: StorageFill
     contents:
+    # CMU14: issue the matching protective gear with the specialist kit.
+    - id: RMCArmorM3G4
+    - id: RMCArmorHelmetM3G4
     - id: WeaponLauncherM83 # check IFF
     - id: RMCBeltGrenadeLargeFilled
     - id: RMCSatchelGrenadeSpec # ID lock
@@ -98,7 +100,7 @@
   parent: RMCBaseEquipmentCase
   id: RMCSharpSpecEquipmentCase
   name: SHARP operator equipment case
-  description: "A large case containing a P9 SHARP rifle, M103 SHARP magazine belt, M3-G4 grenadier armor and helmet, several specialized 9X dart magazines, an instructional pamphlet, and additional pieces of equipment.\n\nNOTE: You cannot put items back inside this case."
+  description: "A large case containing a P9 SHARP rifle, M103 SHARP magazine belt, M3-G4 grenadier armor, helmet and gloves, several specialized 9X dart magazines, an instructional pamphlet, and additional pieces of equipment.\n\nNOTE: You cannot put items back inside this case." # CMU14
   components:
   - type: Sprite
     layers:
@@ -109,9 +111,12 @@
   - type: Storage
     maxItemSize: Huge
     grid:
-    - 0,0,21,3
+    - 0,0,21,4 # CMU14: space for the protective gear
   - type: StorageFill
     contents:
+    # CMU14: issue the matching protective gear with the specialist kit.
+    - id: RMCArmorM3G4
+    - id: RMCArmorHelmetM3G4
     - id: RMCWeaponRifleSharp
     - id: RMCBeltSharp
     - id: RMCMagazineRifleSharpExplosive

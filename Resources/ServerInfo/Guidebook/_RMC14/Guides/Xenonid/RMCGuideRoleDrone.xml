@@ -1,4 +1,5 @@
-﻿<Document>
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
+<Document>
 
   #So you've just been born into the hive!
   #Now what?
@@ -34,8 +35,8 @@
   </Box>\n
 
   - Our final goal is to protect the Queen and plant her eggs so our hive may grow!
-  - Eggs can be placed on hive weeds, and contain parasites.
-  - Parasites can be extracted from the eggs, but be wary that parasites have short lifespans away from the weeds!
+  - Eggs can be placed on hive weeds, and contain facehuggers.
+  - Facehuggers can be extracted from the eggs, but be wary that facehuggers have short lifespans away from the weeds!
 
   <Box>
     <GuideEntityEmbed Entity="RMCGuidebookXenoQueen"/>
@@ -49,7 +50,7 @@
   - Once they are restrained, click and drag their sprite into yours to start devouring them, remember to keep tackling after!
   - After devouring, walk to the closest hive to infect them on a egg, then to nest them do the same motion onto a wall.
 
-  - When a parasite is placed on a living host, a new larva will be born! Rejoice!
+  - When a facehugger is placed on a living host, a new larva will be born! Rejoice!
   - Hosts that hold the growing larva are very precious, and should be secured to a resin wall supported by hive weeds as soon as possible.
   <Box>
     <GuideEntityEmbed Entity="RMCGuidebookCorpseColonistBurst"/>

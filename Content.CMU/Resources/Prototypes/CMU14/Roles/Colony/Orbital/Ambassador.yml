@@ -242,9 +242,9 @@
       state: twe_ambassador
   - type: NpcFactionMember
     factions:
-    - GOVFOR
+    - CMUTWE
   - type: Marine
-    Faction: govfor
+    Faction: ""
   - type: Ambassador
 
   name: au14-job-name-civilianambassadortwe
@@ -454,9 +454,9 @@
       state: upp_ambassador
   - type: NpcFactionMember
     factions:
-    - GOVFOR
+    - AUUpp
   - type: Marine
-    Faction: govfor
+    Faction: ""
   - type: Ambassador
 
   name: au14-job-name-civilianambassadorupp

@@ -1,3 +1,4 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
 #Marine Communications
 
@@ -17,7 +18,7 @@ Feel free to skip to the relevant section if you understand these systems.
 
 One principle that applies to all the methods about to be discussed, is that the shorter and clearer the message, the better.
 The less your teammates have to read, the more information they can receive each second, and the more it fits on the screen.
-Given how mobile Xenonids are, and how hard it is to read and reposition at the same time, each second counts for transmitting lifesaving information.
+Given how mobile Xenomorphs are, and how hard it is to read and reposition at the same time, each second counts for transmitting lifesaving information.
 This goes double for phone calls and Command Announcements.
 
 This guide  will not talk about why someone makes a choice, but how to best make that choice be known to their teammates.
@@ -121,12 +122,12 @@ To update it, any command member may access a map table or console, click on the
 ##Why good communication matters.
 
 
-Xenonids are very good at moving around the map at great speeds, picking off lone opponents, and encircling unsuspecting enemies undetected.
+Xenomorphs are very good at moving around the map at great speeds, picking off lone opponents, and encircling unsuspecting enemies undetected.
 
 On the other hand, Marines are as slow as their slowest squad member as long as they are trying to mantain cohesion and are very reliant on numbers to survive.
 
 Therefore it is important that every second they spend moving, they move in the right direction. Because of that, it is imperative that every marine knows where to go, when they'll receive supplies, and where the biggest threats are at any given time.
-A proper flow of information will let frontline squads take a lot of ground while the Queen is bothering a different squad, will prevent ambushes and wipes, and otherwise reduce xenonid numbers with few casualties.
+A proper flow of information will let frontline squads take a lot of ground while the Queen is bothering a different squad, will prevent ambushes and wipes, and otherwise reduce xenomorph numbers with few casualties.
 
 Communication also makes use of the normal Local channel, and good leaders will know to order nearby marines by using their unaided voice to direct them.
 Note that [bold]Squad Leader[/bold] and [color=#009900][bold]Commander[/bold][/color] floating text boxes are bigger for this exact purpose.

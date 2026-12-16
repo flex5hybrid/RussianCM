@@ -100,7 +100,9 @@ public sealed partial class IdExaminableSystem : EntitySystem
         // Check all equipped items for a JobTitleChangerComponent with Override=true
         if (TryComp(uid, out InventoryComponent? inventory))
         {
-            foreach (var item in _inventorySystem.GetHandOrInventoryEntities(uid))
+            // CMU14: titles only apply while worn, including accessories on the worn uniform.
+            var slots = _inventorySystem.GetSlotEnumerator((uid, inventory), SlotFlags.WITHOUT_POCKET);
+            while (slots.NextItem(out var item))
             {
                 // Directly on equipped item
                 if (TryComp<JobTitleChangerComponent>(item, out var changer) && changer.Override && !string.IsNullOrWhiteSpace(changer.JobTitle))

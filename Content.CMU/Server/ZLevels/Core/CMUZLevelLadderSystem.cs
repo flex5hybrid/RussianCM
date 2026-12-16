@@ -1,6 +1,7 @@
 using Content.Server.CMU14.ZLevelBuilding.Pit; // RUMC: the hatch of a pit
 using Content.Shared.CMU14.ZLevelBuilding.Pit; // RUMC: the hatch of a pit
 using Content.Shared.CMU14.ZLevels.Core.Components;
+using Content.Shared._RMC14.Dropship;
 using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.DoAfter;
 using Content.Shared.Ghost.Components;
@@ -124,7 +125,7 @@ public sealed partial class CMUZLevelLadderSystem : EntitySystem
             AttemptFrequency = delay == TimeSpan.Zero ? AttemptFrequency.Never : AttemptFrequency.EveryTick,
             BlockDuplicate = true,
             CancelDuplicate = true,
-            DuplicateCondition = DuplicateConditions.SameTarget | DuplicateConditions.SameEvent,
+            DuplicateCondition = DuplicateConditions.SameEvent, // One climb at a time, even across adjacent ladders.
         };
 
         if (!_doAfter.TryStartDoAfter(doAfter))
@@ -183,6 +184,13 @@ public sealed partial class CMUZLevelLadderSystem : EntitySystem
             return;
 
         args.Handled = true;
+        var user = _transform.GetMapCoordinates(args.User);
+        var ladder = _transform.GetMapCoordinates(ent);
+        if (user.MapId != ladder.MapId ||
+            (user.Position - ladder.Position).Length() > ent.Comp.Range ||
+            TryOpenClosedHatch(ent, args.User))
+            return;
+
         Climb(ent, args.User, args.Offset);
     }
 
@@ -290,7 +298,9 @@ public sealed partial class CMUZLevelLadderSystem : EntitySystem
 
         // Recheck when the climb finishes: the floor or supporting ladder may have disappeared during it.
         if (!HasComp<GhostComponent>(user) &&
-            !_zLevels.HasClimbLanding(user, destination.Value, ladderPosition, ent.Comp.LandingLocalPosition))
+            ((offset > 0 && _map.TryFindGridAt(destination.Value.Owner, ladderPosition, out var overhead, out _) &&
+              HasComp<DropshipComponent>(overhead) && Transform(ent).GridUid != overhead) ||
+             !TryClimbLanding(user, destination.Value, ref ladderPosition, ent.Comp.LandingLocalPosition)))
         {
             _popup.PopupEntity(Loc.GetString("cmu-zlevel-ladder-no-footing"), ent, user, PopupType.SmallCaution);
             return;
@@ -312,6 +322,37 @@ public sealed partial class CMUZLevelLadderSystem : EntitySystem
         _audio.PlayPvs(ent.Comp.FinishSound, user);
         var othersMessage = Loc.GetString("cmu-zlevel-ladder-finish-others", ("user", user));
         _popup.PopupEntity(selfMessage, othersMessage, user, user);
+    }
+
+    private bool TryClimbLanding(EntityUid user, Entity<CMUZLevelMapComponent> destination,
+        ref System.Numerics.Vector2 position, float height)
+    {
+        if (_zLevels.HasClimbLanding(user, destination, position, height))
+            return true;
+
+        // A narrow edge fixture can overlap the centered climber by a few pixels.
+        // Step inward on the same tile, never through the barricade or onto a neighbor.
+        var coords = new MapCoordinates(position, Transform(destination).MapID);
+        if (!_map.TryFindGridAt(coords, out var grid, out var gridComp))
+            return false;
+
+        var tile = _map.TileIndicesFor(grid, gridComp, coords);
+        foreach (var edge in _map.GetAnchoredEntities(grid, gridComp, tile))
+        {
+            if (!HasComp<Content.Shared._RMC14.Entrenching.BarricadeComponent>(edge))
+                continue;
+
+            var inward = _transform.GetWorldRotation(edge).RotateVec(System.Numerics.Vector2.UnitY);
+            var candidate = position + inward * 0.15f;
+            if (_map.TileIndicesFor(grid, gridComp, new MapCoordinates(candidate, coords.MapId)) != tile ||
+                !_zLevels.HasClimbLanding(user, destination, candidate, height))
+                continue;
+
+            position = candidate;
+            return true;
+        }
+
+        return false;
     }
 
     private void ToggleLook(EntityUid user, Entity<CMUZLevelLadderComponent> ladder, int offset)

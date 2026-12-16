@@ -1,5 +1,6 @@
 cmu-colony-mail-order = Colony mail
 cmu-colony-mail-arrived = Colony mail has arrived on the ASRS. Deliver it and send the signed receipts back down.
+cmu-colony-mail-wrong-recipient = Only {$name} can open this parcel.
 cmu-colony-mail-parcel-name = parcel for {$name}
 cmu-colony-mail-parcel-desc = A parcel addressed to {$name}, {$job}. There's a delivery receipt for it in the mail crate.
 cmu-colony-mail-receipt-name = delivery receipt ({$name})

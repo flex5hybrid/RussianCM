@@ -13,6 +13,36 @@ namespace Content.IntegrationTests.CMU14.ZLevels;
 
 public sealed class CMUZLadderLandingTest : GameTest
 {
+    [TestCase("AU14NavalisSupportBeamBrown1Tile")]
+    [TestCase("RUMCConcretePillar")]
+    [TestCase("CMWallMetal")]
+    public async Task FullHeightSupportCatchesFallingMob(string prototype)
+    {
+        var template = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            var levels = Server.System<CMUZLevelsSystem>();
+            var lower = maps.CreateMap(runMapInit: true);
+            var lowerGrid = SEntMan.EnsureComponent<MapGridComponent>(lower);
+            var upper = maps.CreateMap(runMapInit: true);
+            SEntMan.EnsureComponent<MapGridComponent>(upper);
+            var network = levels.CreateZNetwork();
+            Assert.That(levels.TryAddMapsIntoZNetwork(network, new() { [lower] = 0, [upper] = 1 }), Is.True);
+            maps.SetTile(lower, lowerGrid, Vector2i.Zero, template.Tile.Tile);
+            var pos = maps.GridTileToLocal(lower, lowerGrid, Vector2i.Zero);
+            SSpawnAtPosition(prototype, pos);
+            var mob = SSpawnAtPosition("CMMobHuman", new EntityCoordinates(upper, pos.Position));
+            var physics = SEntMan.EnsureComponent<CMUZPhysicsComponent>(mob);
+            levels.SetZLocalPosition((mob, physics), 0f);
+            Assert.That(levels.DistanceToGroundAtWorldPosition((mob, physics), pos.Position, out _),
+                Is.EqualTo(0f).Within(0.01f));
+            SEntMan.DeleteEntity(lower);
+            SEntMan.DeleteEntity(upper);
+            SEntMan.DeleteEntity(network);
+        });
+    }
+
     [Test]
     public async Task ResinLadderHonorsRoofAndMapRestrictionsWithoutCreatingFloor()
     {
@@ -165,6 +195,8 @@ public sealed class CMUZLadderLandingTest : GameTest
             Server.System<SharedMapSystem>().SetTile(lower.Grid, Vector2i.Zero, lower.Tile.Tile);
             if (blockedByWall)
                 SEntMan.DeleteEntity(obstruction);
+            else
+                SSpawnAtPosition("CMBarricadeMetal", new EntityCoordinates(lower.Grid.Owner, new Vector2(0.5f)));
             SEntMan.EventBus.RaiseLocalEvent(ladder, new ActivateInWorldEvent(climber, ladder, true));
         });
 

@@ -3,6 +3,7 @@
   name: Voice Synthesizer
   components:
   - type: Action
+    checkCanInteract: false # Built-in speech still requires consciousness, not free hands.
   - type: Sprite
     layers:
     - sprite: Interface/Actions/voice-mask.rsi

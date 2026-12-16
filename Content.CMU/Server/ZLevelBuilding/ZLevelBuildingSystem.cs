@@ -609,7 +609,18 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
                 if (IsCavernBoundary(below.Comp, index))
                 {
                     floors.Add((index, new Tile(floorDef.TileId)));
-                    spawns.Add((CavernBedrock, coords));
+                    if (below.Comp.LocalizedToAuthoredLevel && depth < 0 &&
+                        IsInteriorEdge(below.Comp, grid, index, out var landing) &&
+                        !TryGetBorderWallAbove(mapUid, _transform.ToMapCoordinates(coords).Position, out _))
+                    {
+                        // A mapped sewer cuts a hole in the generation footprint. Keep
+                        // its stair approaches clear and its other edges excavatable.
+                        below.Comp.AuthoredEdgeBedrock[index] = null;
+                        if (!landing)
+                            spawns.Add((rockEntity, coords));
+                    }
+                    else
+                        spawns.Add((CavernBedrock, coords));
                     below.Comp.GeneratedTiles.Add(index);
                     continue;
                 }
@@ -1171,6 +1182,35 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
                 return true;
         }
         return false;
+    }
+
+    private bool IsInteriorEdge(ZGeneratedStoneComponent stone, MapGridComponent grid, Vector2i index, out bool landing)
+    {
+        landing = false;
+        var walkable = false;
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dy = -1; dy <= 1; dy++)
+        {
+            var other = index + new Vector2i(dx, dy);
+            if (stone.CavernFootprint?.Contains(other) != false)
+                continue;
+
+            // Preserve the seal wherever this neighborhood touches actual void
+            // or the authored map perimeter, including at diagonal corners.
+            if (!_map.TryGetTileRef(stone.StoneGrid, grid, other, out var existing) || existing.Tile.IsEmpty)
+                return false;
+            foreach (var uid in _map.GetAnchoredEntities(stone.StoneGrid, grid, other))
+            {
+                if (IsIndestructibleWall(uid))
+                    return false;
+                landing |= HasComp<CMUZLevelHighGroundComponent>(uid) ||
+                           HasComp<CMUZLevelStairsComponent>(uid) ||
+                           HasComp<CMUZLevelLadderComponent>(uid);
+            }
+            walkable |= !_turf.IsTileBlocked(stone.StoneGrid, other, CollisionGroup.MobMask);
+        }
+
+        return landing || walkable;
     }
 
     private static bool IsCavernBoundary(ZGeneratedStoneComponent stone, Vector2i tile)

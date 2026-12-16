@@ -178,8 +178,10 @@
   - type: Language
     defaultLanguage: RiderCant
   - type: AllLanguages
+  - type: Vocal
+    emoteSounds: Larva
   - type: Speech
-    allowedEmotes: []
+    allowedEmotes: [ XenoRoar ]
 
 # Muted spectator body for the host during a seizure burst.
 - type: entity

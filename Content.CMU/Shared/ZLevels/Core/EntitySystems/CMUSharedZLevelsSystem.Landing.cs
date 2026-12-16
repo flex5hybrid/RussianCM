@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.CMU14.ZLevels.Core.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
@@ -25,11 +26,17 @@ public abstract partial class CMUSharedZLevelsSystem
         if (distance < -MaxStepHeight || distance > GroundSnapDistance)
             return false;
 
+        return HasRoomAt(climber, new MapCoordinates(worldPosition, Transform(map).MapID));
+    }
+
+    /// <summary>Check the whole body, including overlap with a wall in the next tile.</summary>
+    public bool HasRoomAt(EntityUid climber, MapCoordinates at, EntityUid? ignore = null)
+    {
         if (!TryComp<FixturesComponent>(climber, out var fixtures))
             return true;
 
         // Test the destination before moving the climber; resolving an overlap after teleporting can trap them.
-        var transform = new Robust.Shared.Physics.Transform(worldPosition, _transform.GetWorldRotation(climber));
+        var transform = new Robust.Shared.Physics.Transform(at.Position, _transform.GetWorldRotation(climber));
         var query = new FixtureQueryArgs(new QueryFilter
         {
             LayerBits = -1,
@@ -42,11 +49,11 @@ public abstract partial class CMUSharedZLevelsSystem
             if (!fixture.Hard)
                 continue;
             for (var child = 0; child < fixture.Shape.ChildCount; child++)
-                _lookup.GetFixturesIntersecting(Transform(map).MapID, fixture.Shape, child, transform, _climbLandingBlockers, query);
+                _lookup.GetFixturesIntersecting(at.MapId, fixture.Shape, child, transform, _climbLandingBlockers, query);
 
             foreach (var blocker in _climbLandingBlockers)
             {
-                if (blocker.Entity == climber || !blocker.Body.CanCollide || !blocker.Fixture.Hard)
+                if (blocker.Entity == climber || blocker.Entity == ignore || !blocker.Body.CanCollide || !blocker.Fixture.Hard)
                     continue;
                 if ((fixture.CollisionMask & blocker.Fixture.CollisionLayer) != 0 ||
                     (fixture.CollisionLayer & blocker.Fixture.CollisionMask) != 0)

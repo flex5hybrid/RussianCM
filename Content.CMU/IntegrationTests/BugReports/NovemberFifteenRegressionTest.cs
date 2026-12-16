@@ -110,7 +110,10 @@ public sealed class NovemberFifteenRegressionTest : GameTest
 
             SEntMan.EventBus.RaiseEvent(EventSource.Local, new CMUMycotoxinInjectDoReanimateEvent(victim, injector));
 
-            Assert.That(SEntMan.GetComponent<CMUPathogenWalkerComponent>(victim).Hive, Is.EqualTo(corrupted));
+            var walker = SEntMan.GetComponent<CMUPathogenWalkerComponent>(victim);
+            Assert.That(walker.Hive, Is.EqualTo(corrupted));
+            Assert.That(walker.OfferResolved, Is.True, "A ghost role must not accept a previous player's reply");
+            Assert.That(walker.OfferExpiresAt, Is.Null);
             Assert.That(hives.GetHive(victim)?.Owner, Is.EqualTo(corrupted));
         });
     }

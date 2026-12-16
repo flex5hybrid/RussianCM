@@ -4,7 +4,7 @@
   text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicals.xml"
   children:
   - Elements
-  - Medicine
+  - RMCMedicine # CMU14: match the shared chemistry index
   - Narcotics
   - Pyrotechnic
   - Toxins
@@ -17,6 +17,7 @@
 
 - type: guideEntry
   id: Elements
+  isCM: true # CMU14: also linked from RMCChemicals
   name: guide-entry-elements
   text: "/ServerInfo/Guidebook/ChemicalTabs/Elements.xml"
   filterEnabled: True
@@ -65,6 +66,7 @@
 
 - type: guideEntry
   id: Others
+  isCM: true # CMU14: also linked from RMCChemicals
   name: guide-entry-others
   text: "/ServerInfo/Guidebook/ChemicalTabs/Other.xml"
   filterEnabled: True

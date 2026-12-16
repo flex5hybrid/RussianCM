@@ -3,6 +3,8 @@ using System.Numerics;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.CMU14.Ghost;
 using Content.Shared.Humanoid;
+using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Robust.Client.GameObjects;
 using Robust.Shared.Timing;
 
@@ -64,6 +66,7 @@ public sealed class CMUGhostAppearanceClientSystem : EntitySystem
     private const float BodyOpacity = 0.7f;
 
     private readonly HashSet<EntityUid> _applied = new();
+    private readonly Dictionary<EntityUid, (int Layer, bool Moving)> _animated = new();
     private readonly Dictionary<EntityUid, TimeSpan> _waitingSince = new();
 
     public override void Initialize()
@@ -82,6 +85,7 @@ public sealed class CMUGhostAppearanceClientSystem : EntitySystem
     private void OnShutdown(Entity<CMUGhostAppearanceComponent> ent, ref ComponentShutdown args)
     {
         _applied.Remove(ent);
+        _animated.Remove(ent);
         _waitingSince.Remove(ent);
     }
 
@@ -90,8 +94,23 @@ public sealed class CMUGhostAppearanceClientSystem : EntitySystem
         var query = EntityQueryEnumerator<CMUGhostAppearanceComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var ghost, out var sprite))
         {
-            if (_applied.Contains(uid) ||
-                ghost.Source is not { } source ||
+            if (_applied.Contains(uid))
+            {
+                // The copied body does not receive the living xeno's movement events.
+                if (_animated.TryGetValue(uid, out var animation))
+                {
+                    var moving = TryComp<InputMoverComponent>(uid, out var input) &&
+                                 (input.HeldMoveButtons & ~MoveButtons.Walk) != MoveButtons.None;
+                    if (moving != animation.Moving && animation.Layer < sprite.LayerData.Count)
+                    {
+                        _sprite.LayerSetRsiState((uid, sprite), animation.Layer, moving ? "running" : "alive");
+                        _animated[uid] = (animation.Layer, moving);
+                    }
+                }
+                continue;
+            }
+
+            if (ghost.Source is not { } source ||
                 !TryComp(source, out SpriteComponent? sourceSprite) ||
                 !sourceSprite.AllLayers.Any() ||
                 !BodyLayersReady(uid, (source, sourceSprite)))
@@ -190,5 +209,10 @@ public sealed class CMUGhostAppearanceClientSystem : EntitySystem
         }
 
         _sprite.LayerSetRsiState(ghost.AsNullable(), layer, "alive");
+        if (rsi.TryGetState("running", out _))
+        {
+            _sprite.LayerSetAutoAnimated(ghost.AsNullable(), layer, true);
+            _animated[ghost.Owner] = (layer, false);
+        }
     }
 }
