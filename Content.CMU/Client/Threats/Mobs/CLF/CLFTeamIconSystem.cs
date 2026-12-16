@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Round.Antags.CLFSleeperAgent;
 using Content.Shared.StatusIcon;
 using Content.Shared.StatusIcon.Components;
 using Robust.Shared.Prototypes;
@@ -13,6 +14,13 @@ public sealed partial class CLFTeamIconSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<CLFMemberComponent, GetStatusIconsEvent>(OnGetCLFIcon);
+        SubscribeLocalEvent<CLFSleeperAgentComponent, GetStatusIconsEvent>(OnGetSleeperIcon);
+    }
+
+    private void OnGetSleeperIcon(Entity<CLFSleeperAgentComponent> ent, ref GetStatusIconsEvent args)
+    {
+        if (!HasComp<CLFMemberComponent>(ent) && _prototype.TryIndex<FactionIconPrototype>("CMUCLFSleeperIcon", out var icon))
+            args.StatusIcons.Add(icon);
     }
 
     private static readonly ProtoId<FactionIconPrototype> CellIcon = "CLFFaction";

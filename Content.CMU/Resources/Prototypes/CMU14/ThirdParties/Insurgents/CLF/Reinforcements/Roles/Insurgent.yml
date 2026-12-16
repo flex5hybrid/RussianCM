@@ -45,7 +45,7 @@
     time: 7200 # 2 hours
   ranks:
     RMCRankCivilian: []
-  startingGear: AU14GearCLFGuerilla
+  startingGear: CMUGearCLFCellReinforcement
   spawnMenuRoleName: cmu-spawn-role-clf-guerilla-fighter-reinforcements 
   icon: "CMJobIconEmpty"
   requireAdminNotify: false
@@ -55,6 +55,12 @@
   - Colonist
   roleWeight: 0.25
   hidden: false
+
+- type: startingGear
+  parent: AU14GearCLFGuerilla
+  id: CMUGearCLFCellReinforcement
+  equipment:
+    outerClothing: AU14ArmorBallisticVest
 
 - type: entity
   id: AU14CLFGuerillaReinforcement
