@@ -176,9 +176,9 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 if (!CanSpreadWeedsPopup(grid, neighbor, null, null, weeds.SpreadsOnSemiWeedable))
                     continue;
 
-                if (weedsToReplace != null)
-                    QueueDel(weedsToReplace.Value);
-
+                // CMU14: transfer the wall coverings before removing their original source.
+                // if (weedsToReplace != null)
+                //     QueueDel(weedsToReplace.Value);
                 var coords = _map.GridTileToLocal(grid, grid, neighbor);
                 var neighborWeeds = Spawn(prototype, coords);
                 var neighborWeedsEnt = AssignSource(neighborWeeds, (source.Value, sourceWeeds));
@@ -186,6 +186,13 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 DimFootprintsOnTile(grid, neighbor);
 
                 _hive.SetSameHive(uid, neighborWeeds);
+
+                // CMU14: transfer wall growth before retiring the weaker floor weeds.
+                if (weedsToReplace is { } replaced)
+                {
+                    CMUTransferWallWeeds(replaced, neighborWeedsEnt, (source.Value, sourceWeeds));
+                    QueueDel(replaced);
+                }
 
                 EnsureComp<ActiveEdgeSpreaderComponent>(neighborWeeds);
 

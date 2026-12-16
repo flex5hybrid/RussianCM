@@ -3,6 +3,7 @@ using Content.Server._RMC14.Synth;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.CMU14.ConstructionRobot;
+using Content.Shared.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -121,7 +122,7 @@ public sealed partial class CMUConstructionRobotSystem
 
     private bool CanRepairTarget(Entity<CMUConstructionRobotComponent> robot, EntityUid target)
     {
-        if (target == robot.Owner || TerminatingOrDeleted(target) ||
+        if (target == robot.Owner || TerminatingOrDeleted(target) || HasComp<CMUHostileWorkingJoeComponent>(target) ||
             !TryComp(target, out DamageableComponent? damageable))
             return false;
 

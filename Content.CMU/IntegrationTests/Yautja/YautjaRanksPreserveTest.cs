@@ -1,6 +1,8 @@
 using System.Linq;
 using Content.Server.CMU14.Yautja;
+using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared.Actions;
 using Content.Shared.Body;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.Damage;
@@ -134,6 +136,16 @@ public sealed class YautjaRanksPreserveTest
             var hive = entMan.GetComponent<HiveMemberComponent>(first).Hive;
             Assert.Multiple(() =>
             {
+                foreach (var prey in new[] { first, second })
+                {
+                    Assert.That(entMan.HasComponent<XenoEvolutionComponent>(prey), Is.False);
+                    Assert.That(entMan.HasComponent<XenoDevolveComponent>(prey), Is.False);
+                    var actions = entMan.System<SharedActionsSystem>().GetActions(prey)
+                        .Select(a => entMan.GetComponent<MetaDataComponent>(a.Owner).EntityPrototype?.ID);
+                    Assert.That(actions, Does.Not.Contain("ActionXenoEvolve"));
+                    Assert.That(actions, Does.Not.Contain("ActionXenoDevolve"));
+                }
+
                 Assert.That(hive, Is.Not.Null);
                 Assert.That(hive, Is.Not.EqualTo(primeHive));
                 Assert.That(entMan.GetComponent<MetaDataComponent>(hive!.Value).EntityPrototype?.ID,

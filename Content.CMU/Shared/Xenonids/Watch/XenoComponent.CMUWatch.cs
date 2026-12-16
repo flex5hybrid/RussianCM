@@ -28,4 +28,10 @@ public sealed partial class XenoComponent
     /// </summary>
     [DataField("watchWindowKing")]
     public bool CMUWatchWindowKing;
+
+    // Royal castes bypass the evolution budget, but the roster still needs a display tier.
+    [DataField("cmuDisplayTier")]
+    public int? CMUDisplayTier;
+
+    public int DisplayTier => CMUDisplayTier ?? Tier;
 }
