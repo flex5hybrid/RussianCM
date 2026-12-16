@@ -1,6 +1,9 @@
+using System.Linq;
 using Content.Server._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared.Actions;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CMU14.Yautja;
@@ -9,6 +12,7 @@ namespace Content.Server.CMU14.Yautja;
 // fed the larva queue on a distress signal round, and the preserve is meant to be its own game
 public sealed partial class YautjaHuntConsoleSystem
 {
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private XenoHiveSystem _hive = default!;
 
     private static readonly EntProtoId PreserveHivePrototype = "CMUYautjaPreserveHive";
@@ -27,5 +31,14 @@ public sealed partial class YautjaHuntConsoleSystem
         }
 
         _hive.SetHive(prey, hive);
+
+        // The console picks a fixed caste. MapInit has already granted the actions.
+        RemComp<XenoEvolutionComponent>(prey);
+        RemComp<XenoDevolveComponent>(prey);
+        foreach (var action in _actions.GetActions(prey).ToArray())
+        {
+            if (MetaData(action.Owner).EntityPrototype?.ID is "ActionXenoEvolve" or "ActionXenoDevolve")
+                _actions.RemoveAction(prey, action.Owner);
+        }
     }
 }

@@ -40,6 +40,7 @@
     - ActionXenoBulwarkOfTheHive
     - ActionXenoPheromones
     tier: 0
+    cmuDisplayTier: 4 # CMU14: admin display only
     bypassTierCount: true
     countedInSlots: false
     showInWatchWindowFilter: false # CMU14: keep the king out of the watch window tier filter
