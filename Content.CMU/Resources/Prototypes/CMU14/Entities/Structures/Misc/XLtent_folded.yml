@@ -16,7 +16,7 @@
       collapseTime: 10
       deployArea:
         !type:PhysShapeAabb
-        bounds: "-0.4,0.6,8.4,5.4" # The non-perfect rectangle allows the tent to be placed close to the walls
+        bounds: "-0.4,0.6,8.4,6.4" # The non-perfect rectangle allows the tent to be placed close to the walls
       collapseToolPrototype: CMEntrenchingTool
       areaBlockedCheck: true
       failIfNotSurface: true
@@ -25,9 +25,9 @@
           neverRedeployableSetup: false
           mode: ReactiveParental
           anchor: true
-          offset: -3, 0
+          offset: -3, -0.5 # cancels the area center moving 0.5 north
           angle: 0
-
+          
 - type: entity
   parent: BaseItem
   id: CMUTentExtraLargeMPFolded

@@ -1,4 +1,3 @@
-
 - type: entity
   parent: RMCTentBase
   id: CMUTentExtraLargeBase
@@ -8,7 +7,7 @@
   components:
   - type: Sprite
     sprite: CMU14/Objects/Misc/Tents/deployedtents.rsi
-    offset: 3,-1 # 288x160 canvas: its center sits at tent-local (3,-1)
+    offset: 3,-0.5 # 288x192 canvas: its center sits at tent-local (3,-0.5)
     layers:
     - state: xl_frame
     - state: xl_canvas
@@ -26,7 +25,7 @@
       fix1: # Left Wall
         shape:
           !type:PhysShapeAabb
-          bounds: "-1.5,-2.5,-1.4,0.5"
+          bounds: "-1.5,-2.5,-1.4,1.5"
         density: 20000
         hard: true
         mask:
@@ -40,7 +39,7 @@
       fix-2: # Right Wall
         shape:
           !type:PhysShapeAabb
-          bounds: "7.4,-2.5,7.5,0.5"
+          bounds: "7.4,-2.5,7.5,1.5"
         density: 20000
         hard: true
         mask:
@@ -54,7 +53,7 @@
       fix-3: # Back Wall
         shape:
           !type:PhysShapeAabb
-          bounds: "-1.5,-0.6,7.5,0.5"
+          bounds: "-1.5,0.4,7.5,1.5"
         density: 20000
         hard: true
         mask:
