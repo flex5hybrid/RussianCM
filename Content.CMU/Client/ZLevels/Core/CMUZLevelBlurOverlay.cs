@@ -78,6 +78,9 @@ public sealed partial class CMUZLevelBlurOverlay : Overlay
         var blurShader = GetBlurShader();
         blurShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         blurShader.SetParameter("BLUR_COLOR", ambientColor);
+        var reduced = args.Viewport.Eye is ScalingViewport.ZEye { Depth: < 0 } &&
+            CMUZRenderSettings.Scale(_config) < 1f;
+        blurShader.SetParameter("FAST_BLUR", reduced ? 1f : 0f);
         var strength = args.Viewport.Eye is ScalingViewport.ZEye zEye
             ? GetStrength(zEye)
             : _config.GetCVar(CMUZLevelsCVars.BlurStrength);

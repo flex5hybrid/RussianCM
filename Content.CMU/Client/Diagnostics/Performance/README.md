@@ -12,6 +12,51 @@ Commands:
 - `cmu_client_perf stop`: finish early and flush the report.
 - `cmu_client_perf open`: open the client user-data `/client-performance` folder.
 
+## Multi-Z graphics
+
+The main floor and the direct look-up view keep their original resolution. Lower floors,
+the stair preview and the faint upper layer use a separate resolution setting. The default
+is 75% per axis with the original depth limit. The server can impose a smaller maximum.
+
+| Client console command | Lower floors | Secondary resolution | Projected lights per level | Blur and lower weather | Adaptive refresh |
+| --- | ---: | ---: | ---: | --- | --- |
+| `cmu_zquality performance` | 2 | 50% | 8 | Off | On |
+| `cmu_zquality balanced` | 3 | 75% | 16 | On | Off |
+| `cmu_zquality ultra` | 8 | 100% | 16 | On | Off |
+
+The presets change archived client preferences. Lower floors use five blur samples at reduced
+resolution and nine at native resolution when blur is enabled. To tune the renderer independently,
+use the following client console settings.
+
+| Setting and default | Effect |
+| --- | --- |
+| `cvar cmu.zlevels.secondary_scale 0.75` | Scales each axis of secondary views between 0.5 and 1. |
+| `cvar cmu.zlevels.client_depth 8` | Caps lower floors within the server limit. |
+| `cvar cmu.zlevels.crop true` | Draws a padded region around the visible openings. |
+| `cvar cmu.zlevels.split_regions true` | Allows two disjoint regions when their combined area is less than half the single target. |
+| `cvar cmu.zlevels.cache_scenery true` | Reuses unchanged scenery within a simulation tick for up to 50 ms. |
+| `cvar cmu.zlevels.adaptive_refresh false` | Allows longer reuse of unchanged lower views across ticks. |
+
+Adaptive refresh schedules the first three lower floors at 60, 30 and 20 Hz, with deeper
+floors at 15 Hz. With scenery caching enabled, static layers can reuse an image for up to
+100 ms. Camera, tile, sprite movement and lighting changes can force earlier redraws.
+An update to a deeper image also refreshes the floors drawn over it. Time-driven effects
+can look less smooth with adaptive refresh enabled.
+
+The cache keeps each region in normal depth order. Static layers below a moving foreground
+can be restored together. A moving sprite on a cached layer invalidates that layer.
+Native full-size direct drawing bypasses image reuse. To compare against full-size drawing,
+set the scale to 1 and cropping to false while keeping the other settings fixed.
+
+During a capture, `cmu_zrender_debug` reports the latest viewport. The `z-secondary` row
+in each log snapshot compares the pixel count of secondary world passes with the equivalent
+full-size passes. It excludes the main world, direct look-up and image copies. The log
+also records region count, reused passes, static passes reused and CPU time spent submitting
+copies. Pixel counts describe the work requested. Compare frame times, draw calls, lights
+and copy time together.
+Check a sealed room, a single opening, separated openings, a broad balcony and a stair landing.
+Recheck the same views while panning and rotating, including any open camera feeds.
+
 Capture a healthy scene and the bad scene in the same recording when possible. Include what you
 were doing and roughly when FPS fell when sharing the report. Closing the console matters because
 rendering console text is real UI work, and the report also goes to the `cmu.client-performance` sawmill.

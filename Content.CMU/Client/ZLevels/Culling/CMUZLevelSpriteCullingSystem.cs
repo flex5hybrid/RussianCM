@@ -25,6 +25,7 @@ public sealed partial class CMUZLevelSpriteCullingSystem : EntitySystem
 
     public int LastCandidates { get; private set; }
     public int LastHidden { get; private set; }
+    public bool LastAdaptiveSkip { get; private set; }
 
     /// <summary>
     /// Called after camera-specific sprite presentation and its tree updates. Both visibility and
@@ -37,25 +38,41 @@ public sealed partial class CMUZLevelSpriteCullingSystem : EntitySystem
 
         LastCandidates = 0;
         LastHidden = 0;
+        LastAdaptiveSkip = false;
         if (mask is null ||
             viewport.Eye is not { } eye ||
             mask.MapId != eye.Position.MapId ||
             !_config.GetCVar(CMUZLevelsCVars.Enabled) ||
             !_config.GetCVar(CMUZLevelsCVars.RenderEnabled) ||
-            mask.DynamicOnly && !_config.GetCVar(CMUZLevelsCVars.CullOccludedDynamicSprites) ||
-            mask.CoversWorldBounds)
+            mask.DynamicOnly && !_config.GetCVar(CMUZLevelsCVars.CullOccludedDynamicSprites))
         {
             viewport.Render();
             return;
         }
 
         var diagnostics = _config.GetCVar(CMUZLevelsCVars.ClientDiagnosticsEnabled);
+        var view = mask.WorldBounds;
+        if (eye is Viewport.ScalingViewport.ZEye { CroppedBounds: { } crop } && crop.Intersects(view))
+            view = view.Intersect(crop);
+        if (!mask.WorthCulling(view))
+        {
+            LastAdaptiveSkip = true;
+            viewport.Render();
+            return;
+        }
+
         _rendering = true;
         try
         {
-            _spriteTree.QueryAabb(_candidates, mask.MapId, mask.WorldBounds, approx: true);
+            _spriteTree.QueryAabb(_candidates, mask.MapId, view, approx: true);
             if (diagnostics)
                 LastCandidates = _candidates.Count;
+            if (!mask.WorthTestingCandidates(_candidates.Count))
+            {
+                LastAdaptiveSkip = true;
+                viewport.Render();
+                return;
+            }
             foreach (var candidate in _candidates)
             {
                 var (uid, sprite, xform) = candidate;

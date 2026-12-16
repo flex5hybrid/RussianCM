@@ -55,6 +55,9 @@ public sealed partial class ScalingViewport
     private EntityUid? _stairPreviewFullGrid;
     private readonly List<StairPreviewOrigin> _stairPreviewOrigins = new(CMUZLevelViewerComponent.MaxStairPreviewPositions);
     private readonly CMUZViewportRenderPlan _zRenderPlan = new();
+    private readonly CMUZViewportRenderPlan _lightingPlan = new();
+    private readonly CMUZLevelOpeningCache.RenderQuery?[] _lowerQueries =
+        new CMUZLevelOpeningCache.RenderQuery?[CMUSharedZLevelsSystem.MaxZLevelsBelowRendering];
     private readonly List<Box2> _stairPreviewTileBounds = new();
     private readonly Vector2[] _stairPreviewStencilCorners = new Vector2[4];
     private readonly List<Box2> _zOpeningBounds = new();
@@ -94,55 +97,24 @@ public sealed partial class ScalingViewport
     internal static float GetZLevelBlurStrength(IConfigurationManager cfg, bool ordnanceCamera)
         => cfg.GetCVar(ordnanceCamera ? CMUZLevelsCVars.OrdnanceCameraBlurStrength : CMUZLevelsCVars.BlurStrength);
 
-    private bool TryFindEmptyTiles(
-        EntityUid mapUid,
-        IClydeViewport viewport,
-        List<Box2>? openingBounds,
-        out Box2 combinedOpeningBounds,
-        int maxOpeningBounds = int.MaxValue,
-        bool exactOpeningBounds = false,
-        Vector2 viewportToMapOffset = default)
-    {
-        combinedOpeningBounds = default;
-
-        if (!TryGetViewportWorldAabb(viewport, out var viewportWorldAabb))
-            return true;
-
-        var worldAabb = viewportWorldAabb.Translated(viewportToMapOffset);
-
-        return TryFindEmptyTilesInAabb(
-            mapUid,
-            worldAabb,
-            openingBounds,
-            out combinedOpeningBounds,
-            maxOpeningBounds,
-            exactOpeningBounds);
-    }
-
     private bool TryFindEmptyTilesInAabb(
+        CMUZLevelOpeningCache.RenderQuery query,
         EntityUid mapUid,
         Box2 worldAabb,
-        List<Box2>? openingBounds,
-        out Box2 combinedOpeningBounds,
-        int maxOpeningBounds = int.MaxValue,
-        bool exactOpeningBounds = false)
+        List<Box2> openingBounds,
+        int maxRects)
     {
-        combinedOpeningBounds = default;
-
         if (!_xformQuery.TryComp(mapUid, out var xform))
             return true;
 
-        var mapId = xform.MapID;
-
-        var openingCache = _zLevels.OpeningCache;
-
-        var foundOpening = openingCache.TryFindOpeningBounds(
-            mapId,
+        var foundOpening = query.Find(
+            _zLevels.OpeningCache,
+            _timing.CurFrame,
+            xform.MapID,
             worldAabb,
             openingBounds,
-            out combinedOpeningBounds,
-            maxOpeningBounds,
-            exactOpeningBounds,
+            out _,
+            maxRects is 0 or int.MaxValue ? int.MaxValue : maxRects + 1,
             _zLevelGrids,
             _mapSystem,
             _transform,
@@ -151,7 +123,7 @@ public sealed partial class ScalingViewport
         return _zLevelGrids.Count == 0 || foundOpening;
     }
 
-    internal void RenderZLevelPasses(IClydeViewport viewport)
+    internal void RenderZLevelPasses(IClydeViewport viewport, IRenderHandle handle)
     {
         if (!_entityManager.EntitySysManager.TryGetEntitySystem<CMUClientZLevelsSystem>(out _))
         {
@@ -233,10 +205,9 @@ public sealed partial class ScalingViewport
         }
 
         var lookUp = zLevelViewer.LookUp || zLevelViewer.StairPreviewUp ? 1 : 0;
-        var maxDepth = Math.Clamp(
-            _cfg.GetCVar(CMUZLevelsCVars.MaxRenderDepth),
-            0,
-            CMUSharedZLevelsSystem.MaxZLevelsBelowRendering);
+        var maxDepth = CMUZRenderSettings.Depth(_cfg);
+        _secondaryScale = CMUZRenderSettings.Scale(_cfg);
+        _crop = _cfg.GetCVar(CMUZRenderSettings.Crop);
         var maxOpeningRects = Math.Max(0, _cfg.GetCVar(CMUZLevelsCVars.MaxOpeningRectsPerPass));
         var lowestDepth = 0;
         var weatherSourceMapId = GetWeatherSourceMapId(viewXform.MapUid.Value, viewXform.MapID);
@@ -278,19 +249,22 @@ public sealed partial class ScalingViewport
         {
             var openingStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
             var currentOpeningStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
-            var hasOpenings = TryFindEmptyTilesInAabb(
+            var hasLowerMap = _zLevels.TryMapOffset(viewXform.MapUid.Value, -1, out _);
+            var needOpenings = maxDepth > 0 && hasLowerMap ||
+                zLevelViewer.LookUp && _cfg.GetCVar(CMUZLevelsCVars.VisibleEntityIndicators);
+            var hasOpenings = needOpenings && TryFindEmptyTilesInAabb(
+                _zLevels.ViewOpenings,
                 viewXform.MapUid.Value,
                 viewportWorldAabb,
                 _zOpeningBounds,
-                out _,
-                maxOpeningRects == 0 || maxOpeningRects == int.MaxValue ? int.MaxValue : maxOpeningRects + 1,
-                true);
+                maxOpeningRects);
             if (_zRenderDiagnostics)
                 LastZRenderDebugStats.CurrentOpeningQueryMs = GetElapsedMilliseconds(currentOpeningStart);
 
             if (_zRenderDiagnostics)
             {
-                LastZRenderDebugStats.OpeningQueryRan = true;
+                LastZRenderDebugStats.OpeningQueryRan = needOpenings;
+                LastZRenderDebugStats.OpeningQueryReused = needOpenings && _zLevels.ViewOpenings.Reused;
                 LastZRenderDebugStats.OpeningQueryFoundOpening = hasOpenings;
                 LastZRenderDebugStats.OpeningsBeforeLos = _zOpeningBounds.Count;
                 LastZRenderDebugStats.OpeningBoundsTruncated = maxOpeningRects > 0 && _zOpeningBounds.Count > maxOpeningRects;
@@ -316,7 +290,6 @@ public sealed partial class ScalingViewport
 
             if (_zRenderDiagnostics)
                 LastZRenderDebugStats.VisibleCurrentOpenings = hasOpenings;
-            var hasLowerMap = _zLevels.TryMapOffset(viewXform.MapUid.Value, -1, out _);
             if (_zRenderDiagnostics)
                 LastZRenderDebugStats.HasLowerMap = hasLowerMap;
 
@@ -325,53 +298,17 @@ public sealed partial class ScalingViewport
                 maxDepth > 0 &&
                 hasLowerMap)
             {
-                _zRenderPlan.LowerChain.SetProjected(_zRenderPlan.BaseOpenings, viewXform.MapID, Vector2.Zero);
-
-                var chainDepth = 0;
-                var filterMargin = GetLowerFilterMargin(viewport);
-                for (var i = -1; i >= -maxDepth; i--)
-                {
-                    if (_zRenderDiagnostics)
-                        LastZRenderDebugStats.LowerDepthsChecked++;
-                    if (!_zLevels.TryMapOffset(viewXform.MapUid.Value, i, out var mapUidBelow, out var lowerMapComp))
-                        continue;
-
-                    var pass = _zRenderPlan.LowerPass(i);
-                    pass.SetProjected(_zRenderPlan.LowerChain, lowerMapComp.MapId,
-                        zRenderOffsetPerDepth * (i - chainDepth),
-                        filterMargin * (chainDepth == 0 && zLevelViewer.LookUp ? 2f : 1f));
-                    chainDepth = i;
-                    if (pass.Visibility == CMUZVisibility.Hidden)
-                    {
-                        if (_zRenderDiagnostics)
-                            LastZRenderDebugStats.LowerDepthBreakDepth = i;
-                        break;
-                    }
-
-                    lowestDepth = i;
-                    if (_zRenderDiagnostics)
-                        LastZRenderDebugStats.LowerDepthsWithMaps++;
-
-                    // The last rendered floor does not need an aperture query for a nonexistent pass.
-                    if (i == -maxDepth)
-                        break;
-
-                    var lowerOpeningStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
-                    var hasDeeperOpening = FindLowerChainOpenings(mapUidBelow.Value, pass, maxOpeningRects);
-                    if (_zRenderDiagnostics)
-                        LastZRenderDebugStats.LowerDepthOpeningQueryMs += GetElapsedMilliseconds(lowerOpeningStart);
-
-                    if (!hasDeeperOpening)
-                    {
-                        if (_zRenderDiagnostics)
-                            LastZRenderDebugStats.LowerDepthBreakDepth = i;
-                        break;
-                    }
-                }
+                lowestDepth = DiscoverLowerDepth(_zRenderPlan, viewport, viewXform.MapUid.Value,
+                    zRenderOffsetPerDepth, zLevelViewer.LookUp, maxDepth, maxOpeningRects,
+                    _secondaryScale, _zRenderDiagnostics);
             }
             if (_zRenderDiagnostics)
                 LastZRenderDebugStats.LowerDepthDiscoveryMs = GetElapsedMilliseconds(lowerDiscoveryStart);
 
+            // A complete empty tile window proves there is no contribution. Grace is
+            // useful for sub-pixel edge crossings, never for a floor that just closed.
+            if (completeOpenings && _zOpeningBounds.Count == 0)
+                _zLowerRenderGraceLowestDepth = 0;
             ApplyLowerRenderGrace(maxDepth, hasLowerMap, ref lowestDepth);
 
             if (_zRenderDiagnostics)
@@ -392,14 +329,19 @@ public sealed partial class ScalingViewport
 
         // Blind viewers must not see the level above through the separate composites.
         var viewerBlind = _entityManager.TryGetComponent(viewEntity, out BlindableComponent? blindable) && blindable.IsBlind;
-
-        //From the lowest depth to the highest, render each level
         using (var passProfile = _prof.Group("CMU Z Render Passes"))
         {
-            for (var depth = lowestDepth; depth <= lookUp; depth++)
+            var drewLower = lowestDepth < 0 && RenderLowerViews(handle, viewport, fallbackEye,
+                viewXform.MapUid.Value, viewXform.MapID, weatherSourceMapId, lowestDepth, lookUp);
+            if (!drewLower)
+                InvalidateLowerFrames();
+            for (var depth = 0; depth <= lookUp; depth++)
             {
+                _zEye.CroppedBounds = null;
+                var target = viewport;
                 if (depth == 0)
                 {
+
                     // The base pass must describe the passes actually rendered too.
                     // Inferring them from the existence of a lower map suppressed
                     // parallax when the opening gate skipped that lower level.
@@ -418,7 +360,7 @@ public sealed partial class ScalingViewport
                     _zEye.BlurCurrentLevel = zLevelViewer.LookUp;
                     _zEye.IsFinalPass = finalDepth == 0;
                     _zEye.ConfigureVisibleEntityIndicators(false, _zOpeningBounds);
-                    viewport.Eye = _zEye;
+                    target.Eye = _zEye;
                 }
                 else
                 {
@@ -475,24 +417,16 @@ public sealed partial class ScalingViewport
                         continue;
                     }
 
-                    viewport.Eye = _zEye;
+                    target.Eye = _zEye;
                 }
 
-                viewport.ClearColor = depth == lowestDepth ? Color.Black : null;
+                target.ClearColor = !drewLower && depth == 0 ? Color.Black : null;
                 var renderStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
-                RenderZSpritePass(viewport, depth < 0
-                    ? _zRenderPlan.FindLowerPass(depth, viewport.Eye!.Position.MapId)
-                    : null);
+                RenderZSpritePass(target);
                 if (_zRenderDiagnostics)
                 {
                     var renderMs = GetElapsedMilliseconds(renderStart);
-                    if (depth < 0)
-                    {
-                        LastZRenderDebugStats.LowerPassesRendered++;
-                        LastZRenderDebugStats.LowerRenderMs += renderMs;
-                        LastZRenderDebugStats.LowerRenderedDepths.Add(depth);
-                    }
-                    else if (depth > 0)
+                    if (depth > 0)
                     {
                         LastZRenderDebugStats.UpperPassesRendered++;
                         LastZRenderDebugStats.UpperRenderMs += renderMs;
@@ -529,6 +463,8 @@ public sealed partial class ScalingViewport
 
         LastZRenderDebugStats.SpriteCullCandidates += _spriteCulling.LastCandidates;
         LastZRenderDebugStats.SpritesCulled += _spriteCulling.LastHidden;
+        if (_spriteCulling.LastAdaptiveSkip)
+            LastZRenderDebugStats.AdaptiveCullSkips++;
     }
 
     // Grace renders the lower passes against the previous frame's aperture masks. Without them
@@ -541,6 +477,7 @@ public sealed partial class ScalingViewport
     {
         _zLowerRenderGraceUntil = TimeSpan.Zero;
         _zLowerRenderGraceLowestDepth = 0;
+        InvalidateLowerFrames();
         _zLowerRenderGraceEye = null;
         _zLowerRenderGraceViewer = null;
         _zLowerRenderGraceMap = null;
@@ -595,9 +532,86 @@ public sealed partial class ScalingViewport
         _zLowerRenderGraceUntil = TimeSpan.Zero;
     }
 
-    private bool FindLowerChainOpenings(EntityUid mapUid, CMUZVisibilityMask pass, int maxOpeningRects)
+    // Lighting runs before drawing. Compute the same conservative chain for the actual
+    // main eye, never for a remote camera or the viewport that last wrote diagnostics.
+    internal bool TryGetLightingDepths(EntityUid player, EntityUid map, MapId mapId, Box2 bounds,
+        IReadOnlyList<Box2> openings, int maxDepth, int limit, List<int> admitted)
     {
-        _zRenderPlan.LowerChain.SetProjected(pass, pass.MapId, Vector2.Zero);
+        admitted.Clear();
+        if (!RenderZLevels || _eye == null || _viewport == null || _eye.Position.MapId != mapId ||
+            !ReferenceEquals(_viewport.Eye, _eye) ||
+            !TryGetZLevelViewEntity(_eye, out var entity, out var viewer, out var transform) ||
+            entity != player || transform.MapUid != map)
+            return false;
+
+        _lightingPlan.Reset();
+        _lightingPlan.BaseOpenings.SetOpenings(mapId, bounds, openings, true);
+        if (_lightingPlan.BaseOpenings.Visibility == CMUZVisibility.Hidden)
+            return !LowerRenderGracePending() || openings.Count == 0;
+
+        var shift = (-_eye.Rotation).ToWorldVec() * CMUClientZLevelsSystem.ZLevelOffset;
+        DiscoverLowerDepth(_lightingPlan, _viewport, map, shift, viewer.LookUp, maxDepth, limit,
+            CMUZRenderSettings.Scale(_cfg), false, admitted);
+        return true;
+    }
+
+    private int DiscoverLowerDepth(CMUZViewportRenderPlan plan, IClydeViewport viewport, EntityUid map,
+        Vector2 zRenderOffsetPerDepth, bool lookUp, int maxDepth, int maxOpeningRects, float scale,
+        bool diagnostics, List<int>? admitted = null)
+    {
+        var lowestDepth = 0;
+        plan.LowerChain.SetProjected(plan.BaseOpenings, plan.BaseOpenings.MapId, Vector2.Zero);
+
+        var chainDepth = 0;
+        var filterMargin = GetLowerFilterMargin(viewport, scale);
+        for (var i = -1; i >= -maxDepth; i--)
+        {
+            if (diagnostics)
+                LastZRenderDebugStats.LowerDepthsChecked++;
+            if (!_zLevels.TryMapOffset(map, i, out var mapUidBelow, out var lowerMapComp))
+                continue;
+
+            var pass = plan.LowerPass(i);
+            pass.SetProjected(plan.LowerChain, lowerMapComp.MapId,
+                zRenderOffsetPerDepth * (i - chainDepth),
+                filterMargin * (chainDepth == 0 && lookUp ? 2f : 1f));
+            chainDepth = i;
+            if (pass.Visibility == CMUZVisibility.Hidden)
+            {
+                if (diagnostics)
+                    LastZRenderDebugStats.LowerDepthBreakDepth = i;
+                break;
+            }
+
+            lowestDepth = i;
+            admitted?.Add(i);
+            if (diagnostics)
+                LastZRenderDebugStats.LowerDepthsWithMaps++;
+
+            // The last rendered floor does not need an aperture query for a nonexistent pass.
+            if (i == -maxDepth)
+                break;
+
+            var lowerOpeningStart = diagnostics ? Stopwatch.GetTimestamp() : 0;
+            var hasDeeperOpening = FindLowerChainOpenings(plan, i, mapUidBelow.Value, pass, maxOpeningRects);
+            if (diagnostics)
+                LastZRenderDebugStats.LowerDepthOpeningQueryMs += GetElapsedMilliseconds(lowerOpeningStart);
+
+            if (!hasDeeperOpening)
+            {
+                if (diagnostics)
+                    LastZRenderDebugStats.LowerDepthBreakDepth = i;
+                break;
+            }
+        }
+
+        return lowestDepth;
+    }
+
+    private bool FindLowerChainOpenings(CMUZViewportRenderPlan plan, int depth, EntityUid mapUid,
+        CMUZVisibilityMask pass, int maxOpeningRects)
+    {
+        plan.LowerChain.SetProjected(pass, pass.MapId, Vector2.Zero);
         _zLowerOpeningBounds.Clear();
 
         // Query once for the floor. The AABB is broad phase only; intersections below retain each
@@ -607,19 +621,18 @@ public sealed partial class ScalingViewport
             searchBounds = searchBounds.Union(pass.Bounds[i]);
 
         var found = TryFindEmptyTilesInAabb(
+            _lowerQueries[-depth - 1] ??= new CMUZLevelOpeningCache.RenderQuery(),
             mapUid,
             searchBounds,
             _zLowerOpeningBounds,
-            out _,
-            maxOpeningRects == 0 || maxOpeningRects == int.MaxValue ? int.MaxValue : maxOpeningRects + 1,
-            true);
+            maxOpeningRects);
         var complete = !(found && _zLowerOpeningBounds.Count == 0) &&
             (maxOpeningRects == 0 || _zLowerOpeningBounds.Count <= maxOpeningRects);
-        _zRenderPlan.LowerChain.IntersectOpenings(_zLowerOpeningBounds, complete, maxOpeningRects);
-        return _zRenderPlan.LowerChain.Visibility != CMUZVisibility.Hidden;
+        plan.LowerChain.IntersectOpenings(_zLowerOpeningBounds, complete, maxOpeningRects);
+        return plan.LowerChain.Visibility != CMUZVisibility.Hidden;
     }
 
-    private float GetLowerFilterMargin(IClydeViewport viewport)
+    private float GetLowerFilterMargin(IClydeViewport viewport, float scale)
     {
         // zblur samples at most two screen pixels away. Keep their source pixels around every
         // aperture, plus one for texture filtering; repeated lower passes accumulate this support.
@@ -627,10 +640,10 @@ public sealed partial class ScalingViewport
         if (_cfg.GetCVar(CMUZLevelsCVars.BlurEnabled))
             pixels += Math.Clamp(GetZLevelBlurStrength(), 0f, 2f);
 
-        var origin = viewport.LocalToWorld(Vector2.Zero).Position;
-        var xStep = viewport.LocalToWorld(Vector2.UnitX).Position - origin;
-        var yStep = viewport.LocalToWorld(Vector2.UnitY).Position - origin;
-        return (xStep.Length() + yStep.Length()) * pixels;
+        viewport.Eye!.GetViewMatrixInv(out var inverse, viewport.RenderScale);
+        var xStep = Vector2.TransformNormal(Vector2.UnitX / EyeManager.PixelsPerMeter, inverse);
+        var yStep = Vector2.TransformNormal(Vector2.UnitY / EyeManager.PixelsPerMeter, inverse);
+        return (xStep.Length() + yStep.Length()) * pixels / scale;
     }
 
     private static double GetElapsedMilliseconds(long start)
@@ -778,48 +791,48 @@ public sealed partial class ScalingViewport
 
     private bool RenderStairPreviewComposite(IClydeViewport sourceViewport, ZEye sourceEye)
     {
-        EnsureStairPreviewViewport(sourceViewport);
-        if (_stairPreviewViewport is null)
-            return false;
-
         CopyZEye(_stairPreviewEye, sourceEye);
         _stairPreviewEye.DrawFov = false;
         _stairPreviewEye.ConfigureVisibleEntityIndicators(false, _zOpeningBounds);
 
-        _stairPreviewViewport.Eye = _stairPreviewEye;
-        _stairPreviewViewport.ClearColor = Color.Transparent;
-        if (!BuildStairPreviewMask())
+        using var state = new CMUZViewportRenderState(sourceViewport);
+        sourceViewport.Eye = _stairPreviewEye;
+        if (!BuildStairPreviewMask(sourceViewport))
             return false;
 
-        RenderZSpritePass(_stairPreviewViewport, _zRenderPlan.StairPreview);
+        _previewRegion = _crop
+            ? CMUZRenderRegion.Fit(sourceViewport.Size, _secondaryScale, sourceViewport.GetWorldToLocalMatrix(),
+                _stairPreviewTileBounds, 32, _previewRegion.Extent)
+            : CMUZRenderRegion.Full(sourceViewport.Size, _secondaryScale);
+        var target = PreparePreviewTarget(sourceViewport, _stairPreviewEye);
+        _stairPreviewEye.Offset += _previewRegion.CameraShift(_stairPreviewEye,
+            sourceViewport.RenderScale, sourceViewport.Size);
+        if (_previewRegion.Extent != sourceViewport.Size && TryGetViewportWorldAabb(target, out var crop))
+            _stairPreviewEye.CroppedBounds = crop;
+        RenderZSpritePass(target, _zRenderPlan.StairPreview);
 
         _drawStairPreviewComposite = true;
         return true;
     }
 
-    private void EnsureStairPreviewViewport(IClydeViewport sourceViewport)
+    private IClydeViewport PreparePreviewTarget(IClydeViewport source, ZEye eye)
     {
-        if (_stairPreviewViewport != null &&
-            _stairPreviewViewport.Size == sourceViewport.Size &&
-            _stairPreviewViewport.RenderScale.Equals(sourceViewport.RenderScale))
+        var target = PrepareTarget(source, ref _stairPreviewViewport, _previewRegion, "cmu-z-stair-preview");
+        target.Eye = eye;
+        target.ClearColor = Color.Transparent;
+        if (_zRenderDiagnostics)
         {
-            return;
+            LastZRenderDebugStats.SecondaryPixels += _previewRegion.Pixels;
+            LastZRenderDebugStats.FullSizePixels += (long) source.Size.X * source.Size.Y;
         }
 
-        _stairPreviewViewport?.Dispose();
-        _stairPreviewViewport = _clyde.CreateViewport(
-            sourceViewport.Size,
-            new TextureSampleParameters
-            {
-                Filter = StretchMode == ScalingViewportStretchMode.Bilinear,
-            },
-            "cmu-z-stair-preview");
-        _stairPreviewViewport.RenderScale = sourceViewport.RenderScale;
+        return target;
     }
 
     private static void CopyZEye(ZEye target, ZEye source)
     {
         target.SourceEye = source.SourceEye;
+        target.CroppedBounds = null;
         target.LowestDepth = source.LowestDepth;
         target.Depth = source.Depth;
         target.HighestDepth = source.HighestDepth;
@@ -884,10 +897,6 @@ public sealed partial class ScalingViewport
                 return;
         }
 
-        EnsureStairPreviewViewport(viewport);
-        if (_stairPreviewViewport is null)
-            return;
-
         Angle rotation = fallbackEye.Rotation * -1;
         var offset = rotation.ToWorldVec() * CMUClientZLevelsSystem.ZLevelOffset;
 
@@ -909,9 +918,8 @@ public sealed partial class ScalingViewport
         _zEye.IsFinalPass = false;
         _zEye.ConfigureVisibleEntityIndicators(false, _zOpeningBounds);
 
-        _stairPreviewViewport.Eye = _zEye;
-        _stairPreviewViewport.ClearColor = Color.Transparent;
-        RenderZSpritePass(_stairPreviewViewport);
+        _previewRegion = CMUZRenderRegion.Full(viewport.Size, _secondaryScale);
+        RenderZSpritePass(PreparePreviewTarget(viewport, _zEye));
 
         _faintUpperAlpha = Math.Clamp(_cfg.GetCVar(CMUZLevelsCVars.FaintUpperAlpha), 0.05f, 0.80f);
         _drawFaintUpperComposite = true;
@@ -926,14 +934,15 @@ public sealed partial class ScalingViewport
             return;
         }
 
+        var destination = _previewRegion.Destination(drawBox, _viewport!.Size);
         screen.UseShader(GetStencilClearShader());
         screen.DrawRect(drawBox, Color.White);
 
         screen.UseShader(GetStencilMaskShader());
-        DrawStairPreviewFovMask(screen, drawBox);
+        DrawStairPreviewFovMask(screen, destination);
 
         screen.UseShader(GetStencilEqualDrawShader());
-        screen.DrawTextureRect(_stairPreviewViewport.RenderTarget.Texture, drawBox);
+        screen.DrawTextureRect(_stairPreviewViewport.RenderTarget.Texture, destination);
         screen.DrawRect(drawBox, StairPreviewTint);
 
         screen.UseShader(GetStencilClearShader());
@@ -956,24 +965,40 @@ public sealed partial class ScalingViewport
         return _stencilEqualDrawShaderInstance ??= _prototypeManager.Index(StencilEqualDrawShader).Instance();
     }
 
-    private bool BuildStairPreviewMask()
+    private bool BuildStairPreviewMask(IClydeViewport source)
     {
         _zRenderPlan.StairTiles.Clear();
         _stairPreviewTileBounds.Clear();
-        if (_stairPreviewViewport is null ||
-            _stairPreviewOrigins.Count == 0 ||
-            !TryGetViewportWorldAabb(_stairPreviewViewport, out var worldAabb))
+        if (_stairPreviewOrigins.Count == 0 ||
+            !TryGetViewportWorldAabb(source, out var worldAabb))
         {
             return false;
         }
 
         var mapId = _stairPreviewEye.Position.MapId;
+        Box2? forwardBounds = null;
+        foreach (var origin in _stairPreviewOrigins)
+        {
+            if (CMUZLevelStairPreviewVisibility.TrySearchBounds(origin.ViewerPosition, origin.Position,
+                    _stairPreviewEye.VisualZOffset, worldAabb, out var front))
+                forwardBounds = forwardBounds?.Union(front) ?? front;
+        }
+
+        if (forwardBounds == null && _stairPreviewFullGrid == null)
+            return false;
+
         _stairPreviewGrids.Clear();
-        _mapSystem.FindGridsIntersecting(mapId, worldAabb, ref _stairPreviewGrids, approx: true, includeMap: true);
+        var query = _stairPreviewFullGrid == null ? forwardBounds!.Value : worldAabb;
+        _mapSystem.FindGridsIntersecting(mapId, query, ref _stairPreviewGrids, approx: true, includeMap: true);
         foreach (var grid in _stairPreviewGrids)
         {
+            var fullGrid = grid.Owner == _stairPreviewFullGrid;
+            if (!fullGrid && forwardBounds == null)
+                continue;
+
             var gridMatrix = _transform.GetWorldMatrix(grid.Owner);
-            foreach (var tile in _mapSystem.GetTilesIntersecting(grid.Owner, grid.Comp, worldAabb, ignoreEmpty: true))
+            var tileBounds = fullGrid ? worldAabb : forwardBounds!.Value;
+            foreach (var tile in _mapSystem.GetTilesIntersecting(grid.Owner, grid.Comp, tileBounds, ignoreEmpty: true))
             {
                 if (_zRenderDiagnostics)
                     LastZRenderDebugStats.StairPreviewTilesExamined++;
@@ -984,7 +1009,7 @@ public sealed partial class ScalingViewport
                     Vector2.Transform(localBounds.TopRight, gridMatrix),
                     Vector2.Transform(localBounds.BottomRight, gridMatrix));
                 var bounds = visibleTile.Bounds;
-                if (grid.Owner != _stairPreviewFullGrid &&
+                if (!fullGrid &&
                     !CanAnyStairPreviewOriginSeeTile(visibleTile, mapId, _stairPreviewEye.VisualZOffset))
                     continue;
 
@@ -1077,17 +1102,31 @@ public sealed partial class ScalingViewport
         return false;
     }
 
-    private bool TryGetViewportWorldAabb(IClydeViewport viewport, out Box2 worldAabb)
+    // Lighting runs before Draw. Sample the same internal pixel rectangle, excluding letterbox bars.
+    internal bool TryGetRenderWorldBounds(out Box2 bounds)
+    {
+        bounds = default;
+        if (_eye == null)
+            return false;
+
+        EnsureViewportCreated();
+        return TryGetViewportWorldAabb(_viewport!, out bounds);
+    }
+
+    private static bool TryGetViewportWorldAabb(IClydeViewport viewport, out Box2 worldAabb)
     {
         worldAabb = default;
 
         if (viewport.Eye is null)
             return false;
 
-        var c0 = viewport.LocalToWorld(Vector2.Zero).Position;
-        var c1 = viewport.LocalToWorld(new Vector2(viewport.Size.X, 0)).Position;
-        var c2 = viewport.LocalToWorld(new Vector2(0, viewport.Size.Y)).Position;
-        var c3 = viewport.LocalToWorld(viewport.Size).Position;
+        // Use the stock inverse once for all four corners (also works for headless targets).
+        viewport.Eye.GetViewMatrixInv(out var inverse, viewport.RenderScale);
+        var half = viewport.Size / 2f / EyeManager.PixelsPerMeter;
+        var c0 = Vector2.Transform(new Vector2(-half.X, half.Y), inverse);
+        var c1 = Vector2.Transform(half, inverse);
+        var c2 = Vector2.Transform(-half, inverse);
+        var c3 = Vector2.Transform(new Vector2(half.X, -half.Y), inverse);
 
         var minX = MathF.Min(MathF.Min(c0.X, c1.X), MathF.Min(c2.X, c3.X));
         var minY = MathF.Min(MathF.Min(c0.Y, c1.Y), MathF.Min(c2.Y, c3.Y));
@@ -1127,9 +1166,14 @@ public sealed partial class ScalingViewport
 
     private void DisposeZLevelViewports()
     {
+        foreach (var slice in _lowerSlices)
+            slice.Dispose();
+        _previewRegion = default;
         _stairPreviewViewport?.Dispose();
         _stairPreviewViewport = null;
         _zRenderPlan.Reset();
+        _lightingPlan.Reset();
+        Array.Clear(_lowerQueries);
         // Grace must die with the masks it renders through, else the window renders unmasked.
         ResetLowerRenderGrace();
         _stairPreviewTileBounds.Clear();
@@ -1155,6 +1199,7 @@ public sealed partial class ScalingViewport
         public bool ViewerLookUp;
         public bool StairPreviewUp;
         public bool OpeningQueryRan;
+        public bool OpeningQueryReused;
         public bool OpeningQueryFoundOpening;
         public bool OpeningQueryConservativeNoBounds;
         public bool OpeningBoundsTruncated;
@@ -1177,12 +1222,19 @@ public sealed partial class ScalingViewport
         public int LowerDepthsWithMaps;
         public int LowerDepthBreakDepth;
         public int LowerPassesRendered;
+        public int LowerRegions;
+        public int ReusedLowerPasses;
+        public int ReusedStaticPasses;
         public int UpperPassesRendered;
         public int StairPreviewCompositesRendered;
         public int StairPreviewTilesExamined;
         public int StairPreviewTilesVisible;
         public int StairPreviewLosChecks;
         public int SpriteCullCandidates;
+        public int AdaptiveCullSkips;
+        public long SecondaryPixels;
+        public long FullSizePixels;
+        public double LowerCopyMs;
         public int SpritesCulled;
         public double TotalRenderMs;
         public double OpeningQueryTotalMs;
@@ -1214,6 +1266,7 @@ public sealed partial class ScalingViewport
             ViewerLookUp = false;
             StairPreviewUp = false;
             OpeningQueryRan = false;
+            OpeningQueryReused = false;
             OpeningQueryFoundOpening = false;
             OpeningQueryConservativeNoBounds = false;
             OpeningBoundsTruncated = false;
@@ -1236,12 +1289,16 @@ public sealed partial class ScalingViewport
             LowerDepthsWithMaps = 0;
             LowerDepthBreakDepth = 0;
             LowerPassesRendered = 0;
+            LowerRegions = ReusedLowerPasses = ReusedStaticPasses = 0;
             UpperPassesRendered = 0;
             StairPreviewCompositesRendered = 0;
             StairPreviewTilesExamined = 0;
             StairPreviewTilesVisible = 0;
             StairPreviewLosChecks = 0;
             SpriteCullCandidates = 0;
+            AdaptiveCullSkips = 0;
+            SecondaryPixels = FullSizePixels = 0;
+            LowerCopyMs = 0;
             SpritesCulled = 0;
             TotalRenderMs = 0d;
             OpeningQueryTotalMs = 0d;
@@ -1274,6 +1331,7 @@ public sealed partial class ScalingViewport
         public bool IsFinalPass;
         public bool ApplyZLevelBlur = true;
         public bool UseOrdnanceCameraBlur;
+        public Box2? CroppedBounds;
 
         public IReadOnlyList<Box2> VisibleEntityIndicatorBounds => _visibleEntityIndicatorBounds;
         public bool DrawVisibleEntityIndicators { get; private set; }

@@ -145,7 +145,9 @@ namespace Content.Client.Viewport
             IoCManager.InjectDependencies(this);
             RectClipContent = true;
 
-            _cfg.OnValueChanged(CCVars.ViewportSharpnessStrength, OnSharpnessStrengthChanged, true);
+            // CMU14: Subscribe while attached so closed cameras can release their render targets.
+            // _cfg.OnValueChanged(CCVars.ViewportSharpnessStrength, OnSharpnessStrengthChanged, true);
+            OnSharpnessStrengthChanged(_cfg.GetCVar(CCVars.ViewportSharpnessStrength));
         }
 
         private void OnSharpnessStrengthChanged(int value)
@@ -186,7 +188,8 @@ namespace Content.Client.Viewport
             {
                 _nextRenderAt = _timing.CurTime + MinimumRenderInterval;
                 if (RenderZLevels)
-                    RenderZLevelPasses(_viewport!);
+                    // CMU14: RenderZLevelPasses(_viewport!);
+                    RenderZLevelPasses(_viewport!, handle); // CMU14: composite the cropped lower stack.
                 else
                 {
                     NoteZRenderBypassed("viewport RenderZLevels=false");
