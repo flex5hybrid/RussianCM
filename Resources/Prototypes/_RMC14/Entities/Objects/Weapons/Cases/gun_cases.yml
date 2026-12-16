@@ -721,14 +721,17 @@
   parent: RMCBaseEquipmentCase
   id: RMCMK481ShotgunCase
   name: heavy shotgunner equipment case
-  description: A gun case containing an MK481 heavy shotgun, a box of high-dispersive shock grenades, and a box of buckshot shells.
+  description: A gun case containing M3-G4 armor and helmet, an MK481 heavy shotgun, a box of high-dispersive shock grenades, and a box of buckshot shells. # CMU14
   components:
   - type: Storage
     maxItemSize: Huge
     grid:
-    - 0,0,21,3
+    - 0,0,21,4 # CMU14: space for the protective gear
   - type: StorageFill
     contents:
+    # CMU14: issue the matching protective gear with the specialist kit.
+    - id: RMCArmorM3G4
+    - id: RMCArmorHelmetM3G4
     - id: RMCWeaponShotgunMK481
     - id: RMCBoxShotgunHDSG
       amount: 6
@@ -771,14 +774,17 @@
   parent: RMCBaseEquipmentCase
   id: AU14HAZOPSShotgunCase
   name: heavy shotgunner equipment case
-  description: A gun case containing an spas-12 shotgun, a box of high-dispersive shock grenades, and a mixed shell load.
+  description: A gun case containing M3-G4 armor and helmet, a SPAS-12 shotgun, a box of high-dispersive shock grenades, and a mixed shell load. # CMU14
   components:
   - type: Storage
     maxItemSize: Huge
     grid:
-    - 0,0,21,3
+    - 0,0,21,4 # CMU14: space for the protective gear
   - type: StorageFill
     contents:
+    # CMU14: issue the matching protective gear with the specialist kit.
+    - id: RMCArmorM3G4
+    - id: RMCArmorHelmetM3G4
     - id: AU14WeaponShotgunSPAS12HAZOPS
     # cmu edit start: HAZOPS shotgunners get the PVS-71
     - id: CMUHelmetGarbPVS71NightVision
