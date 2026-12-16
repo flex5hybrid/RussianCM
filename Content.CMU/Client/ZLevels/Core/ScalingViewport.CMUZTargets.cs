@@ -10,6 +10,7 @@ namespace Content.Client.Viewport;
 public sealed partial class ScalingViewport
 {
     private readonly LowerSlice[] _lowerSlices = [new(), new()];
+    private readonly List<Box2> _projectedOpenings = new();
     private CMUZRenderRegion _previewRegion;
     private Texture? _copySource;
     private UIBox2 _copyDestination;
@@ -49,7 +50,7 @@ public sealed partial class ScalingViewport
 
         if (_crop && _cfg.GetCVar(CMUZRenderSettings.SplitRegions) &&
             CMUZRenderRegion.TrySplit(source.Size, _secondaryScale, matrix, openings, padding, region,
-                out var first, out var second))
+                out var first, out var second, _projectedOpenings))
         {
             _lowerSlices[0].Region = first;
             _lowerSlices[1].Region = second;

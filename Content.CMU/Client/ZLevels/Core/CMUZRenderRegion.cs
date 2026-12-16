@@ -44,16 +44,19 @@ internal readonly record struct CMUZRenderRegion(Vector2i Origin, Vector2i Exten
     // At most one split. Only pay for a second world traversal when a wide empty strip
     // separates two sets of openings and the rounded, padded targets are still much cheaper.
     public static bool TrySplit(Vector2i size, float scale, Matrix3x2 worldToLocal, IReadOnlyList<Box2> openings,
-        int padding, CMUZRenderRegion single, out CMUZRenderRegion first, out CMUZRenderRegion second)
+        int padding, CMUZRenderRegion single, out CMUZRenderRegion first, out CMUZRenderRegion second,
+        List<Box2>? projected = null)
     {
         first = single;
         second = default;
         if (openings.Count is < 2 or > 64 || single.Pixels < 131072)
             return false;
 
-        Span<Box2> projected = stackalloc Box2[openings.Count];
+        // The stock launcher rejects localloc. Reuse the viewport's managed buffer each frame.
+        projected ??= new List<Box2>(openings.Count);
+        projected.Clear();
         for (var i = 0; i < openings.Count; i++)
-            projected[i] = worldToLocal.TransformBox(openings[i]);
+            projected.Add(worldToLocal.TransformBox(openings[i]));
 
         var best = single.Pixels / 2;
         for (var axis = 0; axis < 2; axis++)
@@ -67,7 +70,7 @@ internal readonly record struct CMUZRenderRegion(Vector2i Origin, Vector2i Exten
             var gap = 2f * padding;
             var split = 0;
             var before = default(Box2);
-            for (var i = 1; i < projected.Length; i++)
+            for (var i = 1; i < projected.Count; i++)
             {
                 var distance = axis == 0 ? projected[i].Left - group.Right : projected[i].Bottom - group.Top;
                 if (distance > gap)
@@ -82,7 +85,7 @@ internal readonly record struct CMUZRenderRegion(Vector2i Origin, Vector2i Exten
             if (split == 0)
                 continue;
             var after = projected[split];
-            for (var i = split + 1; i < projected.Length; i++)
+            for (var i = split + 1; i < projected.Count; i++)
                 after = after.Union(projected[i]);
 
             var a = FitBounds(size, scale, before, padding, default);
