@@ -520,6 +520,10 @@ public abstract partial class SharedCMUWoundsSystem : EntitySystem
         ClearInternalBleed(part, false);
     }
 
+    /// <summary>A timed hold leaves an untreated injury. A surgical clamp does not.</summary>
+    public bool HasSuppressedInternalBleed(EntityUid part)
+        => TryComp<CMUInternalBleedingSuppressedComponent>(part, out var held) && held.ExpiresAt != null;
+
     public void SuppressInternalBleed(EntityUid part)
     {
         ClearInternalBleed(part, true);

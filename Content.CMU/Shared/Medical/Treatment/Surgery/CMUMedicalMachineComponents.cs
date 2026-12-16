@@ -67,6 +67,10 @@ public sealed partial class CMUAutodocPodComponent : Component
     [ViewVariables]
     public readonly List<CMUAutodocQueuedStep> Queue = new();
 
+    // Only for the current run. A failed procedure and later steps at that
+    // site stay in the queue for inspection and explicit retry.
+    public readonly HashSet<(BodyPartType, BodyPartSymmetry)> DeferredSites = new();
+
     [ViewVariables]
     public bool IsRunning;
 
