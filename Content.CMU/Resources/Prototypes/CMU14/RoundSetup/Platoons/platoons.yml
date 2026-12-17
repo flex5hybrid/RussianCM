@@ -10,6 +10,7 @@
   - VehicleAev
   - VehicleHumvee
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
@@ -42,6 +43,7 @@
   - VehicleAPCMed
   - VehicleHumvee
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
@@ -1132,6 +1134,7 @@
   - VehicleAPCPMC
   - VehicleHumvee
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
@@ -1484,6 +1487,7 @@
   - VehicleAPCMed
   - VehicleHumvee
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   name: cmu-platoon-cmbciu-name
@@ -1722,6 +1726,7 @@
   - VehicleHumvee
   - VehicleHumveeMedical
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - VehicleBlackfootTransport
   name: cmu-platoon-hazops-name
   lorePrimer: AU14PrimerPlatoonHAZOPS
@@ -1751,6 +1756,7 @@
   - CMUVehicleAPCWolfpack
   - VehicleHumvee
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - VehicleHumveeMedical
   - VehicleBlackfootDoorGunVariant
   - VehicleBlackfootTransport
@@ -1949,6 +1955,7 @@
   - VehicleTankTWE
   - VehicleHumvee
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - VehicleHumveeMedical
   name: cmu-platoon-rmc-name
   # the small RMC pack is a satchel underneath, same as the other platoons' own satchels
@@ -2336,6 +2343,7 @@
   - VehicleHumvee
   - VehicleHumveeMedical
   - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
   - AU14VehicleCivArmoredTruck
   - AU14VehicleCivTruck
   - AU14VehicleCivEMSAmbulance

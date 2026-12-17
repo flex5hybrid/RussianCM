@@ -1,0 +1,328 @@
+- type: decal
+  id: CrayonStencil0
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil0
+
+- type: decal
+  id: CrayonStencil1
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil1
+
+- type: decal
+  id: CrayonStencil2
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil2
+
+- type: decal
+  id: CrayonStencil3
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil3
+
+- type: decal
+  id: CrayonStencil4
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil4
+
+- type: decal
+  id: CrayonStencil5
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil5
+
+- type: decal
+  id: CrayonStencil6
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil6
+
+- type: decal
+  id: CrayonStencil7
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil7
+
+- type: decal
+  id: CrayonStencil8
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil8
+
+- type: decal
+  id: CrayonStencil9
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil9
+
+- type: decal
+  id: CrayonStencilA
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilA
+
+- type: decal
+  id: CrayonStencilB
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilB
+
+- type: decal
+  id: CrayonStencilC
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilC
+
+- type: decal
+  id: CrayonStencilD
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilD
+
+- type: decal
+  id: CrayonStencilE
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilE
+
+- type: decal
+  id: CrayonStencilF
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilF
+
+- type: decal
+  id: CrayonStencilG
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilG
+
+- type: decal
+  id: CrayonStencilH
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilH
+
+- type: decal
+  id: CrayonStencilI
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilI
+
+- type: decal
+  id: CrayonStencilJ
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilJ
+
+- type: decal
+  id: CrayonStencilK
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilK
+
+- type: decal
+  id: CrayonStencilL
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilL
+
+- type: decal
+  id: CrayonStencilM
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilM
+
+- type: decal
+  id: CrayonStencilN
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilN
+
+- type: decal
+  id: CrayonStencilO
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilO
+
+- type: decal
+  id: CrayonStencilP
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilP
+
+- type: decal
+  id: CrayonStencilQ
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilQ
+
+- type: decal
+  id: CrayonStencilR
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilR
+
+- type: decal
+  id: CrayonStencilS
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilS
+
+- type: decal
+  id: CrayonStencilT
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilT
+
+- type: decal
+  id: CrayonStencilU
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilU
+
+- type: decal
+  id: CrayonStencilV
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilV
+
+- type: decal
+  id: CrayonStencilW
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilW
+
+- type: decal
+  id: CrayonStencilX
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilX
+
+- type: decal
+  id: CrayonStencilY
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilY
+
+- type: decal
+  id: CrayonStencilZ
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencilZ
+
+- type: decal
+  id: CrayonStencil_Ampersand
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Ampersand
+
+- type: decal
+  id: CrayonStencil_Asterix
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Asterix
+
+- type: decal
+  id: CrayonStencil_Dash
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Dash
+
+- type: decal
+  id: CrayonStencil_Equals
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Equals
+
+- type: decal
+  id: CrayonStencil_Exclaim
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Exclaim
+
+- type: decal
+  id: CrayonStencil_Hash
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Hash
+
+- type: decal
+  id: CrayonStencil_Speso
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Speso
+
+- type: decal
+  id: CrayonStencil_Multiocular
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Multiocular
+
+- type: decal
+  id: CrayonStencil_Plus
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Plus
+
+- type: decal
+  id: CrayonStencil_Question
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_Question
+
+- type: decal
+  id: CrayonStencil_NoEntry
+  tags: ["crayon", "crayon-6-stencils"]
+  sprite:
+    sprite: CMU14/Decals/CrayonStencils.rsi
+    state: stencil_NoEntry

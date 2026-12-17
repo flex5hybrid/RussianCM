@@ -1,6 +1,6 @@
 - type: tile
   id: CMUTornRoof
-  parent: CMTileBase
+  parent: CMTileBaseUnpryable
   name: cmu-tile-torn-roof
   sprite: /Textures/CMU14/Tiles/Roofs/cas_breach.png
   baseTurf: Space
