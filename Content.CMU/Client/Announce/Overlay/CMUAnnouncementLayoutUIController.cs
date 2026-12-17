@@ -187,6 +187,17 @@ public sealed class CMUAnnouncementLayoutUIController : UIController, IOnStateEx
         BindColor(window.SpriteBoxBorderColorInput, window.SpriteBoxBorderColorPicker, color => Target with { PortraitBorderColor = color });
         BindColor(window.CRTGlowColorInput, window.CRTGlowColorPicker, color => Target with { CrtGlowColor = color });
         BindColor(window.BackgroundColorInput, window.BackgroundColorPicker, color => Target with { BackgroundColor = color });
+        BindColor(window.AccentColorInput, window.AccentColorPicker, color => Target with { AccentColor = color });
+        BindNumber(window.ReadTimeInput, value => Change(Target with { ReadTime = CMUAnnouncementOverrides.ClampReadTime(value) }));
+
+        window.ScreenEffectCheckBox.OnToggled += args => Change(Target with { ScreenEffect = args.Pressed });
+        window.PortraitEffectCheckBox.OnToggled += args => Change(Target with { PortraitEffect = args.Pressed });
+        window.BackgroundEffectCheckBox.OnToggled += args => Change(Target with { BackgroundEffect = args.Pressed });
+        window.DecalEffectCheckBox.OnToggled += args => Change(Target with { DecalEffect = args.Pressed });
+        window.FlickerEffectCheckBox.OnToggled += args => Change(Target with { FlickerEffect = args.Pressed });
+        window.PulseEffectCheckBox.OnToggled += args => Change(Target with { PulseEffect = args.Pressed });
+        window.TextAnimationCheckBox.OnToggled += args => Change(Target with { TextAnimation = args.Pressed });
+        window.TypingSoundCheckBox.OnToggled += args => Change(Target with { TypingSound = args.Pressed });
 
         window.ResetTargetButton.OnPressed += _ =>
         {
@@ -338,6 +349,29 @@ public sealed class CMUAnnouncementLayoutUIController : UIController, IOnStateEx
         SetColor(_window.SpriteBoxBorderColorInput, _window.SpriteBoxBorderColorPicker, target.PortraitBorderColor, effective.PortraitBorderColor ?? accent);
         SetColor(_window.CRTGlowColorInput, _window.CRTGlowColorPicker, target.CrtGlowColor, effective.CrtGlowColor ?? accent);
         SetColor(_window.BackgroundColorInput, _window.BackgroundColorPicker, target.BackgroundColor, effective.BackgroundColor ?? preset.BackgroundColor ?? Color.Black);
+        SetColor(_window.AccentColorInput, _window.AccentColorPicker, target.AccentColor, effective.AccentColor ?? accent);
+        _window.ReadTimeInput.Text = (effective.ReadTime ?? 1).ToString("0.00", CultureInfo.InvariantCulture);
+
+        // Only the effects this card has, or every effect for the global override.
+        var style = _editGlobal ? AnnouncementDisplayPreference.Default : Announcements.GetStyle(Preset.GroupId);
+        var effects = CMUAnnouncementEffects.Resolve(effective, style == AnnouncementDisplayPreference.Simplified);
+        _window.EffectsStyleLabel.Text = Loc.GetString("cmu-ui-options-announcements-layout-effects-style",
+            ("style", Loc.GetString(style switch
+            {
+                AnnouncementDisplayPreference.Stylized => "rmc-ui-options-announcements-style-stylized",
+                AnnouncementDisplayPreference.Simplified => "rmc-ui-options-announcements-style-simplified",
+                AnnouncementDisplayPreference.Disabled => "rmc-ui-options-announcements-style-disabled",
+                _ => "rmc-ui-options-announcements-style-default",
+            })));
+
+        SetEffect(_window.ScreenEffectCheckBox, preset.Crt != null || preset.CrtPortrait != null, effects.Screen);
+        SetEffect(_window.PortraitEffectCheckBox, preset.PortraitShader != null, effects.Portrait);
+        SetEffect(_window.BackgroundEffectCheckBox, preset.BackgroundShader != null, effects.Background);
+        SetEffect(_window.DecalEffectCheckBox, preset.Decal != null, effects.Decal);
+        SetEffect(_window.FlickerEffectCheckBox, preset.PowerOn > TimeSpan.Zero || preset.Crt != null || preset.Decal != null, effects.Flicker);
+        SetEffect(_window.PulseEffectCheckBox, preset.PulseForever || preset.PulseDuration > TimeSpan.Zero, effects.Pulse);
+        SetEffect(_window.TextAnimationCheckBox, true, effects.TextAnimation);
+        SetEffect(_window.TypingSoundCheckBox, preset.TypingSound != null, effects.TypingSound);
 
         _window.ResetTargetButton.Disabled = !target.HasLayout;
         _window.PositionValueLabel.Text = target.Pivot is { } targetPivot
@@ -347,6 +381,12 @@ public sealed class CMUAnnouncementLayoutUIController : UIController, IOnStateEx
             : Loc.GetString("cmu-ui-options-announcements-layout-position-default");
 
         _populating = false;
+    }
+
+    private void SetEffect(CheckBox checkBox, bool presetHasIt, bool on)
+    {
+        checkBox.Visible = _editGlobal || presetHasIt;
+        checkBox.Pressed = on;
     }
 
     private static void SetColor(LineEdit input, ColorSelectorSliders picker, Color? value, Color shown)
@@ -382,13 +422,16 @@ public sealed class CMUAnnouncementLayoutUIController : UIController, IOnStateEx
             Preset = preset.Preset,
             Text = text,
             Title = CMUAnnouncementUIController.GetTitle(preset.Preset, null),
+            MessageAccent = preset.Preset.AccentColor,
             Accent = preset.Preset.AccentColor,
             SpeakerName = speakerName,
             SpeakerJob = job,
             Portrait = preset.Preset.Template == CMUAnnouncementTemplate.Portrait ? local : null,
         };
 
-        CMUAnnouncementUIController.ApplySettings(display, Effective, area.ScreenScale);
+        var simplified = !_editGlobal &&
+                         Announcements.GetStyle(preset.GroupId) == AnnouncementDisplayPreference.Simplified;
+        CMUAnnouncementUIController.ApplySettings(display, Effective, area.ScreenScale, simplified);
 
         var view = CMUAnnouncementUIController.CreateView(display);
         ((ICMUAnnouncementView) view).SetBody(display.Text, 0, false, false);

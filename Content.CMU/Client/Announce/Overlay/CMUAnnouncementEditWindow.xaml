@@ -104,6 +104,39 @@
             </BoxContainer>
 
             <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                <BoxContainer Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True">
+                    <Label Text="{Loc 'cmu-ui-options-announcements-layout-accent-color'}" StyleClasses="LabelKeyText" />
+                    <LineEdit Name="AccentColorInput" Access="Public" HorizontalExpand="True" />
+                    <ColorSelectorSliders Name="AccentColorPicker" Access="Public" IsAlphaVisible="True" />
+                </BoxContainer>
+                <BoxContainer Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True">
+                    <Label Text="{Loc 'cmu-ui-options-announcements-layout-read-time'}" StyleClasses="LabelKeyText" />
+                    <LineEdit Name="ReadTimeInput" Access="Public" HorizontalExpand="True" />
+                </BoxContainer>
+            </BoxContainer>
+
+            <Label Text="{Loc 'cmu-ui-options-announcements-layout-effects'}" StyleClasses="LabelKeyText" />
+            <Label Name="EffectsStyleLabel" Access="Public" />
+            <GridContainer Columns="3" HorizontalExpand="True">
+                <CheckBox Name="ScreenEffectCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-screen'}" />
+                <CheckBox Name="PortraitEffectCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-portrait'}" />
+                <CheckBox Name="BackgroundEffectCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-background'}" />
+                <CheckBox Name="DecalEffectCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-decal'}" />
+                <CheckBox Name="FlickerEffectCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-flicker'}" />
+                <CheckBox Name="PulseEffectCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-pulse'}" />
+                <CheckBox Name="TextAnimationCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-text'}" />
+                <CheckBox Name="TypingSoundCheckBox" Access="Public" HorizontalExpand="True"
+                          Text="{Loc 'cmu-ui-options-announcements-layout-effect-sound'}" />
+            </GridContainer>
+
+            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
                 <Button Name="ResetTargetButton" Access="Public" Text="{Loc 'cmu-ui-options-announcements-layout-reset-target'}" />
                 <Button Name="ResetAllButton" Access="Public" Text="{Loc 'cmu-ui-options-announcements-layout-reset-all'}" />
                 <Label Name="PositionValueLabel" Access="Public" HorizontalExpand="True" />

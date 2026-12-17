@@ -275,7 +275,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         var request = new AnnouncementRequest
         {
             Message = message,
-            Preset = "MarineCommand",
+            Preset = ResolveAnnouncementFaction(faction) == "opfor" ? "OpforCommand" : "MarineCommand", // CMU14: OPFOR's card is red
             Target = AnnouncementTarget.Marines,
             Speaker = sender,
             ShowSprite = true

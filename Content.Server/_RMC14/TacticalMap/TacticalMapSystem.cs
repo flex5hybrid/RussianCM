@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Marines.Announce; // CMU14
 using System.Linq;
 using System.Numerics;
 using Content.Server._RMC14.Announce;
@@ -111,6 +112,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     private TimeSpan _nextForceMapUpdate = TimeSpan.FromSeconds(30);
 
     private static readonly EntProtoId<CMUAnnouncementPresetComponent> UpdatedOverlay = "CMUAnnouncementMarineCommandNoPortrait";
+    private static readonly EntProtoId<CMUAnnouncementPresetComponent> OpforUpdatedOverlay = "CMUAnnouncementOpforCommandNoPortrait"; // CMU14
 
     public override void Initialize()
     {
@@ -2226,7 +2228,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
         _marineAnnounce.AnnounceARESStaging(user, message, sound, null, faction);
 
         // RMC14: banner overlay, sent to the faction filter because CLF and WeYu are not marine factions.
-        _announcementOverlay.Show(new CMUAnnouncementOverlay(UpdatedOverlay, message), BuildFactionAnnouncementFilter(faction));
+        _announcementOverlay.Show(new CMUAnnouncementOverlay(SharedMarineAnnounceSystem.ResolveAnnouncementFaction(faction) == "opfor" ? OpforUpdatedOverlay : UpdatedOverlay, message), BuildFactionAnnouncementFilter(faction)); // CMU14: OPFOR's is red
     }
 
     private Filter BuildFactionAnnouncementFilter(string faction)

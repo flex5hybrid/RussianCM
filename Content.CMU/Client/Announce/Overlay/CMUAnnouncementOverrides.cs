@@ -8,48 +8,129 @@ using Content.Client._RMC14.Announce;
 
 namespace Content.Client.CMU14.Announce.Overlay;
 
-public readonly record struct CMUAnnouncementOverride(
-    Vector2? Pivot = null,
-    float? Scale = null,
-    float? BodyScale = null,
-    float? TitleScale = null,
-    bool? ShowTitle = null,
-    bool? ShowPortrait = null,
-    bool? Show = null,
-    Color? TextColor = null,
-    Color? TitleColor = null,
-    Color? BackgroundColor = null,
-    Color? PortraitBackgroundColor = null,
-    Color? PortraitBorderColor = null,
-    Color? CrtGlowColor = null,
-    Color? SpeakerColor = null)
+/// <summary>
+/// A player's edits to an announcement overlay: layout, colours and effects. Null fields fall back to the settings
+/// group, then the global "*" entry, then the preset.
+/// </summary>
+public readonly record struct CMUAnnouncementOverride
 {
+    public Vector2? Pivot { get; init; }
+    public float? Scale { get; init; }
+    public float? BodyScale { get; init; }
+    public float? TitleScale { get; init; }
+    public bool? ShowTitle { get; init; }
+    public bool? ShowPortrait { get; init; }
+    public bool? Show { get; init; }
+    public Color? TextColor { get; init; }
+    public Color? TitleColor { get; init; }
+    public Color? BackgroundColor { get; init; }
+    public Color? PortraitBackgroundColor { get; init; }
+    public Color? PortraitBorderColor { get; init; }
+    public Color? CrtGlowColor { get; init; }
+    public Color? SpeakerColor { get; init; }
+
+    /// <summary>Replaces the preset's accent: the default title, border, glow and background effect colour.</summary>
+    public Color? AccentColor { get; init; }
+
+    /// <summary>Multiplies how long the card stays up once its text is shown.</summary>
+    public float? ReadTime { get; init; }
+
+    /// <summary>The CRT/VHS screen over the card and the portrait's CRT/VHS shader.</summary>
+    public bool? ScreenEffect { get; init; }
+
+    /// <summary>The grid or scanlines drawn over the portrait.</summary>
+    public bool? PortraitEffect { get; init; }
+
+    /// <summary>The animated background behind the card's text.</summary>
+    public bool? BackgroundEffect { get; init; }
+
+    /// <summary>The alert level icon.</summary>
+    public bool? DecalEffect { get; init; }
+
+    /// <summary>The screen powering on and off and the icon flickering.</summary>
+    public bool? FlickerEffect { get; init; }
+
+    /// <summary>The title flashing.</summary>
+    public bool? PulseEffect { get; init; }
+
+    /// <summary>Text typing, glitching or fading in, and the title decrypting. Off shows all the text at once.</summary>
+    public bool? TextAnimation { get; init; }
+
+    /// <summary>Typing sounds while the text appears.</summary>
+    public bool? TypingSound { get; init; }
+
     public bool IsEmpty => this == default;
 
     public bool HasLayout => this with { Show = null } != default;
 
     public CMUAnnouncementOverride WithoutLayout()
     {
-        return new CMUAnnouncementOverride(Show: Show);
+        return new CMUAnnouncementOverride { Show = Show };
     }
 
     public CMUAnnouncementOverride Over(CMUAnnouncementOverride fallback)
     {
-        return new CMUAnnouncementOverride(
-            Pivot ?? fallback.Pivot,
-            Scale ?? fallback.Scale,
-            BodyScale ?? fallback.BodyScale,
-            TitleScale ?? fallback.TitleScale,
-            ShowTitle ?? fallback.ShowTitle,
-            ShowPortrait ?? fallback.ShowPortrait,
-            Show ?? fallback.Show,
-            TextColor ?? fallback.TextColor,
-            TitleColor ?? fallback.TitleColor,
-            BackgroundColor ?? fallback.BackgroundColor,
-            PortraitBackgroundColor ?? fallback.PortraitBackgroundColor,
-            PortraitBorderColor ?? fallback.PortraitBorderColor,
-            CrtGlowColor ?? fallback.CrtGlowColor,
-            SpeakerColor ?? fallback.SpeakerColor);
+        return new CMUAnnouncementOverride
+        {
+            Pivot = Pivot ?? fallback.Pivot,
+            Scale = Scale ?? fallback.Scale,
+            BodyScale = BodyScale ?? fallback.BodyScale,
+            TitleScale = TitleScale ?? fallback.TitleScale,
+            ShowTitle = ShowTitle ?? fallback.ShowTitle,
+            ShowPortrait = ShowPortrait ?? fallback.ShowPortrait,
+            Show = Show ?? fallback.Show,
+            TextColor = TextColor ?? fallback.TextColor,
+            TitleColor = TitleColor ?? fallback.TitleColor,
+            BackgroundColor = BackgroundColor ?? fallback.BackgroundColor,
+            PortraitBackgroundColor = PortraitBackgroundColor ?? fallback.PortraitBackgroundColor,
+            PortraitBorderColor = PortraitBorderColor ?? fallback.PortraitBorderColor,
+            CrtGlowColor = CrtGlowColor ?? fallback.CrtGlowColor,
+            SpeakerColor = SpeakerColor ?? fallback.SpeakerColor,
+            AccentColor = AccentColor ?? fallback.AccentColor,
+            ReadTime = ReadTime ?? fallback.ReadTime,
+            ScreenEffect = ScreenEffect ?? fallback.ScreenEffect,
+            PortraitEffect = PortraitEffect ?? fallback.PortraitEffect,
+            BackgroundEffect = BackgroundEffect ?? fallback.BackgroundEffect,
+            DecalEffect = DecalEffect ?? fallback.DecalEffect,
+            FlickerEffect = FlickerEffect ?? fallback.FlickerEffect,
+            PulseEffect = PulseEffect ?? fallback.PulseEffect,
+            TextAnimation = TextAnimation ?? fallback.TextAnimation,
+            TypingSound = TypingSound ?? fallback.TypingSound,
+        };
+    }
+}
+
+/// <summary>
+/// The effects an announcement card plays, after the player's overrides and announcement style.
+/// </summary>
+public readonly record struct CMUAnnouncementEffects(
+    bool Screen,
+    bool Portrait,
+    bool Background,
+    bool Decal,
+    bool Flicker,
+    bool Pulse,
+    bool TextAnimation,
+    bool TypingSound)
+{
+    public static readonly CMUAnnouncementEffects All = new(true, true, true, true, true, true, true, true);
+
+    /// <summary>
+    /// The effects for <paramref name="settings"/>: each one the player set, else on, or off when
+    /// <paramref name="simplified"/> (the Simplified announcement style).
+    /// </summary>
+    public static CMUAnnouncementEffects Resolve(CMUAnnouncementOverride settings, bool simplified)
+    {
+        var fallback = !simplified;
+        return new CMUAnnouncementEffects(
+            settings.ScreenEffect ?? fallback,
+            settings.PortraitEffect ?? fallback,
+            settings.BackgroundEffect ?? fallback,
+            settings.DecalEffect ?? fallback,
+            settings.FlickerEffect ?? fallback,
+            settings.PulseEffect ?? fallback,
+            settings.TextAnimation ?? fallback,
+            settings.TypingSound ?? fallback);
     }
 }
 
@@ -58,6 +139,8 @@ public static class CMUAnnouncementOverrides
     public const string GlobalKey = "*";
     public const float MinScale = 0.1f;
     public const float MaxScale = 2.5f;
+    public const float MinReadTime = 0.5f;
+    public const float MaxReadTime = 4f;
 
     // preset > settings group > global "*"
     public static CMUAnnouncementOverride Resolve(
@@ -92,21 +175,33 @@ public static class CMUAnnouncementOverrides
             if (TryGetFloat(fields, "x", out var x) && TryGetFloat(fields, "y", out var y))
                 pivot = Vector2.Clamp(new Vector2(x, y), Vector2.Zero, Vector2.One);
 
-            var parsed = new CMUAnnouncementOverride(
-                pivot,
-                GetScale(fields, "scale"),
-                GetScale(fields, "body"),
-                GetScale(fields, "title"),
-                GetBool(fields, "showTitle"),
-                GetBool(fields, "showPortrait"),
-                GetBool(fields, "show"),
-                GetColor(fields, "text"),
-                GetColor(fields, "titleColor"),
-                GetColor(fields, "background"),
-                GetColor(fields, "portraitBackground"),
-                GetColor(fields, "portraitBorder"),
-                GetColor(fields, "glow"),
-                GetColor(fields, "speaker"));
+            var parsed = new CMUAnnouncementOverride
+            {
+                Pivot = pivot,
+                Scale = GetScale(fields, "scale"),
+                BodyScale = GetScale(fields, "body"),
+                TitleScale = GetScale(fields, "title"),
+                ShowTitle = GetBool(fields, "showTitle"),
+                ShowPortrait = GetBool(fields, "showPortrait"),
+                Show = GetBool(fields, "show"),
+                TextColor = GetColor(fields, "text"),
+                TitleColor = GetColor(fields, "titleColor"),
+                BackgroundColor = GetColor(fields, "background"),
+                PortraitBackgroundColor = GetColor(fields, "portraitBackground"),
+                PortraitBorderColor = GetColor(fields, "portraitBorder"),
+                CrtGlowColor = GetColor(fields, "glow"),
+                SpeakerColor = GetColor(fields, "speaker"),
+                AccentColor = GetColor(fields, "accent"),
+                ReadTime = TryGetFloat(fields, "read", out var read) ? ClampReadTime(read) : null,
+                ScreenEffect = GetBool(fields, "fxScreen"),
+                PortraitEffect = GetBool(fields, "fxPortrait"),
+                BackgroundEffect = GetBool(fields, "fxBackground"),
+                DecalEffect = GetBool(fields, "fxDecal"),
+                FlickerEffect = GetBool(fields, "fxFlicker"),
+                PulseEffect = GetBool(fields, "fxPulse"),
+                TextAnimation = GetBool(fields, "fxText"),
+                TypingSound = GetBool(fields, "fxSound"),
+            };
 
             if (!parsed.IsEmpty)
                 overrides[id] = parsed;
@@ -149,11 +244,26 @@ public static class CMUAnnouncementOverrides
             AddColor(fields, "portraitBorder", value.PortraitBorderColor);
             AddColor(fields, "glow", value.CrtGlowColor);
             AddColor(fields, "speaker", value.SpeakerColor);
+            AddColor(fields, "accent", value.AccentColor);
+            AddFloat(fields, "read", value.ReadTime);
+            AddBool(fields, "fxScreen", value.ScreenEffect);
+            AddBool(fields, "fxPortrait", value.PortraitEffect);
+            AddBool(fields, "fxBackground", value.BackgroundEffect);
+            AddBool(fields, "fxDecal", value.DecalEffect);
+            AddBool(fields, "fxFlicker", value.FlickerEffect);
+            AddBool(fields, "fxPulse", value.PulseEffect);
+            AddBool(fields, "fxText", value.TextAnimation);
+            AddBool(fields, "fxSound", value.TypingSound);
 
             builder.Append(string.Join(',', fields));
         }
 
         return builder.ToString();
+    }
+
+    public static float ClampReadTime(float value)
+    {
+        return Math.Clamp(value, MinReadTime, MaxReadTime);
     }
 
     private static float? GetScale(Dictionary<string, string> fields, string key)

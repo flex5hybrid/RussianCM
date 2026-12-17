@@ -34,6 +34,7 @@ public sealed partial class CMUAnnouncementCard : Control, ICMUAnnouncementView
     private Color _shadowColor;
     private string? _title;
     private float _pulse;
+    private bool _flicker = true;
     private bool _centered;
     private string _text = string.Empty;
     private readonly List<(int Start, int Length)> _lines = new();
@@ -66,7 +67,7 @@ public sealed partial class CMUAnnouncementCard : Control, ICMUAnnouncementView
             BackgroundColor = settings.BackgroundColor ?? preset.BackgroundColor ?? Color.Transparent,
         };
 
-        BackgroundShader.SetShader(preset.BackgroundShader);
+        BackgroundShader.SetShader(display.Effects.Background ? preset.BackgroundShader : null);
         BackgroundShader.SetColorParameter("color", display.Accent);
 
         BodyLabel.ShadowOffset = shadow;
@@ -149,9 +150,11 @@ public sealed partial class CMUAnnouncementCard : Control, ICMUAnnouncementView
     private void SetupDecal(CMUAnnouncementDisplay display, float scale)
     {
         var preset = display.Preset;
-        Decal.Visible = preset.Decal != null;
+        var decal = display.Effects.Decal ? preset.Decal : null;
+        _flicker = display.Effects.Flicker;
+        Decal.Visible = decal != null;
         Decal.Modulate = Color.White;
-        if (preset.Decal is not { } decal)
+        if (decal == null)
             return;
 
         Decal.SetFromSpriteSpecifier(decal);
@@ -173,7 +176,7 @@ public sealed partial class CMUAnnouncementCard : Control, ICMUAnnouncementView
             var size = PortraitSpriteSize * PortraitZoom * scale;
             Portrait.Zoom = PortraitZoom * scale;
             Portrait.SetSize = new Vector2(size, size * PortraitVisibleHeight);
-            Portrait.SetShader(preset.CrtPortrait);
+            Portrait.SetShader(display.Effects.Screen ? preset.CrtPortrait : null);
             Portrait.SetColorParameter("tint", crtTint);
             PortraitFrame.PanelOverride = new StyleBoxFlat
             {
@@ -182,10 +185,10 @@ public sealed partial class CMUAnnouncementCard : Control, ICMUAnnouncementView
                 BorderThickness = new Thickness(MathF.Max(1, 2 * scale)),
             };
 
-            PortraitShader.SetShader(preset.PortraitShader);
+            PortraitShader.SetShader(display.Effects.Portrait ? preset.PortraitShader : null);
         }
 
-        Crt.SetShader(portrait != null ? preset.Crt : null);
+        Crt.SetShader(portrait != null && display.Effects.Screen ? preset.Crt : null);
         Crt.SetColorParameter("tint", crtTint);
         Crt.SetColorParameter("offColor", portraitBackground);
         Crt.SetFloatParameter("lineSpacing", PortraitZoom * scale, true);
@@ -229,7 +232,7 @@ public sealed partial class CMUAnnouncementCard : Control, ICMUAnnouncementView
 
     public void SetExit(float progress)
     {
-        if (Crt.Visible)
+        if (Crt.Visible && _flicker)
         {
             TextColumn.Modulate = Color.White.WithAlpha(1 - Math.Clamp(progress / CrtTextFadeEnd, 0, 1));
             SetPower(progress < CrtCollapseEnd
@@ -256,7 +259,7 @@ public sealed partial class CMUAnnouncementCard : Control, ICMUAnnouncementView
         if (!Decal.Visible)
             return;
 
-        Decal.Modulate = power >= 1 || _random.Prob(power) ? Color.White : Color.White.WithAlpha(FlickerOffAlpha);
+        Decal.Modulate = power >= 1 || !_flicker || _random.Prob(power) ? Color.White : Color.White.WithAlpha(FlickerOffAlpha);
     }
 
     public void SetBody(string shown, int fade, bool cursor, bool cursorVisible)

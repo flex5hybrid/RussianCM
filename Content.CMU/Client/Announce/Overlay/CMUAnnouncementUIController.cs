@@ -44,6 +44,8 @@ public sealed class CMUAnnouncementUIController : UIController,
     private long _nextOrder;
     private int _maxVisible = 2;
     private Dictionary<string, CMUAnnouncementOverride> _overrides = new();
+    private AnnouncementDisplayPreference _style = AnnouncementDisplayPreference.Default;
+    private Dictionary<string, AnnouncementDisplayPreference> _styleOverrides = new();
     private CMUAnnouncementArea? _updatingArea;
 
     /// <summary>How long an observer's <see cref="CMUAnnouncementPresetComponent.ObserverAfterClassic"/> card waits for a classic card sent with it.</summary>
@@ -57,6 +59,9 @@ public sealed class CMUAnnouncementUIController : UIController,
         base.Initialize();
         _cfg.OnValueChanged(CMUAnnouncementCVars.CMUAnnouncementMaxVisible, OnMaxVisibleChanged, true);
         _cfg.OnValueChanged(CMUAnnouncementCVars.CMUAnnouncementOverrides, OnOverridesChanged, true);
+        // The Accessibility tab's announcement style, overall and per announcement, applies to overlay cards too.
+        _cfg.OnValueChanged(RMCCVars.RMCAnnouncementStyle, OnStyleChanged, true);
+        _cfg.OnValueChanged(RMCCVars.RMCAnnouncementStyleOverrides, OnStyleOverridesChanged, true);
         UIManager.OnScreenChanged += _ => FillSlots();
     }
 
@@ -127,6 +132,33 @@ public sealed class CMUAnnouncementUIController : UIController,
         RefreshActive();
     }
 
+    private void OnStyleChanged(AnnouncementDisplayPreference style)
+    {
+        _style = style;
+        RefreshActive();
+    }
+
+    private void OnStyleOverridesChanged(string serialized)
+    {
+        _styleOverrides = AnnouncementPreferenceOverrides.Parse(serialized);
+        RefreshActive();
+    }
+
+    /// <summary>
+    /// The announcement style for an overlay settings group: its own Accessibility choice, else the overall style.
+    /// Stylized and Default play the card as designed, Simplified turns its effects off and Disabled hides it.
+    /// </summary>
+    public AnnouncementDisplayPreference GetStyle(string groupId)
+    {
+        return _styleOverrides.TryGetValue(groupId, out var style) ? style : _style;
+    }
+
+    private bool IsHidden(CMUAnnouncementDisplay display)
+    {
+        return ResolveSettings(display).Show == false ||
+               GetStyle(GetSettingsKey(display.PresetId, display.Preset)) == AnnouncementDisplayPreference.Disabled;
+    }
+
     private void OnAnnouncementReceived(CMUAnnouncementOverlayMsg msg)
     {
         if (!_prototype.TryIndex(msg.Preset, out var prototype) ||
@@ -141,6 +173,7 @@ public sealed class CMUAnnouncementUIController : UIController,
             Preset = preset,
             Text = msg.Text,
             Title = GetTitle(preset, msg.Title),
+            MessageAccent = msg.Accent ?? preset.AccentColor,
             Accent = msg.Accent ?? preset.AccentColor,
             SpeakerName = msg.SpeakerName,
             SpeakerJob = msg.SpeakerJob,
@@ -148,7 +181,7 @@ public sealed class CMUAnnouncementUIController : UIController,
             Order = _nextOrder++,
         };
 
-        if (ResolveSettings(display).Show == false)
+        if (IsHidden(display))
             return;
 
         if (display.Preset.ObserverAfterClassic && IsObserver())
@@ -193,11 +226,10 @@ public sealed class CMUAnnouncementUIController : UIController,
             return;
         }
 
-        var settings = ResolveSettings(display);
-        if (settings.Show == false)
+        if (IsHidden(display))
             return;
 
-        ApplySettings(display, settings, area.ScreenScale);
+        ApplySettings(display, ResolveSettings(display), area.ScreenScale, IsSimplified(display));
 
         if (_entities.TryGetEntity(display.Speaker, out var portrait))
             display.Portrait = portrait;
@@ -214,9 +246,16 @@ public sealed class CMUAnnouncementUIController : UIController,
         return title ?? (preset.Title is { } titleId ? Loc.GetString(titleId) : null);
     }
 
-    public static void ApplySettings(CMUAnnouncementDisplay display, CMUAnnouncementOverride settings, float screenScale)
+    private bool IsSimplified(CMUAnnouncementDisplay display)
+    {
+        return GetStyle(GetSettingsKey(display.PresetId, display.Preset)) == AnnouncementDisplayPreference.Simplified;
+    }
+
+    public static void ApplySettings(CMUAnnouncementDisplay display, CMUAnnouncementOverride settings, float screenScale, bool simplified)
     {
         display.Settings = settings;
+        display.Effects = CMUAnnouncementEffects.Resolve(settings, simplified);
+        display.Accent = settings.AccentColor ?? display.MessageAccent;
         display.ScreenScale = screenScale;
         display.Scale = (settings.Scale ?? 1) * display.Preset.Scale * screenScale;
         display.Pivot = settings.Pivot ?? GetDefaultPivot(display.Preset.Position);
@@ -291,27 +330,32 @@ public sealed class CMUAnnouncementUIController : UIController,
 
     private void RefreshActive()
     {
-        _queue.RemoveAll(display => ResolveSettings(display).Show == false);
+        _queue.RemoveAll(IsHidden);
 
         for (var i = _active.Count - 1; i >= 0; i--)
         {
             var active = _active[i];
             var display = active.Display;
-            var settings = ResolveSettings(display);
-            if (settings.Show == false)
+            if (IsHidden(display))
             {
                 RemoveActive(i);
                 continue;
             }
 
+            var settings = ResolveSettings(display);
+            var simplified = IsSimplified(display);
             var screenScale = active.Area.ScreenScale;
-            if (settings == display.Settings && MathHelper.CloseTo(screenScale, display.ScreenScale))
+            if (settings == display.Settings &&
+                CMUAnnouncementEffects.Resolve(settings, simplified) == display.Effects &&
+                MathHelper.CloseTo(screenScale, display.ScreenScale))
+            {
                 continue;
+            }
 
-            ApplySettings(display, settings, screenScale);
+            ApplySettings(display, settings, screenScale, simplified);
             active.Area.Remove(active.View);
             ((ICMUAnnouncementView) active.View).Setup(display);
-            ((ICMUAnnouncementView) active.View).SetBody(active.Shown, active.Fade, UsesCursor(display.Preset), active.CursorVisible);
+            ((ICMUAnnouncementView) active.View).SetBody(active.Shown, active.Fade, UsesCursor(display), active.CursorVisible);
             ((ICMUAnnouncementView) active.View).SetPower(active.Power);
             ((ICMUAnnouncementView) active.View).SetExit(active.Exit);
             active.Area.Add(active.View, display.Pivot, display.AvoidHud);
@@ -425,7 +469,10 @@ public sealed class CMUAnnouncementUIController : UIController,
 
     private static TimeSpan GetRevealTime(CMUAnnouncementDisplay display)
     {
-        return CMUAnnouncementOverlaySystem.GetRevealTime(display.Preset, display.Text.Length);
+        // Without text animation the whole text shows at once.
+        return display.Effects.TextAnimation
+            ? CMUAnnouncementOverlaySystem.GetRevealTime(display.Preset, display.Text.Length)
+            : TimeSpan.Zero;
     }
 
     private void OnAreaFrameUpdate(FrameEventArgs args)
@@ -451,11 +498,13 @@ public sealed class CMUAnnouncementUIController : UIController,
         var display = active.Display;
         var preset = display.Preset;
         var elapsed = time - active.Start;
-        var decrypt = display.Title != null && display.Settings.ShowTitle != false
+        var effects = display.Effects;
+        var decrypt = display.Title != null && display.Settings.ShowTitle != false && effects.TextAnimation
             ? preset.TitleDecrypt
             : TimeSpan.Zero;
         var textElapsed = elapsed - decrypt;
-        var holdEnd = decrypt + active.RevealTime + CMUAnnouncementOverlaySystem.GetHoldTime(preset, decrypt, active.RevealTime, display.Text.Length);
+        var hold = CMUAnnouncementOverlaySystem.GetHoldTime(preset, decrypt, active.RevealTime, display.Text.Length);
+        var holdEnd = decrypt + active.RevealTime + hold * (display.Settings.ReadTime ?? 1);
         if (elapsed >= holdEnd + preset.FadeOut)
             return false;
 
@@ -471,7 +520,7 @@ public sealed class CMUAnnouncementUIController : UIController,
         var alpha = 1f;
         var power = 1f;
         var typing = false;
-        if (preset.PowerOn > TimeSpan.Zero && elapsed < preset.PowerOn)
+        if (effects.Flicker && preset.PowerOn > TimeSpan.Zero && elapsed < preset.PowerOn)
             power = (float) (elapsed / preset.PowerOn);
 
         if (textElapsed < TimeSpan.Zero)
@@ -502,7 +551,7 @@ public sealed class CMUAnnouncementUIController : UIController,
                     break;
             }
 
-            if (typing)
+            if (typing && effects.TypingSound)
                 PlayTypingSound(active, revealed);
         }
 
@@ -522,7 +571,7 @@ public sealed class CMUAnnouncementUIController : UIController,
             ((ICMUAnnouncementView) active.View).SetExit(exit);
         }
 
-        var usesCursor = UsesCursor(preset);
+        var usesCursor = UsesCursor(display);
         var cursorVisible = usesCursor && elapsed <= holdEnd && (typing || (int) (elapsed.TotalSeconds * 2) % 2 == 0);
         if (text != active.Shown || fade != active.Fade || cursorVisible != active.CursorVisible)
         {
@@ -533,7 +582,7 @@ public sealed class CMUAnnouncementUIController : UIController,
         }
 
         var pulse = 0f;
-        if (preset.PulseForever || elapsed < preset.PulseDuration)
+        if (effects.Pulse && (preset.PulseForever || elapsed < preset.PulseDuration))
         {
             pulse = 0.5f - 0.5f * MathF.Cos((float) elapsed.TotalSeconds * preset.PulseSpeed * MathF.Tau);
             if (!preset.PulseForever)
@@ -552,9 +601,12 @@ public sealed class CMUAnnouncementUIController : UIController,
         return true;
     }
 
-    private static bool UsesCursor(CMUAnnouncementPresetComponent preset)
+    private static bool UsesCursor(CMUAnnouncementDisplay display)
     {
-        return preset.Cursor && preset.Animation is TypewriterAnimationConfig or GlitchAnimationConfig;
+        var preset = display.Preset;
+        return display.Effects.TextAnimation &&
+               preset.Cursor &&
+               preset.Animation is TypewriterAnimationConfig or GlitchAnimationConfig;
     }
 
     private void PlayTypingSound(ActiveAnnouncement active, int revealed)

@@ -13,12 +13,15 @@ public sealed class CMUAnnouncementDisplay
     public required CMUAnnouncementPresetComponent Preset;
     public required string Text;
     public string? Title;
+    /// <summary>The accent the announcement was sent with; <see cref="Accent"/> after the player's override.</summary>
+    public Color MessageAccent;
     public Color Accent;
     public string? SpeakerName;
     public string? SpeakerJob;
     public NetEntity? Speaker;
     public EntityUid? Portrait;
     public CMUAnnouncementOverride Settings;
+    public CMUAnnouncementEffects Effects = CMUAnnouncementEffects.All;
     public float Scale = 1;
     public float ScreenScale = 1;
     public Vector2 Pivot;
