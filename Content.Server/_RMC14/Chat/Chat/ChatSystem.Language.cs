@@ -147,7 +147,10 @@ public sealed partial class ChatSystem
             ("fontSize", sizeToUse),
             ("message", "{0}"));
 
-        SendInVoiceRangeWithLanguage(
+        // CMU14: capture actual delivery after hearing, language and visibility checks.
+        var heard = new List<string>();
+        // SendInVoiceRangeWithLanguage(
+        SendInVoiceRangeWithLanguage(heard,
             ChatChannel.Local,
             speakerProcessedMessage,
             wrappedMessageTemplate,
@@ -169,7 +172,9 @@ public sealed partial class ChatSystem
             ? originalMessage
             : $"original: {originalMessage}, transformed: {speakerProcessedMessage}";
         var logName = name != Name(source) ? $" as {name}" : string.Empty;
-        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {ToPrettyString(source):user}{logName} in {language}: {logMessage}.");
+        // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {ToPrettyString(source):user}{logName} in {language}: {logMessage}.");
+        CMUCheckSpeech(source, originalMessage);
+        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {ToPrettyString(source):user}{logName} in {language}: {logMessage}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     // CMU14 method: MobState cancels CanSpeak for crit, which would also kill whispering.
@@ -267,6 +272,7 @@ public sealed partial class ChatSystem
         var languageIcon = hideLanguageName ? null : languagePrototype?.DisplayedLanguageIcon;
         var visibleLanguage = !(languagePrototype?.NeedsSpeech ?? true);
 
+        var heard = new List<string>(); // CMU14
         foreach (var (session, data) in GetRecipients(
                      source,
                      WhisperMuffledRange,
@@ -290,6 +296,13 @@ public sealed partial class ChatSystem
             var listenerIdentityName = FormattedMessage.EscapeText(GetSpeakerNameForListener(source, listener, transformedIdentityName));
 
             string actualWrappedMessage;
+
+            // CMU14: collect only actual recipients, including partially audible speech.
+            if (CMUMutedTv(source, session))
+                continue;
+            if (listener != source)
+                heard.Add(session.Name + (data.Observer ? " (observer)" : "") +
+                    (data.Range > WhisperClearRange ? " (muffled)" : listenerMessage != speakerMessage ? " (altered)" : ""));
 
             if (data.Range <= WhisperClearRange)
             {
@@ -392,7 +405,9 @@ public sealed partial class ChatSystem
             ? originalMessage
             : $"original: {originalMessage}, transformed: {speakerMessage}";
         var logName = name != Name(source) ? $" as {name}" : string.Empty;
-        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user}{logName} in {language}: {logMessage}.");
+        // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user}{logName} in {language}: {logMessage}.");
+        CMUCheckSpeech(source, originalMessage);
+        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user}{logName} in {language}: {logMessage}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     public void SendRadioSpeakerWhisperWithLanguage(
@@ -545,6 +560,7 @@ public sealed partial class ChatSystem
     }
 
     private void SendInVoiceRangeWithLanguage(
+        List<string> heard, // CMU14
         ChatChannel channel,
         string speakerMessage,
         string wrappedMessageTemplate,
@@ -560,6 +576,9 @@ public sealed partial class ChatSystem
     {
         foreach (var (session, data) in GetRecipients(source, VoiceRange, ChatRecipientPurpose.Speech))
         {
+            if (CMUMutedTv(source, session)) // CMU14
+                continue;
+
             if ((channel == ChatChannel.Local || channel == ChatChannel.Emotes) &&
                 !CanHearYautjaLocalSpeech(source, session, data))
             {
@@ -617,6 +636,11 @@ public sealed partial class ChatSystem
                 RaiseLocalEvent(session.AttachedEntity.Value, ref ev);
             else
                 RaiseLocalEvent(source, ref ev);
+
+            // CMU14: exclude remote observer-only bubble suppression and identify altered speech.
+            if (!ev.EntHideChat && listener != source)
+                heard.Add(session.Name + (data.Observer ? " (observer)" : "") +
+                    (!canUnderstand ? " (untranslated)" : ev.Message != speakerMessage ? " (altered)" : ""));
 
             _chatManager.ChatMessageToOne(
                 channel,

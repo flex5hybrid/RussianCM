@@ -29,6 +29,7 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
                 origin: args.Data.Gun, tool: CMUTool(ent), armorPiercing: armorPiercing)) // CMU14 end
             return;
 
+        args.CMUDamage += damageDealt.GetTotal(); // CMU14
         var damageEvent = new HitscanDamageDealtEvent
         {
             Target = args.Data.HitEntity.Value,

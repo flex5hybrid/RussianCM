@@ -31,6 +31,12 @@ channel reads like the live one, and queue on the Discord relay as `:ticket:` li
 `BwoinkSystem`'s existing webhook conversation. The relay is upstream's, not HelpRelayManager's:
 ahelp delivery stays on `discord.ahelp_webhook` by design (`Docs/HELP-RELAY-DESIGN.md` §5).
 
+## Staff tools
+
+Unresolved tickets stay above closed conversations. The watchlist marker reflects active watchlist entries. Selecting a ticket records the names of staff who opened it. The list remains attached to that ticket after it closes.
+
+**Responses** inserts a draft for the selected player. Review or edit it before sending. **Close** starts with an editable “Resolved.” reason. Staff totals count one claim per staff member per ticket and a resolution for the person who closes it. Acknowledgement and a first reply can claim a ticket. The totals reset with the round and stay in the staff interface.
+
 ## Files
 
 Paths relative to `Content.CMU/`.
@@ -45,6 +51,7 @@ Paths relative to `Content.CMU/`.
 | `Client/HelpRelay/AHelp/BwoinkControl.CMU.cs` | Partial over upstream `BwoinkControl`: acknowledge/claim/close controls, ticket glyph, status line |
 | `Client/HelpRelay/AHelp/CMUTicketCloseWindow.xaml(.cs)` | Close-reason prompt; server rechecks the reason |
 | `Server/Administration/AdminManager.CMU.cs` | AHelp view of admin data: in-game admins count as ticket admins |
+| `Server/HelpRelay/AHelp/CMUTicketSystem.Staff.cs` | Ticket viewer validation, watchlist updates and round totals |
 | `Resources/Locale/en-US/CMU14/administration/cmu-ahelp-tickets.ftl` | All strings |
 
 The three `*.CMU.cs` partials keep their upstream namespaces on purpose (they extend upstream

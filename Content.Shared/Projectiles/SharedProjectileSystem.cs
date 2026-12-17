@@ -225,15 +225,20 @@ public abstract partial class SharedProjectileSystem : EntitySystem
                 _color.RaiseEffect(GetDamageEffectColor(target), new List<EntityUid> { target }, damageEffectFilter);
             }
 
-            var shotByString = Exists(component.Shooter)
-                ? $"{ToPrettyString(component.Shooter!.Value):source}"
-                : Exists(component.Weapon)
-                    ? $"{ToPrettyString(component.Weapon!.Value):source}"
-                    : "a now deleted entity (grenade?)";
+            // CMU14: retain the shooter as a structured player for filters and event positions.
+            // var shotByString = Exists(component.Shooter)
+            //     ? $"{ToPrettyString(component.Shooter!.Value):source}"
+            //     : Exists(component.Weapon)
+            //         ? $"{ToPrettyString(component.Weapon!.Value):source}"
+            //         : "a now deleted entity (grenade?)";
 
+            // _adminLogger.Add(LogType.BulletHit,
+            //     HasComp<ActorComponent>(target) ? LogImpact.Medium : LogImpact.Low,
+            //     $"Projectile {ToPrettyString(uid):projectile} shot by {shotByString} hit {otherName:target} and dealt {modifiedDamage.GetTotal():damage} damage");
+            var shotBy = Exists(component.Shooter) ? component.Shooter : component.Weapon;
             _adminLogger.Add(LogType.BulletHit,
                 HasComp<ActorComponent>(target) ? LogImpact.Medium : LogImpact.Low,
-                $"Projectile {ToPrettyString(uid):projectile} shot by {shotByString} hit {otherName:target} and dealt {modifiedDamage.GetTotal():damage} damage");
+                $"Projectile {ToPrettyString(uid):projectile} shot by {ToPrettyString(shotBy):source} hit {otherName:target} and dealt {modifiedDamage.GetTotal():damage} damage");
         }
 
         component.ProjectileSpent = !TryPenetrate((uid, component), modifiedDamage, damageRequired);

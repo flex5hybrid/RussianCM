@@ -72,9 +72,6 @@ public sealed class CMUGaussRaycastSystem : EntitySystem
             if (result is not { } hit)
                 return;
 
-            _log.Add(LogType.HitScanHit,
-                $"{ToPrettyString(shooter):user} hit {ToPrettyString(hit.HitEntity):target} using {ToPrettyString(args.Gun):entity} (gauss beam, bounce {bounce}).");
-
             var data = new HitscanRaycastFiredData
             {
                 ShotDirection = direction,
@@ -91,6 +88,9 @@ public sealed class CMUGaussRaycastSystem : EntitySystem
 
             var fired = new HitscanRaycastFiredEvent { Data = data };
             RaiseLocalEvent(ent, ref fired);
+
+            _log.Add(LogType.HitScanHit,
+                $"{ToPrettyString(shooter):user} hit {ToPrettyString(hit.HitEntity):target} using {ToPrettyString(args.Gun):entity} (gauss beam, bounce {bounce}) and dealt {fired.CMUDamage:damage} damage.");
 
             var strike = new HitscanRaycastStrikeEvent { Data = data };
             RaiseLocalEvent(hit.HitEntity, ref strike);

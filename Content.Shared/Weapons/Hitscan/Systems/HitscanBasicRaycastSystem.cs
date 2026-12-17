@@ -61,13 +61,14 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
         // If more stuff gets added here, it should probably be turned into an event.
         FireEffects(args.FromCoordinates, distanceTried, args.ShotDirection.ToAngle(), ent.Owner, hitEntity: result?.HitEntity, cmuPredictedBy: CMUPredictingShooter(args)); // CMU14: hitEntity, cmuPredictedBy
 
+        // CMU14: log once after the ray resolves.
         // Admin logging
-        if (result?.HitEntity != null)
-        {
-            _log.Add(LogType.HitScanHit,
-                $"{ToPrettyString(shooter):user} hit {ToPrettyString(result.Value.HitEntity):target}"
-                + $" using {ToPrettyString(args.Gun):entity}.");
-        }
+        // if (result?.HitEntity != null)
+        // {
+        //     _log.Add(LogType.HitScanHit,
+        //         $"{ToPrettyString(shooter):user} hit {ToPrettyString(result.Value.HitEntity):target}"
+        //         + $" using {ToPrettyString(args.Gun):entity}.");
+        // }
 
         var data = new HitscanRaycastFiredData
         {
@@ -89,6 +90,10 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 
         if (data.HitEntity != null)
         {
+            // CMU14: distinguish actual damage from a blocked hit.
+            _log.Add(LogType.HitScanHit,
+                $"{ToPrettyString(shooter):user} hit {ToPrettyString(data.HitEntity):target} using {ToPrettyString(args.Gun):entity} and dealt {hitEvent.CMUDamage:damage} damage.");
+
             var strikeEvent = new HitscanRaycastStrikeEvent { Data = data };
             RaiseLocalEvent(data.HitEntity.Value, ref strikeEvent);
         }

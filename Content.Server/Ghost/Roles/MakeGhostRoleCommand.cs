@@ -46,20 +46,27 @@ namespace Content.Server.Ghost.Roles
             var description = args[2];
             var rules = args.Length >= 4 ? args[3] : Loc.GetString("ghost-role-component-default-rules");
 
-            if (_entManager.TryGetComponent(uid, out GhostRoleComponent? ghostRole))
+            // CMU14: reuse vacant roles after validating the full request.
+            // if (_entManager.TryGetComponent(uid, out GhostRoleComponent? ghostRole))
+            // {
+            //     shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostRoleComponent)}");
+            //     return;
+            // }
+
+            // if (_entManager.HasComponent<GhostTakeoverAvailableComponent>(uid))
+            // {
+            //     shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostTakeoverAvailableComponent)}");
+            //     return;
+            // }
+
+            // CMU14: retain role restrictions and refuse occupied or reserved bodies.
+            // ghostRole = _entManager.AddComponent<GhostRoleComponent>(uid.Value);
+            // _entManager.AddComponent<GhostTakeoverAvailableComponent>(uid.Value);
+            if (!_entManager.System<GhostRoleSystem>().CMUTryReoffer(uid.Value, out var ghostRole))
             {
-                shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostRoleComponent)}");
+                shell.WriteLine(Loc.GetString("cmu-ghost-role-reserved"));
                 return;
             }
-
-            if (_entManager.HasComponent<GhostTakeoverAvailableComponent>(uid))
-            {
-                shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostTakeoverAvailableComponent)}");
-                return;
-            }
-
-            ghostRole = _entManager.AddComponent<GhostRoleComponent>(uid.Value);
-            _entManager.AddComponent<GhostTakeoverAvailableComponent>(uid.Value);
             ghostRole.RoleName = name;
             ghostRole.RoleDescription = description;
             ghostRole.RoleRules = rules;
