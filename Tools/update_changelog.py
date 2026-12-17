@@ -61,10 +61,18 @@ def load_yaml(path: str) -> dict[str, Any]:
         return yaml.load(f, Loader=NoDatesSafeLoader) or {}
 
 
+# CMU14: the Discord journal hashes the original URL. Preserve existing identities.
+def canonical_pr_url(url: str) -> str:
+    prefix = "https://github.com/Russian-Colonial-Marines/RussianCM/pull/"
+    if url.lower().startswith(prefix.lower()):
+        return "https://github.com/flex5hybrid/RussianCM/pull/" + url[len(prefix):]
+    return url
+
+
 def entry_key(entry: dict[str, Any]) -> tuple:
     url = str(entry.get("url") or "").strip().rstrip("/")
     if url:
-        return ("url", url)
+        return ("url", canonical_pr_url(url))
     timestamp = entry.get("time")
     if timestamp:
         timestamp = entry_sort_key(entry)[0].astimezone(datetime.timezone.utc).isoformat()
@@ -105,7 +113,7 @@ def assemble(changelog_file: str, parts_dir: str, category: str, untagged_catego
             existing[key] = entry
 
     if repository:
-        prefix = f"https://github.com/{repository}/pull/".lower()
+        prefix = canonical_pr_url(f"https://github.com/{repository}/pull/").lower()
         for key, entry in published.items():
             if key not in existing and key[0] == "url" and key[1].lower().startswith(prefix):
                 # An upstream conflict resolution can replace the entire file.

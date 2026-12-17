@@ -26,6 +26,40 @@ def entry(number=1, source="CMU", timestamp="2026-10-01T12:00:00Z", message="Ð˜Ñ
     return e
 
 
+class TransferTests(unittest.TestCase):
+    def test_transfer_preserves_scan_cursor_and_journal(self):
+        original = "flex5hybrid/RussianCM"
+        destination = "Russian-Colonial-Marines/RussianCM"
+        old = dict(entry(), url=f"https://github.com/{original}/pull/42")
+        new = dict(old, url=f"https://github.com/{destination}/pull/42")
+        other = dict(old, url="https://github.com/other/RussianCM/pull/42")
+        self.assertEqual(parts.get_scan_start([old], destination, None),
+                         parts.get_scan_start([old], original, None))
+        self.assertEqual(assembler.entry_key(old), assembler.entry_key(new))
+        self.assertNotEqual(assembler.entry_key(new), assembler.entry_key(other))
+        self.assertEqual(discord.delivery_key("CMU", old), discord.delivery_key("CMU", new))
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn(assembler.entry_key(new)[1].lower(), parts.get_seen_urls([old], folder))
+            target = Path(folder) / "CMU.yml"
+            target.write_text("Entries: []", encoding="utf-8")
+            parts_dir = Path(folder) / "Parts"
+            parts_dir.mkdir()
+            previous = {"Entries": [old], "LastId": 1}
+            assembler.assemble(str(target), str(parts_dir), "CMU", previous=previous, repository=destination)
+            self.assertEqual(assembler.load_yaml(target)["Entries"][0]["id"], 1)
+
+    def test_publish_secrets_require_production(self):
+        workflows = Path(__file__).resolve().parents[3] / ".github" / "workflows"
+        for path in workflows.glob("publish*.yml"):
+            jobs = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]
+            for name, job in jobs.items():
+                with self.subTest(path=path.name, job=name):
+                    self.assertNotEqual(job.get("secrets"), "inherit")
+                    if "secrets.PUBLISH_TOKEN" in str(job):
+                        self.assertEqual(job["environment"], "production")
+            self.assertIn("default_branch", jobs.get("prepare", jobs.get("publish_start"))["if"])
+
+
 class AssemblyTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

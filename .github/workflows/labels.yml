@@ -15,17 +15,16 @@ on:
 
 permissions:
   contents: read
+  actions: read
   issues: write
   pull-requests: write
 
 jobs:
   labels:
     name: Sync and apply labels
-    # CMU14: a closure with no test merge labels and a comment-only review cost no runner.
+    # CMU14: requested events can precede the final run title. Resolve it through Actions.
     if: >-
-      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
-       github.event.workflow_run.path == '.github/workflows/ci.yml' &&
-       startsWith(github.event.workflow_run.display_title, 'PR #')) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'pull_request_review' &&
        contains(fromJSON('["approved","changes_requested"]'), github.event.review.state) &&
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association)) ||
@@ -151,7 +150,7 @@ jobs:
                 }
               }
 
-              for (const name of deletedLabels) {
+              for (const name of context.eventName === 'workflow_dispatch' ? deletedLabels : []) {
                 if (existing.has(name)) {
                   await github.rest.issues.deleteLabel({ owner, repo, name });
                 }
@@ -313,7 +312,6 @@ jobs:
         uses: actions/github-script@v9.0.0
         env:
           PR_NUMBER: ${{ steps.labels.outputs.number }}
-          PR_ACTION: ${{ steps.labels.outputs.action }}
           PR_SHA: ${{ steps.labels.outputs.sha }}
         with:
           script: |
@@ -334,6 +332,5 @@ jobs:
               fetch('--unshallow');
             }
             context.payload.pull_request = pr;
+            await require('./.github/scripts/check_pr.js')({github, context, core});
             await require('./.github/scripts/rsi_diff.js')({github, context});
-            if (process.env.PR_ACTION !== 'reopened')
-              await require('./.github/scripts/check_pr.js')({github, context, core});
