@@ -291,8 +291,11 @@ public abstract partial class SharedHandsSystem
 
         _interactionSystem.DoContactInteraction(uid, entity); //Possibly fires twice if manually picked up via interacting with the object
 
+        // CMU14: sensitive research items share the normal pickup event.
+        // if (log)
+        //     _adminLogger.Add(LogType.Pickup, LogImpact.Low, $"{ToPrettyString(uid):user} picked up {ToPrettyString(entity):entity}");
         if (log)
-            _adminLogger.Add(LogType.Pickup, LogImpact.Low, $"{ToPrettyString(uid):user} picked up {ToPrettyString(entity):entity}");
+            _adminLogger.Add(LogType.Pickup, HasComp<CMU14.Medical.CMUExperimentComponent>(entity) ? LogImpact.Extreme : LogImpact.Low, $"{ToPrettyString(uid):user} picked up {ToPrettyString(entity):entity}");
 
         Dirty(uid, hands);
 

@@ -112,6 +112,9 @@ public sealed partial class CharacterInfoSystem : EntitySystem
 
         var isThreatRole = mind != null && IsThreatMind(mind);
         PopulateLorePrimerLines(lorePrimerLines, jobId, isThreatRole);
+        // CMU14: include the player's deployment orders and private role messages.
+        if (mind != null && mind.UserId == args.SenderSession.UserId)
+            CMUAddRolePrimer(lorePrimerLines, entity, mindId, briefing);
         AddCLFStandingOrders(lorePrimerLines, entity);
         AddAtmCardLines(lorePrimerLines, entity); // CMU14: ATM card details in character notes
 

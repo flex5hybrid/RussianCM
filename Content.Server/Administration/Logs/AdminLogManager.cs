@@ -316,6 +316,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     public void RoundStarting(int id)
     {
         _currentRoundId = id;
+        CMULastCombatant = null; // CMU14
         CacheNewRound();
     }
 
@@ -366,6 +367,19 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             return;
         }
 
+        // CMU14: keep alert policy independent of search severity for routine combat.
+        var originalImpact = impact;
+        impact = CMUImpact(type, impact, handler.Values);
+        var alertImpact = CMUCombatDamage(type) ? originalImpact : impact;
+        var points = CMUCapture(type, handler.Values);
+        CMUIncidentScene? scene = null;
+        if (points != null)
+        {
+            handler.Values["cmuPoints"] = points;
+            if (_entMan.TrySystem(out CMUIncidentSceneSystem? capture))
+                handler.Values["cmuScene"] = scene = capture.Capture(points[0]);
+        }
+
         var json = JsonSerializer.SerializeToDocument(handler.Values, _jsonOptions);
         var id = NextLogId;
         var players = GetPlayers(handler.Values, id);
@@ -390,14 +404,16 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         };
 
         // CMU14 Begin: the error relay mirrors Extreme admin logs to its Discord feed.
-        if (impact == LogImpact.Extreme)
+        // CMU14: if (impact == LogImpact.Extreme)
+        if (alertImpact == LogImpact.Extreme)
         {
             var cmuRelayEvent = new AdminLogExtremeEvent(type, message);
             _entMan.EventBus.RaiseEvent(EventSource.Local, ref cmuRelayEvent);
         }
         // CMU14 End
 
-        DoAdminAlerts(players, message, impact, handler);
+        // CMU14: DoAdminAlerts(players, message, impact, handler);
+        DoAdminAlerts(players, message, alertImpact, handler);
 
         if (preRound)
         {
@@ -406,7 +422,10 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         else
         {
             _logQueue.Enqueue(log);
-            CacheLog(log);
+            // CMU14: CacheLog(log);
+            CacheLog(log, points);
+            if (scene != null) // CMU14: available while persistence is pending.
+                CMUCacheScene(log.RoundId, id, scene);
         }
     }
 

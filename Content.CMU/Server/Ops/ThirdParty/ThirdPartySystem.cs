@@ -820,6 +820,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
         spawnedLeaders.RemoveAll(uid => _entityManager.Deleted(uid));
         spawnedGrunts.RemoveAll(uid => _entityManager.Deleted(uid));
 
+        AssignDeploymentOrders(party, spawnedLeaders.Concat(spawnedGrunts));
+
         // In Force on Force a party whose allegiance matches exactly one side's platoon is part
         // of that side: identification treats its members as teammates of it.
         var alignedSide = ResolveFoFAlignedSide(party);

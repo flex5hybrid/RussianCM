@@ -53,6 +53,9 @@ namespace Content.Client.Administration.UI.Bwoink
             ChannelSelector.OnSelectionChanged += sel =>
             {
                 _currentPlayer = sel;
+                // CMU14: report explicit selections only, never history replay.
+                if (sel != null && _cmuTickets?.GetTicket(sel.SessionId) is { } viewed)
+                    _cmuTickets.Viewed(viewed);
                 SwitchToChannel(sel?.SessionId);
                 ChannelSelector.PlayerListContainer.DirtyList();
             };
@@ -68,6 +71,8 @@ namespace Content.Client.Administration.UI.Bwoink
 
                 sb.Append(' ');
                 sb.Append(CMUTicketGlyph(info.SessionId)); // CMU14: AHelp ticket marker
+                if (_cmuTickets?.Watched.Contains(info.SessionId) == true)
+                    sb.Append(Loc.GetString("cmu-ahelp-watched")).Append(' ');
                 if (AHelpHelper.TryGetChannel(info.SessionId, out var panel) && panel.Unread > 0)
                 {
                     if (panel.Unread < 11)
@@ -107,6 +112,11 @@ namespace Content.Client.Administration.UI.Bwoink
             {
                 var ach = AHelpHelper.EnsurePanel(a.SessionId);
                 var bch = AHelpHelper.EnsurePanel(b.SessionId);
+
+                // CMU14: unresolved tickets stay above even pinned closed conversations.
+                var active = CMUHasActiveTicket(a.SessionId);
+                if (active != CMUHasActiveTicket(b.SessionId))
+                    return active ? -1 : 1;
 
                 // Pinned players first
                 if (a.IsPinned != b.IsPinned)

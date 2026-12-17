@@ -17,9 +17,13 @@
 - type: entity
   parent: RMCVial
   name: Royal Plasma Vial
+  description: A Weyland-Yutani research sample of royal xenomorph plasma. Reserved for laboratory analysis.
   id: CMURoyalPlasmaVial
   categories: [ HideSpawnMenu ]
   components:
+    - type: CMUExperiment
+    - type: Contraband
+      severity: GrandTheft
     - type: Solution
       id: beaker
       solution:
@@ -41,22 +45,27 @@
       - id: CMURoyalPlasmaVial
         amount: 1
 
-- type: entity  
-  parent: Hypospray  
-  id: AU14WeYuBloodburstingHypospray  
-  name: Experiment Hypospray  
-  description: A Weyland-Yutani pattern hypospray loaded with a swirling black mass. The dose looks fixed.  
-  components:  
-  - type: Solution
-    solution:
-      maxVol: 15
-      reagents:
-      - ReagentId: WeYuBloodbursting
-        Quantity: 15
-  - type: Hypospray  
-    onlyAffectsMobs: true  
-    transferAmount: 15  
-    injectOnly: true
+- type: entity
+  abstract: true
+  id: CMUSealedExperiment
+  parent: BaseItem
+  components:
+  - type: Item
+    size: Tiny
+  - type: Contraband
+    severity: GrandTheft
+
+- type: entity
+  parent: CMUSealedExperiment
+  id: AU14WeYuBloodburstingHypospray
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/hypospray.rsi
+    state: hypo
+  - type: Item
+    sprite: Objects/Specific/Medical/hypospray.rsi
+  - type: CMUExperiment
+    effect: Bloodburster
 
 - type: entity  
   id: AU14CrateSecureWeYuBloodbursting  
@@ -102,7 +111,7 @@
 #      - id: RMCTentUNMCStandardMedicalFolded
 #      - id: AU14TentBigFoldedSurgical
 
-# Dedicated clotted-syringe crate — six pre-filled syringes for a WYHT
+# Dedicated clotted-syringe crate — six single-use devices for a WYHT
 # squad to use on captured colonists. Folded medical tents come along
 # for set dressing like the other WY secure crates.
 - type: entity

@@ -80,13 +80,27 @@ namespace Content.Server.GameTicking
                     var firstConnection = record != null &&
                                           Math.Abs((record.FirstSeenTime - record.LastSeenTime).TotalMinutes) < 1;
 
-                    _chatManager.SendAdminAnnouncement(firstConnection
-                        ? Loc.GetString("player-first-join-message", ("name", args.Session.Name))
-                        : Loc.GetString("player-join-message", ("name", args.Session.Name)));
+                    // CMU14: apply the low-playtime alert on returning connections too.
+                    var playtime = (await _db.GetPlayTimes(session.UserId.UserId))
+                        .Find(p => p.Tracker == Content.Shared.Players.PlayTimeTracking.PlayTimeTrackingShared.TrackerOverall)
+                        ?.TimeSpent ?? TimeSpan.Zero;
+                    if (session.Status == SessionStatus.Disconnected)
+                        break;
+                    var lowPlaytime = playtime < TimeSpan.FromHours(5);
+                    // CMU14: _chatManager.SendAdminAnnouncement(firstConnection
+                    // CMU14: ? Loc.GetString("player-first-join-message", ("name", args.Session.Name))
+                    // CMU14: : Loc.GetString("player-join-message", ("name", args.Session.Name)));
+                    var join = Loc.GetString(firstConnection ? "player-first-join-message" : "player-join-message",
+                        ("name", session.Name));
+                    if (lowPlaytime)
+                        join += " " + Loc.GetString("cmu-low-playtime-join", ("minutes", (int) playtime.TotalMinutes));
+                    _chatManager.SendAdminAnnouncement(join);
 
                     RaiseNetworkEvent(GetConnectionStatusMsg(), session.Channel);
 
-                    if (firstConnection && _cfg.GetCVar(CCVars.AdminNewPlayerJoinSound))
+                    // CMU14: include returning players under five hours.
+                    // if (firstConnection && _cfg.GetCVar(CCVars.AdminNewPlayerJoinSound))
+                    if ((firstConnection || lowPlaytime) && _cfg.GetCVar(CCVars.AdminNewPlayerJoinSound))
                         _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Effects/newplayerping.ogg"),
                             Filter.Empty().AddPlayers(_adminManager.ActiveAdminsWithFlag(AdminFlags.AdminAlerts)), false, // cmu edit
                             audioParams: new AudioParams { Volume = -5f });
