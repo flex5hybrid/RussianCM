@@ -87,7 +87,8 @@ public sealed partial class AdminLogsEui : BaseEui
             };
         }
 
-        var state = new AdminLogsEuiState(CurrentRoundId, _players, _roundLogs);
+        // CMU14: var state = new AdminLogsEuiState(CurrentRoundId, _players, _roundLogs);
+        var state = new AdminLogsEuiState(CurrentRoundId, _players, _roundLogs) { CMURoundStart = _cmuRoundStart };
 
         return state;
     }
@@ -103,11 +104,23 @@ public sealed partial class AdminLogsEui : BaseEui
 
         switch (msg)
         {
+            // CMU14: only follow a participant chosen by the server.
+            case CMUSceneRequest scene:
+                await CMUSendScene(scene);
+                break;
+            case CMUReplayRequest replay:
+                await CMUSendReplay(replay);
+                break;
+            case CMUFollowFightRequest follow:
+                CMUFollowFight(follow);
+                break;
             case LogsRequest request:
             {
                 _sawmill.Info($"Admin log request from admin with id {Player.UserId.UserId} and name {Player.Name}");
 
+                _cmuSent.Clear(); // CMU14: scenes are restricted to results in this search.
                 _logSendCancellation.Cancel();
+                _logSendCancellation.Dispose(); // CMU14
                 _logSendCancellation = new CancellationTokenSource();
                 _filter = new LogFilter
                 {
@@ -116,27 +129,36 @@ public sealed partial class AdminLogsEui : BaseEui
                     Search = request.Search,
                     Types = request.Types,
                     Impacts = request.Impacts,
+                    DateOrder = request.DateOrder == DateOrder.Ascending ? DateOrder.Ascending : DateOrder.Descending, // CMU14
                     Before = request.Before,
                     After = request.After,
                     IncludePlayers = request.IncludePlayers,
                     AnyPlayers = request.AnyPlayers,
                     AllPlayers = request.AllPlayers,
                     IncludeNonPlayers = request.IncludeNonPlayers,
+                    CMURequirePlayer = request.IncludePlayers && !request.IncludeNonPlayers, // CMU14
                     LastLogId = null,
                     Limit = _clientBatchSize
                 };
 
                 var roundId = _filter.Round ??= CurrentRoundId;
-                await LoadFromDb(roundId);
-
-                SendLogs(true, _filter);
+                // CMU14: reject stale results when switching tabs or time ranges.
+                // await LoadFromDb(roundId);
+                // SendLogs(true, _filter);
+                var current = _filter;
+                if (roundId != _cmuLoadedRound || _isLoading || DateTime.UtcNow >= _cmuRefreshPlayers)
+                    await LoadFromDb(roundId);
+                if (current == _filter && !current.CancellationToken.IsCancellationRequested)
+                    SendLogs(true, current);
                 break;
             }
             case NextLogsRequest:
             {
                 _sawmill.Info($"Admin log next batch request from admin with id {Player.UserId.UserId} and name {Player.Name}");
 
-                SendLogs(false, _filter);
+                // CMU14: SendLogs(false, _filter);
+                if (!_isLoading && _filter.LastLogId != null)
+                    SendLogs(false, _filter);
                 break;
             }
         }
@@ -158,8 +180,26 @@ public sealed partial class AdminLogsEui : BaseEui
         var stopwatch = new Stopwatch();
         stopwatch.Start();
 
-        var logs = await Task.Run(async () => await _adminLogs.All(filter, _adminLogListPool.Get),
-            filter.CancellationToken);
+        // CMU14: a jump can supersede an in-flight page. Cancellation is normal here.
+        // var logs = await Task.Run(async () => await _adminLogs.All(filter, _adminLogListPool.Get),
+        //     filter.CancellationToken);
+        if (_cmuSending == filter)
+            return;
+        _cmuSending = filter;
+        List<SharedAdminLog> logs;
+        try
+        {
+            logs = await Task.Run(() => _adminLogs.All(filter, _adminLogListPool.Get), filter.CancellationToken);
+        }
+        catch (OperationCanceledException) when (filter.CancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+        finally
+        {
+            if (_cmuSending == filter)
+                _cmuSending = null;
+        }
 
         if (logs.Count > 0)
         {
@@ -167,7 +207,8 @@ public sealed partial class AdminLogsEui : BaseEui
 
             var largestId = filter.DateOrder switch
             {
-                DateOrder.Ascending => 0,
+                // CMU14: DateOrder.Ascending => 0,
+                DateOrder.Ascending => ^1,
                 DateOrder.Descending => ^1,
                 _ => throw new ArgumentOutOfRangeException(nameof(filter.DateOrder), filter.DateOrder, null)
             };
@@ -178,8 +219,14 @@ public sealed partial class AdminLogsEui : BaseEui
         var message = new NewLogs(logs, replace, logs.Count >= filter.Limit);
 
         if (filter.CancellationToken.IsCancellationRequested)
+        { // CMU14: release superseded pages too.
+            _adminLogListPool.Return(logs);
             return;
+        } // CMU14
 
+        // CMU14: only allow a detail request for an event already sent to this viewer.
+        foreach (var log in logs)
+            _cmuSent[log.Id] = log;
         SendMessage(message);
 
         _sawmill.Info($"Sent {logs.Count} logs to {Player.Name} in {stopwatch.Elapsed.TotalMilliseconds} ms");
@@ -194,6 +241,7 @@ public sealed partial class AdminLogsEui : BaseEui
         _configuration.UnsubValueChanged(CCVars.AdminLogsClientBatchSize, ClientBatchSizeChanged);
         _adminManager.OnPermsChanged -= OnPermsChanged;
 
+        _cmuLoad++; // CMU14: discard pending round loads.
         _logSendCancellation.Cancel();
         _logSendCancellation.Dispose();
     }
@@ -203,9 +251,17 @@ public sealed partial class AdminLogsEui : BaseEui
         _isLoading = true;
         StateDirty();
 
+        var cmuLoad = ++_cmuLoad; // CMU14
         var round = _adminLogs.Round(roundId);
         var count = _adminLogs.CountLogs(roundId);
         await Task.WhenAll(round, count);
+
+        // CMU14: a newer selection supersedes this list.
+        if (cmuLoad != _cmuLoad)
+            return;
+        _cmuRoundStart = (await round).StartDate;
+        _cmuLoadedRound = roundId;
+        _cmuRefreshPlayers = DateTime.UtcNow.AddSeconds(10);
 
         var players = (await round).Players
             .ToDictionary(player => player.UserId, player => player.LastSeenUserName);

@@ -101,18 +101,25 @@ public sealed partial class TriggerSystem : EntitySystem
         if (attempt.Cancelled)
             return false;
 
+        // CMU14: only the activation of an explosive timer is Extreme.
+        var cmuImpact = HasComp<Content.Shared.Explosion.Components.ExplosiveComponent>(ent.Owner)
+            ? LogImpact.Extreme
+            : LogImpact.Medium;
         if (attempt.LogMessage != null)
         {
-            _adminLogger.Add(LogType.Trigger, $"{attempt.LogMessage}");
+            // CMU14: _adminLogger.Add(LogType.Trigger, $"{attempt.LogMessage}");
+            _adminLogger.Add(LogType.Trigger, cmuImpact, $"{attempt.LogMessage} ({ToPrettyString(ent.Owner):timer}, {ToPrettyString(user):user})");
         }
         else if (user != null)
         {
-            _adminLogger.Add(LogType.Trigger,
+            // CMU14: _adminLogger.Add(LogType.Trigger,
+            _adminLogger.Add(LogType.Trigger, cmuImpact,
                 $"{ToPrettyString(user.Value):user} started a {ent.Comp.Delay} second timer trigger on entity {ToPrettyString(ent.Owner):timer}");
         }
         else
         {
-            _adminLogger.Add(LogType.Trigger,
+            // CMU14: _adminLogger.Add(LogType.Trigger,
+            _adminLogger.Add(LogType.Trigger, cmuImpact,
                 $"{ent.Comp.Delay} second timer trigger started on entity {ToPrettyString(ent.Owner):timer}");
         }
 
