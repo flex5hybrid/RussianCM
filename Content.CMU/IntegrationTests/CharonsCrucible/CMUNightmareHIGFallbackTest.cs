@@ -18,10 +18,10 @@ public sealed class CMUNightmareHIGFallbackTest : GameTest
 
     private static readonly string[] Spawners =
     [
-        "CMUSpawnerLasalleHIGOperationsCommander",
-        "CMUSpawnerLasalleHIGTeamLeader",
-        "CMUSpawnerLasalleHIGMedicalSpecialist",
-        "CMUSpawnerLasalleHIGOperator",
+        "CMUSpawnerLasalleVigilanceHIGOperationsCommander",
+        "CMUSpawnerLasalleVigilanceHIGTeamLeader",
+        "CMUSpawnerLasalleVigilanceHIGMedicalSpecialist",
+        "CMUSpawnerLasalleVigilanceHIGOperator",
     ];
 
     [Test]
@@ -51,7 +51,7 @@ public sealed class CMUNightmareHIGFallbackTest : GameTest
                 left++;
             }
 
-            Assert.That(left, Is.Zero, "the small bracket's 4 HIG took every spawner");
+            Assert.That(left, Is.Zero, "the small bracket's 4 HIG took every Vigilance spawner");
         });
     }
 }

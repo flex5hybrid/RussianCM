@@ -90,6 +90,7 @@ public abstract partial class SharedDropshipSystem : EntitySystem
     private static readonly ProtoId<JobPrototype> QueenRole = "CMXenoQueen";
     private static readonly EntProtoId<CMUAnnouncementPresetComponent> LZDesignatedOverlay = "CMUAnnouncementMarineCommand";
     private static readonly EntProtoId<CMUAnnouncementPresetComponent> LZDesignatedAutoOverlay = "CMUAnnouncementMarineCommandNoPortrait";
+    private static readonly EntProtoId<CMUAnnouncementPresetComponent> LZDesignatedAutoOverlayOpfor = "CMUAnnouncementOpforCommandNoPortrait"; // CMU14
 
     public override void Initialize()
     {
@@ -1231,9 +1232,10 @@ public abstract partial class SharedDropshipSystem : EntitySystem
     private bool TryDropshipLaunchPopup(EntityUid computer, EntityUid user, bool predicted)
     {
         var roundDuration = _gameTicker.RoundDuration();
-        if (roundDuration < _dropshipInitialDelay && !IsExemptFromInitialDelay(computer)) // CMU14
+        var initialDelay = GetInitialDelay(computer); // CMU14: a console can set its own
+        if (roundDuration < initialDelay && !IsExemptFromInitialDelay(computer)) // CMU14
         {
-            var minutesLeft = Math.Max(1, (int)(_dropshipInitialDelay - roundDuration).TotalMinutes);
+            var minutesLeft = Math.Max(1, (int)(initialDelay - roundDuration).TotalMinutes);
             var msg = Loc.GetString("rmc-dropship-pre-flight-fueling", ("minutes", minutesLeft));
 
             if (predicted)
@@ -1395,7 +1397,7 @@ public abstract partial class SharedDropshipSystem : EntitySystem
             ? null
             : Exists(actor)
                 ? new CMUAnnouncementOverlay(LZDesignatedOverlay, overlayText, actor)
-                : new CMUAnnouncementOverlay(LZDesignatedAutoOverlay, overlayText);
+                : new CMUAnnouncementOverlay(SharedMarineAnnounceSystem.ResolveAnnouncementFaction(desiredFaction) == "opfor" ? LZDesignatedAutoOverlayOpfor : LZDesignatedAutoOverlay, overlayText); // CMU14: OPFOR's is red
 
         _marineAnnounce.AnnounceARESStaging(actor, message, null, null, desiredFaction, overlay: overlay);
         if (classicPortrait)

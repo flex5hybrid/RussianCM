@@ -65,6 +65,7 @@
     - TacticalSignLanguage
     currentLanguage: English
     defaultLanguage: English
+  - type: MarineOrders # gives the team orders over the net, like a marine overwatch officer
 
   name: cmu-job-name-lasalle-vigilance-overwatch-officer
   ranks:
@@ -260,3 +261,14 @@
       state: background_lasalle
     canSupplyDrop: false
     group: LasalleHIG
+    # Promoted HIG lead with the Team Leader icon; the Operations Commander keeps their own, and their headset only
+    # gains the HIG net rather than the marine command and JTAC channels.
+    cmuLeaderIconOverride:
+      sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+      state: ls_leader
+    cmuLeaderKeepIconJobs:
+    - CMUJobLasalleHIGOperationsCommander
+    - CMUJobLasalleVigilanceHIGOperationsCommander
+    - CMUJobLasalleHIGGenericOperationsCommander
+    cmuLeaderChannels:
+    - CMULasalleHIG

@@ -27,7 +27,7 @@
       scenarioProbability: 0.2
       minPlayers: 50 # connected players, the small bracket's floor; below it rounds are plain Charon's rounds
       brackets: # forcenightmare CMUPlanetCharonsCrucible lasalle_merc <bracket>: survivor party, and so the HIG size
-        small: CMULasalleSurvSmall # 4 HIG
+        small: CMULasalleSurvSmall # 4 HIG aboard the LBV Vigilance
         medium: CMULasalleSurvMedium # 6 HIG aboard the LBV Vigilance, plus their overwatch officer
         large: CMULasalleSurvLarge # 9 HIG aboard the LBV Vigilance, plus their overwatch officer
     platoonsGovfor:
@@ -49,7 +49,7 @@
     # Survivor Working Joes (CMUSurvivorJoeSystem). survivorjoes: false turns them off on this planet.
     # survivorjoehostilechance is the chance (0 to 1) each Joe slot is hostile, e.g. 0.10, 0.37, 0.50 or 0.85.
     # Leave either out to use the server's cmu.survivor_joe settings.
-    survivorjoes: true
+    survivorjoes: false
     survivorjoehostilechance: 0.15 # only rolls in Colony Fall; every Joe is friendly in other modes
     thirdparties: # one Lasalle survivor bracket by player count; nightmare HIG come on top (scaledSpawns)
     - CMULasalleSurvLarge

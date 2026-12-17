@@ -91,9 +91,9 @@
   id: CMULasalleSurvSmall
   announceAsSurvivors: true
   govforCicFax: CMUPaperApolloReportHIG # APOLLO warns the GOVFOR CIC of an unknown ship, five minutes after the HIG spawn
-  lobbyHIGGroups: [ HIG ] # added to the lobby survivor count
-  scaledSpawns: # nightmare HIG ghost roles, spawned alongside these survivors (HIG/spawners.yml)
-    HIG: 4
+  lobbyHIGGroups: [ HIGVigilance ] # added to the lobby survivor count
+  scaledSpawns: # nightmare HIG ghost roles: the small party's wake aboard the LBV Vigilance (HIG/spawners.yml)
+    HIGVigilance: 4
   displayName: Lasalle Bionational Survivors
   partyspawn: CMULasalleSurvSpawnSmall
   blacklistedGamemodes:

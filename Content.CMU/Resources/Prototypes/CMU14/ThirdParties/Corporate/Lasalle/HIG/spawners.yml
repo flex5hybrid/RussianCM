@@ -1,6 +1,6 @@
 # Nightmare HIG spawn points (Charon's Crucible lasalle_merc inserts). Nothing spawns here at round start: when the
 # Lasalle survivors spawn, their party's scaledSpawns (Survivors/third_party.yml) says how many HIG ghost roles to
-# spawn (Small 4, Medium 7, Large 9), lowest priority first: 0 Operations Commander, 1 Team Leader, 2 Medical
+# spawn (Small 4, Medium 6, Large 9, all aboard the Vigilance), lowest priority first: 0 Operations Commander, 1 Team Leader, 2 Medical
 # Specialist, 3 Technical Specialist, 4 Operator, 5 Support Synthetic (Medium and Large only). The large party spawns
 # one of every role before any doubles up (scaledSpawnsEveryRole). The survivors they spawn alongside are warned
 # through character-menu objectives (Survivors/objectives.yml).

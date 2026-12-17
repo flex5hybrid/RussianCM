@@ -36,7 +36,7 @@
     state: surv_wy
   - type: CMUScaledSpawnMapLoader
     map: CMULBVVigilance
-    groups: # the medium and large parties' HIG wake aboard the Vigilance; the small one is mapped on the inserts
+    groups: # every bracket's HIG wake aboard the Vigilance
     - HIGVigilance
     - HIGOverwatch
     clearBox: -7.5,-11.5,-0.5,1.5
@@ -273,6 +273,8 @@
       - CMULasalleHIG
     deniedPopup: cmu-remedy-console-denied
   - type: CMUDropshipHomeLock # locked down away from the Vigilance hangar: only the overwatch console recalls it
+  - type: CMUDropshipLaunchDelay # can leave the Vigilance ten minutes into the round, whatever the server's delay
+    delay: 600
 
 # Consoles
 

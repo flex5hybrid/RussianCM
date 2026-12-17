@@ -819,6 +819,8 @@ public sealed partial class SquadSystem : EntitySystem
         {
             EnsureComp<CMUKeepJobIconComponent>(toPromote);
         }
+
+        CMUApplyLeaderIcon(toPromote, newLeader); // the squad's own leader icon, or the leader's job icon
         // cmu edit end
         EnsureComp<RMCTrackableComponent>(toPromote);
         EnsureComp<RMCPointingComponent>(toPromote);
@@ -916,7 +918,10 @@ public sealed partial class SquadSystem : EntitySystem
             !TryComp<SquadTeamComponent>(squad, out var squadTeam))
             return;
 
-        headsetComp.Channels = LeaderChannels.GetValueOrDefault(squadTeam.Group ?? "", DefaultLeaderChannels);
+        // CMU14: a squad can name its leaders' channels (the HIG get only HIG ones)
+        headsetComp.Channels = squadTeam.CMULeaderChannels is { } cmuChannels
+            ? new HashSet<ProtoId<RadioChannelPrototype>>(cmuChannels)
+            : LeaderChannels.GetValueOrDefault(squadTeam.Group ?? "", DefaultLeaderChannels);
         Dirty(headset, headsetComp);
     }
 
