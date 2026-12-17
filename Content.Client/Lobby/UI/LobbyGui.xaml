@@ -77,6 +77,9 @@
                                      rule, so Rules doesn't read as another faction choice. -->
                                 <PanelContainer StyleClasses="CrtDivider" />
                                 <info:LinkBanner Name="LinkBanner" VerticalExpand="false" HorizontalExpand="True" />
+                                <!-- CMU14: full-width project support link. -->
+                                <lineup:CMUBoostyButton Text="{Loc 'rmc-ui-boosty'}" HorizontalExpand="True"
+                                                       MinHeight="{x:Static cmu:CmuPanelMetrics.RowTall}" />
                                 <RichTextLabel Name="PlaytimeComment" Visible="False" Access="Public" HorizontalAlignment="Center" />
                             </BoxContainer>
                         </PanelContainer>
