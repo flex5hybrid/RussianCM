@@ -18,6 +18,10 @@ internal static class NexusResponses
                     "NotClaimed" when action == "assign" =>
                         "Не удалось передать обращение. Проверь имя и права сотрудника, затем обнови карточку.",
                     "NotClaimed" when action == "claim" => "Другой сотрудник уже взял обращение. Обнови карточку.",
+                    "AlreadyClaimed" => "У обращения уже есть ответственный. Обнови карточку.",
+                    "AlreadyAcknowledged" => "Игроку уже подтвердили приём обращения.",
+                    "AlreadyAnswered" => "Игроку уже ответили. Проверь переписку.",
+                    "AlreadyClosed" => "Обращение уже закрыто. Обнови карточку.",
                     "NotClaimed" => "Для закрытия или освобождения сначала возьми обращение на себя.",
                     "ticket snapshot expired" or "ticket state changed" =>
                         "Обращение изменилось или начался новый раунд. Открой список обращений заново.",
@@ -52,6 +56,7 @@ internal static class NexusResponses
                 "tickets/archive" => "Архив обращения недоступен. Он появится только для раундов с включённым архивированием.",
                 "tickets/history" => "Обращение или игрок не найдены в текущем раунде. Проверь номер через /nexus tickets.",
                 "profile/progress" => "Этой роли нет в списке. Открой «Допуск к ролям» в /nexus profile.",
+                "staff/roles" => "Список должностей недоступен. Проверь версию Nexus на игровом сервере.",
                 "staff/logs" => "Журнал этого раунда пока недоступен. Проверь номер раунда.",
                 "staff/profile" => "Не удалось найти игровой аккаунт. Проверь имя или привязку участника к игре.",
                 "profile/public" => "Профиль не найден среди разрешённых к просмотру.",
@@ -69,7 +74,7 @@ internal static class NexusResponses
     public static string? StaffAccessFor(string route) => route switch
     {
         "staff/find" or "staff/profile" or "staff/notes" => StaffAccess("ViewNotes"),
-        "staff/penalties" => StaffAccess("Ban"),
+        "staff/penalties" or "staff/roles" => StaffAccess("Ban"),
         "staff/logs" => StaffAccess("Logs и Pii"),
         "staff/ticket-metrics" => StaffAccess("Adminhelp и Admin"),
         "tickets" or "tickets/history" or "tickets/archive" or "tickets/action" => StaffAccess("Adminhelp"),

@@ -152,28 +152,30 @@ public sealed partial class ServerApi
 
     private object CurrentNexusTicketMetrics()
     {
-        var snapshot = _entityManager.System<CMUTicketSystem>().BuildSnapshot();
+        var tickets = _entityManager.System<CMUTicketSystem>();
         var replies = new List<double>();
         var closed = new List<double>();
-        foreach (var ticket in snapshot.Tickets)
+        var waiting = 0;
+        foreach (var ticket in tickets.NexusTickets)
         {
+            var activity = tickets.NexusActivity(ticket);
             if (ticket.ClosedAt is {} ended)
-                closed.Add((ended - ticket.OpenedAt).TotalSeconds);
-            if (ticket.AnsweredBy is not {} author || !snapshot.History.TryGetValue(ticket.Player, out var history))
-                continue;
-
-            var found = history.Find(line => line.TrueSender == author && !line.AdminOnly && line.SentAt >= ticket.OpenedAt);
-            if (found != null)
-                replies.Add((found.SentAt - ticket.OpenedAt).TotalSeconds);
+                closed.Add(Math.Max(0, (ended.ToUniversalTime() - activity.OpenedAt.ToUniversalTime()).TotalSeconds));
+            else if (activity.WaitingSince != null)
+                waiting++;
+            if (activity.FirstReplyAt is {} replied)
+                replies.Add(Math.Max(0, (replied - activity.OpenedAt.ToUniversalTime()).TotalSeconds));
         }
 
         replies.Sort();
         return new
         {
-            opened = snapshot.Tickets.Count,
-            answered = snapshot.Tickets.Count(ticket => ticket.AnsweredBy != null),
+            round = _entityManager.System<Content.Server.GameTicking.GameTicker>().RoundId,
+            opened = tickets.TicketCount,
+            answered = tickets.NexusTickets.Count(ticket => ticket.AnsweredBy != null),
             closed = closed.Count,
-            open = snapshot.Tickets.Count(ticket => ticket.Status != CMUTicketStatus.Closed),
+            open = tickets.TicketCount - closed.Count,
+            waiting,
             replySample = replies.Count,
             meanFirstResponseSeconds = replies.Count == 0 ? (double?) null : replies.Average(),
             medianFirstResponseSeconds = replies.Count == 0 ? (double?) null :

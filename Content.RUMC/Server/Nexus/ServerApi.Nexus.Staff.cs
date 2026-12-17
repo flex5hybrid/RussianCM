@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._RuMC14.Nexus.Identity;
@@ -11,15 +12,26 @@ namespace Content.Server.Administration;
 
 public sealed partial class ServerApi
 {
+    private readonly byte[] _nexusDutySalt = RandomNumberGenerator.GetBytes(32);
+
+    internal string NexusDutyKey(NetUserId user)
+        => Convert.ToHexString(HMACSHA256.HashData(_nexusDutySalt, user.UserId.ToByteArray()).AsSpan(0, 16));
+
+    private bool NexusActorMatches(NexusIdentity actor, string? expected)
+        => expected == null || expected == NexusDutyKey(new NetUserId(actor.PlayerId));
+
     // A single snapshot for drawing the menu. Every route still checks its own permission.
     internal async Task<object> NexusSessionAsync(NetUserId user, CancellationToken cancel)
     {
         var staff = await ResolveNexusStaffAsync(user, AdminFlags.None, cancel);
         bool Allows(AdminFlags required) => staff?.Data.HasFlag(required) == true;
+        var actorKey = NexusDutyKey(user);
 
         return new
         {
             instance = _nexusInstance,
+            actorKey,
+            dutyKey = Allows(AdminFlags.Adminhelp) ? actorKey : null,
             access = new
             {
                 tickets = Allows(AdminFlags.Adminhelp),

@@ -5,12 +5,12 @@ using Discord.Interactions;
 
 namespace Content.DiscordBot.Modules;
 
-public sealed class NexusMemberModule(NexusGateway gateway) : InteractionModuleBase<SocketInteractionContext>
+public sealed class NexusMemberModule(NexusGateway gateway, NexusSubscriptions notifications) : InteractionModuleBase<SocketInteractionContext>
 {
     internal const string Name = "RuCM · Игровой профиль";
 
     [UserCommand(Name)]
-    public Task Inspect(IUser member) => NexusInteractions.OpenAsync(Context.Interaction, gateway,
+    public Task Inspect(IUser member) => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications,
         member.Id == Context.User.Id ? NexusView.Profile :
             new NexusView("staff/profile", "Профиль игрока", $"player={member.Id}"));
 }
@@ -27,10 +27,13 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
     }
 
     [SlashCommand("panel", "Открыть личный кабинет или дежурство с кнопками")]
-    public Task Panel() => NexusInteractions.OpenAsync(Context.Interaction, gateway, NexusView.Home);
+    public Task Panel() => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications, NexusView.Home);
+
+    [SlashCommand("status", "Проверить привязку, игровые права и связь с сервером")]
+    public Task Status() => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications, new("status", "Мой доступ"));
 
     [SlashCommand("profile", "Мой профиль, персонажи, роли и история раундов")]
-    public Task Profile(int page = 1) => NexusInteractions.OpenAsync(Context.Interaction, gateway,
+    public Task Profile(int page = 1) => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications,
         NexusView.Profile with { Page = Page(page), Details = page > 1 });
 
 
@@ -55,13 +58,42 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         Show($"staff/penalties?player={Uri.EscapeDataString(player)}", "Игровые наказания", page);
 
     [SlashCommand("moderate", "Изменить служебную заметку или наказание")]
-    public async Task Moderate(string player, ModerationAction action, string reason, bool confirm, int id = 0,
-        int minutes = 0, string role = "", string revision = "")
+    public async Task Moderate([Summary(description: "Аккаунт, игровой UUID или Discord ID")] string player,
+        ModerationAction action, [Summary(description: "Текст заметки или причина действия")] string reason,
+        [Summary(description: "Подтвердить действие с выбранным игровым аккаунтом")] bool confirm,
+        [Summary(description: "Номер существующей записи")] int id = 0,
+        [Summary(description: "Для наказания укажи минуты от 1 до 525600 или 0 для бессрочного срока")] int? minutes = null,
+        [Summary(description: "Код роли. В /nexus panel можно найти роль по названию")] string role = "",
+        [Summary(description: "Версия заметки. В /nexus panel подставляется автоматически")] string revision = "")
     {
         player = player.Trim();
-        if (!confirm || player.Length == 0 || string.IsNullOrWhiteSpace(reason) || reason.Length > 1000 || minutes is < 0 or > 525600)
+        role = role.Trim();
+        reason = reason.Trim().ReplaceLineEndings(" ").Replace('\t', ' ');
+        if (!confirm || player.Length == 0 || reason.Length is 0 or > 1000 || reason.Any(char.IsControl))
         {
-            await RespondAsync("Укажи игровое имя, UUID или Discord ID, причину и подтверди действие. Максимальный срок — один год.", ephemeral: true);
+            await RespondAsync("Укажи аккаунт, причину до 1000 символов и подтверди действие. Ничего не изменено.", ephemeral: true);
+            return;
+        }
+        if (action is ModerationAction.ServerBan or ModerationAction.RoleBan or ModerationAction.EditBan &&
+            minutes is not (>= 0 and <= 525600))
+        {
+            await RespondAsync("Явно укажи срок в минутах от 1 до 525600. Для бессрочной блокировки укажи 0.", ephemeral: true);
+            return;
+        }
+        if (action == ModerationAction.RoleBan && role.Length is 0 or > 100)
+        {
+            await RespondAsync("Выбери должность в разделе «Наказания» через /nexus panel или укажи код роли.", ephemeral: true);
+            return;
+        }
+        if (action is ModerationAction.EditBan or ModerationAction.Pardon)
+        {
+            await NexusInteractions.ReviewPenaltyAsync(Context.Interaction, gateway, notifications, player, id,
+                action == ModerationAction.EditBan ? "edit-ban" : "pardon", reason, minutes);
+            return;
+        }
+        if (action is ModerationAction.EditNote or ModerationAction.ArchiveNote && (id <= 0 || string.IsNullOrWhiteSpace(revision)))
+        {
+            await Show($"staff/notes?player={Uri.EscapeDataString(player)}", "Выбери заметку для изменения");
             return;
         }
 
@@ -96,6 +128,7 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
             var payload = new
             {
                 Instance = instance.GetGuid(), Player = target, Target = target == Guid.Empty ? player : null,
+                ExpectedActor = NexusCards.Text(document.RootElement, "actorKey"),
                 OperationId = new Guid((int) token, (short) (token >> 32), (short) (token >> 48),
                     0x52, 0x75, 0x43, 0x4d, 0x4e, 0x58, 0, 2),
                 Action = action switch
@@ -105,10 +138,9 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
                     ModerationAction.ArchiveNote => "archive-note",
                     ModerationAction.ServerBan => "server-ban",
                     ModerationAction.RoleBan => "role-ban",
-                    ModerationAction.EditBan => "edit-ban",
-                    _ => "pardon",
+                    _ => throw new ArgumentOutOfRangeException(nameof(action)),
                 },
-                Reason = reason, Confirmed = confirm, Id = id, Role = role, Minutes = minutes, Revision = noteRevision,
+                Reason = reason, Confirmed = confirm, Id = id, Role = role, Minutes = minutes ?? 0, Revision = noteRevision,
             };
             response = await gateway.SendAsync(Context.User.Id, "staff/moderation", payload);
             await Display(response.Status, response.Body, "Модерация", "staff/moderation", NexusResponses.StaffAccess(action switch
@@ -137,7 +169,7 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         Show("tickets/self", "Моё обращение", page, export);
 
     [SlashCommand("tickets", "Показать обращения текущего раунда")]
-    public Task Tickets(int page = 1) => NexusInteractions.OpenAsync(Context.Interaction, gateway,
+    public Task Tickets(int page = 1) => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications,
         NexusView.Queue() with { Page = Page(page) });
 
 
@@ -172,6 +204,11 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         }
 
         text = text.Trim();
+        if (action == TicketAction.Assign && text.Length is 0 or > 80)
+        {
+            await RespondAsync("Для передачи укажи имя или Discord ID сотрудника до 80 символов.", ephemeral: true);
+            return;
+        }
         if (action is TicketAction.Close or TicketAction.Reopen && (!confirmClose || text.Length is 0 or > 500))
         {
             await RespondAsync("Для смены статуса укажи причину до 500 символов и подтверди действие. Это можно сделать в /nexus panel.", ephemeral: true);
@@ -211,6 +248,8 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
             var payload = new
             {
                 Instance = instance.GetGuid(), Round = round.GetInt32(), Id = id, Player = user,
+                ExpectedVersion = NexusCards.Text(ticket, "version"),
+                ExpectedActor = NexusCards.Text(current, "actorKey"),
                 OperationId = new Guid((int) Context.Interaction.Id, (short) (Context.Interaction.Id >> 32),
                     (short) (Context.Interaction.Id >> 48), 0x52, 0x75, 0x43, 0x4d, 0x4e, 0x58, 0, 1),
                 Action = action.ToString().ToLowerInvariant(), Text = text, Confirmed = confirmClose,
@@ -228,7 +267,7 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
     {
         var parts = path.Split('?', 2);
         var query = parts.ElementAtOrDefault(1) ?? "";
-        return NexusInteractions.OpenAsync(Context.Interaction, gateway, new(parts[0], title, query, Page(page)), export);
+        return NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications, new(parts[0], title, query, Page(page)), export);
     }
 
 
@@ -273,6 +312,6 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
 
     public enum TicketAction
     {
-        Claim, Release, Reply, Comment, Close, Reopen, Assign,
+        Claim, Release, Reply, Comment, Close, Reopen, Assign, Acknowledge,
     }
 }

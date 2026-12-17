@@ -8,13 +8,16 @@ namespace Content.DiscordBot.Modules;
 // Routes and input stay on the bot. Discord only receives a random panel key and an option number.
 internal sealed record NexusView(string Route, string Title, string Query = "", int Page = 0, int Slice = 0,
     NexusView? Back = null, Guid? Instance = null, int Round = 0, Guid? Player = null, int Ticket = 0,
-    string? Account = null, bool Details = false, string[]? Cursors = null)
+    string? Account = null, bool Details = false, string[]? Cursors = null,
+    string? Version = null, DateTimeOffset? OpenedAt = null, NexusSelection? Selected = null,
+    bool? Online = null, string? ActorKey = null, bool Characters = false, bool RoundHistory = false)
 {
     internal static NexusView Home => new("panel", "Мой Nexus");
     internal static NexusView Profile => new("profile/self", "Личный профиль");
     internal static NexusView Queue(string filter = "active") => new("tickets", filter switch
     {
         "open" => "Свободные обращения",
+        "waiting" => "Ждут ответа",
         "mine" => "В работе у меня",
         "closed" => "Закрытые обращения",
         _ => "Активные обращения",
@@ -32,12 +35,19 @@ internal sealed record NexusView(string Route, string Title, string Query = "", 
     }
 }
 
+internal sealed record NexusSelection(int Id, string Kind);
+
 internal sealed record NexusStep(NexusView View, string Action = "open", string Text = "",
-    int NoteId = 0, DateTimeOffset? Revision = null, bool Confirm = false)
+    int NoteId = 0, DateTimeOffset? Revision = null, bool Confirm = false, string? Role = null,
+    string? RoleName = null, int? Minutes = null, string? Version = null, string? ExistingPenalty = null)
 {
     internal bool UsesForm => !Confirm && Action is "find" or "log-search" or "reply" or "comment" or "close"
-        or "reopen" or "assign" or "add-note" or "edit-note" or "archive-note";
-    internal bool Writes => Confirm || Action is "claim" or "release";
+        or "reopen" or "assign" or "add-note" or "edit-note" or "archive-note" or "role-search"
+        or "server-ban" or "role-ban" or "edit-ban" or "pardon" or "ticket-number" or "metrics-range" or "penalty-lookup";
+    internal bool Writes => Confirm || Action is "claim" or "release" or "acknowledge";
+    internal bool Penalty => Action is "server-ban" or "role-ban" or "edit-ban" or "pardon";
+    internal bool NeedsDuration => Penalty && Action != "pardon";
+    internal bool Preference => Action is "duty-on" or "duty-off" or "personal-on" or "personal-off" or "track" or "untrack";
 }
 
 // A single-use set of transitions, independent for each ephemeral message. Never cache API responses.
@@ -54,9 +64,12 @@ internal sealed class NexusPanels(TimeProvider clock)
             foreach (var key in _active.Where(pair => pair.Value.Until <= now).Select(pair => pair.Key).ToArray())
                 _active.Remove(key);
 
+            var owned = _active.Where(pair => pair.Value.Owner == owner).ToArray();
+            if (owned.Length >= 16)
+                _active.Remove(owned[0].Key);
             if (_active.Count >= 1024)
                 _active.Remove(_active.MinBy(pair => pair.Value.Until).Key);
-            var ttl = panel.Options.Values.Any(step => step.Confirm) ? 2 : 15;
+            var ttl = panel.Options.Values.Any(step => step.Confirm || step.Text.Length > 0) ? 2 : 15;
             _active.Add(panel.Key, new Entry(owner, now.AddMinutes(ttl), panel.Options));
         }
     }
@@ -70,8 +83,14 @@ internal sealed class NexusPanels(TimeProvider clock)
         var choice = selected == null ? parts[2] : $"{parts[2]}.{selected}";
         lock (_active)
         {
-            if (!_active.TryGetValue(parts[1], out var entry) || entry.Owner != actor ||
-                entry.Until <= clock.GetUtcNow() || !entry.Options.TryGetValue(choice, out var step) ||
+            if (!_active.TryGetValue(parts[1], out var entry) || entry.Owner != actor)
+                return null;
+            if (entry.Until <= clock.GetUtcNow())
+            {
+                _active.Remove(parts[1]);
+                return null;
+            }
+            if (!entry.Options.TryGetValue(choice, out var step) ||
                 submitted && !step.UsesForm)
                 return null;
 
@@ -131,8 +150,9 @@ internal sealed class NexusPanel(Embed card)
         if (string.IsNullOrWhiteSpace(value))
             return "—";
 
-        var text = string.Concat(value.EnumerateRunes().Take(runes).Select(r =>
-            System.Text.Rune.IsControl(r) ? " " : r.ToString())).Trim();
+        var text = string.Concat(value.EnumerateRunes().Take(runes)
+            .Where(r => System.Text.Rune.GetUnicodeCategory(r) != System.Globalization.UnicodeCategory.Format)
+            .Select(r => System.Text.Rune.IsControl(r) ? " " : r.ToString())).Trim();
         return text.Length == 0 ? "—" : text;
     }
 }

@@ -3,6 +3,7 @@ using System.Text.Json;
 using Content.Server.Administration;
 using Content.Server.CMU14.HelpRelay.AHelp;
 using Content.Server.GameTicking;
+using Content.Shared.Administration;
 using Content.Shared.CMU14.HelpRelay.AHelp;
 using Robust.Shared.Network;
 
@@ -23,6 +24,8 @@ public sealed class NexusTicketLifecycleTest
             tickets.Reset();
             var admin = new NetUserId(Guid.NewGuid());
             var other = new NetUserId(Guid.NewGuid());
+            var staff = new ServerApi.NexusStaffAccess(admin, "Duty", new AdminData
+                { Active = true, Flags = AdminFlags.Adminhelp }, null);
             var mine = Open();
             var theirs = Open();
             var free = Open();
@@ -37,9 +40,10 @@ public sealed class NexusTicketLifecycleTest
             tickets.TryClose(closed.Player, admin, "Duty", "Resolved");
 
             AssertPage(null, 4, 0, closed.Id);
-            AssertPage("active", 3, 0, free.Id);
-            AssertPage("active", 3, 1, theirs.Id);
+            AssertPage("active", 3, 0, theirs.Id);
+            AssertPage("active", 3, 1, free.Id);
             AssertPage("active", 3, 2, mine.Id);
+            AssertPage("waiting", 2, 0, theirs.Id);
             AssertPage("mine", 1, 0, mine.Id);
             AssertPage("open", 1, 0, free.Id);
             AssertPage("closed", 1, 0, closed.Id);
@@ -88,7 +92,7 @@ public sealed class NexusTicketLifecycleTest
             tickets.Reset();
 
             JsonElement Summary(NetUserId player) => JsonSerializer.SerializeToElement(
-                ServerApi.NexusTicketSummary(tickets.GetTicket(player)!, admin, tickets.GetHistory(player)));
+                api.NexusTicketSummary(tickets.GetTicket(player)!, staff, tickets));
 
             CMUTicketInfo Open()
             {

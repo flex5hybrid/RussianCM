@@ -16,7 +16,7 @@ public sealed partial class BwoinkSystem
 
     internal async Task<bool> TrySendNexusReply(NetUserId staff, string staffName, AdminData adminData,
         ICommonSession? session, NetUserId player, int round, int ticketId, string text, bool staffOnly,
-        Func<Task<bool>> remainsAuthorized)
+        Func<Task<bool>> remainsAuthorized, string? expectedVersion = null)
     {
         if (!adminData.HasFlag(AdminFlags.Adminhelp) || !CurrentTicket())
             return false;
@@ -59,7 +59,7 @@ public sealed partial class BwoinkSystem
 
         bool CurrentTicket() => _gameTicker.RoundId == round &&
             _cmuTickets.GetTicket(player) is { } ticket && ticket.Id == ticketId &&
-            ticket.Status != CMUTicketStatus.Closed;
+            ticket.Status != CMUTicketStatus.Closed && _cmuTickets.NexusVersionMatches(ticket, expectedVersion);
     }
 
     private bool AllowOfflineNexusReply(NetUserId staff, int round)

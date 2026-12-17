@@ -56,6 +56,14 @@ public sealed class NexusProfileTest
             }
 
             var sample = expected.Values.First(job => prototypes.Index(job.PlayTimeTracker).ShowInStatsMenu);
+            var allJobs = KabanJobCatalog.Jobs(prototypes);
+            var staffRoles = JsonSerializer.SerializeToElement(api.NexusRolePage(0, true));
+            Assert.That(staffRoles.GetProperty("total").GetInt32(), Is.EqualTo(allJobs.Length));
+            var matching = JsonSerializer.SerializeToElement(api.NexusRolePage(0, true, sample.ID.ToUpperInvariant()));
+            Assert.That(matching.GetProperty("roles").EnumerateArray().Any(item => item.GetProperty("id").GetString() == sample.ID),
+                Is.True);
+            var nothing = JsonSerializer.SerializeToElement(api.NexusRolePage(0, false, "NoSuchNexusRole"));
+            Assert.That(nothing.GetProperty("total").GetInt32(), Is.Zero);
             times.Add(new PlayTime { Tracker = sample.PlayTimeTracker.Id, TimeSpent = TimeSpan.FromHours(2) });
             Assert.That(api.NexusRoleProgress("NoSuchNexusRole", new Dictionary<string, TimeSpan>()), Is.Null);
         });

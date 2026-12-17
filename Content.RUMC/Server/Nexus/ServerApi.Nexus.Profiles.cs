@@ -6,8 +6,10 @@ using Content.Server._RuMC14.Nexus.Identity;
 using Content.Server.Database;
 using Content.Shared._RuCM.Kaban;
 using Content.Shared.Administration;
+using Content.Shared.Mind;
 using Content.Shared.Players.PlayTimeTracking;
 using Content.Shared.Roles;
+using Content.Shared.Roles.Jobs;
 using Robust.Server.ServerStatus;
 using Robust.Shared.Network;
 
@@ -78,12 +80,14 @@ public sealed partial class ServerApi
     private static bool NexusTimeRequirement(JobRequirement requirement)
         => requirement is RoleTimeRequirement or DepartmentTimeRequirement or OverallPlaytimeRequirement;
 
-    internal object NexusRolePage(int offset)
+    internal object NexusRolePage(int offset, bool staff = false, string? search = null)
     {
         var roles = _entityManager.System<SharedRoleSystem>();
         var available = KabanJobCatalog.Jobs(_prototypeManager)
-            .Where(job => !job.Abstract && roles.GetRoleRequirements(job)?.Any(NexusTimeRequirement) == true)
+            .Where(job => !job.Abstract && (staff || roles.GetRoleRequirements(job)?.Any(NexusTimeRequirement) == true))
             .Select(job => new { id = job.ID, name = KabanJobCatalog.DisplayName(job), whitelisted = job.Whitelisted })
+            .Where(job => string.IsNullOrEmpty(search) || job.id.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                          job.name.Contains(search, StringComparison.OrdinalIgnoreCase))
             .OrderBy(job => job.name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(job => job.id, StringComparer.Ordinal).ToArray();
         return new { total = available.Length, roles = available.Skip(offset).Take(NexusPageSize) };
@@ -104,19 +108,21 @@ public sealed partial class ServerApi
         var preferences = await _db.GetPlayerPreferencesAsync(user, cancel);
         var playtime = await _db.GetPlayTimes(player, cancel);
         var timers = await NexusTrackerPageAsync(playtime, offset, staff: true);
-        var rounds = await _db.GetNexusRoundHistory(player, offset, NexusPageSize, cancel);
-        if (await NexusStaffAsync(actor, AdminFlags.ViewNotes, cancel) == null)
+        var rounds = await _db.GetNexusRoundHistory(player, offset, NexusPageSize + 1, cancel);
+        if (await NexusStaffAsync(actor, AdminFlags.ViewNotes, cancel) is not {} staff)
         {
             await context.RespondErrorAsync(HttpStatusCode.Forbidden);
             return;
         }
 
+        var canModerate = await NexusModerationMenuAsync(staff, user, cancel);
+        var online = await RunOnMainThread(() => NexusLiveProfile(staff, user));
         AuditNexus(actor, "profile.staff", player.ToString());
         await context.RespondJsonAsync(new
         {
             account = account.LastSeenUserName, player, lastSeen = account.LastSeenTime,
             discord = accountLink?.DiscordId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            online = await RunOnMainThread(() => _playerManager.TryGetSessionById(user, out _)),
+            online = online.Online, currentCharacter = online.Character, currentRole = online.Role, canModerate,
             characters = preferences?.Profiles.OrderBy(profile => profile.Slot).Select(profile => new
             {
                 name = profile.CharacterName, profile.Species, profile.Age, profile.FlavorText, profile.FullDescription,
@@ -125,8 +131,22 @@ public sealed partial class ServerApi
             trackers = timers.Entries,
             totalTrackers = timers.Total,
             overallSeconds = NexusOverallSeconds(playtime),
-            rounds,
+            rounds = rounds.Take(NexusPageSize),
+            hasMoreRounds = rounds.Count > NexusPageSize,
         });
+    }
+
+    internal (bool Online, string? Character, string? Role) NexusLiveProfile(NexusStaffAccess staff, NetUserId user)
+    {
+        var online = _playerManager.TryGetSessionById(user, out var session);
+        if (!online || session?.AttachedEntity == null || !staff.Data.HasFlag(AdminFlags.ViewNotes | AdminFlags.PlayerList) ||
+            !_entityManager.System<SharedMindSystem>().TryGetMind(user, out var mindId, out var mind) ||
+            mind.OwnedEntity != session.AttachedEntity ||
+            !_entityManager.System<SharedJobSystem>().MindTryGetJob(mindId, out var job) || job.Hidden || job.Abstract ||
+            !job.SetPreference)
+            return (online, null, null);
+
+        return (true, mind.CharacterName, KabanJobCatalog.DisplayName(job));
     }
 
     private async Task NexusProgressAsync(IStatusHandlerContext context, NexusIdentity actor, string? role, CancellationToken cancel)

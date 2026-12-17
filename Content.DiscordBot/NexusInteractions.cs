@@ -22,8 +22,8 @@ internal static class NexusInteractions
         await commands.AddModuleAsync<NexusMemberModule>(services);
         client.Ready += async () =>
         {
-            await commands.RegisterCommandsToGuildAsync(gateway.Guild, deleteMissing: false);
-            notifications.Start();
+            var registered = await commands.RegisterCommandsToGuildAsync(gateway.Guild, deleteMissing: false);
+            notifications.Start(registered.FirstOrDefault(c => c.Name == "nexus")?.Id);
         };
         client.SlashCommandExecuted += command => Execute(command, command.Data.Name == "nexus");
         client.UserCommandExecuted += command => Execute(command, command.Data.Name == NexusMemberModule.Name);
@@ -45,21 +45,32 @@ internal static class NexusInteractions
                 await command.RespondAsync(message, ephemeral: true, allowedMentions: AllowedMentions.None);
         }
 
-        client.SelectMenuExecuted += component => HandleAsync(component, gateway, component.Data.CustomId,
+        client.SelectMenuExecuted += component => HandleAsync(component, gateway, notifications, component.Data.CustomId,
             component.Data.Values?.FirstOrDefault());
-        client.ButtonExecuted += component => HandleAsync(component, gateway, component.Data.CustomId);
-        client.ModalSubmitted += modal => HandleAsync(modal, gateway, modal.Data.CustomId);
+        client.ButtonExecuted += component => HandleAsync(component, gateway, notifications, component.Data.CustomId);
+        client.ModalSubmitted += modal => HandleAsync(modal, gateway, notifications, modal.Data.CustomId);
     }
 
     private static readonly NexusPanels Panels = new(TimeProvider.System);
 
-    internal static async Task OpenAsync(SocketInteraction interaction, NexusGateway gateway, NexusView view, bool export = false)
+    internal static async Task OpenAsync(SocketInteraction interaction, NexusGateway gateway,
+        NexusSubscriptions notifications, NexusView view, bool export = false)
     {
         await interaction.DeferAsync(ephemeral: true);
-        _ = FinishAsync(interaction, gateway, new(view), export);
+        _ = FinishAsync(interaction, gateway, notifications, new(view), export);
     }
 
-    private static async Task HandleAsync(SocketInteraction interaction, NexusGateway gateway, string id, string? value = null)
+    internal static async Task ReviewPenaltyAsync(SocketInteraction interaction, NexusGateway gateway,
+        NexusSubscriptions notifications, string player, int id, string action, string reason, int? minutes)
+    {
+        await interaction.DeferAsync(ephemeral: true);
+        var view = new NexusView("staff/penalties", "Наказания", "player=" + Uri.EscapeDataString(player));
+        _ = FinishAsync(interaction, gateway, notifications,
+            new(view, "review-" + action, reason, id, Minutes: action == "edit-ban" ? minutes : null));
+    }
+
+    private static async Task HandleAsync(SocketInteraction interaction, NexusGateway gateway,
+        NexusSubscriptions notifications, string id, string? value = null)
     {
         if (interaction.GuildId != gateway.Guild ||
             !(id.StartsWith("nx:", StringComparison.Ordinal) || id.StartsWith("nxf:", StringComparison.Ordinal) ||
@@ -68,11 +79,18 @@ internal static class NexusInteractions
 
         try
         {
+            if (id == "nx:reopen" && interaction is SocketMessageComponent)
+            {
+                await interaction.DeferAsync(ephemeral: true);
+                _ = FinishAsync(interaction, gateway, notifications, new(NexusView.Home));
+                return;
+            }
             var step = Panels.Take(interaction.User.Id, id, value, interaction is SocketModal);
             if (step == null)
             {
-                await interaction.RespondAsync("Эта панель уже обновлена или истекла. Открой /nexus panel.",
-                    ephemeral: true, allowedMentions: AllowedMentions.None);
+                await interaction.RespondAsync("Эта панель уже обновлена или истекла. Повторно ничего не отправлено.",
+                    ephemeral: true, allowedMentions: AllowedMentions.None,
+                    components: new ComponentBuilder().WithButton("Открыть панель", "nx:reopen").Build());
                 return;
             }
 
@@ -85,34 +103,53 @@ internal static class NexusInteractions
 
             // Components and their modals defer an update of the original ephemeral message.
             await interaction.DeferAsync(ephemeral: true);
-            _ = FinishAsync(interaction, gateway, step);
+            _ = FinishAsync(interaction, gateway, notifications, step);
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine($"Nexus interaction {interaction.Id} rejected ({ex.GetType().Name})");
+            if (interaction.HasResponded)
+                return;
+            try
+            {
+                await interaction.RespondAsync($"Не удалось открыть форму. Открой панель заново. Номер для поддержки — {interaction.Id}.",
+                    ephemeral: true, allowedMentions: AllowedMentions.None,
+                    components: new ComponentBuilder().WithButton("Открыть панель", "nx:reopen").Build());
+            }
+            catch (Exception responseError) when (responseError is HttpException or TimeoutException or InvalidOperationException or TaskCanceledException)
+            {
+                Console.Error.WriteLine($"Nexus interaction {interaction.Id} expired ({responseError.GetType().Name})");
+            }
         }
     }
 
-    private static async Task FinishAsync(SocketInteraction interaction, NexusGateway gateway, NexusStep step, bool export = false)
+    private static async Task FinishAsync(SocketInteraction interaction, NexusGateway gateway,
+        NexusSubscriptions notifications, NexusStep step, bool export = false)
     {
         try
         {
             var actor = interaction.User.Id;
             var avatar = interaction.User.GetAvatarUrl() ?? interaction.User.GetDefaultAvatarUrl();
-            var workflow = new NexusWorkflow(gateway.SendAsync);
+            var workflow = new NexusWorkflow(gateway.SendAsync, notifications);
             NexusResult result;
             try
             {
                 if (interaction is SocketModal form)
                 {
                     string Field(string name) => form.Data.Components.FirstOrDefault(c => c.CustomId == name)?.Value ?? "";
-                    step = NexusForms.Read(step, Field("text"), Field("character"), Field("round"));
+                    step = NexusForms.Read(step, Field("text"), Field("character"), Field("round"), Field("duration"));
                 }
                 result = await workflow.Run(actor, step, avatar, export);
             }
             catch (NexusNotice notice)
             {
                 result = NexusWorkflow.Error(notice.Message, notice.Recovery ?? step.View);
+                if (interaction is SocketModal failed && step.UsesForm)
+                {
+                    var input = failed.Data.Components.FirstOrDefault(c => c.CustomId == "text")?.Value;
+                    var retry = step.NeedsDuration && input is { Length: > 0 and <= 1000 } ? step with { Text = input } : step;
+                    result.Panel.Button(1, "Исправить", retry, ButtonStyle.Primary);
+                }
             }
 
             if (step.Action != "export")

@@ -1,7 +1,9 @@
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server._RuMC14.Nexus.Identity;
@@ -22,6 +24,40 @@ public sealed partial class ServerApi
     [Dependency] private IAdminNotesManager _nexusNotes = default!;
     private readonly Dictionary<Guid, (Guid Actor, NexusModerationRequest Request, Task<HttpStatusCode> Result)> _nexusModeration = new();
     private readonly HashSet<Guid> _nexusModerationInFlight = new();
+
+    internal sealed record NexusModerationMenu(
+        [property: JsonPropertyName("notes")] bool Notes, [property: JsonPropertyName("bans")] bool Bans);
+
+    private bool NexusTargetIsAdmin(NetUserId user, bool persisted)
+        => persisted || _playerManager.TryGetSessionById(user, out var session) &&
+            _adminManager.GetAdminData(session, includeDeAdmin: true) != null;
+
+    internal async Task<NexusModerationMenu> NexusModerationMenuAsync(NexusStaffAccess staff, NetUserId target,
+        CancellationToken cancel)
+    {
+        if (staff.UserId == target)
+            return new(false, false);
+
+        var notes = staff.Data.HasFlag(AdminFlags.EditNotes);
+        var bans = staff.Data.HasFlag(AdminFlags.Ban);
+        if ((!notes && !bans) || staff.Data.HasFlag(AdminFlags.Permissions))
+            return new(notes, bans);
+
+        var persisted = await _db.GetAdminDataForAsync(target, cancel) != null;
+        var isAdmin = await RunOnMainThread(() => NexusTargetIsAdmin(target, persisted));
+        return isAdmin ? new(false, false) : new(notes, bans);
+    }
+
+    internal static bool NexusSingleBan(BanDef ban, NetUserId user, DateTimeOffset now)
+        => BanManager.NexusBanActive(ban, now) && ban.UserIds.Length == 1 && ban.UserIds[0] == user &&
+           ban.Addresses.IsEmpty && ban.HWIds.IsEmpty;
+
+    internal static string NexusBanVersion(BanDef ban)
+        => Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            ban.Id, ban.Type, ban.Reason, ban.Severity, issued = ban.BanTime.UtcTicks, until = ban.ExpirationTime?.UtcTicks,
+            revoked = ban.Unban != null, roles = ban.Roles?.Select(role => role.RoleId).Order(StringComparer.Ordinal),
+        })).AsSpan(0, 16));
 
     private async Task NexusModerateAsync(IStatusHandlerContext context, NexusIdentity actor, CancellationToken cancel)
     {
@@ -46,12 +82,18 @@ public sealed partial class ServerApi
         {
             try
             {
-                request = JsonSerializer.Deserialize<NexusModerationRequest>(buffer.AsSpan(0, size));
+                request = JsonSerializer.Deserialize<NexusModerationRequest>(buffer.AsSpan(0, size), NexusInput);
             }
             catch (JsonException)
             {
                 // Missing or invalid bodies get the same bounded response.
             }
+        }
+
+        if (request != null && !NexusActorMatches(actor, request.ExpectedActor))
+        {
+            await context.RespondErrorAsync(HttpStatusCode.Conflict);
+            return;
         }
 
         if (request is not { Confirmed: true } || request.Player == actor.PlayerId ||
@@ -95,8 +137,11 @@ public sealed partial class ServerApi
         await context.RespondJsonAsync(new { operation = request.OperationId, result = result.ToString() }, result);
     }
 
-    private async Task<HttpStatusCode> AcceptModeration(NexusIdentity actor, NexusModerationRequest request)
+    internal async Task<HttpStatusCode> AcceptModeration(NexusIdentity actor, NexusModerationRequest request)
     {
+        if (!NexusActorMatches(actor, request.ExpectedActor))
+            return HttpStatusCode.Conflict;
+
         var scope = NexusModerationPermission(request.Action);
         if (scope == AdminFlags.None)
             return HttpStatusCode.BadRequest;
@@ -137,8 +182,7 @@ public sealed partial class ServerApi
             return HttpStatusCode.NotFound;
         if (await NexusStaffAsync(actor, scope) is not {} admin)
             return HttpStatusCode.Forbidden;
-        var modifiesAdmin = targetAdmin != null || (_playerManager.TryGetSessionById(user, out var target) &&
-            _adminManager.GetAdminData(target, includeDeAdmin: true) != null);
+        var modifiesAdmin = NexusTargetIsAdmin(user, targetAdmin != null);
         var required = modifiesAdmin ? scope | AdminFlags.Permissions : scope;
         if (!admin.Data.HasFlag(required))
             return HttpStatusCode.Forbidden;
@@ -190,27 +234,29 @@ public sealed partial class ServerApi
                 break;
             case "edit-ban":
             case "pardon":
+                if (await NexusStaffAsync(actor, required) == null)
+                    return HttpStatusCode.Forbidden;
                 var old = await _db.GetBanAsync(request.Id);
                 if (old == null || !old.UserIds.Contains(user))
                     return HttpStatusCode.NotFound;
-                if (old.Unban != null || old.UserIds.Length != 1 || !old.Addresses.IsEmpty || !old.HWIds.IsEmpty)
+                var now = DateTimeOffset.UtcNow;
+                if (!NexusSingleBan(old, user, now) ||
+                    request.ExpectedVersion != null && request.ExpectedVersion != NexusBanVersion(old))
                     return HttpStatusCode.Conflict;
-                if (await NexusStaffAsync(actor, required) == null)
-                    return HttpStatusCode.Forbidden;
                 before = $"ban={request.Id} expiry={old.ExpirationTime:O}";
                 if (request.Action == "pardon")
                 {
                     if (old.Type == BanType.Role)
-                        await _bans.PardonRoleBan(request.Id, admin.UserId, DateTimeOffset.UtcNow);
+                        await _bans.PardonRoleBan(request.Id, admin.UserId, now);
                     else
-                        await _db.AddUnbanAsync(new UnbanDef(request.Id, admin.UserId, DateTimeOffset.UtcNow));
+                        await _db.AddUnbanAsync(new UnbanDef(request.Id, admin.UserId, now));
                 }
                 else
                 {
-                    var expire = request.Minutes > 0 ? DateTimeOffset.UtcNow.AddMinutes(request.Minutes) : (DateTimeOffset?) null;
-                    await _db.EditBan(request.Id, reason, old.Severity, expire, admin.UserId, DateTimeOffset.UtcNow);
-                    if (old.Type == BanType.Role && _playerManager.TryGetSessionById(user, out var online))
-                        _bans.SendRoleBans(online);
+                    var expire = request.Minutes > 0 ? now.AddMinutes(request.Minutes) : (DateTimeOffset?) null;
+                    await _db.EditBan(request.Id, reason, old.Severity, expire, admin.UserId, now);
+                    if (old.Type == BanType.Role)
+                        await _bans.RefreshRoleBanAsync(user, request.Id);
                 }
                 break;
         }
@@ -226,6 +272,7 @@ public sealed partial class ServerApi
         _ => AdminFlags.None,
     };
 
-    private sealed record NexusModerationRequest(Guid Instance, Guid OperationId, Guid Player,
-        string Action, string Reason, bool Confirmed, int Id, string? Role, int Minutes, DateTimeOffset? Revision, string? Target = null);
+    internal sealed record NexusModerationRequest(Guid Instance, Guid OperationId, Guid Player,
+        string Action, string Reason, bool Confirmed, int Id, string? Role, int Minutes, DateTimeOffset? Revision,
+        string? Target = null, string? ExpectedVersion = null, string? ExpectedActor = null);
 }

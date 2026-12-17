@@ -7,16 +7,24 @@ namespace Content.DiscordBot.Modules;
 
 internal static partial class NexusLabels
 {
-    internal static string SafeText(string? value, int limit)
+    internal static string SafeText(string? value, int limit, bool multiline = false)
     {
+        if (limit <= 0)
+            return string.Empty;
         if (string.IsNullOrWhiteSpace(value))
             return "—";
 
-        var text = string.Concat(value.Trim().EnumerateRunes().Take(limit + 1)
-            .Where(rune => Rune.GetUnicodeCategory(rune) != UnicodeCategory.Format)
-            .Select(rune => Rune.IsControl(rune) || Rune.IsWhiteSpace(rune) ? " " : rune.ToString()));
+        if (multiline)
+            value = value.ReplaceLineEndings("\n");
+        var text = string.Concat(value.Trim().EnumerateRunes()
+            .Where(rune => Rune.GetUnicodeCategory(rune) != UnicodeCategory.Format || rune.Value == 0x200D)
+            .Take(limit + 1)
+            .Select(rune => multiline && rune.Value == '\n' ? "\n" :
+                Rune.IsControl(rune) || Rune.IsWhiteSpace(rune) ? " " : rune.ToString()));
         var safe = Format.Sanitize(text.Trim().Replace('<', '‹').Replace('>', '›').Replace('@', '＠')
             .Replace('[', '［').Replace(']', '］'));
+        if (multiline)
+            safe = Heading().Replace(safe, "$1\\$2");
         if (safe.Length <= limit)
             return safe.Length > 0 ? safe : "—";
 
@@ -26,6 +34,9 @@ internal static partial class NexusLabels
         var end = char.IsHighSurrogate(safe[limit - 2]) ? limit - 2 : limit - 1;
         return safe[..end].TrimEnd('\\') + "…";
     }
+
+    [GeneratedRegex(@"^([ \t]*)([#\-+])(?=[# \t])", RegexOptions.Multiline)]
+    private static partial Regex Heading();
 
     internal static string Tracker(string? id, string? name) =>
         !string.IsNullOrWhiteSpace(name) && name != id && !name.Contains("-job-name-", StringComparison.Ordinal)
@@ -144,6 +155,44 @@ internal static partial class NexusLabels
         "WorkingJoe" => "Рабочий Джо",
         "DroneAndroid" => "Андроид",
         _ => Readable(id),
+    };
+
+    internal static string LogType(string? type) => type switch
+    {
+        null or "" or "Unknown" => "Событие",
+        "Damaged" => "Урон",
+        "Healed" => "Лечение",
+        "BulletHit" or "HitScanHit" => "Попадание",
+        "MeleeHit" => "Удар",
+        "AttackArmedClick" or "AttackArmedWide" => "Атака оружием",
+        "AttackUnarmedClick" or "AttackUnarmedWide" => "Атака без оружия",
+        "Throw" or "ThrowHit" => "Бросок",
+        "Chat" => "Чат",
+        "AdminMessage" => "Сообщение администрации",
+        "AdminCommands" => "Команда администратора",
+        "Pickup" => "Подбор предмета",
+        "Drop" => "Предмет выброшен",
+        "InteractHand" or "InteractUsing" or "InteractActivate" or "Verb" => "Взаимодействие",
+        "Explosion" or "ExplosionHit" => "Взрыв",
+        "RoundStartJoin" or "LateJoin" => "Вход в раунд",
+        "Connection" => "Подключение",
+        "Respawn" => "Возрождение",
+        "GhostRoleTaken" => "Взята роль призрака",
+        "GhostWarp" => "Перемещение призрака",
+        "EntitySpawn" => "Создание объекта",
+        "EntityDelete" => "Удаление объекта",
+        "Stripping" => "Снятие снаряжения",
+        "DisarmedKnockdown" or "DisarmedAction" => "Обезоруживание",
+        "RateLimited" or "ChatRateLimited" => "Слишком частые действия",
+        "ForceFeed" => "Принудительное кормление",
+        "Ingestion" => "Приём вещества",
+        "Storage" => "Хранилище",
+        "Gib" => "Уничтожение тела",
+        "Teleport" => "Телепортация",
+        "Vote" => "Голосование",
+        "RMCMarineAnnounce" => "Объявление",
+        "CMUThirdPartyCall" => "Вызов подкрепления",
+        _ => SafeText(WordBoundaries().Replace(type, " "), 64),
     };
 
     private static string Readable(string? id)

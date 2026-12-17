@@ -77,7 +77,7 @@ public sealed partial class NexusTicketJournal
             if (line.ClaimedBy != null)
                 LastAssignee = line.ClaimedBy;
 
-            if (!line.StaffOnly && line.Author is {} author && author != Guid.Empty && author != line.Player)
+            if (!line.StaffOnly && !line.Acknowledgement && line.Author is {} author && author != Guid.Empty && author != line.Player)
                 Reply ??= elapsed;
         }
     }

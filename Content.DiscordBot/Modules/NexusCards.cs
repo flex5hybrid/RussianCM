@@ -21,9 +21,9 @@ internal static partial class NexusCards
         var card = new EmbedBuilder().WithTitle(SafeText(title, 140)).WithColor(Teal);
         var section = route switch
         {
-            "tickets" or "tickets/history" or "tickets/archive" => "Очередь помощи",
+            "tickets" or "tickets/history" or "tickets/archive" => "Дежурство",
             "staff/find" or "staff/profile" => "Служебный профиль",
-            "staff/notes" or "staff/penalties" => "Модерация",
+            "staff/notes" or "staff/penalties" or "staff/roles" => "Модерация",
             "staff/logs" or "staff/ticket-metrics" => "Дежурство",
             "profile/public" => "Публичный профиль",
             "profile/progress" or "profile/roles" => "Доступ к ролям",
@@ -34,21 +34,7 @@ internal static partial class NexusCards
         switch (route)
         {
             case "tickets":
-                card.WithDescription($"Раунд **№{Number(data, "round")}** · Всего **{Number(data, "total")}** · Стр. {page}");
-                foreach (var ticket in Items(data, "tickets").Take(6))
-                {
-                    if (Waiting(ticket))
-                        card.WithColor(Amber);
-
-                    var state = TicketState(ticket, personal: false);
-                    if (Text(ticket, "preview") is { Length: > 0 } preview)
-                        state = $"{SafeText(preview, 100)}\n{state}";
-                    card.AddField($"№{Number(ticket, "id")} · {SafeText(Text(ticket, "playerName"), 64)}", state);
-                }
-                if (card.Fields.Count == 0)
-                    card.AddField("Обращений нет", page == 1
-                        ? "Выбери другую группу или обнови очередь позже."
-                        : "Вернись на предыдущую страницу.");
+                Queue(card, data, page);
                 break;
 
             case "tickets/history":
@@ -60,7 +46,7 @@ internal static partial class NexusCards
             case "staff/find":
                 var matches = Items(data, "players").Take(5).Select(row =>
                     $"**{SafeText(Text(row, "account"), 68)}**" +
-                    (Stamp(row, "lastSeen", "R") is { } seen ? $" · в игре {seen}" : "")).ToArray();
+                    (Stamp(row, "lastSeen", "R") is { } seen ? $" · вход {seen}" : "")).ToArray();
                 card.WithDescription(matches.Length == 0
                     ? "Совпадений нет. Проверь написание имени или попробуй другой способ поиска."
                     : string.Join("\n\n", matches));
@@ -80,13 +66,15 @@ internal static partial class NexusCards
                 break;
 
             case "profile/roles":
+            case "staff/roles":
+                var staff = route == "staff/roles";
                 var roles = Items(data, "roles").Take(5).Select(role =>
-                    $"**{SafeText(Text(role, "name"), 92)}**" + (Flag(role, "whitelisted") ? " · нужен допуск" : "")).ToArray();
-                card.WithDescription(roles.Length == 0
-                    ? "В этом списке пока нет ролей с требованиями по времени."
+                    $"**{SafeText(PlainText(Text(role, "name")), 92)}**" +
+                    (!staff && Flag(role, "whitelisted") ? " · нужен допуск" : "")).ToArray();
+                card.WithDescription(roles.Length == 0 ? "Ролей не найдено. Попробуй другое название."
                     : string.Join("\n\n", roles));
                 if (roles.Length > 0)
-                    card.WithFooter($"Выбери роль для проверки · Стр. {page}");
+                    card.WithFooter(staff ? $"Выбери роль для ограничения · Стр. {page}" : $"Выбери роль для проверки · Стр. {page}");
                 break;
 
             case "profile/progress":
@@ -101,49 +89,9 @@ internal static partial class NexusCards
 
             case "penalties/self":
             case "staff/penalties":
-                if (route == "staff/penalties")
-                    Target(card, data);
-                foreach (var entry in Items(data, "penalties").Take(5))
-                    Penalty(card, entry);
-                FinishPage(card, page, "В истории нет наказаний.");
-                break;
-
             case "staff/notes":
-                Target(card, data);
-                foreach (var note in Items(data, "notes").Take(5))
-                {
-                    var state = Flag(note, "deleted") ? " · В архиве" : "";
-                    var kind = Text(note, "kind") switch
-                    {
-                        "Watchlist" => "Наблюдение",
-                        "Message" => "Сообщение",
-                        "Ban" => "Блокировка",
-                        "Note" => "Заметка",
-                        _ => "Запись",
-                    };
-                    var date = Stamp(note, "createdAt");
-                    var updated = Stamp(note, "lastEditedAt", "R");
-                    card.AddField($"{kind} №{Number(note, "id")} · {SafeText(Text(note, "author"), 64)}{state}",
-                        SafeText(Text(note, "message"), 500) + (date == null ? "" : $"\n{date}") +
-                        (updated == null ? "" : $" · изменено {updated}"));
-                }
-                FinishPage(card, page, "У игрока ещё нет служебных заметок.");
-                break;
-
             case "staff/logs":
-                if (Number(data, "round") > 0)
-                    card.WithDescription($"Раунд **№{Number(data, "round")}**");
-                foreach (var row in Items(data, "records").Take(5))
-                {
-                    var type = LogType(Text(row, "typeName") ?? Text(row, "type"));
-                    var time = Stamp(row, "date", "T");
-                    card.AddField($"{type} · №{Number(row, "id")}",
-                        (time == null ? "" : $"{time} · ") + SafeText(Text(row, "message"), 450));
-                }
-                if (card.Fields.Count == 0)
-                    card.AddField("Нет событий", "Проверь раунд и условия поиска.");
-                else
-                    card.WithFooter("Сначала новые");
+                Records(card, route, data, page);
                 break;
 
             case "staff/ticket-metrics":
@@ -157,31 +105,103 @@ internal static partial class NexusCards
         return card.Build();
     }
 
+    private static void Queue(EmbedBuilder card, JsonElement data, int page)
+    {
+        var counts = Property(data, "counts");
+        var filter = Text(data, "filter");
+        var total = Number(data, "total");
+        var round = Number(data, "round");
+        card.WithAuthor(round > 0 ? $"RuCM Nexus · Дежурство · Раунд №{round}" : "RuCM Nexus · Дежурство");
+        if (counts.ValueKind == JsonValueKind.Object)
+        {
+            card.WithDescription($"Без ответа **{Number(counts, "waiting")}** · Свободно **{Number(counts, "open")}**\n" +
+                $"Активно **{Number(counts, "active")}** · У тебя **{Number(counts, "mine")}** · Закрыто **{Number(counts, "closed")}**");
+        }
+        else
+            card.WithDescription($"Обращений **{total}**");
+
+        foreach (var ticket in Items(data, "tickets").Take(6))
+        {
+            if (Waiting(ticket))
+                card.WithColor(Amber);
+
+            var name = $"№{Number(ticket, "id")} · {SafeText(Text(ticket, "playerName"), 56)}";
+            if (Property(ticket, "online").ValueKind == JsonValueKind.False)
+                name += " · вне игры";
+            var state = TicketState(ticket, personal: false);
+            if (Waiting(ticket) && Text(ticket, "latestPlayerPreview") is { Length: > 0 } latest)
+                state = $"{SafeText(latest, 105)}\n{state}";
+            else if (Text(ticket, "preview") is { Length: > 0 } preview)
+            {
+                var opening = Waiting(ticket) && Flag(ticket, "answered") ? "Начало · " : "";
+                state = $"{opening}{SafeText(preview, 105)}\n{state}";
+            }
+            card.AddField(name, state);
+        }
+
+        if (card.Fields.Count == 0)
+        {
+            var empty = page > 1 || total > 0 ? "Список изменился. Вернись на предыдущую страницу." : filter switch
+            {
+                "open" => "Сейчас нет обращений без исполнителя.",
+                "mine" => "У тебя нет обращений в работе.",
+                "waiting" => "Сейчас никто не ждёт ответа.",
+                "closed" => "В этом раунде ещё не закрыли ни одного обращения.",
+                _ => "Очередь пуста. Обнови её позже.",
+            };
+            card.AddField("Обращений нет", empty);
+        }
+        if (page > 1 || total > card.Fields.Count)
+            card.WithFooter($"Стр. {page} · В этой группе {total}");
+    }
+
     private static bool Waiting(JsonElement ticket) =>
-        Text(ticket, "status") is "Open" or "Claimed" && Property(ticket, "answered").ValueKind == JsonValueKind.False;
+        Text(ticket, "status") is "Open" or "Claimed" &&
+        (Property(ticket, "waiting").ValueKind switch
+        {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            _ => Property(ticket, "answered").ValueKind == JsonValueKind.False,
+        });
 
     private static string TicketState(JsonElement ticket, bool personal)
     {
         var status = Text(ticket, "status");
         var closed = status == "Closed";
+        var mine = Flag(ticket, "claimedByMe");
         var state = status switch
         {
             "Closed" => "Закрыто",
-            "Claimed" when !personal && Flag(ticket, "claimedByMe") => "У тебя в работе",
+            "Claimed" when !personal && mine => "У тебя в работе",
             "Claimed" => "В работе",
             "Open" when !personal => "Свободно",
             "Open" => "В очереди",
             _ => "Статус неизвестен",
         };
         var owner = Text(ticket, closed ? "closedByName" : "claimedByName");
-        if (!personal && !string.IsNullOrWhiteSpace(owner) && (closed || !Flag(ticket, "claimedByMe")))
-            state += $" · {SafeText(owner, 56)}";
+        if (!personal && !string.IsNullOrWhiteSpace(owner) && (closed || !mine))
+            state += $" · {SafeText(owner, 50)}";
+        if (closed)
+            return state + (Stamp(ticket, "closedAt", "R") is { } ended ? $" · {ended}" : "");
+        if (personal)
+            return state + (Stamp(ticket, "openedAt", "R") is { } opened ? $" · открыто {opened}" : "");
 
-        var when = Stamp(ticket, closed ? "closedAt" : "openedAt", "R");
+        var answered = Flag(ticket, "answered");
+        if (Flag(ticket, "acknowledged") && !answered)
+            state += " · Приём подтверждён";
         if (Waiting(ticket))
-            state += " · **Без ответа**";
-        if (when != null)
-            state += closed ? $" · {when}" : $" · открыто {when}";
+        {
+            var since = Stamp(ticket, "waitingSince", "t");
+            if (since == null && !answered && Property(ticket, "waiting").ValueKind == JsonValueKind.Undefined)
+                since = Stamp(ticket, "openedAt", "t");
+            var label = answered ? "Снова ждёт ответа" : "Ждёт ответа";
+            return $"**{label}**" + (since == null ? "" : $" с {since}") + $" · {state}";
+        }
+
+        if (answered)
+            state += " · Есть ответ";
+        if (Stamp(ticket, "lastActivity", "R") is { } last)
+            state += $" · сообщение {last}";
         return state;
     }
 
@@ -206,12 +226,27 @@ internal static partial class NexusCards
                 return;
             }
 
-            var details = personal ? "" : $"**{SafeText(Text(ticket, "playerName"), 64)}** · ";
+            var closed = Text(ticket, "status") == "Closed";
+            var details = TicketState(ticket, personal);
+            if (!personal)
+            {
+                var player = SafeText(Text(ticket, "playerName"), 64);
+                var presence = Property(ticket, "online").ValueKind;
+                var label = presence switch
+                {
+                    JsonValueKind.False => " · Вне игры",
+                    JsonValueKind.True => " · В игре",
+                    _ => "",
+                };
+                details = $"**{player}**{label}\n{details}";
+                if (!closed && presence == JsonValueKind.False)
+                    details += "\nДо смены раунда игрок сможет прочитать ответ в разделе «Мой ахелп».";
+            }
+
             if (round > 0)
-                details += $"Раунд №{round}\n";
-            card.WithTitle($"Обращение №{Number(ticket, "id")}")
-                .WithDescription(details + TicketState(ticket, personal))
-                .WithColor(Text(ticket, "status") == "Closed" ? Slate : Waiting(ticket) ? Amber : Teal);
+                card.WithAuthor($"RuCM Nexus · Раунд №{round}");
+            card.WithTitle($"Обращение №{Number(ticket, "id")}").WithDescription(details)
+                .WithColor(closed ? Slate : Waiting(ticket) ? Amber : Teal);
             if (Text(ticket, "closeReason") is { Length: > 0 } reason)
                 card.AddField("Причина закрытия", SafeText(reason, 800));
         }
@@ -221,37 +256,92 @@ internal static partial class NexusCards
         foreach (var item in messages)
         {
             var time = Stamp(item, archive ? "timestamp" : "sentAt", "T");
-            var body = MessageBody(item);
-            card.AddField(MessageLabel(item, ticket), (time == null ? "" : $"{time} · ") + SafeText(body, 810));
+            var body = MessageBody(item, personal);
+            var label = MessageLabel(item, ticket, personal);
+            card.AddField(SafeText(label, 150), (time == null ? "" : $"{time} · ") + SafeText(body, 290));
         }
 
         if (messages.Length == 0)
             card.AddField("Переписка", page == 1 ? "Сообщений пока нет." : "Более ранних сообщений нет.");
-        card.WithFooter($"Сначала новые · Стр. {page}");
+        else
+            card.WithFooter($"Сначала новые · Стр. {page}");
     }
 
     private static bool StaffOnly(JsonElement item) => Flag(item, "adminOnly") || Flag(item, "staffOnly");
 
-    private static string MessageLabel(JsonElement item, JsonElement ticket)
-    {
-        if (Text(item, "status") != null)
-            return "Статус обращения";
-        if (StaffOnly(item))
-            return "Служебное · Игрок не видит";
-        if (Property(item, "fromMe").ValueKind is JsonValueKind.True or JsonValueKind.False)
-            return Flag(item, "fromMe") ? "Ты" : "Администрация";
+    // The ticket history is a moving window. Never reuse an ordinal to open a different message.
+    private static string MessageKey(JsonElement row) => Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(row.GetRawText())));
 
-        if (!Guid.TryParse(Text(item, "author"), out var author))
-            return "Сообщение";
-        if (author == Guid.Empty)
-            return "Событие";
-        return Guid.TryParse(Text(ticket, "player") ?? Text(item, "player"), out var player) && author == player
-            ? "Игрок" : "Администрация";
+    internal static IEnumerable<(string, NexusStep)> LongMessages(NexusView view, JsonElement ticket, JsonElement[] rows)
+    {
+        var personal = view.Route == "tickets/self";
+        for (var index = 0; index < rows.Length; index++)
+        {
+            var row = rows[index];
+            if (personal && StaffOnly(row) || SafeText(MessageBody(row, personal), 291).Length <= 290)
+                continue;
+            var label = MessageLabel(row, ticket, personal);
+            var message = view with { Back = view, Selected = new(index + 1, MessageKey(row)) };
+            yield return ($"Читать целиком · {index + 1} · {label}", new(message));
+        }
     }
 
-    private static string MessageBody(JsonElement item)
+    internal static NexusPanel MessageDetail(NexusView view, JsonElement data)
+    {
+        var personal = view.Route == "tickets/self";
+        var archive = view.Route == "tickets/archive";
+        var row = Items(data, archive ? "entries" : "history")
+            .FirstOrDefault(r => (!personal || !StaffOnly(r)) && MessageKey(r) == view.Selected!.Kind);
+        if (row.ValueKind != JsonValueKind.Object)
+            throw new NexusNotice("Переписка изменилась. Выбери сообщение заново.", view.Back);
+
+        var ticket = Property(data, "ticket");
+        var id = archive ? Number(data, "ticket") : Number(ticket, "id");
+        var card = new EmbedBuilder().WithAuthor($"RuCM Nexus · Раунд №{Number(data, "round")} · Ахелп №{id}")
+            .WithTitle(SafeText(MessageLabel(row, ticket, personal), 180))
+            .WithDescription(SafeText(MessageBody(row, personal), 4050, multiline: true))
+            .WithColor(StaffOnly(row) ? Amber : Teal);
+        if (Stamp(row, archive ? "timestamp" : "sentAt", "T") is { } time)
+            card.AddField("Отправлено", time);
+        var panel = new NexusPanel(card.Build());
+        panel.Button(0, "К переписке", new(view.Back ?? NexusView.Home), ButtonStyle.Primary);
+        return panel;
+    }
+
+    private static string MessageLabel(JsonElement item, JsonElement ticket, bool personal)
+    {
+        var kind = Text(item, "kind");
+        if (personal)
+            return Flag(item, "acknowledged") ? "Приём подтверждён" : Flag(item, "fromMe") ? "Ты" : "Администрация";
+        if (Text(item, "status") != null)
+            return "Статус обращения";
+
+        var name = Text(item, "authorName");
+        var author = string.IsNullOrWhiteSpace(name) ? "" : " · " + name;
+        if (kind == null && Guid.TryParse(Text(item, "author"), out var id))
+            kind = id == Guid.Empty ? "system" :
+                Guid.TryParse(Text(ticket, "player") ?? Text(item, "player"), out var player) && player == id
+                    ? "player" : "staff";
+        var label = kind switch
+        {
+            "system" => StaffOnly(item) ? "Служебное событие" : "Событие",
+            _ when StaffOnly(item) => "Только для админов" + author,
+            "acknowledge" => "Приём подтверждён" + author,
+            "player" => "Игрок" + author,
+            "staff" => "Ответ игроку" + author,
+            _ => "Сообщение" + author,
+        };
+        if (Date(item, "sentAt") < Date(ticket, "openedAt"))
+            label = "Ранее в раунде · " + label;
+        return label;
+    }
+
+    private static string MessageBody(JsonElement item, bool personal)
     {
         var body = Text(item, "text") ?? "";
+        if (personal)
+            return body;
         if (Text(item, "status") is { } status)
         {
             return status switch
@@ -263,21 +353,27 @@ internal static partial class NexusCards
             };
         }
 
-        // Personal messages are already unformatted. Staff lines contain game markup and quick-info links.
-        if (Property(item, "fromMe").ValueKind is JsonValueKind.True or JsonValueKind.False)
-            return body;
-
-        return PlainText(body).Replace(@"\[", "[").Replace(@"\]", "]").Trim();
+        // Staff history provides unformatted text. Old and archived lines include game tags and command links.
+        return Text(item, "body") ?? PlainText(body).Replace(@"\[", "[").Replace(@"\]", "]").Trim();
     }
 
     private static void StaffProfile(EmbedBuilder card, JsonElement data, int page)
     {
         var online = Flag(data, "online");
-        var status = online ? "**В игре**" : "**Сейчас вне игры**";
+        var status = online ? "**В игре**" : "**Вне игры**";
         if (Stamp(data, "lastSeen", "R") is { } last)
             status += $" · последний вход {last}";
         card.WithTitle(SafeText(Text(data, "account"), 80)).WithDescription(status)
             .WithColor(online ? Teal : Slate);
+        if (online)
+        {
+            var current = new[] { Text(data, "currentCharacter"), Text(data, "currentRole") }
+                .Where(value => !string.IsNullOrWhiteSpace(value) && !Guid.TryParse(value, out _))
+                .Select(value => SafeText(PlainText(value), 80)).ToArray();
+            if (current.Length > 0)
+                card.AddField("Сейчас в раунде", string.Join(" · ", current));
+        }
+
         if (Property(data, "overallSeconds").ValueKind == JsonValueKind.Number)
             card.AddField("Общее время", Duration(Number(data, "overallSeconds")));
 
@@ -297,7 +393,7 @@ internal static partial class NexusCards
         var round = Items(data, "rounds").FirstOrDefault();
         if (round.ValueKind == JsonValueKind.Object)
         {
-            var heading = page == 1 ? "Последний раунд" : "Раунд";
+            var heading = page == 1 ? "Последний завершённый раунд" : "Раунд";
             card.AddField($"{heading} №{Number(round, "round")} · {Planet(Text(round, "planet"))}", RoundSummary(round));
         }
     }
@@ -313,11 +409,18 @@ internal static partial class NexusCards
             card.WithDescription("✓ Все требования по времени выполнены.");
         else
         {
-            card.WithDescription($"По времени выполнено **{requirements.Length - pending.Length} из {requirements.Length}**")
+            card.WithDescription($"Требования по времени · **{requirements.Length - pending.Length} из {requirements.Length}**")
                 .WithColor(Amber);
             var missing = pending.Take(5).Select(row =>
-                "• " + (PlainText(Text(row, "text")) is { Length: > 0 } text
-                    ? SafeText(text, 175) : Requirement(row)));
+            {
+                var name = PlainText(Text(row, "name"));
+                var text = PlainText(Text(row, "text"));
+                if (text.Length == 0)
+                    return "• " + Requirement(row);
+                if (name.Length > 0 && !text.Contains(name, StringComparison.OrdinalIgnoreCase))
+                    text = $"{name} · {text}";
+                return "• " + SafeText(text, 175);
+            });
             var more = pending.Length > 5 ? $"\nЕщё требований · {pending.Length - 5}" : "";
             card.AddField("Что осталось", string.Join('\n', missing) + more);
         }
@@ -328,7 +431,7 @@ internal static partial class NexusCards
             card.AddField("Выполнено", string.Join('\n', done));
 
         if (Flag(data, "whitelisted"))
-            card.AddField("Отдельный допуск", "Для выбора роли нужен допуск администрации.");
+            card.AddField("Отдельный допуск", "Для выбора роли нужно разрешение администрации.");
     }
 
     private static string Requirement(JsonElement row)
@@ -338,40 +441,203 @@ internal static partial class NexusCards
 
         var scope = PlainText(Text(row, "name"));
         var name = scope.Length > 0 ? SafeText(scope, 74) : "Игровое время";
-        var threshold = Flag(row, "inverted") ? "меньше" : "от";
+        var threshold = Flag(row, "inverted") ? "меньше" : "не менее";
         return $"{name} · {threshold} {Duration(Number(row, "requiredSeconds"))}";
     }
 
-    private static void Target(EmbedBuilder card, JsonElement data)
+    private static void Records(EmbedBuilder card, string route, JsonElement data, int page)
     {
-        if (Text(data, "account") is { } account)
+        if (route == "staff/logs")
+        {
+            if (Number(data, "round") > 0)
+                card.WithDescription($"Раунд **№{Number(data, "round")}**");
+            foreach (var row in Items(data, "records").Take(5))
+            {
+                var important = Impact(row) is "High" or "Extreme";
+                if (important)
+                    card.WithColor(Amber);
+                var level = important ? $" · {Importance(row)} важность" : "";
+                var time = Stamp(row, "date", "T");
+                card.AddField($"{RecordTitle(route, row)}{level}", (time == null ? "" : $"{time} · ") +
+                    SafeText(Text(row, "message"), 190));
+            }
+            if (card.Fields.Count == 0)
+                card.AddField("Нет событий", "Проверь раунд и условия поиска.");
+            return;
+        }
+
+        if (route != "penalties/self" && Text(data, "account") is { } account)
             card.WithDescription($"**{SafeText(account, 80)}** · Всего записей **{Number(data, "total")}**");
+        var notes = route == "staff/notes";
+        foreach (var row in Items(data, notes ? "notes" : "penalties").Take(5))
+        {
+            var title = RecordTitle(route, row);
+            if (notes)
+            {
+                if (Text(row, "severity") == "High" && !Flag(row, "deleted"))
+                    card.WithColor(Amber);
+                card.AddField(title + NoteFlags(row), SafeText(Text(row, "message"), 180) + "\n" +
+                    NoteAuthor(row) + Rounds(row, "rounds"));
+            }
+            else
+            {
+                if (Active(row))
+                    card.WithColor(Amber);
+                var roles = AffectedRoles(row, 110);
+                card.AddField(title, PenaltyState(row) + (roles.Length > 0 ? $"\n{roles}" : "") + "\n" +
+                    SafeText(Text(row, "reason"), 175));
+            }
+        }
+        FinishPage(card, page, notes ? "У игрока ещё нет служебных записей." : "В истории нет наказаний.");
     }
 
-    private static void Penalty(EmbedBuilder card, JsonElement entry)
+    // The full body goes in Description. A 2,000-character entry fits even if every character needs escaping.
+    internal static Embed Detail(string route, JsonElement data, JsonElement row)
     {
-        var revoked = Flag(entry, "revoked");
-        var active = !revoked && Flag(entry, "active");
-        if (active)
-            card.WithColor(Amber);
-        var kind = Text(entry, "kind") switch
+        if (row.ValueKind != JsonValueKind.Object)
+            throw new JsonException("Missing Nexus record.");
+        var card = new EmbedBuilder().WithColor(Teal).WithTitle(RecordTitle(route, row));
+        var author = route switch
         {
-            "Role" => "Блокировка роли",
-            "Server" => "Блокировка на сервере",
-            _ => "Наказание",
+            "staff/logs" => $"Журнал · Раунд №{Number(data, "round")}",
+            "penalties/self" => "Мои наказания",
+            _ => SafeText(Text(data, "account"), 72),
         };
-        var until = Stamp(entry, "expirationTime");
-        var state = revoked ? "Снято" : active
-            ? until == null ? "Действует бессрочно" : $"Действует до {until}"
-            : until == null ? "Срок истёк" : $"Срок истёк {until}";
-        if (Stamp(entry, "banTime") is { } began)
-            state += $" · начало {began}";
-        var roles = Items(entry, "roles").Where(r => r.ValueKind == JsonValueKind.String)
-            .Select(r => Tracker(r.GetString())).ToArray();
-        if (roles.Length > 0)
-            state += "\n" + SafeText(string.Join(", ", roles), 200);
+        card.WithAuthor($"RuCM Nexus · {author}");
+        var body = Text(row, route is "staff/notes" or "staff/logs" ? "message" : "reason");
+        card.WithDescription(SafeText(body, 4060, multiline: true));
 
-        card.AddField($"{kind} №{Number(entry, "id")}", state + "\n" + SafeText(Text(entry, "reason"), 480));
+        switch (route)
+        {
+            case "staff/logs":
+                if (Impact(row) is "High" or "Extreme")
+                    card.WithColor(Amber);
+                if (Stamp(row, "date", "d") is { } date)
+                    card.AddField("Время", $"{date} · {Stamp(row, "date", "T")}", inline: true);
+                if (Importance(row) is { } importance)
+                    card.AddField("Важность", importance, inline: true);
+                break;
+            case "staff/notes":
+                var flags = NoteFlags(row);
+                if (flags.Length > 0)
+                    card.WithTitle(card.Title + flags);
+                if (Flag(row, "deleted"))
+                    card.WithColor(Slate);
+                else if (Text(row, "severity") == "High")
+                    card.WithColor(Amber);
+                card.AddField("Автор", NoteAuthor(row) + Rounds(row, "rounds"));
+                if (Date(row, "lastEditedAt") > Date(row, "createdAt"))
+                    card.AddField("Последняя правка", $"{SafeText(Text(row, "editor"), 60)} · {Stamp(row, "lastEditedAt")}");
+                if (Stamp(row, "expirationTime") is { } expires)
+                    card.AddField("Окончание срока", expires);
+                break;
+            case "staff/penalties":
+            case "penalties/self":
+                card.WithColor(Active(row) ? Amber : Slate);
+                card.AddField("Состояние", PenaltyState(row));
+                if (AffectedRoles(row, 940) is { Length: > 0 } roles)
+                    card.AddField("Затронутые роли", roles);
+                if (Stamp(row, "banTime") is { } issued)
+                    card.AddField("Дата выдачи", issued + Rounds(row, "roundIds"));
+                break;
+        }
+        return card.Build();
+    }
+
+    private static string RecordTitle(string route, JsonElement row)
+    {
+        var type = route switch
+        {
+            "staff/logs" => LogType(Text(row, "typeName") ?? Text(row, "type")),
+            "staff/notes" => Text(row, "kind") switch
+            {
+                "Watchlist" => "Наблюдение",
+                "Message" => "Сообщение",
+                "Ban" => "Блокировка",
+                "Note" => "Заметка",
+                _ => "Запись",
+            },
+            "penalties/self" or "staff/penalties" => Text(row, "kind") switch
+            {
+                "Role" => "Ограничение роли",
+                "Server" => "Блокировка на сервере",
+                _ => "Наказание",
+            },
+            _ => throw new JsonException("Unsupported Nexus record."),
+        };
+        return $"{type} №{Number(row, "id")}";
+    }
+
+    private static string NoteFlags(JsonElement row)
+    {
+        var flags = Text(row, "severity") switch
+        {
+            "High" => " · Высокая важность",
+            "Medium" => " · Средняя важность",
+            "Minor" => " · Низкая важность",
+            _ => "",
+        };
+        if (Flag(row, "secret"))
+            flags += " · Только для админов";
+        if (Flag(row, "deleted"))
+            flags += " · В архиве";
+        return flags;
+    }
+
+    private static string NoteAuthor(JsonElement row)
+    {
+        var name = SafeText(Text(row, "author"), 56);
+        return Stamp(row, "createdAt") is { } created ? $"{name} · {created}" : name;
+    }
+
+    private static string Rounds(JsonElement row, string name)
+    {
+        var ids = Items(row, name).Where(id => id.ValueKind == JsonValueKind.Number && id.TryGetInt32(out var n) && n > 0)
+            .Take(5).Select(id => $"№{id.GetInt32()}").ToArray();
+        return ids.Length == 0 ? "" : " · " + string.Join(", ", ids.Take(4)) + (ids.Length > 4 ? "…" : "");
+    }
+
+    private static string? Impact(JsonElement row)
+    {
+        var value = Property(row, "impact");
+        return value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var n)
+            ? n switch { -1 => "Low", 0 => "Medium", 1 => "High", 2 => "Extreme", _ => null }
+            : Text(row, "impact");
+    }
+
+    private static string? Importance(JsonElement row) => Impact(row) switch
+    {
+        "Extreme" => "Критическая",
+        "High" => "Высокая",
+        "Medium" => "Средняя",
+        "Low" => "Низкая",
+        _ => null,
+    };
+
+    private static bool Active(JsonElement row) => !Flag(row, "revoked") && Flag(row, "active");
+
+    private static string PenaltyState(JsonElement row)
+    {
+        if (Flag(row, "revoked"))
+            return "Снято";
+        var until = Stamp(row, "expirationTime");
+        if (Active(row))
+            return until == null ? "Действует бессрочно" : $"Действует до {until}";
+        return until == null ? "Срок истёк" : $"Срок истёк {until}";
+    }
+
+    internal static string PenaltyScope(JsonElement row)
+    {
+        var type = Text(row, "kind") == "Role" ? "Ограничение роли" : "Блокировка на сервере";
+        var roles = AffectedRoles(row, 200);
+        return $"{type}{(roles.Length == 0 ? "" : " · " + roles)}\n{PenaltyState(row)}";
+    }
+
+    private static string AffectedRoles(JsonElement row, int limit)
+    {
+        var roles = Items(row, "roles").Where(r => r.ValueKind == JsonValueKind.String)
+            .Select(r => Tracker(r.GetString())).ToArray();
+        return roles.Length > 0 ? SafeText(string.Join(", ", roles), limit) : "";
     }
 
     private static string RoundSummary(JsonElement row)
@@ -412,7 +678,7 @@ internal static partial class NexusCards
             (duration > 0 ? $" · {Duration(duration)}" : "");
     }
 
-    private static string Planet(string? planet)
+    internal static string Planet(string? planet)
     {
         var name = planet switch
         {
@@ -435,23 +701,6 @@ internal static partial class NexusCards
         return SafeText(name, 70);
     }
 
-    private static string LogType(string? type) => type switch
-    {
-        null or "" or "Unknown" => "Событие",
-        "Damaged" => "Урон",
-        "Healed" => "Лечение",
-        "BulletHit" or "HitScanHit" => "Попадание",
-        "MeleeHit" => "Удар",
-        "Chat" => "Чат",
-        "AdminMessage" => "Сообщение администрации",
-        "Pickup" => "Подбор предмета",
-        "Drop" => "Предмет выброшен",
-        "InteractHand" or "InteractUsing" or "InteractActivate" => "Взаимодействие",
-        "Explosion" or "ExplosionHit" => "Взрыв",
-        "RoundStartJoin" or "LateJoin" => "Вход в раунд",
-        _ => SafeText(CapitalBoundary().Replace(type, " "), 64),
-    };
-
     private static void Metrics(EmbedBuilder card, JsonElement data)
     {
         var rounds = Items(data, "rounds").Take(14).ToArray();
@@ -461,7 +710,8 @@ internal static partial class NexusCards
         {
             var summary = rounds.Select(row => $"**№{Number(row, "round")}** · всего {Number(row, "opened")} · " +
                 $"с ответом {Number(row, "answered")} · закрыто {Number(row, "closed")}");
-            card.WithDescription(rounds.Length > 0 ? string.Join('\n', summary) : "За этот период нет архива.");
+            card.WithTitle("Дежурство по раундам").WithDescription(rounds.Length > 0
+                ? string.Join('\n', summary) : "За этот период нет архива.");
             if (missing.Length > 0)
                 card.AddField("Нет архива раундов", SafeText(string.Join(", ", missing), 500));
             if (Number(data, "nextRound") > 0)
@@ -475,10 +725,16 @@ internal static partial class NexusCards
         if (Property(totals, "opened").ValueKind == JsonValueKind.Number)
         {
             var total = Number(totals, "opened");
+            if (Number(data, "round") > 0)
+                card.WithTitle($"Дежурство · Раунд №{Number(data, "round")}");
+            var waiting = Property(totals, "waiting").ValueKind == JsonValueKind.Number
+                ? $" · Ждут ответа **{Number(totals, "waiting")}**" : "";
             card.WithDescription(total > 0
-                ? $"Сейчас открыто **{Number(totals, "open")}** из {total}\n" +
+                ? $"Активно **{Number(totals, "open")}** из {total}{waiting}\n" +
                   $"С ответом **{Number(totals, "answered")}** · Закрыто **{Number(totals, "closed")}**"
                 : "В этом раунде обращений ещё не было.");
+            if (Number(totals, "waiting") > 0)
+                card.WithColor(Amber);
         }
 
         foreach (var (key, label) in new[] { ("medianFirstResponseSeconds", "Первый ответ · медиана"),
@@ -486,7 +742,8 @@ internal static partial class NexusCards
         {
             if (Property(totals, key) is { ValueKind: JsonValueKind.Number } value && value.TryGetDouble(out var seconds) &&
                 double.IsFinite(seconds) && seconds is >= 0 and <= int.MaxValue)
-                card.AddField(label, seconds < 60 ? $"{seconds:0.#} с" : Duration((long) seconds), inline: true);
+                card.AddField(label, seconds < 60 ? $"{seconds:0.#} с" :
+                    seconds < 3600 ? $"{(int) seconds / 60} мин {(int) seconds % 60:00} с" : Duration((long) seconds), inline: true);
         }
         if (card.Description == null && card.Fields.Count == 0)
             card.WithDescription("Статистика пока недоступна.");
@@ -500,19 +757,24 @@ internal static partial class NexusCards
             card.WithFooter($"Сначала новые · Стр. {page}");
     }
 
-    public static string TranscriptExport(JsonElement data)
+    public static string TranscriptExport(JsonElement data, bool staff = false)
     {
         var output = new StringBuilder();
         var ticket = Property(data, "ticket");
-        // Only a staff ticket includes the player's UUID. Keep private lines out of a personal export.
-        var staff = Guid.TryParse(Text(ticket, "player"), out var player) && player != Guid.Empty;
+        // Only an explicitly authorized staff export may include internal discussion.
+        staff = staff && Guid.TryParse(Text(ticket, "player"), out var player) && player != Guid.Empty;
         foreach (var row in Items(data, "history"))
         {
             if (!staff && StaffOnly(row))
                 continue;
-            output.AppendLine($"{Text(row, "sentAt")} · {MessageLabel(row, ticket)}");
-            output.AppendLine(MessageBody(row));
-            output.AppendLine();
+            if (output.Length == 0)
+            {
+                var name = staff ? $" · {Text(ticket, "playerName")}" : "";
+                output.AppendLine($"Раунд №{Number(data, "round")} · Обращение №{Number(ticket, "id")}{name}");
+                output.AppendLine("Переписка за раунд · Сначала новые · Время UTC").AppendLine();
+            }
+            output.AppendLine($"{UtcDate(row, "sentAt")} · {MessageLabel(row, ticket, !staff)}");
+            output.AppendLine(MessageBody(row, !staff)).AppendLine();
         }
         return output.ToString();
     }
@@ -522,11 +784,18 @@ internal static partial class NexusCards
         var output = new StringBuilder();
         foreach (var row in Items(data, "records"))
         {
-            var type = Text(row, "typeName") ?? Text(row, "type");
-            output.AppendLine($"{Number(row, "id")} · {Text(row, "date")} · {type} · {Text(row, "message")}");
+            if (output.Length == 0)
+                output.AppendLine($"Игровой журнал · Раунд №{Number(data, "round")} · Время UTC").AppendLine();
+            var type = Text(row, "typeName") ?? Text(row, "type") ?? "Событие";
+            var impact = Importance(row) is { } level ? $" · {level} важность" : "";
+            output.AppendLine($"{UtcDate(row, "date")} · №{Number(row, "id")} · {type}{impact}");
+            output.AppendLine(Text(row, "message")).AppendLine();
         }
         return output.ToString();
     }
+
+    private static string UtcDate(JsonElement row, string name) =>
+        Date(row, name)?.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture) ?? "—";
 
     public static JsonElement Property(JsonElement entry, string name)
     {
@@ -558,9 +827,12 @@ internal static partial class NexusCards
 
     private static bool Flag(JsonElement entry, string name) => Property(entry, name).ValueKind == JsonValueKind.True;
 
-    private static string? Stamp(JsonElement entry, string property, string format = "f")
-        => DateTimeOffset.TryParse(Text(entry, property), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)
-            ? $"<t:{date.ToUnixTimeSeconds()}:{format}>" : null;
+    private static DateTimeOffset? Date(JsonElement entry, string property) =>
+        DateTimeOffset.TryParse(Text(entry, property), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)
+            ? date : null;
+
+    private static string? Stamp(JsonElement entry, string property, string format = "f") =>
+        Date(entry, property) is { } date ? $"<t:{date.ToUnixTimeSeconds()}:{format}>" : null;
 
     private static string Duration(long seconds)
     {

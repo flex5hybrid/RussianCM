@@ -8,12 +8,14 @@ using System.Threading.Channels;
 using System.Threading.Tasks;
 using Content.Server.GameTicking;
 using Content.Shared.CMU14.HelpRelay.AHelp;
+using Content.Shared.GameTicking;
 using Robust.Shared.ContentPack;
 
 namespace Content.Server._RuMC14.Nexus;
 
 public sealed record NexusTicketJournalLine(int Round, int TicketId, Guid Player, DateTime Timestamp,
-    string? PlayerName, string? Status, string? ClaimedBy, Guid? Author, string? Text, bool StaffOnly);
+    string? PlayerName, string? Status, string? ClaimedBy, Guid? Author, string? Text, bool StaffOnly,
+    bool Acknowledgement = false);
 
 public sealed partial class NexusTicketJournal : EntitySystem
 {
@@ -32,6 +34,7 @@ public sealed partial class NexusTicketJournal : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _activity.Clear());
         if (!int.TryParse(Environment.GetEnvironmentVariable("RUCM_NEXUS_AHELP_ARCHIVE_DAYS"), out var days) ||
             days is < 1 or > 365 || _resources.UserData.RootDir is not {} root)
             return;
@@ -52,8 +55,9 @@ public sealed partial class NexusTicketJournal : EntitySystem
 
     public void RecordStatus(CMUTicketInfo ticket)
     {
+        Advance(GetActivity(ticket));
         var round = _ticker.RoundId;
-        if (round <= 0)
+        if (round <= 0 || _directory == null)
             return;
 
         var line = new NexusTicketJournalLine(round, ticket.Id, ticket.Player.UserId, DateTime.UtcNow,
@@ -64,10 +68,11 @@ public sealed partial class NexusTicketJournal : EntitySystem
 
     public void RecordLine(CMUTicketInfo ticket, CMUTicketMessageEntry line)
     {
+        var acknowledgement = TrackMessage(ticket, line);
         var round = _ticker.RoundId;
-        if (round > 0)
+        if (round > 0 && _directory != null)
             Enqueue(new NexusTicketJournalLine(round, ticket.Id, ticket.Player.UserId, line.SentAt.ToUniversalTime(),
-                null, null, null, line.TrueSender.UserId, line.Text, line.AdminOnly));
+                null, null, null, line.TrueSender.UserId, line.Text, line.AdminOnly, acknowledgement));
     }
 
     private void Enqueue(NexusTicketJournalLine line)

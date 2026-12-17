@@ -6,32 +6,22 @@ namespace Content.DiscordBot.Modules;
 
 internal sealed record NexusResult(NexusPanel Panel, string? Status = null, string? File = null, string? FileName = null);
 
-internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatusCode Status, string Body)>> send)
+internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatusCode Status, string Body)>> send,
+    NexusSubscriptions? notifications = null)
 {
     internal async Task<NexusResult> Run(ulong actor, NexusStep step, string avatar, bool export = false)
     {
         var view = step.View;
         string? done = null;
+        var submitted = false;
         try
         {
             if (step.UsesForm)
                 return new(NexusForms.Preview(step));
 
-            if (step.Writes)
-            {
-                var (path, body, result) = Mutation(step);
-                var response = await send(actor, path, body);
-                if (response.Status != HttpStatusCode.OK)
-                {
-                    var denied = path == "staff/moderation" ? NexusResponses.StaffAccess("EditNotes") : NexusResponses.StaffAccessFor(path);
-                    throw new NexusNotice(NexusResponses.Describe(response.Status, path, denied, response.Body, step.Action), view);
-                }
-
-                done = result;
-                view = view with { Page = 0, Slice = 0 };
-            }
-
+            var start = System.Diagnostics.Stopwatch.GetTimestamp();
             var session = await Get(actor, new("session", "Доступ"));
+            var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start);
             var access = NexusAccess.Read(session);
             if (view.Route == "panel")
                 view = access.Tickets ? NexusView.Queue() : NexusView.Profile;
@@ -40,15 +30,104 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
                 throw new JsonException();
             if (view.Instance != null && instance != view.Instance)
                 throw new NexusNotice("Сервер перезапущен. Открой актуальные данные.", NexusView.Home);
+            var actorKey = NexusCards.Text(session, "actorKey") ?? NexusCards.Text(session, "dutyKey");
+            if (view.ActorKey != null && view.ActorKey != actorKey)
+                throw new NexusNotice("Привязка или права изменились. Открой личную панель заново.", NexusView.Home);
+            view = view with { ActorKey = actorKey };
+            if (view.Route == "status")
+                return new(NexusStatus.Render(view, access, elapsed));
             if (view.Route.StartsWith("staff/", StringComparison.Ordinal))
                 view = view with { Instance = instance };
 
+            if (step.Writes)
+            {
+                var (path, body, result) = Mutation(step);
+                submitted = true;
+                var response = await send(actor, path, body);
+                if (response.Status != HttpStatusCode.OK)
+                {
+                    if (response.Status == HttpStatusCode.Conflict && path == "tickets/action" &&
+                        step.Action is "reply" or "comment" && response.Body.Contains("ticket state changed", StringComparison.Ordinal))
+                    {
+                        // A new message may have arrived while typing. Only offer the draft after reloading the same ticket.
+                        var latest = await Get(actor, view with { Page = 0, Slice = 0 });
+                        var updated = NexusWorkspace.Render(view with { Page = 0, Slice = 0 }, latest, access, avatar);
+                        var fresh = updated.Options.Values.FirstOrDefault(o => o.Action == step.Action);
+                        if (fresh != null)
+                        {
+                            updated.Button(4, "Мой черновик", fresh with { Text = step.Text }, ButtonStyle.Primary);
+                            return new(updated, "Переписка изменилась. Текст не отправлен. Проверь новые сообщения и открой черновик.");
+                        }
+                        return new(updated, "Текст не отправлен. Статус обращения изменился.");
+                    }
+                    var denied = path == "staff/moderation" ? NexusResponses.StaffAccess(step.Penalty ? "Ban" : "EditNotes") : NexusResponses.StaffAccessFor(path);
+                    throw new NexusNotice(NexusResponses.Describe(response.Status, path, denied, response.Body, step.Action), view);
+                }
+
+                done = result;
+                if (step.Action == "add-note" && access.Profiles && view.Route != "staff/notes")
+                    view = new("staff/notes", "Заметки", $"player={view.Player:D}", Back: view, Player: view.Player,
+                        Account: view.Account, Instance: instance, ActorKey: actorKey);
+                if (view.Selected == null)
+                    view = view with { Page = 0, Slice = 0 };
+            }
+
+            NexusPreferences? prefs = null;
+            if (notifications != null && view.Route is "alerts" or "tickets" or "profile/self" or "profile/progress")
+            {
+                prefs = await notifications.PreferencesAsync(actor);
+                if (step.Preference)
+                {
+                    done = await NexusAlerts.Apply(notifications, actor, step, access, prefs);
+                    prefs = await notifications.PreferencesAsync(actor);
+                }
+            }
+            if (view.Route == "alerts")
+                return new(NexusAlerts.Render(view, access, prefs ?? new()), done);
+
             var payload = await Get(actor, view);
-            var panel = NexusWorkspace.Render(view, payload, access, avatar);
+            var panel = NexusWorkspace.Render(view, payload, access, avatar, prefs);
+            if (view.Route == "staff/penalties" && step.Action is "review-pardon" or "review-edit-ban")
+            {
+                var action = step.Action["review-".Length..];
+                var matches = NexusCards.Property(payload, "penalties").EnumerateArray()
+                    .Select((row, i) => (row, i)).Where(entry => NexusWorkspace.Int(entry.row, "id") == step.NoteId).ToArray();
+                if (matches.Length != 1)
+                    return new(panel, "Ничего не изменено. Найди нужное наказание в списке и открой его.");
+                var list = view with { Slice = matches[0].i / 5 };
+                var record = list with { Selected = new(step.NoteId, NexusCards.Text(matches[0].row, "kind") ?? ""), Back = list };
+                var detail = NexusWorkspace.Render(record, payload, access, avatar);
+                var edit = detail.Options.Values.FirstOrDefault(o => o.Action == action);
+                if (edit == null)
+                    return new(detail, "Эту запись изменить нельзя. Проверь её статус и игровые права.");
+                // Keep the reason from the shortcut, but require a review of the reloaded, versioned record.
+                return new(NexusForms.Preview(edit with { Text = step.Text, Minutes = step.Minutes }), "Проверь аккаунт и номер наказания. Изменения ещё не внесены.");
+            }
+            if (view.Route == "staff/logs" && view.Selected is { } selected && view.Player is { } player &&
+                access is { Profiles: true, NotesWrite: true } && view.Query.Split('&').Contains($"player={player:D}"))
+            {
+                // A log can mention multiple people. Only the account selected before opening the journal is eligible.
+                try
+                {
+                    var profile = await Get(actor, new("staff/profile", "Профиль игрока", $"player={player:D}", Back: view.Back));
+                    if (Guid.TryParse(NexusCards.Text(profile, "player"), out var target) && target == player &&
+                        NexusRecords.Can(profile, "notes", access.NotesWrite))
+                    {
+                        var note = $"Раунд №{view.Round}, событие №{selected.Id}. ";
+                        panel.Button(1, "В заметку игрока", new(view with { Account = NexusCards.Text(profile, "account") }, "add-note", note));
+                    }
+                }
+                catch (Exception ex) when (ex is NexusNotice or TaskCanceledException or HttpRequestException or JsonException)
+                {
+                    // Journal access is independent of permission to write a note about this particular player.
+                    return new(panel, "Не удалось проверить доступ к заметкам игрока. Событие доступно для чтения.");
+                }
+            }
             if ((export || step.Action == "export") && view.Route is "staff/logs" or "tickets/self" or "tickets/history")
             {
                 var logs = view.Route == "staff/logs";
-                var text = logs ? NexusCards.LogExport(payload) : NexusCards.TranscriptExport(payload);
+                var text = logs ? NexusCards.LogExport(payload) :
+                    NexusCards.TranscriptExport(payload, staff: view.Route == "tickets/history" && access.Tickets);
                 return text.Length == 0 ? new(panel, "Нет записей для выгрузки.") :
                     new(panel, done, text, logs ? "nexus-logs.txt" : "nexus-ticket.txt");
             }
@@ -62,7 +141,7 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or ArgumentException or InvalidOperationException)
         {
             Console.Error.WriteLine($"Nexus {view.Route} failed ({ex.GetType().Name})");
-            return Error(step.Writes && done == null
+            return Error(submitted && done == null
                 ? "Нет подтверждения от сервера. Проверь запись перед повторной отправкой."
                 : "Не удалось обновить данные. Попробуй ещё раз.", view, done);
         }
@@ -98,8 +177,15 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
             view.Instance is not { } instance || instance == Guid.Empty)
             throw new NexusNotice("Карточка устарела. Обнови данные.");
 
+        if (step.NeedsDuration && step.Minutes is not (>= 0 and <= 525600) ||
+            step.Action == "role-ban" && string.IsNullOrWhiteSpace(step.Role) ||
+            step.Action is "pardon" or "edit-ban" && (step.NoteId <= 0 || step.Version == null) ||
+            step.Action is "archive-note" or "edit-note" && (step.NoteId <= 0 || step.Revision == null))
+            throw new NexusNotice("Запись изменилась. Проверь её перед подтверждением.", view);
+
         var done = step.Action switch
         {
+            "acknowledge" => "Подтверждение добавлено в ахелп. Обращение у тебя в работе.",
             "claim" => "Обращение теперь у тебя в работе.",
             "release" => "Обращение возвращено в общую очередь.",
             "reply" => "Ответ добавлен в игровой ахелп.",
@@ -110,17 +196,22 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
             "add-note" => "Заметка добавлена.",
             "edit-note" => "Заметка обновлена.",
             "archive-note" => "Заметка в архиве.",
+            "server-ban" => "Аккаунт заблокирован на сервере.",
+            "role-ban" => "Доступ к роли ограничен.",
+            "edit-ban" => "Наказание обновлено.",
+            "pardon" => "Наказание снято.",
             _ => throw new NexusNotice("Действие недоступно."),
         };
 
         // Each stored choice can be consumed only once. The server independently deduplicates this operation.
         var operation = Guid.NewGuid();
-        if (step.Action is "add-note" or "edit-note" or "archive-note")
+        if (step.Penalty || step.Action is "add-note" or "edit-note" or "archive-note")
         {
             return ("staff/moderation", new
             {
                 Instance = instance, Player = player, OperationId = operation, Action = step.Action,
                 Reason = step.Text, Confirmed = step.Confirm, Id = step.NoteId, step.Revision,
+                Minutes = step.Minutes ?? 0, step.Role, ExpectedVersion = step.Version, ExpectedActor = view.ActorKey,
             }, done);
         }
         if (view.Route != "tickets/history" || view.Ticket <= 0)
@@ -129,6 +220,7 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
         return ("tickets/action", new
         {
             Instance = instance, view.Round, Id = view.Ticket, Player = player, OperationId = operation,
+            ExpectedVersion = view.Version, ExpectedActor = view.ActorKey,
             step.Action, step.Text, Confirmed = step.Confirm,
         }, done);
     }

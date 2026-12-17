@@ -30,12 +30,17 @@ public sealed class PanelTests
             41 => "Отряд не слышит меня по рации.",
             _ => "Подскажите, как вернуться в игру после вылета?",
         },
-        answered = mine, openedAt = Now.AddMinutes(-id % 6 - 1),
+        answered = mine, acknowledged = mine, online = id != 40, version = $"v{id}",
+        waiting = !mine || id == 41, canAssign = true, canAcknowledge = !mine,
+        latestPlayerPreview = id == 41 ? "Сменил гарнитуру. Теперь слышу отряд, но меня по-прежнему не слышат." : null,
+        waitingSince = Now.AddMinutes(39 - id), openedAt = Now.AddMinutes(38 - id),
+        lastActivity = Now.AddSeconds(-12),
     };
 
     private static JsonElement Queue() => Json(new
     {
-        round = 5310, instance = Server, total = 3,
+        round = 5310, instance = Server, total = 3, filter = "active",
+        counts = new { active = 3, waiting = 3, mine = 1, open = 2, closed = 6 },
         tickets = new[] { Ticket(42, "Mistral"), Ticket(41, "Rook", true), Ticket(40, "Lynx") },
     });
 
@@ -44,9 +49,9 @@ public sealed class PanelTests
         round = 5310, instance = Server, total = 3, ticket = Ticket(42, "Mistral", mine),
         history = new object[]
         {
-            new { text = "Проверяю журнал стыковки.", adminOnly = true, sentAt = Now.AddSeconds(-12) },
-            new { text = "Принял. Ты сейчас у северного шлюза?", author = Guid.NewGuid(), sentAt = Now.AddMinutes(-1) },
-            new { text = "После посадки не открывается шлюз. Можете проверить?", author = Player, sentAt = Now.AddMinutes(-2) },
+            new { body = "Проверяю журнал стыковки.", kind = "staff", authorName = "Delta", adminOnly = true, sentAt = Now.AddSeconds(-12) },
+            new { body = "Принял. Ты сейчас у северного шлюза?", kind = "staff", authorName = "Delta", author = Guid.NewGuid(), sentAt = Now.AddMinutes(-1) },
+            new { body = "После посадки не открывается шлюз. Можете проверить?", kind = "player", authorName = "Mistral", author = Player, sentAt = Now.AddMinutes(-2) },
         },
     });
 
@@ -124,7 +129,8 @@ public sealed class PanelTests
     {
         var panel = Render(NexusView.Queue(), Queue());
         Assert.That(panel.Card.Fields[0].Value, Does.Contain("не открывается шлюз"));
-        var menu = Items(panel).OfType<SelectMenuComponent>().Single();
+        Assert.That(panel.Card.Fields[1].Value, Does.Contain("Сменил гарнитуру").And.Not.Contain("по рации"));
+        var menu = Items(panel).OfType<SelectMenuComponent>().Single(m => m.Placeholder == "Открыть обращение");
         var panels = new NexusPanels(TimeProvider.System);
         panels.Keep(Actor, panel);
         Assert.That(panels.Take(Actor + 1, menu.CustomId, "1"), Is.Null);
@@ -196,19 +202,28 @@ public sealed class PanelTests
     public void NoteActionsKeepRevisionAndRejectNonNotes()
     {
         var view = new NexusView("staff/notes", "Заметки", Instance: Server);
-        var panel = Render(view, Json(new
+        var data = Json(new
         {
-            account = "Mistral", player = Player, total = 4,
+            account = "Mistral", player = Player, total = 4, canModerate = new { notes = true },
             notes = new[] { "Note", "Ban", "Watchlist", "Message" }.Select(kind =>
-                new { id = 1, kind, message = "Текст", author = "Admin", lastEditedAt = Now, createdAt = Now.AddHours(-2) }),
-        }));
+                new { id = 1, kind, deleted = false, message = "Текст", author = "Admin", lastEditedAt = Now, createdAt = Now.AddHours(-2) }),
+        });
+        var panel = Render(view, data);
         Valid(panel);
         var menu = Items(panel).OfType<SelectMenuComponent>().Single();
-        Assert.That(menu.Options.Count, Is.EqualTo(2));
+        Assert.That(menu.Options.Count, Is.EqualTo(4));
+        foreach (var other in panel.Options.Values.Where(o => o.View.Selected is { Kind: not "Note" }))
+            Assert.That(Render(other.View, data).Options.Values.All(o => !o.UsesForm), Is.True);
         var panels = new NexusPanels(TimeProvider.System);
         panels.Keep(Actor, panel);
-        var step = panels.Take(Actor, menu.CustomId, "1")!;
-        var form = NexusForms.Create(step, menu.CustomId + ".1");
+        var detail = Render(panels.Take(Actor, menu.CustomId, "1")!.View, data);
+        panels.Keep(Actor, detail);
+        var control = Items(detail).OfType<ButtonComponent>().Single(b => b.Label == "Исправить");
+        var step = panels.Take(Actor, control.CustomId, null)!;
+        Assert.That(step.Text, Is.EqualTo("Текст"));
+        Assert.That(step.NoteId, Is.EqualTo(1));
+        Assert.That(Button(detail, "В архив").Revision, Is.EqualTo(Now));
+        var form = NexusForms.Create(step, control.CustomId);
         Assert.That(panels.Take(Actor, form.CustomId, null, true), Is.EqualTo(step));
         var change = NexusWorkflow.Mutation(step with { Text = "Исправлено", Confirm = true });
         Assert.That(change.Path, Is.EqualTo("staff/moderation"));
@@ -305,6 +320,9 @@ public sealed class PanelTests
         var calls = 0;
         var app = new NexusWorkflow((actor, path, body) =>
         {
+            if (path == "session" && body == null)
+                return Task.FromResult((HttpStatusCode.OK, Json(new { instance = Server, access = Staff }).GetRawText()));
+            Assert.That(path, Is.EqualTo("tickets/action"));
             calls++;
             throw new TaskCanceledException();
         });
@@ -319,7 +337,8 @@ public sealed class PanelTests
     {
         var empty = Render(NexusView.Queue(), Json(new { instance = Server, round = 5310, total = 0, tickets = Array.Empty<object>() }));
         Valid(empty);
-        Assert.That(Items(empty).OfType<SelectMenuComponent>().Any(), Is.False);
+        Assert.That(Items(empty).OfType<SelectMenuComponent>().Any(m => m.Placeholder == "Открыть обращение"), Is.False);
+        Assert.That(empty.Options.Values.Any(o => o.Action == "ticket-number"), Is.True);
         var closed = Render(new("tickets/history", ""), Json(new { instance = Server, round = 5310, total = 0,
             ticket = new { id = 42, status = "Closed", player = Player }, history = Array.Empty<object>() }));
         Valid(closed);
@@ -347,23 +366,36 @@ public sealed class PanelTests
     [Test]
     public void PreviewScreens()
     {
-        var queue = Render(NexusView.Queue(), Queue());
+        var preferences = new NexusPreferences(Available: true);
+        var queue = NexusWorkspace.Render(NexusView.Queue(), Queue(), Staff, "", preferences);
         var issue = Render(queue.Options.Values.First(o => o.View.Ticket == 42).View, Detail());
         var note = NexusForms.Preview(Button(issue, "Ответить игроку") with { Text = "Спасибо, проверил. Попробуй ещё раз открыть шлюз изнутри." });
-        var profile = Render(NexusView.Profile, Profile(), Personal);
-        var role = Render(new("profile/progress", "Допуск по времени", Back: new("profile/roles", "Роли")),
+        var profile = NexusWorkspace.Render(NexusView.Profile, Profile(), Personal, "", preferences);
+        var role = NexusWorkspace.Render(new("profile/progress", "Допуск по времени", "role=AU14JobGOVFORDSPilot", Back: new("profile/roles", "Роли")),
             Json(new { role = "Пилот десантного челнока", whitelisted = true,
                 requirements = new object[] { new { name = "Стрелок", met = true, requiredSeconds = 36000 },
-                    new { name = "Член экипажа", met = false, requiredSeconds = 18000, text = "Осталось 1 ч 20 мин" } } }), Personal);
+                    new { name = "Член экипажа", met = false, requiredSeconds = 18000, text = "Осталось 1 ч 20 мин" } } }), Personal, "", preferences);
         var account = Render(Button(issue, "Профиль игрока").View, Json(new
         {
             account = "Mistral", online = true, player = Player, overallSeconds = 268950, lastSeen = Now.AddHours(-1),
+            canModerate = new { notes = true, bans = true }, currentCharacter = "Алекс Морган", currentRole = "Пилот десантного челнока",
+            rounds = new[] { new { round = 5309, planet = "AUPlanetLV759", preset = "DistressSignal", winner = "Govfor" } },
             characters = new[] { new { name = "Алекс Морган", species = "Human" } },
             trackers = new[] { new { id = "AU14JobGOVFORDSPilot", seconds = 76780 } },
         }));
 
         var samples = new[] { ("Очередь", queue), ("Обращение", issue), ("Ответ игроку", note),
-            ("Профиль игрока", account), ("Личный кабинет", profile), ("Допуск к роли", role) };
+            ("Профиль игрока", account), ("Личный кабинет", profile), ("Допуск к роли", role),
+            ("Уведомления", NexusAlerts.Render(NexusAlerts.Settings(NexusView.Queue()), Staff, preferences)),
+            ("Журнал событий", Render(issue.Options.Values.Single(s => s.View.Query.Contains("from=")).View,
+                Json(new { round = 5310, records = new[]
+                {
+                    new { id = 847, date = Now, typeName = "InteractUsing", impact = -1, message = "Алекс Морган использует карту доступа на шлюзе" },
+                    new { id = 843, date = Now.AddSeconds(-20), typeName = "Pickup", impact = -1, message = "Алекс Морган поднимает карту доступа" },
+                }}))),
+            ("Подтверждение ограничения", NexusForms.Preview(new(Button(account, "Наказания").View, "role-ban",
+                "Нарушение правил полёта в раунде №5310", Role: "Pilot", RoleName: "Пилот десантного челнока", Minutes: 1440))),
+            ("Мой доступ", NexusStatus.Render(new("status", "Мой доступ"), Staff, TimeSpan.FromMilliseconds(42))) };
         foreach (var (_, screen) in samples)
             Valid(screen);
         var preview = samples.Select(s => new

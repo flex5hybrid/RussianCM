@@ -64,6 +64,7 @@ public sealed class NexusOfflineStaffTest
 
         var recipient = new NetUserId(Guid.NewGuid());
         await db.UpdatePlayerRecordAsync(recipient, "TicketPlayer", IPAddress.Loopback, null);
+        Assert.That(await api.NexusModerationMenuAsync(access, recipient, default), Is.EqualTo(new ServerApi.NexusModerationMenu(false, false)));
         var notes = server.ResolveDependency<IAdminNotesManager>();
         Task noteWrite = Task.CompletedTask;
         await server.WaitPost(() =>
@@ -96,20 +97,123 @@ public sealed class NexusOfflineStaffTest
             tickets.Reset();
         });
 
+        Task<bool> delayed = Task.FromResult(true);
+        await server.WaitPost(() =>
+        {
+            var ticket = tickets.RecordMessage(recipient, recipient, "TicketPlayer", "First", false, false, DateTime.UtcNow)!;
+            var version = tickets.NexusActivity(ticket).Version;
+            var round = server.System<GameTicker>().RoundId;
+            delayed = server.System<BwoinkSystem>().TrySendNexusReply(access.UserId, access.Name, access.Data,
+                access.Session, recipient, round, ticket.Id, "Outdated", staffOnly: false, () =>
+                {
+                    tickets.RecordMessage(recipient, recipient, "TicketPlayer", "Another question", false, false, DateTime.UtcNow);
+                    return Task.FromResult(true);
+                }, version);
+        });
+        await Drive(delayed);
+        Assert.That(await delayed, Is.False);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(tickets.GetHistory(recipient).Last().Text, Is.EqualTo("Another question"));
+            Assert.That(tickets.GetTicket(recipient)!.AnsweredBy, Is.Null);
+            tickets.Reset();
+        });
+
         foreach (var flag in new[] { AdminFlags.Admin, AdminFlags.Pii, AdminFlags.EditNotes, AdminFlags.Ban })
             admin.Flags.Add(new AdminFlag { Flag = AdminFlagsHelper.FlagsToNames(flag).Single() });
         await db.UpdateAdminAsync(admin);
         await CheckMenu("tickets", "profiles", "notesWrite", "penalties", "logs", "metrics");
+        var editor = (await Check(actor, AdminFlags.Ban | AdminFlags.EditNotes))!;
+        Assert.That(await api.NexusModerationMenuAsync(editor, user, default), Is.EqualTo(new ServerApi.NexusModerationMenu(false, false)));
+        var targetMenu = api.NexusModerationMenuAsync(editor, recipient, default);
+        await Drive(targetMenu);
+        Assert.That(await targetMenu, Is.EqualTo(new ServerApi.NexusModerationMenu(true, true)));
+        var session = api.NexusSessionAsync(user, default);
+        await Drive(session);
+        var instance = JsonSerializer.SerializeToElement(await session).GetProperty("instance").GetGuid();
+        var issued = DateTimeOffset.UtcNow;
+        var ban = await db.AddBanAsync(new BanDef(null, BanType.Server, [recipient], [], [], issued,
+            issued.AddHours(1), [], TimeSpan.Zero, "Initial", NoteSeverity.None, user, null));
+        var staleBan = new ServerApi.NexusModerationRequest(instance, Guid.NewGuid(), recipient.UserId, "pardon",
+            "Stale", true, ban.Id!.Value, null, 0, null, ExpectedVersion: ServerApi.NexusBanVersion(ban));
+        await db.EditBan(ban.Id.Value, "Changed", NoteSeverity.None, issued.AddHours(2), user.UserId, issued.AddMinutes(1));
+        Task<HttpStatusCode> pardon = null!;
+        await server.WaitPost(() => { pardon = api.AcceptModeration(actor, staleBan); });
+        await Drive(pardon);
+        Assert.That(await pardon, Is.EqualTo(HttpStatusCode.Conflict));
+        var unchanged = await db.GetBanAsync(ban.Id.Value);
+        Assert.That(unchanged?.Reason, Is.EqualTo("Changed"));
+        Assert.That(unchanged!.Unban, Is.Null);
+
+        var expired = await db.AddBanAsync(new BanDef(null, BanType.Server, [recipient], [], [], issued.AddDays(-1),
+            issued.AddMinutes(-1), [], TimeSpan.Zero, "Expired", NoteSeverity.None, user, null));
+        var saved = (await db.GetBanAsync(expired.Id!.Value))!;
+        foreach (var action in new[] { "edit-ban", "pardon" })
+        {
+            var late = staleBan with
+            {
+                OperationId = Guid.NewGuid(), Id = expired.Id.Value, Action = action, Minutes = 30,
+                ExpectedVersion = ServerApi.NexusBanVersion(saved), ExpectedActor = api.NexusDutyKey(user),
+            };
+            await server.WaitPost(() => { pardon = api.AcceptModeration(actor, late); });
+            await Drive(pardon);
+            Assert.That(await pardon, Is.EqualTo(HttpStatusCode.Conflict));
+            Assert.That(ServerApi.NexusBanVersion((await db.GetBanAsync(expired.Id.Value))!),
+                Is.EqualTo(ServerApi.NexusBanVersion(saved)));
+        }
+
+        Task<ServerApi.NexusTicketResult> transfer = null!;
+        var owner = new NetUserId(Guid.NewGuid());
+        await server.WaitPost(() =>
+        {
+            var ticket = tickets.RecordMessage(recipient, recipient, "TicketPlayer", "Hello", false, false, DateTime.UtcNow)!;
+            tickets.TryClaim(recipient, owner, "Other");
+            var request = new ServerApi.NexusTicketRequest(instance, server.System<GameTicker>().RoundId, ticket.Id,
+                recipient.UserId, Guid.NewGuid(), "assign", editor.Name, false, tickets.NexusActivity(ticket).Version);
+            transfer = api.StartNexusTicketAction(actor, editor, request);
+        });
+        await Drive(transfer);
+        Assert.That((await transfer).Status, Is.EqualTo(HttpStatusCode.Conflict));
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(tickets.GetTicket(recipient)?.ClaimedBy, Is.EqualTo(owner));
+            tickets.Reset();
+        });
+
+        await db.AddAdminAsync(new Admin { UserId = recipient.UserId, Flags = new() });
+        targetMenu = api.NexusModerationMenuAsync(editor, recipient, default);
+        await Drive(targetMenu);
+        Assert.That(await targetMenu, Is.EqualTo(new ServerApi.NexusModerationMenu(false, false)));
+        editor.Data.Flags |= AdminFlags.Permissions;
+        Assert.That(await api.NexusModerationMenuAsync(editor, recipient, default), Is.EqualTo(new ServerApi.NexusModerationMenu(true, true)));
+        await db.RemoveAdminAsync(recipient);
+
+        admin.Flags = new()
+        {
+            new AdminFlag { Flag = AdminFlagsHelper.FlagsToNames(AdminFlags.EditNotes).Single() },
+            new AdminFlag { Flag = AdminFlagsHelper.FlagsToNames(AdminFlags.Ban).Single() },
+        };
+        await db.UpdateAdminAsync(admin);
+        await CheckMenu("notesWrite", "penalties");
+        var relinked = staleBan with
+        {
+            OperationId = Guid.NewGuid(), ExpectedVersion = ServerApi.NexusBanVersion(unchanged),
+            ExpectedActor = api.NexusDutyKey(recipient),
+        };
+        await server.WaitPost(() => { pardon = api.AcceptModeration(actor, relinked); });
+        await Drive(pardon);
+        Assert.That(await pardon, Is.EqualTo(HttpStatusCode.Conflict));
+        Assert.That((await db.GetBanAsync(ban.Id.Value))!.Unban, Is.Null);
 
         admin.Deadminned = true;
         await db.UpdateAdminAsync(admin);
-        Assert.That(await Check(actor, AdminFlags.Adminhelp), Is.Null);
+        Assert.That(await Check(actor, AdminFlags.Ban), Is.Null);
         await CheckMenu();
 
         admin.Deadminned = false;
         admin.Suspended = true;
         await db.UpdateAdminAsync(admin);
-        Assert.That(await Check(actor, AdminFlags.Adminhelp), Is.Null);
+        Assert.That(await Check(actor, AdminFlags.Ban), Is.Null);
         await CheckMenu();
 
         await db.RemoveAdminAsync(user);
@@ -123,6 +227,9 @@ public sealed class NexusOfflineStaffTest
             await Drive(task);
             var data = JsonSerializer.SerializeToElement(await task);
             Assert.That(data.GetProperty("instance").GetGuid(), Is.Not.EqualTo(Guid.Empty));
+            Assert.That(data.GetProperty("actorKey").GetString(), Is.EqualTo(api.NexusDutyKey(user)));
+            Assert.That(data.GetProperty("dutyKey").GetString(),
+                Is.EqualTo(enabled.Contains("tickets") ? api.NexusDutyKey(user) : null));
             var menu = data.GetProperty("access").EnumerateObject().ToArray();
             Assert.That(menu, Has.Length.EqualTo(6));
             Assert.That(menu.Where(field => field.Value.GetBoolean()).Select(field => field.Name),
