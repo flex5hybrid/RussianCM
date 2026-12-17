@@ -467,10 +467,9 @@
       - CMMagazineRifleM54CE2
       - RMCAttachmentRailFlashlight
       - RMCAttachmentBipod
-  - type: Sprite
-    sprite: _RMC14/Objects/Storage/procase_mini.rsi
-  - type: Icon
-    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+      - RMCAttachmentVerticalGrip
+      - CMArmorM3Heavy
+      - AU14HelmetUSArmy
   - type: StorageFill
     contents:
       - id: RMCWeaponRifleM54CE2
@@ -487,7 +486,7 @@
         amount: 1
       - id: AU14HelmetUSArmy
         amount: 1
-      - id: RMCArmorM3HeavyCarrier
+      - id: CMArmorM3Heavy
         amount: 1
       - id: RMCAttachmentVerticalGrip
         amount: 1
