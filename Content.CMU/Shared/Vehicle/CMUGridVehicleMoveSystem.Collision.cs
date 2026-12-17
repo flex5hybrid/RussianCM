@@ -13,6 +13,12 @@ namespace Content.Shared.Vehicle;
 
 public sealed partial class GridVehicleMoverSystem
 {
+    // Only suppress damage to the vehicle. Obstacles still block, break, or
+    // slow the vehicle normally, including on probes that fail the smash check.
+    public bool CMUIgnoresImpactDamage(EntityUid vehicle, EntityUid obstacle) =>
+        HasComp<BarricadeComponent>(obstacle) ||
+        HasComp<CMULightObstacleComponent>(obstacle) && _tag.HasTag(vehicle, VehicleHeavyTag);
+
     // crates and cades are what armour is supposed to roll over, flattening one shouldn't chip the hull
     private float CMUSmashSelfDamageScale(EntityUid target, VehicleSmashableComponent? smashable)
     {

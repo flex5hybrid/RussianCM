@@ -4,6 +4,7 @@
 - type: npcFaction
   id: CMULasalle
   name: Lasalle
+  allianceTarget: true
   hostile:
   - THREAT
 

@@ -6,6 +6,10 @@
   roundForce: UNISC
   roundRole: AU14JobUNISCAutomaticRifleman
   roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: smartgunner
   - type: AssignSquad
     whitelist:
       tags:

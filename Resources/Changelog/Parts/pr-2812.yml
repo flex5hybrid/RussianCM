@@ -1,0 +1,24 @@
+author: TheHellFireo
+category: CMU
+changes:
+- message: In Distress Signal, Govfor gets free APC access at 80 players and tank
+    access at 100. In Insurgency, the cutoffs are 100 for APCs and 120 for tanks.
+  type: Tweak
+- message: Below those counts, the lobby announces what Govfor can unlock through
+    Intel. APC access costs 15 points in Tier 1 and tank access costs 25 points in
+    Tier 2.
+  type: Add
+- message: Removed one Tier 1 and one Tier 2 personnel call-in from each Govfor Intel
+    tree.
+  type: Remove
+- message: Govfor ASRS now restocks 1 bundle per type of infantry explosive every
+    30 minutes and 1 launcher kit per type every 60 minutes.
+  type: Tweak
+- message: Govfor M2C and Mk86 cases restock every 2 hours and their ammo every hour.
+    Light vehicle ammo, including shared bundles, now restocks every 2 hours.
+  type: Tweak
+- message: The standard Humvee turret turns at 90°/s, down from 180°/s. About 6 seconds
+    of continuous fire triggers a 5-second cooldown with a visible barrel effect.
+  type: Tweak
+time: '2026-12-11T23:13:55.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2812

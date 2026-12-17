@@ -425,6 +425,7 @@ public abstract partial class SharedBuckleSystem
         var xform = Transform(buckle);
         var coords = new EntityCoordinates(strap, strap.Comp.BuckleOffset + _rmcBuckle.GetOffset(buckle.Owner));
         _transform.SetCoordinates(buckle, xform, coords, rotation: Angle.Zero);
+        xform.ActivelyLerping = false; // CMU14: snap to the new strap's local frame.
 
         _joints.SetRelay(buckle, strap);
 
@@ -532,6 +533,11 @@ public abstract partial class SharedBuckleSystem
             {
                 _transform.SetCoordinates(buckle, buckleXform, buckledLocation); //RMC14
             }
+
+            // CMU14: changing parents can transfer the former grid's velocity.
+            buckleXform.ActivelyLerping = false;
+            if (physics != null && !HasComp<Content.Shared.Throwing.ThrownItemComponent>(buckle))
+                _physics.ResetDynamics(buckle, physics);
         }
 
         _rotationVisuals.ResetHorizontalAngle(buckle.Owner);

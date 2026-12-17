@@ -45,6 +45,8 @@ public sealed partial class HealthScannerCMUExtensionSystem : EntitySystem
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
 
+    [Dependency] private SharedCMUWoundsSystem _scannerWounds = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -307,13 +309,10 @@ public sealed partial class HealthScannerCMUExtensionSystem : EntitySystem
         var bleeds = new List<CMUInternalBleedReadout>();
         foreach (var (partUid, partComp) in _medicalIndex.GetBodyParts(patient))
         {
-            if (!TryComp<InternalBleedingComponent>(partUid, out var ib))
-                continue;
-            bleeds.Add(new CMUInternalBleedReadout(
-                partComp.PartType,
-                partComp.Symmetry,
-                exactLocation,
-                ib.BloodlossPerSecond));
+            if (TryComp<InternalBleedingComponent>(partUid, out var ib))
+                bleeds.Add(new(partComp.PartType, partComp.Symmetry, exactLocation, ib.BloodlossPerSecond));
+            else if (_scannerWounds.HasSuppressedInternalBleed(partUid))
+                bleeds.Add(new(partComp.PartType, partComp.Symmetry, exactLocation, 0, Suppressed: true));
         }
         state.CMUInternalBleeds = bleeds;
 

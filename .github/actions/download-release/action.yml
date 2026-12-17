@@ -1,0 +1,39 @@
+# CMU14: select one immutable artifact per platform even after a partial retry.
+name: Download verified packages
+description: Get the newest package for each platform from this run and source revision.
+inputs:
+  prefix:
+    description: Package artifact prefix
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Select latest verified packages
+      id: artifacts
+      uses: actions/github-script@v9.0.0
+      env:
+        PACKAGE_PREFIX: ${{ inputs.prefix }}
+      with:
+        script: |
+          const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            run_id: context.runId,
+            per_page: 100,
+          });
+          const ids = ['client', 'server-linux-x64', 'server-win-x64'].map(platform => {
+            const candidates = artifacts.filter(artifact =>
+              artifact.name === `${process.env.PACKAGE_PREFIX}-${platform}` && !artifact.expired &&
+              artifact.workflow_run?.head_sha === context.sha);
+            candidates.sort((a, b) => b.id - a.id);
+            if (!candidates.length) throw new Error(`Missing verified ${platform} artifact`);
+            return candidates[0].id;
+          });
+          core.setOutput('ids', ids.join(','));
+
+    - name: Download verified packages
+      uses: actions/download-artifact@v8.0.2
+      with:
+        artifact-ids: ${{ steps.artifacts.outputs.ids }}
+        path: release
+        merge-multiple: true

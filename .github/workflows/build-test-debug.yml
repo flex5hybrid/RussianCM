@@ -3,6 +3,19 @@ name: Nightly Integration Tests # CMU14
 on:
   # CMU14: map loading, bulk entity sweeps, dataset validation and antag role lifecycle tests.
   workflow_dispatch:
+    inputs:
+      maps_only:
+        description: Run only the Rust rules on all CMU and RMC maps
+        type: boolean
+        default: false
+  # CMU14: retain a path-filtered draft check without allocating a runner on other drafts.
+  pull_request:
+    branches: [master]
+    paths:
+      - 'Resources/Maps/_RMC14/**/*.yml'
+      - 'Content.CMU/Resources/Maps/CMU14/**/*.yml'
+      - '.github/map_checker/**'
+      - '.github/workflows/build-test-debug.yml'
   # CMU14: nightly on master so the tests left out of PR CI still get run
   schedule:
     - cron: '0 3 * * *'
@@ -11,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: full-tests-${{ github.ref }}
+  group: ${{ (github.event_name == 'pull_request' || inputs.maps_only) && 'map-checker' || 'full-tests' }}-${{ github.ref }} # CMU14
   cancel-in-progress: true
 
 env:
@@ -19,8 +32,28 @@ env:
   CONFIGURATION: DebugOpt
 
 jobs:
+  # CMU14: ready PRs run the same action in CI Validation.
+  maps:
+    name: Check affected maps
+    if: inputs.maps_only || (github.event_name == 'pull_request' && github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            .github/map_checker
+            Resources/Maps/_RMC14
+            Content.CMU/Resources/Maps/CMU14
+      - uses: ./.github/map_checker
+        with:
+          changed-only: ${{ github.event_name == 'pull_request' }}
+
   build:
     name: Nightly tests
+    if: github.event_name != 'pull_request' && !inputs.maps_only # CMU14
     runs-on: ubuntu-latest
     timeout-minutes: 120 # CMU14: allow for the full post-map-init sweep on this runner.
 

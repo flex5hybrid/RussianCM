@@ -6,6 +6,7 @@ using System.Numerics;
 using Content.Server.CMU14.Threats;
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe.Shipment;
 using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
 using Content.Server.Mind;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
@@ -53,6 +54,9 @@ public sealed class WorkingJoesShipmentSeatingTest
 
         await server.WaitAssertion(() =>
         {
+            // The integration ticker ignores SetGamePreset.
+            typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+                .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall"));
             var entMan = server.EntMan;
             var threat = server.ProtoMan.Index(Threat);
             Assert.That(threat.SpawnDelayMin, Is.GreaterThanOrEqualTo(16 * 60),
@@ -181,6 +185,9 @@ public sealed class WorkingJoesShipmentSeatingTest
 
         await server.WaitAssertion(() =>
         {
+            // The integration ticker ignores SetGamePreset.
+            typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+                .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall"));
             var minds = entities.System<MindSystem>();
             var roles = entities.System<SharedRoleSystem>();
             var shipment = entities.System<WorkingJoesShipmentRuleSystem>();

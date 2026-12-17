@@ -2,36 +2,15 @@
 name: Build public CM14 package
 description: Package the selected CM14 source and optional audio for the CDN.
 inputs:
-  source-sha:
-    description: CM14 commit to package
-    required: true
   platform:
     description: client, linux-x64, or win-x64
     required: true
   patch:
     description: Workspace-relative test merge patch
     default: ''
-  audio-token:
-    description: Read-only token for the optional audio checkout
-    default: ''
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v7
-      with:
-        ref: ${{ inputs.source-sha }}
-        path: publish-source
-        persist-credentials: false
-
-    - if: inputs.audio-token != ''
-      uses: actions/checkout@v7
-      with:
-        repository: cmss13-devs/ColonialMarinesAudio
-        token: ${{ inputs.audio-token }}
-        path: publish-audio
-        persist-credentials: false
-        sparse-checkout: Resources/Audio/_CMU14/Private
-
     - name: Prepare package source
       shell: bash
       working-directory: publish-source
@@ -44,14 +23,10 @@ runs:
             git apply --binary --index "$GITHUB_WORKSPACE/$PATCH_PATH"
           fi
         fi
-        git submodule update --init --recursive --depth=1
+        git submodule update --init --recursive --depth=1 --jobs=4
         if [[ -d ../publish-audio ]]; then
           rsync -a ../publish-audio/Resources/Audio/_CMU14/Private/ Content.CMU/Resources/Audio/CMU14/Private/
         fi
-
-    - uses: actions/setup-dotnet@v6.1.0
-      with:
-        dotnet-version: 10.0.x
 
     - name: Build release archive
       shell: bash
@@ -59,12 +34,18 @@ runs:
       env:
         CMU_PACKAGE_PLATFORM: ${{ inputs.platform }}
       run: |
+        # CMU14: match the inner content build's defines so Robust.Shared stays up to date.
+        properties=(-p:FullRelease=true)
         case "$CMU_PACKAGE_PLATFORM" in
           client) args=(client); archive=SS14.Client.zip ;;
           linux-x64|win-x64) args=(server --platform "$CMU_PACKAGE_PLATFORM"); archive="SS14.Server_${CMU_PACKAGE_PLATFORM}.zip" ;;
           *) exit 1 ;;
         esac
-        dotnet run --project Content.Packaging -c Release -- "${args[@]}"
+        case "$CMU_PACKAGE_PLATFORM" in
+          win-x64) properties+=(-p:TargetOs=Windows) ;;
+          linux-x64) properties+=(-p:TargetOs=Linux) ;;
+        esac
+        dotnet run --project Content.Packaging -c Release "${properties[@]}" -- "${args[@]}"
         unzip -tq "release/$archive"
         mkdir -p "$GITHUB_WORKSPACE/release"
         mv "release/$archive" "$GITHUB_WORKSPACE/release/"

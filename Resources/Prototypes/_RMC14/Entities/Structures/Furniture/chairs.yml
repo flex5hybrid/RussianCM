@@ -79,14 +79,18 @@
   - type: MeleeWeapon
     damage:
       types:
-        Blunt: 1
+        # CMU14: use the folding chair base value and preserve the two-handed total.
+        # Blunt: 1
+        Blunt: 8
     soundHit:
       path: /Audio/_RMC14/Items/metal_chair_clang.ogg
   - type: Wieldable
   - type: IncreaseDamageOnWield
     damage:
       types:
-        Blunt: 10
+        # CMU14
+        # Blunt: 10
+        Blunt: 3
   - type: Construction
     graph: CMSeat
     node: chair
@@ -99,6 +103,12 @@
   id: CMChairFolded
   suffix: RMC|folded
   components:
+  # CMU14: pre-folded spawns bypass the fold event which normally unanchors the chair.
+  - type: Transform
+    anchored: false
+  - type: Physics
+    bodyType: Dynamic
+  # CMU14 end
   - type: Foldable
     folded: true
   - type: Strap

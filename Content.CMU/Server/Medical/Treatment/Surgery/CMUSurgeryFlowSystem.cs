@@ -960,7 +960,6 @@ public sealed partial class CMUSurgeryFlowSystem : SharedCMUSurgeryFlowSystem
     private bool ShouldAgitatePatientOnSurgeryFailure(EntityUid patient, EntityUid surgeon)
     {
         return CanFeelSurgeryPain(patient)
-            && !HasAnesthesiaForSurgery(patient)
             && !HasPainSuppressionForSurgery(patient)
             && !HoldDown.IsHeldDownFor(patient, surgeon);
     }
@@ -968,6 +967,7 @@ public sealed partial class CMUSurgeryFlowSystem : SharedCMUSurgeryFlowSystem
     private bool HasAnesthesiaForSurgery(EntityUid patient)
     {
         return HasComp<SleepingComponent>(patient)
+            || Status.HasStatusEffect(patient, "StatusEffectCMUAnesthesia")
             || Status.HasStatusEffect(patient, SurgeryForcedSleepingStatus)
             || Status.HasStatusEffect(patient, SurgeryUnconsciousStatus);
     }
@@ -980,7 +980,7 @@ public sealed partial class CMUSurgeryFlowSystem : SharedCMUSurgeryFlowSystem
 
     private void ApplySurgeryPainFeedback(EntityUid patient)
     {
-        if (!CanFeelSurgeryPain(patient))
+        if (!CanFeelSurgeryPain(patient) || HasPainSuppressionForSurgery(patient))
             return;
 
         _jitter.DoJitter(patient, TimeSpan.FromSeconds(1.25), true, 14f, 5f, true);
@@ -996,9 +996,7 @@ public sealed partial class CMUSurgeryFlowSystem : SharedCMUSurgeryFlowSystem
         }
 
         return !HasComp<RMCUnconsciousComponent>(patient)
-            && !HasComp<SleepingComponent>(patient)
-            && !Status.HasStatusEffect(patient, SurgeryForcedSleepingStatus)
-            && !Status.HasStatusEffect(patient, SurgeryUnconsciousStatus);
+            && !HasAnesthesiaForSurgery(patient);
     }
 
     private bool TryApplyIncisionManagementSystemOpening(string stepProtoId, EntityUid stepPart, EntityUid? tool)

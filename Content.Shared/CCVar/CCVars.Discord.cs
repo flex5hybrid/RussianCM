@@ -83,6 +83,13 @@ public sealed partial class CCVars
     public static readonly CVarDef<string> DiscordRoundStatusInsurgencyRole =
         CVarDef.Create("discord.round_status_insurgency_role", string.Empty, CVar.SERVERONLY);
 
+    // CMU14
+    /// <summary>
+    ///     Discord role for Force on Force vote and round-end notifications. Set to an empty string to disable.
+    /// </summary>
+    public static readonly CVarDef<string> DiscordRoundStatusForceOnForceRole =
+        CVarDef.Create("discord.round_status_force_on_force_role", "1557566163133661228", CVar.SERVERONLY);
+
     /// <summary>
     ///     How often, in seconds, the Discord round status webhook should edit the active status embed.
     ///     Set to zero to disable periodic status edits.

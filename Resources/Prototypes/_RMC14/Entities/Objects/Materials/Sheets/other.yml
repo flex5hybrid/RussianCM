@@ -154,6 +154,8 @@
     - AU14BaseballBatBuild
     - CMUPoolStickBuild # CMU14
     - AU14FishingRodBuild
+    - CMUWoodenCaneBuild # CMU14
+    - CMUProtestSignBuild # CMU14
     - AU14WoodenChairBuild
     - RMCWoodenBarricadeBuild
     - RMCWoodenCrateBuild

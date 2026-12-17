@@ -1,5 +1,7 @@
 using Content.Server.CMU14.Round.Antags.EarlyWarning.Abilities;
 using Content.Server.CMU14.Round.Antags.EarlyWarning.Melding;
+using Content.Server.GameTicking; // RuMC edit
+using Content.Server.GameTicking.Presets; // RuMC edit
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Shared.Alert;
@@ -9,7 +11,9 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes; // RuMC edit
 using Robust.Shared.Timing;
+using Robust.UnitTesting; // RuMC edit
 
 namespace Content.IntegrationTests._CMU14.Round.Antags;
 
@@ -34,6 +38,15 @@ public sealed class EWJoeMeldingDebtTest
         return body;
     }
 
+    // RuMC edit start: Colony Fall only
+    /// <summary>The integration ticker ignores SetGamePreset.</summary>
+    private static void SetColonyFall(RobustIntegrationTest.ServerIntegrationInstance server)
+    {
+        typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+            .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall"));
+    }
+    // RuMC edit end
+
     [Test]
     public async Task OffNetworkSynthIsRefusedAndRankPrefersNonWorkingJoes()
     {
@@ -45,6 +58,7 @@ public sealed class EWJoeMeldingDebtTest
 
         await server.WaitAssertion(() =>
         {
+            SetColonyFall(server); // RuMC edit
             var mindSys = entities.System<MindSystem>();
             var melding = entities.System<EWJoeMeldingSystem>();
             var mapSys = entities.System<SharedMapSystem>();
@@ -107,6 +121,7 @@ public sealed class EWJoeMeldingDebtTest
 
         await server.WaitAssertion(() =>
         {
+            SetColonyFall(server); // RuMC edit
             var melding = entities.System<EWJoeMeldingSystem>();
 
             joe = entities.SpawnEntity(ColonyJoe, map.GridCoords);

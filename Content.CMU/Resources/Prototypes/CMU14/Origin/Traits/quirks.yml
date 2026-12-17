@@ -21,3 +21,11 @@
   id: CMUAutoIgnoreTraits
   name: cmu-trait-auto-ignore-name
   description: cmu-trait-auto-ignore-desc
+
+- type: trait
+  id: CMUTourist
+  name: cmu-trait-tourist-name
+  description: cmu-trait-tourist-desc
+  category: CMUQuirks
+  components:
+  - type: CMUTourist

@@ -5,7 +5,7 @@
 # The plain concrete is the concrete bag of the game (AU14ConcreteBag, in concrete_bag.yml); the reinforced one is the same bag, darker.
 - type: stack
   id: AU14ReinforcedConcreteBag
-  name: reinforced concrete bags
+  name: cmu-stack-reinforced-concrete-bag
   icon: { sprite: CMU14/Items/reinforced_cement.rsi, state: cementbag1 }
   spawn: AU14ReinforcedConcreteBag
   maxCount: 10
@@ -188,6 +188,9 @@
   name: concrete wall
   description: A wall of cast concrete.
   components:
+  - type: Construction
+    graph: RUMCConcreteWallGraph
+    node: wall
   - type: Damageable
     damageModifierSet: RUMCConcreteWallMod
   - type: Destructible
@@ -218,6 +221,9 @@
   name: reinforced concrete wall
   description: A wall of concrete cast around steel rods. The claws of the xenos do nothing to it, and the acid does not eat it.
   components:
+  - type: Construction
+    graph: RUMCReinforcedConcreteWallGraph
+    node: wall
   - type: Damageable
     damageModifierSet: RUMCReinforcedConcreteWallMod
   - type: Destructible
