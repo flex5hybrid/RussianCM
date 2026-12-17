@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Server.GameTicking; // RuMC edit
+using Content.Server.GameTicking.Presets; // RuMC edit
 using Content.Server.CMU14.Round.Antags.EarlyWarning.Abilities;
 using Content.Server.CMU14.Round.Antags.EarlyWarning.Consoles;
 using Content.Server.CMU14.Round.Antags.EarlyWarning.Melding;
@@ -15,7 +17,9 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Radio.Components;
 using Content.Shared.Roles;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes; // RuMC edit
 using Robust.Shared.Timing;
+using Robust.UnitTesting; // RuMC edit
 
 namespace Content.IntegrationTests._CMU14.Round.Antags;
 
@@ -35,6 +39,14 @@ public sealed class EWJoeMeldingTest
     private const string ThrallAlert = "CMUEWJoeRiverMelded";
     private const string RespawnAlert = "CMUEWJoeRespawn";
 
+    // RuMC edit start: Colony Fall only
+    private static void SetColonyFall(RobustIntegrationTest.ServerIntegrationInstance server)
+    {
+        typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+            .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall"));
+    }
+    // RuMC edit end
+
     [Test]
     public async Task SynthPlayerIsMeldedAfterWarningsAndAResetKeyCures()
     {
@@ -49,6 +61,7 @@ public sealed class EWJoeMeldingTest
 
         await server.WaitAssertion(() =>
         {
+            SetColonyFall(server); // RuMC edit
             var mindSys = entities.System<MindSystem>();
             var consoles = entities.System<EWJoeConsoleSystem>();
             var melding = entities.System<EWJoeMeldingSystem>();
@@ -254,6 +267,7 @@ public sealed class EWJoeMeldingTest
 
         await server.WaitAssertion(() =>
         {
+            SetColonyFall(server); // RuMC edit
             var mindSys = entities.System<MindSystem>();
             var melding = entities.System<EWJoeMeldingSystem>();
 
