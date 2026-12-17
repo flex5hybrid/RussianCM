@@ -453,16 +453,20 @@
         amount: 8
 
 - type: entity
-  parent: RMCKitBase
+  parent: RMCGunCaseBase
   id: AU14KitWeaponM41AE2Gunner
   name: Support Gunner Kit
   components:
-  - type: Item
-    size: Ginormous
   - type: Storage
-    maxItemSize: Ginormous
+    maxItemSize: Colossal
     grid:
-    - 0,0,15,3
+    - 0,0,8,5
+    whitelist:
+      tags:
+      - RMCWeaponRifleM54CE2
+      - CMMagazineRifleM54CE2
+      - RMCAttachmentRailFlashlight
+      - RMCAttachmentBipod
   - type: Sprite
     sprite: _RMC14/Objects/Storage/procase_mini.rsi
   - type: Icon
