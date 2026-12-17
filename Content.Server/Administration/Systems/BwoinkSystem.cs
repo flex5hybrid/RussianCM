@@ -735,7 +735,7 @@ namespace Content.Server.Administration.Systems
 
             var admins = GetTargetAdmins();
             var adminMsg = await FormatFullMessageForRecipient(forAdmin: true, senderAdmin, senderSession, message);
-            _cmuTickets.OnMessageAccepted(message.UserId, senderSession, adminMsg); // CMU14: AHelp tickets open/record before admins see the line
+            _cmuTickets.OnMessageAccepted(message.UserId, senderSession, adminMsg, message.Text); // RuCM changes — CFB-18: keep the player-facing body separately from the staff rendering.
 
             // Notify all admins
             foreach (var channel in admins)

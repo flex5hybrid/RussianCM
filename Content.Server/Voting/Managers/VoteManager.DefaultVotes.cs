@@ -281,7 +281,13 @@ namespace Content.Server.Voting.Managers
 
         private void CreateMapVote(ICommonSession? initiator)
         {
-            var maps = _gameMapManager.CurrentlyEligibleMaps().ToDictionary(map => map, map => map.MapName);
+            // RuCM changes — CFB-14: apply rotation after population and mode eligibility.
+            var rotation = _entityManager.System<Content.Server._RuMC14.Maps.RuMCMapRotationSystem>(); // RuCM changes
+            var candidates = _gameMapManager.CurrentlyEligibleMaps().ToArray(); // RuCM changes
+            var maps = rotation.FilterVote(candidates, map => map.ID, map => map.MapName) // RuCM changes
+                .ToDictionary(map => map, map => map.MapName); // RuCM changes
+            if (maps.Count == 0) // RuCM changes
+                return; // RuCM changes
 
             var alone = _playerManager.PlayerCount == 1 && initiator != null;
             var options = new VoteOptions

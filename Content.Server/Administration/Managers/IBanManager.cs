@@ -18,6 +18,7 @@ public interface IBanManager
     /// Create a server ban in the database, blocking connection for matching players.
     /// </summary>
     void CreateServerBan(CreateServerBanInfo banInfo);
+    Task CreateServerBanAsync(CreateServerBanInfo banInfo); // RuCM changes — CFB-18
 
     /// <summary>
     /// Bans the specified target, address range and / or HWID. One of them must be non-null
@@ -98,6 +99,7 @@ public interface IBanManager
     /// Creates a role ban, preventing matching players from playing said roles.
     /// </summary>
     public void CreateRoleBan(CreateRoleBanInfo banInfo);
+    Task CreateRoleBanAsync(CreateRoleBanInfo banInfo); // RuCM changes — CFB-18
 
     /// <summary>
     /// Pardons a role ban by its ID.

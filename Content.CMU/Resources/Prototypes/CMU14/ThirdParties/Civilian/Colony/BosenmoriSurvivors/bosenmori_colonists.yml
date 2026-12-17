@@ -31,21 +31,15 @@
     shoes: RMCShoesBrown
     mask: RMCMaskRebreather
     back: CMSatchel
-    belt: AU14BeltHolsterPistolLACNTPR23B
+    ears: CMHeadsetColony # RuCM changes — CFB-12: shared contact with other survivors.
     pocket1: CMUFieldOxygenTankFilled
     pocket2: RMCFlashlight
   storage:
     back:
     - CMUFieldOxygenTankFilled
     - CMUSurvivalKnife
-    - RMCShellShotgunHeavyBuckshot
-    - RMCShellShotgunHeavyBuckshot
-    - RMCShellShotgunHeavyBuckshot
-    - RMCGrenadeIED
-    - RMCGrenadeIED
-  inhand:
+  inhand: # RuCM changes — CFB-12: civilian supplies, no redundant heavy loadout.
   - RMCBaseballBatMetal
-  - CMUWeaponShotgunOlympiets
 
 - type: startingGear
   id: CMUGearBosenmoriHoldout
@@ -429,6 +423,10 @@
     CMUBosenmoriSurgeon: 1
     CMUBosenmoriEngineer: 1
     CMUBosenmoriAtmosEngineer: 1
+  scaling: # RuCM changes — CFB-12: four core specialties plus up to three additional survivors.
+    CMUBosenmoriColonistHunter: { benchmark: 0, whenToBeginScaling: 20, scale: 0.1, maximum: 1 } # RuCM changes — CFB-12
+    CMUBosenmoriColonistHoldout: { benchmark: 0, whenToBeginScaling: 30, scale: 0.1, maximum: 1 } # RuCM changes — CFB-12
+    CMUBosenmoriAtmosEngineer: { benchmark: 0, whenToBeginScaling: 40, scale: 0.1, maximum: 1 } # RuCM changes — CFB-12
   scalewithpop: false
   spawnTogether: true
 

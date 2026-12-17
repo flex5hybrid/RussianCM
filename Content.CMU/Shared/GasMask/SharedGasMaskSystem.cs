@@ -81,6 +81,13 @@ public sealed partial class SharedGasMaskSystem : EntitySystem
         return false;
     }
 
+    // RuCM changes — CFB-02: measure the filter of the specific item supplying airway coverage.
+    public bool HasWorkingAerosolFilter(EntityUid item) => // RuCM changes
+        TryGetFilterSlot(item, out var slot) && // RuCM changes
+        slot.Item is { } cartridge && // RuCM changes
+        TryComp<GasMaskFilterComponent>(cartridge, out var filter) && // RuCM changes
+        !IsFilterBroken((cartridge, filter)); // RuCM changes
+
     // Filter-equipped gear relies on its cartridge. Only other worn gear can supply passive spore protection.
     public bool CanUsePassiveSporeProtection(EntityUid item) =>
         !(TryComp<MaskComponent>(item, out var mask) && mask.IsToggled) &&

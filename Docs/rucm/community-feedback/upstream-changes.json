@@ -1,0 +1,19 @@
+{
+  "owned": [
+    "Content.Shared/_RMC14/Weather/SnowMovementSystem.cs",
+    "Content.Shared/_RMC14/Weather/WinterCVars.cs",
+    "Content.Shared/_RMC14/Weather/WinterSnowComponent.cs",
+    "Content.Tests/WinterSnowTest.cs",
+    "Content.Client/Weather/WinterSystem.cs",
+    "Content.Shared/_RMC14/Entrenching/BarricadeSystem.Snow.cs"
+  ],
+  "deletions": {
+    "Content.CMU/Resources/Prototypes/CMU14/ThirdParties/Civilian/Colony/BosenmoriSurvivors/bosenmori_colonists.yml": "RuCM changes — CFB-12. Убрано избыточное вооружение стартового гражданского выжившего.",
+    "Content.CMU/Client/ZLevels/Core/ScalingViewport.CMUZLevels.cs": "RuCM changes — CFB-05. Глубина вида вверх вычисляется по открытым этажам.",
+    "Content.CMU/Shared/ZLevels/Core/EntitySystems/CMUZLevelShootingSystem.cs": "RuCM changes — CFB-05. Координаты карт и смещение вычисляются до трассировки.",
+    "Content.CMU/Server/Round/Antags/SerialKiller/SerialKillerRuleSystem.cs": "RuCM changes — CFB-13. Общий факс заменён фабулой конкретного случая при назначении роли.",
+    "Content.CMU/Server/PepperSpray/CMUPepperSpraySystem.cs": "RuCM changes — CFB-02. Убраны импорт, зависимости и правила, выводившие защиту из сокрытия личности и реакции на вспышку. См. комментарий в месте удалённых методов.",
+    "Content.Server/_RMC14/Rules/CMDistressSignalRuleSystem.cs": "RuCM changes — CFB-14. Внутренняя очередь и подписка на CVar заменены общей историей завершённых раундов."
+  },
+  "exceptions": {}
+}

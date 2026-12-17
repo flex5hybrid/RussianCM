@@ -9,14 +9,23 @@ namespace Content.Tests;
 public sealed class WinterSnowTest
 {
     [Test]
-    public void EveryLayerSlowsMovementAndOnlyTheLastBlocksIt()
+    public void EveryLayerSlowsMovementWithoutBlockingIt() // RuCM changes — CFB-04
     {
         Assert.That(SnowLayers.Speed(0), Is.EqualTo(1f));
         for (var depth = 1; depth <= SnowLayers.Maximum; depth++)
         {
             Assert.That(SnowLayers.Speed(depth), Is.LessThan(SnowLayers.Speed(depth - 1)));
-            Assert.That(SnowLayers.Speed(depth) == 0f, Is.EqualTo(depth == 8));
+            Assert.That(SnowLayers.Speed(depth), Is.GreaterThan(0f)); // RuCM changes — CFB-04
         }
+    }
+
+    // RuCM changes — CFB-04: a heavier or larger mover retains more speed at the same depth.
+    [Test]
+    public void ResistantMoversKeepMoreSpeed()
+    {
+        Assert.That(SnowLayers.Speed(0, 0.65f), Is.EqualTo(1f));
+        Assert.That(SnowLayers.Speed(8, 0.65f), Is.GreaterThan(SnowLayers.Speed(8)));
+        Assert.That(SnowLayers.Speed(8, 0.8f), Is.GreaterThan(SnowLayers.Speed(8, 0.65f)));
     }
 
     [Test]

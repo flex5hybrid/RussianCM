@@ -32,6 +32,9 @@ public sealed partial class ContentAudioSystem
     private readonly TimeSpan _minAmbienceTime = TimeSpan.FromSeconds(40);
     private readonly TimeSpan _maxAmbienceTime = TimeSpan.FromSeconds(100);
 
+    private int? _lastVictoryRound; // RuCM changes — CFB-17
+    private EntityUid? _victoryAudio; // RuCM changes — CFB-17
+
     private const float AmbientMusicFadeTime = 10f;
     private static float _volumeSlider;
 
@@ -118,7 +121,25 @@ public sealed partial class ContentAudioSystem
         // If scoreboard shows then just stop the music
         _ambientMusicStream = _audio.Stop(_ambientMusicStream);
         _nextAudio = TimeSpan.FromMinutes(3);
+        PlayVictoryTrack(ev); // RuCM changes — CFB-17
     }
+
+    // RuCM changes — CFB-17: keep a single local music stream and honor round audio settings.
+    private void PlayVictoryTrack(RoundEndMessageEvent ev) // RuCM changes
+    { // RuCM changes
+        if (_lastVictoryRound == ev.RoundId || !_configManager.GetCVar(CCVars.RestartSoundsEnabled) || // RuCM changes
+            ResolvedSoundSpecifier.IsNullOrEmpty(ev.VictoryTrack)) // RuCM changes
+            return; // RuCM changes
+
+        var gain = _configManager.GetCVar(CCVars.LobbyMusicVolume); // RuCM changes
+        if (gain <= 0) // RuCM changes
+            return; // RuCM changes
+
+        _lastVictoryRound = ev.RoundId; // RuCM changes
+        _victoryAudio = _audio.Stop(_victoryAudio); // RuCM changes
+        var volume = -8f + SharedAudioSystem.GainToVolume(gain); // RuCM changes
+        _victoryAudio = _audio.PlayGlobal(ev.VictoryTrack, Filter.Local(), false, AudioParams.Default.WithVolume(volume))?.Entity; // RuCM changes
+    } // RuCM changes
 
     private void RefreshTracks(SoundSpecifier sound, List<ResPath> tracks, ResPath? lastPlayed)
     {

@@ -53,10 +53,10 @@
   name: rumc-good-wheat-seeds-name
   item: WheatSeeds
   spawn: WheatSeeds
-  buyPrice: 10
-  sellPrice: 6
-  capacity: 60
-  lot: 5
+  buyPrice: 8 # RuCM changes — CFB-07: smaller, cheaper starter orders.
+  sellPrice: 5 # RuCM changes — CFB-07
+  capacity: 72 # RuCM changes — CFB-07
+  lot: 3 # RuCM changes — CFB-07
   soldBy: [ Agrarian ]
 
 - type: colonyWorldGood
@@ -64,10 +64,10 @@
   name: rumc-good-potato-seeds-name
   item: PotatoSeeds
   spawn: PotatoSeeds
-  buyPrice: 10
-  sellPrice: 6
-  capacity: 60
-  lot: 5
+  buyPrice: 8 # RuCM changes — CFB-07
+  sellPrice: 5 # RuCM changes — CFB-07
+  capacity: 72 # RuCM changes — CFB-07
+  lot: 3 # RuCM changes — CFB-07
   soldBy: [ Agrarian ]
 
 - type: colonyWorldGood
@@ -75,10 +75,10 @@
   name: rumc-good-corn-seeds-name
   item: CornSeeds
   spawn: CornSeeds
-  buyPrice: 12
-  sellPrice: 7
-  capacity: 60
-  lot: 5
+  buyPrice: 10 # RuCM changes — CFB-07
+  sellPrice: 6 # RuCM changes — CFB-07
+  capacity: 72 # RuCM changes — CFB-07
+  lot: 3 # RuCM changes — CFB-07
   soldBy: [ Agrarian ]
 
 # ---------------------------------------------------------------- Fuel and chemistry: for the forges and the steam engines; the powders are traded by the arms markets

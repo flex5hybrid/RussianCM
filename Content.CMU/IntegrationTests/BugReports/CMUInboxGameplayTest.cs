@@ -127,7 +127,7 @@ public sealed class CMUInboxGameplayTest : GameTest
     }
 
     [Test]
-    public async Task ThirtyMillimeterLauncherAcceptsOnlyTheAssembledCasing()
+    public async Task ThirtyMillimeterLauncherRejectsImprovisedPayloads() // RuCM changes — CFB-06
     {
         var map = await Pair.CreateTestMap();
         await Server.WaitAssertion(() =>
@@ -137,11 +137,13 @@ public sealed class CMUInboxGameplayTest : GameTest
             var provider = SEntMan.GetComponent<BallisticAmmoProviderComponent>(launcher);
             var whitelist = Server.System<EntityWhitelistSystem>();
             var construction = Server.System<ConstructionSystem>();
+            var service = SEntMan.SpawnEntity("RMCGrenadeCustomMetalFoam", map.GridCoords); // RuCM changes — CFB-06: utility ammunition remains compatible.
+            Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, service), Is.True); // RuCM changes — CFB-06
             Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, casing), Is.False);
             foreach (var node in new[] { "caseWithPayload", "grenade", "caseWithTrigger", "grenade", "start" })
             {
                 Assert.That(construction.ChangeNode(casing, null, node), Is.True);
-                Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, casing), Is.EqualTo(node == "grenade"), node);
+                Assert.That(whitelist.IsWhitelistPass(provider.Whitelist, casing), Is.False, node); // RuCM changes — CFB-06
             }
         });
     }

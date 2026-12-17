@@ -120,7 +120,9 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
     }
 
     #region Server Bans
-    public async void CreateServerBan(CreateServerBanInfo banInfo)
+    public async void CreateServerBan(CreateServerBanInfo banInfo) => await CreateServerBanAsync(banInfo); // RuCM changes — CFB-18: keep the existing in-game entry point.
+
+    public async Task CreateServerBanAsync(CreateServerBanInfo banInfo) // RuCM changes — CFB-18: let Nexus wait for the existing ban workflow.
     {
         var (banDef, expires) = await CreateBanDef(banInfo, BanType.Server, null);
 
@@ -222,7 +224,9 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
 
     #region Role Bans
 
-    public async void CreateRoleBan(CreateRoleBanInfo banInfo)
+    public async void CreateRoleBan(CreateRoleBanInfo banInfo) => await CreateRoleBanAsync(banInfo); // RuCM changes — CFB-18: keep the existing in-game entry point.
+
+    public async Task CreateRoleBanAsync(CreateRoleBanInfo banInfo) // RuCM changes — CFB-18: let Nexus wait for the existing ban workflow.
     {
         ImmutableArray<BanRoleDef> roleDefs =
         [

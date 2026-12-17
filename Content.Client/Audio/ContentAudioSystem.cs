@@ -43,6 +43,7 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
     private void OnRoundCleanup(RoundRestartCleanupEvent ev)
     {
         _fadingOut.Clear();
+        _victoryAudio = _audio.Stop(_victoryAudio); // RuCM changes — CFB-17
 
         // Preserve lobby music but everything else should get dumped.
         var lobbyMusic = _lobbySoundtrackInfo?.MusicStreamEntityUid;
@@ -72,6 +73,7 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
         base.Shutdown();
         ShutdownAmbientMusic();
         ShutdownLobbyMusic();
+        _victoryAudio = _audio.Stop(_victoryAudio); // RuCM changes — CFB-17
     }
 
     public override void Update(float frameTime)

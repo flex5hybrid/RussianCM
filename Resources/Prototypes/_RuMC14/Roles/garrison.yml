@@ -1,0 +1,120 @@
+- type: entity
+  parent: BaseGameRule
+  id: RuCMGreenShiftGarrison
+  components:
+  - type: AddColonistRule
+    jobs:
+      RuCMJobGarrisonCommander: 1
+      RuCMJobGarrisonGuard: 1
+      RuCMJobGarrisonTechnician: 1
+
+- type: department
+  id: RuCMGarrison
+  name: rumc-garrison-department
+  description: rumc-garrison-department-description
+  color: "#698176"
+  roles:
+  - RuCMJobGarrisonCommander
+  - RuCMJobGarrisonGuard
+  - RuCMJobGarrisonTechnician
+
+- type: job
+  parent: AU14JobMilitaryBase
+  id: RuCMJobGarrisonCommander
+  name: rumc-garrison-commander
+  description: rumc-garrison-commander-description
+  supervisors: rumc-garrison-supervisors
+  icon: AU14JobIconGovRifleman
+  startingGear: RuCMGearGarrisonCommander
+  playTimeTracker: RuCMJobGarrisonCommander
+  hidden: false
+  setPreference: true
+  roundRole: GarrisonCommander
+  roundComponents:
+  - type: Skills
+    skills:
+      RMCSkillLeadership: 2
+      RMCSkillVehicles: 1
+  access:
+  - AU14AccessGovfor
+
+- type: playTimeTracker
+  id: RuCMJobGarrisonCommander
+  isHumanoid: true
+
+- type: startingGear
+  id: RuCMGearGarrisonCommander
+  equipment:
+    id: CMIDCardStandardDogtag
+    jumpsuit: CMJumpsuitMarineFormal
+    shoes: CMBootsBlack
+  inhand:
+  - RMCWhistle
+
+- type: job
+  parent: AU14JobMilitaryBase
+  id: RuCMJobGarrisonGuard
+  name: rumc-garrison-guard
+  description: rumc-garrison-guard-description
+  supervisors: rumc-garrison-supervisors
+  icon: AU14JobIconGovRifleman
+  startingGear: RuCMGearGarrisonGuard
+  playTimeTracker: RuCMJobGarrisonGuard
+  hidden: false
+  setPreference: true
+  roundRole: GarrisonGuard
+  roundComponents:
+  - type: Skills
+    skills:
+      RMCSkillPolice: 1
+      RMCSkillVehicles: 1
+  access:
+  - AU14AccessGovfor
+
+- type: playTimeTracker
+  id: RuCMJobGarrisonGuard
+  isHumanoid: true
+
+- type: startingGear
+  id: RuCMGearGarrisonGuard
+  equipment:
+    id: CMIDCardStandardDogtag
+    jumpsuit: JumpsuitMarine
+    shoes: CMBootsBlack
+  inhand:
+  - RMCFlashlight
+
+- type: job
+  parent: AU14JobMilitaryBase
+  id: RuCMJobGarrisonTechnician
+  name: rumc-garrison-technician
+  description: rumc-garrison-technician-description
+  supervisors: rumc-garrison-supervisors
+  icon: AU14JobIconGovCT
+  startingGear: RuCMGearGarrisonTechnician
+  playTimeTracker: RuCMJobGarrisonTechnician
+  hidden: false
+  setPreference: true
+  roundRole: GarrisonTechnician
+  roundComponents:
+  - type: Skills
+    skills:
+      RMCSkillEngineer: 2
+      RMCSkillConstruction: 2
+      RMCSkillVehicles: 2
+  access:
+  - AU14AccessGovfor
+  - AU14AccessGovforEngineering
+
+- type: playTimeTracker
+  id: RuCMJobGarrisonTechnician
+  isHumanoid: true
+
+- type: startingGear
+  id: RuCMGearGarrisonTechnician
+  equipment:
+    id: CMIDCardStandardDogtag
+    jumpsuit: CMJumpsuitMarineEngineer
+    shoes: CMBootsBlack
+  inhand:
+  - RMCToolboxMechanicalFilled

@@ -1,0 +1,19 @@
+- type: entity
+  parent: RMCVisorBase
+  id: RuMCLegacyNightVisionShell
+  name: legacy night-vision optic shell
+  description: An old UNMC night-vision housing that clips into a helmet. The optics and electronics have been removed.
+  components:
+  - type: Sprite
+    state: nvg_sight
+  - type: Visor
+    toggledSprite:
+      sprite: _RMC14/Objects/Clothing/Head/Helmets/huds.rsi
+      state: nvg_sight_right
+    onIcon:
+      sprite: _RMC14/Objects/Clothing/helmet_visors.rsi
+      state: nvg_sight_down
+  - type: ToggleVisor
+    ignoreRedundancy: true
+  - type: ComponentToggler
+    components: []

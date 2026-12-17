@@ -467,7 +467,7 @@ public sealed partial class CMUZLevelsSystem
         var stairPreviewUp = CanPreviewUpperZFromStair((ent.Owner, ent.Comp), xform, map.Value, globalPos,
             _stairPreviewPositions, out var previewGrid);
         SetStairPreviewUp(ent, stairPreviewUp, _stairPreviewPositions, previewGrid);
-        BuildWantedProbeDepths(map.Value, probeGlobalPos, _wantedProbeDepths, stairPreviewUp);
+        BuildWantedProbeDepths(map.Value, probeGlobalPos, _wantedProbeDepths, stairPreviewUp, ent.Comp.LookUp); // RuCM changes — CFB-05
 
         if (!_viewerProbeEyes.TryGetValue(ent.Owner, out var probes))
         {
@@ -805,26 +805,35 @@ public sealed partial class CMUZLevelsSystem
             viewer.Eyes.Remove(ent.Owner);
     }
 
-    private void BuildWantedProbeDepths(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview)
+    private void BuildWantedProbeDepths(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview, bool lookingUp) // RuCM changes — CFB-05
     {
         if (!Prof.IsEnabled)
         {
-            BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview);
+            BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview, lookingUp); // RuCM changes — CFB-05
             return;
         }
 
         using var profile = Prof.Group("CMU Z PVS BuildWantedDepths");
-        BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview);
+        BuildWantedProbeDepthsCore(map, globalPos, depths, forceUpperPreview, lookingUp); // RuCM changes — CFB-05
     }
 
-    private void BuildWantedProbeDepthsCore(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview)
+    private void BuildWantedProbeDepthsCore(EntityUid map, Vector2 globalPos, List<int> depths, bool forceUpperPreview, bool lookingUp) // RuCM changes — CFB-05
     {
         depths.Clear();
 
         var remainingProbes = _maxViewProbesPerPlayer;
         var upperPreviewReserved = false;
 
-        if (forceUpperPreview &&
+        if (lookingUp) // RuCM changes — CFB-05
+        { // RuCM changes
+            var upperDepth = GetOpenUpperShotViewDepth(map, globalPos, Math.Min(remainingProbes, Math.Max(1, _maxRenderDepth))); // RuCM changes
+            for (var depth = 1; depth <= upperDepth; depth++) // RuCM changes
+                depths.Add(depth); // RuCM changes
+
+            remainingProbes -= upperDepth; // RuCM changes
+            upperPreviewReserved = upperDepth > 0; // RuCM changes
+        } // RuCM changes
+        else if (forceUpperPreview && // RuCM changes
             remainingProbes > 0 &&
             TryMapUp(map, out _))
         {

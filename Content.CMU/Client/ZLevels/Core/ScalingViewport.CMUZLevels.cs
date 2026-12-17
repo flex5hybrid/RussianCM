@@ -232,11 +232,13 @@ public sealed partial class ScalingViewport
             _zLowerRenderGraceMap = viewXform.MapUid;
         }
 
-        var lookUp = zLevelViewer.LookUp || zLevelViewer.StairPreviewUp ? 1 : 0;
         var maxDepth = Math.Clamp(
             _cfg.GetCVar(CMUZLevelsCVars.MaxRenderDepth),
             0,
             CMUSharedZLevelsSystem.MaxZLevelsBelowRendering);
+        var lookUp = zLevelViewer.LookUp // RuCM changes — CFB-05
+            ? _zLevels.GetOpenUpperShotViewDepth(viewXform.MapUid.Value, fallbackEye.Position.Position, Math.Max(1, maxDepth)) // RuCM changes
+            : zLevelViewer.StairPreviewUp ? 1 : 0; // RuCM changes
         var maxOpeningRects = Math.Max(0, _cfg.GetCVar(CMUZLevelsCVars.MaxOpeningRectsPerPass));
         var lowestDepth = 0;
         var weatherSourceMapId = GetWeatherSourceMapId(viewXform.MapUid.Value, viewXform.MapID);
@@ -388,7 +390,7 @@ public sealed partial class ScalingViewport
             LastZRenderDebugStats.LowestDepth = lowestDepth;
 
         // Level drawn last onto the viewport; a stair preview is composited separately.
-        var finalDepth = (zLevelViewer.LookUp && _zLevels.TryMapOffset(viewXform.MapUid.Value, 1, out _, out _)) ? 1 : 0;
+        var finalDepth = zLevelViewer.LookUp ? lookUp : 0; // RuCM changes — CFB-05
 
         // Blind viewers must not see the level above through the separate composites.
         var viewerBlind = _entityManager.TryGetComponent(viewEntity, out BlindableComponent? blindable) && blindable.IsBlind;

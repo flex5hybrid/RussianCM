@@ -4,6 +4,9 @@
   name: gas mask
   description: A face-covering mask that can be connected to an air supply.
   components:
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    eyes: true # RuCM changes
+    airways: true # RuCM changes
   - type: Sprite
     sprite: Clothing/Mask/gas.rsi
   - type: Clothing
@@ -168,6 +171,8 @@
   name: breath mask
   description: Might as well keep this on 24/7.
   components:
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    airways: true # RuCM changes
   - type: Item
     size: Tiny
   - type: Sprite

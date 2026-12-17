@@ -142,16 +142,8 @@ public sealed partial class CMUBandageInterceptionSystem : EntitySystem
         var canInstantKit = CanApplyInstantKit(args.User, used);
         var canApplyInstantTreatment = canInstantWound || canInstantKit;
         var autoReapplyKit = ShouldAutoReapplyKit(args.User, used, treater);
-        if (canApplyInstantTreatment &&
-            !targetSelection.UsedSearch &&
-            !autoReapplyKit &&
-            TryApplyInstantTreatment(args.User, patient, targetPart, used, treater, out _))
-        {
-            args.Handled = true;
-            return;
-        }
-
-        var deferInstantTreatment = canApplyInstantTreatment && (targetSelection.UsedSearch || autoReapplyKit);
+        // RuCM changes — CFB-03: keep skilled wound effects but let the action be interrupted.
+        var deferInstantTreatment = canApplyInstantTreatment; // RuCM changes
         var fumblingDelay = TimeSpan.Zero;
         var delay = deferInstantTreatment && autoReapplyKit
             ? SearchTreatmentDelay
@@ -172,6 +164,7 @@ public sealed partial class CMUBandageInterceptionSystem : EntitySystem
             args.User, target: patient, used: used)
         {
             // BreakOnMove = true, // CMU14: bandage keeps applying while moving
+            RuMCFieldMinimumDelay = 0.35f, // RuCM changes — CFB-03
             BreakOnHandChange = true,
             NeedHand = true,
             BlockDuplicate = true,
@@ -738,10 +731,7 @@ public sealed partial class CMUBandageInterceptionSystem : EntitySystem
             stopArterialBleeding: treater.CMUStopsArterialBleeding);
     }
 
-    private bool TryApplyInstantTreatment(EntityUid medic, EntityUid patient, EntityUid part,
-        EntityUid treaterUid, WoundTreaterComponent treater, out bool hasTreater)
-        => TryApplyTreatment(medic, patient, part, treaterUid, treater,
-            ResolveTreaterDamagePartHealthCap(part, treater), true, null, out hasTreater);
+    // RuCM changes — CFB-03: former instant treatments now pass through the interruptible treatment action.
 
     private bool CanCommitTreatment(EntityUid medic, EntityUid patient, EntityUid part,
         EntityUid treaterUid, WoundTreaterComponent treater, CMUBandageDoAfterEvent? operation,

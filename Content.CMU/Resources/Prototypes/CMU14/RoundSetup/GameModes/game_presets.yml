@@ -35,6 +35,7 @@
   rules:
   - AuVoteRule
   - ColonyRotation
+  - RuCMGreenShiftGarrison # RuCM changes — CFB-11: three peacetime positions on the colony station.
 
 - type: gamePreset
   id: DistressSignal

@@ -13,12 +13,7 @@ public sealed class CMUCorporateWorkSystem : EntitySystem
     /// <summary>
     ///     Each earlier completion of the same task by this worker multiplies the payout by this.
     /// </summary>
-    public const float RepeatFactor = 0.85f;
-
-    /// <summary>
-    ///     Repeats never drop a payout below this fraction of the full reward.
-    /// </summary>
-    public const float MinimumFactor = 0.25f;
+    public const float RepeatFactor = 0.65f; // RuCM changes — CFB-07: reward a rotation of tasks.
 
     /// <summary>
     ///     What <paramref name="worker"/> would earn for <paramref name="task"/> right now.
@@ -29,7 +24,7 @@ public sealed class CMUCorporateWorkSystem : EntitySystem
         if (TryComp<CMUCorporateWorkerComponent>(worker, out var record))
             completed = record.Completed.GetValueOrDefault(task);
 
-        var factor = MathF.Max(MinimumFactor, MathF.Pow(RepeatFactor, completed));
+        var factor = MathF.Pow(RepeatFactor, completed); // RuCM changes — CFB-07: fixed payout floors make repeated tasks an unlimited income source.
         return (int) MathF.Round(reward * factor);
     }
 
@@ -43,6 +38,9 @@ public sealed class CMUCorporateWorkSystem : EntitySystem
             return 0;
 
         var payout = GetPayout(worker, task, reward);
+        if (payout <= 0) // RuCM changes — CFB-07: avoid booking zero-value completions and payments.
+            return 0; // RuCM changes — CFB-07
+
         var record = EnsureComp<CMUCorporateWorkerComponent>(worker);
         record.Completed[task] = record.Completed.GetValueOrDefault(task) + 1;
 

@@ -1,0 +1,11 @@
+- type: rucmVictoryMusic
+  id: govfor
+  tracks:
+  - /Audio/CMU14/RoundEnd/winning_triumph1.ogg
+  - /Audio/CMU14/RoundEnd/winning_triumph2.ogg
+
+- type: rucmVictoryMusic
+  id: opfor
+  tracks:
+  - /Audio/CMU14/RoundEnd/winning_triumph1.ogg
+  - /Audio/CMU14/RoundEnd/winning_triumph2.ogg

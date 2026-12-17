@@ -1,0 +1,9 @@
+rumc-garrison-department = Гарнизон
+rumc-garrison-department-description = Воинское подразделение колонии в мирное время.
+rumc-garrison-commander = Дежурный офицер гарнизона
+rumc-garrison-commander-description = Планируйте учения, назначайте караул, проводите построения и взаимодействуйте с гражданской администрацией.
+rumc-garrison-guard = Караульный гарнизона
+rumc-garrison-guard-description = Несите караульную службу, патрулируйте военные объекты и участвуйте в учениях и церемониях.
+rumc-garrison-technician = Техник гарнизона
+rumc-garrison-technician-description = Обслуживайте технику и оборудование, осматривайте гарнизон и помогайте в подготовке личного состава.
+rumc-garrison-supervisors = дежурному офицеру гарнизона и гражданской администрации в пределах её полномочий

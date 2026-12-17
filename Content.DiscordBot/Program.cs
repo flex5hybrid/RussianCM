@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 // var client = new DiscordSocketClient(new DiscordSocketConfig { GatewayIntents = GatewayIntents.All });
 var client = new DiscordSocketClient(new DiscordSocketConfig { GatewayIntents = GatewayIntents.AllUnprivileged | GatewayIntents.MessageContent });
 client.Log += Logger.Log;
+await NexusInteractions.RegisterAsync(client); // RuCM changes — CFB-18: route Nexus slash commands through the existing bot.
 
 string? token = null;
 string? connectionString = null;

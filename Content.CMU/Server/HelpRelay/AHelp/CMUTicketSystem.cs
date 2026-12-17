@@ -37,6 +37,7 @@ public enum CMUTicketActionResult : byte
 public sealed partial class CMUTicketSystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private Content.Server._RuMC14.Nexus.NexusTicketJournal _nexusJournal = default!; // RuCM changes — CFB-18
     [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
@@ -88,14 +89,16 @@ public sealed partial class CMUTicketSystem : EntitySystem
     /// Called by <see cref="BwoinkSystem"/> once a bwoink passed its auth and rate limit checks.
     /// <paramref name="adminMessage"/> is the line exactly as admins receive it.
     /// </summary>
-    public void OnMessageAccepted(NetUserId channel, ICommonSession sender, SharedBwoinkSystem.BwoinkTextMessage adminMessage)
+    public void OnMessageAccepted(NetUserId channel, ICommonSession sender, SharedBwoinkSystem.BwoinkTextMessage adminMessage, // RuCM changes — CFB-18
+        string? playerVisibleText = null) // RuCM changes — CFB-18
         => RecordMessage(channel,
             sender.UserId,
             sender.Name,
             adminMessage.Text,
             adminMessage.AdminOnly,
             adminMessage.PlaySound,
-            adminMessage.SentAt);
+            adminMessage.SentAt, // RuCM changes — CFB-18
+            playerVisibleText); // RuCM changes — CFB-18
 
     /// <summary>
     /// Stores one channel line, opening a ticket first when the player writes in their own channel
@@ -109,7 +112,8 @@ public sealed partial class CMUTicketSystem : EntitySystem
         string text,
         bool adminOnly,
         bool playSound,
-        DateTime sentAt)
+        DateTime sentAt, // RuCM changes — CFB-18
+        string? playerVisibleText = null) // RuCM changes — CFB-18
     {
         CMUTicketInfo? opened = null;
         if (sender == channel &&
@@ -129,7 +133,8 @@ public sealed partial class CMUTicketSystem : EntitySystem
             OnAdminReply(ticket, sender, senderName);
         }
 
-        AppendHistory(channel, new CMUTicketMessageEntry(sentAt, sender, text, adminOnly, playSound));
+        var publicBody = !adminOnly && playerVisibleText is { Length: <= MaxStoredTextLength } ? playerVisibleText : null; // RuCM changes — CFB-18
+        AppendHistory(channel, new CMUTicketMessageEntry(sentAt, sender, text, adminOnly, playSound, publicBody)); // RuCM changes — CFB-18
         return opened;
     }
 
@@ -428,6 +433,8 @@ public sealed partial class CMUTicketSystem : EntitySystem
 
         var lines = _history.GetOrNew(channel);
         lines.Add(entry);
+        if (_tickets.TryGetValue(channel, out var ticket)) // RuCM changes — CFB-18: archive the existing channel line against the current ticket.
+            _nexusJournal.RecordLine(ticket, entry); // RuCM changes — CFB-18
         if (lines.Count > CMUTicketLimits.MaxHistoryPerChannel)
             lines.RemoveRange(0, lines.Count - CMUTicketLimits.MaxHistoryPerChannel);
     }
@@ -554,6 +561,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
 
     private void BroadcastUpdate(CMUTicketInfo ticket)
     {
+        _nexusJournal.RecordStatus(ticket); // RuCM changes — CFB-18
         var ev = new CMUTicketUpdatedEvent(ticket);
         foreach (var admin in GetTicketAdmins())
         {

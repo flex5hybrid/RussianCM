@@ -307,6 +307,48 @@ public sealed class CMUZShotOpeningTest : GameTest
             SetUpper(new Vector2i(x, y), "CMURoofDestroyable");
     }
 
+    // RuCM changes — CFB-05: cover the direction gate, intermediate floors and actual projectile placement.
+    [Test] // RuCM changes
+    public async Task TwoDeckShotUsesTargetMapAndRespectsInterveningFloor() // RuCM changes
+    { // RuCM changes
+        await Server.WaitAssertion(() => // RuCM changes
+        { // RuCM changes
+            var maps = Server.System<SharedMapSystem>(); // RuCM changes
+            var levels = Server.System<CMUZLevelsSystem>(); // RuCM changes
+            var transform = Server.System<SharedTransformSystem>(); // RuCM changes
+            var shooting = Server.System<CMUZLevelShootingSystem>(); // RuCM changes
+            var top = maps.CreateMap(runMapInit: true); // RuCM changes
+            try // RuCM changes
+            { // RuCM changes
+                Assert.That(levels.TryAddMapsIntoZNetwork(_network, new() { [top] = 2 }), Is.True); // RuCM changes
+                var (shooter, gun) = CreateShooter(1, new Vector2(0.5f, 0.5f)); // RuCM changes
+                var from = SEntMan.GetComponent<TransformComponent>(shooter).Coordinates; // RuCM changes
+                var to = new EntityCoordinates(top, new Vector2(8.5f, 0.5f)); // RuCM changes
+                Assert.That(shooting.TryAdjustShotCoordinates(shooter, from, to, out var spawn, out _), Is.True); // RuCM changes
+                Assert.That(transform.ToMapCoordinates(spawn).MapId, Is.EqualTo(SEntMan.GetComponent<MapComponent>(top).MapId)); // RuCM changes
+                Assert.That(transform.ToMapCoordinates(spawn).Position.X, Is.EqualTo(6.5f).Within(0.001f)); // RuCM changes
+
+                SetUpper(new Vector2i(2, 0), "Plating"); // RuCM changes
+                Assert.That(shooting.TryAdjustShotCoordinates(shooter, from, to, out _, out _), Is.False); // RuCM changes
+                SetUpper(new Vector2i(2, 0), "Space"); // RuCM changes
+
+                SetAim(shooter, -1); // RuCM changes
+                Assert.That(shooting.TryAdjustShotCoordinates(shooter, from, to, out _, out _), Is.False); // RuCM changes
+                SetAim(shooter, 1); // RuCM changes
+                var gunComp = SEntMan.GetComponent<GunComponent>(gun); // RuCM changes
+                gunComp.NextFire = SGameTiming.CurTime; // RuCM changes
+                gunComp.ShootCoordinates = to; // RuCM changes
+                var projectiles = Server.System<SharedGunSystem>().AttemptShoot(shooter, (gun, gunComp)); // RuCM changes
+                Assert.That(projectiles, Is.Not.Null.And.Not.Empty); // RuCM changes
+                Assert.That(transform.GetMapId(projectiles![0]), Is.EqualTo(SEntMan.GetComponent<MapComponent>(top).MapId)); // RuCM changes
+            } // RuCM changes
+            finally // RuCM changes
+            { // RuCM changes
+                SEntMan.DeleteEntity(top); // RuCM changes
+            } // RuCM changes
+        }); // RuCM changes
+    } // RuCM changes
+
     private (EntityUid Shooter, EntityUid Gun) CreateShooter(int offset, Vector2 position)
     {
         var coordinates = new EntityCoordinates(offset < 0 ? _upper : _lower, position);

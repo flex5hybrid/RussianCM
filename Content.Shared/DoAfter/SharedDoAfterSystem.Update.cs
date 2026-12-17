@@ -180,7 +180,8 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
                 }
             }
 
-            if (ShouldCancel(doAfter))
+            if ((doAfter.Args.RuMCFieldMinimumDelay > 0 && !UpdateFieldTreatment(doAfter, ref dirty)) || // RuCM changes — CFB-03
+                ShouldCancel(doAfter)) // RuCM changes
             {
                 InternalCancel(doAfter, comp);
                 dirty = true;

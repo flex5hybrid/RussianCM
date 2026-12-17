@@ -1,0 +1,53 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+
+namespace Content.DiscordBot;
+
+public sealed class NexusGateway
+{
+    public ulong Guild { get; }
+    private readonly Uri _endpoint;
+    private readonly string _secret;
+    private readonly HttpClient _http = new(new HttpClientHandler { AllowAutoRedirect = false })
+        { Timeout = TimeSpan.FromSeconds(15) };
+
+    private NexusGateway(ulong guild, Uri endpoint, string secret)
+    {
+        Guild = guild;
+        _endpoint = endpoint;
+        _secret = secret;
+    }
+
+    public static bool TryCreate([NotNullWhen(true)] out NexusGateway? gateway)
+    {
+        gateway = null;
+        var url = Environment.GetEnvironmentVariable("RUCM_NEXUS_API_BASE")?.TrimEnd('/');
+        var secret = Environment.GetEnvironmentVariable("RUCM_NEXUS_API_TOKEN");
+        var guild = Environment.GetEnvironmentVariable("RUCM_NEXUS_DISCORD_GUILD");
+        if (!ulong.TryParse(guild, NumberStyles.None, CultureInfo.InvariantCulture, out var guildId) || guildId == 0 ||
+            secret is not { Length: >= 32 and <= 200 } || !Uri.TryCreate(url + "/", UriKind.Absolute, out var endpoint) ||
+            (endpoint.Scheme != "https" && !(endpoint.Scheme == "http" && endpoint.IsLoopback)) ||
+            endpoint.UserInfo.Length + endpoint.Query.Length + endpoint.Fragment.Length != 0)
+            return false;
+
+        gateway = new NexusGateway(guildId, endpoint, secret);
+        return true;
+    }
+
+    public async Task<(HttpStatusCode Status, string Body)> SendAsync(ulong actor, string path, object? body = null)
+    {
+        using var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post,
+            new Uri(_endpoint, "nexus/v1/" + path));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _secret);
+        request.Headers.Add("X-Nexus-Discord-User", actor.ToString(CultureInfo.InvariantCulture));
+        if (body != null)
+            request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+
+        using var response = await _http.SendAsync(request);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync());
+    }
+}

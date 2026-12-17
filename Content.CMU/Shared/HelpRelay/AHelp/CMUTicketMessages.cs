@@ -21,7 +21,8 @@ public sealed record CMUTicketMessageEntry(
     NetUserId TrueSender,
     string Text,
     bool AdminOnly,
-    bool PlaySound);
+    bool PlaySound, // RuCM changes — CFB-18
+    string? PlayerVisibleText = null); // RuCM changes — CFB-18: public body without admin formatting or names.
 
 /// <summary>
 /// The latest ticket of one player's AHelp channel. Closed tickets stay until round end so admins
