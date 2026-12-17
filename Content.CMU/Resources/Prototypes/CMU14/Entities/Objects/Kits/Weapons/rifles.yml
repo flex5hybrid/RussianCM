@@ -457,6 +457,8 @@
   id: AU14KitWeaponM41AE2Gunner
   name: Support Gunner Kit
   components:
+  - type: Item
+    size: Ginormous
   - type: Storage
     maxItemSize: Colossal
     grid:
@@ -474,10 +476,6 @@
       - id: RMCPounchMagazineLarge
         amount: 1
       - id: CMBeltMarine
-        amount: 1
       - id: AU14HelmetUSArmy
-        amount: 1
       - id: CMArmorM3Heavy
-        amount: 1
       - id: RMCAttachmentVerticalGrip
-        amount: 1
