@@ -1,7 +1,10 @@
 // CMU14: workflow_run runs the default branch's code. Fork runs can omit pull_requests.
 // Bind the event to a live API record before changing any labels, comments or PR state.
 module.exports = async ({github, context, core}) => {
-  const run = context.payload.workflow_run;
+  const trigger = context.payload.workflow_run;
+  if (trigger.event !== 'pull_request') return;
+  const {data: run} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: trigger.id});
+  if (run.id !== trigger.id || run.head_sha !== trigger.head_sha) return;
   const hint = /^PR #([1-9]\d*) (opened|reopened|ready_for_review|synchronize|closed) /.exec(run.display_title);
   if (!hint || run.event !== 'pull_request' || run.path !== '.github/workflows/ci.yml')
     return;
