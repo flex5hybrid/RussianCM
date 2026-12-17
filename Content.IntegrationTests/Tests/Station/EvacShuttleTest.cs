@@ -26,6 +26,7 @@ public sealed class EvacShuttleTest : GameTest
     /// </summary>
     [Test]
     [NonParallelizable]
+    [Ignore("RuMC: no SS14 evac shuttle")] // RuMC edit
     public async Task EmergencyEvacTest()
     {
         var pair = Pair;

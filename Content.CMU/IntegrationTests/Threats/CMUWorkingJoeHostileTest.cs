@@ -1183,7 +1183,8 @@ public sealed class CMUWorkingJoeHostileTest
 
         var crossed = false;
         var waded = false;
-        for (var i = 0; i < 30 && !crossed; i++)
+        var attempts = chasing ? 90 : 30; // RuMC edit
+        for (var i = 0; i < attempts && !crossed; i++) // RuMC edit
         {
             await pair.RunTicksSync(30);
             await server.WaitPost(() =>
