@@ -1,50 +1,70 @@
 using System.Text;
 using System.Text.Json;
 using Discord;
+using static Content.DiscordBot.Modules.NexusLabels;
 
 namespace Content.DiscordBot.Modules;
 
 internal static class NexusProfileCard
 {
     private const int TrackerPageSize = 25;
-    private const int CharacterLimit = 12;
-    private const int FieldLimit = 1000;
+    private const int CharacterLimit = 50;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
-    public static Embed Build(JsonElement payload, int page, string avatarUrl)
+    public static Embed Build(JsonElement payload, int page, string avatarUrl) =>
+        Build(payload, page, avatarUrl, details: true);
+
+    public static Embed Build(JsonElement payload, int page, string avatarUrl, bool details)
     {
         var profile = payload.Deserialize<Profile>(JsonOptions) ?? throw new JsonException("Missing Nexus profile.");
-        var card = new EmbedBuilder()
-            .WithTitle("Игровой профиль")
-            .WithDescription(SafeText(profile.Account, 80))
-            .WithThumbnailUrl(avatarUrl)
-            .WithColor(new Color(0x5979CF));
-
         var trackers = profile.Trackers ?? [];
-        var overall = trackers.FirstOrDefault(tracker => tracker.Id == "Overall");
+        // Older servers only include Overall on the page containing this tracker.
+        var overall = profile.OverallSeconds ?? trackers.FirstOrDefault(entry => entry.Id == "Overall")?.Seconds;
+        var summary = new List<string>();
         if (overall != null)
-            card.AddField("Общее время", Duration(overall.Seconds), inline: true);
+            summary.Add($"**{Duration(overall.Value)}** в игре");
+        if (profile.Linked != null)
+            summary.Add(profile.Linked.Value ? "Discord привязан" : "Discord не привязан");
 
-        var activity = trackers.Where(tracker => tracker.Id != "Overall")
-            .Select(tracker => $"• {SafeText(tracker.Id, 45)} · {Duration(tracker.Seconds)}").ToArray();
-        if (activity.Length > 0)
-            AddList(card, "Время по ролям и категориям", activity);
-        else if (overall == null)
-            card.AddField("Время по ролям и категориям", "На этой странице записей нет.");
-
-        var characters = profile.Characters ?? [];
-        if (page == 0)
-        {
-            var names = characters.Take(CharacterLimit)
-                .Select(character => $"• {SafeText(character.Name, 38)} · {SafeText(character.Species, 18)}")
-                .ToList();
-            if (characters.Length > CharacterLimit)
-                names.Add($"Ещё персонажей: {characters.Length - CharacterLimit}");
-            AddList(card, "Персонажи", names.Count > 0 ? names : ["Персонажи ещё не созданы."]);
-        }
+        var card = new EmbedBuilder()
+            .WithAuthor("RuCM Nexus · Личный профиль")
+            .WithTitle(string.IsNullOrWhiteSpace(profile.Account) ? "Игровой аккаунт" : SafeText(profile.Account, 80))
+            .WithColor(new Color(0x28A99C));
+        if (summary.Count > 0)
+            card.WithDescription(string.Join(" · ", summary));
+        if (!string.IsNullOrWhiteSpace(avatarUrl))
+            card.WithThumbnailUrl(avatarUrl);
 
         var pages = Math.Max(1L, (profile.TotalTrackers + (long) TrackerPageSize - 1) / TrackerPageSize);
-        card.WithFooter($"Игровое время · страница {page + 1} из {pages}");
+        var roles = trackers.Where(entry => entry.Id != "Overall")
+            .OrderByDescending(entry => entry.Seconds)
+            .Take(details ? TrackerPageSize : 3)
+            .Select(entry => $"{SafeText(NexusLabels.Tracker(entry.Id, entry.Name), 48)} · **{Duration(entry.Seconds)}**")
+            .ToArray();
+
+        if (roles.Length > 0)
+            AddList(card, "Время по ролям", roles);
+        else if (page > 0 || pages > 1)
+            card.AddField("Время по ролям", "На этой странице нет записей.");
+        else
+            card.AddField("Время по ролям", "Время по ролям ещё не записано.");
+
+        if (page == 0)
+        {
+            var characters = profile.Characters ?? [];
+            var names = characters.Take(details ? CharacterLimit : 2)
+                .Select(character => $"{SafeText(character.Name, 34)} · {SafeText(Species(character.Species), 18)}")
+                .ToList();
+            if (names.Count < characters.Length)
+                names.Add($"Ещё {characters.Length - names.Count}");
+            if (names.Count == 0)
+                names.Add("Персонажи ещё не созданы.");
+            AddList(card, "Персонажи", names);
+        }
+
+        if (pages > 1 || page > 0)
+            card.WithFooter($"Время по ролям · страница {page + 1} из {pages}");
+
         return card.Build();
     }
 
@@ -54,7 +74,7 @@ internal static class NexusProfileCard
         var heading = title;
         foreach (var line in lines)
         {
-            if (field.Length + line.Length + 1 > FieldLimit)
+            if (field.Length + line.Length + 1 > 1024)
             {
                 card.AddField(heading, field.ToString());
                 field.Clear();
@@ -71,23 +91,16 @@ internal static class NexusProfileCard
             card.AddField(heading, field.ToString());
     }
 
-    private static string SafeText(string? value, int limit)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-            return "—";
-
-        var text = string.Concat(value.EnumerateRunes().Take(limit)
-            .Select(rune => Rune.IsControl(rune) || Rune.IsWhiteSpace(rune) ? " " : rune.ToString()));
-        return Format.Sanitize(text.Trim());
-    }
-
     private static string Duration(long seconds)
     {
-        var minutes = Math.Max(0, seconds) / 60;
-        return $"{minutes / 60} ч {minutes % 60:00} мин";
+        if (seconds < 60)
+            return $"{Math.Max(0, seconds)} с";
+        var minutes = seconds / 60;
+        return minutes < 60 ? $"{minutes} мин" : $"{minutes / 60} ч {minutes % 60:00} мин";
     }
 
-    private sealed record Profile(string? Account, Tracker[]? Trackers, int TotalTrackers, Character[]? Characters);
-    private sealed record Tracker(string? Id, long Seconds);
+    private sealed record Profile(string? Account, bool? Linked, long? OverallSeconds, Tracker[]? Trackers,
+        int TotalTrackers, Character[]? Characters);
+    private sealed record Tracker(string? Id, string? Name, long Seconds);
     private sealed record Character(string? Name, string? Species);
 }

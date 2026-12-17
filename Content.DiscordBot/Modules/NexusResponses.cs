@@ -5,7 +5,8 @@ namespace Content.DiscordBot.Modules;
 
 internal static class NexusResponses
 {
-    public static string Describe(HttpStatusCode status, string route, string? denied, string? errorBody = null)
+    public static string Describe(HttpStatusCode status, string route, string? denied, string? errorBody = null,
+        string? action = null)
     {
         if (status == HttpStatusCode.Conflict && route == "tickets/action" && errorBody != null)
         {
@@ -14,6 +15,9 @@ internal static class NexusResponses
                 using var document = JsonDocument.Parse(errorBody);
                 return NexusCards.Text(document.RootElement, "message") switch
                 {
+                    "NotClaimed" when action == "assign" =>
+                        "Не удалось передать обращение. Проверь имя и права сотрудника, затем обнови карточку.",
+                    "NotClaimed" when action == "claim" => "Другой сотрудник уже взял обращение. Обнови карточку.",
                     "NotClaimed" => "Для закрытия или освобождения сначала возьми обращение на себя.",
                     "ticket snapshot expired" or "ticket state changed" =>
                         "Обращение изменилось или начался новый раунд. Открой список обращений заново.",
@@ -38,7 +42,7 @@ internal static class NexusResponses
                 "tickets/archive" => "Проверь номер раунда, номер обращения и UUID его автора.",
                 "tickets/action" => "Проверь номер обращения и параметры действия. Для ответа или комментария нужен текст.",
                 "staff/moderation" => "Проверь параметры операции. Для редактирования заметки нужна её текущая версия.",
-                "staff/logs" => "Проверь номер раунда и указатель следующей страницы before.",
+                "staff/logs" => "Проверь номер раунда и поисковый запрос. Можно ввести до 80 символов.",
                 "staff/ticket-metrics" => "Укажи диапазон до 14 раундов или оставь поля пустыми для текущего раунда.",
                 _ => "Проверь значения в полях команды и попробуй снова.",
             },
@@ -47,7 +51,9 @@ internal static class NexusResponses
             {
                 "tickets/archive" => "Архив обращения недоступен. Он появится только для раундов с включённым архивированием.",
                 "tickets/history" => "Обращение или игрок не найдены в текущем раунде. Проверь номер через /nexus tickets.",
-                "profile/progress" => "Игровая роль не найдена. Укажи её точный ID.",
+                "profile/progress" => "Этой роли нет в списке. Открой «Допуск к ролям» в /nexus profile.",
+                "staff/logs" => "Журнал этого раунда пока недоступен. Проверь номер раунда.",
+                "staff/profile" => "Не удалось найти игровой аккаунт. Проверь имя или привязку участника к игре.",
                 "profile/public" => "Профиль не найден среди разрешённых к просмотру.",
                 _ => "Игрок или запись не найдены. Проверь указанные данные.",
             },
@@ -71,5 +77,5 @@ internal static class NexusResponses
     };
 
     public static string StaffAccess(string flags) =>
-        $"Нужны действующая привязка и игровые права {flags}. Если использовали deadmin, восстановите права командой readmin в игре.";
+        $"Проверь привязку аккаунта и игровые права {flags}. Если ты использовал deadmin, верни права через readmin в игре.";
 }

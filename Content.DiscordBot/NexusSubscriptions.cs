@@ -146,12 +146,12 @@ public sealed class NexusSubscriptions
             return;
 
         var changes = new List<string>(3);
-        if (fresh.Ticket != previous.Baseline.Ticket)
-            changes.Add("Изменилось ваше обращение. Откройте /nexus my-ticket в гильдии проекта.");
+        if (fresh.Ticket.Length > 0 && fresh.Ticket != previous.Baseline.Ticket)
+            changes.Add("В твоём обращении есть изменения. Открой /nexus my-ticket на сервере RuCM.");
         if (fresh.Penalties != previous.Baseline.Penalties)
-            changes.Add("Изменилась информация о ваших наказаниях. Откройте /nexus penalties.");
+            changes.Add("В истории наказаний есть изменения. Открой /nexus penalties на сервере RuCM.");
         if (fresh.TimeReady && !previous.Baseline.TimeReady)
-            changes.Add("Вы выполнили требования по времени для отслеживаемой роли. Откройте /nexus progress.");
+            changes.Add("Требования по времени для выбранной роли выполнены. Открой «Допуск к ролям» в /nexus profile.");
 
         await _gate.WaitAsync();
         try
@@ -214,7 +214,20 @@ public sealed class NexusSubscriptions
             }
         }
 
-        return new Snapshot(Fingerprint(ticket.Body), Fingerprint(penalties.Body), ready);
+        return new Snapshot(VisibleFingerprint(ticket.Body, ticket: true), VisibleFingerprint(penalties.Body, ticket: false), ready);
+    }
+
+    // Server restarts, round numbers and staff-only metadata are not player notifications.
+    internal static string VisibleFingerprint(string json, bool ticket)
+    {
+        using var data = JsonDocument.Parse(json);
+        var root = data.RootElement;
+        if (ticket && Modules.NexusCards.Property(root, "ticket").ValueKind != JsonValueKind.Object)
+            return "";
+        var fields = root.EnumerateObject().Where(p => ticket
+            ? p.Name is "ticket" or "history"
+            : p.Name is "total" or "appeal" or "penalties");
+        return Fingerprint(JsonSerializer.Serialize(fields.ToDictionary(p => p.Name, p => p.Value)));
     }
 
     private async Task SaveAsync()

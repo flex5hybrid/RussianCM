@@ -11,6 +11,27 @@ namespace Content.Server.Administration;
 
 public sealed partial class ServerApi
 {
+    // A single snapshot for drawing the menu. Every route still checks its own permission.
+    internal async Task<object> NexusSessionAsync(NetUserId user, CancellationToken cancel)
+    {
+        var staff = await ResolveNexusStaffAsync(user, AdminFlags.None, cancel);
+        bool Allows(AdminFlags required) => staff?.Data.HasFlag(required) == true;
+
+        return new
+        {
+            instance = _nexusInstance,
+            access = new
+            {
+                tickets = Allows(AdminFlags.Adminhelp),
+                profiles = Allows(AdminFlags.ViewNotes),
+                notesWrite = Allows(AdminFlags.EditNotes),
+                penalties = Allows(AdminFlags.Ban),
+                logs = Allows(AdminFlags.Logs | AdminFlags.Pii),
+                metrics = Allows(AdminFlags.Adminhelp | AdminFlags.Admin),
+            },
+        };
+    }
+
     internal async Task<NexusStaffAccess?> NexusStaffAsync(NexusIdentity actor, AdminFlags required,
         CancellationToken cancel = default)
     {

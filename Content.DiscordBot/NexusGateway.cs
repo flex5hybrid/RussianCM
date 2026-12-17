@@ -24,10 +24,16 @@ public sealed class NexusGateway
 
     public static bool TryCreate([NotNullWhen(true)] out NexusGateway? gateway)
     {
-        gateway = null;
-        var url = Environment.GetEnvironmentVariable("RUCM_NEXUS_API_BASE")?.TrimEnd('/');
+        var url = Environment.GetEnvironmentVariable("RUCM_NEXUS_API_BASE");
         var secret = Environment.GetEnvironmentVariable("RUCM_NEXUS_API_TOKEN");
         var guild = Environment.GetEnvironmentVariable("RUCM_NEXUS_DISCORD_GUILD");
+        return TryCreate(url, secret, guild, out gateway);
+    }
+
+    internal static bool TryCreate(string? url, string? secret, string? guild, [NotNullWhen(true)] out NexusGateway? gateway)
+    {
+        gateway = null;
+        url = url?.TrimEnd('/');
         if (!ulong.TryParse(guild, NumberStyles.None, CultureInfo.InvariantCulture, out var guildId) || guildId == 0 ||
             secret is not { Length: >= 32 and <= 200 } || !Uri.TryCreate(url + "/", UriKind.Absolute, out var endpoint) ||
             (endpoint.Scheme != "https" && !(endpoint.Scheme == "http" && endpoint.IsLoopback)) ||

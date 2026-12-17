@@ -142,19 +142,20 @@ public sealed partial class ServerApi
         switch (path)
         {
             case "/nexus/v1/session":
-                await context.RespondJsonAsync(new { instance = _nexusInstance });
+                await context.RespondJsonAsync(await NexusSessionAsync(user, cancel));
                 return;
             case "/nexus/v1/profile/self":
                 var profile = await _db.GetPlayerRecordByUserId(user, cancel);
                 var playtimes = await _db.GetPlayTimes(actor.PlayerId, cancel);
+                var timers = await NexusTrackerPageAsync(playtimes, offset, staff: false);
                 var preferences = await _db.GetPlayerPreferencesAsync(user, cancel);
                 await context.RespondJsonAsync(new
                 {
                     account = profile?.LastSeenUserName,
                     linked = true,
-                    trackers = playtimes.OrderBy(entry => entry.Tracker).Skip(offset).Take(NexusPageSize)
-                        .Select(entry => new { id = entry.Tracker, seconds = (long) entry.TimeSpent.TotalSeconds }),
-                    totalTrackers = playtimes.Count,
+                    overallSeconds = NexusOverallSeconds(playtimes),
+                    trackers = timers.Entries,
+                    totalTrackers = timers.Total,
                     characters = preferences?.Profiles.OrderBy(entry => entry.Slot)
                         .Select(entry => new { name = entry.CharacterName, entry.Species }),
                 });
@@ -192,14 +193,17 @@ public sealed partial class ServerApi
             case "/nexus/v1/staff/penalties":
                 if (await NexusStaffAsync(actor, AdminFlags.Ban, cancel) == null)
                     break;
-                if (await ResolveNexusPlayerAsync(context, query["player"], cancel) is not {} penalized)
+                if (await ResolveNexusAccountAsync(context, query["player"], cancel) is not {} penalized)
                     return;
 
-                AuditNexus(actor, "penalties.read", penalized.ToString());
-                await SendNexusPenalties(context, new NetUserId(penalized), offset);
+                AuditNexus(actor, "penalties.read", penalized.UserId.ToString());
+                await SendNexusPenalties(context, penalized.UserId, offset, penalized.LastSeenUserName);
                 return;
             case "/nexus/v1/penalties/self":
                 await SendNexusPenalties(context, user, offset);
+                return;
+            case "/nexus/v1/profile/roles":
+                await context.RespondJsonAsync(await RunOnMainThread(() => NexusRolePage(offset)));
                 return;
             case "/nexus/v1/profile/progress":
                 await NexusProgressAsync(context, actor, query["role"], cancel);
@@ -223,17 +227,27 @@ public sealed partial class ServerApi
             case "/nexus/v1/staff/notes":
                 if (await NexusStaffAsync(actor, AdminFlags.ViewNotes, cancel) == null)
                     break;
-                if (await ResolveNexusPlayerAsync(context, query["player"], cancel) is not {} target)
+                if (await ResolveNexusAccountAsync(context, query["player"], cancel) is not {} target)
                     return;
 
-                var notes = await _db.GetAllAdminRemarks(target);
-                AuditNexus(actor, "notes", target.ToString());
+                var notes = await _db.GetAllAdminRemarks(target.UserId.UserId);
+                AuditNexus(actor, "notes", target.UserId.ToString());
                 await context.RespondJsonAsync(new
                 {
+                    player = target.UserId.UserId,
+                    account = target.LastSeenUserName,
                     total = notes.Count,
                     notes = notes.OrderByDescending(note => note.CreatedAt).Skip(offset).Take(NexusPageSize).Select(note => new
                     {
                         note.Id, note.Message, note.CreatedAt, note.LastEditedAt, note.ExpirationTime, note.Deleted,
+                        kind = note switch
+                        {
+                            AdminNoteRecord => "Note",
+                            AdminWatchlistRecord => "Watchlist",
+                            AdminMessageRecord => "Message",
+                            BanNoteRecord => "Ban",
+                            _ => "Other",
+                        },
                         author = note.CreatedBy?.LastSeenUserName,
                         editor = note.LastEditedBy?.LastSeenUserName,
                         rounds = note.Rounds.Select(round => round.Id),
@@ -241,35 +255,32 @@ public sealed partial class ServerApi
                 });
                 return;
             case "/nexus/v1/tickets/self":
-                var personal = await RunOnMainThread(() =>
-                {
-                    var ownTickets = _entityManager.System<CMUTicketSystem>();
-                    var ticket = ownTickets.GetTicket(user);
-                    return new
-                    {
-                        ticket = ticket == null ? null : new
-                        {
-                            ticket.Id, status = ticket.Status.ToString(), ticket.OpenedAt, ticket.ClosedAt, ticket.CloseReason,
-                        },
-                        history = ownTickets.GetHistory(user).Where(line => !line.AdminOnly && line.PlayerVisibleText != null).Reverse().Skip(offset)
-                            .Take(NexusPageSize).Select(line => new { line.SentAt, text = line.PlayerVisibleText }).ToArray(),
-                    };
-                });
-                await context.RespondJsonAsync(personal);
+                await context.RespondJsonAsync(await RunOnMainThread(() => NexusPersonalTicket(user, offset)));
                 return;
             case "/nexus/v1/tickets":
                 if (await NexusStaffAsync(actor, AdminFlags.Adminhelp, cancel) == null)
                     break;
-                var listing = await RunOnMainThread(() =>
+                var filter = query["filter"];
+                var listing = await RunOnMainThread<object?>(() =>
                 {
                     var tickets = _entityManager.System<CMUTicketSystem>();
+                    if (tickets.GetNexusTicketPage(user, filter, offset, NexusPageSize) is not {} result)
+                        return null;
+
                     return new
                     {
                         instance = _nexusInstance, round = _entityManager.System<GameTicker>().RoundId,
-                        total = tickets.TicketCount,
-                        tickets = tickets.GetTicketPage(offset, NexusPageSize).Select(NexusTicketSummary).ToArray(),
+                        total = result.Total,
+                        tickets = result.Tickets.Select(ticket =>
+                            NexusTicketSummary(ticket, user, tickets.GetHistory(ticket.Player))).ToArray(),
                     };
                 });
+                if (listing == null)
+                {
+                    await context.RespondErrorAsync(HttpStatusCode.BadRequest);
+                    return;
+                }
+
                 AuditNexus(actor, "tickets", "list");
                 await context.RespondJsonAsync(listing);
                 return;
@@ -333,7 +344,7 @@ public sealed partial class ServerApi
                     return new
                     {
                         instance = _nexusInstance, round = _entityManager.System<GameTicker>().RoundId,
-                        ticket = selected != null ? NexusTicketSummary(selected) : null,
+                        ticket = selected != null ? NexusTicketSummary(selected, user, lines) : null,
                         total = lines.Count,
                         history = lines.Reverse().Skip(offset).Take(NexusPageSize).Select(line =>
                             new { line.SentAt, author = line.TrueSender.UserId, line.Text, line.AdminOnly }).ToArray(),
@@ -408,6 +419,14 @@ public sealed partial class ServerApi
 
     private async Task<Guid?> ResolveNexusPlayerAsync(IStatusHandlerContext context, string? value, CancellationToken cancel)
     {
+        if (value is { Length: <= 80 } && !value.Any(char.IsControl) && Guid.TryParse(value, out var id) && id != Guid.Empty)
+            return id;
+
+        return (await ResolveNexusAccountAsync(context, value, cancel))?.UserId.UserId;
+    }
+
+    private async Task<PlayerRecord?> ResolveNexusAccountAsync(IStatusHandlerContext context, string? value, CancellationToken cancel)
+    {
         var term = value?.Trim();
         if (term is not { Length: > 0 and <= 80 } || term.Any(char.IsControl))
         {
@@ -415,14 +434,11 @@ public sealed partial class ServerApi
             return null;
         }
 
-        if (Guid.TryParse(term, out var id) && id != Guid.Empty)
-            return id;
-
         var record = await FindNexusPlayerAsync(term, cancel);
         if (record == null)
             await context.RespondErrorAsync(HttpStatusCode.NotFound);
 
-        return record?.UserId.UserId;
+        return record;
     }
 
 
@@ -441,13 +457,14 @@ public sealed partial class ServerApi
         return record;
     }
 
-    private async Task SendNexusPenalties(IStatusHandlerContext context, NetUserId user, int offset)
+    private async Task SendNexusPenalties(IStatusHandlerContext context, NetUserId user, int offset, string? account = null)
     {
         var server = await _db.GetBansAsync(null, user, null, null);
         var roles = await _db.GetBansAsync(null, user, null, null, type: BanType.Role);
         var now = DateTimeOffset.UtcNow;
         await context.RespondJsonAsync(new
         {
+            account, player = account == null ? (Guid?) null : user.UserId,
             total = server.Count + roles.Count,
             appeal = _config.GetCVar(CCVars.InfoLinksAppeal),
             penalties = server.Concat(roles).OrderByDescending(ban => ban.BanTime).Skip(offset).Take(NexusPageSize)
@@ -460,11 +477,59 @@ public sealed partial class ServerApi
         });
     }
 
-    private static object NexusTicketSummary(CMUTicketInfo ticket) => new
+    internal object NexusPersonalTicket(NetUserId user, int offset)
+    {
+        var tickets = _entityManager.System<CMUTicketSystem>();
+        var ticket = tickets.GetTicket(user);
+        var visible = tickets.GetHistory(user).Where(line => !line.AdminOnly && line.PlayerVisibleText != null).ToArray();
+        return new
+        {
+            instance = _nexusInstance, round = _entityManager.System<GameTicker>().RoundId,
+            ticket = ticket == null ? null : new
+            {
+                ticket.Id, status = ticket.Status.ToString(), ticket.OpenedAt, ticket.ClosedAt, ticket.CloseReason,
+            },
+            total = visible.Length,
+            history = visible.Reverse().Skip(offset).Take(NexusPageSize)
+                .Select(line => new { line.SentAt, text = line.PlayerVisibleText, fromMe = line.TrueSender == user }),
+        };
+    }
+
+    internal static object NexusTicketSummary(CMUTicketInfo ticket, NetUserId actor,
+        IReadOnlyList<CMUTicketMessageEntry> history) => new
     {
         ticket.Id, player = ticket.Player.UserId, ticket.PlayerName, status = ticket.Status.ToString(),
+        preview = NexusTicketPreview(ticket, history),
+        claimedByMe = ticket.Status == CMUTicketStatus.Claimed && ticket.ClaimedBy == actor,
+        answered = ticket.AnsweredBy != null,
         ticket.ClaimedByName, ticket.OpenedAt, ticket.ClosedAt, ticket.ClosedByName, ticket.CloseReason,
     };
+
+    private static string? NexusTicketPreview(CMUTicketInfo ticket, IReadOnlyList<CMUTicketMessageEntry> history)
+    {
+        // A channel can span several tickets. OpenTicket uses the opening line's exact timestamp.
+        // If that line was evicted or there is a timestamp collision, don't guess from neighbouring lines.
+        const int limit = 120;
+        CMUTicketMessageEntry? opening = null;
+        foreach (var line in history)
+        {
+            if (line.AdminOnly || line.TrueSender != ticket.Player || line.SentAt != ticket.OpenedAt)
+                continue;
+
+            if (opening != null)
+                return null;
+
+            opening = line;
+        }
+
+        var text = opening?.PlayerVisibleText;
+        if (string.IsNullOrWhiteSpace(text))
+            return null;
+        if (text.Length <= limit)
+            return text;
+
+        return text[..(char.IsHighSurrogate(text[limit - 1]) ? limit - 1 : limit)];
+    }
 
     private void AuditNexus(NexusIdentity actor, string operation, string target)
     {

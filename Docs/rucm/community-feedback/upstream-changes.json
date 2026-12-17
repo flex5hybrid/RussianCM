@@ -1,5 +1,14 @@
 {
   "owned": [
+    "Content.DiscordBot/Modules/NexusCards.cs",
+    "Content.DiscordBot/Modules/NexusForms.cs",
+    "Content.DiscordBot/Modules/NexusLabels.cs",
+    "Content.DiscordBot/Modules/NexusPanel.cs",
+    "Content.DiscordBot/Modules/NexusProfileCard.cs",
+    "Content.DiscordBot/Modules/NexusResponses.cs",
+    "Content.DiscordBot/Modules/NexusWorkflow.cs",
+    "Content.DiscordBot/Modules/NexusWorkspace.cs",
+    "Content.DiscordBot/NexusSubscriptions.cs",
     "Content.DiscordBot/Modules/NexusModule.cs",
     "Content.DiscordBot/NexusGateway.cs",
     "Content.DiscordBot/NexusInteractions.cs",

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using Content.Server._RuMC14.Nexus.Identity;
 using Content.Server.Administration;
@@ -39,6 +40,7 @@ public sealed class NexusOfflineStaffTest
         Assert.That(await api.FindNexusPlayerAsync("AbsentAccount", default), Is.Null);
 
         Assert.That(await Check(actor, AdminFlags.Adminhelp), Is.Null);
+        await CheckMenu();
         var admin = new Admin
         {
             UserId = user.UserId,
@@ -46,9 +48,11 @@ public sealed class NexusOfflineStaffTest
             {
                 new AdminFlag { Flag = AdminFlagsHelper.FlagsToNames(AdminFlags.Adminhelp).Single() },
                 new AdminFlag { Flag = AdminFlagsHelper.FlagsToNames(AdminFlags.ViewNotes).Single() },
+                new AdminFlag { Flag = AdminFlagsHelper.FlagsToNames(AdminFlags.Logs).Single() },
             },
         };
         await db.AddAdminAsync(admin);
+        await CheckMenu("tickets", "profiles");
 
         var access = await Check(actor, AdminFlags.Adminhelp | AdminFlags.ViewNotes);
         Assert.That(access, Is.Not.Null);
@@ -92,18 +96,38 @@ public sealed class NexusOfflineStaffTest
             tickets.Reset();
         });
 
+        foreach (var flag in new[] { AdminFlags.Admin, AdminFlags.Pii, AdminFlags.EditNotes, AdminFlags.Ban })
+            admin.Flags.Add(new AdminFlag { Flag = AdminFlagsHelper.FlagsToNames(flag).Single() });
+        await db.UpdateAdminAsync(admin);
+        await CheckMenu("tickets", "profiles", "notesWrite", "penalties", "logs", "metrics");
+
         admin.Deadminned = true;
         await db.UpdateAdminAsync(admin);
         Assert.That(await Check(actor, AdminFlags.Adminhelp), Is.Null);
+        await CheckMenu();
 
         admin.Deadminned = false;
         admin.Suspended = true;
         await db.UpdateAdminAsync(admin);
         Assert.That(await Check(actor, AdminFlags.Adminhelp), Is.Null);
+        await CheckMenu();
 
         await db.RemoveAdminAsync(user);
         Assert.That(await Check(actor, AdminFlags.Adminhelp), Is.Null);
+        await CheckMenu();
         await pair.CleanReturnAsync();
+
+        async Task CheckMenu(params string[] enabled)
+        {
+            var task = api.NexusSessionAsync(user, default);
+            await Drive(task);
+            var data = JsonSerializer.SerializeToElement(await task);
+            Assert.That(data.GetProperty("instance").GetGuid(), Is.Not.EqualTo(Guid.Empty));
+            var menu = data.GetProperty("access").EnumerateObject().ToArray();
+            Assert.That(menu, Has.Length.EqualTo(6));
+            Assert.That(menu.Where(field => field.Value.GetBoolean()).Select(field => field.Name),
+                Is.EquivalentTo(enabled));
+        }
 
         async Task<ServerApi.NexusStaffAccess?> Check(NexusIdentity identity, AdminFlags required)
         {

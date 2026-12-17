@@ -4,21 +4,23 @@
 
 | Метод и путь под `/nexus/v1` | Доступ и параметры |
 |---|---|
-| GET `session` | Связанный аккаунт. Возвращает UUID экземпляра процесса, используемый для записи. |
-| GET `profile/self` | Свои персонажи и таймеры. `page`. |
+| GET `session` | Связанный аккаунт. Возвращает UUID процесса `instance` и подсказки для интерфейса `access` с полями `tickets`, `profiles`, `notesWrite`, `penalties`, `logs`, `metrics`. Каждый метод заново проверяет права. |
+| GET `profile/self` | Свои персонажи и видимые таймеры по убыванию времени. `page`, `totalTrackers`, `overallSeconds` и локализованное `trackers[].name` при наличии. |
+| GET `profile/roles` | Доступные для выбора должности с требованиями по времени. `page`, `total` и массив `roles` с полями `id`, `name`, `whitelisted`. |
 | GET `profile/progress` | Свои требования по времени для открыто видимой роли. `role` — ID прототипа. |
 | GET `profile/public` | Разрешённые игровые имя и суммарное время. `name` — имя из списка утверждённых профилей. |
 | GET `rounds/self` | Свои завершённые раунды с сохранённым результатом. `page`. |
 | GET `penalties/self` | Свои серверные и ролевые блокировки, ссылка на апелляцию. `page`. |
 | GET `staff/find` | `ViewNotes`. `q` — имя аккаунта, UUID, Discord ID, упоминание, `char:имя` или `round:номер`. Для последних двух есть `page`. |
 | GET `staff/profile` | `ViewNotes`. `player` — игровое имя, UUID, Discord ID или упоминание, `page`. |
-| GET `staff/notes` | `ViewNotes`. `player`, `page`. |
+| GET `staff/notes` | `ViewNotes`. `player`, `page`. В ответе `account`, `player` и смешанный список записей. Редактирование и архивация доступны только для активных записей с `kind=Note`. |
 | GET `staff/penalties` | `Ban`. `player`, `page`. |
 | POST `staff/moderation` | `EditNotes` или `Ban`. Подтверждение, UUID операции и целевого аккаунта. |
 | GET `staff/logs` | `Logs` и `Pii`. При отсутствующем `round` используется текущий раунд. Поддерживаются `player`, `type`, `impact`, `from`, `until`, `text`, `before`, `format`. Максимум 100 записей. Записи идут по убыванию ID в выбранном раунде. Следующий курсор в `X-Nexus-Next` и поле `next` JSON. |
 | GET `staff/ticket-metrics` | `Admin` и `Adminhelp`. Для архива `fromRound` и необязательный `toRound`, не больше 14 раундов. |
-| GET `tickets`, GET `tickets/history` | `Adminhelp`. `page`. Для истории передаётся `ticket` с номером обращения текущего раунда или `player`. При передаче обоих значений проверяется их соответствие. |
-| GET `tickets/self` | Собственный тикет и видимые игроку строки текущего раунда. `page`. |
+| GET `tickets` | `Adminhelp`. Необязательный `filter` со значением `active`, `open`, `mine` или `closed` применяется перед `page`. Без фильтра возвращаются все обращения. `total` учитывает фильтр. `preview` содержит начало первого видимого сообщения игрока, если оно доступно. |
+| GET `tickets/history` | `Adminhelp`. `page`, `ticket` с номером обращения текущего раунда или `player`. При передаче обоих значений проверяется их соответствие. В истории и очереди `claimedByMe` показывает владение, `answered` — наличие ответа. |
+| GET `tickets/self` | Собственный тикет и видимые игроку строки текущего раунда. `page`. Ответ содержит `instance`, `round` и `total` только по видимым сообщениям. `fromMe` указывает на собственные сообщения. |
 | GET `tickets/archive` | `Adminhelp`. `round`, `player`, `ticket`, `page`. Требует включённого архива. |
 | POST `tickets/action` | `Adminhelp`. Идентификаторы процесса, раунда, тикета, игрока и операции. |
 

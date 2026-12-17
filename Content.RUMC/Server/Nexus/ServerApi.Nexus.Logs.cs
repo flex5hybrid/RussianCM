@@ -118,7 +118,14 @@ public sealed partial class ServerApi
                     HttpStatusCode.OK, "text/csv; charset=utf-8");
                 break;
             default:
-                await context.RespondJsonAsync(new { next, records });
+                await context.RespondJsonAsync(new
+                {
+                    round, next,
+                    records = records.Select(item => new
+                    {
+                        item.Id, item.Type, typeName = item.Type.ToString(), item.Impact, item.Date, item.Message, item.Players,
+                    }),
+                });
                 break;
         }
     }

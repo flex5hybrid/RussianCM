@@ -1,10 +1,19 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 using Discord;
 using Discord.Interactions;
 
 namespace Content.DiscordBot.Modules;
+
+public sealed class NexusMemberModule(NexusGateway gateway) : InteractionModuleBase<SocketInteractionContext>
+{
+    internal const string Name = "RuCM · Игровой профиль";
+
+    [UserCommand(Name)]
+    public Task Inspect(IUser member) => NexusInteractions.OpenAsync(Context.Interaction, gateway,
+        member.Id == Context.User.Id ? NexusView.Profile :
+            new NexusView("staff/profile", "Профиль игрока", $"player={member.Id}"));
+}
 
 [Group("nexus", "Профиль и обращения RussianCM")]
 public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notifications) : InteractionModuleBase<SocketInteractionContext>
@@ -17,34 +26,13 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         await FollowupAsync(status, ephemeral: true, allowedMentions: AllowedMentions.None);
     }
 
-    [SlashCommand("profile", "Показать ваш игровой профиль")]
-    public async Task Profile(int page = 1)
-    {
-        await DeferAsync(ephemeral: true);
-        try
-        {
-            var index = Page(page);
-            var (status, body) = await gateway.SendAsync(Context.User.Id, $"profile/self?page={index}");
-            if (status != HttpStatusCode.OK)
-            {
-                await Display(status, body, "Игровой профиль", "profile/self");
-                return;
-            }
+    [SlashCommand("panel", "Открыть личный кабинет или дежурство с кнопками")]
+    public Task Panel() => NexusInteractions.OpenAsync(Context.Interaction, gateway, NexusView.Home);
 
-            using var document = JsonDocument.Parse(body);
-            var avatar = Context.User.GetAvatarUrl() ?? Context.User.GetDefaultAvatarUrl();
-            var card = NexusProfileCard.Build(document.RootElement, index, avatar);
-            await FollowupAsync(embed: card, ephemeral: true, allowedMentions: AllowedMentions.None);
-        }
-        catch (JsonException)
-        {
-            await FollowupAsync("Не удалось прочитать данные игрового профиля.", ephemeral: true);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-        {
-            await FollowupAsync("Игровой сервис временно недоступен.", ephemeral: true);
-        }
-    }
+    [SlashCommand("profile", "Мой профиль, персонажи, роли и история раундов")]
+    public Task Profile(int page = 1) => NexusInteractions.OpenAsync(Context.Interaction, gateway,
+        NexusView.Profile with { Page = Page(page), Details = page > 1 });
+
 
     [SlashCommand("progress", "Проверить требования по игровому времени")]
     public Task Progress(string role) => Show($"profile/progress?role={Uri.EscapeDataString(role)}", "Требования роли");
@@ -54,17 +42,17 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
 
     [SlashCommand("staff-profile", "Показать административный профиль по имени, UUID или Discord ID")]
     public Task StaffProfile(string player, int page = 1) =>
-        Show($"staff/profile?player={Uri.EscapeDataString(player)}&page={Page(page)}", "Административный профиль", Page(page) + 1);
+        Show($"staff/profile?player={Uri.EscapeDataString(player)}", "Административный профиль", page);
 
     [SlashCommand("rounds", "Показать завершённые раунды с вашим участием")]
-    public Task Rounds(int page = 1) => Show($"rounds/self?page={Page(page)}", "Завершённые раунды", Page(page) + 1);
+    public Task Rounds(int page = 1) => Show("rounds/self", "Завершённые раунды", page);
 
     [SlashCommand("penalties", "Показать ваши игровые наказания")]
-    public Task Penalties(int page = 1) => Show($"penalties/self?page={Page(page)}", "Ваши наказания", Page(page) + 1);
+    public Task Penalties(int page = 1) => Show("penalties/self", "Мои наказания", page);
 
     [SlashCommand("staff-penalties", "Показать игровые наказания по имени, UUID или Discord ID")]
     public Task StaffPenalties(string player, int page = 1) =>
-        Show($"staff/penalties?player={Uri.EscapeDataString(player)}&page={Page(page)}", "Игровые наказания", Page(page) + 1);
+        Show($"staff/penalties?player={Uri.EscapeDataString(player)}", "Игровые наказания", page);
 
     [SlashCommand("moderate", "Изменить служебную заметку или наказание")]
     public async Task Moderate(string player, ModerationAction action, string reason, bool confirm, int id = 0,
@@ -83,7 +71,7 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         {
             if (!DateTimeOffset.TryParse(revision, out var parsedRevision))
             {
-                await RespondAsync("Скопируйте дату последнего изменения или создания из записи заметки.", ephemeral: true);
+                await RespondAsync("Открой заметки через /nexus panel и выбери запись для правки. Версия подставится автоматически.", ephemeral: true);
                 return;
             }
 
@@ -138,27 +126,29 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
     public enum ModerationAction { AddNote, EditNote, ArchiveNote, ServerBan, RoleBan, EditBan, Pardon }
 
     [SlashCommand("find", "Найти игрока по имени, UUID или Discord ID")]
-    public Task Find(string query, int page = 1) => Show($"staff/find?q={Uri.EscapeDataString(query)}&page={Page(page)}", "Поиск аккаунтов", Page(page) + 1);
+    public Task Find(string query, int page = 1) => Show($"staff/find?q={Uri.EscapeDataString(query)}", "Поиск аккаунтов", page);
 
     [SlashCommand("notes", "Показать служебные заметки по имени, UUID или Discord ID")]
     public Task Notes(string player, int page = 1) =>
-        Show($"staff/notes?player={Uri.EscapeDataString(player)}&page={Page(page)}", "Служебные заметки", Page(page) + 1);
+        Show($"staff/notes?player={Uri.EscapeDataString(player)}", "Служебные заметки", page);
 
     [SlashCommand("my-ticket", "Показать ваше обращение и ответы в текущем раунде")]
     public Task MyTicket(int page = 1, bool export = false) =>
-        Show($"tickets/self?page={Page(page)}", "Ваше обращение", Page(page) + 1, export);
+        Show("tickets/self", "Моё обращение", page, export);
 
     [SlashCommand("tickets", "Показать обращения текущего раунда")]
-    public Task Tickets(int page = 1) => Show($"tickets?page={Page(page)}", "Ахелпы", Page(page) + 1);
+    public Task Tickets(int page = 1) => NexusInteractions.OpenAsync(Context.Interaction, gateway,
+        NexusView.Queue() with { Page = Page(page) });
+
 
     [SlashCommand("ticket", "Открыть обращение по номеру или имени игрока")]
     public Task Ticket(string player, int page = 1, bool export = false) =>
-        Show($"tickets/history?{TicketLookup(player)}&page={Page(page)}", "Переписка", Page(page) + 1, export);
+        Show($"tickets/history?{TicketLookup(player)}", "Переписка", page, export);
 
     [SlashCommand("archive", "Показать сохранённую историю ахелпа")]
     public Task Archive(int round, int ticket, string player, int page = 1) =>
-        Show($"tickets/archive?round={round}&ticket={ticket}&player={Uri.EscapeDataString(player)}&page={Page(page)}",
-            "Архив обращения", Page(page) + 1);
+        Show($"tickets/archive?round={round}&ticket={ticket}&player={Uri.EscapeDataString(player)}",
+            "Архив обращения", page);
 
     [SlashCommand("logs", "Показать страницу игровых журналов раунда")]
     public Task Logs(int round = 0, int before = 0, bool export = false)
@@ -182,9 +172,9 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         }
 
         text = text.Trim();
-        if (action is TicketAction.Close or TicketAction.Reopen && (!confirmClose || text.Length == 0))
+        if (action is TicketAction.Close or TicketAction.Reopen && (!confirmClose || text.Length is 0 or > 500))
         {
-            await RespondAsync("Укажи причину и выбери confirmClose:true для закрытия или открытия обращения.", ephemeral: true);
+            await RespondAsync("Для смены статуса укажи причину до 500 символов и подтверди действие. Это можно сделать в /nexus panel.", ephemeral: true);
             return;
         }
 
@@ -234,46 +224,13 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         }
     }
 
-    private async Task Show(string path, string title, int page = 1, bool export = false)
+    private Task Show(string path, string title, int page = 1, bool export = false)
     {
-        await DeferAsync(ephemeral: true);
-        var route = path.Split('?', 2)[0];
-        try
-        {
-            var (status, body) = await gateway.SendAsync(Context.User.Id, path);
-            if (status != HttpStatusCode.OK)
-            {
-                await Display(status, body, title, route);
-                return;
-            }
-
-            using var document = JsonDocument.Parse(body);
-            var card = NexusCards.Build(route, title, document.RootElement, page);
-            var components = NexusCards.BuildComponents(route, document.RootElement, Context.User.Id);
-            if (export && route is "staff/logs" or "tickets/history" or "tickets/self")
-            {
-                var logs = route == "staff/logs";
-                var text = logs ? NexusCards.LogExport(document.RootElement) : NexusCards.TranscriptExport(document.RootElement);
-                if (text.Length != 0)
-                {
-                    await using var file = new MemoryStream(Encoding.UTF8.GetBytes(text));
-                    await FollowupWithFileAsync(file, logs ? "nexus-logs.txt" : "nexus-ticket.txt", embed: card, ephemeral: true, allowedMentions: AllowedMentions.None);
-                    return;
-                }
-            }
-
-            await FollowupAsync(embed: card, components: components, ephemeral: true, allowedMentions: AllowedMentions.None);
-        }
-        catch (JsonException)
-        {
-            Console.Error.WriteLine($"Nexus invalid response route={route} interaction={Context.Interaction.Id}");
-            await FollowupAsync("Игровой сервер вернул неожиданный ответ. Сообщи оператору Nexus.", ephemeral: true);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-        {
-            await FollowupAsync("Игровой сервис временно недоступен.", ephemeral: true);
-        }
+        var parts = path.Split('?', 2);
+        var query = parts.ElementAtOrDefault(1) ?? "";
+        return NexusInteractions.OpenAsync(Context.Interaction, gateway, new(parts[0], title, query, Page(page)), export);
     }
+
 
     private async Task Display(HttpStatusCode status, string body, string title, string route, string? denied = null)
     {
