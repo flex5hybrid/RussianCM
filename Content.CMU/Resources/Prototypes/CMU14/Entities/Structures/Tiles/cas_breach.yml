@@ -1,6 +1,7 @@
 - type: tile
   id: CMUTornRoof
   parent: CMTileBase
+  cmuDeconstructDelay: 4 # seconds to crowbar up
   name: cmu-tile-torn-roof
   sprite: /Textures/CMU14/Tiles/Roofs/cas_breach.png
   baseTurf: Space
