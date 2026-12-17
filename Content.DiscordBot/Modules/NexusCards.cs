@@ -122,7 +122,7 @@ internal static partial class NexusCards
         var filter = Text(data, "filter");
         var total = Number(data, "total");
         var round = Number(data, "round");
-        card.WithAuthor(round > 0 ? $"RuCM Nexus · Дежурство · Раунд №{round}" : "RuCM Nexus · Дежурство");
+        card.WithAuthor($"RuCM Nexus · Дежурство · {RoundLabel(round)}");
         if (counts.ValueKind == JsonValueKind.Object)
         {
             card.WithDescription($"Без ответа **{Number(counts, "waiting")}** · Свободно **{Number(counts, "open")}**\n" +
@@ -257,8 +257,7 @@ internal static partial class NexusCards
                     details += "\nДо смены раунда игрок сможет прочитать ответ в разделе «Мой ахелп».";
             }
 
-            if (round > 0)
-                card.WithAuthor($"RuCM Nexus · Раунд №{round}");
+            card.WithAuthor($"RuCM Nexus · {RoundLabel(round)}");
             card.WithTitle($"Обращение №{Number(ticket, "id")}").WithDescription(details)
                 .WithColor(closed ? Slate : Waiting(ticket) ? Amber : Teal);
             if (personal)
@@ -324,7 +323,7 @@ internal static partial class NexusCards
 
         var ticket = Property(data, "ticket");
         var id = archive ? Number(data, "ticket") : Number(ticket, "id");
-        var card = new EmbedBuilder().WithAuthor($"RuCM Nexus · Раунд №{Number(data, "round")} · Ахелп №{id}")
+        var card = new EmbedBuilder().WithAuthor($"RuCM Nexus · {RoundLabel(Number(data, "round"))} · Ахелп №{id}")
             .WithTitle(SafeText(MessageLabel(row, ticket, personal), 180))
             .WithDescription(SafeText(MessageBody(row, personal), 4050, multiline: true))
             .WithColor(StaffOnly(row) ? Amber : Teal);
@@ -540,7 +539,7 @@ internal static partial class NexusCards
         var card = new EmbedBuilder().WithColor(Teal).WithTitle(RecordTitle(route, row));
         var author = route switch
         {
-            "staff/logs" => $"Журнал · Раунд №{Number(data, "round")}",
+            "staff/logs" => $"Журнал · {RoundLabel(Number(data, "round"))}",
             "penalties/self" => "Мои наказания",
             _ => SafeText(Text(data, "account"), 72),
         };
@@ -767,7 +766,7 @@ internal static partial class NexusCards
         {
             var total = Number(totals, "opened");
             if (Number(data, "round") > 0)
-                card.WithTitle($"Дежурство · Раунд №{Number(data, "round")}");
+                card.WithTitle($"Дежурство · {RoundLabel(Number(data, "round"))}");
             var waiting = Property(totals, "waiting").ValueKind == JsonValueKind.Number
                 ? $" · Ждут ответа **{Number(totals, "waiting")}**" : "";
             card.WithDescription(total > 0
@@ -811,7 +810,7 @@ internal static partial class NexusCards
             if (output.Length == 0)
             {
                 var name = staff ? $" · {Text(ticket, "playerName")}" : "";
-                output.AppendLine($"Раунд №{Number(data, "round")} · Обращение №{Number(ticket, "id")}{name}");
+                output.AppendLine($"{RoundLabel(Number(data, "round"))} · Обращение №{Number(ticket, "id")}{name}");
                 output.AppendLine("Переписка за раунд · Сначала новые · Время UTC").AppendLine();
             }
             output.AppendLine($"{UtcDate(row, "sentAt")} · {MessageLabel(row, ticket, !staff)}");
@@ -826,7 +825,7 @@ internal static partial class NexusCards
         foreach (var row in Items(data, "records"))
         {
             if (output.Length == 0)
-                output.AppendLine($"Игровой журнал · Раунд №{Number(data, "round")} · Время UTC").AppendLine();
+                output.AppendLine($"Игровой журнал · {RoundLabel(Number(data, "round"))} · Время UTC").AppendLine();
             var type = Text(row, "typeName") ?? Text(row, "type") ?? "Событие";
             var impact = Importance(row) is { } level ? $" · {level} важность" : "";
             output.AppendLine($"{UtcDate(row, "date")} · №{Number(row, "id")} · {type}{impact}");

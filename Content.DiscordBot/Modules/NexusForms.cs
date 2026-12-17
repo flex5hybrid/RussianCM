@@ -179,10 +179,10 @@ internal static class NexusForms
         var view = step.View;
         var (title, action, scope) = step.Action switch
         {
-            "reply" when view.Online == false => ("Ответ игроку вне игры", "В ахелп", "Игрок вне игры. Текст будет доступен в «Моём ахелпе» до конца раунда."),
+            "reply" when view.Online == false => ("Ответ игроку вне игры", "Отправить игроку", "Игрок вне игры. Текст будет доступен в «Моём ахелпе» до конца раунда."),
             "player-reply" => ("Сообщение администрации", "Отправить", "Сообщение увидят сотрудники, работающие с ахелпами. Не отправляй пароли и личные данные."),
             "reply" => ("Ответ игроку", "Отправить игроку", "Сообщение попадёт в игровой ахелп."),
-            "comment" => ("Внутренний комментарий", "Только админам", "Текст увидят только сотрудники."),
+            "comment" => ("Служебный комментарий", "Сохранить для админов", "Только для администрации. Игрок этот комментарий не увидит."),
             "close" => ("Закрытие обращения", "Закрыть обращение", "Игрок увидит причину закрытия."),
             "reopen" => ("Возврат в очередь", "Открыть заново", "Обращение снова будет свободным."),
             "assign" => ("Назначение сотрудника", "Передать", "Новый ответственный указан ниже."),
@@ -197,7 +197,7 @@ internal static class NexusForms
         };
         var target = step.Action == "player-reply" ? "Мой ахелп" : NexusLabels.SafeText(view.Account, 65);
         if (view.Ticket > 0)
-            target += $" · №{view.Ticket} · раунд {view.Round}";
+            target += $" · №{view.Ticket} · {NexusLabels.RoundLabel(view.Round)}";
         if (step.ExistingPenalty is { } current)
             scope = $"{current}\n\n{scope}";
         if (step.Minutes is { } minutes)
@@ -206,7 +206,7 @@ internal static class NexusForms
         var card = new EmbedBuilder().WithAuthor("RuCM Nexus · Проверь перед отправкой")
             .WithTitle(title)
             .WithDescription($"**{target}**\n{scope}\n\n{NexusLabels.SafeText(step.Text, 3000)}")
-            .WithColor(new Color(destructive ? 0xD1574Cu : 0xD6A149u))
+            .WithColor(new Color(destructive ? 0xD1574Cu : step.Action == "reply" ? 0x3574D4u : 0xD6A149u))
             .WithFooter("Подтверждение действует 2 минуты").Build();
         var panel = new NexusPanel(card);
         panel.Button(0, action, step with { Confirm = true }, destructive ? ButtonStyle.Danger : ButtonStyle.Primary);

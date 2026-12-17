@@ -7,6 +7,9 @@ namespace Content.DiscordBot.Modules;
 
 internal static partial class NexusLabels
 {
+    // CMU14 method. AHelp is available before the first round starts.
+    internal static string RoundLabel(long round) => round > 0 ? $"Раунд №{round}" : "Лобби";
+
     // CMU14 method. Thread names are plain text, but use the same Unicode and mention safeguards as cards.
     internal static string SafeText(string? value, int limit, bool multiline = false, bool markdown = true)
     {

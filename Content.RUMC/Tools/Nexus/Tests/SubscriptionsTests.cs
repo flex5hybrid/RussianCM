@@ -143,6 +143,46 @@ public sealed class SubscriptionsTests
         Assert.That(fake.Messages.Count, Is.EqualTo(2));
     }
 
+    // CMU14 Begin: preserve active lobby requests without masking reused numbers.
+    [Test]
+    public async Task LobbyCarryOverDoesNotAlertButReplacementDoes()
+    {
+        var fake = new Fake { Round = 0 };
+        var app = fake.App();
+        await app.ConfigureDutyAsync(1, true);
+        fake.Messages.Clear();
+        var opened = fake.Clock.GetUtcNow();
+        fake.Tickets = [new { id = 1, openedAt = opened, waiting = true, lastPlayerAt = opened }];
+        await app.PollDutyAsync();
+        Assert.That(fake.Messages.Single().Text, Does.Contain("Лобби").And.Not.Contain("№0"));
+        fake.Round = 51;
+        fake.Clock.Advance(61);
+        await app.PollDutyAsync();
+        Assert.That(fake.Messages.Count, Is.EqualTo(1));
+        fake.Tickets = [new { id = 1, openedAt = fake.Clock.GetUtcNow(), waiting = true, lastPlayerAt = fake.Clock.GetUtcNow() }];
+        await app.PollDutyAsync();
+        Assert.That(fake.Messages.Last().Text, Does.Contain("№51").And.Contain("общей очереди"));
+    }
+
+    [Test]
+    public async Task AssignmentDoesNotHideNewQuestionInSameSummary()
+    {
+        var fake = new Fake { Round = 0 };
+        fake.Tickets = [fake.Ticket(1)];
+        var app = fake.App();
+        await app.ConfigureDutyAsync(1, true);
+        fake.Messages.Clear();
+        fake.Round = 53;
+        fake.Clock.Advance(20);
+        fake.Tickets = [fake.Ticket(1, 1)];
+        await app.PollDutyAsync();
+        Assert.That(fake.Messages.Single().Text, Does.Contain("Назначено тебе").And.Contain("Повторные сообщения"));
+        fake.Clock.Advance(80);
+        await app.PollDutyAsync();
+        Assert.That(fake.Messages.Count, Is.EqualTo(1));
+    }
+    // CMU14 End
+
     [Test]
     public async Task AssignmentAndPlayerRepliesFollowCurrentOwnerAndCoalesce()
     {

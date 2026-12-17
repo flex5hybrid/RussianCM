@@ -123,6 +123,32 @@ public sealed class ForumActionsTests
         Assert.That(NexusInteractions.AcceptsControl(bot, bot, modal, bot, MessageSource.Webhook), Is.False);
     }
 
+    [Test]
+    public void EphemeralSystemResponseAcceptsOnlyTheOwnersSingleUseDutyButton()
+    {
+        const ulong bot = 401;
+        const MessageFlags ephemeral = MessageFlags.Ephemeral;
+        var recovery = NexusInteractions.Recovery(Admin).Components.Single().Components.OfType<ButtonComponent>().Single();
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, recovery.CustomId, bot, MessageSource.System, ephemeral), Is.True);
+        var panels = new NexusPanels(TimeProvider.System);
+        var panel = NexusAlerts.Render(NexusAlerts.Settings(NexusView.Queue()), OnlyTickets, new());
+        panels.Keep(Admin, panel);
+        var id = panel.Controls.Components.SelectMany(row => row.Components).OfType<ButtonComponent>()
+            .Single(b => b.Label == "Дежурить 2 часа").CustomId;
+
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, id, bot, MessageSource.System, ephemeral), Is.True);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, id, bot, MessageSource.System), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, id, bot, MessageSource.System, MessageFlags.SuppressEmbeds), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, id, bot + 1, MessageSource.System, ephemeral), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot + 1, id, bot, MessageSource.System, ephemeral), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, id, bot, MessageSource.User, ephemeral), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, "nxfm:reply:marker", bot, MessageSource.System, ephemeral), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, "nx:reopen", bot, MessageSource.System, ephemeral), Is.False);
+        Assert.That(panels.Take(Admin + 1, id, null), Is.Null);
+        Assert.That(panels.Take(Admin, id, null)?.Action, Is.EqualTo("duty-on"));
+        Assert.That(panels.Take(Admin, id, null), Is.Null);
+    }
+
     [TestCase("reply")]
     [TestCase("comment")]
     public async Task OnlyTheOwnerCanEditAndConfirmAPrivateForumPreviewOnce(string action)

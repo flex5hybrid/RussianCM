@@ -53,7 +53,7 @@ internal static partial class NexusForumCards
             .WithAuthor($"RuCM Nexus · Ахелп №{line.Ticket} · {round}")
             .WithTitle(Name(line, line.PlayerName) ?? "Игрок")
             .WithColor(closed ? Slate : line.Waiting ? Amber : Teal)
-            .WithDescription(status + "\n\nИгрок видит ответы через **«Ответить»**, подтверждение приёма и причину закрытия. " +
+            .WithDescription(status + "\n\nИгрок видит ответы через **«Ответить игроку»**, подтверждение приёма и причину закрытия. " +
                 "Обычные сообщения в треде остаются в Discord.")
             .WithTimestamp(line.Timestamp)
             .WithFooter("Обновлено · " + marker)
@@ -67,12 +67,12 @@ internal static partial class NexusForumCards
         {
             if (line.Status == "Open")
                 Add(controls, row, "claim", "Взять", ButtonStyle.Success);
-            Add(controls, row, "reply", "Ответить", ButtonStyle.Primary);
-            Add(controls, row, "comment", "Для админов");
+            Add(controls, row, "reply", "Ответить игроку", ButtonStyle.Primary);
             if (line.Status == "Claimed")
                 Add(controls, row, "close", "Закрыть", ButtonStyle.Danger);
 
             row++;
+            Add(controls, row, "comment", "Служебный комментарий");
             if (line.Status == "Open")
             {
                 if (line.Waiting && !line.Acknowledged && !line.Answered)
@@ -161,18 +161,18 @@ internal static partial class NexusForumCards
             return null;
         else if (line.Kind == "comment")
         {
-            Add(controls, 0, "comment", "Для админов");
+            Add(controls, 0, "comment", "Служебный комментарий");
             Add(controls, 0, "open", "Карточка");
         }
         else if (line.Kind is "player" or "staff" or "acknowledge")
         {
-            Add(controls, 0, "reply", "Ответить", ButtonStyle.Primary);
+            Add(controls, 0, "reply", "Ответить игроку", ButtonStyle.Primary);
             if (line.Kind == "player" && line.Status == "Open")
                 Add(controls, 0, "claim", "Взять", ButtonStyle.Success);
             if (line.Kind == "staff" && line.Status == "Claimed")
                 Add(controls, 0, "close", "Закрыть");
             else if (line.Kind == "player")
-                Add(controls, 0, "comment", "Для админов");
+                Add(controls, 1, "comment", "Служебный комментарий");
         }
         else
             return null;

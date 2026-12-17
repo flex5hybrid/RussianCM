@@ -40,7 +40,7 @@ internal sealed class NexusForumActions(Func<ulong, string, object?, Task<(HttpS
         NexusForumChoice Old()
         {
             var closed = new EmbedBuilder().WithAuthor("RuCM Nexus · Архив")
-                .WithTitle($"Ахелп №{id} · Раунд {round}")
+                .WithTitle($"Ахелп №{id} · {NexusLabels.RoundLabel(round)}")
                 .WithDescription("Раунд закончился или игра перезапускалась. Из этого треда нельзя менять новое обращение.")
                 .WithColor(new Color(0x8496AC)).Build();
             var panel = new NexusPanel(closed);

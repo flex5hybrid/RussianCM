@@ -314,14 +314,15 @@ internal static class NexusWorkspace
             panel.Button(0, "Открыть заново", new(view, "reopen"), ButtonStyle.Primary);
         else if (state is "Open" or "Claimed")
         {
+            // CMU14: keep private comments off the player-facing action row.
+            panel.Button(0, "Ответить игроку", new(view, "reply"), ButtonStyle.Primary);
             if (state == "Open")
             {
-                panel.Button(0, "Взять", new(view, "claim"), ButtonStyle.Success);
                 if (Property(ticket, "canAcknowledge").ValueKind == JsonValueKind.True)
-                    panel.Button(1, "Взять и подтвердить", new(view, "acknowledge"));
+                    panel.Button(0, "Взять и подтвердить", new(view, "acknowledge"), ButtonStyle.Success);
+                panel.Button(0, "Взять", new(view, "claim"));
             }
-            panel.Button(0, "Ответить игроку", new(view, "reply"), ButtonStyle.Primary);
-            panel.Button(0, "Для админов", new(view, "comment"));
+            panel.Button(1, "Служебный комментарий", new(view, "comment"));
             if (mine)
             {
                 panel.Button(0, "Закрыть", new(view, "close"), ButtonStyle.Danger);

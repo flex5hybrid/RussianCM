@@ -128,7 +128,7 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
                     if (Guid.TryParse(NexusCards.Text(profile, "player"), out var target) && target == player &&
                         NexusRecords.Can(profile, "notes", access.NotesWrite))
                     {
-                        var note = $"Раунд №{view.Round}, событие №{selected.Id}. ";
+                        var note = $"{NexusLabels.RoundLabel(view.Round)}, событие №{selected.Id}. ";
                         panel.Button(1, "В заметку игрока", new(view with { Account = NexusCards.Text(profile, "account") }, "add-note", note));
                     }
                 }

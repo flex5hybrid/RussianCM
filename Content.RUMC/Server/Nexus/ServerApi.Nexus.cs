@@ -608,7 +608,9 @@ public sealed partial class ServerApi
                     var state = tickets.NexusActivity(ticket);
                     return new
                     {
-                        id = ticket.Id, claimed = ticket.ClaimedBy != null, claimedByMe = ticket.ClaimedBy == staff.UserId,
+                        // CMU14: distinguish a carried lobby ticket from reuse of its number.
+                        id = ticket.Id, openedAt = ticket.OpenedAt, claimed = ticket.ClaimedBy != null,
+                        claimedByMe = ticket.ClaimedBy == staff.UserId,
                         owner = ticket.ClaimedBy is {} owner ? NexusDutyKey(owner) : null,
                         waiting = state.WaitingSince != null, waitingSince = state.WaitingSince,
                         lastPlayerAt = state.LastPlayerAt, version = state.Version,

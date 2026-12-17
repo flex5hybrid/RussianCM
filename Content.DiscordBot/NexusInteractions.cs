@@ -58,7 +58,7 @@ internal static class NexusInteractions
                 return Task.CompletedTask;
 
             var message = (input as SocketMessageComponent)?.Message;
-            if (!AcceptsControl(bot.Id, input.ApplicationId, id, message?.Author.Id, message?.Source))
+            if (!AcceptsControl(bot.Id, input.ApplicationId, id, message?.Author.Id, message?.Source, message?.Flags))
                 return Task.CompletedTask;
 
             if (input is SocketMessageComponent component && id.StartsWith("nxfm:", StringComparison.Ordinal))
@@ -71,7 +71,8 @@ internal static class NexusInteractions
 
     // Public forum posts must come from the bot. Discord may deliver a private preview as the
     // application's own webhook. Panels.Take still requires the owner's unexpired, single-use key.
-    internal static bool AcceptsControl(ulong bot, ulong application, string id, ulong? author, MessageSource? source)
+    internal static bool AcceptsControl(ulong bot, ulong application, string id, ulong? author, MessageSource? source,
+        MessageFlags? flags = null)
     {
         if (bot == 0 || application != bot)
             return false;
@@ -81,12 +82,26 @@ internal static class NexusInteractions
             return false;
         if (id.StartsWith("nxfm:", StringComparison.Ordinal))
             return source == MessageSource.Bot;
+        // Discord.Net can classify ephemeral slash responses as System. Only admit keyed controls
+        // that reach Panels.Take for owner and expiry checks. The nx:reopen shortcut has no key.
+        if (source == MessageSource.System)
+            return (flags & MessageFlags.Ephemeral) == MessageFlags.Ephemeral &&
+                id.StartsWith("nx:", StringComparison.Ordinal) && id.IndexOf(':', 3) > 3;
         return source is MessageSource.Bot or MessageSource.Webhook &&
             (id.StartsWith("nx:", StringComparison.Ordinal) || id.StartsWith("nexus:", StringComparison.Ordinal));
     }
     // CMU14 End
 
     private static readonly NexusPanels Panels = new(TimeProvider.System);
+
+    // CMU14 method. Recovery from an expired private card needs its own single-use key.
+    internal static MessageComponent Recovery(ulong owner)
+    {
+        var panel = new NexusPanel(new EmbedBuilder().WithTitle("Nexus").Build());
+        panel.Button(0, "Открыть панель", new(NexusView.Home));
+        Panels.Keep(owner, panel);
+        return panel.Controls;
+    }
 
     private static async Task ForumAsync(SocketMessageComponent component, NexusGateway gateway,
         NexusSubscriptions notifications, NexusForum? forum)
@@ -176,7 +191,7 @@ internal static class NexusInteractions
             {
                 await interaction.RespondAsync("Эта панель уже обновлена или истекла. Повторно ничего не отправлено.",
                     ephemeral: true, allowedMentions: AllowedMentions.None,
-                    components: new ComponentBuilder().WithButton("Открыть панель", "nx:reopen").Build());
+                    components: Recovery(interaction.User.Id));
                 return;
             }
 
@@ -203,7 +218,7 @@ internal static class NexusInteractions
             {
                 await interaction.RespondAsync($"Не удалось открыть форму. Открой панель заново. Номер для поддержки — {interaction.Id}.",
                     ephemeral: true, allowedMentions: AllowedMentions.None,
-                    components: new ComponentBuilder().WithButton("Открыть панель", "nx:reopen").Build());
+                    components: Recovery(interaction.User.Id));
             }
             catch (Exception responseError) when (responseError is HttpException or TimeoutException or InvalidOperationException or TaskCanceledException)
             {

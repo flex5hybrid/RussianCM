@@ -33,7 +33,8 @@ public sealed partial class NexusSubscriptions
         internal string? Notice;
     }
 
-    private sealed record DutyEntry(int Id, bool Claimed, string? Owner, bool Waiting, DateTimeOffset? LastPlayerAt);
+    private sealed record DutyEntry(int Id, bool Claimed, string? Owner, bool Waiting, DateTimeOffset? LastPlayerAt,
+        DateTimeOffset? OpenedAt);
     private sealed record DutyPage(Guid Instance, int Round, int Total, DutyEntry[] Tickets);
     private sealed record DutyFeed(Guid Instance, int Round, Dictionary<int, DutyEntry> Tickets);
     private sealed record DutySession(Guid Instance, string? DutyKey, DutyAccess? Access);
@@ -199,12 +200,19 @@ public sealed partial class NexusSubscriptions
             if (ticket.Claimed && ticket.Owner != shift.Key)
                 continue;
 
-            var old = current.Round == previous.Round ? previous.Tickets.GetValueOrDefault(id) : null;
+            // CMU14: lobby tickets survive the first round start. Later restarts reuse numbers.
+            var old = previous.Tickets.GetValueOrDefault(id);
+            if (old?.OpenedAt != ticket.OpenedAt ||
+                current.Round != previous.Round && !(previous.Round == 0 && current.Round > 0))
+                old = null;
+
             if (ticket.Claimed && old?.Owner != ticket.Owner)
                 assigned++;
-            else if (ticket.Waiting && (old == null || old.Claimed && !ticket.Claimed))
+            if (!ticket.Waiting)
+                continue;
+            if (!ticket.Claimed && (old == null || old.Claimed))
                 opened++;
-            else if (ticket.Waiting && ticket.LastPlayerAt != null && old?.LastPlayerAt != ticket.LastPlayerAt)
+            else if (old != null && ticket.LastPlayerAt != null && old.LastPlayerAt != ticket.LastPlayerAt)
                 messages++;
         }
 
@@ -218,7 +226,7 @@ public sealed partial class NexusSubscriptions
             changes.Add($"Повторные сообщения в обращениях — **{messages}**");
         if (assigned > 0)
             changes.Add($"Назначено тебе — **{assigned}**");
-        return $"**RuCM · Раунд №{current.Round}**\n" + string.Join("\n", changes);
+        return $"**RuCM · {Modules.NexusLabels.RoundLabel(current.Round)}**\n" + string.Join("\n", changes);
     }
 
     private async Task<bool> DeliverDutyAsync(ulong actor, Shift shift, string message)

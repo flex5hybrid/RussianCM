@@ -37,16 +37,16 @@ public sealed class PanelTests
         lastActivity = Now.AddSeconds(-12),
     };
 
-    private static JsonElement Queue() => Json(new
+    private static JsonElement Queue(int round = 5310) => Json(new
     {
-        round = 5310, instance = Server, total = 3, filter = "active",
+        round, instance = Server, total = 3, filter = "active",
         counts = new { active = 3, waiting = 3, mine = 1, open = 2, closed = 6 },
         tickets = new[] { Ticket(42, "Mistral"), Ticket(41, "Rook", true), Ticket(40, "Lynx") },
     });
 
-    private static JsonElement Detail(bool mine = true) => Json(new
+    private static JsonElement Detail(bool mine = true, int round = 5310) => Json(new
     {
-        round = 5310, instance = Server, total = 3, ticket = Ticket(42, "Mistral", mine),
+        round, instance = Server, total = 3, ticket = Ticket(42, "Mistral", mine),
         history = new object[]
         {
             new { body = "Проверяю журнал стыковки.", kind = "staff", authorName = "Delta", adminOnly = true, sentAt = Now.AddSeconds(-12) },
@@ -154,8 +154,35 @@ public sealed class PanelTests
         Assert.Throws<NexusNotice>(() => Render(selected.View with { Player = Guid.NewGuid() }, Detail()));
     }
 
+    // CMU14 method. The initial lobby has no round number yet.
+    [Test]
+    public void LobbyHasTheSameLabelInQueueConversationAndPreview()
+    {
+        var queue = Render(NexusView.Queue(), Queue(0));
+        var detail = Render(new("tickets/history", ""), Detail(round: 0));
+        var preview = NexusForms.Preview(Button(detail, "Ответить игроку") with { Text = "Проверка" });
+        Assert.That(queue.Card.Author?.Name, Does.Contain("Лобби"));
+        Assert.That(detail.Card.Author?.Name, Does.Contain("Лобби"));
+        Assert.That(preview.Card.Description, Does.Contain("Лобби").And.Not.Contain("№0"));
+    }
+
+    // CMU14 method. The audience must be clear before and after entering text.
+    [TestCase(true)]
+    [TestCase(false)]
+    public void PrivateNoteIsSeparatedFromPlayerReply(bool mine)
+    {
+        var desk = Render(new("tickets/history", ""), Detail(mine));
+        var rows = desk.Controls.Components.ToArray();
+        Assert.That(rows[0].Components.OfType<ButtonComponent>().Any(b => b.Label == "Ответить игроку"), Is.True);
+        Assert.That(rows[1].Components.OfType<ButtonComponent>().Any(b => b.Label == "Служебный комментарий"), Is.True);
+        var reply = NexusForms.Preview(Button(desk, "Ответить игроку") with { Text = "Ответ" });
+        var note = NexusForms.Preview(Button(desk, "Служебный комментарий") with { Text = "Заметка" });
+        Assert.That(reply.Card.Color, Is.Not.EqualTo(note.Card.Color));
+        Assert.That(note.Card.Description, Does.Contain("Игрок этот комментарий не увидит"));
+    }
+
     [TestCase("Ответить игроку", "reply")]
-    [TestCase("Для админов", "comment")]
+    [TestCase("Служебный комментарий", "comment")]
     [TestCase("Закрыть", "close")]
     [TestCase("Передать", "assign")]
     public async Task ModalRequiresExplicitConfirmation(string label, string action)

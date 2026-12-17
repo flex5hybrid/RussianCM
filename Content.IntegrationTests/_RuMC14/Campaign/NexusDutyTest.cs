@@ -100,6 +100,9 @@ public sealed class NexusDutyTest
             close = api.StartNexusTicketAction(actor, staff, stale);
             Assert.That(close.IsCompletedSuccessfully, Is.True);
             var duty = JsonSerializer.SerializeToElement(api.NexusTicketQueue(staff, true, null, 0));
+            // CMU14: the duty feed and the queue must agree on ticket identity across lobby start.
+            Assert.That(duty.GetProperty("tickets")[0].GetProperty("openedAt").GetDateTime(),
+                Is.EqualTo(row.GetProperty("OpenedAt").GetDateTime()));
             Assert.That(duty.GetProperty("counts").GetProperty("waiting").GetInt32(), Is.EqualTo(1));
             Assert.That(duty.GetProperty("counts").GetProperty("mine").GetInt32(), Is.EqualTo(1));
             Assert.That(duty.GetProperty("tickets")[0].GetProperty("owner").GetString(), Is.EqualTo(api.NexusDutyKey(staffId)));
