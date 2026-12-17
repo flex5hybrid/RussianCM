@@ -36,8 +36,9 @@ public sealed partial class AttachableHolderSystem
         {
             null => matches(slot.Whitelist),
             CMUSlingMount.Rail => slotId == CMUSlingRailSlot && matches(slot.Whitelist),
-            CMUSlingMount.Sling => slotId == CMUSlingSlot && !slot.Locked &&
-                slots.TryGetValue(CMUSlingRailSlot, out var rail) && matches(rail.Whitelist),
+            // CMU14: explicit carry slots can exist without a rail. Respect both whitelists when present.
+            CMUSlingMount.Sling => slotId == CMUSlingSlot && !slot.Locked && matches(slot.Whitelist) &&
+                (!slots.TryGetValue(CMUSlingRailSlot, out var rail) || matches(rail.Whitelist)),
             CMUSlingMount.Underbarrel => slotId == CMUSlingUnderbarrelSlot && !slot.Locked &&
                 slots.TryGetValue(CMUSlingRailSlot, out var rail) && !rail.Locked && matches(rail.Whitelist),
             _ => false,
@@ -92,7 +93,10 @@ public sealed partial class AttachableHolderSystem
             {
                 slots = new Dictionary<string, AttachableSlot>(slots);
                 slots.TryAdd(CMUSlingUnderbarrelSlot, new AttachableSlot());
-                slots.TryAdd(CMUSlingSlot, new AttachableSlot());
+                slots.TryAdd(CMUSlingSlot, new AttachableSlot
+                {
+                    Whitelist = new EntityWhitelist { Components = ["CMUSling"] },
+                });
             }
 
             foreach (var (id, slot) in slots)

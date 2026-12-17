@@ -1,8 +1,8 @@
 - type: entity
   parent: CMWeaponPistolM1984
   id: RMCWeaponPistolL54
-  name: L54A2 service pistol # TSE service pistol - same stats as the M1984
-  description: Standard issue semi-automatic service pistol of the NSPA. Chambered in 9mm, it is comparable to the popular M1984 pistol utilized by the UNCMC.  Until recently, it was also the standard issue pistol for the RMC before being replace by the L165A1.
+  name: L54A2 service pistol # TWE service pistol - same stats as the M1984
+  description: Standard issue semi-automatic service pistol of the NSPA. Chambered in 9mm, it is comparable to the popular M4A3 pistol utilized by the USCM.  Until recently, it was also the standard issue pistol for the RMC before being replace by the L165A1.
   components:
   - type: Tag
     tags:
@@ -70,7 +70,7 @@
     magState: mag
   - type: RefillableByBulletBox
     bulletType: CMUBoxBulletsPistol9MM
-    
+
 - type: Tag
   id: RMCWeaponPistolL54
 

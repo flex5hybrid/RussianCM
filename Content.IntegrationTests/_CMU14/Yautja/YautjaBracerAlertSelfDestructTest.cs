@@ -1,5 +1,6 @@
 #pragma warning disable RA0002
 using System.Linq;
+using Content.Shared._RMC14.Dialog;
 using Content.Shared.Alert;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.Inventory;
@@ -10,6 +11,7 @@ using Content.Shared.Movement.Pulling.Components;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Localization; // RuMC edit
 using Robust.Shared.Prototypes;
 using Robust.UnitTesting.Pool;
 
@@ -19,8 +21,19 @@ namespace Content.IntegrationTests.CMU14.Yautja;
 public sealed class YautjaBracerAlertSelfDestructTest
 {
 
+    private static void Confirm(IEntityManager entities, EntityUid bracer, EntityUid hunter)
+    {
+        var dialog = entities.GetComponent<DialogComponent>(bracer);
+        var yes = dialog.Options.Select((option, index) => (option, index)).Single(x => x.option.Text == Loc.GetString("cmu-yautja-self-destruct-confirm-yes")); // RuMC edit
+        entities.EventBus.RaiseLocalEvent(bracer, new DialogOptionBuiMsg(yes.index)
+        {
+            Actor = hunter,
+            UiKey = DialogUiKey.Key,
+        });
+    }
+
     [Test]
-    public async Task ClickingWhileHaulingADeadHunterDetonatesTheirBracer()
+    public async Task HaulingADeadHunterRequiresConfirmation()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -55,6 +68,8 @@ public sealed class YautjaBracerAlertSelfDestructTest
             var alert = prototypes.Index<AlertPrototype>("CMUYautjaPower");
             Assert.That(alerts.ActivateAlert(hunter, alert), Is.True);
 
+            Assert.That(corpseBracerComp.SelfDestructArmed, Is.False);
+            Confirm(entMan, hunterBracer, hunter);
             Assert.Multiple(() =>
             {
                 Assert.That(corpseBracerComp.SelfDestructArmed, Is.True,
@@ -102,7 +117,9 @@ public sealed class YautjaBracerAlertSelfDestructTest
 
             // Arm our own first, with nothing hauled.
             Assert.That(alerts.ActivateAlert(hunter, alert), Is.True);
-            Assert.That(hunterBracerComp.SelfDestructArmed, Is.True, "The first click must arm the clicker.");
+            Assert.That(hunterBracerComp.SelfDestructArmed, Is.False);
+            Confirm(entMan, hunterBracer, hunter);
+            Assert.That(hunterBracerComp.SelfDestructArmed, Is.True);
 
             entMan.EnsureComponent<PullerComponent>(hunter).Pulling = corpse;
             Assert.That(alerts.ActivateAlert(hunter, alert), Is.True);

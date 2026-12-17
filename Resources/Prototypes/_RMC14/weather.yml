@@ -90,6 +90,8 @@
   parent: WeatherBase
   id: RMCStrataStorm
   components:
+  - type: CMURainWash # CMU14
+    unitsPerTick: 6
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/_RMC14/Effects/weather.rsi
@@ -104,6 +106,8 @@
   parent: WeatherBase
   id: RMCStrataStormLight
   components:
+  - type: CMURainWash # CMU14
+    unitsPerTick: 3
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/_RMC14/Effects/weather.rsi
@@ -118,6 +122,8 @@
   parent: WeatherBase
   id: RMCStrataStormVeryLight
   components:
+  - type: CMURainWash # CMU14
+    unitsPerTick: 1
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/_RMC14/Effects/weather.rsi
@@ -134,6 +140,8 @@
   parent: WeatherBase
   id: RMCHybrisaRain
   components:
+  - type: CMURainWash # CMU14
+    unitsPerTick: 6
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/_RMC14/Effects/weather.rsi
@@ -148,6 +156,8 @@
   parent: WeatherBase
   id: RMCHybrisaRainLight
   components:
+  - type: CMURainWash # CMU14
+    unitsPerTick: 3
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/_RMC14/Effects/weather.rsi
@@ -162,6 +172,8 @@
   parent: WeatherBase
   id: RMCHybrisaRainVeryLight
   components:
+  - type: CMURainWash # CMU14
+    unitsPerTick: 1
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/_RMC14/Effects/weather.rsi
@@ -177,6 +189,8 @@
   parent: WeatherBase
   id: RMCTrijentRainLight
   components:
+  - type: CMURainWash # CMU14
+    unitsPerTick: 3
   - type: WeatherStatusEffect
     sprite:
       sprite: /Textures/_RMC14/Effects/weather.rsi

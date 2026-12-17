@@ -20,6 +20,10 @@ internal sealed class AuRoundSelectionState
     public bool DistressSignalThirdPartyFillCompleted { get; set; }
     public Dictionary<string, int> LockedSurvivorSlots { get; } = new();
     public int DistressSignalSurvivorCount { get; set; }
+    public int? VehiclePopulation { get; private set; }
+
+    // Revalidating an empty survivor roster must not move the vehicle thresholds.
+    public void LockVehiclePopulation(int connectedPlayers) => VehiclePopulation ??= connectedPlayers;
     /// <summary>Planet rare parties that rolled in for this Distress Signal round, with their arrival time.</summary>
     public List<(ThirdPartyPrototype Party, TimeSpan Arrival)> RareThirdPartyArrivals { get; } = new();
 
@@ -37,6 +41,7 @@ internal sealed class AuRoundSelectionState
         DistressSignalThirdPartyFillCompleted = false;
         LockedSurvivorSlots.Clear();
         DistressSignalSurvivorCount = 0;
+        VehiclePopulation = null;
         RareThirdPartyArrivals.Clear();
     }
 
@@ -49,6 +54,7 @@ internal sealed class AuRoundSelectionState
         DistressSignalThirdPartyFillCompleted = false;
         LockedSurvivorSlots.Clear();
         DistressSignalSurvivorCount = 0;
+        VehiclePopulation = null;
         RareThirdPartyArrivals.Clear();
     }
 

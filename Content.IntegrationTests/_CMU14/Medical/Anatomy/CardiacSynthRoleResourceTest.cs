@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Server.GameTicking; // RuMC edit
+using Content.Server.GameTicking.Presets; // RuMC edit
 using Content.Server.Mind;
 using Content.Server.Roles;
 using Content.Shared._RMC14.Marines.Skills;
@@ -41,7 +43,7 @@ public sealed class CardiacSynthRoleResourceTest
     [Test]
     public async Task RepeatedCultistKeysThenResetRestoreWorkingJoesOriginalRadios()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true }); // RuMC edit
         var map = await pair.CreateTestMap();
         var entities = pair.Server.EntMan;
         EntityUid patient = default, user = default, mind = default, first = default, second = default, reset = default;
@@ -51,6 +53,7 @@ public sealed class CardiacSynthRoleResourceTest
             await pair.Server.WaitAssertion(() =>
             {
                 var coordinates = entities.System<SharedTransformSystem>().ToMapCoordinates(map.GridCoords);
+                SetColonyFall(pair); // RuMC edit
                 (patient, user, mind) = CreatePatient(entities, coordinates, "AU14MobWorkingJoeColony");
                 transmit = entities.GetComponent<IntrinsicRadioTransmitterComponent>(patient).Channels
                     .Select(channel => channel.Id).ToArray();
@@ -166,7 +169,7 @@ public sealed class CardiacSynthRoleResourceTest
     [Test]
     public async Task ResetPreservesAnIndependentlyReplacedRadioAndItsCurrentValues()
     {
-        await using var pair = await PoolManager.GetServerClient();
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true }); // RuMC edit
         var map = await pair.CreateTestMap();
         var entities = pair.Server.EntMan;
         EntityUid patient = default, user = default, mind = default, key = default, reset = default;
@@ -176,6 +179,7 @@ public sealed class CardiacSynthRoleResourceTest
             await pair.Server.WaitAssertion(() =>
             {
                 var coordinates = entities.System<SharedTransformSystem>().ToMapCoordinates(map.GridCoords);
+                SetColonyFall(pair); // RuMC edit
                 (patient, user, mind) = CreatePatient(entities, coordinates, "AU14MobWorkingJoeColony");
                 key = UseKey(entities, coordinates, patient, user, CultistKey);
                 var applied = entities.GetComponent<ActiveRadioComponent>(patient);
@@ -318,6 +322,15 @@ public sealed class CardiacSynthRoleResourceTest
         }
         await pair.CleanReturnAsync();
     }
+
+    // RuMC edit start: Colony Fall only
+    /// <summary>The integration ticker ignores SetGamePreset.</summary>
+    private static void SetColonyFall(Pair.TestPair pair)
+    {
+        typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+            .SetValue(pair.Server.System<GameTicker>(), pair.Server.ProtoMan.Index<GamePresetPrototype>("ColonyFall"));
+    }
+    // RuMC edit end
 
     private static (EntityUid Patient, EntityUid User, EntityUid Mind) CreatePatient(
         IEntityManager entities, MapCoordinates coordinates, string prototype = "CMMobHuman")

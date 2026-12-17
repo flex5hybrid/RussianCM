@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning.Melding;
@@ -18,6 +19,8 @@ namespace Content.Server.CMU14.Round.Antags.EarlyWarning.Melding;
 /// </summary>
 public sealed partial class EWJoeMeldingSystem
 {
+    [Dependency] private WorkingJoeConversionSystem _joeConversion = default!;
+
     /// <summary>The first gate a body fails, in the order <see cref="IsEligible"/> checks them.</summary>
     private enum MeldGate : byte
     {
@@ -29,6 +32,7 @@ public sealed partial class EWJoeMeldingSystem
         Melded,
         Melding,
         Hijacked,
+        ProtectedJoe,
         ResetImmune,
         NonHumanBody,
         NotSynthetic,
@@ -152,6 +156,9 @@ public sealed partial class EWJoeMeldingSystem
 
         if (_mobState.IsDead(uid))
             return MeldGate.Dead;
+
+        if (_joeConversion.IsProtected(uid))
+            return MeldGate.ProtectedJoe;
 
         if (HasComp<EWJoeComponent>(uid))
             return MeldGate.EarlyWarningJoe;

@@ -47,8 +47,11 @@
   setPreference: true
   canBeAntag: true
   playTimeTracker: AU14JobCivilianScientist
-  # Professor is reserved for the Lead Researcher so a round has one science head.
   ranks:
+    AU14RankScientistProfessor:
+    - !type:RoleTimeRequirement
+      role: AU14JobCivilianScientist
+      time: 90000 # 25 hours
     AU14RankScientistAssociate:
     - !type:RoleTimeRequirement
       role: AU14JobCivilianScientist

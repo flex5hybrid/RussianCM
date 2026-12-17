@@ -57,7 +57,8 @@
       insertDelay: 2.0
 
 - type: entity
-  parent: VehicleHumveeCannon
+  # CMU14: parent: VehicleHumveeCannon
+  parent: CMUVehicleHumveeCannonBase
   id: VehicleSPPVanCannon
   name: UPP van cannon
   description: A turret-mounted cannon for an UPP van.

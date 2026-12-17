@@ -21,6 +21,7 @@
       RMCSkillMedical: 1
       RMCSkillVehicles: 1
       RMCSkillPolice: 1
+      RMCSkillExecution: 1
   - type: MarineOrders
   - type: JobPrefix
     prefix: cmu-upp-kommissar-prefix
@@ -79,14 +80,12 @@
     outerClothing: RMCCoatKommissarShortBlack
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    belt: RMCBeltHolsterRevolverZHNK72Fill
+    belt: RMCMatebaBeltFilled
     back: CMSatchel
     pocket1: RMCPouchAutoinjectorFill
   storage:
     back:
     - RMCBoxZiptie
-    - RMCSpeedLoaderZHNK72
-    - RMCSpeedLoaderZHNK72
 
 - type: playTimeTracker
   id: CMUJobUPPKommissar

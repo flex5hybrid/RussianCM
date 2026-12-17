@@ -61,15 +61,17 @@ public sealed class EWJoeFoFRollTest
             Assert.That(protos.Index<GamePresetPrototype>(FoFPreset).Rules, Does.Contain(new EntProtoId(FoFRoller)));
             Assert.That(protos.Index<EntityPrototype>(FoFRoller).TryGetComponent(out DistressAntagsRuleComponent? roller, entities.ComponentFactory));
             Assert.That(roller!.Rules, Is.Not.Null);
-            Assert.That(roller.Rules!.ContainsKey(FoFRule), "Force on Force rolls its own ghost-role Joe");
+            // RuMC edit start: Colony Fall only
+            Assert.That(roller.Rules!.ContainsKey(FoFRule), Is.False, "Force on Force no longer rolls the Joe");
 
-            // Each mode rolls the Joe naturally, and antag demand never raises the Colony Fall chance.
+            // Only Colony Fall rolls the Joe naturally, and antag demand never raises its chance.
             Assert.Multiple(() =>
             {
                 Assert.That(ColonyAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.AntagId));
                 Assert.That(ColonyAntagsRuleSystem.DemandExemptRules, Does.Contain(EWJoeRuleSystem.AntagId));
-                Assert.That(DistressAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.DistressAntagId));
+                Assert.That(DistressAntagsRuleSystem.AntagRulePrototypes.ContainsKey(EWJoeRuleSystem.DistressAntagId), Is.False);
             });
+            // RuMC edit end
 
             // the rolled rule is the planet ghost-role Joe on the Distress host specifier, so the rule system's gates match it
             var rule = protos.Index<EntityPrototype>(FoFRule);
@@ -108,12 +110,19 @@ public sealed class EWJoeFoFRollTest
             List<EntityUid> FoFRules() => ticker.GetAddedGameRules()
                 .Where(uid => entities.GetComponent<MetaDataComponent>(uid).EntityPrototype?.ID == FoFRule)
                 .ToList();
+            // RuMC edit start: admin only
             var before = FoFRules();
             ticker.AddGameRule(ForcedRoller);
+            Assert.That(FoFRules().Except(before), Is.Empty, "outside Colony Fall the rolled rule ends at once");
+
+            before = FoFRules();
+            using (entities.System<EWJoeRuleSystem>().AdminOverride())
+                ticker.AddGameRule(ForcedRoller);
             var added = FoFRules().Except(before).ToList();
-            Assert.That(added, Has.Count.EqualTo(1), "the forced roll adds one FoF rule");
+            Assert.That(added, Has.Count.EqualTo(1), "an admin start adds one FoF rule");
             Assert.That(entities.HasComponent<AntagSelectionComponent>(added[0]), "which can still select");
             Assert.That(entities.HasComponent<EndedGameRuleComponent>(added[0]), Is.False);
+            // RuMC edit end
         });
 
         await pair.CleanReturnAsync();

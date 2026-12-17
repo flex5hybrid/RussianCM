@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Content.Server.CMU14.Round.Antags.EarlyWarning;
 using Content.Server.GameTicking.Rules;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Shared.GameTicking.Components;
@@ -12,14 +11,8 @@ public sealed partial class DistressAntagsRuleSystem : GameRuleSystem<DistressAn
 {
     [Dependency] private IRobustRandom _random = default!;
 
-    // Every entry is a per round weighted coin flip. DS antags are garnish on a
-    // war operation, so the chances sit below their ColonyFall equivalents.
-    public static readonly Dictionary<string, float> AntagRulePrototypes = new()
-    {
-        { "Replicant", 0.15f },
-        // its own rule: Distress Signal clears the planet's jobs, so it brings its own colony Working Joe
-        { EWJoeRuleSystem.DistressAntagId, 0.10f },
-    };
+    // Distress Signal has no random secondary antagonists. Other presets supply their own table.
+    public static readonly Dictionary<string, float> AntagRulePrototypes = new();
 
     protected override void Added(EntityUid uid, DistressAntagsRuleComponent component, GameRuleComponent gameRule, GameRuleAddedEvent args)
     {

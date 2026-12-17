@@ -145,6 +145,7 @@ public sealed partial class VehicleSupplySystem
 
     public void ReapplySupplyCatalogs()
     {
+        RefreshGovforCallIns(); // CMU14: a tree may exist before population or platoon selection.
         _hardpointsByVehicleCache.Clear();
         var consoles = EntityQueryEnumerator<VehicleSupplyConsoleComponent>();
         while (consoles.MoveNext(out var uid, out var console))

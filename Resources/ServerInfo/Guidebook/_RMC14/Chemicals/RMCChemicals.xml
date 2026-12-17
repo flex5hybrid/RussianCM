@@ -5,13 +5,14 @@
 
   Знание различных типов химических веществ и их эффектов важно для лечения травм и работы с опасными ситуациями.
 
+  <!-- CMU14: Load the largest groups on their own pages to stay within the client style update limit. -->
   ## Элементы
-  <GuideReagentGroupEmbed Group="Elements"/>
+  [textlink="Открыть список элементов" link="Elements"]
 
   \n
 
   ## Медикаменты
-  <GuideReagentGroupEmbed Group="Medicine"/>
+  [textlink="Открыть список медикаментов" link="RMCMedicine"]
 
   \n
 
@@ -46,6 +47,6 @@
   \n
 
   ## Прочее
-  <GuideReagentGroupEmbed Group="Unknown"/>
+  [textlink="Открыть список прочих реагентов" link="Others"]
 
 </Document>

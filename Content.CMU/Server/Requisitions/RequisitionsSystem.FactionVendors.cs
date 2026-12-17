@@ -189,6 +189,13 @@ public sealed partial class RequisitionsSystem
             {
                 if (entry.Crate.Id == "CMUCrateHazardGear")
                     entry.Crate = "CMUCrateHazardGearMilitary";
+
+                // Light vehicles share some of these bins with armor. Keep the existing shelf sizes.
+                if (comp.Faction == "govfor" && entry.Crate.Id is
+                    "CMUCrateVehicleAmmoCupolaMixed" or "CMUCrateVehicleAmmoCupolaTracer" or
+                    "CMUCrateVehicleAmmoCupolaMixed_UPP" or "CMUCrateVehicleAmmoCupolaTracer_UPP" or
+                    "CMUCrateVehicleAmmoGrenadeLauncherMixed" or "RMCCrateVehicleAmmoRotaryCannon")
+                    entry.StockReplenishDelay = TimeSpan.FromHours(2);
             }
         }
 
@@ -206,6 +213,9 @@ public sealed partial class RequisitionsSystem
         }
 
         AppendFactionVendorGear(consoleUid, comp);
+
+        if (comp.Faction == "govfor")
+            SplitGovforLauncherCrates(comp);
     }
 
     private void AppendFactionVendorGear(EntityUid consoleUid, RequisitionsComputerComponent comp)

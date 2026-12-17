@@ -179,11 +179,11 @@
     - 0,0,21,3
   - type: StorageFill
     contents:
-      - id: AU14IDCardColonyColonist
+      - id: CMUIDCardIntelCover
         amount: 1
-      - id: AU14IDCardColonyEngineer
+      - id: CMUIDCardIntelCoverEngineer
         amount: 1
-      - id: AU14IDCardColonyCorporateLiaison
+      - id: CMUIDCardIntelCoverLiaison
         amount: 1
       - id: RMCHardhatWhite
         amount: 1

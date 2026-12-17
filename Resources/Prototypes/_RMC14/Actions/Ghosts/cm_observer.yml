@@ -32,8 +32,8 @@
 
 - type: entity
   id: ActionFindParasite
-  name: Find Parasite
-  description: Find Ghostrollable Parasites
+  name: Find Facehugger # CMU14
+  description: Find facehuggers available to play.
   components:
   - type: Action
     checkCanInteract: false

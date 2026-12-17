@@ -48,6 +48,7 @@
   - type: NpcFactionMember
     factions:
     - CMULasalle
+  - type: MarineOrders
   - type: Skills # same as the LACN MASH Doctor
     preset: AU14SkillPresetMilitaryDoctor
   - type: EquipEntityPreset

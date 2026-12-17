@@ -4,6 +4,7 @@ using Content.Server.CMU14.Threats.Mobs.WorkingJoe.Shipment;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
 using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
 using Content.Server.CMU14.Round.Antags.EarlyWarning;
 using Content.Shared.Actions.Components;
 using Content.Shared.CMU14.Combat.CQC;
@@ -12,6 +13,7 @@ using Content.Shared.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 using Content.Shared.Roles;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.CMU14.Threats.WorkingJoes;
 
@@ -34,6 +36,25 @@ public sealed class WorkingJoesEWPromotionTest
     /// <summary>The group-less actions a hijacked body carries; the Early Warning Joe uses its own wheel versions.</summary>
     private static readonly string?[] HijackActions = { "CMUActionDrown", "CMUActionOpticalZoom", "CMUActionOffer" };
 
+    [TestCase("DistressSignal")]
+    [TestCase("Insurgency")]
+    public async Task OnlyAdminsCanPromoteOutsideColonyFall(string preset)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+                .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>(preset));
+            var body = Seated(server.EntMan, server.System<MindSystem>(), ColonyJoe, map.GridCoords);
+            var rule = server.System<EWJoeRuleSystem>();
+            Assert.That(rule.PromoteToEWJoe(body, 0, EWJoeSource.Threat), Is.False);
+            Assert.That(rule.PromoteToEWJoe(body, 0, EWJoeSource.Admin), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [TestCase(0)]
     [TestCase(1)]
     [TestCase(2)]
@@ -50,6 +71,9 @@ public sealed class WorkingJoesEWPromotionTest
 
         await server.WaitAssertion(() =>
         {
+            // The integration ticker ignores SetGamePreset.
+            typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+                .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall"));
             var minds = entities.System<MindSystem>();
             var roles = entities.System<SharedRoleSystem>();
             var shipment = entities.System<WorkingJoesShipmentRuleSystem>();
@@ -150,6 +174,9 @@ public sealed class WorkingJoesEWPromotionTest
 
         await server.WaitAssertion(() =>
         {
+            // The integration ticker ignores SetGamePreset.
+            typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+                .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall"));
             var minds = entities.System<MindSystem>();
             var shipment = entities.System<WorkingJoesShipmentRuleSystem>();
 

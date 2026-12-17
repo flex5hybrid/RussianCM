@@ -40,6 +40,7 @@ cmu-medical-scanner-bone                   = Bone
 cmu-medical-scanner-fracture               = Fracture: { $severity }
 cmu-medical-scanner-fracture-vague         = Fracture: detected
 cmu-medical-scanner-bleed-internal         = Internal Bleed
+cmu-medical-scanner-bleed-internal-suppressed = Internal Bleed (suppressed)
 cmu-medical-scanner-pain-unknown           = Pain: ?
 cmu-medical-scanner-pain-none              = Pain: None
 cmu-medical-scanner-pain-mild              = Pain: Mild
