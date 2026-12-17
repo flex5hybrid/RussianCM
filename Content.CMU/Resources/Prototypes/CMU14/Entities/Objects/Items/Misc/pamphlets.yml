@@ -34,7 +34,7 @@
   description: A pamphlet used to quickly impart vital knowledge. This one teaches how to fire weapons more effectively and how to withstand attacks.
   components:
   - type: SkillPamphlet
-    addskills:
+    addSkills:
       RMCSkillEndurance: 2
       RMCSkillFirearms: 2
     bypassLimit: true
