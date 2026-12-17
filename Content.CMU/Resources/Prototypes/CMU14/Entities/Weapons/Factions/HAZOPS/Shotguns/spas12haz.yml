@@ -14,6 +14,8 @@
     - suitStorage
     - belt
   - type: Gun
+    # Preserve the triple shot but limit repeated bursts to about 1.1 shells per second.
+    burstCooldown: 1.05
     soundGunshot:
       collection: RMCXM38Shoot
   - type: ShootUseDelay

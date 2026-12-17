@@ -141,7 +141,7 @@
         Radiation: 5
         Asphyxiation: 10
 
-# Charged shot: double damage, ricochets off walls twice, with small chance to alight.
+# A three-second charge deals 345 direct damage and can ricochet twice.
 - type: entity
   parent: CMUGaussBeamBase
   id: CMUGaussChargedShot
@@ -153,7 +153,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 325
+        Heat: 300
         Blunt: 15
         Asphyxiation: 20
         Radiation: 10
