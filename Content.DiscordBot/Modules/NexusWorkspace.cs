@@ -220,7 +220,7 @@ internal static class NexusWorkspace
     {
         var round = Int(data, "round");
         Guid.TryParse(Text(data, "instance"), out var instance);
-        if ((view.Round != 0 || view.Route == "tickets/self" && view.Version != null) && view.Round != round ||
+        if ((view.Round != 0 || view.Route is "tickets/self" or "tickets/history" && view.Version != null) && view.Round != round ||
             view.Instance != null && instance != view.Instance)
             throw view.Route == "tickets/self"
                 ? new NexusNotice("Раунд сменился. Открой свой ахелп заново.", NexusView.Profile)
@@ -244,6 +244,8 @@ internal static class NexusWorkspace
         if (view.Route != "tickets/history")
             return view;
 
+        if (view.ActorKey != null && Text(data, "actorKey") is { } currentActor && currentActor != view.ActorKey)
+            throw new NexusNotice("Привязка изменилась. Открой панель заново.", NexusView.Home);
         var ticket = Property(data, "ticket");
         if (ticket.ValueKind == JsonValueKind.Null && view.Ticket == 0)
             return view;

@@ -58,4 +58,17 @@ public sealed class NexusGateway
             Console.Error.WriteLine($"Nexus gateway {request.Method} route={path.Split('?', 2)[0]} HTTP {(int) response.StatusCode}");
         return (response.StatusCode, await response.Content.ReadAsStringAsync());
     }
+
+    // Machine credentials are scoped to this one read route. It never impersonates an administrator.
+    internal async Task<NexusForumPage> ForumAsync(NexusForumSettings settings, string? cursor, CancellationToken cancel)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(_endpoint, NexusForumPage.Path(cursor)));
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _secret);
+        request.Headers.Add("X-Nexus-Forum-Id", settings.Forum.ToString(CultureInfo.InvariantCulture));
+        request.Headers.Add("X-Nexus-Forum-Key", settings.Key);
+        using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel);
+        response.EnsureSuccessStatusCode();
+        await response.Content.LoadIntoBufferAsync(2 * 1024 * 1024, cancel);
+        return NexusForumPage.Read(await response.Content.ReadAsByteArrayAsync(cancel), cursor);
+    }
 }

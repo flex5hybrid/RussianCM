@@ -17,6 +17,7 @@ internal static class NexusInteractions
 
         var commands = new InteractionService(client);
         var notifications = new NexusSubscriptions(client, gateway);
+        var forum = NexusForum.Create(client, gateway);
         var services = new ServiceCollection().AddSingleton(gateway).AddSingleton(notifications).BuildServiceProvider();
         await commands.AddModuleAsync<NexusModule>(services);
         await commands.AddModuleAsync<NexusMemberModule>(services);
@@ -24,6 +25,7 @@ internal static class NexusInteractions
         {
             var registered = await commands.RegisterCommandsToGuildAsync(gateway.Guild, deleteMissing: false);
             notifications.Start(registered.FirstOrDefault(c => c.Name == "nexus")?.Id);
+            forum?.Start();
         };
         client.SlashCommandExecuted += command => Execute(command, command.Data.Name == "nexus");
         client.UserCommandExecuted += command => Execute(command, command.Data.Name == NexusMemberModule.Name);
@@ -47,11 +49,74 @@ internal static class NexusInteractions
 
         client.SelectMenuExecuted += component => HandleAsync(component, gateway, notifications, component.Data.CustomId,
             component.Data.Values?.FirstOrDefault());
-        client.ButtonExecuted += component => HandleAsync(component, gateway, notifications, component.Data.CustomId);
+        client.ButtonExecuted += component =>
+        {
+            if (!component.Data.CustomId.StartsWith("nxfm:", StringComparison.Ordinal))
+                return HandleAsync(component, gateway, notifications, component.Data.CustomId);
+            // Do not block the gateway receive loop on a game read or Discord REST.
+            if (component.GuildId == gateway.Guild)
+                _ = ForumAsync(component, gateway, notifications, forum);
+            return Task.CompletedTask;
+        };
         client.ModalSubmitted += modal => HandleAsync(modal, gateway, notifications, modal.Data.CustomId);
     }
 
     private static readonly NexusPanels Panels = new(TimeProvider.System);
+
+    private static async Task ForumAsync(SocketMessageComponent component, NexusGateway gateway,
+        NexusSubscriptions notifications, NexusForum? forum)
+    {
+        const string unavailable = "Этот тред не связан с действующим ахелпом Nexus. Открой /nexus panel.";
+        try
+        {
+            var action = component.Data.CustomId.Split(':', 3)[1];
+            async Task<NexusForumChoice> Read()
+            {
+                if (forum == null || await forum.ResolveAsync(component) is not { } binding)
+                    return new(NexusWorkflow.Error(unavailable, NexusView.Home));
+                return await new NexusForumActions(gateway.SendAsync).PrepareAsync(component.User.Id, binding, action);
+            }
+
+            var deadline = Task.Delay(1400);
+            var loading = Read();
+            if (NexusForumActions.IsForm(action) && await Task.WhenAny(loading, deadline) == loading &&
+                (await loading).Action is { UsesForm: true } form)
+            {
+                await component.RespondWithModalAsync(Panels.ForumForm(component.User.Id, form));
+                return;
+            }
+
+            // A normal component defer would edit the public post, leaking notes, logs or the confirmation.
+            await component.DeferLoadingAsync(ephemeral: true);
+            var choice = await loading;
+            if (choice.Action is { UsesForm: false } step)
+                await FinishAsync(component, gateway, notifications, step);
+            else
+            {
+                var result = choice.Action == null ? choice.Screen : choice.Screen with
+                {
+                    Status = "Права проверены. Выбери действие в личной карточке ниже.",
+                };
+                await FinishAsync(component, gateway, notifications, new(NexusView.Home), prepared: result);
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Console.Error.WriteLine($"Nexus forum interaction {component.Id} unavailable ({ex.GetType().Name}).");
+            try
+            {
+                const string error = "Не удалось сверить тред и игровые права. Проверь обращение в /nexus panel.";
+                if (component.HasResponded)
+                    await component.FollowupAsync(error, ephemeral: true, allowedMentions: AllowedMentions.None);
+                else
+                    await component.RespondAsync(error, ephemeral: true, allowedMentions: AllowedMentions.None);
+            }
+            catch (Exception failed) when (failed is HttpException or TimeoutException or InvalidOperationException or TaskCanceledException)
+            {
+                Console.Error.WriteLine($"Nexus forum interaction {component.Id} expired.");
+            }
+        }
+    }
 
     internal static async Task OpenAsync(SocketInteraction interaction, NexusGateway gateway,
         NexusSubscriptions notifications, NexusView view, bool export = false)
@@ -101,8 +166,11 @@ internal static class NexusInteractions
                 return;
             }
 
-            // Components and their modals defer an update of the original ephemeral message.
-            await interaction.DeferAsync(ephemeral: true);
+            // A direct forum modal needs its own private response. Never edit the public parent.
+            if (interaction is SocketModal modal && id.EndsWith(":forum", StringComparison.Ordinal))
+                await modal.DeferLoadingAsync(ephemeral: true);
+            else
+                await interaction.DeferAsync(ephemeral: true);
             _ = FinishAsync(interaction, gateway, notifications, step);
         }
         catch (Exception ex)
@@ -124,7 +192,7 @@ internal static class NexusInteractions
     }
 
     private static async Task FinishAsync(SocketInteraction interaction, NexusGateway gateway,
-        NexusSubscriptions notifications, NexusStep step, bool export = false)
+        NexusSubscriptions notifications, NexusStep step, bool export = false, NexusResult? prepared = null)
     {
         try
         {
@@ -139,7 +207,7 @@ internal static class NexusInteractions
                     string Field(string name) => form.Data.Components.FirstOrDefault(c => c.CustomId == name)?.Value ?? "";
                     step = NexusForms.Read(step, Field("text"), Field("character"), Field("round"), Field("duration"));
                 }
-                result = await workflow.Run(actor, step, avatar, export);
+                result = prepared ?? await workflow.Run(actor, step, avatar, export);
             }
             catch (NexusNotice notice)
             {

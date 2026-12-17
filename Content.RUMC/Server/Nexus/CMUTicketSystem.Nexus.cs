@@ -82,14 +82,14 @@ public sealed partial class CMUTicketSystem
         SendToPlayer(player, notice);
         _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
             $"{adminName:admin} reopened AHelp ticket #{ticket.Id} of {ticket.PlayerName:player}: {reason}");
-        BroadcastUpdate(ticket);
+        BroadcastUpdate(ticket, adminName, reason);
         return CMUTicketActionResult.Success;
     }
 
     public CMUTicketActionResult NexusAssign(NetUserId player, NetUserId staffId, string staffName,
         NetUserId assignee, string assigneeName)
     {
-        var result = TryClaim(player, assignee, assigneeName);
+        var result = TryClaim(player, assignee, assigneeName, staffName);
         if (result == CMUTicketActionResult.Success)
         {
             var ticket = _tickets[player];

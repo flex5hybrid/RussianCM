@@ -143,7 +143,8 @@ public sealed partial class CMUTicketSystem : EntitySystem
         }
 
         var publicBody = !adminOnly && playerVisibleText is { Length: <= MaxStoredTextLength } ? playerVisibleText : null; // RuCM changes — CFB-18
-        AppendHistory(channel, new CMUTicketMessageEntry(sentAt, sender, text, adminOnly, playSound, publicBody)); // RuCM changes — CFB-18
+        AppendHistory(channel, new CMUTicketMessageEntry(sentAt, sender, text, adminOnly, playSound, publicBody), // RuCM changes — CFB-18
+            senderName, playerVisibleText); // RuCM changes — CFB-18: original text never enters the player DTO for staff notes.
         return opened;
     }
 
@@ -177,7 +178,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
                 $"{adminName:admin} claimed AHelp ticket #{ticket.Id} of {ticket.PlayerName:player} by replying");
         }
 
-        BroadcastUpdate(ticket);
+        BroadcastUpdate(ticket, kind: null); // RuCM changes — CFB-18: the following reply carries this same change.
     }
 
     /// <summary>
@@ -231,7 +232,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         AdminEcho(player, Loc.GetString("cmu-ahelp-ticket-admin-acknowledged", ("id", ticket.Id), ("admin", adminName)), adminName);
         _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
             $"{adminName:admin} acknowledged and claimed AHelp ticket #{ticket.Id} of {ticket.PlayerName:player}");
-        BroadcastUpdate(ticket);
+        BroadcastUpdate(ticket, adminName, kind: "acknowledge"); // RuCM changes — CFB-18
         return CMUTicketActionResult.Success;
     }
 
@@ -240,7 +241,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
     /// An acknowledged ticket stays acknowledged.
     /// Does not check permissions; network requests are checked before reaching here.
     /// </summary>
-    public CMUTicketActionResult TryClaim(NetUserId player, NetUserId admin, string adminName)
+    public CMUTicketActionResult TryClaim(NetUserId player, NetUserId admin, string adminName, string? assignedBy = null) // RuCM changes — CFB-18
     {
         if (!_tickets.TryGetValue(player, out var ticket))
             return CMUTicketActionResult.NoTicket;
@@ -270,7 +271,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         var takenFrom = previous ?? string.Empty;
         _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
             $"{adminName:admin} claimed AHelp ticket #{ticket.Id} of {ticket.PlayerName:player} (previous claimer: {takenFrom})");
-        BroadcastUpdate(ticket);
+        BroadcastUpdate(ticket, assignedBy ?? adminName, plain); // RuCM changes — CFB-18
         return CMUTicketActionResult.Success;
     }
 
@@ -297,7 +298,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         AdminEcho(player, plain, adminName);
         _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
             $"{adminName:admin} unclaimed AHelp ticket #{ticket.Id} of {ticket.PlayerName:player} (was {claimer})");
-        BroadcastUpdate(ticket);
+        BroadcastUpdate(ticket, adminName, plain); // RuCM changes — CFB-18
         return CMUTicketActionResult.Success;
     }
 
@@ -335,7 +336,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
 
         _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
             $"{adminName:admin} closed AHelp ticket #{ticket.Id} of {ticket.PlayerName:player}: {reason}");
-        BroadcastUpdate(ticket);
+        BroadcastUpdate(ticket, adminName, reason); // RuCM changes — CFB-18
         return CMUTicketActionResult.Success;
     }
 
@@ -352,7 +353,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
                 adminName);
             _adminLog.Add(LogType.AdminMessage, LogImpact.Low,
                 $"AHelp ticket #{ticket.Id} of {ticket.PlayerName:player} was released because {adminName:admin} left or lost Adminhelp");
-            BroadcastUpdate(released);
+            BroadcastUpdate(released, adminName); // RuCM changes — CFB-18
         }
     }
 
@@ -435,7 +436,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         return ticket;
     }
 
-    private void AppendHistory(NetUserId channel, CMUTicketMessageEntry entry)
+    private void AppendHistory(NetUserId channel, CMUTicketMessageEntry entry, string? author = null, string? body = null) // RuCM changes — CFB-18
     {
         if (entry.Text.Length > MaxStoredTextLength)
             entry = entry with { Text = FormattedMessage.EscapeText(Loc.GetString("cmu-ahelp-ticket-history-too-long")) };
@@ -443,7 +444,7 @@ public sealed partial class CMUTicketSystem : EntitySystem
         var lines = _history.GetOrNew(channel);
         lines.Add(entry);
         if (_tickets.TryGetValue(channel, out var ticket)) // RuCM changes — CFB-18: archive the existing channel line against the current ticket.
-            _nexusJournal.RecordLine(ticket, entry); // RuCM changes — CFB-18
+            _nexusJournal.RecordLine(ticket, entry, author, body); // RuCM changes — CFB-18
         if (lines.Count > CMUTicketLimits.MaxHistoryPerChannel)
             lines.RemoveRange(0, lines.Count - CMUTicketLimits.MaxHistoryPerChannel);
     }
@@ -568,9 +569,9 @@ public sealed partial class CMUTicketSystem : EntitySystem
     private IEnumerable<ICommonSession> GetTicketAdmins()
         => ((AdminManager) _adminManager).CMUAhelpAdmins;
 
-    private void BroadcastUpdate(CMUTicketInfo ticket)
+    private void BroadcastUpdate(CMUTicketInfo ticket, string? author = null, string? body = null, string? kind = "status") // RuCM changes — CFB-18
     {
-        _nexusJournal.RecordStatus(ticket); // RuCM changes — CFB-18
+        _nexusJournal.RecordStatus(ticket, author, body, kind); // RuCM changes — CFB-18
         var ev = new CMUTicketUpdatedEvent(ticket);
         foreach (var admin in GetTicketAdmins())
         {

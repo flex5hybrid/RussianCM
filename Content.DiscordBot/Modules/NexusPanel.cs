@@ -59,7 +59,7 @@ internal sealed class NexusPanels(TimeProvider clock)
     private sealed record Entry(ulong Owner, DateTimeOffset Until, IReadOnlyDictionary<string, NexusStep> Options);
     private readonly Dictionary<string, Entry> _active = new();
 
-    internal void Keep(ulong owner, NexusPanel panel)
+    internal void Keep(ulong owner, NexusPanel panel, bool shortLived = false)
     {
         lock (_active)
         {
@@ -72,9 +72,21 @@ internal sealed class NexusPanels(TimeProvider clock)
                 _active.Remove(owned[0].Key);
             if (_active.Count >= 1024)
                 _active.Remove(_active.MinBy(pair => pair.Value.Until).Key);
-            var ttl = panel.Options.Values.Any(step => step.Confirm || step.Text.Length > 0) ? 2 : 15;
+            var ttl = shortLived || panel.Options.Values.Any(step => step.Confirm || step.Text.Length > 0) ? 2 : 15;
             _active.Add(panel.Key, new Entry(owner, now.AddMinutes(ttl), panel.Options));
         }
+    }
+
+    // Distinct from a modal launched inside a private card. Its original message belongs to the whole forum.
+    internal Modal ForumForm(ulong owner, NexusStep step)
+    {
+        if (!step.UsesForm || !NexusForumActions.IsForm(step.Action) || step.View.Route != "tickets/history")
+            throw new InvalidOperationException();
+        var holder = new NexusPanel(new EmbedBuilder().WithTitle("Ахелп").Build());
+        holder.Options.Add("forum", step);
+        var modal = NexusForms.Create(step, $"nx:{holder.Key}:forum");
+        Keep(owner, holder, shortLived: true);
+        return modal;
     }
 
     internal NexusStep? Take(ulong actor, string customId, string? selected, bool submitted = false)

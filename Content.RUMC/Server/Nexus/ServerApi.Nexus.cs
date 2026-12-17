@@ -18,6 +18,7 @@ using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.HelpRelay.AHelp;
 using Content.Shared.Database;
+using Microsoft.Extensions.Primitives;
 using Robust.Server.ServerStatus;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -28,11 +29,38 @@ namespace Content.Server.Administration;
 public sealed partial class ServerApi
 {
     private readonly Guid _nexusInstance = Guid.NewGuid();
+    internal Guid NexusInstance => _nexusInstance;
+    internal NexusForumAccess? ForumAccess { get; private set; }
+    internal volatile NexusForumFeed? ForumFeed;
     private readonly SemaphoreSlim _nexusRequests = new(4);
     private const int NexusPageSize = 25;
     private static readonly JsonSerializerOptions NexusInput = new() { PropertyNameCaseInsensitive = true };
     private readonly Dictionary<Guid, (Guid Actor, NexusTicketRequest Request, Task<NexusTicketResult> Result)> _nexusTicketRequests = new();
     private int _nexusTicketRound = -1;
+
+    internal static HttpStatusCode AuthorizeNexusRequest(string path, HttpMethod method,
+        IReadOnlyDictionary<string, StringValues> headers, byte[] digest, NexusForumAccess? forumAccess,
+        out bool forum, out ulong discordId)
+    {
+        forum = path == "/nexus/v1/forum/events";
+        discordId = 0;
+        if (!headers.TryGetValue("Authorization", out var auth) || auth.Count != 1 ||
+            auth[0] is not { Length: <= 240 } supplied ||
+            !CryptographicOperations.FixedTimeEquals(digest, SHA256.HashData(Encoding.UTF8.GetBytes(supplied))))
+            return HttpStatusCode.Unauthorized;
+
+        if (forum)
+        {
+            if (forumAccess == null || !forumAccess.Accepts(headers))
+                return HttpStatusCode.Forbidden;
+            return method == HttpMethod.Get ? HttpStatusCode.OK : HttpStatusCode.MethodNotAllowed;
+        }
+
+        return headers.TryGetValue("X-Nexus-Discord-User", out var discord) && discord.Count == 1 &&
+               ulong.TryParse(discord[0], NumberStyles.None, CultureInfo.InvariantCulture, out discordId) && discordId != 0
+            ? HttpStatusCode.OK
+            : HttpStatusCode.BadRequest;
+    }
 
     private void RegisterNexus()
     {
@@ -41,6 +69,8 @@ public sealed partial class ServerApi
             return;
 
         var digest = SHA256.HashData(Encoding.UTF8.GetBytes("Bearer " + secret));
+        ForumAccess = NexusForumAccess.Create(secret, Environment.GetEnvironmentVariable("RUCM_NEXUS_AHELP_FORUM_ID"),
+            Environment.GetEnvironmentVariable("RUCM_NEXUS_AHELP_FORUM_KEY"));
         _statusHost.AddHandler(async context =>
         {
             if (!context.Url.AbsolutePath.StartsWith("/nexus/v1/", StringComparison.Ordinal))
@@ -48,19 +78,11 @@ public sealed partial class ServerApi
 
             context.ResponseHeaders["Cache-Control"] = "no-store";
             context.ResponseHeaders["X-Content-Type-Options"] = "nosniff";
-            if (!context.RequestHeaders.TryGetValue("Authorization", out var auth) || auth.Count != 1 ||
-                auth.ToString().Length > 240 ||
-                !CryptographicOperations.FixedTimeEquals(digest, SHA256.HashData(Encoding.UTF8.GetBytes(auth.ToString()))))
+            var authorization = AuthorizeNexusRequest(context.Url.AbsolutePath, context.RequestMethod,
+                context.RequestHeaders, digest, ForumAccess, out var forum, out var discordId);
+            if (authorization != HttpStatusCode.OK)
             {
-                await context.RespondErrorAsync(HttpStatusCode.Unauthorized);
-                return true;
-            }
-
-            if (!context.RequestHeaders.TryGetValue("X-Nexus-Discord-User", out var discord) || discord.Count != 1 ||
-                !ulong.TryParse(discord.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var discordId) ||
-                discordId == 0)
-            {
-                await context.RespondErrorAsync(HttpStatusCode.BadRequest);
+                await context.RespondErrorAsync(authorization);
                 return true;
             }
 
@@ -73,6 +95,11 @@ public sealed partial class ServerApi
             try
             {
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+                if (forum)
+                {
+                    await NexusForumEventsAsync(context, timeout.Token);
+                    return true;
+                }
                 var actor = await _db.GetNexusIdentityByDiscord(discordId, timeout.Token);
                 if (actor == null)
                     await context.RespondErrorAsync(HttpStatusCode.Forbidden);

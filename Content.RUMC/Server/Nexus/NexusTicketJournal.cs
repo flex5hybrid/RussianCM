@@ -6,7 +6,9 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
+using Content.Server.Administration;
 using Content.Server.GameTicking;
+using Content.Server.GameTicking.Events;
 using Content.Shared.CMU14.HelpRelay.AHelp;
 using Content.Shared.GameTicking;
 using Robust.Shared.ContentPack;
@@ -21,6 +23,7 @@ public sealed partial class NexusTicketJournal : EntitySystem
 {
     [Dependency] private IResourceManager _resources = default!;
     [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private ServerApi _api = default!;
 
     private const long MaxFileBytes = 24 * 1024 * 1024;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -35,28 +38,44 @@ public sealed partial class NexusTicketJournal : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _activity.Clear());
+        SubscribeLocalEvent<RoundStartingEvent>(ev => MoveForumLobbyTickets(ev.Id));
         if (!int.TryParse(Environment.GetEnvironmentVariable("RUCM_NEXUS_AHELP_ARCHIVE_DAYS"), out var days) ||
             days is < 1 or > 365 || _resources.UserData.RootDir is not {} root)
+        {
+            if (_api.ForumAccess != null)
+                Log.Warning("Nexus forum feed requires a persistent user data directory and archive retention of 1–365 days.");
             return;
+        }
 
         _directory = Path.Combine(root, "Nexus", "AHelp");
         _retention = TimeSpan.FromDays(days);
         _writer = Task.Run(WriteLoopAsync);
-        _forum = NexusTicketForum.Create(Path.Combine(_directory, "DiscordForum"), _retention, message => Log.Warning(message));
+        if (_api.ForumAccess is {} access)
+            _api.ForumFeed = new NexusForumFeed(_directory, access, _retention, message => Log.Warning(message));
+        else if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUCM_NEXUS_AHELP_FORUM_KEY")) &&
+                 string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RUCM_NEXUS_AHELP_FORUM_ID")))
+            _forum = NexusTicketForum.Create(Path.Combine(_directory, "DiscordForum"), _retention, message => Log.Warning(message));
+        else
+            Log.Warning("Nexus forum feed configuration is incomplete or invalid. Forum delivery is disabled.");
     }
 
     public override void Shutdown()
     {
         _channel.Writer.TryComplete();
+        var feed = _api.ForumFeed;
+        _api.ForumFeed = null;
+        feed?.Dispose();
         _forum?.Dispose();
         if (_writer is { } writer && !writer.Wait(TimeSpan.FromSeconds(2)))
             Log.Warning("Nexus AHelp journal is still flushing.");
     }
 
-    public void RecordStatus(CMUTicketInfo ticket)
+    public void RecordStatus(CMUTicketInfo ticket, string? author = null, string? body = null, string? kind = "status")
     {
         Advance(GetActivity(ticket));
         var round = _ticker.RoundId;
+        if (_api.ForumFeed is {} feed && kind != null)
+            RecordForumEvent(feed, ticket, round, DateTime.UtcNow, kind, author, body);
         if (round <= 0 || _directory == null)
             return;
 
@@ -66,10 +85,12 @@ public sealed partial class NexusTicketJournal : EntitySystem
         _forum?.Queue(line);
     }
 
-    public void RecordLine(CMUTicketInfo ticket, CMUTicketMessageEntry line)
+    public void RecordLine(CMUTicketInfo ticket, CMUTicketMessageEntry line, string? author = null, string? body = null)
     {
         var acknowledgement = TrackMessage(ticket, line);
         var round = _ticker.RoundId;
+        if (_api.ForumFeed is {} feed && !acknowledgement)
+            RecordForumMessage(feed, ticket, round, line, author, body);
         if (round > 0 && _directory != null)
             Enqueue(new NexusTicketJournalLine(round, ticket.Id, ticket.Player.UserId, line.SentAt.ToUniversalTime(),
                 null, null, null, line.TrueSender.UserId, line.Text, line.AdminOnly, acknowledgement));

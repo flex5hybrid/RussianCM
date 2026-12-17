@@ -22,6 +22,7 @@ public sealed partial class NexusTicketJournal
         internal DateTime? LastPlayerAt;
         internal DateTime? WaitingSince;
         internal DateTime? FirstReplyAt;
+        internal bool InForumLobby;
     }
 
     internal Activity GetActivity(CMUTicketInfo ticket)
