@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.CMU14.HelpRelay.AHelp;
 using Content.Shared.CMU14.HelpRelay.AHelp;
 using Robust.Shared.Network;
@@ -41,6 +42,15 @@ public sealed class NexusTicketLifecycleTest
                 line => line.Text == "Staff note" && line.PlayerVisibleText == null));
             Assert.That(system.GetHistory(player), Has.None.Matches<CMUTicketMessageEntry>(
                 line => line.PlayerVisibleText == "Hidden text"));
+            var secondPlayer = new NetUserId(Guid.NewGuid());
+            var second = system.RecordMessage(secondPlayer, secondPlayer, "Other colonist", "Second ticket", false,
+                false, DateTime.UtcNow)!;
+            Assert.That(system.FindTicket(opened.Id)?.Player, Is.EqualTo(player));
+            Assert.That(system.FindTicket(second.Id)?.Player, Is.EqualTo(secondPlayer));
+            Assert.That(system.FindTicket(int.MaxValue), Is.Null);
+            Assert.That(system.TicketCount, Is.EqualTo(2));
+            Assert.That(system.GetTicketPage(0, 1).Single().Id, Is.EqualTo(second.Id));
+            Assert.That(system.GetTicketPage(1, 1).Single().Id, Is.EqualTo(opened.Id));
             system.Reset();
         });
         await pair.CleanReturnAsync();

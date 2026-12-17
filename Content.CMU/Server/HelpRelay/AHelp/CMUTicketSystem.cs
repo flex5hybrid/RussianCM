@@ -82,6 +82,15 @@ public sealed partial class CMUTicketSystem : EntitySystem
     public CMUTicketInfo? GetTicket(NetUserId player)
         => _tickets.GetValueOrDefault(player);
 
+    public int TicketCount => _tickets.Count; // RuCM changes
+
+    public CMUTicketInfo? FindTicket(int id) // RuCM changes
+        => _tickets.Values.FirstOrDefault(ticket => ticket.Id == id); // RuCM changes
+
+    public CMUTicketInfo[] GetTicketPage(int offset, int limit) // RuCM changes
+        => _tickets.Values.OrderByDescending(ticket => ticket.Id).Skip(offset).Take(limit).ToArray(); // RuCM changes
+
+
     public IReadOnlyList<CMUTicketMessageEntry> GetHistory(NetUserId player)
         => _history.TryGetValue(player, out var list) ? list : Array.Empty<CMUTicketMessageEntry>();
 

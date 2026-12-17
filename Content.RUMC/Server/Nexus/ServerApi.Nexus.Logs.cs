@@ -29,10 +29,18 @@ public sealed partial class ServerApi
 
         var format = query["format"] ?? "json";
         var search = query["text"]?.Trim();
-        if (!int.TryParse(query["round"], out var round) || round <= 0 ||
+        if (!int.TryParse(query["round"] ?? "0", out var round) || round < 0 ||
             (format is not ("txt" or "csv" or "json")) || search is { Length: > 80 })
         {
             await context.RespondErrorAsync(HttpStatusCode.BadRequest);
+            return;
+        }
+
+        if (round == 0)
+            round = await RunOnMainThread(() => _entityManager.System<Content.Server.GameTicking.GameTicker>().RoundId);
+        if (round <= 0)
+        {
+            await context.RespondErrorAsync(HttpStatusCode.NotFound);
             return;
         }
 

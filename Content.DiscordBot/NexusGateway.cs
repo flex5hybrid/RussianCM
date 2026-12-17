@@ -48,6 +48,8 @@ public sealed class NexusGateway
             request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
 
         using var response = await _http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+            Console.Error.WriteLine($"Nexus gateway {request.Method} route={path.Split('?', 2)[0]} HTTP {(int) response.StatusCode}");
         return (response.StatusCode, await response.Content.ReadAsStringAsync());
     }
 }

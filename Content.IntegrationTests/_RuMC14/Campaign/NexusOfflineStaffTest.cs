@@ -33,6 +33,10 @@ public sealed class NexusOfflineStaffTest
         await db.UpdatePlayerRecordAsync(user, "OfflineAdmin", IPAddress.Loopback, null);
         await db.SetLinkingCode(user.UserId, code);
         await db.LinkDiscordAccountByCode(code, discord);
+        Assert.That((await api.FindNexusPlayerAsync("OfflineAdmin", default))?.UserId, Is.EqualTo(user));
+        Assert.That((await api.FindNexusPlayerAsync($"<@{discord}>", default))?.UserId, Is.EqualTo(user));
+        Assert.That((await api.FindNexusPlayerAsync(user.UserId.ToString(), default))?.UserId, Is.EqualTo(user));
+        Assert.That(await api.FindNexusPlayerAsync("AbsentAccount", default), Is.Null);
 
         Assert.That(await Check(actor, AdminFlags.Adminhelp), Is.Null);
         var admin = new Admin

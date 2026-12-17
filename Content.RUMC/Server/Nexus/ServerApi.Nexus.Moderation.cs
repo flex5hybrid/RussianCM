@@ -54,13 +54,40 @@ public sealed partial class ServerApi
             }
         }
 
-        if (request is not { Confirmed: true } || request.Player == Guid.Empty || request.Player == actor.PlayerId ||
+        if (request is not { Confirmed: true } || request.Player == actor.PlayerId ||
             request.OperationId == Guid.Empty || request.Instance != _nexusInstance ||
+            request.Player != Guid.Empty && !string.IsNullOrWhiteSpace(request.Target) ||
             request.Reason is not { Length: > 0 and <= 1000 } || request.Reason.Any(char.IsControl) ||
             string.IsNullOrWhiteSpace(request.Reason) || request.Minutes is < 0 or > 525600)
         {
             await context.RespondErrorAsync(HttpStatusCode.BadRequest);
             return;
+        }
+
+        if (request.Player == Guid.Empty)
+        {
+            var scope = NexusModerationPermission(request.Action);
+            if (scope == AdminFlags.None)
+            {
+                await context.RespondErrorAsync(HttpStatusCode.BadRequest);
+                return;
+            }
+
+            if (await NexusStaffAsync(actor, scope, cancel) == null)
+            {
+                await context.RespondErrorAsync(HttpStatusCode.Forbidden);
+                return;
+            }
+
+            if (await ResolveNexusPlayerAsync(context, request.Target, cancel) is not {} player)
+                return;
+            if (player == actor.PlayerId)
+            {
+                await context.RespondErrorAsync(HttpStatusCode.BadRequest);
+                return;
+            }
+
+            request = request with { Player = player, Target = null };
         }
 
         var pending = await RunOnMainThread<Task<HttpStatusCode>>(() => AcceptModeration(actor, request));
@@ -70,12 +97,7 @@ public sealed partial class ServerApi
 
     private async Task<HttpStatusCode> AcceptModeration(NexusIdentity actor, NexusModerationRequest request)
     {
-        var scope = request.Action switch
-        {
-            "add-note" or "edit-note" or "archive-note" => AdminFlags.EditNotes,
-            "server-ban" or "role-ban" or "edit-ban" or "pardon" => AdminFlags.Ban,
-            _ => AdminFlags.None,
-        };
+        var scope = NexusModerationPermission(request.Action);
         if (scope == AdminFlags.None)
             return HttpStatusCode.BadRequest;
         if (await NexusStaffAsync(actor, scope) == null)
@@ -197,6 +219,13 @@ public sealed partial class ServerApi
         return HttpStatusCode.OK;
     }
 
+    private static AdminFlags NexusModerationPermission(string? action) => action switch
+    {
+        "add-note" or "edit-note" or "archive-note" => AdminFlags.EditNotes,
+        "server-ban" or "role-ban" or "edit-ban" or "pardon" => AdminFlags.Ban,
+        _ => AdminFlags.None,
+    };
+
     private sealed record NexusModerationRequest(Guid Instance, Guid OperationId, Guid Player,
-        string Action, string Reason, bool Confirmed, int Id, string? Role, int Minutes, DateTimeOffset? Revision);
+        string Action, string Reason, bool Confirmed, int Id, string? Role, int Minutes, DateTimeOffset? Revision, string? Target = null);
 }
