@@ -3,8 +3,12 @@
 module.exports = async ({github, context, core}) => {
   const trigger = context.payload.workflow_run;
   if (trigger.event !== 'pull_request') return;
-  const {data: run} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: trigger.id});
-  if (run.id !== trigger.id || run.head_sha !== trigger.head_sha) return;
+  let run = trigger;
+  if (!trigger.path || !trigger.display_title?.startsWith('PR #')) {
+    const {data} = await github.rest.actions.getWorkflowRun({...context.repo, run_id: trigger.id});
+    if (data.id !== trigger.id || data.head_sha !== trigger.head_sha) return;
+    run = data;
+  }
   const hint = /^PR #([1-9]\d*) (opened|reopened|ready_for_review|synchronize|closed) /.exec(run.display_title);
   if (!hint || run.event !== 'pull_request' || run.path !== '.github/workflows/ci.yml')
     return;
