@@ -44,7 +44,7 @@ public sealed partial class ServerApi
             return;
         }
 
-        var filter = new LogFilter { Round = round, Limit = 100, Search = search, CancellationToken = cancel };
+        var filter = new LogFilter { Round = round, Limit = 100, Search = search, OrderByLogId = true, CancellationToken = cancel };
         if (query["player"] is {} player)
         {
             if (!Guid.TryParse(player, out var id))

@@ -1757,10 +1757,12 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 };
             }
 
-            query = filter.DateOrder switch
+            query = (filter.OrderByLogId, filter.DateOrder) switch // RuCM changes
             {
-                DateOrder.Ascending => query.OrderBy(log => log.Date),
-                DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                (true, DateOrder.Ascending) => query.OrderBy(log => log.Id), // RuCM changes
+                (true, DateOrder.Descending) => query.OrderByDescending(log => log.Id), // RuCM changes
+                (false, DateOrder.Ascending) => query.OrderBy(log => log.Date), // RuCM changes
+                (false, DateOrder.Descending) => query.OrderByDescending(log => log.Date), // RuCM changes
                 _ => throw new ArgumentOutOfRangeException(nameof(filter),
                     $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
             };
@@ -1791,11 +1793,12 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         public async IAsyncEnumerable<SharedAdminLog> GetAdminLogs(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default; // RuCM changes
+            await using var db = await GetDb(cancel); // RuCM changes
             var query = GetAdminLogsQuery(db.DbContext, filter);
             query = query.Include(log => log.Players);
 
-            await foreach (var log in query.AsAsyncEnumerable())
+            await foreach (var log in query.AsAsyncEnumerable().WithCancellation(cancel)) // RuCM changes
             {
                 var players = new Guid[log.Players.Count];
                 for (var i = 0; i < log.Players.Count; i++)

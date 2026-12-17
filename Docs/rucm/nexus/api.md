@@ -15,7 +15,7 @@
 | GET `staff/notes` | `ViewNotes`. `player`, `page`. |
 | GET `staff/penalties` | `Ban`. `player`, `page`. |
 | POST `staff/moderation` | `EditNotes` или `Ban`. Подтверждение, UUID операции и целевого аккаунта. |
-| GET `staff/logs` | `Logs` и `Pii`. При отсутствующем `round` используется текущий раунд. Поддерживаются `player`, `type`, `impact`, `from`, `until`, `text`, `before`, `format`. Максимум 100 записей. Следующий курсор в `X-Nexus-Next` и поле `next` JSON. |
+| GET `staff/logs` | `Logs` и `Pii`. При отсутствующем `round` используется текущий раунд. Поддерживаются `player`, `type`, `impact`, `from`, `until`, `text`, `before`, `format`. Максимум 100 записей. Записи идут по убыванию ID в выбранном раунде. Следующий курсор в `X-Nexus-Next` и поле `next` JSON. |
 | GET `staff/ticket-metrics` | `Admin` и `Adminhelp`. Для архива `fromRound` и необязательный `toRound`, не больше 14 раундов. |
 | GET `tickets`, GET `tickets/history` | `Adminhelp`. `page`. Для истории передаётся `ticket` с номером обращения текущего раунда или `player`. При передаче обоих значений проверяется их соответствие. |
 | GET `tickets/self` | Собственный тикет и видимые игроку строки текущего раунда. `page`. |
