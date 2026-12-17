@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       use_changelog:
-        description: Assemble changelog before packaging
+        description: Require a merged, up-to-date changelog before publishing
         type: boolean
         default: false
   # schedule:
@@ -22,19 +22,19 @@ env:
 jobs:
   changelog:
     uses: ./.github/workflows/update-changelog.yml
-    if: inputs.use_changelog == true
-    secrets: inherit
+    if: inputs.use_changelog == true && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     permissions:
       contents: write
-      pull-requests: read
+      pull-requests: write
 
   publish_start:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Start publish
     # CMU14 Begin: pin the entire release to the assembled changelog commit.
     needs: changelog
     if: >-
-      !cancelled() &&
-      (needs.changelog.result == 'success' || needs.changelog.result == 'skipped')
+      !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (needs.changelog.result == 'success' || (!inputs.use_changelog && needs.changelog.result == 'skipped'))
     # CMU14 End
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -148,6 +148,7 @@ jobs:
           compression-level: 0
 
   publish_upload:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Upload packages to Robust.Cdn
     needs: [publish_start, package]
     if: >-
@@ -178,6 +179,7 @@ jobs:
           PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
 
   publish_finish:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Finish publish
     if: >-
       always() &&

@@ -10,6 +10,10 @@
     <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
   <Import Project="../MSBuild/Content.props" />
+  <!-- CMU14: stamp the actual GitHub project into Discord source links, including fork builds. -->
+  <ItemGroup Condition="'$(GITHUB_ACTIONS)' == 'true' and '$(GITHUB_REPOSITORY)' != ''">
+    <AssemblyMetadata Include="CMURepository" Value="$(GITHUB_REPOSITORY)" />
+  </ItemGroup>
   <ItemGroup>
     <!-- CMU14: removed with the INSFOR spreadsheet editor. <PackageReference Include="ClosedXML" /> -->
     <PackageReference Include="Discord.Net" />

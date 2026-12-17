@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -253,11 +254,16 @@ public sealed partial class CMUDiscordDocumentationSystem : EntitySystem
         return (Text("category-guides"), 0x419CB8);
     }
 
+    private static readonly string SourceRepository = typeof(CMUDiscordDocumentationSystem).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>()
+        .FirstOrDefault(attribute => attribute.Key == "CMURepository")?.Value
+        ?? "Russian-Colonial-Marines/RussianCM";
+
     private static string Source(string path)
     {
         var folder = path.StartsWith("/ServerInfo/Guidebook/CMU14/", StringComparison.Ordinal) ||
                      path.StartsWith("/Textures/CMU14/", StringComparison.Ordinal)
             ? "Content.CMU/Resources" : "Resources";
-        return "https://github.com/flex5hybrid/RussianCM/blob/master/" + folder + path;
+        return $"https://github.com/{SourceRepository}/blob/master/{folder}{path}";
     }
 }

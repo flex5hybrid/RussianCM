@@ -35,6 +35,7 @@ env:
 
 jobs:
   prepare:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     name: Resolve PR merges
     # CMU14: Use GitHub-hosted publish runners.
     # runs-on: blacksmith-4vcpu-ubuntu-2404
@@ -253,6 +254,7 @@ jobs:
           compression-level: 0
 
   publish:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Publish test merge version
     # CMU14: artifact selection reads this run's completed packages.
     permissions:

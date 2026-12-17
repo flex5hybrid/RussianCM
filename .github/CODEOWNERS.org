@@ -1,0 +1,15 @@
+# CMU14: activate after transfer and team grants.
+* @Russian-Colonial-Marines/rucm-code-reviewers
+**/Resources/Prototypes/ @Russian-Colonial-Marines/rucm-maintainers
+**/Resources/Maps/ @Russian-Colonial-Marines/rucm-maintainers
+**/Resources/Locale/ @Russian-Colonial-Marines/rucm-maintainers
+**/Resources/Changelog/ @Russian-Colonial-Marines/rucm-maintainers
+**/Resources/Textures/ @Russian-Colonial-Marines/rucm-art-maintainers
+
+/.github/ @TheMaiji
+/.gitmodules @TheMaiji
+/RobustToolbox @TheMaiji
+/RSI.NET @TheMaiji
+/Tools/ @TheMaiji
+/MSBuild/ @TheMaiji
+/Content.Packaging/ @TheMaiji
