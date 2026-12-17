@@ -462,7 +462,7 @@
   - type: Storage
     maxItemSize: Ginormous
     grid:
-    - 0,0,9,3
+    - 0,0,15,3
   - type: Sprite
     sprite: _RMC14/Objects/Storage/procase_mini.rsi
   - type: Icon
@@ -483,7 +483,7 @@
         amount: 1
       - id: AU14HelmetUSArmy
         amount: 1
-      - id: RMCArmorM3HeavyCarier
+      - id: RMCArmorM3HeavyCarrier
         amount: 1
       - id: RMCAttachmentVerticalGrip
         amount: 1
