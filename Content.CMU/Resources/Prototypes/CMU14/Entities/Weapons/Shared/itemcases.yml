@@ -384,12 +384,10 @@
   name: Support Gunner Kit
   description: A kit containing a M41AE2 and heavy armor. On piece of paper on the kit it says "Do not fire next to ears".
   components:
-  - type: Item
-    size: Ginormous
   - type: Storage
     maxItemSize: Colossal
     grid:
-    - 0,0,8,5
+    - 0,0,21,3
   - type: StorageFill
     contents:
     - id: RMCWeaponRifleM54CE2
@@ -403,4 +401,4 @@
     - id: RMCPounchMagazineLarge
       amount: 1
     - id: AU14HelmetUSArmy
-    - id: RMCArmorM3HeavyCarrier
+    - id: RMCArmorM3HeavyPadded
