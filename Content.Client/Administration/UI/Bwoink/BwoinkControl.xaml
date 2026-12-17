@@ -26,6 +26,11 @@
                 <Button Name="CMUTicketClaim" Text="{Loc 'cmu-ahelp-ticket-claim'}" StyleClasses="OpenBoth" />
                 <Button Name="CMUTicketClose" Text="{Loc 'cmu-ahelp-ticket-close'}" StyleClasses="OpenLeft" />
             </BoxContainer>
+            <BoxContainer Visible="False" Name="CMUStaffRow" Orientation="Horizontal" SetHeight="30">
+                <Label Name="CMUViewers" HorizontalExpand="True" ClipText="True" Margin="4 0" />
+                <Button Name="CMUResponses" Text="{Loc 'cmu-ahelp-responses'}" />
+                <Button Name="CMUTotals" Text="{Loc 'cmu-ahelp-scores'}" />
+            </BoxContainer>
             <!-- CMU14 End -->
             <BoxContainer Orientation="Horizontal" SetHeight="30" >
                 <CheckBox Name="AdminOnly" Access="Public" Text="{Loc 'admin-ahelp-admin-only'}" ToolTip="{Loc 'admin-ahelp-admin-only-tooltip'}" />

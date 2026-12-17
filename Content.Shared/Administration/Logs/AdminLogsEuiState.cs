@@ -14,6 +14,8 @@ public sealed class AdminLogsEuiState : EuiStateBase
         RoundLogs = roundLogs;
     }
 
+    public DateTime? CMURoundStart { get; init; } // CMU14: anchor the timeline for this round.
+
     public bool IsLoading { get; set; }
 
     public int RoundId { get; }

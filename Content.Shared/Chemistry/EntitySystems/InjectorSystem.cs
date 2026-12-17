@@ -514,6 +514,8 @@ public sealed partial class InjectorSystem : EntitySystem
         else
             removedSolution = _solutionContainer.SplitSolution(injector.Comp.Solution.Value, realTransferAmount);
 
+        // CMU14: inspect the dose before any reaction or solution transfer.
+        var cmuSensitive = Content.Shared.CMU14.Medical.CMUResearchAlerts.SensitiveReagent(removedSolution);
         _reactiveSystem.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
 
         if (!asRefill)
@@ -539,7 +541,10 @@ public sealed partial class InjectorSystem : EntitySystem
             _audio.PlayPredicted(activeMode.InjectSound, injector, user);
 
         // Log what happened.
-        _adminLogger.Add(LogType.ForceFeed, $"{ToPrettyString(user):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(injector):using}");
+        // CMU14: _adminLogger.Add(LogType.ForceFeed, $"{ToPrettyString(user):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(injector):using}");
+        _adminLogger.Add(LogType.ForceFeed,
+            cmuSensitive != null ? LogImpact.Extreme : LogImpact.High,
+            $"{ToPrettyString(user):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(injector):using}");
 
         AfterInject(injector, user, target);
         return true;

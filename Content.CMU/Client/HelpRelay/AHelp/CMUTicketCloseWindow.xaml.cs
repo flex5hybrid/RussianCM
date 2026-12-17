@@ -20,6 +20,8 @@ public sealed partial class CMUTicketCloseWindow : DefaultWindow
 
         ReasonEdit.IsValid = text => text.Length <= CMUTicketLimits.MaxCloseReasonLength;
         ReasonEdit.OnTextChanged += args => ConfirmButton.Disabled = string.IsNullOrWhiteSpace(args.Text);
+        ReasonEdit.Text = Loc.GetString("cmu-ahelp-resolved");
+        ConfirmButton.Disabled = false;
         ReasonEdit.OnTextEntered += _ => Confirm();
         ConfirmButton.OnPressed += _ => Confirm();
     }

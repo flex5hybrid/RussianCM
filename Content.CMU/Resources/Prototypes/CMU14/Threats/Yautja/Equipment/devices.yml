@@ -3700,4 +3700,7 @@
   id: CMUYautjaResearchBracer
   suffix: We-Yu research
   components:
+  - type: CMUExperiment
+  - type: Contraband
+    severity: GrandTheft
   - type: YautjaTrackerHiddenUntil

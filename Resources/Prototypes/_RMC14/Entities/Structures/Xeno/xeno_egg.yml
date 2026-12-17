@@ -8,6 +8,10 @@
     snap:
     - Wall
   components:
+  # CMU14: tracked research item
+  - type: CMUExperiment
+  - type: Contraband
+    severity: GrandTheft
   - type: CMUThreatStructure # CMU14: counted by the Early Warning Joe's Purge the Nest
   - type: FixedIdentity
     name: cmu-job-name-xeno-unknown
