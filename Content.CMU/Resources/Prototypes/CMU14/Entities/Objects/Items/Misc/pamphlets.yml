@@ -40,6 +40,7 @@
     skillcap:
       RMCSkillEndurance: 2
       RMCSkillFirearms: 2
+    bypassLimit: true
       
 # ├──[ Languages ]───────────────────────────────────────────────────┤
 - type: entity
