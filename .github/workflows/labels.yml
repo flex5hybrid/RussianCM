@@ -313,7 +313,6 @@ jobs:
         uses: actions/github-script@v9.0.0
         env:
           PR_NUMBER: ${{ steps.labels.outputs.number }}
-          PR_ACTION: ${{ steps.labels.outputs.action }}
           PR_SHA: ${{ steps.labels.outputs.sha }}
         with:
           script: |
@@ -334,6 +333,5 @@ jobs:
               fetch('--unshallow');
             }
             context.payload.pull_request = pr;
+            await require('./.github/scripts/check_pr.js')({github, context, core});
             await require('./.github/scripts/rsi_diff.js')({github, context});
-            if (process.env.PR_ACTION !== 'reopened')
-              await require('./.github/scripts/check_pr.js')({github, context, core});

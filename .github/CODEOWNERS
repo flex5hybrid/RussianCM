@@ -1,29 +1,15 @@
-# Last match in file takes precedence.
+# CMU14: use CODEOWNERS.org after transfer and team grants.
+* @TheMaiji
+**/Resources/Prototypes/ @TheMaiji @ArturUr1
+**/Resources/Maps/ @TheMaiji @ArturUr1
+**/Resources/Locale/ @TheMaiji @ArturUr1
+**/Resources/Changelog/ @TheMaiji @ArturUr1
+**/Resources/Textures/ @Hubabuber
 
-# troytroy400 (host/owner) & AK5intow (co-host)
-# maertayn & TheHellFireo & rokudara-sen (code maintainers)
-# Nzzy (sprite maintainer), Vencallium (map maintainer)
-
-# Code zones and bulk content directories are exempt.
-* @maertayn @TheHellFireo @rokudara-sen
-/Content.CMU/ 
-/Content.Server/ 
-/Content.Client/ 
-/Content.Shared/ 
-/Content.Tests/ 
-/Content.IntegrationTests/ 
-/Resources/ServerInfo/ 
-/Resources/Prototypes/ 
-/Resources/Audio/ 
-/Resources/Locale/ 
-/Resources/Maps/ 
-/Resources/Textures/ 
-
-/Resources/Textures/ @NzzyFk
-/Content.CMU/Resources/Textures/ @NzzyFk
-
-/Resources/Maps/ @Vencallium
-/Content.CMU/Resources/Maps/ @Vencallium
-
-/Resources/ServerInfo/ @troytroy400 @AK5intow
-/Content.CMU/Resources/ServerInfo/ @troytroy400 @AK5intow
+/.github/ @TheMaiji
+/.gitmodules @TheMaiji
+/RobustToolbox @TheMaiji
+/RSI.NET @TheMaiji
+/Tools/ @TheMaiji
+/MSBuild/ @TheMaiji
+/Content.Packaging/ @TheMaiji

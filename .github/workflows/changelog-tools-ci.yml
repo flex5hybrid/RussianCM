@@ -4,6 +4,7 @@ name: Changelog tools
 on:
   pull_request:
     paths:
+      - .github/scripts/*changelog*.js
       - Tools/*changelog*
       - Tools/_CMU14/Changelog/**
       - Resources/Changelog/**
@@ -13,6 +14,7 @@ on:
   push:
     branches: [master]
     paths:
+      - .github/scripts/*changelog*.js
       - Tools/*changelog*
       - Tools/_CMU14/Changelog/**
       - Resources/Changelog/**
@@ -34,4 +36,5 @@ jobs:
           python-version: "3.13"
       - run: python3 -m pip install requests pyyaml
       - run: python3 -m unittest discover -s Tools/_CMU14/Changelog -p 'test_changelog*.py'
+      - run: node --test .github/scripts/test_changelog.js
 # CMU14 End

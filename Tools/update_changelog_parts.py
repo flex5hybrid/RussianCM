@@ -21,7 +21,7 @@ from pathlib import Path
 
 import requests
 import yaml
-from update_changelog import CATEGORY_MAIN, CHANGELOG_CATEGORIES, entry_key, load_yaml
+from update_changelog import CATEGORY_MAIN, CHANGELOG_CATEGORIES, canonical_pr_url, entry_key, load_yaml
 
 GITHUB_API_URL = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 FALLBACK_DATE = "2025-06-01T00:00:00Z"
@@ -97,11 +97,11 @@ def get_scan_start(entries: list[dict], repo: str, explicit_start: str | None) -
     if explicit_start:
         return format_time(parse_time(explicit_start))
 
-    repo_prefix = f"https://github.com/{repo}/pull/".lower()
+    repo_prefix = canonical_pr_url(f"https://github.com/{repo}/pull/").lower()
     repo_times = [
         parse_time(entry["time"])
         for entry in entries
-        if str(entry.get("url", "")).lower().startswith(repo_prefix) and entry.get("time")
+        if canonical_pr_url(str(entry.get("url", ""))).lower().startswith(repo_prefix) and entry.get("time")
     ]
     if repo_times:
         latest = max(repo_times) - datetime.timedelta(days=REPOSITORY_OVERLAP_DAYS)
@@ -227,7 +227,7 @@ def main():
     written = 0
     for pr in prs:
         url = pr["html_url"].rstrip("/")
-        if url.lower() in seen_urls:
+        if canonical_pr_url(url).lower() in seen_urls:
             continue
 
         body = pr.get("body") or ""
@@ -260,7 +260,7 @@ def main():
             next(iter(categories), args.category),
             labels,
         ):
-            seen_urls.add(url.lower())
+            seen_urls.add(canonical_pr_url(url).lower())
             written += 1
 
     print(f"Done. Wrote {written} parts from {len(prs)} PRs.")
