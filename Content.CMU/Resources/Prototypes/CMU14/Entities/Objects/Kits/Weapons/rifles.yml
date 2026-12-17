@@ -451,3 +451,34 @@
         amount: 1
       - id: CMMagazineRifleM54CMK1
         amount: 8
+
+- type: entity
+  parent: RMCKitBase
+  id: AU14KitWeaponM41AE2Gunner
+  name: Support Gunner Kit
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,9,3
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+      - id: RMCWeaponRifleM54CE2
+        amount: 1
+      - id: CM14PamphletLMGGunner
+        amount: 1
+      - id: CMMagazineRifleM54CE2
+        amount: 9
+      - id: CMMagazineRifleM54CE2AP
+        amount: 2
+      - id: RMCPounchMagazineLarge
+        amount: 1
+      - id: CMBeltMarine
+        amount: 1
+      -id: AU14HelmetUSArmy
