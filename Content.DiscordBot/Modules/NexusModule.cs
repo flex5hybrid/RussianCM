@@ -18,7 +18,33 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
     }
 
     [SlashCommand("profile", "Показать ваш игровой профиль")]
-    public Task Profile(int page = 1) => Show($"profile/self?page={Page(page)}", "Игровой профиль");
+    public async Task Profile(int page = 1)
+    {
+        await DeferAsync(ephemeral: true);
+        try
+        {
+            var index = Page(page);
+            var (status, body) = await gateway.SendAsync(Context.User.Id, $"profile/self?page={index}");
+            if (status != HttpStatusCode.OK)
+            {
+                await Display(status, body, "Игровой профиль");
+                return;
+            }
+
+            using var document = JsonDocument.Parse(body);
+            var avatar = Context.User.GetAvatarUrl() ?? Context.User.GetDefaultAvatarUrl();
+            var card = NexusProfileCard.Build(document.RootElement, index, avatar);
+            await FollowupAsync(embed: card, ephemeral: true, allowedMentions: AllowedMentions.None);
+        }
+        catch (JsonException)
+        {
+            await FollowupAsync("Не удалось прочитать данные игрового профиля.", ephemeral: true);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            await FollowupAsync("Игровой сервис временно недоступен.", ephemeral: true);
+        }
+    }
 
     [SlashCommand("progress", "Проверить требования по игровому времени")]
     public Task Progress(string role) => Show($"profile/progress?role={Uri.EscapeDataString(role)}", "Требования роли");
@@ -95,7 +121,11 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
                 Reason = reason, Confirmed = confirm, Id = id, Role = role, Minutes = minutes, Revision = noteRevision,
             };
             response = await gateway.SendAsync(Context.User.Id, "staff/moderation", payload);
-            await Display(response.Status, response.Body, "Модерация");
+            await Display(response.Status, response.Body, "Модерация", StaffAccess(action switch
+            {
+                ModerationAction.AddNote or ModerationAction.EditNote or ModerationAction.ArchiveNote => "EditNotes",
+                _ => "Ban",
+            }));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -156,7 +186,7 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
             var reply = await gateway.SendAsync(Context.User.Id, $"tickets/history?player={user:D}");
             if (reply.Status != HttpStatusCode.OK)
             {
-                await Display(reply.Status, reply.Body, "Переписка");
+                await Display(reply.Status, reply.Body, "Переписка", StaffAccess("Adminhelp"));
                 return;
             }
 
@@ -178,7 +208,7 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
                 Action = action.ToString().ToLowerInvariant(), Text = text, Confirmed = confirmClose,
             };
             reply = await gateway.SendAsync(Context.User.Id, "tickets/action", payload);
-            await Display(reply.Status, reply.Body, "Операция с обращением");
+            await Display(reply.Status, reply.Body, "Операция с обращением", StaffAccess("Adminhelp"));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -192,7 +222,7 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         try
         {
             var (status, body) = await gateway.SendAsync(Context.User.Id, path);
-            await Display(status, body, title);
+            await Display(status, body, title, StaffAccessForPath(path));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
@@ -200,14 +230,14 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         }
     }
 
-    private async Task Display(HttpStatusCode status, string body, string title)
+    private async Task Display(HttpStatusCode status, string body, string title, string? denied = null)
     {
         if (status != HttpStatusCode.OK)
         {
             var message = status switch
             {
                 HttpStatusCode.BadRequest => "Запрос не прошёл проверку.",
-                HttpStatusCode.Forbidden => "Нужны привязанный игровой аккаунт и доступ к этой операции.",
+                HttpStatusCode.Forbidden => denied ?? "Нужны привязанный игровой аккаунт и доступ к этой операции.",
                 HttpStatusCode.Conflict => "Обращение изменилось или действие сейчас недоступно.",
                 HttpStatusCode.TooManyRequests => "Слишком много запросов. Повторите позже.",
                 _ => "Игровой сервис временно недоступен.",
@@ -225,6 +255,24 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
         await using var file = new MemoryStream(Encoding.UTF8.GetBytes(body));
         await FollowupWithFileAsync(file, "nexus.json", text: title, ephemeral: true, allowedMentions: AllowedMentions.None);
     }
+
+    private static string? StaffAccessForPath(string path)
+    {
+        var route = path.Split('?', 2)[0];
+        return route switch
+        {
+            "staff/find" or "staff/profile" or "staff/notes" => StaffAccess("ViewNotes"),
+            "staff/penalties" => StaffAccess("Ban"),
+            "staff/logs" => StaffAccess("Logs и Pii"),
+            "staff/ticket-metrics" => StaffAccess("Adminhelp и Admin"),
+            "tickets" or "tickets/history" or "tickets/archive" => StaffAccess("Adminhelp"),
+            _ => null,
+        };
+    }
+
+    private static string StaffAccess(string flags) =>
+        $"Для этой команды войдите на игровой сервер привязанным аккаунтом с активными админ-полномочиями. " +
+        $"Нужны игровые права: {flags}. Если вы использовали `deadmin`, введите `readmin` в игровой консоли.";
 
     private static int Page(int page) => Math.Clamp(page, 1, 200) - 1;
 
