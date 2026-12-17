@@ -14,8 +14,11 @@ public sealed class ForumDeliveryTests
     }
 
     // Emulates Discord accepting a request before the client loses its response.
+    // CMU14 class
     private sealed class Forum : INexusForumTransport
     {
+        internal readonly List<string> Titles = [];
+        internal readonly List<NexusForumPost> Headers = [];
         internal readonly List<(ulong Thread, string Marker)> Threads = [];
         internal readonly List<(ulong Thread, string Marker)> Posts = [];
         internal readonly List<bool> Creates = [];
@@ -46,6 +49,8 @@ public sealed class ForumDeliveryTests
             {
                 thread = 100UL + (ulong) Threads.Count;
                 Threads.Add((thread, marker));
+                Titles.Add(title);
+                Headers.Add(header);
             }
             if (LoseCreate)
             {
@@ -70,7 +75,7 @@ public sealed class ForumDeliveryTests
                 throw new TimeoutException();
         }
 
-        public Task UpdateAsync(NexusForumBinding binding, string title, NexusForumPost header, CancellationToken cancel)
+        public Task UpdateHeaderAsync(NexusForumBinding binding, NexusForumPost header, CancellationToken cancel)
         {
             cancel.ThrowIfCancellationRequested();
             Assert.That(Threads.Any(pair => pair.Thread == binding.Thread), Is.True);
@@ -82,6 +87,7 @@ public sealed class ForumDeliveryTests
                 UpdateFailure = null;
                 throw failure;
             }
+            Headers.Add(header);
             return Task.CompletedTask;
         }
     }
@@ -157,6 +163,27 @@ public sealed class ForumDeliveryTests
         }
     }
 
+    // CMU14 Nexus Begin: titles belong to creation, status and round belong to the live card.
+    [Test]
+    public async Task ChangesOfOwnerAndWaitingStateOnlyEditTheStarter()
+    {
+        var first = Event() with { Round = 22, ClaimedBy = null };
+        await Delivery().DeliverAsync(first, default);
+        var assigned = first with { Kind = "status", ClaimedBy = "Fox", Status = "Claimed" };
+        var released = first with { Kind = "status", AuthorName = "Fox" };
+        var answered = assigned with { Kind = "staff", Waiting = false, Answered = true, ClaimedBy = "Delta" };
+        foreach (var e in new[] { assigned, released, answered, answered with { Status = "Closed", Kind = "status" } })
+            await Delivery().DeliverAsync(e with { Cursor = Cursor() }, default);
+
+        Assert.That(_forum.Titles, Is.EqualTo(new[] { $"Ахелп №{first.Ticket} · Раунд 22 · {first.PlayerName}" }));
+        Assert.That(_forum.Headers, Has.Count.EqualTo(5));
+        Assert.That(_forum.Headers[1].Card.Description, Does.Contain("Fox"));
+        Assert.That(_forum.Headers[2].Card.Description, Does.Contain("Никто не взял"));
+        Assert.That(_forum.Headers[3].Card.Description, Does.Contain("Delta").And.Not.Contain("Ждёт ответа"));
+        Assert.That(_forum.Headers[4].Card.Description, Does.Contain("Закрыто"));
+        Assert.That(_forum.Posts, Has.Count.EqualTo(5));
+    }
+
     [Test]
     public async Task LobbyThreadMovesOnceAcrossRestartAndFailedHeaderUpdate()
     {
@@ -175,9 +202,12 @@ public sealed class ForumDeliveryTests
         Assert.That(_forum.Threads.Count, Is.EqualTo(1));
         Assert.That(_forum.Posts.Select(post => post.Thread), Is.EqualTo(new ulong[] { 100, 100, 100 }));
         Assert.That(_forum.Updates.Distinct().Count(), Is.EqualTo(1));
+        Assert.That(_forum.Titles.Single(), Does.Contain("Лобби"));
+        Assert.That(_forum.Headers.Last().Card.Author?.Name, Does.Contain("47"));
         Assert.That(_root.EnumerateFiles("ticket-*.json", SearchOption.AllDirectories).Count(), Is.EqualTo(1));
         Assert.That(await Delivery().CursorAsync(default), Is.EqualTo(reply.Cursor));
     }
+    // CMU14 End
 
     [Test]
     public async Task InterruptedLobbyIndexMoveRecoversBeforeExpiryAndNeverCreatesAnotherThread()
@@ -270,7 +300,7 @@ public sealed class ForumDeliveryTests
     }
 
     [Test]
-    public async Task FailedTitleEditResumesAfterAllConfirmedPosts()
+    public async Task FailedHeaderEditResumesAfterAllConfirmedPosts() // CMU14: only edit the starter.
     {
         var first = Event();
         var next = first with { Cursor = Cursor(), Kind = "status", Status = "Closed" };

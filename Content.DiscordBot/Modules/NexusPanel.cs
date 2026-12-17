@@ -89,25 +89,35 @@ internal sealed class NexusPanels(TimeProvider clock)
         return modal;
     }
 
+    // CMU14 method. Diagnose rejected confirmations without recording the panel key, actor or message.
     internal NexusStep? Take(ulong actor, string customId, string? selected, bool submitted = false)
     {
+        static NexusStep? Reject(string reason)
+        {
+            Console.Error.WriteLine($"Nexus panel rejected ({reason}).");
+            return null;
+        }
+
         var parts = customId.Split(':');
         if (parts.Length != 3 || parts[0] != (submitted ? "nxf" : "nx"))
-            return null;
+            return Reject("malformed-control");
 
         var choice = selected == null ? parts[2] : $"{parts[2]}.{selected}";
         lock (_active)
         {
-            if (!_active.TryGetValue(parts[1], out var entry) || entry.Owner != actor)
-                return null;
+            if (!_active.TryGetValue(parts[1], out var entry))
+                return Reject("already-used-or-unknown");
+            if (entry.Owner != actor)
+                return Reject("owner");
             if (entry.Until <= clock.GetUtcNow())
             {
                 _active.Remove(parts[1]);
-                return null;
+                return Reject("expired");
             }
-            if (!entry.Options.TryGetValue(choice, out var step) ||
-                submitted && !step.UsesForm)
-                return null;
+            if (!entry.Options.TryGetValue(choice, out var step))
+                return Reject("unknown-option");
+            if (submitted && !step.UsesForm)
+                return Reject("form-unexpected");
 
             // Opening a form doesn't consume the screen. Dismissing it leaves navigation usable.
             if (submitted || !step.UsesForm && step.Action != "export")

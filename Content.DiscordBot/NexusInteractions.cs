@@ -47,19 +47,44 @@ internal static class NexusInteractions
                 await command.RespondAsync(message, ephemeral: true, allowedMentions: AllowedMentions.None);
         }
 
-        client.SelectMenuExecuted += component => HandleAsync(component, gateway, notifications, component.Data.CustomId,
-            component.Data.Values?.FirstOrDefault());
-        client.ButtonExecuted += component =>
+        // CMU14 Nexus Begin: route only our own controls, including private interaction responses.
+        client.SelectMenuExecuted += menu => Dispatch(menu, menu.Data.CustomId, menu.Data.Values?.FirstOrDefault());
+        client.ButtonExecuted += button => Dispatch(button, button.Data.CustomId);
+        client.ModalSubmitted += modal => Dispatch(modal, modal.Data.CustomId);
+
+        Task Dispatch(SocketInteraction input, string id, string? value = null)
         {
-            if (!component.Data.CustomId.StartsWith("nxfm:", StringComparison.Ordinal))
-                return HandleAsync(component, gateway, notifications, component.Data.CustomId);
-            // Do not block the gateway receive loop on a game read or Discord REST.
-            if (component.GuildId == gateway.Guild)
+            if (input.GuildId != gateway.Guild || input.User.IsBot || client.CurrentUser is not { } bot)
+                return Task.CompletedTask;
+
+            var message = (input as SocketMessageComponent)?.Message;
+            if (!AcceptsControl(bot.Id, input.ApplicationId, id, message?.Author.Id, message?.Source))
+                return Task.CompletedTask;
+
+            if (input is SocketMessageComponent component && id.StartsWith("nxfm:", StringComparison.Ordinal))
                 _ = ForumAsync(component, gateway, notifications, forum);
+            else
+                _ = HandleAsync(input, gateway, notifications, id, value);
             return Task.CompletedTask;
-        };
-        client.ModalSubmitted += modal => HandleAsync(modal, gateway, notifications, modal.Data.CustomId);
+        }
     }
+
+    // Public forum posts must come from the bot. Discord may deliver a private preview as the
+    // application's own webhook. Panels.Take still requires the owner's unexpired, single-use key.
+    internal static bool AcceptsControl(ulong bot, ulong application, string id, ulong? author, MessageSource? source)
+    {
+        if (bot == 0 || application != bot)
+            return false;
+        if (author == null)
+            return source == null && id.StartsWith("nxf:", StringComparison.Ordinal);
+        if (author != bot)
+            return false;
+        if (id.StartsWith("nxfm:", StringComparison.Ordinal))
+            return source == MessageSource.Bot;
+        return source is MessageSource.Bot or MessageSource.Webhook &&
+            (id.StartsWith("nx:", StringComparison.Ordinal) || id.StartsWith("nexus:", StringComparison.Ordinal));
+    }
+    // CMU14 End
 
     private static readonly NexusPanels Panels = new(TimeProvider.System);
 
@@ -137,11 +162,7 @@ internal static class NexusInteractions
     private static async Task HandleAsync(SocketInteraction interaction, NexusGateway gateway,
         NexusSubscriptions notifications, string id, string? value = null)
     {
-        if (interaction.GuildId != gateway.Guild ||
-            !(id.StartsWith("nx:", StringComparison.Ordinal) || id.StartsWith("nxf:", StringComparison.Ordinal) ||
-                id.StartsWith("nexus:", StringComparison.Ordinal)))
-            return;
-
+        // CMU14: Dispatch has verified the application, guild and message origin.
         try
         {
             if (id == "nx:reopen" && interaction is SocketMessageComponent)

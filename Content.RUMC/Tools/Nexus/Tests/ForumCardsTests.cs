@@ -55,8 +55,9 @@ public sealed class ForumCardsTests
         Assert.That(post.Card.Footer?.Text, Does.StartWith("Ждёт ответа"));
     }
 
+    // CMU14 method
     [Test]
-    public void HeaderKeepsStablePrefixAndActionsFollowTicketState()
+    public void OnlyTheStarterChangesWithTicketState()
     {
         var free = NexusForumCards.Header(First, Marker);
         Valid(free);
@@ -87,8 +88,13 @@ public sealed class ForumCardsTests
             "nxfm:logs", "nxfm:notes", "nxfm:penalties" }));
         var prefix = NexusForumCards.Prefix(First);
         Assert.That(prefix, Does.Contain("42").And.Contain("5310"));
-        Assert.That(NexusForumCards.Title(resolved), Does.StartWith(prefix).And.Contain("Закрыто"));
-        Assert.That(NexusForumCards.Title(First), Does.StartWith(prefix).And.Contain("Ждёт ответа"));
+        var title = NexusForumCards.Title(First);
+        Assert.That(title, Is.EqualTo(prefix + First.PlayerName));
+        Assert.That(NexusForumCards.Title(taken), Is.EqualTo(title));
+        Assert.That(NexusForumCards.Title(taken with { ClaimedBy = "Delta", Waiting = false }), Is.EqualTo(title));
+        Assert.That(NexusForumCards.Title(resolved), Is.EqualTo(title));
+        var plain = First with { PlayerName = "Echo_1.2" };
+        Assert.That(NexusForumCards.Title(plain), Does.EndWith(plain.PlayerName));
     }
 
     [TestCase("Open", null, "Игрок ждёт ответа")]

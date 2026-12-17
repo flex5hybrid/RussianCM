@@ -192,7 +192,8 @@ internal sealed class NexusDiscordForum(DiscordSocketClient client, ulong guild,
             allowedMentions: AllowedMentions.None, options: Options(cancel));
     }
 
-    public async Task UpdateAsync(NexusForumBinding binding, string title, NexusForumPost header, CancellationToken cancel)
+    // CMU14 method. Channel renames have a separate rate limit and can hold up the entire feed.
+    public async Task UpdateHeaderAsync(NexusForumBinding binding, NexusForumPost header, CancellationToken cancel)
     {
         var target = await ThreadAsync(binding.Thread, cancel);
         if (binding.Header != target.Id || target.IsLocked)
@@ -211,7 +212,5 @@ internal sealed class NexusDiscordForum(DiscordSocketClient client, ulong guild,
         {
             throw new NexusForumThreadGoneException();
         }
-        if (target.Name != title)
-            await target.ModifyAsync((ThreadChannelProperties p) => p.Name = title, Options(cancel));
     }
 }

@@ -139,6 +139,7 @@ internal sealed class NexusForumDelivery
         }
     }
 
+    // CMU14 method. Only a new thread needs a title, including after a confirmed deletion.
     private async Task DeliverLockedAsync(NexusForumEvent line, Progress state, string ticket, string marker,
         CancellationToken cancel)
     {
@@ -170,7 +171,6 @@ internal sealed class NexusForumDelivery
                 throw new JsonException("Nexus forum ticket does not match the stored binding.");
         }
 
-        var title = NexusForumCards.Title(line);
         var header = NexusForumCards.Header(line, ticket);
         var work = state.Pending ?? new Work(ticket, marker, 0, Step.Ready, binding == null);
         // The game emits an opening status immediately before the first player message.
@@ -189,7 +189,7 @@ internal sealed class NexusForumDelivery
             var recover = work.Step == Step.Creating;
             work = new Work(ticket, marker, 0, Step.Creating, true);
             await Save(work);
-            var created = await _transport.CreateAsync(title, header, ticket, recover, cancel);
+            var created = await _transport.CreateAsync(NexusForumCards.Title(line), header, ticket, recover, cancel);
             if (created.Thread == 0 || created.Header == 0)
                 throw new InvalidOperationException("Discord did not confirm the forum thread.");
 
@@ -220,7 +220,7 @@ internal sealed class NexusForumDelivery
             {
                 cancel.ThrowIfCancellationRequested();
                 await Save(work with { Step = Step.Updating });
-                await _transport.UpdateAsync(binding, title, header, cancel);
+                await _transport.UpdateHeaderAsync(binding, header, cancel);
             }
             if (entry != null)
                 await BindAsync(binding, ticket);

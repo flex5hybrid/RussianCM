@@ -29,13 +29,11 @@ internal static partial class NexusForumCards
     internal static bool Opening(NexusForumEvent line) => line is
         { Kind: "status", Status: "Open", PreviousRound: null, Text: null, AuthorName: null };
 
+    // CMU14 method. The thread keeps its original ticket, round or lobby, and player name.
     internal static string Title(NexusForumEvent line)
     {
-        // A busy conversation alternates wait state on every message. Keep that live detail in
-        // the starter and avoid a rate-limited Discord channel rename on every exchange.
-        var state = line.Status == "Claimed" ? "В работе" : Opening(line) ? "Ждёт ответа" : State(line);
-        var prefix = Prefix(line) + state + " · ";
-        return prefix + NexusLabels.SafeText(Redact(line, line.PlayerName), 100 - prefix.Length);
+        var prefix = Prefix(line);
+        return prefix + NexusLabels.SafeText(Redact(line, line.PlayerName), 100 - prefix.Length, markdown: false);
     }
 
     internal static NexusForumPost Header(NexusForumEvent line, string marker)

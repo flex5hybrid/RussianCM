@@ -101,6 +101,72 @@ public sealed class ForumActionsTests
         Assert.That(sent.GetProperty("Confirmed").GetBoolean(), Is.True);
     }
 
+    // CMU14 Nexus Begin: interaction responses from the application can have a webhook origin.
+    [Test]
+    public void PublicButtonsAndPrivateControlsRequireTheRightOrigin()
+    {
+        const ulong bot = 401;
+        const string root = "nxfm:reply:marker";
+        const string panel = "nx:panel:2";
+        const string modal = "nxf:panel:forum";
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, root, bot, MessageSource.Bot), Is.True);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, root, bot, MessageSource.Webhook), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, root, bot + 1, MessageSource.Bot), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, panel, bot, MessageSource.Bot), Is.True);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, panel, bot, MessageSource.Webhook), Is.True);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, panel, bot + 1, MessageSource.Webhook), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot + 1, panel, bot, MessageSource.Webhook), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, panel, bot, MessageSource.User), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, panel, null, null), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, modal, null, null), Is.True);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot + 1, modal, null, null), Is.False);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, modal, bot, MessageSource.Webhook), Is.False);
+    }
+
+    [TestCase("reply")]
+    [TestCase("comment")]
+    public async Task OnlyTheOwnerCanEditAndConfirmAPrivateForumPreviewOnce(string action)
+    {
+        const ulong bot = 401;
+        var game = new Game();
+        var workflow = new NexusWorkflow(game.Send);
+        var panels = new NexusPanels(TimeProvider.System);
+        var direct = panels.ForumForm(Admin, (await game.Prepare(action)).Action!);
+        var form = panels.Take(Admin, direct.CustomId, null, true)!;
+        var original = await workflow.Run(Admin, NexusForms.Read(form, "Первый вариант"), "");
+        panels.Keep(Admin, original.Panel);
+
+        static string Button(NexusPanel panel, bool confirm)
+        {
+            var key = panel.Options.Single(o => confirm ? o.Value.Confirm : o.Value.UsesForm).Key;
+            return panel.Controls.Components.SelectMany(row => row.Components).OfType<ButtonComponent>()
+                .Single(b => b.CustomId == $"nx:{panel.Key}:{key}").CustomId;
+        }
+
+        var edit = Button(original.Panel, false);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, edit, bot, MessageSource.Webhook), Is.True);
+        Assert.That(panels.Take(Admin + 1, edit, null), Is.Null);
+        var nested = NexusForms.Create(panels.Take(Admin, edit, null)!, edit);
+        Assert.That(nested.CustomId, Does.Not.EndWith(":forum"));
+        var corrected = panels.Take(Admin, nested.CustomId, null, true)!;
+        Assert.That(panels.Take(Admin, Button(original.Panel, true), null), Is.Null);
+        var revised = await workflow.Run(Admin, NexusForms.Read(corrected, "Исправленный текст"), "");
+        panels.Keep(Admin, revised.Panel);
+        Assert.That(game.Writes, Is.Empty);
+
+        var send = Button(revised.Panel, true);
+        Assert.That(NexusInteractions.AcceptsControl(bot, bot, send, bot, MessageSource.Webhook), Is.True);
+        Assert.That(panels.Take(Admin + 1, send, null), Is.Null);
+        var submit = panels.Take(Admin, send, null)!;
+        Assert.That(panels.Take(Admin, send, null), Is.Null);
+        await workflow.Run(Admin, submit, "");
+        var request = game.Writes.Single();
+        Assert.That(request.GetProperty("Text").GetString(), Is.EqualTo("Исправленный текст"));
+        Assert.That(request.GetProperty("Action").GetString(), Is.EqualTo(action));
+        Assert.That(request.GetProperty("Confirmed").GetBoolean(), Is.True);
+    }
+    // CMU14 End
+
     [TestCase("claim", "Open")]
     [TestCase("acknowledge", "Open")]
     [TestCase("release", "Claimed")]

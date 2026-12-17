@@ -18,7 +18,7 @@ internal interface INexusForumTransport
     Task<(ulong Thread, ulong Header)> CreateAsync(string title, NexusForumPost header, string marker,
         bool recover, CancellationToken cancel);
     Task SendAsync(ulong thread, NexusForumPost message, string marker, bool recover, CancellationToken cancel);
-    Task UpdateAsync(NexusForumBinding binding, string title, NexusForumPost header, CancellationToken cancel);
+    Task UpdateHeaderAsync(NexusForumBinding binding, NexusForumPost header, CancellationToken cancel); // CMU14: the title is creation-only.
 }
 
 internal sealed class NexusForumSettings

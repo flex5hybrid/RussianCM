@@ -7,7 +7,8 @@ namespace Content.DiscordBot.Modules;
 
 internal static partial class NexusLabels
 {
-    internal static string SafeText(string? value, int limit, bool multiline = false)
+    // CMU14 method. Thread names are plain text, but use the same Unicode and mention safeguards as cards.
+    internal static string SafeText(string? value, int limit, bool multiline = false, bool markdown = true)
     {
         if (limit <= 0)
             return string.Empty;
@@ -21,9 +22,11 @@ internal static partial class NexusLabels
             .Take(limit + 1)
             .Select(rune => multiline && rune.Value == '\n' ? "\n" :
                 Rune.IsControl(rune) || Rune.IsWhiteSpace(rune) ? " " : rune.ToString()));
-        var safe = Format.Sanitize(text.Trim().Replace('<', '‹').Replace('>', '›').Replace('@', '＠')
-            .Replace('[', '［').Replace(']', '］'));
-        if (multiline)
+        var safe = text.Trim().Replace('<', '‹').Replace('>', '›').Replace('@', '＠')
+            .Replace('[', '［').Replace(']', '］');
+        if (markdown)
+            safe = Format.Sanitize(safe);
+        if (markdown && multiline)
             safe = Heading().Replace(safe, "$1\\$2");
         if (safe.Length <= limit)
             return safe.Length > 0 ? safe : "—";
