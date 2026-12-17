@@ -94,6 +94,44 @@ public sealed class NovemberTenRegressionTest : GameTest
         });
     }
 
+    [Test]
+    public async Task HiveWeedsTakeOverAnExistingWallCovering()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid wall = default;
+        EntityUid ordinary = default;
+        EntityUid hive = default;
+        EntityUid? covering = null;
+        await Server.WaitAssertion(() =>
+        {
+            var maps = SEntMan.System<SharedMapSystem>();
+            var plating = new Tile(Server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
+            for (var x = -1; x <= 2; x++)
+                maps.SetTile(map.Grid, map.Grid.Comp, new Vector2i(x, 0), plating);
+            wall = SSpawnAtPosition("CMWallMetal", maps.GridTileToLocal(map.Grid, map.Grid.Comp, new Vector2i(2, 0)));
+            ordinary = SSpawnAtPosition("XenoWeedsSource", maps.GridTileToLocal(map.Grid, map.Grid.Comp, Vector2i.Zero));
+        });
+
+        await Server.WaitRunTicks(420);
+        await Server.WaitAssertion(() =>
+        {
+            covering = SEntMan.GetComponent<XenoWeedableComponent>(wall).Entity;
+            Assert.That(covering, Is.Not.Null);
+            Assert.That(SEntMan.GetComponent<XenoWallWeedsComponent>(covering!.Value).Weeds, Is.EqualTo(ordinary));
+            var maps = SEntMan.System<SharedMapSystem>();
+            hive = SSpawnAtPosition("XenoHiveWeedsSource", maps.GridTileToLocal(map.Grid, map.Grid.Comp, Vector2i.Zero));
+        });
+
+        await Server.WaitRunTicks(420);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<XenoWeedableComponent>(wall).Entity, Is.EqualTo(covering));
+            Assert.That(SEntMan.GetComponent<XenoWallWeedsComponent>(covering!.Value).Weeds, Is.EqualTo(hive));
+            Assert.That(SEntMan.GetComponent<XenoWeedsComponent>(hive).Spread, Does.Contain(covering.Value));
+            Assert.That(SEntMan.HasComponent<Robust.Shared.Spawners.TimedDespawnComponent>(covering.Value), Is.False);
+        });
+    }
+
     // windows and frames never got weeded, the weedwindow/weedframe sprites in both weed rsis sat unused.
     // real spread from a node: a wall, a north-south run of three windows and an east-west pair of frames
     [TestCase("XenoWeedsSource", "XenoWeedsWall", "CMUXenoWeedsWindow", "CMUXenoWeedsWindowFrame")]

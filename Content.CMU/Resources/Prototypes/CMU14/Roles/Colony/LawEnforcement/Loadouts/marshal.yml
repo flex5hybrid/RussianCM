@@ -47,3 +47,18 @@
   name: M48A4 service pistol holster rig
   description: A pistol holster rig carrying an M48A4 service pistol and six spare magazines.
   suffix: Filled, Marshal
+
+- type: loadoutGroup
+  id: CMUMarshalCoat
+  name: cmu-marshal-coat
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - CMUMarshalBureauCoat
+  - CMUDetectiveAU14CivilianBrownTrenchCoat
+
+- type: loadout
+  id: CMUMarshalBureauCoat
+  cost: 0
+  equipment:
+    outerClothing: RMCCoatBureauMarshal

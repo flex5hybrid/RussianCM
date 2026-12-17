@@ -11,7 +11,7 @@
   dummyStartingGear: CMUGearGOVFORDroneOperatorDummy
   playTimeTracker: CMUJobGOVFORDroneOperator
   accessGroups:
-  - AU14GovforSquad
+  - AU14GovforEngineer
 
 - type: job
   abstract: true
@@ -148,7 +148,7 @@
   startingGear: CMUGearOPFORDroneOperator
   dummyStartingGear: CMUGearOPFORDroneOperatorDummy
   accessGroups:
-  - AU14OpforSquad
+  - AU14OpforEngineer
   ignoreAllegiance: true
   useLoadoutOfJob: CMUJobGOVFORDroneOperator
 

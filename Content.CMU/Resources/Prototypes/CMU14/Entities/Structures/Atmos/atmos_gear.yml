@@ -379,6 +379,10 @@
   name: T-20 fire response coat
   description: A rugged, no-frills fire-resistant overcoat for UPP industrial and emergency crews, built on the PyroTex LT pattern with cheaper domestically produced materials. The heat protection survived the substitution; the comfort did not.
   components:
+  - type: CMArmor
+    melee: 20
+  - type: ClothingGrantComponents
+    components: []
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/SPP/firefighter.rsi
   - type: Clothing

@@ -754,9 +754,28 @@ public sealed partial class HumanoidProfileEditor
 
     private PlatoonRankPreferenceJobEntry? BuildRankPreferenceJobEntry(JobPrototype job)
     {
-        // CMU14: civilians belong to no platoon, so they always get the highest rank their playtime allows
+        // CMU14: civilian agencies with a rank ladder use their own tab.
         if (job.RoundSide == Content.Shared.CMU14.Round.Roles.RoundJobSide.Civilian)
-            return null;
+        {
+            if (CMURankPreferences.Agency(job) is not { } agency || job.Chevrons is not { Count: > 1 } chevrons)
+                return null;
+
+            var options = new List<RankOption>();
+            foreach (var (id, chevron) in chevrons)
+            {
+                if (!_prototypeManager.TryIndex<RankPrototype>(id, out var rank))
+                    continue;
+
+                var (unlocked, explanation) = EvaluateChevronRequirements(chevron.Requirements);
+                options.Add(new RankOption(id, rank.Name, rank.Paygrade, unlocked, explanation, chevron.Entity));
+            }
+
+            return options.Count > 1
+                ? new PlatoonRankPreferenceJobEntry(job.ID, GetJobDisplayName(job),
+                    new List<PlatoonRankOptions> { new(agency, agency, null, options) })
+                : null;
+        }
+        // CMU14 end
 
         var platoonOptions = new List<PlatoonRankOptions>();
 

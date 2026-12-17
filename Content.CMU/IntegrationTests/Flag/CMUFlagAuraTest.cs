@@ -27,6 +27,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.CMU14.Flag;
 
@@ -457,6 +458,20 @@ public sealed class CMUFlagAuraTest : GameTest
                 Assert.That(SEntMan.GetComponent<FixturesComponent>(decorative).Fixtures.ContainsKey("deploy"), Is.True,
                     "Decorative flags can still be shot down.");
             });
+        });
+    }
+
+    [TestCase("CMUPlantedFlagProdigy")]
+    [TestCase("CMUPlantedFlagProdigyExtendedRange")]
+    [TestCase("CMUPlantedFlagProdigyWarbanner")]
+    public async Task ProdigyFlagKeepsAllegianceAfterUpgrade(string id)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var banner = SProtoMan.Index<EntityPrototype>(id);
+            Assert.That(banner.TryGetComponent(out CMUFlagAllegianceComponent? flag, SEntMan.ComponentFactory), Is.True);
+            Assert.That(flag!.Allegiances, Is.EquivalentTo(new[] { "Prodigy" }));
+            Assert.That(flag.Reinforcements, Is.Null);
         });
     }
 

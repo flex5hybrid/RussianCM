@@ -54,6 +54,7 @@
     snap:
     - Wall
   components:
+  - type: CMULightObstacle # CMU14
   - type: VehicleSmashable
     deleteOnHit: false
     damageOnHit: 100

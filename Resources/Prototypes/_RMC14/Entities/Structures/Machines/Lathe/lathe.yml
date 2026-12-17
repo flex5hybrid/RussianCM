@@ -103,10 +103,12 @@
   recipes:
   - RMCBucket
   - CMBucketMop
+  - CMURecipeMop # CMU14
   - RMCBucketJanitorial
   - RMCReagentJug
   - RMCFlashlight
   - CMFireExtinguisher
+  - CMURecipePortableExtinguisher # CMU14
   - CMCrowbar
   - CMMultitool
   - CMTRayScanner

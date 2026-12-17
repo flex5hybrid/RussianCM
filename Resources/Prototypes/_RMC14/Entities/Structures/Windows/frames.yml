@@ -9,6 +9,7 @@
     snap:
     - Wall
   components:
+  - type: CMULightObstacle # CMU14
   - type: Transform
     anchored: true
   - type: Sprite

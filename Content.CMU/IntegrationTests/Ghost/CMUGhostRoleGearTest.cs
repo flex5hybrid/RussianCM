@@ -4,11 +4,14 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._RMC14.Ghost;
 using Content.Server.Ghost.Roles.Components;
+using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.Item;
 using Content.Shared.Access.Components;
 using Content.Shared.CMU14.Preferences;
 using Content.Shared.Inventory;
 using Content.Shared.Roles;
+using Content.Shared.Storage;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -26,6 +29,24 @@ public sealed class CMUGhostRoleGearTest : GameTest
     public override PoolSettings PoolSettings => new() { Connected = false, Dirty = true };
 
     private const float Spacing = 12f;
+
+    [TestCase("CMUJobUPPKommissar")]
+    [TestCase("CMUJobUPPKommissarDetail")]
+    public async Task KommissarSpawnsWithMatebaAndExecution(string role)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var mob = SSpawnAtPosition(role, map.GridCoords);
+            var inventory = Server.System<InventorySystem>();
+            Assert.That(Server.System<SkillsSystem>().GetSkill(mob, "RMCSkillExecution"), Is.EqualTo(1));
+            Assert.That(inventory.TryGetSlotEntity(mob, "belt", out var belt), Is.True);
+            var items = Server.System<SharedContainerSystem>().GetContainer(belt!.Value, StorageComponent.ContainerId);
+            Assert.That(items.ContainedEntities.Count(item =>
+                SEntMan.GetComponent<MetaDataComponent>(item).EntityPrototype?.ID == "RMCWeaponRevolverMateba" &&
+                SEntMan.HasComponent<RMCBattleExecuteComponent>(item)), Is.EqualTo(1));
+        });
+    }
 
     [Test]
     public async Task GhostRolesSpawnWithNothingOnTheFloor()

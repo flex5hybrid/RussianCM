@@ -3,7 +3,7 @@
 # the concrete walls, supports and slabs are built from several (the reinforced bag is in electric_civil.yml).
 - type: stack
   id: AU14ConcreteBag
-  name: concrete bags
+  name: cmu-stack-concrete-bag
   icon: { sprite: CMU14/Items/cement.rsi, state: cementbag1 }
   spawn: AU14ConcreteBag
   maxCount: 10

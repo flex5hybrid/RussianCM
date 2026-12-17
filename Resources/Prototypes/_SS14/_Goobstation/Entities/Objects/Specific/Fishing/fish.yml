@@ -5,11 +5,20 @@
 
 - type: entity
   id: BaseFish
-  parent: BaseItem
+  # CMU14 parent: BaseItem
+  parent: [ BaseItem, BaseSlicingRefinable ]
   abstract: true
   name: fish
   description: Water-born creature from the infinite sea... Or toilet.
   components:
+  # CMU14: whole catches yield one fillet, including rare varieties.
+  - type: ToolRefinable
+    refineResult:
+    - id: FoodMeatFish
+  - type: Butcherable
+    spawned:
+    - id: FoodMeatFish
+  # CMU14 end
   - type: Fish
     difficulty: 0.029
   - type: StaticPrice
