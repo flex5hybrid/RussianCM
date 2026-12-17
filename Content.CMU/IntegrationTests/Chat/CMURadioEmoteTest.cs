@@ -66,12 +66,14 @@ public sealed class CMURadioEmoteTest : GameTest
             SEntMan.AddComponents(speaker, job.RoundComponents);
             var cover = SEntMan.GetComponent<CMUUndercoverIdentityComponent>(speaker);
             probe.Wrapped.Clear();
+            probe.Senders.Clear(); // RuMC edit
             chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
-            Assert.That(probe.Wrapped.Single(), Does.Contain("(IO) Smith"));
+            Assert.That(probe.Senders.Single(), Does.Contain("(IO) Smith")); // RuMC edit: no sender in text
             cover.Undercover = true;
             probe.Wrapped.Clear();
+            probe.Senders.Clear(); // RuMC edit
             chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
-            Assert.That(probe.Wrapped.Single(), Does.Contain("Smith").And.Not.Contain("(IO)"));
+            Assert.That(probe.Senders.Single(), Does.Contain("Smith").And.Not.Contain("(IO)")); // RuMC edit
 
             SEntMan.DeleteEntity(speaker);
             SEntMan.DeleteEntity(receiver);
@@ -83,6 +85,7 @@ public sealed class CMURadioEmoteTest : GameTest
 public sealed partial class CMURadioEmoteProbeComponent : Component
 {
     public readonly List<string> Wrapped = new();
+    public readonly List<string?> Senders = new(); // RuMC edit
 }
 
 public sealed class CMURadioEmoteProbeSystem : EntitySystem
@@ -96,6 +99,7 @@ public sealed class CMURadioEmoteProbeSystem : EntitySystem
     private static void OnReceive(Entity<CMURadioEmoteProbeComponent> ent, ref RadioReceiveEvent args)
     {
         ent.Comp.Wrapped.Add(args.ChatMsg.Message.WrappedMessage);
+        ent.Comp.Senders.Add(args.ChatMsg.Message.Display?.SenderName); // RuMC edit
     }
 }
 

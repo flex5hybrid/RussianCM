@@ -2,7 +2,7 @@
   parent: [ CMBaseWeaponGun, BaseItem, RMCBaseAttachableHolder ]
   id: CMUSmartGunM57A2Terminator
   name: M57A2 "Terminator" smartgun
-  description: A special variant of the L56 Smartgun given to members of Sierra Delta cleanup teams. It consumes more energy than regular smartguns but hits harder. 
+  description: A special variant of the L56 Smartgun given to members of Sierra Delta cleanup teams. It consumes more energy than regular smartguns but hits harder.
   components:
   - type: CMUAmmoCounter
   - type: Wieldable
@@ -140,6 +140,11 @@
       map: [ "enum.GunVisualLayers.Base" ]
   - type: Clothing
     sprite: CMU14/Weapons/Guns/WY/M57A2.rsi
+    # RuMC edit start
+    slots:
+    - suitStorage
+    - Back
+    # RuMC edit end
   - type: ItemSlots
     slots:
       gun_magazine:

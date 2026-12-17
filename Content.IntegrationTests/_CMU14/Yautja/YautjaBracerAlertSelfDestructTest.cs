@@ -11,6 +11,7 @@ using Content.Shared.Movement.Pulling.Components;
 using NUnit.Framework;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Localization; // RuMC edit
 using Robust.Shared.Prototypes;
 using Robust.UnitTesting.Pool;
 
@@ -23,7 +24,7 @@ public sealed class YautjaBracerAlertSelfDestructTest
     private static void Confirm(IEntityManager entities, EntityUid bracer, EntityUid hunter)
     {
         var dialog = entities.GetComponent<DialogComponent>(bracer);
-        var yes = dialog.Options.Select((option, index) => (option, index)).Single(x => x.option.Text == "Yes");
+        var yes = dialog.Options.Select((option, index) => (option, index)).Single(x => x.option.Text == Loc.GetString("cmu-yautja-self-destruct-confirm-yes")); // RuMC edit
         entities.EventBus.RaiseLocalEvent(bracer, new DialogOptionBuiMsg(yes.index)
         {
             Actor = hunter,

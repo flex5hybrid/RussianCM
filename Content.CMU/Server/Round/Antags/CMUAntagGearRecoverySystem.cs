@@ -39,9 +39,13 @@ public sealed class CMUAntagGearRecoverySystem : EntitySystem
             .SelectMany(Contents)
             .Select(uid => MetaData(uid).EntityPrototype?.ID)
             .ToList();
-        foreach (var item in gear.Equipment.Values)
+        // RuMC edit start: also recover storage gear
+        var items = gear.Equipment.Values.Select(id => id.Id)
+            .Concat(gear.Storage.Values.SelectMany(list => list).Select(id => id.Id));
+        foreach (var item in items)
+        // RuMC edit end
         {
-            if (carried.Remove(item.Id))
+            if (carried.Remove(item)) // RuMC edit
                 continue;
 
             var spawned = Spawn(item, Transform(antag).Coordinates);
