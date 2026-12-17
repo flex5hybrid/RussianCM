@@ -160,9 +160,9 @@ public sealed partial class AdminLogManager
         return points?.ToArray();
     }
 
-    internal static CMULogPoint[]? CMUReadPoints(JsonDocument json)
+    internal static CMULogPoint[]? CMUReadPoints(JsonDocument? json)
     {
-        if (json.RootElement.ValueKind != JsonValueKind.Object ||
+        if (json == null || json.RootElement.ValueKind != JsonValueKind.Object ||
             !json.RootElement.TryGetProperty("cmuPoints", out var points) || points.ValueKind != JsonValueKind.Array)
             return null;
 
