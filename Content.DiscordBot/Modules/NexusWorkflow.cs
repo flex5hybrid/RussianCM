@@ -36,7 +36,8 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
             view = view with { ActorKey = actorKey };
             if (view.Route == "status")
                 return new(NexusStatus.Render(view, access, elapsed));
-            if (view.Route.StartsWith("staff/", StringComparison.Ordinal))
+            if (view.Route.StartsWith("staff/", StringComparison.Ordinal) ||
+                view.Route is "cases/self" or "penalties/self" or "profile/progress" or "profile/self" or "server/live")
                 view = view with { Instance = instance };
 
             if (step.Writes)
@@ -46,14 +47,17 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
                 var response = await send(actor, path, body);
                 if (response.Status != HttpStatusCode.OK)
                 {
-                    if (response.Status == HttpStatusCode.Conflict && path == "tickets/action" &&
-                        step.Action is "reply" or "comment" && response.Body.Contains("ticket state changed", StringComparison.Ordinal))
+                    if (path == "cases/action")
+                        throw new NexusNotice(NexusCases.Error(response.Status, response.Body), view);
+                    if (response.Status == HttpStatusCode.Conflict &&
+                        (path == "tickets/self/reply" || path == "tickets/action" &&
+                         step.Action is "reply" or "comment" && response.Body.Contains("ticket state changed", StringComparison.Ordinal)))
                     {
                         // A new message may have arrived while typing. Only offer the draft after reloading the same ticket.
                         var latest = await Get(actor, view with { Page = 0, Slice = 0 });
                         var updated = NexusWorkspace.Render(view with { Page = 0, Slice = 0 }, latest, access, avatar);
                         var fresh = updated.Options.Values.FirstOrDefault(o => o.Action == step.Action);
-                        if (fresh != null)
+                        if (fresh != null && fresh.View.Ticket == view.Ticket)
                         {
                             updated.Button(4, "Мой черновик", fresh with { Text = step.Text }, ButtonStyle.Primary);
                             return new(updated, "Переписка изменилась. Текст не отправлен. Проверь новые сообщения и открой черновик.");
@@ -65,6 +69,16 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
                 }
 
                 done = result;
+                if (path == "cases/action")
+                    view = NexusCases.After(step, response.Body);
+                if (path == "tickets/self/reply")
+                {
+                    var receipt = JsonSerializer.Deserialize<JsonElement>(response.Body);
+                    done = NexusCards.Property(receipt, "staffOnline").ValueKind == JsonValueKind.True
+                        ? "Сообщение сохранено в ахелпе. Ответ появится здесь."
+                        : "Сообщение сохранено. Сейчас в игре нет доступных сотрудников. Проверь ответ до конца раунда.";
+                    view = view with { Ticket = 0, Version = null };
+                }
                 if (step.Action == "add-note" && access.Profiles && view.Route != "staff/notes")
                     view = new("staff/notes", "Заметки", $"player={view.Player:D}", Back: view, Player: view.Player,
                         Account: view.Account, Instance: instance, ActorKey: actorKey);
@@ -73,13 +87,14 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
             }
 
             NexusPreferences? prefs = null;
-            if (notifications != null && view.Route is "alerts" or "tickets" or "profile/self" or "profile/progress")
+            if (notifications != null && view.Route is "alerts" or "tickets" or "profile/self" or "profile/progress"
+                or "server/live" or "server/jobs" or "server/maps")
             {
-                prefs = await notifications.PreferencesAsync(actor);
+                prefs = await notifications.PreferencesAsync(actor, NexusCards.Text(session, "watchKey"));
                 if (step.Preference)
                 {
                     done = await NexusAlerts.Apply(notifications, actor, step, access, prefs);
-                    prefs = await notifications.PreferencesAsync(actor);
+                    prefs = await notifications.PreferencesAsync(actor, NexusCards.Text(session, "watchKey"));
                 }
             }
             if (view.Route == "alerts")
@@ -173,6 +188,20 @@ internal sealed class NexusWorkflow(Func<ulong, string, object?, Task<(HttpStatu
     internal static (string Path, object Body, string Done) Mutation(NexusStep step)
     {
         var view = step.View;
+        if (step.Action.StartsWith("case-", StringComparison.Ordinal))
+            return NexusCases.Mutation(step);
+        if (step.Action == "player-reply")
+        {
+            if (!step.Confirm || view.Route != "tickets/self" || view.Instance == null || view.Round < 0 ||
+                view.Ticket < 0 || string.IsNullOrWhiteSpace(view.ActorKey) || string.IsNullOrEmpty(view.Version) ||
+                string.IsNullOrWhiteSpace(step.Text) || step.Text.Length > 1000 || step.Text.Any(char.IsControl))
+                throw new NexusNotice("Проверь переписку и подтверди сообщение.", view);
+            return ("tickets/self/reply", new
+            {
+                view.Instance, view.Round, Id = view.Ticket, ExpectedActor = view.ActorKey, ExpectedVersion = view.Version,
+                OperationId = Guid.NewGuid(), step.Text,
+            }, "Сообщение сохранено в игровом ахелпе.");
+        }
         if (!step.Writes || view.Player is not { } player || player == Guid.Empty ||
             view.Instance is not { } instance || instance == Guid.Empty)
             throw new NexusNotice("Карточка устарела. Обнови данные.");

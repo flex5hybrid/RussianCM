@@ -31,6 +31,7 @@ public sealed partial class ServerApi
         {
             instance = _nexusInstance,
             actorKey,
+            watchKey = NexusWatchKey(user),
             dutyKey = Allows(AdminFlags.Adminhelp) ? actorKey : null,
             access = new
             {

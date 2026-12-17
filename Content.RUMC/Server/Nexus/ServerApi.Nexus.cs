@@ -100,6 +100,19 @@ public sealed partial class ServerApi
     private async Task HandleNexusAsync(IStatusHandlerContext context, NexusIdentity actor, CancellationToken cancel)
     {
         var path = context.Url.AbsolutePath;
+        if (path is "/nexus/v1/cases/self" or "/nexus/v1/staff/cases" or "/nexus/v1/cases/action")
+        {
+            await NexusCasesAsync(context, actor, cancel);
+            return;
+        }
+        if (path == "/nexus/v1/tickets/self/reply")
+        {
+            if (context.RequestMethod != HttpMethod.Post)
+                await context.RespondErrorAsync(HttpStatusCode.MethodNotAllowed);
+            else
+                await NexusPlayerReplyAsync(context, actor, cancel);
+            return;
+        }
         if (path == "/nexus/v1/staff/moderation")
         {
             await NexusModerateAsync(context, actor, cancel);
@@ -154,6 +167,23 @@ public sealed partial class ServerApi
             case "/nexus/v1/session":
                 await context.RespondJsonAsync(await NexusSessionAsync(user, cancel));
                 return;
+            case "/nexus/v1/server/live":
+            case "/nexus/v1/server/jobs":
+            case "/nexus/v1/server/maps":
+                await NexusLiveAsync(context, user, path, offset, query["job"], query["q"], cancel);
+                return;
+            case "/nexus/v1/profile/activity":
+                await NexusActivityAsync(context, actor.PlayerId, query["days"], cancel);
+                return;
+            case "/nexus/v1/profile/career":
+                await NexusCareerAsync(context, actor.PlayerId, cancel);
+                return;
+            case "/nexus/v1/profile/character":
+                await NexusCharacterAsync(context, user, query["slot"], query["id"], cancel);
+                return;
+            case "/nexus/v1/project":
+                await NexusProjectAsync(context, query, page, cancel);
+                return;
             case "/nexus/v1/profile/self":
                 var profile = await _db.GetPlayerRecordByUserId(user, cancel);
                 var playtimes = await _db.GetPlayTimes(actor.PlayerId, cancel);
@@ -167,7 +197,8 @@ public sealed partial class ServerApi
                     trackers = timers.Entries,
                     totalTrackers = timers.Total,
                     characters = preferences?.Profiles.OrderBy(entry => entry.Slot)
-                        .Select(entry => new { name = entry.CharacterName, entry.Species }),
+                        .Select(entry => new { entry.Id, entry.Slot, name = entry.CharacterName, entry.Species,
+                            selected = entry.Slot == preferences.SelectedCharacterSlot }),
                 });
                 return;
             case "/nexus/v1/rounds/self":
@@ -225,7 +256,8 @@ public sealed partial class ServerApi
                     return;
                 }
 
-                await context.RespondJsonAsync(await RunOnMainThread(() => NexusRolePage(offset, forStaff, search)));
+                await context.RespondJsonAsync(await NexusRolePageAsync(actor.PlayerId, offset, forStaff, search,
+                    !forStaff && query["whitelist"] == "true", cancel));
                 return;
             case "/nexus/v1/profile/progress":
                 await NexusProgressAsync(context, actor, query["role"], cancel);
@@ -285,7 +317,7 @@ public sealed partial class ServerApi
                 });
                 return;
             case "/nexus/v1/tickets/self":
-                await context.RespondJsonAsync(await RunOnMainThread(() => NexusPersonalTicket(user, offset)));
+                await context.RespondJsonAsync(await NexusPersonalTicketAsync(user, offset, cancel));
                 return;
             case "/nexus/v1/tickets":
             case "/nexus/v1/tickets/duty":
@@ -500,20 +532,25 @@ public sealed partial class ServerApi
         });
     }
 
-    internal object NexusPersonalTicket(NetUserId user, int offset)
+    internal object NexusPersonalTicket(NetUserId user, int offset, string? writeBlockedReason = null)
     {
         var tickets = _entityManager.System<CMUTicketSystem>();
         var ticket = tickets.GetTicket(user);
+        if (_config.GetCVar(CCVars.AhelpRateLimitCount) <= 0)
+            writeBlockedReason ??= "unavailable";
         var visible = tickets.GetHistory(user).Where(line => !line.AdminOnly &&
             (line.PlayerVisibleText != null || NexusTicketJournal.IsAcknowledgement(user, line))).ToArray();
         var acknowledgement = _loc.GetString("cmu-ahelp-ticket-acknowledge-text");
         return new
         {
             instance = _nexusInstance, round = _entityManager.System<GameTicker>().RoundId,
+            actorKey = NexusDutyKey(user), canWrite = writeBlockedReason == null, writeBlockedReason,
             ticket = ticket == null ? null : new
             {
                 ticket.Id, status = ticket.Status.ToString(), ticket.OpenedAt, ticket.ClosedAt, ticket.CloseReason,
                 acknowledged = ticket.AcknowledgedBy != null,
+                version = tickets.NexusActivity(ticket).Version,
+                waiting = ticket.Status != CMUTicketStatus.Closed && tickets.NexusActivity(ticket).WaitingSince != null,
             },
             total = visible.Length,
             history = visible.Reverse().Skip(offset).Take(NexusPageSize)

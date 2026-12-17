@@ -156,13 +156,27 @@ internal static class NexusInteractions
             {
                 var controls = result.Panel.Controls;
                 Panels.Keep(actor, result.Panel);
-                await interaction.ModifyOriginalResponseAsync(message =>
+                using var portrait = result.Panel.Portrait is { } bytes ? new MemoryStream(bytes, writable: false) : null;
+                Task Show(Embed card, MemoryStream? image) => interaction.ModifyOriginalResponseAsync(message =>
                 {
                     message.Content = result.Status ?? "";
-                    message.Embed = result.Panel.Card;
+                    message.Embed = card;
                     message.Components = controls;
+                    message.Attachments = image == null ? Array.Empty<FileAttachment>() :
+                        new[] { new FileAttachment(image, "nexus-portrait.png") };
                     message.AllowedMentions = AllowedMentions.None;
                 });
+                try
+                {
+                    await Show(result.Panel.Card, portrait);
+                }
+                catch (HttpException ex) when (portrait != null &&
+                    ex.HttpCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.BadRequest)
+                {
+                    var fallback = result.Panel.Card.ToEmbedBuilder();
+                    fallback.ThumbnailUrl = null;
+                    await Show(fallback.WithFooter("Портрет недоступен в этом канале.").Build(), null);
+                }
             }
 
             if (result.File != null)

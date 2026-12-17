@@ -49,13 +49,23 @@ function preview(cards) {
 
   function controls(item) {
     const destinations = {'К очереди':0, 'К обращению №42':1, 'Ответить игроку':2, 'Профиль игрока':3,
-      'Мой профиль':4, 'Допуск к ролям':5, 'Отмена':1, 'Уведомления':6, 'События игрока':7, 'Мой доступ':9, 'Вернуться':0};
+      'Мой профиль':4, 'К профилю':4, 'Допуск к ролям':5, 'Отмена':1, 'Уведомления':index === 4 ? 18 : 6,
+      'События игрока':7, 'Мой доступ':9, 'Вернуться':index >= 10 ? 4 : 0, 'Сервер':10,
+      'Статистика':11, 'К статистике':11, 'Карьера':12, 'К карьере':12, 'Персонажи':13,
+      'К персонажам':4, 'Мой ахелп':14, 'Мои заявки':15, 'Заявки':15, 'К заявкам':15,
+      'Правила RuCM':16, 'Пилот десантного челнока':5, 'К списку':15, 'Раунды и места':10,
+      'Открытый профиль игрока':19, 'Курсы GOVFOR':20, 'Учебные материалы GOVFOR':20};
     if (item.style === 'Menu') {
       return '<details><summary>' + escape(item.label) + '</summary><ul>' +
-        (item.options || []).map(x => '<li>' + (x.startsWith('№42') ? '<button data-screen="1">' + escape(x) + '</button>' : escape(x)) + '</li>').join('') + '</ul></details>';
+        (item.options || []).map(x => {
+          const target = x.startsWith('№42') ? 1 : x.startsWith('№73') ? 17 :
+              Object.hasOwn(destinations, x) ? destinations[x] : null;
+          return '<li>' + (target == null ? escape(x) :
+            '<button data-screen="' + target + '">' + escape(x) + '</button>') + '</li>';
+        }).join('') + '</ul></details>';
     }
     const kind = ['Primary','Secondary','Danger','Success','Link'].includes(item.style) ? item.style : 'Secondary';
-    const next = destinations[item.label];
+    const next = Object.hasOwn(destinations, item.label) ? destinations[item.label] : null;
     return '<button ' + (next == null ? 'disabled' : 'data-screen="'+next+'"') + ' class="' + kind + '">' + escape(item.label) + (kind === 'Link' ? ' ↗' : '') + '</button>';
   }
   let index = 0;
@@ -64,13 +74,17 @@ function preview(cards) {
     const c = cards[index];
     const part = (tag, text) => text ? '<' + tag + '>' + markdown(text) + '</' + tag + '>' : '';
     byId('card').style.borderColor = /^#[\da-f]{6}$/i.test(c.color) ? c.color : '#28A99C';
-    byId('card').innerHTML = part('header',c.author) + part('h2',c.title) + part('p',c.description)
+    const portrait = c.portrait && /^[a-zA-Z0-9+/=]+$/.test(c.portrait)
+      ? '<img alt="Игровой портрет" src="data:image/png;base64,' + c.portrait + '">' : '';
+    byId('card').innerHTML = portrait + part('header',c.author) + part('h2',c.title) + part('p',c.description)
       + (c.fields || []).map(f => '<section>' + part('h3',f.name) + part('p',f.value) + '</section>').join('')
       + part('footer',c.footer);
     byId('controls').innerHTML = c.rows.map(row => '<div>' + row.map(controls).join('') + '</div>').join('');
     byId('screens').value = String(index);
     byId('number').textContent = (index + 1) + ' / ' + cards.length;
     Array.from(byId('tabs').children).forEach((tab, i) => tab.setAttribute('aria-current', i === index ? 'page' : 'false'));
+    const active = byId('tabs').children[index];
+    if (active) byId('tabs').scrollTop = active.offsetTop - byId('tabs').clientHeight / 2;
     window.scrollTo(0,0);
   }
   cards.forEach((card,i) => {
@@ -92,13 +106,14 @@ function preview(cards) {
     if (e.key === 'ArrowLeft') show(index - 1);
     if (e.key === 'ArrowRight') show(index + 1);
   });
-  show(Math.max(0,Number.parseInt(location.hash.slice(1),10) || 0));
+  const start = Number.parseInt(location.hash.slice(1),10);
+  show(Number.isInteger(start) && start >= 0 ? start : 4);
 }
 
 const html = `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>RuCM Nexus · Карточки Discord</title>
 <style>
 *{box-sizing:border-box}
@@ -112,7 +127,7 @@ aside{position:sticky;top:24px}
 .brand svg{height:31px;width:31px;color:var(--accent)}
 h1{font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-1.1px;margin:27px 0 15px}
 .hint{color:var(--muted);max-width:330px;font-size:14px;line-height:1.55;margin:0}
-nav{display:grid;gap:4px;padding-top:25px}
+nav{display:grid;gap:4px;margin-top:20px;position:relative;max-height:max(220px,calc(100vh - 280px));overflow-y:auto;scrollbar-width:thin}
 nav button{display:flex;align-items:center;gap:14px;padding:12px 14px;text-align:left;border-radius:10px;border:1px solid transparent;color:#c5cbd6;font-weight:600}
 nav button span{font-size:12px;color:#969faa;font-variant-numeric:tabular-nums}
 nav button:hover,.bar button:hover{background:#ffffff09}
@@ -129,6 +144,7 @@ article{min-width:0}
 .message{background:#242429;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 17px 72px #00000029;font-family:'Segoe UI',system-ui,sans-serif}
 #card{padding:14px 16px 16px;background:#303036;border-radius:5px;border-left:4px solid;line-height:1.42;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#d9dce2}
 #card header{font-size:13px;color:#e5e7ee;font-weight:600;margin-bottom:6px}
+#card img{width:24%;max-width:90px;float:right;margin:0 0 8px 8px;border-radius:6px;image-rendering:pixelated}
 #card h2,#card h3,#card p{margin:0}
 #card h2{color:#fff;font-size:18px;font-weight:700;margin-bottom:5px;line-height:1.35}
 #card h3{font-weight:650;font-size:14px;color:#fff;margin-bottom:2px}
@@ -176,7 +192,7 @@ li{font-size:14px;padding:7px;overflow-wrap:anywhere}
 <div class="bar"><b>Мобильный вид</b><select aria-label="Выбрать пример" id="screens"></select><span id="number"></span>
 <button id="prev" aria-label="Предыдущий пример">←</button><button id="next" aria-label="Следующий пример">→</button></div>
 <div class="message" aria-live="polite"><div id="card"></div><div id="controls"></div></div>
-<div class="note">Пример на вымышленных данных. Открой №42 в списке или выбери экран сверху. В Discord расположение кнопок может отличаться.</div>
+<div class="note">Выбери экран сверху или перейди по кнопкам карточки. Действия с игровыми данными отключены. В Discord расположение кнопок может отличаться.</div>
 </article></main>
 <script>(${preview.toString()})(${JSON.stringify(cards).replace(/</g,'\\u003c')});</script>
 </body></html>`;

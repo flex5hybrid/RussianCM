@@ -40,6 +40,14 @@ internal static class NexusStatus
             panel.Button(0, "К очереди", new(NexusView.Queue()), ButtonStyle.Success);
         panel.Button(0, "Мой профиль", new(NexusView.Profile));
         panel.Button(1, "Проверить снова", new(view), ButtonStyle.Primary);
+        if (rights.Profiles)
+            panel.Button(2, "Найти игрока", new(view, "find"));
+        else if (rights.Penalties)
+            panel.Button(2, "Наказания игрока", new(view, "penalty-lookup"));
+        if (rights.Logs)
+            panel.Button(2, "Журнал", new(new("staff/logs", "Журнал", Back: view)));
+        if (rights.Penalties)
+            panel.Button(3, "Заявки и апелляции", new(NexusCases.List(view, staff: true)));
         return panel;
     }
 }

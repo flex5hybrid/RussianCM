@@ -269,7 +269,8 @@ public sealed class WorkflowTests
         {
             role = "Пилот", requirements = new[] { new { met, name = "Член экипажа", text = "Осталось 2 ч", requiredSeconds = 7200 } },
         }), Staff, "", new NexusPreferences(Available: true, Role: tracked));
-        Assert.That(Progress(true).Options.Values.Any(o => o.Preference), Is.False);
+        Assert.That(Progress(true).Options.Values.Any(o => o.Action is "track" or "untrack"), Is.False);
+        Assert.That(Progress(true).Options.Values.Single(o => o.Action == "watch-job").Role, Is.EqualTo("Pilot"));
         Assert.That(Button(Progress(true, "Pilot"), "Убрать напоминание").Action, Is.EqualTo("untrack"));
         Assert.That(Button(Progress(false), "Напомнить").Role, Is.EqualTo("Pilot"));
         Assert.That(Progress(false).Card.Fields[0].Value, Does.Contain("Член экипажа").And.Contain("Осталось 2 ч"));

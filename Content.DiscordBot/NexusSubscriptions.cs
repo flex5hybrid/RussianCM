@@ -80,7 +80,7 @@ public sealed partial class NexusSubscriptions
         ex is JsonException or HttpRequestException or OperationCanceledException or IOException or
             UnauthorizedAccessException or HttpException or TimeoutException or InvalidOperationException or ArgumentException;
 
-    internal async Task<NexusPreferences> PreferencesAsync(ulong actor)
+    internal async Task<NexusPreferences> PreferencesAsync(ulong actor, string? watchKey = null)
     {
         var (until, notice) = DutyStatus(actor);
         if (_file == null)
@@ -91,8 +91,14 @@ public sealed partial class NexusSubscriptions
         try
         {
             var subscription = _states.GetValueOrDefault(actor);
+            if (watchKey != null && subscription?.WatchKey != null && subscription.WatchKey != watchKey)
+            {
+                await RetireAsync(actor);
+                subscription = null;
+            }
             return new(true, subscription?.Personal == true,
-                subscription?.Role is { Length: > 0 } role ? role : null, until, notice);
+                subscription?.Role is { Length: > 0 } role ? role : null, until, notice,
+                subscription?.Watch, watchKey);
         }
         finally
         {
@@ -100,13 +106,13 @@ public sealed partial class NexusSubscriptions
         }
     }
 
-    public Task<string> ConfigureAsync(ulong actor, bool enabled, string role = "") =>
-        ConfigurePersonalAsync(actor, enabled, enabled ? role.Trim() : "");
+    public Task<string> ConfigureAsync(ulong actor, bool enabled, string role = "", string? watchKey = null) =>
+        ConfigurePersonalAsync(actor, enabled, role.Trim(), watchKey);
 
-    internal Task<string> TrackRoleAsync(ulong actor, string? role) =>
-        ConfigurePersonalAsync(actor, null, role?.Trim() ?? "");
+    internal Task<string> TrackRoleAsync(ulong actor, string? role, string? watchKey = null) =>
+        ConfigurePersonalAsync(actor, null, role?.Trim() ?? "", watchKey);
 
-    private async Task<string> ConfigurePersonalAsync(ulong actor, bool? enabled, string role)
+    private async Task<string> ConfigurePersonalAsync(ulong actor, bool? enabled, string role, string? watchKey)
     {
         if (_file == null)
             return "Личные уведомления пока отключены на сервере.";
@@ -130,9 +136,18 @@ public sealed partial class NexusSubscriptions
             // Changing a role reminder must not opt the player into ticket or penalty notifications.
             var personal = enabled ?? (previous?.Personal == true);
             Subscription? next = null;
-            var status = enabled == false ? "Все личные уведомления отключены." : "Напоминание о роли отключено.";
-            if (enabled == null && role.Length == 0 && personal)
-                next = previous! with { Role = "", Baseline = previous.Baseline with { TimeReady = false } };
+            var status = enabled == false ? "Уведомления об обращениях и наказаниях отключены." : "Напоминание о роли отключено.";
+            if (previous?.WatchKey != null && watchKey != null && previous.WatchKey != watchKey)
+                return "Привязка изменилась. Открой панель заново.";
+            if (enabled == false || enabled == null && role.Length == 0)
+            {
+                if (previous != null && (personal || role.Length > 0 || previous.Watch != null))
+                    next = previous with
+                    {
+                        Personal = personal, Role = role, WatchKey = watchKey ?? previous.WatchKey,
+                        Baseline = previous.Baseline with { TimeReady = role.Length > 0 && previous.Baseline.TimeReady },
+                    };
+            }
             else if (personal || role.Length > 0)
             {
                 var ready = role.Length > 0 ? await RoleReadyAsync(actor, role) : false;
@@ -155,32 +170,160 @@ public sealed partial class NexusSubscriptions
                         CancellationToken.None))
                     return "Открой личные сообщения от участников сервера RuCM и повтори настройку.";
 
-                next = new Subscription(role, baseline with { TimeReady = ready.Value }, DateTimeOffset.MinValue, personal);
+                next = new Subscription(role, baseline with { TimeReady = ready.Value }, DateTimeOffset.MinValue, personal,
+                    previous?.Watch, previous?.Observed, watchKey ?? previous?.WatchKey);
                 status = enabled == null
                     ? "Сообщу в личных сообщениях, когда будут выполнены требования по времени."
                     : "Личные уведомления включены.";
             }
 
-            await _gate.WaitAsync();
-            try
-            {
-                if (!ReferenceEquals(_states.GetValueOrDefault(actor), previous))
-                    return "Настройки изменились. Обнови панель и повтори выбор.";
-                if (next != null && previous == null && _states.Count >= Capacity)
-                    return "Достигнут лимит личных подписок.";
-                await SaveAsync(actor, next);
-                _sending.GetValueOrDefault(actor)?.Cancel();
-                return status;
-            }
-            finally
-            {
-                _gate.Release();
-            }
+            return await SetSubscriptionAsync(actor, previous, next, status);
         }
         catch (Exception ex) when (NotificationError(ex))
         {
             return "Не удалось изменить личные уведомления. Повтори попытку позже.";
         }
+    }
+
+    private sealed record Seen(int Round, bool Map, bool Job);
+    private sealed record Opening(string Id, string Name, bool Open);
+    private sealed record LiveFeed(string WatchKey, int Round, string Phase, string? Map, string? MapName, Opening[] Jobs);
+
+    private async Task<string> SetSubscriptionAsync(ulong actor, Subscription? previous, Subscription? next, string status)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (!ReferenceEquals(_states.GetValueOrDefault(actor), previous))
+                return "Настройки изменились. Обнови панель и повтори выбор.";
+            if (next != null && previous == null && _states.Count >= Capacity)
+                return "Достигнут лимит личных подписок.";
+            await SaveAsync(actor, next);
+            _sending.GetValueOrDefault(actor)?.Cancel();
+            return status;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    // Called with the preferences lock held. Never transfer reminders between linked accounts.
+    private async Task RetireAsync(ulong actor)
+    {
+        _sending.GetValueOrDefault(actor)?.Cancel();
+        _states.Remove(actor);
+        await SaveAsync(actor, null);
+    }
+
+    private async Task<(bool Unlinked, LiveFeed? Feed)> LiveAsync(ulong actor, string? job)
+    {
+        var response = await _get(actor, "server/live?job=" + Uri.EscapeDataString(job ?? ""));
+        if (response.Status != HttpStatusCode.OK)
+            return (response.Status == HttpStatusCode.Forbidden, null);
+        var feed = JsonSerializer.Deserialize<LiveFeed>(response.Body, DutyJson);
+        return (false, feed is { WatchKey.Length: > 0, Jobs: not null, Phase: "lobby" or "round" or "end" } ? feed : null);
+    }
+
+    internal async Task<string> WatchAsync(ulong actor, string action, string? id, string? name, string? watchKey)
+    {
+        if (_file == null)
+            return "Личные уведомления пока отключены на сервере.";
+        if (action is "watch-map" or "watch-job" &&
+            (id is not { Length: > 0 and <= 120 } || id.Any(char.IsControl) || string.IsNullOrWhiteSpace(name)))
+            return "Выбери пункт в каталоге заново.";
+
+        await _load.Value;
+        try
+        {
+            Subscription? previous;
+            await _gate.WaitAsync();
+            try
+            {
+                previous = _states.GetValueOrDefault(actor);
+            }
+            finally
+            {
+                _gate.Release();
+            }
+
+            var current = previous?.Watch ?? new NexusWatch();
+            var next = action switch
+            {
+                "watch-round-on" => current with { Round = true },
+                "watch-round-off" => current with { Round = false },
+                "watch-map" => current with { Map = id, MapName = Modules.NexusPanel.Limit(name, 80) },
+                "watch-map-off" => current with { Map = null, MapName = null },
+                "watch-job" => current with { Job = id, JobName = Modules.NexusPanel.Limit(name, 80) },
+                "watch-job-off" => current with { Job = null, JobName = null },
+                "watch-off" => new NexusWatch(),
+                _ => throw new ArgumentException(nameof(action)),
+            };
+            if (previous?.WatchKey != null && watchKey != null && previous.WatchKey != watchKey)
+                return "Привязка изменилась. Открой панель заново.";
+            if (action.EndsWith("-off", StringComparison.Ordinal))
+            {
+                var keep = previous != null && (previous.Personal || previous.Role.Length > 0 || next.Any);
+                var remaining = keep ? previous! with
+                {
+                    Watch = next.Any ? next : null, Observed = next.Any ? previous.Observed : null,
+                } : null;
+                return await SetSubscriptionAsync(actor, previous, remaining, "Настройки уведомлений обновлены.");
+            }
+
+            var (_, live) = await LiveAsync(actor, next.Job);
+            if (live == null || watchKey != null && watchKey != live.WatchKey ||
+                previous?.WatchKey != null && previous.WatchKey != live.WatchKey)
+                return "Не удалось проверить привязку. Открой панель заново.";
+            if (action == "watch-job" && !live.Jobs.Any(job => job.Id == id))
+                return "Эта должность недоступна. Выбери другую в разделе «Сервер».";
+
+            if ((previous == null || previous.RetryAfter > _clock.GetUtcNow()) &&
+                !await _dm(actor, $"**RuCM · Проверка уведомлений**\nНастройки доступны через {PanelCommand} на сервере RuCM.",
+                    CancellationToken.None))
+                return "Открой личные сообщения от участников сервера RuCM и повтори настройку.";
+
+            var old = previous?.Observed;
+            if (old != null)
+                old = old with { Map = old.Map && next.Map == current.Map, Job = old.Job && next.Job == current.Job };
+            var observed = Observe(next, old, live, null);
+            var saved = (previous ?? new Subscription("", new Snapshot("", "", false), default, false)) with
+            {
+                Watch = next, WatchKey = live.WatchKey, Observed = observed, RetryAfter = DateTimeOffset.MinValue,
+            };
+            var status = action switch
+            {
+                "watch-round-on" => "Сообщу о старте следующего раунда и всех последующих.",
+                "watch-map" => $"Сообщу, когда начнётся раунд на карте «{Modules.NexusLabels.SafeText(name, 70)}».",
+                _ when live.Jobs.Any(job => job.Id == id && job.Open) =>
+                    "Место уже есть. Напишу о свободном месте в следующем раунде.",
+                _ => "Сообщу, когда появится свободное место. Не чаще раза за раунд.",
+            };
+            return await SetSubscriptionAsync(actor, previous, saved, status);
+        }
+        catch (Exception ex) when (NotificationError(ex))
+        {
+            return "Не удалось сохранить подписку. Повтори попытку позже.";
+        }
+    }
+
+    // Keep one high-water mark per public event per round. Slot counts may oscillate during late join.
+    private static Seen? Observe(NexusWatch watch, Seen? previous, LiveFeed live, List<string>? changes)
+    {
+        if (live.Phase != "round" || live.Round <= 0)
+            return previous;
+        var newRound = previous?.Round != live.Round;
+        var seen = newRound ? new Seen(live.Round, false, false) : previous!;
+        var map = watch.Map != null && watch.Map == live.Map && !seen.Map;
+        var job = watch.Job == null || seen.Job ? null : live.Jobs.FirstOrDefault(row => row.Id == watch.Job && row.Open);
+        if (newRound && watch.Round || map)
+        {
+            var where = live.MapName == null ? "" : $" · **{Modules.NexusLabels.SafeText(live.MapName, 80)}**";
+            changes?.Add($"Начался раунд №{live.Round}{where}.");
+        }
+        if (job != null)
+            changes?.Add($"Раунд №{live.Round} · Есть место на должность **{Modules.NexusLabels.SafeText(job.Name, 80)}**. Место не зарезервировано.");
+        return seen with { Map = seen.Map || map, Job = seen.Job || job != null };
     }
 
     private async Task LoadAsync()
@@ -221,6 +364,8 @@ public sealed partial class NexusSubscriptions
             {
                 if (_states.Count == 0)
                     continue;
+                // Small groups don't need to load a full character profile every two seconds.
+                timer.Period = TimeSpan.FromSeconds(Math.Max(2, 20 / _states.Count));
                 cursor %= _states.Count;
                 actor = _states.Keys.ElementAt(cursor++);
             }
@@ -255,21 +400,50 @@ public sealed partial class NexusSubscriptions
         if (previous == null || previous.RetryAfter > _clock.GetUtcNow())
             return;
 
+        var changes = new List<string>(5);
+        var observed = previous.Observed;
+        if (previous.Watch != null)
+        {
+            var (unlinked, live) = await LiveAsync(actor, previous.Watch.Job);
+            if (unlinked || live != null && live.WatchKey != previous.WatchKey)
+            {
+                await SetSubscriptionAsync(actor, previous, null, "");
+                return;
+            }
+            if (live == null)
+                return;
+            observed = Observe(previous.Watch, observed, live, changes);
+        }
+
         var fresh = previous.Personal ? await PersonalSnapshotAsync(actor) : previous.Baseline;
         if (fresh == null)
             return;
         var ready = previous.Role.Length > 0 ? await RoleReadyAsync(actor, previous.Role) : false;
         fresh = fresh with { TimeReady = ready ?? previous.Baseline.TimeReady };
-        if (fresh == previous.Baseline)
+        if (fresh == previous.Baseline && observed == previous.Observed)
             return;
 
-        var changes = new List<string>(3);
         if (previous.Personal && fresh.Ticket.Length > 0 && fresh.Ticket != previous.Baseline.Ticket)
             changes.Add("В твоём обращении есть изменения. Открой «Мой ахелп».");
         if (previous.Personal && fresh.Penalties != previous.Baseline.Penalties)
             changes.Add("В истории наказаний есть изменения. Открой «Наказания».");
         if (fresh.TimeReady && !previous.Baseline.TimeReady)
             changes.Add("Требования по времени для выбранной роли выполнены. Проверь «Допуск к ролям».");
+
+        if (changes.Count > 0 && previous.WatchKey != null && (previous.Personal || previous.Role.Length > 0))
+        {
+            var actorSession = await _get(actor, "session");
+            if (actorSession.Status != HttpStatusCode.OK)
+                return;
+            using var session = JsonDocument.Parse(actorSession.Body);
+            if (Modules.NexusCards.Text(session.RootElement, "watchKey") is not { Length: > 0 } key)
+                return;
+            if (key != previous.WatchKey)
+            {
+                await SetSubscriptionAsync(actor, previous, null, "");
+                return;
+            }
+        }
 
         // A slow DM must not block opening another user's panel. A settings change cancels delivery.
         using var sending = new CancellationTokenSource();
@@ -290,7 +464,7 @@ public sealed partial class NexusSubscriptions
             var delivered = changes.Count == 0 || await _dm(actor,
                 string.Join("\n", changes) + $"\nОткрой {PanelCommand} на сервере RuCM.", sending.Token);
             next = delivered
-                ? previous with { Baseline = fresh, RetryAfter = DateTimeOffset.MinValue }
+                ? previous with { Baseline = fresh, Observed = observed, RetryAfter = DateTimeOffset.MinValue }
                 : previous with { RetryAfter = _clock.GetUtcNow().AddHours(6) };
         }
         finally
@@ -375,5 +549,6 @@ public sealed partial class NexusSubscriptions
     private static string Fingerprint(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
     private sealed record Snapshot(string Ticket, string Penalties, bool TimeReady);
-    private sealed record Subscription(string Role, Snapshot Baseline, DateTimeOffset RetryAfter, bool Personal = true);
+    private sealed record Subscription(string Role, Snapshot Baseline, DateTimeOffset RetryAfter, bool Personal = true,
+        NexusWatch? Watch = null, Seen? Observed = null, string? WatchKey = null);
 }

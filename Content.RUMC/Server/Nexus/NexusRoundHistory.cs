@@ -16,12 +16,16 @@ namespace Content.Server.Database
 {
     public partial interface IServerDbManager
     {
+        Task<List<DateTime>> NexusRoundStarts(Guid user, DateTime firstUtc, CancellationToken cancel);
         Task<List<NexusRoundHistory>> GetNexusRoundHistory(Guid user, int offset, int limit, CancellationToken cancel);
         Task<List<NexusPlayerMatch>> FindNexusPlayers(string? character, int? round, int offset, CancellationToken cancel);
     }
 
     public sealed partial class ServerDbManager
     {
+        public Task<List<DateTime>> NexusRoundStarts(Guid user, DateTime firstUtc, CancellationToken cancel)
+            => RunDbCommand(() => _db.NexusRoundStarts(user, firstUtc, cancel));
+
         public Task<List<NexusPlayerMatch>> FindNexusPlayers(string? character, int? round, int offset, CancellationToken cancel)
             => RunDbCommand(() => _db.FindNexusPlayers(character, round, offset, cancel));
 
@@ -31,6 +35,14 @@ namespace Content.Server.Database
 
     public abstract partial class ServerDbBase
     {
+        public async Task<List<DateTime>> NexusRoundStarts(Guid user, DateTime firstUtc, CancellationToken cancel)
+        {
+            await using var guard = await GetDb(cancel);
+            return await guard.DbContext.CMURoundOutcomes.AsNoTracking()
+                .Where(result => result.Round.StartDate >= firstUtc && result.Round.Players.Any(p => p.UserId == user))
+                .Select(result => result.Round.StartDate!.Value).ToListAsync(cancel);
+        }
+
         public async Task<List<NexusPlayerMatch>> FindNexusPlayers(string? character, int? round, int offset, CancellationToken cancel)
         {
             await using var guard = await GetDb(cancel);

@@ -15,6 +15,12 @@ internal static class NexusWorkspace
 
         if (view.Route == "profile/self")
             return Personal(view, data, rights, avatar, preferences);
+        if (view.Route is "cases/self" or "staff/cases")
+            return NexusCases.Render(view, data, rights);
+        if (view.Route is "server/live" or "server/jobs" or "server/maps")
+            return NexusLive.Render(view, data, preferences ?? new());
+        if (view.Route is "profile/activity" or "profile/character" or "profile/career" or "project")
+            return NexusPortal.Render(view, data);
 
         if (view.Route is "tickets" or "tickets/history" or "tickets/self")
             view = BindTicket(view, data);
@@ -49,6 +55,20 @@ internal static class NexusWorkspace
             case "tickets/self":
             case "tickets/archive":
                 panel.Menu(0, "Прочитать длинное сообщение", LongMessages(view, Property(data, "ticket"), window.Rows));
+                if (view.Route == "tickets/self")
+                {
+                    var ticket = Property(data, "ticket");
+                    if (Property(data, "canWrite").ValueKind == JsonValueKind.True && view.Round >= 0 &&
+                        Property(data, "round").ValueKind == JsonValueKind.Number &&
+                        view.Version != null && view.ActorKey != null)
+                        panel.Button(1, view.Ticket == 0 || Text(ticket, "status") == "Closed" ? "Новое обращение" : "Написать",
+                            new(view, "player-reply"), ButtonStyle.Primary);
+                    if (Text(data, "writeBlockedReason") == "server-ban")
+                        panel.Button(1, "Перейти к наказаниям", new(new("penalties/self", "Мои наказания", Back: view)));
+                }
+                break;
+            case "profile/public":
+                panel.Button(0, "Другой профиль", new(view, "public-search"), ButtonStyle.Primary);
                 break;
             case "profile/roles":
             case "staff/roles":
@@ -64,7 +84,11 @@ internal static class NexusWorkspace
                     if (tracking || pending)
                         panel.Button(0, tracking ? "Убрать напоминание" : preferences.Role == null ? "Напомнить" : "Заменить напоминание",
                             new(view, tracking ? "untrack" : "track", Role: role), ButtonStyle.Primary);
+                    NexusLive.JobButton(panel, 0, view, preferences, role, Text(data, "role") ?? NexusLabels.Tracker(role));
                 }
+                NexusCases.RoleButton(panel, view, data, 1);
+                if (Property(data, "govforTraining").ValueKind == JsonValueKind.True)
+                    panel.Button(2, "Курсы GOVFOR", new(new("project", "Курсы GOVFOR", "section=guide", Back: view)));
                 break;
             case "staff/find":
                 var matches = new List<(string, NexusStep)>();
@@ -128,6 +152,10 @@ internal static class NexusWorkspace
         "staff/find" => "К результатам",
         "profile/self" or "staff/profile" => "К профилю",
         "profile/roles" => "К ролям",
+        "profile/career" => "К карьере",
+        "profile/activity" => "К статистике",
+        "cases/self" => "К заявкам",
+        "tickets/self" => "К ахелпу",
         _ => "Вернуться",
     };
 
@@ -135,54 +163,68 @@ internal static class NexusWorkspace
     {
         var screen = NexusProfileCard.Create(view, data, avatar);
         var panel = new NexusPanel(screen.Card);
-        var profile = view with { Details = false, Characters = false, Page = 0, Slice = 0 };
+        var profile = view with { Details = false, Characters = false, Page = 0, Slice = 0, Back = null };
         if (screen.Previous != null)
             panel.Button(0, "← Назад", new(screen.Previous));
         if (screen.Next != null)
             panel.Button(0, "Далее →", new(screen.Next));
         if (view.Details || view.Characters)
             panel.Button(0, "К профилю", new(profile));
+        if (view.Back?.Route == "profile/activity")
+            panel.Button(0, "К статистике", new(view.Back));
 
-        var row = view.Details || view.Characters ? 1 : 0;
-        if (screen.MoreRoles && !view.Details)
-            panel.Button(row, "Время по ролям", new(profile with { Details = true }));
-        if (screen.MoreCharacters && !view.Characters)
-            panel.Button(row, "Персонажи", new(profile with { Characters = true }));
-
-        panel.Button(row, "Допуск к ролям", new(new("profile/roles", "Роли с требованиями по времени", Back: view)), ButtonStyle.Primary);
+        var roles = new NexusView("profile/roles", "Допуск к ролям", Back: view);
         if (view.Details || view.Characters)
+        {
+            if (screen.MoreRoles && !view.Details)
+                panel.Button(1, "Время по ролям", new(profile with { Details = true }));
+            if ((screen.MoreCharacters || NexusPortal.HasCharacters(data)) && !view.Characters)
+                panel.Button(1, "Персонажи", new(profile with { Characters = true }));
+            panel.Button(1, "Допуск к ролям", new(roles), ButtonStyle.Primary);
+            if (view.Characters)
+                NexusPortal.CharacterMenu(panel, view, data);
             return panel;
-        panel.Button(1, "Мои раунды", new(new("rounds/self", "История раундов", Back: view)));
-        panel.Button(1, "Мой ахелп", new(new("tickets/self", "Моё обращение", Back: view)));
-        panel.Button(1, "Наказания", new(new("penalties/self", "Мои наказания", Back: view)));
-        if (rights.Tickets)
-            panel.Button(2, "К очереди", new(NexusView.Queue()), ButtonStyle.Success);
-        if (preferences is { Available: true } || rights.Tickets)
-            panel.Button(2, "Уведомления", new(NexusAlerts.Settings(view)));
-        panel.Button(2, "Мой доступ", new(new("status", "Мой доступ", Back: view)));
-        StaffTools(panel, view, rights, 3);
-        return panel;
-    }
+        }
 
-    private static void StaffTools(NexusPanel panel, NexusView view, NexusAccess rights, int row)
-    {
-        if (rights.Profiles)
-            panel.Button(row, "Найти игрока", new(view, "find"));
-        else if (rights.Penalties)
-            panel.Button(row, "Наказания игрока", new(view, "penalty-lookup"));
-        if (rights.Logs)
-            panel.Button(row, "Журнал", new(new("staff/logs", "Игровой журнал",
-                $"round={view.Round}", Back: view, Round: view.Round, Instance: view.Instance)));
-        if (rights.Metrics)
-            panel.Button(row, "Сводка", new(new("staff/ticket-metrics", "Дежурство за раунд", Back: view)));
+        panel.Button(0, "Сервер", new(new("server/live", "Сервер", Back: view)), ButtonStyle.Primary);
+        panel.Button(0, "Мой ахелп", new(new("tickets/self", "Моё обращение", Back: view)));
+        panel.Button(0, "Мои заявки", new(NexusCases.List(view, staff: false)));
+        panel.Button(1, "Статистика", new(new("profile/activity", "Активность", "days=7", Back: view)));
+        panel.Button(1, "Карьера", new(new("profile/career", "Карьера", Back: view)));
+        if (screen.MoreCharacters || NexusPortal.HasCharacters(data))
+            panel.Button(1, "Персонажи", new(profile with { Characters = true }));
+
+        var account = new List<(string, NexusStep)>
+        {
+            ("Допуск к ролям", new(roles)),
+            ("Мои раунды", new(new("rounds/self", "История раундов", Back: view))),
+            ("Наказания и апелляции", new(new("penalties/self", "Мои наказания", Back: view))),
+            ("Мой доступ", new(new("status", "Мой доступ", Back: view))),
+            ("Открытый профиль игрока", new(view, "public-search")),
+        };
+        if (screen.MoreRoles)
+            account.Insert(0, ("Время по ролям", new(profile with { Details = true })));
+        panel.Menu(2, "Роли, раунды, наказания и доступ", account);
+        panel.Menu(3, "Правила, обучение и обновления", NexusPortal.Sections(view));
+        if (preferences is { Available: true } || rights.Tickets)
+            panel.Button(4, "Уведомления", new(NexusAlerts.Settings(view)));
+        panel.Button(4, "Обновить", new(view));
+        if (rights.Tickets)
+            panel.Button(4, "К очереди", new(NexusView.Queue()), ButtonStyle.Success);
+        else if (rights.Profiles || rights.Penalties || rights.Logs)
+            panel.Button(4, "Для сотрудников", new(new("status", "Мой доступ", Back: view)));
+        return panel;
     }
 
     private static NexusView BindTicket(NexusView view, JsonElement data)
     {
         var round = Int(data, "round");
         Guid.TryParse(Text(data, "instance"), out var instance);
-        if (view.Round != 0 && view.Round != round || view.Instance != null && instance != view.Instance)
-            throw new NexusNotice("Раунд сменился. Открой актуальную очередь.", NexusView.Home);
+        if ((view.Round != 0 || view.Route == "tickets/self" && view.Version != null) && view.Round != round ||
+            view.Instance != null && instance != view.Instance)
+            throw view.Route == "tickets/self"
+                ? new NexusNotice("Раунд сменился. Открой свой ахелп заново.", NexusView.Profile)
+                : new NexusNotice("Раунд сменился. Открой актуальную очередь.", NexusView.Home);
 
         if (view.Route == "tickets/self" && instance == Guid.Empty)
             return view;
@@ -190,6 +232,15 @@ internal static class NexusWorkspace
             throw new JsonException();
 
         view = view with { Instance = instance, Round = round };
+        if (view.Route == "tickets/self")
+        {
+            var actor = Text(data, "actorKey");
+            if (view.ActorKey != null && actor != null && actor != view.ActorKey)
+                throw new NexusNotice("Привязка изменилась. Открой свой профиль заново.", NexusView.Home);
+            var mine = Property(data, "ticket");
+            return view with { ActorKey = actor ?? view.ActorKey, Ticket = Int(mine, "id"),
+                Version = mine.ValueKind == JsonValueKind.Null ? "0" : Text(mine, "version") };
+        }
         if (view.Route != "tickets/history")
             return view;
 
@@ -241,6 +292,8 @@ internal static class NexusWorkspace
                 Back: view, Round: view.Round, Instance: view.Instance, ActorKey: view.ActorKey))));
         if (rights.Metrics)
             tools.Add(("Сводка по обращениям", new(new("staff/ticket-metrics", "Дежурство за раунд", Back: view))));
+        if (rights.Penalties)
+            tools.Add(("Заявки и апелляции", new(NexusCases.List(view, staff: true))));
         panel.Menu(2, tools.Count > 2 ? "Поиск, закрытые и инструменты" : "По номеру или из закрытых", tools);
         if (preferences != null && rights.Tickets)
             panel.Button(4, preferences.DutyUntil == null ? "Уведомления" : "На смене",
@@ -354,7 +407,9 @@ internal static class NexusWorkspace
         panel.Menu(0, staff ? "Выбрать роль для ограничения" : "Проверить требования роли", choices);
         panel.Button(1, "Найти роль", new(view, "role-search"), ButtonStyle.Primary);
         if (view.Query.Length != 0)
-            panel.Button(1, "Все роли", new(view with { Query = "", Page = 0, Slice = 0 }));
+            panel.Button(1, "Все роли", new(view with { Query = "", Title = staff ? view.Title : "Допуск к ролям", Page = 0, Slice = 0 }));
+        if (!staff && !view.Query.StartsWith("whitelist=true", StringComparison.Ordinal))
+            panel.Button(1, "С допуском", new(view with { Title = "Роли с допуском", Query = "whitelist=true", Page = 0, Slice = 0 }));
     }
 
 

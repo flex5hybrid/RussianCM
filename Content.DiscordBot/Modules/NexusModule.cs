@@ -22,7 +22,29 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
     public async Task Subscribe(bool enabled, string role = "")
     {
         await DeferAsync(ephemeral: true);
-        var status = await notifications.ConfigureAsync(Context.User.Id, enabled, role.Trim());
+        string? key = null;
+        if (enabled)
+        {
+            try
+            {
+                var response = await gateway.SendAsync(Context.User.Id, "session");
+                if (response.Status != HttpStatusCode.OK)
+                {
+                    await Display(response.Status, response.Body, "Уведомления", "session");
+                    return;
+                }
+                using var session = JsonDocument.Parse(response.Body);
+                key = NexusCards.Text(session.RootElement, "watchKey");
+                if (string.IsNullOrWhiteSpace(key))
+                    throw new JsonException();
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                await FollowupAsync("Не удалось проверить привязку. Попробуй позже.", ephemeral: true);
+                return;
+            }
+        }
+        var status = await notifications.ConfigureAsync(Context.User.Id, enabled, enabled ? role.Trim() : "", key);
         await FollowupAsync(status, ephemeral: true, allowedMentions: AllowedMentions.None);
     }
 
@@ -31,6 +53,22 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
 
     [SlashCommand("status", "Проверить привязку, игровые права и связь с сервером")]
     public Task Status() => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications, new("status", "Мой доступ"));
+
+    [SlashCommand("server", "Узнать карту, онлайн и свободные места для входа")]
+    public Task Server() => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications, NexusLive.Server(NexusView.Profile));
+
+    [SlashCommand("career", "Подобрать ближайшие роли и проверить требования")]
+    public Task Career() => Show("profile/career", "Карьера");
+
+    [SlashCommand("activity", "Игровое время и активность за неделю или 30 дней")]
+    public Task Activity() => Show("profile/activity?days=7", "Активность");
+
+    [SlashCommand("cases", "Открыть мои заявки на допуск и апелляции")]
+    public Task Cases() => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications, NexusCases.List(NexusView.Profile, false));
+
+    [SlashCommand("guide", "Поиск по правилам RuCM и переход к обучению и обновлениям")]
+    public Task Guide() => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications,
+        new("project", "Правила RuCM", "section=rules", Back: NexusView.Profile));
 
     [SlashCommand("profile", "Мой профиль, персонажи, роли и история раундов")]
     public Task Profile(int page = 1) => NexusInteractions.OpenAsync(Context.Interaction, gateway, notifications,

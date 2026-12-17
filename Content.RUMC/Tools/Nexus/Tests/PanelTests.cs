@@ -65,7 +65,8 @@ public sealed class PanelTests
             new { id = "AU14JobGOVFORSquadRifleman", seconds = 42700 },
             new { id = "CMUJobGOVFORDroneOperator", seconds = 3190 },
         },
-        characters = new[] { new { name = "Алекс Морган", species = "Human" }, new { name = "Эш Коул", species = "Human" } },
+        characters = new[] { new { id = 3, slot = 1, selected = true, name = "Алекс Морган", species = "Human" },
+            new { id = 5, slot = 2, selected = false, name = "Эш Коул", species = "Human" } },
     });
 
     private static NexusPanel Render(NexusView view, JsonElement payload, NexusAccess? access = null)
@@ -74,11 +75,19 @@ public sealed class PanelTests
     private static IEnumerable<IMessageComponent> Items(NexusPanel panel) =>
         panel.Controls.Components.SelectMany(row => row.Components);
 
-    private static NexusStep Button(NexusPanel panel, string label)
+    internal static NexusStep? Find(NexusPanel panel, string label)
     {
-        var id = Items(panel).OfType<ButtonComponent>().Single(b => b.Label == label).CustomId;
-        return panel.Options[id.Split(':')[2]];
+        var button = Items(panel).OfType<ButtonComponent>().SingleOrDefault(b => b.Label == label);
+        if (button != null)
+            return panel.Options[button.CustomId.Split(':')[2]];
+        foreach (var menu in Items(panel).OfType<SelectMenuComponent>())
+            if (menu.Options.SingleOrDefault(o => o.Label == label) is { } option)
+                return panel.Options[$"{menu.CustomId.Split(':')[2]}.{option.Value}"];
+        return null;
     }
+
+    private static NexusStep Button(NexusPanel panel, string label) =>
+        Find(panel, label) ?? throw new AssertionException("Нет перехода " + label);
 
     private static void Valid(NexusPanel panel)
     {
@@ -274,6 +283,10 @@ public sealed class PanelTests
         await service.AddModuleAsync<NexusModule>(provider);
         await service.AddModuleAsync<NexusMemberModule>(provider);
         Assert.That(service.SlashCommands.Any(item => item.Name == "panel"), Is.True);
+        var names = service.SlashCommands.Select(item => item.Name).ToArray();
+        Assert.That(names, Has.Length.EqualTo(25));
+        Assert.That(names.Distinct().Count(), Is.EqualTo(names.Length));
+        Assert.That(new[] { "activity", "career", "cases", "guide", "server" }, Is.SubsetOf(names));
         Assert.That(service.ContextCommands.Any(item => item.Name == NexusMemberModule.Name), Is.True);
     }
 
@@ -371,10 +384,11 @@ public sealed class PanelTests
         var issue = Render(queue.Options.Values.First(o => o.View.Ticket == 42).View, Detail());
         var note = NexusForms.Preview(Button(issue, "Ответить игроку") with { Text = "Спасибо, проверил. Попробуй ещё раз открыть шлюз изнутри." });
         var profile = NexusWorkspace.Render(NexusView.Profile, Profile(), Personal, "", preferences);
-        var role = NexusWorkspace.Render(new("profile/progress", "Допуск по времени", "role=AU14JobGOVFORDSPilot", Back: new("profile/roles", "Роли")),
-            Json(new { role = "Пилот десантного челнока", whitelisted = true,
+        var role = NexusWorkspace.Render(new("profile/progress", "Условия роли", "role=AU14JobGOVFORDSPilot", Back: new("profile/career", "Карьера")),
+            Json(new { role = "Пилот десантного челнока", roleId = "AU14JobGOVFORDSPilot", whitelisted = true,
+                whitelistEnabled = true, hasAccess = false, canApply = true, govforTraining = true,
                 requirements = new object[] { new { name = "Стрелок", met = true, requiredSeconds = 36000 },
-                    new { name = "Член экипажа", met = false, requiredSeconds = 18000, text = "Осталось 1 ч 20 мин" } } }), Personal, "", preferences);
+                    new { name = "Член экипажа", met = false, requiredSeconds = 18000, currentSeconds = 13200, text = "Осталось 1 ч 20 мин" } } }), Personal, "", preferences);
         var account = Render(Button(issue, "Профиль игрока").View, Json(new
         {
             account = "Mistral", online = true, player = Player, overallSeconds = 268950, lastSeen = Now.AddHours(-1),
@@ -395,12 +409,14 @@ public sealed class PanelTests
                 }}))),
             ("Подтверждение ограничения", NexusForms.Preview(new(Button(account, "Наказания").View, "role-ban",
                 "Нарушение правил полёта в раунде №5310", Role: "Pilot", RoleName: "Пилот десантного челнока", Minutes: 1440))),
-            ("Мой доступ", NexusStatus.Render(new("status", "Мой доступ"), Staff, TimeSpan.FromMilliseconds(42))) };
+            ("Мой доступ", NexusStatus.Render(new("status", "Мой доступ"), Staff, TimeSpan.FromMilliseconds(42))) }
+            .Concat(PortalTests.Samples()).ToArray();
         foreach (var (_, screen) in samples)
             Valid(screen);
         var preview = samples.Select(s => new
         {
             name = s.Item1, author = s.Item2.Card.Author?.Name, title = s.Item2.Card.Title, description = s.Item2.Card.Description,
+            portrait = s.Item2.Portrait,
             fields = s.Item2.Card.Fields.Select(f => new { name = f.Name, value = f.Value }),
             footer = s.Item2.Card.Footer?.Text, color = $"#{s.Item2.Card.Color?.RawValue:X6}",
             rows = s.Item2.Controls.Components.Select(row => row.Components.Select(component => component switch

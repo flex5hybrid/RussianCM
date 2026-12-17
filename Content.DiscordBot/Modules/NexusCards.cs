@@ -63,6 +63,17 @@ internal static partial class NexusCards
                     .WithDescription(Property(data, "playtimeSeconds").ValueKind == JsonValueKind.Number
                         ? $"**{Duration(Number(data, "playtimeSeconds"))}** в игре"
                         : "Общее время ещё не записано.");
+                if (Property(data, "rounds30").ValueKind == JsonValueKind.Number)
+                    card.AddField("За 30 дней", $"Завершённых раундов · **{Number(data, "rounds30")}**");
+                var publicRoles = Items(data, "roles").Take(3).Select(row =>
+                    $"{SafeText(Text(row, "name"), 76)} · **{Duration(Number(row, "seconds"))}**").ToArray();
+                if (publicRoles.Length > 0)
+                    card.AddField("Игровое время по ролям", string.Join("\n", publicRoles));
+                var publicCharacters = Items(data, "characters").Take(3).Select(row =>
+                    $"{SafeText(Text(row, "name"), 70)} · {SafeText(Text(row, "species"), 50)}").ToArray();
+                if (publicCharacters.Length > 0)
+                    card.AddField("Персонажи", string.Join("\n", publicCharacters));
+                card.WithFooter("Только данные, открытые для просмотра игроками.");
                 break;
 
             case "profile/roles":
@@ -70,7 +81,7 @@ internal static partial class NexusCards
                 var staff = route == "staff/roles";
                 var roles = Items(data, "roles").Take(5).Select(role =>
                     $"**{SafeText(PlainText(Text(role, "name")), 92)}**" +
-                    (!staff && Flag(role, "whitelisted") ? " · нужен допуск" : "")).ToArray();
+                    (!staff && Flag(role, "whitelisted") ? Flag(role, "hasAccess") ? " · доступ есть" : " · нужен допуск" : "")).ToArray();
                 card.WithDescription(roles.Length == 0 ? "Ролей не найдено. Попробуй другое название."
                     : string.Join("\n\n", roles));
                 if (roles.Length > 0)
@@ -221,8 +232,11 @@ internal static partial class NexusCards
             if (ticket.ValueKind != JsonValueKind.Object)
             {
                 card.WithDescription(personal
-                    ? "В этом раунде у тебя нет обращения. Напиши администрации в игре, и переписка появится здесь."
+                    ? Flag(data, "canWrite") ? "Нет открытого обращения. Опиши ситуацию, укажи место и время. Ответ появится здесь до смены раунда."
+                        : "В этом раунде у тебя нет обращения."
                     : "У этого игрока нет обращения в текущем раунде.");
+                if (personal)
+                    ExplainWriting(card, data);
                 return;
             }
 
@@ -247,6 +261,8 @@ internal static partial class NexusCards
                 card.WithAuthor($"RuCM Nexus · Раунд №{round}");
             card.WithTitle($"Обращение №{Number(ticket, "id")}").WithDescription(details)
                 .WithColor(closed ? Slate : Waiting(ticket) ? Amber : Teal);
+            if (personal)
+                ExplainWriting(card, data);
             if (Text(ticket, "closeReason") is { Length: > 0 } reason)
                 card.AddField("Причина закрытия", SafeText(reason, 800));
         }
@@ -265,6 +281,16 @@ internal static partial class NexusCards
             card.AddField("Переписка", page == 1 ? "Сообщений пока нет." : "Более ранних сообщений нет.");
         else
             card.WithFooter($"Сначала новые · Стр. {page}");
+    }
+
+    private static void ExplainWriting(EmbedBuilder card, JsonElement data)
+    {
+        if (Property(data, "canWrite").ValueKind == JsonValueKind.False)
+            card.AddField("Переписка доступна для чтения", Text(data, "writeBlockedReason") == "server-ban"
+                ? "При блокировке на сервере используй апелляцию в разделе «Наказания»."
+                : "Сейчас отправить сообщение в ахелп нельзя. Обнови карточку позже.");
+        else if (Flag(Property(data, "ticket"), "waiting"))
+            card.AddField("Сообщение принято", "Администрация ещё не ответила. Обнови переписку, чтобы проверить ответ.");
     }
 
     private static bool StaffOnly(JsonElement item) => Flag(item, "adminOnly") || Flag(item, "staffOnly");
@@ -415,6 +441,14 @@ internal static partial class NexusCards
             {
                 var name = PlainText(Text(row, "name"));
                 var text = PlainText(Text(row, "text"));
+                var target = Number(row, "requiredSeconds");
+                if (target > 0 && !Flag(row, "inverted") && Property(row, "currentSeconds").ValueKind == JsonValueKind.Number)
+                {
+                    var actual = Math.Max(0, Number(row, "currentSeconds"));
+                    var label = name.Length == 0 ? "Игровое время" : SafeText(name, 66);
+                    return $"{label} · {Duration(actual)} из {Duration(target)}\n" +
+                        NexusPortal.Bar((int)Math.Clamp(actual * 100d / target, 0, 99));
+                }
                 if (text.Length == 0)
                     return "• " + Requirement(row);
                 if (name.Length > 0 && !text.Contains(name, StringComparison.OrdinalIgnoreCase))
@@ -430,8 +464,15 @@ internal static partial class NexusCards
         if (done.Length > 0)
             card.AddField("Выполнено", string.Join('\n', done));
 
+        if (Property(data, "timersEnabled").ValueKind == JsonValueKind.False)
+            card.AddField("Настройки сервера", "Сейчас ограничения по игровому времени отключены.");
         if (Flag(data, "whitelisted"))
-            card.AddField("Отдельный допуск", "Для выбора роли нужно разрешение администрации.");
+            card.AddField("Отдельный допуск", Property(data, "whitelistEnabled").ValueKind == JsonValueKind.False
+                ? "Сейчас проверка допуска отключена." : Flag(data, "hasAccess") ? "✓ Допуск уже есть."
+                  : Flag(data, "canApply") ? "Можно подать заявку прямо здесь."
+                  : "Для выбора роли нужно разрешение администрации.");
+        if (Flag(data, "govforTraining"))
+            card.AddField("Подготовка GOVFOR", "Во «Восстании» нужны зачёты и допуск инструктора. Проверь «Личное дело» в лобби.");
     }
 
     private static string Requirement(JsonElement row)

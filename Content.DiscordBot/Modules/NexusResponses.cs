@@ -8,6 +8,18 @@ internal static class NexusResponses
     public static string Describe(HttpStatusCode status, string route, string? denied, string? errorBody = null,
         string? action = null)
     {
+        if (route == "tickets/self/reply")
+        {
+            return status switch
+            {
+                HttpStatusCode.Forbidden => "Сейчас отправка недоступна. Проверь привязку и ограничения аккаунта.",
+                HttpStatusCode.TooManyRequests => "Слишком много сообщений. Немного подожди и проверь переписку.",
+                HttpStatusCode.BadRequest => "Укажи сообщение до 1000 символов и проверь номер раунда.",
+                _ => "Нет подтверждения отправки. Проверь переписку перед повтором.",
+            };
+        }
+        if (status == HttpStatusCode.Forbidden && route == "session")
+            return "Проверь привязку в игре через «Настройки → Основное → Привязать Discord-аккаунт». После привязки открой панель снова.";
         if (status == HttpStatusCode.Conflict && route == "tickets/action" && errorBody != null)
         {
             try
@@ -55,6 +67,8 @@ internal static class NexusResponses
             {
                 "tickets/archive" => "Архив обращения недоступен. Он появится только для раундов с включённым архивированием.",
                 "tickets/history" => "Обращение или игрок не найдены в текущем раунде. Проверь номер через /nexus tickets.",
+                "profile/character" => "Этот персонаж изменён или удалён. Обнови список персонажей.",
+                "project" => "Материал изменился. Открой раздел заново.",
                 "profile/progress" => "Этой роли нет в списке. Открой «Допуск к ролям» в /nexus profile.",
                 "staff/roles" => "Список должностей недоступен. Проверь версию Nexus на игровом сервере.",
                 "staff/logs" => "Журнал этого раунда пока недоступен. Проверь номер раунда.",

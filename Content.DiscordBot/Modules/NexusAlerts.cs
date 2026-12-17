@@ -26,6 +26,7 @@ internal static class NexusAlerts
 
         if (preferences.Available)
         {
+            card.AddField("Раунд, карта и свободные места", NexusLive.Summary(preferences.Watch));
             card.AddField("Мои обращения и наказания", preferences.Enabled ? "Включено" : "Выключено");
             card.AddField("Допуск по времени", preferences.Role is { } role
                 ? $"Напомнить о роли **{NexusLabels.SafeText(NexusLabels.Tracker(role), 70)}**"
@@ -41,12 +42,15 @@ internal static class NexusAlerts
             panel.Button(0, "Дежурить 2 часа", new(view, "duty-on"), ButtonStyle.Success);
         if (preferences.Available)
         {
+            panel.Button(1, "Раунды и места", new(NexusLive.Server(view)), ButtonStyle.Primary);
+            if (preferences.Watch is { Any: true })
+                panel.Button(1, "Не следить за сервером", new(view, "watch-off"));
             if (!preferences.Enabled)
-                panel.Button(1, "Следить за обращениями и наказаниями", new(view, "personal-on"), ButtonStyle.Primary);
+                panel.Button(2, "Обращения и наказания", new(view, "personal-on"), ButtonStyle.Primary);
             if (preferences.Role != null)
                 panel.Button(2, "Убрать напоминание", new(view, "untrack"));
             if (preferences.Enabled)
-                panel.Button(2, "Отключить все личные", new(view, "personal-off"));
+                panel.Button(2, "Отключить обращения и наказания", new(view, "personal-off"));
         }
         panel.Button(3, "Вернуться", new(view.Back ?? NexusView.Home));
         panel.Button(3, "Обновить", new(view));
@@ -58,10 +62,12 @@ internal static class NexusAlerts
     {
         "duty-on" when access.Tickets => subscriptions.ConfigureDutyAsync(actor, true),
         "duty-off" => subscriptions.ConfigureDutyAsync(actor, false),
-        "personal-on" => subscriptions.ConfigureAsync(actor, true, prefs.Role ?? ""),
-        "personal-off" => subscriptions.ConfigureAsync(actor, false, ""),
-        "track" when step.Role is { Length: > 0 } => subscriptions.TrackRoleAsync(actor, step.Role),
-        "untrack" => subscriptions.TrackRoleAsync(actor, null),
+        "personal-on" => subscriptions.ConfigureAsync(actor, true, prefs.Role ?? "", prefs.WatchKey),
+        "personal-off" => subscriptions.ConfigureAsync(actor, false, prefs.Role ?? "", prefs.WatchKey),
+        "track" when step.Role is { Length: > 0 } => subscriptions.TrackRoleAsync(actor, step.Role, prefs.WatchKey),
+        "untrack" => subscriptions.TrackRoleAsync(actor, null, prefs.WatchKey),
+        var action when action.StartsWith("watch-", StringComparison.Ordinal) =>
+            subscriptions.WatchAsync(actor, action, step.Role, step.RoleName, prefs.WatchKey),
         _ => throw new NexusNotice("Доступ к уведомлениям изменился. Обнови настройки.", NexusView.Home),
     };
 }

@@ -7,6 +7,8 @@ internal static class NexusForms
 {
     internal static Modal Create(NexusStep step, string option)
     {
+        if (step.Action.StartsWith("case-", StringComparison.Ordinal))
+            return NexusCases.Create(step, option);
         var builder = new ModalBuilder().WithCustomId("nxf:" + option[3..]);
         if (step.Action == "find")
             return builder.WithTitle("Поиск · заполни одно поле")
@@ -31,6 +33,9 @@ internal static class NexusForms
         var (title, label, limit) = step.Action switch
         {
             "ticket-number" => ("Открыть обращение", "Номер в текущем раунде", 12),
+            "player-reply" => ("Сообщение администрации", "Что случилось и где? Укажи детали", 1000),
+            "project-search" => ("Поиск по разделу", "Слово или фраза", 80),
+            "public-search" => ("Открытый профиль", "Точное имя игрового аккаунта", 64),
             "penalty-lookup" => ("Наказания игрока", "Имя аккаунта, UUID или Discord ID", 80),
             "role-search" => ("Найти должность", "Часть названия роли", 60),
             "reply" => ("Ответ игроку", "Игрок увидит этот текст", 1000),
@@ -71,6 +76,8 @@ internal static class NexusForms
 
     internal static NexusStep Read(NexusStep step, string text, string character = "", string round = "", string duration = "")
     {
+        if (step.Action.StartsWith("case-", StringComparison.Ordinal))
+            return NexusCases.Read(step, text);
         text = text.Trim();
         character = character.Trim();
         round = round.Trim();
@@ -104,8 +111,9 @@ internal static class NexusForms
         text = text.ReplaceLineEndings(" ").Replace('\t', ' ');
         var maxLength = step.Action switch
         {
-            "find" or "assign" or "log-search" or "penalty-lookup" => 80,
+            "find" or "assign" or "log-search" or "penalty-lookup" or "project-search" => 80,
             "role-search" => 60,
+            "public-search" => 64,
             "close" or "reopen" => 500,
             _ => 1000,
         };
@@ -121,7 +129,15 @@ internal static class NexusForms
             return new(new("staff/penalties", "Наказания", "player=" + Uri.EscapeDataString(text),
                 Back: view, Instance: view.Instance, ActorKey: view.ActorKey));
         if (step.Action == "role-search")
-            return new(view with { Query = "q=" + Uri.EscapeDataString(text), Page = 0, Slice = 0 });
+        {
+            var prefix = view.Query.StartsWith("whitelist=true", StringComparison.Ordinal) ? "whitelist=true&" : "";
+            return new(view with { Query = prefix + "q=" + Uri.EscapeDataString(text), Page = 0, Slice = 0 });
+        }
+        if (step.Action == "public-search")
+            return new(new("profile/public", "Открытый профиль", "name=" + Uri.EscapeDataString(text),
+                Back: view.Route == "profile/public" ? view.Back ?? NexusView.Profile : view));
+        if (step.Action == "project-search")
+            return new(view with { Query = view.Query.Split('&')[0] + "&q=" + Uri.EscapeDataString(text), Page = 0 });
 
         return step with { Text = text, Minutes = step.NeedsDuration ? ParseDuration(duration, view) : null };
     }
@@ -158,10 +174,13 @@ internal static class NexusForms
 
     internal static NexusPanel Preview(NexusStep step)
     {
+        if (step.Action.StartsWith("case-", StringComparison.Ordinal))
+            return NexusCases.Preview(step);
         var view = step.View;
         var (title, action, scope) = step.Action switch
         {
             "reply" when view.Online == false => ("Ответ игроку вне игры", "В ахелп", "Игрок вне игры. Текст будет доступен в «Моём ахелпе» до конца раунда."),
+            "player-reply" => ("Сообщение администрации", "Отправить", "Сообщение увидят сотрудники, работающие с ахелпами. Не отправляй пароли и личные данные."),
             "reply" => ("Ответ игроку", "Отправить игроку", "Сообщение попадёт в игровой ахелп."),
             "comment" => ("Внутренний комментарий", "Только админам", "Текст увидят только сотрудники."),
             "close" => ("Закрытие обращения", "Закрыть обращение", "Игрок увидит причину закрытия."),
@@ -176,7 +195,7 @@ internal static class NexusForms
             "pardon" => ($"Снять наказание №{step.NoteId}", "Снять наказание", "Ограничение для этого аккаунта будет снято."),
             _ => throw new ArgumentOutOfRangeException(nameof(step)),
         };
-        var target = NexusLabels.SafeText(view.Account, 65);
+        var target = step.Action == "player-reply" ? "Мой ахелп" : NexusLabels.SafeText(view.Account, 65);
         if (view.Ticket > 0)
             target += $" · №{view.Ticket} · раунд {view.Round}";
         if (step.ExistingPenalty is { } current)

@@ -39,15 +39,18 @@ internal sealed record NexusSelection(int Id, string Kind);
 
 internal sealed record NexusStep(NexusView View, string Action = "open", string Text = "",
     int NoteId = 0, DateTimeOffset? Revision = null, bool Confirm = false, string? Role = null,
-    string? RoleName = null, int? Minutes = null, string? Version = null, string? ExistingPenalty = null)
+    string? RoleName = null, int? Minutes = null, string? Version = null, string? ExistingPenalty = null,
+    bool GovforTraining = false)
 {
-    internal bool UsesForm => !Confirm && Action is "find" or "log-search" or "reply" or "comment" or "close"
+    internal bool UsesForm => !Confirm && (Action.StartsWith("case-", StringComparison.Ordinal) ||
+        Action is "player-reply" or "project-search" or "public-search" or "find" or "log-search" or "reply" or "comment" or "close"
         or "reopen" or "assign" or "add-note" or "edit-note" or "archive-note" or "role-search"
-        or "server-ban" or "role-ban" or "edit-ban" or "pardon" or "ticket-number" or "metrics-range" or "penalty-lookup";
+        or "server-ban" or "role-ban" or "edit-ban" or "pardon" or "ticket-number" or "metrics-range" or "penalty-lookup");
     internal bool Writes => Confirm || Action is "claim" or "release" or "acknowledge";
     internal bool Penalty => Action is "server-ban" or "role-ban" or "edit-ban" or "pardon";
     internal bool NeedsDuration => Penalty && Action != "pardon";
-    internal bool Preference => Action is "duty-on" or "duty-off" or "personal-on" or "personal-off" or "track" or "untrack";
+    internal bool Preference => Action.StartsWith("watch-", StringComparison.Ordinal) ||
+        Action is "duty-on" or "duty-off" or "personal-on" or "personal-off" or "track" or "untrack";
 }
 
 // A single-use set of transitions, independent for each ephemeral message. Never cache API responses.
@@ -107,6 +110,7 @@ internal sealed class NexusPanel(Embed card)
     internal readonly string Key = Guid.NewGuid().ToString("N");
     internal readonly Dictionary<string, NexusStep> Options = new();
     internal Embed Card { get; } = card;
+    internal byte[]? Portrait { get; init; }
     private readonly ComponentBuilder _controls = new();
     private readonly Dictionary<int, int> _rows = new();
     internal MessageComponent Controls => _controls.Build();

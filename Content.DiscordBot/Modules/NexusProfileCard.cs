@@ -91,7 +91,7 @@ internal static class NexusProfileCard
         $"{SafeText(NexusLabels.Tracker(entry.Id, entry.Name), limit)} · **{Duration(entry.Seconds)}**";
 
     private static string CharacterLine(Character person, int limit) =>
-        $"{SafeText(person.Name, limit)} · {SafeText(Species(person.Species), 24)}";
+        $"{(person.Selected ? "★ " : "")}{SafeText(person.Name, limit)} · {SafeText(Species(person.Species), 24)}";
 
     private static string Duration(long seconds)
     {
@@ -104,5 +104,5 @@ internal static class NexusProfileCard
     private sealed record Profile(string? Account, bool? Linked, long? OverallSeconds, Tracker[]? Trackers,
         int TotalTrackers, Character[]? Characters);
     private sealed record Tracker(string? Id, string? Name, long Seconds);
-    private sealed record Character(string? Name, string? Species);
+    private sealed record Character(string? Name, string? Species, bool Selected = false);
 }

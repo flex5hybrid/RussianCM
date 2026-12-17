@@ -2,6 +2,9 @@
   "owned": [
     "Content.DiscordBot/Modules/NexusAlerts.cs",
     "Content.DiscordBot/Modules/NexusCards.cs",
+    "Content.DiscordBot/Modules/NexusCases.cs",
+    "Content.DiscordBot/Modules/NexusLive.cs",
+    "Content.DiscordBot/Modules/NexusPortal.cs",
     "Content.DiscordBot/Modules/NexusForms.cs",
     "Content.DiscordBot/Modules/NexusLabels.cs",
     "Content.DiscordBot/Modules/NexusLogs.cs",

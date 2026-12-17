@@ -91,7 +91,10 @@ internal static class NexusRecords
             panel.Button(0, "Снять наказание", new(view, "pardon", NoteId: selected.Id, Version: version, ExistingPenalty: scope));
         }
         if (view.Route == "penalties/self")
+        {
+            NexusCases.AppealButton(panel, view, row, 2);
             Appeal(panel, data, 0);
+        }
         panel.Button(1, "К списку", new(view.Back ?? NexusView.Home));
         panel.Button(1, "Обновить", new(view));
         return panel;
@@ -101,6 +104,6 @@ internal static class NexusRecords
     {
         if (Uri.TryCreate(Text(data, "appeal"), UriKind.Absolute, out var link) &&
             link.Scheme == "https" && link.UserInfo.Length == 0 && link.AbsoluteUri.Length <= 512)
-            panel.Link(row, "Подать апелляцию", link);
+            panel.Link(row, "Внешняя форма апелляции", link);
     }
 }

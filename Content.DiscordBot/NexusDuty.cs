@@ -4,7 +4,13 @@ using System.Text.Json;
 namespace Content.DiscordBot;
 
 internal sealed record NexusPreferences(bool Available = false, bool Enabled = false, string? Role = null,
-    DateTimeOffset? DutyUntil = null, string? DutyNotice = null);
+    DateTimeOffset? DutyUntil = null, string? DutyNotice = null, NexusWatch? Watch = null, string? WatchKey = null);
+
+internal sealed record NexusWatch(bool Round = false, string? Map = null, string? MapName = null,
+    string? Job = null, string? JobName = null)
+{
+    internal bool Any => Round || Map != null || Job != null;
+}
 
 public sealed partial class NexusSubscriptions
 {

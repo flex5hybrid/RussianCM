@@ -24,9 +24,7 @@ public sealed class PersonalTests
 
     private static NexusView? Button(NexusPanel panel, string label)
     {
-        var button = panel.Controls.Components.SelectMany(row => row.Components).OfType<ButtonComponent>()
-            .SingleOrDefault(item => item.Label == label);
-        return button == null ? null : panel.Options[button.CustomId.Split(':')[2]].View;
+        return PanelTests.Find(panel, label)?.View;
     }
 
     [TestCase(true)]
