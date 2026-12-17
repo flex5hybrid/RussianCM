@@ -25,7 +25,19 @@
     skillCap:
       CMUSkillATGM: 1
     bypassLimit: true
-
+    
+# adds unique name and skills
+- type: entity
+  parent: CMPamphlet
+  id: AU14PamphletLMGGunner
+  name: Light Machine Gunner Pamphlet
+  description: A pamphlet used to quickly impart vital knowledge. This one teaches how to fire weapons more effectively and how to withstand attacks.
+  components:
+  - type: SkillPamhlet
+    addskills:
+      RMCSkillEndurance: 2
+      RMCSkillFirearms: 2
+      
 # ├──[ Languages ]───────────────────────────────────────────────────┤
 - type: entity
   parent: CMPamphletLanguage
