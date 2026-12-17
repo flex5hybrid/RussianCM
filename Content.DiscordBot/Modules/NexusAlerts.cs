@@ -7,6 +7,20 @@ internal static class NexusAlerts
     internal static NexusView Settings(NexusView parent) =>
         new("alerts", "Уведомления", Back: parent, Instance: parent.Instance, ActorKey: parent.ActorKey);
 
+    internal static string Summary(NexusPreferences prefs)
+    {
+        var active = new List<string>();
+        if (prefs.Enabled)
+            active.Add("Обращения и наказания");
+        if (prefs.Role is { } role)
+            active.Add($"Допуск · **{NexusLabels.SafeText(NexusLabels.Tracker(role), 70)}**");
+        if (prefs.Watch is { Any: true } watch)
+            active.Add(NexusLive.Summary(watch));
+        return active.Count == 0
+            ? "Пока выключены. Выбери события в разделе «Уведомления»."
+            : string.Join("\n", active);
+    }
+
     internal static NexusPanel Render(NexusView view, NexusAccess access, NexusPreferences preferences)
     {
         var card = new EmbedBuilder().WithAuthor("RuCM Nexus · Уведомления")
@@ -27,7 +41,9 @@ internal static class NexusAlerts
         if (preferences.Available)
         {
             card.AddField("Раунд, карта и свободные места", NexusLive.Summary(preferences.Watch));
-            card.AddField("Мои обращения и наказания", preferences.Enabled ? "Включено" : "Выключено");
+            card.AddField("Личные события · обращения и наказания", preferences.Enabled
+                ? "Включены. Отключение сохранит напоминания о ролях и раундах."
+                : "Выключены. При включении я пришлю проверочное сообщение, если это первая подписка.");
             card.AddField("Допуск по времени", preferences.Role is { } role
                 ? $"Напомнить о роли **{NexusLabels.SafeText(NexusLabels.Tracker(role), 70)}**"
                 : "Выбери должность в разделе «Допуск к ролям» и нажми «Напомнить».");
@@ -46,11 +62,11 @@ internal static class NexusAlerts
             if (preferences.Watch is { Any: true })
                 panel.Button(1, "Не следить за сервером", new(view, "watch-off"));
             if (!preferences.Enabled)
-                panel.Button(2, "Обращения и наказания", new(view, "personal-on"), ButtonStyle.Primary);
+                panel.Button(2, "Включить личные события", new(view, "personal-on"), ButtonStyle.Primary);
             if (preferences.Role != null)
                 panel.Button(2, "Убрать напоминание", new(view, "untrack"));
             if (preferences.Enabled)
-                panel.Button(2, "Отключить обращения и наказания", new(view, "personal-off"));
+                panel.Button(2, "Отключить личные события", new(view, "personal-off"));
         }
         panel.Button(3, "Вернуться", new(view.Back ?? NexusView.Home));
         panel.Button(3, "Обновить", new(view));

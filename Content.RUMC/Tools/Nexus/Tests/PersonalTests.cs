@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Content.DiscordBot;
 using Content.DiscordBot.Modules;
 using Discord;
 using NUnit.Framework;
@@ -20,6 +21,21 @@ public sealed class PersonalTests
             characters = Enumerable.Range(1, people).Select(i => new { name = $"Персонаж {i}", species = "Human" }),
         });
         return NexusWorkspace.Render(view, payload, Player, "");
+    }
+
+    [Test]
+    public void ProfileShowsPrivateSubscriptionSummaryOnlyWhenAvailable()
+    {
+        var payload = JsonSerializer.SerializeToElement(new { account = "Marine", linked = true });
+        NexusPanel Home(NexusPreferences prefs) =>
+            NexusWorkspace.Render(NexusView.Profile, payload, Player, "", prefs);
+        var active = Home(new(true, true, "Pilot", Watch: new(true, "Luna", "Луна"), WatchKey: "secret-key"));
+        var summary = active.Card.Fields.Single(field => field.Name == "Личные уведомления").Value;
+        Assert.That(summary, Does.Contain("Обращения").And.Contain("Допуск").And.Contain("Луна")
+            .And.Contain("Начало каждого раунда").And.Not.Contain("secret-key"));
+        Assert.That(Button(active, "Уведомления")?.Route, Is.EqualTo("alerts"));
+        Assert.That(Home(new(true)).Card.Fields.Last().Value, Does.Contain("выключены"));
+        Assert.That(Home(new()).Card.Fields.Any(field => field.Name == "Личные уведомления"), Is.False);
     }
 
     private static NexusView? Button(NexusPanel panel, string label)

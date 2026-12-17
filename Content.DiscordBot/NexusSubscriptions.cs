@@ -135,6 +135,8 @@ public sealed partial class NexusSubscriptions
 
             // Changing a role reminder must not opt the player into ticket or penalty notifications.
             var personal = enabled ?? (previous?.Personal == true);
+            if (enabled == true && role.Length == 0)
+                role = previous?.Role ?? "";
             Subscription? next = null;
             var status = enabled == false ? "Уведомления об обращениях и наказаниях отключены." : "Напоминание о роли отключено.";
             if (previous?.WatchKey != null && watchKey != null && previous.WatchKey != watchKey)
@@ -150,7 +152,10 @@ public sealed partial class NexusSubscriptions
             }
             else if (personal || role.Length > 0)
             {
-                var ready = role.Length > 0 ? await RoleReadyAsync(actor, role) : false;
+                // Toggling personal alerts must not consume a pending role notification.
+                var ready = role.Length == 0 ? false :
+                    enabled != null && previous?.Role == role ? previous.Baseline.TimeReady :
+                    await RoleReadyAsync(actor, role);
                 if (ready == null)
                     return "Не удалось проверить требования роли. Выбери роль с требованиями по времени.";
                 if (ready.Value && enabled == null)
@@ -415,7 +420,7 @@ public sealed partial class NexusSubscriptions
             observed = Observe(previous.Watch, observed, live, changes);
         }
 
-        var fresh = previous.Personal ? await PersonalSnapshotAsync(actor) : previous.Baseline;
+        var fresh = previous.Personal ? await PersonalSnapshotAsync(actor, previous.Baseline) : previous.Baseline;
         if (fresh == null)
             return;
         var ready = previous.Role.Length > 0 ? await RoleReadyAsync(actor, previous.Role) : false;
@@ -487,16 +492,31 @@ public sealed partial class NexusSubscriptions
         }
     }
 
-    private async Task<Snapshot?> PersonalSnapshotAsync(ulong actor)
+    private async Task<Snapshot?> PersonalSnapshotAsync(ulong actor, Snapshot? previous = null)
     {
-        var ticket = await _get(actor, "tickets/self");
-        if (ticket.Status != HttpStatusCode.OK)
-            return null;
-        var penalties = await _get(actor, "penalties/self");
-        if (penalties.Status != HttpStatusCode.OK)
-            return null;
+        // Initial opt-in needs both baselines. During polling, retry only the failed source's changes.
+        async Task<string?> ReadAsync(string route, bool ticket, string? fallback)
+        {
+            try
+            {
+                var response = await _get(actor, route);
+                if (response.Status == HttpStatusCode.OK)
+                    return VisibleFingerprint(response.Body, ticket);
+                return (int) response.Status >= 500 || response.Status is HttpStatusCode.RequestTimeout
+                    or HttpStatusCode.TooManyRequests ? fallback : null;
+            }
+            catch (Exception ex) when (ex is HttpRequestException { StatusCode: null } or TimeoutException
+                or TaskCanceledException or JsonException)
+            {
+                return fallback;
+            }
+        }
 
-        return new Snapshot(VisibleFingerprint(ticket.Body, ticket: true), VisibleFingerprint(penalties.Body, ticket: false), false);
+        var ticket = await ReadAsync("tickets/self", true, previous?.Ticket);
+        if (ticket == null)
+            return null;
+        var penalties = await ReadAsync("penalties/self", false, previous?.Penalties);
+        return penalties == null ? null : new Snapshot(ticket, penalties, false);
     }
 
     private async Task<bool?> RoleReadyAsync(ulong actor, string role)

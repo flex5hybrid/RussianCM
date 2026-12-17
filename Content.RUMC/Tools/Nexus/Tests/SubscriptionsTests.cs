@@ -26,6 +26,9 @@ public sealed class SubscriptionsTests
         internal readonly List<string> Calls = [];
         internal bool CanDm = true;
         internal bool Ready;
+        internal bool Reply;
+        internal int Penalties;
+        internal HttpStatusCode PenaltyStatus = HttpStatusCode.OK;
         internal HttpStatusCode FeedStatus = HttpStatusCode.OK;
 
         internal object Ticket(int id, ulong? owner = null, bool waiting = true) => new
@@ -52,10 +55,12 @@ public sealed class SubscriptionsTests
                         tickets = Tickets.Skip(route.Contains('?') ? 100 : 0).Take(100) };
                     break;
                 case "tickets/self":
-                    payload = new { ticket = (object?) null };
+                    payload = new { ticket = Reply ? new { id = 1, text = "private" } : null };
                     break;
                 case "penalties/self":
-                    payload = new { total = 0, penalties = Array.Empty<object>() };
+                    if (PenaltyStatus != HttpStatusCode.OK)
+                        return Task.FromResult((PenaltyStatus, ""));
+                    payload = new { total = Penalties, penalties = Array.Empty<object>() };
                     break;
                 case "profile/progress?role=Pilot":
                     payload = new { requirements = new[] { new { met = Ready } } };
@@ -343,6 +348,64 @@ public sealed class SubscriptionsTests
             Assert.That(fake.Messages.Single().Text, Does.Contain("Требования по времени"));
             await reloaded.TrackRoleAsync(1, null);
             Assert.That((await reloaded.PreferencesAsync(1)).Role, Is.Null);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Test]
+    public async Task TemporaryPenaltyFailureDoesNotDelayTicketOrLosePenalty()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(file, "{}");
+            var fake = new Fake { PenaltyStatus = HttpStatusCode.ServiceUnavailable };
+            var app = fake.App(file);
+            await app.ConfigureAsync(1, true);
+            Assert.That((await app.PreferencesAsync(1)).Enabled, Is.False);
+            fake.PenaltyStatus = HttpStatusCode.OK;
+            await app.ConfigureAsync(1, true);
+            fake.Messages.Clear();
+            fake.Reply = true;
+            fake.Penalties++;
+            fake.PenaltyStatus = HttpStatusCode.Forbidden;
+            await app.NotifyIfChanged(1);
+            Assert.That(fake.Messages, Is.Empty);
+            fake.PenaltyStatus = HttpStatusCode.ServiceUnavailable;
+            await app.NotifyIfChanged(1);
+            await app.NotifyIfChanged(1);
+            Assert.That(fake.Messages.Single().Text, Does.Contain("Мой ахелп").And.Not.Contain("private"));
+            fake.PenaltyStatus = HttpStatusCode.OK;
+            await app.NotifyIfChanged(1);
+            await app.NotifyIfChanged(1);
+            Assert.That(fake.Messages.Count, Is.EqualTo(2));
+            Assert.That(fake.Messages.Last().Text, Does.Contain("Наказания").And.Not.Contain("Мой ахелп"));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Test]
+    public async Task PersonalOptInKeepsPendingRoleReminder()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(file, "{}");
+            var fake = new Fake();
+            var app = fake.App(file);
+            await app.TrackRoleAsync(1, "Pilot");
+            fake.Messages.Clear();
+            fake.Ready = true;
+            await app.ConfigureAsync(1, true);
+            await app.NotifyIfChanged(1);
+            await app.NotifyIfChanged(1);
+            Assert.That(fake.Messages.Single().Text, Does.Contain("Требования по времени"));
         }
         finally
         {

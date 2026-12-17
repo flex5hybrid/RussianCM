@@ -162,7 +162,10 @@ internal static class NexusWorkspace
     private static NexusPanel Personal(NexusView view, JsonElement data, NexusAccess rights, string avatar, NexusPreferences? preferences)
     {
         var screen = NexusProfileCard.Create(view, data, avatar);
-        var panel = new NexusPanel(screen.Card);
+        var card = screen.Card;
+        if (!view.Details && !view.Characters && preferences is { Available: true })
+            card = card.ToEmbedBuilder().AddField("Личные уведомления", NexusAlerts.Summary(preferences)).Build();
+        var panel = new NexusPanel(card);
         var profile = view with { Details = false, Characters = false, Page = 0, Slice = 0, Back = null };
         if (screen.Previous != null)
             panel.Button(0, "← Назад", new(screen.Previous));
