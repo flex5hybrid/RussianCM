@@ -37,6 +37,9 @@
     addskills:
       RMCSkillEndurance: 2
       RMCSkillFirearms: 2
+    skillcap:
+      RMCSkillEndurance: 2
+      RMCSkillFirearms: 2
       
 # ├──[ Languages ]───────────────────────────────────────────────────┤
 - type: entity
