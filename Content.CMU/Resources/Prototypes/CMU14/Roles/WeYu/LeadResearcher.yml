@@ -1,5 +1,4 @@
-# Head of the corporate science team, one per map. Scientist tops out at Associate Professor,
-# so the Professor rank only appears on this job.
+# The lead retains a separate supervisory rank even when other professors are present.
 - type: job
   parent: CMJobBase
   id: CMUJobCorporateLeadResearcher

@@ -14,7 +14,8 @@
       "name": "icon"
     },
     {
-      "name": "equipped-EYES"
+      "name": "equipped-EYES",
+      "directions": 4
     }
   ]
 }

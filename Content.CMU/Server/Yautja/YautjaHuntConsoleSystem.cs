@@ -5,6 +5,7 @@ using Content.Server.Ghost.Roles.Raffles;
 using Content.Server.Humanoid.Systems;
 using Content.Shared.Administration.Managers;
 using Content.Shared.CMU14.Clothing;
+using Content.Shared.CMU14.Radio;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.NightVision;
@@ -519,10 +520,6 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
     {
         StripHeadset(prey, "ears");
 
-        var portables = EntityManager.System<Content.Shared._RuCM.VoiceChat.PortableRadioSystem>();
-        if (portables.GetMountedRadioForWearer(prey) is { } mounted)
-            Del(mounted);
-
         // serpents and youngbloods see in the dark by nature, only the party kits get cleaned up
         if (HasComp<XenoComponent>(prey) || HasComp<YautjaComponent>(prey))
             return;
@@ -540,6 +537,13 @@ public sealed partial class YautjaHuntConsoleSystem : EntitySystem
         {
             if (TerminatingOrDeleted(item))
                 continue;
+
+            // Insurgents carry their radio on their uniform or in a pocket.
+            if (HasComp<AccessoryHeadsetComponent>(item))
+            {
+                Del(item);
+                continue;
+            }
 
             // the gear stays on them but the night vision is burned out, YautjaPreyJammedOptics tells them so.
             // scopes like the M42A's integrated one still zoom, they just lose the NV

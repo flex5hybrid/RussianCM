@@ -1,13 +1,14 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
-  # Значки ксенонидов на тактической карте
-  У каждого ксенонида есть собственный значок на карте. Его цвет зависит от уровня касты.
-  - [color=Purple][bold]Фиолетовый[/bold][/color] — ксенониды уровня 0.
-  - [color=Green][bold]Зелёный[/bold][/color] — ксенониды уровня 1.
-  - [color=Yellow][bold]Жёлтый[/bold][/color] — ксенониды уровня 2.
-  - [color=Red][bold]Красный[/bold][/color] — ксенониды уровня 3.
+  # Значки ксеноморфов на тактической карте
+  У каждого ксеноморфа есть собственный значок на карте. Его цвет зависит от уровня касты.
+  - [color=Purple][bold]Фиолетовый[/bold][/color] — ксеноморфы уровня 0.
+  - [color=Green][bold]Зелёный[/bold][/color] — ксеноморфы уровня 1.
+  - [color=Yellow][bold]Жёлтый[/bold][/color] — ксеноморфы уровня 2.
+  - [color=Red][bold]Красный[/bold][/color] — ксеноморфы уровня 3.
 
   ## Корона лидера
-  Ксенонид, которого [textlink="Королева" link="RMCGuideRoleQueen"] назначила [color=lightblue]лидером[/color], получает синюю корону поверх значка на карте.
+  Ксеноморф, которого [textlink="Королева" link="RMCGuideRoleQueen"] назначила [color=lightblue]лидером[/color], получает синюю корону поверх значка на карте.
   <GuideEntityEmbed Entity="RMCLeaderMapIcon"/>
 
   ## Значки ксенонидов

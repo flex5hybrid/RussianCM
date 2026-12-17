@@ -193,7 +193,7 @@
     mountOnDeploy: false
     mountExclusionAreaSize: 0
     barricadeExclusionAreaSize: 0
-    assembleDelay: 3
+    assembleDelay: 5 # RuMC edit: 3 -> 5
     undeploySound: null
     acidableWhileUndeployed: true
   - type: Tag

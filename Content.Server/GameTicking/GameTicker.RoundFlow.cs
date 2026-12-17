@@ -452,7 +452,7 @@ namespace Content.Server.GameTicking
                 if (!_playerManager.TryGetSessionById(userId, out var session))
                     continue;
 
-                if (!DiscordGate.CanPlay(session) || !VoiceGate.CanPlay(session)) continue; // CMU14
+                if (!DiscordGate.CanPlay(session)) continue; // CMU14
 
                 total++;
             }
@@ -493,7 +493,7 @@ namespace Content.Server.GameTicking
             {
                 if (LobbyEnabled && status != PlayerGameStatus.ReadyToPlay) continue;
                 if (!_playerManager.TryGetSessionById(userId, out var session)) continue;
-                if (!DiscordGate.EnsureCanPlay(session) || !VoiceGate.EnsureCanPlay(session)) continue; // CMU14: recheck even forced/admin readiness.
+                if (!DiscordGate.EnsureCanPlay(session)) continue; // CMU14: recheck even forced/admin readiness.
                 if (autoDeAdmin && _adminManager.IsAdmin(session))
                     _adminManager.DeAdmin(session);
 #if DEBUG
@@ -1049,7 +1049,9 @@ namespace Content.Server.GameTicking
                 presetId,
                 DiscordRoundStatusDistressSignalRole,
                 DiscordRoundStatusColonyFallRole,
-                DiscordRoundStatusInsurgencyRole);
+                // CMU14 DiscordRoundStatusInsurgencyRole);
+                DiscordRoundStatusInsurgencyRole,
+                DiscordRoundStatusForceOnForceRole);
 
             if (role == null)
                 return;
@@ -1143,7 +1145,9 @@ namespace Content.Server.GameTicking
                 DiscordRoundEndRole,
                 DiscordRoundStatusDistressSignalRole,
                 DiscordRoundStatusColonyFallRole,
-                DiscordRoundStatusInsurgencyRole);
+                // CMU14 DiscordRoundStatusInsurgencyRole);
+                DiscordRoundStatusInsurgencyRole,
+                DiscordRoundStatusForceOnForceRole);
         }
 
         private IEnumerable<string> GetRoundEndRoleIds()

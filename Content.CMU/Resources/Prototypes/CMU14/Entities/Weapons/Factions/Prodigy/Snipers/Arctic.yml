@@ -35,7 +35,7 @@
   - type: RMCSelectiveFire
     recoilWielded: 1
     scatterWielded: 0
-    baseFireRate: 0.667
+    baseFireRate: 0.5 # RuMC edit: 0.667 -> 0.5
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 3
   - type: WieldDelay

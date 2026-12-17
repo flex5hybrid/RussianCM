@@ -435,6 +435,9 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
         // CMU14: refillable pouch injectors require a wind-up for each dose on another mob.
         // var attemptEv = new AttemptHyposprayUseEvent(user, target, TimeSpan.Zero);
         var delay = user != target && HasComp<MobStateComponent>(target) ? entity.Comp.OtherInjectionDelay : TimeSpan.Zero;
+        // CMU14: friendly medical injectors still have an interruptible action.
+        if (delay > TimeSpan.Zero && SharesMedicalFaction(user, target))
+            delay /= 2;
         var attemptEv = new AttemptHyposprayUseEvent(user, target, delay);
         RaiseLocalEvent(entity, ref attemptEv);
         var doAfter = new HyposprayDoAfterEvent();

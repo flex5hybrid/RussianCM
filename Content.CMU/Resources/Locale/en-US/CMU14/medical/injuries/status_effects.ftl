@@ -44,5 +44,6 @@ cmu-medical-alert-bone-regen-boost-name     = Bone regeneration
 cmu-medical-alert-bone-regen-boost-desc     = OsteoCalc is accelerating bone healing.
 
 cmu-medical-fracture-movement-complication  = Pain tears through the unstabilized fracture!
+cmu-medical-processor-disorientation         = A processing fault disrupts your coordination!
 cmu-medical-brain-disorientation             = A splitting headache leaves you disoriented!
 cmu-medical-lungs-cough-blood                = You cough up blood!

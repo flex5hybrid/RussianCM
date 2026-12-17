@@ -13,7 +13,6 @@
   <ItemGroup>
     <!-- CMU14: removed with the INSFOR spreadsheet editor. <PackageReference Include="ClosedXML" /> -->
     <PackageReference Include="Discord.Net" />
-    <PackageReference Include="Concentus" /> <!-- CMU14: microphone check -->
     <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
     <PackageReference Include="Linguini.Bundle" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
@@ -43,7 +42,6 @@
 
   <ItemGroup>
     <Compile Include="..\Content.CMU\Server\**\*.cs" Link="CMU\%(RecursiveDir)%(Filename)%(Extension)" />
-    <EmbeddedResource Include="../Content.RUMC/BrowserVoice/*" LogicalName="RuCM.BrowserVoice.%(Filename)%(Extension)" />
     <Compile Include="..\Content.RUMC\Server\**\*.cs" Link="RUMC\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.EntitySystemSubscriptionsGenerator.targets" />

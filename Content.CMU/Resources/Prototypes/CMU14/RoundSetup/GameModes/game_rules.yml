@@ -179,8 +179,6 @@
   - type: GameRule
   - type: DistressAntagsRule
 
-# Force on Force clears the planet's jobs like Distress Signal, so it rolls the ghost-role variants
-# from its own table. EWJoeFoF spawns 1-2 Joes scaled by player count.
 - type: entity
   id: FoFAntags
   parent: BaseGameRule
@@ -189,8 +187,7 @@
   components:
   - type: GameRule
   - type: DistressAntagsRule
-    rules:
-      EWJoeFoF: 0.10
+    rules: {} # An omitted table would use the Distress Signal rolls.
 
 - type: entity
   id: AuVoteRule

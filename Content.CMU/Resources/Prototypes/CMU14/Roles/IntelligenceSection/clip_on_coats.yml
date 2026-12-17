@@ -1,0 +1,41 @@
+- type: entity
+  parent: RMCPonchoBase
+  id: CMUClipOnBrownTrenchCoat
+  name: clip-on brown trench coat
+  description: A light trench coat with concealed clips. Attach it like a poncho to cover a vest. It provides no protection.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Civilian/Jacket/browntrenchcoat.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Civilian/Jacket/browntrenchcoat.rsi
+      state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: RMCPonchoBase
+  id: CMUClipOnGrayTrenchCoat
+  name: clip-on gray trench coat
+  description: A light trench coat with concealed clips. Attach it like a poncho to cover a vest. It provides no protection.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Civilian/Jacket/graytrenchcoat.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Civilian/Jacket/graytrenchcoat.rsi
+      state: equipped-OUTERCLOTHING
+
+- type: entity
+  parent: RMCPonchoBase
+  id: CMUClipOnTanTrenchCoat
+  name: clip-on tan trench coat
+  description: A light trench coat with concealed clips. Attach it like a poncho to cover a vest. It provides no protection.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Civilian/Jacket/tantrenchcoat.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Civilian/Jacket/tantrenchcoat.rsi
+      state: equipped-OUTERCLOTHING

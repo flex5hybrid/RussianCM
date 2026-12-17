@@ -22,3 +22,7 @@ public sealed partial class XenoLungeActionEvent
 
 [ByRefEvent]
 public record struct CMUGetLungeOriginEvent(GameTick LaunchTick, MapCoordinates Origin);
+
+// Local to the server. Only a pose from the selected target's movement history can grant grace.
+[ByRefEvent]
+public record struct CMUGetLungeGraceEvent(MapCoordinates Aim, Robust.Shared.Physics.Transform? Pose = null);

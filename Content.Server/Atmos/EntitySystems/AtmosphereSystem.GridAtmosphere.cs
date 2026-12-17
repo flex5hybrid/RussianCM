@@ -268,7 +268,7 @@ public sealed partial class AtmosphereSystem
     private void ShuntTileVolume(GridAtmosphereComponent atmosphere, TileAtmosphere tile)
     {
         DebugTools.AssertNotNull(tile.Air);
-        DebugTools.Assert(tile.Air?.Immutable == false);
+        // DebugTools.Assert(tile.Air?.Immutable == false); // RuMC edit: removed Immutable assert
 
         var count = 0;
         for (var i = 0; i < Atmospherics.Directions; i++)
@@ -277,7 +277,7 @@ public sealed partial class AtmosphereSystem
                 count++;
         }
 
-        if (count > 0)
+        if (count > 0 && tile.Air is { Immutable: false }) // RuMC edit: dont drain shared air
         {
             // Merge does not consume the source; each neighbor receives an equal share.
             var share = tile.Air.RemoveRatio(1f / count);

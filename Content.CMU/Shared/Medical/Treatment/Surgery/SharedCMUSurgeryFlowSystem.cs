@@ -1558,7 +1558,8 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
     {
         var access = GetSiteState(targetPart).Access;
         if (surgeryId != "CMUSurgeryCauterizeInternalBleeding"
-            || !HasComp<InternalBleedingComponent>(targetPart)
+            || (!HasComp<InternalBleedingComponent>(targetPart) &&
+                !EntityManager.System<SharedCMUWoundsSystem>().HasSuppressedInternalBleed(targetPart))
             || access is not (CMUSurgicalAccess.Shallow or CMUSurgicalAccess.Deep))
         {
             resolved = default!;

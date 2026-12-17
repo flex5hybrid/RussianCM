@@ -39,7 +39,7 @@
     - SemiAuto
     recoilWielded: 1
     scatterWielded: 1
-    baseFireRate: 3
+    baseFireRate: 1 # RuMC edit: 3 -> 1
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 3
   - type: WieldableSpeedModifiers
@@ -132,7 +132,7 @@
       tags:
       - RMCCartridgeSniperType88
     proto: RMCCartridgeSniperType88
-    capacity: 20
+    capacity: 15 # RuMC edit: 20 -> 15
   - type: Sprite
     sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/g3mag.rsi
     layers:

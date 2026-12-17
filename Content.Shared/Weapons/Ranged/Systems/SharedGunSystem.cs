@@ -761,7 +761,10 @@ public abstract partial class SharedGunSystem : EntitySystem
         {
             EnsureComp<CMUSpentCasingComponent>(entity).EjectedAt = Timing.CurTime;
             // CMU14: spent casings must not stack with or split into live cartridges (infinite ammo laundering)
-            RemComp<StackComponent>(entity);
+            // RuMC edit start: client reset re-adds stack without type
+            if (!_netManager.IsClient || IsClientSide(entity))
+                RemComp<StackComponent>(entity);
+            // RuMC edit end
         }
     }
 

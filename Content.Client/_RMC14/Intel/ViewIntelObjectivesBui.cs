@@ -45,8 +45,9 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
             _window.RetrieveItemsLabel.Text = string.Join("\n", comp.TeamTrees.Select(kvp => kvp.Key.ToUpperInvariant() + ": " + kvp.Value.RetrieveItems.Current + "/" + kvp.Value.RetrieveItems.Total).ToArray());
             _window.RescueSurvivorsLabel.Text = string.Join("\n", comp.TeamTrees.Select(kvp => kvp.Key.ToUpperInvariant() + ": " + kvp.Value.RescueSurvivors).ToArray());
             _window.RecoverCorpsesLabel.Text = string.Join("\n", comp.TeamTrees.Select(kvp => kvp.Key.ToUpperInvariant() + ": " + kvp.Value.RecoverCorpses).ToArray());
-            _window.ColonyCommunicationsLabel.Text = string.Join("\n", comp.TeamTrees.Select(kvp => kvp.Key.ToUpperInvariant() + ": " + (kvp.Value.ColonyCommunications ? Loc.GetString("rmc-ui-intel-colony-status-online") : Loc.GetString("rmc-ui-intel-colony-status-offline"))).ToArray());
-            _window.ColonyPowerLabel.Text = string.Join("\n", comp.TeamTrees.Select(kvp => kvp.Key.ToUpperInvariant() + ": " + (kvp.Value.ColonyPower ? Loc.GetString("rmc-ui-intel-colony-status-online") : Loc.GetString("rmc-ui-intel-colony-status-offline"))).ToArray());
+            // CMU14: use the same localized status as the single-team view.
+            _window.ColonyCommunicationsLabel.Text = string.Join("\n", comp.TeamTrees.Select(kvp => kvp.Key.ToUpperInvariant() + ": " + Loc.GetString("rmc-ui-intel-colony-status", ("online", kvp.Value.ColonyCommunications))).ToArray());
+            _window.ColonyPowerLabel.Text = string.Join("\n", comp.TeamTrees.Select(kvp => kvp.Key.ToUpperInvariant() + ": " + Loc.GetString("rmc-ui-intel-colony-status", ("online", kvp.Value.ColonyPower))).ToArray());
 
             // Clues: create tabs for each team and category
             _window.CluesContainer.ReleaseChildren();

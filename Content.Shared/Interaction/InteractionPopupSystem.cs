@@ -27,6 +27,7 @@ public sealed partial class InteractionPopupSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeCMUPetting(); // CMU14
         SubscribeLocalEvent<InteractionPopupComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<InteractionPopupComponent, ActivateInWorldEvent>(OnActivateInWorld);
     }
@@ -44,6 +45,9 @@ public sealed partial class InteractionPopupSystem : EntitySystem
 
     private void OnInteractHand(EntityUid uid, InteractionPopupComponent component, InteractHandEvent args)
     {
+        if (HasComp<CMUPettableComponent>(uid)) // CMU14: preserve normal pickup.
+            return;
+
         SharedInteract(uid, component, args, args.Target, args.User);
     }
 

@@ -2,6 +2,9 @@
 name: Check affected maps
 description: Build the CM14 map checker and validate the affected RMC and CMU maps.
 inputs:
+  changed-paths:
+    description: Optional path to the tested merge diff recorded by CI Build
+    default: ''
   changed-only:
     description: Compare the tested PR merge tree to its first parent.
     required: true
@@ -12,6 +15,7 @@ runs:
       id: plan
       shell: python
       env:
+        CHANGED_PATHS: ${{ inputs.changed-paths }}
         CHANGED_ONLY: ${{ inputs.changed-only }}
       run: |
         import json
@@ -23,15 +27,21 @@ runs:
         targets = list(roots)
         if os.environ["CHANGED_ONLY"] == "true":
             try:
-                changed = subprocess.check_output([
-                    "git", "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
-                    "--name-only", "-z", "HEAD^1", "HEAD", "--"
-                ]).decode("utf-8").split("\0")
-                if not any(p.startswith(".github/map_checker/") or p == ".github/workflows/mapchecker.yml"
+                # CMU14: validation reuses the source archive, drafts have a Git checkout.
+                if diff := os.environ["CHANGED_PATHS"]:
+                    changed = json.loads(Path(diff).read_text())
+                    if changed is None:
+                        raise ValueError("Missing merge diff")
+                else:
+                    changed = subprocess.check_output([
+                        "git", "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                        "--name-only", "-z", "HEAD^1", "HEAD", "--"
+                    ]).decode("utf-8").split("\0")
+                if not any(p.startswith(".github/map_checker/") or p == ".github/workflows/build-test-debug.yml"
                            for p in changed):
                     targets = [p for p in changed if p.endswith(".yml") and
                                any(p.startswith(root + "/") for root in roots) and Path(p).is_file()]
-            except (subprocess.CalledProcessError, UnicodeError):
+            except (OSError, subprocess.CalledProcessError, ValueError):
                 print("Map diff unavailable; checking both map trees.", flush=True)
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print("targets=" + json.dumps(targets), file=output)

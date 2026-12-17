@@ -22,23 +22,25 @@
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
   - type: Gun
-    selectedMode: FullAuto
+    selectedMode: Burst # RuMC edit
     availableModes:
     - SemiAuto
     - Burst
-    - FullAuto
+    # - FullAuto # RuMC edit
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_mou53.ogg
-    shotsPerBurst: 1
+    shotsPerBurst: 2 # RuMC edit: 1 -> 2
+    burstCooldown: 0.2 # RuMC edit: 0.25 -> 0.2
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
     - Burst
-    - FullAuto
+    # - FullAuto # RuMC edit
     recoilUnwielded: 4
     scatterWielded: 6
     scatterUnwielded: 20
-    baseFireRate: 2
+    baseFireRate: 1.1 # RuMC edit: 2 -> 1.1
+    burstFireRateMultiplier: 1.8 # RuMC edit: 2 -> 1.8
     burstScatterMult: 1
     modifiers:
       FullAuto:
@@ -206,7 +208,7 @@
       tags:
       - RMCShellShotgunHDSG
     proto: RMCShellShotgunHDSG
-    capacity: 20
+    capacity: 10 # RuMC edit: 20 -> 10
   - type: Sprite
     sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/AA12mag.rsi
     layers:

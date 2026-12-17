@@ -4,6 +4,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Server.CMU14.Radio; // cmu edit
 using Content.Server.Power.Components;
+using Content.Shared.CMU14.Intel; // CMU14
 using Content.Shared.CMU14.Yautja;
 using Content.Server._RMC14.Language.Systems;
 using Content.Shared._RMC14.Chat;
@@ -230,13 +231,27 @@ public sealed partial class RadioSystem : SharedRadioSystem
         var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
         while (canSend && radioQuery.MoveNext(out var receiver, out var radio, out var transform))
         {
-            // CMU14: share radio reception rules with the live voice path.
-            var needServer = !channel.LongRange && !sourceServerExempt;
-            if (needServer && !hasActiveServer
-                || !CanReceiveTransmission(receiver, radio, transform.MapID, radioSource, sourceMapId, channel))
+            if (!radio.ReceiveAllChannels)
             {
-                continue;
+                if (!radio.Channels.Contains(channel.ID) || (TryComp<IntercomComponent>(receiver, out var intercom) &&
+                                                             !intercom.SupportedChannels.Contains(channel.ID)))
+                    continue;
             }
+
+            if (!channel.LongRange && transform.MapID != sourceMapId && !radio.GlobalReceive)
+                continue;
+
+            // don't need telecom server for long range channels or handheld radios and intercoms
+            var needServer = !channel.LongRange && !sourceServerExempt;
+            if (needServer && !hasActiveServer)
+                continue;
+
+            // check if message can be sent to specific receiver
+            var attemptEv = new RadioReceiveAttemptEvent(channel, radioSource, receiver);
+            RaiseLocalEvent(ref attemptEv);
+            RaiseLocalEvent(receiver, ref attemptEv);
+            if (attemptEv.Cancelled)
+                continue;
 
             // send the message
             // RMC14
@@ -399,6 +414,9 @@ public sealed partial class RadioSystem : SharedRadioSystem
     private string GetRadioSpeakerName(EntityUid messageSource, RadioChannelPrototype channel, string voiceName)
     {
         var name = FormattedMessage.EscapeText(voiceName);
+        // CMU14: squad, job and fireteam prefixes would disclose the officer's cover.
+        if (EntityManager.IsUndercover(messageSource))
+            return name;
 
         if (TryComp(messageSource, out JobPrefixComponent? prefix))
         {
@@ -525,8 +543,8 @@ public sealed partial class RadioSystem : SharedRadioSystem
         if (HasComp<IntrinsicRadioReceiverComponent>(receiver))
             return receiver;
 
-        // CMU14: a personal radio can be clipped inside worn armor.
-        if (_portableRadios.GetWearer(receiver) is { } wearer &&
+        var wearer = Transform(receiver).ParentUid;
+        if (wearer.IsValid() &&
             TryComp<WearingHeadsetComponent>(wearer, out var wearing) &&
             wearing.Headset == receiver)
         {

@@ -1,0 +1,3 @@
+rucm-snow-buried = The drift cushioned your fall! You are buried and digging yourself out…
+rucm-snow-free = You are out of the snow!
+rucm-snow-push = Snow blocks your path. Hold a movement key for 3 seconds to push through.

@@ -143,7 +143,8 @@ public sealed partial class StepTriggerSystem : EntitySystem
 
         // CMU14: a Yautja does not set off traps. Scoped to entities that actually are traps, so step-triggered
         // teleporters, slips, shards and chasms still trigger for them.
-        if (HasComp<YautjaComponent>(otherUid) && YautjaTrapIgnore.IsTrap(EntityManager, uid))
+        if ((HasComp<YautjaComponent>(otherUid) || HasComp<YautjaFalconDroneDeployedComponent>(otherUid)) && // CMU14: deployed falcons fly over traps.
+            YautjaTrapIgnore.IsTrap(EntityManager, uid))
             return false;
 
         // Can't trigger if we don't ignore weightless entities

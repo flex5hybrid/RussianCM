@@ -36,6 +36,7 @@ namespace Content.Server.GameTicking
 
         [ViewVariables]
         private string? DiscordRoundStatusInsurgencyRole { get; set; }
+        private string? DiscordRoundStatusForceOnForceRole { get; set; } // CMU14
 
         private WebhookIdentifier? _webhookIdentifier;
 
@@ -118,6 +119,11 @@ namespace Content.Server.GameTicking
             Subs.CVar(_cfg, CCVars.DiscordRoundStatusInsurgencyRole, value =>
             {
                 DiscordRoundStatusInsurgencyRole = NullIfEmpty(value);
+            }, true);
+            // CMU14
+            Subs.CVar(_cfg, CCVars.DiscordRoundStatusForceOnForceRole, value =>
+            {
+                DiscordRoundStatusForceOnForceRole = NullIfEmpty(value);
             }, true);
             Subs.CVar(_cfg, CCVars.DiscordRoundStatusUpdateInterval, value =>
             {

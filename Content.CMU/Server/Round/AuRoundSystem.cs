@@ -86,6 +86,11 @@ namespace Content.Server.CMU14.Round
         private RMCPlanetMapPrototypeComponent? SelectedPlanetMap { get; set; }
 
         private readonly AuRoundSelectionState _state = new();
+        // Survives vote restarts. Only a completed round changes the exclusions.
+        private string? _lastPlanet;
+        private string? _lastGovfor;
+        private string? _lastOpfor;
+
         private readonly AuRoundVoteSequenceTracker _voteSequence = new();
         private readonly ISawmill _sawmill = Logger.GetSawmill("content");
 
@@ -96,6 +101,8 @@ namespace Content.Server.CMU14.Round
         }
 
         public GamePresetPrototype? SelectedPreset => _state.SelectedPreset;
+        internal int? VehiclePopulation => _state.VehiclePopulation;
+        internal void LockVehiclePopulation(int connectedPlayers) => _state.LockVehiclePopulation(connectedPlayers);
 
         private RMCPlanetMapPrototypeComponent? _selectedPlanet
         {
@@ -181,10 +188,19 @@ namespace Content.Server.CMU14.Round
         internal void MarkThirdPartySpawned(ThirdPartyPrototype party)
             => _spawnedThirdParties.Add(party);
 
+        private void RememberLastRound(RoundEndTextAppendEvent args)
+        {
+            var platoons = _entityManager.System<PlatoonSpawnRuleSystem>();
+            _lastPlanet = _selectedPlanet?.MapId;
+            _lastGovfor = platoons.SelectedGovforPlatoon?.ID;
+            _lastOpfor = platoons.SelectedOpforPlatoon?.ID;
+        }
+
         public override void Initialize()
         {
 
             base.Initialize();
+            SubscribeLocalEvent<RoundEndTextAppendEvent>(RememberLastRound);
             SubscribeLocalEvent<LoadingMapsEvent>(OnLoadingMaps);
             SubscribeLocalEvent<PostGameMapLoad>(OnPostGameMapLoad);
             _voteSequence.Reset();
@@ -343,6 +359,7 @@ namespace Content.Server.CMU14.Round
                     return;
                 }
 
+                AuRoundSelectionRules.ExcludePrevious(planetProtos, _lastPlanet, p => p.Planet.MapId);
                 var planets = planetProtos
                     .Select(planet => planet.Planet)
                     .ToList();
@@ -881,6 +898,7 @@ namespace Content.Server.CMU14.Round
             _state.DistressSignalSurvivorCount = survivorCount;
             _state.DistressSignalThirdPartiesLocked = true;
             _state.DistressSignalThirdPartyFillCompleted = false;
+            LockVehiclePopulation(_playerManager.PlayerCount);
 
             _sawmill.Info(
                 $"[AuRoundSystem] Locked Distress Signal third parties before round start: selected={selected.Count}, readyPlayers={playerCount}, bodies={selectedBodyCount + additionalBodyCount}/{bodyBudget}, survivors={survivorCount}, eligibleThreats=[{string.Join(", ", eligibleThreatIds)}].");
@@ -1016,7 +1034,8 @@ namespace Content.Server.CMU14.Round
             // Respect upstream vote visibility and CMU's Kaban platoon restrictions.
             List<(string text, object data)> BuildVoteOptions(
                 List<ProtoId<PlatoonPrototype>> platoons,
-                bool isGovfor)
+                bool isGovfor,
+                string? previous)
             {
                 var options = new List<(string text, object data)>();
                 foreach (var platoonId in platoons)
@@ -1029,10 +1048,11 @@ namespace Content.Server.CMU14.Round
                     options.Add((Loc.GetString(platoon.Name), platoon));
                 }
 
+                AuRoundSelectionRules.ExcludePrevious(options, previous, o => ((PlatoonPrototype) o.data).ID);
                 return options;
             }
 
-            var optionsplatoons = BuildVoteOptions(govforPlatoons, true);
+            var optionsplatoons = BuildVoteOptions(govforPlatoons, true, _lastGovfor);
             if (presetProto.RequiresGovforVote &&
                 govforPlatoons.Count > 0 &&
                 !ApplyKabanPlatoon(true, StartShipVote) &&
@@ -1089,7 +1109,7 @@ namespace Content.Server.CMU14.Round
                 };
             }
 
-            optionsplatoons = BuildVoteOptions(opforPlatoons, false);
+            optionsplatoons = BuildVoteOptions(opforPlatoons, false, _lastOpfor);
             if (presetProto.RequiresOpforVote &&
                 opforPlatoons.Count > 0 &&
                 !ApplyKabanPlatoon(false, StartShipVote) &&

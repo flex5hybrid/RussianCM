@@ -3,7 +3,7 @@
 # screwdriver before they'll switch on again.
 
 - type: entity
-  parent: RMCHelmetGarbNightVisionPVE
+  parent: [ RMCHelmetGarbNightVisionPVE, RuMCBatteryDrainSight ] # RuMC edit
   id: CMUHelmetGarbNightVisionM1A1
   name: M1A1 multi-spectrum visor
   description: A refurbished M1 visor with working night optics bolted back in. Clip it into a helmet and pull it down to see in the dark, but its green glow gives you away, a lit flare nearby will white it out, and the shoddy wiring tends to cut out. Keep a screwdriver handy.

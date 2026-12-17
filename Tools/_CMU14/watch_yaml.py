@@ -12,9 +12,8 @@ from urllib.request import Request, urlopen
 
 JOB = "Validation"
 STEP = "Run YAML Linter"
-# The Actions token allows 1,000 requests per hour per repository, shared with the
-# label and retry workflows: at this interval fifteen runners polling for a whole
-# 36-minute lane stay inside it. A green YAML job ends polling after a few minutes.
+# CMU14: gameplay runners share the repository's Actions API quota with Labels.
+# Stop polling as soon as the YAML step passes.
 POLL = 60
 BACKOFF_MAX = 300
 NEXT = re.compile(r'<([^>]+)>;\s*rel="next"')

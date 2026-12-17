@@ -69,6 +69,14 @@ public sealed partial class RequisitionsSystem
             }
         }
 
+        // CMU14: index each replenishing pool once, including shared Govfor supplies.
+        BindGovforStock(computer, runtime);
+        foreach (var source in runtime.Sources.Values)
+        {
+            if (!source.Unlimited && (source.SharedStock == null || source.Manifest.Keys.Any(id => !source.SharedStock.ContainsKey(id))))
+                runtime.LimitedSources.Add(source);
+        }
+
         var prices = RequisitionsPriceCalculator.Calculate(priceSources);
 
         var overrides = new Dictionary<EntProtoId, RequisitionsItemOverride>();
@@ -311,19 +319,32 @@ public sealed partial class RequisitionsSystem
             return false;
         }
 
-        if (source.Unlimited)
+        // CMU14: even an otherwise unlimited bundle can contain a shared item.
+        // if (source.Unlimited)
+        if (source.Unlimited && source.SharedStock == null)
             return true;
 
         foreach (var (prototype, amount) in source.Manifest)
         {
-            if (source.Current[prototype] < amount)
+            // CMU14: a bundle and its individual items draw from the same account stock.
+            // if (source.Current[prototype] < amount)
+            var stock = source.StockFor(prototype);
+            if (!stock.Unlimited && stock.Current[prototype] < amount)
                 return false;
         }
 
+        // CMU14 begin
         foreach (var (prototype, amount) in source.Manifest)
-            source.Current[prototype] -= amount;
-
-        StartSourceReplenish(source, _timing.CurTime);
+        {
+            // source.Current[prototype] -= amount;
+            var stock = source.StockFor(prototype);
+            if (stock.Unlimited)
+                continue;
+            stock.Current[prototype] -= amount;
+            StartSourceReplenish(stock, _timing.CurTime);
+        }
+        // StartSourceReplenish(source, _timing.CurTime);
+        // CMU14 end
         return true;
     }
 
@@ -336,9 +357,17 @@ public sealed partial class RequisitionsSystem
         stock = default!;
         if (!_itemizedCatalogs.TryGetValue(computer, out var runtime) ||
             !runtime.Sources.TryGetValue(key, out var source) ||
-            source.Unlimited)
+            // CMU14: source.Unlimited)
+            source.Unlimited && source.SharedStock == null)
         {
             return false;
+        }
+
+        // CMU14: a shared bundle is available when all its required items are in stock.
+        if (source.SharedStock != null)
+        {
+            stock = GetGovforBundleStock(source, key, time);
+            return true;
         }
 
         var current = source.Manifest.Min(pair => source.Current[pair.Key] / pair.Value);
@@ -354,8 +383,12 @@ public sealed partial class RequisitionsSystem
 
         var changed = false;
         var waitingForStock = false;
-        foreach (var source in runtime.Sources.Values)
+        // CMU14: iterate only the distinct pools, never the order aliases.
+        // foreach (var source in runtime.Sources.Values)
+        foreach (var source in runtime.LimitedSources)
         {
+            // CMU14: another terminal may have already refilled this account's stock this tick.
+            changed |= source.LastReplenish == time;
             if (source.Unlimited || source.IsFull)
             {
                 source.NextReplenish = TimeSpan.Zero;
@@ -374,6 +407,7 @@ public sealed partial class RequisitionsSystem
             while (!source.IsFull && time >= source.NextReplenish)
             {
                 source.AddBundles(Math.Max(1, source.Entry.StockReplenishAmount));
+                source.LastReplenish = time; // CMU14
                 changed = true;
                 if (!source.IsFull)
                     source.NextReplenish += source.Entry.StockReplenishDelay;
@@ -409,7 +443,9 @@ public sealed partial class RequisitionsSystem
             int? seconds = null;
             foreach (var key in sourceKeys)
             {
-                var source = runtime.Sources[key];
+                // CMU14: show the same remaining stock as checkout.
+                // var source = runtime.Sources[key];
+                var source = runtime.Sources[key].StockFor(item.Prototype);
                 if (source.Unlimited)
                 {
                     unlimited = true;
@@ -491,8 +527,10 @@ public sealed partial class RequisitionsSystem
             return;
         }
 
-        var simulated = runtime.Sources.Values
-            .Where(source => !source.Unlimited)
+        // CMU14: simulate each distinct stock pool once.
+        // var simulated = runtime.Sources.Values
+        //     .Where(source => !source.Unlimited)
+        var simulated = runtime.LimitedSources
             .ToDictionary(source => source, source => new Dictionary<EntProtoId, int>(source.Current));
         foreach (var (prototype, request) in requested)
         {
@@ -579,10 +617,13 @@ public sealed partial class RequisitionsSystem
         if (!runtime.SourcesByItem.TryGetValue(prototype, out var sourceKeys))
             return false;
 
-        if (sourceKeys.Any(key => runtime.Sources[key].Unlimited))
+        // CMU14: if (sourceKeys.Any(key => runtime.Sources[key].Unlimited))
+        if (sourceKeys.Any(key => runtime.Sources[key].StockFor(prototype).Unlimited))
             return true;
 
-        var sources = sourceKeys.Select(key => runtime.Sources[key])
+        // CMU14: resolve the shared pool for this item in mixed bundles.
+        // var sources = sourceKeys.Select(key => runtime.Sources[key])
+        var sources = sourceKeys.Select(key => runtime.Sources[key].StockFor(prototype))
             .OrderBy(source => CompleteBundles(source, simulated[source]))
             .ThenByDescending(source => simulated[source][prototype])
             .ToList();
@@ -626,15 +667,22 @@ public sealed partial class RequisitionsSystem
     {
         public readonly Dictionary<(int Category, int Order), ItemizedSource> Sources = new();
         public readonly Dictionary<EntProtoId, List<(int Category, int Order)>> SourcesByItem = new();
+        public readonly List<ItemizedSource> LimitedSources = new(); // CMU14
     }
 
-    private sealed class ItemizedSource
+    // CMU14: the Govfor account owns its shared item sources.
+    // private sealed class ItemizedSource
+    internal sealed class ItemizedSource
     {
         public readonly RequisitionsEntry Entry;
         public readonly Dictionary<EntProtoId, int> Manifest;
         public readonly Dictionary<EntProtoId, int> Maximum = new();
         public Dictionary<EntProtoId, int> Current = new();
         public readonly bool Unlimited;
+        // CMU14: limited orders can be backed by shared stock instead of local stock.
+        public TimeSpan? LastReplenish;
+        public Dictionary<EntProtoId, ItemizedSource>? SharedStock;
+        public ItemizedSource StockFor(EntProtoId item) => SharedStock?.GetValueOrDefault(item) ?? this;
         public readonly int MaxBundles;
         public TimeSpan NextReplenish;
 

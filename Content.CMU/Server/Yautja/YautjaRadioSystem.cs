@@ -38,9 +38,6 @@ public sealed partial class YautjaRadioSystem : EntitySystem
             return;
         }
 
-        if (args.IsVoice)
-            return;
-
         if (args.Channel.ID == ent.Comp.RegularChannel)
         {
             ForwardToHellhounds(args, ent.Comp.RegularFaction, true);

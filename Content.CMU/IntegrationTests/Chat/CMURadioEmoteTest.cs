@@ -1,9 +1,13 @@
 #pragma warning disable RA0002 // The test sets up radio component state directly.
 
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Chat.Systems;
 using Content.Server.CMU14.Radio;
 using Content.Shared.Chat;
+using Content.Shared.CMU14.Intel;
+using Content.Shared.Roles;
+using Robust.Shared.Prototypes;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Shared.GameObjects;
@@ -58,6 +62,19 @@ public sealed class CMURadioEmoteTest : GameTest
             Assert.That(probe.Wrapped, Has.Count.EqualTo(1));
             Assert.That(probe.Wrapped[0], Does.Match("[\"“]Radio check\\.[\"”]")); // RuMC edit
 
+            var job = SProtoMan.Index<JobPrototype>("AU14JobGOVFOROfficerIntel");
+            SEntMan.AddComponents(speaker, job.RoundComponents);
+            var cover = SEntMan.GetComponent<CMUUndercoverIdentityComponent>(speaker);
+            probe.Wrapped.Clear();
+            probe.Senders.Clear(); // RuMC edit
+            chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            Assert.That(probe.Senders.Single(), Does.Contain("(IO) Smith")); // RuMC edit: no sender in text
+            cover.Undercover = true;
+            probe.Wrapped.Clear();
+            probe.Senders.Clear(); // RuMC edit
+            chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            Assert.That(probe.Senders.Single(), Does.Contain("Smith").And.Not.Contain("(IO)")); // RuMC edit
+
             SEntMan.DeleteEntity(speaker);
             SEntMan.DeleteEntity(receiver);
         });
@@ -68,6 +85,7 @@ public sealed class CMURadioEmoteTest : GameTest
 public sealed partial class CMURadioEmoteProbeComponent : Component
 {
     public readonly List<string> Wrapped = new();
+    public readonly List<string?> Senders = new(); // RuMC edit
 }
 
 public sealed class CMURadioEmoteProbeSystem : EntitySystem
@@ -81,6 +99,7 @@ public sealed class CMURadioEmoteProbeSystem : EntitySystem
     private static void OnReceive(Entity<CMURadioEmoteProbeComponent> ent, ref RadioReceiveEvent args)
     {
         ent.Comp.Wrapped.Add(args.ChatMsg.Message.WrappedMessage);
+        ent.Comp.Senders.Add(args.ChatMsg.Message.Display?.SenderName); // RuMC edit
     }
 }
 

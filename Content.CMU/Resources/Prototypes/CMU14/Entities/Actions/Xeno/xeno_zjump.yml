@@ -19,3 +19,8 @@
     event: !type:CMUXenoZJumpActionEvent
   - type: ActionBlockIfResting
   - type: RMCDazeableAction
+
+- type: entity
+  parent: StatusEffectSlowdown
+  id: CMUZJumpLandingSlowdown
+  name: Z-jump landing slowdown

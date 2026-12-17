@@ -1,9 +1,14 @@
 using System.Linq;
+using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
+using Robust.Shared.Prototypes;
 using Content.Server.CMU14.Threats.GrandMachine;
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe.Hijack;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Mind;
+using Content.Shared._RMC14.Medical.Defibrillator;
 using Content.Shared._RMC14.Synth;
+using Content.Shared.Damage;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning;
 using Content.Shared.CMU14.Round.Antags.EarlyWarning.Melding;
 using Content.Shared.CMU14.Threats.Mobs.SubvertedSynth;
@@ -29,6 +34,32 @@ public sealed class HijackedJoeConversionTest
     private const string ColonyJoe = "AU14MobWorkingJoeColony";
     private const string Human = "CMMobHuman";
     private const string SeegsonKey = "RMCSynthResetKeySeegson";
+
+    [TestCase("Insurgency")]
+    [TestCase("DistressSignal")]
+    public async Task WorkingJoeRejectsConversionOutsideColonyFall(string preset)
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+                .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>(preset));
+            var user = server.EntMan.SpawnEntity(HijackedJoe, map.GridCoords);
+            var target = server.EntMan.SpawnEntity(ColonyJoe, map.GridCoords);
+            server.System<MobStateSystem>().ChangeMobState(target, MobState.Dead);
+            var hijack = server.System<CMUHijackedJoeSystem>();
+            var key = server.EntMan.SpawnEntity("CMUCLFSynthSubversionKey", map.GridCoords);
+            var attempt = new RMCDefibrillatorDamageModifyEvent(target, new DamageSpecifier());
+            server.EntMan.EventBus.RaiseLocalEvent(key, ref attempt);
+            Assert.That(attempt.Cancelled, Is.True, "the CLF key must stop before revival");
+            Assert.That(hijack.CanConvert(user, target), Is.False);
+            Assert.That(hijack.Convert(user, target), Is.False);
+            Assert.That(server.EntMan.HasComponent<CMUHijackedJoeComponent>(target), Is.False);
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task AConvertedArmedSyntheticRecoversItsOriginalGunAccessOnlyAfterRepair()
@@ -70,6 +101,9 @@ public sealed class HijackedJoeConversionTest
 
         await server.WaitAssertion(() =>
         {
+            // The integration ticker ignores SetGamePreset.
+            typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+                .SetValue(server.System<GameTicker>(), server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall"));
             var minds = entities.System<MindSystem>();
             var mobState = entities.System<MobStateSystem>();
             var hijack = entities.System<CMUHijackedJoeSystem>();

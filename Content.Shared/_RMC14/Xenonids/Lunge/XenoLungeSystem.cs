@@ -135,7 +135,8 @@ public sealed partial class XenoLungeSystem : EntitySystem
             {
                 var sample = new CMUGetLungeOriginEvent(tick, origin);
                 RaiseLocalEvent(xeno, ref sample);
-                if (sample.Origin.InRange(targetCoords, xeno.Comp.Range))
+                // CMU14: if (sample.Origin.InRange(targetCoords, xeno.Comp.Range))
+                if (WithinLungeRange(sample.Origin, targetCoords, xeno.Comp.Range))
                     launchOrigin = sample.Origin;
             }
         }
@@ -169,6 +170,7 @@ public sealed partial class XenoLungeSystem : EntitySystem
         active.TargetCoordinates = targetCoords; // CMU14
         active.Range = xeno.Comp.Range;
         active.StunTime = xeno.Comp.StunTime;
+        CaptureLungeGrace(active); // CMU14: validate the selected hitbox once, before the dash moves.
         // CMU14: Dirty(xeno);
         active.ContactResolved = false;
         Dirty(xeno.Owner, active);

@@ -1397,6 +1397,11 @@
   components:
   - type: CMUVendGunsOnSafety
   - type: CMURequisitionsVendor
+  # RuMC edit start: ASRS settings
+  - type: RuMCFactionRequisitions
+    exclude:
+    - RMCType88SniperRifle
+  # RuMC edit end
   - type: AccessReader
     access: [ ["AU14AccessGovforReq"] ]
   - type: Sprite
@@ -1423,18 +1428,22 @@
         amount: 10
     - name: special issue firearms
       entries:
-      - id: AU14KitUPPMarksmanType88
+      # RuMC edit start
+      # - id: AU14KitUPPMarksmanType88
+      #   amount: 1
+      - id: RMCType88SniperRifle
         amount: 1
+      # RuMC edit end
       - id: RMCWeaponRifleType71
         amount: 6
       - id: RMCWeaponRifleType71C
         amount: 2
       - id: RMCWeaponRifleAK4047
-        amount: 6
+        amount: 3 # RuMC edit: 6 -> 3
       - id: RuMCWeaponRifleAK7074
         amount: 2
       - id: RuMCRifleVAL
-        amount: 2
+        amount: 1 # RuMC edit: 2 -> 1
       - id: RMCWeaponPistolNP92Empty
         amount: 15
       - id: RMCWeaponPistolNPZ92
@@ -1444,7 +1453,7 @@
       - id: RMCWeaponSMGType19
         amount: 3
       - id: RMCWeaponShotgunType23
-        amount: 3
+        amount: 1 # RuMC edit: 3 -> 1
       - id: RuMCUTES-CCase
         amount: 1
     - name: primary ammunition
@@ -1495,6 +1504,10 @@
         amount: 25
       - id: RMCMagazineSMGType64
         amount: 200
+      # RuMC edit start
+      - id: RMCMagazineSniperType88
+        amount: 20
+      # RuMC edit end
     - name: secondary ammunition
       entries:
       - id: RMCMagazinePistolT73
@@ -1655,12 +1668,6 @@
       - id: RuMCUPPNavalInfantryHeavyHelmet
         amount: 2
       - id: RuMCUPPNavalInfantryHeavyHelmet2
-        amount: 4
-      - id: RuMCUPPArmorCrew
-        amount: 4
-      - id: RuMCUPPCrewHelmet
-        amount: 4
-      - id: RuMCUPPFatiguesCrew
         amount: 4
     - name: Devices
       entries:

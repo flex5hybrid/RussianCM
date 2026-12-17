@@ -18,6 +18,10 @@
   - type: ApcPowerReceiver
     powerLoad: 0
     needsPower: false
+  - type: Language
+    preset: AU14LanguagePresetSynth
+    currentLanguage: English
+    defaultLanguage: English
   - type: TypingIndicator
     proto: joe
   - type: IntrinsicRadioReceiver

@@ -503,7 +503,10 @@ namespace Content.Server.Atmos.EntitySystems
                 if (value <= component.Threshold)
                     return;
 
-                // Ignite that sucker
+                // CMU14: heat damage is indirect, even if the heat came from another burning mob.
+                if (!_rmcFlammable.CanBeIgnited(uid, uid, 1))
+                    return;
+
                 flammable.FireStacks += component.FireStacks;
                 Ignite(uid, uid, flammable);
             }
@@ -558,6 +561,10 @@ namespace Content.Server.Atmos.EntitySystems
                 var fireStackMod = Math.Max(MathF.Log2(deltaTemp / 100) + 1, 0);
                 var fireStackDelta = fireStackMod - flammable.Comp.FireStacks;
                 var flammableEntity = flammable.Owner;
+                // CMU14: ambient heat must respect the same ignition immunity as standing flames.
+                if (!_rmcFlammable.CanBeIgnited(flammableEntity, flammableEntity, 1))
+                    continue;
+
                 if (fireStackDelta > 0)
                     AdjustFireStacks(flammableEntity, fireStackDelta, flammable);
 

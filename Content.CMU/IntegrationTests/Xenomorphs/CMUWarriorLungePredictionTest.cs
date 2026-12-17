@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Xenonids.Lunge;
 using Content.Shared.Actions;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Stunnable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Systems;
@@ -80,10 +81,21 @@ public sealed class CMUWarriorLungePredictionTest : GameTest
         }
     }
 
-    [Test]
-    public async Task ClientActionReplicatesOneGrabAndLateReportsCannotRestoreIt()
+    [TestCase(3f, 0, false)]
+    [TestCase(2f, 100, true)]
+    [TestCase(2f, 167, true)]
+    [TestCase(2f, 233, true)]
+    [TestCase(2f, 300, true)]
+    [TestCase(4f, 233, true)]
+    [TestCase(4.9f, 200, true)]
+    [TestCase(5f, 0, true)]
+    [TestCase(5f, 167, true)]
+    [TestCase(5f, 300, true)]
+    public async Task ClientActionReplicatesOneGrabAndLateReportsCannotRestoreIt(float distance, int delayMs, bool moving)
     {
         var map = await Pair.CreateTestMap();
+        var origin = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+        var aim = origin.Offset(new Vector2(distance, 0));
         var session = ServerSession!;
         var original = session.AttachedEntity;
         EntityUid warrior = default;
@@ -97,14 +109,28 @@ public sealed class CMUWarriorLungePredictionTest : GameTest
         {
             await Server.WaitPost(() =>
             {
-                var origin = map.GridCoords.Offset(new Vector2(0.5f, 0.5f));
+                var maps = Server.System<SharedMapSystem>();
+                for (var x = -1; x <= 8; x++)
+                for (var y = -5; y <= 1; y++)
+                    maps.SetTile(map.Grid, new Vector2i(x, y), map.Tile.Tile);
                 warrior = SEntMan.SpawnAtPosition("CMXenoWarrior", origin);
-                marine = SEntMan.SpawnAtPosition("CMMobHuman", origin.Offset(new Vector2(3f, 0)));
+                marine = SEntMan.SpawnAtPosition("CMMobHuman", aim.Offset(new Vector2(0, 0.1f)));
                 netWarrior = SEntMan.GetNetEntity(warrior);
                 netMarine = SEntMan.GetNetEntity(marine);
                 Server.PlayerMan.SetAttachedEntity(session, warrior);
+                Server.System<SharedTransformSystem>().SetCoordinates(marine, aim);
             });
             await Pair.RunUntilSynced();
+
+            // Hold the client's view at the click while the server sees a sideways sprint.
+            const float speed = 5f;
+            var delayTicks = (int) Math.Round(delayMs * SGameTiming.TickRate / 1000.0);
+            for (var i = 1; i <= delayTicks; i++)
+            {
+                var position = aim.Offset(new Vector2(0, -speed * i / SGameTiming.TickRate));
+                await Server.WaitPost(() => Server.System<SharedTransformSystem>().SetCoordinates(marine, position));
+                await Server.WaitRunTicks(1);
+            }
 
             await Client.WaitPost(() =>
             {
@@ -116,12 +142,32 @@ public sealed class CMUWarriorLungePredictionTest : GameTest
                 var input = new RequestPerformActionEvent(netAction, netMarine, CEntMan.GetNetCoordinates(position), clickTick);
                 CEntMan.RaisePredictiveEvent(new CMUWarriorLungeRequest(input, Client.ResolveDependency<IGameTiming>().CurTick, CEntMan.GetNetCoordinates(position)));
             });
-            await Pair.RunSeconds(0.5f);
+            for (var i = 0; i < Pair.SecondsToTicks(0.4f); i++)
+            {
+                if (moving)
+                {
+                    await Server.WaitPost(() =>
+                    {
+                        if (!SEntMan.HasComponent<StunnedComponent>(marine))
+                            Server.System<SharedPhysicsSystem>().SetLinearVelocity(marine, new Vector2(0, -speed));
+                    });
+                }
+                await Pair.RunTicksSync(1);
+            }
             await Server.WaitAssertion(() =>
-                Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling, Is.EqualTo(marine)));
+            {
+                Assert.That(SEntMan.GetComponent<PullerComponent>(warrior).Pulling, Is.EqualTo(marine));
+                Assert.That(SEntMan.HasComponent<StunnedComponent>(marine), Is.True);
+                var transform = Server.System<SharedTransformSystem>();
+                Assert.That(transform.GetMapCoordinates(warrior).InRange(transform.ToMapCoordinates(aim), 1f), Is.True,
+                    "The Warrior should stop at the crossing instead of sliding beyond it.");
+            });
             await Client.WaitAssertion(() =>
-                Assert.That(CEntMan.GetComponent<PullerComponent>(CEntMan.GetEntity(netWarrior)).Pulling,
-                    Is.EqualTo(CEntMan.GetEntity(netMarine))));
+            {
+                var victim = CEntMan.GetEntity(netMarine);
+                Assert.That(CEntMan.GetComponent<PullerComponent>(CEntMan.GetEntity(netWarrior)).Pulling, Is.EqualTo(victim));
+                Assert.That(CEntMan.HasComponent<StunnedComponent>(victim), Is.True);
+            });
 
             await Server.WaitAssertion(() =>
                 Assert.That(Server.System<PullingSystem>().TryStopPull(marine, SEntMan.GetComponent<PullableComponent>(marine), warrior), Is.True));

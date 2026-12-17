@@ -67,7 +67,7 @@ public sealed partial class ANPRCSweepSystem : EntitySystem
     // intended receiver was in range, so this records on the attempt, not the delivery
     private void OnAnySend(ref RadioSendAttemptEvent args)
     {
-        if (!_commsEnabled || args.VoiceContinuation)
+        if (!_commsEnabled)
             return;
 
         var channel = args.Channel;

@@ -1,8 +1,11 @@
+using System.Linq;
+using Content.Shared.CMU14.Paper;
 using Content.Shared.CMU14.Photography;
 using Content.Shared.Fax.Components;
 using Content.Shared.Labels.Components;
 using Content.Shared.NameModifier.Components;
 using Content.Shared.Paper;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
 
@@ -10,6 +13,7 @@ namespace Content.Server.Fax;
 
 public sealed partial class FaxSystem
 {
+    private static readonly EntProtoId PaperTool = "CMUUniversalPaperTool";
     private const string FaxPhotoData = "cmu_fax_photo";
 
     [Dependency] private ISerializationManager _serialization = default!;
@@ -40,7 +44,19 @@ public sealed partial class FaxSystem
     {
         var coords = Transform(fax).Coordinates;
         if (printout.Photo is not { } snapshot)
+        {
+            // Only reproduce stationery. Other paper entities may carry unique gameplay components.
+            var id = printout.PrototypeId;
+            if (!string.IsNullOrEmpty(id.Id) &&
+                (id == machine.PrintOfficePaperId ||
+                 ProtoMan.Index(PaperTool).TryGetComponent<UniversalPaperToolComponent>(out var tool, EntityManager.ComponentFactory) &&
+                 tool.Templates.Any(template => template.Prototype == id)))
+            {
+                return Spawn(id, coords);
+            }
+
             return Spawn(machine.PrintPaperId, coords);
+        }
 
         var printed = Spawn("CMUPhoto", coords);
         var photo = Comp<CMUPhotoComponent>(printed);
