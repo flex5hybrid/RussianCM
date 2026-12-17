@@ -271,8 +271,8 @@ public sealed class NexusModule(NexusGateway gateway, NexusSubscriptions notific
     }
 
     private static string StaffAccess(string flags) =>
-        $"Для этой команды войдите на игровой сервер привязанным аккаунтом с активными админ-полномочиями. " +
-        $"Нужны игровые права: {flags}. Если вы использовали `deadmin`, введите `readmin` в игровой консоли.";
+        $"Доступ определяется игровыми правами привязанного аккаунта. " + // RuCM changes
+        $"Для этой команды нужны {flags}. Если использовали `deadmin`, восстановите права командой `readmin` в игре."; // RuCM changes
 
     private static int Page(int page) => Math.Clamp(page, 1, 200) - 1;
 

@@ -68,7 +68,7 @@ public sealed partial class ServerApi
         await context.RespondJsonAsync(new { operation = request.OperationId, result = result.ToString() }, result);
     }
 
-    private Task<HttpStatusCode> AcceptModeration(NexusIdentity actor, NexusModerationRequest request)
+    private async Task<HttpStatusCode> AcceptModeration(NexusIdentity actor, NexusModerationRequest request)
     {
         var scope = request.Action switch
         {
@@ -77,21 +77,21 @@ public sealed partial class ServerApi
             _ => AdminFlags.None,
         };
         if (scope == AdminFlags.None)
-            return Task.FromResult(HttpStatusCode.BadRequest);
-        if (NexusStaff(actor, scope) == null)
-            return Task.FromResult(HttpStatusCode.Forbidden);
+            return HttpStatusCode.BadRequest;
+        if (await NexusStaffAsync(actor, scope) == null)
+            return HttpStatusCode.Forbidden;
 
         if (_nexusModeration.TryGetValue(request.OperationId, out var old))
-            return old.Actor == actor.PlayerId && old.Request == request ? old.Result : Task.FromResult(HttpStatusCode.Conflict);
+            return old.Actor == actor.PlayerId && old.Request == request ? await old.Result : HttpStatusCode.Conflict;
         if (_nexusModeration.Count >= 4096)
-            return Task.FromResult(HttpStatusCode.TooManyRequests);
+            return HttpStatusCode.TooManyRequests;
 
         if (!_nexusModerationInFlight.Add(request.Player))
-            return Task.FromResult(HttpStatusCode.Conflict);
+            return HttpStatusCode.Conflict;
 
         var task = ApplyTrackedModeration(actor, request, scope);
         _nexusModeration.Add(request.OperationId, (actor.PlayerId, request, task));
-        return task;
+        return await task;
     }
 
     private async Task<HttpStatusCode> ApplyTrackedModeration(NexusIdentity actor, NexusModerationRequest request, AdminFlags scope)
@@ -111,14 +111,14 @@ public sealed partial class ServerApi
         var user = new NetUserId(request.Player);
         var identity = await _db.GetPlayerRecordByUserId(user);
         var targetAdmin = await _db.GetAdminDataForAsync(user);
-        var linked = await _db.GetNexusIdentityByDiscord(actor.DiscordId);
         if (identity == null)
             return HttpStatusCode.NotFound;
-        if (linked != actor || NexusStaff(actor, scope) is not {} admin)
+        if (await NexusStaffAsync(actor, scope) is not {} admin)
             return HttpStatusCode.Forbidden;
-        if ((targetAdmin != null || (_playerManager.TryGetSessionById(user, out var target) &&
-            _adminManager.GetAdminData(target, includeDeAdmin: true) != null)) &&
-            !_adminManager.HasAdminFlag(admin, AdminFlags.Permissions))
+        var modifiesAdmin = targetAdmin != null || (_playerManager.TryGetSessionById(user, out var target) &&
+            _adminManager.GetAdminData(target, includeDeAdmin: true) != null);
+        var required = modifiesAdmin ? scope | AdminFlags.Permissions : scope;
+        if (!admin.Data.HasFlag(required))
             return HttpStatusCode.Forbidden;
 
         var reason = request.Reason.Trim();
@@ -126,7 +126,7 @@ public sealed partial class ServerApi
         switch (request.Action)
         {
             case "add-note":
-                await _nexusNotes.AddAdminRemark(admin, request.Player, NoteType.Note, reason, NoteSeverity.None, true, null);
+                await _nexusNotes.AddAdminRemark(admin.UserId, admin.Name, request.Player, NoteType.Note, reason, NoteSeverity.None, true, null);
                 break;
             case "edit-note":
             case "archive-note":
@@ -135,13 +135,13 @@ public sealed partial class ServerApi
                     return HttpStatusCode.NotFound;
                 if ((note.LastEditedAt ?? note.CreatedAt) != request.Revision)
                     return HttpStatusCode.Conflict;
-                if (NexusStaff(actor, scope) == null)
+                if (await NexusStaffAsync(actor, required) == null)
                     return HttpStatusCode.Forbidden;
                 before = $"note={note.Id} revision={(note.LastEditedAt ?? note.CreatedAt):O}";
                 if (request.Action == "archive-note")
-                    await _nexusNotes.DeleteAdminRemark(note.Id, NoteType.Note, admin);
+                    await _nexusNotes.DeleteAdminRemark(note.Id, NoteType.Note, admin.UserId, admin.Name);
                 else
-                    await _nexusNotes.ModifyAdminRemark(note.Id, NoteType.Note, admin, reason, note.Severity,
+                    await _nexusNotes.ModifyAdminRemark(note.Id, NoteType.Note, admin.UserId, admin.Name, reason, note.Severity,
                         note.Secret, note.ExpirationTime?.UtcDateTime);
                 break;
             case "server-ban":
@@ -173,7 +173,7 @@ public sealed partial class ServerApi
                     return HttpStatusCode.NotFound;
                 if (old.Unban != null || old.UserIds.Length != 1 || !old.Addresses.IsEmpty || !old.HWIds.IsEmpty)
                     return HttpStatusCode.Conflict;
-                if (NexusStaff(actor, scope) == null)
+                if (await NexusStaffAsync(actor, required) == null)
                     return HttpStatusCode.Forbidden;
                 before = $"ban={request.Id} expiry={old.ExpirationTime:O}";
                 if (request.Action == "pardon")

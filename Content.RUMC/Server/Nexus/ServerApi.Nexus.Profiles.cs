@@ -28,9 +28,7 @@ public sealed partial class ServerApi
         var preferences = await _db.GetPlayerPreferencesAsync(user, cancel);
         var playtime = await _db.GetPlayTimes(player, cancel);
         var rounds = await _db.GetNexusRoundHistory(player, offset, NexusPageSize, cancel);
-        var access = await RunOnMainThread(() => (Allowed: NexusStaff(actor, AdminFlags.ViewNotes) != null,
-            Online: _playerManager.TryGetSessionById(user, out _)));
-        if (!access.Allowed)
+        if (await NexusStaffAsync(actor, AdminFlags.ViewNotes, cancel) == null)
         {
             await context.RespondErrorAsync(HttpStatusCode.Forbidden);
             return;
@@ -41,7 +39,7 @@ public sealed partial class ServerApi
         {
             account = account.LastSeenUserName, player, lastSeen = account.LastSeenTime,
             discord = accountLink?.DiscordId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            online = access.Online,
+            online = await RunOnMainThread(() => _playerManager.TryGetSessionById(user, out _)),
             characters = preferences?.Profiles.OrderBy(profile => profile.Slot).Select(profile => new
             {
                 name = profile.CharacterName, profile.Species, profile.Age, profile.FlavorText, profile.FullDescription,

@@ -116,7 +116,14 @@ public sealed partial class ServerApi
                 return;
             }
 
-            var task = await RunOnMainThread<Task<NexusTicketResult>>(() => StartNexusTicketAction(actor, request));
+            var admin = await NexusStaffAsync(actor, AdminFlags.Adminhelp, cancel);
+            if (admin == null)
+            {
+                await context.RespondErrorAsync(HttpStatusCode.Forbidden);
+                return;
+            }
+
+            var task = await RunOnMainThread<Task<NexusTicketResult>>(() => StartNexusTicketAction(actor, admin, request));
             var result = await task;
             await context.RespondJsonAsync(new { result.Message }, result.Status);
             return;
@@ -159,7 +166,7 @@ public sealed partial class ServerApi
                 await NexusLogsAsync(context, actor, query, cancel);
                 return;
             case "/nexus/v1/staff/ticket-metrics":
-                var metricsAllowed = await RunOnMainThread(() => NexusStaff(actor, AdminFlags.Adminhelp | AdminFlags.Admin) != null);
+                var metricsAllowed = await NexusStaffAsync(actor, AdminFlags.Adminhelp | AdminFlags.Admin, cancel) != null;
                 if (!metricsAllowed)
                     break;
                 if (query["fromRound"] is not {} first)
@@ -183,7 +190,7 @@ public sealed partial class ServerApi
                 await context.RespondJsonAsync(totals);
                 return;
             case "/nexus/v1/staff/penalties":
-                if (await RunOnMainThread(() => NexusStaff(actor, AdminFlags.Ban)) == null)
+                if (await NexusStaffAsync(actor, AdminFlags.Ban, cancel) == null)
                     break;
                 if (!Guid.TryParse(query["player"], out var penalized))
                 {
@@ -204,7 +211,7 @@ public sealed partial class ServerApi
                 await NexusPublicProfileAsync(context, query["name"], cancel);
                 return;
             case "/nexus/v1/staff/profile":
-                if (await RunOnMainThread(() => NexusStaff(actor, AdminFlags.ViewNotes)) == null)
+                if (await NexusStaffAsync(actor, AdminFlags.ViewNotes, cancel) == null)
                     break;
                 if (!Guid.TryParse(query["player"], out var staffTarget))
                 {
@@ -215,12 +222,12 @@ public sealed partial class ServerApi
                 await NexusStaffProfileAsync(context, actor, staffTarget, offset, cancel);
                 return;
             case "/nexus/v1/staff/find":
-                if (await RunOnMainThread(() => NexusStaff(actor, AdminFlags.ViewNotes)) == null)
+                if (await NexusStaffAsync(actor, AdminFlags.ViewNotes, cancel) == null)
                     break;
                 await SendNexusPlayerAsync(context, actor, query["q"], offset, cancel);
                 return;
             case "/nexus/v1/staff/notes":
-                if (await RunOnMainThread(() => NexusStaff(actor, AdminFlags.ViewNotes)) == null)
+                if (await NexusStaffAsync(actor, AdminFlags.ViewNotes, cancel) == null)
                     break;
                 if (!Guid.TryParse(query["player"], out var target))
                 {
@@ -260,11 +267,10 @@ public sealed partial class ServerApi
                 await context.RespondJsonAsync(personal);
                 return;
             case "/nexus/v1/tickets":
-                var listing = await RunOnMainThread<object?>(() =>
+                if (await NexusStaffAsync(actor, AdminFlags.Adminhelp, cancel) == null)
+                    break;
+                var listing = await RunOnMainThread(() =>
                 {
-                    if (NexusStaff(actor, AdminFlags.Adminhelp) == null)
-                        return null;
-
                     var snapshot = _entityManager.System<CMUTicketSystem>().BuildSnapshot();
                     return new
                     {
@@ -274,13 +280,11 @@ public sealed partial class ServerApi
                             .Take(NexusPageSize).Select(NexusTicketSummary).ToArray(),
                     };
                 });
-                if (listing == null)
-                    break;
                 AuditNexus(actor, "tickets", "list");
                 await context.RespondJsonAsync(listing);
                 return;
             case "/nexus/v1/tickets/archive":
-                if (await RunOnMainThread(() => NexusStaff(actor, AdminFlags.Adminhelp)) == null)
+                if (await NexusStaffAsync(actor, AdminFlags.Adminhelp, cancel) == null)
                     break;
                 if (!int.TryParse(query["round"], out var archiveRound) || archiveRound <= 0 ||
                     !Guid.TryParse(query["player"], out var archivePlayer) ||
@@ -305,11 +309,10 @@ public sealed partial class ServerApi
                     return;
                 }
 
-                var detail = await RunOnMainThread<object?>(() =>
+                if (await NexusStaffAsync(actor, AdminFlags.Adminhelp, cancel) == null)
+                    break;
+                var detail = await RunOnMainThread(() =>
                 {
-                    if (NexusStaff(actor, AdminFlags.Adminhelp) == null)
-                        return null;
-
                     var tickets = _entityManager.System<CMUTicketSystem>();
                     var channel = new NetUserId(player);
                     return new
@@ -320,8 +323,6 @@ public sealed partial class ServerApi
                             { line.SentAt, author = line.TrueSender.UserId, line.Text, line.AdminOnly }).ToArray(),
                     };
                 });
-                if (detail == null)
-                    break;
                 AuditNexus(actor, "tickets.history", player.ToString());
                 await context.RespondJsonAsync(detail);
                 return;
@@ -332,12 +333,6 @@ public sealed partial class ServerApi
 
         AuditNexus(actor, "denied", path);
         await context.RespondErrorAsync(HttpStatusCode.Forbidden);
-    }
-
-    private ICommonSession? NexusStaff(NexusIdentity actor, AdminFlags permission)
-    {
-        return _playerManager.TryGetSessionById(new NetUserId(actor.PlayerId), out var staff) &&
-            _adminManager.HasAdminFlag(staff, permission) ? staff : null;
     }
 
     private async Task SendNexusPlayerAsync(IStatusHandlerContext context, NexusIdentity actor, string? term, int offset, CancellationToken cancel)
@@ -451,11 +446,8 @@ public sealed partial class ServerApi
         }
     }
 
-    private Task<NexusTicketResult> StartNexusTicketAction(NexusIdentity actor, NexusTicketRequest request)
+    private Task<NexusTicketResult> StartNexusTicketAction(NexusIdentity actor, NexusStaffAccess admin, NexusTicketRequest request)
     {
-        if (NexusStaff(actor, AdminFlags.Adminhelp) is not {} admin)
-            return Task.FromResult(new NexusTicketResult(HttpStatusCode.Forbidden, "permission required"));
-
         var round = _entityManager.System<GameTicker>().RoundId;
         if (request.Instance != _nexusInstance || request.Round != round)
             return Task.FromResult(new NexusTicketResult(HttpStatusCode.Conflict, "ticket snapshot expired"));
@@ -479,10 +471,21 @@ public sealed partial class ServerApi
         return task;
     }
 
-    private async Task<NexusTicketResult> ApplyNexusTicketAction(NexusIdentity actor, ICommonSession admin, NexusTicketRequest request)
+    private async Task<NexusTicketResult> ApplyNexusTicketAction(NexusIdentity actor, NexusStaffAccess admin, NexusTicketRequest request)
     {
+        NexusStaffAccess? assignee = null;
+        if (request.Action == "assign" && Guid.TryParse(request.Text, out var next))
+        {
+            assignee = await ResolveNexusStaffAsync(new NetUserId(next), AdminFlags.Adminhelp, default);
+            if (await NexusStaffAsync(actor, AdminFlags.Adminhelp) is not {} current)
+                return new NexusTicketResult(HttpStatusCode.Forbidden, "permission required");
+            admin = current;
+        }
+
         var player = new NetUserId(request.Player);
         var tickets = _entityManager.System<CMUTicketSystem>();
+        if (request.Round != _entityManager.System<GameTicker>().RoundId)
+            return new NexusTicketResult(HttpStatusCode.Conflict, "ticket snapshot expired");
         if (tickets.GetTicket(player) is not {} ticket || ticket.Id != request.Id ||
             (ticket.Status == CMUTicketStatus.Closed) != (request.Action == "reopen"))
             return new NexusTicketResult(HttpStatusCode.Conflict, "ticket state changed");
@@ -500,15 +503,14 @@ public sealed partial class ServerApi
                 tickets.TryClaim(player, admin.UserId, admin.Name),
             "reopen" when request.Confirmed && body.Length > 0 =>
                 tickets.NexusReopen(player, admin.UserId, admin.Name, body),
-            "assign" when (ticket.ClaimedBy == admin.UserId || _adminManager.HasAdminFlag(admin, AdminFlags.Admin)) &&
-                Guid.TryParse(body, out var assignee) && _playerManager.TryGetSessionById(new NetUserId(assignee), out var next) &&
-                _adminManager.HasAdminFlag(next, AdminFlags.Adminhelp) =>
-                tickets.NexusAssign(player, admin.UserId, admin.Name, next.UserId, next.Name),
+            "assign" when assignee != null && (ticket.ClaimedBy == admin.UserId || admin.Data.HasFlag(AdminFlags.Admin)) =>
+                tickets.NexusAssign(player, admin.UserId, admin.Name, assignee.UserId, assignee.Name),
             "release" when ticket.ClaimedBy == admin.UserId => tickets.TryUnclaim(player, admin.UserId, admin.Name),
             "close" when ticket.ClaimedBy == admin.UserId && request.Confirmed && body.Length > 0 =>
                 tickets.TryClose(player, admin.UserId, admin.Name, body),
             "reply" or "comment" when body.Length > 0 => await _entityManager.System<BwoinkSystem>()
-                .TrySendNexusReply(admin, player, request.Round, request.Id, body, request.Action == "comment")
+                .TrySendNexusReply(admin.UserId, admin.Name, admin.Data, admin.Session, player, request.Round, request.Id,
+                    body, request.Action == "comment", async () => await NexusStaffAsync(actor, AdminFlags.Adminhelp) != null)
                 ? CMUTicketActionResult.Success : CMUTicketActionResult.NoTicket,
             _ => CMUTicketActionResult.NotClaimed,
         };

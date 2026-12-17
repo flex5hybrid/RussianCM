@@ -20,7 +20,7 @@ public sealed partial class ServerApi
     private async Task NexusLogsAsync(IStatusHandlerContext context, NexusIdentity actor, NameValueCollection query,
         CancellationToken cancel)
     {
-        if (await RunOnMainThread(() => NexusStaff(actor, AdminFlags.Logs | AdminFlags.Pii)) == null)
+        if (await NexusStaffAsync(actor, AdminFlags.Logs | AdminFlags.Pii, cancel) == null)
         {
             AuditNexus(actor, "logs.denied", "scope");
             await context.RespondErrorAsync(HttpStatusCode.Forbidden);
