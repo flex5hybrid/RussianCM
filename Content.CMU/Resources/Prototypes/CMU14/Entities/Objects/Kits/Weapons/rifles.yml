@@ -485,3 +485,5 @@
         amount: 1
       - id: RMCArmorM3HeavyCarier
         amount: 1
+      - id: RMCAttachmentVerticalGrip
+        amount: 1
