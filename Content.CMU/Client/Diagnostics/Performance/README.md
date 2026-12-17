@@ -14,6 +14,12 @@ Commands:
 
 ## Multi-Z graphics
 
+Open **Game Options → Graphics → Multi-Z graphics**. Choose a preset or adjust individual
+controls, then select **Save & apply**. **Reset changed** discards pending changes.
+Selecting **Default** in the preset list restores only the seven quality controls.
+The **Advanced rendering** settings stay as you set them. The preset shows **Custom**
+whenever the quality controls do not match a preset.
+
 The main viewport normally uses your selected render scale. Automatic scaling checks the
 average frame time every half second. Two consecutive samples of at least 20 ms with
 12 or more mobs in view cap the main viewport at 1×. The usual scale returns after
@@ -25,28 +31,25 @@ Lower floors, the stair preview and the faint upper layer use a separate multipl
 It defaults to 75% per axis with the original depth limit. The server can impose a
 smaller maximum.
 
-| Client console command | Main scale | Lower floors | Secondary resolution | Projected lights per level | Blur and lower weather | Adaptive refresh |
+| Quality preset | Main scale | Lower floors | Secondary resolution | Projected lights per level | Blur and lower weather | Adaptive refresh |
 | --- | --- | ---: | ---: | ---: | --- | --- |
-| `cmu_zquality combat` | 1× | 2 | 50% | 8 | Off | On |
-| `cmu_zquality performance` | Automatic | 2 | 50% | 8 | Off | On |
-| `cmu_zquality balanced` | Automatic | 3 | 75% | 16 | On | Off |
-| `cmu_zquality ultra` | User setting | 8 | 100% | 16 | On | Off |
+| Default | Automatic | 8 | 75% | 16 | On | Off |
+| Combat | 1× | 2 | 50% | 8 | Off | On |
+| Performance | Automatic | 2 | 50% | 8 | Off | On |
+| Balanced | Automatic | 3 | 75% | 16 | On | Off |
+| Ultra | Viewport settings | 8 | 100% | 16 | On | Off |
 
-The presets change archived client preferences. Lower floors use five blur samples at reduced
-resolution and nine at native resolution when blur is enabled. To tune the renderer independently,
-use the following client console settings.
+The game keeps your saved graphics preferences. Lower floors use five blur samples
+at reduced resolution and nine at native resolution when blur is enabled.
+Set **Projected lights per floor** to zero to disable lighting between floors.
 
-| Setting and default | Effect |
+| Advanced rendering (all enabled by default) | Effect |
 | --- | --- |
-| `cvar cmu.zlevels.crowd_scale 1` | Use 0 for normal scaling, 1 for automatic, or 2 to cap the main viewport at 1×. |
-| `cvar cmu.zlevels.secondary_scale 0.75` | Scales each axis of secondary views between 0.5 and 1. |
-| `cvar cmu.zlevels.client_depth 8` | Caps lower floors within the server limit. |
-| `cvar cmu.zlevels.crop true` | Draws a padded region around the visible openings. |
-| `cvar cmu.zlevels.split_regions true` | Allows two disjoint regions when their combined area is less than half the single target. |
-| `cvar cmu.zlevels.cache_scenery true` | Reuses unchanged scenery within a simulation tick for up to 50 ms. |
-| `cvar cmu.zlevels.adaptive_refresh false` | Allows longer reuse of unchanged lower views across ticks. |
+| Limit drawing to visible openings | Draws a padded region around the visible openings. |
+| Draw distant openings separately | Uses two regions when their combined area is less than half the single target. Requires the visible openings setting. |
+| Reuse unchanged scenery | Reuses unchanged scenery within a simulation tick for up to 50 ms. |
 
-Adaptive refresh schedules the first three lower floors at 60, 30 and 20 Hz, with deeper
+**Refresh lower floors less often** schedules the first three lower floors at 60, 30 and 20 Hz, with deeper
 floors at 15 Hz. With scenery caching enabled, static layers can reuse an image for up to
 100 ms. Camera, tile, sprite movement and lighting changes can force earlier redraws.
 An update to a deeper image also refreshes the floors drawn over it. Time-driven effects
@@ -55,7 +58,7 @@ can look less smooth with adaptive refresh enabled.
 The cache keeps each region in normal depth order. Static layers below a moving foreground
 can be restored together. A moving sprite on a cached layer invalidates that layer.
 Native full-size direct drawing bypasses image reuse. To compare against full-size drawing,
-set the scale to 1 and cropping to false while keeping the other settings fixed.
+set the resolution of other floors to 100% and turn off **Limit drawing to visible openings**.
 
 With a steady camera and unchanged openings, the client checks for projected lights
 at up to 30 Hz while active and 10 Hz while idle. Moving lights may take an extra

@@ -1,0 +1,28 @@
+<Control xmlns="https://spacestation14.io"
+         xmlns:ui="clr-namespace:Content.Client.Options.UI"
+         xmlns:cmu="clr-namespace:Content.Client.CMU14.UserInterface.Options">
+    <cmu:CmuOptionSection Title="{Loc 'cmu-graphics-z-title'}">
+        <ui:OptionDropDown Name="Preset" Title="{Loc 'cmu-graphics-z-preset'}"
+                           ToolTip="{Loc 'cmu-graphics-z-preset-tip'}" />
+        <ui:OptionDropDown Name="CrowdScale" Title="{Loc 'cmu-graphics-z-main'}"
+                           ToolTip="{Loc 'cmu-graphics-z-main-tip'}" />
+        <ui:OptionSlider Name="SecondaryScale" Title="{Loc 'cmu-graphics-z-resolution'}"
+                         ToolTip="{Loc 'cmu-graphics-z-resolution-tip'}" />
+        <ui:OptionSlider Name="LowerDepth" Title="{Loc 'cmu-graphics-z-depth'}"
+                         ToolTip="{Loc 'cmu-graphics-z-depth-tip'}" />
+        <ui:OptionSlider Name="ProjectedLights" Title="{Loc 'cmu-graphics-z-lights'}"
+                         ToolTip="{Loc 'cmu-graphics-z-lights-tip'}" />
+        <CheckBox Name="Blur" Text="{Loc 'cmu-graphics-z-blur'}" />
+        <CheckBox Name="Weather" Text="{Loc 'cmu-graphics-z-weather'}" />
+        <CheckBox Name="AdaptiveRefresh" Text="{Loc 'cmu-graphics-z-adaptive'}"
+                  ToolTip="{Loc 'cmu-graphics-z-adaptive-tip'}" />
+        <cmu:CmuOptionSection Title="{Loc 'cmu-graphics-z-advanced'}">
+            <CheckBox Name="Crop" Text="{Loc 'cmu-graphics-z-crop'}"
+                      ToolTip="{Loc 'cmu-graphics-z-crop-tip'}" />
+            <CheckBox Name="SplitRegions" Text="{Loc 'cmu-graphics-z-split'}"
+                      ToolTip="{Loc 'cmu-graphics-z-split-tip'}" />
+            <CheckBox Name="CacheScenery" Text="{Loc 'cmu-graphics-z-cache'}"
+                      ToolTip="{Loc 'cmu-graphics-z-cache-tip'}" />
+        </cmu:CmuOptionSection>
+    </cmu:CmuOptionSection>
+</Control>
