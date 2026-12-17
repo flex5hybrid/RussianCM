@@ -461,15 +461,6 @@
     maxItemSize: Colossal
     grid:
     - 0,0,8,5
-    whitelist:
-      tags:
-      - RMCWeaponRifleM54CE2
-      - CMMagazineRifleM54CE2
-      - RMCAttachmentRailFlashlight
-      - RMCAttachmentBipod
-      - RMCAttachmentVerticalGrip
-      - CMArmorM3Heavy
-      - AU14HelmetUSArmy
   - type: StorageFill
     contents:
       - id: RMCWeaponRifleM54CE2
