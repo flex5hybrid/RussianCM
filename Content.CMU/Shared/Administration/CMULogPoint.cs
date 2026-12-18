@@ -4,7 +4,24 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.Administration.Logs;
 
 [Serializable, NetSerializable]
-public readonly record struct CMULogPoint(int Map, int X, int Y, string Name, Guid? Player);
+public enum CMUPointRole : byte
+{
+    Other,
+    Actor,
+    Target,
+    Aim,
+    Tool,
+}
+
+[Serializable, NetSerializable]
+public sealed record CMURecordedSpeech(string Text, string? Style = null, string? LanguageIcon = null);
+
+[Serializable, NetSerializable]
+public readonly record struct CMULogPoint(int Map, int X, int Y, string Name, Guid? Player,
+    int Track = 0,
+    CMUPointRole Role = CMUPointRole.Other,
+    CMURecordedSpeech? Speech = null,
+    float? Damage = null);
 
 [Serializable, NetSerializable]
 public sealed class CMUFollowFightRequest(int? round = null, int? logId = null, Guid? participant = null)

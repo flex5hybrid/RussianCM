@@ -28,10 +28,16 @@ public enum CMUSceneKind : byte
     OpenDoor,
     Item,
     Mob,
+    Subfloor,
+    Vehicle,
 }
 
 [Serializable, NetSerializable]
-public readonly record struct CMUSceneSymbol(string Prototype, string Name, CMUSceneKind Kind);
+public readonly record struct CMUSceneSymbol(string Prototype, string Name, CMUSceneKind Kind,
+    byte? CableMask = null);
+
+[Serializable, NetSerializable]
+public readonly record struct CMUSceneDecal(string Prototype, short X, short Y, float Angle, string? Tint);
 
 // Only visible equipment goes into a portrait. Never include the contents of storage, player IDs or item data.
 [Serializable, NetSerializable]
@@ -43,7 +49,7 @@ public readonly record struct CMUSceneMark(string Organ, int Layer, string Marki
 [Serializable, NetSerializable]
 public sealed record CMUSceneActor(
     byte ObjectIndex, string? Doll, bool Prone, byte Sex, string? Skin, string? Eyes,
-    CMUSceneMark[] Marks, CMUSceneGear[] Gear, int Track = 0);
+    CMUSceneMark[] Marks, CMUSceneGear[] Gear, int Track = 0, CMUReplayBody? Body = null);
 
 /// <summary>
 /// North is positive Y. Tile indices start in the southwest corner. Zero means no floor.
@@ -61,9 +67,10 @@ public sealed record CMUIncidentScene(
     // Three bytes per placed object: X and Y in 1/32 tiles, then facing in 1/256 turns.
     byte[]? Poses = null,
     byte[]? Variants = null,
-    CMUSceneActor[]? Actors = null)
+    CMUSceneActor[]? Actors = null,
+    CMUSceneDecal[]? Decals = null)
 {
     public const int Radius = 4;
     public const int Width = 2 * Radius + 1;
-    public const int MaxObjects = 80;
+    public const int MaxObjects = 128;
 }

@@ -18,6 +18,7 @@ using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.CMU14.Medical;
 using Content.Shared.CMU14.Threats.Mobs.Biomorph;
 using Content.Shared.Database;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Morgue;
@@ -179,6 +180,98 @@ public sealed class CMUAdminSafeguardTest : GameTest
                 return found;
         }
         return null;
+    }
+
+    [Test]
+    public async Task ReplayPagesAcrossMinutesAndIgnoresStaleReplies()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var now = DateTime.UtcNow;
+            var origin = new CMULogPoint(3, 20, 10, "Sam", null);
+            var hit = new SharedAdminLog(13, LogType.BulletHit, LogImpact.Extreme, now, "hit", [], [origin]);
+            using var review = new AdminLogsControl();
+            review.SetCurrentRound(9);
+            review.SetRoundSpinBox(9);
+            review.SetLogs([hit]);
+            review.CMUInspect(hit);
+            review.CMUReceiveScene(new CMUSceneReply(9, hit.Id, null));
+            CMUReplayRequest? sent = null;
+            review.CMURequestReplay += r => sent = r;
+            review.RequestReplay();
+            CMUReplayReply Reply(CMUReplayRequest req) => new(9, hit.Id,
+                new CMUIncidentReplay([], [], false, new CMUReplayWindow(req.Offset, -3600000, 3600000, origin, null, null, false)),
+                req.Serial);
+            review.CMUReceiveReplay(Reply(sent!));
+            var panel = Find<CMUReplayPanel>(review)!;
+            panel.Scrub(0);
+            var pan = new Vector2(10f, 8f);
+            Find<CMUIncidentMap>(panel)!.SetZoom(7, pan);
+            panel.SkipMinutes(-5);
+            var stale = sent!;
+            Assert.That(stale.Offset, Is.EqualTo(-300000));
+            panel.SkipMinutes(1);
+            Assert.That(sent!.Offset, Is.EqualTo(60000));
+            review.CMUReceiveReplay(Reply(stale));
+            Assert.That(Find<CMUReplayPanel>(review), Is.SameAs(panel));
+            review.CMUReceiveReplay(Reply(sent!));
+            panel = Find<CMUReplayPanel>(review)!;
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(60000));
+            Assert.That(panel.Settings.Pan, Is.EqualTo(pan));
+            Assert.That(panel.Settings.Zoom, Is.EqualTo(7));
+            Assert.That(panel.Playing, Is.False);
+            panel.TogglePlay();
+            panel.Advance(7);
+            Assert.That(sent!.Offset, Is.EqualTo(70000));
+            review.CMUReceiveReplay(Reply(sent));
+            panel = Find<CMUReplayPanel>(review)!;
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(66000));
+            Assert.That(panel.Playing, Is.True);
+            panel.JumpToIncident();
+            Assert.That(sent.Offset, Is.Zero);
+            review.CloseClip();
+            review.CMUReceiveReplay(Reply(sent));
+            Assert.That(Find<CMUReplayPanel>(review), Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task ReplayDrawsGameBubblesAndReversesHeldItemChanges()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var origin = new CMULogPoint(3, 20, 10, "Sam", null);
+            var log = new SharedAdminLog(1, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "speech", [], [origin]);
+            var scene = new CMUIncidentScene("Dock", ["FloorSteel"], Enumerable.Repeat((byte) 1, 81).ToArray(),
+                [new CMUSceneSymbol("CMMobHuman", "Sam", CMUSceneKind.Mob)], [40, 0], false, [16, 16, 0], null,
+                [new CMUSceneActor(0, "AppearanceCMUHuman", false, 0, null, null, [], [], 14)]);
+            using var map = new CMUIncidentMap();
+            map.SetEvent(log);
+            map.SetScene(scene);
+            var dims = new Vector2(680, 600);
+            map.Measure(dims);
+            map.Arrange(UIBox2.FromDimensions(Vector2.Zero, dims));
+            map.StartMotion([new CMUReplayTrack(14, "Sam", "CMMobHuman", "AppearanceCMUHuman",
+                    [new(-200, 144, 144, 0, false), new(0, 144, 144, 0, false), new(200, 144, 144, 0, false)],
+                    [new(-200, []), new(0, [new("left", "CMWirecutter", null, 0)]), new(200, [])])],
+                [new(1, 0, LogType.Chat, LogImpact.Low, "emote", [40], 14, 40, Speech: new("nods"), Chat: CMUChatKind.Emote),
+                 new(2, 150, LogType.Chat, LogImpact.Low, "say", [40], 14, 40, Speech: new("Hey [admin]"), Chat: CMUChatKind.Say)]);
+            var preview = map.PreviewAt(40);
+            var hands = Client.System<SharedHandsSystem>();
+            map.Seek(0, null, 0);
+            Assert.That(map.BubbleCount, Is.EqualTo(1));
+            Assert.That(hands.TryGetHeldItem(preview, "left", out var tool), Is.True);
+            map.Seek(200, null, 0);
+            Assert.That(map.BubbleCount, Is.EqualTo(2));
+            Assert.That(CEntMan.EntityExists(tool), Is.False);
+            map.Seek(-200, null, 0);
+            Assert.That(map.BubbleCount, Is.Zero);
+            map.Seek(0, null, 0);
+            Assert.That(hands.TryGetHeldItem(preview, "left", out _), Is.True);
+            map.ShowSpeech = false;
+            map.SyncBubbles();
+            Assert.That(map.BubbleCount, Is.Zero);
+        });
     }
 
     [Test]

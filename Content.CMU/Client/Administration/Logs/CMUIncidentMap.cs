@@ -15,10 +15,13 @@ namespace Content.Client.Administration.UI.Logs;
 /// <summary>Event-time tiles and entities rendered with the client world sprites.</summary>
 internal sealed partial class CMUIncidentMap : Control
 {
-    private const int Side = CMUIncidentScene.Width;
-    private const int Radius = CMUIncidentScene.Radius;
-    private const int Center = Side * Radius + Radius;
-    private readonly List<CMUSceneSymbol>[] _objects = new List<CMUSceneSymbol>[Side * Side];
+    private readonly int Side;
+    private int Radius => Side / 2;
+    private int Center => Side * Radius + Radius;
+    private readonly List<CMUSceneSymbol>[] _objects;
+    private Vector2? _pan;
+    private int _zoom;
+    internal bool ShowSubfloor;
     private readonly Dictionary<string, (Texture? Texture, string Name)> _floors = new();
     private CMULogPoint[] _points = [];
     private CMUIncidentScene? _scene;
@@ -28,8 +31,12 @@ internal sealed partial class CMUIncidentMap : Control
     private int? _pinned;
     public event Action<string>? Describe;
 
-    public CMUIncidentMap()
+    public CMUIncidentMap() : this(CMUIncidentScene.Width) { }
+
+    internal CMUIncidentMap(int side)
     {
+        Side = side;
+        _objects = new List<CMUSceneSymbol>[Side * Side];
         HorizontalExpand = true;
         RectClipContent = true;
         MouseFilter = MouseFilterMode.Stop;
@@ -43,6 +50,7 @@ internal sealed partial class CMUIncidentMap : Control
         _points = log.Points ?? [];
         _inReplay = false;
         _camera = null;
+        _pan = null;
         _cue = null;
         _scene = null;
         _hover = _pinned = null;
@@ -108,6 +116,7 @@ internal sealed partial class CMUIncidentMap : Control
             var obj = group.Key;
             var name = obj.Kind switch
             {
+                CMUSceneKind.Subfloor => Loc.GetString("cmu-logs-covered", ("name", obj.Name)),
                 CMUSceneKind.Door => Loc.GetString("cmu-logs-closed-door", ("door", obj.Name)),
                 CMUSceneKind.OpenDoor => Loc.GetString("cmu-logs-open-door", ("door", obj.Name)),
                 _ => obj.Name,
@@ -139,12 +148,58 @@ internal sealed partial class CMUIncidentMap : Control
         var names = _inReplay ? Array.Empty<string>() : _points.Where(p => p.Map == origin.Map && p.X == x && p.Y == y &&
             p.Name.Length != 0 && !_objects[index].Any(obj => obj.Name == p.Name)).Select(p => p.Name);
         var contents = string.Join(" · ", new[] { floor, objects }.Concat(names).Where(s => s.Length > 0));
+        if (_inReplay)
+        {
+            foreach (var actor in _moving.Values)
+            {
+                if (actor.Position is not { } point || actor.HandIndex < 0 || actor.Track.Hands == null ||
+                    (int) point.X + (int) (Side - point.Y) * Side != index)
+                    continue;
+                var held = actor.Track.Hands[actor.HandIndex].Items;
+                if (held.Length == 0)
+                    continue;
+                var prototypes = IoCManager.Resolve<IPrototypeManager>();
+                var items = string.Join(", ", held.Select(item => prototypes.TryIndex<EntityPrototype>(item.Prototype, out var proto)
+                    ? proto.Name : item.Prototype));
+                contents += " · " + Loc.GetString("cmu-logs-holding", ("name", actor.Track.Name), ("items", items));
+            }
+        }
         return Loc.GetString("cmu-logs-tile", ("x", x), ("y", y), ("contents", contents));
     }
 
-    private float TileSize => MathF.Floor(Math.Min(PixelSize.X, PixelSize.Y) / (_camera == null ? Side : 5f));
-    private Vector2 Corner => new Vector2(PixelSize.X, PixelSize.Y) / 2f -
-                              (_camera ?? new Vector2(Side / 2f)) * TileSize;
+    internal int ViewSize => _zoom == 0 ? (_camera != null ? 5 : Side) : _zoom;
+    internal int ZoomSetting => _zoom;
+    internal Vector2? Pan => _pan;
+    internal void SetZoom(int tiles, Vector2? pan = null)
+    {
+        _zoom = tiles == 0 ? 0 : Math.Clamp(tiles, 3, Side);
+        _pan = pan;
+    }
+
+    internal void Zoom(int direction, Vector2? at = null)
+    {
+        var before = at != null && TileSize > 0 ? (at.Value - Corner) / TileSize : ViewCenter;
+        _zoom = Math.Clamp(ViewSize - 2 * direction, 3, Side);
+        _pan = at != null && TileSize > 0
+            ? before - (at.Value - new Vector2(PixelSize.X, PixelSize.Y) / 2) / TileSize : before;
+        _pan = ViewCenter;
+        if (_inReplay)
+            SyncBubbles();
+    }
+
+    protected override void MouseWheel(GUIMouseWheelEventArgs args)
+    {
+        base.MouseWheel(args);
+        if (args.Delta.Y == 0)
+            return;
+        Zoom(Math.Sign(args.Delta.Y), args.RelativePixelPosition);
+        args.Handle();
+    }
+
+    private float TileSize => MathF.Floor(Math.Min(PixelSize.X, PixelSize.Y) / (float) ViewSize);
+    private Vector2 ViewCenter => Vector2.Clamp(_camera ?? _pan ?? new Vector2(Side / 2f),
+        new Vector2(ViewSize / 2f), new Vector2(Side - ViewSize / 2f));
+    private Vector2 Corner => new Vector2(PixelSize.X, PixelSize.Y) / 2f - ViewCenter * TileSize;
 
     private int? CellAt(Vector2 position)
     {
@@ -179,7 +234,7 @@ internal sealed partial class CMUIncidentMap : Control
         base.KeyBindDown(args);
         if (_inReplay && args.Function == EngineKeyFunctions.UIRightClick)
         {
-            PickTrack(CellAt(args.RelativePixelPosition));
+            PickTrack(args.RelativePixelPosition);
             args.Handle();
             return;
         }

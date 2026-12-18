@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Threading;
 using Content.Shared.Database;
 using Robust.Shared.Network;
 using static Content.Shared.Administration.Logs.CMUIncidentReplay;
@@ -43,70 +44,138 @@ public sealed partial class AdminLogsEui
         }
     }
 
+    private CancellationTokenSource? _replayLoading;
+    private (int Round, int Id)? _replayAnchor;
+    private readonly HashSet<int> _replayTracks = new();
+
     private async Task CMUSendReplay(CMUReplayRequest request)
     {
         var filter = _filter;
-        if (request.Round != filter.Round || !_cmuSent.TryGetValue(request.Id, out var anchor) ||
-            anchor.Points is not { Length: > 0 })
+        if (_adminLogs is not AdminLogManager manager || request.Round != filter.Round ||
+            !_cmuSent.TryGetValue(request.Id, out var anchor) || anchor.Points is not { Length: > 0 })
             return;
 
-        // The server derives the location, range and participants from an event already sent to this viewer.
-        // Snapshot on the game thread before querying the log store.
-        var version = ++_replayVersion;
-        var motion = _e.System<CMUIncidentSceneSystem>().ReadMotion(request.Round, anchor, out var limited);
-        const int sampleLimit = 512;
-        LogFilter Nearby(DateOrder order) => new()
+        // Only navigate from a log already issued to this admin. A follow request must be for a
+        // character previously observed in this replay. Never accept arbitrary coordinates or entity IDs.
+        if (_replayAnchor != (request.Round, request.Id))
         {
-            Round = request.Round,
-            Before = order == DateOrder.Ascending ? anchor.Date.AddMilliseconds(RadiusMs).AddTicks(1) : anchor.Date,
-            After = order == DateOrder.Ascending ? anchor.Date.AddTicks(-1) : anchor.Date.AddMilliseconds(-RadiusMs).AddTicks(-1),
-            IncludePlayers = true,
-            IncludeNonPlayers = true,
-            DateOrder = order,
-            Limit = sampleLimit,
-            CancellationToken = filter.CancellationToken,
-        };
+            _replayAnchor = (request.Round, request.Id);
+            _replayTracks.Clear();
+        }
+        var follow = _replayTracks.Contains(request.Follow) ? request.Follow : 0;
+        _replayLoading?.Cancel();
+        using var load = CancellationTokenSource.CreateLinkedTokenSource(filter.CancellationToken);
+        _replayLoading = load;
+        var token = load.Token;
+        var version = ++_replayVersion;
+        bool Valid() => !token.IsCancellationRequested && version == _replayVersion &&
+            filter == _filter && _adminManager.HasAdminFlag(Player, AdminFlags.Logs);
         try
         {
-            var left = await Task.Run(() => _adminLogs.All(Nearby(DateOrder.Descending)), filter.CancellationToken);
-            if (version != _replayVersion || filter != _filter)
+            var live = request.Round == CurrentRoundId;
+            var page = await manager.CMUReplayLogs(request.Round, anchor.Date, request.Offset, live, token);
+            if (!Valid())
                 return;
-            var right = await Task.Run(() => _adminLogs.All(Nearby(DateOrder.Ascending)), filter.CancellationToken);
-            if (version != _replayVersion || filter != _filter || filter.CancellationToken.IsCancellationRequested ||
-                !_adminManager.HasAdminFlag(Player, AdminFlags.Logs))
+            var recorder = _e.System<CMUIncidentSceneSystem>();
+            var frames = await recorder.ReplayFrames(request.Round, page.At, token);
+            if (!Valid())
                 return;
-            var replay = BuildReplay(anchor, left.Concat(right), motion,
-                limited || left.Count >= sampleLimit || right.Count >= sampleLimit);
-            SendMessage(new CMUReplayReply(request.Round, request.Id, replay));
+
+            var origin = ReplayOrigin(anchor.Points[0], frames, page.At, follow);
+            var tracks = CMUIncidentSceneSystem.BuildTracks(frames,
+                anchor with { Date = page.At, Points = [origin] }, out var limited, follow, MapRadius);
+            var (scene, sceneAt) = await LoadScenery(manager, request.Round, anchor, origin, page, token);
+            if (!Valid())
+                return;
+            var window = new CMUReplayWindow(page.Center, page.First, page.Last, origin, scene, sceneAt, live);
+            var flights = CMUIncidentSceneSystem.BuildFlights(frames, origin, page.At, out var clipped);
+            var replay = BuildReplay(anchor, page.Logs, tracks, limited || page.Limited || clipped, window)
+                with { Flights = flights };
+            _replayTracks.Clear();
+            foreach (var track in tracks)
+                _replayTracks.Add(track.Key);
+            if (follow != 0)
+                _replayTracks.Add(follow);
+            SendMessage(new CMUReplayReply(request.Round, request.Id, replay, request.Serial));
         }
-        catch (OperationCanceledException) when (filter.CancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
-            // A search or window close cancelled the clip.
+            // A newer request owns the viewer now.
+        }
+        catch (Exception ex)
+        {
+            _sawmill.Error($"Replay load failed for round {request.Round} log {request.Id}: {ex}");
+            if (Valid())
+                SendMessage(new CMUReplayReply(request.Round, request.Id, new([], [], true, Failed: true), request.Serial));
+        }
+        finally
+        {
+            if (_replayLoading == load)
+                _replayLoading = null;
         }
     }
 
-    internal static CMUIncidentReplay BuildReplay(SharedAdminLog anchor, IEnumerable<SharedAdminLog> logs,
-        CMUReplayTrack[] tracks, bool limited)
+    internal static CMULogPoint ReplayOrigin(CMULogPoint origin, CMUIncidentSceneSystem.MotionFrame[] frames,
+        DateTime at, int follow)
     {
-        var origin = anchor.Points![0];
-        const int radius = CMUIncidentScene.Radius;
+        if (follow == 0)
+            return origin;
+        foreach (var frame in frames.OrderBy(f => Math.Abs((f.At - at).TotalMilliseconds)))
+        {
+            if (Math.Abs((frame.At - at).TotalMilliseconds) > 2 * SampleMs)
+                break;
+            foreach (var p in frame.People)
+            {
+                if (p.Key == follow)
+                    return new(p.Map, (int) Math.Floor(p.Position.X), (int) Math.Floor(p.Position.Y), p.Name, null, p.Key);
+            }
+        }
+        return origin;
+    }
+
+    internal static CMUIncidentReplay BuildReplay(SharedAdminLog anchor, IEnumerable<SharedAdminLog> logs,
+        CMUReplayTrack[] tracks, bool limited, CMUReplayWindow? window = null)
+    {
+        var origin = window?.Origin ?? anchor.Points![0];
+        var radius = window == null ? CMUIncidentScene.Radius : MapRadius;
+        var width = radius * 2 + 1;
+        var center = anchor.Date.AddMilliseconds(window?.Center ?? 0);
         var cues = new List<CMUReplayCue>();
         var ids = new HashSet<int>();
         foreach (var log in logs.Prepend(anchor))
         {
-            var offset = (log.Date - anchor.Date).TotalMilliseconds;
+            var offset = (log.Date - center).TotalMilliseconds;
             if (Math.Abs(offset) > RadiusMs || !ids.Add(log.Id))
                 continue;
             var cells = new List<byte>();
+            byte? source = null;
+            byte? target = null;
+            CMURecordedSpeech? speech = null;
+            string? tool = null;
+            float? damage = null;
+            var actor = 0;
             if (log.Points is { Length: > 0 } points)
             {
                 foreach (var point in points)
                 {
                     var x = point.X - origin.X + radius;
                     var y = point.Y - origin.Y + radius;
-                    if (point.Map != origin.Map || x < 0 || y < 0 || x >= CMUIncidentScene.Width || y >= CMUIncidentScene.Width)
+                    if (point.Role == CMUPointRole.Tool)
+                        tool = point.Name;
+                    if (point.Map != origin.Map || x < 0 || y < 0 || x >= width || y >= width)
                         continue;
-                    var cell = (byte) (x + y * CMUIncidentScene.Width);
+                    var cell = (byte) (x + y * width);
+                    if (point.Role == CMUPointRole.Actor)
+                    {
+                        source = cell;
+                        actor = point.Track;
+                        speech = point.Speech;
+                    }
+                    if (point.Role is CMUPointRole.Aim or CMUPointRole.Target)
+                    {
+                        target = cell;
+                        damage = point.Damage;
+                    }
                     if (!cells.Contains(cell))
                         cells.Add(cell);
                 }
@@ -122,11 +191,39 @@ public sealed partial class AdminLogsEui
                 text = text[..audience];
             if (text.Length > 480)
                 text = text[..(char.IsHighSurrogate(text[479]) ? 479 : 480)] + "…";
-            cues.Add(new CMUReplayCue(log.Id, (short) Math.Round(offset), log.Type, log.Impact, text, cells.ToArray()));
+            // Explicit allowlist. Private/admin/OOC chat must never be attributed to an in-world actor.
+            var kind = CMUChatKind.None;
+            if (log.Type == LogType.Chat && cells.Count > 0)
+            {
+                if (text.StartsWith("Say from ", StringComparison.Ordinal))
+                    kind = CMUChatKind.Say;
+                else if (text.StartsWith("Whisper from ", StringComparison.Ordinal))
+                    kind = CMUChatKind.Whisper;
+                else if (text.StartsWith("Emote from ", StringComparison.Ordinal))
+                    kind = CMUChatKind.Emote;
+                else if (text.StartsWith("Radio emote from ", StringComparison.Ordinal))
+                    kind = CMUChatKind.RadioEmote;
+                else if (text.StartsWith("Subtle emote from ", StringComparison.Ordinal))
+                    kind = CMUChatKind.SubtleEmote;
+            }
+            if (kind != CMUChatKind.None)
+            {
+                source ??= cells[0];
+                var split = text.IndexOf(": ", StringComparison.Ordinal);
+                if (speech == null && split > 0)
+                {
+                    var body = text[(split + 2)..];
+                    speech = new((kind is CMUChatKind.Say or CMUChatKind.Whisper) && body.EndsWith('.') ? body[..^1] : body);
+                }
+            }
+            else
+                speech = null;
+            cues.Add(new CMUReplayCue(log.Id, (short) Math.Round(offset), log.Type, log.Impact, text, cells.ToArray(),
+                actor, source, target, speech, tool, damage, kind));
         }
         var chosen = cues.OrderBy(c => c.Id != anchor.Id).ThenBy(c => Math.Abs((int) c.Millis)).Take(MaxCues)
             .OrderBy(c => c.Millis).ThenBy(c => c.Id).ToArray();
-        return new CMUIncidentReplay(tracks, chosen, limited || cues.Count > MaxCues);
+        return new CMUIncidentReplay(tracks, chosen, limited || cues.Count > MaxCues, window);
     }
 
     private void CMUFollowFight(CMUFollowFightRequest request)
