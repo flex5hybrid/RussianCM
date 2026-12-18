@@ -75,7 +75,7 @@
   id: AU14PacketGrenadeSmokePoisonUPP
   name: RDG-8 tear gas grenade packet
   suffix: UPP
-  description: It contains six RDG-8 tear gas grenades. A warning is stamped on top of the packet. "DO NOT DROP!!!" in big and red chinese characters. 
+  description: Six RDG-8 tear gas grenades. Large red Chinese characters on the packet warn "DO NOT DROP!!!"
 
 - type: entity
   parent: AU14PacketGrenadeSmokePoisonUPP

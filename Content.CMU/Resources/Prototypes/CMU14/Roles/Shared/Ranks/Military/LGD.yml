@@ -34,7 +34,7 @@
   name: Master Infantry Officer
   prefix: Capt.
   paygrade: E6
- 
+
 - type: rank
   id: CMURankLGDSecondLieutenant
   name: Senior Brother
@@ -42,7 +42,13 @@
   paygrade: O1
 
 - type: rank
-  id: CMURankLGDCaptaim
+  id: CMURankLGDLieutenant
+  name: Tiong-ui
+  prefix: Tiong-ui
+  paygrade: O2
+
+- type: rank
+  id: CMURankLGDCaptain
   name: Heavenly Adjutant
   prefix: HAdju.
   paygrade: O3
@@ -51,4 +57,4 @@
   id: CMURankLGDGrandmaster
   name: Heavenly Commander
   prefix: HComm.
-  paygrade: 06
+  paygrade: O6
