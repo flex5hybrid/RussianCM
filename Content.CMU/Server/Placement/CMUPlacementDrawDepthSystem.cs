@@ -52,8 +52,11 @@ public sealed partial class CMUPlacementDrawDepthSystem : EntitySystem
             return;
         }
 
-        var comp = EnsureComp<CMUDrawDepthOverrideComponent>(args.EditedEntity);
-        comp.DrawDepth = depth;
-        Dirty(args.EditedEntity, comp);
+        foreach (var change in args.Entities)
+        {
+            var comp = EnsureComp<CMUDrawDepthOverrideComponent>(change.Entity);
+            comp.DrawDepth = depth;
+            Dirty(change.Entity, comp);
+        }
     }
 }

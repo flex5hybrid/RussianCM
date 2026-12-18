@@ -31,15 +31,28 @@ public sealed partial class PlacementLoggerSystem : EntitySystem
             _ => LogType.Action
         };
 
-        if (actorEntity != null)
-            _adminLogger.Add(logType, LogImpact.Medium,
-                $"{ToPrettyString(actorEntity.Value):actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
-        else if (actor != null)
-            _adminLogger.Add(logType, LogImpact.Medium,
-                $"{actor:actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
-        else
-            _adminLogger.Add(logType, LogImpact.Medium,
-                $"Placement system {ev.PlacementEventAction.ToString().ToLower()}ed {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
+        // CMU14: RT 299 batches placement changes. Keep one audit entry per change.
+        // if (actorEntity != null)
+        //     _adminLogger.Add(logType, LogImpact.Medium,
+        //         $"{ToPrettyString(actorEntity.Value):actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
+        // else if (actor != null)
+        //     _adminLogger.Add(logType, LogImpact.Medium,
+        //         $"{actor:actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
+        // else
+        //     _adminLogger.Add(logType, LogImpact.Medium,
+        //         $"Placement system {ev.PlacementEventAction.ToString().ToLower()}ed {ToPrettyString(ev.EditedEntity):subject} at {ev.Coordinates}");
+        foreach (var change in ev.Entities)
+        {
+            if (actorEntity != null)
+                _adminLogger.Add(logType, LogImpact.Medium,
+                    $"{ToPrettyString(actorEntity.Value):actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(change.Entity):subject} at {change.Coordinates}");
+            else if (actor != null)
+                _adminLogger.Add(logType, LogImpact.Medium,
+                    $"{actor:actor} used placement system to {ev.PlacementEventAction.ToString().ToLower()} {ToPrettyString(change.Entity):subject} at {change.Coordinates}");
+            else
+                _adminLogger.Add(logType, LogImpact.Medium,
+                    $"Placement system {ev.PlacementEventAction.ToString().ToLower()}ed {ToPrettyString(change.Entity):subject} at {change.Coordinates}");
+        }
     }
 
     private void OnTilePlacement(PlacementTileEvent ev)
@@ -47,14 +60,28 @@ public sealed partial class PlacementLoggerSystem : EntitySystem
         _player.TryGetSessionById(ev.PlacerNetUserId, out var actor);
         var actorEntity = actor?.AttachedEntity;
 
-        if (actorEntity != null)
-            _adminLogger.Add(LogType.Tile, LogImpact.Medium,
-                $"{ToPrettyString(actorEntity.Value):actor} used placement system to set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
-        else if (actor != null)
-            _adminLogger.Add(LogType.Tile, LogImpact.Medium,
-                $"{actor} used placement system to set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
-        else
-            _adminLogger.Add(LogType.Tile, LogImpact.Medium,
-                $"Placement system set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
+        // CMU14: RT 299 batches placement changes. Keep one audit entry per change.
+        // if (actorEntity != null)
+        //     _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+        //         $"{ToPrettyString(actorEntity.Value):actor} used placement system to set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
+        // else if (actor != null)
+        //     _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+        //         $"{actor} used placement system to set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
+        // else
+        //     _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+        //         $"Placement system set tile {_tileDefinitionManager[ev.TileType].Name} at {ev.Coordinates}");
+        foreach (var grid in ev.Grids)
+        foreach (var index in grid.Indices)
+        {
+            if (actorEntity != null)
+                _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+                    $"{ToPrettyString(actorEntity.Value):actor} used placement system to set tile {_tileDefinitionManager[ev.Tile.TypeId].Name} at grid {grid.Grid} tile {index}");
+            else if (actor != null)
+                _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+                    $"{actor} used placement system to set tile {_tileDefinitionManager[ev.Tile.TypeId].Name} at grid {grid.Grid} tile {index}");
+            else
+                _adminLogger.Add(LogType.Tile, LogImpact.Medium,
+                    $"Placement system set tile {_tileDefinitionManager[ev.Tile.TypeId].Name} at grid {grid.Grid} tile {index}");
+        }
     }
 }
