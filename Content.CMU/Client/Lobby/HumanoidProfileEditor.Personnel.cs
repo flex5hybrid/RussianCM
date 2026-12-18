@@ -23,6 +23,8 @@ public sealed partial class HumanoidProfileEditor
 
     private void InitializePersonnel()
     {
+        InitializeRecords();
+        PrepareCatalogues();
         Bind(FileSection, Folder.Identity);
         Bind(LookSection, Folder.Appearance);
         Bind(RolesSection, Folder.Roles);
@@ -48,7 +50,11 @@ public sealed partial class HumanoidProfileEditor
         {
             SyncPages(index);
             if (VisibleInTree)
+            {
                 ScanPortrait();
+                if (UserInterfaceManager.ActiveScreen is LobbyGui lobby)
+                    PageCue.Reveal(lobby.PersonnelScanStrength);
+            }
         };
 
         TabContainer.CurrentTab = IdentitySheet.GetPositionInParent();
@@ -150,7 +156,8 @@ public sealed partial class HumanoidProfileEditor
                     ToolTip = title,
                     HorizontalExpand = true,
                     ToggleMode = true,
-                    MinHeight = 27,
+                    MinHeight = 29,
+                    StyleClasses = { "CmuFileSelect" },
                     MuteSounds = true,
                 };
                 button.OnPressed += _ => SelectPage(i);
@@ -187,6 +194,9 @@ public sealed partial class HumanoidProfileEditor
         EditorBody.MaxWidth = TabContainer.MaxWidth = space;
         SquadAssignmentNotes.MaxWidth = MathF.Max(220, space - 92);
         SideRules.MaxWidth = SideFallback.MaxWidth = MathF.Max(220, space - 38);
+        FitRecordFields(space);
+        RecordTabs.Visible = space >= 660;
+        RecordPicker.Visible = !RecordTabs.Visible;
         PersonalData.Orientation = space < 700 ? Axis.Vertical : Axis.Horizontal;
         WarningLabel.MaxWidth = Math.Clamp(space - (space < 700 ? 58 : 335), 210, 610);
         SideOptions.Orientation = space < 700 ? Axis.Vertical : Axis.Horizontal;

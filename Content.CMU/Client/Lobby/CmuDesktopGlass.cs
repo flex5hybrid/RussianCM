@@ -32,6 +32,7 @@ public sealed partial class CmuDesktopGlass : Control
     private readonly record struct Trail(Vector4 Bounds, TimeSpan Created);
 
     public float Strength { get; set; }
+    internal float CautionLight { get; set; }
     public bool Motion { get; set; }
 
     // These two areas already own their raster. Use their actual bounds, including after a split resize.
@@ -167,6 +168,8 @@ public sealed partial class CmuDesktopGlass : Control
         var phase = time * (MathF.Tau / 9);
         var drift = 0.056f * MathF.Sin(phase * 3) + grain * 0.046f * MathF.Sin(phase * 71);
         var ripple = grain * 0.012f * MathF.Sin(phase * 77);
+        var warning = Motion ? 0.76f + 0.24f * MathF.Sin(phase * 6) : 0.78f;
+        _glass.SetParameter("caution", Boot is { Active: true } ? 0f : CautionLight * warning);
         _glass.SetParameter("screenSize", size);
         _glass.SetParameter("raster", new Vector4(Math.Clamp(Strength, 0f, 1f), 1f / pitch, grain, curvature));
         _glass.SetParameter("optics", new Vector4(time * (1.31f / 9f) - 0.15f, frame, vignette, chat));

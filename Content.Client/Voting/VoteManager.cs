@@ -235,7 +235,10 @@ namespace Content.Client.Voting
 
         public void SendCastVote(int voteId, int option)
         {
-            var data = _votes[voteId];
+            // CMU14: an expired or preview-only ballot cannot accept a click.
+            // var data = _votes[voteId];
+            if (!_votes.TryGetValue(voteId, out var data) || (uint) option >= (uint) data.Entries.Length)
+                return;
             // Update immediately to avoid any funny reconciliation bugs.
             // See also code in server side to avoid bulldozing this.
             data.OurVote = option;

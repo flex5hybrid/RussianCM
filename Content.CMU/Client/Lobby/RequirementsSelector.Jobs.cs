@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Client.Stylesheets;
 using Content.Shared.Guidebook;
 using Content.Shared.Preferences;
 using Robust.Client.Graphics;
@@ -26,10 +25,22 @@ public sealed partial class RequirementsSelector
         Setup(items, name, 0, description, guides: guides);
         SeparationOverride = 0;
         Margin = default;
-        TitleLabel.RemoveStyleClass(StyleNano.StyleClassCrtText);
-        TitleLabel.AddStyleClass("CmuLobbyBody");
+        // Keep the native title for the selector's job identity. The visible caption wraps
+        // after the help, eligibility, actions and priority columns have taken their space.
+        TitleLabel.Visible = false;
         TitleLabel.ToolTip = string.IsNullOrWhiteSpace(description) ? name : $"{name}\n{description}";
-        TitleLabel.MinWidth = 0;
+        var caption = new JobCaption
+        {
+            ToolTip = TitleLabel.ToolTip,
+            MouseFilter = MouseFilterMode.Stop,
+            HorizontalExpand = true,
+            Margin = new Thickness(5, 2),
+            VerticalAlignment = VAlignment.Center,
+            StyleClasses = { "CmuLobbyBody" },
+        };
+        caption.SetMessage(name, Ink.TextBright);
+        TitleContainer.AddChild(caption);
+        caption.SetPositionFirst();
         TitleContainer.MinWidth = 0;
         TitleContainer.MinHeight = 30;
         TitleContainer.HorizontalExpand = true;
@@ -64,6 +75,16 @@ public sealed partial class RequirementsSelector
         if (skills != null)
             Add(skills, "cmu-jobs-no-gear");
         Add(rank, "cmu-jobs-no-rank");
+        var access = new Label
+        {
+            Text = Loc.GetString(JobLocked ? "cmu-detail-locked" : "cmu-detail-available"),
+            ToolTip = JobLocked ? null : Loc.GetString("cmu-detail-eligible"),
+            VerticalAlignment = VAlignment.Center,
+            Margin = new Thickness(6, 0),
+            FontColorOverride = JobLocked ? Ink.Caution : Ink.Text,
+            StyleClasses = { "CmuLobbyCode" },
+        };
+        TitleContainer.AddChild(access);
         _jobInfo!.AddChild(actions);
 
         void Add(Button button, string disabled)
@@ -103,7 +124,12 @@ public sealed partial class RequirementsSelector
             StyleClasses = { "CmuLobbyProse" },
         };
         message.SetMessage(reason);
-        OptionsContainer.AddChild(message);
+        OptionsContainer.AddChild(new PanelContainer
+        {
+            StyleClasses = { "CmuFileHold" },
+            HorizontalExpand = true,
+            Children = { message },
+        });
     }
 
     internal void FitJob(float width, float choices, bool stacked)
@@ -111,6 +137,24 @@ public sealed partial class RequirementsSelector
         Orientation = stacked ? LayoutOrientation.Vertical : LayoutOrientation.Horizontal;
         _jobInfo!.Orientation = width < 830 ? LayoutOrientation.Vertical : LayoutOrientation.Horizontal;
         OptionsContainer.SetWidth = choices;
+    }
+
+    private sealed class JobCaption : RichTextLabel
+    {
+        protected override Vector2 MeasureOverride(Vector2 availableSize)
+        {
+            // Report no minimum width to the enclosing horizontal BoxContainer. It can
+            // then distribute all remaining space without pushing the last priority out.
+            if (Width > 0)
+                availableSize.X = Width;
+            return new Vector2(0, base.MeasureOverride(availableSize).Y);
+        }
+
+        protected override void Resized()
+        {
+            base.Resized();
+            InvalidateMeasure();
+        }
     }
 
     // Drawing just the radio face leaves hit testing, radio groups and input capture to Button.

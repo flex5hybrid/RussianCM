@@ -10,6 +10,16 @@ internal sealed class CmuLobbyJournal
     internal sealed record Entry(string Time, string Source, string Text, string Target, int? Ballot)
     {
         public bool Unread { get; set; }
+        public bool Highlight => Source is "ERR" or "VOTE" || Target is "join" or "ahelp";
+
+        internal bool InChannel(string channel) => channel switch
+        {
+            "alerts" => Highlight,
+            "fleet" => Source is "OPS" or "CREW",
+            "comms" => Source is "NET" or "COM",
+            "nav" => Source == "NAV",
+            _ => true,
+        };
     }
 
     private readonly List<Entry> _items = [];

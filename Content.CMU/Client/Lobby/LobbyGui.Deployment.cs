@@ -139,7 +139,9 @@ public sealed partial class CmuLobbyDeploymentUIController : UIController,
 /// <summary>Peripheral phosphor trace. It never occludes the central play area or consumes input.</summary>
 internal sealed class CmuDeploymentSweep : Control
 {
-    private const float Lifetime = 0.88f;
+    private const float Lifetime = 1.08f;
+    private readonly Font _code = CmuLobbyFonts.Code(IoCManager.Resolve<IResourceCache>(), 10);
+    private readonly string _action;
     private readonly IInputManager _input = IoCManager.Resolve<IInputManager>();
     private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
     private readonly Font _font = CmuLobbyFonts.Title(IoCManager.Resolve<IResourceCache>());
@@ -158,6 +160,7 @@ internal sealed class CmuDeploymentSweep : Control
         CanKeyboardFocus = false;
         _returning = returning;
         _caption = caption;
+        _action = Loc.GetString(returning ? "cmu-transit-return" : "cmu-transit-live");
         _strength = strength;
     }
 
@@ -176,8 +179,10 @@ internal sealed class CmuDeploymentSweep : Control
     private void Dismiss(KeyEventArgs args, KeyEventType type)
     {
         if (type == KeyEventType.Down)
-            Visible = false;
+            Skip();
     }
+
+    internal void Skip() => Visible = false;
 
     protected override void FrameUpdate(FrameEventArgs args)
     {
@@ -186,7 +191,7 @@ internal sealed class CmuDeploymentSweep : Control
         _start ??= now;
         _age = (float) (now - _start.Value).TotalSeconds;
         if (_age >= Lifetime)
-            Visible = false;
+            Skip();
     }
 
     protected override void Draw(DrawingHandleScreen handle)
@@ -197,10 +202,42 @@ internal sealed class CmuDeploymentSweep : Control
         var height = (float) PixelHeight;
         var scale = Math.Clamp(UIScale, 0.5f, 2f);
         var fade = _strength * Math.Clamp((Lifetime - _age) / 0.28f, 0f, 1f);
-        var t = Math.Clamp(_age / 0.58f, 0f, 1f);
+        var t = Math.Clamp(_age / 0.76f, 0f, 1f);
         var sweep = t * t * (3f - 2f * t);
         var middle = new Vector2(width, height) * 0.5f;
         var accent = Ink.Accent;
+
+        // Accelerating range marks and the two short exposure bars stay at the
+        // periphery. Leave the viewport, target and all input coordinates intact.
+        var lift = _returning ? 1f - sweep : sweep;
+        var depth = MathF.Round(MathF.Min(22 * scale, height * 0.035f) * (1f - sweep));
+        var gate = Ink.Void.WithAlpha(fade * 0.65f);
+        handle.DrawRect(new UIBox2(0, 0, width, depth), gate);
+        handle.DrawRect(new UIBox2(0, height - depth, width, height), gate);
+        var sideInset = MathF.Round(Math.Min(50 * scale, width * 0.05f));
+        var pitch = height / 17f;
+        for (var i = 0; i < 2; i++)
+        {
+            var side = i == 0 ? 1 : -1;
+            var edgeX = i == 0 ? sideInset : width - sideInset;
+            var opacity = fade * (1f - sweep) * 0.7f;
+            handle.DrawLine(new Vector2(edgeX, height * 0.17f),
+                new Vector2(edgeX, height * 0.83f), accent.WithAlpha(0.45f * opacity));
+            for (var mark = 0; mark < 14; mark++)
+            {
+                var step = (mark + 6f * lift) % 14;
+                var offset = (step - 7f) * pitch;
+                var envelope = Math.Clamp(6f - MathF.Abs(step - 7f), 0f, 1f);
+                var y = MathF.Round(middle.Y + offset);
+                var length = MathF.Round((mark % 3 == 0 ? 17f : 7f) * scale);
+                handle.DrawLine(new Vector2(edgeX, y), new Vector2(edgeX + side * length, y),
+                    Ink.Text.WithAlpha(envelope * opacity));
+            }
+            var pointer = new Vector2(edgeX - side * 3 * scale, middle.Y);
+            var lockColor = Ink.TextBright.WithAlpha(opacity);
+            handle.DrawLine(pointer, pointer - new Vector2(9 * side, 6) * scale, lockColor);
+            handle.DrawLine(pointer, pointer - new Vector2(9 * side, -6) * scale, lockColor);
+        }
 
         // Deflection collapses into the centre on the way out. On return the
         // same two fronts unfold from the midline to the edges of the glass.
@@ -246,8 +283,15 @@ internal sealed class CmuDeploymentSweep : Control
         handle.DrawRect(new UIBox2(left, top, right, bottom), edge, false);
         handle.DrawString(_font, new Vector2(left + pad, top + pad), _line, scale, Ink.TextBright.WithAlpha(fade));
 
-        var travel = _returning ? 1 - sweep : sweep;
-        var spot = left + (right - left - pad * 2) * travel;
+        if (height > 410 * scale && width > 530 * scale)
+        {
+            var tag = handle.GetDimensions(_code, _action, scale);
+            var from = new Vector2(middle.X - tag.X * 0.5f, top - tag.Y - 4 * scale);
+            handle.DrawRect(UIBox2.FromDimensions(from - new Vector2(5, 2) * scale,
+                tag + new Vector2(10, 4) * scale), Ink.Void.WithAlpha(0.78f * fade));
+            handle.DrawString(_code, from, _action, scale, Ink.Text.WithAlpha(fade));
+        }
+        var spot = left + (right - left - pad * 2) * lift;
         handle.DrawRect(new UIBox2(spot, bottom - scale, spot + pad * 2, bottom + scale), Ink.Text.WithAlpha(fade));
     }
 }

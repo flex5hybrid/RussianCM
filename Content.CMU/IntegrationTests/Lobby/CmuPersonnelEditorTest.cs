@@ -78,6 +78,47 @@ public sealed class CmuPersonnelEditorTest : GameTest
     }
 
     [Test]
+    public async Task MedicalDraftAndCounterSurviveFolderSwitch()
+    {
+        var lobby = (LobbyGui) Client.ResolveDependency<IUserInterfaceManager>().ActiveScreen!;
+        var editor = await Open(lobby);
+        var tabs = editor.FindControl<TabContainer>("TabContainer");
+        var previous = tabs.CurrentTab;
+        var scroll = editor.FindControl<ScrollContainer>("RecordScroll");
+        var medical = editor.FindControl<TextEdit>("MedicalRecordEdit");
+        var count = editor.FindControl<Label>("MedicalRecordCount");
+        try
+        {
+            await Client.WaitPost(() => tabs.CurrentTab = scroll.Parent!.GetPositionInParent());
+            await Pair.RunTicksSync(2);
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(medical.VisibleInTree, Is.True);
+                Assert.That(editor.FindControl<BoxContainer>("RecordTabs").ChildCount, Is.EqualTo(6));
+                medical.CursorPosition = medical.SelectionStart = default;
+                medical.InsertAtCursor("Аллергия");
+                Assert.That(editor.Profile!.MedicalRecord, Does.StartWith("Аллергия"));
+                Assert.That(count.Text, Does.StartWith($"{medical.TextLength} / "));
+                Assert.That(editor.IsDirty, Is.True);
+            });
+            var draft = editor.Profile;
+            await Click(editor.FindControl<Button>("LookSection"));
+            await Click(editor.FindControl<Button>("FileSection"));
+            await Client.WaitAssertion(() =>
+            {
+                Assert.That(medical.VisibleInTree, Is.True);
+                Assert.That(editor.Profile, Is.SameAs(draft));
+                Assert.That(count.Text, Does.StartWith($"{medical.TextLength} / "));
+            });
+        }
+        finally
+        {
+            await Client.WaitPost(() => medical.CursorPosition = medical.SelectionStart = default);
+            await Close(lobby, editor, previous);
+        }
+    }
+
+    [Test]
     public async Task EmptySearchAndResetDoNotEditPrioritiesOrLoseRows()
     {
         var lobby = (LobbyGui) Client.ResolveDependency<IUserInterfaceManager>().ActiveScreen!;

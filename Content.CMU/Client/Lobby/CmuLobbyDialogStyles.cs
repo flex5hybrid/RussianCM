@@ -100,6 +100,7 @@ internal static class CmuLobbyDialogStyles
                 .Pseudo(ContainerButton.StylePseudoClassPressed))
             .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, dark));
 
+        CmuPersonnelStyles.AddRules(rules, cache);
         var content = new Stylesheet(rules.ToArray());
 
         // The vote picker has an ordinary close icon over a dark panel. Only actual

@@ -1,4 +1,7 @@
 using System.Linq;
+using Content.Client._RMC14.LinkAccount;
+using Robust.Client.Graphics;
+using Robust.Shared.Maths;
 using Content.Client.Administration.Systems;
 using Content.Client.CMU14.Lobby;
 using Content.Client.Stylesheets;
@@ -26,6 +29,10 @@ public sealed partial class LobbyGui
     };
     private CmuLobbyJournal.Entry? _notice;
     private float _noticeTime;
+    private string _channel = "all";
+    private CmuWatchPhase? _phase;
+    private LinkAccountManager? _account;
+    private bool _linked;
     private int? _lastCountdown;
     private BwoinkSystem? _bwoink;
     private bool? _lastReady;
@@ -37,6 +44,7 @@ public sealed partial class LobbyGui
     private void SetupJournal()
     {
         _inbox.ToolTip = Caption("log");
+        AlertStrip.Label.Align = Label.AlignMode.Left;
         _inbox.OnPressed += _ => OpenTool("log");
         TopSwitches.AddChild(_inbox);
         AlertStrip.OnPressed += _ =>
@@ -61,8 +69,13 @@ public sealed partial class LobbyGui
         _lastMode = "";
         _lastReport = null;
         _lastCountdown = null;
+        _phase = null;
+        _channel = "all";
+        _account = IoCManager.Resolve<LinkAccountManager>();
+        _linked = _account.Linked;
+        _account.Updated += AccountChanged;
         ConnectionLight.Text = Caption("connected");
-        BridgeRevision.Text = Caption("revision");
+        BridgeRevision.Text = OperatorLine();
         _previousJobs = null;
         _bwoink = IoCManager.Resolve<IEntityManager>().System<BwoinkSystem>();
         _bwoink.OnBwoinkTextMessageRecieved += OnHelpReceived;
@@ -76,6 +89,11 @@ public sealed partial class LobbyGui
         if (_bwoink != null)
             _bwoink.OnBwoinkTextMessageRecieved -= OnHelpReceived;
         _bwoink = null;
+        if (_account != null)
+            _account.Updated -= AccountChanged;
+        _account = null;
+        _phase = null;
+        Glass.CautionLight = 0;
         if (_ticker != null)
             _ticker.LobbyJobsAvailableUpdated -= JobsChanged;
         AlertStrip.Visible = false;
@@ -105,6 +123,8 @@ public sealed partial class LobbyGui
         var priorities = profile.GetJobPrioritiesForGamemode(PresetId(_ticker.CurrentGamemodeTitle));
         if (priorities.Any(job => job.Value != JobPriority.Never && previous.Contains(job.Key) && !available.Contains(job.Key)))
             Report("OPS", "vacancy", "join");
+        else if (priorities.Any(job => job.Value != JobPriority.Never && !previous.Contains(job.Key) && available.Contains(job.Key)))
+            Report("OPS", "access", "join", tone: OsTone.Confirm);
     }
 
     private void Report(string source, string key, string target, bool notify = true,
@@ -113,7 +133,13 @@ public sealed partial class LobbyGui
         var text = Loc.GetString("cmu-event-" + key);
         if (!string.IsNullOrWhiteSpace(value))
             text += "  /  " + value;
-        var alert = notify && _terminal && (!_programs.TryGetValue("log", out var log) || !log.Window.Visible);
+        ReportText(source, text, target, notify, tone, ballot);
+    }
+
+    private void ReportText(string source, string text, string target, bool notify, OsTone? tone, int? ballot = null)
+    {
+        var alert = notify && _terminal && (_channel != "all" || !_programs.TryGetValue("log", out var log) ||
+            !log.Window.VisibleInTree || DesktopWindows.Active != log.Window);
         var entry = _journal.Record(source, text, target, alert, ballot);
         if (alert)
         {
@@ -121,6 +147,7 @@ public sealed partial class LobbyGui
             _noticeTime = 4.5f;
             AlertStrip.Text = source + "   >>   " + text;
             AlertStrip.ToolTip = text;
+            AlertStrip.Label.FontColorOverride = entry.Highlight ? Ink.Caution : Ink.TextBright;
             if (tone != null)
                 PlayOsTone(tone.Value);
         }
@@ -178,6 +205,7 @@ public sealed partial class LobbyGui
             return;
 
         var left = _terminal ? LobbyCountdownSeconds() : null;
+        WatchTick(left);
         if (left != _lastCountdown)
         {
             if (left is > 0 and <= 10)
@@ -206,7 +234,7 @@ public sealed partial class LobbyGui
             else
             {
                 ConnectionLight.Text = Caption("connected");
-                BridgeRevision.Text = Caption("revision");
+                BridgeRevision.Text = OperatorLine();
                 ConnectionLight.FontColorOverride = Ink.Text;
             }
             _lastCountdown = left;
@@ -214,6 +242,66 @@ public sealed partial class LobbyGui
         _noticeTime = Math.Max(0, _noticeTime - seconds);
         AlertStrip.Visible = _notice is { Unread: true } && _noticeTime > 0 && _terminal && !DesktopBoot.Active;
         BridgeName.Visible = !AlertStrip.Visible;
+    }
+
+    private void WatchTick(int? left)
+    {
+        if (!_terminal || _ticker == null)
+        {
+            Glass.CautionLight = 0;
+            _phase = null;
+            return;
+        }
+
+        var loading = !_ticker.MapsLoaded && _ticker.StartTime - _deploymentTiming.CurTime <= _ticker.PreloadTime;
+        var next = CmuWatchPanel.Resolve(_ticker.IsGameStarted, _ticker.Paused, loading,
+            VoteContainer.ChildCount != 0, left, _ticker.AreWeReady);
+        var alert = next is CmuWatchPhase.Check or CmuWatchPhase.Launch;
+        var glow = alert && !EditorHeader.Visible ? next == CmuWatchPhase.Launch ? 1f : 0.48f : 0f;
+        Glass.CautionLight = glow;
+        WatchPanel.ClockOverhang = RoundClock.Visible ? Math.Max(0, (RoundClock.Width - ClockBerth.Width) / 2) : 0;
+        WatchPanel.Set(next, left, Glass.Motion && Glass.Visible ? Glass.Strength : 0);
+        if (_phase == next)
+            return;
+        if (_phase != null && !_ticker.IsGameStarted && _phase != CmuWatchPhase.Live)
+        {
+            if (next == CmuWatchPhase.Hold)
+                Report("OPS", "hold", "intel", tone: null);
+            else if (next == CmuWatchPhase.Check && _phase != CmuWatchPhase.Launch)
+                Report("OPS", "watch", "intel");
+            else if (_phase == CmuWatchPhase.Hold && left > 30)
+                Report("OPS", "resumed", "intel");
+        }
+        _phase = next;
+        PaintWatch();
+    }
+
+    private void PaintWatch()
+    {
+        var warning = _phase is CmuWatchPhase.Launch or CmuWatchPhase.Check;
+        var edge = warning ? Ink.Caution : Ink.TextDim;
+        var rail = new StyleBoxFlat
+        {
+            BackgroundColor = Ink.Surface0,
+            BorderColor = edge,
+            BorderThickness = new Thickness(0, 2, 0, 2),
+        };
+        SystemRim.PanelOverride = ActionRim.PanelOverride = rail;
+        OsEmblem.Modulate = warning ? Ink.Caution : Ink.TextBright;
+    }
+
+    private string OperatorLine()
+    {
+        var name = IoCManager.Resolve<IPlayerManager>().LocalSession?.Name;
+        return string.IsNullOrWhiteSpace(name) ? Caption("revision") : Loc.GetString("cmu-watch-user", ("name", name));
+    }
+
+    private void AccountChanged()
+    {
+        if (_account == null || _account.Linked == _linked)
+            return;
+        _linked = _account.Linked;
+        Report("CREW", _linked ? "linked" : "unlinked", "archive", tone: OsTone.Confirm);
     }
 
     private void ReadProgram(string id)
@@ -247,7 +335,13 @@ public sealed partial class LobbyGui
                     popup.RevealInLobby();
                 }
                 else
+                {
+                    var message = Loc.GetString("cmu-event-offline");
+                    var notice = message + $"   /   #{entry.Ballot}";
+                    if (!_journal.Items.Any(item => item.Target == "log" && item.Text == notice))
+                        ReportText("VOTE", notice, "log", false, null);
                     OpenTool("log");
+                }
                 break;
             case "comms": Home(); RunProgram(target); break;
             case "map":
@@ -257,13 +351,43 @@ public sealed partial class LobbyGui
                     OpenTool("intel");
                 break;
             case "ship": OpenTool("intel"); break;
+            case "log": OpenTool("log"); break;
             default: RunProgram(target); break;
         }
     }
 
     private void BuildJournal(BoxContainer body)
     {
-        foreach (var entry in _journal.Items)
+        var channels = new BoxContainer { SeparationOverride = 5, HorizontalExpand = true };
+        body.AddChild(channels);
+        foreach (var channel in new[] { "all", "fleet", "nav", "comms", "alerts" })
+        {
+            var filter = new Button
+            {
+                Name = "Channel_" + channel,
+                Text = Loc.GetString("cmu-watch-" + channel),
+                ToggleMode = true, Pressed = _channel == channel, MinHeight = 32, ClipText = true,
+                HorizontalExpand = true, StyleClasses = { StyleNano.StyleClassCrtCommandCell },
+            };
+            filter.ToolTip = filter.Text;
+            filter.OnPressed += _ =>
+            {
+                _channel = channel;
+                KeyTone();
+                RefreshTool("log");
+            };
+            channels.AddChild(filter);
+        }
+        var records = _journal.Items.Where(entry => entry.InChannel(_channel)).ToArray();
+        body.AddChild(new Label
+        {
+            Text = $"{Loc.GetString("cmu-watch-messages")}   /   {records.Length:00}   /   {_journal.Items.Count:00}",
+            StyleClasses = { "CmuLobbyCode" }, FontColorOverride = Ink.TextDim, ClipText = true,
+        });
+        if (records.Length == 0)
+            body.AddChild(new Label { Text = Loc.GetString("cmu-watch-filter-empty"), ClipText = true });
+
+        foreach (var entry in records)
         {
             var row = new Button
             {
@@ -271,7 +395,9 @@ public sealed partial class LobbyGui
                 Text = $"{entry.Time}   {entry.Source,-5}   {entry.Text}", ToolTip = entry.Text,
                 StyleClasses = { StyleNano.StyleClassCrtCommandCell },
             };
-            row.Label.FontColorOverride = entry.Unread ? Ink.Caution : Ink.Text;
+            row.Label.AddStyleClass("CmuLobbyCode");
+            row.Label.Align = Label.AlignMode.Left;
+            row.Label.FontColorOverride = entry.Highlight ? Ink.Caution : entry.Unread ? Ink.TextBright : Ink.Text;
             row.OnPressed += _ => FollowNotice(entry);
             body.AddChild(row);
         }

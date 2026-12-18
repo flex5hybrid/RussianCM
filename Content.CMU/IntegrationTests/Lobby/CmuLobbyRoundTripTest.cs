@@ -414,8 +414,21 @@ public sealed class CmuLobbyRoundTripTest : GameTest
         var cfg = Client.ResolveDependency<IConfigurationManager>();
         var before = (LobbyState) state.CurrentState;
         var initial = before.Lobby!;
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var sweeps = new List<CmuDeploymentSweep>();
+        void Capture(StateChangedEventArgs args)
+        {
+            if (ui.ActiveScreen != null)
+                sweeps.AddRange(ui.ActiveScreen.Children.OfType<CmuDeploymentSweep>());
+        }
+
         await Client.WaitPost(() =>
         {
+            state.OnStateChanged += Capture;
+            cfg.SetCVar(CCVars.CrtUiEnabled, true);
+            cfg.SetCVar(CCVars.CMUCrtMenuEffect, true);
+            cfg.SetCVar(CCVars.CMUCrtEffectIntensity, 0.5f);
+            cfg.SetCVar(CCVars.ReducedMotion, false);
             cfg.SetCVar(CCVars.CMULobbySignal, 60);
             cfg.SetCVar(CCVars.CMULobbyTerminal, true);
             initial.FindControl<LineEdit>("OsInput").Text = "old round";
@@ -429,6 +442,7 @@ public sealed class CmuLobbyRoundTripTest : GameTest
         await Pair.RunTicksSync(10);
         await Client.WaitAssertion(() =>
         {
+            Assert.That(sweeps, Is.Empty, "The round started but the player is still in the lobby.");
             Assert.That(initial.ReadyButton.Visible, Is.False);
             Assert.That(initial.JoinRoundButton.Visible, Is.True);
             Assert.That(initial.ObserveButton.Disabled, Is.False);
@@ -442,6 +456,11 @@ public sealed class CmuLobbyRoundTripTest : GameTest
         await Client.WaitAssertion(() =>
         {
             Assert.That(state.CurrentState, Is.TypeOf<GameplayState>());
+            Assert.That(sweeps, Has.Count.EqualTo(1));
+            Assert.That(sweeps[0].MouseFilter, Is.EqualTo(Control.MouseFilterMode.Ignore));
+            Assert.That(sweeps[0].CanKeyboardFocus, Is.False);
+            sweeps[0].Skip();
+            Assert.That(sweeps[0].Visible, Is.False);
             Assert.That(initial.VisibleInTree, Is.False);
             Assert.That(Subscribers<LobbyGui>(CCVars.CMULobbySignal.Name), Is.Zero);
             Assert.That(Subscribers<LobbyGui>(CCVars.CMULobbyTerminal.Name), Is.Zero);
@@ -455,7 +474,11 @@ public sealed class CmuLobbyRoundTripTest : GameTest
         await Pair.RunTicksSync(12);
         await Client.WaitAssertion(() =>
         {
+            state.OnStateChanged -= Capture;
             var fresh = ((LobbyState) state.CurrentState).Lobby!;
+            Assert.That(sweeps, Has.Count.EqualTo(2));
+            Assert.That(sweeps[0].Parent, Is.Null);
+            Assert.That(fresh.FindControl<CmuDesktopBoot>("DesktopBoot").Active, Is.False);
             Assert.That(state.CurrentState, Is.Not.SameAs(before));
             Assert.That(fresh.VisibleInTree, Is.True);
             Assert.That(fresh.CharacterSetupState.Visible, Is.False);

@@ -81,9 +81,10 @@ namespace Content.Client.Voting.UI
                 VoteTypeButton.AddItem(Loc.GetString(option.Name), (int)voteType);
             }
 
-            _state.OnStateChanged += OnStateChanged;
-            _cfg.OnValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
-            _cfg.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+            // CMU14: subscribed in EnteredTree and unsubscribed in ExitedTree.
+            // _state.OnStateChanged += OnStateChanged;
+            // _cfg.OnValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
+            // _cfg.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
             CloseButton.OnPressed += _ => Close();
             CreateButton.OnPressed += CreatePressed;
             VoteTypeButton.OnItemSelected += VoteTypeSelected;
@@ -112,6 +113,7 @@ namespace Content.Client.Voting.UI
             _votingSystem.VotePlayerListResponse -= UpdateVotePlayerList;
         }
 
+        /* CMU14: handlers now belong to EnteredTree / ExitedTree because Close detaches the control.
         [Obsolete("Controls should only be removed from UI tree instead of being disposed")]
         protected override void Dispose(bool disposing)
         {
@@ -121,14 +123,18 @@ namespace Content.Client.Voting.UI
             _cfg.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
         }
 
+        */
+
         private void OnCrtUiEnabledChanged(bool _)
         {
+            UpdateMenuMode(); // CMU14
             ApplyCrtPalette();
             CrtLobbyTheme.Apply(this);
         }
 
         private void OnCrtUiColorChanged(string _)
         {
+            _lastStatus = null; // CMU14: reapply the current text color on the next menu update.
             ApplyCrtPalette();
             CrtLobbyTheme.Apply(this);
         }
@@ -207,6 +213,9 @@ namespace Content.Client.Voting.UI
 
         private void UpdateVotePlayerList(VotePlayerListResponseEvent msg)
         {
+            // CMU14: async player list updates may reorder targets or revoke access.
+            var target = Target();
+            var reason = VoteOptionsButtonContainer.Children.OfType<OptionButton>().LastOrDefault()?.SelectedId ?? 0;
             Dictionary<string, string> optionsList = new();
             Dictionary<NetUserId, (NetEntity, string)> playerList = new();
             foreach ((NetUserId, NetEntity, string) player in msg.Players)
@@ -214,8 +223,9 @@ namespace Content.Client.Voting.UI
                 optionsList.Add(player.Item1.ToString(), player.Item3);
                 playerList.Add(player.Item1, (player.Item2, player.Item3));
             }
-            if (optionsList.Count == 0)
-                optionsList.Add(" ", " ");
+            // CMU14: an empty list has no valid target.
+            // if (optionsList.Count == 0)
+            //     optionsList.Add(" ", " ");
 
             PlayerList = playerList;
 
@@ -224,10 +234,15 @@ namespace Content.Client.Voting.UI
             var updatedDropdownOption = AvailableVoteOptions[StandardVoteType.Votekick];
             updatedDropdownOption.Dropdowns = new List<Dictionary<string, string>>() { optionsList, VotekickReasons };
             AvailableVoteOptions[StandardVoteType.Votekick] = updatedDropdownOption;
+            RestoreTarget(target, reason); // CMU14
         }
 
         private void CreatePressed(BaseButton.ButtonEventArgs obj)
         {
+            // CMU14: prevent a submission after a late permission or selection update.
+            UpdateVoteTimeout();
+            if (!IsOpen || CreateButton.Disabled)
+                return;
             var typeId = VoteTypeButton.SelectedId;
             var voteType = AvailableVoteOptions[(StandardVoteType)typeId];
 
@@ -259,12 +274,18 @@ namespace Content.Client.Voting.UI
             var typeKey = (StandardVoteType)VoteTypeButton.SelectedId;
             var isAvailable = _voteManager.CanCallStandardVote(typeKey, out var timeout);
             // CMU14: poll the server-synced state instead of the removed const.
-            if (!_voteManager.CanCallVote || typeKey == StandardVoteType.Votekick && !IsAllowedVotekick)
+            // CMU14: if (!_voteManager.CanCallVote || typeKey == StandardVoteType.Votekick && !IsAllowedVotekick)
+            var kick = typeKey == StandardVoteType.Votekick;
+            var invalidTarget = kick && (!IsAllowedVotekick || _followDropdown == null ||
+                                         (uint) _followDropdown.SelectedId >= (uint) PlayerList.Count);
+            FollowButton.Disabled = !_voteManager.CanCallVote || invalidTarget;
+            if (!_voteManager.CanCallVote || invalidTarget)
                 CreateButton.Disabled = true;
             else
                 CreateButton.Disabled = !isAvailable;
 
-            VoteTypeTimeoutLabel.Visible = !isAvailable;
+            // CMU14: VoteTypeTimeoutLabel.Visible = !isAvailable;
+            VoteTypeTimeoutLabel.Visible = !_terminal && !isAvailable;
 
             if (!isAvailable)
             {
@@ -275,9 +296,12 @@ namespace Content.Client.Voting.UI
                 else
                 {
                     var remaining = timeout - _gameTiming.RealTime;
+                    if (remaining < TimeSpan.Zero) // CMU14: the server controls availability.
+                        remaining = TimeSpan.Zero;
                     VoteTypeTimeoutLabel.Text = Loc.GetString("ui-vote-type-timeout", ("remaining", remaining.ToString("mm\\:ss")));
                 }
             }
+            ShowVoteStatus(typeKey, isAvailable); // CMU14
         }
 
         private static void ButtonSelected(OptionButton.ItemSelectedEventArgs obj)
@@ -287,7 +311,8 @@ namespace Content.Client.Voting.UI
 
         private void FollowSelected(Button.ButtonEventArgs obj)
         {
-            if (_followDropdown == null)
+            // CMU14: if (_followDropdown == null)
+            if (_followDropdown == null || !IsAllowedVotekick || _followDropdown.SelectedId < 0)
                 return;
 
             if (_followDropdown.SelectedId >= PlayerList.Count)
@@ -301,6 +326,13 @@ namespace Content.Client.Voting.UI
 
         private void VoteTypeSelected(OptionButton.ItemSelectedEventArgs obj)
         {
+            RefreshVoteType(obj, true); // CMU14
+        }
+
+        // CMU14 method: a list response updates the UI without requesting another list.
+        private void RefreshVoteType(OptionButton.ItemSelectedEventArgs obj, bool requestPlayers)
+        {
+            _followDropdown = null;
             VoteTypeButton.SelectId(obj.Id);
 
             VoteNotTrustedLabel.Visible = false;
@@ -313,7 +345,8 @@ namespace Content.Client.Voting.UI
                     updatedDropdownOption.Dropdowns = new List<Dictionary<string, string>>();
                     AvailableVoteOptions[StandardVoteType.Votekick] = updatedDropdownOption;
                 }
-                else
+                // CMU14: else
+                else if (requestPlayers)
                 {
                     _votingSystem.RequestVotePlayerList();
                 }
@@ -333,13 +366,20 @@ namespace Content.Client.Voting.UI
                     var optionButton = new OptionButton
                     {
                         HorizontalExpand = true,
-                        MinWidth = 280,
+                        // CMU14: MinWidth = 280,
+                        MinWidth = _terminal ? 0 : 280,
                     };
                     CrtLobbyTheme.ApplyToOptionButton(optionButton);
+                    // CMU14: require an explicit choice after losing a player from the list.
+                    if (i == 0)
+                        optionButton.AddItem(Loc.GetString("cmu-ballot-player"), -1);
+                    optionButton.ToolTip = Loc.GetString(i == 0 ? "cmu-ballot-player" : "cmu-ballot-reason");
                     int j = 0;
                     foreach (var (key, value) in voteDropdown)
                     {
-                        optionButton.AddItem(Loc.GetString(value), j);
+                        // CMU14: player names and reason captions are already display text.
+                        // optionButton.AddItem(Loc.GetString(value), j);
+                        optionButton.AddItem(value, j);
                         j++;
                     }
                     VoteOptionsButtonContainer.AddChild(optionButton);
@@ -353,6 +393,9 @@ namespace Content.Client.Voting.UI
                     i++;
                 }
             }
+            // CMU14: reflect the newly selected type before the next frame.
+            DescribeVote((StandardVoteType) obj.Id);
+            UpdateVoteTimeout();
         }
 
         protected override DragMode GetDragModeFor(Vector2 relativeMousePos)

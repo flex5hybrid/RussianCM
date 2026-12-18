@@ -104,6 +104,8 @@ public sealed partial class CharacterSetupGui
     {
         _sent = true;
         SyncDraft();
+        if (_sent && UserInterfaceManager.ActiveScreen is LobbyGui lobby)
+            DraftCue.Reveal(lobby.PersonnelScanStrength, receipt: true);
     }
 
     private void SyncDraft()

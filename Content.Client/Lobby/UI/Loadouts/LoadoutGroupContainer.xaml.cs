@@ -24,6 +24,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
     private Dictionary<string, bool> _openedGroups = new();
 
     private readonly LoadoutGroupPrototype _groupProto;
+    internal int CandidateCount => _groupProto.Loadouts.Count; // CMU14: initial size for single-group equipment.
 
     public event Action<ProtoId<LoadoutPrototype>>? OnLoadoutPressed;
     public event Action<ProtoId<LoadoutPrototype>>? OnLoadoutUnpressed;
@@ -45,6 +46,14 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
         var protoMan = collection.Resolve<IPrototypeManager>();
         var loadoutSystem = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
         RestrictionsContainer.RemoveAllChildren();
+
+        // CMU14 Begin: reflect actual counts. Some groups allow any number of selections.
+        GroupName.Text = GroupName.ToolTip = Loc.GetString(_groupProto.Name);
+        var selectedCount = loadout.SelectedLoadouts.TryGetValue(_groupProto.ID, out var group) ? group.Count : 0;
+        Issued.Text = Loc.GetString("cmu-detail-issued") + "  " + (_groupProto.MaxLimit > 0
+            ? $"{selectedCount} / {_groupProto.MaxLimit}"
+            : selectedCount.ToString());
+        // CMU14 End
 
         if (_groupProto.MinLimit > 0)
         {

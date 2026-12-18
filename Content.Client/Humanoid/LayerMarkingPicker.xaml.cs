@@ -21,6 +21,7 @@ public sealed partial class LayerMarkingPicker : BoxContainer
     private readonly MarkingsViewModel _markingsModel;
     private List<ISearchableControl> _searchable = new();
     private const int _columnWidth = 500;
+    internal int CatalogueColumnWidth { get; set; } = _columnWidth; // CMU14: per-picker personnel layout.
 
     // cmu edit start
     public bool ShowFooter
@@ -116,6 +117,8 @@ public sealed partial class LayerMarkingPicker : BoxContainer
     {
         base.Resized();
 
-        Items.Columns = (int)(Width / _columnWidth);
+        // CMU14: a narrow personnel pane still needs one column. GridContainer rejects zero.
+        // Items.Columns = (int)(Width / _columnWidth);
+        Items.Columns = System.Math.Max(1, (int)(Width / CatalogueColumnWidth));
     }
 }

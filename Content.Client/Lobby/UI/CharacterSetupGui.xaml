@@ -1,5 +1,6 @@
 <!-- CMU14 Personnel Begin: keep draft controls on screen while switching between the file index and services. -->
 <Control xmlns="https://spacestation14.io"
+         xmlns:ui="clr-namespace:Content.Client.Lobby.UI"
          xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
          VerticalExpand="True">
     <PanelContainer Name="BackgroundPanel"/>
@@ -11,11 +12,14 @@
                     Text="{Loc 'cmu-files-services'}" ToolTip="{Loc 'cmu-files-services-help'}"/>
             <Label Name="EditorTitle" StyleClasses="CmuLobbyStrong" ClipText="True" Margin="8 0"
                    HorizontalExpand="True" VAlign="Center"/>
-            <Label Name="DraftStatus" StyleClasses="CmuLobbyCode" ClipText="True" HorizontalExpand="True"
-                   Text="{Loc 'cmu-files-loading'}" VAlign="Center" Align="Right" Margin="4 0 8 0"/>
-            <Button Name="ResetDraftButton" Disabled="True" MuteSounds="True"
+            <Control HorizontalExpand="True" Margin="4 0 8 0">
+                <Label Name="DraftStatus" StyleClasses="CmuLobbyCode" ClipText="True"
+                       Text="{Loc 'cmu-files-loading'}" VAlign="Center" Align="Right" Margin="6 0"/>
+                <ui:CmuPersonnelCue Name="DraftCue" MouseFilter="Ignore" RectClipContent="True"/>
+            </Control>
+            <Button Name="ResetDraftButton" StyleClasses="CmuFileCancel" Disabled="True" MuteSounds="True"
                     Text="{Loc 'cmu-files-reset'}" ToolTip="{Loc 'cmu-files-reset-tip'}"/>
-            <Button Name="SaveDraftButton" Disabled="True" MuteSounds="True" Text="{Loc 'cmu-files-save'}"/>
+            <Button Name="SaveDraftButton" StyleClasses="CmuFileCommit" Disabled="True" MuteSounds="True" Text="{Loc 'cmu-files-save'}"/>
             <Button Name="CloseButton" Access="Public" MuteSounds="True" Text="{Loc 'cmu-files-back'}"/>
         </BoxContainer>
         <PanelContainer Name="HeaderDividerPanel"/>

@@ -81,6 +81,7 @@ namespace Content.Client.LateJoin
                 StyleClasses = { StyleNano.StyleClassCrtPanel },
                 Children = { _base }
             });
+            InitializeDeparture(); // CMU14: persistent controls survive roster updates.
             ApplyCrtPalette();
 
             // CMU14: subscribe and populate only after the window enters the UI tree.
@@ -104,6 +105,10 @@ namespace Content.Client.LateJoin
         protected override void EnteredTree()
         {
             base.EnteredTree();
+            // CMU14: hunters and terminal preferences can change with the screen open.
+            Hunt.Updated += RebuildUI;
+            _configManager.OnValueChanged(CCVars.CMULobbyTerminal, OnDepartureMode);
+            _configManager.OnValueChanged(CCVars.CrtUiEnabled, OnDepartureMode);
             _jobRequirements.Updated += RebuildUI;
             _gameTicker.LobbyJobsAvailableUpdated += JobsAvailableUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated += RefreshAvailability;
@@ -176,6 +181,8 @@ namespace Content.Client.LateJoin
             _jobButtons.Clear();
             _listedJobs.Clear(); // CMU14: capacity updates must target only the current rows.
             _jobCategories.Clear();
+            if (BuildDeparture()) // CMU14: same ticker and selection, single scroll area for the CRT layout.
+                return;
 
             if (!_gameTicker.DisallowedLateJoin && _gameTicker.StationNames.Count == 0)
                 _sawmill.Warning("No stations exist, nothing to display in late-join GUI");
@@ -438,7 +445,9 @@ namespace Content.Client.LateJoin
         private void JobsAvailableUpdated(IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> updatedJobs)
         {
             // The server sends an empty station table while locked. Recreate rows when it returns.
-            if (updatedJobs.Count != _listedJobs.Count || updatedJobs.Any(pair =>
+            // CMU14: a station can be renamed or receive new sort weights without changing its roles.
+            // if (updatedJobs.Count != _listedJobs.Count || updatedJobs.Any(pair =>
+            if (RosterChanged() || updatedJobs.Count != _listedJobs.Count || updatedJobs.Any(pair =>
                     !_listedJobs.TryGetValue(pair.Key, out var listed) || !listed.SetEquals(pair.Value.Keys)))
             {
                 RebuildUI();
@@ -466,6 +475,7 @@ namespace Content.Client.LateJoin
                     }
                 }
             }
+            FilterAssignments(); // CMU14: update counts and visibility in place.
         }
 
         // CMU14 End
@@ -473,6 +483,10 @@ namespace Content.Client.LateJoin
         // CMU14 Lifecycle Begin: replace disposal-only cleanup with the counterpart to EnteredTree.
         protected override void ExitedTree()
         {
+            // CMU14: pair with EnteredTree.
+            Hunt.Updated -= RebuildUI;
+            _configManager.UnsubValueChanged(CCVars.CMULobbyTerminal, OnDepartureMode);
+            _configManager.UnsubValueChanged(CCVars.CrtUiEnabled, OnDepartureMode);
             _jobRequirements.Updated -= RebuildUI;
             _gameTicker.LobbyJobsAvailableUpdated -= JobsAvailableUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated -= RefreshAvailability;

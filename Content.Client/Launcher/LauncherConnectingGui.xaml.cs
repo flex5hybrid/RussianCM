@@ -45,6 +45,10 @@ namespace Content.Client.Launcher
 
             Stylesheet = IoCManager.Resolve<IStylesheetManager>().SheetSystem;
 
+            // CMU14 Transit Begin: mirror the direct client's terminal.
+            Transit.Attach(this, BackgroundParallax, ConsolePanel, TransitHeading, TransitGlass);
+            CancelConnect.OnPressed += _ => state.CancelConnection();
+            // CMU14 End
             ChangeLoginTip();
             RetryButton.OnPressed += ReconnectButtonPressed;
             ReconnectButton.OnPressed += ReconnectButtonPressed;
@@ -55,7 +59,7 @@ namespace Content.Client.Launcher
 
             var addr = state.Address;
             if (addr != null)
-                ConnectingAddress.Text = addr;
+                ConnectingAddress.Text = ConnectingAddress.ToolTip = DisplayAddress(addr); // CMU14: endpoint only.
 
             state.PageChanged += OnPageChanged;
             state.ConnectFailReasonChanged += ConnectFailReasonChanged;
@@ -90,7 +94,7 @@ namespace Content.Client.Launcher
 
         private void CopyButtonDisconnectedPressed(BaseButton.ButtonEventArgs args)
         {
-            CopyText(DisconnectReason.Text);
+            CopyText(_state.LastDisconnectReason); // CMU14: copy the original plain reason.
         }
 
         private void CopyText(string? text)
@@ -132,8 +136,10 @@ namespace Content.Client.Launcher
                 {
                     _waitTime = RedialWaitTimeSeconds;
                 }
-
+                else
+                    _waitTime = 0; // CMU14: do not inherit a previous server delay.
             }
+            RefreshRetry(); // CMU14: the next click must respect the delay immediately.
         }
 
         private void ChangeLoginTip()
@@ -163,41 +169,52 @@ namespace Content.Client.Launcher
         {
             base.FrameUpdate(args);
 
-            var button = _state.CurrentPage == LauncherConnecting.Page.ConnectFailed
-                ? RetryButton
-                : ReconnectButton;
-
-            _waitTime -= args.DeltaSeconds;
+            // CMU14 Transit Begin: show the real delay without rebuilding a caption every frame.
             if (_waitTime <= 0)
-            {
-                button.Disabled = false;
-                var key = _redial
-                    ? "connecting-redial"
-                    : _state.CurrentPage == LauncherConnecting.Page.ConnectFailed
-                        ? "connecting-reconnect"
-                        : "connecting-retry";
+                return;
 
-                button.Text = Loc.GetString(key);
-            }
-            else
-            {
-                button.Disabled = true;
-                button.Text = Loc.GetString("connecting-redial-wait", ("time", _waitTime.ToString("00.000")));
-            }
+            var seconds = MathF.Ceiling(_waitTime);
+            _waitTime = Math.Max(0, _waitTime - args.DeltaSeconds);
+            if (seconds != MathF.Ceiling(_waitTime))
+                RefreshRetry();
         }
+
+        private void RefreshRetry()
+        {
+            if (_state.CurrentPage == LauncherConnecting.Page.Connecting)
+                return;
+            var disconnected = _state.CurrentPage == LauncherConnecting.Page.Disconnected;
+            var button = disconnected ? ReconnectButton : RetryButton;
+            button.Disabled = _waitTime > 0;
+            button.Text = button.Disabled
+                ? Loc.GetString("cmu-transit-wait", ("seconds", (int) MathF.Ceiling(_waitTime)))
+                : Loc.GetString(_redial ? "connecting-redial" : disconnected ? "connecting-reconnect" : "connecting-retry");
+        }
+        // CMU14 End
 
         private void OnPageChanged(LauncherConnecting.Page page)
         {
             ConnectingStatus.Visible = page == LauncherConnecting.Page.Connecting;
-            ConnectFail.Visible = page == LauncherConnecting.Page.ConnectFailed;
+            // CMU14 Transit Begin: cancellation shares retry, without reporting a failed handshake.
+            var cancelled = page == LauncherConnecting.Page.Cancelled;
+            ConnectFail.Visible = page == LauncherConnecting.Page.ConnectFailed || cancelled;
             Disconnected.Visible = page == LauncherConnecting.Page.Disconnected;
-
-            if (page == LauncherConnecting.Page.Disconnected)
-                DisconnectReason.Text = _state.LastDisconnectReason;
+            CopyButton.Visible = !cancelled;
+            if (cancelled)
+            {
+                HandleDisconnectReason(null);
+                ConnectFailReason.SetMessage(Loc.GetString("cmu-transit-cancelled"));
+            }
+            if (Disconnected.Visible)
+                DisconnectReason.SetMessage(_state.LastDisconnectReason ?? string.Empty);
+            RefreshTransit(_state.ConnectionState);
+            RefreshRetry();
+            // CMU14 End
         }
 
         private void ConnectionStateChanged(ClientConnectionState state)
         {
+            RefreshTransit(state); // CMU14
             ConnectStatus.Text = Loc.GetString($"connecting-state-{state}");
         }
     }

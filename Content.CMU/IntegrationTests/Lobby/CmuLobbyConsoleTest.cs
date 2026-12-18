@@ -156,6 +156,66 @@ public sealed class CmuLobbyConsoleTest : GameTest
     }
 
     [Test]
+    public void WarningLightsFollowTheTickerAndNeverContinueOverAPauseOrMapLoad()
+    {
+        Assert.That(CmuWatchPanel.Resolve(false, false, false, false, 32, false), Is.EqualTo(CmuWatchPhase.Standby));
+        Assert.That(CmuWatchPanel.Resolve(false, false, false, false, 30, true), Is.EqualTo(CmuWatchPhase.Check));
+        Assert.That(CmuWatchPanel.Resolve(false, false, false, false, 8, true), Is.EqualTo(CmuWatchPhase.Launch));
+        Assert.That(CmuWatchPanel.Resolve(false, true, false, false, 8, true), Is.EqualTo(CmuWatchPhase.Hold));
+        Assert.That(CmuWatchPanel.Resolve(false, true, false, true, 8, true), Is.EqualTo(CmuWatchPhase.Vote));
+        Assert.That(CmuWatchPanel.Resolve(false, false, true, false, 8, true), Is.EqualTo(CmuWatchPhase.Loading));
+        Assert.That(CmuWatchPanel.Resolve(true, false, false, false, 8, true), Is.EqualTo(CmuWatchPhase.Live));
+    }
+
+    [Test]
+    public Task ArchiveKeepsItsOwnQueryAndErrorsNeverEchoInputIntoTheLog() => WithConsole(async lobby =>
+    {
+        var input = lobby.FindControl<HistoryLineEdit>("OsInput");
+        var workspace = lobby.FindControl<CmuDesktopWorkspace>("DesktopWindows");
+        var ticker = Client.ResolveDependency<IEntityManager>().System<ClientGameTicker>();
+        var ready = ticker.AreWeReady;
+        await Client.WaitPost(() => Submit(input, "archive"));
+        await Pair.RunTicksSync(2);
+        var archive = workspace.Active!.Body.Children.OfType<CmuServiceArchive>().Single();
+        var query = archive.FindControl<LineEdit>("IndexSearch");
+        await Client.WaitPost(() =>
+        {
+            query.SetText("no_match_955", true);
+            Submit(input, "home");
+            Submit(input, "archive");
+        });
+        await Pair.RunTicksSync(2);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(archive.VisibleInTree, Is.True);
+            Assert.That(query.Text, Is.EqualTo("no_match_955"));
+            Assert.That(archive.FindControl<Label>("Matches").Text, Does.StartWith("0 /"));
+        });
+        await Press(archive.FindControl<Button>("CertPage"), EngineKeyFunctions.UIClick);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(query.Text, Is.Empty);
+            Assert.That(archive.FindControl<Button>("CertPage").Pressed, Is.True);
+            Assert.That(ticker.AreWeReady, Is.EqualTo(ready));
+            Submit(input, "unsupported_private_payload");
+            Submit(input, "log");
+        });
+        await Pair.RunTicksSync(2);
+        var log = workspace.Active!;
+        var alerts = log.Body.Children.OfType<BoxContainer>().Single().Children.OfType<Button>()
+            .Single(b => b.Name == "Channel_alerts");
+        await Press(alerts, EngineKeyFunctions.UIClick);
+        await Client.WaitAssertion(() =>
+        {
+            var rows = log.Body.Children.OfType<Button>().ToArray();
+            Assert.That(rows.Any(r => r.ToolTip == Loc.GetString("cmu-os-invalid")), Is.True);
+            Assert.That(rows.All(r => r.Text?.Contains("unsupported_private_payload") != true), Is.True);
+            Assert.That(rows.Any(r => r.ToolTip == Loc.GetString("cmu-event-connected")), Is.False);
+            Submit(input, "home");
+        });
+    });
+
+    [Test]
     public Task BriefingAndJournalShareTheSameLiveDesktop() => WithConsole(async lobby =>
     {
         var ticker = Client.ResolveDependency<IEntityManager>().System<ClientGameTicker>();

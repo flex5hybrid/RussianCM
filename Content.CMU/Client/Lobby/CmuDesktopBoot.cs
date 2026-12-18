@@ -1,5 +1,7 @@
 using System.Numerics;
 using Content.Client.CMU14.Interface;
+using Content.Client.Lobby;
+using Content.Client.Lobby.UI;
 using Content.Client.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -25,6 +27,11 @@ public sealed class CmuDesktopBoot : Control
     private string[] _lines = [];
     private string _hint = string.Empty;
 
+    private IClientPreferencesManager? _pending;
+    private string? _identity;
+    private string _badge = string.Empty;
+    private int _badgeWidth;
+
     public bool Active { get; private set; }
 
     public CmuDesktopBoot()
@@ -33,9 +40,11 @@ public sealed class CmuDesktopBoot : Control
         Visible = false;
     }
 
-    public void Begin()
+    internal void Begin(IClientPreferencesManager preferences)
     {
         Skip();
+        _pending = preferences;
+        Identify();
         _lines =
         [
             Loc.GetString("cmu-boot-system"),
@@ -55,8 +64,21 @@ public sealed class CmuDesktopBoot : Control
             _input.FirstChanceOnKeyEvent += Dismiss;
     }
 
+    private void Identify()
+    {
+        if (_pending is not { ServerDataLoaded: true } manager)
+            return;
+
+        _identity = LobbyGui.TransitIdentity(manager.Preferences);
+        _pending = null;
+    }
+
     public void Skip()
     {
+        _pending = null;
+        _identity = null;
+        _badge = string.Empty;
+        _badgeWidth = 0;
         if (Active)
             _input.FirstChanceOnKeyEvent -= Dismiss;
         Active = Visible = false;
@@ -88,6 +110,8 @@ public sealed class CmuDesktopBoot : Control
         if (!Active)
             return;
 
+        if (_pending != null)
+            Identify();
         // The first lobby frame can include client resource loading.
         var now = _timing.RealTime;
         _start ??= now;
@@ -123,8 +147,27 @@ public sealed class CmuDesktopBoot : Control
         // Quantise the font scale to avoid allocating glyphs at a new size every resize tick.
         var scale = Math.Clamp(MathF.Floor(MathF.Min(width / 1240f, height / 810f) * 4) / 4, 0.5f, 2f);
         var rowHeight = MathF.Round(39 * scale);
+        // Warm phosphor frame and a segmented indicator for this local sequence only.
+        var inset = new Vector2(width * 0.115f, height * 0.10f);
+        var far = new Vector2(width, height) - inset;
+        var frame = CrtTerminalPalette.TextDim.WithAlpha(0.48f * fade);
+        handle.DrawRect(new UIBox2(inset, far), frame, false);
+        var step = (far.X - inset.X) / 36;
+        var progress = Math.Clamp((_age - Wake) / (Duration - Wake - 0.28f), 0, 1);
+        for (var i = 0; i < 36; i++)
+        {
+            var from = new Vector2(inset.X + i * step, far.Y - 4 * scale);
+            handle.DrawRect(new UIBox2(from, from + new Vector2(step - 3, 4 * scale)),
+                i < progress * 36 ? ink.WithAlpha(fade) : frame);
+        }
         var left = MathF.Round(width / 6f);
         var top = MathF.Round(height / 6f);
+        var scope = new Vector2(width * 0.71f, height * 0.44f);
+        var range = MathF.Min(width * 0.112f, height * 0.18f);
+        var showScope = scope.X - range > left + 510 * scale && range >= 46;
+        if (showScope)
+            Sweep(handle, scope, range, progress, fade);
+
         var count = (_age - Wake) / RowTime;
         var last = Math.Min(_lines.Length - 1, (int) count);
         var caret = Vector2.Zero;
@@ -146,7 +189,57 @@ public sealed class CmuDesktopBoot : Control
         var y = caret.Y + MathF.Round(3 * scale);
         var blink = (int) (_age * 6) % 2 == 0 ? 1f : 0.45f;
         handle.DrawRect(new UIBox2(x, y, x + 10 * scale, y + 21 * scale), accent.WithAlpha(blink * fade));
-        handle.DrawString(_font, new Vector2(left, caret.Y + 2 * rowHeight), _hint, scale * 0.85f,
+        var bottom = top + MathF.Round((_lines.Length + 1.6f) * rowHeight);
+        if (_identity != null && _age >= 0.79f)
+        {
+            var reveal = Math.Clamp((_age - 0.79f) / 0.24f, 0, 1);
+            var bound = showScope ? scope.X - range - 18 * scale : width - left;
+            var available = (int) ((bound - left) / scale);
+            if (_badgeWidth != available)
+            {
+                _badge = LobbyCaption.Fit(_identity, _font, available - 26, scale);
+                _badgeWidth = available;
+            }
+            var length = Math.Min(available * scale, handle.GetDimensions(_font, _badge, scale).X + 24 * scale);
+            var end = left + reveal * length;
+            handle.DrawRect(new UIBox2(left, bottom, end, bottom + rowHeight), accent.WithAlpha(0.16f * fade));
+            handle.DrawLine(new Vector2(end, bottom), new Vector2(end, bottom + rowHeight), ink.WithAlpha(fade));
+            if (reveal > 0.6f)
+            {
+                var text = new Vector2(left + 10 * scale, bottom + 6 * scale);
+                handle.DrawString(_font, text, _badge, scale, CrtTerminalPalette.TextBright.WithAlpha(fade * reveal));
+            }
+        }
+        handle.DrawString(_font, new Vector2(left, bottom + 1.6f * rowHeight), _hint, scale * 0.85f,
             ink.WithAlpha(fade));
+    }
+
+    private static void Sweep(DrawingHandleScreen h, Vector2 center, float r, float progress, float fade)
+    {
+        var ink = CrtTerminalPalette.Text;
+        var light = MathF.Min(1, progress * 5) * fade;
+        var grid = ink.WithAlpha(0.20f * light);
+        for (var i = -5; i <= 5; i++)
+        {
+            var d = i * r / 6;
+            var edge = MathF.Sqrt(r * r - d * d);
+            h.DrawLine(center + new Vector2(d, -edge), center + new Vector2(d, edge), grid);
+            h.DrawLine(center + new Vector2(-edge, d), center + new Vector2(edge, d), grid);
+        }
+        for (var i = 1; i <= 3; i++)
+            h.DrawCircle(center, i * r / 3, ink.WithAlpha(0.16f * i * light), false);
+        for (var i = 0; i < 60; i++)
+        {
+            var a = MathF.Tau * i / 60;
+            var ray = r * new Vector2(MathF.Cos(a), MathF.Sin(a));
+            h.DrawLine(center + ray * 1.04f, center + ray * (i % 5 == 0 ? 1.12f : 1.07f), ink.WithAlpha(0.72f * light));
+        }
+        for (var i = 0; i < 28; i++)
+        {
+            var a = MathF.Tau * (progress - 0.25f) - 0.018f * i;
+            h.DrawLine(center, center + r * new Vector2(MathF.Cos(a), MathF.Sin(a)),
+                ink.WithAlpha(light * (i == 0 ? 1f : (28 - i) * 0.012f)));
+        }
+        h.DrawCircle(center, 3, ink.WithAlpha(light));
     }
 }

@@ -399,7 +399,8 @@
                 <Control Name="ClockBerth" Access="Public" SetWidth="268" MouseFilter="Ignore">
                     <Label Name="ElapsedTime" Visible="False" VAlign="Center" StyleClasses="CrtHeadingBig" ClipText="True" />
                 </Control>
-                <Control HorizontalExpand="True" MouseFilter="Ignore" />
+                <!-- CMU14: the phase repeater occupies the flexible spacer. -->
+                <lineup:CmuWatchPanel Name="WatchPanel" HorizontalExpand="True" MouseFilter="Ignore" />
                 <Button Name="OsDispatch" Text="{Loc 'cmu-desk-intel'}" StyleClasses="CrtCommandCell"
                         VerticalAlignment="Center" MinHeight="46" MinWidth="144" />
                 <BoxContainer Name="FooterActions" Orientation="Horizontal" VerticalAlignment="Center" SeparationOverride="12" />

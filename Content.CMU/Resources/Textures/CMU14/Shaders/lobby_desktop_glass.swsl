@@ -7,6 +7,7 @@ uniform highp vec4 raster; // strength, inverse pitch, static gain, curvature
 uniform highp vec4 optics; // sweep centre, noise frame, vignette, chat gain
 uniform highp vec4 deflection; // switch phase, line drift in pixels, ripple, moving raster
 uniform highp vec3 phosphor;
+uniform highp float caution;
 uniform highp vec4 chatRect;
 uniform highp vec4 displayRect;
 uniform highp vec4 windowRect;
@@ -73,7 +74,9 @@ void fragment() {
     highp float shade = (0.238 * scan + 0.037 * grille + deflection.z) * ownRaster
         + vignette + (0.29 * shadow + 0.084 * inner) * glass;
     highp float sheen = (0.006 * flare + 0.020 * rim * incidence + 0.002 * inner) * glass;
-    highp float lift = (0.0047 * beam + 0.0034 * persistence) * (1.0 - 0.75 * inChat);
+    // Secondary low-energy phosphor tail, restricted to our own raster.
+    highp float tail = smoothstep(0.0, 0.018, gap) * (1.0 - smoothstep(0.018, 0.21, gap));
+    highp float lift = (0.0054 * beam + 0.0041 * persistence + 0.0021 * tail * ownRaster) * (1.0 - 0.75 * inChat);
     highp float snow = burst * raster.z * (0.043 * step(0.74, lineNoise) + 0.032 * speck);
     highp float cut = lip * glass;
     highp float light = (sheen + lift + snow + 0.007 * max(noise, 0.0)) * (1.0 - cut);
@@ -82,5 +85,9 @@ void fragment() {
     // light than the beam, which follows the player's phosphor palette.
     highp vec3 tint = mix(phosphor, vec3(1.0), 0.21);
     highp vec3 rgb = tint * light + (vec3(1.0) - tint) * sheen * (1.0 - cut) * 0.55;
+    // The alert lamps are inside the rim. The centre and all text keep the chosen palette.
+    highp float amber = caution * (1.0 - cut) * (0.075 * shadow + 0.13 * rim);
+    rgb += vec3(1.0, 0.33, 0.045) * amber;
+    alpha = min(1.0, alpha + amber);
     COLOR = vec4(rgb / max(alpha, 0.0001), alpha * intensity);
 }

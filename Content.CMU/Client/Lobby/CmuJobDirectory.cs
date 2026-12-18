@@ -80,6 +80,7 @@ internal sealed class CmuJobDirectory : BoxContainer
             Children = { _search, _filter, _count, _reset },
         };
         _reset.Label.AddStyleClass("CmuLobbyBody");
+        _reset.AddStyleClass("CmuFileSelect");
         AddChild(tools);
         foreach (var (key, value) in priorities)
         {
@@ -126,6 +127,7 @@ internal sealed class CmuJobDirectory : BoxContainer
         var words = _search.Text.Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         var filter = (Filter) _filter.SelectedId;
         var count = 0;
+        var available = 0;
         var sections = new HashSet<BoxContainer>();
         foreach (var row in _rows)
         {
@@ -142,6 +144,8 @@ internal sealed class CmuJobDirectory : BoxContainer
                 row.Text.Contains(word, StringComparison.CurrentCultureIgnoreCase));
             if (!row.Container.Visible)
                 continue;
+            if (!row.Selector.JobLocked)
+                available++;
             sections.Add(row.Section);
             count++;
         }
@@ -149,6 +153,8 @@ internal sealed class CmuJobDirectory : BoxContainer
         foreach (var row in _rows)
             row.Section.Visible = sections.Contains(row.Section);
         _count.Text = $"{count} / {_rows.Count}";
+        _count.ToolTip = Loc.GetString("cmu-detail-eligibility",
+            ("open", available), ("closed", count - available));
         _empty.Visible = count == 0;
         _reset.Disabled = _search.Text.Length == 0 && filter == Filter.All;
         if (resetScroll)

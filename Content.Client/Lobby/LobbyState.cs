@@ -664,6 +664,7 @@ namespace Content.Client.Lobby
                 return;
 
             var window = new LateJoinGui(faction);
+            window.FactionsRequested += ShowJoinRound; // CMU14: return to the existing faction chooser.
             _lateJoinWindows.Add(window);
             window.OnClose += () => _lateJoinWindows.Remove(window);
             window.OpenCentered();

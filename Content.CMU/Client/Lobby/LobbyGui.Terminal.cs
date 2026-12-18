@@ -143,7 +143,7 @@ public sealed partial class LobbyGui
             case "reboot":
                 Home();
                 if (Glass.Visible && Glass.Motion && VoteContainer.ChildCount == 0)
-                    DesktopBoot.Begin();
+                    BeginTransit();
                 else
                     OsResponse.Text = Loc.GetString("cmu-os-no-boot");
                 break;
@@ -175,8 +175,7 @@ public sealed partial class LobbyGui
                     Orbit.ResetView();
                 break;
             default:
-                OsResponse.Text = Loc.GetString("cmu-os-invalid");
-                PlayOsTone(OsTone.Deny);
+                CommandDenied("cmu-os-invalid");
                 break;
         }
     }
@@ -185,14 +184,12 @@ public sealed partial class LobbyGui
     {
         if (_survey.Chart == null)
         {
-            OsResponse.Text = Loc.GetString("cmu-survey-unavailable");
-            PlayOsTone(OsTone.Deny);
+            CommandDenied("cmu-survey-unavailable");
             return;
         }
         if (level.HasValue && !System.Linq.Enumerable.Contains(_survey.AvailableLevels, level.Value))
         {
-            OsResponse.Text = Loc.GetString("cmu-os-no-level");
-            PlayOsTone(OsTone.Deny);
+            CommandDenied("cmu-os-no-level");
             return;
         }
         OpenSurvey();
@@ -203,6 +200,14 @@ public sealed partial class LobbyGui
             if (child is CmuSurveyPanel panel)
                 panel.NavigateChart(level, route);
         }
+    }
+
+    private void CommandDenied(string message)
+    {
+        var description = Loc.GetString(message);
+        OsResponse.Text = description;
+        // Only the localized reason enters the journal. Never record what the player typed.
+        ReportText("ERR", description, "terminal", true, OsTone.Deny);
     }
 
     private void FocusComms()
@@ -246,19 +251,7 @@ public sealed partial class LobbyGui
         EditorComms.Text = Loc.GetString("cmu-os-comms");
     }
 
-    private float SignalStrength()
-    {
-        var setting = _cfg.GetCVar(CCVars.CMULobbySignal);
-        var global = _cfg.GetCVar(CCVars.CMUCrtEffectIntensity);
-        if (!StyleNano.CrtUiEnabled || !_cfg.GetCVar(CCVars.CMUCrtMenuEffect) || global <= 0)
-            return 0;
-
-        if (setting >= 0)
-            return Math.Clamp(setting, 0, 100) / 100f;
-
-        // Existing custom installations keep their chosen intensity on first use.
-        return global == CCVars.CMUCrtEffectIntensity.DefaultValue ? 1f : Math.Clamp(global, 0, 1);
-    }
+    private float SignalStrength() => CmuTransitConsole.SignalStrength(_cfg);
 
     private void ApplyTerminal()
     {
@@ -300,6 +293,8 @@ public sealed partial class LobbyGui
     private void UpdatePlot()
     {
         var column = _terminal ? MathF.Max(MenuWidth, LeftSideTop.Width) : CmuPanelMetrics.LobbyActionColumnWidth;
+        Content.Client.Voting.UI.VotePopup.FitInLobby(VoteContainer, _terminal && StyleNano.CrtUiEnabled, column,
+            LeftSide.Height - LeftSideTop.Height - MathF.Max(FooterAllowance, Credits.Height + 24) - 16);
         var inset = MathF.Max(column, VoteContainer.Width) + PlotGap;
         var compact = LeftSide.Width < column + PlotGap + MinimumPlotWidth || LeftSide.Height < 480;
         var available = Lineup.Visible;
@@ -384,7 +379,7 @@ public sealed partial class LobbyGui
         _cfg.OnValueChanged(CCVars.CMUCrtEffectIntensity, OnIntensityChanged);
         UpdateTelemetry();
         if (_cfg.GetCVar(CCVars.CMULobbyTerminal) && SignalStrength() > 0 && !_cfg.GetCVar(CCVars.ReducedMotion))
-            DesktopBoot.Begin();
+            BeginTransit();
         BindDialogTheme();
     }
 

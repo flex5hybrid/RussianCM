@@ -22,7 +22,10 @@
                 </BoxContainer>
                 <Button Name="FollowButton" Text="{Loc 'ui-vote-follow-button'}" Visible="False"
                         HorizontalExpand="True" />
+                <!-- CMU14: the constructor supplies the required timeReq argument.
                 <Label Name="VoteNotTrustedLabel" Text="{Loc 'ui-vote-trusted-users-notice'}" Visible="False"
+                       StyleClasses="CrtText" /> -->
+                <Label Name="VoteNotTrustedLabel" Visible="False"
                        StyleClasses="CrtText" />
                 <Label Name="VoteWarningLabel" Text="{Loc 'ui-vote-abuse-warning'}" Visible="False"
                        HorizontalAlignment="Center" StyleClasses="CrtHeading" />

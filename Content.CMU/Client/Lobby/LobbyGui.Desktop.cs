@@ -161,7 +161,7 @@ public sealed partial class LobbyGui
             case "deployment": OpenDossier(false); break;
             case "armory": OpenDossier(true); break;
             case "comms": FocusComms(); break;
-            case "archive": OpenRecords(); break;
+            case "archive": OpenTool("archive"); break;
             case "directives": UserInterfaceManager.GetUIController<GuidebookUIController>().ToggleGuidebook(); break;
             case "syslog": UserInterfaceManager.GetUIController<ChangelogUIController>().OpenWindow(); break;
             case "config": UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow(); break;
@@ -191,7 +191,11 @@ public sealed partial class LobbyGui
             PlayOsTone(close ? OsTone.Close : OsTone.Minimize);
         DesktopWindows.Hide(app.Window, close);
         if (close)
+        {
+            if (id == "log")
+                _channel = "all";
             _programs.Remove(id);
+        }
     }
 
     private void CloseTools()
@@ -211,6 +215,7 @@ public sealed partial class LobbyGui
             {
                 SurveyId => new Vector2(1160, 744),
                 "intel" => new Vector2(925, 675),
+                "archive" => new Vector2(795, 590),
                 "log" => new Vector2(720, 500),
                 "power" => new Vector2(476, 186),
                 "audio" => new Vector2(550, 435),
@@ -225,7 +230,7 @@ public sealed partial class LobbyGui
                 StyleClasses = { StyleNano.StyleClassCrtCommandCell },
             };
             var window = new CmuDesktopWindow(id, Caption(id), size, tab, () => OpenTool(id),
-                () => FoldTool(id, false), () => FoldTool(id, true), id is SurveyId or "intel");
+                () => FoldTool(id, false), () => FoldTool(id, true), id is SurveyId or "intel" or "archive");
             tab.OnPressed += _ =>
             {
                 if (window.Visible && DesktopWindows.Active == window)
@@ -242,7 +247,14 @@ public sealed partial class LobbyGui
         if (!app.Window.Visible)
             PlayOsTone(existing ? OsTone.Restore : OsTone.Open);
         DesktopWindows.Show(app.Window, existing);
+        if (id == "log" && existing && _channel != "all")
+        {
+            _channel = "all";
+            RefreshTool(id);
+        }
         ReadProgram(id);
+        if (existing && id == "archive")
+            app.Window.Body.Children.OfType<CmuServiceArchive>().FirstOrDefault()?.Reload();
         if (id == "intel")
             RefreshBriefing();
         if (id == "terminal")
@@ -302,6 +314,9 @@ public sealed partial class LobbyGui
                     body.AddChild(MenuItem(i));
                 Choice(Caption("audio"), () => OpenTool("audio"));
                 break;
+            case "archive":
+                body.AddChild(new CmuServiceArchive(OpenRecords, KeyTone));
+                break;
             case "intel":
                 BuildBriefing(body);
                 break;
@@ -359,7 +374,7 @@ public sealed partial class LobbyGui
                 Line("intel   comms    archive    directives    syslog");
                 Line("config   audio   map   scan   surface   calibrate   help");
                 Line("status   orbit   map z-1   route   ship   crew");
-                Line("brief    log     reboot");
+                Line("brief    log     stats    reboot");
                 Line(Loc.GetString("cmu-os-complete"));
                 var command = new HistoryLineEdit
                 {
@@ -399,6 +414,7 @@ public sealed partial class LobbyGui
     {
         var desk = _terminal && DefaultState.Visible;
         _wideDesk = desk && Width >= 1180 && Height >= 730;
+        JoinRoundButton.Text = Loc.GetString(desk && !_wideDesk ? "cmu-join-compact" : "cmu-lobby-join-round");
         var pad = _wideDesk ? 22 : 10;
         DesktopFrame.Visible = DesktopWindows.Visible = desk;
         DesktopFrame.Margin = new Thickness(pad, _wideDesk ? 16 : 7);
@@ -472,10 +488,11 @@ public sealed partial class LobbyGui
                 continue;
             }
             button.MinHeight = height;
+            button.SetHeight = height;
             foreach (var child in button.Children)
             {
                 if (child is CmuOsIcon icon)
-                    icon.MinSize = new Vector2(MathF.Min(height - 2, 24));
+                    icon.MinSize = new Vector2(MathF.Min(height - 5, 24));
             }
         }
     }
@@ -484,14 +501,7 @@ public sealed partial class LobbyGui
 
     private void PaintDesktop()
     {
-        OsEmblem.Modulate = CrtTerminalPalette.TextBright;
-        var rail = new StyleBoxFlat
-        {
-            BackgroundColor = CrtTerminalPalette.Surface0,
-            BorderColor = CrtTerminalPalette.TextDim,
-            BorderThickness = new Thickness(0, 2, 0, 2),
-        };
-        SystemRim.PanelOverride = ActionRim.PanelOverride = rail;
+        PaintWatch();
         OrbitBand.PanelOverride = ProgramBand.PanelOverride = CommsBand.PanelOverride = new StyleBoxFlat
         {
             BackgroundColor = CrtTerminalPalette.Surface2,
@@ -522,8 +532,17 @@ public sealed partial class LobbyGui
         if (TerminalHint.Visible)
             space -= TerminalHint.Width;
         DesktopWindows.Sync(Glass.Motion && Glass.Visible ? Glass.Strength : 0, space);
-        if (DesktopBoot.Active && (!Glass.Motion || !Glass.Visible || VoteContainer.ChildCount > 0))
-            DesktopBoot.Skip();
+        if (DesktopBoot.Active)
+        {
+            // Keep the voting column and the join controls usable during a cold start.
+            var voting = VoteContainer.ChildCount > 0;
+            var pad = _wideDesk ? 22 : 10;
+            var inset = MathF.Max(MenuWidth, VoteContainer.Width) + pad + PlotGap;
+            if (!Glass.Motion || !Glass.Visible || voting && (Width - inset - pad < 560 || Height < 560))
+                DesktopBoot.Skip();
+            else
+                DesktopBoot.Margin = voting ? new Thickness(inset, _wideDesk ? 99 : 62, pad, _wideDesk ? 156 : 125) : default;
+        }
         var now = DateTime.Now;
         if (now.Second != _second)
         {
