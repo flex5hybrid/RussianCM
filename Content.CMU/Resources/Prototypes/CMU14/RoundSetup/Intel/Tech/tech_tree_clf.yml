@@ -65,13 +65,13 @@
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
             state: humvee
-        - name: cmu-tech-clf-vaiso
-          description: cmu-tech-clf-vaiso-desc
+        - name: cmu-tech-clf-lasalle-strike-team
+          description: cmu-tech-clf-lasalle-strike-team-desc
           cost: 40
           repurchasable: false
           events:
           - !type:TechPartySpawnEvent
-            thirdPartyId: VAISO
+            thirdPartyId: CMULasalleStrikeTeam
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
             state: beacon
