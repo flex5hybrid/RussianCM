@@ -374,7 +374,10 @@
     <BoxContainer Name="DesktopFrame" Orientation="Vertical" MouseFilter="Ignore" Visible="False" SeparationOverride="0">
         <PanelContainer Name="SystemRim" SetHeight="68">
             <BoxContainer Orientation="Horizontal" Margin="10 4" SeparationOverride="14">
-                <lineup:CmuOsIcon Symbol="15" SetWidth="62" SetHeight="52" VerticalAlignment="Center" />
+                <!-- CMU14: use the RuCM splash emblem in the terminal palette. -->
+                <TextureRect Name="OsEmblem" TexturePath="/Textures/Logo/logo.png" CanShrink="True"
+                             Stretch="KeepAspectCentered" SetWidth="62" SetHeight="52"
+                             VerticalAlignment="Center" MouseFilter="Ignore" />
                 <Label Text="RuCM" Name="OsBrand" StyleClasses="CrtClock" VAlign="Center" />
                 <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True" SeparationOverride="1">
                     <Button Name="AlertStrip" TextAlign="Left" Visible="False" ClipText="True" StyleClasses="CrtCommandCell" />

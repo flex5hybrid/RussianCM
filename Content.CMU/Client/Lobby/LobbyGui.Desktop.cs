@@ -13,12 +13,14 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Shared;
 using Robust.Shared.IoC;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client.Lobby.UI;
 
 public sealed partial class LobbyGui
 {
+    private static readonly ProtoId<ShaderPrototype> EmblemShader = "Greyscale";
     private static readonly string[] ProgramIds =
     [
         "home", "personnel", "deployment", "manifest", "armory", "intel",
@@ -36,6 +38,7 @@ public sealed partial class LobbyGui
 
     private void InitializeDesktop()
     {
+        OsEmblem.ShaderOverride = IoCManager.Resolve<IPrototypeManager>().Index(EmblemShader).Instance();
         SetAnchorPreset(DesktopFrame, LayoutPreset.Wide);
         SetAnchorPreset(DesktopWindows, LayoutPreset.Wide);
         SetAnchorPreset(DesktopBoot, LayoutPreset.Wide);
@@ -466,6 +469,7 @@ public sealed partial class LobbyGui
 
     private void PaintDesktop()
     {
+        OsEmblem.Modulate = CrtTerminalPalette.TextBright;
         var rail = new StyleBoxFlat
         {
             BackgroundColor = CrtTerminalPalette.Surface0,

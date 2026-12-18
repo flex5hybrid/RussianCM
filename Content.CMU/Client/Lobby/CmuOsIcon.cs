@@ -27,15 +27,10 @@ public sealed class CmuOsIcon : Control
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        var logo = Symbol == 15;
-        var w = logo ? 62 : Cell;
-        var h = logo ? 52 : Cell;
-        var scale = Math.Min(PixelWidth / (float) w, PixelHeight / (float) h);
-        var width = (int) MathF.Round(w * scale);
-        var height = (int) MathF.Round(h * scale);
-        var x = (PixelWidth - width) / 2;
-        var y = (PixelHeight - height) / 2;
-        handle.DrawTextureRectRegion(_strip, new UIBox2(x, y, x + width, y + height),
-            new UIBox2(Symbol * Cell, 0, Symbol * Cell + w, h), Tint ?? CrtTerminalPalette.Text);
+        var size = Math.Min(PixelWidth, PixelHeight);
+        var x = (PixelWidth - size) / 2;
+        var y = (PixelHeight - size) / 2;
+        handle.DrawTextureRectRegion(_strip, new UIBox2(x, y, x + size, y + size),
+            new UIBox2(Symbol * Cell, 0, (Symbol + 1) * Cell, Cell), Tint ?? CrtTerminalPalette.Text);
     }
 }
