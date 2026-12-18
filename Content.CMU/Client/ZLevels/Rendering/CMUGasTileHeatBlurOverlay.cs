@@ -54,7 +54,7 @@ public sealed partial class GasTileHeatBlurOverlay
                 (int) MathF.Ceiling(floatBounds.Right),
                 (int) MathF.Ceiling(floatBounds.Top));
 
-            foreach (var chunk in comp.Chunks.Values)
+            foreach (var chunk in new CMUVisibleGasChunks(comp, localBounds))
             {
                 var enumerator = new GasChunkEnumerator(chunk);
                 while (enumerator.MoveNext(out var tileGas))

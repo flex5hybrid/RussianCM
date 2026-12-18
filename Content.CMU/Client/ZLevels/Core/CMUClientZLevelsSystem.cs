@@ -37,11 +37,13 @@ public sealed partial class CMUClientZLevelsSystem : CMUSharedZLevelsSystem
     private CMUZLevelVisibleEntityOverlay? _visibleEntityOverlay;
 
     public CMUZLevelOpeningCache OpeningCache { get; } = new();
+    internal CMUZLevelOpeningCache.RenderQuery ViewOpenings { get; } = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
+        CMUZGraphicsQuality.MigrateMainScale(_config);
         InitializePresentation();
 
         _overlay.AddOverlay(new CMUZLevelBlurOverlay());
@@ -127,10 +129,7 @@ public sealed partial class CMUClientZLevelsSystem : CMUSharedZLevelsSystem
         }
         else
         {
-            var maxDepth = Math.Clamp(
-                _config.GetCVar(CMUZLevelsCVars.MaxRenderDepth),
-                0,
-                MaxZLevelsBelowRendering);
+            var maxDepth = CMUZRenderSettings.Depth(_config);
 
             if (-depthOffset > maxDepth)
                 return false;
