@@ -24,6 +24,34 @@ public sealed class DistressSignalThreatMarkerTest
     private const string DistressSignalPreset = "DistressSignal";
     private const int MarkerValidationPlayerCount = 100;
 
+    // CMU14 test: neomorphs are disabled across all game modes.
+    [Test]
+    public async Task NeomorphThreatsAreUnavailableInEveryGameMode()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        await server.WaitAssertion(() =>
+        {
+            var prototypes = server.ResolveDependency<IPrototypeManager>();
+            foreach (var preset in prototypes.EnumeratePrototypes<GamePresetPrototype>())
+            {
+                foreach (var threatId in new[] { "NeomorphsThreat", "NeomorphsThreatCF" })
+                {
+                    var threat = prototypes.Index<ThreatPrototype>(threatId);
+                    Assert.That(ThreatVoteSelection.IsThreatAllowed(threat, preset.ID, null, null, MarkerValidationPlayerCount),
+                        Is.False, $"{threatId} is available in {preset.ID}");
+                }
+            }
+
+            var xeno = prototypes.Index<ThreatPrototype>(XenoThreat);
+            Assert.That(ThreatVoteSelection.IsThreatAllowed(xeno, DistressSignalPreset, null, null, MarkerValidationPlayerCount),
+                Is.True);
+        });
+
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task TribalThreatIsNotAvailableForDistressSignal()
     {

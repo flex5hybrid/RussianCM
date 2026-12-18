@@ -160,7 +160,7 @@ public static class ThreatVoteSelection
         string? govforId,
         string? opforId,
         int playerCount)
-        => ThreatVoteSelection.IsThreatAllowed(
+        => threat.RotationEnabled && ThreatVoteSelection.IsThreatAllowed(
             threat.BlacklistedGamemodes,
             threat.whitelistedgamemodes,
             threat.MinPlayers,
