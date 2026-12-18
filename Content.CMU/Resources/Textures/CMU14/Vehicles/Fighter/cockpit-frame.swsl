@@ -1,12 +1,12 @@
 // Draw the airframe over crew, leaving the two cockpit openings transparent.
 // Shader prototypes supply the same source-pixel apertures as cmuFighterAirframe.
-uniform highp vec2 sprite_size = vec2(266.0, 335.0);
-uniform highp vec2 pilot_center = vec2(133.0, 228.5);
-uniform highp vec2 pilot_half_size = vec2(8.5, 12.5);
-uniform highp vec2 observer_center = vec2(133.0, 193.5);
-uniform highp vec2 observer_half_size = vec2(9.5, 16.5);
-uniform highp vec2 frame_min = vec2(112.0, 162.0);
-uniform highp vec2 frame_max = vec2(153.0, 270.0);
+uniform highp vec2 sprite_size;
+uniform highp vec2 pilot_center;
+uniform highp vec2 pilot_half_size;
+uniform highp vec2 observer_center;
+uniform highp vec2 observer_half_size;
+uniform highp vec2 frame_min;
+uniform highp vec2 frame_max;
 
 void fragment() {
     highp vec2 pixel = vec2(UV2.x, 1.0 - UV2.y) * sprite_size;

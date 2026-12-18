@@ -34,3 +34,11 @@
   id: CMUFighterCockpitFrame
   kind: source
   path: /Textures/CMU14/Vehicles/Fighter/cockpit-frame.swsl
+  params:
+    sprite_size: 266, 335
+    pilot_center: 133, 228.5
+    pilot_half_size: 8.5, 12.5
+    observer_center: 133, 193.5
+    observer_half_size: 9.5, 16.5
+    frame_min: 112, 162
+    frame_max: 153, 270
