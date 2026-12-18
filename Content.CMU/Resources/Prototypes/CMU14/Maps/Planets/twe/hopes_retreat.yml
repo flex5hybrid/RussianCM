@@ -57,12 +57,12 @@
     - WEYUSurvSmall
     threats:
     - XenoThreat
-    - NeomorphsThreat
+    # - NeomorphsThreat # Disabled in rotation
     - AbominationsThreatDS
     - ApeThreatDS
     # - BadBloodClanThreat
     - XenoThreatCF
-    - NeomorphsThreatCF
+    # - NeomorphsThreatCF # Disabled in rotation
     - CultistThreatCF
     - WendigoThreatCF
     - AbominationsThreatCF
