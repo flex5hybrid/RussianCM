@@ -25,6 +25,9 @@ public sealed partial class MortarShellComponent : Component
     public TimeSpan ImpactDelay = TimeSpan.FromSeconds(4.5);
 
     [DataField, AutoNetworkedField]
+    public EntProtoId? FallEffect; // CMU14: particle explosions
+
+    [DataField, AutoNetworkedField]
     public bool CarvesZLevels;
 
     [DataField, AutoNetworkedField]

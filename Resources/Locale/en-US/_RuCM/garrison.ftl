@@ -1,0 +1,9 @@
+rumc-garrison-department = Garrison
+rumc-garrison-department-description = The colony's peacetime military detachment.
+rumc-garrison-commander = Garrison duty officer
+rumc-garrison-commander-description = Schedule drills, assign watches, lead formations and coordinate with the colony's civilian leadership.
+rumc-garrison-guard = Garrison guard
+rumc-garrison-guard-description = Stand watch, patrol military grounds and take part in training and ceremonies.
+rumc-garrison-technician = Garrison technician
+rumc-garrison-technician-description = Maintain vehicles and equipment, inspect the garrison and help train personnel.
+rumc-garrison-supervisors = the garrison duty officer and the civilian administration within its jurisdiction

@@ -1705,6 +1705,9 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 query = query.Where(log => log.RoundId == filter.Round);
             }
 
+            if (filter.CMUExactId is { } id) // CMU14: fetch only the selected event.
+                query = query.Where(log => log.Id == id);
+
             if (filter.Types != null)
             {
                 query = query.Where(log => filter.Types.Contains(log.Type));
@@ -1724,6 +1727,9 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             {
                 query = query.Where(log => log.Date > filter.After);
             }
+
+            if (filter.CMURequirePlayer) // CMU14
+                query = query.Where(log => log.Players.Count != 0);
 
             if (filter.IncludePlayers)
             {
@@ -1757,13 +1763,19 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 };
             }
 
-            query = filter.DateOrder switch
+            // CMU14 Begin: Nexus pages by ID. The log viewer breaks timestamp ties in the same direction.
+            query = (filter.OrderByLogId, filter.DateOrder) switch
             {
-                DateOrder.Ascending => query.OrderBy(log => log.Date),
-                DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                (true, DateOrder.Ascending) => query.OrderBy(log => log.Id),
+                (true, DateOrder.Descending) => query.OrderByDescending(log => log.Id),
+                // CMU14: DateOrder.Ascending => query.OrderBy(log => log.Date),
+                // CMU14: DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                (false, DateOrder.Ascending) => query.OrderBy(log => log.Date).ThenBy(log => log.Id),
+                (false, DateOrder.Descending) => query.OrderByDescending(log => log.Date).ThenByDescending(log => log.Id),
                 _ => throw new ArgumentOutOfRangeException(nameof(filter),
                     $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
             };
+            // CMU14 End
 
             const int hardLogLimit = 500_000;
             if (filter.Limit != null)
@@ -1791,11 +1803,12 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         public async IAsyncEnumerable<SharedAdminLog> GetAdminLogs(LogFilter? filter = null)
         {
-            await using var db = await GetDb();
+            var cancel = filter?.CancellationToken ?? default; // RuCM changes
+            await using var db = await GetDb(cancel); // RuCM changes
             var query = GetAdminLogsQuery(db.DbContext, filter);
             query = query.Include(log => log.Players);
 
-            await foreach (var log in query.AsAsyncEnumerable())
+            await foreach (var log in query.AsAsyncEnumerable().WithCancellation(cancel)) // RuCM changes
             {
                 var players = new Guid[log.Players.Count];
                 for (var i = 0; i < log.Players.Count; i++)
@@ -1803,7 +1816,9 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                     players[i] = log.Players[i].PlayerUserId;
                 }
 
-                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players);
+                // CMU14: yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players);
+                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players,
+                    Content.Server.Administration.Logs.AdminLogManager.CMUReadPoints(log.Json));
             }
         }
 

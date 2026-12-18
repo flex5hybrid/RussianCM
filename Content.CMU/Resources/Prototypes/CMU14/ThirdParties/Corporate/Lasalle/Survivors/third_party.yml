@@ -1,35 +1,115 @@
 # LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
-# Listed only by the Charon's Crucible planet.
+# Listed only by the Charon's Crucible planet. One bracket spawns by player count: the survivors have their own
+# roster, and in a nightmare round the HIG spawn on top of it from their own count (scaledSpawns, HIG/spawners.yml).
 
 - type: partySpawn
-  id: CMULasalleSurvSpawn
+  id: CMULasalleSurvSpawnLarge
   leadersToSpawn:
     CMUJobLasalleSurvLiaison: 1
   gruntsToSpawn:
     CMUJobLasalleSurvSecurity: 2
-    CMUJobLasalleSurvColonist: 2
+    CMUJobLasalleSurvColonist: 1
     CMUJobLasalleSurvMedicalTechnician: 1
     CMUJobLasalleSurvXenoarchaeologist: 1
     CMUJobLasalleSurvXenobiologist: 1
     CMUJobLasalleSurvXenofloraSpecialist: 1
     CMUJobLasalleSurvIndustrialTechnician: 1
     CMUJobLasalleSurvSynthetic: 1
+  scaling: # RuCM changes — CFB-12: limit the starting roster until the expedition grows.
+    CMUJobLasalleSurvSecurity: { benchmark: 1, whenToBeginScaling: 50, scale: 0.05, maximum: 2 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvColonist: { benchmark: 1, whenToBeginScaling: 30, scale: 0.05, maximum: 2 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvXenoarchaeologist: { benchmark: 0, whenToBeginScaling: 40, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvXenobiologist: { benchmark: 0, whenToBeginScaling: 50, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvXenofloraSpecialist: { benchmark: 0, whenToBeginScaling: 60, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
+    CMUJobLasalleSurvSynthetic: { benchmark: 0, whenToBeginScaling: 70, scale: 0.05, maximum: 1 } # RuCM changes — CFB-12
   scalewithpop: false
   spawnTogether: true
 
 - type: thirdParty
-  id: CMULasalleSurv
+  id: CMULasalleSurvLarge
   announceAsSurvivors: true
-  survivorReplacementGroup: HIG
+  govforCicFax: CMUPaperApolloReportHIG # APOLLO warns the GOVFOR CIC of an unknown ship, five minutes after the HIG spawn
+  lobbyHIGGroups: [ HIGVigilance ] # added to the lobby survivor count
+  scaledSpawns: # nightmare HIG ghost roles: the large party's wake aboard the LBV Vigilance (HIG/spawners.yml)
+    HIGVigilance: 9
+    HIGOverwatch: 1 # their handler aboard the Vigilance (HIG/overwatch.yml)
+  scaledSpawnsEveryRole: [ HIGVigilance ] # at least one of each HIG role
   displayName: Lasalle Bionational Survivors
-  partyspawn: CMULasalleSurvSpawn
+  partyspawn: CMULasalleSurvSpawnLarge
   blacklistedGamemodes:
     - insurgency
     - forceonforce
     - colonyfall
   entrymethod: ground
   weight: 25
-  minplayers: 34
+  minplayers: 120
   maxplayers: 400
+  ghostsNeeded: 0
+  roundstart: true
+
+- type: partySpawn
+  id: CMULasalleSurvSpawnMedium
+  leadersToSpawn:
+    CMUJobLasalleSurvLiaison: 1
+  gruntsToSpawn:
+    CMUJobLasalleSurvSecurity: 1
+    CMUJobLasalleSurvColonist: 2
+    CMUJobLasalleSurvMedicalTechnician: 1
+    CMUJobLasalleSurvXenoarchaeologist: 1
+    CMUJobLasalleSurvIndustrialTechnician: 1
+    CMUJobLasalleSurvXenobiologist: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULasalleSurvMedium
+  announceAsSurvivors: true
+  govforCicFax: CMUPaperApolloReportHIG # APOLLO warns the GOVFOR CIC of an unknown ship, five minutes after the HIG spawn
+  lobbyHIGGroups: [ HIGVigilance ] # added to the lobby survivor count
+  scaledSpawns: # nightmare HIG ghost roles: the medium party's wake aboard the LBV Vigilance (HIG/spawners.yml)
+    HIGVigilance: 6
+    HIGOverwatch: 1 # their handler aboard the Vigilance; not one of the 6 (HIG/overwatch.yml)
+  displayName: Lasalle Bionational Survivors
+  partyspawn: CMULasalleSurvSpawnMedium
+  blacklistedGamemodes:
+    - insurgency
+    - forceonforce
+    - colonyfall
+  entrymethod: ground
+  weight: 25
+  minplayers: 81
+  maxplayers: 119
+  ghostsNeeded: 0
+  roundstart: true
+
+- type: partySpawn
+  id: CMULasalleSurvSpawnSmall
+  leadersToSpawn:
+    CMUJobLasalleSurvLiaison: 1
+  gruntsToSpawn:
+    CMUJobLasalleSurvSecurity: 1
+    CMUJobLasalleSurvColonist: 1
+    CMUJobLasalleSurvMedicalTechnician: 1
+    CMUJobLasalleSurvIndustrialTechnician: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULasalleSurvSmall
+  announceAsSurvivors: true
+  govforCicFax: CMUPaperApolloReportHIG # APOLLO warns the GOVFOR CIC of an unknown ship, five minutes after the HIG spawn
+  lobbyHIGGroups: [ HIGVigilance ] # added to the lobby survivor count
+  scaledSpawns: # nightmare HIG ghost roles: the small party's wake aboard the LBV Vigilance (HIG/spawners.yml)
+    HIGVigilance: 4
+  displayName: Lasalle Bionational Survivors
+  partyspawn: CMULasalleSurvSpawnSmall
+  blacklistedGamemodes:
+    - insurgency
+    - forceonforce
+    - colonyfall
+  entrymethod: ground
+  weight: 25
+  minplayers: 50
+  maxplayers: 80
   ghostsNeeded: 0
   roundstart: true

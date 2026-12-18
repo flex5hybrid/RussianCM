@@ -291,7 +291,16 @@ public sealed class RMCChatBans
 
     public Guid? UnbanningAdminId { get; set; }
     public Player? UnbanningAdmin { get; set; }
+    [ConcurrencyCheck] // CMU14: simultaneous pardons must not overwrite each other's attribution.
     public DateTime? UnbannedAt { get; set; }
+
+    // CMU14 Discord Begin
+    [Column("cmu_unban_admin_nickname")]
+    public string? CMUUnbanAdminNickname { get; set; }
+
+    [Column("cmu_unban_reason")]
+    public string? CMUUnbanReason { get; set; }
+    // CMU14 End
 
     public Guid? LastEditedById { get; set; }
     public Player? LastEditedBy { get; set; }

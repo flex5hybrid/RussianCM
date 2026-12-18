@@ -1,0 +1,159 @@
+- type: job
+  parent: CMU14JobCLFCommandoLeader
+  id: CMUJobCLFVanguardSquadLeader
+  name: CLF Vanguard Squad Leader
+  description: Lead your squad to victory.
+  startingGear: CMUGearCLFVanguardSquadLeader
+  spawnMenuRoleName: CLF Vanguard Squad Leader
+  playTimeTracker: CMUJobCLFVanguardSquadLeader
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFVanguardSquadLeader
+  name: CLF Vanguard Squad Leader
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Vanguard Squad Leader
+    description: Lead the Vanguard squad and coordinate the anti-tank team.
+    job: CMUJobCLFVanguardSquadLeader
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMU14GearCLFCommandoLeader
+  id: CMUGearCLFVanguardSquadLeader
+
+- type: job
+  parent: CMU14JobCLFCommandoOperator
+  id: CMUJobCLFVanguardAmmoBearer
+  name: CLF Vanguard Ammo Bearer
+  description: Carry and distribute ammunition for the Vanguard squad.
+  startingGear: CMUGearCLFVanguardAmmoBearer
+  spawnMenuRoleName: CLF Vanguard Ammo Bearer
+  playTimeTracker: CMUJobCLFVanguardAmmoBearer
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFVanguardAmmoBearer
+  name: CLF Vanguard Ammo Bearer
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Vanguard Ammo Bearer
+    description: Carry rifle ammunition and spare HJRA-12 rockets for the squad.
+    job: CMUJobCLFVanguardAmmoBearer
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMU14GearCLFCommandoOperator
+  id: CMUGearCLFVanguardAmmoBearer
+  equipment:
+    back: AU14SatchelDemoSpecUPP
+  storage:
+    back:
+    - CMUMagazineRifleM16Extended
+    - CMUMagazineRifleM16Extended
+    - CMUMagazineRifleM16APExt
+    - CMUMagazineRifleM16APExt
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+
+- type: job
+  parent: CMU14JobCLFCommandoOperator
+  id: CMUJobCLFVanguardAntiTankRifleman
+  name: CLF Vanguard Anti-Tank Rifleman
+  description: Engage armored targets with the HJRA-12.
+  startingGear: CMUGearCLFVanguardAntiTankRifleman
+  spawnMenuRoleName: CLF Vanguard Anti-Tank Rifleman
+  playTimeTracker: CMUJobCLFVanguardAntiTankRifleman
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFVanguardAntiTankRifleman
+  name: CLF Vanguard Anti-Tank Rifleman
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Vanguard Anti-Tank Rifleman
+    description: Destroy armor with the HJRA-12 anti-tank launcher.
+    job: CMUJobCLFVanguardAntiTankRifleman
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMU14GearCLFCommandoOperator
+  id: CMUGearCLFVanguardAntiTankRifleman
+  equipment:
+    suitstorage: RMCWeaponLauncherHJRA12
+    back: AU14SatchelDemoSpecUPP
+  storage:
+    back:
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+
+- type: job
+  parent: CMU14JobCLFCommandoOperator
+  id: CMUJobCLFVanguardLoader
+  name: CLF Vanguard Loader
+  description: Carry spare HJRA-12 rockets and support the anti-tank rifleman.
+  startingGear: CMUGearCLFVanguardLoader
+  spawnMenuRoleName: CLF Vanguard Loader
+  playTimeTracker: CMUJobCLFVanguardLoader
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFVanguardLoader
+  name: CLF Vanguard Loader
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Vanguard Loader
+    description: Carry spare HJRA-12 rockets and resupply the anti-tank rifleman.
+    job: CMUJobCLFVanguardLoader
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMU14GearCLFCommandoOperator
+  id: CMUGearCLFVanguardLoader
+  equipment:
+    back: AU14SatchelDemoSpecUPP
+  storage:
+    back:
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+    - CMUMagazineRifleM16Extended
+    - CMUMagazineRifleM16Extended
+
+- type: playTimeTracker
+  id: CMUJobCLFVanguardSquadLeader
+
+- type: playTimeTracker
+  id: CMUJobCLFVanguardAmmoBearer
+
+- type: playTimeTracker
+  id: CMUJobCLFVanguardAntiTankRifleman
+
+- type: playTimeTracker
+  id: CMUJobCLFVanguardLoader

@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Xenonids.Announce;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -12,6 +13,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Shared._RMC14.Xenonids.Word;
 
@@ -93,7 +95,11 @@ public sealed partial class XenoWordQueenSystem : EntitySystem
         var colorHex = queen.Comp.MessageColor.ToHex();
         var message = $"{header}[color={colorHex}][font size=14][bold]{wrapped}[/bold][/font][/color]";
 
-        _xenoAnnounce.Announce(queen, xenos, text, message, queen.Comp.Sound);
+        CMUAnnouncementOverlay? overlay = queen.Comp.AnnouncementOverlay is { } preset
+            ? new CMUAnnouncementOverlay(preset, wrapped, queen)
+            : null;
+
+        _xenoAnnounce.Announce(queen, xenos, text, message, queen.Comp.Sound, overlay: overlay);
 
         foreach (var (actionId, _) in _actions.GetActions(queen))
         {

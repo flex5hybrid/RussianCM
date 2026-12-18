@@ -24,6 +24,7 @@ namespace Content.Server.Database
         public string Reason { get; }
         public NoteSeverity Severity { get; set; }
         public NetUserId? BanningAdmin { get; }
+        public string? CMUAdminNickname { get; init; } // CMU14: Discord display signature.
         public UnbanDef? Unban { get; }
         public ServerBanExemptFlags ExemptFlags { get; }
 

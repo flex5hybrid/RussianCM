@@ -12,6 +12,79 @@ Commands:
 - `cmu_client_perf stop`: finish early and flush the report.
 - `cmu_client_perf open`: open the client user-data `/client-performance` folder.
 
+## Multi-Z graphics
+
+Open **Game Options → Graphics → Multi-Z graphics**. Choose a preset or adjust individual
+controls, then select **Save & apply**. **Reset changed** discards pending changes.
+Selecting **Default** in the preset list restores only the seven quality controls.
+The **Advanced rendering** settings stay as you set them. The preset shows **Custom**
+whenever the quality controls do not match a preset.
+
+Default, Balanced and Ultra keep your normal viewport resolution through fights and
+floor changes. Saved settings that exactly match the previous Default or Balanced
+preset switch to **Use viewport settings** once. You can still select **Automatic** manually.
+
+Automatic scaling ignores the first half second after a floor or camera change.
+It caps the main viewport at 1× after two consecutive half-second windows with
+at least 12 mobs in view and at least half the frames taking 20 ms or longer.
+Each window must contain at least two slow frames. The usual scale returns after
+three seconds with fewer than eight mobs in view. A 1× cap can soften the world
+image, including direct look-up. The field of view and UI size stay the same.
+
+Lower floors, the stair preview and the faint upper layer use a separate multiplier.
+It defaults to 75% per axis with the original depth limit. The server can impose a
+smaller maximum.
+
+| Quality preset | Main scale | Lower floors | Secondary resolution | Projected lights per level | Blur and lower weather | Adaptive refresh |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| Default | Viewport settings | 8 | 75% | 16 | On | Off |
+| Combat | 1× | 2 | 50% | 8 | Off | On |
+| Performance | Automatic | 2 | 50% | 8 | Off | On |
+| Balanced | Viewport settings | 3 | 75% | 16 | On | Off |
+| Ultra | Viewport settings | 8 | 100% | 16 | On | Off |
+
+The game keeps your saved graphics preferences. Lower floors use five blur samples
+at reduced resolution and nine at native resolution when blur is enabled.
+Set **Projected lights per floor** to zero to disable lighting between floors.
+
+| Advanced rendering (all enabled by default) | Effect |
+| --- | --- |
+| Limit drawing to visible openings | Draws a padded region around the visible openings. |
+| Draw distant openings separately | Uses two regions when their combined area is less than half the single target. Requires the visible openings setting. |
+| Reuse unchanged scenery | Reuses unchanged scenery within a simulation tick for up to 50 ms. |
+
+**Refresh lower floors less often** lets the client reuse a single image of floors two
+and farther below you for up to 67 ms per region, including at full resolution. Motion,
+lighting and effects on those floors can look less smooth. Moving actors on the first
+floor below you still update live. The setting leaves the maximum viewing depth unchanged.
+
+The client can shift a saved image during a camera pan while it still covers all visible
+openings. It redraws when an opening, grid, zoom or rotation changes or the view reaches
+the edge of the saved image. Split regions only draw as deep as their own openings reach.
+When a wide opening narrows to a small shaft, **Limit drawing to visible openings**
+can crop floors two and farther down separately. The crop keeps the same pixel scale
+and requires at least a 50% reduction in the area drawn on those floors.
+With less frequent refresh off, the scenery cache checks for motion before reusing an image.
+Busy floors keep drawing live while the client waits 200 ms before retrying a failed cache check.
+To compare against full-size drawing, set the resolution of other floors to 100% and
+turn off both **Limit drawing to visible openings** and **Refresh lower floors less often**.
+
+With a steady camera and unchanged openings, the client checks for projected lights
+at up to 30 Hz while active and 10 Hz while idle. Moving lights may take an extra
+frame to update and a newly lit floor can take up to 100 ms to appear.
+
+During a capture, `cmu_zrender_debug` reports the latest viewport. The `world-scale`
+row records the requested and applied render scales. The `z-secondary` row
+in each log snapshot compares the pixel count of secondary world passes with the equivalent
+full-size passes. It excludes the main world, direct look-up and image copies. The log
+also records region count, reused passes and CPU time spent submitting copies. The
+`timedDeep` count shows how many deep world draws the combined image saved in that frame.
+`deepCropPixelsSaved` counts pixels avoided by cropping the deep floors that did redraw.
+Pixel counts describe the work requested. Compare frame times, draw calls, lights
+and copy time together.
+Check a sealed room, a single opening, separated openings, a broad balcony and a stair landing.
+Recheck the same views while panning and rotating, including any open camera feeds.
+
 Capture a healthy scene and the bad scene in the same recording when possible. Include what you
 were doing and roughly when FPS fell when sharing the report. Closing the console matters because
 rendering console text is real UI work, and the report also goes to the `cmu.client-performance` sawmill.

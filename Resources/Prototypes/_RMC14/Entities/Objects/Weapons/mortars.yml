@@ -154,6 +154,7 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: CMUMortarShellFallingHE # CMU14: particle explosions
     # cmu edit start: mortar shells stop on the first roof (no penetration).
     # zLevelPenetration: 2
     # cmu edit end
@@ -230,6 +231,7 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: CMUMortarShellFallingFrag # CMU14: particle explosions
 
 - type: entity
   parent: RMCMortarShellBase
@@ -256,6 +258,7 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: CMUMortarShellFallingIncendiary # CMU14: particle explosions
     # cmu edit start: mortar shells stop on the first roof (no penetration).
     # zLevelPenetration: 2
     # cmu edit end

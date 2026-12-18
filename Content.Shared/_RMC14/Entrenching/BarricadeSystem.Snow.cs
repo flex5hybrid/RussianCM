@@ -1,6 +1,5 @@
 using Content.Shared._RMC14.Weather;
 using Content.Shared.DoAfter;
-using Content.Shared.Interaction;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Light.Components;
 using Content.Shared.Timing;
@@ -25,15 +24,6 @@ public sealed partial class ClearSnowDoAfterEvent : SimpleDoAfterEvent
 public sealed partial class BarricadeSystem
 {
     [Dependency] private SharedWeatherSystem _snowWeather = default!;
-
-    private void OnDigOut(Entity<SnowMovementComponent> target, ref InteractUsingEvent args)
-    {
-        if (args.Handled || !target.Comp.Buried || target.Owner == args.User ||
-            !TryComp<EntrenchingToolComponent>(args.Used, out var shovel))
-            return;
-
-        args.Handled = TryClearSnow((args.Used, shovel), args.User, Transform(target.Owner).Coordinates);
-    }
 
     private bool TryClearSnow(Entity<EntrenchingToolComponent> tool, EntityUid user, EntityCoordinates click)
     {

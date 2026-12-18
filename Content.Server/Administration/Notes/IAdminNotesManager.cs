@@ -22,6 +22,10 @@ public interface IAdminNotesManager
     Task AddAdminRemark(ICommonSession createdBy, Guid player, NoteType type, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime);
     Task DeleteAdminRemark(int noteId, NoteType type, ICommonSession deletedBy);
     Task ModifyAdminRemark(int noteId, NoteType type, ICommonSession editedBy, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime);
+    // RuCM changes: Nexus passes the verified identity of the named administrator.
+    Task AddAdminRemark(NetUserId createdBy, string createdByName, Guid player, NoteType type, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime); // RuCM changes
+    Task DeleteAdminRemark(int noteId, NoteType type, NetUserId deletedBy, string deletedByName); // RuCM changes
+    Task ModifyAdminRemark(int noteId, NoteType type, NetUserId editedBy, string editedByName, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime); // RuCM changes
     /// <summary>
     /// Queries the database and retrieves all notes, secret and visible
     /// </summary>

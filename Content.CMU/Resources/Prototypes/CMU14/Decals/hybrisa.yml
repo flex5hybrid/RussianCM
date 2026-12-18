@@ -4,7 +4,7 @@
 - type: decal
   id: CMUHybrisaDecalHybrisaRoadLines4
   parent: CMDecalBase
-  tags: ["station", "markings"]
+  tags: ["crayon", "crayon-7-stencils", "station", "markings"]
   defaultCustomColor: true
   sprite:
     sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
@@ -13,7 +13,7 @@
 - type: decal
   id: CMUHybrisaDecalHybrisaRoadLines3
   parent: CMDecalBase
-  tags: ["station", "markings"]
+  tags: ["crayon", "crayon-7-stencils", "station", "markings"]
   defaultCustomColor: true
   sprite:
     sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
@@ -67,7 +67,7 @@
 - type: decal
   id: CMUHybrisaDecalHybrisaCheckpointDecalOnlySecuritySouth
   parent: CMDecalBase
-  tags: ["station", "markings"]
+  tags: ["crayon", "crayon-7-stencils", "station", "markings"]
   defaultCustomColor: true
   sprite:
     sprite: CMU14/Decals/Hybrisa/64x64hybrisa_decals.rsi
@@ -121,7 +121,7 @@
 - type: decal
   id: CMUHybrisaDecalHybrisaRoadLines2
   parent: CMDecalBase
-  tags: ["station", "markings"]
+  tags: ["crayon", "crayon-7-stencils", "station", "markings"]
   defaultCustomColor: true
   sprite:
     sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi
@@ -211,7 +211,7 @@
 - type: decal
   id: CMUHybrisaDecalHybrisaRoadLines1
   parent: CMDecalBase
-  tags: ["station", "markings"]
+  tags: ["crayon", "crayon-7-stencils", "station", "markings"]
   defaultCustomColor: true
   sprite:
     sprite: CMU14/Decals/Hybrisa/hybrisa_decals.rsi

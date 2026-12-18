@@ -788,6 +788,8 @@
       entries:
       - id: CMUSpikeBootsFilled
         amount: 3
+      - id: AU14KitWeaponM41AE2Gunner
+        amount: 2
       - id: RMCWeaponRifleM54CFilled
         amount: 10
       - id: WeaponShotgunM42A1
@@ -1085,6 +1087,10 @@
       - id: AU14TentBigFoldedSurgical
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
+        amount: 1
+      - id: CMUTentExtraLargeFolded
+        amount: 1
+      - id: CMUTentExtraLargeMPFolded
         amount: 1
     - name: Flag
       entries:

@@ -1,0 +1,9 @@
+rumc-attachment-compatibility = Совместимость обвесов
+rumc-attachment-empty = { $slot }: пусто
+rumc-attachment-current = { $slot }: { $item }
+rumc-attachment-fixed = { $slot }: { $item } (несъёмный)
+rumc-attachment-no-compatible = Нет совместимых вариантов.
+rumc-attachment-install-fixed = Обвес в этом креплении нельзя снять.
+rumc-attachment-install-wrong-slot = Обвес не подходит для выбранного крепления.
+rumc-attachment-install-sling-mode = Оружие не поддерживает текущий режим крепления ремня.
+rumc-attachment-install-incompatible = На этом оружии нет подходящего крепления.

@@ -59,7 +59,7 @@
   - type: CMArmor
     xenoArmor: 50
     explosionArmor: 100
-  - type: InnateCommandSpeech
+  - type: StaticCommandSpeech # CMU14: RMC-14/RMC-14#10523, no toggle for xeno rulers
   - type: XenoClaws
     clawType: VerySharp
     armorPiercing: 100

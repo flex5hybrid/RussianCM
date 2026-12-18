@@ -1,0 +1,16 @@
+rumc-broadcast-news = News
+rumc-broadcast-music = Music
+rumc-broadcast-community = Community
+rumc-broadcast-tune = Tune to { $channel } ({ $frequency } MHz)
+rumc-broadcast-start = Start broadcasting
+rumc-broadcast-stop = Stop broadcasting
+rumc-broadcast-enable = Switch receiver or repeater on
+rumc-broadcast-disable = Switch receiver or repeater off
+rumc-broadcast-volume = Change volume (currently { $percent }%)
+rumc-broadcast-text = Send a text bulletin
+rumc-broadcast-text-label = Bulletin (up to 240 characters)
+rumc-broadcast-text-only = Select text-only broadcasting
+rumc-broadcast-track = Select { $track }
+rumc-broadcast-announcement = [{ $channel }] { $message }
+rumc-broadcast-admin-stop = Stop all in-game broadcasts.
+rumc-broadcast-admin-stopped = Stopped { $count } broadcasts.

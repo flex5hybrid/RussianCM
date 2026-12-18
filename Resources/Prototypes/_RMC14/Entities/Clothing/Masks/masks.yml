@@ -41,6 +41,10 @@
     - GasMask
   - type: MycotoxinProtection
     fullProtection: false
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    eyes: true # RuCM changes
+    airways: true # RuCM changes
+    requiresFilter: true # RuCM changes
   - type: CMUItemStain
     wornStates:
       mask: gasmask_blood
@@ -51,6 +55,10 @@
   name: ShMB/4 gasmask
   description: The standard issue gasmask utilized by the UPP Vanguard Collective and many UPP civilian organizations.
   components:
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    eyes: true # RuCM changes
+    airways: true # RuCM changes
+    requiresFilter: true # RuCM changes
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/spp_gasmask.rsi
   - type: Clothing
@@ -141,6 +149,8 @@
   name: breath mask
   description: A close-fitting mask that can be connected to an air supply.
   components:
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    airways: true # RuCM changes
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/breath.rsi
   - type: Clothing
@@ -161,6 +171,9 @@
   name: rebreather
   description: A close-fitting device that instantly heats or cools down air when you inhale so it doesn't damage your lungs.
   components:
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    airways: true # RuCM changes
+    requiresFilter: true # RuCM changes
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/rebreather.rsi
   - type: Clothing
@@ -178,6 +191,9 @@
   name: kutjevo respirator
   description: A respirator worn on the face that filters out harmful air particles often present in the air of Kutjevo.
   components:
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    airways: true # RuCM changes
+    requiresFilter: true # RuCM changes
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/kutjevo_respirator.rsi
   - type: Clothing
@@ -390,6 +406,10 @@
   name: SWAT mask
   description: A close-fitting tactical mask that can be connected to an air supply.
   components:
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    eyes: true # RuCM changes
+    airways: true # RuCM changes
+    requiresFilter: true # RuCM changes
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/swat_mask.rsi
   - type: Clothing

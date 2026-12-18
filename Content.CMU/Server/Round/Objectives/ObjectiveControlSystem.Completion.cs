@@ -289,7 +289,7 @@ public sealed partial class ObjectiveControlSystem
             ("message", message));
 
         _roundStats.RecordObjectiveVictory(faction);
-        _gameTicker.EndRound(roundEndText);
+        _gameTicker.EndRound(roundEndText, victoryFaction: faction); // RuCM changes — CFB-17
     }
 
     public void InitializeObjectiveStatuses(CMUObjectiveComponent obj)

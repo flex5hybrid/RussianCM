@@ -85,7 +85,7 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
     public bool TryGetCrossZAim(EntityUid user, MapCoordinates cursor, out MapCoordinates aim)
     {
         var level = ResolveAim(user, cursor, out aim);
-        if (level != 0 && _shooting.GetShotOffset(user) == level)
+        if (level != 0 && _shooting.GetShotOffset(user) == Math.Sign(level)) // RuCM changes — CFB-05
             return true;
 
         aim = cursor;
@@ -107,19 +107,19 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
             return 0;
         }
 
-        // hotkey already said down, just line the aim up with what's drawn there
-        if (_shooting.IsShootDownEnabled(user))
-            return TryAimAtLevel(user, map, -1, cursor, out aim, out _) ? -1 : 0;
+        // RuCM changes — CFB-05: select a visible deck while preserving the adjacent empty-space aim.
+        if (_shooting.IsShootDownEnabled(user)) // RuCM changes
+            return ResolveStackAim(user, map, -1, cursor, out aim, out _); // RuCM changes
 
-        // looking up draws the level above over everything, same as the old look-up shots
-        if (TryComp<CMUZLevelViewerComponent>(user, out var viewer) && viewer.LookUp)
-            return TryAimAtLevel(user, map, 1, cursor, out aim, out _) ? 1 : 0;
+        if (TryComp<CMUZLevelViewerComponent>(user, out var viewer) && viewer.LookUp) // RuCM changes
+            return ResolveStackAim(user, map, 1, cursor, out aim, out _); // RuCM changes
 
+        var level = 0; // RuCM changes — CFB-05
         if (!_config.GetCVar(CMUZLevelsCVars.LookAim) ||
             _config.GetCVar(CMUZLevelsCVars.MaxRenderDepth) <= 0 ||
             !_zLevels.IsZShotPathOpen(map, cursor.Position, cursor.Position, blockRoofs: true) ||
-            GetShootableUnderCursor(user, cursor) != null ||
-            !TryAimAtLevel(user, map, -1, cursor, out aim, out var snapped))
+            GetShootableUnderCursor(user, cursor) != null || // RuCM changes — CFB-05
+            (level = ResolveStackAim(user, map, -1, cursor, out aim, out var snapped)) == 0) // RuCM changes
         {
             aim = cursor;
             return 0;
@@ -136,8 +136,36 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
             return 0;
         }
 
-        return -1;
+        return level; // RuCM changes — CFB-05
     }
+
+    // RuCM changes — CFB-05: deeper decks need a visible target rather than an empty cursor position.
+    private int ResolveStackAim(EntityUid user, EntityUid map, int direction, MapCoordinates cursor, // RuCM changes
+        out MapCoordinates aim, out bool snapped) // RuCM changes
+    { // RuCM changes
+        if (!TryAimAtLevel(user, map, direction, cursor, out aim, out snapped)) // RuCM changes
+            return 0; // RuCM changes
+
+        if (snapped) // RuCM changes
+            return direction; // RuCM changes
+
+        var maxDepth = Math.Clamp(_config.GetCVar(CMUZLevelsCVars.MaxRenderDepth), 1, // RuCM changes
+            CMUSharedZLevelsSystem.MaxZLevelsBelowRendering); // RuCM changes
+        for (var depth = 2; depth <= maxDepth; depth++) // RuCM changes
+        { // RuCM changes
+            var offset = depth * direction; // RuCM changes
+            if (!TryAimAtLevel(user, map, offset, cursor, out var candidate, out var hit)) // RuCM changes
+                break; // RuCM changes
+            if (!hit || !_zLevels.HasClearZShotColumn(map, offset, candidate.Position)) // RuCM changes
+                continue; // RuCM changes
+
+            aim = candidate; // RuCM changes
+            snapped = true; // RuCM changes
+            return offset; // RuCM changes
+        } // RuCM changes
+
+        return direction; // RuCM changes
+    } // RuCM changes
 
     private bool KeepAimingDown(EntityUid user)
     {
@@ -176,7 +204,8 @@ public sealed partial class CMUZLevelAimSystem : EntitySystem
         var levelCursor = new MapCoordinates(position, levelMap.MapId);
         if ((GetShootableUnderCursor(user, levelCursor) ?? GetLivingTargetNear(user, map, offset, shift, levelCursor)) is { } target)
         {
-            aim = new MapCoordinates(_transform.GetWorldPosition(target), cursor.MapId);
+            aim = new MapCoordinates(_transform.GetWorldPosition(target), // RuCM changes — CFB-05
+                offset is < -1 or > 1 ? levelMap.MapId : cursor.MapId); // RuCM changes
             snapped = true;
         }
 

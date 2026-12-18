@@ -1,8 +1,8 @@
 [submodule "RobustToolbox"]
 	path = RobustToolbox
-	# CMU14: server patches on the stock 297.0.1 launcher protocol.
+	# CMU14: server patches on the stock 299.1.1 launcher protocol.
 	url = https://github.com/cmss13-devs/RobustToolbox.git
-	branch = cmu-297.0.1
+	branch = chip/cmu-299.1.1
 [submodule "RSI.NET"]
 	path = RSI.NET
 	url = https://github.com/space-wizards/RSI.NET.git

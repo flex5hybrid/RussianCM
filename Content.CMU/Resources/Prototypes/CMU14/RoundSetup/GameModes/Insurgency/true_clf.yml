@@ -385,6 +385,10 @@
           - id: AU14IEDLarge
             amount: 3
             points: 6
+          - id: CM14IED155mm
+            amount: 2
+            points: 10
+            max: 2
           - id: AU14IEDVest
             amount: 2
             points: 4

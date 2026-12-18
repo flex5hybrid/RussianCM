@@ -186,7 +186,8 @@ public sealed partial class GunSystem : SharedGunSystem
         Logs.Add(
             LogType.RMCGunShot,
             LogImpact.Low,
-            $"{ToPrettyString(user)} shot {ToPrettyString(gun)} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates)}.");
+            // CMU14: $"{ToPrettyString(user)} shot {ToPrettyString(gun)} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates)}.");
+            $"{ToPrettyString(user):user} shot {ToPrettyString(gun):tool} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates):aim}.");
 
         return shotProjectiles;
 
@@ -306,6 +307,8 @@ public sealed partial class GunSystem : SharedGunSystem
         Vector2 offset = default,
         Vector2 originOffset = default)
     {
+        // CMU14: record the resolved visual effect for incident replay.
+        EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordFlash(gunUid, player, message);
         var filter = Filter.Pvs(gunUid, entityManager: EntityManager);
 
         if (TryComp<ActorComponent>(user, out var actor))

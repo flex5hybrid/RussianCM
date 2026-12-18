@@ -155,7 +155,8 @@ public sealed partial class RMCBattleExecuteSystem : EntitySystem
         }
 
         _admin.Add(LogType.RMCExecution,
-            LogImpact.High,
+            // CMU14: LogImpact.High,
+            LogImpact.Extreme,
             $"{ToPrettyString(user)}'s Execution of {ToPrettyString(target)} Succeeded!");
 
         if (TryComp<WieldableComponent>(args.Used.Value, out var wieldable))

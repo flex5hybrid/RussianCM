@@ -157,6 +157,12 @@ public sealed partial class ContentTileDefinition : IPrototype, IInheritingProto
     /// Unlike a real empty tile it still holds air, so open air inside a hull doesn't vent.
     /// </summary>
     [DataField("cmuFallThrough")] public bool CMUFallThrough = false;
+
+    /// <summary>
+    /// How long taking this tile up with one of its <see cref="DeconstructTools"/> takes, in place of the tool's own
+    /// time (a crowbar's 1 second), e.g. roofs.
+    /// </summary>
+    [DataField("cmuDeconstructDelay")] public TimeSpan? CMUDeconstructDelay;
     // cmu edit end
 
     /// <summary>

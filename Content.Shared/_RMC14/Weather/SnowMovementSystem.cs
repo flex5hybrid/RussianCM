@@ -1,11 +1,13 @@
-using Content.Shared.ActionBlocker;
+// RuCM changes — CFB-04: traversal uses the mover, body mass and size instead of a movement lock.
+using Content.Shared._RMC14.Stun;
 using Content.Shared.Light.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
-using Content.Shared.Popups;
+using Content.Shared.Vehicle.Components;
 using Content.Shared.Weather;
+using Robust.Shared.Configuration;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -21,10 +23,8 @@ namespace Content.Shared._RMC14.Weather;
 public sealed partial class SnowMovementComponent : Component
 {
     [AutoNetworkedField] public int Depth;
-    [AutoNetworkedField] public bool Buried;
-    public EntityUid Grid;
-    public Vector2i Tile;
-    public TimeSpan Release;
+    // RuCM changes — CFB-04: share the same multiplier between client prediction and the server.
+    [AutoNetworkedField] public float Speed = 1f;
 }
 
 public sealed partial class SnowMovementSystem : EntitySystem
@@ -34,8 +34,9 @@ public sealed partial class SnowMovementSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedWeatherSystem _weather = default!;
     [Dependency] private MovementSpeedModifierSystem _speed = default!;
-    [Dependency] private ActionBlockerSystem _blocker = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    // RuCM changes — CFB-04: traversal is disabled independently of snowfall.
+    [Dependency] private IConfigurationManager _config = default!;
+    private bool _enabled;
     private TimeSpan _next;
     private readonly Dictionary<(EntityUid, Vector2i), bool> _open = new();
     private TimeSpan _expire;
@@ -45,19 +46,32 @@ public sealed partial class SnowMovementSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<SnowMovementComponent, RefreshMovementSpeedModifiersEvent>(OnSpeed);
-        SubscribeLocalEvent<SnowMovementComponent, UpdateCanMoveEvent>(OnCanMove);
+        Subs.CVar(_config, WinterCVars.SnowTraversal, OnTraversalChanged, true); // RuCM changes — CFB-04
     }
 
     private void OnSpeed(Entity<SnowMovementComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
-        var speed = SnowLayers.Speed(ent.Comp.Depth);
-        args.ModifySpeed(speed, speed);
+        if (_enabled) // RuCM changes — CFB-04
+            args.ModifySpeed(ent.Comp.Speed, ent.Comp.Speed); // RuCM changes
     }
 
-    private void OnCanMove(Entity<SnowMovementComponent> ent, ref UpdateCanMoveEvent args)
+    // RuCM changes — CFB-04: restore movement immediately when operators disable traversal.
+    private void OnTraversalChanged(bool enabled)
     {
-        if (ent.Comp.Buried)
-            args.Cancel();
+        _enabled = enabled;
+        if (enabled)
+            return;
+
+        _open.Clear();
+        _positions.Clear();
+        var states = AllEntityQuery<SnowMovementComponent>();
+        while (states.MoveNext(out var uid, out _))
+        {
+            if (_net.IsServer)
+                RemComp<SnowMovementComponent>(uid);
+
+            _speed.RefreshMovementSpeedModifiers(uid);
+        }
     }
 
     private int Depth(TransformComponent xform, out WinterSnowComponent? cover, out Vector2i tile, bool landing = false)
@@ -80,36 +94,16 @@ public sealed partial class SnowMovementSystem : EntitySystem
 
     public bool TryCushionLanding(EntityUid uid)
     {
-        if (!HasComp<MobStateComponent>(uid))
-            return false;
-
-        var xform = Transform(uid);
-        var depth = Depth(xform, out _, out var tile, true);
-        if (!SnowLayers.Cushions(depth))
-            return false;
-
-        if (_net.IsServer)
-        {
-            var state = EnsureComp<SnowMovementComponent>(uid);
-            state.Grid = xform.ParentUid;
-            state.Tile = tile;
-            state.Depth = depth;
-            state.Buried = true;
-            state.Release = _time.CurTime + TimeSpan.FromSeconds(depth);
-            Dirty(uid, state);
-            _blocker.UpdateCanMove(uid);
-            _speed.RefreshMovementSpeedModifiers(uid);
-            _popup.PopupEntity(Loc.GetString("rucm-snow-buried"), uid, uid);
-        }
-
-        return true;
+        // RuCM changes — CFB-04: a deep drift can cushion a landing without trapping the mob.
+        return _enabled && HasComp<MobStateComponent>(uid) &&
+               SnowLayers.Cushions(Depth(Transform(uid), out _, out _, landing: true));
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
         var now = _time.CurTime;
-        if (_net.IsClient || now < _next)
+        if (!_enabled || _net.IsClient || now < _next) // RuCM changes — CFB-04
             return;
 
         _next = now + TimeSpan.FromSeconds(0.1);
@@ -122,33 +116,17 @@ public sealed partial class SnowMovementSystem : EntitySystem
             _expire = now + TimeSpan.FromSeconds(0.5);
         }
 
-        var movers = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
-        while (movers.MoveNext(out var uid, out _, out var xform))
+        // RuCM changes — CFB-04: only entities with input movers need a terrain speed modifier.
+        var movers = EntityQueryEnumerator<InputMoverComponent, PhysicsComponent, TransformComponent>();
+        while (movers.MoveNext(out var uid, out var mover, out var body, out var xform))
         {
             TryComp<SnowMovementComponent>(uid, out var state);
             if (state == null && !HasComp<WinterSnowComponent>(xform.ParentUid))
                 continue;
 
+            // RuCM changes — CFB-04: airborne movers do not compact covered ground.
             var depth = Depth(xform, out var cover, out var tile);
-            var same = state != null && state.Grid == xform.ParentUid && state.Tile == tile;
-            if (state is { Buried: true })
-            {
-                if (same && SnowLayers.Cushions(depth) && now < state.Release)
-                    continue;
-
-                if (same && depth > 0 && now >= state.Release)
-                {
-                    Clear(xform.ParentUid, cover!, tile);
-                    depth = 0;
-                }
-                state.Buried = false;
-                state.Release = default;
-                Dirty(uid, state);
-                _blocker.UpdateCanMove(uid);
-                _popup.PopupEntity(Loc.GetString("rucm-snow-free"), uid, uid);
-            }
-
-            if (!TryComp<PhysicsComponent>(uid, out var body) || body.BodyStatus != BodyStatus.OnGround)
+            if (body.BodyStatus != BodyStatus.OnGround)
                 depth = 0;
 
             if (cover != null && HasComp<ActorComponent>(uid))
@@ -157,7 +135,7 @@ public sealed partial class SnowMovementSystem : EntitySystem
                     previous.Grid == xform.ParentUid && previous.Tile != tile &&
                     Math.Abs(tile.X - previous.Tile.X) <= 1 && Math.Abs(tile.Y - previous.Tile.Y) <= 1 &&
                     now - previous.Time < TimeSpan.FromSeconds(0.25) &&
-                    TryComp<InputMoverComponent>(uid, out var walking) && walking.HasDirectionalMovement && walking.CanMove)
+                    mover.HasDirectionalMovement && mover.CanMove) // RuCM changes — CFB-04
                 {
                     cover.Cross(tile);
                     depth = cover.Depth(tile);
@@ -165,23 +143,7 @@ public sealed partial class SnowMovementSystem : EntitySystem
                 _positions[uid] = (xform.ParentUid, tile, now);
             }
 
-            if (depth == SnowLayers.Maximum && TryComp<InputMoverComponent>(uid, out var mover) &&
-                mover.HasDirectionalMovement && mover.CanMove)
-            {
-                state ??= EnsureComp<SnowMovementComponent>(uid);
-                if (!same || state.Release == default)
-                {
-                    state.Release = now + TimeSpan.FromSeconds(3);
-                    _popup.PopupEntity(Loc.GetString("rucm-snow-push"), uid, uid);
-                }
-                else if (now >= state.Release)
-                {
-                    Clear(xform.ParentUid, cover!, tile);
-                    depth = 0;
-                }
-            }
-            else if (state != null)
-                state.Release = default;
+            // RuCM changes — CFB-04: remove the forced stop and timer-based clearing of deep snow.
 
             if (depth == 0)
             {
@@ -193,21 +155,22 @@ public sealed partial class SnowMovementSystem : EntitySystem
                 continue;
             }
 
+            // RuCM changes — CFB-04: combine mass, creature size and vehicle grip.
+            var resistance = Math.Clamp((body.Mass - 15f) / 100f, 0f, 0.55f);
+            if (TryComp<RMCSizeComponent>(uid, out var size) && size.Size >= RMCSizes.Big)
+                resistance = Math.Max(resistance, 0.65f);
+            if (HasComp<VehicleComponent>(uid))
+                resistance = Math.Max(resistance, 0.8f);
+
+            var speed = SnowLayers.Speed(depth, resistance);
             state ??= EnsureComp<SnowMovementComponent>(uid);
-            state.Grid = xform.ParentUid;
-            state.Tile = tile;
-            if (state.Depth == depth)
+            if (state.Depth == depth && state.Speed == speed)
                 continue;
+
             state.Depth = depth;
+            state.Speed = speed;
             Dirty(uid, state);
             _speed.RefreshMovementSpeedModifiers(uid);
         }
-    }
-
-    private void Clear(EntityUid grid, WinterSnowComponent cover, Vector2i tile)
-    {
-        cover.Traffic.Remove(tile);
-        cover.ClearedAt[tile] = cover.Snowfall;
-        DirtyField(grid, cover, nameof(WinterSnowComponent.ClearedAt));
     }
 }

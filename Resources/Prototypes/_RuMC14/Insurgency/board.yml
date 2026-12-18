@@ -1,0 +1,32 @@
+- type: entity
+  parent: RMCCommunicationsConsoleBase
+  id: RuCMInsurgentBoard
+  name: insurgent planning board
+  description: A stationary plotting surface for a cell's tactical marks, squad roster and written orders.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/map_table.rsi
+    state: maptable
+  - type: ActivatableUI
+    key: enum.TacticalMapComputerUi.Key
+  - type: UserInterface
+    interfaces:
+      enum.TacticalMapComputerUi.Key:
+        type: TacticalMapComputerBui
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: InsurgentBoard
+  - type: TacticalMapComputer
+    faction: clf
+    skillLevel: 0

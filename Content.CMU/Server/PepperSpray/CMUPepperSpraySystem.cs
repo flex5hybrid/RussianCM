@@ -1,4 +1,6 @@
 using System.Numerics;
+using Content.Server._RuMC14.PepperSpray; // RuCM changes — CFB-02
+using Content.Shared.Damage.Systems; // RuCM changes — CFB-02
 using Content.Shared._RMC14.Emote;
 using Content.Shared.Chat.Prototypes;
 using Robust.Shared.Map;
@@ -7,13 +9,8 @@ using Content.Shared.CMU14.Medical.Injuries.Pain;
 using Content.Shared.CMU14.PepperSpray;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
-using Content.Shared.Atmos.Components;
-using Content.Shared.Clothing.Components;
 using Content.Shared.Examine;
-using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.IdentityManagement;
-using Content.Shared.IdentityManagement.Components;
-using Content.Shared.Inventory;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared._RMC14.Marines.Skills;
@@ -36,7 +33,6 @@ namespace Content.Server.CMU14.PepperSpray;
 public sealed class CMUPepperSpraySystem : EntitySystem
 {
     private const string BlindKey = "Blinded";
-    private const float FaceCoveringMultiplier = 0.5f;
 
     /// <summary>Each level of police training builds up this much tolerance, up to <see cref="MaxTolerance"/>.</summary>
     private const float TolerancePerPoliceLevel = 0.15f;
@@ -49,8 +45,8 @@ public sealed class CMUPepperSpraySystem : EntitySystem
     private static readonly TimeSpan SplashTimeOff = TimeSpan.FromSeconds(4);
     private const float SplashPainKept = 0.75f;
     private const float SplashIntensityOff = 0.25f;
-    private static readonly string[] FaceSlots = ["mask", "head", "eyes"];
     private static readonly TimeSpan PainInterval = TimeSpan.FromSeconds(1);
+    private static readonly ProtoId<EmotePrototype> CoughEmote = "Cough"; // RuCM changes — CFB-02
     private static readonly ProtoId<EmotePrototype> ScreamEmote = "Scream";
     private static readonly TimeSpan ScreamCooldown = TimeSpan.FromSeconds(4);
     private const float BurstHalfWidth = 0.6f;
@@ -63,7 +59,8 @@ public sealed class CMUPepperSpraySystem : EntitySystem
     [Dependency] private CMUPepperSprayedSystem _sprayed = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private RuMCAerosolProtectionSystem _protection = default!; // RuCM changes — CFB-02
+    [Dependency] private SharedStaminaSystem _stamina = default!; // RuCM changes — CFB-02
     [Dependency] private OpenableSystem _openable = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SharedPainShockSystem _pain = default!;
@@ -227,19 +224,25 @@ public sealed class CMUPepperSpraySystem : EntitySystem
             return;
         }
 
-        var protection = new GetEyeProtectionEvent();
-        RaiseLocalEvent(target, protection);
-        if (protection.Protection > TimeSpan.Zero || WearingGasMask(target))
-        {
-            _popup.PopupEntity(Loc.GetString("cmu-pepper-spray-protected", ("target", targetName)), target, user);
-            _popup.PopupEntity(Loc.GetString("cmu-pepper-spray-protected-self"), target, target);
-            return;
-        }
-
-        if (FaceCovered(target))
-            strength *= FaceCoveringMultiplier;
+        // RuCM changes — CFB-02: contact with eyes and airway irritation are independent.
+        var (eyes, airways) = _protection.GetProtection(target); // RuCM changes
+        if (eyes && airways) // RuCM changes
+        { // RuCM changes
+            _popup.PopupEntity(Loc.GetString("rucm-aerosol-protected"), target, target); // RuCM changes
+            return; // RuCM changes
+        } // RuCM changes
 
         strength *= 1f - Math.Min(MaxTolerance, _skills.GetSkill(target, PoliceSkill) * TolerancePerPoliceLevel);
+        if (!airways) // RuCM changes
+        { // RuCM changes
+            _stamina.TakeStaminaDamage(target, ent.Comp.AirwayStaminaDamage * strength, source: user, with: ent, visual: false); // RuCM changes
+            _emote.TryEmoteWithChat(target, CoughEmote, forceEmote: true, cooldown: TimeSpan.FromSeconds(2)); // RuCM changes
+            if (eyes) // RuCM changes
+                _popup.PopupEntity(Loc.GetString("rucm-aerosol-airway-irritation"), target, target, PopupType.MediumCaution); // RuCM changes
+        } // RuCM changes
+
+        if (eyes) // RuCM changes
+            return; // RuCM changes
 
         var now = _timing.CurTime;
         var burning = EnsureComp<CMUPepperSprayedComponent>(target);
@@ -338,32 +341,7 @@ public sealed class CMUPepperSpraySystem : EntitySystem
         }
     }
 
-    private static bool Covers(EntityUid item, IEntityManager entities)
-    {
-        return entities.TryGetComponent(item, out IdentityBlockerComponent? blocker) &&
-               blocker.Enabled &&
-               !(entities.TryGetComponent(item, out MaskComponent? mask) && mask.IsToggled);
-    }
-
-    /// <summary>A gas mask that's on properly seals the face off completely.</summary>
-    private bool WearingGasMask(EntityUid target)
-    {
-        return _inventory.TryGetSlotEntity(target, "mask", out var mask) &&
-               HasComp<BreathToolComponent>(mask) &&
-               Covers(mask.Value, EntityManager);
-    }
-
-    /// <summary>A balaclava, bandana or full-face helmet takes some of the spray.</summary>
-    private bool FaceCovered(EntityUid target)
-    {
-        foreach (var slot in FaceSlots)
-        {
-            if (_inventory.TryGetSlotEntity(target, slot, out var item) && Covers(item.Value, EntityManager))
-                return true;
-        }
-
-        return false;
-    }
+    // RuCM changes — CFB-02: aerosol protection uses explicit equipment coverage instead of identity concealment.
 
     private void WashOut(EntityUid target, EntityUid user, float strength, EntityUid targetName, EntityUid userName, bool direct)
     {

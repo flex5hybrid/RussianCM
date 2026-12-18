@@ -30,47 +30,59 @@ public sealed class CMUMedicalHemostasisResetTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
-        await server.WaitAssertion(() =>
-        {
-            var entities = server.EntMan;
-            var patient = entities.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace);
-            var user = entities.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace);
-            var gauze = entities.SpawnEntity("CMUSealingGauze6", MapCoordinates.Nullspace);
-            var dressing = entities.SpawnEntity("CMUPlainTraumaDressing10", MapCoordinates.Nullspace);
-            try
-            {
+        var entities = server.EntMan; // RuCM changes
+        EntityUid patient = default, user = default, gauze = default, dressing = default, part = default; // RuCM changes
+        try // RuCM changes
+        { // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                patient = entities.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace); // RuCM changes
+                user = entities.SpawnEntity("CMMobHuman", MapCoordinates.Nullspace); // RuCM changes
+                gauze = entities.SpawnEntity("CMUSealingGauze6", MapCoordinates.Nullspace); // RuCM changes
+                dressing = entities.SpawnEntity("CMUPlainTraumaDressing10", MapCoordinates.Nullspace); // RuCM changes
                 server.System<SkillsSystem>().SetSkill(user, "RMCSkillMedical", 2);
                 server.System<SharedBodyZoneTargetingSystem>().SelectZone((user, null), TargetBodyZone.Chest);
-                var part = Part(server.System<CMUMedicalBodyIndexSystem>(), patient, BodyPartType.Torso);
+                part = Part(server.System<CMUMedicalBodyIndexSystem>(), patient, BodyPartType.Torso); // RuCM changes
                 Assert.That(server.System<SharedBodyPartHealthSystem>().TryApplyPartDamage(
                     patient, part, Slash(80), impact: DamageImpact.MeleeSlash), Is.True);
 
                 var gauzeUse = new AfterInteractEvent(user, gauze, patient, default, true);
                 entities.EventBus.RaiseLocalEvent(gauze, gauzeUse);
+                Assert.That(gauzeUse.Handled, Is.True); // RuCM changes
+                Assert.That(entities.GetComponent<StackComponent>(gauze).Count, Is.EqualTo(10)); // RuCM changes
+            }); // RuCM changes
+            await pair.RunSeconds(0.45f); // RuCM changes
+            await server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                Assert.That(entities.GetComponent<StackComponent>(gauze).Count, Is.EqualTo(9)); // RuCM changes
                 var wounds = entities.GetComponent<BodyPartWoundComponent>(part);
                 Assert.That(wounds.ExternalBleeding, Is.EqualTo(ExternalBleedTier.Arterial));
                 Assert.That(server.System<CMUWoundLedgerSystem>().GetEntries(wounds)[0].Wound.Treated, Is.True);
 
+                // RuCM changes — skilled bleed control remains instant after delayed wound treatment.
                 var before = entities.GetComponent<StackComponent>(dressing).Count;
                 var dressingUse = new AfterInteractEvent(user, dressing, patient, default, true);
                 entities.EventBus.RaiseLocalEvent(dressing, dressingUse);
-                Assert.Multiple(() =>
-                {
-                    Assert.That(dressingUse.Handled, Is.True);
+                Assert.Multiple(() => // RuCM changes
+                { // RuCM changes
+                    Assert.That(dressingUse.Handled, Is.True); // RuCM changes
                     Assert.That(wounds.ExternalBleeding, Is.EqualTo(ExternalBleedTier.None));
                     Assert.That(entities.GetComponent<StackComponent>(dressing).Count, Is.EqualTo(before - 1));
                 });
                 entities.EventBus.RaiseLocalEvent(dressing, new AfterInteractEvent(user, dressing, patient, default, true));
                 Assert.That(entities.GetComponent<StackComponent>(dressing).Count, Is.EqualTo(before - 1));
-            }
-            finally
-            {
+            }); // RuCM changes
+        } // RuCM changes
+        finally // RuCM changes
+        { // RuCM changes
+            await server.WaitPost(() => // RuCM changes
+            { // RuCM changes
                 entities.DeleteEntity(gauze);
                 entities.DeleteEntity(dressing);
                 entities.DeleteEntity(patient);
                 entities.DeleteEntity(user);
-            }
-        });
+            }); // RuCM changes
+        } // RuCM changes
         await pair.CleanReturnAsync();
     }
 

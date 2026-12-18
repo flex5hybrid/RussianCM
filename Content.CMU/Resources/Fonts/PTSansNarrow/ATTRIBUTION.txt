@@ -1,0 +1,5 @@
+PT Sans Narrow by A. Korolkova, O. Umpeleva and V. Yefimov, ParaType Ltd.
+Version 2.003W OFL, Regular and Bold.
+Source: https://github.com/google/fonts/tree/main/ofl/ptsansnarrow
+License: SIL Open Font License 1.1 (see OFL.txt).
+The terminal lobby uses the original font binaries with shortened filenames.

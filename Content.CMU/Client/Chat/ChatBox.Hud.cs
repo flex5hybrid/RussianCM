@@ -1,4 +1,6 @@
+using System.Numerics;
 using Content.Client.CMU14.Interface.Hud;
+using Content.Client.CMU14.Lobby;
 using Content.Client.Stylesheets;
 using Content.Shared.Chat;
 using Robust.Client.UserInterface;
@@ -34,12 +36,19 @@ public partial class ChatBox
             PanelOverride = CmuHudStyle.Box(CmuHudTone.Header, padding: 4),
             MouseFilter = MouseFilterMode.Ignore,
         };
-        caption.AddChild(new Label
+        var row = new BoxContainer { SeparationOverride = 6, MouseFilter = MouseFilterMode.Ignore };
+        row.AddChild(new CmuOsIcon { Symbol = 6, MinSize = new Vector2(17), SetWidth = 17 });
+        row.AddChild(new Label
         {
             Text = Loc.GetString("cmu-hud-comms"),
             StyleClasses = { CmuHudStyle.Heading },
+            VAlign = Label.VAlignMode.Center,
+            HorizontalExpand = true,
+            ClipText = true,
             MouseFilter = MouseFilterMode.Ignore,
         });
+        row.AddChild(new CmuWindowSwitch());
+        caption.AddChild(row);
         var rows = (BoxContainer) TabHeaderPanel.Parent!;
         rows.AddChild(caption);
         caption.SetPositionInParent(0);

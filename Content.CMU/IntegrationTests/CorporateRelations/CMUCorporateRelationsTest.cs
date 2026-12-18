@@ -97,17 +97,22 @@ public sealed class CMUCorporateRelationsTest
                 Assert.That(relations.GetOwed(Faction), Is.EqualTo(2400));
             });
 
-            // A work order for 10 steel ore at +20%: $20 held, then paid to the colony on delivery
-            // while WY takes half the delivery's value as resale margin.
-            Raise(corporateConsole, new CMUContractsPostWorkOrderBuiMsg("CMUWorkOrderSteelOre", 10, 20));
+            // RuCM changes — CFB-07: reserve $20 across two orders for the same commodity.
+            Raise(corporateConsole, new CMUContractsPostWorkOrderBuiMsg("CMUWorkOrderSteelOre", 4, 20)); // RuCM changes
+            Raise(corporateConsole, new CMUContractsPostWorkOrderBuiMsg("CMUWorkOrderSteelOre", 6, 20)); // RuCM changes
             Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(7980));
             var ore = entities.SpawnEntity(null, map.GridCoords);
             server.System<TagSystem>().AddTag(ore, "SteelOre");
-            relations.OnDelivery(ore, 10, 100);
+            // RuCM changes — CFB-07: four units close the first order, two count towards the second.
+            relations.OnDelivery(ore, 6, 60); // RuCM changes
+            Assert.That(colony.GetBudget(), Is.EqualTo(5012)); // RuCM changes
+            Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(7980 + 33)); // RuCM changes
+            // RuCM changes — CFB-07: only the four remaining units earn premiums and 55% resale.
+            relations.OnDelivery(ore, 6, 60); // RuCM changes
             Assert.Multiple(() =>
             {
                 Assert.That(colony.GetBudget(), Is.EqualTo(5020));
-                Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(8030));
+                Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(8035)); // RuCM changes — CFB-07
             });
             entities.DeleteEntity(ore);
 
@@ -118,7 +123,7 @@ public sealed class CMUCorporateRelationsTest
             Assert.Multiple(() =>
             {
                 Assert.That(colony.GetBudget(), Is.EqualTo(5020 + 500 - 575));
-                Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(8030 - 500 + 575 + 800));
+                Assert.That(corporate.GetCorporateBudget(), Is.EqualTo(8035 - 500 + 575 + 800)); // RuCM changes — CFB-07
                 Assert.That(relations.GetOwed(CMUCorporateRelationsSystem.ColonyBorrower), Is.EqualTo(1150));
                 Assert.That(relations.GetOwed(Faction), Is.EqualTo(1600));
             });

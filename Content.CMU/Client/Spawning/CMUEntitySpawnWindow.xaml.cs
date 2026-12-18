@@ -15,7 +15,7 @@ public sealed partial class CMUEntitySpawnWindow : DefaultWindow
 {
     private static readonly LocId NoDescriptionMessage = "entity-spawn-window-no-description";
 
-    [Dependency] private IPlacementManager _placement = default!;
+    [Dependency] private Robust.Shared.Reflection.IReflectionManager _reflection = default!;
 
     public EntitySpawnButton? SelectedButton;
     public EntityPrototype? SelectedPrototype;
@@ -27,7 +27,7 @@ public sealed partial class CMUEntitySpawnWindow : DefaultWindow
 
         MeasureButton.Measure(Vector2Helpers.Infinity);
 
-        var modes = _placement.AllModeNames;
+        var modes = PlacementSystem.GetAllModeNames(_reflection);
         for (var i = 0; i < modes.Length; i++)
         {
             OverrideMenu.AddItem(modes[i], i);

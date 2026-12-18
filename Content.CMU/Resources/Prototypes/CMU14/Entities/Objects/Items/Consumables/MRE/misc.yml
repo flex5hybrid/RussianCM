@@ -54,6 +54,7 @@
   - type: Tag
     tags:
     - CMUCanOpener
+  - type: RuMCHouseholdImpact # RuCM changes — CFB-01
   - type: MeleeWeapon
     attackRate: 1
     soundHit:

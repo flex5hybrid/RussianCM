@@ -25,7 +25,7 @@
     - Back
   - type: Gun
     cameraRecoilScalar: 0
-    fireRate: 0.8
+    fireRate: 0.77
     selectedMode: FullAuto
     availableModes:
     - FullAuto

@@ -54,6 +54,7 @@ public sealed partial class OptionsTabControlRow : Control
     private ValueList<BaseOption> _options;
 
     public event Action? OnApplied;
+    internal event Action? OnValuesUpdated; // CMU14: Refresh derived controls after edits, resets and reloads.
 
     public OptionsTabControlRow()
     {
@@ -229,6 +230,7 @@ public sealed partial class OptionsTabControlRow : Control
         DefaultButton.Disabled = !anyModifiedFromDefault;
         ApplyButton.Disabled = !anyModified;
         ResetButton.Disabled = !anyModified;
+        OnValuesUpdated?.Invoke(); // CMU14
     }
 
     private void ApplyButtonPressed(BaseButton.ButtonEventArgs obj) => ApplyChanges();

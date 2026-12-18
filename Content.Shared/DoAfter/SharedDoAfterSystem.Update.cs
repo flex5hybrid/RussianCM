@@ -180,7 +180,8 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
                 }
             }
 
-            if (ShouldCancel(doAfter))
+            if ((doAfter.Args.RuMCFieldMinimumDelay > 0 && !UpdateFieldTreatment(doAfter, ref dirty)) || // RuCM changes — CFB-03
+                ShouldCancel(doAfter)) // RuCM changes
             {
                 InternalCancel(doAfter, comp);
                 dirty = true;
@@ -253,12 +254,25 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
 
         doAfter.Completed = true;
 
+        // RuCM changes — CFB-03: a repeat handler can supply a new delay or reuse the base one.
+        if (doAfter.RuMCStationaryDelay is { } stationary) // RuCM changes
+        { // RuCM changes
+            doAfter.Args.Delay = stationary; // RuCM changes
+            doAfter.RuMCStationaryDelay = null; // RuCM changes
+        } // RuCM changes
+
         RaiseDoAfterEvents(doAfter, component);
 
         if (doAfter.Args.Event.Repeat)
         {
             doAfter.StartTime = GameTiming.CurTime;
             doAfter.Completed = false;
+            if (doAfter.Args.RuMCFieldMinimumDelay > 0) // RuCM changes — CFB-03
+            { // RuCM changes
+                var dirty = false; // RuCM changes
+                if (!PrepareFieldTreatment(doAfter.Args) || !UpdateFieldTreatment(doAfter, ref dirty)) // RuCM changes
+                    InternalCancel(doAfter, component); // RuCM changes
+            } // RuCM changes
         }
     }
 

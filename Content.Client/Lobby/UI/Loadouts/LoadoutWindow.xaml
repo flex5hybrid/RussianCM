@@ -4,9 +4,19 @@
          SetSize="800 800"
          MinSize="800 128">
     <BoxContainer Orientation="Vertical" VerticalExpand="True">
+        <!-- CMU14: preserve the role field and the native vertical tab container. -->
+        <PanelContainer StyleClasses="CmuFileBand" Margin="7 6 7 2">
+            <BoxContainer SeparationOverride="8">
+                <Label Text="{Loc 'cmu-detail-issue'}" StyleClasses="CmuFileHeading" HorizontalExpand="True" ClipText="True"/>
+                <Label Name="GroupCount" StyleClasses="CmuLobbyCode" VAlign="Center"/>
+            </BoxContainer>
+        </PanelContainer>
         <BoxContainer Name="RoleNameBox" Orientation="Vertical" Margin="10">
             <Label Name="LoadoutNameLabel"/>
+            <!-- CMU14: let the chosen font determine the required height.
             <PanelContainer HorizontalExpand="True" SetHeight="24" StyleClasses="PanelDeep">
+            -->
+            <PanelContainer HorizontalExpand="True" MinHeight="30" StyleClasses="PanelDeep">
                 <LineEdit Name="RoleNameEdit" VerticalExpand="True" HorizontalExpand="True"/>
             </PanelContainer>
         </BoxContainer>

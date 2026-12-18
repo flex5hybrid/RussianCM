@@ -51,8 +51,9 @@ public sealed partial class MarineOverlay : Overlay
     private readonly ContainerSystem _container;
     private readonly MarineSystem _marine;
     private readonly SpriteSystem _sprite;
-    private readonly TransformSystem _transform;
-    private readonly EntityLookupSystem _lookup;
+    // CMU14: The viewport owns the shared status query.
+    // private readonly TransformSystem _transform;
+    // private readonly EntityLookupSystem _lookup;
     // CMU14: faction identification.
     private readonly ForceOnForceUniformSystem _uniforms;
 
@@ -76,7 +77,8 @@ public sealed partial class MarineOverlay : Overlay
     private readonly EntityQuery<MobStateComponent> _mobStateQuery;
     private readonly CMUOverlayCache<EntityUid, CachedMarineIcon> _marineIconCache = new(512); // CMU14: bounded per-entry eviction.
     private readonly Dictionary<SpriteSpecifier, Texture> _textureCache = new();
-    private readonly HashSet<Entity<MarineComponent>> _marineCandidates = new();
+    // CMU14: Only HUD geometry is shared.
+    // private readonly HashSet<Entity<MarineComponent>> _marineCandidates = new();
 
     private static readonly TimeSpan MarineIconCacheLifetime = TimeSpan.FromSeconds(0.5);
     private const int MaxCachedTextures = 128;
@@ -94,8 +96,9 @@ public sealed partial class MarineOverlay : Overlay
         _container = _entity.System<ContainerSystem>();
         _marine = _entity.System<MarineSystem>();
         _sprite = _entity.System<SpriteSystem>();
-        _transform = _entity.System<TransformSystem>();
-        _lookup = _entity.System<EntityLookupSystem>();
+        // CMU14: Resolved by the viewport.
+        // _transform = _entity.System<TransformSystem>();
+        // _lookup = _entity.System<EntityLookupSystem>();
         // CMU14: faction identification.
         _uniforms = _entity.System<ForceOnForceUniformSystem>();
 
@@ -146,43 +149,51 @@ public sealed partial class MarineOverlay : Overlay
 
         var eyeRot = args.Viewport.Eye?.Rotation ?? default;
 
-        var xformQuery = _entity.GetEntityQuery<TransformComponent>();
-        var statusQuery = _entity.GetEntityQuery<StatusIconComponent>();
-        var spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
+        // CMU14: Only request marine membership here.
+        // var xformQuery = _entity.GetEntityQuery<TransformComponent>();
+        // var statusQuery = _entity.GetEntityQuery<StatusIconComponent>();
+        // var spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
+        var marines = _entity.GetEntityQuery<MarineComponent>();
         var scaleMatrix = Matrix3x2.CreateScale(new Vector2(1, 1));
         var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRot);
 
         handle.UseShader(_shader);
 
-        _marineCandidates.Clear();
-        _lookup.GetEntitiesIntersecting(
-            args.MapId,
-            args.WorldAABB,
-            _marineCandidates,
-            LookupFlags.Uncontained);
+        // CMU14: Use the per-pass uncontained status list and keep all marine visibility rules.
+        // _marineCandidates.Clear();
+        // _lookup.GetEntitiesIntersecting(
+        //     args.MapId,
+        //     args.WorldAABB,
+        //     _marineCandidates,
+        //     LookupFlags.Uncontained);
 
-        foreach (var candidate in _marineCandidates)
+        // foreach (var candidate in _marineCandidates)
+        // {
+        //     var uid = candidate.Owner;
+        //     // CMU14: faction gameplay fixes.
+        //     if (_mobStateQuery.TryComp(uid, out var mob) && mob.CurrentState == MobState.Dead)
+        //         continue;
+
+        //     if (!statusQuery.TryGetComponent(uid, out var status) ||
+        //         !spriteQuery.TryGetComponent(uid, out var sprite) ||
+        //         !xformQuery.TryGetComponent(uid, out var xform))
+        //     {
+        //         continue;
+        //     }
+
+        //     if (xform.MapID != args.MapId)
+        //         continue;
+
+        //     var bounds = status.Bounds ?? _sprite.GetLocalBounds((uid, sprite));
+
+        //     var worldPos = _transform.GetWorldPosition(xform, xformQuery);
+
+        //     if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+        //         continue;
+        var hud = _entity.System<Content.Client.CMU14.ZLevels.Core.CMUClientZLevelsSystem>();
+        foreach (var (uid, sprite, bounds, worldPos) in hud.HudTargets(args))
         {
-            var uid = candidate.Owner;
-            // CMU14: faction gameplay fixes.
-            if (_mobStateQuery.TryComp(uid, out var mob) && mob.CurrentState == MobState.Dead)
-                continue;
-
-            if (!statusQuery.TryGetComponent(uid, out var status) ||
-                !spriteQuery.TryGetComponent(uid, out var sprite) ||
-                !xformQuery.TryGetComponent(uid, out var xform))
-            {
-                continue;
-            }
-
-            if (xform.MapID != args.MapId)
-                continue;
-
-            var bounds = status.Bounds ?? _sprite.GetLocalBounds((uid, sprite));
-
-            var worldPos = _transform.GetWorldPosition(xform, xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!marines.HasComp(uid) || _mobStateQuery.TryComp(uid, out var mob) && mob.CurrentState == MobState.Dead)
                 continue;
 
             if (_container.IsEntityOrParentInContainer(uid)) // prevent icons being visible inside containers

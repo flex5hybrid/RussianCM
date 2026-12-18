@@ -4,6 +4,8 @@ ui-vote-button-no-votes  = { $text }
 ui-vote-follow-button-popup = Следовать за пользователем
 
 
-ui-vote-minimize = Hide
-
-ui-vote-restore = Show
+# CMU14: localize both actions of the vote panel.
+# ui-vote-minimize = Hide
+# ui-vote-restore = Show
+ui-vote-minimize = Скрыть
+ui-vote-restore = Показать

@@ -5,6 +5,7 @@ import concurrent.futures
 # CMU14: bounded upload recovery with response-aware streaming.
 import http.client
 import json
+import math  # CMU14
 import os
 import subprocess
 import tempfile
@@ -24,6 +25,7 @@ RELEASE_DIR = "release"
 # CMU14: avoid competing uploads into the same CDN publish transaction.
 DEFAULT_UPLOAD_WORKERS = 1
 REQUEST_TIMEOUT = 120
+UPLOAD_TIMEOUT_SECONDS = 3600  # CMU14: maximum time per archive.
 REQUIRED_PACKAGES = {"SS14.Client.zip", "SS14.Server_linux-x64.zip", "SS14.Server_win-x64.zip"}
 TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
 TRANSIENT_CURL = {5, 6, 7, 18, 28, 35, 52, 55, 56, 92}
@@ -69,6 +71,15 @@ def main():
         "upload", help="Upload files to an existing publish operation."
     )
     upload_parser.add_argument("files", nargs="+")
+    # CMU14 Begin: check the expected contents of each workflow job.
+    packages = {
+        "standard": {"SS14.Client.zip", "SS14.Server_linux-x64.zip"},
+        "client": {"SS14.Client.zip"},
+        "server-linux-x64": {"SS14.Server_linux-x64.zip"},
+        "server-win-x64": {"SS14.Server_win-x64.zip"},
+    }
+    upload_parser.add_argument("--package", choices=packages, help="Expected upload from the packaging job.")
+    # CMU14 End
     subparsers.add_parser("finish", help="Finish a publish operation.")
 
     args = parser.parse_args()
@@ -89,6 +100,12 @@ def main():
         return
 
     if args.command == "upload":
+        # CMU14 Begin: reject incomplete or mismatched downloads before uploading anything.
+        if args.package:
+            expected = packages[args.package]
+            if len(args.files) != len(expected) or {Path(f).name for f in args.files} != expected:
+                raise ValueError(f"Expected exactly these packages: {sorted(expected)}")
+        # CMU14 End
         publish_files(args.files, fork_id, upload_workers)
         return
 
@@ -181,6 +198,28 @@ def publish_files(files: Iterable[str], fork_id: str, upload_workers: int):
         if not os.path.isfile(file):
             raise FileNotFoundError(file)
 
+        # CMU14 Begin: check content and CRC, not just the ZIP directory.
+        try:
+            with zipfile.ZipFile(file) as archive:
+                if not any(not entry.is_dir() for entry in archive.infolist()) or archive.testzip() is not None:
+                    raise ValueError(f"Empty or corrupt ZIP package: {file}")
+        except zipfile.BadZipFile as error:
+            raise ValueError(f"Invalid ZIP package: {file}") from error
+        # CMU14 End
+
+    # CMU14 Begin: sequential uploads must stop at the first incomplete file.
+    if upload_workers == 1:
+        # CMU14: stage both ZIPs before forwarding them into the existing transaction.
+        if fork_id == "rumc" and os.environ.get("PUBLISH_DELTA") == "1":
+            from _CMU14.cdn_delta import upload
+            if upload(ROBUST_CDN_URL, PUBLISH_TOKEN, VERSION, files):
+                return
+        for file in files:
+            publish_file(file, fork_id)
+        print("Successfully pushed files.")
+        return
+    # CMU14 End
+
     with concurrent.futures.ThreadPoolExecutor(
         max_workers=min(upload_workers, len(files))
     ) as executor:
@@ -218,18 +257,27 @@ def get_files_to_publish() -> Iterable[str]:
             yield path
 
 
+# CMU14 Begin: reject sustained rates that cannot deliver this archive within the time budget.
+def minimum_upload_rate(size_bytes: int) -> int:
+    return max(1024, math.ceil(size_bytes / UPLOAD_TIMEOUT_SECONDS))
+# CMU14 End
+
+
 # CMU14: Expect/Continue exposes early HTTP rejection instead of a misleading TLS EOF.
 def publish_file(file: str, fork_id: str):
     if not PUBLISH_TOKEN:
         raise RuntimeError("PUBLISH_TOKEN is not configured")
-    print(f"Publishing {file}", flush=True)
+    min_rate = minimum_upload_rate(os.path.getsize(file))  # CMU14
+    print(f"Publishing {file} (minimum {min_rate} B/s)", flush=True)  # CMU14
     with tempfile.TemporaryDirectory() as temporary:
         response_path = Path(temporary) / "response.txt"
         # Keep credentials out of process arguments and curl diagnostics.
         config = "header = " + json.dumps(f"Authorization: Bearer {PUBLISH_TOKEN}") + "\n"
         result = subprocess.run(
             ["curl", "--config", "-", "--silent", "--show-error", "--fail-with-body",
-             "--http1.1", "--expect100-timeout", "10", "--connect-timeout", "30", "--max-time", "600",
+             "--http1.1", "--expect100-timeout", "10", "--connect-timeout", "30",
+             # CMU14: allow temporary drops below the rate needed for this archive.
+             "--max-time", str(UPLOAD_TIMEOUT_SECONDS), "--speed-limit", str(min_rate), "--speed-time", "120",
              "--request", "POST", "--header", "Expect: 100-continue",
              "--header", "Content-Type: application/octet-stream",
              "--header", f"Robust-Cdn-Publish-File: {os.path.basename(file)}",

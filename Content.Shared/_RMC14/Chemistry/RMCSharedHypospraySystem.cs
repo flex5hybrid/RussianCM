@@ -223,6 +223,7 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
             var doAfter = new HyposprayDoAfterEvent();
             var argsu = new DoAfterArgs(EntityManager, args.User, attemptEv.DoAfter, doAfter, ent, args.Target, ent)
             {
+                RuMCFieldMinimumDelay = HasComp<MobStateComponent>(args.Target) ? 0.2f : 0f, // RuCM changes — CFB-03
                 BreakOnMove = true,
                 BreakOnHandChange = true,
                 NeedHand = true,
@@ -356,13 +357,18 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
         if (!targetSolution.CanAddSolution(removedSolution))
             return;
 
+        // CMU14: inspect the dose before any reaction or solution transfer.
+        var cmuSensitive = Content.Shared.CMU14.Medical.CMUResearchAlerts.SensitiveReagent(removedSolution);
         _reactive.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
         _solution.TryAddSolution(targetSoln.Value, removedSolution);
 
         _forensics.TransferDna(ent, target);
 
         // same LogType as syringes...
-        _adminLog.Add(LogType.ForceFeed, $"{ToPrettyString(args.User):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(ent):using}");
+        // CMU14: _adminLog.Add(LogType.ForceFeed, $"{ToPrettyString(args.User):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(ent):using}");
+        _adminLog.Add(LogType.ForceFeed,
+            cmuSensitive != null ? LogImpact.Extreme : LogImpact.High,
+            $"{ToPrettyString(args.User):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(ent):using}");
         UpdateAppearance(ent);
     }
 
@@ -443,6 +449,7 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
         var doAfter = new HyposprayDoAfterEvent();
         var args = new DoAfterArgs(EntityManager, user, attemptEv.DoAfter, doAfter, entity, target, entity)
         {
+            RuMCFieldMinimumDelay = HasComp<MobStateComponent>(target) ? 0.2f : 0f, // RuCM changes — CFB-03
             BreakOnMove = true,
             BreakOnHandChange = true,
             NeedHand = true

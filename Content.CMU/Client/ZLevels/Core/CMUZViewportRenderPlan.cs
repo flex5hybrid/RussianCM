@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 
@@ -18,6 +19,14 @@ internal sealed class CMUZViewportRenderPlan
     public readonly CMUZVisibilityMask StairPreview = new();
     public readonly List<StairTile> StairTiles = new();
     private readonly CMUZVisibilityMask[] _lowerPasses = new CMUZVisibilityMask[CMUSharedZLevelsSystem.MaxZLevelsBelowRendering];
+    private readonly LowerMap?[] _lowerMaps = new LowerMap?[CMUSharedZLevelsSystem.MaxZLevelsBelowRendering];
+
+    public readonly record struct LowerMap(EntityUid Uid, MapId Id);
+
+    public void SetLowerMap(int depth, EntityUid uid, MapId id)
+        => _lowerMaps[-depth - 1] = new LowerMap(uid, id);
+
+    public LowerMap? MapAt(int depth) => _lowerMaps[-depth - 1];
 
     public CMUZViewportRenderPlan()
     {
@@ -41,6 +50,7 @@ internal sealed class CMUZViewportRenderPlan
 
     public void Reset(bool preserveLowerPasses = false)
     {
+        Array.Clear(_lowerMaps);
         BaseOpenings.Clear();
         LowerChain.Clear();
         StairPreview.Clear();

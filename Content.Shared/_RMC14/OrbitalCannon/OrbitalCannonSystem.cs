@@ -965,6 +965,7 @@ public sealed partial class OrbitalCannonSystem : EntitySystem
             {
                 explosion.Laser = true;
                 CMUSpawnOrbitalTargetMarkers(uid, explosion.MultiZ); // CMU14: mark every impacted level
+                CMUSpawnWarheadFall(uid, explosion); // CMU14: the warhead falls onto the target
             }
 
             if (explosion.Current == default && explosion.LastAt == default)
@@ -973,14 +974,20 @@ public sealed partial class OrbitalCannonSystem : EntitySystem
                 Dirty(uid, explosion);
             }
 
+            CMUDetonateLandedSubmunitions(uid, explosion, time); // CMU14: falling submunitions
+
             if (explosion.Current >= explosion.Steps.Count)
             {
-                QueueDel(uid);
+                if (explosion.Pending.Count == 0) // CMU14: wait for falling submunitions
+                    QueueDel(uid);
+
                 continue;
             }
 
             var step = explosion.Steps[explosion.Current];
-            if (time >= explosion.LastAt + step.Delay)
+            var stepTime = CMUStepTime(step, time); // CMU14: falling submunitions start early to land on the beat
+
+            if (stepTime >= explosion.LastAt + step.Delay) // CMU14
             {
                 if (step.Times <= 1)
                 {
@@ -989,11 +996,11 @@ public sealed partial class OrbitalCannonSystem : EntitySystem
                 }
                 else
                 {
-                    if (time < explosion.LastStepAt + step.DelayPer)
+                    if (stepTime < explosion.LastStepAt + step.DelayPer) // CMU14
                         continue;
 
                     explosion.Step++;
-                    explosion.LastStepAt = time;
+                    explosion.LastStepAt = stepTime; // CMU14
                     if (explosion.Step >= step.Times)
                     {
                         explosion.Current++;
@@ -1013,6 +1020,9 @@ public sealed partial class OrbitalCannonSystem : EntitySystem
                         var spread = _random.NextVector2(-step.Spread, step.Spread);
                         mapCoordinates = mapCoordinates.Offset(spread);
                     }
+
+                    if (CMUQueueSubmunitionFall(explosion, step, stepTime, mapCoordinates)) // CMU14: detonates when it lands
+                        continue;
 
                     CMUFireOrbitalExplosionStep(uid, explosion.MultiZ, step, mapCoordinates);
                 }

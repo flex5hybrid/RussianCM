@@ -275,7 +275,7 @@ namespace Content.Server.Voting.Managers
             if (!CheckVoterEligibility(player, v))
             {
                 msg.VoteActive = false;
-                player.Channel.SendMessage(msg);
+                _netManager.ServerSendMessage(msg, player.Channel); // RuCM changes — CFB-14: use the server transport for vote updates.
                 return;
             }
 
@@ -318,7 +318,7 @@ namespace Content.Server.Voting.Managers
                 msg.Options[i] = (msg.DisplayVotes ? (ushort) entry.Votes : (ushort) 0, entry.Text);
             }
 
-            player.Channel.SendMessage(msg);
+            _netManager.ServerSendMessage(msg, player.Channel); // RuCM changes — CFB-14: use the server transport for vote updates.
         }
 
         private void DirtyCanCallVoteAll()

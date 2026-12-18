@@ -106,6 +106,8 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_blue
+  - type: CMUEnergyImpact # blue sparks and molten embers off walls, cades and mobs (scorching structures) instead of bullet debris or blood
+    effects: [ CMUEnergyImpactSparksBlue, CMULaserImpactEmbers ]
 
 - type: entity
   parent: RMCBasePVEEquipmentCase

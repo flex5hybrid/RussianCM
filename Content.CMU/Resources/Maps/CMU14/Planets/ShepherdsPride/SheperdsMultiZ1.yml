@@ -4,8 +4,8 @@ meta:
   engineVersion: v290.0.0
   forkId: ""
   forkVersion: ""
-  time: 12/08/2026 20:11:39
-  entityCount: 9279
+  time: 12/17/2026 04:09:37
+  entityCount: 9273
 maps:
 - 1
 grids:
@@ -2586,7 +2586,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 17.5,64.5
+      pos: 15.5,65.5
 - proto: AU14NavalisSupportBeamBrown1Tile
   entities:
   - uid: 332396
@@ -3157,7 +3157,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 19.5,64.5
+      pos: 13.5,65.5
 - proto: AUColonyIntercom
   entities:
   - uid: 5
@@ -3209,23 +3209,20 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: -39.5,-36.5
-- proto: ChemistryHotplate
+- proto: AUTrashChute
   entities:
-  - uid: 678
+  - uid: 602
     components:
     - type: Transform
       parent: 1
-      pos: 12.5,64.5
+      pos: 19.5,64.5
+- proto: ChemistryHotplate
+  entities:
   - uid: 679
     components:
     - type: Transform
       parent: 1
       pos: 12.5,69.5
-    - type: ItemPlacer
-      placedEntities:
-      - 695
-    - type: PlaceableSurface
-      isPlaceable: False
 - proto: CMAirlock
   entities:
   - uid: 83
@@ -3408,7 +3405,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 14,65.5
+      pos: 14,67.5
 - proto: CMChairWood
   entities:
   - uid: 688
@@ -3434,7 +3431,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 14.5,64.5
+      pos: 12.5,67.5
 - proto: CMFax
   entities:
   - uid: 319844
@@ -3483,7 +3480,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 16.5,64.5
+      pos: 14.5,65.5
 - proto: CMPaperBin10
   entities:
   - uid: 319266
@@ -3534,12 +3531,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 13.5,64.75
-  - uid: 607
-    components:
-    - type: Transform
-      parent: 1
-      pos: 13.5,69.75
+      pos: 15.5,66.75
 - proto: CMShower
   entities:
   - uid: 585
@@ -3613,21 +3605,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 13.5,69.5
+  - uid: 592
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,66.5
   - uid: 600
     components:
     - type: Transform
       parent: 1
-      pos: 13.5,64.5
-  - uid: 602
-    components:
-    - type: Transform
-      parent: 1
-      pos: 12.5,65.5
-  - uid: 603
-    components:
-    - type: Transform
-      parent: 1
-      pos: 12.5,64.5
+      pos: 14.5,66.5
   - uid: 609
     components:
     - type: Transform
@@ -3798,14 +3785,14 @@ entities:
       pos: 30.5,99.5
 - proto: CMUAirtightSeal
   entities:
-  - uid: 592
+  - uid: 603
     components:
     - type: Transform
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 39.5,97.5
       anchored: True
-  - uid: 616
+  - uid: 604
     components:
     - type: Transform
       parent: 1
@@ -3819,16 +3806,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 12.5,68.5
-  - uid: 687
-    components:
-    - type: Transform
-      parent: 1
-      pos: 12.5,65.5
-    - type: ItemPlacer
-      placedEntities:
-      - 694
-    - type: PlaceableSurface
-      isPlaceable: False
 - proto: CMULimbPrinter
   entities:
   - uid: 572
@@ -6315,7 +6292,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 16.5,64.5
+      pos: 14.5,65.5
 - proto: CMWallJungle
   entities:
   - uid: 325168
@@ -46885,35 +46862,35 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 13,69.75
+      pos: 12.625,69.125
 - proto: RMCBoxDonut
   entities:
   - uid: 686
     components:
     - type: Transform
       parent: 1
-      pos: 21.5,66.5
+      pos: 21.5,66.75
 - proto: RMCBoxPillCanister
   entities:
   - uid: 691
     components:
     - type: Transform
       parent: 1
-      pos: 13,64.5
+      pos: 15,66.5
 - proto: RMCBoxSyringe
   entities:
   - uid: 692
     components:
     - type: Transform
       parent: 1
-      pos: 13,69.5
+      pos: 12.375,69.25
 - proto: RMCChemDispenserGround
   entities:
   - uid: 573
     components:
     - type: Transform
       parent: 1
-      pos: 15.5,64.5
+      pos: 12.5,66.5
   - uid: 648
     components:
     - type: Transform
@@ -48528,16 +48505,11 @@ entities:
       pos: -81.5,-47.5
 - proto: RMCKitchenReagentGrinder
   entities:
-  - uid: 604
-    components:
-    - type: Transform
-      parent: 1
-      pos: 13.5,69.5
   - uid: 605
     components:
     - type: Transform
       parent: 1
-      pos: 13.5,64.5
+      pos: 15.5,66.5
 - proto: RMCLamp
   entities:
   - uid: 319850
@@ -48901,16 +48873,12 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 12.5,65.25
-    - type: CollisionWake
-      enabled: False
+      pos: 14.5,66.5
   - uid: 695
     components:
     - type: Transform
       parent: 1
-      pos: 12.5,69.25
-    - type: CollisionWake
-      enabled: False
+      pos: 14.625,66.625
 - proto: RMCRotaryPhone
   entities:
   - uid: 319256
@@ -49224,19 +49192,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 15.5,65.5
-- proto: RMCTankReagentEmpty
-  entities:
-  - uid: 653
-    components:
-    - type: Transform
-      parent: 1
-      pos: 12.5,66.5
-  - uid: 654
-    components:
-    - type: Transform
-      parent: 1
-      pos: 12.5,67.5
+      pos: 13.5,66.5
 - proto: RMCTargetClown
   entities:
   - uid: 328277

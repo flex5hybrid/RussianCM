@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
+using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Marines.ControlComputer;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
@@ -24,6 +25,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.Maths;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Shared._RMC14.Marines.Announce;
 
@@ -61,6 +63,8 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
 
     public override void Initialize()
     {
+        base.Initialize();
+
         SubscribeLocalEvent<MarineCommunicationsComputerComponent, EchoSquadReasonEvent>(OnEchoSquadReason);
         SubscribeLocalEvent<MarineCommunicationsComputerComponent, EchoSquadConfirmEvent>(OnEchoSquadConfirm);
 
@@ -89,8 +93,8 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
         _dialog.OpenConfirmation(
             ent,
             user.Value,
-            "Confirm Activation",
-            $"Confirm activation of Echo Squad for {args.Message}",
+            Loc.GetString("cmu-announcement-echo-confirm-title"),
+            Loc.GetString("cmu-announcement-echo-confirm-message", ("message", args.Message)),
             ev
         );
     }
@@ -137,12 +141,17 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
         if (text.Length > CharacterLimit)
             text = text[..CharacterLimit].Trim();
 
-        // CMU14: admin tablets announce under High Command
-        var author = ent.Comp.AnnounceAuthor is { } announceAuthor ? Loc.GetString(announceAuthor) : null;
-        AnnounceSigned(args.Actor, text,
-            author: author,
-            name: ent.Comp.AnnounceName,
-            faction: ResolveAnnouncementFaction(ent));
+        // CMU14: group consoles (e.g. the Lasalle HIG tablet) only reach their own group
+        if (!CMUTryGroupAnnounce(ent, args.Actor, text))
+        {
+            // CMU14: admin tablets announce under High Command
+            var author = ent.Comp.AnnounceAuthor is { } announceAuthor ? Loc.GetString(announceAuthor) : null;
+            AnnounceSigned(args.Actor, text,
+                author: author,
+                name: ent.Comp.AnnounceName,
+                faction: ResolveAnnouncementFaction(ent),
+                overlay: ent.Comp.AnnouncementOverlay);
+        }
 
         ent.Comp.LastAnnouncement = time;
         Dirty(ent);
@@ -162,14 +171,14 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
             return;
 
         var ev = new EchoSquadReasonEvent(GetNetEntity(args.Actor));
-        _dialog.OpenInput(ent, args.Actor, "What is the purpose of Echo Squad?", ev);
+        _dialog.OpenInput(ent, args.Actor, Loc.GetString("cmu-announcement-echo-reason-title"), ev);
     }
 
     private void OnMarineCommunicationsOverwatchMsg(Entity<MarineCommunicationsComputerComponent> ent, ref MarineCommunicationsOverwatchMsg args)
     {
         if (!_skills.HasSkill(args.Actor, ent.Comp.OverwatchSkill, ent.Comp.OverwatchSkillLevel))
         {
-            _popup.PopupSelf("You are not trained in overwatch!", args.Actor, PopupType.LargeCaution);
+            _popup.PopupSelf(Loc.GetString("cmu-announcement-overwatch-untrained"), args.Actor, PopupType.LargeCaution);
             return;
         }
 
@@ -197,7 +206,8 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
         SoundSpecifier? sound = null,
         LocId? announcement = null,
         string? faction = null,
-        string? ship = null) // CMU14: header name for the ares-map announcement
+        string? ship = null, // CMU14: header name for the ares-map announcement
+        CMUAnnouncementOverlay? overlay = null)
     {
     }
 
@@ -220,7 +230,8 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
     public virtual void AnnounceSquad(
         string message,
         EntityUid squad,
-        SoundSpecifier? sound = null)
+        SoundSpecifier? sound = null,
+        CMUAnnouncementOverlay? overlay = null)
     {
     }
 
@@ -276,10 +287,6 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
     {
     }
 
-    public virtual void AnnounceAlertLevel(RMCAlertLevels level, string message, Filter? filter = null)
-    {
-    }
-
     /// <summary>
     ///     Dispatches already wrapped announcement to Marines.
     /// </summary>
@@ -293,7 +300,8 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
         SoundSpecifier? sound = null,
         Filter? filter = null,
         bool excludeSurvivors = true,
-        string? faction = null)
+        string? faction = null,
+        CMUAnnouncementOverlay? overlay = null)
     {
     }
 
@@ -328,17 +336,27 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
         SoundSpecifier? sound = null,
         Filter? filter = null,
         bool excludeSurvivors = true,
-        string? faction = null)
+        string? faction = null,
+        EntProtoId<CMUAnnouncementPresetComponent>? overlay = null)
     {
         if (_net.IsClient)
             return;
 
-        author ??= Loc.GetString("rmc-announcement-author"); // Get "Command" fluent string if author==null
+        // grab before defaulting
+        var overlayName = name;
+        author ??= Loc.GetString("rmc-announcement-author");
         name ??= _rankSystem.GetSpeakerFullRankName(sender) ?? Name(sender);
         var wrappedMessage = Loc.GetString("rmc-announcement-message-signed", ("author", author), ("message", message), ("name", name));
 
-        AnnounceToMarines(wrappedMessage, sound, filter, excludeSurvivors, faction);
-        AnnounceSignedUi(sender, message, author, name, sound, filter, excludeSurvivors, faction);
+        // CMU14: GOVFOR and OPFOR keep the classic portrait card (AnnounceSignedUi); other factions get the overlay
+        var classicPortrait = ResolveAnnouncementFaction(faction) is "govfor" or "opfor";
+        CMUAnnouncementOverlay? announcementOverlay = !classicPortrait && overlay is { } preset
+            ? new CMUAnnouncementOverlay(preset, FormattedMessage.EscapeText(message), sender, overlayName)
+            : null;
+
+        AnnounceToMarines(wrappedMessage, sound, filter, excludeSurvivors, faction, announcementOverlay);
+        if (classicPortrait)
+            AnnounceSignedUi(sender, message, author, name, sound, filter, excludeSurvivors, faction);
         _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(sender):source} marine announced message: {message}");
 
         if (_idCard.TryFindIdCard(sender, out var idCard) && TryComp(idCard, out ItemIFFComponent? idCardIFF))
@@ -348,6 +366,21 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
                 _core.CreateARESLog(iffFaction, LogCat, (string) $"{Name(sender)} sent an announcement: {message}");
             }
         }
+    }
+
+    // CMU14: the classic signed announcement card (GeneralAnnounceSystem's Marine Command preset with the speaker portrait)
+    /// <summary>
+    ///     CMU14: the classic GOVFOR/OPFOR portrait card (as on a signed announcement) for a message already sent to
+    ///     chat by another announcement.
+    /// </summary>
+    public void AnnounceClassicPortrait(EntityUid sender, string message, string? faction)
+    {
+        if (_net.IsClient)
+            return;
+
+        var author = Loc.GetString("rmc-announcement-author");
+        var name = _rankSystem.GetSpeakerFullRankName(sender) ?? Name(sender);
+        AnnounceSignedUi(sender, message, author, name, null, null, true, faction);
     }
 
     protected virtual void AnnounceSignedUi(

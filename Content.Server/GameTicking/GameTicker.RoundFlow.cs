@@ -184,6 +184,7 @@ namespace Content.Server.GameTicking
                 if (i == 0)
                 {
                     DefaultMap = mapId;
+                    EntityManager.System<Content.Server._RuMC14.Maps.RuMCMapRotationSystem>().AddPlayedMap(maps[i].ID); // RuCM changes — CFB-14
                     // If this is a planet map, add RMCPlanetComponent and TacticalMapComponent to the map entity (not just the grid), like CMDistress
                     if (selectedPlanet != null)
                     {
@@ -608,7 +609,7 @@ namespace Content.Server.GameTicking
 
         private TimeSpan _lastRoundEndHoldNotice; // CMU14
 
-        public void EndRound(string text = "")
+        public void EndRound(string text = "", string? victoryFaction = null) // RuCM changes — CFB-17
         {
             if (DummyTicker) return;
             if (RunLevel != GameRunLevel.InRound)
@@ -633,11 +634,12 @@ namespace Content.Server.GameTicking
             }
 
             _sawmill.Info("Ending round!");
+            EntityManager.System<Content.Server._RuMC14.Maps.RuMCMapRotationSystem>().CompleteRound(); // RuCM changes — CFB-14
             RunLevel = GameRunLevel.PostRound;
 
             try
             {
-                ShowRoundEndScoreboard(text);
+                ShowRoundEndScoreboard(text, victoryFaction); // RuCM changes — CFB-17
             }
             catch (Exception e)
             {
@@ -668,7 +670,7 @@ namespace Content.Server.GameTicking
             }
         }
 
-        public void ShowRoundEndScoreboard(string text = "")
+        public void ShowRoundEndScoreboard(string text = "", string? victoryFaction = null) // RuCM changes — CFB-17
         {
             // Log end of round
             _adminLogger.Add(LogType.EmergencyShuttle, LogImpact.High, $"Round ended, showing summary");
@@ -761,7 +763,10 @@ namespace Content.Server.GameTicking
 
             // This ordering mechanism isn't great (no ordering of minds) but functions
             var listOfPlayerInfoFinal = listOfPlayerInfo.OrderBy(pi => pi.PlayerOOCName).ToArray();
-            var sound = RoundEndSoundCollection == null ? null : _audio.ResolveSound(new SoundCollectionSpecifier(RoundEndSoundCollection));
+            // RuCM changes — CFB-17: a victory track takes precedence over restart music.
+            var victoryTrack = EntityManager.System<Content.Server._RuMC14.Audio.RuMCVictoryMusicSystem>().Pick(victoryFaction); // RuCM changes
+            var sound = victoryTrack != null || RoundEndSoundCollection == null // RuCM changes
+                ? null : _audio.ResolveSound(new SoundCollectionSpecifier(RoundEndSoundCollection)); // RuCM changes
             var statsEv = new RoundEndSummaryStatsEvent();
             RaiseLocalEvent(statsEv);
 
@@ -774,7 +779,7 @@ namespace Content.Server.GameTicking
                 listOfPlayerInfoFinal,
                 sound,
                 statsEv.ToSummaryStats()
-            );
+            ) { VictoryTrack = victoryTrack }; // RuCM changes — CFB-17
             RaiseNetworkEvent(roundEndMessageEvent);
             RaiseLocalEvent(roundEndMessageEvent);
 

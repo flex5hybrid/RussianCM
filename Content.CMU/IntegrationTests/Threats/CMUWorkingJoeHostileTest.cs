@@ -1,12 +1,9 @@
 using System.Numerics;
-using Content.Server._RMC14.MapInsert;
 using Content.Server.CMU14.Ops.ThirdParty;
 using Content.Server.CMU14.Round;
-using Content.Server.CMU14.Round.Nightmare;
 using Content.Server.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Server.GameTicking.Presets;
 using Content.Server.Ghost.Roles.Components;
-using Content.Shared._RMC14.Rules;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Threats;
 using Content.Shared.NPC;
@@ -52,6 +49,7 @@ public sealed class CMUWorkingJoeHostileTest
             enabled: false
           - type: Door
             pryTime: 1
+            occludes: false # closing re-enables a door's occluder: the Joe must see the human to go for the door
 
         - type: entity
           parent: CMAirlockGlass
@@ -145,6 +143,8 @@ public sealed class CMUWorkingJoeHostileTest
             var entities = pair.Server.EntMan;
             var prototypes = pair.Server.ProtoMan;
             entities.System<AuRoundSystem>().SetPreset(prototypes.Index<GamePresetPrototype>(preset));
+            // a planet with no survivorjoehostilechance of its own: a pooled server keeps the last test's planet
+            Assert.That(entities.System<AuRoundSystem>().SetPlanet("AUPlanetSorokyne"), Is.True);
 
             var config = pair.Server.ResolveDependency<IConfigurationManager>();
             config.SetCVar(CCVars.SurvivorJoeEnabled, true);
@@ -153,34 +153,12 @@ public sealed class CMUWorkingJoeHostileTest
             config.SetCVar(CCVars.SurvivorJoeHostileChance, 1f);
 
             var survivor = entities.SpawnAtPosition(null, map.GridCoords);
-            var party = prototypes.Index<ThirdPartyPrototype>("CMULasalleSurv");
+            var party = prototypes.Index<ThirdPartyPrototype>("CMULasalleSurvLarge");
             var spawned = new CMUSurvivorPartySpawnedEvent(party, [survivor]);
             entities.EventBus.RaiseEvent(EventSource.Local, ref spawned);
 
             var joe = entities.QueryEntities<CMUSurvivorJoeSlotComponent>().Single();
             Assert.That(entities.GetComponent<MetaDataComponent>(joe.Owner).EntityPrototype?.ID, Is.EqualTo(expected));
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task HIGIsAvailableToForceButNeverRolled()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        await pair.Server.WaitAssertion(() =>
-        {
-            var factory = pair.Server.ResolveDependency<IComponentFactory>();
-            var planet = pair.Server.ProtoMan.Index<EntityPrototype>("CMUPlanetCharonsCrucible");
-            Assert.That(planet.TryGetComponent<RMCPlanetMapPrototypeComponent>(out var map, factory), Is.True);
-            var scenarios = map!.NightmareScenarios!;
-            var scenario = scenarios.Single(s => s.ScenarioName == "lasalle_merc");
-            Assert.That(scenario.ScenarioProbability, Is.Zero);
-
-            var inserts = pair.Server.System<MapInsertSystem>();
-            Assert.That(inserts.SelectMapScenario([scenario]), Is.Empty);
-            pair.Server.System<CMUForcedNightmareSystem>().Force(scenario.ScenarioName);
-            Assert.That(inserts.SelectMapScenario(scenarios), Is.EqualTo(scenario.ScenarioName));
-            Assert.That(inserts.SelectMapScenario([scenario]), Is.Empty);
         });
         await pair.CleanReturnAsync();
     }
@@ -363,7 +341,8 @@ public sealed class CMUWorkingJoeHostileTest
         await using var pair = await PoolManager.GetServerClient();
         var joes = pair.Server.System<CMUSurvivorJoeSystem>();
 
-        Assert.That(joes.GetVariants("CMULasalleSurv")?.ID, Is.EqualTo("Lasalle"));
+        Assert.That(joes.GetVariants("CMULasalleSurvLarge")?.ID, Is.EqualTo("Lasalle"));
+        Assert.That(joes.GetVariants("CMULasalleSurvSmall")?.ID, Is.EqualTo("Lasalle"));
         Assert.That(joes.GetVariants("SomeOtherSurvivorParty")?.ID, Is.EqualTo("Default"));
 
         await pair.CleanReturnAsync();
@@ -457,6 +436,9 @@ public sealed class CMUWorkingJoeHostileTest
             {
                 while (steering.FindPryingTool(joe) is { } tool)
                     entMan.DeleteEntity(tool);
+
+                // the rare maintenance jack (5%) is handed over on the first update and pries doors too
+                entMan.GetComponent<CMUHostileWorkingJoeComponent>(joe).PendingWeapon = null;
             }
         });
 

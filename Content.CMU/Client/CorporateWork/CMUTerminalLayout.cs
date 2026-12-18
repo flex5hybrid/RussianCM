@@ -1,4 +1,5 @@
 using Content.Client.CMU14.Interface;
+using Content.Client.Stylesheets;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -19,6 +20,8 @@ public static class CMUTerminalLayout
         panel.PanelOverride = new StyleBoxFlat
         {
             BackgroundColor = CrtTerminalPalette.Surface1,
+            BorderColor = CrtTerminalPalette.Line,
+            BorderThickness = StyleNano.CrtUiEnabled ? new Thickness(3, 1, 1, 1) : default,
             ContentMarginLeftOverride = 10,
             ContentMarginRightOverride = 10,
             ContentMarginTopOverride = 8,

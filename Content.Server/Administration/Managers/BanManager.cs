@@ -121,10 +121,14 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
 
     #region Server Bans
     public async void CreateServerBan(CreateServerBanInfo banInfo)
+        => await CreateServerBanAsync(banInfo); // CMU14
+
+    // CMU14 method: keep the normal ban path awaitable for remote moderation.
+    public async Task<BanDef> CreateServerBanAsync(CreateServerBanInfo banInfo)
     {
         var (banDef, expires) = await CreateBanDef(banInfo, BanType.Server, null);
 
-        await _db.AddBanAsync(banDef);
+        var saved = await _db.AddBanAsync(banDef); // CMU14: includes the database ID.
 
         if (_cfg.GetCVar(CCVars.ServerBanResetLastReadRules))
         {
@@ -169,6 +173,7 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
         _chat.SendAdminAlert(logMessage);
 
         KickMatchingConnectedPlayers(banDef, "newly placed ban");
+        return saved; // CMU14
     }
 
     private NoteSeverity GetSeverityForServerBan(CreateBanInfo banInfo, CVarDef<string> defaultCVar)
@@ -222,7 +227,9 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
 
     #region Role Bans
 
-    public async void CreateRoleBan(CreateRoleBanInfo banInfo)
+    public async void CreateRoleBan(CreateRoleBanInfo banInfo) => await CreateRoleBanAsync(banInfo); // RuCM changes — CFB-18: keep the existing in-game entry point.
+
+    public async Task CreateRoleBanAsync(CreateRoleBanInfo banInfo) // RuCM changes — CFB-18: let Nexus wait for the existing ban workflow.
     {
         ImmutableArray<BanRoleDef> roleDefs =
         [
@@ -299,7 +306,10 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
             GetSeverityForServerBan(banInfo, CCVars.ServerBanDefaultSeverity),
             banInfo.BanningAdmin,
             null,
-            roles: roleBans), expires);
+            roles: roleBans)
+        {
+            CMUAdminNickname = (banInfo as CreateServerBanInfo)?.CMUAdminNickname, // CMU14
+        }, expires);
     }
 
     private async Task<TimeSpan> GetPlayTime(CreateBanInfo banInfo)

@@ -1,24 +1,43 @@
 <DefaultWindow xmlns="https://spacestation14.io"
-               Title="{Loc cmu-fob-control-title}" MinSize="440 320">
-    <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="8">
-        <Label Name="ReserveLabel" />
-        <Label Name="StateLabel" />
-        <Label Name="StartupLabel" />
-        <Label Name="RestartLabel" />
-        <Label Name="MinimumLabel" />
+               Title="{Loc cmu-fob-control-title}" MinSize="440 320" SetSize="570 600">
+    <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="7">
+        <PanelContainer StyleClasses="CrtHeaderPanel">
+            <BoxContainer Orientation="Vertical" SeparationOverride="3">
+                <Label Name="ReserveLabel" StyleClasses="CmuLobbyStrong" />
+                <RichTextLabel Name="StateLabel" HorizontalExpand="True" />
+                <Label Name="StartupLabel" StyleClasses="CmuLobbyCode" />
+            </BoxContainer>
+        </PanelContainer>
         <BoxContainer Orientation="Horizontal" SeparationOverride="8">
-            <Button Name="Activate" Access="Public" Text="{Loc cmu-fob-activate}" HorizontalExpand="True" />
-            <Button Name="Deactivate" Access="Public" Text="{Loc cmu-fob-deactivate}" HorizontalExpand="True" />
+            <Button Name="Activate" Access="Public" Text="{Loc cmu-fob-activate}" HorizontalExpand="True" MinHeight="34" />
+            <Button Name="Deactivate" Access="Public" Text="{Loc cmu-fob-deactivate}" HorizontalExpand="True" MinHeight="34" />
         </BoxContainer>
-        <Label Name="FirstGun" />
-        <Label Name="SecondGun" />
-        <Label Name="ThirdGun" />
+        <ScrollContainer HScrollEnabled="False" VerticalExpand="True" HorizontalExpand="True">
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6">
+                <RichTextLabel Name="RestartLabel" HorizontalExpand="True" />
+                <RichTextLabel Name="MinimumLabel" HorizontalExpand="True" />
+                <PanelContainer Name="GunBank" StyleClasses="CrtInsetPanel">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="4">
+                        <Label StyleClasses="CmuLobbyCode" Text="{Loc cmu-deck-defense}" />
+                        <RichTextLabel Name="FirstGun" HorizontalExpand="True" />
+                        <RichTextLabel Name="SecondGun" HorizontalExpand="True" />
+                        <RichTextLabel Name="ThirdGun" HorizontalExpand="True" />
+                    </BoxContainer>
+                </PanelContainer>
+                <PanelContainer StyleClasses="CrtInsetPanel">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="4">
+                        <Label StyleClasses="CmuLobbyCode" Text="{Loc cmu-deck-relay}" />
+                        <RichTextLabel Name="JobLabel" HorizontalExpand="True" />
+                        <Label Name="FirstRelay" StyleClasses="CmuLobbyStrong" />
+                        <Label Name="SecondRelay" StyleClasses="CmuLobbyStrong" />
+                        <RichTextLabel Name="RewardLabel" HorizontalExpand="True" />
+                    </BoxContainer>
+                </PanelContainer>
+                <Label StyleClasses="CmuLobbyCode" Text="{Loc cmu-deck-evac}" />
+                <RichTextLabel Text="{Loc cmu-fob-evacuation-boarding}" HorizontalExpand="True" />
+                <RichTextLabel Text="{Loc cmu-fob-evacuation-reserve}" HorizontalExpand="True" />
+            </BoxContainer>
+        </ScrollContainer>
         <Button Name="Instructions" Access="Public" Text="{Loc cmu-fob-guide-open}" />
-        <Label Name="JobLabel" />
-        <Label Name="FirstRelay" />
-        <Label Name="SecondRelay" />
-        <Label Name="RewardLabel" />
-        <Label Text="{Loc cmu-fob-evacuation-boarding}" />
-        <Label Text="{Loc cmu-fob-evacuation-reserve}" />
     </BoxContainer>
 </DefaultWindow>

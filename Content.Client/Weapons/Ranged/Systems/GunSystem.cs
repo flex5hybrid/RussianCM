@@ -135,6 +135,14 @@ public sealed partial class GunSystem : SharedGunSystem
     {
         // ALL I WANT IS AN ANIMATED EFFECT
 
+        // CMU14: Starlight-style growing laser beam
+        if (ev.CMUBeam is { } cmuBeam)
+        {
+            EntityManager.System<Content.Client.CMU14.Weapons.LaserBeam.CMULaserBeamSystem>().PlayHitscan(ev, cmuBeam);
+            return;
+        }
+        // CMU14
+
         // TODO EFFECTS
         // This is very jank
         // because the effect consists of three unrelatd entities, the hitscan beam can be split appart.
@@ -273,7 +281,9 @@ public sealed partial class GunSystem : SharedGunSystem
         var zAim = mousePos;
         var crossZ = !firstPerson &&
             EntityManager.System<CMU14.ZLevels.Core.CMUZLevelAimSystem>().TryGetCrossZAim(entity, mousePos, out zAim);
-        var coordinates = GetAimCoordinates(TransformSystem, coordinateEntity, zAim); // CMU14
+        var coordinates = crossZ && zAim.MapId != mousePos.MapId // RuCM changes — CFB-05
+            ? TransformSystem.ToCoordinates(zAim) // RuCM changes
+            : GetAimCoordinates(TransformSystem, coordinateEntity, zAim); // RuCM changes
 
         // CMU14: preserve special aim paths; only search the fallback when no eligible cursor hit exists.
         var target = crossZ ? null : firstPerson ? GetNetEntity(firstPersonTarget)
@@ -434,6 +444,7 @@ public sealed partial class GunSystem : SharedGunSystem
                 case HitscanAmmoComponent:
                     PlayGunshotSound(gun.Comp.SoundGunshotModified, gun, user);
                     Recoil(user, mapDirection, gun.Comp.CameraRecoilScalarModified);
+                    EntityManager.System<Content.Client.CMU14.Weapons.LaserBeam.CMULaserBeamSystem>().PredictShot(ent, gun, user, fromCoordinates, mapDirection); // CMU14
                     break;
                 case RMCFlamerAmmoProviderComponent flamer when ent != null:
                     _flamer.ShootFlamer((ent.Value, flamer), gun, user, fromCoordinates, toCoordinates);
@@ -604,6 +615,11 @@ public sealed partial class GunSystem : SharedGunSystem
             track.Offset = offset; // RMC14
             track.OriginOffset = originOffset; // RMC14
         }
+
+        // CMU14: particles on the muzzle flash (particle explosions)
+        var cmuFlashEv = new CMU14.Particles.CMUMuzzleFlashCreatedEvent(ent, message.Angle);
+        RaiseLocalEvent(gunUid, ref cmuFlashEv);
+        // CMU14
 
         var lifetime = 0.4f;
 

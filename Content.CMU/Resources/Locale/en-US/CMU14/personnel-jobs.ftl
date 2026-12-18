@@ -1,0 +1,16 @@
+cmu-jobs-search = Search jobs
+cmu-jobs-search-tip = Enter a job or department name
+cmu-jobs-reset = Reset
+cmu-jobs-heading = Job
+cmu-jobs-empty = No matches
+cmu-jobs-filter-all = All
+cmu-jobs-filter-available = Available
+cmu-jobs-filter-selected = Selected
+cmu-jobs-filter-locked = Locked
+cmu-jobs-filter-gear = Loadouts
+cmu-jobs-filter-rank = Ranks
+cmu-jobs-no-gear = This job has no customizable loadout.
+cmu-jobs-no-rank = This job has no selectable rank.
+cmu-jobs-rank-more = Play for { $minutes } more min.
+cmu-jobs-rank-under = Requires less than { $minutes } min of playtime.
+cmu-jobs-high-tip = Assigning high priority to a new job lowers the previous one to medium for this game mode.

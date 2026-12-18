@@ -90,7 +90,8 @@ public sealed partial class GasTankWindow
 
         LayoutContainer.SetAnchorPreset(topContainerWrap, LayoutContainer.LayoutPreset.Wide);
 
-        var font = _cache.GetFont("/Fonts/Boxfont-round/Boxfont Round.ttf", 13);
+        // CMU14: retain the original device dimensions, moving parts and wire colours.
+        var font = StyleNano.CrtUiEnabled ? CmuLobbyFonts.Strong(_cache) : _cache.GetFont("/Fonts/Boxfont-round/Boxfont Round.ttf", 13);
 
         _topLabel = new Label
         {
@@ -119,7 +120,7 @@ public sealed partial class GasTankWindow
 
         var middle = new PanelContainer
         {
-            PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#202025") },
+            PanelOverride = new StyleBoxFlat { BackgroundColor = StyleNano.CrtUiEnabled ? Content.Client.CMU14.Interface.CrtTerminalPalette.Surface1 : Color.FromHex("#202025") /* CMU14 */ },
             Children =
             {
                 (contentContainer = new BoxContainer

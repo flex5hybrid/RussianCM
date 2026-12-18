@@ -51,8 +51,7 @@
     - CMBarricadeSandbag
   - type: AU14CallToAttentionAbility
     attentionFocusPriority: 300
-  - type: RMCSpeechBubbleSpecificStyle
-    speechStyleClass: commanderSpeech
+  - type: AU14CallToAttentionImmune
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/CMU14/Interface/au14govforjobicons.rsi

@@ -1,0 +1,9 @@
+rumc-attachment-compatibility = Attachment compatibility
+rumc-attachment-empty = { $slot }: empty
+rumc-attachment-current = { $slot }: { $item }
+rumc-attachment-fixed = { $slot }: { $item } (fixed)
+rumc-attachment-no-compatible = No compatible options.
+rumc-attachment-install-fixed = The attachment in that mount is fixed in place.
+rumc-attachment-install-wrong-slot = This attachment does not fit the selected mount.
+rumc-attachment-install-sling-mode = This weapon does not accept the sling in its current mounting mode.
+rumc-attachment-install-incompatible = This weapon has no mount for the attachment.

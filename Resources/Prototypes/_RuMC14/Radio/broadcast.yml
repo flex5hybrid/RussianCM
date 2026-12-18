@@ -1,0 +1,107 @@
+# Program audio ships with the existing jukebox attribution (CC BY 3.0).
+- type: radioChannel
+  id: RuCMBroadcastNews
+  name: rumc-broadcast-news
+  frequency: 88.1
+  color: "#a3bff0"
+
+- type: radioChannel
+  id: RuCMBroadcastMusic
+  name: rumc-broadcast-music
+  frequency: 92.7
+  color: "#a3bff0"
+
+- type: radioChannel
+  id: RuCMBroadcastCommunity
+  name: rumc-broadcast-community
+  frequency: 101.3
+  color: "#a3bff0"
+
+- type: entity
+  parent: BaseStructure
+  id: RuCMBroadcastTransmitter
+  name: broadcast station
+  description: An anchored transmitter for music and text bulletins.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/jukebox.rsi
+    state: off
+  - type: BroadcastRadio
+    mode: Transmitter
+    range: 90
+    catalog: [Constellations, Drifting]
+
+- type: entity
+  parent: RuCMBroadcastTransmitter
+  id: RuCMBroadcastRepeater
+  name: broadcast repeater
+  description: Extends reception on a single broadcast frequency.
+  components:
+  - type: BroadcastRadio
+    mode: Repeater
+    range: 90
+    catalog: []
+
+- type: entity
+  parent: RuCMBroadcastTransmitter
+  id: RuCMBroadcastReceiver
+  name: stationary broadcast receiver
+  description: Plays music and text bulletins from the selected broadcast frequency.
+  components:
+  - type: BroadcastRadio
+    mode: Receiver
+    range: 6
+    catalog: []
+
+- type: entity
+  parent: BaseItem
+  id: RuCMPortableBroadcastReceiver
+  name: portable broadcast receiver
+  description: A pocket radio for music and text bulletins.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Devices/communication.rsi
+    state: walkietalkie
+  - type: Item
+    size: Small
+  - type: BroadcastRadio
+    mode: Receiver
+    portable: true
+    range: 2
+
+- type: entity
+  parent: RMCCrateSupply
+  id: RuCMBroadcastEquipmentCrate
+  name: radio broadcast equipment crate
+  components:
+  - type: StorageFill
+    contents:
+    - id: RuCMBroadcastTransmitterFlatpack
+    - id: RuCMBroadcastRepeaterFlatpack
+    - id: RuCMBroadcastReceiverFlatpack
+    - id: RuCMPortableBroadcastReceiver
+      amount: 4
+
+- type: entity
+  parent: BaseFlatpack
+  id: RuCMBroadcastTransmitterFlatpack
+  name: broadcast station flatpack
+  components:
+  - type: Flatpack
+    entity: RuCMBroadcastTransmitter
+
+- type: entity
+  parent: BaseFlatpack
+  id: RuCMBroadcastRepeaterFlatpack
+  name: broadcast repeater flatpack
+  components:
+  - type: Flatpack
+    entity: RuCMBroadcastRepeater
+
+- type: entity
+  parent: BaseFlatpack
+  id: RuCMBroadcastReceiverFlatpack
+  name: broadcast receiver flatpack
+  components:
+  - type: Flatpack
+    entity: RuCMBroadcastReceiver

@@ -146,6 +146,7 @@ namespace Content.Shared.GameTicking
     public sealed partial class TickerLobbyInfoEvent : EntityEventArgs
     {
         public List<Content.Shared.CMU14.Lobby.LobbyLineupEntry> Lineup { get; }
+        public Content.Shared.CMU14.Lobby.LobbyOrbitInfo Orbit { get; } // CMU14
 
         public string TextBlob { get; }
 
@@ -155,11 +156,14 @@ namespace Content.Shared.GameTicking
         public List<LobbyRoundInfoField> RoundInfo { get; }
 
         public TickerLobbyInfoEvent(string textBlob, List<LobbyRoundInfoField>? roundInfo = null,
-            List<Content.Shared.CMU14.Lobby.LobbyLineupEntry>? lineup = null)
+            // List<Content.Shared.CMU14.Lobby.LobbyLineupEntry>? lineup = null)
+            List<Content.Shared.CMU14.Lobby.LobbyLineupEntry>? lineup = null,
+            Content.Shared.CMU14.Lobby.LobbyOrbitInfo? orbit = null) // CMU14
         {
             TextBlob = textBlob;
             RoundInfo = roundInfo ?? new List<LobbyRoundInfoField>();
             Lineup = lineup ?? new();
+            Orbit = orbit ?? new(); // CMU14
         }
     }
 
@@ -279,6 +283,8 @@ namespace Content.Shared.GameTicking
         /// Sound gets networked due to how entity lifecycle works between client / server and to avoid clipping.
         /// </summary>
         public ResolvedSoundSpecifier? RestartSound;
+
+        public ResolvedSoundSpecifier? VictoryTrack; // RuCM changes — CFB-17
 
         public RoundEndMessageEvent(
             string gamemodeTitle,

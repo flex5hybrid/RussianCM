@@ -348,6 +348,12 @@ public sealed class BandageOperationContextTest
                     new DamageSpecifier { DamageDict = { ["Slash"] = 10 } }, ignoreResistances: true);
                 entities.System<SharedBodyZoneTargetingSystem>().SelectZone((medic, null), TargetBodyZone.Chest);
                 Interact(entities, medic, patient, tool);
+                Assert.That(Entry(entities, part).Wound.Treated, Is.False); // RuCM changes
+                Assert.That(Count(entities, tool), Is.EqualTo(10)); // RuCM changes
+            }); // RuCM changes
+            await pair.RunSeconds(0.45f); // RuCM changes
+            await pair.Server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
                 Assert.That(Entry(entities, part).Wound.Treated, Is.True);
                 Assert.That(Count(entities, tool), Is.EqualTo(9));
                 if (suspension == "stasis")

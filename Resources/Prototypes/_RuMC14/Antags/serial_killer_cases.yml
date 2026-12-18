@@ -1,0 +1,6 @@
+- type: dataset
+  id: RuMCSerialKillerCases
+  values:
+  - hearing
+  - ledger
+  - inheritance

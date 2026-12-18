@@ -103,4 +103,7 @@ public sealed partial class TacticalMapComponent : Component // CMU14 Class: Cus
 
     [DataField] // CMU14
     public Dictionary<int, TacticalMapBlip> LastUpdateYautjaBlips = new();
+
+    [DataField] // CMU14: Lasalle Bionational (the HIG), shown only on LASALLE computers
+    public Dictionary<int, TacticalMapBlip> LasalleBlips = new();
 }

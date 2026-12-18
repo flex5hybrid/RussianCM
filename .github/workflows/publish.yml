@@ -157,7 +157,7 @@ jobs:
       needs.publish_start.outputs.already-published != 'true' &&
       needs.package.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 130 # CMU14: two sequential uploads and artifact download.
     steps:
       - uses: actions/checkout@v7
         with:
@@ -173,16 +173,19 @@ jobs:
           merge-multiple: true
 
       - name: Upload all packages to Robust.Cdn
-        run: python3 Tools/publish_multi_request.py --upload-workers 1 upload release/*.zip
+        run: python3 Tools/publish_multi_request.py --upload-workers 1 upload --package standard release/*.zip # CMU14: require both packages.
         env:
+          PUBLISH_DELTA: ${{ vars.PUBLISH_DELTA || '1' }} # CMU14: set to 0 to use full uploads.
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
 
+  # CMU14: only commit a complete transaction. The next start resets interrupted uploads.
   publish_finish:
     environment: production # CMU14: restrict to the default branch in repository settings.
     name: Finish publish
     if: >-
-      always() &&
+      !cancelled() &&
+      needs.package.result == 'success' && needs.publish_upload.result == 'success' &&
       needs.publish_start.result == 'success' &&
       needs.publish_start.outputs.already-published != 'true'
     runs-on: ubuntu-latest
@@ -220,10 +223,12 @@ jobs:
           script: |
             await require('./.github/scripts/test_merge.js').endAll({github, context, core});
 
-      - name: Abort incomplete publish
-        if: needs.package.result != 'success' || needs.publish_upload.result != 'success'
-        continue-on-error: true
-        run: python3 Tools/publish_multi_request.py finish
-        env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-          PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 Begin: finish is not an abort endpoint. Never commit incomplete uploads.
+      # - name: Abort incomplete publish
+      #   if: needs.package.result != 'success' || needs.publish_upload.result != 'success'
+      #   continue-on-error: true
+      #   run: python3 Tools/publish_multi_request.py finish
+      #   env:
+      #     PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+      #     PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 End

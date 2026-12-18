@@ -337,6 +337,8 @@
   components:
   - type: Item
     storedRotation: 0
+  - type: RuMCAerosolProtection # RuCM changes — CFB-02
+    eyes: true # RuCM changes
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Eyes/Glasses/ballistic_goggles.rsi
   - type: Clothing

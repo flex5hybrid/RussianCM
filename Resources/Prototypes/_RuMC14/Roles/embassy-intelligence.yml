@@ -1,0 +1,359 @@
+- type: job
+  parent: CMUJobIntelBase
+  abstract: true
+  id: RuCMJobEmbassyIntelligenceBase
+  hidden: false
+  setPreference: true
+  whitelisted: true
+  hasIcon: false
+  icon: AU14JobIconColonyColonist
+  supervisors: rumc-embassy-intel-supervisors
+  description: rumc-embassy-intel-description
+  accessGroups:
+  - Colonist
+
+- type: entity
+  parent: CMPaper
+  id: RuCMEmbassyAgreement
+  name: confidential cooperation agreement
+  description: A form for recording a source's alias, terms, meeting arrangements and signatures. Its terms are in-character.
+
+- type: job
+  parent: RuCMJobEmbassyIntelligenceBase
+  id: RuCMJobEmbassyIntelligenceCCA
+  name: rumc-embassy-intel-cca
+  roundForce: CCA
+  roundRole: EmbassyIntelligenceCCA
+  playTimeTracker: RuCMJobEmbassyIntelligenceCCA
+  startingGear: RuCMGearEmbassyIntelligenceCCA
+  roundComponents:
+  - type: JobPrefix
+    prefix: au14-job-prefix-civiliancolonist
+  - type: CMUExtraLanguages
+    languages: [Swahili]
+  - type: Skills
+    skills:
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 1
+
+- type: playTimeTracker
+  id: RuCMJobEmbassyIntelligenceCCA
+  isHumanoid: true
+
+- type: startingGear
+  parent: CMUGearIntelBase
+  id: RuCMGearEmbassyIntelligenceCCA
+  equipment:
+    id: RuCMEmbassyIntelIdCCA
+    ears: RuCMEmbassyIntelHeadsetCCA
+    back: CMSatchel
+    pocket1: CMUIDCardIntelCover
+  storage:
+    back: [RuCMEmbassyAgreement, CMPen]
+
+- type: entity
+  parent: AU14IDCardBaseCivilianNoIFF
+  id: RuCMEmbassyIntelIdCCA
+  name: embassy intelligence credential
+  components:
+  - type: PresetIdCard
+    job: RuCMJobEmbassyIntelligenceCCA
+
+- type: radioChannel
+  id: RuCMEmbassyIntelCCA
+  name: rumc-embassy-intel-radio-cca
+  keycode: "i"
+  frequency: 124.1
+  color: "#829aaf"
+  longRange: true
+  tower: true
+
+- type: entity
+  parent: AU14EncryptionKey
+  id: RuCMEmbassyIntelKeyCCA
+  name: embassy intelligence encryption key
+  components:
+  - type: EncryptionKey
+    channels: [Colony, RuCMEmbassyIntelCCA]
+    defaultChannel: Colony
+
+- type: entity
+  parent: AU14HeadsetColonist
+  id: RuCMEmbassyIntelHeadsetCCA
+  name: embassy intelligence headset
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots: [RuCMEmbassyIntelKeyCCA]
+
+- type: job
+  parent: RuCMJobEmbassyIntelligenceBase
+  id: RuCMJobEmbassyIntelligenceICSC
+  name: rumc-embassy-intel-icsc
+  roundForce: ICSC
+  roundRole: EmbassyIntelligenceICSC
+  playTimeTracker: RuCMJobEmbassyIntelligenceICSC
+  startingGear: RuCMGearEmbassyIntelligenceICSC
+  roundComponents:
+  - type: JobPrefix
+    prefix: au14-job-prefix-civiliancolonist
+  - type: CMUExtraLanguages
+    languages: [French]
+  - type: Skills
+    skills:
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 1
+
+- type: playTimeTracker
+  id: RuCMJobEmbassyIntelligenceICSC
+  isHumanoid: true
+
+- type: startingGear
+  parent: CMUGearIntelBase
+  id: RuCMGearEmbassyIntelligenceICSC
+  equipment:
+    id: RuCMEmbassyIntelIdICSC
+    ears: RuCMEmbassyIntelHeadsetICSC
+    back: CMSatchel
+    pocket1: CMUIDCardIntelCover
+  storage:
+    back: [RuCMEmbassyAgreement, CMPen]
+
+- type: entity
+  parent: AU14IDCardBaseCivilianNoIFF
+  id: RuCMEmbassyIntelIdICSC
+  name: embassy intelligence credential
+  components:
+  - type: PresetIdCard
+    job: RuCMJobEmbassyIntelligenceICSC
+
+- type: radioChannel
+  id: RuCMEmbassyIntelICSC
+  name: rumc-embassy-intel-radio-icsc
+  keycode: "i"
+  frequency: 124.3
+  color: "#829aaf"
+  longRange: true
+  tower: true
+
+- type: entity
+  parent: AU14EncryptionKey
+  id: RuCMEmbassyIntelKeyICSC
+  name: embassy intelligence encryption key
+  components:
+  - type: EncryptionKey
+    channels: [Colony, RuCMEmbassyIntelICSC]
+    defaultChannel: Colony
+
+- type: entity
+  parent: AU14HeadsetColonist
+  id: RuCMEmbassyIntelHeadsetICSC
+  name: embassy intelligence headset
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots: [RuCMEmbassyIntelKeyICSC]
+
+- type: job
+  parent: RuCMJobEmbassyIntelligenceBase
+  id: RuCMJobEmbassyIntelligenceTWE
+  name: rumc-embassy-intel-twe
+  roundForce: TWE
+  roundRole: EmbassyIntelligenceTWE
+  playTimeTracker: RuCMJobEmbassyIntelligenceTWE
+  startingGear: RuCMGearEmbassyIntelligenceTWE
+  roundComponents:
+  - type: JobPrefix
+    prefix: au14-job-prefix-civiliancolonist
+  - type: CMUExtraLanguages
+    languages: [English]
+  - type: Skills
+    skills:
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 1
+
+- type: playTimeTracker
+  id: RuCMJobEmbassyIntelligenceTWE
+  isHumanoid: true
+
+- type: startingGear
+  parent: CMUGearIntelBase
+  id: RuCMGearEmbassyIntelligenceTWE
+  equipment:
+    id: RuCMEmbassyIntelIdTWE
+    ears: RuCMEmbassyIntelHeadsetTWE
+    back: CMSatchel
+    pocket1: CMUIDCardIntelCover
+  storage:
+    back: [RuCMEmbassyAgreement, CMPen]
+
+- type: entity
+  parent: AU14IDCardBaseCivilianNoIFF
+  id: RuCMEmbassyIntelIdTWE
+  name: embassy intelligence credential
+  components:
+  - type: PresetIdCard
+    job: RuCMJobEmbassyIntelligenceTWE
+
+- type: radioChannel
+  id: RuCMEmbassyIntelTWE
+  name: rumc-embassy-intel-radio-twe
+  keycode: "i"
+  frequency: 124.5
+  color: "#829aaf"
+  longRange: true
+  tower: true
+
+- type: entity
+  parent: AU14EncryptionKey
+  id: RuCMEmbassyIntelKeyTWE
+  name: embassy intelligence encryption key
+  components:
+  - type: EncryptionKey
+    channels: [Colony, RuCMEmbassyIntelTWE]
+    defaultChannel: Colony
+
+- type: entity
+  parent: AU14HeadsetColonist
+  id: RuCMEmbassyIntelHeadsetTWE
+  name: embassy intelligence headset
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots: [RuCMEmbassyIntelKeyTWE]
+
+- type: job
+  parent: RuCMJobEmbassyIntelligenceBase
+  id: RuCMJobEmbassyIntelligenceUA
+  name: rumc-embassy-intel-ua
+  roundForce: UA
+  roundRole: EmbassyIntelligenceUA
+  playTimeTracker: RuCMJobEmbassyIntelligenceUA
+  startingGear: RuCMGearEmbassyIntelligenceUA
+  roundComponents:
+  - type: JobPrefix
+    prefix: au14-job-prefix-civiliancolonist
+  - type: CMUExtraLanguages
+    languages: [English]
+  - type: Skills
+    skills:
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 1
+
+- type: playTimeTracker
+  id: RuCMJobEmbassyIntelligenceUA
+  isHumanoid: true
+
+- type: startingGear
+  parent: CMUGearIntelBase
+  id: RuCMGearEmbassyIntelligenceUA
+  equipment:
+    id: RuCMEmbassyIntelIdUA
+    ears: RuCMEmbassyIntelHeadsetUA
+    back: CMSatchel
+    pocket1: CMUIDCardIntelCover
+  storage:
+    back: [RuCMEmbassyAgreement, CMPen]
+
+- type: entity
+  parent: AU14IDCardBaseCivilianNoIFF
+  id: RuCMEmbassyIntelIdUA
+  name: embassy intelligence credential
+  components:
+  - type: PresetIdCard
+    job: RuCMJobEmbassyIntelligenceUA
+
+- type: radioChannel
+  id: RuCMEmbassyIntelUA
+  name: rumc-embassy-intel-radio-ua
+  keycode: "i"
+  frequency: 124.7
+  color: "#829aaf"
+  longRange: true
+  tower: true
+
+- type: entity
+  parent: AU14EncryptionKey
+  id: RuCMEmbassyIntelKeyUA
+  name: embassy intelligence encryption key
+  components:
+  - type: EncryptionKey
+    channels: [Colony, RuCMEmbassyIntelUA]
+    defaultChannel: Colony
+
+- type: entity
+  parent: AU14HeadsetColonist
+  id: RuCMEmbassyIntelHeadsetUA
+  name: embassy intelligence headset
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots: [RuCMEmbassyIntelKeyUA]
+
+- type: job
+  parent: RuCMJobEmbassyIntelligenceBase
+  id: RuCMJobEmbassyIntelligenceUPP
+  name: rumc-embassy-intel-upp
+  roundForce: UPP
+  roundRole: EmbassyIntelligenceUPP
+  playTimeTracker: RuCMJobEmbassyIntelligenceUPP
+  startingGear: RuCMGearEmbassyIntelligenceUPP
+  roundComponents:
+  - type: JobPrefix
+    prefix: au14-job-prefix-civiliancolonist
+  - type: CMUExtraLanguages
+    languages: [Russian]
+  - type: Skills
+    skills:
+      RMCSkillIntel: 2
+      RMCSkillDomestics: 1
+
+- type: playTimeTracker
+  id: RuCMJobEmbassyIntelligenceUPP
+  isHumanoid: true
+
+- type: startingGear
+  parent: CMUGearIntelBase
+  id: RuCMGearEmbassyIntelligenceUPP
+  equipment:
+    id: RuCMEmbassyIntelIdUPP
+    ears: RuCMEmbassyIntelHeadsetUPP
+    back: CMSatchel
+    pocket1: CMUIDCardIntelCover
+  storage:
+    back: [RuCMEmbassyAgreement, CMPen]
+
+- type: entity
+  parent: AU14IDCardBaseCivilianNoIFF
+  id: RuCMEmbassyIntelIdUPP
+  name: embassy intelligence credential
+  components:
+  - type: PresetIdCard
+    job: RuCMJobEmbassyIntelligenceUPP
+
+- type: radioChannel
+  id: RuCMEmbassyIntelUPP
+  name: rumc-embassy-intel-radio-upp
+  keycode: "i"
+  frequency: 124.9
+  color: "#829aaf"
+  longRange: true
+  tower: true
+
+- type: entity
+  parent: AU14EncryptionKey
+  id: RuCMEmbassyIntelKeyUPP
+  name: embassy intelligence encryption key
+  components:
+  - type: EncryptionKey
+    channels: [Colony, RuCMEmbassyIntelUPP]
+    defaultChannel: Colony
+
+- type: entity
+  parent: AU14HeadsetColonist
+  id: RuCMEmbassyIntelHeadsetUPP
+  name: embassy intelligence headset
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots: [RuCMEmbassyIntelKeyUPP]

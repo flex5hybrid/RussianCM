@@ -104,14 +104,14 @@ public sealed class ActionButton : Control, IEntityControl
             Visible = false,
             OverrideDirection = Direction.South,
         };
-        Label = new Label
+        Label = new CmuHudBinding() // CMU14: keep the original key label and input owner.
         {
             Name = "Label",
             HorizontalAlignment = HAlignment.Left,
             VerticalAlignment = VAlignment.Top,
             Margin = new Thickness(5, 0, 0, 0)
         };
-        _counterLabel = new Label
+        _counterLabel = new CmuHudBinding() // CMU14: same backing for charges.
         {
             Name = "CounterLabel",
             HorizontalAlignment = HAlignment.Right,

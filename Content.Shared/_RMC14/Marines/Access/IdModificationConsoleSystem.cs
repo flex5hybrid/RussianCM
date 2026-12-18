@@ -351,10 +351,12 @@ public sealed partial class IdModificationConsoleSystem : EntitySystem
         var dict = new Dictionary<string, AccessLevelPrototype>();
         foreach (var accessLevelProto in _prototype.EnumeratePrototypes<AccessLevelPrototype>())
         {
-            object? accessLevelObj = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(AccessLevelPrototype));
-            _serialization.CopyTo(accessLevelProto, ref accessLevelObj);
-            if (accessLevelObj is not AccessLevelPrototype accessLevel)
-                continue;
+            // CMU14: Let the serializer construct the copy within the stock client sandbox.
+            // object? accessLevelObj = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(AccessLevelPrototype));
+            // _serialization.CopyTo(accessLevelProto, ref accessLevelObj);
+            // if (accessLevelObj is not AccessLevelPrototype accessLevel)
+            //     continue;
+            var accessLevel = _serialization.CreateCopy(accessLevelProto, notNullableOverride: true);
 
             dict[accessLevelProto.ID] = accessLevel;
         }
@@ -367,10 +369,12 @@ public sealed partial class IdModificationConsoleSystem : EntitySystem
         var dict = new Dictionary<string, AccessGroupPrototype>();
         foreach (var accessLevelProto in _prototype.EnumeratePrototypes<AccessGroupPrototype>())
         {
-            object? accessGroupObj = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(AccessGroupPrototype));
-            _serialization.CopyTo(accessLevelProto, ref accessGroupObj);
-            if (accessGroupObj is not AccessGroupPrototype accessLevel)
-                continue;
+            // CMU14: Let the serializer construct the copy within the stock client sandbox.
+            // object? accessGroupObj = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(AccessGroupPrototype));
+            // _serialization.CopyTo(accessLevelProto, ref accessGroupObj);
+            // if (accessGroupObj is not AccessGroupPrototype accessLevel)
+            //     continue;
+            var accessLevel = _serialization.CreateCopy(accessLevelProto, notNullableOverride: true);
 
             dict[accessLevelProto.ID] = accessLevel;
         }

@@ -256,11 +256,22 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
         adjustedFromCoordinates = fromCoordinates;
         adjustedToCoordinates = toCoordinates;
 
-        var offset = GetRequestedShotOffset(shooter, requireReadyGunForLookUp);
-        if (offset == 0)
-            return true;
-
         var shooterMap = Transform(_vehicleView.GetViewSource(shooter)).MapUid;
+        var fromMap = _transform.ToMapCoordinates(fromCoordinates); // RuCM changes — CFB-05
+        var toMap = _transform.ToMapCoordinates(toCoordinates); // RuCM changes — CFB-05
+        if (!TryResolveShotOffset(shooter, shooterMap, fromMap, toMap, requireReadyGunForLookUp, out var offset)) // RuCM changes
+            return false; // RuCM changes
+        if (offset == 0) // RuCM changes
+            return true; // RuCM changes
+
+        if (offset is < -1 or > 1) // RuCM changes
+        { // RuCM changes
+            if (!TryTraceMultiLevelShot(shooter, shooterMap!.Value, offset, fromMap, toMap, out var entry)) // RuCM changes
+                return false; // RuCM changes
+
+            adjustedFromCoordinates = _transform.ToCoordinates(new MapCoordinates(entry, toMap.MapId)); // RuCM changes
+            return true; // RuCM changes
+        } // RuCM changes
         if (shooterMap == null ||
             !_zLevels.TryMapOffset(shooterMap.Value, offset, out var targetMap, out var map))
         {
@@ -270,9 +281,7 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
             return false;
         }
 
-        var fromMap = _transform.ToMapCoordinates(fromCoordinates);
-        var toMap = _transform.ToMapCoordinates(toCoordinates);
-
+        // RuCM changes — CFB-05: map coordinates are resolved before choosing the target deck.
         // Open air between shooter and target: nothing to shoot through, so skip the
         // opening hunt and range clamp (straight shots at hovering dropships).
         if (_zLevels.IsZShotPathOpen(offset < 0 ? shooterMap.Value : targetMap.Value,
@@ -329,11 +338,22 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
         adjustedFromCoordinates = fromCoordinates;
         adjustedToCoordinates = toCoordinates;
 
-        var offset = GetRequestedShotOffset(shooter);
-        if (offset == 0)
-            return true;
+        var shooterMap = Transform(shooter).MapUid; // RuCM changes — CFB-05
+        if (!TryResolveShotOffset(shooter, shooterMap, fromCoordinates, toCoordinates, false, out var offset)) // RuCM changes
+            return false; // RuCM changes
 
-        var shooterMap = Transform(shooter).MapUid;
+        if (offset == 0) // RuCM changes
+            return true; // RuCM changes
+
+        if (offset is < -1 or > 1) // RuCM changes
+        { // RuCM changes
+            if ((maximumRange is { } range && Vector2.DistanceSquared(fromCoordinates.Position, toCoordinates.Position) > range * range) || // RuCM changes
+                !TryTraceMultiLevelShot(shooter, shooterMap!.Value, offset, fromCoordinates, toCoordinates, out var entry)) // RuCM changes
+                return false; // RuCM changes
+
+            adjustedFromCoordinates = new MapCoordinates(entry, toCoordinates.MapId); // RuCM changes
+            return true; // RuCM changes
+        } // RuCM changes
         if (shooterMap == null ||
             !_zLevels.TryMapOffset(shooterMap.Value, offset, out var targetMap, out var map))
         {
@@ -395,10 +415,7 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
     {
         visualOffset = default;
 
-        var offset = GetRequestedShotOffset(shooter, requireReadyGunForLookUp);
-        if (offset == 0)
-            return false;
-
+        // RuCM changes — CFB-05: resolve the visual offset from the actual projectile map.
         var sourceFromMap = _transform.ToMapCoordinates(sourceFromCoordinates);
         var projectileFromMap = _transform.ToMapCoordinates(projectileFromCoordinates);
         if (sourceFromMap.MapId == MapId.Nullspace ||
@@ -424,15 +441,9 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
     {
         visualOffset = default;
 
-        var offset = GetRequestedShotOffset(shooter, requireReadyGunForLookUp);
-        if (offset == 0)
-            return false;
-
-        if (sourceFromCoordinates.MapId == MapId.Nullspace ||
-            projectileFromCoordinates.MapId == MapId.Nullspace)
-        {
-            return false;
-        }
+        if (!TryGetShotMapOffset(sourceFromCoordinates.MapId, projectileFromCoordinates.MapId, out var offset) || // RuCM changes — CFB-05
+            offset == 0) // RuCM changes
+            return false; // RuCM changes
 
         // Keep the projectile physics on the opening path, but shift its sprite to
         // the barrel position in the compensated Z render pass.
@@ -511,7 +522,9 @@ public sealed partial class CMUZLevelShootingSystem : EntitySystem
         }
 
         var horizontal = spawn.Position - source.Position;
-        var travelled = MathF.Sqrt(horizontal.LengthSquared() + CrossZLevelShotDistance * CrossZLevelShotDistance);
+        var floors = TryGetShotMapOffset(source.MapId, spawn.MapId, out var depthOffset) ? depthOffset : 1; // RuCM changes — CFB-05
+        var vertical = floors * CrossZLevelShotDistance; // RuCM changes
+        var travelled = MathF.Sqrt(horizontal.LengthSquared() + vertical * vertical); // RuCM changes
 
         foreach (var projectile in projectiles)
         {

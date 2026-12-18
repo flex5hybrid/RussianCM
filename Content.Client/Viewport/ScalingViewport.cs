@@ -145,7 +145,9 @@ namespace Content.Client.Viewport
             IoCManager.InjectDependencies(this);
             RectClipContent = true;
 
-            _cfg.OnValueChanged(CCVars.ViewportSharpnessStrength, OnSharpnessStrengthChanged, true);
+            // CMU14: Subscribe while attached so closed cameras can release their render targets.
+            // _cfg.OnValueChanged(CCVars.ViewportSharpnessStrength, OnSharpnessStrengthChanged, true);
+            OnSharpnessStrengthChanged(_cfg.GetCVar(CCVars.ViewportSharpnessStrength));
         }
 
         private void OnSharpnessStrengthChanged(int value)
@@ -175,6 +177,7 @@ namespace Content.Client.Viewport
 
         protected override void Draw(IRenderHandle handle)
         {
+            RefreshCrowdScale(); // CMU14: only the main world can opt into a lower render scale.
             EnsureViewportCreated();
 
             DebugTools.AssertNotNull(_viewport);
@@ -186,7 +189,8 @@ namespace Content.Client.Viewport
             {
                 _nextRenderAt = _timing.CurTime + MinimumRenderInterval;
                 if (RenderZLevels)
-                    RenderZLevelPasses(_viewport!);
+                    // CMU14: RenderZLevelPasses(_viewport!);
+                    RenderZLevelPasses(_viewport!, handle); // CMU14: composite the cropped lower stack.
                 else
                 {
                     NoteZRenderBypassed("viewport RenderZLevels=false");
@@ -310,6 +314,10 @@ namespace Content.Client.Viewport
 
             // Always has to be at least one to avoid passing 0,0 to the viewport constructor
             renderScale = Math.Max(1, renderScale);
+            // CMU14: preserve logical field of view and match the target's actual scale.
+            _requestedScale = renderScale;
+            if (_oneToOne)
+                renderScale = 1;
 
             _curRenderScale = renderScale;
 

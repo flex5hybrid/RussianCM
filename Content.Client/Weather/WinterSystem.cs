@@ -41,12 +41,10 @@ public sealed partial class WinterSystem : EntitySystem
         base.Initialize();
         var texture = _resources.GetResource<TextureResource>("/Textures/Tiles/Snow/snow.png").Texture;
         _overlays.AddOverlay(new SnowOverlay(this, texture));
-        _overlays.AddOverlay(new BurialOverlay(this, texture));
     }
 
     public override void Shutdown()
     {
-        _overlays.RemoveOverlay<BurialOverlay>();
         _overlays.RemoveOverlay<SnowOverlay>();
         base.Shutdown();
     }
@@ -142,38 +140,6 @@ public sealed partial class WinterSystem : EntitySystem
 
         TryComp<RoofComponent>(uid, out var roof);
         return _exposed[key] = _weather.CanWeatherAffect((uid, grid, roof), tile);
-    }
-
-    private sealed class BurialOverlay(WinterSystem system, Texture texture) : Overlay
-    {
-        public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-
-        protected override void Draw(in OverlayDrawArgs args)
-        {
-            var query = system.EntityQueryEnumerator<SnowMovementComponent, TransformComponent, SpriteComponent>();
-            while (query.MoveNext(out var uid, out var snow, out var xform, out var sprite))
-            {
-                if (!snow.Buried || xform.MapID != args.MapId || !sprite.AddToTree ||
-                    system.HasComp<StealthComponent>(uid))
-                    continue;
-
-                var pos = system._transform.GetWorldPosition(uid);
-                if (!args.WorldAABB.Contains(pos))
-                    continue;
-
-                var handle = args.WorldHandle;
-                for (var i = 0; i < 8; i++)
-                {
-                    var height = 13 + snow.Depth + 2 * Math.Min(i, 7 - i);
-                    var start = pos + new Vector2(i * 4 - 16, -16) / 32f;
-                    var end = start + new Vector2(4, height) / 32f;
-                    handle.DrawTextureRectRegion(texture, new Box2(start, end), Color.White,
-                        new UIBox2(4 * i, 32 - height, 4 * i + 4, 32));
-                    handle.DrawRect(new Box2(start, start + new Vector2(4, 3) / 32f),
-                        new Color(0.39f, 0.54f, 0.73f, 0.68f));
-                }
-            }
-        }
     }
 
     private sealed class SnowOverlay(WinterSystem system, Texture texture) : Overlay

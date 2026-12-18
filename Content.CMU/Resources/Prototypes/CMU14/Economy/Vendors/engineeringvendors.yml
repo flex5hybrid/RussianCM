@@ -250,9 +250,9 @@
       - id: RMCTimerTrigger
         amount: 4
       - id: RMCCustomGrenade # CMU14: base custom chemical grenade casing
-        amount: 4
+        amount: 2 # RuCM changes — CFB-06: limited free stock
       - id: ChemicalPayload # CMU14: two-beaker chemical payload
-        amount: 4
+        amount: 2 # RuCM changes — CFB-06
       - id: ProximitySensor
         amount: 4
       - id: RemoteSignaller
@@ -314,9 +314,9 @@
       - id: RMCTimerTrigger
         amount: 6
       - id: RMCCustomGrenade # CMU14: base custom chemical grenade casing
-        amount: 4
+        amount: 2 # RuCM changes — CFB-06: limited free stock
       - id: ChemicalPayload # CMU14: two-beaker chemical payload
-        amount: 4
+        amount: 2 # RuCM changes — CFB-06
 
 - type: entity
   parent: CMVendorScience

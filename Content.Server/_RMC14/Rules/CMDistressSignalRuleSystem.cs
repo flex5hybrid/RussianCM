@@ -188,7 +188,6 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     private float _marinesPerSurvivor;
     private float _maximumSurvivors;
     private float _minimumSurvivors;
-    private int _mapVoteExcludeLast;
     private readonly TimeSpan _hijackStunTime = TimeSpan.FromSeconds(5);
     private bool _landingZoneMiasmaEnabled;
     private TimeSpan _sunsetDuration;
@@ -211,7 +210,6 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     private EntityQuery<HyperSleepChamberComponent> _hyperSleepChamberQuery;
     private EntityQuery<XenoNestedComponent> _xenoNestedQuery;
 
-    private readonly Queue<EntProtoId<RMCPlanetMapPrototypeComponent>> _lastPlanetMaps = new();
 
     [ViewVariables]
     private RMCPlanet? SelectedPlanetMap { get; set; }
@@ -220,6 +218,8 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
     [ViewVariables]
     public string? SelectedPlanetMapName => SelectedPlanetMap?.Proto.Name ?? _cmuPlanetMapName;
+
+    public RMCPlanetMapPrototypeComponent? SelectedPlanet => SelectedPlanetMap?.Comp;
 
     [ViewVariables]
     public string? OperationName { get; private set; }
@@ -241,7 +241,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         SubscribeLocalEvent<RulePlayerSpawningEvent>(OnRulePlayerSpawning);
         SubscribeLocalEvent<PlayerSpawningEvent>(OnPlayerSpawning,
             before: [typeof(ArrivalsSystem), typeof(SpawnPointSystem)]);
-        SubscribeLocalEvent<RoundEndMessageEvent>(OnRoundEndMessage);
+        SubscribeLocalEvent<Content.Server._RuMC14.Audio.RuMCVictoryMusicRequest>(OnVictoryMusic); // RuCM changes — CFB-17
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<DropshipLandedOnPlanetEvent>(OnDropshipLandedOnPlanet);
         SubscribeLocalEvent<DropshipHijackDeclinedEvent>(OnDropshipHijackDeclined);
@@ -265,7 +265,6 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         Subs.CVar(_config, RMCCVars.RMCMarinesPerSurvivor, v => _marinesPerSurvivor = v, true);
         Subs.CVar(_config, RMCCVars.RMCSurvivorsMaximum, v => _maximumSurvivors = v, true);
         Subs.CVar(_config, RMCCVars.RMCSurvivorsMinimum, v => _minimumSurvivors = v, true);
-        Subs.CVar(_config, RMCCVars.RMCPlanetMapVoteExcludeLast, v => _mapVoteExcludeLast = v, true);
         Subs.CVar(_config, RMCCVars.RMCLandingZoneMiasmaEnabled, v => _landingZoneMiasmaEnabled = v, true);
         Subs.CVar(_config, RMCCVars.RMCSunsetDuration, v => _sunsetDuration = TimeSpan.FromSeconds(v), true);
         Subs.CVar(_config, RMCCVars.RMCSunriseDuration, v => _sunriseDuration = TimeSpan.FromSeconds(v), true);
@@ -801,8 +800,8 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         }
     }
 
-    // TODO: RoundEndSound
-    private void OnRoundEndMessage(RoundEndMessageEvent ev)
+    // RuCM changes — CFB-17: expose the outcome and its existing collection to the one round-end player.
+    private void OnVictoryMusic(Content.Server._RuMC14.Audio.RuMCVictoryMusicRequest request) // RuCM changes
     {
         var rules = QueryActiveRules();
         while (rules.MoveNext(out _, out var distress, out _))
@@ -821,8 +820,17 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
                 _ => null,
             };
 
-            if (audio != null)
-                _audio.PlayGlobal(_audio.ResolveSound(audio), Filter.Broadcast(), true, AudioParams.Default.WithVolume(-8));
+            if (audio == null) // RuCM changes
+                continue; // RuCM changes
+
+            request.LegacyTrack = audio; // RuCM changes
+            request.Faction = distress.Result switch // RuCM changes
+            { // RuCM changes
+                DistressSignalRuleResult.MajorMarineVictory or DistressSignalRuleResult.MinorMarineVictory => "uscm", // RuCM changes
+                DistressSignalRuleResult.MajorXenoVictory or DistressSignalRuleResult.MinorXenoVictory => "xeno", // RuCM changes
+                _ => null, // RuCM changes
+            }; // RuCM changes
+            return; // RuCM changes
         }
     }
 
@@ -1393,11 +1401,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     {
         //Just in case the planet was not selected before now
         var planet = SelectRandomPlanet();
-        _lastPlanetMaps.Enqueue(planet.Proto.ID);
-        while (_lastPlanetMaps.Count > 0 && _lastPlanetMaps.Count > _mapVoteExcludeLast)
-        {
-            _lastPlanetMaps.Dequeue();
-        }
+        // RuCM changes — CFB-14: record the planet once it has loaded successfully.
 
         if (!_prototypes.TryIndex<GameMapPrototype>(planet.Comp.MapId, out var mapProto))
             return false;
@@ -1418,6 +1422,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         rule.Comp.XenoMap = grids.First();
 
         _mapSystem.InitializeMap((map, map));
+        EntityManager.System<Content.Server._RuMC14.Maps.RuMCMapRotationSystem>().AddPlayedMap(mapProto.ID); // RuCM changes — CFB-14
 
         //Process map inserts
         ActiveNightmareScenario = string.Empty;
@@ -1815,8 +1820,11 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         if (!_config.GetCVar(RMCCVars.RMCPlanetMapVote))
             return;
 
-        var planets = _rmcPlanet.GetCandidatesInRotation();
-        planets.RemoveAll(p => _lastPlanetMaps.Contains(p.Proto.ID));
+        // RuCM changes — CFB-14: the round history is shared by station and planet ballots.
+        var planets = EntityManager.System<Content.Server._RuMC14.Maps.RuMCMapRotationSystem>() // RuCM changes
+            .FilterVote(_rmcPlanet.GetCandidatesInRotation(), p => p.Comp.MapId, p => p.Proto.Name); // RuCM changes
+        if (planets.Count == 0) // RuCM changes
+            return; // RuCM changes
 
         var options = new List<(string text, object data)>();
         foreach (var planet in planets)

@@ -30,8 +30,11 @@ public sealed partial class RMCReagentSystem : EntitySystem
         var dict = new Dictionary<string, Reagent>();
         foreach (var reagentProto in _prototypes.EnumeratePrototypes<ReagentPrototype>())
         {
-            object? reagentObj = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Reagent));
-            _serialization.CopyTo(reagentProto, ref reagentObj);
+            // CMU14: Copy into the derived reagent type using its sandbox-safe generated factory.
+            // object? reagentObj = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Reagent));
+            // _serialization.CopyTo(reagentProto, ref reagentObj);
+            ReagentPrototype reagentObj = Reagent.StaticInstantiate();
+            _serialization.CopyTo(reagentProto, ref reagentObj, notNullableOverride: true);
             if (reagentObj is not Reagent reagent)
                 continue;
 

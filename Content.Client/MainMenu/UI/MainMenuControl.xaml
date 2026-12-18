@@ -1,70 +1,50 @@
+<!-- CMU14 Transit Begin: the direct client keeps its editable fields and regular menu actions. -->
 <Control xmlns="https://spacestation14.io"
          xmlns:pllax="clr-namespace:Content.Client.Parallax"
          xmlns:clog="clr-namespace:Content.Client.Changelog"
-         xmlns:hud="clr-namespace:Content.Client.CMU14.Interface.Hud"
-         xmlns:system="clr-namespace:System;assembly=System.Runtime">
-    <pllax:ParallaxControl
-        Name="BackgroundParallax"
-        SpeedX="5"
-        SpeedY="20"
-        ScaleX="3"
-        ScaleY="3" />
-    <BoxContainer Name="VBox"
-                  Orientation="Vertical"
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Center"
-                  HorizontalExpand="True"
-                  VerticalExpand="True"
-                  SeparationOverride="24">
-        <TextureRect Name="Logo"
-                     Stretch="KeepCentered" />
-        <!-- CMU14: the connection panel carries the shared menu effect as well as its palette. -->
-        <hud:CmuHudPanel StyleClasses="BackgroundPanel CmuHudMainMenuPanel" MenuSurface="True">
-            <BoxContainer Orientation="Vertical"
-                          HorizontalAlignment="Center"
-                          VerticalAlignment="Center"
-                          HorizontalExpand="True"
-                          VerticalExpand="True"
-                          StyleIdentifier="mainMenuVBox"
-                          MinWidth="320"
-                          Margin="0 4 0 12">
-                <GridContainer Columns="2" Margin="0 4">
-                    <Label Text="{Loc 'main-menu-username-label'}" StyleClasses="CmuHudMainMenuCaption" />
-                    <LineEdit Name="UsernameBox"
-                              Access="Public"
-                              PlaceHolder="{Loc 'main-menu-username-text'}"
-                              HorizontalExpand="True" />
-                    <Label Text="{Loc 'main-menu-address-label'}" StyleClasses="CmuHudMainMenuCaption" />
-                    <LineEdit Name="AddressBox"
-                              Access="Public"
-                              Text="localhost"
-                              PlaceHolder="server address:port"
-                              HorizontalExpand="True" />
-                </GridContainer>
-                <Button Name="DirectConnectButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-direct-connect-button'}"
-                        TextAlign="Center"
-                        StyleClasses="OpenLeft"
-                        StyleIdentifier="mainMenu" />
-                <clog:ChangelogButton
-                    Name="ChangelogButton"
-                    StyleIdentifier="mainMenu"
-                    StyleClasses="OpenBoth"
-                    Access="Public" />
-                <Button Name="OptionsButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-options-button'}"
-                        TextAlign="Center"
-                        StyleClasses="OpenBoth"
-                        StyleIdentifier="mainMenu" />
-                <Button Name="QuitButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-quit-button'}"
-                        TextAlign="Center"
-                        StyleIdentifier="mainMenu"
-                        StyleClasses="negative OpenRight" />
-            </BoxContainer>
-        </hud:CmuHudPanel>
-    </BoxContainer>
+         xmlns:cmu="clr-namespace:Content.Client.CMU14.Lobby">
+    <pllax:ParallaxControl Name="BackgroundParallax" SpeedX="5" SpeedY="20" ScaleX="3" ScaleY="3"/>
+    <cmu:CmuTransitConsole Name="Transit"/>
+    <ScrollContainer HScrollEnabled="False" Margin="8">
+        <BoxContainer Name="VBox" Orientation="Vertical" HorizontalAlignment="Center"
+                      VerticalAlignment="Center" SeparationOverride="16">
+            <TextureRect Name="Logo" Stretch="KeepCentered"/>
+            <PanelContainer Name="ConsolePanel" StyleClasses="BackgroundPanel">
+                <BoxContainer Orientation="Vertical" StyleIdentifier="mainMenuVBox" Margin="18 16" SeparationOverride="9">
+                    <BoxContainer Name="TransitHeading" Orientation="Vertical" SeparationOverride="9">
+                        <BoxContainer Orientation="Horizontal">
+                            <Label Text="{Loc 'cmu-transit-console'}" StyleClasses="CmuLobbyTitle" ClipText="True"
+                                   HorizontalExpand="True" VAlign="Center"/>
+                            <Label Text="{Loc 'cmu-transit-direct-id'}" StyleClasses="CmuLobbyCode" VAlign="Center"/>
+                        </BoxContainer>
+                        <cmu:CmuTransitMeter Name="Meter" SetHeight="27"/>
+                    </BoxContainer>
+                    <Label Text="{Loc 'main-menu-username-label'}" StyleClasses="CmuLobbyBody"/>
+                    <LineEdit Name="UsernameBox" Access="Public" PlaceHolder="{Loc 'main-menu-username-text'}"
+                              StyleClasses="CmuLobbyCode" MinHeight="31"/>
+                    <Label Text="{Loc 'main-menu-address-label'}" StyleClasses="CmuLobbyBody"/>
+                    <LineEdit Name="AddressBox" Access="Public" Text="localhost" PlaceHolder="{Loc 'cmu-transit-address'}"
+                              StyleClasses="CmuLobbyCode" MinHeight="31"/>
+                    <Label Name="ConnectStatus" StyleClasses="CmuLobbyCode" Visible="False" ClipText="True"/>
+                    <ScrollContainer Name="Failure" Visible="False" HScrollEnabled="False" ReturnMeasure="True" MaxHeight="126">
+                        <RichTextLabel Name="Reason" StyleClasses="CmuLobbyProse"/>
+                    </ScrollContainer>
+                    <Button Name="CopyReason" Visible="False" Text="{Loc 'connecting-copy'}" MinHeight="29"/>
+                    <Button Name="DirectConnectButton" Access="Public" MinHeight="37" StyleIdentifier="mainMenu"
+                            TextAlign="Center" Text="{Loc 'main-menu-direct-connect-button'}"/>
+                    <Button Name="CancelConnect" Visible="False" Access="Public" MinHeight="37"
+                            TextAlign="Center" Text="{Loc 'cmu-transit-cancel'}"/>
+                    <clog:ChangelogButton Name="ChangelogButton" Access="Public" MinHeight="31" StyleIdentifier="mainMenu"/>
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="7">
+                        <Button Name="OptionsButton" Access="Public" MinHeight="31" HorizontalExpand="True"
+                                Text="{Loc 'main-menu-options-button'}" StyleIdentifier="mainMenu" TextAlign="Center"/>
+                        <Button Name="QuitButton" Access="Public" MinHeight="31" HorizontalExpand="True"
+                                Text="{Loc 'main-menu-quit-button'}" StyleIdentifier="mainMenu" TextAlign="Center"/>
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+    </ScrollContainer>
+    <cmu:CmuDesktopGlass Name="TransitGlass"/>
 </Control>
+<!-- CMU14 End -->

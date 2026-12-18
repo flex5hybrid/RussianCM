@@ -14,6 +14,9 @@ public sealed partial class CharacterInfoSystem
         if (!HasComp<CLFMemberComponent>(entity))
             return;
 
+        var board = EntityManager.System<Content.Server._RuMC14.Insurgency.InsurgentBoardSystem>(); // RuCM changes — CFB-08
+        lines.AddRange(board.DescribeSquads()); // RuCM changes — CFB-08: read the latest roster and orders in the role brief.
+
         if (_clfOrders.Orders is not { } orders || string.IsNullOrWhiteSpace(orders))
             return;
 

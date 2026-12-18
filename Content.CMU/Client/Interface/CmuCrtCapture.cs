@@ -32,13 +32,13 @@ public sealed class CmuCrtCapture
         IoCManager.InjectDependencies(this);
     }
 
-    public bool Draw(Control source, IRenderHandle render, bool enabled, bool chat, float scale)
+    public bool Draw(Control source, IRenderHandle render, bool enabled, bool chat, float scale, float? localIntensity = null)
     {
         Drawn = false;
         if (Capturing || CrtScreenControl.CapturingSource || _failed)
             return false;
 
-        var strength = Math.Clamp(_cfg.GetCVar(CCVars.CMUCrtEffectIntensity) * scale
+        var strength = Math.Clamp((localIntensity ?? _cfg.GetCVar(CCVars.CMUCrtEffectIntensity)) * scale
             * (chat ? _cfg.GetCVar(CCVars.CMUChatCrtIntensity) : 1f), 0f, 1f);
         if (!enabled || !StyleNano.CrtUiEnabled || strength <= 0
             || !(chat ? _cfg.GetCVar(CCVars.CMUChatCrtHaze) : _cfg.GetCVar(CCVars.CMUCrtMenuEffect)))
@@ -106,7 +106,10 @@ public sealed class CmuCrtCapture
             _shader.SetParameter("curvature", curvature);
             _shader.SetParameter("vignette", glass ? Math.Clamp(_cfg.GetCVar(CCVars.CMUCrtEffectVignette), 0, 1) : 0);
             _shader.SetParameter("grain", Math.Clamp(_cfg.GetCVar(CCVars.CMUCrtEffectStatic), 0, 1));
-            _shader.SetParameter("samplePhase", (float) (Math.Floor(_timing.RealTime.TotalSeconds * hz) % 4096));
+            var phase = _cfg.GetCVar(CCVars.ReducedMotion)
+                ? 0f
+                : (float) (Math.Floor(_timing.RealTime.TotalSeconds * hz) % 4096);
+            _shader.SetParameter("samplePhase", phase);
             _shader.SetParameter("screenSize", (Vector2) size);
             // Clyde converts screen regions to bottom-origin texture UVs in DrawTextureScreen.
             // Using the top-origin UI Y here clips everything except a strip of the panel.

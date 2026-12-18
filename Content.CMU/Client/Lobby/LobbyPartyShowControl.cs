@@ -90,6 +90,21 @@ public sealed partial class LobbyPartyShowControl : Control
         AddChild(_hideShow);
     }
 
+    internal void StartAt(float queuedSeconds)
+    {
+        // Rebuild visual events (impacts, captions, poses) without replaying missed audio cues.
+        var sound = SoundEnabled;
+        SoundEnabled = false;
+        try
+        {
+            Advance(queuedSeconds);
+        }
+        finally
+        {
+            SoundEnabled = sound;
+        }
+    }
+
     public void Advance(float delta)
     {
         if (_released || Parent == null || Size.X <= 0 || Size.Y <= 0)

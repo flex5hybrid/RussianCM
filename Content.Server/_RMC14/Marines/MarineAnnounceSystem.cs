@@ -25,18 +25,20 @@ using Robust.Shared.Maths;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Server._RMC14.Marines;
 
 public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
 {
     [Dependency] private IAdminLogManager _adminLogs = default!;
+    [Dependency] private CMUAnnouncementOverlaySystem _announcementOverlay = default!; // RMC14
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private ARESCoreSystem _core = default!;
     [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
     [Dependency] private SharedDropshipSystem _dropship = default!;
-    [Dependency] private GeneralAnnounceSystem _generalAnnounce = default!;
+    [Dependency] private GeneralAnnounceSystem _generalAnnounce = default!; // CMU14: the classic GOVFOR/OPFOR card
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private SquadSystem _squad = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
@@ -44,6 +46,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
     [Dependency] private CMUApolloAnnouncementSystem _apollo = default!; // CMU14
 
     private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabAnnouncementLogs";
+    private static readonly EntProtoId<CMUAnnouncementPresetComponent> OverwatchOverlay = "CMUAnnouncementOverwatch"; // RMC14
 
     public override void Initialize()
     {
@@ -85,6 +88,9 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         ref MarineCommunicationsDesignatePrimaryLZMsg args)
     {
         var user = args.Actor;
+        if (!computer.Comp.CanDesignateLandingZones) // CMU14
+            return;
+
         if (!TryGetEntity(args.LZ, out var lz))
         {
             Log.Warning($"{ToPrettyString(user)} tried to designate invalid entity {args.LZ} as primary LZ!");
@@ -95,7 +101,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
             _dropship.SetFactionController(lz.Value, computer.Comp.Faction!.ToLowerInvariant());
 
         _dropship.TryDesignatePrimaryLZ(user, lz.Value);
-        _core.CreateARESLog(computer, LogCat, (string) $"{Name(args.Actor)} designated Primary LZ as: {Name(lz.Value)}");
+        _core.CreateARESLog(computer, LogCat, $"{Name(args.Actor)} designated Primary LZ as: {Name(lz.Value)}");
     }
 
     private void UpdatePlanetMap(Entity<MarineCommunicationsComputerComponent> computer)
@@ -107,6 +113,9 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         string? compFaction = string.IsNullOrWhiteSpace(computer.Comp.Faction) ? null : computer.Comp.Faction.ToLowerInvariant();
         foreach (var (id, metaData) in _dropship.GetPrimaryLZCandidates(compFaction))
         {
+            if (!computer.Comp.CanDesignateLandingZones) // CMU14: tablets that don't pick the LZ list none
+                break;
+
             if (!string.IsNullOrWhiteSpace(computer.Comp.Faction) &&
                 TryComp<DropshipDestinationComponent>(id, out var dest) &&
                 !string.IsNullOrWhiteSpace(dest.FactionController))
@@ -130,29 +139,37 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         SoundSpecifier? sound = null,
         Filter? filter = null,
         bool excludeSurvivors = true,
-        string? faction = null)
+        string? faction = null,
+        CMUAnnouncementOverlay? overlay = null)
     {
+        string? eavesdropNet = null; // CMU14
         if (filter == null)
         {
             var targetFaction = ResolveAnnouncementFaction(faction);
+            eavesdropNet = targetFaction; // CMU14
             filter = Filter.Empty().AddWhereAttachedEntity(e =>
             {
                 if (IsCMUAnnouncementExcluded(e)) // CMU14
                     return false;
 
-                if (TryComp<MarineComponent>(e, out var marine))
-                    return IsMarineAnnouncementRecipient(marine.Faction, targetFaction);
+                if (TryComp<MarineComponent>(e, out var marine) &&
+                    IsMarineAnnouncementRecipient(marine.Faction, targetFaction) &&
+                    CanHearAnnouncement(e, targetFaction)) // CMU14: RMC-14#11337, heard through the headset
+                {
+                    return true;
+                }
 
-                return HasComp<GhostComponent>(e);
+                return HasComp<GhostComponent>(e) || IsEavesdropping(e, targetFaction); // CMU14: captured headsets
             });
         }
 
         // TODO RMC14
         if (excludeSurvivors)
-            filter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
+            RemoveSurvivors(filter, eavesdropNet); // CMU14: filter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
 
         _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, message, default, false, true, null);
         _audio.PlayGlobal(sound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
+        _announcementOverlay.Show(overlay, filter);
     }
 
     public override void AnnounceHighCommand(
@@ -161,7 +178,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         SoundSpecifier? sound = null)
     {
         var wrappedMessage = FormatHighCommand(author, message);
-        AnnounceToMarines(wrappedMessage);
+        AnnounceToMarines(wrappedMessage, sound);
     }
 
     public override void AnnounceRadio(
@@ -191,18 +208,20 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         SoundSpecifier? sound = null,
         LocId? announcement = null,
         string? faction = null,
-        string? ship = null) // CMU14: header name for the ares-map announcement
+        string? ship = null, // CMU14: header name for the ares-map announcement
+        CMUAnnouncementOverlay? overlay = null)
     {
-        base.AnnounceARESStaging(source, message, sound, announcement, faction, ship);
+        base.AnnounceARESStaging(source, message, sound, announcement, faction, ship, overlay);
 
         var filter = string.IsNullOrWhiteSpace(faction)
             ? BuildAllMarineAnnouncementFilter()
             : BuildMarineAnnouncementFilter(faction);
 
         // CMU14: format the APOLLO header after applying listener comprehension.
-        filter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
+        RemoveSurvivors(filter, string.IsNullOrWhiteSpace(faction) ? null : ResolveAnnouncementFaction(faction));
         _apollo.SendChat(filter, message, heard => FormatARESStaging(announcement, heard, ship), faction);
         _audio.PlayGlobal(sound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
+        _announcementOverlay.Show(overlay, filter); // RMC14
         // CMU14 end
         _adminLogs.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(source):player} ARES announced message: {message}");
     }
@@ -217,14 +236,19 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         _audio.PlayGlobal(sound ?? DefaultSquadSound, filter, true, AudioParams.Default.WithVolume(-2f));
     }
 
-    public override void AnnounceSquad(string message, EntityUid squad, SoundSpecifier? sound = null)
+    public override void AnnounceSquad(
+        string message,
+        EntityUid squad,
+        SoundSpecifier? sound = null,
+        CMUAnnouncementOverlay? overlay = null)
     {
-        base.AnnounceSquad(message, squad, sound);
+        base.AnnounceSquad(message, squad, sound, overlay);
 
         var filter = Filter.Empty().AddWhereAttachedEntity(e => _squad.IsInSquad(e, squad));
 
         _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, message, default, false, true, null);
         _audio.PlayGlobal(sound ?? DefaultSquadSound, filter, true, AudioParams.Default.WithVolume(-2f));
+        _announcementOverlay.Show(overlay, filter);
     }
 
     public override void AnnounceSingle(string message, EntityUid receiver, SoundSpecifier? sound = null)
@@ -237,6 +261,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         _audio.PlayEntity(sound, receiver, receiver, AudioParams.Default.WithVolume(-2f));
     }
 
+    // CMU14: the classic signed announcement card, kept for GOVFOR and OPFOR
     protected override void AnnounceSignedUi(
         EntityUid sender,
         string message,
@@ -247,11 +272,10 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         bool excludeSurvivors,
         string? faction)
     {
-        var uiMessage = message;
         var request = new AnnouncementRequest
         {
-            Message = uiMessage,
-            Preset = "MarineCommand",
+            Message = message,
+            Preset = ResolveAnnouncementFaction(faction) == "opfor" ? "OpforCommand" : "MarineCommand", // CMU14: OPFOR's card is red
             Target = AnnouncementTarget.Marines,
             Speaker = sender,
             ShowSprite = true
@@ -262,7 +286,7 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
             : Filter.Empty().AddPlayers(filter.Recipients);
 
         if (excludeSurvivors)
-            uiFilter.RemoveWhereAttachedEntity(HasComp<RMCSurvivorComponent>);
+            RemoveSurvivors(uiFilter, ResolveAnnouncementFaction(faction));
 
         _generalAnnounce.AnnounceAdvanced(request, uiFilter);
     }
@@ -275,10 +299,14 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
             if (IsCMUAnnouncementExcluded(e)) // CMU14
                 return false;
 
-            if (TryComp<MarineComponent>(e, out var marine))
-                return IsMarineAnnouncementRecipient(marine.Faction, targetFaction);
+            if (TryComp<MarineComponent>(e, out var marine) &&
+                IsMarineAnnouncementRecipient(marine.Faction, targetFaction) &&
+                CanHearAnnouncement(e, targetFaction)) // CMU14: RMC-14#11337, heard through the headset
+            {
+                return true;
+            }
 
-            return HasComp<GhostComponent>(e);
+            return HasComp<GhostComponent>(e) || IsEavesdropping(e, targetFaction); // CMU14: captured headsets
         });
     }
 
@@ -305,89 +333,19 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         var chatMessage =
             $"[color={colorHex}][bold]Overwatch:[/bold] transmits: [font size=16][bold]{message}[/bold][/font][/color]";
 
-        AnnounceSquad(chatMessage, squad, sound);
+        // RMC14: squad overwatch card, tinted with the squad colour.
+        var title = Loc.GetString("cmu-announcement-title-overwatch-squad", ("squad", BuildOverwatchSquadName(squadName)));
+        var overlay = new CMUAnnouncementOverlay(
+            OverwatchOverlay,
+            FormattedMessage.EscapeText(message),
+            sender.IsValid() ? sender : null,
+            Title: title,
+            Accent: squadColor);
 
-        var title = BuildOverwatchTitle(squadName);
-        var styleOverride = new AnnouncementStyleOverride
-        {
-            PrimaryColor = squadColor,
-            TitleColor = squadColor
-        };
-
-        var request = new AnnouncementRequest
-        {
-            Message = $"Overwatch transmits: {message}",
-            Preset = "MarineOverwatch",
-            Target = AnnouncementTarget.Marines,
-            Title = title,
-            ShowSprite = true,
-            StyleOverride = styleOverride
-        };
-
-        var filter = Filter.Empty().AddWhereAttachedEntity(e => _squad.IsInSquad(e, squad));
-        _generalAnnounce.AnnounceAdvanced(request, filter);
+        AnnounceSquad(chatMessage, squad, sound, overlay);
     }
 
-    public override void AnnounceAlertLevel(RMCAlertLevels level, string message, Filter? filter = null)
-    {
-        var (title, color, decalState) = BuildAlertLevelStyle(level);
-        var styleOverride = new AnnouncementStyleOverride
-        {
-            PrimaryColor = color,
-            TitleColor = color
-        };
-
-        var request = new AnnouncementRequest
-        {
-            Message = message,
-            Preset = "MarineAlertLevel",
-            Target = AnnouncementTarget.Marines,
-            Title = title,
-            ShowSprite = false,
-            StyleOverride = styleOverride
-        };
-
-        if (!string.IsNullOrEmpty(decalState))
-        {
-            request.DecalRsi = "/Textures/_RMC14/Structures/Machines/status_display.rsi";
-            request.DecalState = decalState;
-            request.DecalPlacement = AnnouncementDecalPlacement.ReplaceSprite;
-            request.DecalScale = 3.0f;
-        }
-
-        if (filter != null)
-            _generalAnnounce.AnnounceAdvanced(request, filter);
-        else
-            _generalAnnounce.AnnounceAdvanced(request);
-    }
-
-    private static (string Title, Color Color, string? DecalState) BuildAlertLevelStyle(RMCAlertLevels level)
-    {
-        var title = $"ALERT LEVEL: {level.ToString().ToUpperInvariant()}";
-        var color = level switch
-        {
-            RMCAlertLevels.Green => Color.LawnGreen,
-            RMCAlertLevels.Blue => Color.DodgerBlue,
-            RMCAlertLevels.Red => Color.Red,
-            RMCAlertLevels.Black => Color.DimGray, // CMU14: darkened ship
-            RMCAlertLevels.Delta => Color.DarkRed,
-            _ => Color.White
-        };
-
-        var decalState = level switch
-        {
-            RMCAlertLevels.Green => null,
-            RMCAlertLevels.Blue => "bluealert",
-            RMCAlertLevels.Red => "redalert",
-            RMCAlertLevels.Black => "redalert", // CMU14: darkened ship rides the red decal
-            RMCAlertLevels.Delta => "evac",
-            _ => "default"
-        };
-
-        return (title, color, decalState);
-    }
-
-    private static string BuildOverwatchTitle(string squadName)
+    private static string BuildOverwatchSquadName(string squadName)
     {
         var trimmed = squadName.Trim();
         const string suffix = " Squad";
@@ -397,6 +355,6 @@ public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
         if (string.IsNullOrWhiteSpace(trimmed))
             trimmed = squadName.Trim();
 
-        return $"{trimmed.ToUpperInvariant()} OVERWATCH";
+        return trimmed.ToUpperInvariant();
     }
 }

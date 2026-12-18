@@ -107,6 +107,8 @@ public struct HitscanRaycastStrikeEvent
 [ByRefEvent]
 public struct HitscanRaycastFiredEvent
 {
+    public Content.Shared.FixedPoint.FixedPoint2 CMUDamage; // CMU14: applied damage for a single hit record.
+
     /// <summary>
     /// Data for the hitscan that was fired.
     /// </summary>

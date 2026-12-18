@@ -5,6 +5,7 @@ using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Content.Shared.CMU14.Threats.Mobs.CLF;
 using Content.Shared._RMC14.Marines;
+using Content.Shared.NPC.Systems;
 
 namespace Content.Shared.CMU14.Callsigns;
 
@@ -16,6 +17,7 @@ public sealed partial class SharedAU14CallsignConsoleSystem : EntitySystem
 {
     [Dependency] private ISharedAdminManager _admin = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
 
     public override void Initialize()
     {
@@ -37,6 +39,9 @@ public sealed partial class SharedAU14CallsignConsoleSystem : EntitySystem
     public bool CanView(Entity<AU14CallsignConsoleComponent> ent, EntityUid actor)
     {
         if (TryComp(actor, out GhostComponent? ghost) && ghost.CanGhostInteract && _admin.IsAdmin(actor))
+            return true;
+
+        if (ent.Comp.NpcFaction is { } npcFaction && _npcFaction.IsMember(actor, npcFaction.Id))
             return true;
 
         return GetActorFaction(actor) == ent.Comp.Faction;

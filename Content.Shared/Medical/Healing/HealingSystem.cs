@@ -221,8 +221,7 @@ public sealed partial class HealingSystem : EntitySystem
         var doAfterEventArgs =
             new DoAfterArgs(EntityManager, user, delay, new HealingDoAfterEvent(), target, target: target, used: healing)
             {
-                // Didn't break on damage as they may be trying to prevent it and
-                // not being able to heal your own ticking damage would be frustrating.
+                RuMCFieldMinimumDelay = 0.35f, // RuCM changes — CFB-03: field treatment breaks on damage.
                 NeedHand = true,
                 BreakOnMove = true,
                 BreakOnWeightlessMove = false,

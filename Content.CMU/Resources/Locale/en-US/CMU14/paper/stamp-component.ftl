@@ -62,3 +62,5 @@ stamp-component-stamped-name-au14-clfcel = CLF Cell Leader
 
 stamp-component-stamped-name-au14-approve = APPROVED
 stamp-component-stamped-name-au14-deny = DENIED
+
+stamp-component-stamped-name-cmu-lasalle-board = Lasalle Bionational Executive Board

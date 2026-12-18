@@ -1,0 +1,9 @@
+cmu-boot-system = RuCM   //   БОРТОВАЯ СИСТЕМА УПРАВЛЕНИЯ
+cmu-boot-revision = ТЕРМИНАЛ   //   BIOS REV. 4.18
+cmu-boot-display = ЭЛТ-ДИСПЛЕЙ ................. CRT
+cmu-boot-orbit = ОРБИТАЛЬНЫЙ ОБЗОР ........... NAV
+cmu-boot-records = ЛИЧНЫЕ ДЕЛА ................. PERS
+cmu-boot-comms = КАНАЛ СВЯЗИ ................. OOC
+cmu-boot-desktop = > ЗАПУСК ОБОЛОЧКИ RuCM OS
+cmu-boot-welcome = > ДОБРО ПОЖАЛОВАТЬ НА БОРТ
+cmu-boot-skip = [ КЛАВИША ИЛИ ЩЕЛЧОК ДЛЯ ПРОПУСКА ]

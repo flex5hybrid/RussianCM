@@ -76,7 +76,10 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         await ui.UpdateNotes();
     }
 
-    public async Task AddAdminRemark(ICommonSession createdBy, Guid player, NoteType type, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime)
+    public Task AddAdminRemark(ICommonSession createdBy, Guid player, NoteType type, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime) => // RuCM changes
+        AddAdminRemark(createdBy.UserId, createdBy.Name, player, type, message, severity, secret, expiryTime); // RuCM changes
+
+    public async Task AddAdminRemark(NetUserId createdBy, string createdByName, Guid player, NoteType type, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime) // RuCM changes
     {
         var netUserId = (NetUserId)player;
         message = message.Trim();
@@ -87,7 +90,7 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         if (await _db.GetPlayerRecordByUserId(netUserId) is null)
             return;
 
-        var sb = new StringBuilder($"{createdBy.Name} added a");
+        var sb = new StringBuilder($"{createdByName} added a"); // RuCM changes
 
         if (secret && type == NoteType.Note)
         {
@@ -135,14 +138,14 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
             case NoteType.Note:
                 if (severity is null)
                     throw new ArgumentException("Severity cannot be null for a note", nameof(severity));
-                noteId = await _db.AddAdminNote(roundId, player, playtime, message, severity.Value, secret, createdBy.UserId, createdAt, expiryTime);
+                noteId = await _db.AddAdminNote(roundId, player, playtime, message, severity.Value, secret, createdBy, createdAt, expiryTime); // RuCM changes
                 break;
             case NoteType.Watchlist:
                 secret = true;
-                noteId = await _db.AddAdminWatchlist(roundId, player, playtime, message, createdBy.UserId, createdAt, expiryTime);
+                noteId = await _db.AddAdminWatchlist(roundId, player, playtime, message, createdBy, createdAt, expiryTime); // RuCM changes
                 break;
             case NoteType.Message:
-                noteId = await _db.AddAdminMessage(roundId, player, playtime, message, createdBy.UserId, createdAt, expiryTime);
+                noteId = await _db.AddAdminMessage(roundId, player, playtime, message, createdBy, createdAt, expiryTime); // RuCM changes
                 seen = false;
                 break;
             case NoteType.ServerBan: // Add bans using the ban panel, not note edit
@@ -161,8 +164,8 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
             message,
             severity,
             secret,
-            createdBy.Name,
-            createdBy.Name,
+            createdByName, // RuCM changes
+            createdByName, // RuCM changes
             createdAt,
             createdAt,
             expiryTime,
@@ -198,12 +201,15 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         };
     }
 
-    public async Task DeleteAdminRemark(int noteId, NoteType type, ICommonSession deletedBy)
+    public Task DeleteAdminRemark(int noteId, NoteType type, ICommonSession deletedBy) => // RuCM changes
+        DeleteAdminRemark(noteId, type, deletedBy.UserId, deletedBy.Name); // RuCM changes
+
+    public async Task DeleteAdminRemark(int noteId, NoteType type, NetUserId deletedBy, string deletedByName) // RuCM changes
     {
         var note = await GetAdminRemark(noteId, type);
         if (note == null)
         {
-            _sawmill.Warning($"Player {deletedBy.Name} has tried to delete non-existent {type} {noteId}");
+            _sawmill.Warning($"Player {deletedByName} has tried to delete non-existent {type} {noteId}"); // RuCM changes
             return;
         }
 
@@ -212,26 +218,29 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         switch (type)
         {
             case NoteType.Note:
-                await _db.DeleteAdminNote(noteId, deletedBy.UserId, deletedAt);
+                await _db.DeleteAdminNote(noteId, deletedBy, deletedAt); // RuCM changes
                 break;
             case NoteType.Watchlist:
-                await _db.DeleteAdminWatchlist(noteId, deletedBy.UserId, deletedAt);
+                await _db.DeleteAdminWatchlist(noteId, deletedBy, deletedAt); // RuCM changes
                 break;
             case NoteType.Message:
-                await _db.DeleteAdminMessage(noteId, deletedBy.UserId, deletedAt);
+                await _db.DeleteAdminMessage(noteId, deletedBy, deletedAt); // RuCM changes
                 break;
             case NoteType.ServerBan or NoteType.RoleBan:
-                await _db.HideBanFromNotes(noteId, deletedBy.UserId, deletedAt);
+                await _db.HideBanFromNotes(noteId, deletedBy, deletedAt); // RuCM changes
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown note type");
         }
 
-        _sawmill.Info($"{deletedBy.Name} has deleted {type} {noteId}");
+        _sawmill.Info($"{deletedByName} has deleted {type} {noteId}"); // RuCM changes
         NoteDeleted?.Invoke(note);
     }
 
-    public async Task ModifyAdminRemark(int noteId, NoteType type, ICommonSession editedBy, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime)
+    public Task ModifyAdminRemark(int noteId, NoteType type, ICommonSession editedBy, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime) => // RuCM changes
+        ModifyAdminRemark(noteId, type, editedBy.UserId, editedBy.Name, message, severity, secret, expiryTime); // RuCM changes
+
+    public async Task ModifyAdminRemark(int noteId, NoteType type, NetUserId editedBy, string editedByName, string message, NoteSeverity? severity, bool secret, DateTime? expiryTime) // RuCM changes
     {
         message = message.Trim();
 
@@ -247,7 +256,7 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
             return;
         }
 
-        var sb = new StringBuilder($"{editedBy.Name} has modified {type} {noteId}");
+        var sb = new StringBuilder($"{editedByName} has modified {type} {noteId}"); // RuCM changes
 
         if (note.Message != message)
         {
@@ -289,18 +298,18 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
             case NoteType.Note:
                 if (severity is null)
                     throw new ArgumentException("Severity cannot be null for a note", nameof(severity));
-                await _db.EditAdminNote(noteId, message, severity.Value, secret, editedBy.UserId, editedAt, expiryTime);
+                await _db.EditAdminNote(noteId, message, severity.Value, secret, editedBy, editedAt, expiryTime); // RuCM changes
                 break;
             case NoteType.Watchlist:
-                await _db.EditAdminWatchlist(noteId, message, editedBy.UserId, editedAt, expiryTime);
+                await _db.EditAdminWatchlist(noteId, message, editedBy, editedAt, expiryTime); // RuCM changes
                 break;
             case NoteType.Message:
-                await _db.EditAdminMessage(noteId, message, editedBy.UserId, editedAt, expiryTime);
+                await _db.EditAdminMessage(noteId, message, editedBy, editedAt, expiryTime); // RuCM changes
                 break;
             case NoteType.ServerBan or NoteType.RoleBan:
                 if (severity is null)
                     throw new ArgumentException("Severity cannot be null for a ban", nameof(severity));
-                await _db.EditBan(noteId, message, severity.Value, expiryTime, editedBy.UserId, editedAt);
+                await _db.EditBan(noteId, message, severity.Value, expiryTime, editedBy, editedAt); // RuCM changes
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown note type");
@@ -312,7 +321,7 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
             NoteSeverity = severity,
             Secret = secret,
             LastEditedAt = editedAt,
-            EditedByName = editedBy.Name,
+            EditedByName = editedByName, // RuCM changes
             ExpiryTime = expiryTime
         };
         NoteModified?.Invoke(newNote);

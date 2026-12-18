@@ -563,6 +563,7 @@
         Blunt: 7
     soundHit:
       collection: MetalThud
+  - type: RuMCHouseholdImpact # RuCM changes — CFB-01
   - type: Tool
     qualities:
     - Rolling
