@@ -194,6 +194,7 @@ namespace Content.Server.Database
                 Reason = ban.Reason,
                 Severity = ban.Severity,
                 BanningAdmin = ban.BanningAdmin?.UserId,
+                CMUAdminNickname = ban.CMUAdminNickname, // CMU14
                 BanTime = ban.BanTime.UtcDateTime,
                 ExpirationTime = ban.ExpirationTime?.UtcDateTime,
                 Rounds = [..ban.RoundIds.Select(bri => new BanRound { RoundId = bri })],
@@ -269,7 +270,10 @@ namespace Content.Server.Database
                 aUid,
                 unban,
                 ban.ExemptFlags,
-                roles);
+                roles)
+            {
+                CMUAdminNickname = ban.CMUAdminNickname, // CMU14
+            };
         }
 
         private static UnbanDef? ConvertUnban(Unban? unban)
