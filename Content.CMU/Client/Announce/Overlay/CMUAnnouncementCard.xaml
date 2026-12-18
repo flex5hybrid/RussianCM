@@ -1,0 +1,22 @@
+<Control xmlns="https://spacestation14.io" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Content.Client.CMU14.Announce.Overlay.CMUAnnouncementCard"
+         xmlns:announce="clr-namespace:Content.Client.CMU14.Announce.Overlay"
+         MouseFilter="Ignore">
+    <PanelContainer Name="Background" MouseFilter="Ignore">
+        <announce:CMUAnnouncementShaderRect Name="BackgroundShader"/>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="12" Margin="10 8 10 8" MouseFilter="Ignore">
+            <AnimatedTextureRect Name="Decal" Visible="False" VerticalAlignment="Center" MouseFilter="Ignore"/>
+            <PanelContainer Name="PortraitFrame" Visible="False" VerticalAlignment="Top" MouseFilter="Ignore">
+                <announce:CMUAnnouncementShaderRect Name="PortraitShader"/>
+                <announce:CMUAnnouncementPortraitView Name="Portrait"/>
+                <announce:CMUAnnouncementShaderRect Name="Crt"/>
+            </PanelContainer>
+            <BoxContainer Name="TextColumn" Orientation="Vertical" SeparationOverride="4" VerticalAlignment="Top" MouseFilter="Ignore">
+                <announce:CMUAnnouncementTextLabel Name="TitleLabel" Visible="False"/>
+                <PanelContainer Name="TitleUnderline" Visible="False" MinHeight="2" HorizontalAlignment="Left" MouseFilter="Ignore"/>
+                <announce:CMUAnnouncementTextLabel Name="BodyLabel"/>
+                <BoxContainer Name="CenteredBody" Orientation="Vertical" Visible="False" MouseFilter="Ignore"/>
+                <announce:CMUAnnouncementTextLabel Name="SpeakerLabel" Visible="False"/>
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</Control>

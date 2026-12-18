@@ -6,11 +6,13 @@ namespace Content.Server.CMU14.Weapons.Ranged.Backblast;
 [RegisterComponent]
 public sealed partial class CMUBackblastComponent : Component
 {
-    [DataField(required: true)]
-    public EntProtoId NearEffect;
+    // Optional sprite effects on the two tiles behind the shooter. Launchers leave these empty: the
+    // backblast particles on the launcher (ParticleOnMuzzleFlash) draw the blast instead.
+    [DataField]
+    public EntProtoId? NearEffect;
 
-    [DataField(required: true)]
-    public EntProtoId FarEffect;
+    [DataField]
+    public EntProtoId? FarEffect;
 
     [DataField]
     public float KnockbackDistance = 2;

@@ -31,3 +31,51 @@
     scale: "2, 2"
     worldAdjustPosition: "9, -2"
   layersLQUseHQ: true
+
+# The LBV Vigilance's backdrop: the same lava-world orbit (CMUParallaxLavaland) seen from further out, the planet small
+# and slow, with the ship parked in an asteroid field drifting across the foreground.
+- type: parallax
+  id: CMUParallaxLavalandVigilance
+  layers:
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/space.png"
+    slowness: 0.998
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/KettleParallaxBG.png"
+    slowness: 0.995
+    shader: CMUParallaxLavalandNebula
+    cmuShaderTextures:
+      flowMap: /Textures/CMU14/Parallaxes/Lavaland/nebula_flow.png
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/stars.png"
+    slowness: 0.99
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/specs.png"
+    slowness: 0.985
+  # the planet, further away: half the size and barely moving
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/planet.png"
+    tiled: false
+    slowness: 0.99
+    scale: "1, 1"
+    worldAdjustPosition: "5, 7" # 9 left and 1 up from "14, 6"
+  # the asteroid field, nearer layers drifting faster
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/Asteroids.png"
+    slowness: 0.98
+    scale: "0.4, 0.4"
+    worldHomePosition: "20.0, 100.0"
+    scrolling: "0.01, 0.0"
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/Asteroids.png"
+    slowness: 0.96
+    scale: "0.6, 0.6"
+    scrolling: "-0.01, 0.0"
+  layersLQUseHQ: true

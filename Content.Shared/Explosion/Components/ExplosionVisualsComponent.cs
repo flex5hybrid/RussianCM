@@ -30,6 +30,9 @@ public sealed class ExplosionVisualsState : ComponentState
     public string ExplosionType = string.Empty;
     public Matrix3x2 SpaceMatrix;
     public ushort SpaceTileSize;
+    public TimeSpan CMUStartTime; // CMU14: particle explosions
+    public string? CMUParticlesOverride; // CMU14: particle explosions
+    public Vector2? CMUDirection; // CMU14: particle explosions
 
     public ExplosionVisualsState(
         MapCoordinates epicenter,

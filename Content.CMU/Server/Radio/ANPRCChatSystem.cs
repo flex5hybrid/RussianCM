@@ -85,6 +85,8 @@ public sealed partial class ANPRCChatSystem : EntitySystem
             display: original.Display);
 
         _net.ServerSendMessage(new MsgChatMessage { Message = chat }, session.Channel);
+        if (session.AttachedEntity is { } listener)
+            EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordHeard(listener, chat);
     }
 
     /// <summary>Traffic on somebody else's net, caught by the pack. Always under the INT tag.</summary>
@@ -114,6 +116,8 @@ public sealed partial class ANPRCChatSystem : EntitySystem
                 accentColor: InterceptAccent));
 
         _net.ServerSendMessage(new MsgChatMessage { Message = chat }, session.Channel);
+        if (session.AttachedEntity is { } listener)
+            EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordHeard(listener, chat);
     }
 
     // the body appears once in the wrap unless the sender's name contains it, so replace the last one

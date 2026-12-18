@@ -220,7 +220,10 @@ public sealed partial class CMUGuideRecipeCatalog
                 recipe.Consumables.Select(p => p.Stack is { } s ? Stack(s, p.Amount) : Item(p.Item!.Value, p.Amount)).ToList(),
                 seconds: recipe.Time.TotalSeconds);
             entry.HandRecipe = recipe;
-            Add(entry);
+            if (recipe.Output.Id.StartsWith("RUMCMachine", StringComparison.Ordinal))
+                AddAtStation(entry, "build-machines", Loc.GetString("cmu-industry-recipes-build-machines"));
+            else
+                Add(entry);
         }
 
         foreach (var recipe in _prototypes.EnumeratePrototypes<MachineRecipePrototype>())

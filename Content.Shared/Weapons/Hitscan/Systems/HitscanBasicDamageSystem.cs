@@ -20,11 +20,16 @@ public sealed partial class HitscanBasicDamageSystem : EntitySystem
         if (args.Data.HitEntity == null)
             return;
 
-        var dmg = ent.Comp.Damage * _damage.UniversalHitscanDamageModifier;
-
-        if(!_damage.TryChangeDamage(args.Data.HitEntity.Value, dmg, out var damageDealt, origin: args.Data.Gun))
+        // CMU14: range falloff, armor penetration and target-specific damage.
+        // var dmg = ent.Comp.Damage * _damage.UniversalHitscanDamageModifier;
+        // dmg = CMUApplyFalloff(ent, args.Data, dmg);
+        // if(!_damage.TryChangeDamage(args.Data.HitEntity.Value, dmg, out var damageDealt, origin: args.Data.Gun, tool: CMUTool(ent)))
+        var dmg = CMUHitDamage(ent, args.Data, ent.Comp.Damage, out var armorPiercing);
+        if (!_damage.TryChangeDamage(args.Data.HitEntity.Value, dmg, out var damageDealt,
+                origin: args.Data.Gun, tool: CMUTool(ent), armorPiercing: armorPiercing)) // CMU14 end
             return;
 
+        args.CMUDamage += damageDealt.GetTotal(); // CMU14
         var damageEvent = new HitscanDamageDealtEvent
         {
             Target = args.Data.HitEntity.Value,

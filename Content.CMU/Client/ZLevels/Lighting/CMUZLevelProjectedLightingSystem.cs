@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.CMU14.ZLevels.Core;
+using Content.Client.Viewport;
 using Content.Shared.CMU14.ZLevels;
 using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Core.Components;
@@ -30,6 +31,9 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
 {
     internal static Box2Rotated ProjectedBounds(IViewportControl viewport, Vector2 origin, Vector2 size)
     {
+        if (viewport is ScalingViewport scaling && scaling.TryGetRenderWorldBounds(out var bounds))
+            return new Box2Rotated(bounds, Angle.Zero);
+
         var a = viewport.ScreenToMap(origin).Position;
         var b = viewport.ScreenToMap(origin + new Vector2(size.X, 0)).Position;
         var c = viewport.ScreenToMap(origin + new Vector2(0, size.Y)).Position;
@@ -91,6 +95,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
     private Box2 _cachedCombinedCurrentViewOpeningBounds;
     private TimeSpan _currentViewOpeningGraceUntil = TimeSpan.Zero;
     private MapId _currentViewOpeningGraceMapId = MapId.Nullspace;
+    private readonly List<int> _admittedLowerDepths = new();
     private bool _currentViewOpeningBoundsComplete;
     private bool _cachedCurrentViewOpeningBoundsComplete;
     private bool _currentViewOpeningConservativeFallback;
@@ -186,11 +191,31 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             return;
         }
 
-        // nothing projected last time and nothing alive to fade: the opening search found no usable light,
-        // so re-checking at full frame rate is wasted work. new lights still show up within IdleRecheck
+        // Most combat frames have no portals, or dozens of unchanged light sources. Reuse
+        // the current projected lights between discovery passes. Never delay a tile change,
+        // a new camera, an eye transition or a change of viewing floor.
         var realNow = _timing.RealTime;
-        if (_projectedLights.Count == 0 && realNow < _idleUntil)
+        var eye = _eyeManager.CurrentEye;
+        var revision = _zLevels.OpeningCache.Revision;
+        var position = eye.Position.Position + eye.Offset;
+        var key = new LightView(playerUid, playerMapUid, eye.Position.MapId, eye.Rotation, eye.Scale,
+            viewer.LookUp, viewer.StairPreviewUp, revision, maxPerLevel, maxGlobal);
+        if (ReferenceEquals(_lastProjectionEye, eye) && _lastLightView == key &&
+            realNow < _idleUntil && Vector2.DistanceSquared(_lastProjectionPosition, position) < 0.25f)
+        {
+            if (_diagnosticsEnabled)
+            {
+                stats.SkipReason = "reuse projected lights";
+                stats.ActiveProjectedLights = _projectedLights.Count;
+                stats.TotalMs = GetElapsedMilliseconds(totalStart);
+            }
             return;
+        }
+
+        _lastProjectionEye = eye;
+        _lastLightView = key;
+        _lastProjectionPosition = position;
+        _idleUntil = TimeSpan.Zero;
 
         var projectLowerReceivers = _config.GetCVar(CMUZLevelsCVars.ProjectedLightingLowerReceivers);
         var projectLowerSources = _config.GetCVar(CMUZLevelsCVars.ProjectedLightingLowerSources);
@@ -202,10 +227,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         var maxRadius = Math.Max(0f, _config.GetCVar(CMUZLevelsCVars.ProjectedLightMaxRadius));
         var radiusScale = Math.Max(0f, _config.GetCVar(CMUZLevelsCVars.ProjectedLightRadiusScale));
         var minEnergy = Math.Max(0f, _config.GetCVar(CMUZLevelsCVars.ProjectedLightMinEnergy));
-        var maxDepth = Math.Clamp(
-            _config.GetCVar(CMUZLevelsCVars.MaxRenderDepth),
-            0,
-            CMUSharedZLevelsSystem.MaxZLevelsBelowRendering);
+        var maxDepth = CMUZRenderSettings.Depth(_config);
 
         var currentFrame = _timing.CurFrame;
         if (_diagnosticsEnabled)
@@ -220,8 +242,6 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             : _eyeManager.GetWorldViewbounds();
         var viewAabb = viewBounds.CalcBoundingBox();
         var playerWorldPosition = _eyeManager.CurrentEye.Position.Position;
-        // Lighting must not depend on whichever viewport last wrote diagnostic statistics.
-        const bool useRenderVisibilityGate = false;
         var maxOpeningRects = Math.Max(0, _config.GetCVar(CMUZLevelsCVars.MaxOpeningRectsPerPass));
         var openingStart = _diagnosticsEnabled ? SysStopwatch.GetTimestamp() : 0;
         var hasCurrentViewOpening = TryUpdateCurrentViewOpenings(
@@ -247,8 +267,10 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         {
             if (_diagnosticsEnabled)
                 stats.SkipReason = "no visible current openings";
-            _sourceLightBuckets.Clear();
-            ReconcileProjectedLights(_candidates, maxPerLevel, maxGlobal, currentFrame, visibilityGraceSeconds);
+            ClearSourceLightBuckets();
+            if (_projectedLights.Count > 0)
+                ReconcileProjectedLights(_candidates, maxPerLevel, maxGlobal, currentFrame, visibilityGraceSeconds);
+            _idleUntil = realNow + (_projectedLights.Count == 0 ? IdleRecheck : ActiveRecheck);
             if (_diagnosticsEnabled)
             {
                 stats.ActiveProjectedLights = GetActiveProjectedLightCount();
@@ -262,6 +284,11 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             stats.Ran = true;
             stats.SkipReason = "processed";
         }
+        // Unknown geometry, remote eyes and custom viewports keep the unfiltered path.
+        var useRenderVisibilityGate = _currentViewOpeningBoundsComplete &&
+            _eyeManager.MainViewport is ScalingViewport main &&
+            main.TryGetLightingDepths(playerUid, playerMapUid, playerMapComp.MapId, viewAabb,
+                _currentViewOpeningBounds, maxDepth, maxOpeningRects, _admittedLowerDepths);
         Entity<CMUZLevelMapComponent?> playerZLevelMap = (playerMapUid, playerZMap);
         var sourceStart = _diagnosticsEnabled ? SysStopwatch.GetTimestamp() : 0;
         BuildSourceLightBuckets(
@@ -274,7 +301,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             projectLowerReceivers,
             projectLowerSources,
             useRenderVisibilityGate,
-            Array.Empty<int>());
+            _admittedLowerDepths);
         if (_diagnosticsEnabled)
             stats.SourceQueryMs = GetElapsedMilliseconds(sourceStart);
 
@@ -287,7 +314,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             if (depthOffset < 0 && !projectLowerSources)
                 continue;
 
-            if (!ShouldProcessLowerProjectionDepth(depthOffset, useRenderVisibilityGate, Array.Empty<int>()))
+            if (!ShouldProcessLowerProjectionDepth(depthOffset, useRenderVisibilityGate, _admittedLowerDepths))
             {
                 if (_diagnosticsEnabled)
                     stats.LowerSourcePassesSkippedByRenderVisibility++;
@@ -329,7 +356,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         {
             for (var receivingDepth = -1; receivingDepth >= -maxDepth; receivingDepth--)
             {
-                if (!ShouldProcessLowerProjectionDepth(receivingDepth, useRenderVisibilityGate, Array.Empty<int>()))
+                if (!ShouldProcessLowerProjectionDepth(receivingDepth, useRenderVisibilityGate, _admittedLowerDepths))
                 {
                     if (_diagnosticsEnabled)
                         stats.LowerReceiverPassesSkippedByRenderVisibility++;
@@ -346,7 +373,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
                 }
 
                 var sourceDepth = receivingDepth + 1;
-                if (!ShouldProcessLowerProjectionDepth(sourceDepth, useRenderVisibilityGate, Array.Empty<int>()))
+                if (!ShouldProcessLowerProjectionDepth(sourceDepth, useRenderVisibilityGate, _admittedLowerDepths))
                 {
                     if (_diagnosticsEnabled)
                         stats.LowerReceiverPassesSkippedByRenderVisibility++;
@@ -402,7 +429,7 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         }
 
         ReconcileProjectedLights(_candidates, maxPerLevel, maxGlobal, currentFrame, visibilityGraceSeconds);
-        _idleUntil = _candidates.Count == 0 && _projectedLights.Count == 0 ? realNow + IdleRecheck : TimeSpan.Zero;
+        _idleUntil = realNow + (_candidates.Count == 0 && _projectedLights.Count == 0 ? IdleRecheck : ActiveRecheck);
         if (_diagnosticsEnabled)
         {
             stats.CandidateMs = GetElapsedMilliseconds(candidateStart);
@@ -430,13 +457,14 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             ? int.MaxValue
             : maxOpeningRects + 1;
 
-        var found = _zLevels.OpeningCache.TryFindOpeningBounds(
+        var found = _zLevels.ViewOpenings.Find(
+            _zLevels.OpeningCache,
+            _timing.CurFrame,
             mapId,
             worldAabb,
             _currentViewOpeningBounds,
             out _combinedCurrentViewOpeningBounds,
             openingLimit,
-            true,
             _openingGrids,
             _map,
             _transform,
@@ -457,7 +485,11 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
         }
 
         if (!found)
-            return TryUseCurrentViewOpeningGrace(mapId, visibilityGraceSeconds);
+        {
+            _currentViewOpeningBoundsComplete = true;
+            _cachedCurrentViewOpeningBounds.Clear();
+            return false;
+        }
 
         if (_currentViewOpeningBounds.Count == 0)
         {
@@ -606,7 +638,9 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
             if (depthOffset < 0 && !includeLowerSources && !(includePlayerMap && depthOffset > -maxDepth))
                 continue;
 
-            if (!ShouldProcessLowerProjectionDepth(depthOffset, useRenderVisibilityGate, renderedLowerDepths))
+            // For downward-only projection a source is useful only if its receiver is visible.
+            var requiredDepth = depthOffset < 0 && !includeLowerSources ? depthOffset - 1 : depthOffset;
+            if (!ShouldProcessLowerProjectionDepth(requiredDepth, useRenderVisibilityGate, renderedLowerDepths))
             {
                 if (_diagnosticsEnabled)
                     LastProjectedLightingDebugStats.SourceMapsSkippedByRenderVisibility++;
@@ -1038,6 +1072,12 @@ public sealed partial class CMUZLevelProjectedLightingSystem : EntitySystem
     // allocating inside the engine) and almost all of them come back blocked. lights and walls barely move,
     // so hold each answer briefly. a door opening or a light moving shows up within RayCacheLifetime
     private static readonly TimeSpan RayCacheLifetime = TimeSpan.FromSeconds(0.5);
+    private readonly record struct LightView(EntityUid Viewer, EntityUid Map, MapId EyeMap, Angle Rotation,
+        Vector2 Scale, bool LookUp, bool Stairs, uint Revision, int PerLevel, int Global);
+    private LightView? _lastLightView;
+    private Robust.Shared.Graphics.IEye? _lastProjectionEye;
+    private Vector2 _lastProjectionPosition;
+    private static readonly TimeSpan ActiveRecheck = TimeSpan.FromSeconds(1d / 30);
     private static readonly TimeSpan IdleRecheck = TimeSpan.FromSeconds(0.1);
     private TimeSpan _idleUntil;
     private const int RayCacheLimit = 8192;

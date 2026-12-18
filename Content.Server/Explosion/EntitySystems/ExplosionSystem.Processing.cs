@@ -1,6 +1,7 @@
 using Microsoft.Extensions.ObjectPool;
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.CMU14.Explosion; // CMU14
 using Content.Shared._RMC14.Explosion;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
@@ -207,6 +208,12 @@ public sealed partial class ExplosionSystem
             {
                 var comp = EnsureComp<TimedDespawnComponent>(_activeExplosion.VisualEnt);
                 comp.Lifetime = _cfg.GetCVar(CCVars.ExplosionPersistence);
+
+                // CMU14: particle explosions
+                var cmuFinishedEv = new CMUExplosionVisualsFinishedEvent(comp.Lifetime);
+                RaiseLocalEvent(_activeExplosion.VisualEnt, ref cmuFinishedEv);
+                comp.Lifetime = cmuFinishedEv.Lifetime;
+                // CMU14
                 _appearance.SetData(_activeExplosion.VisualEnt, ExplosionAppearanceData.Progress, int.MaxValue);
                 _activeExplosion = null;
             }
@@ -286,7 +293,8 @@ public sealed partial class ExplosionSystem
         EntityUid? cause,
         EntityUid? sourceVehicle, // CMU14: preserve projectile attribution through queued processing.
         Vector2? throwDirection, // RMC14
-        EntityUid? user) // RMC14
+        EntityUid? user, // RMC14
+        bool hideShockwaveSmoke = false) // CMU14: explosion particles replace the shockwave smoke
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size).Scale(0.9f);
@@ -342,7 +350,7 @@ public sealed partial class ExplosionSystem
             }
             _anchored.Clear();
 
-            if (!tileBlocked)
+            if (!tileBlocked && !hideShockwaveSmoke) // CMU14: particle explosions
                 Spawn(ShockwaveSmoke, new EntityCoordinates(grid.Owner, tile));
 
             // Next, we get the intersecting entities AGAIN, but purely for throwing. This way, glass shards spawned from
@@ -1088,7 +1096,8 @@ sealed class Explosion
                     Cause,
                     SourceVehicle, // CMU14
                     ThrowDirection, // RMC14
-                    User); // RMC14
+                    User, // RMC14
+                    ExplosionType.PowerPerIntensity > 0); // CMU14: particle explosions
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor && !_isCAS) // CMU14
@@ -1175,6 +1184,7 @@ public sealed partial class QueuedExplosion(ExplosionPrototype proto)
     public bool CanCreateVacuum;
     public bool IsCAS; // CMU14: retained after the in-flight entity expires.
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public string? CMUParticlesOverride; // CMU14: particle explosions
     public EntityUid? SourceVehicle; // CMU14: immutable firing-vehicle attribution.
     public Vector2? ThrowDirection; // RMC14
     public EntityUid? User; // RMC14

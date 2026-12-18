@@ -153,6 +153,34 @@ public sealed class CMUZMovementQueryTest : GameTest
 
     private int Floors => (int) DistanceFloors.GetValue(_z)!;
 
+    // CMU14: a stair can be narrower than the wheel sample grid.
+    [Test]
+    public async Task VehicleCenterFollowsNarrowStairsWithoutTipping()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            CreateScenario(true);
+            AddSupport(0.7f);
+            Move(1.5f);
+            _z.SetZLocalPosition((_body, _bodyZ), 0.7f);
+            _z.SetZVelocity((_body, _bodyZ), 0);
+            SEntMan.RemoveComponent<CMUZFallingComponent>(_body);
+            var traversal = SComp<CMUVehicleZTraversalComponent>(_body);
+            traversal.EdgeTipUnsupportedFraction = 0f;
+            traversal.SupportSnapDistance = 0.1f;
+            var distance = _z.DistanceToGround((_body, _bodyZ), out var sticky);
+            Assert.That(sticky, Is.True);
+            Assert.That(distance, Is.Zero.Within(0.0001f));
+
+            Move(4f);
+            _z.SetZLocalPosition((_body, _bodyZ), 0.7f);
+            _z.SetZVelocity((_body, _bodyZ), 0);
+            SEntMan.RemoveComponent<CMUZFallingComponent>(_body);
+            Assert.That(_z.DistanceToGround((_body, _bodyZ), out sticky), Is.GreaterThan(0.1f));
+            Assert.That(sticky, Is.False);
+        });
+    }
+
     [Test]
     public async Task VehicleSupportTracksGeometryAndSamplingEditsAtAnEdge()
     {

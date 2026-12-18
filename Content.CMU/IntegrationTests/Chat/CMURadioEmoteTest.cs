@@ -1,9 +1,13 @@
 #pragma warning disable RA0002 // The test sets up radio component state directly.
 
+using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Chat.Systems;
 using Content.Server.CMU14.Radio;
 using Content.Shared.Chat;
+using Content.Shared.CMU14.Intel;
+using Content.Shared.Roles;
+using Robust.Shared.Prototypes;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Shared.GameObjects;
@@ -57,6 +61,17 @@ public sealed class CMURadioEmoteTest : GameTest
             chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
             Assert.That(probe.Wrapped, Has.Count.EqualTo(1));
             Assert.That(probe.Wrapped[0], Does.Contain("says"));
+
+            var job = SProtoMan.Index<JobPrototype>("AU14JobGOVFOROfficerIntel");
+            SEntMan.AddComponents(speaker, job.RoundComponents);
+            var cover = SEntMan.GetComponent<CMUUndercoverIdentityComponent>(speaker);
+            probe.Wrapped.Clear();
+            chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            Assert.That(probe.Wrapped.Single(), Does.Contain("(IO) Smith"));
+            cover.Undercover = true;
+            probe.Wrapped.Clear();
+            chat.TrySendInGameICMessage(speaker, ";Radio check.", InGameICChatType.Speak, ChatTransmitRange.Normal);
+            Assert.That(probe.Wrapped.Single(), Does.Contain("Smith").And.Not.Contain("(IO)"));
 
             SEntMan.DeleteEntity(speaker);
             SEntMan.DeleteEntity(receiver);

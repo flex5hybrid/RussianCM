@@ -56,6 +56,13 @@ public sealed partial class AU14CallsignConsoleBui : BoundUserInterface
         if (EntMan.TryGetComponent(Owner, out AU14CallsignConsoleComponent? console) && console.ReadOnly)
             return false;
 
+        if (_player.LocalEntity is { } editor &&
+            EntMan.TryGetComponent(editor, out CMUCallsignEditorComponent? editing) &&
+            editing.Factions.Contains(faction))
+        {
+            return true;
+        }
+
         if (_player.LocalEntity is not { } local ||
             !EntMan.HasComponent<ANPRCRadioUserComponent>(local))
         {

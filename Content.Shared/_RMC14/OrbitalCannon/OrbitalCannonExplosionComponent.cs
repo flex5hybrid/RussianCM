@@ -11,6 +11,9 @@ public sealed partial class OrbitalCannonExplosionComponent : Component
     public bool Laser;
 
     [DataField, AutoNetworkedField]
+    public EntProtoId? FallEffect; // CMU14: particle explosions
+
+    [DataField, AutoNetworkedField]
     public List<OrbitalCannonExplosion> Steps = new();
 
     [DataField, AutoNetworkedField]
@@ -26,4 +29,7 @@ public sealed partial class OrbitalCannonExplosionComponent : Component
     public TimeSpan LastStepAt;
 
     [DataField] public bool MultiZ;
+
+    [ViewVariables]
+    public List<Content.Shared.CMU14.OrbitalCannon.OrbitalCannonPendingImpact> Pending = new(); // CMU14: particle explosions
 }

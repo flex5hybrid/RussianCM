@@ -330,6 +330,10 @@ public sealed partial class RMCPlaytimeStatsWindow : FancyWindow
         return null;
     }
 
+    // CMU14
+    private bool IsCasteTracker(JobPrototype job) =>
+        _prototypeManager.TryIndex<PlayTimeTrackerPrototype>(job.PlayTimeTracker, out var tracker) && tracker.IsXeno;
+
     private void PopulateDepartmentButtons()
     {
         var rolePlaytimes = _jobRequirementsManager.FetchPlaytimeJobIdByRoles();
@@ -346,6 +350,12 @@ public sealed partial class RMCPlaytimeStatsWindow : FancyWindow
             var depts = _prototypeManager.EnumeratePrototypes<DepartmentPrototype>()
                 .Where(d => d.Roles.Contains(job.ID))
                 .ToList();
+
+            // CMU14: individual castes have trackers but no lobby department.
+            // Keep them out of job selection while showing their recorded hours.
+            if (depts.Count == 0 && IsCasteTracker(job) &&
+                _prototypeManager.TryIndex<DepartmentPrototype>("AU14DepartmentThreat", out var threat))
+                depts.Add(threat);
 
             if (depts.Count == 0)
                 continue;
@@ -425,7 +435,15 @@ public sealed partial class RMCPlaytimeStatsWindow : FancyWindow
             Margin = new Thickness(0, 5, 0, 0)
         };
 
+        // CMU14: caste time is a breakdown of threat time, not an extra shift.
         var deptTotalTime = roles.Sum(r => r.Time.Ticks);
+        if (dept.ID == "AU14DepartmentThreat")
+        {
+            var casteTime = roles.Where(r => IsCasteTracker(r.Job)).Sum(r => r.Time.Ticks);
+            var threatTime = roles.Where(r => r.Job.ID is "AU14JobThreatLeader" or "AU14JobThreatMember")
+                .Sum(r => r.Time.Ticks);
+            deptTotalTime -= Math.Min(casteTime, threatTime);
+        }
         var deptTotalTimeSpan = new TimeSpan(deptTotalTime);
         var deptName = Loc.GetString(dept.Name);
         var deptTotalLabel = new Label

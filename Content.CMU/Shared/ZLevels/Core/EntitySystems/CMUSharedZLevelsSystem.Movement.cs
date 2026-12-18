@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Falling;
 using Content.Shared.CMU14.Yautja;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper;
 using System.Diagnostics.CodeAnalysis;
@@ -223,7 +224,7 @@ public abstract partial class CMUSharedZLevelsSystem
         // CMU14: a Yautja descent is a controlled landing - CM-SS13 gives the species no fall damage from dropping a
         // level, so this returns before both the knockdown and the Blunt damage. YautjaComponent is the species marker
         // (CMUMobYautja, and a youngblood gains it when the role is taken); plain humans keep normal fall damage.
-        if (HasComp<YautjaComponent>(ent.Owner))
+        if (HasComp<YautjaComponent>(ent.Owner) || HasComp<CMUSoftLandingComponent>(ent.Owner))
             return;
 
         // CMU14: a CMUZLeap leaper (the Early Warning Joe) lands a dropped level like a yautja
@@ -250,7 +251,8 @@ public abstract partial class CMUSharedZLevelsSystem
     /// </summary>
     private void OnFallAreaImpact(Entity<PhysicsComponent> ent, ref CMUZLevelHitEvent args)
     {
-        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
+        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) ||
+            HasComp<CMUSoftLandingComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
             return;
 
         _fallImpactVictims.Clear();
@@ -1097,11 +1099,27 @@ public abstract partial class CMUSharedZLevelsSystem
             stickyGround |= sampleStickyGround;
         }
 
-        if (CMUVehicleSupportFootprint.ShouldRejectSupport(
-                supported,
-                _vehicleSupportSamples.Count,
-                vehicleTraversal.EdgeTipUnsupportedFraction,
-                falling))
+        var tipping = CMUVehicleSupportFootprint.ShouldRejectSupport(
+            supported, _vehicleSupportSamples.Count, vehicleTraversal.EdgeTipUnsupportedFraction, falling);
+
+        // A long hull straddles different heights on a narrow staircase. The
+        // highest corner can move it up a floor before its center reaches the
+        // crest, or the edge test can drop it back to the foot of the stairs.
+        // Only let an actual stair under the center override the footprint.
+        if (!falling && (tipping || stickyGround) && target.Comp is { } body)
+        {
+            var center = worldPosition + worldRotation.RotateVec(localBounds.Center);
+            var centerDistance = QueryGroundDistance(target.Owner, xform.MapUid, center,
+                body.LocalPosition, body.Velocity, out var centerSticky, maxFloors, out _, out var onHighGround);
+            if (onHighGround && centerSticky)
+            {
+                stickyGround = true;
+                distance = centerDistance;
+                return true;
+            }
+        }
+
+        if (tipping)
         {
             if (_debugFalling)
                 DebugLogFalling(
@@ -1177,7 +1195,21 @@ public abstract partial class CMUSharedZLevelsSystem
         out bool stickyGround,
         int maxFloors,
         out ZFallCheck? fallCheck)
+        => QueryGroundDistance(target, mapUid, worldPos, localPosition, velocity, out stickyGround,
+            maxFloors, out fallCheck, out _);
+
+    private float QueryGroundDistance(
+        EntityUid target,
+        EntityUid? mapUid,
+        Vector2 worldPos,
+        float localPosition,
+        float velocity,
+        out bool stickyGround,
+        int maxFloors,
+        out ZFallCheck? fallCheck,
+        out bool onHighGround)
     {
+        onHighGround = false;
         fallCheck = null;
         stickyGround = false;
         if (mapUid is not { } resolvedMap ||
@@ -1239,6 +1271,7 @@ public abstract partial class CMUSharedZLevelsSystem
 
             if (foundHighGround)
             {
+                onHighGround = hasHighGroundOnTile;
                 if (profiling)
                     _profileZDistanceHighGroundHits++;
 
@@ -1253,7 +1286,7 @@ public abstract partial class CMUSharedZLevelsSystem
             // A wall fills the full height of its own level, so its top is a walkable surface on the level above.
             // Without this check an entity crossing an upper-level opening over a wall falls down into that wall,
             // because z-physics previously recognized only floor tiles and explicit high-ground components.
-            if (floor > 0 && HasWallAt(checkingGridUid, checkingGrid, checkingTile))
+            if (floor > 0 && HasWallAt(checkingGridUid, checkingGrid, checkingTile, includeVerticalSupports: true))
             {
                 // The wall's top is a flat walkable surface, not an airborne contact. Mark it sticky just like
                 // flat high-ground so horizontal movement cannot leave the entity in the frictionless/sliding
@@ -1354,12 +1387,15 @@ public abstract partial class CMUSharedZLevelsSystem
         _map.FindGridsIntersecting(mapUid, bounds, ref candidates);
     }
 
-    private bool HasWallAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private bool HasWallAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile, bool includeVerticalSupports = false)
     {
         var anchoredEntities = _map.GetAnchoredEntities(gridUid, grid, tile);
         while (anchoredEntities.MoveNext(out var anchored))
         {
-            if (HasComp<ZLevelWallSupportComponent>(anchored))
+            // Full-height beams and pillars have walkable tops, but are not opaque walls.
+            if (HasComp<ZLevelWallSupportComponent>(anchored) ||
+                (includeVerticalSupports && TryComp<StructuralSupportComponent>(anchored, out var support) &&
+                 support.IsVerticalSupport))
                 return true;
         }
 

@@ -177,4 +177,7 @@ public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
     /// </summary>
     [DataField]
     public bool RoundComponentsRemoveExisting { get; private set; } = true;
+
+    [DataField]
+    public LocId? FirstDeploymentAssignment { get; private set; } // RMC14
 }

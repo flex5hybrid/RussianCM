@@ -356,13 +356,18 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
         if (!targetSolution.CanAddSolution(removedSolution))
             return;
 
+        // CMU14: inspect the dose before any reaction or solution transfer.
+        var cmuSensitive = Content.Shared.CMU14.Medical.CMUResearchAlerts.SensitiveReagent(removedSolution);
         _reactive.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
         _solution.TryAddSolution(targetSoln.Value, removedSolution);
 
         _forensics.TransferDna(ent, target);
 
         // same LogType as syringes...
-        _adminLog.Add(LogType.ForceFeed, $"{ToPrettyString(args.User):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(ent):using}");
+        // CMU14: _adminLog.Add(LogType.ForceFeed, $"{ToPrettyString(args.User):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(ent):using}");
+        _adminLog.Add(LogType.ForceFeed,
+            cmuSensitive != null ? LogImpact.Extreme : LogImpact.High,
+            $"{ToPrettyString(args.User):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(ent):using}");
         UpdateAppearance(ent);
     }
 
@@ -435,6 +440,9 @@ public abstract partial class RMCSharedHypospraySystem : EntitySystem
         // CMU14: refillable pouch injectors require a wind-up for each dose on another mob.
         // var attemptEv = new AttemptHyposprayUseEvent(user, target, TimeSpan.Zero);
         var delay = user != target && HasComp<MobStateComponent>(target) ? entity.Comp.OtherInjectionDelay : TimeSpan.Zero;
+        // CMU14: friendly medical injectors still have an interruptible action.
+        if (delay > TimeSpan.Zero && SharesMedicalFaction(user, target))
+            delay /= 2;
         var attemptEv = new AttemptHyposprayUseEvent(user, target, delay);
         RaiseLocalEvent(entity, ref attemptEv);
         var doAfter = new HyposprayDoAfterEvent();

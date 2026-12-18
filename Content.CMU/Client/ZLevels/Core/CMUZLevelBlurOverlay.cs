@@ -47,7 +47,9 @@ public sealed partial class CMUZLevelBlurOverlay : Overlay
 
     internal static bool ShouldBlurPass(ScalingViewport.ZEye zEye)
     {
-        return zEye.ApplyZLevelBlur && (zEye.Depth < 0 || zEye.Depth == 0 && zEye.BlurCurrentLevel);
+        return zEye.ApplyZLevelBlur && !zEye.IsFinalPass &&
+               (zEye.Depth < 0 && zEye.Position.MapId != zEye.BaseMapId ||
+                zEye.Depth == 0 && zEye.BlurCurrentLevel);
     }
 
     private bool IsBlurEnabled()
@@ -78,6 +80,9 @@ public sealed partial class CMUZLevelBlurOverlay : Overlay
         var blurShader = GetBlurShader();
         blurShader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         blurShader.SetParameter("BLUR_COLOR", ambientColor);
+        var reduced = args.Viewport.Eye is ScalingViewport.ZEye { Depth: < 0 } &&
+            CMUZRenderSettings.Scale(_config) < 1f;
+        blurShader.SetParameter("FAST_BLUR", reduced ? 1f : 0f);
         var strength = args.Viewport.Eye is ScalingViewport.ZEye zEye
             ? GetStrength(zEye)
             : _config.GetCVar(CMUZLevelsCVars.BlurStrength);

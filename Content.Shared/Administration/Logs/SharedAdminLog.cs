@@ -10,4 +10,7 @@ public readonly record struct SharedAdminLog(
     LogImpact Impact,
     DateTime Date,
     string Message,
-    Guid[] Players);
+    // CMU14: optional event-time positions, also absent on legacy records.
+    // Guid[] Players);
+    Guid[] Players,
+    CMULogPoint[]? Points = null);

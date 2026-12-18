@@ -33,4 +33,4 @@
   components:
   - type: Objective
     icon:
-      entity: CMPackFlare
+      entity: CMUPatchLasalle

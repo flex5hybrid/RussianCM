@@ -150,6 +150,9 @@ public sealed partial class DropshipAmmoComponent : Component
     public bool MarkerWarning;
 
     [DataField, AutoNetworkedField]
+    public EntProtoId? FallEffect; // CMU14: particle explosions
+
+    [DataField, AutoNetworkedField]
     public TimeSpan MarkerDuration;
 
     [DataField, AutoNetworkedField]

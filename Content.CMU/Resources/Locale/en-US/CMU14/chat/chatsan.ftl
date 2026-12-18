@@ -63,9 +63,6 @@ cm-chatsan-replacement-skrell = frog host
 cm-chatsan-word-slopcade = slopcade
 cm-chatsan-replacement-slopcade = bad cades
 
-cm-chatsan-word-admins-marine = admins
-cm-chatsan-replacement-admins-marine = high command
-
 cm-chatsan-word-eorg-marine = eorg
 cm-chatsan-replacement-eorg-marine = warcrimes
 

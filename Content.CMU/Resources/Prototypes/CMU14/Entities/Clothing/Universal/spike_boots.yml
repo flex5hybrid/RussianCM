@@ -22,6 +22,10 @@
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
+  - type: CMArmor
+    melee: 10
+    bullet: 0
+    explosionArmor: 20
   - type: SpikeBoots
   # quick draw and the filled sprite only work through these, same as the combat boots
   - type: CMHolster

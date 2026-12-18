@@ -1,3 +1,4 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
     # Mortar Operations: Quick Guide
 
@@ -30,7 +31,7 @@
     <Box HorizontalAlignment="Left"> <GuideEntityEmbed Entity="RMCMortarShellFrag"/> </Box>
 
     - Detonates on impact, combining an explosion with a dense, 360-degree burst of [color=#FFD700]high-velocity shrapnel[/color].
-    - The shrapnel travels up to [bold]8 tiles[/bold] and is especially effective against personnel and fortifications, including walls, doors, barricades, and Xenonid structures.
+    - The shrapnel travels up to [bold]8 tiles[/bold] and is especially effective against personnel and fortifications, including walls, doors, barricades, and Xenomorph structures.
     - [color=#FFD700]No IFF protection[/color]: friendlies within the shrapnel radius can be hit.
     - Primary use: [italic]Damaging dispersed enemies and destroying fortifications.[/italic]
 
@@ -38,7 +39,7 @@
 
     - On impact creates a [color=#00FF00]large area of intense green fire[/color].
     - This shell does not inflict any structure damage
-    - Effects on Xenonids:
+    - Effects on Xenomorphs:
     - Reduces their armor.
     - Inflicts continuous damage.
     - Significantly slows their movement.

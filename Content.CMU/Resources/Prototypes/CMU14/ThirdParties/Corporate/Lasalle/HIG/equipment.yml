@@ -50,6 +50,13 @@
   name: Lasalle Night Vision Optic
   description: An insertable night vision visor for a Lasalle Bionational combat helmet, issued to Hazard Intervention Group operators. It can be inserted into a recharger to recharge its internal battery.
 
+# Ignores whoever shares its holder's IFF, like every detector; the HIG copy is Lasalle-branded.
+- type: entity
+  parent: RMCMotionDetectorCompact
+  id: CMUMotionDetectorCompactLasalle
+  name: LB-717 pocket motion detector
+  description: A Lasalle Bionational licence-built pocket motion detector, issued to Hazard Intervention Group operators. It has only the long-range mode, but is small enough to fit in a pocket. This one is programmed to operate with Lasalle Bionational IFF.
+
 # Magazine pouch for the medical specialist: two standard A-M36 charge packs and one of each special.
 - type: entity
   parent: RMCPouchMagazineLargePMC
@@ -183,13 +190,18 @@
     - CINDER
     - CHARON
     standardNets:
+    - label: HIG
+      channel: CMULasalleHIG
     - label: LB
       channel: CMULasalle
     defaultSlots:
+    - label: HIG
+      channel: CMULasalleHIG
     - label: LB
       channel: CMULasalle
   - type: RTORelay
     bridgedChannels:
+    - CMULasalleHIG
     - CMULasalle
   - type: ANPRCPhone
     coverageChannels:
@@ -273,9 +285,8 @@
   - type: StorageFill
     contents:
     - id: CMFireExtinguisherPortable
-    - id: RMCGrenadeWhitePhosphorus
+    - id: CMGrenadeSmoke
     - id: CMCanteen
-    - id: RMCMotionDetector
     - id: RMCGrenadeBlastM12
 
 - type: entity
@@ -353,7 +364,7 @@
       RMCSkillVehicles: 1
       RMCSkillEngineer: 3
       RMCSkillConstruction: 3
-      RMCSkillLeadership: 4
+      RMCSkillLeadership: 3
       RMCSkillOverwatch: 1
       RMCSkillJtac: 4
       RMCSkillIntel: 2
@@ -361,3 +372,46 @@
       RMCSkillPowerLoader: 1
       RMCSkillNavigations: 1
       RMCSkillPilot: 1
+
+# Lasalle take on the ASO cap, worn by the Vigilance's overwatch officer.
+- type: entity
+  parent: RMCHeadCapASO
+  id: CMUHeadCapASOLasalle
+  name: Lasalle Overwatch Cap
+  description: A Lasalle Bionational cap with a comms clip, fashioned in Lasalle's signature blue.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUHeadCapASOLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUHeadCapASOLasalle.rsi
+  - type: ItemCamouflage
+    camouflageVariations:
+      Jungle: CMU14/Clothing/Lasalle/CMUHeadCapASOLasalle.rsi
+      Desert: CMU14/Clothing/Lasalle/CMUHeadCapASOLasalle.rsi
+      Snow: CMU14/Clothing/Lasalle/CMUHeadCapASOLasalle.rsi
+      Classic: CMU14/Clothing/Lasalle/CMUHeadCapASOLasalle.rsi
+      Urban: CMU14/Clothing/Lasalle/CMUHeadCapASOLasalle.rsi
+
+# Lasalle M5 camera gear. HIG helmets and headsets fill the head and ears, so this one clips to the collar too.
+- type: entity
+  parent: RMCM5CameraGear
+  id: CMUCameraGearLasalle
+  name: LB-5 Camera Gear
+  description: A Lasalle Bionational helmet camera rig that feeds the LBV Vigilance's overwatch console. Clips over the ear, onto a helmet or to the collar.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Lasalle/CMUCameraGearLasalle.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Clothing/Lasalle/CMUCameraGearLasalle.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Lasalle/CMUCameraGearLasalle.rsi
+    slots:
+    - EARS
+    - HEAD
+    - NECK
+  - type: OverwatchCamera
+    slots:
+    - EARS
+    - HEAD
+    - NECK

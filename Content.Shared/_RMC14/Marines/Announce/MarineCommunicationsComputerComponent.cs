@@ -1,7 +1,9 @@
-﻿using Content.Shared._RMC14.Marines.Skills;
+﻿using Content.Shared._RMC14.Announce;
+using Content.Shared._RMC14.Marines.Skills;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Shared._RMC14.Marines.Announce;
 
@@ -35,6 +37,9 @@ public sealed partial class MarineCommunicationsComputerComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool CanInitiateEvac;
+
+    [DataField]
+    public EntProtoId<CMUAnnouncementPresetComponent>? AnnouncementOverlay = "CMUAnnouncementMarineCommand";
 
     [DataField, AutoNetworkedField]
     public string? AnnounceName;

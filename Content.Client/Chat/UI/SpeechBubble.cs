@@ -11,6 +11,7 @@ using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Xenonids.HiveLeader;
 using Content.Shared._RMC14.Chat;
+using Content.Shared.CMU14.Chat.CommandSpeech; // CMU14
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Speech;
@@ -339,7 +340,8 @@ namespace Content.Client.Chat.UI
             {
                 if (message.SpeechStyleClass != null)
                     speechStyleClass = message.SpeechStyleClass;
-                else if (entityManager.HasComponent<SquadLeaderComponent>(senderUid) || entityManager.HasComponent<HiveLeaderComponent>(senderUid) || entityManager.HasComponent<InnateCommandSpeechComponent>(senderUid))
+                // CMU14: RMC-14/RMC-14#10523, squad leaders and commanders toggle command speech with an action.
+                else if (entityManager.System<CommandSpeechSystem>().HasCommandSpeech(senderUid))
                     speechStyleClass = "commanderSpeech";
             }
 

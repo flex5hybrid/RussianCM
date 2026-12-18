@@ -14,14 +14,16 @@ public sealed partial class RMCClockSystem : EntitySystem
         SubscribeLocalEvent<RMCClockComponent, ExaminedEvent>(OnExamined);
     }
 
+    public DateTime GetWorldTime() // RMC14
+    {
+        var globalTime = EntityQuery<GlobalTimeManagerComponent>().FirstOrDefault();
+        var worldTime = (globalTime?.TimeOffset ?? TimeSpan.Zero) + _ticker.RoundDuration();
+        return (globalTime?.DateOffset ?? DateTime.Today.AddYears(100)) + worldTime;
+    }
+
     private void OnExamined(Entity<RMCClockComponent> ent, ref ExaminedEvent args)
     {
-        var owner = ent.Owner;
-        var worldTime = (EntityQuery<GlobalTimeManagerComponent>().FirstOrDefault()?.TimeOffset ?? TimeSpan.Zero) + _ticker.RoundDuration();
-        var worldDate = (EntityQuery<GlobalTimeManagerComponent>().FirstOrDefault()?.DateOffset ?? DateTime.Today.AddYears(100))
-                        + worldTime;
-        var time = worldDate.ToString("dd MMMM, yyyy - HH:mm");
-
-        args.PushMarkup(Loc.GetString("rmc-clock-examine", ("device", owner), ("time", time)));
+        var time = GetWorldTime().ToString("dd MMMM, yyyy - HH:mm");
+        args.PushMarkup(Loc.GetString("rmc-clock-examine", ("device", ent.Owner), ("time", time)));
     }
 }

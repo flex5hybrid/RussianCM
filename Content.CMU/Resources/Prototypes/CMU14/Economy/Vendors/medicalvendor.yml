@@ -22,6 +22,8 @@
         amount: 1
     - name: General Medical Supplies
       entries:
+      - id: OffsetCane
+        amount: 5
       - id: CMOintment10
         amount: 40
       - id: CMUPlainTraumaDressing10

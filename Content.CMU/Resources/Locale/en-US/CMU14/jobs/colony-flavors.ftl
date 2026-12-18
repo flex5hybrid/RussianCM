@@ -44,7 +44,7 @@ cmu-colony-description-riot-control-team-leader = The officer in charge of the C
 cmu-colony-prefix-riot-control-team-leader = RCL
 
 cmu-cmb-name-bureau-observer = CMB Bureau Observer
-cmu-cmb-description-bureau-observer = A field observer of the Colonial Marshals Bureau, sent to watch, record, and render aid, never to take sides.
+cmu-cmb-description-bureau-observer = A field observer of the Colonial Marshal Bureau, sent to watch, record, and render aid, never to take sides.
 cmu-cmb-prefix-bureau-observer = OBS
-cmu-cmb-supervisors-bureau = the Colonial Marshals Bureau
+cmu-cmb-supervisors-bureau = the Colonial Marshal Bureau
 cmu-cmb-rules-bureau-observer = You are a Bureau Observer. You are neutral to every faction. Observe, record, and render medical aid where needed, but do not take sides in the fighting.

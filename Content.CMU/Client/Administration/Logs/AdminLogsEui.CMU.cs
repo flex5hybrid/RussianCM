@@ -55,6 +55,10 @@ public sealed partial class AdminLogsEui
         if (LogsWindow == null)
             return;
 
+        var screen = _uiManager.ModalRoot.Size;
+        if (screen.X > 0 && screen.Y > 0)
+            LogsWindow.SetSize = Vector2.Min(new Vector2(1400, 840), screen * 0.92f);
+
         LogsWindow.OpenCentered();
 
         if (slot == 0 || LogsWindow.Parent is not { } parent)

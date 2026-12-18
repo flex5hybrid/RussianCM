@@ -102,3 +102,19 @@
   - type: RankChanger
     rank: RMCRankCivilianOfficer
     override: true
+
+- type: entity
+  parent: AU14ChevronLasalleBase
+  id: AU14ChevronLasalleOperationsStaffOfficer
+  name: Lasalle Operations Staff Officer Chevron
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+    state: ranks_officer
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Accessory/Chevrons/universal.rsi
+      state: equipped-ranks_officer
+  - type: RankChanger
+    rank: CMURankLasalleOperationsStaffOfficer
+    override: true

@@ -35,6 +35,10 @@ au14-job-description-clfcellleader = Lead your men and take over the colony. Pus
 au14-job-prefix-clfcellleader = CIV
 AU14JobCLFCellLeader = CLF Cell Leader
 
+au14-job-prefix-clfkommissar = KOMM
+au14-job-prefix-clfcombatlifesaver = CLS
+au14-job-prefix-clfrifleman = GRL
+
 au14-clfsurv-greeting = Your cell has had no choice but to expose itself after the horrors of the last few days.
 
     Out of supplies and low on manpower, this is your final stand.
@@ -44,4 +48,4 @@ au14-clfsurv-greeting = Your cell has had no choice but to expose itself after t
 
 au14-clfsurv-desription = You are a fighter for the Colonial Liberation Front. But right now you are fighting for your survival.
 
-au14-clfsurv-rules = You are HOSTILE to the LOCAL government and not subject to any other besides the CLF. You are fully aware of the local threat after having witnessed it for several days.
+au14-clfsurv-rules = You have poor or tense relations with the local government. You answer only to the CLF. You are fully aware of the local threat after having witnessed it for several days.

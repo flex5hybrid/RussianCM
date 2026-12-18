@@ -629,10 +629,16 @@
     - map: [ base ]
       state: sppvan_prisoner
     - map: [ damaged_frame ]
-      state: damaged_frame
+      state: damaged_frame_prisoner #CM14: tweaked damaged sprite to take into account lightbar
       visible: false
     - map: [ rmc-wheels ]
       state: wheels_1
+  #CM14 start: blue lightbar siren thing
+  - type: CMUEmergencyLights
+    lightPrototypes:
+    - CMUBlueLightbarSlow
+    - CMUBlueLightbarFast
+  #CM14 end
   - type: VehicleEnter
     interiorPath: /Maps/_RMC14/Vehicles/spp_van_prisoner_interior.yml
     enterDoAfter: 1.0

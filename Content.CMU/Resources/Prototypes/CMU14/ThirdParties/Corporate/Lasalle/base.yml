@@ -4,6 +4,7 @@
 - type: npcFaction
   id: CMULasalle
   name: Lasalle
+  allianceTarget: true
   hostile:
   - THREAT
 
@@ -14,6 +15,18 @@
   faction: lasalle
   frequency: 1401
   color: "#47a0bc"
+  longRange: true
+  tower: true
+
+# The Hazard Intervention Group's own net (.'). The key is HIG-only (the TSE band was moved off it in tse_headsets.yml),
+# and the HIG key makes this its default.
+- type: radioChannel
+  id: CMULasalleHIG
+  name: chat-radio-lasalle-hig
+  keycode: "'" # .'
+  faction: lasalle
+  frequency: 1402
+  color: "#3fa9f5"
   longRange: true
   tower: true
 
@@ -81,6 +94,14 @@
   icon:
     sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
     state: ls_com
+
+# The Vigilance overwatch officer: the command icon with a silver centre, where the HIG's field commander has gold.
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconLasalleComSilver
+  icon:
+    sprite: CMU14/Interface/Lasalle/lasalle_job_icons.rsi
+    state: ls_com_silver
 
 - type: jobIcon
   parent: CMJobIconBase

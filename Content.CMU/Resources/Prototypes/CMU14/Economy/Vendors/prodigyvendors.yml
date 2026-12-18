@@ -1463,6 +1463,10 @@
         amount: 1
       - id: RMCTentUNMCExtendedMessFolded
         amount: 1
+      - id: CMUTentExtraLargeFolded
+        amount: 1
+      - id: CMUTentExtraLargeMPFolded
+        amount: 1
 
 - type: entity
   parent: ColMarTechBase
@@ -1778,7 +1782,7 @@
       - id: CMUSentryProdigyMinigun
       - id: AU14CaseSentryFlamer
       - id: CMUConstructionRobotKit
-      - id: CMUPlantedFlag
+      - id: CMUPlantedFlagProdigy
       - id: RMCM271A2BruteLauncherRigFilled
     - name: Sentry Gun Upgrade Kit (incompatible with the minigun sentry)
       entries:

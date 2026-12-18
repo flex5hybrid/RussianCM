@@ -1246,6 +1246,7 @@
         tags:
         - CMMagazineSmg
   - type: CMHolster
+    fullEquippedPrefix: full # CMU14: worn sprite shows the holstered gun
     whitelist:
       components:
       - Gun

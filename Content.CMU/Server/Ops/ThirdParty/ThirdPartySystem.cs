@@ -114,6 +114,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        InitializeForcedNightmare();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -820,6 +821,8 @@ public sealed partial class ThirdPartySystem : EntitySystem
         spawnedLeaders.RemoveAll(uid => _entityManager.Deleted(uid));
         spawnedGrunts.RemoveAll(uid => _entityManager.Deleted(uid));
 
+        AssignDeploymentOrders(party, spawnedLeaders.Concat(spawnedGrunts));
+
         // In Force on Force a party whose allegiance matches exactly one side's platoon is part
         // of that side: identification treats its members as teammates of it.
         var alignedSide = ResolveFoFAlignedSide(party);
@@ -1169,6 +1172,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
     {
         _currentThreat = threat;
         _thirdPartyList = _auRoundSystem.SelectedThirdParties.ToList();
+        ApplyForcedSurvivorParty(_thirdPartyList);
         _nextThirdPartyIndex = 0;
         _spawnTimer = 0f;
         _spawnInterval = TimeSpan.FromSeconds(Math.Max(1, intervalSeconds));

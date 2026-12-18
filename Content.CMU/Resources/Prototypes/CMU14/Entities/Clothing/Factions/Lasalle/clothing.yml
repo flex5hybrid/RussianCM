@@ -96,7 +96,7 @@
   - type: CMArmor
     melee: 10
     bullet: 10
-    bio: 25
+    bio: 10
     explosionArmor: 10
 
 - type: entity
@@ -286,6 +286,17 @@
   components:
   - type: Sprite
     sprite: CMU14/Clothing/Lasalle/CMUArmorHIGSynth.rsi
+  # no inserts: no strike, ballistic or blast protection and no slowdown, only the 20 biohazard sealing
+  - type: CMArmor
+    melee: 0
+    bullet: 0
+    bio: 20
+    explosionArmor: 0
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: RMCArmorSpeedTier
+    speedTier: null
 
 - type: entity
   parent: RMCArmorM4PMCNoLight
@@ -346,6 +357,12 @@
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGEngineer.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Lasalle/CMUHelmetHIGEngineer.rsi
+  - type: CycleableVisor # the integrated welding visor, flipped down with the visor toggle
+    containers:
+    - rmc_visor_one
+  - type: IntegratedVisors
+    visorsToAdd:
+    - RMCVisorWeldingIntegrated
 
 - type: entity
   parent: ArmorHelmetPMC

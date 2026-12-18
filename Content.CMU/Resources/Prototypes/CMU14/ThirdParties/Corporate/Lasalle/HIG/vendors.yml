@@ -1,0 +1,457 @@
+# Hazard Intervention Group role vendors.
+
+- type: entity
+  abstract: true
+  parent: ColMarTechBase
+  id: CMUVendorLasalleHIGBase
+  description: A Lasalle Bionational kit rack, stocked with one Hazard Intervention Group role's deployment loadout.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/clothing.rsi # the ColMarTechSurplus rack
+
+- type: entity
+  parent: CMUVendorLasalleHIGBase
+  id: CMUVendorLasalleHIGOperator
+  name: HIG Operator kit rack
+  components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleHIGOperator
+    - CMUJobLasalleVigilanceHIGOperator
+    - CMUJobLasalleHIGGenericOperator
+    sections:
+    - name: Uniform
+      takeAll: CMULasalleHIGOperatorUniform
+      entries:
+      - id: CMUWebbingBlackHIGFilled
+      - id: CMUPatchLasalle
+    - name: Clothing and Armor
+      takeAll: CMULasalleHIGOperatorClothing
+      entries:
+      - id: CMUArmorHIGKit
+      - id: CMUHelmetHIGKit
+      - id: CMUMaskGasLasalle
+      - id: CMUHeadsetDistressLasalleHIG
+      - id: CMUCameraGearLasalle
+      - id: CMUGlovesHIG
+      - id: CMUBootsHIGFilled
+    - name: Equipment
+      takeAll: CMULasalleHIGOperatorEquipment
+      entries:
+      - id: CMUSatchelHIGOperatorKit
+      - id: CMUBeltHolsterPistolLasalleB92FS
+      - id: AU14PouchToolsFilledComtech
+      - id: CMUPouchIFAKLasalleFill
+    - name: Primary Weapon
+      takeAll: CMULasalleHIGOperatorPrimary
+      entries:
+      - id: CMUWeaponSMGAM36
+      - id: CMUMagazineSMGAM36
+        spawn: 2
+    - name: Utility (choose one)
+      takeOne: CMULasalleHIGOperatorUtility
+      entries:
+      - id: RMCFireAxe
+      - id: RMCWelderIndustrial
+      - id: CMUMotionDetectorCompactLasalle
+      - id: RMCScabbardMacheteFilled
+      - id: RMCRangefinder
+      - id: CMSparePDTLBattleBuddyKit
+      - id: CMFoldingBarricadesMB6x3
+      - id: CMPamphletEngineer
+      - id: CMUGlassesSensorMateHUD
+
+- type: entity
+  parent: CMUVendorLasalleHIGBase
+  id: CMUVendorLasalleHIGMedicalSpecialist
+  name: HIG Medical Specialist kit rack
+  components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleHIGMedicalSpecialist
+    - CMUJobLasalleVigilanceHIGMedicalSpecialist
+    - CMUJobLasalleHIGGenericMedicalSpecialist
+    sections:
+    - name: Uniform
+      takeAll: CMULasalleHIGMedicalSpecialistUniform
+      entries:
+      - id: CMUWebbingBlackHIGFilled
+      - id: CMUPatchLasalle
+    - name: Clothing and Armor
+      takeAll: CMULasalleHIGMedicalSpecialistClothing
+      entries:
+      - id: CMUArmorHIGKit
+      - id: CMUHelmetHIGKit
+      - id: CMUMaskGasLasalle
+      - id: RMCGlassesMedicalHUDGlasses
+      - id: CMUHeadsetDistressLasalleHIG
+      - id: CMUCameraGearLasalle
+      - id: CMUGlovesHIG
+      - id: CMUBootsHIGFilled
+    - name: Equipment
+      takeAll: CMULasalleHIGMedicalSpecialistEquipment
+      entries:
+      - id: CMUSatchelHIGMedicalSpecialistKit
+      - id: CMUBeltMedicBagLasalleHIGFilled
+      - id: CMUPouchMagazineLargeLasalleAM36
+      - id: CMUPouchMedicalLasalleFilled
+    - name: Primary Weapon
+      takeAll: CMULasalleHIGMedicalSpecialistPrimary
+      entries:
+      - id: CMUWeaponSMGAM36Recycler
+    - name: Utility (choose one)
+      takeOne: CMULasalleHIGMedicalSpecialistUtility
+      entries:
+      - id: RMCFireAxe
+      - id: RMCWelderIndustrial
+      - id: CMUMotionDetectorCompactLasalle
+      - id: RMCScabbardMacheteFilled
+      - id: RMCRangefinder
+      - id: CMSparePDTLBattleBuddyKit
+      - id: CMFoldingBarricadesMB6x3
+      - id: CMPamphletEngineer
+
+- type: entity
+  parent: CMUVendorLasalleHIGBase
+  id: CMUVendorLasalleHIGTechnicalSpecialist
+  name: HIG Technical Specialist kit rack
+  components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleHIGTechnicalSpecialist
+    - CMUJobLasalleVigilanceHIGTechnicalSpecialist
+    - CMUJobLasalleHIGGenericTechnicalSpecialist
+    sections:
+    - name: Uniform
+      takeAll: CMULasalleHIGTechnicalSpecialistUniform
+      entries:
+      - id: CMUWebbingBlackHIGFilled
+      - id: CMUPatchLasalle
+    - name: Clothing and Armor
+      takeAll: CMULasalleHIGTechnicalSpecialistClothing
+      entries:
+      - id: CMUArmorHIGKit
+      - id: CMUHelmetHIGEngineerKit
+      - id: CMUMaskGasLasalle
+      - id: CMUHeadsetDistressLasalleHIG
+      - id: CMUCameraGearLasalle
+      - id: CMUGlovesHIG
+      - id: CMUBootsHIGFilled
+    - name: Equipment
+      takeAll: CMULasalleHIGTechnicalSpecialistEquipment
+      entries:
+      - id: CMUSatchelHIGTechnicalSpecialistKit
+      - id: CMUBeltHolsterPistolLasalleB92FS
+      - id: AU14PouchToolsFilledComtech
+      - id: CMUPouchIFAKLasalleFill
+    - name: Primary Weapon
+      takeAll: CMULasalleHIGTechnicalSpecialistPrimary
+      entries:
+      - id: CMUWeaponSMGAM36
+
+- type: entity
+  parent: CMUVendorLasalleHIGBase
+  id: CMUVendorLasalleHIGTeamLeader
+  name: HIG Team Leader kit rack
+  components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleHIGTeamLeader
+    - CMUJobLasalleVigilanceHIGTeamLeader
+    - CMUJobLasalleHIGGenericTeamLeader
+    sections:
+    - name: Uniform
+      takeAll: CMULasalleHIGTeamLeaderUniform
+      entries:
+      - id: CMUWebbingBlackHIGFilled
+      - id: CMUPatchLasalle
+    - name: Clothing and Armor
+      takeAll: CMULasalleHIGTeamLeaderClothing
+      entries:
+      - id: CMUArmorHIGTeamLeaderKit
+      - id: CMUHelmetHIGLeaderKit
+      - id: CMUMaskGasLasalle
+      - id: CMUGlassesSensorMateHUD
+      - id: CMUHeadsetDistressLasalleHIG
+      - id: CMUCameraGearLasalle
+      - id: CMUGlovesHIG
+      - id: CMUBootsHIGFilled
+    - name: Equipment
+      takeAll: CMULasalleHIGTeamLeaderEquipment
+      entries:
+      - id: CMURadioHIGTeamLeaderKit
+      - id: CMUBeltHolsterPistolLasalleB92FS
+      - id: AU14PouchToolsFilledComtech
+      - id: CMUPouchIFAKLasalleFill
+    - name: Primary Weapon
+      takeAll: CMULasalleHIGTeamLeaderPrimary
+      entries:
+      - id: CMUWeaponSMGAM36Recycler
+    - name: Utility (choose one)
+      takeOne: CMULasalleHIGTeamLeaderUtility
+      entries:
+      - id: RMCFireAxe
+      - id: RMCWelderIndustrial
+      - id: CMUMotionDetectorCompactLasalle
+      - id: RMCScabbardMacheteFilled
+      - id: RMCRangefinder
+      - id: CMSparePDTLBattleBuddyKit
+      - id: CMFoldingBarricadesMB6x3
+      - id: CMPamphletEngineer
+
+- type: entity
+  parent: CMUVendorLasalleHIGBase
+  id: CMUVendorLasalleHIGSupportSynthetic
+  name: HIG Support Synthetic kit rack
+  components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleHIGSupportSynthetic
+    - CMUJobLasalleVigilanceHIGSupportSynthetic
+    - CMUJobLasalleHIGGenericSupportSynthetic
+    sections:
+    - name: Uniform
+      takeAll: CMULasalleHIGSupportSyntheticUniform
+      entries:
+      - id: CMUWebbingDropPouchBlackLasalleFilled
+      - id: CMUPatchLasalle
+    - name: Clothing and Armor
+      takeAll: CMULasalleHIGSupportSyntheticClothing
+      entries:
+      - id: CMUArmorHIGSynthKit
+      - id: CMUHelmetHIGSynthKit
+      - id: RMCGlassesSecurityBlue
+      - id: CMUHeadsetDistressLasalleHIG
+      - id: CMUCameraGearLasalle
+      - id: CMUGlovesHIG
+      - id: CMUBootsHIGFilled
+    - name: Equipment
+      takeAll: CMULasalleHIGSupportSyntheticEquipment
+      entries:
+      - id: CMUSmartpackHIGSupportSyntheticKit
+      - id: CMUBeltMedicBagLasalleHIGFilled
+      - id: AU14PouchToolsFilledComtech
+      - id: CMUPouchMedicalLasalleFilled
+
+- type: entity
+  parent: CMUVendorLasalleHIGBase
+  id: CMUVendorLasalleHIGOperationsCommander
+  name: HIG Operations Commander kit rack
+  components:
+  - type: CMAutomatedVendor
+    jobs:
+    - CMUJobLasalleHIGOperationsCommander
+    - CMUJobLasalleVigilanceHIGOperationsCommander
+    - CMUJobLasalleHIGGenericOperationsCommander
+    sections:
+    - name: Uniform
+      takeAll: CMULasalleHIGOperationsCommanderUniform
+      entries:
+      - id: CMUWebbingBlackHIGFilled
+      - id: CMUPatchLasalle
+    - name: Clothing and Armor
+      takeAll: CMULasalleHIGOperationsCommanderClothing
+      entries:
+      - id: CMUArmorHIGOperationsCommanderKit
+      - id: CMUHelmetHIGCommanderKit
+      - id: CMUMaskGasLasalle
+      - id: CMUGlassesSensorMateHUD
+      - id: CMUHeadsetDistressLasalleHIG
+      - id: CMUCameraGearLasalle
+      - id: CMUGlovesHIG
+      - id: CMUBootsHIGFilled
+    - name: Equipment
+      takeAll: CMULasalleHIGOperationsCommanderEquipment
+      entries:
+      - id: CMUSatchelHIGOperationsCommanderKit
+      - id: CMUBeltHolsterPistolLasalleB92FS
+      - id: AU14PouchToolsFilledComtech
+      - id: CMUPouchIFAKLasalleCommanderFill
+      - id: CMUWeaponSMGAM36Recycler
+    - name: Utility (choose one)
+      takeOne: CMULasalleHIGOperationsCommanderUtility
+      entries:
+      - id: RMCFireAxe
+      - id: RMCWelderIndustrial
+      - id: CMUMotionDetectorCompactLasalle
+      - id: RMCScabbardMacheteFilled
+      - id: RMCRangefinder
+      - id: CMSparePDTLBattleBuddyKit
+      - id: CMFoldingBarricadesMB6x3
+      - id: CMPamphletEngineer
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Prefilled kit pieces for the racks above, packed as in the groundside startingGear (HIG/roles.yml).
+
+# Helmets: rail flashlight and the HAZOPS oxygen tank.
+- type: entity
+  parent: CMUHelmetHIG
+  id: CMUHelmetHIGKit
+  suffix: HIG kit
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCAttachmentRailFlashlight
+    - id: CMUFieldOxygenTankHAZOPSFilled
+
+- type: entity
+  parent: CMUHelmetHIGEngineer
+  id: CMUHelmetHIGEngineerKit
+  suffix: HIG kit
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCAttachmentRailFlashlight
+    - id: CMUFieldOxygenTankHAZOPSFilled
+
+- type: entity
+  parent: CMUHelmetHIGLeader
+  id: CMUHelmetHIGLeaderKit
+  suffix: HIG kit
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCAttachmentRailFlashlight
+    - id: CMUFieldOxygenTankHAZOPSFilled
+
+- type: entity
+  parent: CMUHelmetHIGCommander
+  id: CMUHelmetHIGCommanderKit
+  suffix: HIG kit
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCAttachmentRailFlashlight
+    - id: CMUFieldOxygenTankHAZOPSFilled
+
+- type: entity
+  parent: CMUHelmetHIG
+  id: CMUHelmetHIGSynthKit
+  suffix: HIG kit, Synthetic
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCAttachmentRailFlashlight
+
+# Armour.
+- type: entity
+  parent: CMUArmorHIG
+  id: CMUArmorHIGKit
+  suffix: HIG kit
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMREFSR
+
+- type: entity
+  parent: CMUArmorHIG
+  id: CMUArmorHIGTeamLeaderKit
+  suffix: HIG kit, Team Leader
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMREFSR
+
+- type: entity
+  parent: CMUArmorHIG
+  id: CMUArmorHIGOperationsCommanderKit
+  suffix: HIG kit, Operations Commander
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMREFSR
+    - id: RMCRangefinder
+
+- type: entity
+  parent: CMUArmorHIGSynth
+  id: CMUArmorHIGSynthKit
+  suffix: HIG kit
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14TeleBaton
+    - id: CMUMREFSR
+
+# Backs.
+- type: entity
+  parent: RMCSatchelLightpackBlack5Slot
+  id: CMUSatchelHIGOperatorKit
+  suffix: HIG kit, Operator
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMSheetMetal20
+    - id: CMUMagazineSMGAM36Rechargeable
+      amount: 2
+
+- type: entity
+  parent: RMCSatchelMedicpack
+  id: CMUSatchelHIGMedicalSpecialistKit
+  suffix: HIG kit, Medical Specialist
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMHealthAnalyzer
+    - id: CMUBloodCoolerLasalleSynth
+    - id: CMUBloodCoolerLasalleSaline
+    - id: CMUStandardAidKitLasalleDressings
+    - id: CMUStandardAidKitLasalleCoagulant
+    - id: CMUBurnAidKitLasalleBurnGel
+    - id: CMUBruteAidKitLasalleTourniquets
+
+- type: entity
+  parent: RMCSatchelWelderPMC
+  id: CMUSatchelHIGTechnicalSpecialistKit
+  suffix: HIG kit, Technical Specialist
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCExplosiveBreachingCharge
+      amount: 2
+    - id: CMSheetPlasteel50
+    - id: CMSheetMetal50
+    - id: CMUMagazineSMGAM36
+      amount: 2
+    - id: CMUMagazineSMGAM36Rechargeable
+    - id: RMCSentryMini
+
+- type: entity
+  parent: ANPRC117GRadioLasalleHIGFilled
+  id: CMURadioHIGTeamLeaderKit
+  suffix: HIG kit, Team Leader
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineSMGAM36
+      amount: 2
+    - id: CMUMagazineSMGAM36Rechargeable
+      amount: 2
+    - id: CMSheetMetal20
+
+- type: entity
+  parent: CMUSmartpackA1LasalleBlack
+  id: CMUSmartpackHIGSupportSyntheticKit
+  suffix: HIG kit, Support Synthetic
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMSheetPlasteel50
+    - id: CMSheetMetal50
+    - id: BarbedWire15
+    - id: CMFireExtinguisherPortable
+    - id: CMUSynthResetKeyLasalleSMART
+    - id: CMUBloodCoolerLasalleBlood
+
+- type: entity
+  parent: RMCSatchelLightpackBlack
+  id: CMUSatchelHIGOperationsCommanderKit
+  suffix: HIG kit, Operations Commander
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUDefibrillatorCompact
+    - id: CMUMagazineSMGAM36
+      amount: 2
+    - id: CMUMagazineSMGAM36Rechargeable
+      amount: 2
+    - id: CMPackFlare

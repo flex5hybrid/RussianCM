@@ -221,6 +221,8 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     [ViewVariables]
     public string? SelectedPlanetMapName => SelectedPlanetMap?.Proto.Name ?? _cmuPlanetMapName;
 
+    public RMCPlanetMapPrototypeComponent? SelectedPlanet => SelectedPlanetMap?.Comp;
+
     [ViewVariables]
     public string? OperationName { get; private set; }
 
@@ -236,6 +238,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         _xenoNestedQuery = GetEntityQuery<XenoNestedComponent>();
 
         SubscribeLocalEvent<LoadingMapsEvent>(OnMapLoading);
+        SubscribeLocalEvent<Content.Server.CMU14.Threats.ThreatSelectedEvent>(CMUOnTunnelThreatSelected); // CMU14
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeLocalEvent<RulePlayerSpawningEvent>(OnRulePlayerSpawning);
         SubscribeLocalEvent<PlayerSpawningEvent>(OnPlayerSpawning,
@@ -830,6 +833,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
         _config.SetCVar(CCVars.GameDisallowLateJoins, false);
         _cmuPlanetMapName = null;
+        _cmuPendingTunnels.Clear(); // CMU14
 
         if (!_autoBalance)
             return;
@@ -2012,7 +2016,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     /// Sets the hive of all loaded xeno friendly entities (e.g. weeds).
     /// Only makes sense for distress signal with 1 hive, with multiple hives you would need to determine which weeds belong to which hive
     /// </summary>
-    public void SetFriendlyHives(EntityUid hive)
+    public void SetFriendlyHives(EntityUid hive, EntityUid? pathogenHive = null) // CMU14
     {
         var query = EntityQueryEnumerator<XenoFriendlyComponent>();
         while (query.MoveNext(out var weeds, out _))
@@ -2043,10 +2047,16 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         foreach (var tunnel in tunnels)
         {
             if (_xenoTunnel.TryPlaceTunnel(hive, null, tunnel.ToCoordinates(), out var newTunnel))
+            {
                 RemCompDeferred<DeletedByWeedKillerComponent>(newTunnel.Value);
+                if (pathogenHive is { } pathogen) // CMU14: only preplaced tunnels follow the threat vote.
+                    _cmuPendingTunnels.Add((newTunnel.Value, pathogen));
+            }
 
             QueueDel(tunnel);
         }
+
+        CMUAssignMapTunnels(); // CMU14
     }
 
     private void UnpowerFaxes(MapId map)

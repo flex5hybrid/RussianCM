@@ -916,6 +916,9 @@ public abstract partial class SharedGunSystem : EntitySystem
     public sealed partial class HitscanEvent : EntityEventArgs
     {
         public List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier Sprite, float Distance)> Sprites = [];
+
+        // CMU14: set when the shot has a CMULaserBeam, so the client animates it as a growing beam.
+        public Content.Shared.CMU14.Weapons.LaserBeam.CMULaserBeamVisuals? CMUBeam;
     }
 
     /// <summary>

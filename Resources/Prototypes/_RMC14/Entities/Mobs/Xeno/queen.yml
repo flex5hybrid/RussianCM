@@ -71,6 +71,7 @@
 #    - ActionXenoRoyalJelly
 #    - ActionXenoMarkResin
     tier: 0
+    cmuDisplayTier: 4 # CMU14: admin display only
     bypassTierCount: true
     showInWatchWindowFilter: false # CMU14: keep the queen out of the watch window tier filter
     unlockAt: 0
@@ -111,7 +112,7 @@
   - type: XenoPsychicCommunication
   - type: VehicleDamageMultiplier
     multiplier: 4
-  - type: InnateCommandSpeech
+  - type: StaticCommandSpeech # CMU14: RMC-14/RMC-14#10523, no toggle for xeno rulers
   - type: RMCInnateRadioTextIncrease
     radioTextIncrease: 3
     instrinsic: true

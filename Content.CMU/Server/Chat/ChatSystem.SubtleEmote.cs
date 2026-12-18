@@ -75,6 +75,6 @@ public sealed partial class ChatSystem
                 hidePopup: true);
         }
 
-        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Subtle emote from {ToPrettyString(source):user}: {action}");
+        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Subtle emote from {ToPrettyString(source):user}: {action:spoken}");
     }
 }

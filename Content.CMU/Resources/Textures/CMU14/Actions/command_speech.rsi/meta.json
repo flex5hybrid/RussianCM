@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "authoritative_voice by Phynexa, from RMC-14/RMC-14#10523",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "authoritative_voice"
+    }
+  ]
+}

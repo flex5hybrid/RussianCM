@@ -709,23 +709,48 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
     private void OnOverwatchSendMessageBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSendMessageBuiMsg args)
     {
-        if (!ent.Comp.CanMessageSquad)
+        // RMC14: the server answers every send so the client's message window can close or re-enable.
+        if (_net.IsClient)
             return;
+
+        if (!ent.Comp.CanMessageSquad)
+        {
+            SendOverwatchMessageResult(ent, args.Actor, false);
+            return;
+        }
 
         var time = _timing.CurTime;
         if (time < ent.Comp.LastMessage + ent.Comp.MessageCooldown)
+        {
+            SendOverwatchMessageResult(ent, args.Actor, false);
             return;
+        }
 
         var message = args.Message;
         if (message.Length > 200)
             message = message[..200];
 
         if (string.IsNullOrWhiteSpace(message))
+        {
+            SendOverwatchMessageResult(ent, args.Actor, false);
             return;
+        }
 
         if (!TryGetAccessibleSquad(ent.Comp, ent.Comp.Squad, out var squad) ||
             Prototype(squad.Owner) is not { } squadProto)
         {
+            SendOverwatchMessageResult(ent, args.Actor, false);
+            return;
+        }
+
+        // RMC14: squad-wide cooldown shared by every console
+        if (!_squad.TryStartAnnouncementCooldown(squad, out var remaining))
+        {
+            _popup.PopupCursor(
+                Loc.GetString("cmu-overwatch-console-announcement-cooldown", ("seconds", (int) Math.Ceiling(remaining.TotalSeconds))),
+                args.Actor,
+                PopupType.SmallCaution);
+            SendOverwatchMessageResult(ent, args.Actor, false);
             return;
         }
 
@@ -744,6 +769,16 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         var userMsg = Loc.GetString("rmc-overwatch-console-squad-message-sent", ("squadName", Name(squad.Owner)), ("message", message));
         var author = CompOrNull<ActorComponent>(args.Actor)?.PlayerSession.UserId;
         _rmcChat.ChatMessageToMany(userMsg, userMsg, players, ChatChannel.Local, author: author);
+        SendOverwatchMessageResult(ent, args.Actor, true);
+    }
+
+    private void SendOverwatchMessageResult(EntityUid console, EntityUid actor, bool sent) // RMC14
+    {
+        _ui.ServerSendUiMessage(
+            console,
+            OverwatchConsoleUI.Key,
+            new OverwatchConsoleSendMessageResultBuiMsg(sent),
+            actor);
     }
 
     private void OnOverwatchSetSquadObjectiveBui(Entity<OverwatchConsoleComponent> ent, ref OverwatchConsoleSetSquadObjectiveBuiMsg args)

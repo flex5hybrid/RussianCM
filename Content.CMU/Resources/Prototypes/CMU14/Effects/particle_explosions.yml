@@ -1,0 +1,81 @@
+# Particle explosion pieces that live outside the upstream yml.
+# Ported from RMC-14 (https://github.com/RMC-14/RMC-14/pull/11402), itself a port of funky-station/forky-station#67. MIT.
+
+# GAU impacts: a particle burst in place of the old sprite puff.
+- type: entity
+  id: CMUEffectGauImpact
+  name: explosion
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: TimedDespawn
+    lifetime: 0.3
+  - type: PointLight
+    radius: 2
+    energy: 2.5
+    color: "#FF9A3C"
+    netsync: false
+  - type: LightFade
+    duration: 0.25
+  - type: RMCScorchEffectOnSpawn
+    probability: 0.5
+    tileLimit: 4
+    scatter: true
+    randomRotation: true
+  - type: ParticleExplosionOnSpawn
+    particles: CMUExplosionParticlesGau
+
+# Heavier scorch marks for the blast-area scorching.
+- type: decal
+  id: CMUScorch5
+  parent: CMDecalBase
+  tags: ["RMCScorch"]
+  defaultCustomColor: true
+  sprite:
+    sprite: _RMC14/Decals/scorch.rsi
+    state: scorchb1
+
+- type: decal
+  id: CMUScorch6
+  parent: CMDecalBase
+  tags: ["RMCScorch"]
+  defaultCustomColor: true
+  sprite:
+    sprite: _RMC14/Decals/scorch.rsi
+    state: scorchb2
+
+- type: decal
+  id: CMUScorch7
+  parent: CMDecalBase
+  tags: ["RMCScorch"]
+  defaultCustomColor: true
+  sprite:
+    sprite: _RMC14/Decals/scorch.rsi
+    state: scorchb3
+
+# Smaller particle sets for small charges.
+- type: cmuEntityComponentPatch
+  id: CMUExplosionParticlesGrenade
+  entities:
+  - CMGrenadeBase
+  - RMCProjectileRocket84mmAntiArmor
+  components:
+  - type: CMUExplosionParticlesOverride
+    particles: CMUExplosionParticlesGrenade
+
+- type: cmuEntityComponentPatch
+  id: CMUExplosionParticlesBreachingCharge
+  entities:
+  - RMCExplosiveBreachingCharge
+  components:
+  - type: CMUExplosionParticlesOverride
+    particles: CMUExplosionParticlesBreachingCharge
+
+- type: cmuEntityComponentPatch
+  id: CMUExplosionParticlesPlastic
+  entities:
+  - RMCExplosivePlastic
+  components:
+  - type: CMUExplosionParticlesOverride
+    particles: CMUExplosionParticlesDefault

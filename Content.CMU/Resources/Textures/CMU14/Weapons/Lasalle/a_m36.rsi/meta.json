@@ -39,6 +39,22 @@
         {
             "name": "equipped-SUITSTORAGE",
             "directions": 4
+        },
+        {
+            "name": "inhand-left-heat",
+            "directions": 4
+        },
+        {
+            "name": "wielded-inhand-left-heat",
+            "directions": 4
+        },
+        {
+            "name": "inhand-right-heat",
+            "directions": 4
+        },
+        {
+            "name": "wielded-inhand-right-heat",
+            "directions": 4
         }
     ]
 }

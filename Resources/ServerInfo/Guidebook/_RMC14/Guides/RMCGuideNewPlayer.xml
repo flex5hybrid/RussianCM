@@ -1,4 +1,5 @@
-﻿<Document>
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
+<Document>
 
   # New player guides
 
@@ -9,7 +10,7 @@
   ## Marine
   - [textlink="Your first day as a rifleman!" link="RMCGuideRoleRifleman"]
 
-  ## Xenonids
+  ## Xenomorphs
   - [textlink="So you've just been born into the hive! Now what?" link="RMCGuideRoleDrone"]
 
   # Controls
@@ -19,7 +20,7 @@
 
   ## CM14 Special Keys
   - [color=yellow][bold][keybind="CMUniqueAction"][/bold][/color]: Weapon action (shotgun pumping, open grenade launchers)
-  - [color=yellow][bold][keybind="CMXenoWideSwing"][/bold][/color]: Xenonid wide melee attack.
+  - [color=yellow][bold][keybind="CMXenoWideSwing"][/bold][/color]: Xenomorph wide melee attack.
   - [color=yellow][bold][keybind="RMCActivateAttachableUnderbarrel"][/bold][/color]: Activate underbarrel attachment.
   - [color=yellow][bold][keybind="RMCCycleFireMode"][/bold][/color]: Cycle fire mode.
   - [color=yellow][bold][keybind="CMHolsterPrimary"][/bold][/color]: Holster primary.
