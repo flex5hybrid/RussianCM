@@ -168,6 +168,96 @@
           - RMCAttachmentFlamer
 
 - type: entity
+  parent: RMCWeaponRifleAK4047
+  name: Type-45 Assault Carbine
+  id: CM14WeaponRifleType45
+  description: A licensed CANC copy of the AK-4047 rechambered in 6x38mm. Before the beginning of the Dog War, it was issued to Conscripts of the Cooperative's Armies.
+  components:
+  - type: ItemMapper
+    mapLayers:
+      mag-0:
+        whitelist:
+          tags:
+          - RMCMagazineRifleAK40476x38
+          - RMCMagazineRifleAK40476x38AP
+          - RMCMagazineRifleAK40476x38APExt
+          - RMCMagazineRifleAK40476x38Poison
+      mag-1:
+        whitelist:
+          tags:
+          - RMCMagazineRifleAK40476x38APExt
+      mag-2:
+        whitelist:
+          tags:
+          - RMCMagazineRifleAK40476x38Drum
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RMCMagazineRifleAK40476x38
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineRifleAK40476x38
+          - RMCMagazineRifleAK40476x38AP
+          - RMCMagazineRifleAK40476x38APExt
+          - RMCMagazineRifleAK40476x38Drum
+          - RMCMagazineRifleAK40476x38Poison
+  - type: RMCSelectiveFire
+    baseFireRate: 7.5
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentExtendedCompensator
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS84xTelescopicScope
+          - RMCAttachmentS42xTelescopicMiniscope
+      rmc-aslot-stock:
+        startingAttachable: AU14AttachmentAG80StockCollapsible
+        whitelist:
+          tags:
+          - AU14AttachmentAG80StockCollapsible
+      rmc-aslot-underbarrel:
+        startingAttachable: AU14AttachmentGP45GrenadeLauncher
+        whitelist:
+          tags:
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentBipod
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentLaserSight
+          - RMCAttachmentU1GrenadeLauncher
+          - AU14AttachmentGP45GrenadeLauncher
+          - RMCAttachmentU7UnderbarrelShotgun
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentExtinguisher
+          - RMCAttachmentFlamer
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.84, 0
+      rmc-aslot-rail: 0, 0.1
+      rmc-aslot-stock: -0.65, 0
+      rmc-aslot-underbarrel: 0.3, -0.283
+  - type: Tag
+    tags:
+    - RMCWeaponRifleAK4047
+    - RMCWeaponRifleAK40476x38
+
+- type: entity
   parent: CMMagazineRifleBase
   id: RMCMagazineRifleAK4047
   name: "AK4047 magazine (10x24mm)"
@@ -291,3 +381,183 @@
 
 - type: Tag
   id: RMCMagazineRifleAK4047HEAP
+
+- type: entity
+  parent: CMMagazineRifleBase
+  id: RMCMagazineRifleAK40476x38
+  name: "AK4047 magazine (6x38mm)"
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - RMCMagazineRifleAK40476x38
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMUCartridgeRifle6x38
+    proto: CMUCartridgeRifle6x38
+    capacity: 40
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/ak4047.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Appearance
+  - type: RefillableByBulletBox
+    bulletType: null
+
+- type: entity
+  parent: RMCMagazineRifleAK40476x38
+  id: RMCMagazineRifleAK40476x38AP
+  name: "AK4047 AP magazine (6x38mm)"
+  suffix: AP
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - RMCMagazineRifleAK40476x38AP
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMUCartridgeRifle6x38AP
+    proto: CMUCartridgeRifle6x38AP
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/ak4047.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#212121"
+  - type: RefillableByBulletBox
+    bulletType: null
+
+- type: entity
+  parent: RMCMagazineRifleAK40476x38AP
+  id: RMCMagazineRifleAK40476x38APExt
+  name: "AK4047 extended AP magazine (6x38mm)"
+  suffix: Extended, AP
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - RMCMagazineRifleAK40476x38APExt
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    capacity: 65
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/ak4047.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#212121"
+  - type: RefillableByBulletBox
+    bulletType: null
+
+- type: entity
+  parent: RMCMagazineRifleAK40476x38
+  id: RMCMagazineRifleAK40476x38Drum
+  name: "AK4047 drum magazine (6x38mm)"
+  suffix: Drum
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - RMCMagazineRifleAK40476x38Drum
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    capacity: 95
+  - type: Sprite
+    sprite: _RuMC14/Objects/Weapons/Guns/Ammunition/Magazines/Rifles/ak4047_drum.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Appearance
+  - type: RefillableByBulletBox
+    bulletType: null
+
+- type: entity
+  parent: RMCMagazineRifleAK40476x38
+  id: RMCMagazineRifleAK40476x38Poison
+  name: "Type-45 poison magazine"
+  description: A magazine filled with 7n63 round dipped in rat poison. Don't get caught with this.
+  suffix: Poison
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - RMCMagazineRifleAK40476x38Poison
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMUCartridgeRifle6x38Poison
+    proto: CMUCartridgeRifle6x38Poison
+    capacity: 30
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/ak4047.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#228B22"
+  - type: RefillableByBulletBox
+    bulletType: null
+
+- type: entity
+  parent: CMUCartridgeRifle6x38
+  id: CMUCartridgeRifle6x38Poison
+  name: 7n63 Poison cartridge (6x38mm)
+  description: A field modification of the 7n63 cartridge, dipped in household poison or pesticides to hopefully infect the enemy's wounds. Being found with this bullet will probably get you lynched or worse.
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgeRifle6x38
+    - CMUCartridgeRifle6x38Poison
+  - type: CartridgeAmmo
+    proto: CMUBulletRifle6x38Poison
+    deleteOnSpawn: true
+
+- type: entity
+  parent: RMCBaseBullet
+  id: CMUBulletRifle6x38Poison
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 25.5
+        Poison: 30
+
+- type: Tag
+  id: RMCWeaponRifleAK40476x38
+
+- type: Tag
+  id: RMCMagazineRifleAK40476x38
+
+- type: Tag
+  id: RMCMagazineRifleAK40476x38AP
+
+- type: Tag
+  id: RMCMagazineRifleAK40476x38APExt
+
+- type: Tag
+  id: RMCMagazineRifleAK40476x38Drum
+
+- type: Tag
+  id: RMCMagazineRifleAK40476x38Poison
+
+- type: Tag
+  id: CMUCartridgeRifle6x38Poison

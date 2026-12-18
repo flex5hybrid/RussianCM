@@ -1,0 +1,838 @@
+# Legion of the Golden Dragon light infantry platoon.
+
+- type: partySpawn
+  id: CMULGDHeavyInfantrySquadSpawn
+  leadersToSpawn:
+    CMUJobLGDHeavyInfantrySquadLeader: 1
+  gruntsToSpawn:
+    CMUJobLGDHeavyInfantryMedic: 1
+    CMUJobLGDHeavyInfantryAntiTankSpecialist: 1
+    CMUJobLGDHeavyInfantrySniper: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULGDHeavyInfantrySquad
+  announceAsSurvivors: true
+  displayName: Heavenly Martyr Squad
+  partyspawn: CMULGDHeavyInfantrySquadSpawn
+  whitelistedGamemodes:
+  - insurgency
+  whitelistedInsurgencyFactions:
+  - CMUInsforHeavenlyKingdom
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
+  weight: 0
+  minplayers: 0
+  maxplayers: 400
+  ghostsNeeded: 4
+  roundstart: false
+
+- type: entity
+  parent: SquadBase
+  id: CMUSquadLGDHeavyInfantry
+  name: Heavy Martyr Squad
+  components:
+  - type: SquadTeam
+    color: "#a84a3a"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_spp
+    canSupplyDrop: false
+    group: LGD
+  - type: Tag
+    tags:
+    - CMUSquadLGDHeavyInfantry
+
+- type: Tag
+  id: CMUSquadLGDHeavyInfantry
+
+- type: partySpawn
+  id: CMULGDLightInfantryPlatoonSpawn
+  leadersToSpawn:
+    CMUJobLGDLightInfantrySquadLeader: 1
+    CMUJobLGDLightInfantryFireteamLeader: 1
+  gruntsToSpawn:
+    CMUJobLGDLightInfantryRifleman: 10
+    CMUJobLGDLightInfantryMedicalSpecialist: 1
+    CMUJobLGDLightInfantryMachinegunner: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULGDLightInfantryPlatoon
+  announceAsSurvivors: true
+  displayName: Legion of the Golden Dragon Light Infantry Platoon
+  partyspawn: CMULGDLightInfantryPlatoonSpawn
+  whitelistedGamemodes:
+  - insurgency
+  whitelistedInsurgencyFactions:
+  - CMUInsforNeroidKuomintang
+  entrymethod: shuttle
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_clf_shuttle.yml
+  weight: 0
+  minplayers: 0
+  maxplayers: 400
+  ghostsNeeded: 12
+  roundstart: false
+
+- type: entity
+  parent: SquadBase
+  id: CMUSquadLGDLightInfantry
+  name: Heavenly Martyr Infantry Platoon
+  components:
+  - type: SquadTeam
+    color: "#a84a3a"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_spp
+    canSupplyDrop: false
+    group: LGD
+  - type: Tag
+    tags:
+    - CMUSquadLGDLightInfantry
+
+- type: Tag
+  id: CMUSquadLGDLightInfantry
+
+- type: entity
+  parent: CMMobHuman
+  id: CMUBaseMobSpeciesLGDLightInfantry
+  abstract: true
+  suffix: Legion of the Golden Dragon, Light Infantry
+  components:
+  - type: GhostTakeoverAvailable
+  - type: RandomHumanoidAppearance
+
+- type: startingGear
+  id: CMUGearLGDLightInfantryBase
+  equipment:
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+  storage:
+    belt:
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    back:
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - RMCMRECLF
+  inhand:
+  - CMUWeaponRifleLW317
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDLightInfantrySquadLeader
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantrySquadLeader
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonSeniorSergeant
+  - type: MarineOrders
+  - type: RMCTrackable
+  - type: SquadLeader
+  - type: RMCPointing
+  name: Heavenly Martyr Platoon Leader
+  description: Lead your unit to victory, glory to the jade throne!
+  playTimeTracker: CMUJobLGDLightInfantrySquadLeader
+  ranks:
+    CMURankLGDCaptain: []
+  chevrons:
+    LGD_Captain:
+      entity: CMUChevronLGDCaptain
+      requirements: []
+  spawnMenuRoleName: Heavenly Martyr Platoon leader
+  startingGear: CMUGearLGDLightInfantrySquadLeader
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantrySquadLeader
+  name: Martyr Platoon leader
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Martyr Platoon Leader
+    description: Lead your men to victory, glory to our most righteous cause!
+    reregister: false
+    job: CMUJobLGDLightInfantrySquadLeader
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearLGDLightInfantrySquadLeader
+  equipment:
+    id: CMUIDCardLGDLightInfantrySquadLeader
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: CM14WeaponRifleType45
+  storage:
+    belt:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    back:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDLightInfantryFireteamLeader
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryFireteamLeader
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonSergeant
+  - type: MarineOrders
+  - type: RMCTrackable
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Fireteam Leader
+  description: Assist your Squad Leader, fight and die with your comrades in the AO.
+  playTimeTracker: CMUJobLGDLightInfantryFireteamLeader
+  ranks:
+    CMURankLGDSergeant: []
+  chevrons:
+    LGD_Sergeant:
+      entity: CMUChevronLGDSergeant
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Fireteam Leader
+  startingGear: CMUGearLGDLightInfantryFireteamLeader
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryFireteamLeader
+  name: Legion of the Golden Dragon Fireteam Leader
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Fireteam Leader
+    description: Assist your Squad leader, fight and die with your comrades in the AO.
+    reregister: false
+    job: CMUJobLGDLightInfantryFireteamLeader
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDLightInfantryFireteamLeader
+  equipment:
+    id: CMUIDCardLGDLightInfantryFireteamLeader
+    pocket2: AU14PouchIFAKFill
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDLightInfantryRifleman
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryRifleman
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonRifleman
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Rifleman
+  description: Your comrades are requesting assistance. Fight and die with them.
+  playTimeTracker: CMUJobLGDLightInfantryRifleman
+  ranks:
+    CMURankLGDPrivate: []
+  chevrons:
+    LGD_Private:
+      entity: CMUChevronLGDPrivate
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Rifleman
+  startingGear: CMUGearLGDLightInfantryRifleman
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryRifleman
+  name: Legion of the Golden Dragon Rifleman
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Rifleman
+    description: Your comrades are requesting assistance. Fight and die with them.
+    reregister: false
+    job: CMUJobLGDLightInfantryRifleman
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDLightInfantryRifleman
+  equipment:
+    id: CMUIDCardLGDLightInfantryRifleman
+    pocket2: AU14PouchIFAKFill
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDLightInfantryMedicalSpecialist
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryMedicalSpecialist
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonHospitalCorpsman
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Medical Specialist
+  description: Keep your comrades alive, preserve them while extinguishing the unionists.
+  playTimeTracker: CMUJobLGDLightInfantryMedicalSpecialist
+  ranks:
+    CMURankLGDPrivateTrained: []
+  chevrons:
+    LGD_TrainedPrivate:
+      entity: CMUChevronLGDPrivateTrained
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Medical Specialist
+  startingGear: CMUGearLGDLightInfantryMedicalSpecialist
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryMedicalSpecialist
+  name: Legion of the Golden Dragon Medical Specialist
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Medical Specialist
+    description: Keep your patients alive, while keeping the Communards away.
+    reregister: false
+    job: CMUJobLGDLightInfantryMedicalSpecialist
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDLightInfantryMedicalSpecialist
+  equipment:
+    id: CMUIDCardLGDLightInfantryMedicalSpecialist
+    eyes: RMCGlassesMedicalHUDGlasses
+    gloves: CMHandsLatex
+    belt: CMBeltMedicBagFilled
+    back: RMCSatchelSPPMedic
+    pocket1: RMCPouchMedkitFillSPP
+    pocket2: AU14PouchMedicalFilled
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDLightInfantryMachinegunner
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDLightInfantryMachinegunner
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDLightInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonAutomaticRifleman
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Machine Gunner
+  description: Support your platoon, use your Machinegun to fill the unionists with lead.
+  playTimeTracker: CMUJobLGDLightInfantryMachinegunner
+  ranks:
+    CMURankLGDPrivateTrained: []
+  chevrons:
+    LGD_TrainedPrivate:
+      entity: CMUChevronLGDPrivateTrained
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Machine Gunner
+  startingGear: CMUGearLGDLightInfantryMachinegunner
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDLightInfantryMachinegunner
+  name: Legion of the Golden Dragon Machine Gunner
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDLightInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Machine Gunner
+    description: Support your platoon, keep the Unionist's heads down while your comrades kill them.
+    reregister: false
+    job: CMUJobLGDLightInfantryMachinegunner
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearLGDLightInfantryMachinegunner
+  equipment:
+    id: CMUIDCardLGDLightInfantryMachinegunner
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: RMCWeaponLMGQYJ72
+  storage:
+    belt:
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    back:
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMagazineLMGQYJ72
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDHeavyInfantrySquadLeader
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantrySquadLeader
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonSeniorSergeant
+  - type: MarineOrders
+  - type: RMCTrackable
+  - type: SquadLeader
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Heavy Infantry Squad Leader
+  description: Lead the Legion of the Golden Dragon heavy infantry squad.
+  playTimeTracker: CMUJobLGDHeavyInfantrySquadLeader
+  ranks:
+    CMURankLGDCaptain: []
+  chevrons:
+    LGD_Captain:
+      entity: CMUChevronLGDCaptain
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Heavy Infantry Squad Leader
+  startingGear: CMUGearLGDHeavyInfantrySquadLeader
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantrySquadLeader
+  name: Legion of the Golden Dragon Heavy Infantry Squad Leader
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Heavy Infantry Squad Leader
+    description: Lead the Legion of the Golden Dragon heavy infantry squad.
+    reregister: false
+    job: CMUJobLGDHeavyInfantrySquadLeader
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearLGDHeavyInfantrySquadLeader
+  equipment:
+    id: CMUIDCardLGDHeavyInfantrySquadLeader
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: CM14WeaponRifleType45
+  storage:
+    belt:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    back:
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMagazineRifleAK40476x38Poison
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDHeavyInfantryMedic
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantryMedic
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonHospitalCorpsman
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Heavy Infantry Medic
+  description: Treat and revive the Legion of the Golden Dragon heavy infantry squad.
+  playTimeTracker: CMUJobLGDHeavyInfantryMedic
+  ranks:
+    CMURankLGDPrivateTrained: []
+  chevrons:
+    LGD_TrainedPrivate:
+      entity: CMUChevronLGDPrivateTrained
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Heavy Infantry Medic
+  startingGear: CMUGearLGDHeavyInfantryMedic
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantryMedic
+  name: Legion of the Golden Dragon Heavy Infantry Medic
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Heavy Infantry Medic
+    description: Treat and revive the Legion of the Golden Dragon heavy infantry squad.
+    reregister: false
+    job: CMUJobLGDHeavyInfantryMedic
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearLGDLightInfantryBase
+  id: CMUGearLGDHeavyInfantryMedic
+  equipment:
+    id: CMUIDCardLGDHeavyInfantryMedic
+    eyes: RMCGlassesMedicalHUDGlasses
+    gloves: CMHandsLatex
+    belt: CMBeltMedicBagFilled
+    back: RMCSatchelSPPMedic
+    pocket1: RMCPouchMedkitFillSPP
+    pocket2: AU14PouchMedicalFilled
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDHeavyInfantryAntiTankSpecialist
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantryAntiTankSpecialist
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonRifleman
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Anti-Tank Specialist
+  description: Destroy armored and fortified Unionist targets with your rocket launcher.
+  playTimeTracker: CMUJobLGDHeavyInfantryAntiTankSpecialist
+  ranks:
+    CMURankLGDCorporal: []
+  chevrons:
+    LGD_Corporal:
+      entity: CMUChevronLGDCorporal
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Anti-Tank Specialist
+  startingGear: CMUGearLGDHeavyInfantryAntiTankSpecialist
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantryAntiTankSpecialist
+  name: Legion of the Golden Dragon Anti-Tank Specialist
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Anti-Tank Specialist
+    description: Destroy armored and fortified Unionist targets with the HJRA-12.
+    reregister: false
+    job: CMUJobLGDHeavyInfantryAntiTankSpecialist
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearLGDHeavyInfantryAntiTankSpecialist
+  equipment:
+    id: CMUIDCardLGDHeavyInfantryAntiTankSpecialist
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: RMCWeaponLauncherHJRA12
+  storage:
+    back:
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12AT
+    - RMCRocketHJRA12HE
+    - RMCRocketHJRA12HE
+    - RMCMRECLF
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobLGDHeavyInfantrySniper
+  roundSide: ThirdParty
+  roundForce: LGD
+  roundRole: CMUJobLGDHeavyInfantrySniper
+  roundComponents:
+  - type: AssignSquad
+    whitelist:
+      tags:
+      - CMUSquadLGDHeavyInfantry
+  - type: Skills
+    preset: AU14SkillPresetPlatoonRifleman
+  - type: SniperWhitelist
+  - type: SpotterWhitelist
+  - type: RMCPointing
+  name: Legion of the Golden Dragon Sniper
+  description: Take down HVTs with your heavy rifle.
+  playTimeTracker: CMUJobLGDHeavyInfantrySniper
+  ranks:
+    CMURankLGDCorporal: []
+  chevrons:
+    LGD_Corporal:
+      entity: CMUChevronLGDCorporal
+      requirements: []
+  spawnMenuRoleName: Legion of the Golden Dragon Sniper
+  startingGear: CMUGearLGDHeavyInfantrySniper
+  joinNotifyCrew: false
+  hidden: false
+
+- type: entity
+  parent: CMUBaseMobSpeciesLGDLightInfantry
+  id: CMUJobLGDHeavyInfantrySniper
+  name: Legion of the Golden Dragon Sniper
+  components:
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadLGDHeavyInfantry
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: Legion of the Golden Dragon Sniper
+    description: Provide overwatch for your comrades.
+    reregister: false
+    job: CMUJobLGDHeavyInfantrySniper
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearLGDHeavyInfantrySniper
+  equipment:
+    id: CMUIDCardLGDHeavyInfantrySniper
+    jumpsuit: CMUCANCUniformT52
+    outerClothing: CMUCANCArmorT62
+    shoes: CMBootsBrownFilled
+    head: CMUCANCGk77Helmet
+    gloves: CMHandsInsulated
+    ears: AU14CLFHeadset
+    belt: CMBeltMarine
+    pocket1: AU14PouchIFAKFill
+    pocket2: AU14PouchIFAKFill
+    back: RMCSatchelLightpackWelder
+    suitstorage: RMCType88SniperRifle
+  storage:
+    belt:
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    back:
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    - RMCMagazineSniperType88
+    - RMCMRECLF
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDLightInfantrySquadLeader
+  name: Legion of the Golden Dragon squad leader ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDLightInfantrySquadLeader
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDLightInfantryFireteamLeader
+  name: Legion of the Golden Dragon fireteam leader ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDLightInfantryFireteamLeader
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDLightInfantryRifleman
+  name: Legion of the Golden Dragon rifleman ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDLightInfantryRifleman
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDLightInfantryMedicalSpecialist
+  name: Legion of the Golden Dragon medical specialist ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDLightInfantryMedicalSpecialist
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDLightInfantryMachinegunner
+  name: Legion of the Golden Dragon machine gunner ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDLightInfantryMachinegunner
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDHeavyInfantrySquadLeader
+  name: Legion of the Golden Dragon heavy infantry squad leader ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDHeavyInfantrySquadLeader
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDHeavyInfantryMedic
+  name: Legion of the Golden Dragon heavy infantry medic ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDHeavyInfantryMedic
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDHeavyInfantryAntiTankSpecialist
+  name: Legion of the Golden Dragon heavy infantry anti-tank specialist ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDHeavyInfantryAntiTankSpecialist
+
+- type: entity
+  parent: CMIDCardBase
+  id: CMUIDCardLGDHeavyInfantrySniper
+  name: Legion of the Golden Dragon heavy infantry sniper ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PresetIdCard
+    job: CMUJobLGDHeavyInfantrySniper
+
+- type: playTimeTracker
+  id: CMUJobLGDLightInfantrySquadLeader
+
+- type: playTimeTracker
+  id: CMUJobLGDLightInfantryFireteamLeader
+
+- type: playTimeTracker
+  id: CMUJobLGDLightInfantryRifleman
+
+- type: playTimeTracker
+  id: CMUJobLGDLightInfantryMedicalSpecialist
+
+- type: playTimeTracker
+  id: CMUJobLGDLightInfantryMachinegunner
+
+- type: playTimeTracker
+  id: CMUJobLGDHeavyInfantrySquadLeader
+
+- type: playTimeTracker
+  id: CMUJobLGDHeavyInfantryMedic
+
+- type: playTimeTracker
+  id: CMUJobLGDHeavyInfantryAntiTankSpecialist
+
+- type: playTimeTracker
+  id: CMUJobLGDHeavyInfantrySniper

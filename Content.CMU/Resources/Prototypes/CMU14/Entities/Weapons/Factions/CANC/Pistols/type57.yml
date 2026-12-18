@@ -1,0 +1,90 @@
+- type: entity
+  parent: RMCWeaponPistolT73
+  id: CMUWeaponPistolType57
+  name: Type 57 Service Pistol
+  description: A CANC licensed version of the UPP's Type 73 pistol, rechambered to use 7.65x25mm Mauser cartridges.
+  components:
+  - type: Tag
+    tags:
+    - Sidearm
+    - CMUWeaponPistolType57
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/CANC/Pistol/Type57.rsi
+    layers:
+    - state: base
+      map: [ "enum.RMCMagazineVisuals.SlideOpen" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/Guns/CANC/Pistol/Type57.rsi
+  - type: Gun
+    availableModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    baseFireRate: 8.5
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazinePistolType57
+        startingItem: CMUMagazinePistolType57
+
+- type: entity
+  parent: CMBaseMagazinePistol
+  id: CMUMagazinePistolType57
+  name: Type 57 magazine (7.65x25mm Mauser)
+  description: A 21-round magazine for the Type 57 pistol.
+  components:
+  - type: Tag
+    tags:
+    - CMMagazinePistol
+    - CMUMagazinePistolType57
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMUCartridgePistol765x25
+    proto: CMUCartridgePistol765x25
+    capacity: 21
+
+- type: entity
+  parent: CMCartridgePistolBase
+  id: CMUCartridgePistol765x25
+  name: cartridge (7.65x25mm Mauser)
+  description: A 7.65x25mm Mauser cartridge for the Type 57 pistol.
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - CMUCartridgePistol765x25
+  - type: CartridgeAmmo
+    proto: CMUBulletPistol765x25
+
+- type: entity
+  parent: CMBulletBase
+  id: CMUBulletPistol765x25
+  name: bullet (7.65x25mm Mauser)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 55
+
+- type: Tag
+  id: CMUWeaponPistolType57
+
+- type: Tag
+  id: CMUMagazinePistolType57
+
+- type: Tag
+  id: CMUCartridgePistol765x25

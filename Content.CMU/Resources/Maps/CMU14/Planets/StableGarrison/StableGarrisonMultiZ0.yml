@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 10/26/2026 12:01:44
-  entityCount: 61956
+  entityCount: 61958
 maps:
 - 1
 grids:
@@ -91493,7 +91493,7 @@ entities:
     components:
     - type: Transform
       parent: 1
-      pos: 62.5,10.5
+      pos: 62.5,9.5
 - proto: AU14SpawnPointGOVFORPlatoonCorpsman
   entities:
   - uid: 627
@@ -107183,12 +107183,6 @@ entities:
       pos: 63.5,-1.5
 - proto: CMAirlockCommandGovforLocked
   entities:
-  - uid: 1214
-    components:
-    - type: Transform
-      parent: 1
-      rot: -1.5707963267948966 rad
-      pos: 59.5,7.5
   - uid: 1215
     components:
     - type: Transform
@@ -126990,6 +126984,14 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 44.5,-39.5
+- proto: CMUAirlockCommandingOfficerGovforLocked
+  entities:
+  - uid: 1214
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 59.5,7.5
 - proto: CMUAirtightSeal
   entities:
   - uid: 12668
@@ -130525,6 +130527,26 @@ entities:
       parent: 1
       rot: 3.141592653589793 rad
       pos: 179.5,-66.5
+- proto: CMUVMarkerCommanderClothing
+  entities:
+  - uid: 140611
+    components:
+    - type: Transform
+      parent: 1
+      pos: 62.5,10.5
+    - type: VendorMarker
+      ship: false
+      govfor: true
+- proto: CMUVMarkerCommanderWeapons
+  entities:
+  - uid: 140612
+    components:
+    - type: Transform
+      parent: 1
+      pos: 61.5,10.5
+    - type: VendorMarker
+      ship: false
+      govfor: true
 - proto: CMUWallMineableLV376Steel
   entities:
   - uid: 7245

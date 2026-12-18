@@ -1,0 +1,10 @@
+- type: entity
+  parent: RMCCrateAmmo
+  id: CMUCrateBoxShellsShotgunBeanbag
+  name: Beanbag Slug Crate (100x 12-gauge shells)
+  description: Contains five 20-round boxes of 12-gauge beanbag slugs.
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCBoxShellsBeanbag
+      amount: 5

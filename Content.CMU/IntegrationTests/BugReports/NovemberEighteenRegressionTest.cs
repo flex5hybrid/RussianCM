@@ -347,12 +347,12 @@ public sealed class NovemberEighteenRegressionTest : GameTest
 
     // BUG-289: the RTO deploys with the squad but let prosthetic limbs through
     [Test]
-    public async Task RadioTrafficOperatorLocksOutProsthetics()
+    public async Task RadioTelephoneOperatorLocksOutProsthetics()
     {
         await Server.WaitAssertion(() =>
         {
             var protos = Server.ProtoMan;
-            var job = protos.Index<JobPrototype>("AU14JobGOVFORRadioTrafficOperator");
+            var job = protos.Index<JobPrototype>("AU14JobGOVFORRadioTelephoneOperator");
             var traits = SEntMan.System<SharedRoleSystem>().GetRoleRequirements(job)!.OfType<TraitsRequirement>().ToList();
             Assert.That(traits, Is.Not.Empty);
 

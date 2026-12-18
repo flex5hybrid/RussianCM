@@ -269,6 +269,8 @@
     #    crate: RuMCCrateUTES-C
     - name: Ammo
       entries:
+      - cost: 300
+        crate: CMUCrateBoxShellsShotgunBeanbag
     #  - cost: 400
     #    crate: RMCCrateBoxShellsShotgunBreaching
     #  - cost: 650

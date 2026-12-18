@@ -32,13 +32,14 @@
     commandElement: true
   - type: CommendationGiver
   - type: InnateCommandSpeech
-  - type: ANPRCRadioUser
   - type: ANPRCCryptoAuthority
   - type: AU14SilenceOrderAbility
   - type: AU14CallToAttentionAbility
     attentionFocusPriority: 250
   - type: Skills
     preset: AU14SkillPresetOfficerAdjutant
+    skills:
+      CMUSkillRadio: 1
   - type: JobPrefix
     prefix: au14-job-prefix-govforadjutant
   - type: TacticalMapIcon

@@ -94,14 +94,10 @@ au14-job-description-govforplatooncorpsman = Provide field medical aid. Patch th
 au14-job-name-govforplatooncorpsman-plural = Hospital Corpsmen
 au14-job-prefix-govforplatooncorpsman = HM
 
-au14-job-name-radiotelephoneoperator = Fireteam Leader
+au14-job-name-radiotelephoneoperator = Radio Telephone Operator
 au14-job-name-radiotelephoneoperator-alt = Radio Telephone Operator
-au14-job-description-radiotelephoneoperator = Operate long-range comms and lead fireteams.
-au14-job-prefix-radiotelephoneoperator = FTL
-
-au14-job-name-radiotrafficoperator = Radio Traffic Operator
-au14-job-description-radiotrafficoperator = Monitor and relay radio traffic between the platoon and command.
-au14-job-prefix-radiotrafficoperator = RTFO
+au14-job-description-radiotelephoneoperator = Monitor and relay radio traffic between the platoon and command.
+au14-job-prefix-radiotelephoneoperator = RTO
 
 au14-job-name-govforauxsupportsynth = Support Synthetic
 au14-job-description-govforauxsupportsynth = Provide logistics, medical, police and command support for your faction.

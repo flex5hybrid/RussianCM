@@ -15,6 +15,44 @@ public sealed class CMUTileVolumeConservationTest : AtmosTest
 
     [Test]
     [RunOnSide(Side.Server)]
+    public void BlockingTileDiscardsAnImmutableReservoirWithoutDisplacingIt()
+    {
+        var grid = MapData.Grid.Owner;
+        SAtmos.RunProcessingFull(ProcessEnt, grid, SAtmos.AtmosTickRate);
+        foreach (var tile in RelevantAtmos.Comp.Tiles.Values)
+        {
+            if (tile.Air is { Immutable: false } air)
+                air.Clear();
+        }
+
+        var center = RelevantAtmos.Comp.Tiles[Vector2i.Zero];
+        Assert.That(center.MapAtmosphere, Is.False);
+        var reservoir = center.Air!;
+        reservoir.SetMoles(Gas.Nitrogen, 100);
+        // Reproduce a saved reservoir on a tile whose MapAtmosphere flag hasn't been rebuilt.
+        reservoir.MarkImmutable();
+        var north = RelevantAtmos.Comp.Tiles[new Vector2i(0, 1)].Air!;
+        north.SetMoles(Gas.Nitrogen, 20);
+
+        var wall = SEntMan.SpawnAttachedTo("WallSolid", new EntityCoordinates(grid, Vector2.Zero));
+        SAtmos.RunProcessingFull(ProcessEnt, grid, SAtmos.AtmosTickRate);
+        Assert.That(center.Air, Is.Null);
+        Assert.That(reservoir.GetMoles(Gas.Nitrogen), Is.EqualTo(100));
+        Assert.That(LocalNitrogen(), Is.EqualTo(20).Within(0.01));
+
+        SEntMan.DeleteEntity(wall);
+        SAtmos.RunProcessingFull(ProcessEnt, grid, SAtmos.AtmosTickRate);
+        Assert.That(center.Air, Is.Not.Null);
+        Assert.That(center.Air!.Immutable, Is.False);
+        Assert.That(LocalNitrogen(), Is.EqualTo(20).Within(0.01));
+
+        float LocalNitrogen() => RelevantAtmos.Comp.Tiles.Values
+            .Where(tile => tile.Air is { Immutable: false })
+            .Sum(tile => tile.Air!.GetMoles(Gas.Nitrogen));
+    }
+
+    [Test]
+    [RunOnSide(Side.Server)]
     public void BlockingAndReopeningTileConservesGasAndHeat()
     {
         SAtmos.RunProcessingFull(ProcessEnt, MapData.Grid.Owner, SAtmos.AtmosTickRate);

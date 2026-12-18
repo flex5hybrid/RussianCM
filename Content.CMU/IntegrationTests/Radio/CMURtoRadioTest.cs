@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.CMU14.Roles;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Dropship.Weapon;
@@ -12,9 +13,11 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Radio;
+using Content.Shared.Roles;
 using Content.Shared.Stacks;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.CMU14.Radio;
 
@@ -22,6 +25,56 @@ namespace Content.IntegrationTests.CMU14.Radio;
 public sealed class CMURtoRadioTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false };
+
+    [Test]
+    public async Task GainingAndLosingRadioSkillUpdatesPackAccess()
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var user = SEntMan.SpawnEntity(null, map.GridCoords);
+            var skills = Server.System<SkillsSystem>();
+            var radio = ANPRCRadioUserComponent.RadioSkill;
+
+            Assert.That(SEntMan.HasComponent<ANPRCRadioUserComponent>(user), Is.False);
+            skills.SetSkill(user, radio, 1);
+            Assert.That(SEntMan.HasComponent<ANPRCRadioUserComponent>(user), Is.True);
+
+            skills.SetSkill(user, radio, 0);
+            Assert.That(SEntMan.HasComponent<ANPRCRadioUserComponent>(user), Is.False);
+
+            skills.SetSkill(user, radio, 2);
+            Assert.That(SEntMan.HasComponent<ANPRCRadioUserComponent>(user), Is.True);
+            skills.RemoveAllSkills(user);
+            Assert.That(SEntMan.HasComponent<ANPRCRadioUserComponent>(user), Is.False);
+        });
+    }
+
+    [TestCase("AU14JobGOVFORRadioTelephoneOperator")]
+    [TestCase("AU14JobOPFORRadioTelephoneOperator")]
+    [TestCase("AU14JobGOVFORRadioTelephoneOperatorRMC")]
+    [TestCase("AU14JobGOVFORRadioTelephoneOperatorUPP")]
+    [TestCase("AU14JobGOVFORRadioTelephoneOperatorWYPMC")]
+    public async Task RadioOperatorVariantsShareTheStandardSkillPreset(string jobId)
+    {
+        var map = await Pair.CreateTestMap();
+        await Server.WaitAssertion(() =>
+        {
+            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var job = Server.ResolveDependency<IPrototypeManager>().Index<JobPrototype>(jobId);
+            Server.System<RoundJobProfileSystem>().ApplyJobProfile(user, job);
+
+            var skills = Server.System<SkillsSystem>();
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(skills.GetSkill(user, ANPRCRadioUserComponent.RadioSkill), Is.EqualTo(1));
+                Assert.That(skills.GetSkill(user, "RMCSkillJtac"), Is.EqualTo(4));
+                Assert.That(skills.GetSkill(user, "RMCSkillEngineer"), Is.EqualTo(1));
+                Assert.That(skills.GetSkill(user, "RMCSkillFirearms"), Is.EqualTo(1));
+                Assert.That(SEntMan.HasComponent<ANPRCRadioUserComponent>(user), Is.True);
+            }
+        });
+    }
 
     [TestCase("govfor", "radioGovforJTAC")]
     public async Task PositionRelayBroadcastsExactGpsWithoutCreatingCasRequest(string faction, string channel)
@@ -239,7 +292,7 @@ public sealed class CMURtoRadioTest : GameTest
         {
             var user = SEntMan.SpawnEntity(null, map.GridCoords);
             if (rto)
-                SEntMan.AddComponent<ANPRCRadioUserComponent>(user);
+                Server.System<SkillsSystem>().SetSkill(user, ANPRCRadioUserComponent.RadioSkill, 1);
             if (engineering > 0)
                 Server.System<SkillsSystem>().SetSkill(user, "RMCSkillEngineer", engineering);
             var pack = SEntMan.SpawnEntity("ANPRC117GRadio", map.GridCoords);

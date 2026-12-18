@@ -12,6 +12,7 @@
   roundComponents:
   - type: Skills
     skills:
+      CMUSkillRadio: 1
       RMCSkillCqc: 1
       RMCSkillEndurance: 2
       RMCSkillFirearms: 1
@@ -26,7 +27,6 @@
       RMCSkillEngineer: 1
   - type: JobPrefix
     prefix: cmu-job-prefix-provost-spc-comms
-  - type: ANPRCRadioUser
 
 - type: playTimeTracker
   id: CMJobProvostSpcComms

@@ -106,7 +106,7 @@
   components:
   - type: SkillPreset
     skills:
-      RMCSkillLeadership: 3
+      RMCSkillLeadership: 2
       RMCSkillJtac: 2
       RMCSkillOverwatch: 2
       RMCSkillIntel: 5

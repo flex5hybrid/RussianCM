@@ -519,6 +519,8 @@
         crate: RMCCrateBoxShellsShotgunFlechette
       - cost: 300
         crate: RMCCrateBoxShellsShotgunBuckshot
+      - cost: 300
+        crate: CMUCrateBoxShellsShotgunBeanbag
       # CMU14: UPP heavy (8 gauge) shell boxes, 80 shells each
       - cost: 300
         crate: CMUCrateBoxShellsHeavySlugs

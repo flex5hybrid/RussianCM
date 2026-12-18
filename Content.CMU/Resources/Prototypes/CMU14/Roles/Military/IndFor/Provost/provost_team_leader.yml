@@ -12,6 +12,7 @@
   roundComponents:
   - type: Skills
     skills:
+      CMUSkillRadio: 1
       RMCSkillCqc: 2
       RMCSkillPolice: 2
       RMCSkillFireman: 2
@@ -36,7 +37,6 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: pve_leader
-  - type: ANPRCRadioUser
 
 - type: playTimeTracker
   id: CMJobProvostTeamLeader

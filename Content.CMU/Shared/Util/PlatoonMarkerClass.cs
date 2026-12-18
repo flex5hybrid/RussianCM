@@ -41,6 +41,8 @@ namespace Content.Shared.CMU14.util
         ResearchTerminal,
         HospitalEmergencyComputer,
         MessFood,
-        MessDrink
+        MessDrink,
+        CommanderWeapons,
+        CommanderClothing,
     }
 }

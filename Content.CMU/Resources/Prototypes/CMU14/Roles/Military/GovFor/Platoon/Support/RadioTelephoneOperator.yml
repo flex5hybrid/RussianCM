@@ -1,18 +1,17 @@
 - type: job
   abstract: true
   parent: AU14JobMilitaryBase
+  displayWeight: 3
   id: AU14JobRadioTelephoneOperatorBaseAbstract
   name: au14-job-name-radiotelephoneoperator
   description: au14-job-description-radiotelephoneoperator
   icon: "AU14JobIconFTL"
-  spawnMenuRoleName: cmu-spawn-role-fireteam-leader-govfor
+  spawnMenuRoleName: cmu-spawn-role-radio-telephone-operator-govfor
   startingGear: AU14GearGOVFORRadioTelephoneOperator
   dummyStartingGear: AU14GearGOVFORRadioTelephoneOperatorDummy
   playTimeTracker: AU14JobGOVFORRadioTelephoneOperator
-  overwatchSortPriority: -3
-  overwatchRoleName: Fire Team Leaders
-  displayWeight: 3
   accessGroups:
+  - AU14GovforSquad
   - AU14GovforFTL
 
 - type: job
@@ -23,9 +22,9 @@
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
-  - type: AU14CallToAttentionAbility
   - type: AU14CallsignRole
-  - type: ANPRCRadioUser # radio trained so an FTL can run the manpack if the RTO drops, they don't spawn with one
+    suffix: "04" # RuMC edit
+  - type: AU14CallToAttentionAbility
   - type: Skills
     preset: AU14SkillPresetPlatoonRTO
   - type: JobPrefix
@@ -40,42 +39,11 @@
       icon:
         sprite: /Textures/CMU14/Interface/au14opforjobicons.rsi
         state: ftl
-    RMC:
-    - type: Skills
-      skills:
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 3
-        RMCSkillFirearms: 2
-        RMCSkillFireman: 1
-        RMCSkillJtac: 3
-        RMCSkillPolice: 1
-    UPP:
-    - type: Skills
-      skills:
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 3
-        RMCSkillFirearms: 2
-        RMCSkillFireman: 1
-        RMCSkillJtac: 3
-        RMCSkillPolice: 1
-    - type: JobPrefix
-      prefix: au14-job-prefix-AU14JobGOVFORRadioTelephoneOperatorUPP
-    WYPMC:
-    - type: Skills
-      skills:
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 3
-        RMCSkillFirearms: 2
-        RMCSkillFireman: 1
-        RMCSkillJtac: 3
-        RMCSkillPolice: 1
-    - type: JobPrefix
-      prefix: au14-job-prefix-AU14JobGOVFORRadioTelephoneOperatorWYPMC
 
   requirements:
   - !type:TotalDepartmentsTimeRequirement
     group: CMUDepartmentsMilitary
-    time: 14400 # 4 hours
+    time: 7200 # 2 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
@@ -93,7 +61,6 @@
     - CMUProstheticRightLeg
     - SlowRunner
     - Anemic
-    - Asthmatic
     - CMUAlcoholic
     - CMUDrugAddict
     - CMUBadLeg
@@ -111,21 +78,25 @@
 - type: startingGear
   id: AU14GearGOVFORRadioTelephoneOperator
   equipment:
-    id: AU14JobIDCardGOVFORFireteamLeader
-    ears: AU14HeadsetGovforMarineFTL
+    id: AU14IDCardGOVFORRadioTrafficOperator
+    ears: AU14HeadsetGovforMarine
+    back: ANPRC117GRadioFilled
+    pocket1: ANPRCFillCardGOVFOR
+    pocket2: ANPRCFreqCard
+
 
 - type: startingGear
   id: AU14GearGOVFORRadioTelephoneOperatorDummy
   equipment:
-    outerClothing: AU14ArmorM3JungleOne
-    shoes: CMBootsBrown
-    head: AU14JungleBoonieHat
+    outerClothing: AU14ArmorM3JungleThree
+    shoes: AU14BootsJungle
+    head: AU14JungleM10Helmet
     jumpsuit: AU14JungleFatigues
-    ears: AU14HeadsetGovforMarineFTL
+    ears: AU14HeadsetGovforMarine
 
 - type: entity
   parent: CMSpawnPointJobBase
-  id: AU14SpawnPointGOVFORRadioTelephoneOperator
+  id: AU14SpawnPointGOVFORRadioTrafficOperator
   name: Spawn Point GOVFOR Radio Telephone Operator
   components:
   - type: SpawnPoint
@@ -144,7 +115,6 @@
   id: JobAU14JobGOVFORRadioTelephoneOperator
   points: 7
   groups:
-  - MarineBackpack
   - EyewearRMCPVE
   - MasksRMCPVE
   - HeadwearRMCPVE
@@ -161,19 +131,57 @@
   roundSide: Opfor
   roundForce: OPFOR
   icon: "AU14JobIconOPFORFTL"
+  spawnMenuRoleName: cmu-spawn-role-radio-telephone-operator-govfor #RUMC edit
+  supervisors: au14-job-supervisors-opfor
   startingGear: AU14GearopforRadioTelephoneOperator
   dummyStartingGear: AU14GearopforRadioTelephoneOperatorDummy
-  spawnMenuRoleName: cmu-spawn-role-fireteam-leader-govfor #RUMC edit
-  supervisors: au14-job-supervisors-opfor
+  playTimeTracker: AU14JobOPFORRadioTelephoneOperator
   accessGroups:
+  - AU14OpforSquad
   - AU14OpforFTL
   useLoadoutOfJob: AU14JobGOVFORRadioTelephoneOperator
 
 - type: startingGear
   id: AU14GearopforRadioTelephoneOperator
   equipment:
-    id: AU14JobIDCardOPFORFireteamLeader
-    ears: AU14HeadsetOpforMarineFTL
+    id: AU14JobIDCardOPFORRadioTrafficOperator
+    ears: AU14HeadsetOpforMarine
+    back: ANPRC117GRadioOPFORFilled
+    pocket1: ANPRCFillCardOPFOR
+    pocket2: ANPRCFreqCardOPFOR
+
+- type: playTimeTracker
+  id: AU14JobOPFORRadioTelephoneOperator
+  isHumanoid: true
+
+- type: startingGear
+  id: AU14GearopforRadioTelephoneOperatorDummy
+  equipment:
+    outerClothing: AU14ArmorM3JungleThree
+    shoes: AU14BootsJungle
+    head: AU14JungleM10Helmet
+    jumpsuit: AU14JungleFatigues
+    ears: AU14HeadsetOpforMarine
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: AU14SpawnPointopforRadioTrafficOperator
+  name: Spawn Point opfor Radio Telephone Operator
+  components:
+  - type: SpawnPoint
+    job_id: AU14JobOPFORRadioTelephoneOperator
+  - type: Sprite
+    state: syn_spawn
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: AU14SpawnPointGOVFORRadioTelephoneOperator
+  name: Spawn Point GOVFOR Radio Telephone Operator
+  components:
+  - type: SpawnPoint
+    job_id: AU14JobGOVFORRadioTelephoneOperator
+  - type: Sprite
+    state: syn_spawn
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -185,26 +193,11 @@
   - type: Sprite
     state: syn_spawn
 
-- type: playTimeTracker
-  id: AU14JobOPFORRadioTelephoneOperator
-  isHumanoid: true
-
-- type: startingGear
-  id: AU14GearopforRadioTelephoneOperatorDummy
-  equipment:
-    outerClothing: AU14ArmorM3JungleOne
-    shoes: CMBootsBrown
-    head: AU14JungleBoonieHat
-    jumpsuit: AU14JungleFatigues
-    ears: AU14HeadsetOpforMarineFTL
-
 - type: job
   parent: AU14JobRadioTelephoneOperatorBase
   id: AU14JobGOVFORRadioTelephoneOperatorRMC
   roundForce: RMC
-  name: au14-job-name-radiotelephoneoperatorRMC
-  spawnMenuRoleName: Fireteam Leader (TWE RMC)
-  overwatchRoleName: au14-job-name-radiotelephoneoperator-alt
+  spawnMenuRoleName: Radio Telephone Operator (TWE RMC)
   ranks:
     RMC_Corporal:
     - !type:RoleTimeRequirement
@@ -220,9 +213,7 @@
   parent: AU14JobRadioTelephoneOperatorBase
   id: AU14JobGOVFORRadioTelephoneOperatorUPP
   roundForce: UPP
-  name: au14-job-name-radiotelephoneoperator-alt
-  spawnMenuRoleName: Fireteam Leader (UPP)
-  overwatchRoleName: au14-job-name-radiotelephoneoperator-alt
+  spawnMenuRoleName: Radio Telephone Operator (UPP)
   ranks:
     UPP_SeniorGefreiter:
     - !type:RoleTimeRequirement
@@ -234,9 +225,7 @@
   parent: AU14JobRadioTelephoneOperatorBase
   id: AU14JobGOVFORRadioTelephoneOperatorWYPMC
   roundForce: WYPMC
-  name: PMC Communications Specialist
-  spawnMenuRoleName: Fireteam Leader (WYPMC)
-  overwatchRoleName: au14-job-name-radiotelephoneoperator-alt
+  spawnMenuRoleName: Radio Telephone Operator (WYPMC)
   ranks:
     AU14RankWeYuSeniorOperator:
     - !type:RoleTimeRequirement
