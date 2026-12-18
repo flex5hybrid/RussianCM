@@ -1633,6 +1633,8 @@
         amount: 10
     - name: special issue firearms
       entries:
+      - id: AU14KitWeaponM41AE2Gunner
+        amount: 2
       - id: RMCWeaponRifleM54C
         amount: 8
       - id: WeaponRifleM4SPR
