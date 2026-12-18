@@ -1,0 +1,119 @@
+- type: cmuInsurgencyFaction
+  id: CMUInsforHeavenlyKingdom
+  ballotId: 19
+  definition:
+    metadata:
+      title: cmu-insfor-faction-heavenly-kingdom-title
+      description: cmu-insfor-faction-heavenly-kingdom-desc
+      roleplayText: cmu-insfor-faction-heavenly-kingdom-roleplay
+      recruitedMessage: cmu-insfor-faction-heavenly-kingdom-recruited
+      opposedGovforFactions:
+      - UPP
+      - RMC
+      flagEntity: OrganSkeletonPersonHead
+      statusIcon: RevolutionaryFaction
+      jobStatusIcons:
+      - role: AU14JobCLFCellLeader
+        icon: HeadRevolutionaryFaction
+    cellKit:
+      placeableEntities:
+      - AU14AnalyzerMachineCLF
+      - CMUComputerIntelCLFClaimable
+      - ComputerObjectivesCLF
+      - RMCTechTreeConsoleCLF
+      - CMFaxCLF
+      - CMAutolathe
+      - CrayonBox
+      vendorDefinitions:
+      - name: Legionary Equipment Vendor
+        baseModel: AU14RMCclothingequipmentvendor
+        sections:
+        - name: Field Armor
+          entries:
+          - id: CMUCANCArmorT62
+            max: 25
+          - id: AU14UPPArmorMinimalisticNRA
+          - id: CMUCANCGk77Helmet
+          - id: RMCHeadCapSPPPolBlack
+        - name: Biological Warfare Protection
+          entries:
+          - id: AU146B79
+            max: 25
+          - id: AU14NRAT79
+          - id: RMCMaskGasSPP
+        - name: Field Equipment
+          entries:
+          - id: AU14BeltMarineUPP
+          - id: AU14BeltUtilityGeneralUPP
+          - id: AU14WebbingDropPouchUPP
+          - id: AU14WebbingMagazine
+          - id: CMAdvFirstAidKitFilled
+          - id: CMFirstAidKitFilled
+          - id: RMCFlashlight
+          - id: AU14CLFHeadset
+      - name: Legionary Uniform Vendor
+        baseModel: AU14CivilianClothingVendor
+        sections:
+        - name: Revolutionary Uniforms
+          entries:
+          - id: CMUCANCUniformT52
+          - id: CMUCANCHeavenlyKingdomUni
+          - id: CMUCANCFlapCap
+          - id: AU14GogglesM60
+          - id: CMBootsBlackFilled
+          - id: CMBootsBrownFilled
+          - id: CMBootsGreyFilled
+      - name: Legion of the Golden Dragon CANC Armory Vendor
+        baseModel: AU14AircrewWeaponsVendor
+        sections:
+        - name: Main Arms
+          entries:
+          - id: CMUWeaponRifleLW317
+            points: 5
+          - id: CMUWeaponRifleLW317DMR
+            points: 5
+            max: 15
+          - id: CMUMagazineSMGLW317
+            points: 2
+          - id: CMUMagazineSMGLW317AP
+            points: 3
+            max: 30
+          - id: CM14WeaponRifleType45
+            points: 5
+          - id: RMCMagazineRifleAK40476x38
+            points: 2
+          - id: RMCMagazineRifleAK40476x38Poison
+            points: 3
+            max: 35
+          - id: RMCWeaponLMGQYJ72
+            points: 45
+          - id: RMCMagazineLMGQYJ72
+            points: 10
+        - name: Side Arms
+          entries:
+          - id: CMUWeaponPistolType57
+            points: 4
+          - id: CMUMagazinePistolType57
+            points: 2
+        - name: Special Weapons
+          entries:
+          - id: RMCWeaponLauncherHJRA12
+            amount: 2
+            points: 20
+          - id: RMCRocketHJRA12AT
+            amount: 15
+            points: 9
+          - id: RMCRocketHJRA12HE
+            amount: 15
+            points: 15
+          - id: RMCRocketHJRA12Incen
+            amount: 15
+            points: 15
+        - name: Explosives
+          entries:
+          - id: AU14PacketGrenadeNeuroRMCFilled
+            points: 30
+          - id: AU14PacketGrenadeSmokePoisonUPPFilled
+            points: 15
+          - id: AU14GrenadeHighExplosiveUPP
+            points: 25

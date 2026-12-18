@@ -1,0 +1,60 @@
+# Legion of the Golden Dragon
+- type: rank
+  id: CMURankLGDRecruit
+  name: Junior Line Soldier
+  prefix: JLSdt.
+  paygrade: E1
+
+- type: rank
+  id: CMURankLGDPrivate
+  name: Line Soldier
+  prefix: Sdt.
+  paygrade: E2
+
+- type: rank
+  id: CMURankLGDPrivateTrained
+  name: Senior Line Soldier
+  prefix: SLSdt.
+  paygrade: E3
+
+- type: rank
+  id: CMURankLGDCorporal
+  name: Junior Infantry Officer
+  prefix: JIO.
+  paygrade: E4
+
+- type: rank
+  id: CMURankLGDMasterCorporal
+  name: Senior Infantry Officer
+  prefix: Lt.
+  paygrade: E5
+
+- type: rank
+  id: CMURankLGDSergeant
+  name: Master Infantry Officer
+  prefix: Capt.
+  paygrade: E6
+
+- type: rank
+  id: CMURankLGDSecondLieutenant
+  name: Senior Brother
+  prefix: SnrBrot.
+  paygrade: O1
+
+- type: rank
+  id: CMURankLGDLieutenant
+  name: Tiong-ui
+  prefix: Tiong-ui
+  paygrade: O2
+
+- type: rank
+  id: CMURankLGDCaptain
+  name: Heavenly Adjutant
+  prefix: HAdju.
+  paygrade: O3
+
+- type: rank
+  id: CMURankLGDGrandmaster
+  name: Heavenly Commander
+  prefix: HComm.
+  paygrade: O6

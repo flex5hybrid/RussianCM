@@ -119,6 +119,19 @@ cmu-insfor-faction-new-neroid-coalition-recruited =
     We fight the oppressors of the current regime so we may one day live in a free and fair society!
     For the Corporation! For the People!
 
+# CMUInsforHeavenlyKingdom
+cmu-insfor-faction-heavenly-kingdom-title = Legion of the Golden Dragon
+cmu-insfor-faction-heavenly-kingdom-desc =
+    The Legion of the Golden Dragon are a fanatical religious group whose goals and are incomprehensible to those uninitiated.
+    From outside intelligence sources, they aim for the dissolution of the UPP and the establsihment of a Heavenly Kingdom in Neroid.
+
+    Gameplay: The LGD are built for fast, hit-and-run tactics using their AT and plentiful biological/chemical weapons.
+cmu-insfor-faction-heavenly-kingdom-roleplay =
+    You and your comrades are essentially a group of well armed mental patients. Make ample use of your plentiful chemical/biological weapons to make the devils choke on their blood.
+    Follow your cell lead and designated 2ic's orders. Purge the Unionist filth, and free this colony or die trying!
+cmu-insfor-faction-heavenly-kingdom-recruited =
+    You have joined the Legion of the Golden Dragon. Follow your senior brother and free this colony from sin!
+
 # CMUInsforTrueCLF
 cmu-insfor-faction-true-clf-title = True Colonial Liberation Front
 cmu-insfor-faction-true-clf-desc =

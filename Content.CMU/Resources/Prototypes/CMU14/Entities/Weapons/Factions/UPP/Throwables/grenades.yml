@@ -33,6 +33,16 @@
     - RMCGrenadeHEDP
 
 - type: entity
+  parent: AU14GrenadeSmokeUPP
+  id: AU14GrenadeSmokePoisonUPP
+  name: RDG-8 "Tear Gas" Grenade
+  description: Modified RDG-17 grenades that now disperse Anthrax spores and ZX-19 nerve agent. Make them choke.
+  suffix: UPP, Poison
+  components:
+  - type: SpawnOnTrigger
+    proto: CMUSmokePoisonGrenade
+
+- type: entity
   parent: RMCGrenadeIncendiary
   id: AU14GrenadeIncendiaryUPP
   name: Type 8 incendiary grenade

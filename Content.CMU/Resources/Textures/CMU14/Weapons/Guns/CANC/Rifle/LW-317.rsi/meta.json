@@ -8,10 +8,10 @@
   },
   "states": [
     {
-      "name": "LW-317_LOADED"
+      "name": "LW-317_UNLOADED"
     },
     {
-      "name": "LW-317_UNLOADED"
+      "name": "LW-317_BASE"
     },
     {
       "name": "LW-317ICON"
@@ -25,6 +25,14 @@
     },
     {
       "name": "LW-317_INHAND_RIGHT",
+      "directions": 4
+    },
+    {
+      "name": "LW-317_WIELDED_INHAND_LEFT",
+      "directions": 4
+    },
+    {
+      "name": "LW-317_WIELDED_INHAND_RIGHT",
       "directions": 4
     },
     {

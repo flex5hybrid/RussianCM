@@ -71,6 +71,23 @@
       amount: 6
 
 - type: entity
+  parent: AU14PacketGrenadeSmokeUPP
+  id: AU14PacketGrenadeSmokePoisonUPP
+  name: RDG-8 tear gas grenade packet
+  suffix: UPP
+  description: Six RDG-8 tear gas grenades. Large red Chinese characters on the packet warn "DO NOT DROP!!!"
+
+- type: entity
+  parent: AU14PacketGrenadeSmokePoisonUPP
+  id: AU14PacketGrenadeSmokePoisonUPPFilled
+  suffix: Filled, UPP
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14GrenadeSmokePoisonUPP
+      amount: 6
+
+- type: entity
   parent: RMCBoxBase
   id: AU14BoxSmokeUPP
   suffix: UPP

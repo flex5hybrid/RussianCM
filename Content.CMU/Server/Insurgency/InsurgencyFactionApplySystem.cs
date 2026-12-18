@@ -54,6 +54,7 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
     ///     Cleared on round restart.
     /// </summary>
     private FactionDefinition? _activeFaction;
+    private string? _activeFactionId;
     private uint _activeGeneration;
 
     public override void Initialize()
@@ -94,6 +95,7 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
         _activeFaction = null;
+        _activeFactionId = null;
         _activeGeneration = 0;
     }
 
@@ -101,6 +103,7 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
     ///     The faction definition applied this round, if any.
     /// </summary>
     public FactionDefinition? GetActiveFaction() => _activeFaction;
+    public string? GetActiveFactionId() => _activeFactionId;
 
     /// <summary>
     ///     Intel-dollar to vendor-point conversion for the active faction, or the schema default
@@ -114,11 +117,18 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
     ///     Apply a faction to this round using a private copy of its prototype data.
     /// </summary>
     public void ApplyFaction(FactionDefinition definition)
+        => ApplyFaction(definition, null);
+
+    public void ApplyFaction(CMUInsurgencyFactionPrototype faction)
+        => ApplyFaction(faction.Definition, faction.ID);
+
+    private void ApplyFaction(FactionDefinition definition, string? factionId)
     {
         var runtimeDefinition = CloneFactionDefinition(definition);
         InsurgencyFactionValidator.Sanitize(runtimeDefinition);
         EnsureGuaranteedStock(runtimeDefinition);
         _activeFaction = runtimeDefinition;
+        _activeFactionId = factionId;
         _activeGeneration++;
 
         // A faction is chosen: clear the leader's pending marker so their client drops the reopen button.
