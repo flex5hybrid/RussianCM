@@ -1,0 +1,11 @@
+- type: entity
+  parent: RMCBaseJacket
+  id: RuMCCoatSnowSoviet
+  name: soviet snowcoat
+  description: A winter coat made in some desolate snowplanet. This wintercoat was made from the fur of local wildlife which donated their fur for the greater good of UPP!
+  components:
+  - type: CMUConcealsHolsters
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/soviet.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/soviet.rsi
