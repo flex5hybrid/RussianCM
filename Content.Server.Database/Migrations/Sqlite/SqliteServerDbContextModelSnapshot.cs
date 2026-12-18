@@ -593,6 +593,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("banning_admin");
 
+                    b.Property<string>("CMUAdminNickname")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("cmu_admin_nickname");
+
                     b.Property<int>("ExemptFlags")
                         .HasColumnType("INTEGER")
                         .HasColumnName("exempt_flags");

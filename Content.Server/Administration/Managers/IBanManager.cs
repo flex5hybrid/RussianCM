@@ -19,6 +19,9 @@ public interface IBanManager
     /// </summary>
     void CreateServerBan(CreateServerBanInfo banInfo);
 
+    // CMU14: Discord must only confirm a ban after the database accepted it.
+    Task<Content.Server.Database.BanDef> CreateServerBanAsync(CreateServerBanInfo banInfo);
+
     /// <summary>
     /// Bans the specified target, address range and / or HWID. One of them must be non-null
     /// </summary>
@@ -338,6 +341,15 @@ public abstract class CreateBanInfo
 [Access(typeof(BanManager), Other = AccessPermissions.Execute)]
 public sealed class CreateServerBanInfo : CreateBanInfo
 {
+    // CMU14 Discord Begin: the signature never grants permissions or replaces BanningAdmin.
+    internal string? CMUAdminNickname { get; }
+
+    public CreateServerBanInfo(string reason, string adminNickname) : this(reason)
+    {
+        CMUAdminNickname = adminNickname;
+    }
+    // CMU14 End
+
     /// <param name="reason">The reason for the server ban.</param>
     public CreateServerBanInfo(string reason) : base(reason)
     {

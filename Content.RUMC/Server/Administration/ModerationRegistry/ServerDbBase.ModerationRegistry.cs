@@ -23,7 +23,8 @@ public abstract partial class ServerDbBase
         var scope = ban.Roles is { } roles ? string.Join(", ", roles.Select(role => role.RoleId)) : null;
         QueueModerationRecord(db, new(
             kind, ban.UserIds.Select(user => user.UserId).ToArray(), ban.BanningAdmin?.UserId, ban.Reason,
-            ban.BanTime.UtcDateTime, ban.ExpirationTime?.UtcDateTime, [..ban.RoundIds], ban.Severity, scope));
+            ban.BanTime.UtcDateTime, ban.ExpirationTime?.UtcDateTime, [..ban.RoundIds], ban.Severity, scope,
+            AdminNickname: ban.CMUAdminNickname)); // CMU14
     }
 
     private void QueueModerationWarning(ServerDbContext db, IAdminRemarksCommon warning, Guid? admin, NoteSeverity? severity = null)

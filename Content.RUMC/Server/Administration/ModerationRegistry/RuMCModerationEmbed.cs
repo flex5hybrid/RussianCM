@@ -48,6 +48,16 @@ internal static class RuMCModerationEmbed
             Footer = new WebhookEmbedFooter { Text = $"{Text("name")} · {PlainText(server, 150)} · {id:N}" },
         };
 
+        // CMU14: keep the actual account in the issuer field even when a signature is supplied.
+        if (record.AdminNickname is { Length: > 0 } nickname)
+        {
+            embed.Fields.Add(new()
+            {
+                Name = loc.GetString("cmu-discord-ban-admin-nickname"),
+                Value = PlainText(nickname, 80),
+            });
+        }
+
         if (record.Kind == RuMCModerationKind.ChatBan)
         {
             var channels = new List<string>(3);
@@ -136,7 +146,7 @@ internal static class RuMCModerationEmbed
         return text[..length] + "…";
     }
 
-    private static string PlainText(string text, int limit)
+    internal static string PlainText(string text, int limit) // CMU14: shared with private Discord ban cards.
     {
         var escaped = new StringBuilder();
         foreach (var character in text.Trim())

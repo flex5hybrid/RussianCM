@@ -125,6 +125,10 @@ public sealed class Ban
     [ForeignKey(nameof(CreatedBy))]
     public Guid? BanningAdmin { get; set; }
 
+    // CMU14: a manual signature for Discord, independent of the authenticated issuer.
+    [Column("cmu_admin_nickname")]
+    public string? CMUAdminNickname { get; set; }
+
     public Player? CreatedBy { get; set; }
 
     /// <summary>

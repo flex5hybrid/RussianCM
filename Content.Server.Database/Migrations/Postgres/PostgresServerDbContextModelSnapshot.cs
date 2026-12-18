@@ -629,6 +629,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("uuid")
                         .HasColumnName("banning_admin");
 
+                    b.Property<string>("CMUAdminNickname")
+                        .HasColumnType("text")
+                        .HasColumnName("cmu_admin_nickname");
+
                     b.Property<int>("ExemptFlags")
                         .HasColumnType("integer")
                         .HasColumnName("exempt_flags");

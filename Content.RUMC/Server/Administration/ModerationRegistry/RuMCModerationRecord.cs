@@ -21,4 +21,5 @@ internal sealed record RuMCModerationRecord(
     int[] Rounds,
     NoteSeverity? Severity = null,
     string? Scope = null,
-    ChatType ChatChannels = ChatType.None);
+    ChatType ChatChannels = ChatType.None,
+    string? AdminNickname = null); // CMU14: absent on older outbox records.
