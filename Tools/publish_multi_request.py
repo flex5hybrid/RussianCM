@@ -5,6 +5,7 @@ import concurrent.futures
 # CMU14: bounded upload recovery with response-aware streaming.
 import http.client
 import json
+import math  # CMU14
 import os
 import subprocess
 import tempfile
@@ -24,6 +25,7 @@ RELEASE_DIR = "release"
 # CMU14: avoid competing uploads into the same CDN publish transaction.
 DEFAULT_UPLOAD_WORKERS = 1
 REQUEST_TIMEOUT = 120
+UPLOAD_TIMEOUT_SECONDS = 3600  # CMU14: maximum time per archive.
 REQUIRED_PACKAGES = {"SS14.Client.zip", "SS14.Server_linux-x64.zip", "SS14.Server_win-x64.zip"}
 TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
 TRANSIENT_CURL = {5, 6, 7, 18, 28, 35, 52, 55, 56, 92}
@@ -250,11 +252,18 @@ def get_files_to_publish() -> Iterable[str]:
             yield path
 
 
+# CMU14 Begin: reject sustained rates that cannot deliver this archive within the time budget.
+def minimum_upload_rate(size_bytes: int) -> int:
+    return max(1024, math.ceil(size_bytes / UPLOAD_TIMEOUT_SECONDS))
+# CMU14 End
+
+
 # CMU14: Expect/Continue exposes early HTTP rejection instead of a misleading TLS EOF.
 def publish_file(file: str, fork_id: str):
     if not PUBLISH_TOKEN:
         raise RuntimeError("PUBLISH_TOKEN is not configured")
-    print(f"Publishing {file}", flush=True)
+    min_rate = minimum_upload_rate(os.path.getsize(file))  # CMU14
+    print(f"Publishing {file} (minimum {min_rate} B/s)", flush=True)  # CMU14
     with tempfile.TemporaryDirectory() as temporary:
         response_path = Path(temporary) / "response.txt"
         # Keep credentials out of process arguments and curl diagnostics.
@@ -262,8 +271,8 @@ def publish_file(file: str, fork_id: str):
         result = subprocess.run(
             ["curl", "--config", "-", "--silent", "--show-error", "--fail-with-body",
              "--http1.1", "--expect100-timeout", "10", "--connect-timeout", "30",
-             # CMU14: tolerate slow transfers but stop a stalled connection.
-             "--max-time", "3600", "--speed-limit", "1024", "--speed-time", "120",
+             # CMU14: allow temporary drops below the rate needed for this archive.
+             "--max-time", str(UPLOAD_TIMEOUT_SECONDS), "--speed-limit", str(min_rate), "--speed-time", "120",
              "--request", "POST", "--header", "Expect: 100-continue",
              "--header", "Content-Type: application/octet-stream",
              "--header", f"Robust-Cdn-Publish-File: {os.path.basename(file)}",

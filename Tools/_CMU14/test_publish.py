@@ -17,6 +17,23 @@ with patch.dict("os.environ", {"PUBLISH_TOKEN": "local-test-token", "GITHUB_SHA"
     import publish_multi_request as publisher
 
 
+class UploadRateTests(unittest.TestCase):
+    def test_same_connection_can_finish_the_server_but_not_the_client(self):
+        # These are the actual package sizes from the interrupted release.
+        client = 722_251_234
+        server = 251_932_681
+        rate = 100 * 1024
+        self.assertLess(publisher.minimum_upload_rate(server), rate)
+        self.assertGreater(publisher.minimum_upload_rate(client), rate)
+
+    def test_threshold_allows_the_slowest_whole_byte_rate_that_fits(self):
+        for size in (722_251_234, 251_932_681, 360_000_000):
+            with self.subTest(size=size):
+                rate = publisher.minimum_upload_rate(size)
+                self.assertGreaterEqual(rate * publisher.UPLOAD_TIMEOUT_SECONDS, size)
+                self.assertLess((rate - 1) * publisher.UPLOAD_TIMEOUT_SECONDS, size)
+
+
 class PublishTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
