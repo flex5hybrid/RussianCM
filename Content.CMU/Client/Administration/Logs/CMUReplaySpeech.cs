@@ -46,6 +46,7 @@ internal sealed partial class CMUIncidentMap
         var (channel, type) = cue.Chat switch
         {
             CMUChatKind.Say => (ChatChannel.Local, SpeechBubble.SpeechType.Say),
+            CMUChatKind.Radio => (ChatChannel.Radio, SpeechBubble.SpeechType.Radio),
             CMUChatKind.Whisper => (ChatChannel.Whisper, SpeechBubble.SpeechType.Whisper),
             _ => (ChatChannel.Emotes, SpeechBubble.SpeechType.Emote),
         };
@@ -63,6 +64,10 @@ internal sealed partial class CMUIncidentMap
             ? text : $"[BubbleHeader]{FormattedMessage.EscapeText(name)}[/BubbleHeader][BubbleContent]{text}[/BubbleContent]";
         var msg = new ChatMessage(channel, text, wrapped,
             entities.EntityExists(speaker) ? entities.GetNetEntity(speaker) : default, null,
+            display: cue.Chat == CMUChatKind.Radio
+                ? new ChatDisplayMetadata(ChatDisplayKind.Radio, name, channelLabel: cue.Speech.Channel,
+                    accentColor: cue.Speech.Accent == null ? null : Color.FromHex(cue.Speech.Accent))
+                : null,
             speechStyleClass: cue.Speech.Style, languageIcon: cue.Speech.LanguageIcon);
 
         // Reuse the normal renderer, including the viewer's Runechat preference. Only its inner

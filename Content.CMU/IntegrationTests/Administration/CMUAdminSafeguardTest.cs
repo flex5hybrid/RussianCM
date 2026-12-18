@@ -207,10 +207,27 @@ public sealed class CMUAdminSafeguardTest : GameTest
             panel.Scrub(0);
             var pan = new Vector2(10f, 8f);
             Find<CMUIncidentMap>(panel)!.SetZoom(7, pan);
-            panel.SkipMinutes(-5);
+            panel.PlayMinutes(-1);
+            panel.PlayMinutes(-1);
+            Assert.That(panel.AbsoluteMillis, Is.Zero, "Extending playback never seeks.");
+            Assert.That(panel.Until, Is.EqualTo(-120000));
+            panel.Advance(4.75f);
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(-4750));
+            Assert.That(sent!.Offset, Is.EqualTo(-10000), "Prefetch the previous page.");
+            review.CMUReceiveReplay(Reply(sent));
+            Assert.That(Find<CMUReplayPanel>(review), Is.SameAs(panel));
+            panel.Advance(1.25f);
+            panel = Find<CMUReplayPanel>(review)!;
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(-6000));
+            Assert.That(panel.Direction, Is.EqualTo(-1));
+            panel.PlayMinutes(1);
+            Assert.That(panel.Until, Is.EqualTo(54000));
+            panel.Advance(0.5f);
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(-5500));
+            panel.SeekTime(-300000);
             var stale = sent!;
             Assert.That(stale.Offset, Is.EqualTo(-300000));
-            panel.SkipMinutes(1);
+            panel.SeekTime(60000);
             Assert.That(sent!.Offset, Is.EqualTo(60000));
             review.CMUReceiveReplay(Reply(stale));
             Assert.That(Find<CMUReplayPanel>(review), Is.SameAs(panel));
@@ -219,6 +236,16 @@ public sealed class CMUAdminSafeguardTest : GameTest
             Assert.That(panel.AbsoluteMillis, Is.EqualTo(60000));
             Assert.That(panel.Settings.Pan, Is.EqualTo(pan));
             Assert.That(panel.Settings.Zoom, Is.EqualTo(7));
+            panel.ResizeSplit(0.76f);
+            Assert.That(panel.Settings.Share, Is.EqualTo(0.76f));
+            panel.Expand(true);
+            Assert.That(panel.Settings.Feed, Is.False);
+            panel.Expand(false);
+            panel.ShowHearing(true);
+            Assert.That(panel.Settings.Hearing, Is.True);
+            Assert.That(CMUReplayPanel.RadioDescription(new("Headset", false)), Is.EqualTo("Headset"));
+            Assert.That(CMUReplayPanel.RadioDescription(new("Headset", false, "Medical", "Command")),
+                Does.Contain("Medical").And.Contain("Command"));
             Assert.That(panel.Playing, Is.False);
             panel.TogglePlay();
             panel.Advance(7);
@@ -226,12 +253,41 @@ public sealed class CMUAdminSafeguardTest : GameTest
             review.CMUReceiveReplay(Reply(sent));
             panel = Find<CMUReplayPanel>(review)!;
             Assert.That(panel.AbsoluteMillis, Is.EqualTo(66000));
+            Assert.That(panel.Settings.Hearing, Is.True);
+            Assert.That(panel.Settings.Share, Is.EqualTo(0.76f));
             Assert.That(panel.Playing, Is.True);
             panel.JumpToIncident();
             Assert.That(sent.Offset, Is.Zero);
             review.CloseClip();
             review.CMUReceiveReplay(Reply(sent));
             Assert.That(Find<CMUReplayPanel>(review), Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task FollowPrefetchesBeforeLeavingTheRecordedArea()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var origin = new CMULogPoint(3, 20, 10, "Sam", null);
+            var log = new SharedAdminLog(1, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "speech", [], [origin]);
+            var window = new CMUReplayWindow(0, -60000, 60000, origin, null, null, false);
+            var track = new CMUReplayTrack(14, "Sam", "CMMobHuman", "AppearanceCMUHuman",
+                [new(0, 432, 432, 0, false), new(1600, 678, 432, 0, false), new(1800, 715, 432, 0, false)]);
+            var clip = new CMUIncidentReplay([track], [], false, window);
+            using var start = new CMUReplayPanel(log, null, clip, () => { }, at: 0);
+            start.Follow(14);
+            using var panel = new CMUReplayPanel(log, null, clip, () => { }, start.Settings, 0);
+            long? preload = null;
+            long? next = null;
+            panel.PrefetchRequested += (at, listen) => preload = listen == 14 ? at : null;
+            panel.PageRequested += (at, play, cursor, listen) => next = play && listen == 14 && at == cursor ? at : null;
+            panel.Advance(0.1f);
+            Assert.That(preload, Is.EqualTo(1800));
+            Assert.That(next, Is.Null);
+            panel.Advance(1.8f);
+            Assert.That(next, Is.EqualTo(1800));
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(1800));
         });
     }
 
@@ -253,19 +309,25 @@ public sealed class CMUAdminSafeguardTest : GameTest
             map.Arrange(UIBox2.FromDimensions(Vector2.Zero, dims));
             map.StartMotion([new CMUReplayTrack(14, "Sam", "CMMobHuman", "AppearanceCMUHuman",
                     [new(-200, 144, 144, 0, false), new(0, 144, 144, 0, false), new(200, 144, 144, 0, false)],
-                    [new(-200, []), new(0, [new("left", "CMWirecutter", null, 0)]), new(200, [])])],
+                    [new(-200, []), new(0, [new("left", "CMWirecutter", null, 0)]), new(200, [])],
+                    Worn: [new(-200, [new("head", "CMHeadCapSPP", null, null)]), new(200, [])])],
                 [new(1, 0, LogType.Chat, LogImpact.Low, "emote", [40], 14, 40, Speech: new("nods"), Chat: CMUChatKind.Emote),
-                 new(2, 150, LogType.Chat, LogImpact.Low, "say", [40], 14, 40, Speech: new("Hey [admin]"), Chat: CMUChatKind.Say)]);
+                 new(2, 150, LogType.Chat, LogImpact.Low, "say", [40], 14, 40, Speech: new("Hey [admin]"), Chat: CMUChatKind.Say),
+                 new(3, 190, LogType.Chat, LogImpact.Low, "radio", [40], 14, 40,
+                     Speech: new("Copy", Channel: "Medical", Accent: "#48FFF4"), Chat: CMUChatKind.Radio)]);
             var preview = map.PreviewAt(40);
             var hands = Client.System<SharedHandsSystem>();
             map.Seek(0, null, 0);
             Assert.That(map.BubbleCount, Is.EqualTo(1));
             Assert.That(hands.TryGetHeldItem(preview, "left", out var tool), Is.True);
             map.Seek(200, null, 0);
-            Assert.That(map.BubbleCount, Is.EqualTo(2));
+            Assert.That(map.BubbleCount, Is.EqualTo(3));
+            var inventory = Client.System<Content.Shared.Inventory.InventorySystem>();
+            Assert.That(inventory.TryGetSlotEntity(preview, "head", out _), Is.False);
             Assert.That(CEntMan.EntityExists(tool), Is.False);
             map.Seek(-200, null, 0);
             Assert.That(map.BubbleCount, Is.Zero);
+            Assert.That(inventory.TryGetSlotEntity(preview, "head", out _), Is.True);
             map.Seek(0, null, 0);
             Assert.That(hands.TryGetHeldItem(preview, "left", out _), Is.True);
             map.ShowSpeech = false;

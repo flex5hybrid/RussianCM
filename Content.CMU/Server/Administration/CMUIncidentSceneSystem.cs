@@ -47,7 +47,7 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedVisualBodySystem _bodies = default!;
 
-    internal CMUIncidentScene Capture(CMULogPoint point)
+    internal CMUIncidentScene Capture(CMULogPoint point, bool terrainOnly = false)
     {
         var origin = new MapCoordinates(point.X + 0.5f, point.Y + 0.5f, new MapId(point.Map));
         var floors = new List<string>();
@@ -55,7 +55,20 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
         byte[]? variants = null;
         var area = string.Empty;
         CMUSceneDecal[]? decals = null;
-        if (_maps.TryFindGridAt(origin, out var uid, out var grid))
+        var bounds = Box2.CenteredAround(origin.Position, new Vector2(Width));
+        var nearby = _lookup.GetEntitiesIntersecting(origin.MapId, bounds, LookupFlags.Uncontained | LookupFlags.Approximate);
+        // A terrain region can straddle the edge of a ship. Its centre can be in space
+        // even when a neighbouring tile contains an entire section of wall.
+        var found = _maps.TryFindGridAt(origin, out var uid, out var grid);
+        if (!found && terrainOnly)
+        {
+            for (var cell = 0; cell < tiles.Length && !found; cell++)
+            {
+                var at = origin.Position + new Vector2(cell % Width - Radius, cell / Width - Radius);
+                found = _maps.TryFindGridAt(new MapCoordinates(at, origin.MapId), out uid, out grid);
+            }
+        }
+        if (found && grid != null)
         {
             var tile = _maps.TileIndicesFor(uid, grid, origin);
             if (_areas.TryGetArea((uid, grid, null), tile, out _, out var prototype))
@@ -92,6 +105,9 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 var at = origin.Position + new Vector2(cell % Width - Radius, cell / Width - Radius);
                 if (!_maps.TryGetTileRef(uid, grid, at, out var floor) || floor.Tile.IsEmpty)
                     continue;
+                // Anchored walls and detail sprites can have no broadphase proxy.
+                foreach (var anchored in _maps.GetAnchoredEntities(uid, grid, floor.GridIndices))
+                    nearby.Add(anchored);
                 var id = _tiles[floor.Tile.TypeId].ID;
                 var index = floors.IndexOf(id);
                 if (index == -1)
@@ -106,8 +122,7 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
         }
 
         var candidates = new List<(byte Cell, int Distance, CMUSceneSymbol Symbol, EntityUid Uid, Vector2 Position)>();
-        var bounds = Box2.CenteredAround(origin.Position, new Vector2(Width));
-        foreach (var entity in _lookup.GetEntitiesIntersecting(origin.MapId, bounds, LookupFlags.Uncontained | LookupFlags.Approximate))
+        foreach (var entity in nearby)
         {
             if (!TryComp(entity, out MetaDataComponent? meta) || meta.EntityPrototype is not { } prototype ||
                 !TryComp(entity, out TransformComponent? xform) || xform.MapID != origin.MapId ||
@@ -117,6 +132,11 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 _containers.IsEntityInContainer(entity))
                 continue;
 
+            // Background coverage is only a reference for the route. Never freeze players,
+            // vehicles, projectiles, or dropped items onto the floor.
+            if (terrainOnly && (!xform.Anchored || HasComp<ItemComponent>(entity) ||
+                HasComp<MobStateComponent>(entity) || IsVehicle(entity)))
+                continue;
             var pos = _transform.GetWorldPosition(entity);
             var x = (int) MathF.Floor(pos.X) - point.X;
             var y = (int) MathF.Floor(pos.Y) - point.Y;
@@ -161,6 +181,10 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 .CompareTo(a.Symbol.Kind is CMUSceneKind.Mob or CMUSceneKind.Vehicle);
             if (mob != 0)
                 return mob;
+            static bool Boundary(CMUSceneKind kind) => kind is CMUSceneKind.Wall or CMUSceneKind.Door or CMUSceneKind.OpenDoor;
+            var boundary = Boundary(b.Symbol.Kind).CompareTo(Boundary(a.Symbol.Kind));
+            if (boundary != 0)
+                return boundary;
             var distance = a.Distance.CompareTo(b.Distance);
             return distance != 0 ? distance : a.Cell.CompareTo(b.Cell);
         });
@@ -192,6 +216,21 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
 
         return new CMUIncidentScene(area, floors.ToArray(), tiles, symbols.ToArray(), objects,
             candidates.Count > MaxObjects, poses, variants, actors?.ToArray(), decals);
+    }
+
+    private void CaptureWorn(EntityUid uid, List<CMUSceneGear> gear)
+    {
+        const SlotFlags worn = SlotFlags.WITHOUT_POCKET & ~(SlotFlags.IDCARD | SlotFlags.SUITSTORAGE | SlotFlags.PREVENTEQUIP);
+        if (_inventory.TryGetContainerSlotEnumerator(uid, out var slots, worn))
+        {
+            while (gear.Count < 16 && slots.MoveNext(out var container, out var slot))
+            {
+                if (container.ContainedEntity is { } item &&
+                    TryComp<ClothingComponent>(item, out var clothing) &&
+                    MetaData(item).EntityPrototype is { } proto)
+                    gear.Add(new CMUSceneGear(slot.Name, proto.ID, clothing.EquippedPrefix, null));
+            }
+        }
     }
 
     private CMUSceneActor? CaptureActor(EntityUid uid, byte index)
@@ -231,17 +270,7 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
         }
 
         var gear = new List<CMUSceneGear>();
-        const SlotFlags worn = SlotFlags.WITHOUT_POCKET & ~(SlotFlags.IDCARD | SlotFlags.SUITSTORAGE | SlotFlags.PREVENTEQUIP);
-        if (_inventory.TryGetContainerSlotEnumerator(uid, out var slots, worn))
-        {
-            while (gear.Count < 16 && slots.MoveNext(out var container, out var slot))
-            {
-                if (container.ContainedEntity is { } item &&
-                    TryComp<ClothingComponent>(item, out var clothing) &&
-                    MetaData(item).EntityPrototype is { } proto)
-                    gear.Add(new CMUSceneGear(slot.Name, proto.ID, clothing.EquippedPrefix, null));
-            }
-        }
+        CaptureWorn(uid, gear);
 
         if (TryComp<HandsComponent>(uid, out var hands) && hands.ShowInHands)
         {

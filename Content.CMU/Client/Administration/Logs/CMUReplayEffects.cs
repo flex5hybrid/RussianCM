@@ -59,13 +59,13 @@ internal sealed partial class CMUIncidentMap
                 continue;
             if (age > 1150)
                 break;
-            var source = CellCenter(cue.Source ?? cue.Cells[0]);
+            var source = cue.From is { } from ? new Vector2(from.X, Side - from.Y) : CellCenter(cue.Source ?? cue.Cells[0]);
             var actor = _moving.GetValueOrDefault(cue.Actor);
             var point = corner + (actor?.Position ?? source) * size;
             if (!ShowActions)
                 break;
 
-            var target = corner + CellCenter(cue.Target ?? cue.Cells[0]) * size;
+            var target = corner + (cue.To is { } to ? new Vector2(to.X, Side - to.Y) : CellCenter(cue.Target ?? cue.Cells[0])) * size;
             var start = corner + source * size;
             if (age <= 260 && cue.Source != null && cue.Type is LogType.RMCGunShot or LogType.HitScanHit or LogType.MeleeHit)
             {
@@ -91,8 +91,17 @@ internal sealed partial class CMUIncidentMap
                     handle.DrawLine(target - span, target + span, Color.OrangeRed);
                 }
             }
+            if (age <= 450 && cue.Source != null && cue.Target != null &&
+                cue.Type is LogType.InteractUsing or LogType.ForceFeed or LogType.InteractHand)
+            {
+                var tint = Color.LightBlue.WithAlpha(1 - age / 500f);
+                handle.DrawLine(start, target, tint);
+                handle.DrawCircle(target, size * 0.22f, tint, false);
+            }
             if (cue.Damage is { } damage && damage >= 0)
             {
+                if (_moving.GetValueOrDefault(cue.TargetTrack)?.Position is { } injured)
+                    target = corner + injured * size;
                 var amount = damage > 0 ? "−" + damage.ToString("0.##", CultureInfo.InvariantCulture)
                     : Loc.GetString("cmu-logs-blocked");
                 Badge(handle, target - new Vector2(0, age * 0.00045f * size), size, amount,

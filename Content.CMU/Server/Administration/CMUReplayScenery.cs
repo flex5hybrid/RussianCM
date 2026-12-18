@@ -12,8 +12,9 @@ public sealed partial class AdminLogsEui
 
     // Prefer the closest event at the cursor. Fill in uncovered terrain from nearby snapshots
     // without duplicating moving people or inventing tiles outside the recorded area.
-    private static async Task<(CMUIncidentScene? Scene, short? At)> LoadScenery(AdminLogManager manager,
-        int round, SharedAdminLog anchor, CMULogPoint origin, AdminLogManager.ReplaySlice page, CancellationToken token)
+    private static async Task<(CMUIncidentScene? Scene, short? At, bool Reference)> LoadScenery(
+        CMUIncidentSceneSystem recorder, AdminLogManager manager,
+        int round, SharedAdminLog anchor, CMULogPoint origin, AdminLogManager.ReplaySlice page, CancellationToken token, bool dynamicItems)
     {
         var parts = new List<Scenery>();
         var attempts = 0;
@@ -41,17 +42,21 @@ public sealed partial class AdminLogsEui
             await manager.CMUGetScene(round, anchor.Id, token) is { } background)
             parts.Add(new(initial, background, null));
 
-        return parts.Count == 0 ? (null, null) : (ComposeScene(origin, parts), parts[0].Millis);
+        var count = parts.Count;
+        recorder.AddTerrain(round, origin, page.At, parts);
+        return parts.Count == 0 ? (null, null, false) : (ComposeScene(origin, parts, dynamicItems), parts[0].Millis, parts.Count > count);
     }
 
-    internal static CMUIncidentScene ComposeScene(CMULogPoint origin, List<Scenery> parts)
+    internal static CMUIncidentScene ComposeScene(CMULogPoint origin, List<Scenery> parts, bool dynamicItems = false)
     {
         var floors = new List<string>();
         var tiles = new byte[MapWidth * MapWidth];
         var variants = new byte[tiles.Length];
         var symbols = new List<CMUSceneSymbol>();
         var objects = new List<byte>();
+        var cells = new List<ushort>();
         var poses = new List<byte>();
+        var symbolIds = new Dictionary<CMUSceneSymbol, int>();
         var actors = new List<CMUSceneActor>();
         var decals = new List<CMUSceneDecal>();
         var filled = new bool[tiles.Length];
@@ -83,6 +88,11 @@ public sealed partial class AdminLogsEui
                 if (idx < 0)
                 {
                     idx = floors.Count;
+                    if (idx >= byte.MaxValue)
+                    {
+                        truncated = true;
+                        continue;
+                    }
                     floors.Add(id);
                 }
                 tiles[cell] = (byte) (idx + 1);
@@ -110,20 +120,24 @@ public sealed partial class AdminLogsEui
                 if (old >= projected.Length || projected[old] < 0 || scene.Objects[i + 1] >= scene.Symbols.Length)
                     continue;
                 var symbol = scene.Symbols[scene.Objects[i + 1]];
+                if (dynamicItems && symbol.Kind == CMUSceneKind.Item)
+                    continue;
                 if (symbol.Kind is CMUSceneKind.Item or CMUSceneKind.Mob or CMUSceneKind.Vehicle &&
                     (part.Millis == null || part.Scene != parts[0].Scene))
                     continue;
-                if (symbols.Count >= 144)
+                // At most 16 non-overlapping 9×9 regions plus the four incident snapshots.
+                if (!symbolIds.TryGetValue(symbol, out var id))
                 {
-                    truncated = true;
-                    break;
+                    symbolIds.Add(symbol, id = symbols.Count);
+                    symbols.Add(symbol);
                 }
-                var index = (byte) symbols.Count;
+
+                // Actors only come from the primary 9×9 snapshot, before any background objects.
                 if (scene.Actors != null && Array.Find(scene.Actors, a => a.ObjectIndex == i / 2) is { } actor)
-                    actors.Add(actor with { ObjectIndex = index });
-                objects.Add((byte) projected[old]);
-                objects.Add(index);
-                symbols.Add(symbol);
+                    actors.Add(actor with { ObjectIndex = (byte) cells.Count });
+                cells.Add((ushort) projected[old]);
+                objects.Add((byte) (id >> 8));
+                objects.Add((byte) id);
                 var pos = 3 * (i / 2);
                 if (scene.Poses is { } p && pos + 2 < p.Length)
                     poses.AddRange([p[pos], p[pos + 1], p[pos + 2]]);
@@ -132,6 +146,6 @@ public sealed partial class AdminLogsEui
             }
         }
         return new(parts[0].Scene.Area, floors.ToArray(), tiles, symbols.ToArray(), objects.ToArray(),
-            truncated, poses.ToArray(), variants, actors.ToArray(), decals.ToArray());
+            truncated, poses.ToArray(), variants, actors.ToArray(), decals.ToArray(), cells.ToArray(), filled);
     }
 }

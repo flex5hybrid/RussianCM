@@ -68,9 +68,17 @@ public sealed record CMUIncidentScene(
     byte[]? Poses = null,
     byte[]? Variants = null,
     CMUSceneActor[]? Actors = null,
-    CMUSceneDecal[]? Decals = null)
+    CMUSceneDecal[]? Decals = null,
+    // Composed replay maps can address more than 256 tiles. Keep the stored 9×9 format intact.
+    ushort[]? ReplayCells = null, bool[]? Coverage = null)
 {
+    public int CellAt(int pair) => ReplayCells != null ? ReplayCells[pair] : Objects[pair * 2];
+
+    // A composite stores the tile separately. Use both bytes of each placement for
+    // the symbol so a room full of different objects cannot hide the next room's walls.
+    public int SymbolAt(int pair) => Objects[pair * 2 + 1] | (ReplayCells == null ? 0 : Objects[pair * 2] << 8);
+
     public const int Radius = 4;
     public const int Width = 2 * Radius + 1;
-    public const int MaxObjects = 128;
+    public const int MaxObjects = 240;
 }

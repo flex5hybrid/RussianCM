@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Administration.UI.CustomControls;
+using Content.Client.UserInterface.Systems.Chat.Widgets;
+using Robust.Client.Graphics;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Robust.Client.Console;
@@ -32,7 +34,15 @@ public sealed partial class AdminLogsControl
     private readonly Label _range = new() { VerticalAlignment = VAlignment.Center, FontColorOverride = Color.FromHex("#A2BCD3") };
     private readonly List<SharedAdminLog> _sequence = new();
     private readonly CMUIncidentMap _map = new();
-    private float _previewScale = 1f;
+    private float _reviewShare = 0.4f;
+    private bool _expandedReview;
+    private readonly Button _expandReview = new();
+    private readonly BoxContainer _reviewContent = new() { HorizontalExpand = true, SeparationOverride = 8 };
+    private readonly ChatSplitResizeHandle _reviewDivider = new()
+    {
+        SetWidth = 6, Horizontal = true, VerticalExpand = true,
+        PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#42647A") },
+    };
     private readonly RichTextLabel _eventTitle = new() { HorizontalExpand = true };
     private readonly RichTextLabel _location = new() { HorizontalExpand = true };
     private readonly RichTextLabel _nearby = new() { HorizontalExpand = true };
@@ -106,6 +116,17 @@ public sealed partial class AdminLogsControl
         var controls = new WrapContainer { SeparationOverride = 4, CrossSeparationOverride = 4 };
         _replay.OnPressed += _ => RequestReplay();
         controls.AddChild(_replay);
+        _expandReview.OnPressed += _ => ExpandReview(!_expandedReview);
+        controls.AddChild(_expandReview);
+        CMUFeed.Parent!.AddChild(_reviewDivider);
+        _reviewDivider.SetPositionInParent(CMUFeed.GetPositionInParent() + 1);
+        _reviewDivider.ToolTip = Loc.GetString("cmu-logs-drag-divider");
+        _reviewDivider.OnDragged += args =>
+        {
+            var width = CMUFeed.Width + CMUInspector.Width;
+            if (width > 0)
+                ResizeReview((CMUInspector.GlobalPosition.X + CMUInspector.Width - args.GlobalPosition.X) / width);
+        };
         controls.AddChild(ActionButton("cmu-logs-prev", () => Step(-1)));
         _play.Text = Loc.GetString("cmu-logs-play-list");
         _play.OnPressed += _ =>
@@ -128,26 +149,28 @@ public sealed partial class AdminLogsControl
         details.AddChild(_raw);
         details.AddChild(_location);
         var sizing = new WrapContainer { SeparationOverride = 4 };
-        void ResizePreview(float factor)
-        {
-            _previewScale = Math.Clamp(_previewScale * factor, 0.5f, 2f);
-            _map.SetHeight = Math.Clamp(_layoutSize.Y * 0.39f, 198, 432) * _previewScale;
-        }
-        sizing.AddChild(ActionButton("cmu-logs-smaller", () => ResizePreview(0.8f)));
-        sizing.AddChild(ActionButton("cmu-logs-larger", () => ResizePreview(1.25f)));
+        sizing.AddChild(ActionButton("cmu-logs-smaller", () => ResizeReview(_reviewShare - 0.1f)));
+        sizing.AddChild(ActionButton("cmu-logs-larger", () => ResizeReview(_reviewShare + 0.1f)));
         sizing.AddChild(ActionButton("cmu-logs-zoom-out", () => _map.Zoom(-1)));
         sizing.AddChild(ActionButton("cmu-logs-zoom-in", () => _map.Zoom(1)));
-        sizing.AddChild(ActionButton("cmu-logs-fit", () => { _map.SetZoom(0); _previewScale = 1; ResizePreview(1); }));
+        sizing.AddChild(ActionButton("cmu-logs-fit", () => _map.SetZoom(0)));
         var utilities = new Button { Text = Loc.GetString("cmu-logs-utilities"), ToggleMode = true };
         utilities.OnToggled += args => _map.ShowSubfloor = args.Pressed;
         sizing.AddChild(utilities);
-        _map.OnVisibilityChanged += _ => sizing.Visible = _map.Visible;
-        details.AddChild(sizing);
-        details.AddChild(_map);
+        var image = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            HorizontalExpand = true, SizeFlagsStretchRatio = 2, SeparationOverride = 5,
+        };
+        image.AddChild(sizing);
+        image.AddChild(_map);
+        _map.OnVisibilityChanged += _ => image.Visible = _map.Visible;
+        _reviewContent.AddChild(image);
+        _reviewContent.AddChild(details);
         details.AddChild(_nearby);
         _map.Describe += text => _nearby.SetMessage(text, Color.FromHex("#ABC5DB"));
         details.AddChild(_actors);
-        _details.AddChild(details);
+        _details.AddChild(_reviewContent);
         CMUReview.AddChild(_details);
 
         var actions = new WrapContainer { SeparationOverride = 4, CrossSeparationOverride = 4 };
@@ -189,14 +212,27 @@ public sealed partial class AdminLogsControl
         return base.MeasureOverride(availableSize);
     }
 
-    private void LayoutReview() => LayoutReview(Size);
+    private void LayoutReview() => LayoutReview(Size.X > 0 ? Size : _layoutSize);
+
+    internal void ResizeReview(float share)
+    {
+        _reviewShare = Math.Clamp(share, 0.32f, 0.76f);
+        LayoutReview();
+    }
+
+    internal void ExpandReview(bool expand)
+    {
+        _expandedReview = expand;
+        LayoutReview();
+        _details.SetScrollValue(Vector2.Zero);
+    }
 
     private void LayoutReview(Vector2 size)
     {
         _layoutSize = size;
         var width = size.X > 0 ? size.X : 1200;
-        _map.SetHeight = Math.Clamp(size.Y * 0.39f, 198, 432) * _previewScale;
-        CMUSidebar.Visible = CMUFilterToggle.Pressed;
+        _expandReview.Text = Loc.GetString(_expandedReview ? "cmu-logs-restore" : "cmu-logs-expand");
+        CMUSidebar.Visible = !_expandedReview && CMUFilterToggle.Pressed;
         CMUTypePanel.Visible = CMUAdvanced.Pressed;
         CMUPlayerPanel.Visible = !CMUAdvanced.Pressed || size.Y >= 680;
         var available = width - (CMUSidebar.Visible ? 330 : 16);
@@ -204,7 +240,15 @@ public sealed partial class AdminLogsControl
         CMUGroupBar.Visible = !filtersOnly;
         CMUTimeBar.Visible = !filtersOnly;
         CMUInspector.Visible = !filtersOnly && _sequence.Count > 0;
-        CMUFeed.Visible = !filtersOnly && (!CMUInspector.Visible || available >= 890);
+        CMUFeed.Visible = !filtersOnly && (!CMUInspector.Visible || available >= 890 && !_expandedReview);
+        _reviewDivider.Visible = CMUInspector.Visible && CMUFeed.Visible;
+        var fraction = _reviewDivider.Visible ? Math.Clamp(_reviewShare, 345 / available, 1 - 280 / available) : 1;
+        CMUInspector.SizeFlagsStretchRatio = fraction;
+        CMUFeed.SizeFlagsStretchRatio = Math.Max(0.01f, 1 - fraction);
+        var wide = available * fraction >= 800;
+        _reviewContent.Orientation = wide ? BoxContainer.LayoutOrientation.Horizontal : BoxContainer.LayoutOrientation.Vertical;
+        var height = _expandedReview ? 0.74f : Math.Clamp(_reviewShare + 0.04f, 0.36f, 0.76f);
+        _map.SetHeight = Math.Max(175, Math.Min(available * fraction * (wide ? 0.64f : 1) - 36, size.Y * height));
         if (!CMUInspector.Visible)
             SetPlaying(false);
         if (_selected != null)
@@ -529,6 +573,7 @@ public sealed partial class AdminLogsControl
 
     private void CloseReview()
     {
+        _expandedReview = false;
         SetPlaying(false);
         _selected?.CMUHighlight(false);
         _selected = null;

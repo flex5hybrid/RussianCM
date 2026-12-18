@@ -16,6 +16,7 @@ public sealed partial class CMUIncidentSceneSystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeGround();
         // The projectile system owns ProjectileComponent's shot handler. Observe the launch transform.
         SubscribeLocalEvent<TransformComponent, ProjectileShotEvent>(OnLaunch);
         SubscribeLocalEvent<ProjectileComponent, BeforeProjectileHitEvent>(OnImpact);

@@ -91,6 +91,7 @@ public sealed partial class RadioSystem : SharedRadioSystem
         // CMU14
         var msg = AddChatActionButtons(args.ChatMsg, args.MessageSource, actor.PlayerSession.Channel);
         _netMan.ServerSendMessage(msg, actor.PlayerSession.Channel);
+        EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordHeard(ent.Owner, msg.Message); // CMU14
         // CMU14
     }
     // RMC14
@@ -347,9 +348,11 @@ public sealed partial class RadioSystem : SharedRadioSystem
         }
 
         if (name != Name(messageSource))
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName} in {currentLanguage}: {message}");
+            // CMU14 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName} in {currentLanguage}: {message}");
+            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName} in {currentLanguage}: {new Content.Server.Administration.Logs.CMULogSpeech(message, message, Channel: channel.LocalizedName, Accent: channel.Color.ToHex()):spoken}");
         else
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName} in {currentLanguage}: {message}");
+            // CMU14 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName} in {currentLanguage}: {message}");
+            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName} in {currentLanguage}: {new Content.Server.Administration.Logs.CMULogSpeech(message, message, Channel: channel.LocalizedName, Accent: channel.Color.ToHex()):spoken}");
 
         var replayChat = new ChatMessage(
             ChatChannel.Radio,

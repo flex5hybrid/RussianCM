@@ -13,6 +13,24 @@ public sealed partial class AdminLogsControl
     private int _pendingSerial;
     private bool _resumeReplay;
     private long? _resumeTime;
+    private (long Offset, int Follow)? _prefetch;
+    private CMUReplayReply? _ready;
+
+    private void Prefetch(long offset, int follow)
+    {
+        if (_clip == null || _pendingReplay != null && _prefetch == null)
+            return;
+        _ready = null;
+        _prefetch = (offset, follow);
+        SendReplay(offset, follow);
+    }
+
+    private void CancelReplayRequest()
+    {
+        _pendingReplay = null;
+        _ready = null;
+        _prefetch = null;
+    }
 
     internal void RequestReplay()
     {
@@ -26,12 +44,27 @@ public sealed partial class AdminLogsControl
 
     private void FetchReplay(long offset, bool resume, long? at, int follow)
     {
+        _resumeReplay = resume;
+        _resumeTime = at;
+        var reuse = _prefetch == (offset, follow);
+        _prefetch = null;
+        var ready = _ready;
+        _ready = null;
+        if (reuse)
+        {
+            if (ready != null)
+                CMUReceiveReplay(ready);
+            return;
+        }
+        SendReplay(offset, follow);
+    }
+
+    private void SendReplay(long offset, int follow)
+    {
         if (_showingRound is not { } round || _sequence.Count == 0)
             return;
         _pendingReplay = _sequence[_index].Id;
         _pendingSerial = _nextReplaySerial++;
-        _resumeReplay = resume;
-        _resumeTime = at;
         _replay.Disabled = true;
         _replay.Text = Loc.GetString("cmu-logs-buffer");
         CMURequestReplay?.Invoke(new CMUReplayRequest(round, _pendingReplay.Value, offset, _pendingSerial, follow));
@@ -42,6 +75,11 @@ public sealed partial class AdminLogsControl
         if (_pendingReplay != reply.Id || reply.Serial != _pendingSerial || _showingRound != reply.Round ||
             _sequence.Count == 0 || _sequence[_index].Id != reply.Id)
             return;
+        if (_prefetch != null)
+        {
+            _ready = reply;
+            return;
+        }
         _pendingReplay = null;
         if (reply.Replay.Failed || reply.Replay.Cues.Length == 0 && reply.Replay.Window == null)
         {
@@ -60,6 +98,8 @@ public sealed partial class AdminLogsControl
         _clip = new CMUReplayPanel(_sequence[_index], _map.Scene, reply.Replay, CloseClip,
             settings, _resumeTime, _resumeReplay);
         _clip.PageRequested += FetchReplay;
+        _clip.PrefetchRequested += Prefetch;
+        _clip.CancelRequested += CancelReplayRequest;
         CMUReplayHost.AddChild(_clip);
         CMUReplayHost.Visible = true;
         CMUBrowser.Visible = false;
@@ -67,7 +107,7 @@ public sealed partial class AdminLogsControl
 
     internal void CloseClip()
     {
-        _pendingReplay = null;
+        CancelReplayRequest();
         _replay.Disabled = false;
         _replay.Text = Loc.GetString("cmu-logs-mini");
         if (_clip == null)

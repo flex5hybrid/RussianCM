@@ -21,6 +21,10 @@ internal sealed partial class CMUIncidentMap : Control
     private readonly List<CMUSceneSymbol>[] _objects;
     private Vector2? _pan;
     private int _zoom;
+    private Vector2? _press;
+    private Vector2 _dragCenter;
+    private bool _dragging;
+    internal event Action? Panned;
     internal bool ShowSubfloor;
     private readonly Dictionary<string, (Texture? Texture, string Name)> _floors = new();
     private CMULogPoint[] _points = [];
@@ -50,6 +54,7 @@ internal sealed partial class CMUIncidentMap : Control
         _points = log.Points ?? [];
         _inReplay = false;
         _camera = null;
+        _press = null;
         _pan = null;
         _cue = null;
         _scene = null;
@@ -92,8 +97,8 @@ internal sealed partial class CMUIncidentMap : Control
         BuildSprites(scene, prototypes);
         for (var i = 0; i + 1 < scene.Objects.Length; i += 2)
         {
-            var cell = scene.Objects[i];
-            var symbol = scene.Objects[i + 1];
+            var cell = scene.CellAt(i / 2);
+            var symbol = scene.SymbolAt(i / 2);
             if (cell < _objects.Length && symbol < scene.Symbols.Length)
                 _objects[cell].Add(scene.Symbols[symbol]);
         }
@@ -132,6 +137,8 @@ internal sealed partial class CMUIncidentMap : Control
             var id = _scene.Floors[index - 1];
             return _floors.GetValueOrDefault(id, (null, id));
         }
+        if (_inReplay && (_scene == null || _scene.Coverage is { } coverage && !coverage[cell]))
+            return (null, Loc.GetString("cmu-logs-unrecorded"));
         return (null, Loc.GetString("cmu-logs-space"));
     }
 
@@ -150,6 +157,11 @@ internal sealed partial class CMUIncidentMap : Control
         var contents = string.Join(" · ", new[] { floor, objects }.Concat(names).Where(s => s.Length > 0));
         if (_inReplay)
         {
+            foreach (var item in _groundItems)
+            {
+                if (item.Start <= _millis && _millis < item.End && item.X / 32 + item.Y / 32 * Side == index)
+                    contents += " · " + item.Name;
+            }
             foreach (var actor in _moving.Values)
             {
                 if (actor.Position is not { } point || actor.HandIndex < 0 || actor.Track.Hands == null ||
@@ -167,7 +179,7 @@ internal sealed partial class CMUIncidentMap : Control
         return Loc.GetString("cmu-logs-tile", ("x", x), ("y", y), ("contents", contents));
     }
 
-    internal int ViewSize => _zoom == 0 ? (_camera != null ? 5 : Side) : _zoom;
+    internal int ViewSize => _zoom == 0 ? (_camera != null ? Math.Min(9, Side) : Math.Min(15, Side)) : _zoom;
     internal int ZoomSetting => _zoom;
     internal Vector2? Pan => _pan;
     internal void SetZoom(int tiles, Vector2? pan = null)
@@ -214,6 +226,21 @@ internal sealed partial class CMUIncidentMap : Control
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
+        if (_press is { } press && TileSize >= 1 && ViewSize < Side)
+        {
+            var delta = (Vector2) args.RelativePixelPosition - press;
+            if (_dragging || delta.LengthSquared() > 16 * UIScale * UIScale)
+            {
+                if (!_dragging && _camera != null)
+                {
+                    _zoom = ViewSize;
+                    _camera = null;
+                    Panned?.Invoke();
+                }
+                _dragging = true;
+                PanTo(_dragCenter - delta / TileSize);
+            }
+        }
         var hover = CellAt(args.RelativePixelPosition);
         if (_hover == hover)
             return;
@@ -240,9 +267,37 @@ internal sealed partial class CMUIncidentMap : Control
         }
         if (args.Function != EngineKeyFunctions.UIClick)
             return;
-        var cell = CellAt(args.RelativePixelPosition);
-        _pinned = cell == _pinned ? null : cell;
-        Describe?.Invoke(DescribeCell(_pinned ?? _hover));
+        _press = args.RelativePixelPosition;
+        _dragCenter = ViewCenter;
+        _dragging = false;
+        args.Handle();
+    }
+
+    internal void PanTo(Vector2 center)
+    {
+        _pan = center;
+        _pan = ViewCenter;
+        SyncBubbles();
+    }
+
+    protected override void ControlFocusExited()
+    {
+        base.ControlFocusExited();
+        _press = null;
+    }
+
+    protected override void KeyBindUp(GUIBoundKeyEventArgs args)
+    {
+        base.KeyBindUp(args);
+        if (args.Function != EngineKeyFunctions.UIClick || _press == null)
+            return;
+        _press = null;
+        if (!_dragging)
+        {
+            var cell = CellAt(args.RelativePixelPosition);
+            _pinned = cell == _pinned ? null : cell;
+            Describe?.Invoke(DescribeCell(_pinned ?? _hover));
+        }
         args.Handle();
     }
 
@@ -273,7 +328,12 @@ internal sealed partial class CMUIncidentMap : Control
                     handle.DrawRect(box, Color.FromHex("#374352"));
             }
 
-            if (_scene == null)
+            if (_inReplay && (_scene == null || _scene.Coverage is { } coverage && !coverage[i]))
+            {
+                handle.DrawRect(box, Color.FromHex("#202634"));
+                handle.DrawLine(box.BottomLeft, box.TopRight, Color.FromHex("#323B4C"));
+            }
+            else if (_scene == null)
                 handle.DrawRect(box, Color.FromHex("#536579").WithAlpha(0.25f), false);
         }
         DrawSprites(handle, corner, size);

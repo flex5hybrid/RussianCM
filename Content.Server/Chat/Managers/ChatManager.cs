@@ -499,6 +499,7 @@ internal sealed partial class ChatManager : IChatManager
             xenoWatchEntity: xenoWatchEntity
         );
         _netManager.ServerSendMessage(new MsgChatMessage() { Message = msg }, client);
+        CMURecordDelivery(client, msg); // CMU14
 
         if (!recordReplay)
             return;
@@ -571,6 +572,7 @@ internal sealed partial class ChatManager : IChatManager
                 backgroundColorOverride: backgroundColorOverride,
                 accentColorOverride: accentColorOverride);
             _netManager.ServerSendMessage(new MsgChatMessage { Message = msg }, client);
+            CMURecordDelivery(client, msg); // CMU14
         }
         // CMU14
 
@@ -645,6 +647,14 @@ internal sealed partial class ChatManager : IChatManager
 
         return _netConfigManager.GetClientCVar(recipient, CCVars.InterfaceChatFollowButton);
     }
+    // CMU14 - Record only the personalized, delivered version of in-character chat.
+    private void CMURecordDelivery(INetChannel client, ChatMessage msg)
+    {
+        if (msg.Channel is ChatChannel.Radio or ChatChannel.Local or ChatChannel.Whisper or ChatChannel.Emotes &&
+            _player.TryGetSessionById(client.UserId, out var session) && session.AttachedEntity is { } listener)
+            _entityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordHeard(listener, msg);
+    }
+
 }
 
 public enum OOCChatType : byte
