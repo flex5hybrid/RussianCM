@@ -490,7 +490,7 @@
       section: Cassettes
       name: Cassette Player (Neon)
       price: 25
-    - id: CMUCassetteSpeakerPortable
+    - id: RuMCCassetteSpeakerPortable # RuCM edit
       section: Cassettes
       price: 40
     - id: RMCPouchCassette

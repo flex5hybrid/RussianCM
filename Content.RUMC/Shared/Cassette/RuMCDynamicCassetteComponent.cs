@@ -1,9 +1,9 @@
 using Robust.Shared.GameStates;
 
-namespace Content.Shared.CMU14.Cassette;
+namespace Content.Shared._RuMC14.Cassette;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class CMUDynamicCassetteComponent : Component
+public sealed partial class RuMCDynamicCassetteComponent : Component
 {
     [DataField, AutoNetworkedField]
     public string? OwnerName;
@@ -15,8 +15,8 @@ public sealed partial class CMUDynamicCassetteComponent : Component
     public List<string> Titles = new();
 
     [DataField]
-    public int MaxTracks = CMUDynamicCassetteLimits.MaxTracksPerCassette;
+    public int MaxTracks = RuMCDynamicCassetteLimits.MaxTracksPerCassette;
 }
 
 [RegisterComponent, NetworkedComponent]
-public sealed partial class CMUPublicCassettePlayerComponent : Component;
+public sealed partial class RuMCPublicCassettePlayerComponent : Component;

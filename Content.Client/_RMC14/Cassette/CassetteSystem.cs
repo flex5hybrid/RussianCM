@@ -1,9 +1,11 @@
 // CMU14 Begin: dynamic cassette uploads
 using System.IO;
 using System.Threading.Tasks;
-using Content.Client.CMU14.Cassette;
-using Content.Shared.CMU14.Cassette;
 // CMU14 End
+// RuCM edit Start
+using Content.Client._RuMC14.Cassette;
+using Content.Shared._RuMC14.Cassette;
+// RuCM edit End
 using Content.Shared._RMC14.Cassette;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared.GameTicking;
@@ -35,7 +37,7 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
     // [Dependency] private IPrototypeManager _prototype = default!; // CMU14
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private CMUDynamicCassetteSystem _dynamicCassettes = default!; // CMU14
+    [Dependency] private RuMCDynamicCassetteSystem _dynamicCassettes = default!; // RuCM edit
     [Dependency] private SharedPopupSystem _popup = default!; // CMU14
 
     private float _gain;
@@ -50,7 +52,7 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
         SubscribeLocalEvent<CassettePlayerComponent, ComponentRemove>(OnPlayerRemoved); // CMU14
 
         Subs.CVar(_config, RMCCVars.VolumeGainCassettes, SetGain, true);
-        _dynamicCassettes.UploadFinished += OnDynamicUploadFinished; // CMU14
+        _dynamicCassettes.UploadFinished += OnDynamicUploadFinished; // RuCM edit
 
         // CMU14 Begin: AudioSystem loads songs when played. Preloading every tape retains
         // the entire decoded music library in native audio buffers for the client's lifetime.
@@ -174,7 +176,7 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
 
             await using (file)
             {
-                if (TryComp(tape, out CMUDynamicCassetteComponent? dynamicCassette))
+                if (TryComp(tape, out RuMCDynamicCassetteComponent? dynamicCassette)) // RuCM edit
                 {
                     await ChooseDynamicTrack(tape, dynamicCassette, file, fileName);
                     return;
@@ -190,7 +192,7 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
         }
         catch (Exception e)
         {
-            ShowUploadPopup("cmu-cassette-upload-invalid-file");
+            ShowUploadPopup("rumc-cassette-upload-invalid-file"); // RuCM edit
             Log.Error($"Error choosing custom cassette track:\n{e}");
         }
         finally
@@ -200,44 +202,44 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
     }
 
     private async Task ChooseDynamicTrack(Entity<CassetteTapeComponent> tape,
-        CMUDynamicCassetteComponent dynamicCassette,
+        RuMCDynamicCassetteComponent dynamicCassette, // RuCM edit
         Stream file,
         string? fileName)
     {
         if (dynamicCassette.Tracks.Count >= dynamicCassette.MaxTracks)
         {
-            ShowUploadPopup("cmu-cassette-upload-cassette-full");
+            ShowUploadPopup("rumc-cassette-upload-cassette-full"); // RuCM edit
             return;
         }
 
         var trackData = await ReadBoundedTrack(file);
-        if (trackData == null || !CMUDynamicCassetteLimits.IsValidOggVorbis(trackData))
+        if (trackData == null || !RuMCDynamicCassetteLimits.IsValidOggVorbis(trackData)) // RuCM edit
         {
-            ShowUploadPopup("cmu-cassette-upload-invalid-file");
+            ShowUploadPopup("rumc-cassette-upload-invalid-file"); // RuCM edit
             return;
         }
 
         using (var validationStream = new MemoryStream(trackData, writable: false))
         using (var decodedTrack = _audioManager.LoadAudioOggVorbis(validationStream, fileName))
         {
-            if (decodedTrack.Length > TimeSpan.FromSeconds(CMUDynamicCassetteLimits.MaxDurationSeconds))
+            if (decodedTrack.Length > TimeSpan.FromSeconds(RuMCDynamicCassetteLimits.MaxDurationSeconds)) // RuCM edit
             {
-                ShowUploadPopup("cmu-cassette-upload-invalid-file");
+                ShowUploadPopup("rumc-cassette-upload-invalid-file"); // RuCM edit
                 return;
             }
         }
 
         var title = GetTrackTitle(fileName);
-        if (!CMUDynamicCassetteLimits.IsTitleValid(title))
-            title = Loc.GetString("cmu-cassette-default-track-title", ("number", dynamicCassette.Tracks.Count + 1));
+        if (!RuMCDynamicCassetteLimits.IsTitleValid(title)) // RuCM edit
+            title = Loc.GetString("rumc-cassette-default-track-title", ("number", dynamicCassette.Tracks.Count + 1)); // RuCM edit
 
         if (!_dynamicCassettes.TryQueueUpload(tape, title, trackData))
         {
-            ShowUploadPopup("cmu-cassette-upload-busy");
+            ShowUploadPopup("rumc-cassette-upload-busy"); // RuCM edit
             return;
         }
 
-        ShowUploadPopup("cmu-cassette-upload-started");
+        ShowUploadPopup("rumc-cassette-upload-started"); // RuCM edit
     }
 
     private static string GetTrackTitle(string? fileName)
@@ -256,10 +258,10 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
 
     private static async Task<byte[]?> ReadBoundedTrack(Stream file)
     {
-        if (file.CanSeek && file.Length > CMUDynamicCassetteLimits.MaxTrackBytes)
+        if (file.CanSeek && file.Length > RuMCDynamicCassetteLimits.MaxTrackBytes) // RuCM edit
             return null;
 
-        var buffer = new byte[CMUDynamicCassetteLimits.MaxTrackBytes + 1];
+        var buffer = new byte[RuMCDynamicCassetteLimits.MaxTrackBytes + 1]; // RuCM edit
         var bytesRead = 0;
         while (bytesRead < buffer.Length)
         {
@@ -269,25 +271,27 @@ public sealed partial class CassetteSystem : SharedCassetteSystem
             bytesRead += read;
         }
 
-        if (bytesRead == 0 || bytesRead > CMUDynamicCassetteLimits.MaxTrackBytes)
+        if (bytesRead == 0 || bytesRead > RuMCDynamicCassetteLimits.MaxTrackBytes) // RuCM edit
             return null;
 
         Array.Resize(ref buffer, bytesRead);
         return buffer;
     }
 
-    private void OnDynamicUploadFinished(CMUCassetteUploadStatus status, Guid _)
+    private void OnDynamicUploadFinished(RuMCCassetteUploadStatus status, Guid _) // RuCM edit
     {
+        // RuCM edit Start
         var localization = status switch
         {
-            CMUCassetteUploadStatus.Success => "cmu-cassette-upload-success",
-            CMUCassetteUploadStatus.CassetteFull => "cmu-cassette-upload-cassette-full",
-            CMUCassetteUploadStatus.RoundStorageFull => "cmu-cassette-upload-round-full",
-            CMUCassetteUploadStatus.UserStorageFull => "cmu-cassette-upload-user-full",
-            CMUCassetteUploadStatus.RateLimited => "cmu-cassette-upload-rate-limited",
-            CMUCassetteUploadStatus.InvalidPermit => "cmu-cassette-upload-permit-expired",
-            _ => "cmu-cassette-upload-failed",
+            RuMCCassetteUploadStatus.Success => "rumc-cassette-upload-success",
+            RuMCCassetteUploadStatus.CassetteFull => "rumc-cassette-upload-cassette-full",
+            RuMCCassetteUploadStatus.RoundStorageFull => "rumc-cassette-upload-round-full",
+            RuMCCassetteUploadStatus.UserStorageFull => "rumc-cassette-upload-user-full",
+            RuMCCassetteUploadStatus.RateLimited => "rumc-cassette-upload-rate-limited",
+            RuMCCassetteUploadStatus.InvalidPermit => "rumc-cassette-upload-permit-expired",
+            _ => "rumc-cassette-upload-failed",
         };
+        // RuCM edit End
         ShowUploadPopup(localization);
     }
 

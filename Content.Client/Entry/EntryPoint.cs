@@ -98,7 +98,7 @@ namespace Content.Client.Entry
         {
             Dependencies.BuildGraph();
             Dependencies.InjectDependencies(this);
-            InitializeCMUDynamicCassetteNetwork(); // CMU14
+            InitializeRuMCDynamicCassetteNetwork(); // RuCM edit
 
             _contentLoc.Initialize();
             _componentFactory.DoAutoRegistrations();
