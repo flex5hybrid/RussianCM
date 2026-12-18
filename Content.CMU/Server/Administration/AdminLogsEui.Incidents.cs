@@ -89,7 +89,7 @@ public sealed partial class AdminLogsEui
             var displayed = Math.Clamp(request.At ?? page.Center, Math.Max(page.First, page.Center - RadiusMs),
                 Math.Min(page.Last, page.Center + RadiusMs));
             var sceneTime = anchor.Date.AddMilliseconds(displayed);
-            var origin = ReplayOrigin(anchor.Points[0], frames, page.At, follow);
+            var origin = ReplayOrigin(anchor.Points[0], frames, sceneTime, follow);
             if (request.Camera is { } camera && _replayMaps.Contains(camera.Map) &&
                 Math.Abs((long) camera.X) <= 1000000 && Math.Abs((long) camera.Y) <= 1000000)
             {
@@ -104,12 +104,15 @@ public sealed partial class AdminLogsEui
             var (scene, sceneAt, reference) = await LoadScenery(recorder, manager, request.Round, anchor, origin, page, token, ground != null, sceneTime);
             if (!Valid())
                 return;
-            var window = new CMUReplayWindow(page.Center, page.First, page.Last, origin, scene, sceneAt, live, reference);
+            var levels = recorder.RecordedLevels(request.Round, origin, sceneTime);
+            var window = new CMUReplayWindow(page.Center, page.First, page.Last, origin, scene, sceneAt, live, reference,
+                levels, follow == 0 || request.Camera != null ? null : MapChanges(frames, page.At, follow));
             var flights = CMUIncidentSceneSystem.BuildFlights(frames, origin, page.At, out var clipped);
             var replay = BuildReplay(anchor, page.Logs, tracks, limited || page.Limited || clipped, window)
                 with
                 {
                     Flights = flights,
+                    Flashes = live ? CMUIncidentSceneSystem.BuildFlashes(frames, origin, page.At) : null,
                     Listening = CMUIncidentSceneSystem.BuildListening(frames, anchor.Date, window, follow),
                     Ground = ground,
                 };
@@ -118,6 +121,11 @@ public sealed partial class AdminLogsEui
             // An adjacent section can be prefetched while the old section is still interactive.
             // Retain only keys sent under this anchor. They are cleared when the anchor changes.
             _replayMaps.Add(origin.Map);
+            if (levels != null)
+            {
+                foreach (var level in levels)
+                    _replayMaps.Add(level.Map);
+            }
             foreach (var track in tracks)
                 _replayTracks.Add(track.Key);
             if (follow != 0)
@@ -141,12 +149,40 @@ public sealed partial class AdminLogsEui
         }
     }
 
+    internal static CMUMapChange[]? MapChanges(CMUIncidentSceneSystem.MotionFrame[] frames, DateTime center, int follow)
+    {
+        var changes = new List<CMUMapChange>();
+        int? previous = null;
+        short last = 0;
+        foreach (var frame in frames)
+        {
+            foreach (var person in frame.People)
+            {
+                if (person.Key != follow)
+                    continue;
+                var at = (short) Math.Round((frame.At - center).TotalMilliseconds);
+                if (previous != null && previous.Value != person.Map)
+                    changes.Add(new(last, at, previous.Value, person.Map));
+                previous = person.Map;
+                last = at;
+                break;
+            }
+        }
+        return changes.Count == 0 ? null : changes.ToArray();
+    }
+
     internal static CMULogPoint ReplayOrigin(CMULogPoint origin, CMUIncidentSceneSystem.MotionFrame[] frames,
         DateTime at, int follow)
     {
         if (follow == 0)
             return origin;
-        foreach (var frame in frames.OrderBy(f => Math.Abs((f.At - at).TotalMilliseconds)))
+        // Give the last observed level priority until a sample actually places
+        // the followed actor on the next one. Match the wire's millisecond precision.
+        foreach (var frame in frames.OrderBy(f =>
+                 {
+                     var delta = Math.Round((f.At - at).TotalMilliseconds);
+                     return delta is <= 0 and >= -MaxMotionGapMs ? -MaxMotionGapMs - delta : Math.Abs(delta);
+                 }))
         {
             if (Math.Abs((frame.At - at).TotalMilliseconds) > RadiusMs)
                 break;

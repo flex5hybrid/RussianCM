@@ -115,3 +115,6 @@ cmu-logs-key-actions = Key actions
 cmu-logs-all-actions = All actions
 cmu-logs-no-actions = Actions off
 cmu-logs-action-detail = Combine rapid hits per target and reduce labels in busy fights. The number in parentheses shows the hit count. See Events for individual actions.
+cmu-logs-z-level = Review another recorded floor at this time and position
+cmu-logs-level = Z { $depth }
+cmu-logs-wielded = { $item } (wielded)

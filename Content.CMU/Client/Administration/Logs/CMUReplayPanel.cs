@@ -143,9 +143,22 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         _screen.Describe += text => readout.SetMessage(text, Color.FromHex("#BED7E8"));
         _screen.SetEvent(anchor with { Points = [p] });
         if (settings != null)
-            _screen.SetZoom(settings.Zoom, settings.Pan);
+        {
+            var pan = settings.Pan;
+            if (pan != null && settings.Camera != null && previous?._clip.Window is { } old && window != null)
+            {
+                // Rebase in screen coordinates, retaining the fractional tile and
+                // any additional pixels dragged while the new scene was in flight.
+                pan += new Vector2(old.Origin.X - p.X, p.Y - old.Origin.Y);
+                if (Math.Abs(pan.Value.X - CMUIncidentReplay.MapWidth * 0.5f) > CMUIncidentReplay.MapWidth / 2f ||
+                    Math.Abs(pan.Value.Y - CMUIncidentReplay.MapWidth * 0.5f) > CMUIncidentReplay.MapWidth / 2f)
+                    pan = null;
+            }
+            _screen.SetZoom(settings.Zoom, pan);
+        }
         _screen.SetScene(scene, previous?._screen);
         _screen.SetFlights(clip.Flights);
+        _screen.SetFlashes(clip.Flashes);
         _screen.SetGround(clip.Ground);
         _screen.StartMotion(clip.Tracks, clip.Cues, window == null ? (short) 0 : window.SceneAt, Center);
         _screen.Panned += () =>
@@ -155,7 +168,10 @@ internal sealed partial class CMUReplayPanel : BoxContainer
                 Camera = new(p.Map, p.X, p.Y);
         };
         if (window is { Live: true })
+        {
+            _screen.PanApproachingEdge += WarmCamera;
             _screen.PanReleased += MoveCamera;
+        }
         _body.AddChild(_screen);
         var rows = new BoxContainer
         {
@@ -301,7 +317,9 @@ internal sealed partial class CMUReplayPanel : BoxContainer
     internal void Scrub(int at)
     {
         EndRun();
-        UpdateCursor(Math.Clamp(at, _start, _end));
+        at = Math.Clamp(at, _start, _end);
+        if (!SeekLevel(at))
+            UpdateCursor(at);
     }
 
     internal void JumpToIncident()
@@ -332,7 +350,25 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         if (index < 0 || index >= _clip.Cues.Length)
             return;
         EndRun();
-        UpdateCursor(_clip.Cues[index].Millis, index);
+        if (!SeekLevel(_clip.Cues[index].Millis))
+            UpdateCursor(_clip.Cues[index].Millis, index);
+    }
+
+    private bool SeekLevel(int at)
+    {
+        if (_detached || _follow == 0 || _clip.Window is not { Crossings: { Length: > 0 } crossings } window)
+            return false;
+        var map = crossings[0].From;
+        foreach (var crossing in crossings)
+        {
+            if (crossing.First > at)
+                break;
+            map = crossing.To;
+        }
+        if (map == window.Origin.Map)
+            return false;
+        RequestPage(Center + at, false, Center + at);
+        return true;
     }
 
     internal void Step(int direction)
@@ -385,6 +421,16 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         var limit = dir > 0 ? _forwardLimit : _reverseLimit;
         if (!_detached && dir * (limit - _cursor) > 0)
             edge = limit;
+        if (!_detached && _follow > 0 && _clip.Window is { Crossings: { } crossings } level)
+        {
+            foreach (var crossing in crossings)
+            {
+                if (dir > 0 && crossing.From == level.Origin.Map && crossing.First > _cursor)
+                    edge = Math.Min(edge, crossing.First);
+                if (dir < 0 && crossing.To == level.Origin.Map && crossing.Last < _cursor)
+                    edge = Math.Max(edge, crossing.Last);
+            }
+        }
         var wanted = _cursor + dir * (seconds * 1000 * _speed + _carryMs);
         _carryMs = 0;
         var next = Math.Clamp(wanted,
@@ -433,7 +479,7 @@ internal sealed partial class CMUReplayPanel : BoxContainer
             return;
         }
         var remaining = dir * (edge - _cursor);
-        if (_prefetched != offset && remaining <= 1800 * _speed &&
+        if (!_screen.Dragging && _prefetched != offset && remaining <= 1800 * _speed &&
             (_until == null || dir * (_until - Center - edge) > 0) &&
             (dir > 0 ? Center + edge < window.Last : Center + edge > window.First))
         {

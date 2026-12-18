@@ -307,6 +307,8 @@ public sealed partial class GunSystem : SharedGunSystem
         Vector2 offset = default,
         Vector2 originOffset = default)
     {
+        // CMU14: record the resolved visual effect for incident replay.
+        EntityManager.System<Content.Server.Administration.Logs.CMUIncidentSceneSystem>().RecordFlash(gunUid, player, message);
         var filter = Filter.Pvs(gunUid, entityManager: EntityManager);
 
         if (TryComp<ActorComponent>(user, out var actor))

@@ -22,6 +22,9 @@ using Robust.Client.Graphics;
 using Content.Client.Administration.UI.Logs;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
+using Content.Shared.Wieldable;
+using Content.Server.CMU14.ZLevels.Core;
+using Robust.Shared.Map.Components;
 using Robust.Client.GameObjects;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
@@ -144,6 +147,139 @@ public sealed class CMUIncidentLogTest : GameTest
             Assert.That(CEntMan.EntityExists(preview), Is.False);
             Assert.That(CEntMan.EntityExists(head), Is.False);
             Assert.That(CEntMan.EntityExists(tool), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task RifleWieldAndFlashUseTheGameSpritesAndRewind()
+    {
+        var map = await Pair.CreateTestMap();
+        var now = DateTime.UtcNow;
+        CMUReplayTrack track = null!;
+        CMULogPoint point = default;
+        await Server.WaitAssertion(() =>
+        {
+            var actor = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var gun = SSpawnAtPosition("RMCWeaponRifleM54C", map.GridCoords);
+            var recorder = Server.System<CMUIncidentSceneSystem>();
+            var wield = Server.System<SharedWieldableSystem>();
+            var pos = Server.System<SharedTransformSystem>().GetMapCoordinates(actor);
+            point = new((int) pos.MapId, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y), "crew", null);
+            Assert.That(Server.System<SharedHandsSystem>().TryPickup(actor, gun, checkActionBlocker: false, animate: false));
+            var lowered = recorder.CaptureMotion(now);
+            Assert.That(wield.TryWield(gun, actor));
+            var raised = recorder.CaptureMotion(now.AddMilliseconds(200));
+            var raisedGear = recorder.Capture(point).Actors!.Single().Gear.Single(g => g.Hand != null);
+            Assert.That(raisedGear.Wielded);
+            Assert.That(wield.TryUnwield(gun, actor, true));
+            var last = recorder.CaptureMotion(now.AddMilliseconds(400));
+            var log = new SharedAdminLog(1, LogType.RMCGunShot, LogImpact.Low, now, "fire", [], [point]);
+            track = CMUIncidentSceneSystem.BuildTracks([lowered, raised, last], log, out _).Single();
+            Assert.That(track.Hands!.Select(h => h.Items.Single().Wielded), Is.EqualTo(new[] { false, true, false }));
+            SEntMan.DeleteEntity(actor);
+        });
+
+        var flash = new CMUIncidentSceneSystem.FlashPoint(now, point.Map, "MuzzleFlashEffect", track.Key,
+            new(point.X, point.Y), new(0.2f, 0.1f), 1f);
+        var flashes = CMUIncidentSceneSystem.BuildFlashes([new(now, [], Flashes: [flash, flash with { Map = -1 }])], point, now);
+        Assert.That(flashes.Single().Offset, Is.EqualTo(flash.Offset));
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap();
+            view.SetEvent(new SharedAdminLog(1, LogType.RMCGunShot, LogImpact.Low, now, "fire", [], [point]));
+            view.StartMotion([track]);
+            view.SetFlashes(flashes);
+            Assert.That(view.FlashFrame("MuzzleFlashEffect", 0), Is.Zero);
+            Assert.That(view.FlashFrame("MuzzleFlashEffect", 70), Is.EqualTo(1));
+            Assert.That(view.FlashFrame("MuzzleFlashEffect", 400), Is.EqualTo(-1));
+            view.Seek(0, null, 0);
+            var sprite = CEntMan.GetComponent<SpriteComponent>(view.PreviewAt(40));
+            bool Raised() => sprite.AllLayers.Any(layer => layer.Visible &&
+                layer.RsiState.Name is "wielded-inhand-left" or "wielded-inhand-right");
+            Assert.That(Raised(), Is.False);
+            view.Seek(200, null, 0);
+            Assert.That(Raised(), Is.True);
+            Assert.That(view.DescribeCell(40), Does.Contain("(wielded)"));
+            view.Seek(400, null, 0);
+            Assert.That(Raised(), Is.False);
+            view.Seek(200, null, 0);
+            Assert.That(Raised(), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task FollowSwitchesAtTheRecordedLandingInBothDirections()
+    {
+        var now = DateTime.UtcNow;
+        var point = new CMULogPoint(2, 10, 10, "", null);
+        var person = new CMUIncidentSceneSystem.MotionPoint(5, 2, new(10, 10), 0, false, "Sam", "CMMobHuman", null);
+        CMUIncidentSceneSystem.MotionFrame[] frames =
+        [
+            new(now, [person]),
+            new(now.AddMilliseconds(200), [person with { Map = 9 }]),
+            new(now.AddMilliseconds(400), [person with { Map = 9 }]),
+        ];
+        var changes = Content.Server.Administration.Logs.AdminLogsEui.MapChanges(frames, now, 5);
+        Assert.That(changes, Is.EqualTo(new[] { new CMUMapChange(0, 200, 2, 9) }));
+        Assert.That(Content.Server.Administration.Logs.AdminLogsEui.ReplayOrigin(point, frames, now.AddMilliseconds(180), 5).Map, Is.EqualTo(2));
+        var upper = Content.Server.Administration.Logs.AdminLogsEui.ReplayOrigin(point, frames, now.AddMilliseconds(200), 5);
+        Assert.That(upper.Map, Is.EqualTo(9));
+        await Client.WaitAssertion(() =>
+        {
+            var log = new SharedAdminLog(1, LogType.Chat, LogImpact.Low, now, "test", [], [point]);
+            var window = new CMUReplayWindow(0, -60000, 60000, point, null, null, true, Crossings: changes);
+            var clip = new CMUIncidentReplay([], [], false, window);
+            using var start = new CMUReplayPanel(log, null, clip, () => { }, at: 0);
+            start.Follow(5);
+            using var forward = new CMUReplayPanel(log, null, clip, () => { }, start.Settings, 0);
+            long? load = null;
+            forward.PageRequested += (offset, _, _, _) => load = offset;
+            forward.Advance(0.21f);
+            Assert.That(load, Is.EqualTo(200));
+            using var reverse = new CMUReplayPanel(log, null, clip with { Window = window with { Origin = upper } },
+                () => { }, start.Settings, 400);
+            reverse.PageRequested += (offset, _, _, _) => load = offset;
+            reverse.PlayMinutes(-1);
+            reverse.Advance(0.41f);
+            Assert.That(load, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task RecordedLevelsAreRestrictedToTheHistoricalNetwork()
+    {
+        await Server.WaitAssertion(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            var levels = Server.System<CMUZLevelsSystem>();
+            var network = levels.CreateZNetwork();
+            var lower = maps.CreateMap(runMapInit: true);
+            var upper = maps.CreateMap(runMapInit: true);
+            var recorder = Server.System<CMUIncidentSceneSystem>();
+            var point = new CMULogPoint((int) SEntMan.GetComponent<MapComponent>(lower).MapId, 0, 0, "", null);
+            var other = (int) SEntMan.GetComponent<MapComponent>(upper).MapId;
+            var now = DateTime.UtcNow.AddSeconds(5);
+            try
+            {
+                foreach (var map in new[] { lower, upper })
+                {
+                    var grid = SEntMan.EnsureComponent<MapGridComponent>(map);
+                    maps.SetTile(map, grid, Vector2i.Zero, new Tile(Server.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId));
+                }
+                Assert.That(levels.TryAddMapsIntoZNetwork(network, new() { [lower] = -1, [upper] = 0 }));
+                for (var i = 0; i < 10; i++)
+                    recorder.SampleTerrain(now);
+                var options = recorder.RecordedLevels(_ticker.RoundId, point, now);
+                Assert.That(options, Is.EqualTo(new[] { new CMUReplayLevel(point.Map, -1), new CMUReplayLevel(other, 0) }));
+                Assert.That(recorder.RecordedLevels(_ticker.RoundId + 1, point, now), Is.Null);
+            }
+            finally
+            {
+                SEntMan.DeleteEntity(upper);
+                SEntMan.DeleteEntity(lower);
+                SEntMan.DeleteEntity(network);
+            }
+            Assert.That(recorder.RecordedLevels(_ticker.RoundId, point, now), Has.Length.EqualTo(2));
         });
     }
 

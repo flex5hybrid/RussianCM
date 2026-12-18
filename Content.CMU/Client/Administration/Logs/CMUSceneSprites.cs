@@ -14,6 +14,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Decals;
 using Content.Shared.Wires;
+using Content.Shared.Wieldable.Components;
 using Content.Shared.SubFloor;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -347,11 +348,20 @@ internal sealed partial class CMUIncidentMap
             {
                 if (!hands.TryGetHand((uid, handComp), part.Slot, out _))
                     hands.AddHand((uid, handComp), part.Slot, (HandLocation) location);
-                if (entities.TryGetComponent(item, out ItemComponent? held))
-                    entities.System<SharedItemSystem>().SetHeldPrefix(item, part.Prefix, component: held);
-                // Insertion runs the standard in-hand visuals without a pickup animation or player action.
+                // Apply the same prefix and appearance as SharedWieldableSystem, without
+                // playing sounds, changing movement or creating a second virtual weapon.
+                var prefix = part.Prefix;
+                if (entities.TryGetComponent(item, out WieldableComponent? weapon))
+                {
+                    if (part.Wielded)
+                        prefix ??= weapon.WieldedInhandPrefix;
+                    if (entities.HasComponent<AppearanceComponent>(item))
+                        entities.System<AppearanceSystem>().SetData(item, WieldableVisuals.Wielded, part.Wielded);
+                }
                 if (containers.TryGetContainer(uid, part.Slot, out var container))
                     containers.Insert(item, container);
+                if (entities.TryGetComponent(item, out ItemComponent? held))
+                    entities.System<SharedItemSystem>().SetHeldPrefix(item, prefix, component: held);
             }
             else if (part.Hand == null && entities.TryGetComponent(item, out ClothingComponent? worn))
             {
@@ -446,8 +456,14 @@ internal sealed partial class CMUIncidentMap
             }
             handle.SetTransform(original);
         }
+        var depth = int.MinValue;
         foreach (var entry in _drawOrder)
         {
+            if (entry.Depth > depth)
+            {
+                DrawFlashes(handle, corner, size, depth, entry.Depth);
+                depth = entry.Depth;
+            }
             if (entry.Ground is { } item && (_millis < item.Start || _millis >= item.End))
                 continue;
             if (entry.Cell < 0 || _hiddenFixtures.Contains(entry.Fixture) || entry.Covered && !UtilityVisible(entry.Uid) ||
@@ -467,5 +483,6 @@ internal sealed partial class CMUIncidentMap
             }
             handle.DrawEntity(entry.Uid, point, scale, entry.Facing, sprite: sprite);
         }
+        DrawFlashes(handle, corner, size, depth, int.MaxValue);
     }
 }
