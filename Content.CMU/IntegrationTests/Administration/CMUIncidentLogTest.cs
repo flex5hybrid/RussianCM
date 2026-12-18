@@ -1,0 +1,509 @@
+using System.Numerics;
+using System.Text.Json;
+using System.Threading;
+using Robust.Shared.Maths;
+using Robust.Shared.Map;
+using Robust.Shared.Containers;
+using System.Linq;
+using Content.IntegrationTests.Fixtures;
+using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Server.Administration.Logs;
+using Content.Server.Database;
+using Content.Server.GameTicking;
+using Content.Shared.Administration.Logs;
+using Content.Shared.Body.Part;
+using Content.Shared.CMU14.Medical.Anatomy.BodyParts.Events;
+using Content.Shared.CMU14.Medical.Core;
+using Content.Shared.CMU14.Medical.Presentation.Visuals;
+using Content.Shared.Humanoid;
+using Robust.Client.Graphics;
+using Content.Client.Administration.UI.Logs;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Robust.Client.GameObjects;
+using Content.Shared.Database;
+using Content.Shared.FixedPoint;
+using Robust.Shared.GameObjects;
+
+namespace Content.IntegrationTests.CMU14.Administration;
+
+[TestFixture]
+public sealed class CMUIncidentLogTest : GameTest
+{
+    public override PoolSettings PoolSettings => new()
+    {
+        AdminLogsEnabled = true,
+        DummyTicker = false,
+        Connected = true,
+    };
+
+    [SidedDependency(Side.Server)] private readonly IAdminLogManager _logs = null!;
+    [SidedDependency(Side.Server)] private readonly IServerDbManager _database = null!;
+    [SidedDependency(Side.Server)] private readonly GameTicker _ticker = null!;
+
+    [Test]
+    public async Task GridTileAndSurroundingsAreFrozenAtEventTime()
+    {
+        var map = await Pair.CreateTestMap();
+        var marker = Guid.NewGuid();
+        var tile = new Vector2i(-34, 13);
+        MapCoordinates world = default;
+        await Server.WaitPost(() =>
+        {
+            var maps = Server.System<SharedMapSystem>();
+            maps.SetTile(map.Grid, tile, map.Tile.Tile);
+            maps.SetTile(map.Grid, tile + new Vector2i(1, 0), map.Tile.Tile);
+            var grid = map.Grid.Owner;
+            var at = maps.GridTileToLocal(grid, map.Grid.Comp, tile);
+            world = maps.GridTileToWorld(grid, map.Grid.Comp, tile);
+            var item = SSpawnAtPosition("CMWirecutter", at.Offset(Vector2.UnitX));
+            var hidden = SSpawnAtPosition("CMWirecutter", at);
+            var bag = SSpawnAtPosition(null, at);
+            var containers = Server.System<SharedContainerSystem>();
+            Assert.That(containers.Insert(hidden, containers.EnsureContainer<Container>(bag, "hidden")));
+            _logs.Add(LogType.ExplosiveDepressurization, LogImpact.High,
+                $"Pressure loss at {tile:position} on grid {grid:grid} {marker}");
+            SEntMan.DeleteEntity(item);
+        });
+        var query = new LogFilter { Round = _ticker.RoundId, Search = marker.ToString() };
+        var hit = (await _logs.CurrentRoundLogs(query)).Single();
+        var focus = hit.Points!.Single();
+        Assert.That(focus.X, Is.EqualTo((int) MathF.Floor(world.X)));
+        Assert.That(focus.Y, Is.EqualTo((int) MathF.Floor(world.Y)));
+        var scene = await ((AdminLogManager) _logs).CMUGetScene(query.Round.Value, hit.Id, CancellationToken.None);
+        Assert.That(scene, Is.Not.Null);
+        const int center = CMUIncidentScene.Width * CMUIncidentScene.Radius + CMUIncidentScene.Radius;
+        Assert.That(scene!.Tiles[center], Is.GreaterThan(0));
+        var cells = Enumerable.Range(0, scene.Objects.Length / 2)
+            .Where(i => scene.Symbols[scene.Objects[i * 2 + 1]].Prototype == "CMWirecutter")
+            .Select(i => (int) scene.Objects[i * 2]).ToArray();
+        Assert.That(cells, Is.EqualTo(new[] { center + 1 }));
+        query.CMUExactId = hit.Id;
+        await PoolManager.WaitUntil(Server, async () =>
+        {
+            await foreach (var doc in _database.GetAdminLogsJson(query))
+            {
+                using (doc)
+                {
+                    var stored = doc.RootElement.GetProperty("cmuScene").Deserialize<CMUIncidentScene>(JsonSerializerOptions.Web);
+                    Assert.That(stored!.Objects, Is.EqualTo(scene.Objects));
+                    Assert.That(stored.Symbols, Is.EqualTo(scene.Symbols));
+                    Assert.That(stored.Tiles, Is.EqualTo(scene.Tiles));
+                }
+                return true;
+            }
+            return false;
+        });
+    }
+
+    [Test]
+    public async Task CharacterSpritesRebuildFromStoredGearWithoutLiveEntities()
+    {
+        var map = await Pair.CreateTestMap();
+        CMUIncidentScene scene = null!;
+        CMULogPoint focus = default;
+        const int center = CMUIncidentScene.Width * CMUIncidentScene.Radius + CMUIncidentScene.Radius;
+        await Server.WaitAssertion(() =>
+        {
+            var actor = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var hat = SSpawnAtPosition("CMHeadCapSPP", map.GridCoords);
+            var held = SSpawnAtPosition("CMWirecutter", map.GridCoords);
+            var transform = Server.System<SharedTransformSystem>();
+            transform.SetWorldRotation(actor, Angle.FromDegrees(90));
+            Assert.That(Server.System<InventorySystem>().TryEquip(actor, hat, "head", silent: true, force: true));
+            Assert.That(Server.System<SharedHandsSystem>().TryPickup(actor, held, checkActionBlocker: false, animate: false));
+            var pos = transform.GetMapCoordinates(actor);
+            focus = new CMULogPoint((int) pos.MapId, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y), "crew", null);
+            var captured = Server.System<CMUIncidentSceneSystem>().Capture(focus);
+            SEntMan.DeleteEntity(actor);
+            scene = JsonSerializer.Deserialize<CMUIncidentScene>(
+                JsonSerializer.Serialize(captured, JsonSerializerOptions.Web), JsonSerializerOptions.Web)!;
+            var figure = scene.Actors!.Single();
+            Assert.That(figure.Doll, Is.Not.Null);
+            Assert.That(scene.Poses![3 * figure.ObjectIndex + 2], Is.EqualTo(64));
+            Assert.That(figure.Gear.Select(g => g.Prototype), Does.Contain("CMHeadCapSPP").And.Contain("CMWirecutter"));
+        });
+
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap();
+            var log = new SharedAdminLog(1, LogType.BulletHit, LogImpact.High, DateTime.UtcNow, "hit", [], [focus]);
+            view.SetEvent(log);
+            view.SetScene(scene);
+            var preview = view.PreviewAt(center);
+            view.SetScene(scene);
+            Assert.That(view.PlacedCount, Is.EqualTo(1), "Duplicate replies must not stack multiple copies");
+            var sprite = CEntMan.GetComponent<SpriteComponent>(preview);
+            Assert.That(sprite.AllLayers.Count(layer => layer.Visible), Is.GreaterThan(2));
+            Assert.That(Client.System<InventorySystem>().TryGetSlotEntity(preview, "head", out var head));
+            var hand = scene.Actors!.Single().Gear.Single(g => g.Hand != null).Slot;
+            Assert.That(Client.System<SharedHandsSystem>().TryGetHeldItem(preview, hand, out var tool));
+            view.SetEvent(log);
+            Assert.That(CEntMan.EntityExists(preview), Is.False);
+            Assert.That(CEntMan.EntityExists(head), Is.False);
+            Assert.That(CEntMan.EntityExists(tool), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task EarlierScenesUseFullConnectedWorldSprites()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap();
+            const int center = CMUIncidentScene.Width * CMUIncidentScene.Radius + CMUIncidentScene.Radius;
+            view.SetEvent(new SharedAdminLog(2, LogType.ExplosiveDepressurization, LogImpact.High, DateTime.UtcNow,
+                "pressure", [], [new CMULogPoint(4, -16, 1, "Hypersleep", null)]));
+            var cells = Enumerable.Repeat((byte) 1, CMUIncidentScene.Width * CMUIncidentScene.Width).ToArray();
+            view.SetScene(new CMUIncidentScene("Hypersleep", ["CMFloorSteel"], cells,
+                [new CMUSceneSymbol("CMWallMetalAlmayer", "wall", CMUSceneKind.Wall),
+                 new CMUSceneSymbol("RMCHyperSleepChamberPVE", "chamber", CMUSceneKind.Structure),
+                 new CMUSceneSymbol("CMChair", "chair", CMUSceneKind.Structure),
+                 new CMUSceneSymbol("CMAirlock", "airlock", CMUSceneKind.OpenDoor)],
+                [center, 0, center + 1, 0, center - 1, 1, center + 9, 2, center - 9, 3], false));
+            Assert.That(view.PlacedCount, Is.EqualTo(5));
+            var wall = CEntMan.GetComponent<SpriteComponent>(view.PreviewAt(center));
+            var next = CEntMan.GetComponent<SpriteComponent>(view.PreviewAt(center + 1));
+            Assert.That(wall.AllLayers.Count(layer => layer.Visible), Is.GreaterThanOrEqualTo(4));
+            Assert.That(wall.AllLayers.Select(l => l.RsiState), Is.Not.EqualTo(next.AllLayers.Select(l => l.RsiState)));
+            view.ClearSprites();
+            Assert.That(view.PlacedCount, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task ControlledCharacterHasOneIdentityInSceneAndMovement()
+    {
+        var map = await Pair.CreateTestMap();
+        var session = ServerSession!;
+        await Server.WaitAssertion(() =>
+        {
+            var original = session.AttachedEntity;
+            var player = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var transform = Server.System<SharedTransformSystem>();
+            var recorder = Server.System<CMUIncidentSceneSystem>();
+            var pos = transform.GetMapCoordinates(player);
+            var point = new CMULogPoint((int) pos.MapId, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y), "Crew", null);
+            try
+            {
+                Assert.That(Server.PlayerMan.SetAttachedEntity(session, player, true));
+                var frame = recorder.CaptureMotion(DateTime.UtcNow);
+                var actor = recorder.Capture(point).Actors!.Single(a => a.Track != 0);
+                var sample = frame.People.Single(p => p.Key == actor.Track);
+                Assert.That(sample.Position, Is.EqualTo(pos.Position));
+                Assert.That(sample.Doll, Is.EqualTo(actor.Doll));
+                transform.SetWorldPosition(player, pos.Position + Vector2.UnitX);
+                var later = recorder.CaptureMotion(frame.At.AddMilliseconds(200));
+                Assert.That(later.People.Single(p => p.Key == actor.Track).Position,
+                    Is.EqualTo(pos.Position + Vector2.UnitX));
+            }
+            finally
+            {
+                Server.PlayerMan.SetAttachedEntity(session, original, true);
+                SEntMan.DeleteEntity(player);
+            }
+        });
+    }
+
+    [Test]
+    public async Task ReplayIncludesNearbyEventsAndRealMovementOnly()
+    {
+        var now = DateTime.UtcNow;
+        var who = Guid.NewGuid();
+        var anchor = new SharedAdminLog(20, LogType.BulletHit, LogImpact.Extreme, now, "hit", [who],
+            [new CMULogPoint(7, 20, 20, "Sam", who)]);
+        var other = anchor with { Id = 21, Type = LogType.Chat, Impact = LogImpact.Low, Message = "help | Heard by: bystander",
+            Players = [], Date = now.AddSeconds(1), Points = [new CMULogPoint(7, 23, 18, "Lee", null)] };
+        Task<CMUIncidentSceneSystem.MotionFrame[]> tail = null!, otherRound = null!, previous = null!;
+        await Server.WaitAssertion(() =>
+        {
+            var system = Server.System<CMUIncidentSceneSystem>();
+            var person = new CMUIncidentSceneSystem.MotionPoint(2, 7, new Vector2(20.5f), 0, false, "Sam", "CMMobHuman", null);
+            system.RecordMotion(5, new(now.AddMilliseconds(-200), [person, person with { Key = 3, Map = 8 }]));
+            system.RecordMotion(5, new(now, [person with { Position = new Vector2(21.5f, 20.5f) }]));
+            system.RecordMotion(5, new(now.AddMilliseconds(200), [person with { Position = new Vector2(28, 21) }]));
+            tail = system.ReplayFrames(5, now, CancellationToken.None);
+            otherRound = system.ReplayFrames(4, now, CancellationToken.None);
+            system.RecordMotion(6, new(now.AddMinutes(11), [person]));
+            previous = system.ReplayFrames(5, now, CancellationToken.None);
+        });
+        Assert.That(await otherRound, Is.Empty);
+        Assert.That(await previous, Is.Empty);
+        var tracks = CMUIncidentSceneSystem.BuildTracks(await tail, anchor, out var limited);
+        Assert.That(limited, Is.False);
+        Assert.That(tracks, Has.Length.EqualTo(1));
+        Assert.That(tracks[0].Samples, Has.Length.EqualTo(2));
+        Assert.That(CMUIncidentMap.Sample(tracks[0].Samples, -100, out var pos, out _));
+        Assert.That(pos, Is.EqualTo(new Vector2(5f, 4.5f)));
+        Assert.That(CMUIncidentMap.Sample(tracks[0].Samples, 200, out _, out _), Is.False);
+        Assert.That(CMUIncidentMap.Sample([new(0, 0, 0, 0, false), new(200, 200, 250, 0, false)],
+            120, out _, out _), Is.False, "Never interpolate teleports");
+        Assert.That(CMUIncidentMap.Sample([new(0, 0, 0, 0, false), new(1500, 32, 32, 0, false)],
+            750, out _, out _), Is.False, "Never fill recording gaps");
+
+        CMUMotionSample[] turn = [new(0, 0, 0, 250, false), new(200, 80, 0, 6, false)];
+        Assert.That(CMUIncidentMap.Sample(turn, 100, out var stopped, out _));
+        Assert.That(stopped, Is.EqualTo(Vector2.Zero), "A character cannot interpolate this jump.");
+        Assert.That(CMUIncidentMap.Sample(turn, 100, out var halfway, out var facing, vehicle: true));
+        Assert.That(halfway.X, Is.EqualTo(1.25f));
+        Assert.That(facing.Facing, Is.Zero, "Vehicles turn across the zero heading by the short path.");
+
+        var replay = Content.Server.Administration.Logs.AdminLogsEui.BuildReplay(anchor, [other,
+            anchor with { Id = 19, Points = null, Date = now.AddSeconds(-2) },
+            other with { Id = 23, Date = now.AddSeconds(7) },
+            anchor with { Id = 25, Points = [new CMULogPoint(8, 20, 20, "Sam", who)] },
+            other with { Id = 27, Points = [new CMULogPoint(7, 25, 20, "Lee", null)] }, anchor], tracks, false);
+        Assert.That(replay.Cues.Select(c => c.Id), Is.EqualTo(new[] { 19, 20, 21 }));
+        Assert.That(replay.Cues[^1].Message, Is.EqualTo("help"));
+        Assert.That(replay.Cues[^1].Cells, Is.EqualTo(new byte[] { 25 }));
+    }
+
+    [Test]
+    public async Task RoundArchiveRestoresTimedHandsAndFlightAcrossMinutes()
+    {
+        // The server is also sampling the real test map. Keep the two synthetic frames
+        // outside that interval so unrelated vehicles cannot change the expected sample count.
+        var now = DateTime.UtcNow.AddMinutes(10);
+        Task<CMUIncidentSceneSystem.MotionFrame[]> saved = null!;
+        await Server.WaitAssertion(() =>
+        {
+            var system = Server.System<CMUIncidentSceneSystem>();
+            var person = new CMUIncidentSceneSystem.MotionPoint(500, 7, new Vector2(20.25f, 20.5f), 4,
+                false, "Sam", "CMMobHuman", "AppearanceCMUHuman", [new("left", "CMWirecutter", null, 0)], 54,
+                Body: new(0, [new(HumanoidVisualLayers.RLeg, true, false, 10, 0, 42)]));
+            system.RecordMotion(_ticker.RoundId, new(now, [person], [
+                new(23, 7, now, new(20, 20), "bullet"),
+                new(23, 7, now.AddMilliseconds(30), new(20.75f, 20), "bullet"),
+                new(24, 3, now, new(20, 20), "wrong map")]));
+            system.RecordMotion(_ticker.RoundId, new(now.AddMilliseconds(200), [person with { Hands = [], Progress = 0, Body = null }]));
+            system.RecordMotion(_ticker.RoundId, new(now.AddHours(2), [person]));
+            saved = system.ReplayFrames(_ticker.RoundId, now, CancellationToken.None);
+        });
+        var frames = await saved.WaitAsync(TimeSpan.FromSeconds(15));
+        Assert.That(frames.Length, Is.EqualTo(2));
+        Assert.That(frames[0].People[0].Position, Is.EqualTo(new Vector2(20.25f, 20.5f)));
+        var point = new CMULogPoint(7, 20, 20, "Sam", null);
+        var log = new SharedAdminLog(5, LogType.Pickup, LogImpact.Low, now, "item", [], [point]);
+        var tracks = CMUIncidentSceneSystem.BuildTracks(frames, log, out var limited);
+        Assert.That(limited, Is.False);
+        Assert.That(tracks.Single().Samples[0].Progress, Is.EqualTo(54));
+        Assert.That(tracks.Single().Hands![0].Items.Single().Prototype, Is.EqualTo("CMWirecutter"));
+        Assert.That(tracks.Single().Hands![1].Items, Is.Empty);
+        Assert.That(tracks.Single().Bodies![0].Body!.Parts.Single().Bandaged, Is.True);
+        Assert.That(tracks.Single().Bodies![1].Body, Is.Null);
+        var flight = CMUIncidentSceneSystem.BuildFlights(frames, point, now, out limited).Single();
+        Assert.That(flight.Samples.Select(s => s.Millis), Is.EqualTo(new[] { 0, 30 }));
+        Assert.That(flight.Samples[1].X - flight.Samples[0].X, Is.EqualTo(24));
+        var archived = AdminLogManager.ReplayRange(now, long.MinValue, now.AddMinutes(-150), now.AddHours(2));
+        Assert.That(archived.Center, Is.EqualTo(-9000000));
+        Assert.That(archived.At, Is.EqualTo(now.AddMinutes(-150)));
+        var latest = AdminLogManager.ReplayRange(now, long.MaxValue, now.AddMinutes(-150), now.AddHours(2));
+        Assert.That(latest.Center, Is.EqualTo(7200000));
+        Assert.That(Content.Server.Administration.Logs.AdminLogsEui.ReplayOrigin(point with { X = 4 },
+            frames, now, 500).X, Is.EqualTo(20));
+    }
+
+    [Test]
+    public async Task GratesCablesAndVehiclesArePartOfTheScene()
+    {
+        var map = await Pair.CreateTestMap();
+        CMUIncidentScene scene = null!;
+        CMULogPoint origin = default;
+        CMUReplayTrack truckTrack = null!;
+        await Server.WaitAssertion(() =>
+        {
+            var grate = SSpawnAtPosition("RMCGrate", map.GridCoords);
+            SSpawnAtPosition("RMCCableBlue", map.GridCoords);
+            var truck = SSpawnAtPosition("AU14VehicleCivTruck", map.GridCoords);
+            var exit = SSpawnAtPosition("VehicleExitArea", map.GridCoords);
+            var transform = Server.System<SharedTransformSystem>();
+            var pos = transform.GetMapCoordinates(grate);
+            origin = new CMULogPoint((int) pos.MapId, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y), "road", null);
+            var system = Server.System<CMUIncidentSceneSystem>();
+            scene = system.Capture(origin);
+            Assert.That(scene.Symbols.Select(s => s.Prototype), Does.Contain("RMCGrate").And.Contain("RMCCableBlue"));
+            var now = DateTime.UtcNow;
+            var first = system.CaptureMotion(now);
+            Assert.That(first.People.Any(p => p.Key == SEntMan.GetNetEntity(exit).Id), Is.False);
+            Assert.That(scene.Symbols.Any(s => s.Prototype == "VehicleExitArea"), Is.False);
+            var track = first.People.Single(p => p.Key == SEntMan.GetNetEntity(truck).Id);
+            Assert.That(track.Vehicle, Is.True);
+            Assert.That(scene.Actors!.Any(a => a.Track == track.Key), Is.True);
+            transform.SetWorldPosition(truck, pos.Position + Vector2.UnitX);
+            var second = system.CaptureMotion(now.AddMilliseconds(200));
+            Assert.That(second.People.Single(p => p.Key == track.Key).Position.X, Is.EqualTo(pos.X + 1).Within(0.01f));
+            var anchor = new SharedAdminLog(2, LogType.Chat, LogImpact.Low, now, "road", [], [origin]);
+            truckTrack = CMUIncidentSceneSystem.BuildTracks([first, second], anchor, out _,
+                radius: CMUIncidentReplay.MapRadius).Single(t => t.Key == track.Key);
+            Assert.That(truckTrack.Vehicle, Is.True);
+        });
+        var combined = Content.Server.Administration.Logs.AdminLogsEui.ComposeScene(origin, [new(origin, scene, 0)]);
+        Assert.That(combined.Tiles.Length, Is.EqualTo(225));
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap(15);
+            view.SetEvent(new SharedAdminLog(2, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "road", [], [origin]));
+            view.SetScene(combined);
+            Assert.That(view.PlacedCount, Is.GreaterThanOrEqualTo(3));
+            var count = view.PlacedCount;
+            view.StartMotion([truckTrack]);
+            view.Seek(200, null, truckTrack.Key);
+            Assert.That(view.FollowingInFrame, Is.True);
+            Assert.That(view.PlacedCount, Is.EqualTo(count), "The moving truck replaces the stationary snapshot.");
+            var sample = truckTrack.Samples[^1];
+            var front = new Vector2(sample.X, sample.Y) / 32f + Vector2.UnitY * 1.1f;
+            Assert.That(view.TrackAt(front), Is.EqualTo(truckTrack.Key), "Clicking the hull selects the moving vehicle.");
+            var moved = view.PreviewAt(7 * 15 + 8);
+            Assert.That(CEntMan.GetComponent<MetaDataComponent>(moved).EntityPrototype?.ID, Is.EqualTo("AU14VehicleCivTruck"));
+            view.Seek(0, null, 0);
+            Assert.That(view.PreviewAt(7 * 15 + 8), Is.Not.EqualTo(moved));
+            Assert.That(view.TrackAt(new Vector2(1, 1)), Is.Zero);
+            view.Zoom(1);
+            Assert.That(view.ViewSize, Is.EqualTo(13));
+            view.SetZoom(0);
+            Assert.That(view.ViewSize, Is.EqualTo(15));
+        });
+    }
+
+    [Test]
+    public async Task ReplayRestoresWoundsTreatmentsAndMissingLimbs()
+    {
+        var map = await Pair.CreateTestMap();
+        CMUIncidentScene scene = null!;
+        CMUReplayTrack track = null!;
+        SharedAdminLog log = default;
+        await Server.WaitAssertion(() =>
+        {
+            var patient = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var system = Server.System<CMUIncidentSceneSystem>();
+            var pos = Server.System<SharedTransformSystem>().GetMapCoordinates(patient);
+            var origin = new CMULogPoint((int) pos.MapId, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y), "Sam", null);
+            var now = DateTime.UtcNow;
+            log = new SharedAdminLog(5, LogType.BulletHit, LogImpact.Extreme, now, "hit", [], [origin]);
+
+            var before = system.CaptureMotion(now.AddMilliseconds(-200));
+            var live = SEntMan.EnsureComponent<CMUMedicalOverlayVisualsComponent>(patient);
+            live.Parts.Add(new(HumanoidVisualLayers.LArm, false, false, 20, 10, 17));
+            var injured = system.CaptureMotion(now);
+            live.Parts[0] = live.Parts[0] with { Bandaged = true, Splinted = true };
+            scene = system.Capture(origin);
+            var treated = system.CaptureMotion(now.AddMilliseconds(200));
+            live.Parts.Clear();
+
+            var index = Server.System<CMUMedicalBodyIndexSystem>();
+            Assert.That(index.TryGetBodyPart(patient, new(BodyPartType.Arm, BodyPartSymmetry.Left), out var arm));
+            var sever = new BodyPartSeverAttemptEvent(patient, arm, BodyPartType.Arm);
+            SEntMan.EventBus.RaiseLocalEvent(arm, ref sever, broadcast: true);
+            var lost = system.CaptureMotion(now.AddMilliseconds(400));
+            track = CMUIncidentSceneSystem.BuildTracks([before, injured, treated, lost], log, out _)
+                .Single(t => t.Key == SEntMan.GetNetEntity(patient).Id);
+            Assert.That(track.Bodies, Has.Length.EqualTo(4));
+            Assert.That(track.Bodies![0].Body, Is.Null);
+            Assert.That(track.Bodies[1].Body!.Parts.Single().Bandaged, Is.False);
+            Assert.That(track.Bodies[2].Body!.Parts.Single().Splinted, Is.True);
+            Assert.That(track.Bodies[3].Body!.IsMissing(HumanoidVisualLayers.LArm), Is.True);
+            Assert.That(track.Bodies[3].Body!.IsMissing(HumanoidVisualLayers.LHand), Is.True);
+            var json = JsonSerializer.Serialize(scene);
+            scene = JsonSerializer.Deserialize<CMUIncidentScene>(json)!;
+        });
+
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap();
+            view.SetEvent(log);
+            view.SetScene(scene);
+            var doll = view.PreviewAt(40);
+            var sprites = Client.System<SpriteSystem>();
+            bool HasLayer(string key) => sprites.LayerMapTryGet(doll, key, out _, false);
+            bool HasLimb(HumanoidVisualLayers part)
+            {
+                Assert.That(sprites.LayerMapTryGet(doll, part, out var index, false));
+                Assert.That(sprites.TryGetLayer(doll, index, out var layer, false));
+                return !layer!.State.Equals(RSI.StateId.Invalid);
+            }
+
+            const string bandage = "cmu-medical-treatment-Bandage-LArm";
+            const string splint = "cmu-medical-treatment-Splint-LArm";
+            const string wound = "cmu-medical-damage-Brute-LArm";
+            const string burn = "cmu-medical-damage-Burn-LArm";
+            Assert.That(HasLayer(bandage) && HasLayer(splint));
+            view.StartMotion([track], sceneAt: 200);
+            view.Seek(0, null, 0);
+            Assert.That(HasLayer(wound) && HasLayer(burn));
+            Assert.That(HasLayer(bandage) || HasLayer(splint), Is.False);
+            view.Seek(200, null, 0);
+            Assert.That(HasLayer(bandage) && HasLayer(splint));
+            view.Seek(400, null, 0);
+            Assert.That(HasLimb(HumanoidVisualLayers.LArm) || HasLimb(HumanoidVisualLayers.LHand), Is.False);
+            Assert.That(HasLimb(HumanoidVisualLayers.RArm));
+            Assert.That(HasLayer(wound) || HasLayer(bandage) || HasLayer(splint), Is.False);
+            view.Seek(-200, null, 0);
+            Assert.That(HasLimb(HumanoidVisualLayers.LArm) && HasLimb(HumanoidVisualLayers.LHand));
+            Assert.That(HasLayer(wound) || HasLayer(burn) || HasLayer(bandage) || HasLayer(splint), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ReplaySpeechAndDamageUseStructuredLogFields()
+    {
+        var map = await Pair.CreateTestMap();
+        var marker = Guid.NewGuid();
+        await Server.WaitPost(() =>
+        {
+            var person = SSpawnAtPosition("CMMobHuman", map.GridCoords);
+            var item = SSpawnAtPosition("CMWirecutter", map.GridCoords);
+            var text = "Hold fire!";
+            var recipient = "unrelated";
+            FixedPoint2 amount = 7;
+            _logs.Add(LogType.Chat, LogImpact.Low, $"Say from {person:user} as {marker}: {text:spoken}. | Heard by: {recipient:listeners}");
+            var emote = new CMULogSpeech("screams!", "AAAA!!!", Content.Shared.CMU14.Chat.CMURunechatStyles.Scream);
+            _logs.Add(LogType.Chat, LogImpact.Low, $"Emote from {person:user} as {marker}: {emote:spoken}");
+            _logs.Add(LogType.Chat, LogImpact.Low, $"LOOC from {person:user} as {marker}: {text:spoken}");
+            _logs.Add(LogType.MeleeHit, LogImpact.Medium, $"{person:actor} hit {person:subject} with {item:tool} for {amount:damage} {marker}");
+        });
+        var logs = await _logs.CurrentRoundLogs(new LogFilter { Round = _ticker.RoundId, Search = marker.ToString() });
+        var replay = Content.Server.Administration.Logs.AdminLogsEui.BuildReplay(logs[0], logs, [], false);
+        Assert.That(replay.Cues.Single(c => c.Chat == CMUChatKind.Say).Speech?.Text, Is.EqualTo("Hold fire!"));
+        var cry = replay.Cues.Single(c => c.Chat == CMUChatKind.Emote);
+        Assert.That(cry.Message, Does.EndWith("screams!"));
+        Assert.That(cry.Speech?.Text, Is.EqualTo("AAAA!!!"));
+        Assert.That(cry.Speech?.Style, Is.EqualTo(Content.Shared.CMU14.Chat.CMURunechatStyles.Scream));
+        Assert.That(replay.Cues.Single(c => c.Message.StartsWith("LOOC")).Speech, Is.Null);
+        Assert.That(replay.Cues.Any(c => c.Message.Contains("unrelated")), Is.False);
+        var hit = replay.Cues.Single(c => c.Type == LogType.MeleeHit);
+        Assert.That(hit.Damage, Is.EqualTo(7));
+        Assert.That(hit.Tool, Is.Not.Empty);
+        Assert.That(hit.Target, Is.EqualTo(40));
+    }
+
+    [Test]
+    public async Task HitRetainsPositionAfterDeletionAndDatabaseFlush()
+    {
+        var map = await Pair.CreateTestMap();
+        var marker = Guid.NewGuid();
+        await Server.WaitPost(() =>
+        {
+            var target = SSpawnAtPosition(null, map.GridCoords);
+            FixedPoint2 amount = 5;
+            _logs.Add(LogType.BulletHit, LogImpact.Medium, $"{target:target} took {amount:damage} damage {marker}");
+            SEntMan.DeleteEntity(target);
+        });
+
+        var query = new LogFilter { Round = _ticker.RoundId, Search = marker.ToString() };
+        var cached = (await _logs.CurrentRoundLogs(query)).Single();
+        Assert.That(cached.Impact, Is.EqualTo(LogImpact.Extreme));
+        Assert.That(cached.Points, Has.Length.EqualTo(1));
+
+        await PoolManager.WaitUntil(Server, async () =>
+        {
+            await foreach (var record in _database.GetAdminLogs(query))
+            {
+                Assert.That(record.Points, Is.EqualTo(cached.Points));
+                Assert.That(record.Impact, Is.EqualTo(cached.Impact));
+                return true;
+            }
+
+            return false;
+        });
+    }
+}

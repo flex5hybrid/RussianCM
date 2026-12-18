@@ -1,0 +1,15 @@
+cmu-cremation-rejected = Cremation blocked. Someone inside is alive or can still be revived.
+ent-AU14BiomorphVenomSyringe = clotted syringe
+    .desc = A sealed, single-use Weyland-Yutani experiment for a living subject. Previous tests caused a fatal alien infection and transformed subjects into biomorphs. This is not medicine.
+ent-AU14WeYuBloodburstingHypospray = experiment hypospray
+    .desc = A sealed, single-use Weyland-Yutani experiment. Using it on a living subject implants an alien organism that will burst out of the host. This is not medicine.
+cmu-experiment-invalid = The device requires a living, susceptible host.
+cmu-experiment-start = { $user } is applying a sealed experimental device to { $target }!
+cmu-experiment-used = { $user } used a sealed experimental device on { $target }!
+cmu-ghost-role-reserved = This body is controlled, reserved or has a running raffle.
+cmu-low-playtime-join = Low playtime ({ $minutes } minutes, under five hours).
+cmd-mutetv-desc = Toggle television speech in your chat for this connection.
+cmd-mutetv-help = Usage: mutetv
+cmu-tv-muted = Television chat muted. Use mutetv again to restore it.
+cmu-tv-unmuted = Television chat restored.
+cmu-no-fight = No recent combatant is available to follow. You must be an admin ghost.

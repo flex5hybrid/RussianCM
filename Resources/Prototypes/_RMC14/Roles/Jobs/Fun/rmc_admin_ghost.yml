@@ -33,6 +33,7 @@
     - CMUCommandTabletAdmin # CMU14
     - RMCWelderAdmin
     - CMMultitool
+    - CMWirecutter # CMU14
     - CMTRayScanner
     - CMUAtmosScanner
     - HolofanProjectorDebug

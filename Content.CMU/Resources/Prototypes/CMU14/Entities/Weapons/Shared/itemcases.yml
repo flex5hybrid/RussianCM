@@ -205,6 +205,12 @@
         amount: 1
       - id: AU14CivilianBrownTrenchCoat
         amount: 1
+      - id: CMUClipOnBrownTrenchCoat
+        amount: 1
+      - id: CMUClipOnGrayTrenchCoat
+        amount: 1
+      - id: CMUClipOnTanTrenchCoat
+        amount: 1
       - id: RMCJacketCorporateBrown
         amount: 1
       - id: CMJumpsuitColonist
