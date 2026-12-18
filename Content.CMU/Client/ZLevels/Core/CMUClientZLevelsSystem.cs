@@ -43,6 +43,7 @@ public sealed partial class CMUClientZLevelsSystem : CMUSharedZLevelsSystem
     {
         base.Initialize();
 
+        CMUZGraphicsQuality.MigrateMainScale(_config);
         InitializePresentation();
 
         _overlay.AddOverlay(new CMUZLevelBlurOverlay());

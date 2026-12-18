@@ -3,6 +3,7 @@ using Content.Shared.Mobs.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Graphics;
 using Robust.Shared.IoC;
 using Robust.Shared.Map;
 
@@ -12,9 +13,13 @@ public sealed partial class ScalingViewport
 {
     [Dependency] private IEyeManager _cmuEyes = default!;
     private MapId _crowdMap;
+    private IEye? _crowdEye;
     private int _previousCrowdMode;
     private TimeSpan _nextCrowdSample;
+    private TimeSpan _crowdSettledAt;
     private TimeSpan _lastCrowd;
+    private int _sampleFrames;
+    private int _slowFrames;
     private int _slowSamples;
     private bool _oneToOne;
     private int _requestedScale;
@@ -24,29 +29,46 @@ public sealed partial class ScalingViewport
     private void RefreshCrowdScale()
     {
         if (!RenderZLevels || !ReferenceEquals(_cmuEyes.MainViewport, this))
+        {
+            _crowdEye = null;
+            SetCrowdScale(false);
             return;
+        }
 
         var mode = _cfg.GetCVar(CMUZRenderSettings.CrowdScale);
         var map = _eye?.Position.MapId ?? MapId.Nullspace;
-        var now = _timing.RealTime;
-        if (mode != 1 || mode != _previousCrowdMode || map != _crowdMap || map == MapId.Nullspace)
+        var now = _timing.FrameStartTime;
+        if (mode != _previousCrowdMode || map != _crowdMap || !ReferenceEquals(_crowdEye, _eye))
         {
             _previousCrowdMode = mode;
             _crowdMap = map;
-            _slowSamples = 0;
-            _nextCrowdSample = now + TimeSpan.FromMilliseconds(500);
+            _crowdEye = _eye;
+            _slowSamples = _sampleFrames = _slowFrames = 0;
+            _crowdSettledAt = now + TimeSpan.FromMilliseconds(500);
+            _nextCrowdSample = _crowdSettledAt + TimeSpan.FromMilliseconds(500);
             _lastCrowd = TimeSpan.Zero;
             SetCrowdScale(mode == 2);
             return;
         }
 
-        if (_requestedScale <= 1 || _viewport == null || now < _nextCrowdSample)
+        if (mode != 1 || map == MapId.Nullspace || _requestedScale <= 1 || _viewport == null ||
+            now - _timing.RealFrameTime < _crowdSettledAt)
+            return;
+
+        // The engine's rolling average spans maps. Only count frames wholly on the
+        // current floor, and don't let a single loading stall trigger a resolution drop.
+        _sampleFrames++;
+        if (_timing.RealFrameTime >= TimeSpan.FromMilliseconds(20))
+            _slowFrames++;
+        if (now < _nextCrowdSample)
             return;
 
         _nextCrowdSample = now + TimeSpan.FromMilliseconds(500);
+        var slow = _slowFrames >= 2 && _slowFrames * 2 >= _sampleFrames;
+        _sampleFrames = _slowFrames = 0;
         // Require two consecutive slow samples with a crowd. Don't immediately upscale
         // when reducing fill rate solves the slowdown or the target will oscillate.
-        if (!_oneToOne && _timing.RealFrameTimeAvg.TotalMilliseconds < 20)
+        if (!_oneToOne && !slow)
         {
             _slowSamples = 0;
             return;

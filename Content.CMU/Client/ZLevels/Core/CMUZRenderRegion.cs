@@ -101,6 +101,18 @@ internal readonly record struct CMUZRenderRegion(Vector2i Origin, Vector2i Exten
         return second.Pixels > 0;
     }
 
+    // Fit in the first floor's already-scaled pixels so the copy is exactly 1:1.
+    // Require a large saving to pay for a second viewport and one extra composite.
+    internal static CMUZRenderRegion FitDeep(Vector2i size, Box2 coverage, Vector2i previousExtent)
+    {
+        var full = Full(size, 1f);
+        if (full.Pixels < 65536)
+            return full;
+
+        var crop = FitBounds(size, 1f, coverage, 32, previousExtent);
+        return crop.Pixels * 2 <= full.Pixels ? crop : full;
+    }
+
     private static CMUZRenderRegion FitBounds(Vector2i size, float scale, Box2 bounds, int padding, Vector2i previousExtent)
     {
         var min = Vector2.Max(Vector2.Zero, bounds.BottomLeft - new Vector2(padding));

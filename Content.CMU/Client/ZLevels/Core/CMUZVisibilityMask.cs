@@ -59,7 +59,10 @@ public sealed class CMUZVisibilityMask
     }
 
     internal bool WorthTestingCandidates(int count)
-        => !DynamicOnly || count >= 12 && (long) count * _bounds.Count <= 32768;
+        => !DynamicOnly || count >= 12 && !ExceedsCandidateBudget(count);
+
+    internal bool ExceedsCandidateBudget(int count)
+        => DynamicOnly && (long) count * _bounds.Count > 32768;
 
     /// <summary>One retained region admits the whole view, so sprite culling cannot save visible work.</summary>
     public bool CoversWorldBounds

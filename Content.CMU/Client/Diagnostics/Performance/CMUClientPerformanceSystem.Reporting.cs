@@ -84,7 +84,7 @@ public sealed partial class CMUClientPerformanceSystem
         // These are the last viewport sample and latest lighting update, not necessarily the same frame.
         // Keep sequence numbers and explicitly label observation time instead of claiming exact attribution.
         var z = ScalingViewport.LastZRenderDebugStats;
-        text.AppendLine($"z-secondary: pixels={z.SecondaryPixels} fullPixels={z.FullSizePixels} regions={z.LowerRegions} cached={z.ReusedLowerPasses} static={z.ReusedStaticPasses} timedDeep={z.ReusedDeepPasses} copyMs={F(z.LowerCopyMs)} clientDepth={z.MaxDepth} reusedOpenings={z.OpeningQueryReused} adaptiveSkips={z.AdaptiveCullSkips}");
+        text.AppendLine($"z-secondary: pixels={z.SecondaryPixels} fullPixels={z.FullSizePixels} regions={z.LowerRegions} cached={z.ReusedLowerPasses} static={z.ReusedStaticPasses} timedDeep={z.ReusedDeepPasses} deepCropPixelsSaved={z.DeepCropPixelsSaved} copyMs={F(z.LowerCopyMs)} clientDepth={z.MaxDepth} reusedOpenings={z.OpeningQueryReused} adaptiveSkips={z.AdaptiveCullSkips}");
         text.AppendLine($"z-last-viewport: sequence={z.Sequence} reason={z.SkipReason} used={z.UsedZRender} map={z.BaseMapId} lookUp={z.ViewerLookUp} stairPreview={z.StairPreviewUp} worldArea={F(z.ViewportWorldArea)} bounds={z.ViewportWorldAabb}");
         text.AppendLine($"z-openings: ran={z.OpeningQueryRan} found={z.OpeningQueryFoundOpening} beforeLos={z.OpeningsBeforeLos} afterLos={z.OpeningsAfterLos} losChecks={z.OpeningLosChecks} losMode={z.OpeningLosMode} truncated={z.OpeningBoundsTruncated} conservative={z.OpeningLosConservativeFallback} areaBefore={F(z.OpeningAreaBeforeLos)} areaAfter={F(z.OpeningAreaAfterLos)}");
         text.AppendLine($"world-scale: requested={z.RequestedScale} applied={z.AppliedScale}");

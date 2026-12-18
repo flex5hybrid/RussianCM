@@ -20,12 +20,16 @@ Selecting **Default** in the preset list restores only the seven quality control
 The **Advanced rendering** settings stay as you set them. The preset shows **Custom**
 whenever the quality controls do not match a preset.
 
-The main viewport normally uses your selected render scale. Automatic scaling checks the
-average frame time every half second. Two consecutive samples of at least 20 ms with
-12 or more mobs in view cap the main viewport at 1×. The usual scale returns after
-three seconds with fewer than eight mobs in view. This can soften the world image,
-including direct look-up. The field of view and UI size stay the same. A viewport
-already at 1× has no extra pixels to remove.
+Default, Balanced and Ultra keep your normal viewport resolution through fights and
+floor changes. Saved settings that exactly match the previous Default or Balanced
+preset switch to **Use viewport settings** once. You can still select **Automatic** manually.
+
+Automatic scaling ignores the first half second after a floor or camera change.
+It caps the main viewport at 1× after two consecutive half-second windows with
+at least 12 mobs in view and at least half the frames taking 20 ms or longer.
+Each window must contain at least two slow frames. The usual scale returns after
+three seconds with fewer than eight mobs in view. A 1× cap can soften the world
+image, including direct look-up. The field of view and UI size stay the same.
 
 Lower floors, the stair preview and the faint upper layer use a separate multiplier.
 It defaults to 75% per axis with the original depth limit. The server can impose a
@@ -33,10 +37,10 @@ smaller maximum.
 
 | Quality preset | Main scale | Lower floors | Secondary resolution | Projected lights per level | Blur and lower weather | Adaptive refresh |
 | --- | --- | ---: | ---: | ---: | --- | --- |
-| Default | Automatic | 8 | 75% | 16 | On | Off |
+| Default | Viewport settings | 8 | 75% | 16 | On | Off |
 | Combat | 1× | 2 | 50% | 8 | Off | On |
 | Performance | Automatic | 2 | 50% | 8 | Off | On |
-| Balanced | Automatic | 3 | 75% | 16 | On | Off |
+| Balanced | Viewport settings | 3 | 75% | 16 | On | Off |
 | Ultra | Viewport settings | 8 | 100% | 16 | On | Off |
 
 The game keeps your saved graphics preferences. Lower floors use five blur samples
@@ -57,6 +61,9 @@ floor below you still update live. The setting leaves the maximum viewing depth 
 The client can shift a saved image during a camera pan while it still covers all visible
 openings. It redraws when an opening, grid, zoom or rotation changes or the view reaches
 the edge of the saved image. Split regions only draw as deep as their own openings reach.
+When a wide opening narrows to a small shaft, **Limit drawing to visible openings**
+can crop floors two and farther down separately. The crop keeps the same pixel scale
+and requires at least a 50% reduction in the area drawn on those floors.
 With less frequent refresh off, the scenery cache checks for motion before reusing an image.
 Busy floors keep drawing live while the client waits 200 ms before retrying a failed cache check.
 To compare against full-size drawing, set the resolution of other floors to 100% and
@@ -72,6 +79,7 @@ in each log snapshot compares the pixel count of secondary world passes with the
 full-size passes. It excludes the main world, direct look-up and image copies. The log
 also records region count, reused passes and CPU time spent submitting copies. The
 `timedDeep` count shows how many deep world draws the combined image saved in that frame.
+`deepCropPixelsSaved` counts pixels avoided by cropping the deep floors that did redraw.
 Pixel counts describe the work requested. Compare frame times, draw calls, lights
 and copy time together.
 Check a sealed room, a single opening, separated openings, a broad balcony and a stair landing.

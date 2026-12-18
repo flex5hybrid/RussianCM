@@ -108,7 +108,8 @@ public sealed partial class CMUZLevelRenderDebugCommand : IConsoleCommand
             $"losChecks={stats.StairPreviewLosChecks}; reused by sprite inclusion and stencil");
         shell.WriteLine($"  viewport culling across masked passes: candidates={stats.SpriteCullCandidates}, hidden={stats.SpritesCulled}");
         shell.WriteLine($"  lower regions={stats.LowerRegions}, cached passes={stats.ReusedLowerPasses}, " +
-            $"static={stats.ReusedStaticPasses}, timedDeep={stats.ReusedDeepPasses}");
+            $"static={stats.ReusedStaticPasses}, timedDeep={stats.ReusedDeepPasses}, " +
+            $"deepCropPixelsSaved={stats.DeepCropPixelsSaved}");
         shell.WriteLine($"  secondary targets: {stats.SecondaryPixels}/{stats.FullSizePixels} pixels, " +
             $"crop={_config.GetCVar(CMUZRenderSettings.Crop)}, scale={CMUZRenderSettings.Scale(_config):P0}, " +
             $"copy={stats.LowerCopyMs:F2}ms, reusedOpenings={stats.OpeningQueryReused}, adaptiveSkips={stats.AdaptiveCullSkips}");

@@ -17,6 +17,53 @@ namespace Content.Tests.CMU.ZLevels;
 public sealed class CMUZRenderTest
 {
     [Test]
+    public void DefaultAndBalancedKeepMainViewportResolution()
+    {
+        Assert.That(CMUZGraphicsQuality.Default.Crowd, Is.Zero);
+        Assert.That(CMUZGraphicsQuality.Balanced.Crowd, Is.Zero);
+        Assert.That(CMUZGraphicsQuality.Default.Depth, Is.EqualTo(8));
+        Assert.That(CMUZGraphicsQuality.Balanced.Depth, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void FinalFloorStaysSharpWhenLookUpHasNoUpperMap()
+    {
+        var eye = new ScalingViewport.ZEye { Depth = 0, BlurCurrentLevel = true, IsFinalPass = true };
+        Assert.That(CMUZLevelBlurOverlay.ShouldBlurPass(eye), Is.False);
+        eye.IsFinalPass = false;
+        Assert.That(CMUZLevelBlurOverlay.ShouldBlurPass(eye), Is.True);
+    }
+
+    [TestCase(0, 1f)]
+    [TestCase(28, 0.75f)]
+    [TestCase(-90, 0.5f)]
+    public void DeepCropKeepsTheParentPixelGrid(int degrees, float scale)
+    {
+        var size = new Vector2i(1921, 1081);
+        var renderScale = new Vector2(2f);
+        var eye = new Eye
+        {
+            Position = new MapCoordinates(12, -8, MapId.Nullspace),
+            Offset = new Vector2(0.34f, -0.9f),
+            Scale = new Vector2(1.2f, 0.95f),
+            Rotation = Angle.FromDegrees(degrees),
+        };
+        var parent = CMUZRenderRegion.Full(size, scale);
+        var opening = new Box2(353, 190, 421, 281);
+        var deep = CMUZRenderRegion.FitDeep(parent.Target, opening, default);
+        Assert.That(deep.Pixels * 2, Is.LessThanOrEqualTo(parent.Pixels));
+        Assert.That(deep.Scale, Is.EqualTo(Vector2.One));
+        Assert.That(new Box2(deep.Origin, deep.Origin + deep.Extent).Contains(opening.Enlarged(32f)));
+        var pixels = renderScale * parent.Scale;
+        var expected = ScalingViewport.ProjectViewportLocalToMap(opening.TopRight, parent.Target, pixels, eye);
+        eye.Offset += deep.CameraShift(eye, pixels, parent.Target);
+        var actual = ScalingViewport.ProjectViewportLocalToMap(opening.TopRight - deep.Origin, deep.Target, pixels, eye);
+        Assert.That(Vector2.Distance(expected.Position, actual.Position), Is.LessThan(0.0001f));
+        Assert.That(CMUZRenderRegion.FitDeep(parent.Target, new Box2(Vector2.Zero, parent.Target), deep.Extent).Target,
+            Is.EqualTo(parent.Target));
+    }
+
+    [Test]
     public void SplitRequiresSeparatedPaddedTargetsAndSufficientSavings()
     {
         var size = new Vector2i(1920, 1080);

@@ -5,6 +5,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Physics;
 
 namespace Content.Client.CMU14.ZLevels.Culling;
 
@@ -19,13 +20,31 @@ public sealed partial class CMUZLevelSpriteCullingSystem : EntitySystem
     [Dependency] private SpriteTreeSystem _spriteTree = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    private readonly HashSet<Entity<SpriteComponent, TransformComponent>> _candidates = new();
+    private readonly List<Entity<SpriteComponent, TransformComponent>> _candidates = new();
     private readonly List<Entity<SpriteComponent>> _hidden = new();
     private bool _rendering;
 
     public int LastCandidates { get; private set; }
     public int LastHidden { get; private set; }
     public bool LastAdaptiveSkip { get; private set; }
+
+    private struct CandidateQuery(CMUZVisibilityMask mask, List<Entity<SpriteComponent, TransformComponent>> results)
+    {
+        public int Visited;
+
+        public bool Collect(in ComponentTreeEntry<SpriteComponent> entry)
+        {
+            // The lower-floor work budget counts every candidate, as before. Avoid
+            // materializing scenery and stop each tree once the budget is exceeded.
+            if (mask.ExceedsCandidateBudget(++Visited))
+                return false;
+
+            if (entry.Component.Visible && entry.Transform.MapID == mask.MapId &&
+                (!mask.DynamicOnly || !entry.Transform.Anchored))
+                results.Add((entry.Uid, entry.Component, entry.Transform));
+            return true;
+        }
+    }
 
     /// <summary>
     /// Called after camera-specific sprite presentation and its tree updates. Both visibility and
@@ -64,10 +83,13 @@ public sealed partial class CMUZLevelSpriteCullingSystem : EntitySystem
         _rendering = true;
         try
         {
-            _spriteTree.QueryAabb(_candidates, mask.MapId, view, approx: true);
+            var query = new CandidateQuery(mask, _candidates);
+            _spriteTree.QueryAabb(ref query,
+                static (ref CandidateQuery state, in ComponentTreeEntry<SpriteComponent> entry) => state.Collect(entry),
+                mask.MapId, view, approx: true);
             if (diagnostics)
-                LastCandidates = _candidates.Count;
-            if (!mask.WorthTestingCandidates(_candidates.Count))
+                LastCandidates = query.Visited;
+            if (!mask.WorthTestingCandidates(query.Visited))
             {
                 LastAdaptiveSkip = true;
                 viewport.Render();
@@ -76,7 +98,7 @@ public sealed partial class CMUZLevelSpriteCullingSystem : EntitySystem
             foreach (var candidate in _candidates)
             {
                 var (uid, sprite, xform) = candidate;
-                if (!sprite.Visible || xform.MapID != mask.MapId || mask.DynamicOnly && xform.Anchored)
+                if (!sprite.Visible)
                     continue;
 
                 var (position, rotation) = _transform.GetWorldPositionRotation(xform);

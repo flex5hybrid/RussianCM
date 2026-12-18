@@ -177,12 +177,14 @@ public sealed partial class ScalingViewport
 
         using var zRenderProfile = _prof.Group("CMU Z Render");
 
-        if (!TryGetZLevelViewEntity(fallbackEye, out var viewEntity, out var zLevelViewer, out var viewXform) ||
-            viewXform.MapUid is null)
+        var hasViewer = TryGetZLevelViewEntity(fallbackEye, out var viewEntity, out var zLevelViewer, out var viewXform);
+        // On a rapid transition the camera and its target can briefly be on different
+        // maps. Never composite a reduced copy of the camera map as its own background.
+        if (!hasViewer || viewXform.MapUid is null || viewXform.MapID != fallbackEye.Position.MapId)
         {
             ResetLowerRenderGrace();
             if (_zRenderDiagnostics)
-                LastZRenderDebugStats.SkipReason = "no Z-level viewer for current eye";
+                LastZRenderDebugStats.SkipReason = hasViewer ? "camera changing maps" : "no Z-level viewer for current eye";
             var renderStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
             RenderZSpritePass(viewport);
             if (_zRenderDiagnostics)
@@ -204,7 +206,13 @@ public sealed partial class ScalingViewport
             _zLowerRenderGraceMap = viewXform.MapUid;
         }
 
-        var lookUp = zLevelViewer.LookUp || zLevelViewer.StairPreviewUp ? 1 : 0;
+        // Resolve the actual upper pass once. The viewer flag can outlive the upper
+        // map during a transition, which must leave the camera's own floor sharp.
+        MapComponent? upperMap = null;
+        if (zLevelViewer.LookUp || zLevelViewer.StairPreviewUp)
+            _zLevels.TryMapOffset(viewXform.MapUid.Value, 1, out _, out upperMap);
+        var lookUp = upperMap == null ? 0 : 1;
+        var lookingUp = zLevelViewer.LookUp && upperMap != null;
         var maxDepth = CMUZRenderSettings.Depth(_cfg);
         _secondaryScale = CMUZRenderSettings.Scale(_cfg);
         _crop = _cfg.GetCVar(CMUZRenderSettings.Crop);
@@ -251,7 +259,7 @@ public sealed partial class ScalingViewport
             var currentOpeningStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
             var hasLowerMap = _zLevels.TryMapOffset(viewXform.MapUid.Value, -1, out _);
             var needOpenings = maxDepth > 0 && hasLowerMap ||
-                zLevelViewer.LookUp && _cfg.GetCVar(CMUZLevelsCVars.VisibleEntityIndicators);
+                lookingUp && _cfg.GetCVar(CMUZLevelsCVars.VisibleEntityIndicators);
             var hasOpenings = needOpenings && TryFindEmptyTilesInAabb(
                 _zLevels.ViewOpenings,
                 viewXform.MapUid.Value,
@@ -299,7 +307,7 @@ public sealed partial class ScalingViewport
                 hasLowerMap)
             {
                 lowestDepth = DiscoverLowerDepth(_zRenderPlan, viewport, viewXform.MapUid.Value,
-                    zRenderOffsetPerDepth, zLevelViewer.LookUp, maxDepth, maxOpeningRects,
+                    zRenderOffsetPerDepth, lookingUp, maxDepth, maxOpeningRects,
                     _secondaryScale, _zRenderDiagnostics);
             }
             if (_zRenderDiagnostics)
@@ -325,7 +333,7 @@ public sealed partial class ScalingViewport
             LastZRenderDebugStats.LowestDepth = lowestDepth;
 
         // Level drawn last onto the viewport; a stair preview is composited separately.
-        var finalDepth = (zLevelViewer.LookUp && _zLevels.TryMapOffset(viewXform.MapUid.Value, 1, out _, out _)) ? 1 : 0;
+        var finalDepth = lookingUp ? 1 : 0;
 
         // Blind viewers must not see the level above through the separate composites.
         var viewerBlind = _entityManager.TryGetComponent(viewEntity, out BlindableComponent? blindable) && blindable.IsBlind;
@@ -357,14 +365,14 @@ public sealed partial class ScalingViewport
                     _zEye.Rotation = fallbackEye.Rotation;
                     _zEye.Scale = fallbackEye.Scale;
                     _zEye.VisualZOffset = Vector2.Zero;
-                    _zEye.BlurCurrentLevel = zLevelViewer.LookUp;
+                    _zEye.BlurCurrentLevel = lookingUp;
                     _zEye.IsFinalPass = finalDepth == 0;
                     _zEye.ConfigureVisibleEntityIndicators(false, _zOpeningBounds);
                     target.Eye = _zEye;
                 }
                 else
                 {
-                    if (!_zLevels.TryMapOffset(viewXform.MapUid.Value, depth, out _, out var mapComp))
+                    if (upperMap == null)
                         continue;
 
                     Angle rotation = fallbackEye.Rotation * -1;
@@ -391,7 +399,7 @@ public sealed partial class ScalingViewport
                     _zEye.HighestDepth = lookUp;
                     _zEye.BaseMapId = viewXform.MapID;
                     _zEye.WeatherSourceMapId = weatherSourceMapId;
-                    _zEye.Position = new MapCoordinates(fovPosition, mapComp.MapId);
+                    _zEye.Position = new MapCoordinates(fovPosition, upperMap.MapId);
                     _zEye.DrawFov = fallbackEye.DrawFov && depth >= 0;
                     _zEye.DrawLight = fallbackEye.DrawLight;
                     _zEye.Offset = eyeOffset;
@@ -478,6 +486,7 @@ public sealed partial class ScalingViewport
         _zLowerRenderGraceUntil = TimeSpan.Zero;
         _zLowerRenderGraceLowestDepth = 0;
         InvalidateLowerFrames();
+        _zRenderPlan.Reset();
         _zLowerRenderGraceEye = null;
         _zLowerRenderGraceViewer = null;
         _zLowerRenderGraceMap = null;
@@ -602,6 +611,7 @@ public sealed partial class ScalingViewport
             }
 
             lowestDepth = i;
+            plan.SetLowerMap(i, chainMap, lowerMapComp.MapId);
             admitted?.Add(i);
             if (diagnostics)
                 LastZRenderDebugStats.LowerDepthsWithMaps++;
@@ -1216,7 +1226,6 @@ public sealed partial class ScalingViewport
         _previewRegion = default;
         _stairPreviewViewport?.Dispose();
         _stairPreviewViewport = null;
-        _zRenderPlan.Reset();
         _lightingPlan.Reset();
         Array.Clear(_lowerQueries);
         // Grace must die with the masks it renders through, else the window renders unmasked.
@@ -1282,6 +1291,7 @@ public sealed partial class ScalingViewport
         public int AdaptiveCullSkips;
         public long SecondaryPixels;
         public long FullSizePixels;
+        public long DeepCropPixelsSaved;
         public double LowerCopyMs;
         public int SpritesCulled;
         public double TotalRenderMs;
@@ -1347,7 +1357,7 @@ public sealed partial class ScalingViewport
             StairPreviewLosChecks = 0;
             SpriteCullCandidates = 0;
             AdaptiveCullSkips = 0;
-            SecondaryPixels = FullSizePixels = 0;
+            SecondaryPixels = FullSizePixels = DeepCropPixelsSaved = 0;
             LowerCopyMs = 0;
             SpritesCulled = 0;
             TotalRenderMs = 0d;

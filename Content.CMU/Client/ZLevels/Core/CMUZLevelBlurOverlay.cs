@@ -47,7 +47,9 @@ public sealed partial class CMUZLevelBlurOverlay : Overlay
 
     internal static bool ShouldBlurPass(ScalingViewport.ZEye zEye)
     {
-        return zEye.ApplyZLevelBlur && (zEye.Depth < 0 || zEye.Depth == 0 && zEye.BlurCurrentLevel);
+        return zEye.ApplyZLevelBlur && !zEye.IsFinalPass &&
+               (zEye.Depth < 0 && zEye.Position.MapId != zEye.BaseMapId ||
+                zEye.Depth == 0 && zEye.BlurCurrentLevel);
     }
 
     private bool IsBlurEnabled()
