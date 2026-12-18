@@ -306,8 +306,7 @@ namespace Content.Client.Paper.UI
 
             // Display text with markup processing (forms, signatures, colors, etc.)
             // The markup system converts [form] and [signature] tags into interactive buttons
-            var fm = new FormattedMessage();
-            fm.AddMarkupPermissive(state.Text);
+            var fm = CMU14.Paper.CMUPaperMarkup.Parse(state.Text); // CMU14: balance styles for display only
             WrittenTextLabel.SetMessage(fm, _allowedTags, _writtenTextColor);
             
             // Add extra bottom margin based on tag count to prevent cutoff (only in read mode)
