@@ -1,12 +1,3 @@
-ent-RuMCPaperworkCopier = document printer
-    .desc = A printer connected to a vast document database. Can copy documents and print new ones from templates.
-
-ent-RuMCPaperworkCopierCLF = document printer
-    .desc = A hacked Weyland-Yutani printer with an integrated CLF document library. Can print not only standard forms but also CLF documents.
-
-ent-RuMCPaperworkCopierPro = Weyland-Yutani printer
-    .desc = A printer connected to a vast document database. Can copy documents and print new ones from templates.
-
 rumc-paperwork-copier-ui-title = Printer
 rumc-paperwork-copier-ui-footer = Warning! Do not try to find out where the ink comes from.
 rumc-paperwork-copier-ui-status-label = Status:
