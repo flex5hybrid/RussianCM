@@ -32,7 +32,20 @@ public sealed class CMUTicketClientSystem : EntitySystem
 
         SubscribeNetworkEvent<CMUTicketSnapshotEvent>(OnSnapshot);
         SubscribeNetworkEvent<CMUTicketUpdatedEvent>(OnUpdated);
+        SubscribeNetworkEvent<CMUTicketStaffEvent>(ev =>
+        {
+            Scores = ev.Scores;
+            Watched.Clear();
+            Watched.UnionWith(ev.Watched);
+            OnTicketsChanged?.Invoke();
+        });
     }
+
+    public CMUTicketScore[] Scores { get; private set; } = [];
+    public readonly HashSet<NetUserId> Watched = new();
+
+    public void Viewed(CMUTicketInfo ticket)
+        => RaiseNetworkEvent(new CMUTicketViewedEvent(ticket.Player, ticket.Id));
 
     public CMUTicketInfo? GetTicket(NetUserId player)
         => _tickets.GetValueOrDefault(player);
