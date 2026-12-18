@@ -25,8 +25,21 @@ internal sealed partial class CMUIncidentMap : Control
     private Vector2 _dragCenter;
     private bool _dragging;
     internal event Action? Panned;
-    internal bool ShowSubfloor;
+    internal event Action<Vector2>? PanReleased;
+    private bool _showSubfloor;
+    internal bool ShowSubfloor
+    {
+        get => _showSubfloor;
+        set
+        {
+            if (_showSubfloor == value)
+                return;
+            _showSubfloor = value;
+            RefreshUtilities();
+        }
+    }
     private readonly Dictionary<string, (Texture? Texture, string Name)> _floors = new();
+    private readonly Dictionary<int, CMUTileChange[]> _tileChanges = new();
     private CMULogPoint[] _points = [];
     private CMUIncidentScene? _scene;
     internal CMUIncidentScene? Scene => _scene;
@@ -54,6 +67,8 @@ internal sealed partial class CMUIncidentMap : Control
         _points = log.Points ?? [];
         _inReplay = false;
         _camera = null;
+        FollowingInFrame = false;
+        _following = 0;
         _press = null;
         _pan = null;
         _cue = null;
@@ -62,12 +77,13 @@ internal sealed partial class CMUIncidentMap : Control
         _summary = "";
         ClearSprites();
         _floors.Clear();
+        _tileChanges.Clear();
         foreach (var list in _objects)
             list.Clear();
         Visible = _points.Length > 0;
     }
 
-    public void SetScene(CMUIncidentScene? scene)
+    public void SetScene(CMUIncidentScene? scene, CMUIncidentMap? previous = null)
     {
         // A quick back-and-forth can produce two replies for the same immutable event.
         if (_points.Length == 0 || _scene != null)
@@ -83,7 +99,18 @@ internal sealed partial class CMUIncidentMap : Control
         var prototypes = IoCManager.Resolve<IPrototypeManager>();
         var localization = IoCManager.Resolve<ILocalizationManager>();
         var resources = IoCManager.Resolve<IResourceCache>();
-        foreach (var id in scene.Floors)
+        var floors = new HashSet<string>(scene.Floors);
+        if (scene.TileChanges != null)
+        {
+            foreach (var group in scene.TileChanges.GroupBy(tile => tile.Cell))
+                _tileChanges[group.Key] = group.ToArray();
+            foreach (var tile in scene.TileChanges)
+            {
+                if (tile.Floor != null)
+                    floors.Add(tile.Floor);
+            }
+        }
+        foreach (var id in floors)
         {
             if (!prototypes.TryIndex<ContentTileDefinition>(id, out var def))
                 continue;
@@ -94,12 +121,20 @@ internal sealed partial class CMUIncidentMap : Control
             _floors[id] = (texture, name);
         }
 
-        BuildSprites(scene, prototypes);
+        if (scene.Fixtures != null)
+        {
+            foreach (var timing in scene.Fixtures)
+            {
+                if (!timing.VisibleAt(0))
+                    _hiddenFixtures.Add(timing.Index);
+            }
+        }
+        BuildSprites(scene, prototypes, previous);
         for (var i = 0; i + 1 < scene.Objects.Length; i += 2)
         {
             var cell = scene.CellAt(i / 2);
             var symbol = scene.SymbolAt(i / 2);
-            if (cell < _objects.Length && symbol < scene.Symbols.Length)
+            if (cell < _objects.Length && symbol < scene.Symbols.Length && !_hiddenFixtures.Contains(i / 2))
                 _objects[cell].Add(scene.Symbols[symbol]);
         }
         foreach (var list in _objects)
@@ -130,13 +165,25 @@ internal sealed partial class CMUIncidentMap : Control
         }));
     }
 
+    internal (string? Floor, byte Variant) TileAt(int cell)
+    {
+        if (_tileChanges.TryGetValue(cell, out var changes))
+        {
+            for (var i = changes.Length - 1; i >= 0; i--)
+            {
+                if (changes[i].Millis <= _millis)
+                    return (changes[i].Floor, changes[i].Variant);
+            }
+        }
+        if (_scene != null && _scene.Tiles[cell] is > 0 and var index && index <= _scene.Floors.Length)
+            return (_scene.Floors[index - 1], _scene.Variants is { } v && cell < v.Length ? v[cell] : (byte) 0);
+        return (null, 0);
+    }
+
     private (Texture? Texture, string Name) Floor(int cell)
     {
-        if (_scene != null && _scene.Tiles[cell] is > 0 and var index && index <= _scene.Floors.Length)
-        {
-            var id = _scene.Floors[index - 1];
+        if (TileAt(cell).Floor is { } id)
             return _floors.GetValueOrDefault(id, (null, id));
-        }
         if (_inReplay && (_scene == null || _scene.Coverage is { } coverage && !coverage[cell]))
             return (null, Loc.GetString("cmu-logs-unrecorded"));
         return (null, Loc.GetString("cmu-logs-space"));
@@ -179,7 +226,7 @@ internal sealed partial class CMUIncidentMap : Control
         return Loc.GetString("cmu-logs-tile", ("x", x), ("y", y), ("contents", contents));
     }
 
-    internal int ViewSize => _zoom == 0 ? (_camera != null ? Math.Min(9, Side) : Math.Min(15, Side)) : _zoom;
+    internal int ViewSize => _zoom == 0 ? (_following != 0 ? Math.Min(9, Side) : Math.Min(15, Side)) : _zoom;
     internal int ZoomSetting => _zoom;
     internal Vector2? Pan => _pan;
     internal void SetZoom(int tiles, Vector2? pan = null)
@@ -209,7 +256,7 @@ internal sealed partial class CMUIncidentMap : Control
     }
 
     private float TileSize => MathF.Floor(Math.Min(PixelSize.X, PixelSize.Y) / (float) ViewSize);
-    private Vector2 ViewCenter => Vector2.Clamp(_camera ?? _pan ?? new Vector2(Side / 2f),
+    internal Vector2 ViewCenter => Vector2.Clamp(_camera ?? _pan ?? new Vector2(Side / 2f),
         new Vector2(ViewSize / 2f), new Vector2(Side - ViewSize / 2f));
     private Vector2 Corner => new Vector2(PixelSize.X, PixelSize.Y) / 2f - ViewCenter * TileSize;
 
@@ -226,15 +273,17 @@ internal sealed partial class CMUIncidentMap : Control
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
-        if (_press is { } press && TileSize >= 1 && ViewSize < Side)
+        if (_press is { } press && TileSize >= 1 && (ViewSize < Side || PanReleased != null))
         {
             var delta = (Vector2) args.RelativePixelPosition - press;
             if (_dragging || delta.LengthSquared() > 16 * UIScale * UIScale)
             {
-                if (!_dragging && _camera != null)
+                if (!_dragging && _following != 0)
                 {
                     _zoom = ViewSize;
                     _camera = null;
+                    _following = 0;
+                    FollowingInFrame = false;
                     Panned?.Invoke();
                 }
                 _dragging = true;
@@ -289,10 +338,17 @@ internal sealed partial class CMUIncidentMap : Control
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
-        if (args.Function != EngineKeyFunctions.UIClick || _press == null)
+        if (args.Function != EngineKeyFunctions.UIClick || _press is not { } press)
             return;
         _press = null;
-        if (!_dragging)
+        if (_dragging && TileSize >= 1)
+        {
+            var delta = (Vector2) args.RelativePixelPosition - press;
+            var desired = _dragCenter - delta / TileSize;
+            if (Vector2.DistanceSquared(desired, ViewCenter) >= 0.25f)
+                PanReleased?.Invoke(desired - new Vector2(Side * 0.5f));
+        }
+        else
         {
             var cell = CellAt(args.RelativePixelPosition);
             _pinned = cell == _pinned ? null : cell;
@@ -314,11 +370,11 @@ internal sealed partial class CMUIncidentMap : Control
         for (var i = 0; i < _objects.Length; i++)
         {
             var box = CellBox(i);
-            if (_scene != null && _scene.Tiles[i] != 0)
+            var (id, variant) = TileAt(i);
+            if (id != null)
             {
-                if (Floor(i).Texture is { } floor)
+                if (_floors.TryGetValue(id, out var tile) && tile.Texture is { } floor)
                 {
-                    var variant = _scene.Variants is { } variants && i < variants.Length ? variants[i] : 0;
                     var left = variant * 32 + 32 <= floor.Width ? variant * 32 : 0;
                     var source = UIBox2.FromDimensions(new Vector2(left, 0),
                         new Vector2(Math.Min(32, floor.Width), Math.Min(32, floor.Height)));

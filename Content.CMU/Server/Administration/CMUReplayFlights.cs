@@ -10,13 +10,16 @@ namespace Content.Server.Administration.Logs;
 
 public sealed partial class CMUIncidentSceneSystem
 {
-    internal readonly record struct ProjectilePoint(int Key, int Map, DateTime At, Vector2 Position, string Prototype);
+    internal readonly record struct ProjectilePoint(int Key, int Map, DateTime At, Vector2 Position, string Prototype,
+        byte Facing = 0);
     private readonly List<ProjectilePoint> _projectiles = new();
 
     public override void Initialize()
     {
         base.Initialize();
         InitializeGround();
+        InitializeTerrain();
+        InitializePortraits();
         // The projectile system owns ProjectileComponent's shot handler. Observe the launch transform.
         SubscribeLocalEvent<TransformComponent, ProjectileShotEvent>(OnLaunch);
         SubscribeLocalEvent<ProjectileComponent, BeforeProjectileHitEvent>(OnImpact);
@@ -51,7 +54,11 @@ public sealed partial class CMUIncidentSceneSystem
             return;
         var pos = _transform.GetWorldPosition(uid);
         if (float.IsFinite(pos.X) && float.IsFinite(pos.Y))
-            _projectiles.Add(new(GetNetEntity(uid).Id, (int) transform.MapID, at, pos, proto.ID));
+        {
+            // The gun applies the projectile prototype's angle before raising ProjectileShotEvent.
+            var facing = unchecked((byte) (int) Math.Round(_transform.GetWorldRotation(uid).Theta * 256 / Math.Tau));
+            _projectiles.Add(new(GetNetEntity(uid).Id, (int) transform.MapID, at, pos, proto.ID, facing));
+        }
     }
 
     internal static CMUFlight[] BuildFlights(IEnumerable<MotionFrame> frames, CMULogPoint center, DateTime at,
@@ -86,7 +93,7 @@ public sealed partial class CMUIncidentSceneSystem
                     }
                     paths[shot.Key] = path = (shot.Prototype, new List<CMUFlightSample>());
                 }
-                path.Samples.Add(new((short) Math.Round(ms), (short) (p.X * 32), (short) (p.Y * 32)));
+                path.Samples.Add(new((short) Math.Round(ms), (short) (p.X * 32), (short) (p.Y * 32), shot.Facing));
                 count++;
             }
         }

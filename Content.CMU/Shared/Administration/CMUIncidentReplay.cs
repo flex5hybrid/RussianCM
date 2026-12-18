@@ -6,13 +6,19 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.Administration.Logs;
 
 [Serializable, NetSerializable]
-public sealed class CMUReplayRequest(int round, int id, long offset = 0, int serial = 0, int follow = 0) : EuiMessageBase
+public readonly record struct CMUReplayCamera(int Map, int X, int Y);
+
+[Serializable, NetSerializable]
+public sealed class CMUReplayRequest(int round, int id, long offset = 0, int serial = 0, int follow = 0,
+    CMUReplayCamera? camera = null, long? at = null) : EuiMessageBase
 {
     public readonly int Round = round;
     public readonly int Id = id;
     public readonly long Offset = offset;
     public readonly int Serial = serial;
     public readonly int Follow = follow;
+    public readonly CMUReplayCamera? Camera = camera;
+    public readonly long? At = at;
 }
 
 [Serializable, NetSerializable]
@@ -41,8 +47,12 @@ public readonly record struct CMUMotionSample(short Millis, short X, short Y, by
 public sealed record CMUHandChange(short Millis, CMUSceneGear[] Items);
 
 [Serializable, NetSerializable]
+public sealed record CMUPortraitChange(short Millis, CMUSceneActor Portrait);
+
+[Serializable, NetSerializable]
 public sealed record CMUReplayTrack(int Key, string Name, string Prototype, string? Doll, CMUMotionSample[] Samples,
-    CMUHandChange[]? Hands = null, bool Vehicle = false, CMUBodyChange[]? Bodies = null, CMUHandChange[]? Worn = null);
+    CMUHandChange[]? Hands = null, bool Vehicle = false, CMUBodyChange[]? Bodies = null, CMUHandChange[]? Worn = null,
+    CMUPortraitChange[]? Portraits = null);
 
 [Serializable, NetSerializable]
 public enum CMUChatKind : byte
@@ -57,7 +67,7 @@ public sealed record CMUReplayCue(int Id, short Millis, LogType Type, LogImpact 
     Vector2? From = null, Vector2? To = null, int TargetTrack = 0);
 
 [Serializable, NetSerializable]
-public readonly record struct CMUFlightSample(short Millis, short X, short Y);
+public readonly record struct CMUFlightSample(short Millis, short X, short Y, byte Facing = 0);
 
 [Serializable, NetSerializable]
 public sealed record CMUFlight(string Prototype, CMUFlightSample[] Samples);
@@ -71,7 +81,8 @@ public sealed record CMUIncidentReplay(CMUReplayTrack[] Tracks, CMUReplayCue[] C
     public const int RadiusMs = 6000;
     public const int PageStepMs = 10000;
     public const int SampleMs = 200;
-    public const int MaxTracks = 40;
+    public const int MaxMotionGapMs = 350;
+    public const int MaxTracks = 96;
     public const int MaxCues = 96;
 }
 

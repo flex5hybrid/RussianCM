@@ -13,7 +13,7 @@ public sealed partial class AdminLogsControl
     private int _pendingSerial;
     private bool _resumeReplay;
     private long? _resumeTime;
-    private (long Offset, int Follow)? _prefetch;
+    private (long Offset, int Follow, CMUReplayCamera? Camera)? _prefetch;
     private CMUReplayReply? _ready;
 
     private void Prefetch(long offset, int follow)
@@ -21,8 +21,8 @@ public sealed partial class AdminLogsControl
         if (_clip == null || _pendingReplay != null && _prefetch == null)
             return;
         _ready = null;
-        _prefetch = (offset, follow);
-        SendReplay(offset, follow);
+        _prefetch = (offset, follow, _clip.Camera);
+        SendReplay(offset, follow, _clip.EntryTime(offset));
     }
 
     private void CancelReplayRequest()
@@ -46,7 +46,7 @@ public sealed partial class AdminLogsControl
     {
         _resumeReplay = resume;
         _resumeTime = at;
-        var reuse = _prefetch == (offset, follow);
+        var reuse = _prefetch == (offset, follow, _clip?.Camera);
         _prefetch = null;
         var ready = _ready;
         _ready = null;
@@ -56,10 +56,10 @@ public sealed partial class AdminLogsControl
                 CMUReceiveReplay(ready);
             return;
         }
-        SendReplay(offset, follow);
+        SendReplay(offset, follow, at);
     }
 
-    private void SendReplay(long offset, int follow)
+    private void SendReplay(long offset, int follow, long? at)
     {
         if (_showingRound is not { } round || _sequence.Count == 0)
             return;
@@ -67,7 +67,7 @@ public sealed partial class AdminLogsControl
         _pendingSerial = _nextReplaySerial++;
         _replay.Disabled = true;
         _replay.Text = Loc.GetString("cmu-logs-buffer");
-        CMURequestReplay?.Invoke(new CMUReplayRequest(round, _pendingReplay.Value, offset, _pendingSerial, follow));
+        CMURequestReplay?.Invoke(new CMUReplayRequest(round, _pendingReplay.Value, offset, _pendingSerial, follow, _clip?.Camera, at));
     }
 
     internal void CMUReceiveReplay(CMUReplayReply reply)
@@ -89,14 +89,11 @@ public sealed partial class AdminLogsControl
             return;
         }
         _menu?.Close();
-        var settings = _clip?.Settings;
-        if (_clip != null)
-        {
-            _clip.Release();
-            _clip.Orphan();
-        }
+        var previous = _clip;
         _clip = new CMUReplayPanel(_sequence[_index], _map.Scene, reply.Replay, CloseClip,
-            settings, _resumeTime, _resumeReplay);
+            previous?.Settings, _resumeTime, _resumeReplay, previous);
+        previous?.Release();
+        previous?.Orphan();
         _clip.PageRequested += FetchReplay;
         _clip.PrefetchRequested += Prefetch;
         _clip.CancelRequested += CancelReplayRequest;

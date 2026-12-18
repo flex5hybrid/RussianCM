@@ -157,6 +157,7 @@ public sealed partial class AdminLogManager
                     coordinates = xform.GetMapCoordinates(entity.Uid, transform);
                     player = entity.Session?.UserId.UserId;
                     if (_entMan.HasComponent<ActorComponent>(entity.Uid) ||
+                        _entMan.HasComponent<Content.Shared.Mobs.Components.MobStateComponent>(entity.Uid) ||
                         _entMan.HasComponent<Content.Shared.CMU14.Medical.Core.CMUHumanMedicalComponent>(entity.Uid) ||
                         _entMan.HasComponent<Content.Shared.Vehicle.Components.VehicleComponent>(entity.Uid))
                         track = _entMan.GetNetEntity(entity.Uid).Id;

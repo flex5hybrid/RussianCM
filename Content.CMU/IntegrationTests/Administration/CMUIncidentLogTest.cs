@@ -154,8 +154,9 @@ public sealed class CMUIncidentLogTest : GameTest
         {
             using var view = new CMUIncidentMap();
             const int center = CMUIncidentScene.Width * CMUIncidentScene.Radius + CMUIncidentScene.Radius;
-            view.SetEvent(new SharedAdminLog(2, LogType.ExplosiveDepressurization, LogImpact.High, DateTime.UtcNow,
-                "pressure", [], [new CMULogPoint(4, -16, 1, "Hypersleep", null)]));
+            var pressure = new SharedAdminLog(2, LogType.ExplosiveDepressurization, LogImpact.High, DateTime.UtcNow,
+                "pressure", [], [new CMULogPoint(4, -16, 1, "Hypersleep", null)]);
+            view.SetEvent(pressure);
             var cells = Enumerable.Repeat((byte) 1, CMUIncidentScene.Width * CMUIncidentScene.Width).ToArray();
             view.SetScene(new CMUIncidentScene("Hypersleep", ["CMFloorSteel"], cells,
                 [new CMUSceneSymbol("CMWallMetalAlmayer", "wall", CMUSceneKind.Wall),
@@ -168,8 +169,17 @@ public sealed class CMUIncidentLogTest : GameTest
             var next = CEntMan.GetComponent<SpriteComponent>(view.PreviewAt(center + 1));
             Assert.That(wall.AllLayers.Count(layer => layer.Visible), Is.GreaterThanOrEqualTo(4));
             Assert.That(wall.AllLayers.Select(l => l.RsiState), Is.Not.EqualTo(next.AllLayers.Select(l => l.RsiState)));
+            var chair = view.PreviewAt(center + 9);
+            using var following = new CMUIncidentMap();
+            following.SetEvent(pressure);
+            following.SetScene(view.Scene, view);
             view.ClearSprites();
             Assert.That(view.PlacedCount, Is.Zero);
+            Assert.That(following.PreviewAt(center + 9), Is.EqualTo(chair));
+            Assert.That(CEntMan.EntityExists(chair));
+            Assert.That(following.PlacedCount, Is.EqualTo(5));
+            following.ClearSprites();
+            Assert.That(CEntMan.EntityExists(chair), Is.False);
         });
     }
 
@@ -194,7 +204,17 @@ public sealed class CMUIncidentLogTest : GameTest
                 var sample = frame.People.Single(p => p.Key == actor.Track);
                 Assert.That(sample.Position, Is.EqualTo(pos.Position));
                 Assert.That(sample.Doll, Is.EqualTo(actor.Doll));
+                var log = new SharedAdminLog(1, LogType.Chat, LogImpact.Low, frame.At, "speech", [], [point]);
+                var track = CMUIncidentSceneSystem.BuildTracks([frame], log, out _, portraits: recorder.Portraits)
+                    .Single(t => t.Key == actor.Track);
+                var portrait = track.Portraits!.Single().Portrait;
+                Assert.That(portrait.Skin, Is.EqualTo(actor.Skin).And.Not.Null);
+                Assert.That(portrait.Eyes, Is.EqualTo(actor.Eyes));
+                Assert.That(portrait.Gear, Is.Empty);
                 transform.SetWorldPosition(player, pos.Position + Vector2.UnitX);
+                var movement = recorder.CaptureMovement().Single(p => p.Key == actor.Track);
+                Assert.That(movement.Position, Is.EqualTo(pos.Position + Vector2.UnitX));
+                Assert.That(recorder.CaptureMovement(), Is.Empty, "Standing still produces no extra movement frames.");
                 var later = recorder.CaptureMotion(frame.At.AddMilliseconds(200));
                 Assert.That(later.People.Single(p => p.Key == actor.Track).Position,
                     Is.EqualTo(pos.Position + Vector2.UnitX));
@@ -261,6 +281,131 @@ public sealed class CMUIncidentLogTest : GameTest
     }
 
     [Test]
+    public async Task FollowHoldsPositionAndZoomThroughGapsWithoutInventingMovement()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap(CMUIncidentReplay.MapWidth);
+            view.SetEvent(new SharedAdminLog(2, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "test", [],
+                [new(7, 20, 20, "", null)]));
+            view.StartMotion([new(20, "bot", "CMUMedibot", null,
+                [new(0, 256, 256, 0, false), new(1000, 320, 256, 0, false)])]);
+            view.Seek(0, null, 20);
+            var center = view.ViewCenter;
+            Assert.That(view.FollowingInFrame);
+            view.Seek(500, null, 20);
+            Assert.That(view.ViewCenter, Is.EqualTo(center));
+            Assert.That(view.ViewSize, Is.EqualTo(9));
+            Assert.That(view.FollowingInFrame, Is.False);
+            Assert.That(view.HasMoreMotion(1) && view.HasMoreMotion(-1));
+            view.Seek(1000, null, 20);
+            Assert.That(view.ViewCenter, Is.EqualTo(center + new Vector2(2, 0)));
+            view.Seek(1000, null, 0);
+            Assert.That(view.ViewSize, Is.EqualTo(15));
+        });
+    }
+
+    [Test]
+    public async Task DoorsAndWallsChangeInPlaceAndRewind()
+    {
+        var time = DateTime.UtcNow;
+        var point = new CMULogPoint(7, 20, 20, "", null);
+        var closed = new CMUIncidentScene("Room", ["CMFloorSteel"], Enumerable.Repeat((byte) 1, 81).ToArray(),
+            [new("CMAirlock", "door", CMUSceneKind.Door), new("CMWallMetalAlmayer", "wall", CMUSceneKind.Wall)],
+            [40, 0, 41, 1], false);
+        var open = closed with
+        {
+            Symbols = [closed.Symbols[0] with { Kind = CMUSceneKind.OpenDoor }], Objects = [40, 0], Tiles = new byte[81],
+        };
+        var timed = CMUIncidentSceneSystem.TimedFixtures(
+            [(time.AddSeconds(-10), closed), (time, open), (time.AddSeconds(1), closed)], time, open);
+        var scene = Content.Server.Administration.Logs.AdminLogsEui.ComposeScene(point, [new(point, timed, null, true)]);
+        Assert.That(scene.Fixtures, Has.Length.EqualTo(3));
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap(CMUIncidentReplay.MapWidth);
+            view.SetEvent(new SharedAdminLog(2, LogType.Chat, LogImpact.Low, time, "test", [], [point]));
+            view.SetScene(scene);
+            view.StartMotion([]);
+            const int middle = CMUIncidentReplay.MapWidth * CMUIncidentReplay.MapRadius + CMUIncidentReplay.MapRadius;
+            view.Seek(-1, null, 0);
+            Assert.That(view.TileAt(middle).Floor, Is.EqualTo("CMFloorSteel"));
+            var door = view.PreviewAt(middle);
+            var wall = view.PreviewAt(middle + 1);
+            Assert.That(CEntMan.EntityExists(door) && CEntMan.EntityExists(wall));
+            view.Seek(0, null, 0);
+            Assert.That(view.TileAt(middle).Floor, Is.Null);
+            var opened = view.PreviewAt(middle);
+            Assert.That(opened, Is.Not.EqualTo(door));
+            Assert.That(CEntMan.EntityExists(opened));
+            Assert.That(view.PreviewAt(middle + 1), Is.EqualTo(default(EntityUid)));
+            view.Seek(1000, null, 0);
+            Assert.That(view.PreviewAt(middle), Is.EqualTo(door));
+            Assert.That(view.PreviewAt(middle + 1), Is.EqualTo(wall));
+            Assert.That(view.TileAt(middle).Floor, Is.EqualTo("CMFloorSteel"));
+            view.Seek(999, null, 0);
+            Assert.That(view.PreviewAt(middle), Is.EqualTo(opened));
+        });
+    }
+
+    [Test]
+    public async Task MovingSpriteUsesReplayTimeForPauseReverseAndPageChanges()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            using var view = new CMUIncidentMap();
+            var log = new SharedAdminLog(2, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "test", [],
+                [new(7, 20, 20, "", null)]);
+            var bot = new CMUReplayTrack(20, "bot", "CMUMedibot", null,
+                [new(0, 128, 128, 0, false), new(200, 144, 128, 0, false), new(400, 144, 128, 0, false)]);
+            view.SetEvent(log);
+            view.StartMotion([bot]);
+            view.Seek(150, null, 0);
+            var sprite = CEntMan.GetComponent<SpriteComponent>(view.PreviewAt(40));
+            Assert.That(sprite["moving"].Visible);
+            Assert.That(sprite["moving"].AutoAnimated, Is.False);
+            Assert.That(sprite["moving"].AnimationFrame, Is.EqualTo(1));
+            view.Seek(250, null, 0);
+            Assert.That(sprite["moving"].Visible, Is.False);
+            Assert.That(sprite["base"].Visible);
+            view.Seek(50, null, 0);
+            Assert.That(sprite["moving"].AnimationFrame, Is.Zero);
+            using var next = new CMUIncidentMap();
+            next.SetEvent(log);
+            next.StartMotion([bot with { Samples = bot.Samples.Select(p =>
+                p with { Millis = (short) (p.Millis - 100) }).ToArray() }], center: 100);
+            next.Seek(50, null, 0);
+            Assert.That(CEntMan.GetComponent<SpriteComponent>(next.PreviewAt(40))["moving"].AnimationFrame, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public void MovementFollowsRecordedCornersAndPreservesActionTiming()
+    {
+        var now = DateTime.UtcNow;
+        var log = new SharedAdminLog(1, LogType.Chat, LogImpact.Low, now, "turn", [], [new(7, 20, 20, "", null)]);
+        var person = new CMUIncidentSceneSystem.MotionPoint(500, 7, new(20, 20), 0,
+            false, "Sam", "CMMobHuman", "AppearanceCMUHuman", Progress: 50);
+        CMUIncidentSceneSystem.MotionFrame[] frames =
+        [
+            new(now, [person]),
+            new(now.AddMilliseconds(100), [], Poses: [new(500, 7, new(20.5f, 20), 64, false)]),
+            new(now.AddMilliseconds(200), [person with { Position = new(20.5f, 20.5f), Progress = 150 }]),
+            new(now.AddMilliseconds(600), [], Poses: [new(500, 7, new(21, 21), 128, false)]),
+            new(now.AddMilliseconds(1000), [person]),
+        ];
+        var samples = CMUIncidentSceneSystem.BuildTracks(frames, log, out _).Single().Samples;
+        Assert.That(samples.Select(p => p.Millis), Is.EqualTo(new[] { 0, 100, 200, 1000 }));
+        Assert.That(CMUIncidentMap.Sample(samples, 100, out var corner, out var pose));
+        Assert.That(corner, Is.EqualTo(new Vector2(4.5f, 4f)));
+        Assert.That(pose.Facing, Is.EqualTo(64));
+        Assert.That(pose.Progress, Is.EqualTo(100));
+        Assert.That(CMUIncidentMap.Sample(samples, 150, out var point, out _));
+        Assert.That(point, Is.EqualTo(new Vector2(4.5f, 4.25f)));
+        Assert.That(CMUIncidentMap.Sample(samples, 600, out _, out _), Is.False);
+    }
+
+    [Test]
     public async Task RoundArchiveRestoresTimedHandsAndFlightAcrossMinutes()
     {
         // The server is also sampling the real test map. Keep the two synthetic frames
@@ -276,7 +421,7 @@ public sealed class CMUIncidentLogTest : GameTest
                 Radio: new("Headset", false, "Medical", "Command"));
             system.RecordMotion(_ticker.RoundId, new(now, [person], [
                 new(23, 7, now, new(20, 20), "bullet"),
-                new(23, 7, now.AddMilliseconds(30), new(20.75f, 20), "bullet"),
+                new(23, 7, now.AddMilliseconds(30), new(20.75f, 20), "bullet", 64),
                 new(24, 3, now, new(20, 20), "wrong map")],
                 [
                     new(500, now, new(1, 0, CMUChatKind.Whisper, "h...p", null, null)),
@@ -311,6 +456,7 @@ public sealed class CMUIncidentLogTest : GameTest
         var flight = CMUIncidentSceneSystem.BuildFlights(frames, point, now, out limited).Single();
         Assert.That(flight.Samples.Select(s => s.Millis), Is.EqualTo(new[] { 0, 30 }));
         Assert.That(flight.Samples[1].X - flight.Samples[0].X, Is.EqualTo(24));
+        Assert.That(flight.Samples[1].Facing, Is.EqualTo(64));
         var archived = AdminLogManager.ReplayRange(now, long.MinValue, now.AddMinutes(-150), now.AddHours(2));
         Assert.That(archived.Center, Is.EqualTo(-9000000));
         Assert.That(archived.At, Is.EqualTo(now.AddMinutes(-150)));
@@ -616,6 +762,138 @@ public sealed class CMUIncidentLogTest : GameTest
             message.Channel = channel;
             Assert.That(CMUIncidentSceneSystem.TryFormatDelivery(message, 44, out _), Is.False);
         }
+    }
+
+    [Test]
+    public void AdjacentMovementPagesInterpolateTheSamePositionAtTheBoundary()
+    {
+        var time = DateTime.UtcNow;
+        var origin = new CMULogPoint(2, 5, 5, "", null);
+        var anchor = new SharedAdminLog(1, LogType.Drop, LogImpact.Low, time, "test", [], [origin]);
+        var actor = new CMUIncidentSceneSystem.MotionPoint(5, 2, new Vector2(5, 5), 0, false, "Sam", "CMMobHuman", null);
+        CMUIncidentSceneSystem.MotionFrame[] frames =
+        [
+            new(time.AddMilliseconds(5960), [actor]),
+            new(time.AddMilliseconds(6160), [actor with { Position = new Vector2(6, 5) }]),
+        ];
+        var earlier = CMUIncidentSceneSystem.BuildTracks(frames, anchor, out _);
+        var later = CMUIncidentSceneSystem.BuildTracks(frames, anchor with { Date = time.AddSeconds(12) }, out _);
+        Assert.That(CMUIncidentMap.Sample(earlier.Single().Samples, 6000, out var before, out _));
+        Assert.That(CMUIncidentMap.Sample(later.Single().Samples, -6000, out var after, out _));
+        Assert.That(before, Is.EqualTo(after));
+        Assert.That(before.X, Is.EqualTo(4.2f).Within(0.01f));
+    }
+
+    [Test]
+    public async Task MapHistorySurvivesSparsePagesAndRecordsFloorLayers()
+    {
+        var map = await Pair.CreateTestMap();
+        CMUIncidentScene covered = null!;
+        CMUIncidentScene exposed = null!;
+        CMULogPoint origin = default;
+        await Server.WaitAssertion(() =>
+        {
+            var tiles = Server.ResolveDependency<ITileDefinitionManager>();
+            var maps = Server.System<SharedMapSystem>();
+            var recorder = Server.System<CMUIncidentSceneSystem>();
+            var start = new Vector2i(102, -172);
+            for (var dx = 0; dx < 4; dx++)
+                maps.SetTile(map.Grid, start + new Vector2i(dx, 0), new Tile(tiles["CMFloorSteel"].TileId));
+            var local = maps.GridTileToLocal(map.Grid.Owner, map.Grid.Comp, start);
+            var pos = maps.GridTileToWorld(map.Grid.Owner, map.Grid.Comp, start);
+            origin = new((int) pos.MapId, (int) MathF.Floor(pos.X), (int) MathF.Floor(pos.Y), "", null);
+            SSpawnAtPosition("GasPipeStraight", local);
+            SSpawnAtPosition("GasVentPump", local.Offset(Vector2.UnitX));
+            var wall = SSpawnAtPosition("CMWallMetalAlmayer", local.Offset(2 * Vector2.UnitX));
+            var crate = SSpawnAtPosition("CrateGenericSteel", local.Offset(3 * Vector2.UnitX));
+            var first = DateTime.UtcNow.AddSeconds(4);
+            recorder.FlushGround(first);
+            for (var i = 0; i < 50; i++)
+                recorder.SampleTerrain(first);
+            Assert.That(recorder.HasTerrain(_ticker.RoundId, origin, first), Is.True,
+                "A map area without actors or events must still be recorded.");
+            Assert.That(recorder.HasTerrain(_ticker.RoundId, origin, first.AddSeconds(-1)), Is.False);
+            var ground = recorder.GroundAt(_ticker.RoundId, origin, first, out _);
+            Assert.That(ground!.Any(item => item.Prototype == "CrateGenericSteel"), Is.True);
+            Assert.That(ground!.Any(item => item.Prototype is "GasPipeStraight" or "GasVentPump"), Is.False,
+                "Installed pipes must never reappear as loose items above the floor.");
+            SEntMan.DeleteEntity(crate);
+            recorder.FlushGround(first.AddMilliseconds(500));
+            Assert.That(recorder.GroundAt(_ticker.RoundId, origin, first, out _)!
+                .Single(item => item.Prototype == "CrateGenericSteel").End, Is.EqualTo(500));
+
+            CMUIncidentScene At(DateTime at, bool log)
+            {
+                var parts = new List<Content.Server.Administration.Logs.AdminLogsEui.Scenery>();
+                if (log)
+                    parts.Add(new(origin, new("partial", [], new byte[81], [], [], false), 0));
+                recorder.AddTerrain(_ticker.RoundId, origin, at, parts);
+                return Content.Server.Administration.Logs.AdminLogsEui.ComposeScene(origin, parts, true);
+            }
+
+            covered = At(first, true);
+            Assert.That(covered.Symbols.Single(s => s.Prototype == "GasPipeStraight").Kind, Is.EqualTo(CMUSceneKind.Subfloor));
+            Assert.That(covered.Symbols.Single(s => s.Prototype == "GasVentPump").Kind, Is.EqualTo(CMUSceneKind.Subfloor));
+            Assert.That(covered.Symbols.Any(s => s.Prototype == "CMWallMetalAlmayer"));
+            Assert.That(At(first.AddSeconds(10), false).Symbols, Is.EqualTo(covered.Symbols));
+            SEntMan.DeleteEntity(wall);
+            maps.SetTile(map.Grid, start, new Tile(tiles["Plating"].TileId));
+            var second = first.AddSeconds(15);
+            for (var i = 0; i < 20; i++)
+                recorder.SampleTerrain(second);
+            exposed = At(second, false);
+            Assert.That(exposed.Symbols.Single(s => s.Prototype == "GasPipeStraight").Kind, Is.Not.EqualTo(CMUSceneKind.Subfloor));
+            Assert.That(exposed.Symbols.Any(s => s.Prototype == "CMWallMetalAlmayer"), Is.False);
+            Assert.That(At(first, false).Symbols, Is.EqualTo(covered.Symbols), "A later change must not rewrite the past.");
+        });
+
+        await Client.WaitAssertion(() =>
+        {
+            const int center = CMUIncidentReplay.MapWidth * CMUIncidentReplay.MapRadius + CMUIncidentReplay.MapRadius;
+            var log = new SharedAdminLog(2, LogType.Drop, LogImpact.Low, DateTime.UtcNow, "layer", [], [origin]);
+            using var view = new CMUIncidentMap(CMUIncidentReplay.MapWidth);
+            view.SetEvent(log);
+            view.SetScene(covered);
+            var pipe = view.PreviewAt(center);
+            var vent = view.PreviewAt(center + 1);
+            Assert.That(CEntMan.EntityExists(pipe) && CEntMan.EntityExists(vent));
+            Assert.That(view.UtilityVisible(pipe), Is.False);
+            Assert.That(view.UtilityVisible(vent), Is.True, "The surface grille remains visible.");
+            view.ShowSubfloor = true;
+            Assert.That(view.UtilityVisible(pipe), Is.True);
+            view.ShowSubfloor = false;
+            Assert.That(view.UtilityVisible(pipe), Is.False);
+            view.SetEvent(log);
+            view.SetScene(exposed);
+            Assert.That(view.UtilityVisible(view.PreviewAt(center)), Is.True);
+        });
+    }
+
+    [Test]
+    public void KeyActionsGroupBurstsWithoutMixingVictimsOrDiscardingEvents()
+    {
+        CMUReplayCue[] cues =
+        [
+            new(1, -900, LogType.BulletHit, LogImpact.High, "past", [3], Damage: 50, TargetTrack: 9),
+            new(2, -300, LogType.RMCGunShot, LogImpact.High, "shot", [3], Actor: 4),
+            new(3, -200, LogType.BulletHit, LogImpact.High, "hit", [3], Damage: 4, TargetTrack: 9),
+            new(4, -100, LogType.BulletHit, LogImpact.High, "hit", [3], Damage: 6, TargetTrack: 9),
+            new(5, -90, LogType.Damaged, LogImpact.High, "hit", [3], Damage: 7, TargetTrack: 8),
+            new(6, -40, LogType.Drop, LogImpact.Low, "drop", [4], Actor: 2),
+            new(7, 100, LogType.Damaged, LogImpact.High, "future", [3], Damage: 80, TargetTrack: 9),
+        ];
+        var groups = new Dictionary<int, (CMUReplayCue Cue, float Total, int Hits)>();
+        var selected = new List<CMUReplayCue>();
+        CMUIncidentMap.SelectActions(cues, 0, 9, groups, [], selected);
+        Assert.That(CMUIncidentMap.BusyFight(cues, 0), Is.True);
+        Assert.That(CMUIncidentMap.BusyFight(cues, -150), Is.False);
+        Assert.That(groups[9].Total, Is.EqualTo(10));
+        Assert.That(groups[9].Hits, Is.EqualTo(2));
+        Assert.That(groups[8].Total, Is.EqualTo(7));
+        Assert.That(selected.Select(c => c.Id), Is.EqualTo(new[] { 4, 5, 6 }));
+        CMUIncidentMap.SelectActions(cues, -150, 9, groups, [], selected);
+        Assert.That(groups[9].Total, Is.EqualTo(54));
+        Assert.That(cues, Has.Length.EqualTo(7));
     }
 
 }

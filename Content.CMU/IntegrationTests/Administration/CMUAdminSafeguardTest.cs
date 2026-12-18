@@ -216,14 +216,16 @@ public sealed class CMUAdminSafeguardTest : GameTest
             Assert.That(sent!.Offset, Is.EqualTo(-10000), "Prefetch the previous page.");
             review.CMUReceiveReplay(Reply(sent));
             Assert.That(Find<CMUReplayPanel>(review), Is.SameAs(panel));
-            panel.Advance(1.25f);
+            panel.Advance(1.275f);
             panel = Find<CMUReplayPanel>(review)!;
             Assert.That(panel.AbsoluteMillis, Is.EqualTo(-6000));
             Assert.That(panel.Direction, Is.EqualTo(-1));
+            panel.Advance(0.016f);
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(-6041), "Carry the extra frame time in reverse too.");
             panel.PlayMinutes(1);
-            Assert.That(panel.Until, Is.EqualTo(54000));
+            Assert.That(panel.Until, Is.EqualTo(53959));
             panel.Advance(0.5f);
-            Assert.That(panel.AbsoluteMillis, Is.EqualTo(-5500));
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(-5541));
             panel.SeekTime(-300000);
             var stale = sent!;
             Assert.That(stale.Offset, Is.EqualTo(-300000));
@@ -248,11 +250,13 @@ public sealed class CMUAdminSafeguardTest : GameTest
                 Does.Contain("Medical").And.Contain("Command"));
             Assert.That(panel.Playing, Is.False);
             panel.TogglePlay();
-            panel.Advance(7);
+            panel.Advance(6.025f);
             Assert.That(sent!.Offset, Is.EqualTo(70000));
             review.CMUReceiveReplay(Reply(sent));
             panel = Find<CMUReplayPanel>(review)!;
             Assert.That(panel.AbsoluteMillis, Is.EqualTo(66000));
+            panel.Advance(0.016f);
+            Assert.That(panel.AbsoluteMillis, Is.EqualTo(66041), "Keep the extra 25ms when crossing into the next page.");
             Assert.That(panel.Settings.Hearing, Is.True);
             Assert.That(panel.Settings.Share, Is.EqualTo(0.76f));
             Assert.That(panel.Playing, Is.True);
@@ -261,6 +265,26 @@ public sealed class CMUAdminSafeguardTest : GameTest
             review.CloseClip();
             review.CMUReceiveReplay(Reply(sent));
             Assert.That(Find<CMUReplayPanel>(review), Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task PanMovesTheViewportWithoutJumpingInTime()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var origin = new CMULogPoint(7, 120, -50, "", null);
+            var log = new SharedAdminLog(1, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "speech", [], [origin]);
+            var window = new CMUReplayWindow(0, -60000, 60000, origin, null, null, true);
+            var clip = new CMUIncidentReplay([], [], false, window);
+            using var panel = new CMUReplayPanel(log, null, clip, () => { }, at: 777);
+            long? moved = null;
+            panel.PageRequested += (at, play, cursor, _) => moved = play && at == cursor ? at : null;
+            panel.MoveCamera(new Vector2(14, 8));
+            Assert.That(panel.Camera, Is.EqualTo(new CMUReplayCamera(7, 134, -58)));
+            Assert.That(moved, Is.EqualTo(777));
+            panel.JumpToIncident();
+            Assert.That(panel.Camera, Is.Null);
         });
     }
 

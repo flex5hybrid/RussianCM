@@ -2,6 +2,11 @@ using System.Numerics;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Item;
 using Content.Shared.Projectiles;
+using Content.Shared.Ghost.Components;
+using Content.Shared.Mobs.Components;
+using Content.Shared._RMC14.Areas;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Map;
 using static Content.Shared.Administration.Logs.CMUIncidentReplay;
 
@@ -9,7 +14,7 @@ namespace Content.Server.Administration.Logs;
 
 public sealed partial class CMUIncidentSceneSystem
 {
-    // Store intervals, not a copy of every loose item in every motion frame. Movement
+    // Store one interval per placement of a loose item or movable prop. Movement
     // within a tick is coalesced so a container transfer never leaves a phantom item.
     private sealed record RestingItem(string Prototype, string Name, int Map, Vector2 Position, byte Facing, DateTime Start)
     {
@@ -25,14 +30,10 @@ public sealed partial class CMUIncidentSceneSystem
 
     private void InitializeGround()
     {
-        SubscribeLocalEvent<ItemComponent, MapInitEvent>(ItemSpawned);
-        // MoveEvent also fires on reparenting, including entering and leaving hands.
-        SubscribeLocalEvent<ItemComponent, MoveEvent>(ItemMoved);
+        // Movement and entity lifetime are handled alongside the terrain history.
         SubscribeLocalEvent<ItemComponent, ComponentShutdown>(ItemRemoved);
     }
 
-    private void ItemSpawned(Entity<ItemComponent> ent, ref MapInitEvent args) => _changedItems.Add(ent.Owner);
-    private void ItemMoved(Entity<ItemComponent> ent, ref MoveEvent args) => _changedItems.Add(ent.Owner);
     private void ItemRemoved(Entity<ItemComponent> ent, ref ComponentShutdown args) => _changedItems.Add(ent.Owner);
 
     private void ClearGround()
@@ -49,22 +50,39 @@ public sealed partial class CMUIncidentSceneSystem
         if (_groundStart == default)
         {
             _groundStart = now;
-            var items = EntityQueryEnumerator<ItemComponent>();
-            while (items.MoveNext(out var item, out _))
-                _changedItems.Add(item);
+            var items = EntityQueryEnumerator<TransformComponent>();
+            while (items.MoveNext(out var item, out var transform))
+            {
+                if (!transform.Anchored && transform.MapID != MapId.Nullspace &&
+                    (transform.ParentUid == transform.GridUid || transform.ParentUid == transform.MapUid))
+                    _changedItems.Add(item);
+            }
         }
 
         foreach (var uid in _changedItems)
         {
             _onGround.TryGetValue(uid, out var before);
-            if (!TerminatingOrDeleted(uid) && HasComp<ItemComponent>(uid) &&
-                TryComp<TransformComponent>(uid, out var xform) && xform.MapID != MapId.Nullspace &&
+            if (!TerminatingOrDeleted(uid) && TryComp(uid, out TransformComponent? xform) &&
+                xform.MapID != MapId.Nullspace &&
                 (xform.ParentUid == xform.GridUid || xform.ParentUid == xform.MapUid) &&
+                (xform.Anchored || HasComp<ItemComponent>(uid) || HasComp<PhysicsComponent>(uid)) &&
                 !_containers.IsEntityInContainer(uid) && !HasComp<ProjectileComponent>(uid) &&
+                !HasComp<GhostComponent>(uid) && !HasComp<AreaComponent>(uid) && !HasComp<MobStateComponent>(uid) &&
+                !HasComp<MapGridComponent>(uid) && !HasComp<MapComponent>(uid) && !IsVehicle(uid) && !IsVehicleMarker(uid) &&
                 MetaData(uid).EntityPrototype is { } proto)
             {
                 var pos = _transform.GetWorldPosition(uid);
                 var map = (int) xform.MapID;
+                if (xform.Anchored)
+                {
+                    _dirtyRegions.Add(Region.At(map, pos.X, pos.Y));
+                    if (before != null)
+                    {
+                        before.End = now;
+                        _onGround.Remove(uid);
+                    }
+                    continue;
+                }
                 var facing = unchecked((byte) (int) Math.Round(_transform.GetWorldRotation(uid).Theta * 256 / Math.Tau));
                 if (before != null && before.Map == map && before.Facing == facing &&
                     Vector2.DistanceSquared(pos, before.Position) < 0.001f)

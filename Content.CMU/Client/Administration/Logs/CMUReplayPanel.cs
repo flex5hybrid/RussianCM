@@ -38,12 +38,13 @@ internal sealed partial class CMUReplayPanel : BoxContainer
     private int _follow;
     private float _speed = 1;
     private float _cursor;
+    private float _carryMs;
     internal int Millis => (int) _cursor;
     internal bool Playing => _playing;
     internal int? ActiveEvent => _active >= 0 ? _clip.Cues[_active].Id : null;
 
     internal CMUReplayPanel(SharedAdminLog anchor, CMUIncidentScene? scene, CMUIncidentReplay clip, Action back,
-        ViewSettings? settings = null, long? at = null, bool play = true)
+        ViewSettings? settings = null, long? at = null, bool play = true, CMUReplayPanel? previous = null)
     {
         _anchor = anchor;
         var window = clip.Window;
@@ -54,15 +55,18 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         if (settings != null)
         {
             _speed = settings.Speed;
+            _carryMs = settings.CarryMs;
             _follow = settings.Follow;
             _screen.ShowNames = settings.Names;
             _screen.ShowSpeech = settings.Speech;
-            _screen.ShowActions = settings.Actions;
+            _screen.Actions = settings.Actions;
             _screen.ShowSubfloor = settings.Subfloor;
             _share = settings.Share;
             _hearing = settings.Hearing;
             _history = settings.History;
             _detached = settings.Detached;
+            if (settings.Camera != null && window != null)
+                Camera = new(window.Origin.Map, window.Origin.X, window.Origin.Y);
             _until = settings.Until;
             _direction = settings.Direction;
         }
@@ -140,11 +144,18 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         _screen.SetEvent(anchor with { Points = [p] });
         if (settings != null)
             _screen.SetZoom(settings.Zoom, settings.Pan);
-        _screen.SetScene(scene);
-        _screen.StartMotion(clip.Tracks, clip.Cues, window == null ? (short) 0 : window.SceneAt);
+        _screen.SetScene(scene, previous?._screen);
         _screen.SetFlights(clip.Flights);
         _screen.SetGround(clip.Ground);
-        _screen.Panned += () => _detached = true;
+        _screen.StartMotion(clip.Tracks, clip.Cues, window == null ? (short) 0 : window.SceneAt, Center);
+        _screen.Panned += () =>
+        {
+            _detached = true;
+            if (window != null)
+                Camera = new(p.Map, p.X, p.Y);
+        };
+        if (window is { Live: true })
+            _screen.PanReleased += MoveCamera;
         _body.AddChild(_screen);
         var rows = new BoxContainer
         {
@@ -296,6 +307,16 @@ internal sealed partial class CMUReplayPanel : BoxContainer
     internal void JumpToIncident()
     {
         EndRun();
+        if (Camera != null)
+        {
+            Camera = null;
+            _detached = false;
+            _follow = 0;
+            _history = new Transcript();
+            _screen.SetZoom(0);
+            RequestPage(0, false, 0);
+            return;
+        }
         var index = Array.FindIndex(_clip.Cues, c => c.Id == _anchor.Id);
         if (index >= 0)
             SeekCue(index);
@@ -364,7 +385,9 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         var limit = dir > 0 ? _forwardLimit : _reverseLimit;
         if (!_detached && dir * (limit - _cursor) > 0)
             edge = limit;
-        var next = Math.Clamp(_cursor + dir * seconds * 1000 * _speed,
+        var wanted = _cursor + dir * (seconds * 1000 * _speed + _carryMs);
+        _carryMs = 0;
+        var next = Math.Clamp(wanted,
             dir < 0 ? edge : _start, dir > 0 ? edge : _end);
         if (_until is { } until && dir * (next - (until - Center)) >= 0)
         {
@@ -383,7 +406,7 @@ internal sealed partial class CMUReplayPanel : BoxContainer
         var window = _clip.Window;
         if (window == null)
         {
-            if (Millis == edge)
+            if (next == edge)
                 EndRun();
             return;
         }
@@ -392,8 +415,8 @@ internal sealed partial class CMUReplayPanel : BoxContainer
             EndRun();
             return;
         }
-        if (Millis != edge && _follow != 0 && !_detached && Math.Abs(Millis) > CMUIncidentReplay.SampleMs &&
-            (_screen.FollowingAtEdge || wasFollowing && !_screen.FollowingInFrame))
+        if (next != edge && _follow != 0 && !_detached && Math.Abs(Millis) > CMUIncidentReplay.SampleMs &&
+            (_screen.FollowingAtEdge || wasFollowing && !_screen.FollowingInFrame && !_screen.HasMoreMotion(dir)))
         {
             RequestPage(AbsoluteMillis, true, AbsoluteMillis);
             return;
@@ -401,8 +424,11 @@ internal sealed partial class CMUReplayPanel : BoxContainer
 
         var offset = Math.Clamp(Center + (_follow == 0 ? dir * CMUIncidentReplay.PageStepMs : edge),
             window.First, window.Last);
-        if (Millis == edge)
+        if (next == edge)
         {
+            // Carry just the part of this playback frame beyond the seam. Waiting for the
+            // network must never skip recorded time, even when running in reverse.
+            _carryMs = Math.Abs(wanted - edge);
             RequestPage(offset, true, AbsoluteMillis);
             return;
         }

@@ -48,6 +48,7 @@ public sealed partial class AdminLogsEui
     private CancellationTokenSource? _replayLoading;
     private (int Round, int Id)? _replayAnchor;
     private readonly HashSet<int> _replayTracks = new();
+    private readonly HashSet<int> _replayMaps = new();
 
     private async Task CMUSendReplay(CMUReplayRequest request)
     {
@@ -57,11 +58,12 @@ public sealed partial class AdminLogsEui
             return;
 
         // Only navigate from a log already issued to this admin. A follow request must be for a
-        // character previously observed in this replay. Never accept arbitrary coordinates or entity IDs.
+        // character previously observed in this replay. Panning can only visit recorded terrain on a map already seen in this review.
         if (_replayAnchor != (request.Round, request.Id))
         {
             _replayAnchor = (request.Round, request.Id);
             _replayTracks.Clear();
+            _replayMaps.Clear();
         }
         var follow = _replayTracks.Contains(request.Follow) ? request.Follow : 0;
         _replayLoading?.Cancel();
@@ -82,11 +84,24 @@ public sealed partial class AdminLogsEui
             if (!Valid())
                 return;
 
+            // Resolve the background at the displayed instant, even if the next
+            // movement page was prefetched with its centre several seconds ahead.
+            var displayed = Math.Clamp(request.At ?? page.Center, Math.Max(page.First, page.Center - RadiusMs),
+                Math.Min(page.Last, page.Center + RadiusMs));
+            var sceneTime = anchor.Date.AddMilliseconds(displayed);
             var origin = ReplayOrigin(anchor.Points[0], frames, page.At, follow);
+            if (request.Camera is { } camera && _replayMaps.Contains(camera.Map) &&
+                Math.Abs((long) camera.X) <= 1000000 && Math.Abs((long) camera.Y) <= 1000000)
+            {
+                var candidate = new CMULogPoint(camera.Map, camera.X, camera.Y, "", null);
+                if (recorder.HasTerrain(request.Round, candidate, sceneTime))
+                    origin = candidate;
+            }
             var tracks = CMUIncidentSceneSystem.BuildTracks(frames,
-                anchor with { Date = page.At, Points = [origin] }, out var limited, follow, MapRadius, recorder.Outfits);
+                anchor with { Date = page.At, Points = [origin] }, out var limited, follow, MapRadius,
+                recorder.Outfits, recorder.Portraits);
             var ground = recorder.GroundAt(request.Round, origin, page.At, out var crowded);
-            var (scene, sceneAt, reference) = await LoadScenery(recorder, manager, request.Round, anchor, origin, page, token, ground != null);
+            var (scene, sceneAt, reference) = await LoadScenery(recorder, manager, request.Round, anchor, origin, page, token, ground != null, sceneTime);
             if (!Valid())
                 return;
             var window = new CMUReplayWindow(page.Center, page.First, page.Last, origin, scene, sceneAt, live, reference);
@@ -102,6 +117,7 @@ public sealed partial class AdminLogsEui
                 replay = replay with { Limited = true };
             // An adjacent section can be prefetched while the old section is still interactive.
             // Retain only keys sent under this anchor. They are cleared when the anchor changes.
+            _replayMaps.Add(origin.Map);
             foreach (var track in tracks)
                 _replayTracks.Add(track.Key);
             if (follow != 0)

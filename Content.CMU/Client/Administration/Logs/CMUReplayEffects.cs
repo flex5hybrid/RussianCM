@@ -17,7 +17,73 @@ internal sealed partial class CMUIncidentMap
     private CMUFlight[] _flights = [];
     private readonly Dictionary<string, Texture> _shots = new();
     private Font? _bubbleFont;
-    internal bool ShowActions = true;
+    internal enum ActionDetail : byte { Key, All, Off }
+    internal ActionDetail Actions = ActionDetail.Key;
+    private readonly Dictionary<int, (CMUReplayCue Cue, float Total, int Hits)> _damageGroups = new();
+    private readonly HashSet<int> _actionOwners = new();
+    private readonly List<CMUReplayCue> _important = new();
+    private bool _busyFight;
+
+    internal static bool BusyFight(CMUReplayCue[] cues, int at)
+    {
+        var count = 0;
+        for (var i = cues.Length - 1; i >= 0; i--)
+        {
+            var age = at - cues[i].Millis;
+            if (age > 1000)
+                break;
+            if (age >= 0 && CMULogGroups.Combat.Contains(cues[i].Type) && ++count >= 4)
+                return true;
+        }
+        return false;
+    }
+
+    // Rebuild from the cursor, so scrubbing back through a burst gives the same result.
+    internal static void SelectActions(CMUReplayCue[] cues, int at, int focus,
+        Dictionary<int, (CMUReplayCue Cue, float Total, int Hits)> groups,
+        HashSet<int> owners, List<CMUReplayCue> important)
+    {
+        groups.Clear();
+        owners.Clear();
+        important.Clear();
+        for (var i = cues.Length - 1; i >= 0; i--)
+        {
+            var cue = cues[i];
+            var age = at - cue.Millis;
+            if (age < 0 || cue.Cells.Length == 0)
+                continue;
+            if (age > 850)
+                break;
+            if (cue.Damage is { } damage && damage >= 0)
+            {
+                // Never merge two unidentified victims just because they share a tile.
+                var victim = cue.TargetTrack > 0 ? cue.TargetTrack : -i - 1;
+                if (groups.TryGetValue(victim, out var previous))
+                    groups[victim] = (previous.Cue, previous.Total + damage, previous.Hits + 1);
+                else
+                    groups.Add(victim, (cue, damage, 1));
+            }
+            else if (cue.Type is LogType.Pickup or LogType.Drop or LogType.Throw or LogType.InteractUsing or
+                     LogType.ForceFeed or LogType.RMCExecution)
+            {
+                if (owners.Add(cue.Actor))
+                    important.Add(cue);
+            }
+        }
+        foreach (var group in groups.Values)
+            important.Add(group.Cue);
+        int Rank(CMUReplayCue cue)
+        {
+            var focused = focus > 0 && (cue.Actor == focus || cue.TargetTrack == focus);
+            var rank = cue.Type is LogType.RMCExecution or LogType.ForceFeed ? 0 : cue.Damage != null ? 1 : 2;
+            return rank + (focused ? 0 : 3);
+        }
+        important.Sort((a, b) =>
+        {
+            var byRole = Rank(a).CompareTo(Rank(b));
+            return byRole != 0 ? byRole : b.Millis.CompareTo(a.Millis);
+        });
+    }
 
     internal void SetFlights(CMUFlight[]? flights)
     {
@@ -37,19 +103,18 @@ internal sealed partial class CMUIncidentMap
 
     private void DrawActions(DrawingHandleScreen handle, Vector2 corner, float size)
     {
-        if (ShowActions)
+        if (Actions == ActionDetail.Off)
+            return;
+        DrawFlights(handle, corner, size);
+        foreach (var actor in _moving.Values)
         {
-            DrawFlights(handle, corner, size);
-            foreach (var actor in _moving.Values)
-            {
-                if (actor.Position is not { } p || actor.Progress == 0)
-                    continue;
-                var start = corner + (p + new Vector2(-0.46f, 0.49f)) * size;
-                var width = size * 0.92f;
-                handle.DrawRect(UIBox2.FromDimensions(start, new Vector2(width, 6 * UIScale)), Color.Black);
-                handle.DrawRect(UIBox2.FromDimensions(start + new Vector2(1, 1),
-                    new Vector2(Math.Max(0, width - 2) * (actor.Progress - 1) / 100f, 6 * UIScale - 2)), Color.LightGreen);
-            }
+            if (actor.Position is not { } p || actor.Progress == 0)
+                continue;
+            var start = corner + (p + new Vector2(-0.46f, 0.49f)) * size;
+            var width = size * 0.92f;
+            handle.DrawRect(UIBox2.FromDimensions(start, new Vector2(width, 6 * UIScale)), Color.Black);
+            handle.DrawRect(UIBox2.FromDimensions(start + new Vector2(1, 1),
+                new Vector2(Math.Max(0, width - 2) * (actor.Progress - 1) / 100f, 6 * UIScale - 2)), Color.LightGreen);
         }
         for (var i = _cues.Length - 1; i >= 0; i--)
         {
@@ -60,10 +125,7 @@ internal sealed partial class CMUIncidentMap
             if (age > 1150)
                 break;
             var source = cue.From is { } from ? new Vector2(from.X, Side - from.Y) : CellCenter(cue.Source ?? cue.Cells[0]);
-            var actor = _moving.GetValueOrDefault(cue.Actor);
-            var point = corner + (actor?.Position ?? source) * size;
-            if (!ShowActions)
-                break;
+            var point = corner + (_moving.GetValueOrDefault(cue.Actor)?.Position ?? source) * size;
 
             var target = corner + (cue.To is { } to ? new Vector2(to.X, Side - to.Y) : CellCenter(cue.Target ?? cue.Cells[0])) * size;
             var start = corner + source * size;
@@ -98,6 +160,8 @@ internal sealed partial class CMUIncidentMap
                 handle.DrawLine(start, target, tint);
                 handle.DrawCircle(target, size * 0.22f, tint, false);
             }
+            if (Actions == ActionDetail.Key)
+                continue;
             if (cue.Damage is { } damage && damage >= 0)
             {
                 if (_moving.GetValueOrDefault(cue.TargetTrack)?.Position is { } injured)
@@ -112,6 +176,35 @@ internal sealed partial class CMUIncidentMap
             {
                 var action = CustomControls.AdminLogLabel.DisplayType(cue.Type.ToString());
                 Badge(handle, point, size, string.IsNullOrEmpty(cue.Tool) ? action : $"{action} · {cue.Tool}",
+                    Color.FromHex("#FFE1A0"));
+            }
+        }
+        if (Actions != ActionDetail.Key)
+            return;
+        SelectActions(_cues, _millis, _following, _damageGroups, _actionOwners, _important);
+        var limit = Math.Clamp((int) (PixelSize.X / (185 * UIScale)), 2, 5);
+        var first = _badges.Count;
+        foreach (var cue in _important)
+        {
+            if (_badges.Count - first >= limit)
+                break;
+            if (cue.Damage is { } damage)
+            {
+                var hits = 1;
+                if (cue.TargetTrack > 0 && _damageGroups.TryGetValue(cue.TargetTrack, out var group))
+                    (damage, hits) = (group.Total, group.Hits);
+                var position = _moving.GetValueOrDefault(cue.TargetTrack)?.Position ??
+                    (cue.To is { } to ? new Vector2(to.X, Side - to.Y) : CellCenter(cue.Target ?? cue.Cells[0]));
+                var label = damage > 0 ? "−" + damage.ToString("0.##", CultureInfo.InvariantCulture)
+                    : Loc.GetString("cmu-logs-blocked");
+                if (hits > 1)
+                    label += $"  ({hits})";
+                Badge(handle, corner + position * size, size, label, Color.FromHex("#FFA095"));
+            }
+            else
+            {
+                var position = _moving.GetValueOrDefault(cue.Actor)?.Position ?? CellCenter(cue.Source ?? cue.Cells[0]);
+                Badge(handle, corner + position * size, size, CustomControls.AdminLogLabel.DisplayType(cue.Type.ToString()),
                     Color.FromHex("#FFE1A0"));
             }
         }
@@ -139,19 +232,31 @@ internal sealed partial class CMUIncidentMap
             else if (_millis > samples[i].Millis + 130)
                 continue;
 
+            var age = _millis - samples[i].Millis;
             var tail = point;
-            for (var j = i; j >= 0 && _millis - samples[j].Millis <= 130; j--)
+            for (var j = i; Actions == ActionDetail.All && j >= 0 && _millis - samples[j].Millis <= 130; j--)
             {
                 var prev = Position(samples[j]);
                 if (Vector2.DistanceSquared(tail, prev) > 16 * size * size)
                     break;
-                handle.DrawLine(prev, tail, Color.Gold.WithAlpha(0.8f));
+                handle.DrawLine(prev, tail, Color.Gold.WithAlpha(0.7f * (1 - (_millis - samples[j].Millis) / 130f)));
                 tail = prev;
             }
+            // A short exposure keeps same-tick shots visible without parking bullets
+            // on the target for the full lifetime of the optional trail.
+            var alpha = i + 1 < samples.Length ? 1f : Math.Max(0f, 1f - age / 55f);
+            if (alpha <= 0)
+                continue;
             if (_shots.TryGetValue(flight.Prototype, out var icon))
-                handle.DrawTextureRect(icon, UIBox2.FromDimensions(point - new Vector2(size / 2), new Vector2(size)));
+            {
+                var dimensions = new Vector2(icon.Width, icon.Height) * (size / EyeManager.PixelsPerMeter);
+                var original = handle.GetTransform();
+                handle.SetTransform(Matrix3x2.CreateRotation(-samples[i].Facing * MathF.Tau / 256f, point) * original);
+                handle.DrawTextureRect(icon, UIBox2.FromDimensions(point - dimensions / 2, dimensions), Color.White.WithAlpha(alpha));
+                handle.SetTransform(original);
+            }
             else
-                handle.DrawCircle(point, size * 0.06f, Color.Gold);
+                handle.DrawCircle(point, size * 0.06f, Color.Gold.WithAlpha(alpha));
         }
     }
 
