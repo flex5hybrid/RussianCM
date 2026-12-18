@@ -32,6 +32,8 @@ namespace Content.Client.Lobby.UI
         private readonly Button _createNewCharacterButton;
         private bool _cvarSubscriptionsActive;
 
+        internal HumanoidProfileEditor ProfileEditor { get; } // CMU14: desktop shortcuts reuse this editor.
+
         public event Action<int>? SelectCharacter;
         public event Action<int>? DeleteCharacter;
 
@@ -55,9 +57,12 @@ namespace Content.Client.Lobby.UI
                 args.Event.Handle();
             };
 
+            ProfileEditor = profileEditor; // CMU14
             CharEditor.AddChild(profileEditor);
             InitializeRuCMAccountEntries(); // CMU14: personal record and Kaban store live in personalization.
             CrtLobbyTheme.Apply(this);
+            // CMU14: keep the actions reachable on smaller displays and retain the full explanations.
+            OnResized += FitEditorHeader;
             RulesButton.OnPressed += _ => new RulesAndInfoWindow().Open();
 
             StatsButton.OnPressed += _ => new RMCPlaytimeStatsWindow().OpenCentered(); // RMC-PlaytimeStats-Tweak
@@ -116,6 +121,25 @@ namespace Content.Client.Lobby.UI
         private void OnCrtUiColorChanged(string _)
         {
             ApplyCrtPalette();
+        }
+
+        // CMU14
+        private void FitEditorHeader()
+        {
+            CharacterSidebar.MinWidth = CharacterSidebar.MaxWidth = Width < 1550 ? 244 : 325;
+            _createNewCharacterButton.Text = Loc.GetString(Width < 1550
+                ? "cmu-os-create-character"
+                : "character-setup-gui-create-new-character-button");
+            var received = Loc.GetString("character-setup-gui-character-setup-commendations-received-button");
+            var given = Loc.GetString("character-setup-gui-character-setup-commendations-given-button");
+            CommendationsReceivedButton.ToolTip = received;
+            CommendationsGivenButton.ToolTip = given;
+            CommendationsReceivedButton.Text = Width < 1750 ? Loc.GetString("cmu-os-awards-received") : received;
+            CommendationsGivenButton.Text = Width < 1750 ? Loc.GetString("cmu-os-awards-given") : given;
+            EditorTitle.Text = Loc.GetString(Width < 1450
+                ? "cmu-os-editor-heading"
+                : "character-setup-gui-character-setup-label");
+            EditorTitle.Visible = Width >= 1200;
         }
 
         private void ApplyCrtPalette()

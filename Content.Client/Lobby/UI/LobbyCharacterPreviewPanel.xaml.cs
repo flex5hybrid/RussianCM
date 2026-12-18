@@ -42,7 +42,7 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
         // is the reliable way to make just this one bigger - another style class would tie with
         // that rule on specificity.
         IgnoreAllegianceButton.Label.FontOverride = StyleNano.CrtUiEnabled
-            ? StyleNano.GetCrtFont(_resourceCache, 10)
+            ? StyleNano.GetCrtFont(_resourceCache, _compactDisplay ? 9 : 10)
             : null;
 
         // Base menu only: toggled on turns the button solid red. The default Pressed state for a
@@ -55,8 +55,28 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
             IgnoreAllegianceButton.RemoveStyleClass(StyleNano.StyleClassButtonToggleRed);
     }
 
+    // CMU14: keep the full description in the tooltip on the narrow desktop rail.
+    private bool _compactDisplay;
+
+    public void SetDesktop(bool active)
+    {
+        if (_compactDisplay == active)
+            return;
+        _compactDisplay = active;
+        Header.Text = Loc.GetString(active ? "cmu-os-personnel" : "lobby-character-preview-panel-header");
+        IgnoreAllegianceButton.ClipText = active;
+        UpdateIgnoreAllegianceText(IgnoreAllegianceButton.Pressed);
+        RefreshTheme();
+    }
+
     private void UpdateIgnoreAllegianceText(bool pressed)
     {
+        if (_compactDisplay)
+        {
+            IgnoreAllegianceButton.Text = Loc.GetString(pressed ? "cmu-desk-unbound-on" : "cmu-desk-unbound-off");
+            return;
+        }
+
         IgnoreAllegianceButton.Text = Loc.GetString(pressed
             ? "lobby-character-preview-ignore-allegiance-on"
             : "lobby-character-preview-ignore-allegiance-off");

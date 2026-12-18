@@ -16,7 +16,7 @@
             <BoxContainer Orientation="Horizontal"
                           MinSize="0 40">
 
-                <Label Text="{Loc 'character-setup-gui-character-setup-label'}"
+                <Label Name="EditorTitle" Text="{Loc 'character-setup-gui-character-setup-label'}"
                        Margin="8 0 0 0"
                        VAlign="Center"
                        StyleClasses="LabelHeadingBigger"/>
@@ -66,7 +66,7 @@
                           SeparationOverride="0">
 
                 <!-- RuCMU: upstream sidebar with account actions -->
-                <ScrollContainer MinWidth="325"
+                <ScrollContainer Name="CharacterSidebar" MinWidth="325"
                                  MaxWidth="325"
                                  Margin="5 5 0 0">
 

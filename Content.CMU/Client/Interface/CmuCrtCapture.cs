@@ -32,13 +32,13 @@ public sealed class CmuCrtCapture
         IoCManager.InjectDependencies(this);
     }
 
-    public bool Draw(Control source, IRenderHandle render, bool enabled, bool chat, float scale)
+    public bool Draw(Control source, IRenderHandle render, bool enabled, bool chat, float scale, float? localIntensity = null)
     {
         Drawn = false;
         if (Capturing || CrtScreenControl.CapturingSource || _failed)
             return false;
 
-        var strength = Math.Clamp(_cfg.GetCVar(CCVars.CMUCrtEffectIntensity) * scale
+        var strength = Math.Clamp((localIntensity ?? _cfg.GetCVar(CCVars.CMUCrtEffectIntensity)) * scale
             * (chat ? _cfg.GetCVar(CCVars.CMUChatCrtIntensity) : 1f), 0f, 1f);
         if (!enabled || !StyleNano.CrtUiEnabled || strength <= 0
             || !(chat ? _cfg.GetCVar(CCVars.CMUChatCrtHaze) : _cfg.GetCVar(CCVars.CMUCrtMenuEffect)))

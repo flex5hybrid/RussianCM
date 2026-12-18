@@ -101,7 +101,7 @@ namespace Content.Server.GameTicking
                 : text;
         }
 
-        private string GetInfoText()
+        private string GetInfoText(int readyCount)
         {
             var preset = CurrentPreset ?? Preset;
             if (preset == null)
@@ -110,7 +110,7 @@ namespace Content.Server.GameTicking
             }
 
             var playerCount = $"{_playerManager.PlayerCount}";
-            var readyCount = _playerGameStatuses.Values.Count(x => x == PlayerGameStatus.ReadyToPlay);
+
             var planetName = GetPlanetMapName();
 
             var govforShip = _auRoundSystem.GetSelectedGovforShip();
@@ -148,7 +148,7 @@ namespace Content.Server.GameTicking
         ///     Structured round info for the lobby table. Order matters: these are laid out two
         ///     columns per row, each heading with its value directly underneath.
         /// </summary>
-        private List<LobbyRoundInfoField> GetRoundInfoFields()
+        private List<LobbyRoundInfoField> GetRoundInfoFields(int readyCount)
         {
             const string govforColor = "#007EE7";
             const string opforColor = "#FF2000";
@@ -175,7 +175,7 @@ namespace Content.Server.GameTicking
                 new(Loc.GetString("lobby-info-players"), Loc.GetString(
                     "lobby-info-players-value",
                     ("count", _playerManager.PlayerCount),
-                    ("ready", _playerGameStatuses.Values.Count(x => x == PlayerGameStatus.ReadyToPlay)))),
+                    ("ready", readyCount))),
             };
         }
 
@@ -201,7 +201,16 @@ namespace Content.Server.GameTicking
 
         private TickerLobbyInfoEvent GetInfoMsg()
         {
-            return new (GetInfoText(), GetRoundInfoFields(), GetLobbyLineup());
+            // CMU14: retained statuses can outlive a connection. Count online players once for both views.
+            var readyCount = 0;
+            foreach (var session in _playerManager.NetworkedSessions)
+            {
+                if (session.Status == Robust.Shared.Enums.SessionStatus.InGame && session.Channel.IsConnected &&
+                    _playerGameStatuses.GetValueOrDefault(session.UserId) == PlayerGameStatus.ReadyToPlay)
+                    readyCount++;
+            }
+
+            return new (GetInfoText(readyCount), GetRoundInfoFields(readyCount), GetLobbyLineup(), GetLobbyOrbit()); // CMU14
         }
 
         private TickerRoundStatusEvent GetRoundStatusMsg()

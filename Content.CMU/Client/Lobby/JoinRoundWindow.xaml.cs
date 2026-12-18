@@ -86,9 +86,14 @@ public sealed partial class JoinRoundWindow : DefaultWindow
 
         _hunt = AddCard("rmc-lobby-join-hunt", "cmu-lobby-join-hunt-desc", GovforPalette, buttonOnLeft: true);
         _hunt.Visible = false;
+    }
 
+    public void SetLateJoinClosed(bool closed) => LateJoinNotice.Visible = closed;
+
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
         ApplyCrtPalette();
-
         _cfg.OnValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
         _cfg.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
     }
@@ -105,13 +110,11 @@ public sealed partial class JoinRoundWindow : DefaultWindow
         return card;
     }
 
-    [Obsolete("Controls should only be removed from UI tree instead of being disposed")]
-    protected override void Dispose(bool disposing)
+    protected override void ExitedTree()
     {
-        base.Dispose(disposing);
-
         _cfg.UnsubValueChanged(CCVars.CrtUiEnabled, OnCrtUiEnabledChanged);
         _cfg.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+        base.ExitedTree();
     }
 
     private void OnCrtUiEnabledChanged(bool _)

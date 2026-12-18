@@ -1,0 +1,55 @@
+// RuCM desktop faceplate. Original work, CC0-1.0. No scene sampler or frame history.
+light_mode unshaded;
+blend_mode mix;
+
+uniform highp vec2 screenSize;
+uniform highp vec4 raster; // strength, inverse pitch, static gain, curvature
+uniform highp vec4 optics; // sweep centre, noise frame, vignette, chat gain
+uniform highp vec3 phosphor;
+uniform highp vec4 chatRect;
+uniform highp vec4 displayRect;
+
+void fragment() {
+    // Clyde screen quads start at the bottom left. UI control bounds start at the top left.
+    highp vec2 uv = vec2(UV.x, 1.0 - UV.y);
+    highp vec2 px = uv * screenSize;
+    highp vec2 p = uv * 2.0 - 1.0;
+    highp vec2 chat = step(chatRect.xy, px) - step(chatRect.zw, px);
+    highp vec2 display = step(displayRect.xy, px) - step(displayRect.zw, px);
+    highp float inChat = chat.x * chat.y;
+    highp float ownRaster = 1.0 - max(inChat, display.x * display.y);
+    highp float intensity = raster.x * mix(1.0, optics.w, inChat);
+
+    // The face bows only the raster and beam. Text and mouse targets never move.
+    highp float curvedY = uv.y + p.y * p.x * p.x * raster.w * 0.12;
+    highp float row = fract(curvedY * screenSize.y * raster.y);
+    highp float scan = 1.0 - smoothstep(0.115, 0.25, abs(row - 0.5));
+    highp float beam = 1.0 - smoothstep(0.0, 0.075, abs(curvedY - optics.x));
+
+    // Coarse monochrome static at the prototype's 320 x 200 signal scale, stepped at 24 Hz.
+    highp vec2 cell = floor(uv * vec2(320.0, 200.0));
+    highp vec3 seed = fract(vec3(cell, optics.y) * vec3(0.1031, 0.1030, 0.0973));
+    seed += dot(seed, seed.yzx + 33.33);
+    highp float noise = (fract((seed.x + seed.y) * seed.z) - 0.5) * raster.z * ownRaster;
+
+    // Rounded edge, measured in display pixels so the lip stays thin at high DPI.
+    highp float glass = clamp(raster.w * 20.0, 0.0, 1.0);
+    highp vec2 border = min(px, screenSize - px);
+    highp float radius = min(screenSize.x * 0.03, screenSize.y * 0.05) * glass;
+    highp vec2 corner = max(vec2(radius) - border, vec2(0.0));
+    highp float edge = min(min(border.x, border.y), radius - length(corner));
+    highp float lip = 1.0 - smoothstep(-0.7, 1.0, edge);
+    highp float rim = 1.0 - smoothstep(0.0, 1.8, abs(edge - 2.0));
+    highp float shadow = 1.0 - smoothstep(0.0, 28.0, edge);
+    highp float vignette = smoothstep(0.37, 1.65, dot(p, p)) * optics.z;
+    highp float reflection = 1.0 - smoothstep(0.0, 0.34, dot(uv, vec2(0.74, 0.46)));
+
+    highp float shade = 0.25 * scan * ownRaster + vignette + shadow * glass * 0.29;
+    highp float highlight = (0.006 * reflection + 0.011 * rim) * glass + 0.0035 * beam;
+    highp float cut = lip * glass;
+    highp float light = (highlight + 0.007 * max(noise, 0.0)) * (1.0 - cut);
+    highp float alpha = max(cut, min(0.68, shade + light + max(-noise, 0.0) * 0.16));
+    // The mix pass expects straight colour. Combine additive reflection and darkening in one quad.
+    highp vec3 tint = mix(vec3(1.0), phosphor, 0.56);
+    COLOR = vec4(tint * (light / max(alpha, 0.0001)), alpha * intensity);
+}

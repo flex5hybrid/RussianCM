@@ -160,7 +160,7 @@ public sealed partial class LobbyLineupPanel : Control
             if (_departing)
                 return;
             _arrivalPending = false;
-            if (Visible && _cards.Count > 0)
+            if (VisibleInTree && _cards.Count > 0)
             {
                 _departing = true;
                 BeginStageMotion(true);

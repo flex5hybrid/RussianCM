@@ -22,6 +22,8 @@ public sealed partial class LobbyLineupSection : Control
     private float _effectDuration;
     private bool _disco;
     private int _fontSize;
+    private string _heading = string.Empty;
+    private (float Width, float Scale, int Font) _captionLayout;
 
     public LobbyLineupSection()
     {
@@ -32,7 +34,9 @@ public sealed partial class LobbyLineupSection : Control
     public void SetSection(string name, Color accent, int count, int index)
     {
         _accent = accent;
-        Heading.Text = Loc.GetString("cmu-lobby-lineup-section", ("section", name.ToUpperInvariant()), ("count", count));
+        _captionLayout = default;
+        InvalidateArrange();
+        _heading = Loc.GetString("cmu-lobby-lineup-section", ("section", name.ToUpperInvariant()), ("count", count));
         Heading.FontColorOverride = accent;
         ToolTip = name + "\n" + Loc.GetString("cmu-lobby-lineup-bay", ("number", (index + 1).ToString("D2")));
     }
@@ -52,11 +56,16 @@ public sealed partial class LobbyLineupSection : Control
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
         var headingHeight = Math.Min(24, finalSize.Y * 0.18f);
-        var fontSize = Math.Clamp((int) (headingHeight * 0.6f), 8, 12);
+        var fontSize = Math.Clamp((int) Math.Min(headingHeight * 0.6f, finalSize.X / 17), 8, 12);
         if (_fontSize != fontSize)
         {
             _fontSize = fontSize;
             Heading.FontOverride = _resources.GetFont("/Fonts/NotoSans/NotoSans-Regular.ttf", fontSize);
+        }
+        if (_captionLayout != (finalSize.X, UIScale, fontSize))
+        {
+            _captionLayout = (finalSize.X, UIScale, fontSize);
+            Heading.Text = LobbyCaption.Fit(_heading, Heading.FontOverride!, finalSize.X - 12, UIScale);
         }
         Heading.Arrange(new UIBox2(6, 0, Math.Max(6, finalSize.X - 6), headingHeight));
         Cards.Arrange(UIBox2.FromDimensions(new Vector2(4, headingHeight), LobbyLineupLayout.FormationSize(finalSize)));

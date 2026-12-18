@@ -96,7 +96,9 @@ public sealed partial class CharacterPickerButton : ContainerButton
             ? null
             : _highPriorityJobs[_jobPreviewIndex];
 
+        // CMU14: keep the full name accessible in the compact sidebar.
         NameLabel.Text = _humanoid.Name;
+        ToolTip = _humanoid.Name;
         JobLabel.Text = entry?.DisplayName ?? string.Empty;
         JobLabel.Visible = entry != null;
     }

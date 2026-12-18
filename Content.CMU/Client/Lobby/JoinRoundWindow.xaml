@@ -18,6 +18,7 @@
                       Margin="{x:Static ui:CmuPanelMetrics.PanelPadding}"
                       SeparationOverride="{x:Static ui:CmuPanelMetrics.RowSeparation}">
             <Label Text="{Loc 'cmu-lobby-join-round-prompt'}" StyleClasses="CrtDimText" />
+            <Label Name="LateJoinNotice" Text="{Loc 'cmu-os-jobs-closed'}" Visible="False" />
         </BoxContainer>
     </PanelContainer>
 </DefaultWindow>

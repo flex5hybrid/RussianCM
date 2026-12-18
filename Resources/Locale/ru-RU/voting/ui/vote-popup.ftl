@@ -4,6 +4,6 @@ ui-vote-button-no-votes  = { $text }
 ui-vote-follow-button-popup = Следовать за пользователем
 
 
-ui-vote-minimize = Hide
+ui-vote-minimize = Скрыть
 
 ui-vote-restore = Show

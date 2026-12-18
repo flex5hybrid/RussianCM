@@ -120,6 +120,20 @@ namespace Content.Client.Lobby.UI
 
         private MarkingsViewModel _markingsModel = new();
 
+        // CMU14
+        private void FitPreviewColumn()
+        {
+            var width = Math.Clamp(Width - 990, 160, 300);
+            TabContainer.MaxWidth = MathF.Max(1, Width - width - 26);
+            // CMU14: leave room for the tab and inset borders, row padding and vertical scrollbar.
+            // Keep horizontal scrolling available if a control itself is wider than the viewport.
+            SquadAssignmentNotes.MaxWidth = MathF.Max(220, TabContainer.MaxWidth - 92);
+            PreviewColumn.MinWidth = PreviewColumn.MaxWidth = width;
+            PreviewJobLabel.MinWidth = PreviewJobLabel.MaxWidth = width - 14;
+            var scale = MathF.Min(8, MathF.Floor((width - 8) / 32));
+            SpriteView.Scale = new(scale, scale);
+        }
+
         public HumanoidProfileEditor(
             IClientPreferencesManager preferencesManager,
             IConfigurationManager configurationManager,
@@ -133,6 +147,8 @@ namespace Content.Client.Lobby.UI
             MarkingManager markings)
         {
             RobustXamlLoader.Load(this);
+            // CMU14: keep the preview inside its column alongside the profile fields.
+            OnResized += FitPreviewColumn;
             _sawmill = logManager.GetSawmill("profile.editor");
             _cfgManager = configurationManager;
             _entManager = entManager;
@@ -250,16 +266,7 @@ namespace Content.Client.Lobby.UI
             #region Gender
 
             // CMU14: one loadout selection shared by every job.
-            GlobalLoadoutButton.OnPressed += _ =>
-            {
-                if (Profile == null)
-                    return;
-
-                var loadout = Profile.GetLoadoutOrDefault(HumanoidCharacterProfile.GlobalLoadoutId,
-                    _playerManager.LocalSession, Profile.Species, _entManager, _prototypeManager).Clone();
-                OpenLoadout(null, loadout, _prototypeManager.Index<RoleLoadoutPrototype>(HumanoidCharacterProfile.GlobalLoadoutId),
-                    HumanoidCharacterProfile.GlobalLoadoutId, Loc.GetString("cmu-global-loadout-button"));
-            };
+            GlobalLoadoutButton.OnPressed += _ => OpenGlobalLoadout();
 
             PronounsButton.AddItem(Loc.GetString("humanoid-profile-editor-pronouns-male-text"), (int)Gender.Male);
             PronounsButton.AddItem(Loc.GetString("humanoid-profile-editor-pronouns-female-text"), (int)Gender.Female);
@@ -393,6 +400,41 @@ namespace Content.Client.Lobby.UI
 
             UpdateSpeciesGuidebookIcon();
             IsDirty = false;
+        }
+
+        // CMU14: the desktop and the native editor share one global loadout entry point.
+        internal void OpenGlobalLoadout()
+        {
+            if (Profile == null || !_preferencesManager.ServerDataLoaded || _playerManager.LocalSession is not { } session ||
+                !GlobalLoadoutButton.VisibleInTree || GlobalLoadoutButton.Disabled ||
+                !_prototypeManager.TryIndex<RoleLoadoutPrototype>(HumanoidCharacterProfile.GlobalLoadoutId, out var prototype))
+                return;
+
+            var loadout = Profile.GetLoadoutOrDefault(HumanoidCharacterProfile.GlobalLoadoutId,
+                session, Profile.Species, _entManager, _prototypeManager).Clone();
+            OpenLoadout(null, loadout, prototype, HumanoidCharacterProfile.GlobalLoadoutId,
+                Loc.GetString("cmu-global-loadout-button"));
+        }
+
+        // CMU14: the ticker supplies a localized title. Unknown presets keep the regular editor.
+        internal void SelectAssignmentTab(string? title)
+        {
+            if (Profile == null || !_preferencesManager.ServerDataLoaded || string.IsNullOrWhiteSpace(title))
+                return;
+
+            bool Matches(string id, string key) =>
+                string.Equals(title, id, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(title, key, StringComparison.Ordinal) ||
+                string.Equals(title, Loc.GetString(key), StringComparison.OrdinalIgnoreCase);
+
+            var tab = Matches(GamemodeInsurgency, "cmu-gamemode-insurgency-name") ? InsurgencyTabIndex
+                : Matches(GamemodeColonyFall, "cmu-gamemode-colonyfall-name") ? ColonyFallTabIndex
+                : Matches(GamemodeDistressSignal, "cmu-gamemode-distresssignal-name") ? DistressSignalTabIndex
+                : Matches(GamemodeForceOnForce, "cmu-gamemode-forceonforce-name") ? ForceOnForceTabIndex
+                : -1;
+
+            if (tab >= 0 && tab < TabContainer.ChildCount && TabContainer.GetTabVisible(tab))
+                TabContainer.CurrentTab = tab;
         }
 
         private void SetDirty()

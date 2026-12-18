@@ -31,6 +31,15 @@ public sealed partial class CmuAppearanceOptions : BoxContainer
             new OptionDropDownCVar<string>.ValueOption(CCVars.CMUUiFontNotoSansDisplay, Loc.GetString("cmu-ui-font-noto-display")),
         ]);
         controller.AddOptionCheckBox(CCVars.CMUCrtMenuEffect, CrtMenuEffectCheckBox);
+        // CMU14
+        controller.AddOptionCheckBox(CCVars.CMULobbyTerminal, LobbyTerminalCheckBox);
+        controller.AddOptionDropDown(CCVars.CMULobbySignal, LobbySignalDropDown,
+        [
+            new OptionDropDownCVar<int>.ValueOption(-1, Loc.GetString("cmu-os-auto")),
+            new OptionDropDownCVar<int>.ValueOption(100, "Authentic 100%"),
+            new OptionDropDownCVar<int>.ValueOption(60, "Standard 60%"),
+            new OptionDropDownCVar<int>.ValueOption(0, "Clean 0%"),
+        ]);
         controller.AddOptionPercentSlider(CCVars.CMUCrtEffectIntensity, CrtIntensitySlider);
         // CMU14: client-only display sampling, independent of gameplay and input bindings.
         controller.AddOptionCheckBox(CCVars.CMUCrtDisplayEffect, CrtDisplayEffectCheckBox);

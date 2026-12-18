@@ -47,6 +47,8 @@ public sealed partial class LobbyLineupCard : Control
     private float _bubbleHeight;
     private float _gestureDuration;
     private int _fontSize;
+    private string _role = string.Empty;
+    private (float Width, float Scale, int Font) _captionLayout;
     private string? _bubbleMessage;
     private string _characterTooltip = string.Empty;
 
@@ -92,12 +94,13 @@ public sealed partial class LobbyLineupCard : Control
         ReadyLabel.FontColorOverride = entry.Color;
         CharacterName.FontColorOverride = Color.White;
         JobName.FontColorOverride = Color.FromHex("#BCC9C3");
-        CharacterName.Text = entry.Name;
+        _captionLayout = default;
+        InvalidateArrange();
         JobPrototype? job = null;
         if (entry.Job is { } id)
             _prototypes.TryIndex(id, out job);
-        JobName.Text = job == null ? Loc.GetString("cmu-lobby-lineup-no-role") : LobbyHighJobPreview.GetDisplayJobName(job);
-        _characterTooltip = entry.Name + "\n" + JobName.Text;
+        _role = job == null ? Loc.GetString("cmu-lobby-lineup-no-role") : LobbyHighJobPreview.GetDisplayJobName(job);
+        _characterTooltip = entry.Name + "\n" + _role;
         UpdateTooltip();
 
         if (_entry == null || !_entry.SamePreview(entry))
@@ -139,6 +142,8 @@ public sealed partial class LobbyLineupCard : Control
         var text = WrapBubble(_bubbleMessage,
             Math.Clamp((int) (((width ?? Size.X) - 6) / Math.Max(4, _fontSize * 0.65f)), 6, 26),
             _bubbleHeight * 0.9f - 2 >= _fontSize * 2.7f);
+        if (!text.Contains('\n') && BubbleText.FontOverride is { } font)
+            text = LobbyCaption.Fit(text, font, (width ?? Width) - 6, UIScale);
         if (BubbleText.Text != text)
             BubbleText.Text = text;
     }
@@ -161,7 +166,8 @@ public sealed partial class LobbyLineupCard : Control
 
     private void UpdateTooltip()
     {
-        ToolTip = _bubbleMessage == null ? _characterTooltip : _characterTooltip + "\n" +
+        var description = _statusLocale == null ? _characterTooltip : _characterTooltip + "\n" + Loc.GetString(_statusLocale);
+        ToolTip = _bubbleMessage == null ? description : description + "\n" +
             Loc.GetString("cmu-lobby-lineup-chat-tooltip", ("message", _bubbleMessage));
     }
 
@@ -192,17 +198,31 @@ public sealed partial class LobbyLineupCard : Control
 
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
-        _bubbleHeight = Math.Min(38, finalSize.Y * 0.23f);
-        var nameHeight = Math.Min(17, finalSize.Y * 0.12f);
-        var statusHeight = Math.Min(14, finalSize.Y * 0.10f);
+        // Dense formations keep every preview on stage. Only reserve rows that can fit a glyph.
+        var showNames = finalSize.Y >= 52 && finalSize.X >= 44;
+        var showStatus = finalSize.Y >= 88 && showNames;
+        CharacterName.Visible = JobName.Visible = showNames;
+        ReadyLabel.Visible = showStatus;
+        _bubbleHeight = Math.Min(38, Math.Max(16, finalSize.Y * 0.23f));
+        _bubbleHeight = Math.Min(_bubbleHeight, finalSize.Y * 0.5f);
+        var nameHeight = showNames ? Math.Clamp(finalSize.Y * 0.12f, 12, 17) : 0;
+        var statusHeight = showStatus ? Math.Clamp(finalSize.Y * 0.10f, 12, 14) : 0;
         _groundY = finalSize.Y - nameHeight * 2 - statusHeight;
         _plateY = _groundY + statusHeight;
-        var fontSize = Math.Clamp((int) (nameHeight * 0.75f), 7, 12);
+        var fontSize = Math.Clamp((int) Math.Min(nameHeight * 0.75f, finalSize.X / 10), 7, 12);
         if (fontSize != _fontSize)
         {
             _fontSize = fontSize;
             var font = _resources.GetFont("/Fonts/NotoSans/NotoSans-Regular.ttf", fontSize);
             CharacterName.FontOverride = JobName.FontOverride = ReadyLabel.FontOverride = BubbleText.FontOverride = font;
+        }
+        if (_entry != null && _captionLayout != (finalSize.X, UIScale, fontSize))
+        {
+            _captionLayout = (finalSize.X, UIScale, fontSize);
+            if (_statusLocale != null)
+                ReadyLabel.Text = LobbyCaption.Fit(Loc.GetString(_statusLocale), ReadyLabel.FontOverride!, finalSize.X, UIScale);
+            CharacterName.Text = LobbyCaption.Fit(_entry.Name, CharacterName.FontOverride!, finalSize.X, UIScale);
+            JobName.Text = LobbyCaption.Fit(_role, JobName.FontOverride!, finalSize.X, UIScale);
         }
         var inset = Math.Min(finalSize.X, Math.Max(0, _groundY - _bubbleHeight)) * 0.06f;
         _previewBounds = new UIBox2(inset, _bubbleHeight + inset, finalSize.X - inset, _groundY - inset);
@@ -284,7 +304,11 @@ public sealed partial class LobbyLineupCard : Control
         if (_statusLocale != statusLocale)
         {
             _statusLocale = statusLocale;
-            ReadyLabel.Text = Loc.GetString(statusLocale);
+            UpdateTooltip();
+            var status = Loc.GetString(statusLocale);
+            ReadyLabel.Text = ReadyLabel.FontOverride is { } font
+                ? LobbyCaption.Fit(status, font, Width, UIScale)
+                : status;
         }
         var phase = _gestureDuration - _gestureRemaining;
         var pose = LobbyLineupChoreography.Sample(active, phase, reduced);
@@ -360,7 +384,8 @@ public sealed partial class LobbyLineupCard : Control
         DrawEllipse(handle, new(center, floor), new(47 * unit, 5 * unit), accent.WithAlpha(IsSelected ? 0.3f : 0.12f));
         handle.DrawLine(new(center - 35 * unit, floor + 3 * unit), new(center + 35 * unit, floor + 3 * unit), accent.WithAlpha(0.65f));
 
-        var plate = _plateY * UIScale;
+        // Keep a selection strip even when no text rows fit. PixelSize rounds down.
+        var plate = Math.Clamp(_plateY * UIScale, 0, Math.Max(0, size.Y - 3 * UIScale));
         var nameplate = _quadVertices;
         nameplate[0] = new(0, plate);
         nameplate[1] = new(size.X, plate - 4 * unit);

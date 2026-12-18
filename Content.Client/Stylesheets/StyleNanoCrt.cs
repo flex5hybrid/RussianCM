@@ -4,6 +4,7 @@ using Content.Client.CMU14.Interface.Hud; // CMU14: shared terminal chrome.
 using Content.Client.CMU14.UserInterface.ColorPicker;
 using Content.Client.Resources;
 using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Shared.CCVar;
 using Robust.Client.Graphics;
@@ -1712,7 +1713,8 @@ namespace Content.Client.Stylesheets
                     .Prop(ContainerButton.StylePropertyStyleBox, crtChatTabSelected)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
-                Element<ContainerButton>().Class(StyleClassCrtChatTabSelected)
+                // CMU14: ChatTabButton uses inverse ink, so its selected fill must win over the HUD button.
+                Element<ChatTabButton>().Class(StyleClassCrtChatTab).Class(StyleClassCrtChatTabSelected)
                     .Pseudo(ContainerButton.StylePseudoClassPressed)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtChatTabSelected)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
@@ -1929,36 +1931,37 @@ namespace Content.Client.Stylesheets
                     .Prop(ContainerButton.StylePropertyStyleBox, crtButtonDisabled)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
-                // Off. No bare class rule and no Pressed rule: the toggle wears exactly one of the
+                // CMU14: include the native button class to outrank the generic pressed HUD fill.
+                // Off. The toggle wears exactly one of the
                 // two ready classes at a time, so for any given state exactly one of these matches
                 // and there is no tie to resolve.
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggle)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggle)
                     .Pseudo(ContainerButton.StylePseudoClassNormal)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtReadyToggle)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggle)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggle)
                     .Pseudo(ContainerButton.StylePseudoClassHover)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtReadyToggleHover)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggle)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggle)
                     .Pseudo(ContainerButton.StylePseudoClassPressed)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtReadyToggleHover)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggle)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggle)
                     .Pseudo(ContainerButton.StylePseudoClassDisabled)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtButtonDisabled)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
                 // On.
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggleOn)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggleOn)
                     .Pseudo(ContainerButton.StylePseudoClassNormal)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtReadyToggleOn)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggleOn)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggleOn)
                     .Pseudo(ContainerButton.StylePseudoClassHover)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtReadyToggleOnHover)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
@@ -1967,12 +1970,12 @@ namespace Content.Client.Stylesheets
                 // for as long as it is on, so this - not the Normal rule above - is what a ready
                 // player actually looks at. Pointing it at the hover box left the resting state at
                 // full accent and gave hovering nothing left to say.
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggleOn)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggleOn)
                     .Pseudo(ContainerButton.StylePseudoClassPressed)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtReadyToggleOn)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
-                Element<ContainerButton>().Class(StyleClassCrtReadyToggleOn)
+                Element<Button>().Class(ContainerButton.StyleClassButton).Class(StyleClassCrtReadyToggleOn)
                     .Pseudo(ContainerButton.StylePseudoClassDisabled)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtButtonDisabled)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),

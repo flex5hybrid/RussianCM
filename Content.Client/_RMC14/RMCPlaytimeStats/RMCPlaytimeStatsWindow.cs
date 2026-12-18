@@ -61,15 +61,20 @@ public sealed partial class RMCPlaytimeStatsWindow : FancyWindow
         LoadMedalTimes();
         PopulateDepartmentButtons();
         ShowGeneralTab();
+    }
+
+    // CMU14: Close detaches the window without disposing it.
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        ApplyCrtPalette();
         _config.OnValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
     }
 
-    [Obsolete("Controls should only be removed from UI tree instead of being disposed")]
-    protected override void Dispose(bool disposing)
+    protected override void ExitedTree()
     {
-        base.Dispose(disposing);
-
         _config.UnsubValueChanged(CCVars.CrtUiColor, OnCrtUiColorChanged);
+        base.ExitedTree();
     }
 
     private void OnCrtUiColorChanged(string _)

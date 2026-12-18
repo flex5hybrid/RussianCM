@@ -5,6 +5,18 @@ namespace Content.Shared.CCVar;
 public sealed partial class CCVars
 {
     /// <summary>
+    ///     CMU14: the desktop and its signal are independent of in-round settings.
+    /// </summary>
+    public static readonly CVarDef<bool> CMULobbyTerminal =
+        CVarDef.Create("cmu.lobby_terminal", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> CMULobbyKeyTones =
+        CVarDef.Create("cmu.lobby_key_tones", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<int> CMULobbySignal =
+        CVarDef.Create("cmu.lobby_signal", -1, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
     ///     Draws the vote popup at a larger scale - wider options, taller rows. Aimed at high
     ///     resolutions and ultrawides, where the default sizing leaves the vote small and hard to
     ///     read against a lot of screen.
