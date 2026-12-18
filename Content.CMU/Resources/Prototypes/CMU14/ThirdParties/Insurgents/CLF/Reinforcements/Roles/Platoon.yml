@@ -1,0 +1,284 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobCLFPlatoonKommissar
+  roundSide: ThirdParty
+  roundProfiles:
+  - AU14RoundJobProfileThirdParty
+  roundForce: CLF
+  roundRole: CLFReinforcementPlatoonKommissar
+  roundComponents:
+  - type: EquipEntityPreset
+    preset: AU14CLFGuerillaReinforcement
+  - type: CLFMember
+  - type: Skills
+    skills:
+      RMCSkillEndurance: 2
+      RMCSkillFirearms: 2
+      RMCSkillLeadership: 2
+      RMCSkillMedical: 1
+      RMCSkillJtac: 2
+      RMCSkillPolice: 2
+  - type: MarineOrders
+  - type: JobPrefix
+    prefix: au14-job-prefix-clfkommissar
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: synth
+  - type: ShowMarineIcons
+    factions:
+    - CLF
+  - type: FactionLanguageMember
+    factionTag: CLF
+  name: CLF Kommissar
+  description: Keep the rabble in line, lead the local cell to victory.
+  playTimeTracker: CMUJobCLFPlatoonKommissar
+  setPreference: true
+  ignoreAllegiance: true
+  ranks:
+    RMCRankCivilian: []
+  startingGear: CMUGearCLFPlatoonKommissar
+  spawnMenuRoleName: CLF Reinforcement Platoon Kommissar
+  icon: "CMJobIconEmpty"
+  requireAdminNotify: false
+  joinNotifyCrew: false
+  supervisors: au14-job-supervisors-clflrs
+  accessGroups:
+  - Colonist
+  roleWeight: 0.25
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFPlatoonKommissar
+  name: CLF Kommissar
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Reinforcement Platoon Kommissar
+    description: Lead the platoon and report to the local CLF cell leader.
+    job: CMUJobCLFPlatoonKommissar
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearCLFPlatoonKommissar
+  equipment:
+    head: RMCHeadCapSPPPolBlack
+    jumpsuit: CMJumpsuitSPP
+    outerClothing: RMCCoatKommissarShortBlack
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    belt: RMCBeltHolsterRevolverZHNK72Fill
+    back: CMSatchel
+    suitstorage: CMUWeaponRifleType317
+    id: AU14IDCardColonyColonist
+    pocket1: RMCPouchAutoinjectorFill
+
+- type: job
+  parent: CMUJobCLFPlatoonKommissar
+  id: CMUJobCLFPlatoonAssistantKommissar
+  roundRole: CLFReinforcementPlatoonAssistantKommissar
+  name: CLF Assistant Kommissar
+  startingGear: CMUGearCLFPlatoonAssistantKommissar
+  spawnMenuRoleName: CLF Reinforcement Platoon Assistant Kommissar
+  playTimeTracker: CMUJobCLFPlatoonAssistantKommissar
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFPlatoonAssistantKommissar
+  name: CLF Assistant Kommissar
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Reinforcement Platoon Assistant Kommissar
+    description: Assist the kommissar and coordinate the platoon.
+    job: CMUJobCLFPlatoonAssistantKommissar
+    raffle:
+      settings: short
+
+- type: startingGear
+  parent: CMUGearCLFPlatoonKommissar
+  id: CMUGearCLFPlatoonAssistantKommissar
+  equipment:
+    head: RMCHeadCapSPPPolBlack
+    jumpsuit: CMJumpsuitSPP
+    outerClothing: RMCCoatKommissarShortBlack
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobCLFPlatoonCombatLifesaver
+  roundSide: ThirdParty
+  roundProfiles:
+  - AU14RoundJobProfileThirdParty
+  roundForce: CLF
+  roundRole: CLFReinforcementPlatoonCombatLifesaver
+  roundComponents:
+  - type: EquipEntityPreset
+    preset: AU14CLFGuerillaReinforcement
+  - type: CLFMember
+  - type: Skills
+    skills:
+      RMCSkillEndurance: 1
+      RMCSkillFirearms: 2
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 2
+      RMCSkillFireman: 2
+  - type: JobPrefix
+    prefix: au14-job-prefix-clfcombatlifesaver
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: synth
+  - type: ShowMarineIcons
+    factions:
+    - CLF
+  - type: FactionLanguageMember
+    factionTag: CLF
+  name: CLF Combat Lifesaver
+  description: Provide medical support to your platoon.
+  playTimeTracker: CMUJobCLFPlatoonCombatLifesaver
+  setPreference: true
+  ignoreAllegiance: true
+  ranks:
+    RMCRankCivilian: []
+  startingGear: CMUGearCLFPlatoonCombatLifesaver
+  spawnMenuRoleName: CLF Reinforcement Platoon Combat Lifesaver
+  icon: "CMJobIconEmpty"
+  requireAdminNotify: false
+  joinNotifyCrew: false
+  supervisors: au14-job-supervisors-clflrs
+  accessGroups:
+  - Colonist
+  roleWeight: 0.25
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFPlatoonCombatLifesaver
+  name: CLF Combat Lifesaver
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Reinforcement Platoon Combat Lifesaver
+    description: Provide medical support to the platoon.
+    job: CMUJobCLFPlatoonCombatLifesaver
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearCLFPlatoonCombatLifesaver
+  equipment:
+    head: CMHeadCapSPP
+    eyes: RMCGlassesMedicalHUDGlasses
+    jumpsuit: CMJumpsuitSPPMedic
+    outerClothing: AU14ArmorArmyUPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    suitstorage: CMUWeaponRifleType317
+    belt: CMBeltMedicBagFilled
+    back: RMCSatchelSPPMedic
+    pocket1: RMCPouchMedkitFillSPP
+    id: AU14IDCardColonyColonist
+
+- type: job
+  parent: CMJobBase
+  id: CMUJobCLFPlatoonRifleman
+  roundSide: ThirdParty
+  roundProfiles:
+  - AU14RoundJobProfileThirdParty
+  roundForce: CLF
+  roundRole: CLFReinforcementPlatoonRifleman
+  roundComponents:
+  - type: EquipEntityPreset
+    preset: AU14CLFGuerillaReinforcement
+  - type: CLFMember
+  - type: Skills
+    skills:
+      RMCSkillEndurance: 1
+      RMCSkillFirearms: 2
+      RMCSkillFireman: 1
+  - type: JobPrefix
+    prefix: au14-job-prefix-clfrifleman
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: synth
+  - type: ShowMarineIcons
+    factions:
+    - CLF
+  - type: FactionLanguageMember
+    factionTag: CLF
+  name: CLF Platoon Rifleman
+  description: Fight with the occupiers! Glory to the People!
+  playTimeTracker: CMUJobCLFPlatoonRifleman
+  setPreference: true
+  ignoreAllegiance: true
+  ranks:
+    RMCRankCivilian: []
+  startingGear: CMUGearCLFPlatoonRifleman
+  spawnMenuRoleName: CLF Reinforcement Platoon Rifleman
+  icon: "CMJobIconEmpty"
+  requireAdminNotify: false
+  joinNotifyCrew: false
+  supervisors: au14-job-supervisors-clflrs
+  accessGroups:
+  - Colonist
+  roleWeight: 0.25
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicCLF
+  id: CMUJobCLFPlatoonRifleman
+  name: CLF Platoon Rifleman
+  components:
+  - type: GhostRoleApplySpecial
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: CLF Reinforcement Platoon Rifleman
+    description: Fight with the CLF reinforcement platoon.
+    job: CMUJobCLFPlatoonRifleman
+    raffle:
+      settings: short
+
+- type: startingGear
+  id: CMUGearCLFPlatoonRifleman
+  equipment:
+    head: ArmorHelmetSPP
+    jumpsuit: CMJumpsuitSPP
+    outerClothing: AU14ArmorArmyUPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    suitstorage: CMUWeaponRifleType317
+    belt: RMCType71BeltFilled
+    back: RMCSatchelSPPRifleman
+    id: AU14IDCardColonyColonist
+    pocket1: RMCPouchAutoinjectorFill
+  storage:
+    back:
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+    - CMUMagazineSMGLW317
+
+- type: playTimeTracker
+  id: CMUJobCLFPlatoonKommissar
+
+- type: playTimeTracker
+  id: CMUJobCLFPlatoonAssistantKommissar
+
+- type: playTimeTracker
+  id: CMUJobCLFPlatoonCombatLifesaver
+
+- type: playTimeTracker
+  id: CMUJobCLFPlatoonRifleman
