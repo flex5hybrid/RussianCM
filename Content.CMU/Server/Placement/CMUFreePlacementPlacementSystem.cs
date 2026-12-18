@@ -19,12 +19,13 @@ public sealed partial class CMUFreePlacementPlacementSystem : EntitySystem
 
     private void OnPlacement(PlacementEntityEvent args)
     {
-        if (args.PlacementEventAction != PlacementEventAction.Create ||
-            !TryComp(args.EditedEntity, out CMUFreePlacementComponent? free))
-        {
+        if (args.PlacementEventAction != PlacementEventAction.Create)
             return;
-        }
 
-        _freePlacement.SetFromPlacement((args.EditedEntity, free), args.Coordinates);
+        foreach (var (entity, coordinates) in args.Entities)
+        {
+            if (TryComp(entity, out CMUFreePlacementComponent? free))
+                _freePlacement.SetFromPlacement((entity, free), coordinates);
+        }
     }
 }

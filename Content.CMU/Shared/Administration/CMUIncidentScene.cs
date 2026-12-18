@@ -68,9 +68,38 @@ public sealed record CMUIncidentScene(
     byte[]? Poses = null,
     byte[]? Variants = null,
     CMUSceneActor[]? Actors = null,
-    CMUSceneDecal[]? Decals = null)
+    CMUSceneDecal[]? Decals = null,
+    // Composed replay maps can address more than 256 tiles. Keep the stored 9×9 format intact.
+    ushort[]? ReplayCells = null, bool[]? Coverage = null, CMUFixtureTiming[]? Fixtures = null,
+    CMUTileChange[]? TileChanges = null)
 {
+    public int CellAt(int pair) => ReplayCells != null ? ReplayCells[pair] : Objects[pair * 2];
+
+    // A composite stores the tile separately. Use both bytes of each placement for
+    // the symbol so a room full of different objects cannot hide the next room's walls.
+    public int SymbolAt(int pair) => Objects[pair * 2 + 1] | (ReplayCells == null ? 0 : Objects[pair * 2] << 8);
+
     public const int Radius = 4;
     public const int Width = 2 * Radius + 1;
-    public const int MaxObjects = 128;
+    public const int MaxObjects = 240;
 }
+
+// Each change toggles visibility at that millisecond. Static fixtures need no timeline.
+[Serializable, NetSerializable]
+public sealed record CMUFixtureTiming(int Index, bool InitiallyVisible, short[] Changes)
+{
+    public bool VisibleAt(int millis)
+    {
+        var visible = InitiallyVisible;
+        foreach (var change in Changes)
+        {
+            if (change > millis)
+                break;
+            visible = !visible;
+        }
+        return visible;
+    }
+}
+
+[Serializable, NetSerializable]
+public readonly record struct CMUTileChange(ushort Cell, short Millis, string? Floor, byte Variant);

@@ -15,7 +15,8 @@ namespace Content.Server.Administration.Logs;
 
 // The interpolated log keeps its original wording. The speaker's actual line and style
 // are recorded separately so playback never has to guess the text of an emote.
-internal readonly record struct CMULogSpeech(string Log, string? Shown, string? Style = null, string? LanguageIcon = null)
+internal readonly record struct CMULogSpeech(string Log, string? Shown, string? Style = null, string? LanguageIcon = null,
+    string? Channel = null, string? Accent = null)
 {
     public override string ToString() => Log;
 }
@@ -122,7 +123,7 @@ public sealed partial class AdminLogManager
         {
             if (spoken is CMULogSpeech line)
             {
-                speech = new(CMUSpokenText(line.Shown ?? line.Log), line.Style, line.LanguageIcon);
+                speech = new(CMUSpokenText(line.Shown ?? line.Log), line.Style, line.LanguageIcon, line.Channel, line.Accent);
                 values["spoken"] = line.Log;
             }
             else if (spoken is string action)
@@ -137,7 +138,7 @@ public sealed partial class AdminLogManager
                 "user" or "actor" or "shooter" or "attacker" => CMUPointRole.Actor,
                 "target" or "subject" => CMUPointRole.Target,
                 "entity" when type is LogType.Pickup or LogType.Drop or LogType.Throw or LogType.HitScanHit => CMUPointRole.Tool,
-                "tool" or "weapon" or "gun" => CMUPointRole.Tool,
+                "tool" or "used" or "weapon" or "gun" => CMUPointRole.Tool,
                 "aim" => CMUPointRole.Aim,
                 _ => CMUPointRole.Other,
             };
@@ -155,7 +156,10 @@ public sealed partial class AdminLogManager
                         continue;
                     coordinates = xform.GetMapCoordinates(entity.Uid, transform);
                     player = entity.Session?.UserId.UserId;
-                    if (_entMan.HasComponent<ActorComponent>(entity.Uid))
+                    if (_entMan.HasComponent<ActorComponent>(entity.Uid) ||
+                        _entMan.HasComponent<Content.Shared.Mobs.Components.MobStateComponent>(entity.Uid) ||
+                        _entMan.HasComponent<Content.Shared.CMU14.Medical.Core.CMUHumanMedicalComponent>(entity.Uid) ||
+                        _entMan.HasComponent<Content.Shared.Vehicle.Components.VehicleComponent>(entity.Uid))
                         track = _entMan.GetNetEntity(entity.Uid).Id;
                     if (combat && player != null)
                         CMULastCombatant = entity.Uid;
@@ -186,7 +190,9 @@ public sealed partial class AdminLogManager
             var point = new CMULogPoint((int) coordinates.MapId, (int) MathF.Floor(coordinates.X),
                 (int) MathF.Floor(coordinates.Y), name.Length > 64 ? name[..64] : name, player, track, role,
                 role == CMUPointRole.Actor ? speech : null,
-                role == CMUPointRole.Target && CMUCombatDamage(type) ? damage : null);
+                role == CMUPointRole.Target && CMUCombatDamage(type) ? damage : null,
+                (ushort) ((int) ((coordinates.X - MathF.Floor(coordinates.X)) * 32) +
+                    32 * (int) ((coordinates.Y - MathF.Floor(coordinates.Y)) * 32)));
             points ??= new List<CMULogPoint>(2);
             if (rank > best)
             {

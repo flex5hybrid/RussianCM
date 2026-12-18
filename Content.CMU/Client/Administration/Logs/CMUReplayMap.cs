@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Client.Resources;
 using Content.Client.CMU14.Medical.Presentation.Visuals;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Movement.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -21,9 +22,13 @@ internal sealed partial class CMUIncidentMap
         public readonly CMUReplayTrack Track = track;
         public readonly CMUSceneSymbol Symbol = symbol;
         public bool Prone = prone;
+        public bool? Walking;
         public Vector2? Position;
         public int HandIndex = -1;
         public int BodyIndex = -1;
+        public int PortraitIndex = -1;
+        public int OutfitIndex = -1;
+        public CMUSceneGear[] Worn = [];
         public byte Progress;
     }
 
@@ -38,13 +43,20 @@ internal sealed partial class CMUIncidentMap
     private int _following;
     private Vector2? _camera;
     private int _millis;
+    private long _animationCenter;
     private CMUReplayCue? _cue;
-    internal bool FollowingInFrame => _camera != null;
-    internal bool FollowingAtEdge => _camera is { } p && (p.X < 2 || p.Y < 2 || p.X >= Side - 2 || p.Y >= Side - 2);
+    internal bool FollowingInFrame { get; private set; }
 
-    internal void StartMotion(CMUReplayTrack[] tracks, CMUReplayCue[]? cues = null, short? sceneAt = 0)
+    internal bool HasMoreMotion(int direction) =>
+        _moving.TryGetValue(_following, out var moving) && moving.Track.Samples is { Length: > 0 } samples &&
+        (direction > 0 ? samples[^1].Millis > _millis : samples[0].Millis < _millis);
+
+    internal bool FollowingAtEdge => FollowingInFrame && _camera is { } p && (p.X < 2 || p.Y < 2 || p.X >= Side - 2 || p.Y >= Side - 2);
+
+    internal void StartMotion(CMUReplayTrack[] tracks, CMUReplayCue[]? cues = null, short? sceneAt = 0, long center = 0)
     {
         _inReplay = true;
+        _animationCenter = center;
         _cues = cues ?? [];
         var entities = IoCManager.Resolve<IEntityManager>();
         var prototypes = IoCManager.Resolve<IPrototypeManager>();
@@ -54,11 +66,13 @@ internal sealed partial class CMUIncidentMap
             var index = _drawOrder.FindIndex(p => p.Track == track.Key);
             CMUSceneSymbol symbol;
             var prone = false;
+            CMUSceneGear[] worn = [];
             if (index >= 0 && _scene?.Actors != null &&
                 Array.Find(_scene.Actors, a => a.Track == track.Key) is { } actor)
             {
-                symbol = _scene.Symbols[_scene.Objects[actor.ObjectIndex * 2 + 1]];
+                symbol = _scene.Symbols[_scene.SymbolAt(actor.ObjectIndex)];
                 prone = actor.Prone;
+                worn = actor.Gear.Where(part => part.Hand == null).ToArray();
                 // The selected event has an exact sub-tile pose, even if it fell between two samples.
                 var pos = actor.ObjectIndex * 3;
                 if (sceneAt is { } time && _scene.Poses is { } poses && pos + 2 < poses.Length)
@@ -78,8 +92,8 @@ internal sealed partial class CMUIncidentMap
             }
             else
             {
-                // Someone moved through the frame but was not present at the incident. Only their base
-                // appearance was sampled. Never resolve an entity in the live world to fill in missing data.
+                // The first seek applies the recorded appearance, even for actors
+                // who entered the viewport long after the selected event.
                 var id = track.Doll ?? track.Prototype;
                 if (!prototypes.TryIndex<EntityPrototype>(id, out var proto) || !proto.Components.ContainsKey("Sprite"))
                     continue;
@@ -91,23 +105,36 @@ internal sealed partial class CMUIncidentMap
                 _drawOrder.Add(new PlacedSprite(uid, -1, Vector2.Zero, Angle.Zero, sprite.DrawDepth, track.Key));
                 symbol = new CMUSceneSymbol(track.Prototype, track.Name, track.Vehicle ? CMUSceneKind.Vehicle : CMUSceneKind.Mob);
             }
-            _moving[track.Key] = new Moving(track, symbol, prone);
+            _moving[track.Key] = new Moving(track, symbol, prone) { Worn = worn };
         }
+        foreach (var placed in _drawOrder)
+            BindAnimations(entities, placed.Uid);
         _summary = Loc.GetString("cmu-logs-replay-examine");
         Describe?.Invoke(_summary);
     }
 
     // Do not draw a line through a teleport, off-screen interval, or a missed stretch of recording.
     internal static bool Sample(CMUMotionSample[] samples, int at, out Vector2 position, out CMUMotionSample pose,
-        bool vehicle = false)
+        bool vehicle = false) => Sample(samples, at, out position, out pose, out _, vehicle);
+
+    private static bool Sample(CMUMotionSample[] samples, int at, out Vector2 position, out CMUMotionSample pose,
+        out bool walking, bool vehicle)
     {
+        walking = false;
         position = default;
         pose = default;
         if (samples.Length == 0)
             return false;
         var i = 0;
-        while (i + 1 < samples.Length && samples[i + 1].Millis <= at)
-            i++;
+        var endIndex = samples.Length;
+        while (i + 1 < endIndex)
+        {
+            var mid = (i + endIndex) / 2;
+            if (samples[mid].Millis <= at)
+                i = mid;
+            else
+                endIndex = mid;
+        }
         var a = samples[i];
         var b = i + 1 < samples.Length ? samples[i + 1] : a;
         var start = new Vector2(a.X, a.Y) / 32f;
@@ -116,14 +143,17 @@ internal sealed partial class CMUIncidentMap
         pose = a;
         // Boosted vehicles can cover more than two tiles in a single sample interval.
         var distance = vehicle ? Math.Max(2f, gap * 0.015f) : 2f;
-        if (at >= a.Millis && at < b.Millis && gap <= 350 && Vector2.DistanceSquared(start, end) <= distance * distance)
+        if (at >= a.Millis && at < b.Millis && gap <= CMUIncidentReplay.MaxMotionGapMs && Vector2.DistanceSquared(start, end) <= distance * distance)
         {
             var fraction = (at - a.Millis) / (float) gap;
+            walking = a.X != b.X || a.Y != b.Y;
             position = Vector2.Lerp(start, end, fraction);
+            if (a.Progress > 0 && b.Progress >= a.Progress)
+                pose = a with { Progress = (byte) Math.Round(a.Progress + (b.Progress - a.Progress) * fraction) };
             if (vehicle)
             {
                 var turn = unchecked((sbyte) (b.Facing - a.Facing));
-                pose = a with { Facing = unchecked((byte) (a.Facing + (int) Math.Round(turn * fraction))) };
+                pose = pose with { Facing = unchecked((byte) (a.Facing + (int) Math.Round(turn * fraction))) };
             }
             return true;
         }
@@ -135,11 +165,23 @@ internal sealed partial class CMUIncidentMap
 
     internal void Seek(int at, CMUReplayCue? cue, int follow)
     {
+        var previous = _millis;
         _millis = at;
+        _busyFight = Actions == ActionDetail.Key && BusyFight(_cues, at);
         _cue = cue;
+        // Keep the camera steady across a recording gap without keeping a phantom
+        // actor on screen. Changing subjects or detaching releases the old viewpoint.
+        if (_following != follow)
+            _camera = null;
         _following = follow;
-        _camera = null;
-        var changed = false;
+        FollowingInFrame = false;
+        var changed = SeekFixtures(at);
+        if ((_pinned ?? _hover) is { } inspected && _tileChanges.TryGetValue(inspected, out var tiles))
+        {
+            foreach (var tile in tiles)
+                changed |= (previous < tile.Millis) != (at < tile.Millis);
+        }
+        var entities = IoCManager.Resolve<IEntityManager>();
         for (var i = 0; i < _drawOrder.Count; i++)
         {
             var entry = _drawOrder[i];
@@ -147,8 +189,21 @@ internal sealed partial class CMUIncidentMap
                 continue;
             var cell = -1;
             moving.Position = null;
-            if (Sample(moving.Track.Samples, at, out var pos, out var pose, moving.Track.Vehicle))
+            if (Sample(moving.Track.Samples, at, out var pos, out var pose, out var walking, moving.Track.Vehicle))
             {
+                var layersChanged = moving.Walking != walking;
+                if (layersChanged)
+                {
+                    moving.Walking = walking;
+                    if (entities.TryGetComponent(entry.Uid, out SpriteMovementComponent? movement) &&
+                        entities.TryGetComponent(entry.Uid, out SpriteComponent? sprite))
+                    {
+                        var system = entities.System<SpriteSystem>();
+                        foreach (var (layer, data) in walking ? movement.MovementLayers : movement.NoMovementLayers)
+                            system.LayerSetData((entry.Uid, sprite), layer, data);
+                        system.ForceUpdate(entry.Uid);
+                    }
+                }
                 cell = (int) pos.X + (int) pos.Y * Side;
                 var point = new Vector2(pos.X, Side - pos.Y);
                 moving.Position = point;
@@ -157,14 +212,40 @@ internal sealed partial class CMUIncidentMap
                 var facing = new Angle(pose.Facing * (Math.Tau / 256));
                 _drawOrder[i] = entry with { Cell = cell, Offset = point - center, Facing = facing };
                 if (entry.Track == follow)
+                {
                     _camera = point;
+                    FollowingInFrame = true;
+                }
+                if (moving.Track.Portraits is { Length: > 0 } portraits)
+                {
+                    var portrait = Math.Max(0, Array.FindLastIndex(portraits, p => p.Millis <= at));
+                    if (moving.PortraitIndex != portrait)
+                    {
+                        ApplyPortrait(entities, IoCManager.Resolve<IPrototypeManager>(), entry.Uid, portraits[portrait].Portrait);
+                        entities.System<SpriteSystem>().ForceUpdate(entry.Uid);
+                        moving.PortraitIndex = portrait;
+                        layersChanged = true;
+                    }
+                }
+                if (moving.Track.Worn is { Length: > 0 } outfits)
+                {
+                    var outfit = Math.Max(0, HandIndexAt(outfits, at));
+                    if (outfit != moving.OutfitIndex)
+                    {
+                        ReplaceOutfit(entry.Uid, moving.Worn, outfits[outfit].Items);
+                        moving.Worn = outfits[outfit].Items;
+                        moving.OutfitIndex = outfit;
+                        layersChanged = true;
+                    }
+                }
                 if (moving.Track.Hands is { Length: > 0 } changes)
                 {
                     var handIndex = HandIndexAt(changes, at);
                     if (handIndex != moving.HandIndex)
                     {
-                        ReplaceHands(entry.Uid, changes[handIndex].Items);
+                        ReplaceHands(entry.Uid, handIndex < 0 ? [] : changes[handIndex].Items);
                         moving.HandIndex = handIndex;
+                        layersChanged = true;
                         changed = true;
                     }
                 }
@@ -183,8 +264,12 @@ internal sealed partial class CMUIncidentMap
                                 .SetReplayBody(entry.Uid, body);
                         }
                         moving.BodyIndex = bodyIndex;
+                        layersChanged = true;
                     }
                 }
+                // Gear changes can replace layers, including animated overlays.
+                if (layersChanged)
+                    BindAnimations(entities, entry.Uid);
                 if (moving.Prone != pose.Prone)
                 {
                     moving.Prone = pose.Prone;
@@ -204,15 +289,17 @@ internal sealed partial class CMUIncidentMap
         }
         if (_moving.Count != 0)
             SortSprites();
+        SeekAnimations(entities.System<SpriteSystem>(), _animationCenter + at);
         SyncBubbles();
-        if (changed && (_pinned ?? _hover) is { } selected)
+        if ((_pinned ?? _hover) is { } selected && (changed ||
+            _groundItems.Any(item => (previous >= item.Start && previous < item.End) != (at >= item.Start && at < item.End))))
             Describe?.Invoke(DescribeCell(selected));
     }
 
     internal static int HandIndexAt(CMUHandChange[] changes, int at)
     {
         var index = changes.Length - 1;
-        while (index > 0 && changes[index].Millis > at)
+        while (index >= 0 && changes[index].Millis > at)
             index--;
         return index;
     }
@@ -266,6 +353,9 @@ internal sealed partial class CMUIncidentMap
         {
             if (actor.Position is not { } position || _following != 0 && _following != key)
                 continue;
+            if (_busyFight && _following == 0 && key != _cue?.Actor && key != _cue?.TargetTrack &&
+                _hover != (int) position.X + (int) (Side - position.Y) * Side)
+                continue;
             var center = corner + position * size;
             if (center.X < 0 || center.Y < 0 || center.X >= PixelSize.X || center.Y >= PixelSize.Y)
                 continue;
@@ -289,7 +379,8 @@ internal sealed partial class CMUIncidentMap
 
     private void DrawMotion(DrawingHandleScreen handle, Vector2 corner, float size)
     {
-        if (_cue is { } cue && _millis - cue.Millis is >= 0 and < 600)
+        if (Actions != ActionDetail.Off && _cue is { } cue && _millis - cue.Millis is >= 0 and < 600 &&
+            (Actions == ActionDetail.All || !CMULogGroups.Combat.Contains(cue.Type)))
         {
             foreach (var cell in cue.Cells)
             {

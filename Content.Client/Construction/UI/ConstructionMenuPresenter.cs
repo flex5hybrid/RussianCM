@@ -34,7 +34,9 @@ namespace Content.Client.Construction.UI
         [Dependency] private EntityManager _entManager = default!;
         [Dependency] private IEntitySystemManager _systemManager = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
-        [Dependency] private IPlacementManager _placementManager = default!;
+        // CMU14
+        // [Dependency] private IPlacementManager _placementManager = default!;
+        private readonly PlacementSystem _placementManager;
         [Dependency] private IUserInterfaceManager _uiManager = default!;
         [Dependency] private IPlayerManager _playerManager = default!;
         [Dependency] private IClientPreferencesManager _preferencesManager = default!;
@@ -128,6 +130,7 @@ namespace Content.Client.Construction.UI
             // This is a lot easier than a factory
             IoCManager.InjectDependencies(this);
             _constructionView = view ?? new ConstructionMenu();
+            _placementManager = _entManager.System<PlacementSystem>(); // CMU14: unsubscribe from this instance during teardown.
             _whitelistSystem = _entManager.System<EntityWhitelistSystem>();
             _spriteSystem = _entManager.System<SpriteSystem>();
             _skillsSystem = _entManager.System<SkillsSystem>();
