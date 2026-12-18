@@ -24,6 +24,17 @@ internal static class RuMCModerationEmbed
             _ => (Text("warning"), 0xFEE75C),
         };
 
+        // CMU14 Discord Begin
+        string EventLabel(string key, string lifted) => record.PardonedBanId == null
+            ? Text(key)
+            : loc.GetString($"cmu-discord-ban-{lifted}");
+        if (record.PardonedBanId is { } banId)
+        {
+            title = $"{loc.GetString("cmu-discord-ban-lift-success")} · {title} #{banId}";
+            color = 0x249C72;
+        }
+        // CMU14 End
+
         var players = record.Players.Length == 0
             ? Text("no-account")
             : FormatPlayers(record.Players, accounts, Text("discord-profile"), Text("discord-unlinked"));
@@ -33,22 +44,31 @@ internal static class RuMCModerationEmbed
         {
             Title = title,
             Color = color,
-            Description = $"**{Text("reason")}**\n{(reason.Length > 0 ? reason : Text("unspecified"))}",
+            Description = $"**{EventLabel("reason", "lift-reason")}**\n{(reason.Length > 0 ? reason : Text("unspecified"))}", // CMU14
             Fields =
             [
                 new() { Name = record.Players.Length == 1 ? Text("player") : Text("players"), Value = players, Inline = false },
-                new() { Name = Text("admin"), Value = record.Admin is { } admin ? FormatAccount(admin, accounts) : Text("system") },
-                new() { Name = Text("issued"), Value = Timestamp(record.IssuedAt) },
+                // CMU14: use the moderator and timestamp of this event.
                 new()
                 {
-                    Name = Text("expires"),
-                    Value = record.ExpiresAt is { } expiry ? Timestamp(expiry) : Text("permanent"),
+                    Name = EventLabel("admin", "lift-admin"),
+                    Value = record.Admin is { } admin ? FormatAccount(admin, accounts) : Text("system"),
                 },
+                new() { Name = EventLabel("issued", "lift-time"), Value = Timestamp(record.IssuedAt) },
             ],
             Footer = new WebhookEmbedFooter { Text = $"{Text("name")} · {PlainText(server, 150)} · {id:N}" },
         };
 
-        // CMU14: keep the actual account in the issuer field even when a signature is supplied.
+        // CMU14: a pardon has no expiration. Keep the actual account separate from the signature.
+        if (record.PardonedBanId == null)
+        {
+            embed.Fields.Add(new()
+            {
+                Name = Text("expires"),
+                Value = record.ExpiresAt is { } expiry ? Timestamp(expiry) : Text("permanent"),
+            });
+        }
+
         if (record.AdminNickname is { Length: > 0 } nickname)
         {
             embed.Fields.Add(new()

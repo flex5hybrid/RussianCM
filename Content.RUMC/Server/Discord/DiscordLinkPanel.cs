@@ -23,10 +23,11 @@ public static class DiscordLinkPanel
         {
             panel = batch.OfType<IUserMessage>().FirstOrDefault(m => m.Author.Id == bot
                 && m.Components.OfType<ActionRowComponent>().SelectMany(r => r.Components)
-                    .OfType<ButtonComponent>().Any(b => b.CustomId == marker));
+                    .OfType<ButtonComponent>().Any(b => b.CustomId == marker)); // CMU14
             if (panel != null)
                 break;
         }
+        // CMU14 Discord Begin
         if (panel == null)
             return await channel.SendMessageAsync(text, embed: embed, components: components, options: options,
                 allowedMentions: AllowedMentions.None);
@@ -39,6 +40,7 @@ public static class DiscordLinkPanel
             p.Components = components;
             p.AllowedMentions = AllowedMentions.None;
         }, options);
+        // CMU14 End
         return panel;
     }
 }

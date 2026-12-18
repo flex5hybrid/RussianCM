@@ -3,6 +3,7 @@ cmu-discord-ban-intro =
     { "**Search**" } · Enter a ckey or part of a saved character name to see server, role and chat bans.
     { "**Issue a ban**" } · Enter the player's ckey, your admin nickname, the duration and the reason.
     { "**Duration**" } · `30m` for 30 minutes, `12h` for 12 hours, `7d` for 7 days, `0` for permanent. Numbers alone count as minutes.
+    { "**Lift a ban**" } · Open the history, select an active ban and enter your nickname and reason.
 cmu-discord-ban-privacy = Only you see your results  •  Requires the in-game Ban flag
 cmu-discord-ban-by-ckey = Search by ckey
 cmu-discord-ban-by-character = Search by character
@@ -22,10 +23,10 @@ cmu-discord-ban-bad-duration = Enter a duration such as 30m, 12h or 7d. Numbers 
 cmu-discord-ban-bad-reason = Provide a reason of up to 450 characters.
 cmu-discord-ban-missing = No player found. Check the ckey or the name in a saved character slot.
 cmu-discord-ban-ambiguous = Multiple accounts have this ckey. No ban issued. Identify the player in search and use the in-game admin panel.
-cmu-discord-ban-self = You cannot ban your own account.
+cmu-discord-ban-self = You cannot change bans on your own account.
 cmu-discord-ban-duplicate = This player already has an active server ban. Check their ban history.
 cmu-discord-ban-stale = The confirmation expired or the account changed. Check the ban history before trying again.
-cmu-discord-ban-cancelled = Ban cancelled.
+cmu-discord-ban-cancelled = Action cancelled. Bans remain unchanged.
 cmu-discord-ban-busy = A request is in progress. Try again shortly.
 cmu-discord-ban-error = Could not retrieve the result. Check the ban history before retrying.
 cmu-discord-ban-check = Confirm server ban
@@ -47,6 +48,22 @@ cmu-discord-ban-page = Page
 cmu-discord-ban-active-first = Active bans first
 cmu-discord-ban-empty = No bans found.
 cmu-discord-ban-lifted = Lifted
+cmu-discord-ban-lift = Lift ban
+cmu-discord-ban-lift-server = Lift server ban
+cmu-discord-ban-lift-role = Lift role ban
+cmu-discord-ban-lift-chat = Lift chat ban
+cmu-discord-ban-lift-reason = Reason for lifting
+cmu-discord-ban-lift-hint = For example, appeal approved. This appears in the ban history and registry.
+cmu-discord-ban-lift-admin = Lifted by
+cmu-discord-ban-lift-time = Lifted at
+cmu-discord-ban-lift-check = Review ban before lifting
+cmu-discord-ban-lift-shared = ⚠️ This lifts the ban for all accounts on the record
+cmu-discord-ban-lift-deadline = The entire ban will be lifted  •  Confirm within 2 minutes
+cmu-discord-ban-lift-confirm = Confirm lifting ban
+cmu-discord-ban-lift-success = Ban lifted
+cmu-discord-ban-lift-queued = Ban removal queued for the moderation registry.
+cmu-discord-ban-lift-no-registry = Recorded in history only. Check the registry webhook configuration.
+cmu-discord-ban-lift-stale = This record changed or is no longer active. Reopen the ban history.
 cmu-discord-ban-expired = Expired
 cmu-discord-ban-active = Active
 cmu-discord-ban-previous = Previous

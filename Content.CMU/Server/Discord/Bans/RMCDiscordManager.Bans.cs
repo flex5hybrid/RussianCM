@@ -29,6 +29,7 @@ public sealed partial class RMCDiscordManager
         private readonly CMUBanCard _panel = cards.Panel();
         private readonly CMUBanCard _error = cards.Notice("error");
         private readonly CMUBanCard _busy = cards.Notice("busy");
+        private readonly Func<CMULiftTarget, Modal> _liftForm = cards.LiftForm();
         private readonly Dictionary<string, Modal> _forms =
             new[] { CMUBanCards.Issue, CMUBanCards.Ckey, CMUBanCards.Character }.ToDictionary(key => key, cards.Form);
         private int _publishing;
@@ -92,9 +93,15 @@ public sealed partial class RMCDiscordManager
                     // Only mutate our private results. Never replace the shared panel with ban data.
                     if ((button.Message.Flags & MessageFlags.Ephemeral) != MessageFlags.Ephemeral)
                         return;
+                    if (CMULiftTarget.TryParse(action, out var target))
+                    {
+                        await button.RespondWithModalAsync(_liftForm(target));
+                        return;
+                    }
                     await button.DeferAsync();
                 }
-                else if (interaction is SocketModal modal && _forms.ContainsKey(action))
+                else if (interaction is SocketModal modal &&
+                         (_forms.ContainsKey(action) || CMULiftTarget.TryParse(action, out _)))
                 {
                     // A plain DeferAsync on a button-originated modal targets the public message.
                     await modal.DeferLoadingAsync(ephemeral: true);

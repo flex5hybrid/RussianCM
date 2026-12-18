@@ -3,6 +3,7 @@ cmu-discord-ban-intro =
     { "**Поиск**" } · Введите сикей или часть имени сохранённого персонажа. В истории видны серверные, ролевые и чатовые баны.
     { "**Выдача**" } · Введите сикей игрока, свой ник администратора, срок и причину.
     { "**Срок**" } · `30м` — 30 минут, `12ч` — 12 часов, `7д` — 7 дней, `0` — навсегда. Число без буквы означает минуты.
+    { "**Разбан**" } · Откройте историю, выберите действующий бан и укажите свой ник и причину снятия.
 cmu-discord-ban-privacy = Ответы видны только вам  •  Требуется игровое право Ban
 cmu-discord-ban-by-ckey = Поиск по сикею
 cmu-discord-ban-by-character = Поиск по персонажу
@@ -22,12 +23,12 @@ cmu-discord-ban-bad-duration = Укажите срок, например 30м, 1
 cmu-discord-ban-bad-reason = Введите причину длиной до 450 символов.
 cmu-discord-ban-missing = Игрок не найден. Проверьте сикей или имя в сохранённом слоте персонажа.
 cmu-discord-ban-ambiguous = Этот сикей встречается у нескольких аккаунтов. Бан не выдан. Уточните игрока через поиск и используйте игровую админ-панель.
-cmu-discord-ban-self = Нельзя выдать бан собственному аккаунту.
+cmu-discord-ban-self = Нельзя менять блокировки собственного аккаунта.
 cmu-discord-ban-duplicate = У игрока уже есть действующий серверный бан. Проверьте его в истории.
 cmu-discord-ban-stale = Подтверждение устарело или аккаунт изменился. Проверьте историю перед новой попыткой.
-cmu-discord-ban-cancelled = Выдача бана отменена.
+cmu-discord-ban-cancelled = Действие отменено. Блокировки не изменились.
 cmu-discord-ban-busy = Запрос уже обрабатывается. Повторите попытку чуть позже.
-cmu-discord-ban-error = Не удалось получить результат. Перед повторной выдачей проверьте историю банов.
+cmu-discord-ban-error = Не удалось получить результат. Перед повторной попыткой проверьте историю банов.
 cmu-discord-ban-check = Подтвердите серверный бан
 cmu-discord-ban-minutes = мин.
 cmu-discord-ban-hours = ч
@@ -47,6 +48,22 @@ cmu-discord-ban-page = Страница
 cmu-discord-ban-active-first = Сначала действующие
 cmu-discord-ban-empty = Блокировок не найдено.
 cmu-discord-ban-lifted = Снят
+cmu-discord-ban-lift = Снять бан
+cmu-discord-ban-lift-server = Снять серверный
+cmu-discord-ban-lift-role = Снять ролевой
+cmu-discord-ban-lift-chat = Снять чатовый
+cmu-discord-ban-lift-reason = Причина разбана
+cmu-discord-ban-lift-hint = Например, апелляция одобрена. Причину увидят в истории и реестре.
+cmu-discord-ban-lift-admin = Снял
+cmu-discord-ban-lift-time = Дата снятия
+cmu-discord-ban-lift-check = Проверьте бан перед снятием
+cmu-discord-ban-lift-shared = ⚠️ Бан будет снят со всех связанных с ним аккаунтов
+cmu-discord-ban-lift-deadline = Снимается вся выбранная блокировка  •  На подтверждение есть 2 минуты
+cmu-discord-ban-lift-confirm = Подтвердить разбан
+cmu-discord-ban-lift-success = Бан снят
+cmu-discord-ban-lift-queued = Запись о разбане поставлена в очередь реестра.
+cmu-discord-ban-lift-no-registry = Разбан сохранён в истории. Проверьте настройку вебхука, запись в реестр не отправлена.
+cmu-discord-ban-lift-stale = Запись изменилась или бан больше не действует. Откройте историю заново.
 cmu-discord-ban-expired = Истёк
 cmu-discord-ban-active = Действует
 cmu-discord-ban-previous = Назад

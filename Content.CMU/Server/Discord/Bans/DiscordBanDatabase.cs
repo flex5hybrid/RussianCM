@@ -10,7 +10,11 @@ namespace Content.Server.Database;
 public sealed record CMUBanPlayer(Guid Id, string Ckey, string? Character, DateTime LastSeen, bool AlreadyBanned);
 
 public sealed record CMUBanEntry(int Id, BanType? Type, string? Admin, DateTime Issued, DateTime? Expires,
-    DateTime? Lifted, string Reason, string Scope, string? AdminNickname = null);
+    DateTime? Lifted, string Reason, string Scope, string? AdminNickname = null,
+    string? LiftReason = null, string? LiftNickname = null, string? LiftedBy = null, int PlayerCount = 1)
+{
+    public bool Active(DateTime now) => Lifted == null && (Expires == null || Expires > now);
+}
 
 public sealed record CMUBanPage(string Ckey, CMUBanEntry[] Entries, bool More)
 {
@@ -117,6 +121,8 @@ public abstract partial class ServerDbBase
                 Issued = b.BanTime, Expires = b.ExpirationTime,
                 Lifted = b.Unban == null ? null : (DateTime?) b.Unban.UnbanTime,
                 b.Reason, Channels = ChatType.None, b.CMUAdminNickname,
+                LiftReason = b.Unban!.CMUUnbanReason, LiftNickname = b.Unban.CMUUnbanAdminNickname,
+                LiftAdmin = b.Unban.UnbanningAdmin, PlayerCount = b.Players!.Count,
             });
         var chat = db.RMCPlayerChatBans.Where(b => b.PlayerId == player)
             .Select(b => new
@@ -124,6 +130,8 @@ public abstract partial class ServerDbBase
                 b.Id, Type = (BanType?) null, Admin = b.BanningAdmin == null ? null : b.BanningAdmin.LastSeenUserName,
                 Issued = b.BannedAt, Expires = b.ExpiresAt, Lifted = b.UnbannedAt,
                 b.Reason, Channels = b.Type, CMUAdminNickname = (string?) null,
+                LiftReason = b.CMUUnbanReason, LiftNickname = b.CMUUnbanAdminNickname,
+                LiftAdmin = b.UnbanningAdminId, PlayerCount = 1,
             });
 
         var now = DateTime.UtcNow;
@@ -134,10 +142,14 @@ public abstract partial class ServerDbBase
         var roleIds = rows.Where(b => b.Type == BanType.Role).Select(b => b.Id).ToArray();
         var roles = await db.BanRole.Where(r => roleIds.Contains(r.BanId))
             .OrderBy(r => r.RoleId).Select(r => new { r.BanId, r.RoleId }).ToListAsync();
+        var admins = rows.Where(b => b.LiftAdmin != null).Select(b => b.LiftAdmin!.Value).Distinct().ToArray();
+        var names = await db.Player.Where(p => admins.Contains(p.UserId))
+            .ToDictionaryAsync(p => p.UserId, p => p.LastSeenUserName);
         var entries = rows.Take(CMUBanPage.PageSize).Select(b => new CMUBanEntry(
             b.Id, b.Type, b.Admin, b.Issued, b.Expires, b.Lifted, b.Reason,
             b.Type == null ? b.Channels.ToString() : string.Join(", ", roles.Where(r => r.BanId == b.Id)
-                .Select(r => r.RoleId)), b.CMUAdminNickname)).ToArray();
+                .Select(r => r.RoleId)), b.CMUAdminNickname, b.LiftReason, b.LiftNickname,
+            b.LiftAdmin is { } admin ? names.GetValueOrDefault(admin) : null, b.PlayerCount)).ToArray();
         return new CMUBanPage(ckey, entries, rows.Count > CMUBanPage.PageSize);
     }
 }

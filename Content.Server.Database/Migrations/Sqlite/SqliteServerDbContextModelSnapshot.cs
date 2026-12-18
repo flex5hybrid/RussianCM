@@ -593,7 +593,7 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("banning_admin");
 
-                    b.Property<string>("CMUAdminNickname")
+                    b.Property<string>("CMUAdminNickname") // CMU14
                         .HasColumnType("TEXT")
                         .HasColumnName("cmu_admin_nickname");
 
@@ -2438,6 +2438,14 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("banning_admin_id");
 
+                    b.Property<string>("CMUUnbanAdminNickname") // CMU14
+                        .HasColumnType("TEXT")
+                        .HasColumnName("cmu_unban_admin_nickname");
+
+                    b.Property<string>("CMUUnbanReason")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("cmu_unban_reason");
+
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("TEXT")
                         .HasColumnName("expires_at");
@@ -2468,6 +2476,7 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnName("type");
 
                     b.Property<DateTime?>("UnbannedAt")
+                        .IsConcurrencyToken() // CMU14
                         .HasColumnType("TEXT")
                         .HasColumnName("unbanned_at");
 
@@ -3033,6 +3042,14 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Property<int>("BanId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("ban_id");
+
+                    b.Property<string>("CMUUnbanAdminNickname") // CMU14
+                        .HasColumnType("TEXT")
+                        .HasColumnName("cmu_unban_admin_nickname");
+
+                    b.Property<string>("CMUUnbanReason")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("cmu_unban_reason");
 
                     b.Property<DateTime>("UnbanTime")
                         .HasColumnType("TEXT")

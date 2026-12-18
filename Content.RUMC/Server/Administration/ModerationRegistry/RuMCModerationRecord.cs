@@ -22,4 +22,5 @@ internal sealed record RuMCModerationRecord(
     NoteSeverity? Severity = null,
     string? Scope = null,
     ChatType ChatChannels = ChatType.None,
-    string? AdminNickname = null); // CMU14: absent on older outbox records.
+    string? AdminNickname = null, // CMU14: absent on older outbox records.
+    int? PardonedBanId = null); // CMU14: the original kind identifies the ban table.

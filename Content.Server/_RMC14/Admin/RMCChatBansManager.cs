@@ -94,6 +94,14 @@ public sealed partial class RMCChatBansManager : IPostInjectInit
         }
     }
 
+    // CMU14 Discord Begin
+    internal void RemoveCMUChatBan(NetUserId player, int banId)
+    {
+        if (_bans.TryGetValue(player, out var bans))
+            bans.RemoveAll(b => b.Id == banId);
+    }
+    // CMU14 End
+
     public bool IsChatBanned(NetUserId player, ChatType type)
     {
         if (!_bans.TryGetValue(player, out var bans))

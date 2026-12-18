@@ -22,6 +22,9 @@ public interface IBanManager
     // CMU14: Discord must only confirm a ban after the database accepted it.
     Task<Content.Server.Database.BanDef> CreateServerBanAsync(CreateServerBanInfo banInfo);
 
+    // CMU14: apply the pardon to online players after committing the moderation record.
+    Task<Content.Server.Database.CMUPardonResult> TryCMUPardonAsync(Content.Server.Database.CMUPardonRequest request);
+
     /// <summary>
     /// Bans the specified target, address range and / or HWID. One of them must be non-null
     /// </summary>
