@@ -22737,6 +22737,31 @@ Entries:
       командные полномочия
   id: 1341
   url: https://github.com/flex5hybrid/RussianCM/pull/700
+- author: TheHellFireo
+  changes:
+  - message: In Distress Signal, Govfor gets free APC access at 80 players and tank
+      access at 100. In Insurgency, the cutoffs are 100 for APCs and 120 for tanks.
+    type: Tweak
+  - message: Below those counts, the lobby announces what Govfor can unlock through
+      Intel. APC access costs 15 points in Tier 1 and tank access costs 25 points
+      in Tier 2.
+    type: Add
+  - message: Removed one Tier 1 and one Tier 2 personnel call-in from each Govfor
+      Intel tree.
+    type: Remove
+  - message: Govfor ASRS now restocks 1 bundle per type of infantry explosive every
+      30 minutes and 1 launcher kit per type every 60 minutes.
+    type: Tweak
+  - message: Govfor M2C and Mk86 cases restock every 2 hours and their ammo every
+      hour. Light vehicle ammo, including shared bundles, now restocks every 2 hours.
+    type: Tweak
+  - message: The standard Humvee turret turns at 90°/s, down from 180°/s. About 6
+      seconds of continuous fire triggers a 5-second cooldown with a visible barrel
+      effect.
+    type: Tweak
+  id: 1349
+  time: '2026-12-11T23:13:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2812
 - author: ArturUr1
   time: '2026-12-12T08:08:55Z'
   changes:
@@ -22753,6 +22778,20 @@ Entries:
       специального Джо антага на КФ
   id: 1343
   url: https://github.com/flex5hybrid/RussianCM/pull/704
+- author: TheHellFireo
+  changes:
+  - message: All tier 2 and 3 xenos can Z-jump. Castes without a plasma pool have
+      a 20-second cooldown.
+    type: Add
+  - message: Z-jumps knock victims down for at most half a second. Landing on your
+      starting level slows you by 20% for two seconds instead of knocking you down.
+    type: Tweak
+  - message: Working Joes are protected from player faction conversions and automatic
+      Early Warning Joe assignment outside Colony Fall.
+    type: Fix
+  id: 1350
+  time: '2026-12-12T15:54:07.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2817
 - author: ArturUr1
   time: '2026-12-12T19:18:14Z'
   changes:
@@ -22774,6 +22813,30 @@ Entries:
       эмоуты доступны текстом.
   id: 1345
   url: https://github.com/flex5hybrid/RussianCM/pull/687
+- author: ArturUr1
+  changes:
+  - message: The synthetic's surgical drops now have the same contents as the surgical
+      webbings.
+    type: Tweak
+  id: 1351
+  time: '2026-12-13T12:09:55.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2815
+- author: theselfish
+  changes:
+  - message: Purged various RMCisms in descriptions, names, etc.
+    type: Tweak
+  id: 1352
+  time: '2026-12-13T12:10:18.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2816
+- author: ChumpShrimpson
+  changes:
+  - message: Unparented the M57 "Terminator" smartgun's sprite issues.
+    type: Fix
+  - message: fixed the attachment offsets for the L90A3/b and the VP70MA6
+    type: Fix
+  id: 1353
+  time: '2026-12-13T12:11:01.0000000+00:00'
+  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2807
 - author: RomiGur
   time: '2026-12-14T13:54:16Z'
   changes:
@@ -22820,69 +22883,6 @@ Entries:
     message: Добавлены доступы ОКБ корпоративному синту Ве-Ю
   id: 1348
   url: https://github.com/flex5hybrid/RussianCM/pull/710
-- author: TheHellFireo
-  changes:
-  - message: In Distress Signal, Govfor gets free APC access at 80 players and tank
-      access at 100. In Insurgency, the cutoffs are 100 for APCs and 120 for tanks.
-    type: Tweak
-  - message: Below those counts, the lobby announces what Govfor can unlock through
-      Intel. APC access costs 15 points in Tier 1 and tank access costs 25 points
-      in Tier 2.
-    type: Add
-  - message: Removed one Tier 1 and one Tier 2 personnel call-in from each Govfor
-      Intel tree.
-    type: Remove
-  - message: Govfor ASRS now restocks 1 bundle per type of infantry explosive every
-      30 minutes and 1 launcher kit per type every 60 minutes.
-    type: Tweak
-  - message: Govfor M2C and Mk86 cases restock every 2 hours and their ammo every
-      hour. Light vehicle ammo, including shared bundles, now restocks every 2 hours.
-    type: Tweak
-  - message: "The standard Humvee turret turns at 90\xB0/s, down from 180\xB0/s. About\
-      \ 6 seconds of continuous fire triggers a 5-second cooldown with a visible barrel\
-      \ effect."
-    type: Tweak
-  id: 1349
-  time: '2026-12-11T23:13:55.0000000+00:00'
-  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2812
-- author: TheHellFireo
-  changes:
-  - message: All tier 2 and 3 xenos can Z-jump. Castes without a plasma pool have
-      a 20-second cooldown.
-    type: Add
-  - message: Z-jumps knock victims down for at most half a second. Landing on your
-      starting level slows you by 20% for two seconds instead of knocking you down.
-    type: Tweak
-  - message: Working Joes are protected from player faction conversions and automatic
-      Early Warning Joe assignment outside Colony Fall.
-    type: Fix
-  id: 1350
-  time: '2026-12-12T15:54:07.0000000+00:00'
-  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2817
-- author: ArturUr1
-  changes:
-  - message: The synthetic's surgical drops now have the same contents as the surgical
-      webbings.
-    type: Tweak
-  id: 1351
-  time: '2026-12-13T12:09:55.0000000+00:00'
-  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2815
-- author: theselfish
-  changes:
-  - message: Purged various RMCisms in descriptions, names, etc.
-    type: Tweak
-  id: 1352
-  time: '2026-12-13T12:10:18.0000000+00:00'
-  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2816
-- author: ChumpShrimpson
-  changes:
-  - message: Unparented the M57 "Terminator" smartgun's sprite issues.
-    type: Fix
-  - message: fixed the attachment offsets for the L90A3/b and the VP70MA6
-    type: Fix
-  id: 1353
-  time: '2026-12-13T12:11:01.0000000+00:00'
-  url: https://github.com/cmss13-devs/ColonialMarines14/pull/2807
 - author: TheHellFireo
   changes:
   - message: Leadership roles missing their orders, including the strike organizer,
@@ -23260,5 +23260,45 @@ Entries:
   id: 1355
   time: '2026-12-16T09:21:32.0000000+00:00'
   url: https://github.com/cmss13-devs/ColonialMarines14/pull/2828
+- author: flex5hybrid
+  time: '2026-12-18T16:04:02Z'
+  changes:
+  - type: Code
+    message: Увеличено время загрузки сборок на CDN и добавлена проверка архивов перед
+      публикацией.
+  id: 1356
+  url: https://github.com/Russian-Colonial-Marines/RussianCM/pull/723
+  labels:
+  - S
+  - 'C: No C#'
+- author: flex5hybrid
+  time: '2026-12-18T16:04:37Z'
+  changes:
+  - type: Add
+    message: Апстрим на 18.12.26
+  - type: Fix
+    message: Исправлено падение сервера при обработке сообщений устаревшей игровой
+      сессии.
+  id: 1358
+  url: https://github.com/Russian-Colonial-Marines/RussianCM/pull/725
+  labels:
+  - 'C: Sprites'
+  - 'C: Map'
+  - 'C: UI'
+  - 'C: Translations'
+  - XXL
+- author: RomiGur
+  time: '2026-12-18T16:04:39Z'
+  changes:
+  - type: Add
+    message: Апстрим на 18.12.26
+  id: 1357
+  url: https://github.com/Russian-Colonial-Marines/RussianCM/pull/724
+  labels:
+  - 'C: Sprites'
+  - 'C: Map'
+  - 'C: UI'
+  - 'C: Translations'
+  - XXL
 Name: CMU
 Order: -1
