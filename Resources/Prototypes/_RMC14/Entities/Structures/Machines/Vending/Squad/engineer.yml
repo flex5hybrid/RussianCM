@@ -21,10 +21,10 @@
     - name: Handheld Defense
       choices:  { CMHandheldDefense : 1 }
       entries:
-    #    CMJIMAPlantedFlag
       - id: RMCSentry
         recommended: true
       - id: RMCTesla
+      - id: CMUPlantedFlag # CMU14
       - id: RMCSentryFire
       - id: RMCM271A2BruteLauncherRigFilled
         name: M6H-BRUTE Breaching Launcher
@@ -355,7 +355,7 @@
       - id: CMBeltUtility
         name: utility tool belt
         amount: 4
-      - id: RMCCableCoil
+      - id: CMUCableThinLVStack # CMU14: replaces RMCCableCoil, thin LV cable
         amount: 4
       - id: RMCWeldingGoggles
         amount: 2

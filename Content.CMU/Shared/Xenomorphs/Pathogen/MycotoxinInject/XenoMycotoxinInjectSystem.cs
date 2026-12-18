@@ -1,4 +1,6 @@
+using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
@@ -13,12 +15,13 @@ namespace Content.Shared.CMU14.Xenomorphs.Pathogen.MycotoxinInject;
 
 public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
 
     public override void Initialize()
     {
@@ -35,11 +38,11 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
 
         if (TerminatingOrDeleted(target))
         {
-            _popup.PopupClient(Loc.GetString("cmu14-mycotoxin-inject-invalid"), xeno, xeno, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cmu14-mycotoxin-inject-invalid"), xeno, xeno, PopupType.SmallCaution);
             return;
         }
 
-        if (!ValidateTarget(xeno, target, out _))
+        if (!ValidateTarget(xeno, target))
             return;
 
         if (!_xenoPlasma.HasPlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))
@@ -48,7 +51,7 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
         args.Handled = true;
 
         var selfMsg = Loc.GetString("cmu14-mycotoxin-inject-start-self", ("target", (object) target));
-        _popup.PopupClient(selfMsg, xeno.Owner, xeno.Owner, PopupType.MediumCaution);
+        _popup.PopupEntity(selfMsg, xeno.Owner, xeno.Owner, PopupType.MediumCaution);
 
         var targetMsg = Loc.GetString("cmu14-mycotoxin-inject-start-target", ("xeno", (object) xeno.Owner));
         _popup.PopupEntity(targetMsg, target, target, PopupType.MediumCaution);
@@ -75,7 +78,7 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
 
         // Re-validate: the target could've died, been rescued, or already been turned
         // by someone else during the channel.
-        if (!ValidateTarget(xeno, target, out _))
+        if (!ValidateTarget(xeno, target))
             return;
 
         if (!_xenoPlasma.TryRemovePlasmaPopup((xeno.Owner, null), xeno.Comp.PlasmaCost))
@@ -83,7 +86,7 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
 
         args.Handled = true;
 
-        _popup.PopupPredicted(
+        _popup.PopupEntity(
             Loc.GetString("cmu14-mycotoxin-inject-self", ("target", (object) target)),
             Loc.GetString("cmu14-mycotoxin-inject-target", ("xeno", (object) xeno.Owner)),
             xeno, xeno, PopupType.MediumCaution);
@@ -93,27 +96,47 @@ public sealed partial class CMUXenoMycotoxinInjectSystem : EntitySystem
     }
 
     /// <summary>Shared validity check used both when starting and finishing the channel.</summary>
-    private bool ValidateTarget(Entity<CMUXenoMycotoxinInjectComponent> xeno, EntityUid target, out bool isDead)
+    private bool ValidateTarget(Entity<CMUXenoMycotoxinInjectComponent> xeno, EntityUid target)
     {
-        isDead = _mobState.IsDead(target);
-        var validState = isDead || xeno.Comp.CanInjectLiving;
+        if (!_transform.InRange(xeno.Owner, target, xeno.Comp.Range))
+            return false;
 
-        if (!validState)
+        if (HasComp<CMUBloodburstedHostComponent>(target))
         {
-            _popup.PopupClient(Loc.GetString("cmu14-mycotoxin-inject-not-dead"), xeno, xeno, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cmu-walker-host-spent"), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 
-        if (HasComp<XenoComponent>(target))
+        var validState = _mobState.IsDead(target) || xeno.Comp.CanInjectLiving && _mobState.IsCritical(target);
+
+        if (!validState)
         {
-            _popup.PopupClient(Loc.GetString("cmu14-mycotoxin-inject-invalid"), xeno, xeno, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString(xeno.Comp.CanInjectLiving ? "cmu-walker-host-not-critical" : "cmu14-mycotoxin-inject-not-dead"), xeno, xeno, PopupType.SmallCaution);
+            return false;
+        }
+
+        // yautja and synths are not hosts: the pathogen cannot raise either as a walker
+        if (HasComp<XenoComponent>(target) || HasComp<YautjaComponent>(target) || HasComp<SynthComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu14-mycotoxin-inject-invalid"), xeno, xeno, PopupType.SmallCaution);
             return false;
         }
 
         if (HasComp<VictimInfectedComponent>(target) || HasComp<CMUPathogenWalkerComponent>(target))
         {
-            _popup.PopupClient(Loc.GetString("cmu14-mycotoxin-inject-already-infected"), xeno, xeno, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cmu14-mycotoxin-inject-already-infected"), xeno, xeno, PopupType.SmallCaution);
             return false;
+        }
+
+        if (_net.IsServer)
+        {
+            var capacity = new CMUWalkerCapacityEvent(xeno.Owner);
+            RaiseLocalEvent(ref capacity);
+            if (capacity.Full)
+            {
+                _popup.PopupEntity(Loc.GetString("cmu-walker-hive-full"), xeno, xeno, PopupType.SmallCaution);
+                return false;
+            }
         }
 
         return true;

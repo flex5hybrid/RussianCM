@@ -1,0 +1,33 @@
+# Orbit over a lava world: /tg/station's lavaland parallax (icons/effects/parallax.dmi), layered like the
+- type: parallax
+  id: CMUParallaxLavaland
+  layers:
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/space.png"
+    slowness: 0.998
+  # Kettle's nebula wash, added onto the deep space and slowly drifting along its own clouds.
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/KettleParallaxBG.png"
+    slowness: 0.995
+    shader: CMUParallaxLavalandNebula
+    cmuShaderTextures:
+      flowMap: /Textures/CMU14/Parallaxes/Lavaland/nebula_flow.png
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/stars.png"
+    slowness: 0.99
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/specs.png"
+    slowness: 0.985
+  # the planet itself, hanging below the ships and drifting a little as you walk
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/CMU14/Parallaxes/Lavaland/planet.png"
+    tiled: false
+    slowness: 0.97
+    scale: "2, 2"
+    worldAdjustPosition: "9, -2"
+  layersLQUseHQ: true

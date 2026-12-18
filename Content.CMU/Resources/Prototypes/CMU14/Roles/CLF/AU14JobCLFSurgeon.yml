@@ -1,5 +1,5 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobCLFSurgeon
   roundSide: ThirdParty
   roundForce: CLF
@@ -7,6 +7,7 @@
   roundComponents:
   - type: NpcFactionMember
     factions:
+    - AUColonist
     - CLF
   - type: CLFMember
     statusIcon: CLFFactionMedic
@@ -18,6 +19,7 @@
       RMCSkillMedical: 4
       RMCSkillResearch: 1
       RMCSkillSurgery: 4
+      RMCSkillCqc: 1
       RMCSkillFirearms: 2
       RMCSkillLeadership: 1
       RMCSkillPolice: 1
@@ -39,21 +41,28 @@
 
   name: au14-job-name-clfsurgeon
   description: au14-job-description-clfsurgeon
-  setPreference: true
+  setPreference: false
   ignoreAllegiance: true
   playTimeTracker: AU14JobCLFSurgeon
   requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 43200 # 12 hours
   - !type:DepartmentTimeRequirement
     department: AU14DepartmentColonialLiberationFront
     time: 18000 # 5 hours
-  - !type:DepartmentTimeRequirement
-    department: AU14DepartmentColonyMedical
+  - !type:TotalJobsTimeRequirement
+    group: CMUJobsMedical
     time: 18000 # 5 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
     - NonResuscitable
     - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
   ranks:
     RMCRankCivilianDoctor: []
   startingGear: AU14GearCLFSurgeon
@@ -75,7 +84,6 @@
     suitstorage: RMCFlashlight
     id: AU14IDCardCLFSurgeon
   inhand:
-  - AU14CLFHeadset
   - RMCCLFArmband
 
 - type: entity

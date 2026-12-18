@@ -215,6 +215,10 @@
         amount: 1
       - id: AU14StampCMO
         amount: 1
+      - id: CMJumpsuitCMO
+        amount: 1
+      - id: RMCLabcoatScience
+        amount: 1
 
 - type: entity
   parent: AU14KitPlatoonOfficer
@@ -262,6 +266,8 @@
     - id: CMU14USCMMPBrassard
       amount: 3
     - id: AU14StampCMP
+      amount: 1
+    - id: CMUPamphletWarden
       amount: 1
 
 - type: entity

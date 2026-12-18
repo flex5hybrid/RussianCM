@@ -1,7 +1,4 @@
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared.CMU14.CrawlState;
 
@@ -9,8 +6,12 @@ namespace Content.Shared.CMU14.CrawlState;
 [Access(typeof(SharedCrawlWhileCritSystem))]
 public sealed partial class CrawlWhileCritComponent : Component
 {
+    /// <summary>
+    /// How far from the crit threshold to the dead threshold the mob can still crawl, from 0 to 1.
+    /// At 0.5 crawling stops once damage reaches halfway between crit and dead.
+    /// </summary>
     [DataField]
-    public FixedPoint2 CrawlWindow = 30;
+    public float CrawlCutoffFraction = 0.5f;
 
     [DataField]
     public TimeSpan ActivationDelay = TimeSpan.FromSeconds(5);
@@ -20,7 +21,4 @@ public sealed partial class CrawlWhileCritComponent : Component
 
     [DataField]
     public float SprintSpeedModifier = 0.15f;
-
-    [DataField]
-    public List<ProtoId<DamageGroupPrototype>> AbortOnDamageGroups = new() { "Brute", "Burn" };
 }

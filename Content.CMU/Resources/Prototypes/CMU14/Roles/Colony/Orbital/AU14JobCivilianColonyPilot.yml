@@ -1,5 +1,6 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
+  displayWeight: 6
   id: AU14JobCivilianColonyPilot
   roundSide: Civilian
   roundForce: ORBITAL
@@ -29,7 +30,11 @@
     - FrontalLisp
     - NonResuscitable
     - Epilepsy
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
   ranks:
     AU14RankFlightCaptain:
     - !type:RoleTimeRequirement
@@ -48,11 +53,10 @@
   dummyStartingGear: AU14GearCivilianColonyPilotDummy
   icon: "AU14JobIconCivilianColonyPilot"
   requireAdminNotify: true
-  spawnMenuRoleName: Commercial Pilot (Orbital)
+  spawnMenuRoleName: cmu-spawn-role-commercial-pilot-orbital 
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-orbital
   accessGroups:
-  - auwy
   - Colonist
   roleWeight: 0.25
 

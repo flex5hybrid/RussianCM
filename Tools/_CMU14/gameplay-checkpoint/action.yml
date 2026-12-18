@@ -1,0 +1,52 @@
+name: Gameplay checkpoint
+description: Save the current test progress before the gameplay job finishes.
+inputs:
+  shard:
+    description: Gameplay group name from the plan.
+    required: true
+  minute:
+    description: Minutes after gameplay starts to take the snapshot.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Snapshot test progress
+      id: snapshot
+      shell: bash
+      continue-on-error: true
+      env:
+        CHECKPOINT_MINUTE: ${{ inputs.minute }}
+      run: |
+        until [[ -s .ci/gameplay-started ]]; do
+          [[ ! -f .ci/gameplay-finished ]] || exit 0
+          (( SECONDS < 20 )) || exit 0
+          sleep 1
+        done
+        deadline=$(( $(<.ci/gameplay-started) + CHECKPOINT_MINUTE * 60 ))
+        while (( $(date +%s) < deadline )); do
+          [[ ! -f .ci/gameplay-finished ]] || exit 0
+          sleep 1
+        done
+        [[ ! -f .ci/gameplay-finished ]] || exit 0
+        directory=".ci/gameplay-checkpoint-${CHECKPOINT_MINUTE}"
+        mkdir -p "$directory"
+        if [[ -f .ci/gameplay-progress.log ]]; then
+          tail -c 131072 .ci/gameplay-progress.log > "$directory/progress.log"
+        fi
+        shopt -s nullglob
+        for log in .ci/observations/*/test-output.log; do
+          phase=${log%/*}
+          tail -c 131072 "$log" > "$directory/${phase##*/}.log"
+        done
+        echo "directory=$directory" >> "$GITHUB_OUTPUT"
+
+    - name: Upload progress checkpoint
+      if: steps.snapshot.outputs.directory != ''
+      uses: actions/upload-artifact@v7
+      continue-on-error: true
+      with:
+        name: gameplay-checkpoint-${{ inputs.shard }}-attempt-${{ github.run_attempt }}-${{ inputs.minute }}m
+        path: ${{ steps.snapshot.outputs.directory }}
+        include-hidden-files: true
+        if-no-files-found: ignore
+        retention-days: 2

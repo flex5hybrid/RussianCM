@@ -89,6 +89,11 @@ public sealed partial class ActionContainerSystem : EntitySystem
         DebugTools.AssertOwner(uid, comp);
         comp ??= EnsureComp<ActionsContainerComponent>(uid);
 
+        // CMU14: on the client, applying a mob's state can initialize another component (e.g. sleeping) before the
+        // action container has set up its container. Wait for it rather than crash; the server's state brings the action.
+        if (comp.Container == null)
+            return false;
+
         // Replicated action and container states can arrive separately. Keep server-owned references intact until
         // containment catches up, since the client cannot authoritatively replace them.
         var canSpawnAction = !_netMan.IsClient || IsClientSide(uid);
@@ -317,7 +322,8 @@ public sealed partial class ActionContainerSystem : EntitySystem
         component.Container = _container.EnsureContainer<Container>(uid, ActionsContainerComponent.ContainerId);
     }
 
-    private void OnShutdown(EntityUid uid, ActionsContainerComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, ActionsContainerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, ActionsContainerComponent component, ref ComponentShutdown args)
     {
         if (_timing.ApplyingState && component.NetSyncEnabled)
             return; // The game state should handle the container removal & action deletion.
@@ -363,6 +369,10 @@ public sealed partial class ActionContainerSystem : EntitySystem
 
     private void OnActionAdded(EntityUid uid, ActionsContainerComponent component, ActionAddedEvent args)
     {
+        // CMU14: grants are networked separately; the owned container may not be initialized yet.
+        if (_timing.ApplyingState)
+            return;
+
         if (TryComp<MindComponent>(uid, out var mindComp) && mindComp.OwnedEntity != null && HasComp<ActionsContainerComponent>(mindComp.OwnedEntity.Value))
             _actions.GrantContainedAction(mindComp.OwnedEntity.Value, uid, args.Action);
     }

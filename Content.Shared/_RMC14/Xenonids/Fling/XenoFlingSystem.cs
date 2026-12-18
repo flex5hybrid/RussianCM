@@ -3,6 +3,7 @@ using Content.Shared._RMC14.CombatMode;
 using Content.Shared._RMC14.Humanoid.Markings;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
+using Content.Shared.CMU14.Yautja.Slow; // CMU14
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Heal;
@@ -30,6 +31,7 @@ public sealed partial class XenoFlingSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private RMCPullingSystem _rmcPulling = default!;
     [Dependency] private RMCSlowSystem _rmcSlow = default!;
+    [Dependency] private CMUYautjaSlowSystem _yautjaSlow = default!; // CMU14
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
@@ -68,7 +70,7 @@ public sealed partial class XenoFlingSystem : EntitySystem
 
         if (_size.TryGetSize(target, out var size) && size >= RMCSizes.Big)
         {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-fling-too-big", ("target", target)), xeno, xeno,
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-fling-too-big", ("target", target)), xeno, xeno,
                 PopupType.MediumCaution);
             return false;
         }
@@ -96,9 +98,13 @@ public sealed partial class XenoFlingSystem : EntitySystem
         if (rage >= 2)
         {
             throwRange += xeno.Comp.EnragedRange;
-            healAmount += xeno.Comp.EnragedHealAmount;
+            // CMU14: healAmount += xeno.Comp.EnragedHealAmount;
             daze = true;
         }
+
+        // CMU14: the enhanced heal has its own threshold.
+        if (rage >= xeno.Comp.EnragedHealThreshold)
+            healAmount += xeno.Comp.EnragedHealAmount;
 
         // Harm intent: fling away from xeno. Help intent: fling toward xeno.
         MapCoordinates origin;
@@ -121,7 +127,8 @@ public sealed partial class XenoFlingSystem : EntitySystem
         if (!_net.IsServer)
             return true;
 
-        _rmcSlow.TrySlowdown(target, xeno.Comp.SlowTime);
+        if (!_yautjaSlow.TryApply(target, xeno.Comp.YautjaSlow)) // CMU14
+            _rmcSlow.TrySlowdown(target, xeno.Comp.SlowTime);
         _stun.TryParalyze(target, _xeno.TryApplyXenoDebuffMultiplier(target, xeno.Comp.ParalyzeTime), true);
 
         if (daze)

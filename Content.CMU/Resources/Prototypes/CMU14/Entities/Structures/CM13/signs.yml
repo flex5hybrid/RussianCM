@@ -1,0 +1,118 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  abstract: true
+  parent: CMSemioticBase
+  id: CMUSignBase
+  components:
+  - type: Sprite
+    noRot: true
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUMachineryWeatherSiren
+  name: "Weather Siren"
+  description: "A siren used to play weather warnings for the colony."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/loudspeaker.rsi
+    state: loudspeaker
+    snapCardinals: false
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUMachineryLightSwitch
+  name: "Light Switch"
+  description: "It turns lights on and off. What are you, simple?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/power.rsi
+    state: light1
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUDartboard
+  name: "Dartboard"
+  description: "A dartboard, loosely secured."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/props.rsi
+    state: dart_board
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUSignCalendarUa
+  name: "Wall Calendar"
+  description: "Classic office decoration and a place to stare at maniacally, has a vertically placed UA flag and some army symbolics."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Hybrisa/decals.rsi
+    state: calendar_ua
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUSignPosterArt
+  name: "Poster"
+  description: "A large piece of cheap printed paper."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/posters.rsi
+    state: poster6
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUMachineryPowerApcFullyBrokenNoCellNorth
+  name: "Area Power Controller"
+  description: "A control terminal for the area electrical systems."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/apc.rsi
+    state: apc1_mapicon
+    offset: 0.5,1.5
+    snapCardinals: false
+  - type: PointLight
+    radius: 1.5
+    energy: 0.5
+    color: "#FFFFFF"
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUNoticeboard
+  name: "Notice Board"
+  description: "A board for pinning important notices upon."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/noticeboard.rsi
+    state: noticeboard
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUNoticeboardNotices3
+  name: "Notice Board"
+  description: "A board for pinning important notices upon."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/noticeboard.rsi
+    state: notices_3
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUNoticeboardNotices4
+  name: "Notice Board"
+  description: "A board for pinning important notices upon."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/noticeboard.rsi
+    state: notices_4
+
+- type: entity
+  parent: CMUSignBase
+  id: CMUSignGoldenplaquePaperStampClownColorCECECE
+  name: "The Most Robust Men Award for Robustness"
+  description: "To be Robust is not an action or a way of life, but a mental state. Only those with the force of Will strong enough to act during a crisis, saving friend from foe, are truly Robust. Stay Robust my friends."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CM13/paper.rsi
+    state: paper_stamp-clown
+    color: "#CECECE"

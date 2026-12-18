@@ -21,6 +21,8 @@ namespace Content.Shared.Construction;
 
 public abstract partial class SharedFlatpackSystem : EntitySystem
 {
+    // CMU14: Check restricted flatpacks on both sides of the interaction.
+    [Dependency] private Content.Shared.Whitelist.EntityWhitelistSystem _whitelist = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private AnchorableSystem _anchorable = default!;
@@ -69,6 +71,13 @@ public abstract partial class SharedFlatpackSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        // CMU14: Leave the pack intact if the user cannot assemble it.
+        if (_whitelist.IsWhitelistFail(comp.UnpackWhitelist, args.User))
+        {
+            _popup.PopupEntity(Loc.GetString("cmu-flatpack-restricted"), uid, args.User);
+            return;
+        }
 
         if (comp.Entity == null)
         {

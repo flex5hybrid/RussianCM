@@ -49,6 +49,7 @@
     - AU14GovforCommand
     - AU14OpforCommand
     - aulegacygroupcommand
+    - CMUWYCommand # CMU14: WY doors and consoles
     tags:
     - NuclearOperative
     - SyndicateAgent
@@ -76,6 +77,7 @@
         requireInputValidation: false
       enum.TacticalMapUserUi.Key:
         type: TacticalMapUserBui
+        requireInputValidation: false # CMU14: ghosts can request the read-only reconstruction survey.
       enum.ViewIntelObjectivesUI.Key:
         type: ViewIntelObjectivesBui
   - type: IntrinsicUI
@@ -121,7 +123,7 @@
   - type: ShowAntagIcons
   - type: ShowContrabandDetails
   - type: Inventory
-    templateId: aghost
+    templateId: CMUAghost # CMU14
   - type: Loadout
     prototypes: [ MobAghostGear ]
   - type: BypassInteractionChecks

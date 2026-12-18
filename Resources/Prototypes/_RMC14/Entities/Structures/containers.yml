@@ -1012,3 +1012,83 @@
   components:
   - type: Sprite
     state: blue_t
+
+# cmu edit start
+- type: entity
+  parent: RMCContainerBase
+  id: RMCContainerAvantLeft
+  name: Avant Biomedical Cargo Container
+  description: "A huge industrial shipping container. This one is from Avant Biomedical, a producer of biotechnology and medical goods. Despite being renowned for making high-quality products, rumors of shady projects seem to follow them."
+  suffix: Avant, Left
+  components:
+  - type: Sprite
+    state: avantcontainerleft
+
+- type: entity
+  parent: RMCContainerAvantLeft
+  id: RMCContainerAvantMiddle
+  suffix: Avant, Middle
+  components:
+  - type: Sprite
+    state: avantcontainermiddle
+
+- type: entity
+  parent: RMCContainerAvantLeft
+  id: RMCContainerAvantRight
+  suffix: Avant, Right
+  components:
+  - type: Sprite
+    state: avantcontainerright
+
+- type: entity
+  parent: RMCContainerBase
+  id: RMCContainerGrafLeft
+  suffix: Graffiti, Left
+  name: Cargo Container
+  description: "A huge industrial shipping container.\nThis one has been turned into a canvas for street art."
+  components:
+  - type: Sprite
+    state: grafcontain_l
+
+- type: entity
+  parent: RMCContainerGrafLeft
+  id: RMCContainerGraf2Left
+  suffix: Graffiti, Left
+  components:
+  - type: Sprite
+    state: grafcontain2_l
+
+- type: entity
+  parent: RMCContainerGraf2Left
+  id: RMCContainerGraf2Middle
+  suffix: Graffiti, Middle
+  components:
+  - type: Sprite
+    state: grafcontain2_rm
+
+- type: entity
+  parent: RMCContainerGraf2Left
+  id: RMCContainerGraf2Right      
+  suffix: Graffiti, Right
+  components:
+  - type: Sprite
+    state: grafcontain2_r
+
+- type: entity
+  parent: RMCContainerTartarusLeft
+  id: RMCContainerMedicalLeft
+  name: medical cargo container
+  description: A huge industrial shipping container. This one belongs to Avant Biomedical, a company that produces medical supplies and pharmaceuticals.
+  suffix: Medical, Left
+  components:
+  - type: Sprite
+    state: medical_left
+
+- type: entity
+  parent: RMCContainerMedicalLeft
+  id: RMCContainerMedicalRight
+  suffix: Medical, Right
+  components:
+  - type: Sprite
+    state: medical_right
+# cmu edit end

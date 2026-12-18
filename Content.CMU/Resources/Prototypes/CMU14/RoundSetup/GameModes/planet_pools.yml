@@ -4,7 +4,19 @@
   id: SharedPlanetPool
   planets:
   - AUPlanetShepherdsPride
-  - CMUPlanetLament # Barkers
   - CMUPlanetHopesRetreat
-  - AUPlanetStableGarrison # v1 nostalgia
   - CMUPlanetStableGarrisonRedux
+
+# Reviewed Force on Force maps with dedicated GOVFOR and OPFOR landing zones.
+- type: GamePlanetPool
+  id: ForceOnForcePlanetPool
+  planets:
+# - CMUPlanetHopesRetreat # govfor spawns planetside
+# - AUPlanetLV759 # govfor spawns planetside
+  - AUPlanetTrijent
+  - AUPlanetBosenmoriBasho
+  - AuPlanetChances
+  - AUPlanetCorsatStation
+  - AUPlanetShepherdsPride
+# - CMUPlanetStableGarrisonRedux # govfor spawns planetside
+  - AUPlanetSorokyne

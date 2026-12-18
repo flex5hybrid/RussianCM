@@ -18,7 +18,8 @@ public sealed partial class XenoDespoilerBarrageChargeSpeedSystem : EntitySystem
         _speed.RefreshMovementSpeedModifiers(uid);
     }
 
-    private void OnShutdown(EntityUid uid, XenoDespoilerChargingBarrageComponent comp, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, XenoDespoilerChargingBarrageComponent comp, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, XenoDespoilerChargingBarrageComponent comp, ref ComponentShutdown args)
     {
         _speed.RefreshMovementSpeedModifiers(uid);
     }

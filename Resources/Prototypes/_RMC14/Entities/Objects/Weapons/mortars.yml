@@ -7,7 +7,9 @@
   components:
   - type: GuideHelp
     guides:
-    - RMCGuideRoleMortar
+    # cmu edit start
+    - CMUGuideMortar
+    # cmu edit end
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/mortar/classic.rsi
     layers:
@@ -41,6 +43,14 @@
     - Unanchorable
   - type: Item
     size: Huge
+#cmu edit start: carried on the back or in suit storage, whatever the armour allows there
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Back
+    - suitStorage
+  - type: CMUAllowAnySuitStorage
+#cmu edit end
   - type: Corrodible
     isCorrodible: false
   - type: Mortar
@@ -59,8 +69,15 @@
     interfaces:
       enum.MortarUiKey.Key:
         type: MortarBui
+      enum.RMCCameraUiKey.Key:
+        type: RMCCameraBui
   - type: ActivatableUI
     key: enum.MortarUiKey.Key
+  - type: RMCCameraComputer
+    title: rmc-mortar-camera-title
+  - type: CameraNetworkReceiver
+    networks: [RMCMortarCamera]
+    supportedSources: Rmc
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -118,6 +135,11 @@
   name: M889 HE mortar shell
   description: An 80mm mortar shell loaded with an high explosive charge.
   components:
+  - type: RMCGenericExamine
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: he
   - type: Sprite
@@ -132,7 +154,12 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
-    carvesZLevels: true
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # carvesZLevels: true
+    # cmu edit end
     carveFringeRadius: 1
 
 - type: entity
@@ -141,13 +168,18 @@
   name: M971 HEAT-MP mortar shell
   description: An 80mm mortar shell loaded with an high explosive anti tank multi purpose charge. It has a smaller blast radius than an HE round, but a devastating effect.
   components:
+  - type: RMCGenericExamine
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: heat
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/mortar.rsi
     state: mortar_ammo_heat
   - type: Explosive
-    explosionType: RMCMortar
+    explosionType: CMUMortarHEATMP # CMU14: FLOW-09 was RMCMortar; identical but for its tank blast multiplier.
     maxIntensity: 300
     intensitySlope: 35
     totalIntensity: 1000
@@ -155,7 +187,49 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
-    createsZLevelOpening: true
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # createsZLevelOpening: true
+    # cmu edit end
+
+- type: entity
+  parent: RMCMortarShellBase
+  id: RMCMortarShellFrag
+  name: 80mm fragmentation mortar shell
+  description: An 80mm mortar shell, loaded with a fragmentation charge.
+  components:
+  - type: Item
+    heldPrefix: frag
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    state: mortar_ammo_frag
+  - type: Explosive
+    explosionType: RMCMortarFrag
+    maxIntensity: 4.8 # max 30 brute, 30 burn
+    intensitySlope: 1.6
+    totalIntensity: 96
+    maxTileBreak: 1
+    canCreateVacuum: false
+  - type: ProjectileGrenade
+    fillPrototype: RMCMortarShellFragShrapnel
+    capacity: 60
+    spreadAngle: 360
+    minVelocity: 0
+    maxVelocity: 0
+    projectileSpeed: 20
+    directHit: true
+    directHitChance: 0.4
+    triggerUserIsShooter: true
+    minProjectileDamageMultiplier: 1.06
+    maxProjectileDamageMultiplier: 1.13
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+  - type: CMExplosionEffect
+  - type: RMCScorchEffect
+  - type: MortarShell
 
 - type: entity
   parent: RMCMortarShellBase
@@ -163,6 +237,11 @@
   name: M902 HE-INC mortar shell
   description: An 80mm mortar shell loaded with an high explosive incendiary charge. Perfect for long-range area denial.
   components:
+  - type: RMCGenericExamine
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: inc
   - type: Sprite
@@ -177,6 +256,9 @@
   - type: CMExplosionEffect
   - type: RMCScorchEffect
   - type: MortarShell
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
   - type: TileFireOnTrigger
     spawn: RMCTileFire
     range: 5
@@ -187,12 +269,20 @@
   name: M853 ILLUM-OBS mortar shell
   description: An 80mm mortar shell, loaded with an illumination flare and observation camera, attached to a parachute.
   components:
+  - type: RMCGenericExamine
+    # cmu edit start
+    # message: It can penetrate 2 z-levels.
+    message: It stops on the first roof above its target.
+    # cmu edit end
   - type: Item
     heldPrefix: flr
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/mortar.rsi
     state: mortar_ammo_flr
   - type: MortarShell
+    # cmu edit start: mortar shells stop on the first roof (no penetration).
+    # zLevelPenetration: 2
+    # cmu edit end
   - type: MortarCameraShell
 
 - type: entity
@@ -319,6 +409,10 @@
     zoom: 0.5, 0.5
     drawFov: false
   - type: RMCStaticZoomLevel
+  - type: RMCCamera
+  - type: CameraNetworkMember
+    networks: [RMCMortarCamera]
+    sourceKinds: Rmc
   - type: MortarCamera
   - type: TimedDespawn
     lifetime: 180

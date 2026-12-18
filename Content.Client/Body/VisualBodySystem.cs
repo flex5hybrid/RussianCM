@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.DisplacementMap;
+using Content.Shared.CMU14.Yautja; // CMU14
 using Content.Shared.Body;
 using Content.Shared.CCVar;
 using Content.Shared.DisplacementMap;
@@ -28,6 +29,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeNeomorphPallor(); // CMU14
 
         SubscribeLocalEvent<VisualOrganComponent, OrganGotInsertedEvent>(OnOrganGotInserted);
         SubscribeLocalEvent<VisualOrganComponent, OrganGotRemovedEvent>(OnOrganGotRemoved);
@@ -90,7 +92,22 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
+        // CMU14: a Yautja body part draws CM-SS13's pre-coloured variant for the organ's own layer, with no tint and no
+        // greyscale, so the imported red/blue/... artwork is what appears. The state is chosen before the layer data is
+        // applied, which avoids anything reselecting the plain base state afterwards.
+        // Keyed on the organ's own sheet so the lobby preview dummy (species doll, no YautjaComponent) is covered too.
+        if (YautjaBodyVariants.IsBodyRsi(ent.Comp.Data.RsiPath) &&
+            YautjaVariantStateFor(ent, TryComp<HumanoidProfileComponent>(target, out var yautjaProfile) ? yautjaProfile.Sex : Sex.Male) is { } yautjaState)
+        {
+            ent.Comp.Data.State = yautjaState;
+            ent.Comp.Data.Color = Color.White;
+            ent.Comp.Data.Shader = null;
+        }
+
         _sprite.LayerSetData(target, index, ent.Comp.Data);
+        ApplyYautjaSkinShader(target, index, ent.Comp.Profile.SkinColor, ent.Comp.Data.Color ?? Color.White,
+            ent.Comp.Layer.Equals(HumanoidVisualLayers.Eyes), organRsi: ent.Comp.Data.RsiPath);
+        ApplyNeomorphPallor(target, ent, index, ent.Comp.Data.Color ?? Color.White); // CMU14
 
         var displacement = ent.Comp.Displacement;
         if (displacement != null && ProtoMan.Resolve(displacement, out var displacementProto))
@@ -256,6 +273,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
                     _sprite.LayerSetColor(target, spriteLayer, marking.MarkingColors[i]);
                 else
                     _sprite.LayerSetColor(target, spriteLayer, Color.White);
+
+                ApplyYautjaMarkingShader(target, spriteLayer, ent.Owner, proto.BodyPart);
 
                 if (displacement != null && proto.CanBeDisplaced)
                 {

@@ -149,6 +149,12 @@ namespace Content.Shared.Hands
     {
         public EntityUid BlockingEntity;
         public EntityUid User;
+        // cmu edit start
+        /// <summary>
+        /// The virtual item being deleted, when known.
+        /// </summary>
+        public EntityUid? VirtualItem;
+        // cmu edit end
 
         public VirtualItemDeletedEvent(EntityUid blockingEntity, EntityUid user)
         {

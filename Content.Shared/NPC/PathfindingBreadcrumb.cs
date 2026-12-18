@@ -73,14 +73,14 @@ public struct PathfindingData : IEquatable<PathfindingData>
     {
         return CollisionLayer.Equals(other.CollisionLayer) &&
                CollisionMask.Equals(other.CollisionMask) &&
-               Flags.Equals(other.Flags);
+               Flags == other.Flags; // CMU14: compare flags without boxing enum values.
     }
 
     public bool Equals(PathfindingData other)
     {
         return CollisionLayer.Equals(other.CollisionLayer) &&
                CollisionMask.Equals(other.CollisionMask) &&
-               Flags.Equals(other.Flags) &&
+               Flags == other.Flags && // CMU14: compare flags without boxing enum values.
                Damage.Equals(other.Damage);
     }
 
@@ -120,4 +120,7 @@ public enum PathfindingBreadcrumbFlag : ushort
     /// Is there climbing involved
     /// </summary>
     Climb = 1 << 4,
+
+    // CMU14: tiles that hurt to stand on (uncovered lava), for NPCs that steer around them.
+    Hazard = 1 << 5,
 }

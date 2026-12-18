@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Cloning.Events;
+using Content.Shared.CMU14.Pool; // CMU14
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -56,7 +57,8 @@ public abstract partial class SharedHandsSystem
             nameof(HandsComponent.HandDisplacement),
             nameof(HandsComponent.LeftHandDisplacement),
             nameof(HandsComponent.RightHandDisplacement),
-            nameof(HandsComponent.CanBeStripped));
+            // CMU14: nameof(HandsComponent.CanBeStripped));
+            nameof(HandsComponent.CanBeStripped), nameof(HandsComponent.NextThrowTime));
 
         ActiveHandIdIndex = 0; // Corresponds to HandsComponentActiveHandDeltaState
     }
@@ -384,6 +386,12 @@ public abstract partial class SharedHandsSystem
 
         if (name != null && !ent.Comp.Hands.ContainsKey(name))
             return false;
+
+        // CMU14 Pool Begin: keep the cue selected so its off hand cannot be used to punch.
+        if (HasComp<CMUPoolStickComponent>(GetActiveItem(ent)))
+            return false;
+        // CMU14 End
+
         return SetActiveHand(ent, name);
     }
 

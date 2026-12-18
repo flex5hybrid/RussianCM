@@ -1,7 +1,7 @@
 using System.Numerics;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
-using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
@@ -22,7 +22,7 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private Robust.Shared.Network.INetManager _net = default!;
     [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     public const float ZJumpTakeoffLocalPosition = 0.25f;
     private const float LightTakeoffDashMaxDistance = 1f;
@@ -30,17 +30,27 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<CMUZPhysicsComponent, ComponentInit>(OnZPhysicsInit);
         SubscribeLocalEvent<CMUXenoZJumpComponent, MapInitEvent>(OnZJumpMapInit);
         SubscribeLocalEvent<CMUXenoZJumpComponent, CMUXenoZJumpActionEvent>(OnZJumpAction);
         SubscribeLocalEvent<CMUXenoZJumpComponent, CMUXenoZJumpDoAfterEvent>(OnZJumpDoAfter);
     }
 
+    private void OnZPhysicsInit(Entity<CMUZPhysicsComponent> ent, ref ComponentInit args)
+    {
+        if (_net.IsServer && TryComp(ent, out XenoComponent? xeno) && xeno.Tier is 2 or 3)
+            EnsureComp<CMUXenoZJumpComponent>(ent);
+    }
+
     private void OnZJumpMapInit(Entity<CMUXenoZJumpComponent> xeno, ref MapInitEvent args)
     {
-        if (!HasComp<XenoComponent>(xeno)
-            || xeno.Comp.Action != null
+        if (xeno.Comp.Action != null
             || _actions.AddAction(xeno, xeno.Comp.ActionId) is not { } action)
             return;
+
+        if (TryComp(xeno, out XenoComponent? caste) && caste.Tier is 2 or 3 &&
+            (!TryComp(xeno, out XenoPlasmaComponent? plasma) || plasma.MaxPlasma <= 0))
+            _actions.SetUseDelay(action, TimeSpan.FromSeconds(20));
 
         xeno.Comp.Action = action;
         Dirty(xeno);
@@ -50,12 +60,6 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
     {
         if (args.Handled)
             return;
-
-        if (!HasComp<XenoComponent>(xeno))
-        {
-            _popup.PopupClient(Loc.GetString(xeno.Comp.NotXenoPopup), xeno, xeno, PopupType.MediumCaution);
-            return;
-        }
 
         if (!CanStartZJumpWindup(xeno, args.Target, xeno.Comp))
             return;
@@ -83,7 +87,7 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
 
         if (args.Cancelled)
         {
-            _popup.PopupClient(Loc.GetString(xeno.Comp.CancelledPopup), xeno, xeno);
+            _popup.PopupEntity(Loc.GetString(xeno.Comp.CancelledPopup), xeno, xeno);
             return;
         }
 
@@ -95,7 +99,7 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
     {
         if (!TryComp(xeno, out CMUZPhysicsComponent? zPhysics))
         {
-            _popup.PopupClient(Loc.GetString(xeno.Comp.NoZPhysicsPopup), xeno, xeno, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString(xeno.Comp.NoZPhysicsPopup), xeno, xeno, PopupType.MediumCaution);
             return false;
         }
 
@@ -128,6 +132,8 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
             if (CMUXenoZJumpSystem.ShouldRaiseZJumpTakeoffLocalPosition(xeno.Comp.ZVelocity, zPhysics.LocalPosition))
                 _zLevels.SetZLocalPosition((xeno.Owner, zPhysics), ZJumpTakeoffLocalPosition);
 
+            xeno.Comp.TakeoffMap = Transform(xeno).MapUid;
+            Dirty(xeno);
             _zLevels.SetZVelocity((xeno.Owner, zPhysics), xeno.Comp.ZVelocity);
         }
 
@@ -140,7 +146,7 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
     {
         if (!TryComp<CMUZPhysicsComponent>(xeno, out _))
         {
-            _popup.PopupClient(Loc.GetString(component.NoZPhysicsPopup), xeno, xeno, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString(component.NoZPhysicsPopup), xeno, xeno, PopupType.MediumCaution);
             return false;
         }
 
@@ -159,7 +165,7 @@ public sealed partial class CMUXenoZJumpSystem : EntitySystem
         bool canUseZJumpMap = CMUXenoZJumpSystem.CanUseZJumpMap(hasZMap, hasMapAbove);
         if (!canUseZJumpMap || !CMUXenoZJumpSystem.CanStartZJumpTakeoff(canUseZJumpMap, _zLevels.HasTileAbove(xeno)))
         {
-            _popup.PopupClient(Loc.GetString(component.NoZPhysicsPopup), xeno, xeno, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString(component.NoZPhysicsPopup), xeno, xeno, PopupType.MediumCaution);
             return false;
         }
 

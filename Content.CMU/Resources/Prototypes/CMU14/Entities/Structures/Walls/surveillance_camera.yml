@@ -1,0 +1,285 @@
+- type: entity
+  parent: SurveillanceCameraAssembly
+  id: CMUSurveillanceCameraAssembly
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: SurveillanceCameraBase
+  id: CMUSurveillanceCameraColonyGOVFOR
+  name: colony-grade camera
+  suffix: Colony, Govfor
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: Transform
+    anchored: true
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: SurveillanceCamera
+    networkSet: false
+    setupAvailableNetworks:
+    - CMUSurveillanceCameraColonyCMB
+    - CMUSurveillanceCameraColonyGOVFOR
+    - CMUSurveillanceCameraColonyWEYU
+  - type: RMCCamera
+  - type: CameraMapMarker
+  - type: CameraNetworkMember
+    networks: [CMUSurveillanceCameraColonyGOVFOR]
+    sourceKinds: Rmc
+  - type: CMUWallCameraEye
+
+- type: entity
+  parent: SurveillanceCameraBase
+  id: CMUSurveillanceCameraColonyWEYU
+  name: colony-grade camera
+  suffix: Colony, We-Yu
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: Transform
+    anchored: true
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: SurveillanceCamera
+    networkSet: false
+    setupAvailableNetworks:
+    - CMUSurveillanceCameraColonyCMB
+    - CMUSurveillanceCameraColonyGOVFOR
+    - CMUSurveillanceCameraColonyWEYU
+  - type: RMCCamera
+  - type: CameraMapMarker
+  - type: CameraNetworkMember
+    networks: [CMUSurveillanceCameraColonyWEYU]
+    sourceKinds: Rmc
+  - type: CMUWallCameraEye
+
+- type: entity
+  parent: SurveillanceCameraBase
+  id: CMUSurveillanceCameraColonyCMB
+  name: colony-grade camera
+  suffix: Colony, CMB
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wallmount
+  components:
+  - type: Transform
+    anchored: true
+  - type: ApcPowerReceiver
+    needsPower: false
+  - type: SurveillanceCamera
+    networkSet: false
+    setupAvailableNetworks:
+    - CMUSurveillanceCameraColonyCMB
+    - CMUSurveillanceCameraColonyGOVFOR
+    - CMUSurveillanceCameraColonyWEYU
+  - type: RMCCamera
+  - type: CameraMapMarker
+  - type: CameraNetworkMember
+    networks: [CMUSurveillanceCameraColonyCMB]
+    sourceKinds: Rmc
+  - type: CMUWallCameraEye
+
+- type: entity
+  parent: RMCMonitorCameraAlmayer
+  id: CMUMonitorCameraColonyGovfor
+  name: colony security cameras
+  description: Used to access the various cameras on the colony.
+  suffix: Colony, Govfor
+  components:
+  - type: Transform
+    anchored: true
+  - type: RMCCameraComputer
+  - type: CameraNetworkReceiver
+    networks: [CMUSurveillanceCameraColonyGOVFOR]
+    supportedSources: Rmc
+
+- type: entity
+  parent: RMCMonitorCameraAlmayer
+  id: CMUMonitorCameraColonyWEYU
+  name: colony security cameras
+  description: Used to access the various cameras on the colony.
+  suffix: Colony, We-Yu
+  components:
+  - type: Transform
+    anchored: true
+  - type: RMCCameraComputer
+  - type: CameraNetworkReceiver
+    networks: [CMUSurveillanceCameraColonyWEYU]
+    supportedSources: Rmc
+
+- type: entity
+  parent: RMCMonitorCameraAlmayer
+  id: CMUMonitorCameraColonyWEYUSpy
+  name: security cameras
+  description: Used to access the various cameras in the facility and the colony.
+  suffix: Colony, We-Yu, Spy
+  components:
+  - type: Transform
+    anchored: true
+  - type: RMCCameraComputer
+  - type: CameraNetworkReceiver
+    networks: [CMUSurveillanceCameraColonyCMB, CMUSurveillanceCameraColonyWEYU]
+    supportedSources: Rmc
+
+- type: entity
+  parent: RMCMonitorCameraAlmayer
+  id: CMUMonitorCameraColonyGovforSpy
+  name: security cameras
+  description: Used to access the various cameras in the base and the colony.
+  suffix: Colony, Govfor, Spy
+  components:
+  - type: Transform
+    anchored: true
+  - type: RMCCameraComputer
+  - type: CameraNetworkReceiver
+    networks: [CMUSurveillanceCameraColonyCMB, CMUSurveillanceCameraColonyGOVFOR]
+    supportedSources: Rmc
+
+- type: entity
+  parent: RMCMonitorCameraAlmayer
+  id: CMUMonitorCameraColonyCMB
+  name: colony security cameras
+  description: Used to access the various cameras on the colony, and the camera gear worn by colonial law enforcement.
+  suffix: Colony, CMB
+  components:
+  - type: Transform
+    anchored: true
+  - type: RMCCameraComputer
+  - type: CameraNetworkReceiver
+    networks: [CMUSurveillanceCameraColonyCMB]
+    supportedSources: Rmc
+  - type: CMUCameraFeedStatic
+
+# Same camera wearing the RMC wall camera sprite.
+- type: entity
+  parent: CMUSurveillanceCameraColonyCMB
+  id: CMUSurveillanceCameraColonyCMBWallmount
+  suffix: Colony, CMB, RMC sprite
+  placement:
+    mode: PlaceFree # CMU14: mappers can set it anywhere on the wall art
+  components:
+  - type: Transform
+    anchored: false # CMU14: anchoring would snap it back to the tile centre
+  - type: Sprite
+    drawdepth: WallMountedItems
+    offset: 0,0 # CMU14: the RMC camera art is centred; the upstream offset pushed it half a tile down
+    sprite: _RMC14/Structures/Wallmounts/camera.rsi
+    layers:
+    - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
+      state: camera
+      cycle: true
+  - type: SurveillanceCameraVisuals
+    sprites:
+      Active: camera
+      Disabled: camera
+      InUse: camera1
+
+# Same camera wearing the RMC wall camera sprite.
+  - type: Fixtures
+    fixtures:
+      light:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask:
+        - GhostImpassable
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.41,-0.1,0,0.16" # CMU14: the RMC camera as drawn
+        density: 190
+        mask:
+        - None
+        layer:
+        - TabletopMachineLayer
+
+- type: entity
+  parent: CMUSurveillanceCameraColonyGOVFOR
+  id: CMUSurveillanceCameraColonyGOVFORWallmount
+  suffix: Colony, Govfor, RMC sprite
+  placement:
+    mode: PlaceFree # CMU14: mappers can set it anywhere on the wall art
+  components:
+  - type: Transform
+    anchored: false # CMU14: anchoring would snap it back to the tile centre
+  - type: Sprite
+    drawdepth: WallMountedItems
+    offset: 0,0 # CMU14: the RMC camera art is centred; the upstream offset pushed it half a tile down
+    sprite: _RMC14/Structures/Wallmounts/camera.rsi
+    layers:
+    - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
+      state: camera
+      cycle: true
+  - type: SurveillanceCameraVisuals
+    sprites:
+      Active: camera
+      Disabled: camera
+      InUse: camera1
+
+# Same camera wearing the RMC wall camera sprite.
+  - type: Fixtures
+    fixtures:
+      light:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask:
+        - GhostImpassable
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.41,-0.1,0,0.16" # CMU14: the RMC camera as drawn
+        density: 190
+        mask:
+        - None
+        layer:
+        - TabletopMachineLayer
+
+- type: entity
+  parent: CMUSurveillanceCameraColonyWEYU
+  id: CMUSurveillanceCameraColonyWEYUWallmount
+  suffix: Colony, We-Yu, RMC sprite
+  placement:
+    mode: PlaceFree # CMU14: mappers can set it anywhere on the wall art
+  components:
+  - type: Transform
+    anchored: false # CMU14: anchoring would snap it back to the tile centre
+  - type: Sprite
+    drawdepth: WallMountedItems
+    offset: 0,0 # CMU14: the RMC camera art is centred; the upstream offset pushed it half a tile down
+    sprite: _RMC14/Structures/Wallmounts/camera.rsi
+    layers:
+    - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]
+      state: camera
+      cycle: true
+  - type: SurveillanceCameraVisuals
+    sprites:
+      Active: camera
+      Disabled: camera
+      InUse: camera1
+  - type: Fixtures
+    fixtures:
+      light:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask:
+        - GhostImpassable
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.41,-0.1,0,0.16" # CMU14: the RMC camera as drawn
+        density: 190
+        mask:
+        - None
+        layer:
+        - TabletopMachineLayer
+

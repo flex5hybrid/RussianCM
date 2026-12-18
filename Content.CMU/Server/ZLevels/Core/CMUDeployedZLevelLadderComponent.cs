@@ -14,6 +14,9 @@ public sealed partial class CMUDeployedZLevelLadderComponent : Component
     public EntProtoId PackedPrototype = "CMUDeployableZLevelLadder";
 
     [DataField]
+    public bool MonitorsSupport;
+
+    [DataField]
     public bool Retractable = true;
 
     [DataField]

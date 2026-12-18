@@ -103,7 +103,8 @@ public sealed partial class AmbientSoundSystem : SharedAmbientSoundSystem
         SubscribeLocalEvent<AmbientSoundComponent, ComponentShutdown>(OnShutdown);
     }
 
-    private void OnShutdown(EntityUid uid, AmbientSoundComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, AmbientSoundComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, AmbientSoundComponent component, ref ComponentShutdown args)
     {
         if (!_playingSounds.Remove((uid, component), out var sound))
             return;
@@ -307,6 +308,10 @@ public sealed partial class AmbientSoundSystem : SharedAmbientSoundSystem
 
                 _playingSounds[sourceEntity] = (stream.Value.Entity, comp.Sound, key);
                 playingCount++;
+
+                // CMU14: Enforce the per-sound budget within this batch of nearby emitters.
+                if (playingCount >= MaxSingleSound)
+                    break;
 
                 if (_playingSounds.Count >= _maxAmbientCount)
                     break;

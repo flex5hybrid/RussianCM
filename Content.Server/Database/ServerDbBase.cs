@@ -12,8 +12,13 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.IP;
 using Content.Shared.CMU14.BalanceRating;
-using Content.Shared.CMU14.RoundStatistics;
+using Content.Shared.CMU14.Yautja;
+using Content.Shared._RMC14.NamedItems;
 using Content.Shared.Administration.Logs;
+using Content.Shared.CMU14.Allegiance;
+using Content.Shared.CMU14.Origin;
+using Content.Shared.CMU14.RoundStatistics;
+
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Database;
 using Content.Shared.Humanoid;
@@ -33,6 +38,21 @@ namespace Content.Server.Database
         private readonly ISawmill _opsLog;
         public event Action<DatabaseNotification>? OnNotificationReceived;
         private readonly ISerializationManager _serialization;
+        // Bound the lock count while serializing overlapping edits/selection/deletion for each player.
+        private readonly SemaphoreSlim[] _preferenceWriteLocks = Enumerable.Range(0, 64)
+            .Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+
+        private async Task<PreferenceWriteGuard> LockPreferencesAsync(NetUserId userId)
+        {
+            var semaphore = _preferenceWriteLocks[(uint) userId.GetHashCode() % (uint) _preferenceWriteLocks.Length];
+            await semaphore.WaitAsync();
+            return new PreferenceWriteGuard(semaphore);
+        }
+
+        private readonly struct PreferenceWriteGuard(SemaphoreSlim semaphore) : IDisposable
+        {
+            public void Dispose() => semaphore.Release();
+        }
 
         /// <param name="opsLog">Sawmill to trace log database operations to.</param>
         public ServerDbBase(ISawmill opsLog, ISerializationManager serialization)
@@ -65,6 +85,7 @@ namespace Content.Server.Database
 
         public async Task SaveSelectedCharacterIndexAsync(NetUserId userId, int index)
         {
+            using var preferencesLock = await LockPreferencesAsync(userId);
             await using var db = await GetDb();
 
             // Profile edits and selection messages are handled asynchronously. Make the FK check part of the
@@ -100,18 +121,20 @@ namespace Content.Server.Database
 
         public async Task SaveCharacterSlotAsync(NetUserId userId, HumanoidCharacterProfile? humanoid, int slot)
         {
+            using var preferencesLock = await LockPreferencesAsync(userId);
             await using var db = await GetDb();
+            await using var transaction = await db.DbContext.Database.BeginTransactionAsync();
 
             if (humanoid is null)
             {
                 await DeleteCharacterSlot(db.DbContext, userId, slot);
                 await db.DbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
                 return;
             }
 
-            // EF can insert the replacement high-priority job before deleting the old one. PostgreSQL's
-            // filtered unique index checks each statement, so flush removals first in the same transaction.
-            await using var transaction = await db.DbContext.Database.BeginTransactionAsync();
+            // EF can insert replacement jobs/traits before deleting old rows. PostgreSQL's
+            // unique indexes check each statement, so flush removals first in the same transaction.
             var oldProfile = db.DbContext.Profile
                 .Include(p => p.Preference)
                 .Where(p => p.Preference.UserId == userId.UserId)
@@ -126,9 +149,10 @@ namespace Content.Server.Database
                 .AsSplitQuery()
                 .SingleOrDefault(h => h.Slot == slot);
 
-            if (oldProfile is { Jobs.Count: > 0 })
+            if (oldProfile != null && (oldProfile.Jobs.Count > 0 || oldProfile.Traits.Count > 0))
             {
                 oldProfile.Jobs.Clear();
+                oldProfile.Traits.Clear();
                 await db.DbContext.SaveChangesAsync();
             }
 
@@ -161,11 +185,28 @@ namespace Content.Server.Database
                 return;
             }
 
+            if (profile.Preference.SelectedCharacterSlot == slot)
+            {
+                var replacement = await db.Profile
+                    .Where(p => p.PreferenceId == profile.PreferenceId && p.Slot != slot)
+                    .OrderBy(p => p.Slot)
+                    .Select(p => (int?) p.Slot)
+                    .FirstOrDefaultAsync();
+
+                // Preferences must always select an existing character, including when stale UI messages arrive.
+                if (replacement == null)
+                    return;
+
+                profile.Preference.SelectedCharacterSlot = replacement.Value;
+                await db.SaveChangesAsync();
+            }
+
             db.Profile.Remove(profile);
         }
 
         public async Task<Preference> InitPrefsAsync(NetUserId userId, HumanoidCharacterProfile defaultProfile)
         {
+            using var preferencesLock = await LockPreferencesAsync(userId);
             await using var db = await GetDb();
 
             var profile = ConvertProfiles((HumanoidCharacterProfile) defaultProfile, 0);
@@ -188,12 +229,20 @@ namespace Content.Server.Database
 
         public async Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
         {
+            using var preferencesLock = await LockPreferencesAsync(userId);
             await using var db = await GetDb();
+            await using var transaction = await db.DbContext.Database.BeginTransactionAsync();
 
-            await DeleteCharacterSlot(db.DbContext, userId, deleteSlot);
+            if (deleteSlot == newSlot || !await db.DbContext.Profile
+                    .AnyAsync(p => p.Preference.UserId == userId.UserId && p.Slot == newSlot))
+                return;
+
             await SetSelectedCharacterSlotAsync(userId, newSlot, db.DbContext);
-
+            // Release the selected-profile FK before deleting its previous target.
             await db.DbContext.SaveChangesAsync();
+            await DeleteCharacterSlot(db.DbContext, userId, deleteSlot);
+            await db.DbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
 
         public async Task SaveAdminOOCColorAsync(NetUserId userId, Color color)
@@ -374,20 +423,33 @@ namespace Content.Server.Database
             profile.Height = humanoid.Height;
             profile.Weight = humanoid.Weight;
             profile.Build = humanoid.Build.ToString();
+            profile.BloodType = humanoid.BloodType.ToString(); // CMU14
+            // cmu edit start
+            profile.FoxtrotSquadOptIn = humanoid.FoxtrotSquadOptIn;
+            profile.Religion = humanoid.Religion.Id;
+            profile.ArmorFlavorText = humanoid.ArmorFlavorText;
+            profile.HelmetFlavorText = humanoid.HelmetFlavorText;
+            profile.SyntheticGeneration = humanoid.SyntheticGeneration; // CMU14
+            profile.SyntheticModelSuffix = humanoid.SyntheticModelSuffix; // CMU14
+            // cmu edit end
             profile.HideMetaInformation = humanoid.HideMetaInformation;
             profile.ThreatPreference = humanoid.ThreatPreferences.Count == 0
                 ? null
                 : JsonSerializer.Serialize(humanoid.ThreatPreferences.Select(t => t.Id).OrderBy(id => id));
             profile.GamemodeJobPriorities = SerializeGamemodeJobPriorities(humanoid.GamemodeJobPriorities);
+            // CMU14: Force on Force roles, hijacking, announcements and identification.
+            profile.FoFSide = (int) humanoid.FoFSide;
+            profile.FoFFallback = (int) humanoid.FoFFallback;
             profile.GamemodeAntagPreferences = SerializeGamemodeSetPreferences(humanoid.GamemodeAntagPreferences);
             profile.GamemodeThreatPreferences = SerializeGamemodeSetPreferences(humanoid.GamemodeThreatPreferences);
+            profile.YautjaProfile = YautjaProfileSerializer.SerializeYautjaProfile(humanoid.YautjaProfile);
             profile.RankPreferences = humanoid.RankPreferences.Count == 0
                 ? null
                 : JsonSerializer.Serialize(
                     humanoid.RankPreferences.ToDictionary(
-                        kvp => kvp.Key,
-                        kvp => kvp.Value.Where(p => p.Value != null)
-                                        .ToDictionary(p => p.Key, p => p.Value)));
+                         kvp => kvp.Key,
+                         kvp => kvp.Value.Where(p => p.Value != null)
+                                         .ToDictionary(p => p.Key, p => p.Value)));
 
             return profile;
         }
@@ -571,8 +633,8 @@ namespace Content.Server.Database
 
             var players = updates.Select(u => u.User.UserId).Distinct().ToArray();
             var dbTimes = (await db.DbContext.PlayTime
-                    .Where(p => players.Contains(p.PlayerId))
-                    .ToArrayAsync())
+                .Where(p => players.Contains(p.PlayerId))
+                .ToArrayAsync())
                 .GroupBy(p => p.PlayerId)
                 .ToDictionary(g => g.Key, g => g.ToDictionary(p => p.Tracker, p => p));
 
@@ -654,6 +716,31 @@ namespace Content.Server.Database
                 .SingleOrDefaultAsync(p => p.UserId == userId.UserId, cancel);
 
             return record == null ? null : MakePlayerRecord(record);
+        }
+
+        public async Task<YautjaRank?> GetYautjaRank(Guid userId)
+        {
+            await using var db = await GetDb();
+
+            return await db.DbContext.Player
+                .Where(player => player.UserId == userId)
+                .Select(player => player.YautjaRank.HasValue
+                    ? (YautjaRank?) player.YautjaRank.Value
+                    : null)
+                .SingleOrDefaultAsync();
+        }
+
+        public async Task SetYautjaRank(Guid userId, YautjaRank rank)
+        {
+            await using var db = await GetDb();
+
+            var player = await db.DbContext.Player
+                .SingleOrDefaultAsync(entry => entry.UserId == userId);
+            if (player == null)
+                throw new InvalidOperationException($"Cannot set Yautja rank for unknown player {userId}.");
+
+            player.YautjaRank = (int) rank;
+            await db.DbContext.SaveChangesAsync();
         }
 
         protected async Task<bool> PlayerRecordExists(DbGuard db, NetUserId userId)
@@ -1102,44 +1189,114 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             await db.DbContext.SaveChangesAsync();
         }
 
+        // CMU14 method: scoped statistics and a paginated archive.
         public async Task<CMURoundStatisticsDashboard> GetCMURoundStatisticsDashboard(
-            int recentRounds,
+            CMURoundStatisticsQuery query,
             CancellationToken cancel = default)
         {
             await using var db = await GetDb();
 
-            var records = (await db.DbContext.CMURoundOutcomes
-                    .AsNoTracking()
+            var now = DateTime.UtcNow;
+            DateTime? from = query.Period switch
+            {
+                CMURoundStatisticsPeriod.OneWeek => now.AddDays(-7),
+                CMURoundStatisticsPeriod.TwoWeeks => now.AddDays(-14),
+                CMURoundStatisticsPeriod.ThreeMonths => now.AddMonths(-3),
+                CMURoundStatisticsPeriod.SixMonths => now.AddMonths(-6),
+                CMURoundStatisticsPeriod.OneYear => now.AddYears(-1),
+                CMURoundStatisticsPeriod.AllTime => null,
+                _ => now.AddMonths(-1),
+            };
+            var outcomes = db.DbContext.CMURoundOutcomes.AsNoTracking();
+            if (from is { } start)
+                outcomes = outcomes.Where(outcome => outcome.RecordedAt >= start);
+
+            var records = (await outcomes
                     .OrderByDescending(outcome => outcome.RecordedAt)
                     .ToListAsync(cancel))
                 .Select(MakeCMURoundOutcomeRecord)
                 .ToList();
 
-            var modes = new List<CMURoundModeStatistics>
-            {
-                BuildModeStatistics(
-                    records,
-                    CMURoundStatisticsPreset.DistressSignal,
-                    "Distress Signal",
-                    "Xeno",
-                    "Govfor"),
-                BuildModeStatistics(
-                    records,
-                    CMURoundStatisticsPreset.Insurgency,
-                    "Insurgency",
-                    "Govfor",
-                    "CLF"),
-                BuildModeStatistics(
-                    records,
-                    CMURoundStatisticsPreset.ColonyFall,
-                    "Colony Fall",
-                    "Colonists",
-                    "Threat"),
-            };
+            return BuildCMURoundStatisticsDashboard(records, query);
+        }
 
-            return new CMURoundStatisticsDashboard(
-                modes,
-                records.Take(Math.Max(0, recentRounds)).ToList());
+        // CMU14 method: flat playtime rows for the cmuleaderboard panel
+        public async Task<List<CMUPlaytimeLeaderboardRow>> GetCMUPlaytimeLeaderboardRows(
+            IReadOnlyCollection<string> trackers,
+            CancellationToken cancel = default)
+        {
+            await using var db = await GetDb();
+
+            var rows = await db.DbContext.PlayTime
+                .AsNoTracking()
+                .Where(time => trackers.Contains(time.Tracker))
+                .Join(db.DbContext.Player,
+                    time => time.PlayerId,
+                    player => player.UserId,
+                    (time, player) => new { time.Tracker, time.TimeSpent, player.UserId, player.LastSeenUserName })
+                .ToListAsync(cancel);
+
+            return rows
+                .Select(row => new CMUPlaytimeLeaderboardRow(row.UserId, row.Tracker, row.LastSeenUserName, row.TimeSpent.TotalHours))
+                .ToList();
+        }
+
+        // CMU14 method: everyone currently opted out of the playtime leaderboard
+        public async Task<List<Guid>> GetCMUPlaytimeHiddenPlayers(CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            return await db.DbContext.Player
+                .AsNoTracking()
+                .Where(player => player.CMUPlaytimeHidden)
+                .Select(player => player.UserId)
+                .ToListAsync(cancel);
+        }
+
+        // CMU14 method
+        public async Task<bool> GetCMUPlaytimeHidden(NetUserId player, CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+
+            var hidden = await db.DbContext.Player
+                .AsNoTracking()
+                .Where(p => p.UserId == player)
+                .Select(p => (bool?) p.CMUPlaytimeHidden)
+                .SingleOrDefaultAsync(cancel);
+
+            return hidden ?? false;
+        }
+
+        // CMU14 method
+        public async Task SetCMUPlaytimeHidden(NetUserId player, bool hidden)
+        {
+            await using var db = await GetDb();
+
+            var dbPlayer = await db.DbContext.Player
+                .Where(p => p.UserId == player)
+                .SingleOrDefaultAsync();
+
+            if (dbPlayer == null)
+                return;
+
+            dbPlayer.CMUPlaytimeHidden = hidden;
+            await db.DbContext.SaveChangesAsync();
+        }
+
+        // CMU14 method: everyone with an active server ban
+        public async Task<List<Guid>> GetCMUPlaytimeBannedPlayers(CancellationToken cancel = default)
+        {
+            await using var db = await GetDb(cancel);
+            var now = DateTime.UtcNow;
+
+            return await db.DbContext.BanPlayer
+                .AsNoTracking()
+                .Where(bp => bp.Ban!.Type == BanType.Server
+                    && bp.Ban.Unban == null
+                    && (bp.Ban.ExpirationTime == null || bp.Ban.ExpirationTime.Value > now))
+                .Select(bp => bp.UserId)
+                .Distinct()
+                .ToListAsync(cancel);
         }
 
         private CMURoundOutcomeRecord MakeCMURoundOutcomeRecord(CMURoundOutcome outcome)
@@ -1153,6 +1310,11 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             var result = Enum.TryParse(outcome.Outcome, out CMURoundStatisticsOutcome parsedOutcome)
                 ? parsedOutcome
                 : CMURoundStatisticsOutcome.Unknown;
+
+            // CMU14: rounds ended by the hive collapse rule used to record as marine major, reclassify by source
+            if (result == CMURoundStatisticsOutcome.MarineMajorXenoWipe
+                && outcome.Source == "HiveCollapseRule")
+                result = CMURoundStatisticsOutcome.MarineMinorHiveCollapse;
 
             return new CMURoundOutcomeRecord(
                 outcome.RoundId,
@@ -1391,13 +1553,18 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 : source.Trim();
         }
 
+        // CMU14 method: retain useful population detail on busy servers.
         private static List<CMURoundPlayerCountBandBreakdown> BuildPlayerCountBands(List<CMURoundOutcomeRecord> records)
         {
             return new List<CMURoundPlayerCountBandBreakdown>
             {
                 BuildPlayerCountBand(records, "0-59", 0, 59),
                 BuildPlayerCountBand(records, "60-99", 60, 99),
-                BuildPlayerCountBand(records, "100+", 100, int.MaxValue),
+                BuildPlayerCountBand(records, "100-149", 100, 149),
+                BuildPlayerCountBand(records, "150-199", 150, 199),
+                BuildPlayerCountBand(records, "200-249", 200, 249),
+                BuildPlayerCountBand(records, "250-299", 250, 299),
+                BuildPlayerCountBand(records, "300+", 300, int.MaxValue),
             }
                 .Where(band => band.Total > 0)
                 .ToList();
@@ -1431,6 +1598,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 CMURoundStatisticsPreset.DistressSignal => record.Winner == CMURoundStatisticsWinner.Xeno,
                 CMURoundStatisticsPreset.Insurgency => record.Winner == CMURoundStatisticsWinner.Govfor,
                 CMURoundStatisticsPreset.ColonyFall => record.Winner == CMURoundStatisticsWinner.Colonists,
+                CMURoundStatisticsPreset.ForceOnForce => record.Winner == CMURoundStatisticsWinner.Govfor, // CMU14
                 _ => false,
             };
         }
@@ -1442,6 +1610,7 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 CMURoundStatisticsPreset.DistressSignal => record.Winner == CMURoundStatisticsWinner.Govfor,
                 CMURoundStatisticsPreset.Insurgency => record.Winner == CMURoundStatisticsWinner.Clf,
                 CMURoundStatisticsPreset.ColonyFall => record.Winner == CMURoundStatisticsWinner.Threat,
+                CMURoundStatisticsPreset.ForceOnForce => record.Winner == CMURoundStatisticsWinner.Opfor, // CMU14
                 _ => false,
             };
         }
@@ -1506,44 +1675,8 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             return new ServerRecord(server.Id, server.Name);
         }
 
-        public async Task AddAdminLogs(List<AdminLog> logs)
-        {
-            const int maxRetryAttempts = 5;
-            var initialRetryDelay = TimeSpan.FromSeconds(5);
-
-            DebugTools.Assert(logs.All(x => x.RoundId > 0), "Adding logs with invalid round ids.");
-
-            var attempt = 0;
-            var retryDelay = initialRetryDelay;
-
-            while (attempt < maxRetryAttempts)
-            {
-                try
-                {
-                    await using var db = await GetDb();
-                    db.DbContext.AdminLog.AddRange(logs);
-                    await db.DbContext.SaveChangesAsync();
-                    _opsLog.Debug($"Successfully saved {logs.Count} admin logs.");
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    attempt += 1;
-                    _opsLog.Error($"Attempt {attempt} failed to save logs: {ex}");
-
-                    if (attempt >= maxRetryAttempts)
-                    {
-                        _opsLog.Error($"Max retry attempts reached. Failed to save {logs.Count} admin logs.");
-                        throw;
-                    }
-
-                    _opsLog.Warning($"Retrying in {retryDelay.TotalSeconds} seconds...");
-                    await Task.Delay(retryDelay);
-
-                    retryDelay *= 2;
-                }
-            }
-        }
+        // CMU14 method: reconcile an ambiguously committed batch before replaying it.
+        public Task AddAdminLogs(List<AdminLog> logs) => SaveAdminLogsIdempotently(logs);
 
         protected abstract IQueryable<AdminLog> StartAdminLogsQuery(ServerDbContext db, LogFilter? filter = null);
 
@@ -1561,6 +1694,9 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             {
                 query = query.Where(log => log.RoundId == filter.Round);
             }
+
+            if (filter.CMUExactId is { } id) // CMU14: fetch only the selected event.
+                query = query.Where(log => log.Id == id);
 
             if (filter.Types != null)
             {
@@ -1581,6 +1717,9 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
             {
                 query = query.Where(log => log.Date > filter.After);
             }
+
+            if (filter.CMURequirePlayer) // CMU14
+                query = query.Where(log => log.Players.Count != 0);
 
             if (filter.IncludePlayers)
             {
@@ -1616,8 +1755,10 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
             query = filter.DateOrder switch
             {
-                DateOrder.Ascending => query.OrderBy(log => log.Date),
-                DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                // CMU14: DateOrder.Ascending => query.OrderBy(log => log.Date),
+                // CMU14: DateOrder.Descending => query.OrderByDescending(log => log.Date),
+                DateOrder.Ascending => query.OrderBy(log => log.Date).ThenBy(log => log.Id),
+                DateOrder.Descending => query.OrderByDescending(log => log.Date).ThenByDescending(log => log.Id),
                 _ => throw new ArgumentOutOfRangeException(nameof(filter),
                     $"Unknown {nameof(DateOrder)} value {filter.DateOrder}")
             };
@@ -1660,7 +1801,9 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                     players[i] = log.Players[i].PlayerUserId;
                 }
 
-                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players);
+                // CMU14: yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players);
+                yield return new SharedAdminLog(log.Id, log.Type, log.Impact, log.Date, log.Message, players,
+                    Content.Server.Administration.Logs.AdminLogManager.CMUReadPoints(log.Json));
             }
         }
 
@@ -2344,6 +2487,66 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
 
         }
 
+        // CMU14 method
+        public async Task<ulong?> GetLinkedDiscordId(Guid player, CancellationToken cancel)
+        {
+            await using var db = await GetDb(cancel);
+            var link = await db.DbContext.RMCLinkedAccounts.FirstOrDefaultAsync(l => l.PlayerId == player, cancel);
+            return link?.DiscordId;
+        }
+
+        // CMU14 method: completes a lobby-code link posted in the Discord link channel.
+        // Single transaction: validates the code, consumes it (single-use, throwaway), rebinding the
+        // Discord account if it was already linked to another player, and logs the attempt.
+        public async Task<DiscordLinkResult> LinkDiscordAccountByCode(Guid code, ulong discordId)
+        {
+            await using var db = await GetDb();
+            var linking = await db.DbContext.RMCLinkingCodes
+                .Include(l => l.Player)
+                .FirstOrDefaultAsync(l => l.Code == code);
+            if (linking == null)
+                return new DiscordLinkResult(DiscordLinkStatus.UnknownCode, default, string.Empty);
+
+            // CMU14: 15-minute window. Codes are minted live in the lobby and used within minutes,
+            // so a day-old code only extends the interception window.
+            if (linking.CreationTime < DateTime.UtcNow.Subtract(TimeSpan.FromMinutes(15)))
+            {
+                db.DbContext.RMCLinkingCodes.Remove(linking);
+                await db.DbContext.SaveChangesAsync();
+                return new DiscordLinkResult(DiscordLinkStatus.ExpiredCode, linking.PlayerId, linking.Player.LastSeenUserName);
+            }
+
+            var discord = await db.DbContext.RMCDiscordAccounts
+                .Include(d => d.LinkedAccount)
+                .FirstOrDefaultAsync(d => d.Id == discordId);
+            discord ??= db.DbContext.RMCDiscordAccounts.Add(new RMCDiscordAccount { Id = discordId }).Entity;
+
+            // The Discord account was bound to a different player before: unbind it (the old
+            // Content.DiscordBot semantics) so a re-link can't leave two rows on one Discord id.
+            if (discord.LinkedAccount is { } stale && stale.PlayerId != linking.PlayerId)
+                db.DbContext.RMCLinkedAccounts.Remove(stale);
+
+            var linked = await db.DbContext.RMCLinkedAccounts
+                .FirstOrDefaultAsync(l => l.PlayerId == linking.PlayerId);
+            if (linked == null)
+                linked = db.DbContext.RMCLinkedAccounts.Add(new RMCLinkedAccount { PlayerId = linking.PlayerId }).Entity;
+
+            linked.DiscordId = discordId;
+            discord.LinkedAccount = linked;
+
+            db.DbContext.RMCLinkedAccountLogs.Add(new RMCLinkedAccountLogs
+            {
+                PlayerId = linking.PlayerId,
+                DiscordId = discordId,
+                At = DateTime.UtcNow,
+            });
+
+            db.DbContext.RMCLinkingCodes.Remove(linking);
+            await db.DbContext.SaveChangesAsync();
+
+            return new DiscordLinkResult(DiscordLinkStatus.Success, linking.PlayerId, linking.Player.LastSeenUserName);
+        }
+
         public async Task<RMCPatron?> GetPatron(Guid player, CancellationToken cancel)
         {
             await using var db = await GetDb(cancel);
@@ -2363,6 +2566,70 @@ INSERT INTO player_round (players_id, rounds_id) VALUES ({players[player]}, {id}
                 .Include(p => p.Player)
                 .Include(p => p.Tier)
                 .ToListAsync();
+        }
+
+        public async Task<List<RMCPatronTier>> GetPatronTiers()
+        {
+            await using var db = await GetDb();
+            return await db.DbContext.RMCPatronTiers
+                .Include(t => t.Patrons)
+                .OrderBy(t => t.Priority)
+                .ThenBy(t => t.Name)
+                .ToListAsync();
+        }
+
+        public async Task UpsertPatronTier(
+            string name,
+            ulong discordRole,
+            int priority,
+            bool showOnCredits,
+            bool ghostColor,
+            bool namedItems,
+            bool figurines,
+            bool lobbyMessage,
+            bool roundEndShoutout)
+        {
+            await using var db = await GetDb();
+            var tier = await db.DbContext.RMCPatronTiers.FirstOrDefaultAsync(t => t.DiscordRole == discordRole);
+            if (tier == null)
+            {
+                tier = new RMCPatronTier { DiscordRole = discordRole };
+                db.DbContext.RMCPatronTiers.Add(tier);
+            }
+
+            tier.Name = name;
+            tier.Priority = priority;
+            tier.ShowOnCredits = showOnCredits;
+            tier.GhostColor = ghostColor;
+            tier.NamedItems = namedItems;
+            tier.Figurines = figurines;
+            tier.LobbyMessage = lobbyMessage;
+            tier.RoundEndShoutout = roundEndShoutout;
+
+            await db.DbContext.SaveChangesAsync();
+        }
+
+        public async Task<SetPatronTierResult> SetPatronTier(Guid player, string tierName)
+        {
+            await using var db = await GetDb();
+            var tier = await db.DbContext.RMCPatronTiers
+                .FirstOrDefaultAsync(t => t.Name == tierName);
+            if (tier == null)
+                return SetPatronTierResult.TierNotFound;
+
+            if (!await db.DbContext.Player.AnyAsync(p => p.UserId == player))
+                return SetPatronTierResult.PlayerNotFound;
+
+            var patron = await db.DbContext.RMCPatrons.FirstOrDefaultAsync(p => p.PlayerId == player);
+            if (patron == null)
+            {
+                patron = new RMCPatron { PlayerId = player };
+                db.DbContext.RMCPatrons.Add(patron);
+            }
+
+            patron.TierId = tier.Id;
+            await db.DbContext.SaveChangesAsync();
+            return SetPatronTierResult.Success;
         }
 
         public async Task SetGhostColor(Guid player, System.Drawing.Color? color)

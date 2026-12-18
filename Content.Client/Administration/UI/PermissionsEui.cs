@@ -289,6 +289,13 @@ namespace Content.Client.Administration.UI
             }
         }
 
+        private bool CanGrantFlag(AdminFlags flag)
+        {
+            return AdminFlagsHelper.CanGrant(
+                _adminManager.GetAdminData()?.Flags ?? AdminFlags.None,
+                flag);
+        }
+
         private void OnEditRankPressed(KeyValuePair<int, PermissionsEuiState.AdminRankData> rank)
         {
             OpenRankEditWindow(rank);
@@ -344,6 +351,15 @@ namespace Content.Client.Administration.UI
                 ContentsContainer.MinSize = new(600, 400);
             }
         }
+
+        // cmu edit start: hover text for each permission, so senior staff know what they're handing out
+        private static string? FlagDescription(AdminFlags flag)
+        {
+            return Loc.TryGetString($"cmu-admin-flag-desc-{flag.ToString().ToLowerInvariant()}", out var description)
+                ? description
+                : null;
+        }
+        // cmu edit end
 
         private sealed partial class EditAdminWindow : DefaultWindow
         {
@@ -410,8 +426,9 @@ namespace Content.Client.Administration.UI
                 {
                     // Can only grant out perms you also have yourself.
                     // Primarily intended to prevent people giving themselves +HOST with +PERMISSIONS but generalized.
-                    var disable = !ui._adminManager.HasFlag(flag);
+                    var disable = !ui.CanGrantFlag(flag);
                     var flagName = flag.ToString().ToUpper();
+                    var flagTooltip = FlagDescription(flag); // cmu edit
 
                     var group = new ButtonGroup();
 
@@ -457,7 +474,10 @@ namespace Content.Client.Administration.UI
                         inherit.Pressed = true;
                     }
 
-                    permGrid.AddChild(new Label { Text = flagName });
+                    // cmu edit start: hover a permission to see what it does
+                    permGrid.AddChild(new Label { Text = flagName, ToolTip = flagTooltip, MouseFilter = MouseFilterMode.Stop });
+                    inherit.ToolTip = sub.ToolTip = plus.ToolTip = flagTooltip;
+                    // cmu edit end
                     permGrid.AddChild(inherit);
                     permGrid.AddChild(sub);
                     permGrid.AddChild(plus);
@@ -573,13 +593,14 @@ namespace Content.Client.Administration.UI
                 {
                     // Can only grant out perms you also have yourself.
                     // Primarily intended to prevent people giving themselves +HOST with +PERMISSIONS but generalized.
-                    var disable = !ui._adminManager.HasFlag(flag);
+                    var disable = !ui.CanGrantFlag(flag);
                     var flagName = flag.ToString().ToUpper();
 
                     var checkBox = new CheckBox
                     {
                         Disabled = disable,
-                        Text = flagName
+                        Text = flagName,
+                        ToolTip = FlagDescription(flag), // cmu edit: hover a permission to see what it does
                     };
 
                     if (data != null && (data.Value.Value.Flags & flag) != 0)

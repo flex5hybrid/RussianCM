@@ -16,6 +16,10 @@
   - type: ClothingLimit
     slot: All
     id: RMCCassettePlayer
+  # cmu edit start
+  - type: CMUCombatEarProtection
+  - type: CMUCassetteAutoplay
+  # cmu edit end
 
 - type: entity
   abstract: true

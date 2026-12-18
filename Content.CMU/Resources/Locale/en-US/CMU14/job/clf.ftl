@@ -11,7 +11,7 @@ au14-job-prefix-clfguerilla = CIV
 AU14JobCLFGuerilla = CLF Guerilla Fighter
 
 au14-job-name-clfphysician = CLF Physician
-au14-job-description-clfphysician = Provide medical care to your fellow freedom fighters and fight for the CLF.
+au14-job-description-clfphysician = Provide medical care and field surgery to your fellow freedom fighters and fight for the CLF.
 au14-job-prefix-clfphysician = DOCTR
 AU14JobCLFPhysician = CLF Physician
 
@@ -44,4 +44,4 @@ au14-clfsurv-greeting = Your cell has had no choice but to expose itself after t
 
 au14-clfsurv-desription = You are a fighter for the Colonial Liberation Front. But right now you are fighting for your survival.
 
-au14-clfsurv-rules = You are HOSTILE to the LOCAL government and not subject to any other besides the CLF. You are fully aware of the local threat after having witnessed it for several days.
+au14-clfsurv-rules = You have poor or tense relations with the local government. You answer only to the CLF. You are fully aware of the local threat after having witnessed it for several days.

@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using Content.Server.Administration;
 using Content.Server.Administration.Managers;
+using Content.Server.CMU14.Round; // CMU14
 using Content.Server.Discord.WebhookMessages;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
@@ -528,7 +529,7 @@ namespace Content.Server.Voting.Managers
                         return;
                     }
                     // Check if the target is an admin/de-admined admin
-                    else if (targetSession.AttachedEntity != null && _adminMgr.IsAdmin(targetSession.AttachedEntity.Value, true))
+                    else if (targetSession.AttachedEntity != null && _adminMgr.HasAdminFlag(targetSession.AttachedEntity.Value, Content.Shared.Administration.AdminFlags.Staff, true)) // cmu edit
                     {
                         _adminLogger.Add(LogType.Vote, LogImpact.Extreme, $"Votekick for {located.Username} due to {reason} finished, created by {initiator}, but was cancelled due to the target being a de-admined admin.");
                         AnnounceCancelledVotekickForVoters(targetEntityName);
@@ -609,15 +610,17 @@ namespace Content.Server.Voting.Managers
             {
                 if(!preset.ShowInVote)
                     continue;
-#if !DEBUG
+#if !DEBUG && !TOOLS
                 if(_playerManager.PlayerCount < (preset.MinPlayers ?? int.MinValue))
                     continue;
 
                 if(_playerManager.PlayerCount > (preset.MaxPlayers ?? int.MaxValue))
                     continue;
 #endif
-                presets[preset.ID] = preset.ModeTitle;
+                presets[preset.ID] = Loc.GetString(preset.ModeTitle); // CMU14: Hardcode localization
             }
+
+            _entityManager.System<CMUPresetVoteSystem>().FilterVotePresets(presets); // CMU14: admin gamemode lock, then last-played exclusion
             return presets;
         }
     }

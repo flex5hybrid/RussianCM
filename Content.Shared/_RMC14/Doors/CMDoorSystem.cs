@@ -1,4 +1,6 @@
 using Content.Shared.CMU14.Doors;
+using Content.Shared.CMU14.PowerLoader; // CMU14
+using Content.Shared.CMU14.Threats.Mobs.Ape; // CMU14
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Xenonids;
@@ -145,16 +147,16 @@ public sealed partial class CMDoorSystem : EntitySystem
 
         if (!_rmcPower.IsPowered(button))
         {
-            _popup.PopupClient(Loc.GetString("rmc-machines-unpowered"), button, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-machines-unpowered"), button, args.User, PopupType.SmallCaution);
             return;
         }
 
-        var buttonName = button.Comp.Id ?? Name(button);
+        var buttonName = string.IsNullOrEmpty(button.Comp.Id) ? Name(button) : button.Comp.Id; // CMU14: empty id means the name too
         var buttonTransform = Transform(button);
 
         if (IsAnyLinkedDoorLocked(buttonName, buttonTransform.MapID))
         {
-            _popup.PopupClient(Loc.GetString("cmu-machines-button-locked-open"), button, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cmu-machines-button-locked-open"), button, user, PopupType.SmallCaution);
             return;
         }
 
@@ -162,19 +164,19 @@ public sealed partial class CMDoorSystem : EntitySystem
         {
             var minutesLeft = (int)(minimumTime.TotalMinutes - _gameTicker.RoundDuration().TotalMinutes);
             var timeMessage = Loc.GetString(button.Comp.NoTimeMessage, ("minutes", minutesLeft));
-            _popup.PopupClient(timeMessage, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(timeMessage, user, user, PopupType.SmallCaution);
             return;
         }
 
         if (button.Comp.Used && button.Comp.UseOnlyOnce)
         {
-            _popup.PopupClient(Loc.GetString(button.Comp.AlreadyUsedMessage), button, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString(button.Comp.AlreadyUsedMessage), button, user, PopupType.SmallCaution);
             return;
         }
 
         if (!_accessReader.IsAllowed(user, button))
         {
-            _popup.PopupClient(Loc.GetString("cm-vending-machine-access-denied"), button, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cm-vending-machine-access-denied"), button, user, PopupType.SmallCaution);
             DoPodDoorButtonAnimation(button, button.Comp.DeniedState);
             return;
         }
@@ -196,7 +198,7 @@ public sealed partial class CMDoorSystem : EntitySystem
             if (buttonTransform.MapID != doorTransform.MapID)
                 continue;
 
-            var id = podDoor.Id ?? metaData.EntityName;
+            var id = string.IsNullOrEmpty(podDoor.Id) ? metaData.EntityName : podDoor.Id; // CMU14: empty id means the name too
             if (buttonName != id)
                 continue;
 
@@ -212,7 +214,7 @@ public sealed partial class CMDoorSystem : EntitySystem
 
         var selfMsg = Loc.GetString("rmc-door-button-pressed-self", ("button", button));
         var othersMsg = Loc.GetString("rmc-door-button-pressed-others", ("user", user), ("button", button));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        _popup.PopupEntity(selfMsg, othersMsg, user, user);
 
         DoPodDoorButtonAnimation(button, button.Comp.OnState);
 
@@ -248,7 +250,7 @@ public sealed partial class CMDoorSystem : EntitySystem
             if (mapId != doorTransform.MapID)
                 continue;
 
-            var id = podDoor.Id ?? metaData.EntityName;
+            var id = string.IsNullOrEmpty(podDoor.Id) ? metaData.EntityName : podDoor.Id; // CMU14: empty id means the name too
             if (buttonName == id)
                 return true;
         }
@@ -264,9 +266,10 @@ public sealed partial class CMDoorSystem : EntitySystem
                 args.Cancelled = true;
         }
 
-        // Xenos can pry powered airlocks
-        if (HasComp<XenoComponent>(args.User) && HasComp<AirlockComponent>(ent))
-            return;
+       if (TryComp<PryingComponent>(args.User, out var pryComp) && pryComp.PryPowered
+           && (HasComp<AirlockComponent>(ent) ||
+               HasComp<RMCPodDoorComponent>(ent) && HasComp<CMUPowerLoaderComponent>(args.User))) // CMU14: power loaders force podlocks too
+           return;
 
         if (_rmcPower.IsPowered(ent))
             args.Cancelled = true;
@@ -301,6 +304,12 @@ public sealed partial class CMDoorSystem : EntitySystem
         {
             args.PryTimeModifier *= ent.Comp.XenoPodlockPryMultiplier;
         }
+        // CMU14 Begin: a power loader forces podlocks slowly
+        else if (TryComp<CMUPowerLoaderComponent>(args.User, out var loaderPry))
+        {
+            args.PryTimeModifier *= loaderPry.PodlockPryMultiplier;
+        }
+        // CMU14 End
     }
 
     private void OnDoorBoltStateChanged(Entity<LayerChangeOnWeldComponent> ent, ref DoorBoltsChangedEvent args)
@@ -354,7 +363,7 @@ public sealed partial class CMDoorSystem : EntitySystem
 
         var adjacent = transform.Coordinates.Offset(transform.LocalRotation.GetCardinalDir());
         var position = _map.LocalToTile(transform.GridUid.Value, grid, adjacent);
-        return _map.GetAnchoredEntitiesEnumerator(transform.GridUid.Value, grid, position);
+        return _map.GetAnchoredEntities(transform.GridUid.Value, grid, position);
     }
 
     private bool TryGetPairedDoubleDoor(Entity<CMDoubleDoorComponent> ent, out Entity<CMDoubleDoorComponent> paired)

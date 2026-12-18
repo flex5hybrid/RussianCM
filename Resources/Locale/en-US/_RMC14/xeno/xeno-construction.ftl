@@ -2,7 +2,8 @@ cm-xeno-construction-failed-weeds = Bad place for a garden!
 ent-XenoResinSpikes = resin spikes
     .desc = A small cluster of bone spikes. Ouch.
 cm-xeno-construction-failed-need-weeds = We can only shape on weeds. Find some resin before you start building!
-rmc-xeno-construction-failed-needs-hole = We can only spin this across a hole in the ground.
+# CMU14: scab resin also crusts over lava
+rmc-xeno-construction-failed-needs-hole = We can only spin this across a hole in the ground or a lava flow.
 cm-xeno-construction-failed-cant-build = We can't build there!
 cm-xeno-construction-failed-select-structure = We need to select a structure to build first! Use the "Choose Resin Structure" action.
 cm-xeno-construction-failed-requires-support = {CAPITALIZE(MAKEPLURAL($choice))} need a wall or resin door next to them to stand up.
@@ -20,6 +21,7 @@ rmc-xeno-construction-blocked = We can't make this here.
 rmc-xeno-construction-blocked-resin-hole = There's something built here already.
 rmc-xeno-construction-blocked-structure = There's something built here already.
 rmc-xeno-construction-similar-too-close-resin-hole = There are other resin holes nearby!
+rmc-xeno-construction-similar-too-close = There is another {$structure} too close!
 rmc-xeno-construction-dead-body = The body is in the way!
 
 rmc-xeno-construction-structure-destroyed = A {$structureName} has been {$destructionVerb} at {$location}!

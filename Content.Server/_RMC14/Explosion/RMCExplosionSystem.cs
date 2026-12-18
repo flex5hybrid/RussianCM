@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._RMC14.Scorch;
+using Content.Server.CMU14.Decals; // CMU14
 using Content.Server.Decals;
 using Content.Server.Explosion.Components;
 using Content.Server.Explosion.EntitySystems;
@@ -37,6 +38,7 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private CMUDecalFloorSystem _decalFloor = default!; // CMU14
     [Dependency] private SharedTriggerSystem _trigger = default!;
 
     private readonly Dictionary<string, ProtoId<DecalPrototype>[]> _scorchDecalsByTag = new();
@@ -80,7 +82,8 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
 
     private void OnVocalizeTriggered(Entity<CMVocalizeTriggerComponent> ent, ref SharedActiveTimerTriggerEvent args)
     {
-        SpawnAttachedTo(ent.Comp.Effect, ent.Owner.ToCoordinates());
+        // CMU14: no exclamation mark above primed grenades
+        // SpawnAttachedTo(ent.Comp.Effect, ent.Owner.ToCoordinates());
 
         if (args.User is not { } user)
             return;
@@ -134,6 +137,9 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
                         continue;
 
                     var indices = new Vector2i(center.X + dx, center.Y + dy);
+                    if (!_decalFloor.HasFloor(tile.GridUid, grid, indices)) // CMU14: cross-z blasts land beside holes
+                        continue;
+
                     var coords = _map.GridTileToLocal(tile.GridUid, grid, indices);
                     var decalCoords = coords.Offset(new Vector2(-0.5f, -0.5f));
                     var decals = distSq <= centerRadiusSq ? centerDecals : edgeDecals;
@@ -151,6 +157,14 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
 
             var count = Math.Max(1, ent.Comp.Count);
             // Decals spawn based on bottom left corner, if bigger decals are used the offset will have to change
+            // CMU14 start: no decals floating over holes
+            if (_rmcMap.TryGetTileRefForEnt(Transform(ent).Coordinates, out var floorGrid, out var floorTile) &&
+                !_decalFloor.HasFloor(floorTile.GridUid, floorGrid, floorTile.GridIndices))
+            {
+                return;
+            }
+            // CMU14 end
+
             var baseCoords = Transform(ent).Coordinates.Offset(new Vector2(-0.5f, -0.5f));
             var scatterRadius = Math.Max(0f, ent.Comp.ScatterRadius);
 
@@ -190,7 +204,8 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        Vector2? throwDirection = null) // RMC14
     {
         _explosion.QueueExplosion(
             epicenter,
@@ -202,7 +217,8 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
             tileBreakScale,
             maxTileBreak,
             canCreateVacuum,
-            addLog
+            addLog,
+            throwDirection // RMC14
         );
     }
 
@@ -210,9 +226,10 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
         bool delete = true,
         float? totalIntensity = null,
         float? radius = null,
-        EntityUid? user = null)
+        EntityUid? user = null,
+        Vector2? throwDirection = null) // RMC14
     {
-        _explosion.TriggerExplosive(uid, null, delete, totalIntensity, radius, user);
+        _explosion.TriggerExplosive(uid, null, delete, totalIntensity, radius, user, throwDirection);
     }
 
     private ProtoId<DecalPrototype>[] GetDecals(string decalTag)

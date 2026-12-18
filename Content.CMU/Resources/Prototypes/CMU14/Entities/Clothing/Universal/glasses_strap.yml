@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseItem
+  id: CMUGlassesStrap
+  name: glasses strap
+  description: An elastic retainer strap that hooks onto the arms of a pair of glasses and wraps behind the head, so they stay on your face when a blast would otherwise throw them off. Use it on your glasses, or on someone wearing them.
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: CMU14/Clothing/Glasses/glasses_strap.rsi
+    state: icon
+  - type: CMUGlassesStrap

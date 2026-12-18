@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Xenonids.Weeds;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -13,6 +14,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
+using Content.Shared.CMU14.Vehicle;
 
 namespace Content.Shared.Vehicle;
 
@@ -33,6 +35,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         bool pushing,
         float frameTime)
     {
+        var previousNetworkState = new MovementNetworkState(mover); // CMU14: avoid replicating unchanged fixed steps.
         if (vehicle.Operator != null)
         {
             var canRunEvent = new VehicleCanRunEvent((uid, vehicle));
@@ -41,7 +44,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             {
                 StopMover(mover);
                 SetGridPosition(uid, grid, mover.Position);
-                Dirty(uid, mover);
+                if (new MovementNetworkState(mover) != previousNetworkState) // CMU14: still replicate the stop transition.
+                    Dirty(uid, mover);
                 return;
             }
         }
@@ -57,11 +61,18 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             mover.PushDirection = Vector2i.Zero;
         }
 
+        // CMU14: both driving modes use the terrain limits from this step.
+        // if (!pushing)
+        //     ApplyTerrainSlowdown(uid, mover, frameTime);
+        var profile = pushing ? default : ApplyTerrainSlowdown(uid, mover, frameTime);
+
         var moved = pushing
             ? UpdatePushMovement(uid, mover, grid, gridComp, input.Direction, frameTime)
             : input.CardinalSteering
-                ? UpdateDriveMovement(uid, mover, grid, gridComp, input.Direction, frameTime)
-                : UpdateDynamicDriveMovement(uid, mover, grid, gridComp, input.Throttle, input.Steering, frameTime);
+                // CMU14: ? UpdateDriveMovement(uid, mover, grid, gridComp, input.Direction, frameTime)
+                //        : UpdateDynamicDriveMovement(uid, mover, grid, gridComp, input.Throttle, input.Steering, frameTime);
+                ? UpdateDriveMovement(uid, mover, grid, gridComp, input.Direction, frameTime, profile)
+                : UpdateDynamicDriveMovement(uid, mover, grid, gridComp, input.Throttle, input.Steering, frameTime, profile);
 
         UpdateDerivedTileState(grid, gridComp, mover);
         var movingLinearly = MathF.Abs(mover.CurrentSpeed) > MinVehicleSpeed;
@@ -88,9 +99,11 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (moved || mover.IsMoving)
             physics.WakeBody(uid);
 
-        Dirty(uid, mover);
+        if (new MovementNetworkState(mover) != previousNetworkState) // CMU14: movement simulation can leave the state unchanged.
+            Dirty(uid, mover);
     }
 
+    // CMU14 method: vehicle damage and usability.
     private bool UpdateDynamicDriveMovement(
         EntityUid uid,
         GridVehicleMoverComponent mover,
@@ -98,7 +111,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         MapGridComponent gridComp,
         float throttle,
         float steering,
-        float frameTime)
+        // CMU14: float frameTime)
+        float frameTime,
+        GridVehicleMotionSimulator.DriveProfile profile)
     {
         var immobilized = _timing.CurTime < mover.ImmobileUntil;
         if (immobilized)
@@ -140,6 +155,18 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
                 MathF.Max(0f, angularAcceleration) * frameTime);
         }
 
+        // Help the driver finish a near-cardinal alignment at parking speed.
+        // This uses the same collision checks as manual steering.
+        if (steering == 0f && throttle != 0f && mover.AlignmentAssistDegrees > 0f &&
+            GridVehicleMotionSimulator.CanSteer(mover.TurnInPlace, mover.CurrentSpeed) &&
+            MathF.Abs(mover.CurrentSpeed) <= mover.AlignmentAssistMaxSpeed)
+        {
+            var aligned = rotation.GetCardinalDir().ToAngle();
+            var delta = Angle.ShortestDistance(rotation, aligned).Degrees;
+            if (Math.Abs(delta) <= mover.AlignmentAssistDegrees)
+                mover.AngularVelocityDegrees = (float) Math.Clamp(delta / Math.Max(frameTime, 0.001f), -30f, 30f);
+        }
+
         if (MathF.Abs(mover.AngularVelocityDegrees) > 0.001f)
         {
             var desiredRotation = rotation + Angle.FromDegrees(mover.AngularVelocityDegrees * frameTime);
@@ -157,7 +184,10 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         mover.CurrentDirection = rotation.GetCardinalDir().ToIntVec();
 
         var hasThrottle = throttle != 0f;
-        var profile = GetDriveProfile(uid, mover);
+        // CMU14: var profile = GetDriveProfile(uid, mover);
+        // CMU14: preserve analog throttle from aircraft taxi assistance.
+        var throttleScale = Math.Clamp(MathF.Abs(throttle), 0, 1);
+        profile = profile with { MaxSpeed = profile.MaxSpeed * throttleScale, MaxReverseSpeed = profile.MaxReverseSpeed * throttleScale };
         var throttleDirection = throttle < 0f ? new Vector2i(0, -1) : new Vector2i(0, 1);
         var speedResult = hasThrottle
             ? GridVehicleMotionSimulator.StepDriveSpeed(
@@ -188,12 +218,55 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (mover.CurrentSpeed < 0f)
             forward = -forward;
 
+        var speedBeforeMove = mover.CurrentSpeed;
+        var maxSpeedBeforeMove = GetModifiedMaxSpeed(uid, mover);
         var target = mover.Position + forward * travel;
-        var moved = TryMoveContinuous(uid, mover, grid, target, rotation, out var blocked);
+        bool blocked;
+        bool moved;
+        var cardinal = rotation.GetCardinalDir();
+        if (steering == 0f && mover.AlignmentAssistDegrees > 0f &&
+            MathF.Abs(mover.CurrentSpeed) <= mover.AlignmentAssistMaxSpeed &&
+            Math.Abs(Angle.ShortestDistance(rotation, cardinal.ToAngle()).Degrees) < 0.1f)
+        {
+            var direction = cardinal.ToIntVec() * (mover.CurrentSpeed < 0f ? -1 : 1);
+            moved = TryMoveWithLaneGuidance(uid, mover, grid, gridComp, direction, rotation, travel, frameTime, out blocked);
+        }
+        else
+        {
+            moved = TryMoveContinuous(uid, mover, grid, target, rotation, out blocked);
+        }
         if (blocked)
+        {
             mover.CurrentSpeed = 0f;
+            _rmcVehicles.DoInteriorCrashEffect(uid, speedBeforeMove, maxSpeedBeforeMove);
+        }
 
         return moved;
+    }
+
+    // CMU14: private void ApplyTerrainSlowdown(EntityUid uid, GridVehicleMoverComponent mover, float frameTime)
+    private GridVehicleMotionSimulator.DriveProfile ApplyTerrainSlowdown(EntityUid uid, GridVehicleMoverComponent mover, float frameTime)
+    {
+        if (mover.WeedsSpeedFactor < 1f)
+        {
+            var coords = Transform(uid).Coordinates;
+            if (_rmcMap.HasAnchoredEntityEnumerator<XenoWeedsComponent>(coords, out _))
+                mover.CurrentSpeed *= MathF.Pow(mover.WeedsSpeedFactor, frameTime);
+        }
+
+        var profile = GetDriveProfile(uid, mover); // CMU14
+        var waterCoords = Transform(uid).Coordinates;
+        if (_rmcMap.HasAnchoredEntityEnumerator<VehicleWaterSlowTileComponent>(waterCoords, out var waterTile) &&
+            _rmcWater.IsActiveWater(waterTile.Owner, uid) &&
+            waterTile.Comp.SpeedFactors.TryGetValue(mover.WeightClass, out var waterFactor) &&
+            waterFactor < 1f)
+        {
+            mover.CurrentSpeed *= MathF.Pow(waterFactor, frameTime * CMUTyreWaterDrag(uid)); // CMU14: tyres drag more or less in water
+            profile = CMUApplyWaterSpeedCap(mover, profile, waterFactor); // CMU14
+        }
+
+        CMULavaSlowdown(uid, mover, frameTime); // CMU14: lava drags vehicles down
+        return profile; // CMU14
     }
 
     private bool UpdatePushMovement(
@@ -253,7 +326,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             travel,
             frameTime,
             out var blocked);
-        if (blocked)
+        if (blocked && !moved)
             mover.CurrentSpeed = 0f;
 
         if (moved && hasInput && mover.PushCooldown > 0f)
@@ -268,7 +341,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         EntityUid grid,
         MapGridComponent gridComp,
         Vector2i inputDir,
-        float frameTime)
+        // CMU14: float frameTime)
+        float frameTime,
+        GridVehicleMotionSimulator.DriveProfile profile)
     {
         var hasInput = inputDir != Vector2i.Zero;
         var facing = mover.CurrentDirection;
@@ -353,7 +428,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return false;
         }
 
-        var profile = GetDriveProfile(uid, mover);
+        // CMU14: var profile = GetDriveProfile(uid, mover);
         var speedResult = hasInput
             ? GridVehicleMotionSimulator.StepDriveSpeed(
                 mover.CurrentSpeed,
@@ -386,6 +461,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             ? mover.CurrentDirection
             : -mover.CurrentDirection;
         var rotation = DirectionToVehicleRotation(mover.CurrentDirection);
+        var speedBeforeMove = mover.CurrentSpeed;
+        var maxSpeedBeforeMove = GetModifiedMaxSpeed(uid, mover);
         var moved = TryMoveWithLaneGuidance(
             uid,
             mover,
@@ -397,7 +474,10 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             frameTime,
             out var blocked);
         if (blocked)
+        {
             mover.CurrentSpeed = 0f;
+            _rmcVehicles.DoInteriorCrashEffect(uid, speedBeforeMove, maxSpeedBeforeMove);
+        }
 
         return moved;
     }
@@ -410,6 +490,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         CMUVehicleZTraversalComponent zTraversal,
         float frameTime)
     {
+        var previousNetworkState = new MovementNetworkState(mover); // CMU14: stopped falling vehicles need no repeated state.
         GetSmashSlowdownMultiplier(mover);
 
         mover.IsCommittedToMove = false;
@@ -448,7 +529,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (moved || mover.IsMoving)
             physics.WakeBody(uid);
 
-        Dirty(uid, mover);
+        if (new MovementNetworkState(mover) != previousNetworkState) // CMU14: preserve drift and stop replication.
+            Dirty(uid, mover);
     }
 
     private bool TryApplyFacing(
@@ -1287,19 +1369,22 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             mover.Deceleration);
     }
 
+    // CMU14 method: vehicle damage and usability.
     private float GetModifiedMaxSpeed(EntityUid uid, GridVehicleMoverComponent mover)
     {
         if (_timing.CurTime < mover.ImmobileUntil)
             return 0f;
 
-        var maxSpeed = mover.MaxSpeed * GetSmashSlowdownMultiplier(mover) * GetIntegritySpeedMultiplier(uid, mover);
+        var maxSpeed = mover.MaxSpeed * GetSmashSlowdownMultiplier(mover) * GetDamageSpeedMultiplier(uid, mover, false);
+        maxSpeed *= CMUTyreSpeed(uid) * CMUResinSpeed(uid); // CMU14: tyres and resin on the running gear
 
         if (TryComp<VehicleOverchargeComponent>(uid, out var overcharge) && _timing.CurTime < overcharge.ActiveUntil)
             maxSpeed *= overcharge.SpeedMultiplier;
         if (TryComp<VehicleSpeedModifierComponent>(uid, out var speedMod))
             maxSpeed *= speedMod.SpeedMultiplier;
-        if (TryComp<VehicleMechanicalFailureModifierComponent>(uid, out var failureMod))
-            maxSpeed *= failureMod.SpeedMultiplier;
+        if (TryComp<VehicleMovementSpeedGearComponent>(uid, out var gear_speed_mod))
+            maxSpeed *= gear_speed_mod.GearSpeedMultiplier;
+
         maxSpeed *= GetBlackfootAirSpeedMultiplier(uid);
         if (TryGetBlackfootTowTaxiMultiplier(uid, out var taxiMultiplier))
             maxSpeed *= taxiMultiplier.Speed;
@@ -1309,19 +1394,22 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return maxSpeed;
     }
 
+    // CMU14 method: vehicle damage and usability.
     private float GetModifiedMaxReverseSpeed(EntityUid uid, GridVehicleMoverComponent mover)
     {
         if (_timing.CurTime < mover.ImmobileUntil)
             return 0f;
 
-        var maxSpeed = mover.MaxReverseSpeed * GetSmashSlowdownMultiplier(mover) * GetIntegritySpeedMultiplier(uid, mover);
+        var maxSpeed = mover.MaxReverseSpeed * GetSmashSlowdownMultiplier(mover) * GetDamageSpeedMultiplier(uid, mover, true);
+        maxSpeed *= CMUTyreSpeed(uid) * CMUResinSpeed(uid); // CMU14: tyres and resin on the running gear
 
         if (TryComp<VehicleOverchargeComponent>(uid, out var overcharge) && _timing.CurTime < overcharge.ActiveUntil)
             maxSpeed *= overcharge.SpeedMultiplier;
         if (TryComp<VehicleSpeedModifierComponent>(uid, out var speedMod))
             maxSpeed *= speedMod.SpeedMultiplier;
-        if (TryComp<VehicleMechanicalFailureModifierComponent>(uid, out var failureMod))
-            maxSpeed *= failureMod.ReverseSpeedMultiplier;
+        if (TryComp<VehicleMovementSpeedGearComponent>(uid, out var gear_speed_mod))
+            maxSpeed *= gear_speed_mod.GearSpeedMultiplier;
+
         maxSpeed *= GetBlackfootAirSpeedMultiplier(uid);
         if (TryGetBlackfootTowTaxiMultiplier(uid, out var taxiMultiplier))
             maxSpeed *= taxiMultiplier.Speed;
@@ -1374,6 +1462,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return false;
     }
 
+    // CMU14 method: vehicle damage and usability.
     private float GetIntegritySpeedMultiplier(EntityUid uid, GridVehicleMoverComponent mover)
     {
         if (mover.SpeedAtZeroIntegrity >= 1f)
@@ -1383,9 +1472,18 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return 1f;
 
         var ratio = Math.Clamp(integrity.Integrity / integrity.MaxIntegrity, 0f, 1f);
-        return mover.SpeedAtZeroIntegrity + (1f - mover.SpeedAtZeroIntegrity) * ratio;
+        return VehicleDamageRules.GetConditionMultiplier(ratio, mover.FullSpeedIntegrityFraction, mover.SpeedAtZeroIntegrity);
     }
 
+    private float GetDamageSpeedMultiplier(EntityUid uid, GridVehicleMoverComponent mover, bool reversing)
+    {
+        var multiplier = GetIntegritySpeedMultiplier(uid, mover);
+        if (TryComp<VehicleMechanicalFailureModifierComponent>(uid, out var failure))
+            multiplier *= reversing ? failure.ReverseSpeedMultiplier : failure.SpeedMultiplier;
+        return MathF.Max(mover.MinimumDamageSpeedMultiplier, multiplier);
+    }
+
+    // CMU14 method: vehicle damage and usability.
     private float GetAccelerationModifier(EntityUid uid)
     {
         var multiplier = 1f;
@@ -1393,11 +1491,14 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             multiplier = MathF.Max(0.05f, accelMod.AccelerationMultiplier);
         if (TryComp<VehicleMechanicalFailureModifierComponent>(uid, out var failureMod))
             multiplier *= MathF.Max(0.05f, failureMod.AccelerationMultiplier);
+        if (TryComp<GridVehicleMoverComponent>(uid, out var mover))
+            multiplier = MathF.Max(mover.MinimumDamageSpeedMultiplier, multiplier);
         if (TryGetBlackfootTowTaxiMultiplier(uid, out var taxiMultiplier))
             multiplier *= taxiMultiplier.Acceleration;
 
         if (HasXenoOccupant(uid))
             multiplier *= XenoOnboardAccelerationMultiplier;
+        multiplier *= CMUTyreSpeed(uid); // CMU14: tyres on the ground under the vehicle
 
         return multiplier;
     }
@@ -1599,6 +1700,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
     private void ApplySmashSlowdown(EntityUid vehicle, GridVehicleMoverComponent mover, VehicleSmashableComponent smashable)
     {
         if (smashable.SlowdownDuration <= 0f || smashable.SlowdownMultiplier >= 1f)
+            return;
+
+        if (smashable.SlowdownBelowWeightClass is { } maxWeight && mover.WeightClass >= maxWeight)
             return;
 
         var now = _timing.CurTime;

@@ -14,7 +14,8 @@ using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.FootPrint;
-using Content.Shared.Maps;
+// CMU14: upstream
+// using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Tag;
 using Robust.Server.GameObjects;
@@ -37,7 +38,8 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
     [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDirectionalAttackBlockSystem _directionBlocker = default!;
-    [Dependency] private TurfSystem _turf = default!;
+    // CMU14: upstream
+    // [Dependency] private TurfSystem _turf = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
     private static readonly ProtoId<TagPrototype> IgnoredTag = "SpreaderIgnore";
@@ -100,6 +102,13 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 var blocked = false;
                 EntityUid? weedsToReplace = null;
                 var neighbor = indices.Offset(cardinal);
+                // CMU14
+                // This check must run even when the neighbour has no anchored entities. It used to live
+                // inside the loop below, so an isSpace roof tile only blocked spreading when something
+                // (such as existing weeds) was anchored on it.
+                if (!_map.TryGetTileRef(grid, grid, neighbor, out var tileRef) || tileRef.Tile.IsEmpty)
+                    continue;
+
                 var anchored = _rmcMap.GetAnchoredEntitiesEnumerator(grid, neighbor);
                 while (anchored.MoveNext(out var anchoredId))
                 {
@@ -112,14 +121,14 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                         continue;
                     }
 
-                    if (!_map.TryGetTileRef(grid, grid, neighbor, out var tileRef) ||
-                        tileRef.Tile.IsEmpty ||
-                        _turf.IsSpace(tileRef))
-                    {
-                        blocked = true;
-                        continue;
-                    }
-
+                    // CMU14: upstream
+                    // if (!_map.TryGetTileRef(grid, grid, neighbor, out var tileRef) ||
+                        // tileRef.Tile.IsEmpty ||
+                        // _turf.IsSpace(tileRef))
+                    // {
+                        // blocked = true;
+                        // continue;
+                    // }
                     if (_xenoWeedsQuery.TryComp(anchoredId, out var otherWeeds))
                     {
                         if (otherWeeds.Level >= weeds.Level)
@@ -167,9 +176,9 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 if (!CanSpreadWeedsPopup(grid, neighbor, null, null, weeds.SpreadsOnSemiWeedable))
                     continue;
 
-                if (weedsToReplace != null)
-                    QueueDel(weedsToReplace.Value);
-
+                // CMU14: transfer the wall coverings before removing their original source.
+                // if (weedsToReplace != null)
+                //     QueueDel(weedsToReplace.Value);
                 var coords = _map.GridTileToLocal(grid, grid, neighbor);
                 var neighborWeeds = Spawn(prototype, coords);
                 var neighborWeedsEnt = AssignSource(neighborWeeds, (source.Value, sourceWeeds));
@@ -177,6 +186,13 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
                 DimFootprintsOnTile(grid, neighbor);
 
                 _hive.SetSameHive(uid, neighborWeeds);
+
+                // CMU14: transfer wall growth before retiring the weaker floor weeds.
+                if (weedsToReplace is { } replaced)
+                {
+                    CMUTransferWallWeeds(replaced, neighborWeedsEnt, (source.Value, sourceWeeds));
+                    QueueDel(replaced);
+                }
 
                 EnsureComp<ActiveEdgeSpreaderComponent>(neighborWeeds);
 
@@ -215,6 +231,9 @@ public sealed partial class XenoWeedsSystem : SharedXenoWeedsSystem
 
                         weedable.Entity = SpawnAtPosition(weedable.Spawn, anchoredId.ToCoordinates());
                         var wallWeeds = EnsureComp<XenoWallWeedsComponent>(weedable.Entity.Value);
+                        // CMU14: track every covering, including windows without a nest surface.
+                        wallWeeds.Weedable = anchoredId;
+                        Dirty(anchoredId, weedable);
                         wallWeeds.Weeds = source;
                         _hive.SetSameHive(uid, weedable.Entity.Value);
                         Dirty(weedable.Entity.Value, wallWeeds);

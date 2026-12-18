@@ -116,6 +116,11 @@
     head: RMCHeadCapWestonYamadaDark
 
 - type: loadout
+  id: CMUWYHeadBeretWeylandYutani
+  equipment:
+    head: RMCHeadBeretWeYa
+
+- type: loadout
   id: HeadBioHoodWeylandYutaniAU14
   equipment:
     head: RMCHoodBioWeYa

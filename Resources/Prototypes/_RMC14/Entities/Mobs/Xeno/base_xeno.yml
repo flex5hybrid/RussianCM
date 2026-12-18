@@ -33,6 +33,8 @@
   abstract: true
   save: false
   components: # TODO RMC14 camera recoil from large explosions? check 13
+  - type: CMUXenoSpecies # CMU14: keeps the watch window from mixing species
+    species: Xenomorph
   - type: ZombieImmune
   - type: BodyZoneTargeting
     meleeAccuracy: 0.5
@@ -43,6 +45,26 @@
       components:
       - EntityStorage
   - type: Damageable
+  - type: DamageOverlay # CMU14: red damage vignette, xenos have no MobDamageable parent to inherit it from
+  # CMU14: xenos take ambient heat damage from phoron/plasma fires; cold-immune like
+  # the wizden xeno NPC. NOTE: Disabled until we're ready.
+# - type: AtmosExposed # CMU14
+# - type: Temperature # CMU14
+#   specificHeat: 42
+# - type: ThermalRegulator # CMU14
+#   metabolismHeat: 800
+#   radiatedHeat: 100
+#   implicitHeatRegulation: 500
+#   sweatHeatRegulation: 2000
+#   shiveringHeatRegulation: 2000
+#   normalBodyTemperature: 310.15
+#   thermalRegulationTemperatureThreshold: 25
+# - type: TemperatureDamage # CMU14
+#   heatDamageThreshold: 1073.15 # 800 C, phoron fire territory
+#   coldDamageThreshold: -150
+#   heatDamage:
+#     types:
+#       Heat: 5
   - type: Injurable
     damageContainer: Xeno
   - type: Destructible
@@ -158,6 +180,7 @@
   - type: Physics
     bodyType: KinematicController
   - type: CMUZPhysics
+  - type: CMUWalkingLedgeGuard # CMU14: SHIFT-walking stops at the edge of a standable tile
   # CMU14
   #- type: CMUXenoZJump
   # CMU14
@@ -196,6 +219,9 @@
     relationships:
       Head: [ Heart ]
   - type: Xeno
+  # cmu edit start: bob in zero-g like everyone else
+  - type: FloatingVisuals
+  # cmu edit end
   - type: VehicleDamageMultiplier
   - type: XenoRegen
   - type: XenoStateVisuals
@@ -208,7 +234,7 @@
       enum.XenoDevolveUIKey.Key:
         type: XenoDevolveBui
       enum.XenoWatchUIKey.Key:
-        type: XenoWatchBui
+        type: CMUXenoWatchBui # CMU14: richer watch window ported from DwarfMarineCorps
       enum.XenoChooseStructureUI.Key:
         type: XenoChooseStructureBui
       enum.XenoPheromonesUI.Key:
@@ -228,6 +254,8 @@
       enum.XenoParasiteGhostUI.Key:
         type: XenoParasiteGhostBui
         requireInputValidation: false
+        # CMU14: ghosts inside walls fail the range check and get this closed on them a frame after it opens
+        interactionRange: 0
       enum.DialogUiKey.Key:
         type: DialogBui
   - type: TypingIndicator
@@ -271,6 +299,7 @@
     - Unconscious
     - TemporaryBlindness
     - Deaf
+    # CMU14: YautjaInterference status removed - hivemind interference is no longer a feature.
   - type: ImmuneToClothingRequiredStepTrigger
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
@@ -333,6 +362,7 @@
     - enum.VendingMachineUiKey.Key
     - enum.PaperUiKey.Key
     - enum.RMCCameraUiKey.Key
+    - enum.JukeboxUiKey.Key # CMU14
   - type: RMCActiveInputMover
   - type: HiveTracker
     trackerModes:
@@ -398,11 +428,13 @@
     whitelist:
       components:
       - Marine
+      - Synth # CMU14: synth k9s aren't Marine, so they read real xeno names without this
   - type: FixedDescription
     description: rmc-xeno-unknown-description
     whitelist:
       components:
       - Marine
+      - Synth # CMU14: same gap as the name mask above
   - type: EmoteCooldown
   - type: RMCMesonsNonviewable
     xenoVisible: true
@@ -450,10 +482,12 @@
       params:
         variation: 0.1
         volume: -5
-  - type: MeleeDamageMultiplier # 1.5x Damage against other xenos
-    whitelist:
-      components:
-      - Xeno
+  # CMU14: melee-vs-xeno damage is resolved centrally by CMArmorSystem; per-entity multiplier disabled.
+  # Upstream lines kept commented for merge safety.
+#  - type: MeleeDamageMultiplier # 1.5x Damage against other xenos
+#    whitelist:
+#      components:
+#      - Xeno
   - type: Tackle
   - type: XenoClaws
 
@@ -501,6 +535,11 @@
     - DoorBumpOpener
   - type: Hands
     examineShowEmpty: false
+  # CMU14: only purpose-built xeno restraints can bind developed xenos.
+  - type: Cuffable
+    cuffsWhitelist:
+      components:
+      - CMUXenoRestraints
   - type: GiveHands
     hands:
     - name: Right Hand

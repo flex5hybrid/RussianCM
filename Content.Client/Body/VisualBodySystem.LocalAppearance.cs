@@ -85,6 +85,13 @@ public sealed partial class VisualBodySystem
             if (organ.Comp2.SexStateOverrides?.TryGetValue(sex, out var state) == true)
                 _sprite.LayerSetRsiState(body.Owner, index, state);
 
+            // CMU14: must run after the sex-state override above, which resets the layer state and would otherwise undo
+            // the yautja colour variant this selects.
+            ApplyYautjaSkinShader(body.Owner, index, appearance.SkinColor, layer.Color,
+                organ.Comp2.Layer.Equals(HumanoidVisualLayers.Eyes),
+                organ.Comp2.Data.RsiPath);
+            ApplyNeomorphPallor(body.Owner, (organ.Owner, organ.Comp2), index, appearance.SkinColor); // CMU14
+
             _sprite.LayerSetVisible(body.Owner, index, visible);
         }
 
@@ -101,6 +108,7 @@ public sealed partial class VisualBodySystem
                 (organ.Owner, organ.Comp2),
                 body.Owner,
                 markings,
+                appearance.SkinColor,
                 localMarkingLayers);
         }
     }
@@ -173,6 +181,7 @@ public sealed partial class VisualBodySystem
         Entity<VisualOrganMarkingsComponent> organ,
         Entity<SpriteComponent?> body,
         IReadOnlyDictionary<HumanoidVisualLayers, List<Marking>> markings,
+        Color skinColor,
         Dictionary<string, (EntityUid Organ, HumanoidVisualLayers Layer)> localMarkingLayers)
     {
         if (!Resolve(body, ref body.Comp))
@@ -208,6 +217,9 @@ public sealed partial class VisualBodySystem
                     marking.MarkingColors is not null && i < marking.MarkingColors.Count
                         ? marking.MarkingColors[i]
                         : Color.White);
+
+                if (proto.BodyPart == HumanoidVisualLayers.Hair)
+                    ApplyYautjaSkinShader(body.Owner, spriteLayer, skinColor, body.Comp[spriteLayer].Color); // CMU14
 
                 localMarkingLayers[layerId] = (organ.Owner, proto.BodyPart);
 

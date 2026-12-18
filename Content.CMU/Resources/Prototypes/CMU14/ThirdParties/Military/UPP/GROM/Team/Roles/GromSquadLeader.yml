@@ -1,3 +1,13 @@
+- type: entity
+  parent: AU14SkillPresetPlatoonSeniorSergeant
+  id: CMUSkillPresetGROMSquadLeader
+  name: GROM squad leader
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillMedical: 2
+
 - type: job
   parent: CMJobBase
   id: AU14UPPGROMSquadleader
@@ -14,7 +24,7 @@
       tags:
       - AU14SquadGROM # for future when there's a dedicated map for them, right now does nothing
   - type: Skills
-    preset: AU14SkillPresetPlatoonSeniorSergeant
+    preset: CMUSkillPresetGROMSquadLeader
   - type: JobPrefix
     prefix: au-14-job-prefix-uppgrom-squadleader
   - type: MarineOrders
@@ -62,7 +72,7 @@
     UPP_JuniorLieutenant:
       entity: AU14ChevronUPPNIJuniorLieutenant
       requirements: []
-  spawnMenuRoleName: UPP GROM Squad Leader (Survivor)
+  spawnMenuRoleName: UPP GROM Squad Leader
   startingGear: AU14GearUPPGROMSquadleader
   greeting: au14-uppgrom-greeting
   icon: "AU14JobIconUPPGROMSquadLeader"
@@ -96,14 +106,14 @@
   id: AU14GearUPPGROMSquadleader
   equipment:
     id: AU14IDCardUPPGROMSquadleader
-    outerClothing: RMCOuterClothingExternalWebbingBrownFull
+    outerClothing: CMUUPPArmorFullMinimalistic
     jumpsuit: AU14FatiguesUPPGROM
     shoes: RMCBootsSPPFilled
     head: AU14UPPBoonie
-    belt: AU14BeltHolsterPistolUPPFull
-    pocket1: AU14PouchSlingBinocs
-    pocket2: AU14PouchIFAKFill
-    back: RMCSatchelSPPFull
+    belt: AU14BeltMedicalUPPFull
+    pocket1: CMUUPPPouchMagazineUPPFull
+    pocket2: RuMCUPPPouchIFAKFill
+    back: CMUUPPNavalInfantrySatchelFull
     ears: RMCHeadsetGROM
     suitstorage: AU14WeaponRifleAG80Filled
 

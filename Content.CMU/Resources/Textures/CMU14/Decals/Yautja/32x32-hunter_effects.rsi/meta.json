@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/32x32-hunter_effects.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "c_rubble4"
+        },
+        {
+            "name": "c_rubble0"
+        },
+        {
+            "name": "c_rubble1"
+        },
+        {
+            "name": "c_rubble3"
+        },
+        {
+            "name": "c_rubble2"
+        },
+        {
+            "name": "c_rubble7"
+        },
+        {
+            "name": "c_rubble5"
+        },
+        {
+            "name": "c_rubble6"
+        }
+    ]
+}

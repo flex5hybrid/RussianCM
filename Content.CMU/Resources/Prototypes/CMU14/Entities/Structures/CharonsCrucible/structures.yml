@@ -1,0 +1,575 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: CMPlatform
+  id: CMUPlatformLavaRock
+  name: "Lava Rock Edge"
+  description: "A rugged chunk of volcanic rock. Its jagged surface and blackened edges seem precarious but climbable."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: lava_platform
+
+- type: entity
+  parent: CMPlatform
+  id: CMUPlatformLavaMetal
+  name: "Raised Metal Edge"
+  description: "A raised level of metal, often used to elevate areas above others. You could probably climb it."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: lava_metalplatform
+
+- type: entity
+  parent: CMPlatform
+  id: CMUPlatformEngineerStone
+  name: "Stone Platform"
+  description: "A platform supporting elevated ground, made of stone."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: engineer_stone_wall
+
+- type: entity
+  parent: CMPlatform
+  id: CMUPlatformLavaMetalStairLeft
+  name: "Platform"
+  description: "A square metal surface resting on four legs."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: lava_metalplatform_stair
+
+- type: entity
+  parent: CMPlatform
+  id: CMUPlatformLavaMetalStairRight
+  name: "Platform"
+  description: "A square metal surface resting on four legs."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: lava_metalplatform_stair_alt
+
+- type: entity
+  parent: CMPlatformBase
+  id: CMUPlatformCornerLavaRock
+  name: "Lava Rock Corner"
+  description: "A rounded corner of volcanic rock, smoothed by molten flows yet still bearing a rugged texture."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: lava_platform_deco
+  - type: Physics
+    canCollide: false
+
+- type: entity
+  parent: CMPlatformBase
+  id: CMUPlatformCornerLavaMetal
+  name: "Raised Metal Corner"
+  description: "A raised level of metal, often used to elevate areas above others. This is the corner."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: lava_metalplatform_deco
+  - type: Physics
+    canCollide: false
+
+- type: entity
+  parent: CMPlatformBase
+  id: CMUPlatformCornerEngineerStone
+  name: "Platform"
+  description: "A square metal surface resting on four legs."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/platforms.rsi
+    state: engineer_stone_deco
+  - type: Physics
+    canCollide: false
+
+- type: entity
+  parent: RMCSeatVehiclePassenger
+  id: CMUVehicleSeatComfy
+  name: "Passenger Seat"
+  description: "A sturdy chair with a brace that lowers over your body. Prevents being flung around in vehicle during crash being injured as a result. Fasten your seatbelts, kids! Fix with welding tool in case of damage."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: vehicle_seat
+
+- type: entity
+  parent: RMCSeatVehiclePassenger
+  id: CMUVehicleSeatComfyAlt
+  name: "Passenger Seat"
+  description: "A sturdy chair with a brace that lowers over your body. Prevents being flung around in vehicle during crash being injured as a result. Fasten your seatbelts, kids! Fix with welding tool in case of damage."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: alt_vehicle_seat
+
+- type: entity
+  parent: RMCSeatVehiclePassenger
+  id: CMUVehicleSeatComfyAlt1
+  name: "Passenger Seat"
+  description: "A sturdy chair with a brace that lowers over your body. Prevents being flung around in vehicle during crash being injured as a result. Fasten your seatbelts, kids! Fix with welding tool in case of damage."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: alt1_vehicle_seat
+
+- type: entity
+  parent: RMCSeatVehiclePassenger
+  id: CMUVehicleSeatComfyAlt2
+  name: "Passenger Seat"
+  description: "A sturdy chair with a brace that lowers over your body. Prevents being flung around in vehicle during crash being injured as a result. Fasten your seatbelts, kids! Fix with welding tool in case of damage."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: alt2_vehicle_seat
+
+- type: entity
+  parent: RMCSeatVehiclePassenger
+  id: CMUVehicleSeatComfyAlt3
+  name: "Passenger Seat"
+  description: "A sturdy chair with a brace that lowers over your body. Prevents being flung around in vehicle during crash being injured as a result. Fasten your seatbelts, kids! Fix with welding tool in case of damage."
+  components:
+  - type: Sprite
+    sprite: CMU14/Vehicles/RT01/seats.rsi
+    state: alt3_vehicle_seat
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleLeft
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa_l
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleMiddle
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa_m
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleRight
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa_r
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleAltLeft
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa1_l
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleAltMiddle
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa1_m
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleAltRight
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa1_r
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleAlt2Left
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa2_l
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleAlt2Middle
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa2_m
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerLasalleAlt2Right
+  name: "Lasalle Bionational Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Lasalle Bionational, they are known for their radiation-resistant crops and bioengineered livestock."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: lasa2_r
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonAltLeft
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt_l
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonAltMiddle
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt_m
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonAltRight
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt_r
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonWhiteLeft
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt2_l
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonWhiteLeftColor94BECE
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt2_l
+    color: "#94BECE"
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonWhiteMiddle
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt2_m
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonWhiteMiddleColor94BECE
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt2_m
+    color: "#94BECE"
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonWhiteRight
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt2_r
+    offset: 0,0.5
+
+- type: entity
+  parent: AU14ContainerBase
+  id: CMUContainerSeegsonWhiteRightColor94BECE
+  name: "Seegson Corporation Cargo Container"
+  description: "A huge industrial shipping container. This one is from Seegson, they makes just about anything and everything. You notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/contain.rsi
+    state: seegson_alt2_r
+    color: "#94BECE"
+    offset: 0,0.5
+
+- type: entity
+  parent: RMCStairs
+  id: CMUStairsEngineerTemple
+  name: "Stairs"
+  description: "Stairs. You walk up and down them."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/stairs_temple.rsi
+    state: rock_stairs
+
+# The other pieces of CM13's /obj/structure/stairs/rock/engineer_temple, mapped there by icon_state.
+- type: entity
+  parent: CMUStairsEngineerTemple
+  id: CMUStairsEngineerTempleEnd
+  suffix: End
+  components:
+  - type: Sprite
+    state: rock_stairs_end
+
+- type: entity
+  parent: CMUStairsEngineerTemple
+  id: CMUStairsEngineerTempleVerticalEnd
+  suffix: Vertical, End
+  components:
+  - type: Sprite
+    state: rock_stairs_vertical_end
+
+- type: entity
+  parent: CMUStairsEngineerTemple
+  id: CMUStairsEngineerTempleVerticalMiddle
+  suffix: Vertical, Middle
+  components:
+  - type: Sprite
+    state: rock_stairs_vertical_middle
+
+- type: entity
+  parent: CMUStairsEngineerTemple
+  id: CMUStairsEngineerTempleVerticalRailEnd
+  suffix: Vertical, Rail End
+  components:
+  - type: Sprite
+    state: rock_stairs_vertical_rail_end
+
+- type: entity
+  parent: RMCStairs
+  id: CMUStairsRamp
+  name: "Stairs"
+  description: "Stairs. You walk up and down them."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/perspective_stairs_ramp.rsi
+    state: ramp_multi
+
+- type: entity
+  parent: CMUMetalContainerColorable
+  id: CMUMetalContainerColorableColor6D7B84
+  suffix: "#6D7B84"
+  components:
+  - type: Sprite
+    color: "#6D7B84"
+
+- type: entity
+  parent: CMUMetalContainerColorable
+  id: CMUMetalContainerColorableColor847F6D
+  suffix: "#847F6D"
+  components:
+  - type: Sprite
+    color: "#847F6D"
+
+- type: entity
+  parent: CMUMetalContainerColorable
+  id: CMUMetalContainerColorableColor718075
+  suffix: "#718075"
+  components:
+  - type: Sprite
+    color: "#718075"
+
+- type: entity
+  parent: CMUMetalContainerColorable
+  id: CMUMetalContainerColorableColor7D747D
+  suffix: "#7D747D"
+  components:
+  - type: Sprite
+    color: "#7D747D"
+
+- type: entity
+  parent: CMUMetalContainerColorable
+  id: CMUMetalContainerColorableColor5E5E5E
+  suffix: "#5E5E5E"
+  components:
+  - type: Sprite
+    color: "#5E5E5E"
+
+- type: entity
+  parent: CMClosetBase
+  id: CMUClosetBionational
+  name: "Lasalle Bionational Biohazard Suit Closet"
+  description: "It's a storage unit for Lasalle Bionational biohazard gear."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Lasalle/CMUClosetBionational.rsi
+  # Two full sets of Lasalle Bionational containment gear, each with the company patch (CM13 bionational_closet).
+  - type: StorageFill
+    contents:
+    - id: CMUPatchLasalle
+      amount: 2
+    - id: CMUSuitBioLasalle
+      amount: 2
+    - id: CMUHoodBioLasalle
+      amount: 2
+    - id: CMUMaskGasLasalle
+      amount: 2
+    - id: CMUGasMaskFilterLasalle
+      amount: 2
+    - id: CMUGlovesChemical
+      amount: 2
+    - id: CMUShoesSterile
+      amount: 2
+
+- type: entity
+  parent: CMLockerBase
+  id: CMULockerSeegsonSecurity
+  name: "Seegson Security Locker"
+  description: "It's an immobile card-locked storage unit."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Seegson/CMULockerSeegsonSecurity.rsi
+
+- type: entity
+  parent: CMULockerSeegsonSecurity
+  id: CMULockerSeegsonSecurityFilled
+  suffix: Filled
+  components:
+  # A Seegson security guard's kit: uniform, vest and cap, boots and gloves, baton, cuffs and a flash.
+  - type: StorageFill
+    contents:
+    - id: CMUJumpsuitSeegsonSecurity
+    - id: CMUArmorSeegsonSecurity
+    - id: CMUHelmetSeegsonSecurity
+    - id: CMUBootsLasalleSecurity
+    - id: RMCHandsBlack
+    - id: CMBeltSecurity
+    - id: CMUPoliceBaton
+    - id: RMCHandcuffs
+      amount: 2
+    - id: CMFlash
+    - id: RMCFlashlight
+    - id: CMHeadsetColony
+    - id: CMUPatchSeegson
+
+# CM13 /obj/structure/prop/fire_colony/dense/planter_box/plated/dark: Charon's Crucible's metal-plated planters, working
+# like CMU's wooden planter bins. The soil-filled box takes seeds; shovel the earth out and it becomes the bare grated
+# box (and back again). Low enough to walk over, like a hydroponics tray.
+- type: entity
+  parent: RUMCPlanterBinFilled
+  id: CMUPlanterBoxPlatedDark
+  name: Plated Planter Box
+  description: A metal-plated planter box. It holds earth; plant seeds in it, and water them.
+  suffix: Filled
+  components:
+  - type: Sprite
+    sprite: CMU14/Decals/CharonsCrucible/props.rsi
+    state: planter_box_lava_east
+  - type: FarmPlanterSoil
+    filled: true
+    swap: CMUPlanterBoxPlatedDarkEmpty
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.1"
+        density: 190
+        hard: false
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 120
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: RUMCPlanterBin
+  id: CMUPlanterBoxPlatedDarkEmpty
+  name: Plated Planter Box
+  description: A metal-plated planter box. It is empty; put a shovel to it, and it takes the earth.
+  suffix: Empty
+  components:
+  - type: Sprite
+    sprite: CMU14/Decals/CharonsCrucible/props.rsi
+    state: planter_box_lava_south
+  - type: FarmPlanterSoil
+    filled: false
+    swap: CMUPlanterBoxPlatedDark
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.1"
+        density: 190
+        hard: false
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 120
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

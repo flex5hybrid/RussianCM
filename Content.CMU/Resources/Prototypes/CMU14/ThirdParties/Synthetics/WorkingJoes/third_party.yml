@@ -10,11 +10,12 @@
 - type: thirdParty
   id: WorkingJoesAPOLLO
   partyspawn: WorkingJoesAPOLLO
+  startingCash: null # synthetics are not paid
   entrymethod: shuttle
   weight:  20
   minplayers: 400 # admins spawn only
   maxplayers: 400
-  GhostsNeeded: 3
+  ghostsNeeded: 3
   roundstart: false
 
 - type: partySpawn
@@ -29,9 +30,10 @@
 - type: thirdParty
   id: WorkingJoesNoAPOLLO
   partyspawn: WorkingJoesNoAPOLLO
+  startingCash: null # synthetics are not paid
   entrymethod: shuttle
   weight:  20
   minplayers: 400 # admins spawn only
   maxplayers: 400
-  GhostsNeeded: 2
+  ghostsNeeded: 2
   roundstart: false

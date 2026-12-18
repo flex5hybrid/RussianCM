@@ -1,12 +1,13 @@
 - type: entity
-  parent: XenoAcidNormal
+  parent: XenoAcidStrong
   id: CMUYautjaCleanserAcid
-  name: blue dissolving gel
-  description: Bright blue Yautja dissolving gel, eating through field equipment.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  id: CMUYautjaLeapWarning
+  categories: [ HideSpawnMenu ]
   components:
+  - type: TimedDespawn
+    lifetime: 1.2
   - type: Sprite
-    sprite: _RMC14/Effects/xeno_acid.rsi
-    drawdepth: WallMountedItems
-    layers:
-    - state: acid_strong
-      color: "#4fdcff"
+    color: "#0B5226"

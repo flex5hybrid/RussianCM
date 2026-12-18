@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "CMU14 pool contribution by Scott-SS14, design and art direction.",
+    "size": {
+        "x": 96,
+        "y": 48
+    },
+    "states": [
+        {
+            "name": "table"
+        }
+    ]
+}

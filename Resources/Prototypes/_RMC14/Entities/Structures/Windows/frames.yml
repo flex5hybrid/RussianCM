@@ -9,6 +9,7 @@
     snap:
     - Wall
   components:
+  - type: CMULightObstacle # CMU14
   - type: Transform
     anchored: true
   - type: Sprite
@@ -47,6 +48,10 @@
               CMSheetMetal1:
                 min: 2
                 max: 2
+  - type: VehicleSmashable
+    deleteOnHit: true
+    minDestroyWeightClass: Light
+    minContinueWeightClass: Medium
   - type: InteractionOutline
   - type: Clickable
   - type: Climbable
@@ -77,6 +82,8 @@
     tags:
     - Structure
     - WindowFrame
+  - type: XenoWeedable # CMU14: weeds grow over window frames like cmss13
+    spawn: CMUXenoWeedsWindowFrame # CMU14
 
 - type: entity
   parent: RMCBaseWindowFrame

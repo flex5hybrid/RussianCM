@@ -1,0 +1,263 @@
+# Free-standing six-slot gun rack. It reuses CMUGunRackVisualizer: each occupied slot draws
+# that gun's own sprite (rotated upright) in the cabinet opening, the same way
+# CMUGunRackGenericEmpty does. Guns are visible when the open front faces south. The RMC
+# m54c/t71 cabinets are 1-dir wall mounts; this rack is free-standing and rotatable, with
+# CMU-drawn side and back directions in the same 32x32 silver cabinet style.
+#
+# Slot filter: anything with Gun + Item (so no drones or door guns), minus pistols (Sidearm),
+# underbarrel attachments that carry a Gun component, sentries, mounted weapons (AGL, ATGM,
+# minigun: MountableWeapon), smartguns (SmartGun), the launcher tags listed below, and the
+# SMG/flamer tags listed below. Item size is NOT used: RMC rifles grow to Huge as soon as an
+# attachment such as the M41A Mk2's stock U1 grenade launcher is fitted, so a Huge blacklist
+# rejects the standard rifles. Untagged heavy weapons (manpads, Hydra/China Lake launchers,
+# LMGs) therefore still fit; give them a tag and add it here if that matters.
+- type: entity
+  abstract: true
+  parent: BaseStructureDynamic
+  id: CMUWeaponRackBase
+  components:
+  - type: Sprite
+    sprite: _CMU14/Structures/Machines/WeaponRacks/gun_cabinet.rsi
+    drawdepth: Objects
+    noRot: true
+    layers:
+    - state: empty
+    - map: [ "enum.CMUGunRackVisualLayers.Gun1" ]
+      visible: false
+    - map: [ "enum.CMUGunRackVisualLayers.Gun2" ]
+      visible: false
+    - map: [ "enum.CMUGunRackVisualLayers.Gun3" ]
+      visible: false
+    - map: [ "enum.CMUGunRackVisualLayers.Gun4" ]
+      visible: false
+    - map: [ "enum.CMUGunRackVisualLayers.Gun5" ]
+      visible: false
+    - map: [ "enum.CMUGunRackVisualLayers.Gun6" ]
+      visible: false
+    - state: mask
+  - type: InteractionOutline
+  # Four-direction sprites: the rack turns with its rotate verb even once wrenched down.
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 80
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: ContainerContainer
+    containers:
+      item_1: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
+      item_2: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
+      item_3: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
+      item_4: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
+      item_5: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
+      item_6: !type:ContainerSlot
+        showEnts: false
+        occludes: true
+        ent: null
+  - type: ItemSlots
+    slots:
+      item_1:
+        swap: false
+        ejectOnBreak: true
+        whitelistFailPopup: cmu-weapon-rack-whitelist-fail
+        whitelist:
+          components:
+          - Gun
+          - Item
+          requireAll: true
+        blacklist:
+          components:
+          - MountableWeapon
+          - SmartGun
+          tags:
+          - AU14WeaponLauncherL164A3
+          - AU14WeaponLauncherOG60
+          - RMCWeaponLauncherM6HBrute
+          - Sidearm
+          - RMCAttachmentUnderbarrel
+          - RMCSentry
+          - RMCWeaponSMG
+          - RMCWeaponSMGMP5Alt
+          - AU14WeaponSMGXMP5A6HAZOPS
+          - AU14WeaponFlamerM240A2HAZOPS
+      item_2:
+        swap: false
+        ejectOnBreak: true
+        whitelistFailPopup: cmu-weapon-rack-whitelist-fail
+        whitelist:
+          components:
+          - Gun
+          - Item
+          requireAll: true
+        blacklist:
+          components:
+          - MountableWeapon
+          - SmartGun
+          tags:
+          - AU14WeaponLauncherL164A3
+          - AU14WeaponLauncherOG60
+          - RMCWeaponLauncherM6HBrute
+          - Sidearm
+          - RMCAttachmentUnderbarrel
+          - RMCSentry
+          - RMCWeaponSMG
+          - RMCWeaponSMGMP5Alt
+          - AU14WeaponSMGXMP5A6HAZOPS
+          - AU14WeaponFlamerM240A2HAZOPS
+      item_3:
+        swap: false
+        ejectOnBreak: true
+        whitelistFailPopup: cmu-weapon-rack-whitelist-fail
+        whitelist:
+          components:
+          - Gun
+          - Item
+          requireAll: true
+        blacklist:
+          components:
+          - MountableWeapon
+          - SmartGun
+          tags:
+          - AU14WeaponLauncherL164A3
+          - AU14WeaponLauncherOG60
+          - RMCWeaponLauncherM6HBrute
+          - Sidearm
+          - RMCAttachmentUnderbarrel
+          - RMCSentry
+          - RMCWeaponSMG
+          - RMCWeaponSMGMP5Alt
+          - AU14WeaponSMGXMP5A6HAZOPS
+          - AU14WeaponFlamerM240A2HAZOPS
+      item_4:
+        swap: false
+        ejectOnBreak: true
+        whitelistFailPopup: cmu-weapon-rack-whitelist-fail
+        whitelist:
+          components:
+          - Gun
+          - Item
+          requireAll: true
+        blacklist:
+          components:
+          - MountableWeapon
+          - SmartGun
+          tags:
+          - AU14WeaponLauncherL164A3
+          - AU14WeaponLauncherOG60
+          - RMCWeaponLauncherM6HBrute
+          - Sidearm
+          - RMCAttachmentUnderbarrel
+          - RMCSentry
+          - RMCWeaponSMG
+          - RMCWeaponSMGMP5Alt
+          - AU14WeaponSMGXMP5A6HAZOPS
+          - AU14WeaponFlamerM240A2HAZOPS
+      item_5:
+        swap: false
+        ejectOnBreak: true
+        whitelistFailPopup: cmu-weapon-rack-whitelist-fail
+        whitelist:
+          components:
+          - Gun
+          - Item
+          requireAll: true
+        blacklist:
+          components:
+          - MountableWeapon
+          - SmartGun
+          tags:
+          - AU14WeaponLauncherL164A3
+          - AU14WeaponLauncherOG60
+          - RMCWeaponLauncherM6HBrute
+          - Sidearm
+          - RMCAttachmentUnderbarrel
+          - RMCSentry
+          - RMCWeaponSMG
+          - RMCWeaponSMGMP5Alt
+          - AU14WeaponSMGXMP5A6HAZOPS
+          - AU14WeaponFlamerM240A2HAZOPS
+      item_6:
+        swap: false
+        ejectOnBreak: true
+        whitelistFailPopup: cmu-weapon-rack-whitelist-fail
+        whitelist:
+          components:
+          - Gun
+          - Item
+          requireAll: true
+        blacklist:
+          components:
+          - MountableWeapon
+          - SmartGun
+          tags:
+          - AU14WeaponLauncherL164A3
+          - AU14WeaponLauncherOG60
+          - RMCWeaponLauncherM6HBrute
+          - Sidearm
+          - RMCAttachmentUnderbarrel
+          - RMCSentry
+          - RMCWeaponSMG
+          - RMCWeaponSMGMP5Alt
+          - AU14WeaponSMGXMP5A6HAZOPS
+          - AU14WeaponFlamerM240A2HAZOPS
+  - type: CMUGunRackVisualizer
+    slots:
+    - item_1
+    - item_2
+    - item_3
+    - item_4
+    - item_5
+    - item_6
+    # Six upright rifles across the m54c-style opening (32px tile). Scale is 0.5, not the
+    # generic wall rack's 0.8, because the m54c mesh opening is only 16px tall — 0.8 overflowed
+    # the frame. Y -0.125 drops the row into the opening; X centers at 4, 9, 14, 19, 24, 29 px.
+    offsets:
+    - -0.375, -0.125
+    - -0.21875, -0.125
+    - -0.0625, -0.125
+    - 0.09375, -0.125
+    - 0.25, -0.125
+    - 0.40625, -0.125
+    scale: 0.5, 0.5
+
+- type: entity
+  parent: CMUWeaponRackBase
+  id: CMUWeaponRack
+  components:
+  - type: Construction
+    graph: CMUWeaponRackGraph
+    node: built

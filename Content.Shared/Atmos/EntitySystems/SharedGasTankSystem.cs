@@ -32,6 +32,7 @@ public abstract partial class SharedGasTankSystem : GasMaxPressureSystem<GasTank
         SubscribeLocalEvent<GasTankComponent, GasTankSetPressureMessage>(OnGasTankSetPressure);
         SubscribeLocalEvent<GasTankComponent, GasTankToggleInternalsMessage>(OnGasTankToggleInternals);
         SubscribeLocalEvent<GasTankComponent, GetVerbsEvent<AlternativeVerb>>(OnGetAlternativeVerb);
+        SubscribeLocalEvent<GasTankComponent, ActionRemovedEvent>(OnToggleActionRemoved); // CMU14: a tank can outlive its deleted toggle action.
     }
 
     private void OnGasShutdown(Entity<GasTankComponent> gasTank, ref ComponentShutdown args)
@@ -70,6 +71,17 @@ public abstract partial class SharedGasTankSystem : GasMaxPressureSystem<GasTank
 
         args.AddAction(ref component.ToggleActionEntity, component.ToggleAction);
         Dirty(uid, component);
+    }
+
+    // CMU14 method
+    // Clear the networked reference before the action is deleted. A live action can still be reused.
+    private void OnToggleActionRemoved(Entity<GasTankComponent> ent, ref ActionRemovedEvent args)
+    {
+        if (ent.Comp.ToggleActionEntity != args.Action || !TerminatingOrDeleted(args.Action))
+            return;
+
+        ent.Comp.ToggleActionEntity = null;
+        Dirty(ent);
     }
 
     private void OnExamined(EntityUid uid, GasTankComponent component, ExaminedEvent args)
@@ -190,18 +202,9 @@ public abstract partial class SharedGasTankSystem : GasMaxPressureSystem<GasTank
             return true;
         }
 
-        // Yeah I have no clue what this actually does, I appreciate the lack of comments on the original function
-        if (_containers.TryGetContainingContainer((ent.Owner, Transform(ent.Owner)), out var container))
-        {
-            if (TryComp<InternalsComponent>(container.Owner, out var containerInternalsComp))
-            {
-                internalsUid = container.Owner;
-                internalsComp = containerInternalsComp;
-                return true;
-            }
-        }
-
-        return false;
+        // cmu edit start: look through any storage the tank is in (satchels, pouches) for whoever is carrying it
+        return CMUTryGetCarrierInternals(ent.Owner, out internalsUid, out internalsComp);
+        // cmu edit end
     }
 
     public bool DisconnectFromInternals(Entity<GasTankComponent> ent, EntityUid? user = null, bool forced = false)

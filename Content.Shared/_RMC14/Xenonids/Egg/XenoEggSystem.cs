@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Marines;
+using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Construction.Tunnel;
 using Content.Shared._RMC14.Xenonids.Egg.EggRetriever;
@@ -10,6 +11,7 @@ using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.Actions;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Coordinates;
@@ -107,6 +109,7 @@ public sealed partial class XenoEggSystem : EntitySystem
         SubscribeLocalEvent<XenoAttachedOvipositorComponent, XenoRestAttemptEvent>(OnXenoRest);
 
         SubscribeLocalEvent<XenoEggComponent, AfterAutoHandleStateEvent>(OnXenoEggAfterState);
+        SubscribeLocalEvent<XenoEggComponent, MapInitEvent>(OnXenoEggMapInit);
         SubscribeLocalEvent<XenoEggComponent, GettingPickedUpAttemptEvent>(OnXenoEggPickedUpAttempt);
         SubscribeLocalEvent<XenoEggComponent, UseInHandEvent>(OnXenoEggUseInHand);
         SubscribeLocalEvent<XenoEggComponent, InteractUsingEvent>(OnXenoEggInteractUsing);
@@ -126,6 +129,14 @@ public sealed partial class XenoEggSystem : EntitySystem
 
         SubscribeLocalEvent<XenoEggSustainerComponent, EntityTerminatingEvent>(OnEggSustainerDelete);
         SubscribeLocalEvent<XenoEggSustainerComponent, MobStateChangedEvent>(OnEggSustainerDeath);
+    }
+
+    private void OnXenoEggMapInit(Entity<XenoEggComponent> egg, ref MapInitEvent args)
+    {
+        if (egg.Comp.State == XenoEggState.Item)
+            return;
+
+        SetEggState(egg, egg.Comp.State);
     }
 
     private void OnDropshipHijackStart(ref DropshipHijackStartEvent ev)
@@ -178,7 +189,7 @@ public sealed partial class XenoEggSystem : EntitySystem
         };
 
         if (_doAfter.TryStartDoAfter(doAfterArgs))
-            _popup.PopupClient(Loc.GetString(popup), xeno, xeno, popupType);
+            _popup.PopupEntity(Loc.GetString(popup), xeno, xeno, popupType);
     }
 
     private void OnXenoGrowOvipositorDoAfter(Entity<XenoComponent> xeno, ref XenoGrowOvipositorDoAfterEvent args)
@@ -289,7 +300,7 @@ public sealed partial class XenoEggSystem : EntitySystem
             RootEntity = true
         };
 
-        _popup.PopupPredicted(Loc.GetString("rmc-xeno-egg-plant-self"), Loc.GetString("rmc-xeno-egg-plant", ("user", args.User)), egg, args.User);
+        _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-plant-self"), Loc.GetString("rmc-xeno-egg-plant", ("user", args.User)), egg, args.User);
 
         _doAfter.TryStartDoAfter(doAfter);
     }
@@ -314,7 +325,7 @@ public sealed partial class XenoEggSystem : EntitySystem
         }
 
         //Eggsac code
-        if (!hiveweeds)
+        if (!hiveweeds && HasComp<XenoEggSustainerComponent>(args.User)) // CMU14: only eggsac carriers sustain, everyone else got the eggsac sprite
             EggsacSustain(args.User, egg);
 
         // Hand code is god-awful and its reach distance is inconsistent with args.CanReach
@@ -453,6 +464,9 @@ public sealed partial class XenoEggSystem : EntitySystem
         if (ent.Comp.State != XenoEggState.Grown)
             return;
 
+        if (!ent.Comp.CanSpawnGhostParasite)
+            return;
+
         if (TryComp<XenoFragileEggComponent>(ent, out var fragile) && fragile.SustainedBy != null)
             return;
 
@@ -476,6 +490,8 @@ public sealed partial class XenoEggSystem : EntitySystem
                && !infected.BeingInfected
                && !_mobState.IsDead(user)
                && !HasComp<VictimInfectedComponent>(user)
+               && !HasComp<YautjaComponent>(user)
+               && !HasComp<SynthComponent>(user)
                && !_hive.IsAllyOfHive(user, hive);
     }
 
@@ -507,7 +523,7 @@ public sealed partial class XenoEggSystem : EntitySystem
             else
             {
                 if (user != null)
-                    _popup.PopupClient(Loc.GetString("cm-xeno-egg-clear"), egg, user.Value);
+                    _popup.PopupEntity(Loc.GetString("cm-xeno-egg-clear"), egg, user.Value);
 
                 if (_net.IsClient)
                     return true;
@@ -521,14 +537,14 @@ public sealed partial class XenoEggSystem : EntitySystem
         if (HasComp<XenoParasiteComponent>(user))
         {
             if (egg.Comp.State == XenoEggState.Grown || egg.Comp.State == XenoEggState.Growing)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-egg-has-child"), user.Value);
+                _popup.PopupSelf(Loc.GetString("rmc-xeno-egg-has-child"), user.Value);
             return true;
         }
 
         if (egg.Comp.State != XenoEggState.Grown)
         {
             if (user != null)
-                _popup.PopupClient(Loc.GetString("cm-xeno-egg-not-developed"), egg, user.Value);
+                _popup.PopupEntity(Loc.GetString("cm-xeno-egg-not-developed"), egg, user.Value);
 
             return false;
         }
@@ -663,7 +679,7 @@ public sealed partial class XenoEggSystem : EntitySystem
         }
 
         RemoveOvipositorActions(xeno.Owner);
-        _popup.PopupClient(Loc.GetString("cm-xeno-ovipositor-detach"), xeno, xeno);
+        _popup.PopupEntity(Loc.GetString("cm-xeno-ovipositor-detach"), xeno, xeno);
         RemCompDeferred<EggPlantingDistanceComponent>(xeno);
     }
 
@@ -698,7 +714,57 @@ public sealed partial class XenoEggSystem : EntitySystem
     private bool CanPlaceEggPopup(EntityUid user, Entity<XenoEggComponent> egg, EntityCoordinates coordinates, bool handled, out bool hasHiveWeeds)
     {
         hasHiveWeeds = false;
-        return true;
+
+        // CMU14 Begin: this used to be a bare `return true` so humans could plant eggs, which also let
+        // xenos plant on any weeds, inside walls and on top of other eggs. humans still skip the weed rule
+        if (_transform.GetGrid(coordinates) is not { } gridId ||
+            !TryComp(gridId, out MapGridComponent? grid))
+        {
+            return false;
+        }
+
+        var tile = _map.TileIndicesFor(gridId, grid, coordinates);
+        var anchored = _map.GetAnchoredEntitiesEnumerator(gridId, grid, tile);
+        hasHiveWeeds = _weeds.IsOnHiveWeeds((gridId, grid), coordinates);
+        while (anchored.MoveNext(out var uid))
+        {
+            if (uid == egg.Owner)
+                continue;
+
+            if (HasComp<XenoEggComponent>(uid))
+            {
+                _popup.PopupClient(Loc.GetString("cm-xeno-egg-failed-already-there"), uid.Value, user, PopupType.SmallCaution);
+                return false;
+            }
+
+            if (HasComp<XenoConstructComponent>(uid) ||
+                _tags.HasAnyTag(uid.Value, StructureTag, AirlockTag) ||
+                HasComp<StrapComponent>(uid) ||
+                HasComp<XenoTunnelComponent>(uid))
+            {
+                _popup.PopupClient(Loc.GetString("cm-xeno-egg-blocked"), uid.Value, user, PopupType.SmallCaution);
+                return false;
+            }
+        }
+
+        if (_turf.IsTileBlocked(gridId, tile, Impassable | MidImpassable | HighImpassable, grid))
+        {
+            _popup.PopupClient(Loc.GetString("cm-xeno-egg-blocked"), coordinates, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        if (hasHiveWeeds || !HasComp<XenoComponent>(user))
+            return true;
+
+        if (!HasComp<XenoEggSustainerComponent>(user))
+            _popup.PopupClient(Loc.GetString("cm-xeno-egg-failed-must-hive-weeds"), user, user);
+        else if (!_weeds.IsOnWeeds((gridId, grid), coordinates))
+            _popup.PopupClient(Loc.GetString("cm-xeno-egg-failed-must-weeds"), user, user);
+        else
+            return true;
+
+        return false;
+        // CMU14 End
     }
 
     private bool CanReturnParasitePopup(EntityUid user, EntityUid used, Entity<XenoEggComponent> egg)

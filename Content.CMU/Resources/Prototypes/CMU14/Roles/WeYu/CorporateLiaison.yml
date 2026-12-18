@@ -1,7 +1,14 @@
 - type: job
   abstract: true
   parent: CMJobBase
+  displayWeight: 22
   id: AU14JobCivilianCorporateLiaisonBase
+  # Playtime awards are name badges, not service medals, for office and science staff.
+  medals:
+    Bronze: RMCMedalBronzeNametagService
+    Silver: RMCMedalSilverNametagService
+    Gold: RMCMedalGoldNametagService
+    Platinum: RMCMedalPlatinumNametagService
   name: au14-job-name-civiliancorporateliaison
   description: au14-job-description-civiliancorporateliaison
   playTimeTracker: AU14JobCivilianCorporateLiaison
@@ -10,12 +17,26 @@
 - type: job
   parent: AU14JobCivilianCorporateLiaisonBase
   id: AU14JobCivilianCorporateLiaison
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 18000 # 5 hours
+  - !type:DepartmentTimeRequirement
+    department: AU14DepartmentCorporate
+    time: 18000 # 5 hours
+  - !type:TraitsRequirement
+    inverted: true
+    traits:
+    - CMUAlcoholic
+    - CMUDrugAddict
   roundSide: Civilian
   roundForce: WY
+  roundProfiles:
+  - AU14RoundJobProfileThirdParty
   roundRole: CivilianCorporateLiaison
   roundComponents:
   - type: Skills
     skills:
+      RMCSkillResearch: 1
       RMCSkillFireman: 1
       RMCSkillVehicles: 1
       RMCSkillDomestics: 1
@@ -31,15 +52,17 @@
     icon:
       sprite: /Textures/_RMC14/Interface/cm_job_icons.rsi
       state: hudsquad_liaison
-  - type: AssignSquad
-    whitelist:
-      tags:
-      - SquadPMC
+  - type: CMUAssignSquad
+    squad: CMUSquadWYCorporate
 
   name: au14-job-name-civiliancorporateliaison
   description: au14-job-description-civiliancorporateliaison
   setPreference: true
   ranks:
+    RMCRankWeYaDivisionManager:
+    - !type:RoleTimeRequirement
+      role: AU14JobCivilianCorporateLiaison
+      time: 540000 # 150 hours
     RMCRankWeYaAssistantManager:
     - !type:RoleTimeRequirement
       role: AU14JobCivilianCorporateLiaison
@@ -47,31 +70,19 @@
     RMCRankWeYaExecutiveSupervisor:
     - !type:RoleTimeRequirement
       role: AU14JobCivilianCorporateLiaison
-      time: 270000 # 75 hours
-    RMCRankWeYaExecutiveSpecialist:
-    - !type:RoleTimeRequirement
-      role: AU14JobCivilianCorporateLiaison
       time: 180000 # 50 hours
-    RMCRankWeYaSeniorExecutive:
-    - !type:RoleTimeRequirement
-      role: AU14JobCivilianCorporateLiaison
-      time: 90000 # 25 hours
-    RMCRankWeYaExecutive:
-    - !type:RoleTimeRequirement
-      role: AU14JobCivilianCorporateLiaison
-      time: 36000 # 10 hours
-    RMCRankWeYaJuniorExecutive: []
+    RMCRankWeYaExecutiveSpecialist: []
   startingGear: AU14GearCivilianCorporateLiaison
   icon: "CMJobIconLiaison"
   requireAdminNotify: false
   joinNotifyCrew: false
-  supervisors: au14-job-supervisors-colonycivilian
-  spawnMenuRoleName: WY Liaison (CMU)
+  supervisors: au14-job-supervisors-wy
+  spawnMenuRoleName: au14-spawn-role-name-wy-liaison
   accessGroups:
   - Colonist
   - auadmin
   - AUPrisonStaff
-  - auwy
+  - CMUWYCommand
   access:
   - AU14AccessCorporateWEYULiaison
   roleWeight: 0.25
@@ -86,8 +97,10 @@
     ears: AU14ColonyWeylandHeadset
     ears2: RMCM5CameraGear
     pocket1: AU14StampLiaison
+    pocket2: CMUPepperSpray
   inhand:
   - RMCPortableVendorCorporate
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -107,6 +120,7 @@
   id: JobAU14JobCivilianCorporateLiaison
   points: 7
   groups:
+  - CMULiaisonSidearmAU14
   - CivSatchelAU14
   - PaperworkRMC
   - WYCLJumpsuitAU14

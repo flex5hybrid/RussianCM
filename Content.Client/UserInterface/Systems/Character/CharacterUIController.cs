@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics; // CMU14: lore primer pictures
 using Content.Client.CharacterInfo;
 using Content.Client.Gameplay;
 using Content.Client.Stylesheets;
@@ -43,6 +44,8 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
     }
 
     private CharacterWindow? _window;
+    // CMU14: the auto open is a round join convenience, later body swaps must not repeat it
+    private bool _autoOpened;
     private MenuButton? CharacterButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.CharacterButton;
 
     public void OnStateEntered(GameplayState state)
@@ -75,6 +78,8 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
             _window = null;
         }
 
+        // CMU14: a new round earns a fresh auto open
+        _autoOpened = false;
         CommandBinds.Unregister<CharacterUIController>();
     }
 
@@ -132,6 +137,55 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
         CharacterButton.Pressed = true;
     }
 
+    // CMU14 start: lore primer pictures
+    private const float LorePrimerLogoHeight = 48f;
+
+    /// <summary>The planet's picture, then its logos side by side, above the primer text.</summary>
+    private void AddLorePrimerPictures(SpriteSpecifier? image, List<SpriteSpecifier> logos)
+    {
+        if (_window == null)
+            return;
+
+        if (image != null)
+        {
+            var texture = _sprite.Frame0(image);
+            _window.LorePrimerContainer.AddChild(new TextureRect
+            {
+                Texture = texture,
+                Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                HorizontalAlignment = Control.HAlignment.Center,
+                SetSize = texture.Size,
+                Margin = new Thickness(0, 0, 0, 4),
+            });
+        }
+
+        if (logos.Count == 0)
+            return;
+
+        var row = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            HorizontalAlignment = Control.HAlignment.Center,
+            SeparationOverride = 16,
+            Margin = new Thickness(0, 0, 0, 6),
+        };
+
+        foreach (var logo in logos)
+        {
+            var texture = _sprite.Frame0(logo);
+            var scale = texture.Height > 0 ? LorePrimerLogoHeight / texture.Height : 1f;
+            row.AddChild(new TextureRect
+            {
+                Texture = texture,
+                Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                SetSize = new Vector2(texture.Width * scale, LorePrimerLogoHeight),
+            });
+        }
+
+        _window.LorePrimerContainer.AddChild(row);
+    }
+    // CMU14 end
+
     private void CharacterUpdated(CharacterData data)
     {
         if (_window == null)
@@ -139,7 +193,7 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
             return;
         }
 
-        var (entity, objectives, briefing, jobId, jobTitle, entityName, lorePrimerLines) = data;
+        var (entity, objectives, briefing, jobId, jobTitle, entityName, lorePrimerLines, lorePrimerImage, lorePrimerLogos) = data; // CMU14: lore primer pictures
 
         _window.SpriteView.SetEntity(entity);
 
@@ -148,6 +202,7 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
         _window.SubText.Text = GetJobTitle(jobTitle, jobId);
         _window.LorePrimerContainer.RemoveAllChildren();
         _window.LorePrimerLabel.Visible = lorePrimerLines.Count > 0;
+        AddLorePrimerPictures(lorePrimerImage, lorePrimerLogos); // CMU14: lore primer pictures
 
         foreach (var line in lorePrimerLines)
         {
@@ -256,6 +311,12 @@ public sealed partial class CharacterUIController : UIController, IOnStateEntere
         if (_ent.HasComponent<GhostComponent>(uid))
             return;
 
+        // CMU14: only the first attach of a round opens it, drone piloting and ghost
+        // role takeovers must not force the primer on the player
+        if (_autoOpened)
+            return;
+
+        _autoOpened = true;
         CharacterButton?.SetClickPressed(true);
         _characterInfo.RequestCharacterInfo();
         _window.Open();

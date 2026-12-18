@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/mob/humans/onmob/clothing/belts/weapons.dmi, icons/mob/humans/onmob/inhands/weapons/melee/non_lethal_lefthand.dmi, icons/mob/humans/onmob/inhands/weapons/melee/non_lethal_righthand.dmi, icons/obj/items/weapons/melee/non_lethal.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "inhand-left",
+            "directions": 4
+        },
+        {
+            "name": "inhand-right",
+            "directions": 4
+        },
+        {
+            "name": "equipped-BELT",
+            "directions": 4
+        }
+    ]
+}

@@ -4,6 +4,8 @@
   name: Hyperdyne systems Van
   description: A Hyperdyne Systems van, used for synthetic maintance. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/civvan.rsi
     offset: "0,0.5"
@@ -16,7 +18,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/PaddyWagonVanEmpty.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/PaddyWagonVanEmpty.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 8
@@ -38,6 +40,8 @@
   name: Small Cargo Truck
   description: An old small cargo truck. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/small_truck_turquoise_cargo.rsi
     offset: "0,0.5"
@@ -50,7 +54,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/van_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/van_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 8
@@ -65,6 +69,19 @@
     - offset: 0,2
       radius: 0.75
       interiorCoords: 0.25,-1
+
+- type: entity
+  parent: AU14VehicleCivturquiseCargo
+  id: CMUVehicleColonyEngineeringLogisticsTruck
+  name: colony engineering and logistics truck
+  description: A department cargo truck reserved for the colony's engineering and logistics personnel.
+  suffix: Colony, Engineering and Logistics
+  components:
+  - type: ColonyDepartmentVehicle
+  - type: AccessReader
+    access:
+    - - CMAccessColonyEngineering
+    - - CMAccessColonyLogistics
       
 - type: entity
   parent: VehicleBoxVanBase
@@ -72,6 +89,8 @@
   name: Small Civilian Truck
   description: An old small cargo truck. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/civtruck.rsi
     offset: "0,0.5"
@@ -84,7 +103,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/truck_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 4
@@ -106,6 +125,8 @@
   name: Small We-Yu Civilian Truck 
   description: An old small cargo truck. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/civtruck.rsi
     offset: "0,0.5"
@@ -118,7 +139,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/van_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/van_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 10
@@ -140,6 +161,8 @@
   name: Small White Civilian Truck 
   description: An old small cargo truck. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/civtruck.rsi
     offset: "0,0.5"
@@ -152,7 +175,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/truck_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 4
@@ -175,6 +198,8 @@
   name: Small Civilian Medical Truck 
   description: An old small cargo truck. This seems to be loaded with medical supplies. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/small_truck_medical.rsi
     offset: "0,0.5"
@@ -188,7 +213,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/truck_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 4
@@ -210,6 +235,8 @@
   name: Small Garbage Truck 
   description: An old small garbage truck. Stinks. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/small_truck_garbage.rsi
     offset: "0,0.5"
@@ -223,7 +250,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/truck_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 4
@@ -245,6 +272,8 @@
   name: Brown Truck with cargo barrels
   description: An old small barrels truck. Smells like pure juice. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/small_truck_brown_cargobarrels.rsi
     offset: "0,0.5"
@@ -258,7 +287,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/truck_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 4
@@ -280,6 +309,8 @@
   name: Brown Truck with cargo
   description: An old small cargo truck. Smells like pure juice. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/small_truck_brown_cargo.rsi
     offset: "0,0.5"
@@ -293,7 +324,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/truck_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 4
@@ -315,6 +346,8 @@
   name: Blue Truck with cargo
   description: An old small barrels truck. Smells like pure juice. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/small_truck_blue_cargo.rsi
     offset: "0,0.5"
@@ -328,7 +361,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/van_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/van_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 10
@@ -350,6 +383,8 @@
   name: Blue truck
   description: An old small cargo truck. Smells like pure juice. Still sturdy enough for transport.
   components:
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/small_truck_blue.rsi
     offset: "0,0.5"
@@ -363,7 +398,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/truck_interior.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/truck_interior.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 4
@@ -382,9 +417,12 @@
 - type: entity
   parent: VehicleBoxVanBase
   id: AU14VehicleCivEMSAmbulance
-  name: An ambulance
+  name: ambulance
   description: An old van used as ambulance for colonial Emergency Medical Service. Still sturdy enough for transport.
   components:
+  - type: CMUEmergencyLights
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/ambulance.rsi
     offset: "0,0.5"
@@ -397,7 +435,7 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/Ambulance.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/Ambulance.yml
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 8
@@ -419,6 +457,9 @@
   name: Police Car
   description: An police Mono Supron, produced by Weyland-Yutani. Still sturdy enough for transport.
   components:
+  - type: CMUEmergencyLights
+  - type: PointLight
+    radius: 6
   - type: Sprite
     sprite: CMU14/Structures/vehicles/hybrisavehicles/cop_car.rsi
     offset: "0,0.5"
@@ -431,7 +472,44 @@
     - map: [ rmc-wheels ]
       state: wheels_0
   - type: VehicleEnter
-    interiorPath: /Maps/CMU14/Vehicleinteriors/Civillians/CopMonoSupron.yml
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/CopMonoSupron.yml
+    enterDoAfter: 1.0
+    exitDoAfter: 1.0
+    maxPassengers: 8
+    maxXenos: 2
+    entryPoints:
+    - offset: 1,-0.25
+      radius: 0.6
+      interiorCoords: -1.3,1
+    - offset: -1,-0.25
+      radius: 0.6
+      interiorCoords: -1.3,1
+    - offset: 0,2
+      radius: 0.75
+      interiorCoords: -1.3,1
+
+- type: entity
+  parent: VehicleBoxVanBase
+  id: VehicleCMBPoliceVan
+  name: CMB paddywagon
+  description: A van used by the Colonial Marshal Bureau to transport both prisoners and officers alike.
+  components:
+  - type: CMUEmergencyLights
+  - type: PointLight
+    radius: 6
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/marshalpaddywagon.rsi
+    offset: "0,0.5"
+    layers:
+    - map: [ base ]
+      state: van_base
+    - map: [ damaged_frame ]
+      state: damaged_frame
+      visible: false
+    - map: [ rmc-wheels ]
+      state: wheels_1
+  - type: VehicleEnter
+    interiorPath: /Maps/CMU14/Vehicles/Interiors/CopMonoSupron.yml # same interior as the police Mono Supron
     enterDoAfter: 1.0
     exitDoAfter: 1.0
     maxPassengers: 8

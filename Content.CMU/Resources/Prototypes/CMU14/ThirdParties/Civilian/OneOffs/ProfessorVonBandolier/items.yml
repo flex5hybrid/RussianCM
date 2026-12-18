@@ -1,0 +1,160 @@
+# Professor Van Bandolier's kit, ported from cmss13's /datum/equipment_preset/fun/van_bandolier.
+
+# cmss13 /obj/item/storage/belt/shotgun/van_bandolier
+- type: entity
+  parent: RMCBeltBaseStorageNoVisuals
+  id: CMUTwoBoreBandolier
+  name: Two Bore Bandolier
+  description: A leather bandolier designed to hold extremely heavy shells. Can be attached to armor, worn over the back, or attached to belt loops.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Belt/VonBandolier/twobore_bandolier.rsi
+    layers:
+    - state: icon-0
+      map: [ "enum.StorageFillLayers.Fill" ]
+  - type: Clothing
+    sprite: CMU14/Clothing/Belt/VonBandolier/twobore_bandolier.rsi
+    equippedPrefix: "0"
+    slots:
+    - belt
+    - back
+    - suitStorage
+  - type: Item
+    size: Large
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,9,3 # 10 shells
+    whitelist:
+      tags:
+      - AU14CartridgeRifleTwoBore
+  - type: FixedItemSizeStorage
+  - type: Appearance
+  # The icon shows a shell per two carried, the worn sprites every shell, like cmss13.
+  - type: StorageFillVisualizer
+    maxFillLevels: 6
+    fillBaseName: icon
+  - type: CMUStorageCountClothing
+    max: 10
+  # Clips onto armor like armor webbing (not uniforms), keeping its shells.
+  # Carried in a safari jacket's pocket, it is worn over the jacket and shows its shells.
+  - type: OuterClothingAccessory
+    rsi:
+      sprite: CMU14/Clothing/Belt/VonBandolier/twobore_bandolier.rsi
+      state: equipped-SUITSTORAGE
+    cmuPrefixState: true
+  - type: Webbing
+    playerSprite:
+      sprite: CMU14/Clothing/Belt/VonBandolier/twobore_bandolier.rsi
+      state: 10-equipped-SUITSTORAGE
+    components:
+    - type: Storage
+      maxItemSize: Normal
+      grid:
+      - 0,0,9,3 # 10 shells
+      whitelist:
+        tags:
+        - AU14CartridgeRifleTwoBore
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: StoreAfterFailedInteract
+  - type: Tag
+    tags:
+    - CMUTwoBoreBandolier
+    - ArmorWebbing
+
+- type: entity
+  parent: CMUTwoBoreBandolier
+  id: CMUTwoBoreBandolierFilled
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14CartridgeRifleTwoBore
+      amount: 10
+
+- type: Tag
+  id: CMUTwoBoreBandolier
+
+# cmss13 /obj/item/storage/box/twobore
+- type: entity
+  parent: BaseStorageItem
+  id: CMUBoxTwoBoreShells
+  name: Box of 2 Bore Shells
+  description: A box filled with enormous slug shells, for hunting only the most dangerous game. 2 Bore.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Storage/twobore_box.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,9,1 # 5 shells
+    whitelist:
+      tags:
+      - AU14CartridgeRifleTwoBore
+  - type: FixedItemSizeStorage
+
+- type: entity
+  parent: CMUBoxTwoBoreShells
+  id: CMUBoxTwoBoreShellsFilled
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: AU14CartridgeRifleTwoBore
+      amount: 5
+
+# cmss13 /obj/item/attachable/bayonet/van_bandolier, the plain bayonet renamed.
+- type: entity
+  parent: RMCM5Bayonet
+  id: CMUFairbairnSykesKnife
+  name: Fairbairn-Sykes Fighting Knife
+  description: This isn't for dressing game or performing camp chores. It's almost certainly not an original. Almost.
+
+# cmss13 /obj/item/clothing/shoes/veteran/pmc/van_bandolier, which keeps the Fairbairn-Sykes in the boot.
+- type: entity
+  parent: RMCBootsVanBandolier
+  id: CMUBootsVanBandolierFairbairn
+  suffix: Filled, Professor Van Bandolier
+  components:
+  - type: ItemSlots
+    slots:
+      item:
+        name: cm-knife
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        whitelist:
+          tags:
+          - Knife
+          - Holdout
+          - Screwdriver
+          - RMCScalpel
+          - ThrowingKnife
+        startingItem: CMUFairbairnSykesKnife
+  - type: CMItemSlots
+    startingItem: CMUFairbairnSykesKnife
+
+# cmss13 /obj/item/clothing/gloves/marine/veteran/insulated/van_bandolier
+- type: entity
+  parent: RMCHandsVeteranInsulated
+  id: CMUHandsShootingGlovesVonBandolier
+  name: Custom Shooting Gloves
+  description: Highly protective against injury, temperature, and electric shock. Cool in the summer, warm in the winter, and a secure grip on any surface. You could buy a lot for the price of these, and they're worth every penny.
+
+# cmss13 /obj/item/storage/pouch/firstaid/full
+- type: entity
+  parent: RMCPouchFirstAid
+  id: CMUPouchFirstAidVonBandolier
+  suffix: Filled, Professor Van Bandolier
+  description: Contains a variety of autoinjectors for quickly treating injuries.
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMBicaridineAutoInjector
+    - id: CMKelotaneAutoInjector
+    - id: AU14TramadolAutoInjector
+    - id: CMEmergencyAutoInjector

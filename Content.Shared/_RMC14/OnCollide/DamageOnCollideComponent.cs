@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Xenonids.Heatshield;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.Physics;
@@ -9,7 +10,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._RMC14.OnCollide;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(SharedOnCollideSystem), typeof(Xenonids.Venator.XenoVenatorSystem))]
+[Access(typeof(SharedOnCollideSystem), typeof(Xenonids.Venator.XenoVenatorSystem), typeof(XenoHeatshieldSystem))]
 public sealed partial class DamageOnCollideComponent : Component
 {
     [DataField, AutoNetworkedField]
@@ -19,7 +20,7 @@ public sealed partial class DamageOnCollideComponent : Component
     public EntityUid? Chain;
 
     [DataField(required: true)]
-    [Access(typeof(SharedOnCollideSystem), typeof(SharedRMCFlammableSystem), typeof(Xenonids.Venator.XenoVenatorSystem))]
+    [Access(typeof(SharedOnCollideSystem), typeof(SharedRMCFlammableSystem), typeof(Xenonids.Venator.XenoVenatorSystem), typeof(XenoHeatshieldSystem))]
     public DamageSpecifier Damage = new();
 
     [DataField]
@@ -62,7 +63,7 @@ public sealed partial class DamageOnCollideComponent : Component
     public int AcidComboResists;
 
     [DataField]
-    public int DirectHitMultiplier = 3;
+    public float DirectHitMultiplier = 3;
 
     [DataField]
     public TimeSpan Paralyze;

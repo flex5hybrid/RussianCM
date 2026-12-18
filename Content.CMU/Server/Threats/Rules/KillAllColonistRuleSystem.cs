@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Ship;
 using Content.Server.CMU14.RoundStatistics;
 using Content.Server.CMU14.Round;
 using Content.Server.GameTicking;
@@ -32,6 +33,7 @@ public sealed partial class KillAllColonistRuleSystem : GameRuleSystem<KillAllCo
         base.Initialize();
 
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<CMUAdriftChangedEvent>(OnAdriftChanged);
         SubscribeLocalEvent<EvacuationLaunchedEvent>(OnEvacuationLaunched);
     }
 
@@ -54,6 +56,8 @@ public sealed partial class KillAllColonistRuleSystem : GameRuleSystem<KillAllCo
             && TryComp(uid, out NpcFactionMemberComponent? faction)
             && ThreatRuleHelper.HasFaction(faction, "aucolonist");
 
+    private void OnAdriftChanged(ref CMUAdriftChangedEvent ev) => CheckVictoryCondition();
+
     private void CheckVictoryCondition()
     {
         EntityQueryEnumerator<ActiveGameRuleComponent, KillAllColonistRuleComponent, GameRuleComponent> queryRule
@@ -62,7 +66,7 @@ public sealed partial class KillAllColonistRuleSystem : GameRuleSystem<KillAllCo
             return;
 
         int requiredPercent = Math.Clamp(ruleComp.Percent, 1, 100);
-        bool crashedDropship = _threatRuleHelper.HasCrashedDropship();
+        bool hijackLanded = _threatRuleHelper.HasLandedDropshipHijack();
         int eliminated = 0, total = 0;
 
         EntityQueryEnumerator<MobStateComponent, NpcFactionMemberComponent> query = _entMan
@@ -84,10 +88,10 @@ public sealed partial class KillAllColonistRuleSystem : GameRuleSystem<KillAllCo
                 continue;
             }
 
-            if (crashedDropship && _rmcPlanet.IsOnPlanet(Transform(uid)) && mobState.CurrentState != MobState.Dead)
+            if (hijackLanded && _rmcPlanet.IsOnPlanet(Transform(uid)) && !_threatRuleHelper.IsEliminated(uid, mobState))
                 continue;
 
-            if (mobState.CurrentState == MobState.Dead)
+            if (_threatRuleHelper.IsEliminated(uid, mobState))
                 eliminated++;
         }
 
@@ -109,6 +113,10 @@ public sealed partial class KillAllColonistRuleSystem : GameRuleSystem<KillAllCo
             return;
 
         string? winMessage = _auRoundSystem.SelectedThreat?.WinMessage;
+        // a win message may be a Fluent key; plain text is passed through as before
+        if (!string.IsNullOrEmpty(winMessage) && Loc.TryGetString(winMessage, out var localized))
+            winMessage = localized;
+
         _roundStats.RecordKillAllColonistRule();
         _gameTicker.EndRound(!string.IsNullOrEmpty(winMessage) ? winMessage : DefaultWinMsg);
     }

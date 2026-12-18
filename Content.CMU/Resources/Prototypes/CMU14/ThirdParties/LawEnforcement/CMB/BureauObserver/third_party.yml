@@ -7,11 +7,12 @@
 
 - type: thirdParty
   id: CMBBureauObserverParty
+  allowSavedCharacters: true
   partyspawn: CMBBureauObserverSpawn
   entrymethod: shuttle
-  dropshippath: /Maps/CMU14/ShuttlesDropships/rmc_ert_cmb_shuttle.yml
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_cmb_shuttle.yml
   weight: 5
   minplayers: 0
   maxplayers: 400
-  GhostsNeeded: 1
+  ghostsNeeded: 1
   roundstart: false

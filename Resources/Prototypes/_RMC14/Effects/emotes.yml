@@ -47,3 +47,13 @@
   components:
   - type: Sprite
     state: emote_hug
+
+# CMU14
+- type: entity
+  parent: RMCEffectEmoteBase
+  id: RMCEffectHandshake
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    # TODO: dedicated handshake sprite, tailswipe is a stand-in
+    state: emote_tailswipe

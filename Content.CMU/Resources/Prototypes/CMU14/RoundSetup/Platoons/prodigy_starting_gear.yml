@@ -1,0 +1,447 @@
+
+# Engineering technician
+- type: startingGear
+  id: CMUGearProdigyGOVFOREngineeringTech
+  equipment:
+    id: AU14IDCardGOVFOREngineeringTech
+    ears: CMUHeadsetGovforMarineAuxiliary
+    ears2: RMCM5CameraGear
+    jumpsuit: CMUProdigyUniformJeans
+    head: CMUProdigyCapEngineer
+    outerClothing: CMUProdigyEngineerVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+- type: startingGear
+  id: CMUGearProdigyOPFOREngineeringTech
+  equipment:
+    id: AU14IDCardOPFOREngineeringTech
+    ears: CMUHeadsetOpforMarineAuxiliary
+    ears2: RMCM5CameraGear
+    jumpsuit: CMUProdigyUniformJeans
+    head: CMUProdigyCapEngineer
+    outerClothing: CMUProdigyEngineerVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+# Auxiliary (logistics) technician: requisitions gear
+- type: startingGear
+  id: CMUGearProdigyGOVFORAuxTech
+  equipment:
+    id: AU14JobIDCardGOVFORAuxTech
+    ears: AU14HeadsetGovforAuxiliary
+    ears2: RMCM5CameraGear
+    jumpsuit: CMUProdigyUniformKhaki
+    head: CMUProdigyHardhat
+    outerClothing: CMUProdigyUtilityVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  storage:
+    back:
+    - CMStampApproved
+    - AU14StampAUX
+
+- type: startingGear
+  id: CMUGearProdigyOPFORAuxTech
+  equipment:
+    id: AU14JobIDCardOPFORAuxTech
+    ears: AU14HeadsetOpforAuxiliary
+    ears2: RMCM5CameraGear
+    jumpsuit: CMUProdigyUniformKhaki
+    head: CMUProdigyHardhat
+    outerClothing: CMUProdigyUtilityVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  storage:
+    back:
+    - CMStampApproved
+    - AU14StampAUX
+
+# Engineering officer
+- type: startingGear
+  id: CMUGearProdigyGOVFOROfficerEngi
+  equipment:
+    id: AU14IDCardGOVFOROfficerEngi
+    ears: AU14HeadsetGovforCommand
+    jumpsuit: CMUProdigyUniformJeans
+    head: CMUProdigyCapEngineer
+    outerClothing: CMUProdigyEngineerVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+    back: CMUProdigySatchel
+    pocket1: AU14StampEO
+
+- type: startingGear
+  id: CMUGearProdigyOPFOROfficerEngi
+  equipment:
+    id: AU14IDCardOPFOROfficerEngi
+    ears: AU14HeadsetOpforCommand
+    jumpsuit: CMUProdigyUniformJeans
+    head: CMUProdigyCapEngineer
+    outerClothing: CMUProdigyEngineerVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+    back: CMUProdigySatchel
+    pocket1: AU14StampEO
+
+# Logistics officer (requisitions)
+- type: startingGear
+  id: CMUGearProdigyGOVFOROfficerLogistics
+  equipment:
+    id: AU14IDCardGOVFOROfficerLogistics
+    ears: AU14HeadsetGovforCommand
+    jumpsuit: CMUProdigyUniformKhaki
+    head: CMUProdigyHardhat
+    outerClothing: CMUProdigyUtilityVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+    back: CMUProdigySatchel
+    pocket1: AU14StampLO
+    pocket2: CMStampApproved
+
+- type: startingGear
+  id: CMUGearProdigyOPFOROfficerLogistics
+  equipment:
+    id: AU14IDCardOPFOROfficerLogistics
+    ears: AU14HeadsetOpforCommand
+    jumpsuit: CMUProdigyUniformKhaki
+    head: CMUProdigyHardhat
+    outerClothing: CMUProdigyUtilityVest
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+    back: CMUProdigySatchel
+    pocket1: AU14StampLO
+    pocket2: CMStampApproved
+
+# Nurse
+- type: startingGear
+  id: CMUGearProdigyGOVFORNurse
+  equipment:
+    jumpsuit: CMUProdigyUniformWhiteShirt
+    head: CMUProdigyCapMedic
+    shoes: CMUProdigyBootsShortFilled
+    belt: CMUProdigyBeltMedical
+    pocket1: AU14PouchFirstResponderFilledMilitaryDoctor
+    pocket2: AU14PouchAutoinjectorFilledMilitaryDoctor
+    back: CMUProdigySatchelMedical
+    ears: AU14HeadsetGovforAuxiliary
+    ears2: RMCM5CameraGear
+    neck: ClothingNeckStethoscope
+
+- type: startingGear
+  id: CMUGearProdigyOPFORNurse
+  equipment:
+    id: AU14IDCardOPFORNurse
+    jumpsuit: CMUProdigyUniformWhiteShirt
+    head: CMUProdigyCapMedic
+    shoes: CMUProdigyBootsShortFilled
+    belt: CMUProdigyBeltMedical
+    pocket1: AU14PouchFirstResponderFilledMilitaryDoctor
+    pocket2: AU14PouchAutoinjectorFilledMilitaryDoctor
+    back: CMUProdigySatchelMedical
+    ears: AU14HeadsetOpforAuxiliary
+    ears2: RMCM5CameraGear
+    neck: ClothingNeckStethoscope
+
+# Military doctor
+- type: startingGear
+  id: CMUGearProdigyGOVFORMilitaryDoctor
+  equipment:
+    jumpsuit: CMUProdigyUniformWhiteShirt
+    head: CMUProdigyCapMedic
+    shoes: CMUProdigyBootsShortFilled
+    ears: AU14HeadsetGovforAuxiliary
+    ears2: RMCM5CameraGear
+  inhand:
+  - AU14StampMO
+
+- type: startingGear
+  id: CMUGearProdigyOPFORMilitaryDoctor
+  equipment:
+    jumpsuit: CMUProdigyUniformWhiteShirt
+    head: CMUProdigyCapMedic
+    shoes: CMUProdigyBootsShortFilled
+    belt: CMUProdigyBeltMedical
+    pocket1: AU14PouchFirstResponderFilledMilitaryDoctor
+    pocket2: AU14PouchAutoinjectorFilledMilitaryDoctor
+    back: CMUProdigySatchelMedical
+    outerClothing: CMUProdigyMedicalJacket
+    ears: AU14HeadsetOpforAuxiliary
+    ears2: RMCM5CameraGear
+    id: AU14IDCardOPFORDoctor
+    neck: ClothingNeckStethoscope
+    eyes: RMCGlassesMedicalHUDGlasses
+  inhand:
+  - AU14CMDefibrillator
+  - AU14TentBigFoldedSurgical
+
+# Aircrew, command and the CMO spawn in their LACN uniforms instead of picking them from a vendor.
+- type: startingGear
+  id: CMUGearProdigyGOVFORDSPilot
+  equipment:
+    id: AU14IDCardGOVFORDSPilot
+    ears: AU14HeadsetGovforCommand
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetPilotBlack
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+- type: startingGear
+  id: CMUGearProdigyGOVFORDCC
+  equipment:
+    id: AU14IDCardGOVFORDCC
+    ears: AU14HeadsetGovforCommand
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetPilotBlack
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+- type: startingGear
+  id: CMUGearProdigyGOVFORGunshipPilot
+  equipment:
+    id: AU14IDCardGOVFORGunshipPilot
+    ears: AU14HeadsetGovforCommand
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetPilotGreen
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+- type: startingGear
+  id: CMUGearProdigyGOVFOROfficerMedical
+  equipment:
+    id: AU14IDCardGOVFOROfficerMedical
+    ears: AU14HeadsetGovforCommand
+    jumpsuit: CMUProdigyUniformWhiteShirt
+    head: CMUProdigyCapMedic
+    outerClothing: CMUProdigyScientistCoat
+    neck: ClothingNeckStethoscope
+    eyes: RMCGlassesMedicalHUDGlasses
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOMedicalOfficerKit
+  - AU14StampMO
+
+- type: startingGear
+  id: CMUGearProdigyGOVFORPlatCo
+  equipment:
+    id: AU14IDCardGOVFORPlatCo
+    ears: AU14HeadsetGovforCommand
+    pocket1: AU14StampCO
+    jumpsuit: CMUProdigyUniformCO
+    head: CMUProdigyBeretOfficer
+    outerClothing: CMUProdigyCoatCO
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - CMUKitPlatoonCommander
+  - AU14TabletGovfor
+  storage:
+    back:
+    - ANPRCFillCardGOVFOR
+
+- type: startingGear
+  id: CMUGearProdigyGOVFORAdjutant
+  equipment:
+    id: AU14IDCardGOVFORAdjutant
+    ears: AU14HeadsetGovforCommand
+    pocket2: AU14TabletGovfor
+    jumpsuit: CMUProdigyUniformFormal
+    head: CMUProdigyBeretOfficer
+    outerClothing: CMUProdigyBomberJacket
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOAdjutantKit
+  storage:
+    back:
+    - ANPRCFillCardGOVFOR
+
+- type: startingGear
+  id: CMUGearProdigyGOVFORRadioTelephoneOperator
+  equipment:
+    id: AU14JobIDCardGOVFORFireteamLeader
+    ears: AU14HeadsetGovforMarineFTL
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetSL
+    belt: CMUProdigyBeltGrenadeSL
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  storage:
+    belt:
+    - CMUWeaponLauncherProdigySL
+    head:
+    - CMUProdigyHelmetGarbNightVision
+
+- type: startingGear
+  id: CMUGearProdigyGOVFORadvisor
+  equipment:
+    id: AU14IDCardSquadAdvisor
+    ears: AU14HeadsetGovforCommand
+    belt: AU14BeltPostelPistolM48A5NoSuper
+    back: AU14SatchelMarineAdvisorMilitary
+    jumpsuit: CMUProdigyUniformFormal
+    head: CMUProdigyCapBlack
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  storage:
+    back:
+    - ANPRCFillCardGOVFOR
+
+- type: startingGear
+  id: CMUGearProdigyGOVFOROfficerIntel
+  equipment:
+    id: AU14IDCardGOVFOROfficerIntel
+    ears: AU14GOVFORIOHeadset
+    jumpsuit: CMUProdigyUniformFormal
+    head: CMUProdigyBeretOfficer
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOIntelligenceOfficer
+
+- type: startingGear
+  id: CMUGearProdigyGOVFOROfficerMP
+  equipment:
+    id: AU14IDCardGOVFOROfficerMP
+    ears: AU14HeadsetGovforCommand
+    jumpsuit: CMUProdigyUniformMP
+    head: CMUProdigyBeretMP
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOCMPKit
+
+- type: startingGear
+  id: CMUGearProdigyOPFORDSPilot
+  equipment:
+    id: AU14IDCardOPFORDSPilot
+    ears: AU14HeadsetOpforCommand
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetPilotBlack
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+- type: startingGear
+  id: CMUGearProdigyOPFORDCC
+  equipment:
+    id: AU14IDCardOPFORDCC
+    ears: AU14HeadsetOpforCommand
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetPilotBlack
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+- type: startingGear
+  id: CMUGearProdigyOPFORGunshipPilot
+  equipment:
+    id: AU14IDCardOPFORGunshipPilot
+    ears: AU14HeadsetOpforCommand
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetPilotGreen
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+
+- type: startingGear
+  id: CMUGearProdigyOPFOROfficerMedical
+  equipment:
+    id: AU14IDCardOPFOROfficerMedical
+    ears: AU14HeadsetOpforCommand
+    jumpsuit: CMUProdigyUniformWhiteShirt
+    head: CMUProdigyCapMedic
+    outerClothing: CMUProdigyScientistCoat
+    neck: ClothingNeckStethoscope
+    eyes: RMCGlassesMedicalHUDGlasses
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOMedicalOfficerKit
+  - AU14StampMO
+
+- type: startingGear
+  id: CMUGearProdigyOPFORPlatCo
+  equipment:
+    id: AU14IDCardOPFORPlatCo
+    ears: AU14HeadsetOpforCommand
+    pocket1: AU14StampCO
+    jumpsuit: CMUProdigyUniformCO
+    head: CMUProdigyBeretOfficer
+    outerClothing: CMUProdigyCoatCO
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - CMUKitPlatoonCommander
+  - AU14TabletOpfor
+  storage:
+    back:
+    - ANPRCFillCardOPFOR
+
+- type: startingGear
+  id: CMUGearProdigyOPFORAdjutant
+  equipment:
+    id: AU14IDCardOPFORAdjutant
+    ears: AU14HeadsetOpforCommand
+    pocket2: AU14TabletOpfor
+    jumpsuit: CMUProdigyUniformFormal
+    head: CMUProdigyBeretOfficer
+    outerClothing: CMUProdigyBomberJacket
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOAdjutantKit
+  storage:
+    back:
+    - ANPRCFillCardOPFOR
+
+- type: startingGear
+  id: CMUGearProdigyOPFORRadioTelephoneOperator
+  equipment:
+    id: AU14JobIDCardOPFORFireteamLeader
+    ears: AU14HeadsetOpforMarineFTL
+    jumpsuit: CMUProdigyUniformStandard
+    head: CMUProdigyHelmetSL
+    belt: CMUProdigyBeltGrenadeSL
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  storage:
+    belt:
+    - CMUWeaponLauncherProdigySL
+    head:
+    - CMUProdigyHelmetGarbNightVision
+
+- type: startingGear
+  id: CMUGearProdigyOPFORadvisor
+  equipment:
+    id: AU14IDCardOPFORAdvisor
+    ears: AU14HeadsetOpforCommand
+    belt: AU14BeltPostelPistolM48A5NoSuper
+    back: AU14SatchelMarineAdvisorMilitary
+    jumpsuit: CMUProdigyUniformFormal
+    head: CMUProdigyCapBlack
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  storage:
+    back:
+    - ANPRCFillCardOPFOR
+
+- type: startingGear
+  id: CMUGearProdigyOPFOROfficerIntel
+  equipment:
+    id: AU14IDCardOPFOROfficerIntel
+    ears: AU14OPFORIOHeadset
+    jumpsuit: CMUProdigyUniformFormal
+    head: CMUProdigyBeretOfficer
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOIntelligenceOfficer
+
+- type: startingGear
+  id: CMUGearProdigyOPFOROfficerMP
+  equipment:
+    id: AU14IDCardOPFOROfficerMP
+    ears: AU14HeadsetOpforCommand
+    jumpsuit: CMUProdigyUniformMP
+    head: CMUProdigyBeretMP
+    gloves: CMUProdigyGlovesTactical
+    shoes: CMUProdigyBootsShortFilled
+  inhand:
+  - AU14KitJOCMPKit

@@ -17,6 +17,9 @@
     organs:
       heart: { id: heart }
   - type: Sprite
+    sprite: _RMC14/Structures/alien_autopsy.rsi
+    state: sample_drone_head
   - type: Tag
     tags:
       - Head
+  - type: CMUDeleteOnBodyGib # CMU14: gibbed xenos were leaving their head behind as a giblet

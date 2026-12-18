@@ -33,6 +33,39 @@
 # WY SEC
 
 - type: entity
+  id: CMUCrateL90A3B
+  parent: RMCCrateWeapons
+  name: L90A3/B Corporate Patrol Rifle crate
+  description: A crate containing one L90A3/B Corporate Patrol Rifle.
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUWeaponRifleWYL90A3B
+      amount: 1
+
+- type: entity
+  id: CMUCrateNSG23
+  parent: RMCCrateWeapons
+  name: NSG-23 rifle crate
+  description: A crate containing one NSG-23 rifle.
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponRifleSSG45
+      amount: 1
+
+- type: entity
+  id: CMUCrateNSG23Magazine
+  parent: RMCCrateAmmo
+  name: NSG-23 magazine crate
+  description: A crate containing one standard NSG-23 magazine.
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleSSG45
+      amount: 1
+
+- type: entity
   id: CMUCrateP90
   parent: RMCCrateWeapons
   name: FN P90 rifle crate
@@ -83,6 +116,18 @@
       amount: 1
 
 - type: entity
+  id: CMUCrateFlamerColony
+  parent: RMCCrateWeapons
+  name: LC9 Incinerator Crate (1x LC9, 2x LC9 Fuel Tank)
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponFlamerColony
+      amount: 1
+    - id: RMCTankFlamerColony
+      amount: 2
+
+- type: entity
   id: CMUCrateWYSentryAmmo
   parent: RMCCrateWeapons
   name: M30 ammo drum crate
@@ -92,3 +137,27 @@
     contents:
     - id: RMCMagazineSentry
       amount: 1
+
+- type: entity
+  id: CMUCrateMAR50
+  parent: RMCCrateWeapons
+  name: MAR50 Rifle Crate (x2 mar50, x4 magazines)
+  components:
+  - type: StorageFill
+    contents:
+      - id: RMCWeaponMar50LMG
+        amount: 2
+      - id: AU14MagazineMar50LMGAP
+        amount: 4
+
+- type: entity
+  id: CMUCrateM60
+  parent: RMCCrateWeapons
+  name: M60 Rifle Crate (x1 m60, x4 magazines)
+  components:
+  - type: StorageFill
+    contents:
+      - id: RMCWeaponLMGM60
+        amount: 2
+      - id: RMCMagazineLMGM60
+        amount: 4

@@ -29,6 +29,7 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: CMUThreatStructure # CMU14: counted by the Early Warning Joe's Purge the Nest
   - type: Corrodible
     isCorrodible: false
   - type: CMIconSmooth
@@ -64,6 +65,10 @@
     hitsToInvulnerability: 3
   - type: DamageMultiplierFlags
     flags: Breaching
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 0.85
   - type: DeletedByWeedKiller
   - type: Flammable
     fireSpread: false
@@ -99,6 +104,8 @@
     key: walls
   - type: Occluder
   - type: Airtight
+  - type: RadiationBlocker # CMU14
+    resistance: 5
   - type: Fixtures
     fixtures:
       fix1:
@@ -123,6 +130,9 @@
     - Wall
   - type: ZLevelWallSupport
   - type: Clickable
+  # cmu edit start
+  - type: CMUWallLeanable
+  # cmu edit end
 
 - type: entity
   abstract: true
@@ -147,6 +157,10 @@
     damageModifierSet: CMU14StructuralMarine
   - type: Injurable
     damageContainer: StructuralMarine
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 15
   - type: ExaminableDamage
     messages: RMCWallMessages
   - type: RMCIntegrityExamine
@@ -204,6 +218,8 @@
     key: walls
   - type: ExplosionResistance
     damageCoefficient: 3.64
+    damageCoefficientOverrides:
+      RMCMortarFrag: 12.75
   - type: DamageMultiplierFlags
     flags:
     - Turf

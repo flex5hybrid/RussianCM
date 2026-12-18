@@ -23,7 +23,7 @@
   parent: RMCDropshipAttachmentWeapon
   id: RMCDropshipAttachmentGau21Cannon
   name: GAU-21 30mm cannon
-  description: A dismounted GAU-21 'Rattler' 30mm rotary cannon. It seems to be missing its feed links and has exposed connection wires. Capable of firing 5200 rounds a minute, feared by many for its power. Earned the nickname 'Rattler' from the vibrations it would cause on dropships in its initial production run. Accepts PGU-100/PGU-105 ammo crates
+  description: A dismounted GAU-21 'Rattler' 30mm rotary cannon. It seems to be missing its feed links and has exposed connection wires. Capable of firing 5200 rounds a minute, feared by many for its power. Earned the nickname 'Rattler' from the vibrations it would cause on dropships in its initial production run. Accepts PGU-100 multi-purpose, PGU-105 anti-tank, PGU-110 fragmentation, PGU-115 precision AP, and PGU-120 incendiary ammo crates, or a mixed belt carrier that cycles whole bursts between three physically loaded crates.
   components:
   - type: Sprite
     layers:
@@ -51,8 +51,11 @@
 - type: entity
   parent: RMCDropshipAttachmentWeapon
   id: CMUDropshipAttachmentM4332FlareLauncher
-  name: M4332 Signal Flare Launcher
-  description: A pilot-controlled forward signal-flare launcher with a limited gimbal. It can only be installed on a direct-fire attach point.
+  # CMU14: the pilot can load different munition boxes.
+  # name: M4332 Signal Flare Launcher
+  # description: A pilot-controlled forward signal-flare launcher with a limited gimbal. It can only be installed on a direct-fire attach point.
+  name: M4332 Munition Launcher
+  description: A pilot-controlled forward munition launcher with a limited gimbal. It accepts signal flares, Bangalore charges, and Mini-Minny rockets and can only be installed on a direct-fire attach point.
   components:
   - type: Sprite
     sprite: CMU14/Objects/Dropship/m4332_flare_launcher.rsi
@@ -69,7 +72,8 @@
     attachableTypes:
     - RMCDropshipDirectFirePoint
   - type: DropshipWeapon
-    abbreviation: FLR
+    # CMU14: abbreviation: FLR
+    abbreviation: MUN
     directFireOnly: true
     weaponAttachedSprite:
       sprite: CMU14/Objects/Dropship/m4332_flare_launcher.rsi
@@ -83,6 +87,10 @@
   - type: GunshipDirectFireWeapon
     projectile: RMCFlareCASBullet
     ammoPrototype: CMUDropshipAttachmentAmmoM4332Flares
+    # CMU14: alternate pilot-operated munitions.
+    additionalAmmoPrototypes:
+    - CMUDropshipAttachmentAmmoBangalore
+    - CMUDropshipAttachmentAmmoRocketMiniMikeGunship
     gimbalDegrees: 30
   - type: Gun
     projectileSpeed: 20

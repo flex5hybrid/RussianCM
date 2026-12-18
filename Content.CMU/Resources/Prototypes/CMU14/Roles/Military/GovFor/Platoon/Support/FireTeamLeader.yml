@@ -5,13 +5,13 @@
   name: au14-job-name-radiotelephoneoperator
   description: au14-job-description-radiotelephoneoperator
   icon: "AU14JobIconFTL"
-  spawnMenuRoleName: Fireteam Leader (GOVFOR)
+  spawnMenuRoleName: cmu-spawn-role-fireteam-leader-govfor
   startingGear: AU14GearGOVFORRadioTelephoneOperator
   dummyStartingGear: AU14GearGOVFORRadioTelephoneOperatorDummy
   playTimeTracker: AU14JobGOVFORRadioTelephoneOperator
   overwatchSortPriority: -3
   overwatchRoleName: Fire Team Leaders
-  displayWeight: 5
+  displayWeight: 3
   accessGroups:
   - AU14GovforFTL
 
@@ -23,6 +23,7 @@
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
+  - type: AU14CallToAttentionAbility
   - type: AU14CallsignRole
     radioTag: FTL
   - type: ANPRCRadioUser # radio trained so an FTL can run the manpack if the RTO drops, they don't spawn with one
@@ -73,12 +74,20 @@
       prefix: au14-job-prefix-AU14JobGOVFORRadioTelephoneOperatorWYPMC
 
   requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 14400 # 4 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
     - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - NonResuscitable
-    - NoEnglish
     - CMUProstheticLeftArm
     - CMUProstheticRightArm
     - CMUProstheticLeftLeg
@@ -86,6 +95,9 @@
     - SlowRunner
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -100,7 +112,7 @@
 - type: startingGear
   id: AU14GearGOVFORRadioTelephoneOperator
   equipment:
-    id: AU14JobIDCardGOVFORRadioTelephoneOperator
+    id: AU14JobIDCardGOVFORFireteamLeader
     ears: AU14HeadsetGovforMarineFTL
 
 - type: startingGear
@@ -138,6 +150,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -155,11 +168,12 @@
   supervisors: au14-job-supervisors-opfor
   accessGroups:
   - AU14OpforFTL
+  useLoadoutOfJob: AU14JobGOVFORRadioTelephoneOperator
 
 - type: startingGear
   id: AU14GearopforRadioTelephoneOperator
   equipment:
-    id: AU14JobIDCardOPFORRadioTelephoneOperator
+    id: AU14JobIDCardOPFORFireteamLeader
     ears: AU14HeadsetOpforMarineFTL
 
 - type: entity

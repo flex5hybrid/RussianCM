@@ -12,6 +12,7 @@
     - 0,0,5,1 #3 slots
     whitelist:
       tags:
+      - AU14ConcreteBag # CMU14
       - Sheet
       - RodMetal1
       - CableCoil
@@ -21,6 +22,12 @@
       - EntrenchingTool
       - EmptySandbag
       - LightReplacer
+  # CMU14: allow large regular concrete bags in construction pouches.
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - AU14ConcreteBag
+  # CMU14 End
   - type: FixedItemSizeStorage
 
 - type: entity

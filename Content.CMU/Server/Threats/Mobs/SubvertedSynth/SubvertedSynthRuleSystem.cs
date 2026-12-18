@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Server.Administration.Logs;
 using Content.Server.Antag;
 using Content.Server.GameTicking.Rules;
@@ -28,6 +29,8 @@ namespace Content.Server.CMU14.Threats.Mobs.SubvertedSynth;
 
 public sealed partial class SubvertedSynthRuleSystem : GameRuleSystem<SubvertedSynthRuleComponent>
 {
+    [Dependency] private WorkingJoeConversionSystem _joeConversion = default!;
+
     [Dependency] private IAdminLogManager _adminLogManager = default!;
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -61,7 +64,7 @@ public sealed partial class SubvertedSynthRuleSystem : GameRuleSystem<SubvertedS
     {
         // Reject an invalid configuration before shock trauma or revival commits.
         // Reset-key inheritance must not turn an invalid subversion into a reset.
-        if (_changingSubversion.Contains(args.Target) || !IsSubversionRole(comp.Role))
+        if (_joeConversion.IsProtected(args.Target) || _changingSubversion.Contains(args.Target) || !IsSubversionRole(comp.Role))
             args.Cancelled = true;
     }
 
@@ -71,7 +74,7 @@ public sealed partial class SubvertedSynthRuleSystem : GameRuleSystem<SubvertedS
 
     private void OnSynthRevive(EntityUid uid, SynthSubverterComponent comp, ref RMCDefibrillatorRevivedEvent args)
     {
-        if (!_changingSubversion.Add(args.Target))
+        if (_joeConversion.IsProtected(args.Target) || !_changingSubversion.Add(args.Target))
             return;
 
         try
@@ -203,6 +206,9 @@ public sealed partial class SubvertedSynthRuleSystem : GameRuleSystem<SubvertedS
 
         if (_role.MindHasRole<SubvertedSynthRoleComponent>(mindId))
             _role.MindRemoveRole<SubvertedSynthRoleComponent>(mindId);
+        // a revived Early Warning Joe keeps its antagonist programming; "returned to its original state" would lie
+        if (HasComp<Content.Shared.CMU14.Round.Antags.EarlyWarning.EWJoeComponent>(target))
+            return;
         if (mind is { UserId: not null } && _player.TryGetSessionById(mind.UserId, out ICommonSession? session))
             _antag.SendBriefing(session, Loc.GetString("clf-subverted-synth-repaired"), Color.CornflowerBlue, null);
     }
@@ -220,7 +226,7 @@ public sealed partial class SubvertedSynthRuleSystem : GameRuleSystem<SubvertedS
 
             var type = entry.Component.GetType();
             Component? previous = null;
-            if (EntityManager.TryGetComponent(ent.Owner, type, out var existing))
+            if (TryComp(ent.Owner, type, out var existing))
             {
                 previous = (Component) _serialization.CreateCopy(existing, notNullableOverride: true);
                 RemComp(ent.Owner, existing);
@@ -255,7 +261,7 @@ public sealed partial class SubvertedSynthRuleSystem : GameRuleSystem<SubvertedS
         {
             if (!IsCurrentSubversion(ent))
                 return false;
-            if (!EntityManager.TryGetComponent(ent.Owner, type, out var current)
+            if (!TryComp(ent.Owner, type, out var current)
                 || !ReferenceEquals(current, overlay.Applied))
                 continue;
 

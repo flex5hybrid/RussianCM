@@ -64,6 +64,7 @@
   - type: DoorBolt
   - type: Appearance
   - type: ApcPowerReceiver
+    powerLoad: 20 # CMU14
   - type: RMCPowerReceiver
     idleLoad: 1
     activeLoad: 20
@@ -149,6 +150,13 @@
     damageModifierSet: CMU14StructuralMarine
   - type: Injurable
     damageContainer: StructuralMarine
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 15
+  - type: RMCExplosionResistanceWhenNotCollidable
+    modifiers:
+      RMCMortarFrag: 0.5
   - type: Destructible
     thresholds:
     - trigger:
@@ -160,6 +168,7 @@
   - type: VehicleSmashable
     damageOnHit: 1000
     requiresDoorUnpowered: true
+    minContinueWeightClass: Heavy
     smashSound:
       path: /Audio/_RMC14/Effects/metal_crash.ogg
   - type: RMCWallExplosionDeletable

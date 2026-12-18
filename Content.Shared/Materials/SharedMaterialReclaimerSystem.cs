@@ -78,7 +78,8 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
         component.NextSound = Timing.CurTime;
     }
 
-    private void OnShutdown(EntityUid uid, MaterialReclaimerComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, MaterialReclaimerComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, MaterialReclaimerComponent component, ref ComponentShutdown args)
     {
         _audio.Stop(component.Stream);
     }
@@ -118,6 +119,9 @@ public abstract partial class SharedMaterialReclaimerSystem : EntitySystem
     /// </summary>
     public bool TryStartProcessItem(EntityUid uid, EntityUid item, MaterialReclaimerComponent? component = null, EntityUid? user = null)
     {
+        if (EntityManager.IsQueuedForDeletion(item)) // CMU14: do not recycle pending deletions twice.
+            return false;
+
         if (!Resolve(uid, ref component))
             return false;
 

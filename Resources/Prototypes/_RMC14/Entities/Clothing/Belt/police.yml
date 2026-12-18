@@ -68,3 +68,27 @@
     maxItemSize: Normal
     grid:
     - 0,0,15,1 # 8 slots
+    # CMU14: Keep the security rig equipment and allow the marshal's field tools.
+    whitelist:
+      tags:
+      - Stunbaton
+      - SecBeltEquip
+      - Taser
+      - Flashlight
+      - CMMagazinePistol
+      - RMCShellShotgun
+      - RMCShellShotgunHDSG
+      - RMCMagazineRevolver
+      - Donut
+      - RMCGrenadeFlashBang
+      - Radio
+      - Binoculars
+      components:
+      - Handcuff
+      - Flash
+      - FlashOnTrigger
+      - ForensicScanner
+      - MeleeWeapon
+      - Gun
+      - RMCLighter
+      - CriminalRecordsConsole

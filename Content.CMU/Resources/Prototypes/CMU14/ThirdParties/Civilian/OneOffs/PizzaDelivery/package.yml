@@ -18,7 +18,7 @@
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: synth
 
-  name: Pizza Delivery Boy
+  name: cmu-job-name-pizza-delivery-boy
   description: You are a Pizza Galaxy deliveryman sent with an assortment of refreshing beverages and a choice of pizza to sell to anyone you may encounter.
   setPreference: true
   playTimeTracker: AU14JobCivilianDeliveryPizzaBoy
@@ -62,13 +62,16 @@
 
 - type: thirdParty
   id: PizzaDeliveryBoyThirdParty
+  allowSavedCharacters: true
+  speaksColonyLanguage: true
   partyspawn: PizzaDeliveryBoySpawn
   entrymethod: shuttle
   weight: 2
   minplayers: 0
   maxplayers: 400
-  GhostsNeeded: 2
   roundstart: false
+  ghostsNeeded: 2
+  ghostsCallable: false
 
 - type: startingGear
   id: AU14GearPizzaDeliveryBoy

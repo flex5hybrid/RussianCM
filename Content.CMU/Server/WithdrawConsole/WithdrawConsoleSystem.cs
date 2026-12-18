@@ -7,7 +7,6 @@ using Content.Server._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
-using Content.Shared.CMU14.ColonyEvacuation;
 using Content.Shared.CMU14.WithdrawConsole;
 using Content.Shared._RMC14.Rules;
 using Content.Shared.Interaction;
@@ -30,8 +29,22 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private CMURoundStatisticsSystem _roundStats = default!;
 
+    private const string DistressSignalPresetId = "DistressSignal";
+
+    private static bool IsColony(string faction) => string.Equals(faction, "colony", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Round policy only; this never grants navigation access or authorizes normal flight.</summary>
+    public bool IsProtectedWithdrawalAllowed()
+    {
+        var ev = new CMUProtectedWithdrawalAttemptEvent();
+        RaiseLocalEvent(ref ev);
+        return !ev.Cancelled;
+    }
+
     public bool IsDropdownBlocked(string faction)
     {
+        if (IsColony(faction) || !IsProtectedWithdrawalAllowed())
+            return false;
         var query = EntityQueryEnumerator<WithdrawConsoleComponent>();
         while (query.MoveNext(out _, out var comp))
         {
@@ -43,6 +56,8 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
 
     public bool IsHijackBlocked(string faction)
     {
+        if (IsColony(faction) || !IsProtectedWithdrawalAllowed())
+            return false;
         var query = EntityQueryEnumerator<WithdrawConsoleComponent>();
         while (query.MoveNext(out _, out var comp))
         {
@@ -54,6 +69,8 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
 
     public bool IsWithdrawReturnUnlocked(string faction)
     {
+        if (IsColony(faction) || !IsProtectedWithdrawalAllowed())
+            return false;
         var query = EntityQueryEnumerator<WithdrawConsoleComponent>();
         while (query.MoveNext(out _, out var comp))
         {
@@ -99,7 +116,8 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
         var query = EntityQueryEnumerator<WithdrawConsoleComponent>();
         while (query.MoveNext(out var uid, out var console))
         {
-            if (!console.WithdrawActive || console.WithdrawStartTime == null || console.RoundEndTriggered)
+            if (!console.WithdrawActive || console.WithdrawStartTime == null || console.RoundEndTriggered
+                || IsColony(console.Faction) || !IsProtectedWithdrawalAllowed())
                 continue;
 
             var elapsed = now - console.WithdrawStartTime.Value;
@@ -119,16 +137,8 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
                 dirty = true;
                 SendMilestoneAnnouncement(uid, console, remaining, "withdraw-console-announcement-hijack-lock");
 
-                if (console.UseAccessCheck)
-                {
-                    var colonyEv = new ColonyWithdrawEvacEnabledEvent();
-                    RaiseLocalEvent(ref colonyEv);
-                }
-                else
-                {
-                    var ev = new WithdrawFactionHijackLockEvent(console.Faction);
-                    RaiseLocalEvent(ref ev);
-                }
+                var ev = new WithdrawFactionHijackLockEvent(console.Faction);
+                RaiseLocalEvent(ref ev);
             }
 
             if (!console.DropdownLockApplied && remaining <= GetDropdownLockRemaining(console))
@@ -157,6 +167,13 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
     {
         if (args.Handled || ent.Comp.IsUnlocked)
             return;
+
+        if (IsDisabledForGamemode())
+        {
+            _popup.PopupEntity(Loc.GetString("withdraw-console-gamemode-disabled"), ent, args.User, PopupType.MediumCaution);
+            args.Handled = true;
+            return;
+        }
 
         if (ent.Comp.UseAccessCheck)
         {
@@ -229,7 +246,7 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
         if (ent.Comp.SwipedOwners.Count >= ent.Comp.RequiredIdCount)
         {
             ent.Comp.IsUnlocked = true;
-            _popup.PopupEntity(Loc.GetString("withdraw-console-unlocked"), ent, args.User, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString("cmu-command-console-unlocked"), ent, args.User, PopupType.Medium);
         }
         else
         {
@@ -242,7 +259,14 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
 
     private void OnOpenAttempt(Entity<WithdrawConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
-        if (!IsFactionAllowedToWithdraw(ent.Comp.Faction))
+        if (IsDisabledForGamemode())
+        {
+            args.Cancel();
+            _popup.PopupEntity(Loc.GetString("withdraw-console-gamemode-disabled"), ent, args.User, PopupType.MediumCaution);
+            return;
+        }
+
+        if (!IsFactionConsoleAllowed(ent.Comp.Faction))
         {
             args.Cancel();
             _popup.PopupEntity(Loc.GetString("withdraw-console-faction-not-allowed"), ent, args.User, PopupType.MediumCaution);
@@ -252,7 +276,8 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
         if (!ent.Comp.IsUnlocked)
         {
             args.Cancel();
-            _popup.PopupEntity(Loc.GetString("withdraw-console-locked"), ent, args.User, PopupType.SmallCaution);
+            var message = IsColony(ent.Comp.Faction) ? "cmu-colony-stalemate-locked" : "withdraw-console-locked";
+            _popup.PopupEntity(Loc.GetString(message), ent, args.User, PopupType.SmallCaution);
         }
     }
 
@@ -263,10 +288,10 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
 
     private void OnToggleWithdraw(Entity<WithdrawConsoleComponent> ent, ref WithdrawConsoleToggleWithdrawMsg args)
     {
-        if (ent.Comp.WithdrawActive || ent.Comp.RoundEndTriggered)
+        if (!ent.Comp.IsUnlocked || ent.Comp.WithdrawActive || ent.Comp.RoundEndTriggered || IsColony(ent.Comp.Faction))
             return;
 
-        if (!IsFactionAllowedToWithdraw(ent.Comp.Faction))
+        if (!IsFactionConsoleAllowed(ent.Comp.Faction))
             return;
 
         ent.Comp.WithdrawActive = true;
@@ -297,7 +322,7 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
 
     private void OnToggleStalemate(Entity<WithdrawConsoleComponent> ent, ref WithdrawConsoleToggleStalemateMsg args)
     {
-        if (ent.Comp.RoundEndTriggered)
+        if (!ent.Comp.IsUnlocked || ent.Comp.RoundEndTriggered || !IsFactionConsoleAllowed(ent.Comp.Faction))
             return;
 
         ent.Comp.StalemateToggled = !ent.Comp.StalemateToggled;
@@ -309,6 +334,8 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
 
     private void CheckStalemate()
     {
+        if (!IsProtectedWithdrawalAllowed())
+            return;
         var consoles = new List<(EntityUid uid, WithdrawConsoleComponent comp)>();
         var query = EntityQueryEnumerator<WithdrawConsoleComponent>();
         while (query.MoveNext(out var uid, out var comp))
@@ -339,8 +366,18 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
         EndWithdraw(null, isStalemate: true);
     }
 
-    private bool IsFactionAllowedToWithdraw(string faction)
+    /// <summary>Withdrawal isn't available in Distress Signal.</summary>
+    private bool IsDisabledForGamemode()
     {
+        var preset = _gameTicker.CurrentPreset?.ID ?? _gameTicker.Preset?.ID;
+        return string.Equals(preset, DistressSignalPresetId, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool IsFactionConsoleAllowed(string faction)
+    {
+        if (IsDisabledForGamemode() || !IsProtectedWithdrawalAllowed())
+            return false;
+
         var query = EntityQueryEnumerator<RMCPlanetComponent>();
         while (query.MoveNext(out _, out var planet))
         {
@@ -375,6 +412,8 @@ public sealed partial class WithdrawConsoleSystem : EntitySystem
 
     private void EndWithdraw(string? faction, bool isStalemate)
     {
+        if (!IsProtectedWithdrawalAllowed())
+            return;
         string text;
         if (isStalemate)
             text = Loc.GetString("withdraw-console-round-end-stalemate");

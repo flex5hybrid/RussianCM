@@ -1,12 +1,15 @@
 using System.Collections.Generic;
 using System.Numerics;
+using Content.Server.CMU14.Blackfoot;
 using Content.Server.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.Blackfoot;
 using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Vehicle;
+using Content.Shared.CMU14.Vehicle;
 using Content.Shared.Actions;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Audio;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
@@ -40,6 +43,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         CollisionGroup.DropshipImpassable;
 
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private SharedAmbientSoundSystem _ambient = default!;
@@ -48,11 +52,11 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private ITileDefinitionManager _tile = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private VehicleViewToggleSystem _viewToggle = default!;
     [Dependency] private CMUZLevelsSystem _zLevels = default!;
+    [Dependency] private CMUBlackfootDestructionSystem _destruction = default!;
 
     public override void Initialize()
     {
@@ -71,6 +75,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         SubscribeLocalEvent<BlackfootFlightComponent, MapInitEvent>(OnBlackfootMapInit);
         SubscribeLocalEvent<BlackfootFlightComponent, ComponentShutdown>(OnBlackfootShutdown);
         SubscribeLocalEvent<BlackfootFlightComponent, DamageChangedEvent>(OnBlackfootDamageChanged);
+        SubscribeLocalEvent<VehiclePowerSourceTankComponent, VehicleFuelDepletedEvent>(OnFuelDepleted);
     }
 
     public override void Update(float frameTime)
@@ -80,7 +85,9 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         var aircraft = EntityQueryEnumerator<BlackfootFlightComponent>();
         while (aircraft.MoveNext(out var uid, out var flight))
         {
-            ProcessFuel((uid, flight), frameTime);
+            if (_destruction.IsFalling(uid))
+                continue;
+
             ProcessThrusters((uid, flight));
             TryRecoverFromCrash((uid, flight));
             ProcessTransition((uid, flight));
@@ -190,6 +197,12 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
                 if (HasTowConnection(vehicle))
                 {
                     Popup(args.Performer, "Disconnect towing gear before starting the engines.", PopupType.SmallCaution);
+                    break;
+                }
+
+                if (TryComp(vehicle, out VehiclePowerSourceTankComponent? tank) && tank.Fuel <= 0)
+                {
+                    Popup(args.Performer, Loc.GetString("cmu-blackfoot-engine-out-of-fuel"), PopupType.SmallCaution);
                     break;
                 }
 
@@ -346,31 +359,16 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         FinishLanding(flight);
     }
 
-    private void ProcessFuel(Entity<BlackfootFlightComponent> flight, float frameTime)
-    {
-        if (!TryComp(flight, out BlackfootFuelPowerComponent? fuel))
-            return;
-
-        var drain = GetFuelDrain(flight.Comp, fuel) + GetFuelLeakDrain(flight, fuel);
-        if (drain <= 0f)
-            return;
-
-        fuel.Fuel = MathF.Max(0f, fuel.Fuel - drain * frameTime);
-        Dirty(flight.Owner, fuel);
-
-        if (fuel.Fuel > 0f || !fuel.CrashOnZeroFuel || !IsAirborneOrTransitioning(flight.Comp.State))
-            return;
-
-        Crash(flight);
-    }
-
     private void ProcessThrusters(Entity<BlackfootFlightComponent> flight)
     {
         if (!IsAirborneOrTransitioning(flight.Comp.State) ||
-            HasFunctionalThrusters(flight.Owner))
+            (HasFunctionalThrusters(flight.Owner) && !_hardpoints.IsDestroyedBeyondRepair(flight.Owner)))
         {
             return;
         }
+
+        if (_destruction.TryBeginFall(flight.Owner))
+            return;
 
         Crash(flight);
     }
@@ -380,7 +378,10 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         if (flight.Comp.State != BlackfootFlightState.Crashed)
             return;
 
-        TryComp(flight, out BlackfootFuelPowerComponent? fuel);
+        if (_hardpoints.IsDestroyedBeyondRepair(flight.Owner))
+            return;
+
+        TryComp(flight, out VehiclePowerSourceTankComponent? fuel);
         if (!ShouldRecoverFromCrash(flight.Comp, fuel, HasFunctionalThrusters(flight.Owner)))
             return;
 
@@ -390,37 +391,13 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
 
     internal static bool ShouldRecoverFromCrash(
         BlackfootFlightComponent flight,
-        BlackfootFuelPowerComponent? fuel,
+        VehiclePowerSourceTankComponent? fuel,
         bool hasFunctionalThrusters)
     {
         if (flight.State != BlackfootFlightState.Crashed || !hasFunctionalThrusters)
             return false;
 
-        return fuel == null || !fuel.CrashOnZeroFuel || fuel.Fuel > 0f;
-    }
-
-    private float GetFuelDrain(BlackfootFlightComponent flight, BlackfootFuelPowerComponent fuel)
-    {
-        return flight.State switch
-        {
-            BlackfootFlightState.Idling => fuel.IdleFuelDrain,
-            BlackfootFlightState.VTOL => fuel.VTOLFuelDrain,
-            BlackfootFlightState.Flight => fuel.FlightFuelDrain,
-            _ => 0f,
-        };
-    }
-
-    private float GetFuelLeakDrain(Entity<BlackfootFlightComponent> flight, BlackfootFuelPowerComponent fuel)
-    {
-        if (fuel.FuelLeakDrain <= 0f ||
-            fuel.Fuel <= 0f ||
-            !TryComp(flight.Owner, out VehicleHardpointFailureComponent? failures) ||
-            !_hardpoints.HasHardpointFailure(flight.Owner, VehicleHardpointFailure.FuelLeak, failures))
-        {
-            return 0f;
-        }
-
-        return fuel.FuelLeakDrain;
+        return fuel == null || fuel.Fuel > 0f;
     }
 
     private bool CanStartTakeoff(Entity<BlackfootFlightComponent> flight, EntityUid pilot)
@@ -452,7 +429,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
             return false;
         }
 
-        if (TryComp(flight, out BlackfootFuelPowerComponent? fuel) &&
+        if (TryComp(flight, out VehiclePowerSourceTankComponent? fuel) &&
             fuel.Fuel < fuel.MinimumTakeoffFuel)
         {
             Popup(pilot, "The Blackfoot does not have enough fuel for takeoff.", PopupType.SmallCaution);
@@ -596,7 +573,23 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         return true;
     }
 
-    private void Crash(Entity<BlackfootFlightComponent> flight)
+    private void OnFuelDepleted(
+        Entity<VehiclePowerSourceTankComponent> ent,
+        ref VehicleFuelDepletedEvent args)
+    {
+        if (!TryComp(ent.Owner, out BlackfootFlightComponent? flight))
+        {
+            return;
+        }
+
+        if (flight.State == BlackfootFlightState.Idling)
+            SetState(ent.Owner, (ent.Owner, flight), BlackfootFlightState.Grounded);
+        else if (IsAirborneOrTransitioning(flight.State) &&
+                 (!TryComp(ent, out VehiclePowerSourceDrainComponent? drain) || drain.CrashOnZeroFuel))
+            Crash((ent.Owner, flight));
+    }
+
+    public void Crash(Entity<BlackfootFlightComponent> flight)
     {
         DeleteShadow(flight);
         DeleteDownwash(flight);
@@ -605,7 +598,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         flight.Comp.MovementMode = BlackfootMovementMode.VTOL;
 
         if (IsAirborne(flight.Comp.State))
-            _zLevels.TryMove(flight.Owner, flight.Comp.GroundMapOffset);
+            _zLevels.TryMove(flight.Owner, GetCrashOffset(flight));
 
         _viewToggle.RefreshOutsideViewers(flight.Owner);
         SetState(flight.Owner, flight, BlackfootFlightState.Crashed);
@@ -614,13 +607,31 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         RaiseLocalEvent(flight.Owner, ref ev);
     }
 
+    // falls through open air to the first solid level
+    private int GetCrashOffset(Entity<BlackfootFlightComponent> flight)
+    {
+        if (Transform(flight.Owner).MapUid is not { } map ||
+            !TryComp(map, out CMUZLevelMapComponent? level) ||
+            !_zLevels.TryProjectToGroundEffectMap(
+                map,
+                flight.Comp.GroundMapOffset,
+                _transform.GetWorldPosition(flight.Owner),
+                out var ground) ||
+            !TryComp(_map.GetMapOrInvalid(ground.MapId), out CMUZLevelMapComponent? groundLevel))
+        {
+            return flight.Comp.GroundMapOffset;
+        }
+
+        return Math.Min(groundLevel.Depth - level.Depth, flight.Comp.GroundMapOffset);
+    }
+
     private void SpawnShadow(Entity<BlackfootFlightComponent> flight)
     {
         DeleteShadow(flight);
 
         var xform = Transform(flight.Owner);
         if (xform.MapUid is not { } map ||
-            !TryProjectToGroundEffectMap(map, flight.Comp.GroundMapOffset, _transform.GetWorldPosition(flight.Owner), out var coords))
+            !_zLevels.TryProjectToGroundEffectMap(map, flight.Comp.GroundMapOffset, _transform.GetWorldPosition(flight.Owner), out var coords))
         {
             return;
         }
@@ -648,7 +659,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         var xform = Transform(aircraft);
         var rotation = _transform.GetWorldRotation(aircraft);
         if (xform.MapUid is not { } map ||
-            !TryProjectToGroundEffectMap(map, shadow.Comp.ProjectedMapOffset, _transform.GetWorldPosition(aircraft), out var coords))
+            !_zLevels.TryProjectToGroundEffectMap(map, shadow.Comp.ProjectedMapOffset, _transform.GetWorldPosition(aircraft), out var coords))
         {
             return;
         }
@@ -759,56 +770,12 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         }
 
         if (xform.MapUid is not { } map ||
-            !TryProjectToGroundEffectMap(map, flight.Comp.GroundMapOffset, worldPosition, out coords))
+            !_zLevels.TryProjectToGroundEffectMap(map, flight.Comp.GroundMapOffset, worldPosition, out coords))
         {
             return false;
         }
 
         return true;
-    }
-
-    private bool TryProjectToGroundEffectMap(
-        Entity<CMUZLevelMapComponent?> sourceMap,
-        int startOffset,
-        Vector2 worldPosition,
-        out MapCoordinates coords)
-    {
-        coords = default;
-
-        if (startOffset >= 0)
-            startOffset = -1;
-
-        MapComponent? lowestMap = null;
-
-        for (var offset = startOffset;
-             _zLevels.TryMapOffset(sourceMap, offset, out var projectedMap, out var projectedMapComp);
-             offset--)
-        {
-            lowestMap = projectedMapComp;
-
-            if (!HasSolidProjectionTile(projectedMap.Value.Owner, worldPosition))
-                continue;
-
-            coords = new MapCoordinates(worldPosition, projectedMapComp.MapId);
-            return true;
-        }
-
-        if (lowestMap == null)
-            return false;
-
-        coords = new MapCoordinates(worldPosition, lowestMap.MapId);
-        return true;
-    }
-
-    private bool HasSolidProjectionTile(EntityUid mapUid, Vector2 worldPosition)
-    {
-        if (!TryComp(mapUid, out MapGridComponent? grid) ||
-            !_map.TryGetTileRef(mapUid, grid, worldPosition, out var tileRef))
-        {
-            return false;
-        }
-
-        return !CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile);
     }
 
     private void DeleteDownwash(Entity<BlackfootFlightComponent> flight)
@@ -825,6 +792,7 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
 
     private void OnBlackfootShutdown(Entity<BlackfootFlightComponent> ent, ref ComponentShutdown args)
     {
+        EntityManager.System<BlackfootLandingPadSystem>().ReleaseAircraft(ent);
         DeleteShadow(ent);
         DeleteDownwash(ent);
         StopInteriorEngineLoop(ent.Owner);
@@ -1426,9 +1394,10 @@ public sealed partial class BlackfootFlightSystem : EntitySystem
         vehicle = default;
         flight = default;
 
-        if (performer != ent.Owner ||
+        if (performer != ent.Owner || !_actionBlocker.CanConsciouslyPerformAction(performer) ||
             ent.Comp.Vehicle is not { } vehicleUid ||
-            !TryComp(vehicleUid, out BlackfootFlightComponent? flightComp))
+            !TryComp(vehicleUid, out BlackfootFlightComponent? flightComp) ||
+            _destruction.IsFalling(vehicleUid))
         {
             return false;
         }

@@ -1,0 +1,6 @@
+- type: loadout
+  id: CMUGlassesStrapLoadout
+  cost: 0
+  storage:
+    back:
+    - CMUGlassesStrap

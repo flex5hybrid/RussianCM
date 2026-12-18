@@ -1,0 +1,121 @@
+- type: entity
+  parent: [ RMCBaseMeleeWeapon, BaseItem ]
+  id: CMUButterflyKnife
+  name: "Butterfly Knife"
+  description: "A basic metal blade concealed in a lightweight plasteel grip. Small enough when folded to fit in a pocket."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/CM13/CMUButterflyKnife.rsi
+    layers:
+    - state: icon
+      map: [ "base" ]
+    - state: icon-open
+      map: [ "blade" ]
+      visible: false
+  - type: Item
+    size: Tiny
+    sprite: CMU14/Weapons/CM13/CMUButterflyKnife.rsi
+  - type: Tag
+    tags:
+    - Knife
+  - type: ItemToggle
+    soundActivate:
+      path: /Audio/_RMC14/Weapons/flipblade.ogg
+      params:
+        volume: -6
+    soundDeactivate:
+      path: /Audio/_RMC14/Weapons/flipblade.ogg
+      params:
+        volume: -6
+  - type: ItemToggleExaminableStatus
+  - type: UseDelay
+    delay: 0.5
+  - type: Appearance
+  - type: ToggleableVisuals
+    spriteLayer: blade
+    inhandVisuals:
+      left:
+      - state: inhand-left-open
+      right:
+      - state: inhand-right-open
+  # the folded grip hides under the open blade
+  - type: GenericVisualizer
+    visuals:
+      enum.ToggleableVisuals.Enabled:
+        base:
+          True: { visible: false }
+          False: { visible: true }
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 10
+    soundHit:
+      collection: GenericHit
+  - type: ItemToggleMeleeWeapon
+    activatedSoundOnHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    activatedDamage:
+      types:
+        Slash: 27
+  - type: ItemToggleSize
+    activatedSize: Small
+  - type: DamageImpactProfile
+    melee:
+      contact: Stab
+      penetration: Low
+    thrown:
+      contact: Stab
+      penetration: Low
+  - type: DisarmMalus
+    malus: 0.225
+  - type: UsableWhileDevoured
+  - type: DeleteOnExplosion
+  # open, it does everything the survival knife does
+  - type: ComponentToggler
+    components:
+    - type: Tool
+      qualities:
+      - Cutting
+      - Slicing
+      speedModifier: 0.8
+      useSound:
+        path: /Audio/Items/wirecutter.ogg
+    - type: Execution
+      doAfterDuration: 4.0
+    - type: Utensil
+      types:
+      - Knife
+    - type: AttachablePrying
+    - type: CMBoneSaw
+    - type: CMSurgeryTool
+    - type: CMScalpel
+    - type: CMRetractor
+    - type: CMUImprovisedSurgeryTool
+      delayMultiplier: 1.8
+    - type: CMUShrapnelExtractor
+      removeCount: 2
+      delay: 2.25
+      painPenalty: 7
+      damageOnExtract: 3
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 7
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: Truncheon
+  id: CMUPoliceBaton
+  name: "Police Baton"
+  description: "A wooden truncheon for beating criminal scum."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/CM13/CMUPoliceBaton.rsi
+  - type: Clothing
+    sprite: CMU14/Weapons/CM13/CMUPoliceBaton.rsi
+  # 25 a hit: the third hit dazes, the fourth knocks a rested human out (RMC stamina crit is below 10 of 100).
+  - type: RMCStaminaDamageOnHit
+    damage: 25

@@ -1,0 +1,775 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornCornerWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripescorner_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornCornerEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripescorner_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornCornerNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripescorner_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornCornerSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripescorner_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: lpiece_rock_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: lpiece_rock_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: lpiece_rock_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: lpiece_rock_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornSouthWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_southwest
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornNorthEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_northeast
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornSouthEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_southeast
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornNorthWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_northwest
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesLargeEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_large_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesLargeSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_large_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesLargeWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_large_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesLargeNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_large_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesLargeNorthEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_large_northeast
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesLargeNorthWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_large_northwest
+
+- type: decal
+  id: CMUCharonsCrucibleDecalSeegsonSmallLoneWornEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Seegson/seegson_small.rsi
+    state: seegson_lone_worn_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalSeegsonSmallLoneWornSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Seegson/seegson_small.rsi
+    state: seegson_lone_worn_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalSeegsonSmallLoneWornWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Seegson/seegson_small.rsi
+    state: seegson_lone_worn_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_double_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_double_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornStripesDoubleSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: worn_stripes_double_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: side_rock_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: side_rock_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: side_rock_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: side_rock_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: corner_rock_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: corner_rock_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: corner_rock_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: corner_rock_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseUpperWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_upper_half_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseUpperNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_upper_half_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseUpperSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_upper_half_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalPropCharonsCrucibleDensePlanterBoxPlatedDarkSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/props.rsi
+    state: planter_box_lava_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalPropCharonsCrucibleDensePlanterBoxPlatedDarkEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/props.rsi
+    state: planter_box_lava_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseFullSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_full_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: triple_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: triple_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: triple_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: triple_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileSingle
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: single
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesOverlaySouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: brock_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdge7
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: floor_edges_7
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseAltHazardUpperEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: alt_hazard_working_joe_upper_half_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseBodyPartsTubesWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: synth_tube_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseBodyPartsTubesSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: synth_tube_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseBodyPartsTubesNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: synth_tube_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileAngleNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: angle_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileAngleSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: angle_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseLowerNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_lower_half_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseLowerWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_lower_half_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseLowerSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_lower_half_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalSeegsonSmallWornSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Seegson/seegson_small.rsi
+    state: seegson_logo_worn_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEdgesOverlayBasalt
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: basalt
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdge5
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: floor_edges_5
+
+- type: decal
+  id: CMUCharonsCrucibleDecalEngineerRuins
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineercircle.rsi
+    state: circle_combined
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLasalleBioWorn
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Lasalle/lasalle_logo.rsi
+    state: lasalle_logo_worn
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdge8
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: floor_edges_8
+
+- type: decal
+  id: CMUCharonsCrucibleDecalPropRoofGlassGlass3
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/glass_roof.rsi
+    state: glass_3
+
+- type: decal
+  id: CMUCharonsCrucibleDecalPropRoofGlassGlassRoof2
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/glass_roof.rsi
+    state: glass_roof_2
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileDoubleNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: double_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalBrokenTileDoubleSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/broken_tiles.rsi
+    state: double_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalEngineerRuinsIndividualCircle
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineercircle.rsi
+    state: circle
+
+- type: decal
+  id: CMUCharonsCrucibleDecalEngineerRuinsIndividualCircle3
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineercircle.rsi
+    state: circle3
+
+- type: decal
+  id: CMUCharonsCrucibleDecalEngineerRuinsIndividualCircle4
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineercircle.rsi
+    state: circle4
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdgeCorner
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: corner
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdgeCornerNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: corner_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdgeCornerEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: corner_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdgeCornerWest
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: corner_west
+
+- type: decal
+  id: CMUCharonsCrucibleDecalEngineerRuinsIndividualCircleCombined4
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineercircle.rsi
+    state: circle_combined4
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseBodyPartsSynthHeadsSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: synth_heads_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseBodyPartsGibs
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: synth_gibs
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseFullFlippedNorth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_full_flipped_north
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseFullFlippedSouth
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: normal_working_joe_full_flipped_south
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWorkingJoeCorpseAltHazardLowerEast
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/working_joe_corpse.rsi
+    state: alt_hazard_working_joe_lower_half_east
+
+- type: decal
+  id: CMUCharonsCrucibleDecalWarningStripesWornWarningPlatform
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/lava_turf.rsi
+    state: warning_plat
+
+- type: decal
+  id: CMUCharonsCrucibleDecalSeegsonWorn
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Seegson/seegson_logo.rsi
+    state: seegson_logo_worn
+
+- type: decal
+  id: CMUCharonsCrucibleDecalEngineerRuinsIndividualCircle2
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineercircle.rsi
+    state: circle2
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdge2
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: floor_edges_2
+
+- type: decal
+  id: CMUCharonsCrucibleDecalLavaEngineerFloorEdge10
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/CharonsCrucible/engineer_floor_deco.rsi
+    state: floor_edges_10

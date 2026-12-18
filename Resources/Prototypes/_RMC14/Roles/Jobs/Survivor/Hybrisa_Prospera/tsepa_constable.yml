@@ -17,7 +17,9 @@
   accessGroups:
   - ColonistAllAccessNoArmory
   - ColonistTSEPA
-  spawnMenuRoleName: TSEPA Constable (Hybrisa Survivor)
+  # cmu edit start: TSEPA renamed to NSPA
+  spawnMenuRoleName: NSPA Constable (Hybrisa Survivor)
+  # cmu edit end
   icon: "RMCJobIconTSEPAConstable"
   hasIcon: true
   special:

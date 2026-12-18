@@ -1,0 +1,26 @@
+author: HotdogMan52
+category: CMU
+changes:
+- message: Snow barricades, Sand mounds, and Dirt mounds have a 35% chance to block
+    bullets frontally (Previously 15.2%)
+  type: Tweak
+- message: Wood barricades have a 40% chance to block bullets frontally (Previously
+    18%)
+  type: Tweak
+- message: Metal and Folding Deployable barricades have a 35% chance to block bullets
+    frontally (Previously 12%)
+  type: Tweak
+- message: Plasteel barricades have a 45% chance to block bullets frontally (Previously
+    22%)
+  type: Tweak
+- message: Brute or Composite upgraded metal barricades have a 40% chance and Brute/Composite
+    upgraded Plasteel barricades have a 50% chance to block bullets frontally (Previously
+    12 and 22%)
+  type: Tweak
+- message: Sandbags have a 55% chance to block bullets frontally (Previously 30%)
+  type: Tweak
+- message: Concrete barricades have an 80% chance to block bullets from the front
+    and back (Previously 32%)
+  type: Tweak
+time: '2026-12-03T21:01:09.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2655

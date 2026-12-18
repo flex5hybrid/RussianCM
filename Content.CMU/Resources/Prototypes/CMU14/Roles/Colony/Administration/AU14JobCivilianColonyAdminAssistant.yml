@@ -1,5 +1,5 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobCivilianColonyAdminAssistant
   roundSide: Civilian
   roundForce: COLONY
@@ -39,7 +39,8 @@
     inverted: true
     traits:
     - NonResuscitable
-    - NoEnglish
+    - CMUAlcoholic
+    - CMUDrugAddict
   ranks:
     AU14RankColonySeniorAdminAssistant:
     - !type:RoleTimeRequirement
@@ -62,23 +63,28 @@
   - AU14AccessColonyMarshall
   roleWeight: 0.25
   weight: 10 # priority role
-  displayWeight: 9
+  displayWeight: 20
 
 - type: startingGear
   id: AU14GearCivilianColonyAdminAssistant
   equipment:
     shoes: RMCShoesLaceupBrown
-    id: AU14IDCardColonyAdministrator
+    id: CMUIDCardDeputyAdministrator
     ears: AU14ColonyAdminHeadset
     outerClothing: AU14CivilianJacketGrayPufferVest
     back: CMSatchel
   storage:
     back:
     - RMCRadioHandheldColonyOff
+    - CMUColonyIDConsoleFlatpack
+    - CMUReplacementColonyIDs
     - CMPaperBin30
     - CMPaperBin30
+    - AU14StampDepAdmin  
+    - CMUPepperSpray
   inhand:
     - AU14BriefcaseLawBundle
+    - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase

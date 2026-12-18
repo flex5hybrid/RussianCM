@@ -1,5 +1,8 @@
 using Content.Server.CMU14.Administration.Console;
 using Content.Server.CMU14.Diagnostics.Performance;
+using Content.Server.CMU14.HelpRelay.Systems;
+using Content.Server.CMU14.LinkAccount;
+using Content.Server.CMU14.Yautja;
 using Content.Server._RMC14.Actions;
 using Content.Server._RMC14.Admin;
 using Content.Server._RMC14.Commendations;
@@ -49,6 +52,8 @@ internal static class ServerContentIoC
     public static void Register(IDependencyCollection deps)
     {
         SharedContentIoC.Register(deps);
+        deps.Register<YautjaClanManager>();
+        deps.Register<YautjaRankManager>();
         deps.Register<IChatManager, ChatManager>();
         deps.Register<ISharedChatManager, ChatManager>();
         deps.Register<IChatSanitizationManager, ChatSanitizationManager>();
@@ -97,6 +102,9 @@ internal static class ServerContentIoC
         // CMU14
         deps.Register<ServerLogsDownloadManager>();
         deps.Register<ICMUServerPerformanceDiagnostics, CMUServerPerformanceDiagnosticsManager>();
+        // CMU14
+        deps.Register<HelpRelayManager>();
+        deps.Register<DiscordLinkAccountManager>();
 
         // RMC14
         deps.Register<LinkAccountManager>();

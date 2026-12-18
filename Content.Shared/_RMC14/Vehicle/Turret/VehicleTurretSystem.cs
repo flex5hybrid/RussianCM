@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.Vehicle;
 using Content.Shared.Vehicle.Components;
@@ -32,7 +33,10 @@ public sealed partial class VehicleTurretSystem : EntitySystem
         SubscribeLocalEvent<VehicleTurretComponent, EntInsertedIntoContainerMessage>(OnInserted);
         SubscribeLocalEvent<VehicleTurretComponent, EntRemovedFromContainerMessage>(OnRemoved);
         SubscribeLocalEvent<VehicleTurretComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<VehicleTurretComponent, AttemptShootEvent>(OnAttemptShoot);
+        // CMU14: constrain the shot from its final muzzle position before checking the firing arc.
+        SubscribeLocalEvent<VehicleTurretComponent, AttemptShootEvent>(OnAttemptShoot,
+            after: new[] { typeof(GunMuzzleOffsetSystem), typeof(VehicleTurretMuzzleSystem) },
+            before: new[] { typeof(GunFireArcSystem) });
         SubscribeNetworkEvent<VehicleTurretRotateEvent>(OnRotateEvent);
     }
 
@@ -118,6 +122,9 @@ public sealed partial class VehicleTurretSystem : EntitySystem
             return;
 
         if (!TryGetVehicle(turretUid, out var vehicle))
+            return;
+
+        if (TryComp<VehicleMaintenanceComponent>(vehicle, out var maintenance) && maintenance.ControlsLocked)
             return;
 
         if (!_net.IsClient)
@@ -302,13 +309,14 @@ public sealed partial class VehicleTurretSystem : EntitySystem
         if (!turret.UseDirectionalOffsets)
             return turret.PixelOffset;
 
-        var baseOffset = turret.PixelOffset;
-        var normalized = facing.Theta % MathHelper.TwoPi;
-        if (normalized < 0)
-            normalized += MathHelper.TwoPi;
-
-        var dir = GetDirectionalDir((float) normalized);
-        return baseOffset + GetDirectionalOffset(turret, dir);
+        // CMU14: Use the same full-precision angle that selects the rendered direction.
+        // var baseOffset = turret.PixelOffset;
+        // var normalized = facing.Theta % MathHelper.TwoPi;
+        // if (normalized < 0)
+        //     normalized += MathHelper.TwoPi;
+        // var dir = GetDirectionalDir((float) normalized);
+        // return baseOffset + GetDirectionalOffset(turret, dir);
+        return turret.PixelOffset + GetDirectionalOffset(turret, GetDirectionalDir(facing));
     }
 
     private static Vector2 GetDirectionalOffset(VehicleTurretComponent turret, Direction dir)
@@ -328,10 +336,10 @@ public sealed partial class VehicleTurretSystem : EntitySystem
         return VehicleTurretDirectionHelpers.GetRenderAlignedCardinalDir(facing);
     }
 
-    private static Direction GetDirectionalDir(float normalized)
-    {
-        return VehicleTurretDirectionHelpers.GetRenderAlignedCardinalDir(new Angle(normalized));
-    }
+    // CMU14: private static Direction GetDirectionalDir(float normalized)
+    // {
+    //     return VehicleTurretDirectionHelpers.GetRenderAlignedCardinalDir(new Angle(normalized));
+    // }
 
     private static Angle GetDirectionalAngle(Direction dir)
     {
@@ -469,6 +477,7 @@ public sealed partial class VehicleTurretSystem : EntitySystem
             ? direction.ToWorldAngle()
             : (direction.ToWorldAngle() - vehicleRot).Reduced();
 
+        desiredRotation = CMUClampYaw(targetTurret, vehicle, desiredRotation); // CMU14
         targetTurret.TargetRotation = desiredRotation;
         if (targetTurret.RotationSpeed <= 0f)
         {
@@ -496,6 +505,7 @@ public sealed partial class VehicleTurretSystem : EntitySystem
             ? worldRotation
             : (worldRotation - vehicleRot).Reduced();
 
+        desiredRotation = CMUClampYaw(targetTurret, vehicle, desiredRotation); // CMU14
         targetTurret.TargetRotation = desiredRotation;
         if (targetTurret.RotationSpeed <= 0f)
         {
@@ -536,6 +546,9 @@ public sealed partial class VehicleTurretSystem : EntitySystem
 
     private void UpdateTurretRotation(EntityUid turretUid, VehicleTurretComponent turret, EntityUid vehicle, float frameTime)
     {
+        if (TryComp<VehicleMaintenanceComponent>(vehicle, out var maintenance) && maintenance.ControlsLocked)
+            return;
+
         if (!turret.RotateToCursor)
             return;
 
@@ -734,6 +747,7 @@ public sealed partial class VehicleTurretSystem : EntitySystem
         Angle desiredRotation,
         bool allowReverseDelay)
     {
+        desiredRotation = CMUClampYaw(turret, vehicle, desiredRotation); // CMU14
         var delta = Angle.ShortestDistance(turret.TargetRotation, desiredRotation);
         var deadzone = MathHelper.DegreesToRadians(MathF.Max(0f, turret.RotationInputDeadzoneDegrees));
 

@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Round.Nightmare; // CMU14
 using System.Numerics;
 using Content.Server._RMC14.Rules;
 using Content.Server.Decals;
@@ -32,6 +33,7 @@ public sealed partial class MapInsertSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
+    [Dependency] private CMUForcedNightmareSystem _cmuForcedNightmare = default!; // CMU14: forcenightmare
 
     private float _mergeOffset = 999f;
 
@@ -40,6 +42,10 @@ public sealed partial class MapInsertSystem : EntitySystem
 
     public string SelectMapScenario(List<RMCNightmareScenario> scenarioList)
     {
+        // CMU14: an admin forced the scenario from the lobby
+        if (_cmuForcedNightmare.TryTakeForced(scenarioList, out var forced))
+            return forced;
+
         if (scenarioList.Count <= 0)
         {
             return string.Empty;
@@ -50,6 +56,9 @@ public sealed partial class MapInsertSystem : EntitySystem
 
         foreach (var scenario in scenarioList)
         {
+            if (scenario.ScenarioProbability <= 0f) // CMU14: zero-probability scenarios require forcenightmare.
+                continue;
+
             cumulativeProbability += scenario.ScenarioProbability;
             if (cumulativeProbability >= randomProbability)
             {
@@ -78,6 +87,10 @@ public sealed partial class MapInsertSystem : EntitySystem
         foreach (var variation in ent.Comp.Variations)
         {
             cumulativeProbability += variation.Probability;
+            if (variation.RequiresActiveNightmare && // CMU14: the bulk insert command cannot start an admin-only nightmare.
+                variation.NightmareScenario != _distressSignal.ActiveNightmareScenario)
+                continue;
+
             if (!forceSpawn &&
                 ((variation.NightmareScenario != _distressSignal.ActiveNightmareScenario) ||
                  cumulativeProbability < randomProbability))

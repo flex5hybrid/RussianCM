@@ -1,0 +1,119 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/turf/walls/lava/lava_walls.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "solaris_rock"
+        },
+        {
+            "name": "solaris_rock0",
+            "directions": 4
+        },
+        {
+            "name": "solaris_rock1",
+            "directions": 4
+        },
+        {
+            "name": "solaris_rock2",
+            "directions": 4
+        },
+        {
+            "name": "solaris_rock3",
+            "directions": 4
+        },
+        {
+            "name": "solaris_rock4",
+            "directions": 4
+        },
+        {
+            "name": "solaris_rock5",
+            "directions": 4
+        },
+        {
+            "name": "solaris_rock6",
+            "directions": 4
+        },
+        {
+            "name": "solaris_rock7",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior"
+        },
+        {
+            "name": "solaris_interior0",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior1",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior2",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior3",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior4",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior5",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior6",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior7",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r"
+        },
+        {
+            "name": "solaris_interior_r0",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r1",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r2",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r3",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r4",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r5",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r6",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_r7",
+            "directions": 4
+        },
+        {
+            "name": "solaris_interior_h"
+        }
+    ]
+}

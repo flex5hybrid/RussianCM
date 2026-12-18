@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.CMU14.Blackfoot;
+using Content.Shared.CMU14.Vehicle;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
@@ -7,6 +8,7 @@ using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Timing;
 
 namespace Content.Server.CMU14.Blackfoot;
 
@@ -18,6 +20,8 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
         CollisionGroup.HighImpassable |
         CollisionGroup.DropshipImpassable;
 
+    [Dependency] private VehiclePowerSourceSharedSystem _fuel = default!;
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -63,12 +67,28 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
             return;
 
         args.Handled = true;
-        _popup.PopupEntity("Use tools to pack the Blackfoot landing pad.", ent, args.User, PopupType.SmallCaution);
+        _popup.PopupEntity(Loc.GetString("cmu-blackfoot-landing-pad-pack-hint"), ent, args.User, PopupType.SmallCaution);
     }
 
     private void OnPadShutdown(Entity<BlackfootLandingPadComponent> ent, ref ComponentShutdown args)
     {
         DeletePadLights(ent, dirty: false);
+    }
+
+    public void ReleaseAircraft(EntityUid aircraft)
+    {
+        var query = EntityQueryEnumerator<BlackfootLandingPadComponent>();
+        while (query.MoveNext(out var uid, out var pad))
+        {
+            if (pad.ParkedAircraft != aircraft || TerminatingOrDeleted(uid))
+                continue;
+
+            pad.ParkedAircraft = null;
+            pad.Refueling = false;
+            pad.Recharging = false;
+            Dirty(uid, pad);
+            PushLinkedComputerStates((uid, pad));
+        }
     }
 
     private void OnComputerActivate(Entity<BlackfootFlightComputerComponent> ent, ref ActivateInWorldEvent args)
@@ -78,7 +98,7 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
 
         if (!TryGetPad(ent, out var pad))
         {
-            _popup.PopupEntity("No deployed Blackfoot landing pad is linked.", ent, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cmu-blackfoot-landing-pad-unlinked"), ent, args.User, PopupType.SmallCaution);
             return;
         }
 
@@ -86,7 +106,7 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
 
         if (pad.Comp.ParkedAircraft == null)
         {
-            _popup.PopupEntity("No Blackfoot is parked on the landing pad.", ent, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cmu-blackfoot-landing-pad-no-aircraft"), ent, args.User, PopupType.SmallCaution);
             return;
         }
 
@@ -99,9 +119,9 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
 
         var message = enabled
             ? pad.Comp.Refueling
-                ? "Blackfoot refuel and recharge cycle started."
-                : "No linked fuel pump found; Blackfoot recharge cycle started."
-            : "Blackfoot refuel and recharge cycle stopped.";
+                ? Loc.GetString("cmu-blackfoot-landing-pad-service-started")
+                : Loc.GetString("cmu-blackfoot-landing-pad-recharge-started")
+            : Loc.GetString("cmu-blackfoot-landing-pad-service-stopped");
 
         _popup.PopupEntity(message, ent, args.User);
     }
@@ -175,11 +195,15 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
         }
 
         if (parked is not { } aircraft ||
-            !TryComp(aircraft, out BlackfootFuelPowerComponent? fuelPower))
+            !TryComp(aircraft, out VehiclePowerSourceTankComponent? fuelPower))
         {
             return;
         }
 
+        var wasRefueling = pad.Comp.Refueling;
+        var wasRecharging = pad.Comp.Recharging;
+        var previousFuel = fuelPower.Fuel;
+        var previousBattery = fuelPower.Battery;
         var changed = false;
         var fuelPumpLinked = !pad.Comp.RequireFuelPump || TryGetFuelPump(pad, out _);
         if (pad.Comp.Refueling && !fuelPumpLinked)
@@ -209,9 +233,16 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
         if (!changed)
             return;
 
-        Dirty(aircraft, fuelPower);
-        Dirty(pad);
-        PushLinkedComputerStates(pad);
+        var serviceChanged = wasRefueling != pad.Comp.Refueling || wasRecharging != pad.Comp.Recharging;
+        _fuel.PublishLevels((aircraft, fuelPower), previousFuel, previousBattery, serviceChanged);
+        if (serviceChanged)
+            Dirty(pad);
+
+        if (serviceChanged || _timing.CurTime >= pad.Comp.NextServiceDisplay)
+        {
+            pad.Comp.NextServiceDisplay = _timing.CurTime + TimeSpan.FromSeconds(1);
+            PushLinkedComputerStates(pad);
+        }
     }
 
     private void UpdatePadLight(Entity<BlackfootLandingPadLightComponent> light)
@@ -311,7 +342,7 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
             !TryComp(mapUid, out MapGridComponent? grid) ||
             !_map.TryGetTileRef(mapUid, grid, _transform.GetWorldPosition(pad.Owner), out var centerTile))
         {
-            reason = "The landing pad must be deployed on valid ground.";
+            reason = Loc.GetString("cmu-blackfoot-landing-pad-invalid-ground");
             return false;
         }
 
@@ -327,7 +358,7 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
                     tileRef.Tile.IsEmpty ||
                     _turf.IsTileBlocked(tileRef, PadBlockMask))
                 {
-                    reason = "The landing pad needs a clear 3x3 deployment area.";
+                    reason = Loc.GetString("cmu-blackfoot-landing-pad-clear-area");
                     return false;
                 }
             }
@@ -558,7 +589,7 @@ public sealed partial class BlackfootLandingPadSystem : EntitySystem
         var fuelPumpLinked = !activePad.Comp.RequireFuelPump || TryGetFuelPump(activePad, out _);
         var aircraft = activePad.Comp.ParkedAircraft;
         if (aircraft is not { } aircraftUid ||
-            !TryComp(aircraftUid, out BlackfootFuelPowerComponent? fuelPower))
+            !TryComp(aircraftUid, out VehiclePowerSourceTankComponent? fuelPower))
         {
             _ui.SetUiState(
                 computer.Owner,

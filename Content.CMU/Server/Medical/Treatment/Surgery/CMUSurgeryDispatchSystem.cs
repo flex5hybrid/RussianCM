@@ -58,8 +58,13 @@ public sealed partial class CMUSurgeryDispatchSystem : EntitySystem
                 continue;
             }
 
-            var parts = BuildPartEntries(patient, medic);
             var armed = CompOrNull<CMUSurgeryArmedStepComponent>(patient);
+            var parts = armed is null
+                ? BuildPartEntries(patient, medic)
+                : BuildPartEntriesForSurgerySelection(
+                    patient,
+                    medic,
+                    string.IsNullOrEmpty(armed.LeafSurgeryId) ? armed.SurgeryId : armed.LeafSurgeryId);
             var state = BuildBuiStateForViewer(patient, medic, marker, parts, armed);
             _ui.SetUiState(medic, CMUSurgeryUIKey.Key, state);
         }
@@ -76,13 +81,21 @@ public sealed partial class CMUSurgeryDispatchSystem : EntitySystem
         if (!CanAccessPatient(surgeon, patient))
             return false;
 
-        if (tool is { } usedTool && IsUiLessSurgeryEnabled(surgeon))
+        // CMU14: UI-less surgery needs a body zone the surgeon has aimed at; without one it used to refuse here and
+        // the surgery could never be started while the option was on. Fall through to the normal window flow when
+        // there is no zone selection, so the option only changes behaviour once a site is actually chosen.
+        if (tool is { } usedTool
+            && IsUiLessSurgeryEnabled(surgeon)
+            && TryGetSelectedPart(surgeon, out _, out _))
+        {
             return TryDispatchUiLess(surgeon, patient, usedTool);
+        }
 
-        if (!_flowSurgery.CanOperateOnPatient(patient, surgeon, popup: true))
+        var allowStanding = tool is { } dispatchTool && IsYautjaMedicompTool(dispatchTool);
+        if (!_flowSurgery.CanOperateOnPatient(patient, surgeon, popup: true, allowStanding: allowStanding))
             return true;
 
-        var parts = BuildPartEntries(patient, surgeon);
+        var parts = BuildPartEntries(patient, surgeon, allowStanding: allowStanding);
         if (parts.Count == 0)
             return false;
 
@@ -125,7 +138,7 @@ public sealed partial class CMUSurgeryDispatchSystem : EntitySystem
         if (!IsLayerEnabled() || !IsCmuOrganicSurgeryPatient(patient))
             return false;
 
-        if (!_flowSurgery.CanOperateOnPatient(patient, surgeon, popup: true))
+        if (!_flowSurgery.CanOperateOnPatient(patient, surgeon, popup: true, allowStanding: IsYautjaMedicompTool(tool)))
             return true;
 
         if (!TryGetSelectedPart(surgeon, out var selectedType, out var selectedSymmetry))
@@ -201,7 +214,12 @@ public sealed partial class CMUSurgeryDispatchSystem : EntitySystem
                 return true;
             }
 
-            var parts = BuildPartEntries(patient, surgeon, allowOptionalHemostasis: true);
+            // medicomp work is done on a standing hunter, same as the menu path allows
+            var parts = BuildPartEntries(
+                patient,
+                surgeon,
+                allowOptionalHemostasis: true,
+                allowStanding: IsYautjaMedicompTool(tool));
             if (TryArmByToolIntent(surgeon, patient, tool, parts, uiLess: true))
                 return true;
 
@@ -417,13 +435,32 @@ public sealed partial class CMUSurgeryDispatchSystem : EntitySystem
         EntityUid patient,
         EntityUid surgeon,
         bool ignoreSkillRequirements = false,
-        bool allowOptionalHemostasis = false)
+        bool allowOptionalHemostasis = false,
+        bool allowStanding = false)
     {
         return _rulebook.BuildPartEntries(
             patient,
             surgeon,
             ignoreSkillRequirements,
-            allowOptionalHemostasis);
+            allowOptionalHemostasis,
+            allowStanding);
+    }
+
+    public List<CMUSurgeryPartEntry> BuildPartEntriesForSurgerySelection(
+        EntityUid patient,
+        EntityUid surgeon,
+        string surgeryId)
+    {
+        var allowStanding = _flowSurgery.TryGetDefinition(surgeryId, out var surgery)
+            && surgery.AllowStanding;
+        return BuildPartEntries(patient, surgeon, allowStanding: allowStanding);
+    }
+
+    private bool IsYautjaMedicompTool(EntityUid tool)
+    {
+        return HasComp<CMUYautjaMedicompStabilizerToolComponent>(tool)
+            || HasComp<CMUYautjaMedicompHealingGunToolComponent>(tool)
+            || HasComp<CMUYautjaMedicompClampToolComponent>(tool);
     }
 
     public List<CMUSurgeryEntry> BuildEligibleSurgeries(
@@ -845,7 +882,7 @@ public sealed partial class CMUSurgeryDispatchSystem : EntitySystem
 
         CMUSurgeryPartEntry? selectedPart = null;
         CMUSurgeryEntry? selectedSurgery = null;
-        foreach (var part in BuildPartEntries(marker.Patient, medic))
+        foreach (var part in BuildPartEntriesForSurgerySelection(marker.Patient, medic, args.SurgeryId))
         {
             if (part.Part != args.Part
                 || part.Type != args.TargetPartType

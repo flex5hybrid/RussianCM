@@ -1,0 +1,51 @@
+// CMU14: the nebula wash over Charon's Crucible, slowly drifting along its own cloud structure and added onto
+// the star field below it. Modelled on Wallpaper Engine's "waterflow" effect as used on the Lavaland scene
+// (Steam Workshop 3333313171).
+light_mode unshaded;
+blend_mode add;
+
+uniform sampler2D flowMap; // RG flow, 0.498 = still (lavaland/nebula_flow.png, repeating), bound by ParallaxOverlay
+
+const highp float FlowSpeed = 0.012; // a tenth of the wallpaper's 0.12
+const highp float FlowStrength = 1.0;
+const highp float PhaseScale = 64.0; // the wallpaper's 32px phase texture sampled at 2x
+const highp float Brightness = 1.0;
+
+highp float hash(highp vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+highp float valueNoise(highp vec2 p) {
+    highp vec2 i = floor(p);
+    highp vec2 f = fract(p);
+    highp vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+               mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// the nebula tiles, so wrap every sample to stay on this tile's copy of it
+highp vec4 nebula(highp vec2 uv) {
+    return texture(TEXTURE, fract(uv));
+}
+
+void fragment() {
+    highp float phase = valueNoise(UV * PhaseScale);
+    highp vec2 flow = (texture(flowMap, UV).rg - vec2(0.498)) * 2.0;
+    highp float flowAmount = length(flow);
+
+    highp float time = TIME * FlowSpeed;
+    highp vec4 cycles = vec4(fract(time), fract(time + 0.5), fract(0.25 + time), fract(0.75 + time));
+    highp float blendA = 2.0 * abs(cycles.x - 0.5);
+    highp float blendB = 2.0 * abs(cycles.z - 0.5);
+    cycles -= vec4(0.5);
+
+    highp vec2 flowStep = flow * FlowStrength * 0.1;
+    highp vec4 flowA = mix(nebula(UV + flowStep * cycles.x), nebula(UV + flowStep * cycles.y), blendA);
+    highp vec4 flowB = mix(nebula(UV + flowStep * cycles.z), nebula(UV + flowStep * cycles.w), blendB);
+    highp vec4 flowed = mix(flowA, flowB, smoothstep(0.2, 0.8, phase));
+
+    highp vec4 color = mix(nebula(UV), flowed, clamp(flowAmount, 0.0, 1.0));
+    COLOR = vec4(color.rgb * Brightness, 1.0);
+}

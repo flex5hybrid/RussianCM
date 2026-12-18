@@ -36,7 +36,12 @@ public sealed partial class SyntheticJobSystem : EntitySystem
             if (!_prototypes.TryIndex(jobId, out JobPrototype? job) || !job.IsSynthetic)
                 continue;
 
-            if (!_jobWhitelist.IsAllowed(ev.Player, CMUSyntheticRoles.SyntheticWhitelistJob))
+            // a job others can unlock (Working Joes) checks its own whitelist routes instead of the synthetic one
+            var allowed = job.CMUHasWhitelistUnlocks
+                ? _jobWhitelist.IsAllowed(ev.Player, jobId)
+                : _jobWhitelist.IsAllowed(ev.Player, CMUSyntheticRoles.SyntheticWhitelistJob);
+
+            if (!allowed)
             {
                 ev.Cancelled = true;
                 return;

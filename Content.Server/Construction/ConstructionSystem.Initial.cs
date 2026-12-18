@@ -133,7 +133,8 @@ namespace Content.Server.Construction
             ConstructionGraphEdge edge,
             ConstructionGraphNode targetNode,
             EntityCoordinates coords,
-            Angle angle = default)
+            Angle angle = default,
+            ConstructionPrototype? placement = null) // CMU14
         {
             if (!_rmcConstruction.CanConstruct(user))
                 return null;
@@ -339,6 +340,23 @@ namespace Content.Server.Construction
                 return null;
             }
 
+            // CMU14 Begin: Placement can become obstructed while a structure is being built.
+            if (placement != null)
+            {
+                foreach (var condition in placement.Conditions)
+                {
+                    if (!condition.RecheckOnCompletion || condition.Condition(user, coords, angle.GetCardinalDir()))
+                        continue;
+
+                    if (condition.GenerateGuideEntry() is { } entry)
+                        _popup.PopupEntity(Loc.GetString(entry.Localization, entry.Arguments ?? []), user, user);
+
+                    FailCleanup();
+                    return null;
+                }
+            }
+            // CMU14 End
+
             var newEntityProto = graph.Nodes[edge.Target].Entity.GetId(null, user, new(EntityManager));
             var newEntity = SpawnAttachedTo(newEntityProto, coords, rotation: angle);
 
@@ -527,8 +545,17 @@ namespace Content.Server.Construction
                 return;
             }
 
+            // CMU14: robot-only plans can be placed by an operator, but only fulfilled by the UGV.
+            if (constructionPrototype.RobotOnly)
+            {
+                if (args.SenderSession.AttachedEntity is { } operatorUid)
+                    _popup.PopupEntity(Loc.GetString("cmu-construction-robot-plan-only"), operatorUid, operatorUid);
+                return;
+            }
+
             var coordinates = GetCoordinates(ev.Location);
-            var attempt = new RMCConstructionAttemptEvent(coordinates, constructionPrototype);
+            // CMU14: the builder is told to the event (the zoning of the city asks who builds).
+            var attempt = new RMCConstructionAttemptEvent(coordinates, constructionPrototype, User: args.SenderSession.AttachedEntity);
             RaiseLocalEvent(ref attempt);
 
             if (attempt.Cancelled)
@@ -572,19 +599,13 @@ namespace Content.Server.Construction
             var pathFind = constructionGraph.Path(startNode.Name, targetNode.Name);
 
 
-            if (_beingBuilt.TryGetValue(args.SenderSession, out var set))
+            // CMU14 Begin: share ghost reservations with construction UGVs.
+            if (!TryReserveGhost(args.SenderSession, ev.Ack))
             {
-                if (!set.Add(ev.Ack))
-                {
-                    _popup.PopupEntity(Loc.GetString("construction-system-already-building"), user, user);
-                    return;
-                }
+                _popup.PopupEntity(Loc.GetString("construction-system-already-building"), user, user);
+                return;
             }
-            else
-            {
-                var newSet = new HashSet<int> {ev.Ack};
-                _beingBuilt[args.SenderSession] = newSet;
-            }
+            // CMU14 End
 
             var location = GetCoordinates(ev.Location);
 
@@ -599,7 +620,7 @@ namespace Content.Server.Construction
 
             void Cleanup()
             {
-                _beingBuilt[args.SenderSession].Remove(ev.Ack);
+                ReleaseGhost(args.SenderSession, ev.Ack); // CMU14
             }
 
             if (!_actionBlocker.CanInteract(user, null)
@@ -674,7 +695,8 @@ namespace Content.Server.Construction
                     edge,
                     targetNode,
                     GetCoordinates(ev.Location),
-                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
+                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero,
+                    constructionPrototype) is not {Valid: true} structure) // CMU14
             {
                 Cleanup();
                 return;

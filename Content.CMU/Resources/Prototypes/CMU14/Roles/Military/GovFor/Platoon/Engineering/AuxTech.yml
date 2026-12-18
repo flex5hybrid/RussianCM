@@ -1,11 +1,12 @@
 - type: job
   abstract: true
   parent: AU14JobMilitaryBase
+  displayWeight: -1
   id: AU14JobAuxTechBaseAbstract
   name: au14-job-name-govforAuxTech
   description: au14-job-description-govforAuxTech
   icon: "AU14JobIconAuxTech"
-  spawnMenuRoleName: Logistics Technician (GOVFOR)
+  spawnMenuRoleName: cmu-spawn-role-logistics-technician-govfor
   startingGear: AU14GearGOVFORAuxTech
   dummyStartingGear: AU14GearGOVFORAuxTechDummy
   playTimeTracker: AU14JobGOVFORAuxTech
@@ -23,6 +24,8 @@
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
+  - type: AU14CallsignRole
+    auxiliaryElement: true
   - type: Skills
     preset: AU14SkillPresetPlatoonAuxTech
   - type: JobPrefix
@@ -44,10 +47,17 @@
     traits:
     - NonResuscitable
     - Epilepsy
-    - NoEnglish
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - SlowRunner
     - Anemic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -77,7 +87,6 @@
     ears: AU14HeadsetGovforAuxiliary
     ears2: RMCM5CameraGear
     id: AU14JobIDCardGOVFORAuxTech
-    jumpsuit: CMJumpsuitMaintTech
     outerClothing: RMCHazardVestBlue
     shoes: CMBootsBlackFilled
     head: RMCHardhatBlue
@@ -124,6 +133,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -141,6 +151,7 @@
   dummyStartingGear: AU14GearOPFORAuxTechDummy
   accessGroups:
   - AU14OpforAuxTech
+  useLoadoutOfJob: AU14JobGOVFORAuxTech
 
 - type: startingGear
   id: AU14GearOPFORAuxTech

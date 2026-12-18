@@ -32,7 +32,7 @@ public sealed partial class CMUSurgeryStepMetadataPrototype : IPrototype
     ///     <c>MetaDataComponent.EntityName</c>.
     /// </summary>
     [DataField]
-    public string? DisplayName;
+    public LocId? DisplayName;
 
     [DataField]
     public List<BodyPartType> ValidParts = new() { BodyPartType.Head, BodyPartType.Torso, BodyPartType.Arm, BodyPartType.Leg };
@@ -54,6 +54,19 @@ public sealed partial class CMUSurgeryStepMetadataPrototype : IPrototype
     /// </summary>
     [DataField]
     public bool AllowSelfSurgery;
+
+    /// <summary>
+    ///     Allows this procedure to run on a standing patient. This is kept
+    ///     opt-in because ordinary CMU surgery still requires a secured body.
+    /// </summary>
+    [DataField]
+    public bool AllowStanding;
+
+    /// <summary>
+    ///     Restricts the procedure to Yautja technology users.
+    /// </summary>
+    [DataField]
+    public bool RequiresYautjaTech;
 
     /// <summary>
     ///     Optional narrower part set for self-surgery. Empty means use
@@ -78,7 +91,7 @@ public sealed partial class CMUSurgeryStepMetadataEntry
     public EntProtoId<CMSurgeryStepComponent> StepId;
 
     [DataField]
-    public string Label = string.Empty;
+    public LocId? Label;
 
     [DataField]
     public string? ToolCategory;

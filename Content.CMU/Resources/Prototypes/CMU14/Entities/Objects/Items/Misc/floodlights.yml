@@ -9,6 +9,8 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: VehicleSmashable
+    selfDamageMultiplier: 0.25
   - type: Transform
     anchored: true
   - type: Physics
@@ -83,6 +85,7 @@
     anchored: true
   - type: Physics
     bodyType: Static
+    canCollide: false
   - type: Anchorable
     flags:
     - Anchorable
@@ -144,7 +147,7 @@
     edges:
     - to: finish
       steps:
-      - material: RMCCable
+      - material: CMUThinCableLV
         amount: 2
         doAfter: 2
 
@@ -253,7 +256,7 @@
     edges:
     - to: finish
       steps:
-      - material: RMCCable
+      - material: CMUThinCableLV
         amount: 2
         doAfter: 2
 

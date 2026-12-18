@@ -7,6 +7,7 @@ using Content.Server._RMC14.Xenonids.Hive;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
 using Content.Server.CMU14.Allegiance;
+using Content.Server.CMU14.Lobby; // CMU14: event invitations and slot setup.
 using Content.Server.CMU14.Origin;
 using Content.Server.CMU14.Round;
 using Content.Server.GameTicking.Events;
@@ -123,7 +124,8 @@ namespace Content.Server.GameTicking
         ///     If the selected profile doesn't match, searches other profiles.
         ///     Returns null if no matching profile is found and the player isn't ignoring allegiance.
         /// </summary>
-        private HumanoidCharacterProfile? ResolveProfileForAllegiance(NetUserId userId,
+        // CMU14: Force on Force roles, hijacking, announcements and identification.
+        internal HumanoidCharacterProfile? ResolveProfileForAllegiance(NetUserId userId,
             HumanoidCharacterProfile selectedProfile,
             string? jobId)
         {
@@ -145,10 +147,16 @@ namespace Content.Server.GameTicking
             if (jobId != null)
                 _prototypeManager.TryIndex(jobId, out jobProto);
 
-            bool MeetsSynthetic(HumanoidCharacterProfile profile) =>
-                jobProto == null || _allegianceSystem.DoesCharacterMeetJobSynthetic(profile, jobProto, userId);
+            // cmu edit start: origins limited to certain platoons (e.g. Artificial Womb is USCM only)
+            PlatoonPrototype? platoon = GetPlatoonForJob(jobId);
 
-            // Synthetic eligibility is a hard requirement — unlike allegiance/origin, it is
+            bool MeetsSynthetic(HumanoidCharacterProfile profile) =>
+                jobProto == null
+                || (_allegianceSystem.DoesCharacterMeetJobSynthetic(profile, jobProto, userId)
+                    && _allegianceSystem.DoesCharacterMeetOriginPlatoon(profile, platoon));
+            // cmu edit end
+
+            // Synthetic eligibility is a hard requirement â€” unlike allegiance/origin, it is
             // not subject to the "Ignore Allegiance" opt-out.
             if (_allegianceSystem.IsIgnoringAllegiance(userId))
                 return MeetsSynthetic(selectedProfile) ? selectedProfile : FindMatchingProfile(MeetsSynthetic);
@@ -163,7 +171,8 @@ namespace Content.Server.GameTicking
                     && _allegianceSystem.DoesCharacterMeetJobOrigin(profile, jobProto);
             }
 
-            PlatoonPrototype? platoon = GetPlatoonForJob(jobId);
+            // cmu edit start: platoon is resolved above, before MeetsSynthetic
+            // cmu edit end
 
             // No platoon for this job = no allegiance restriction
             if (platoon == null)
@@ -181,7 +190,7 @@ namespace Content.Server.GameTicking
             if (_allegianceSystem.IsAllegianceApplicableForPlatoon(selectedProfile, platoon, jobProto, userId))
                 return selectedProfile;
 
-            // Selected doesn't match — search all character profiles
+            // Selected doesn't match â€” search all character profiles
             if (!_prefsManager.TryGetCachedPreferences(userId, out PlayerPreferences? prefs))
                 return null;
 
@@ -194,6 +203,31 @@ namespace Content.Server.GameTicking
 
             return match ?? null;
         }
+
+        // cmu edit start: tell the player their character's origin can't serve in this job's platoon
+        /// <summary>
+        ///     If the selected character's origin may not serve in the job's platoon, tells the player so, along
+        ///     with which character they join as instead, or that they stay in the lobby. Returns whether it did.
+        /// </summary>
+        private bool NotifyOriginPlatoonDenied(ICommonSession session,
+            HumanoidCharacterProfile selectedProfile,
+            HumanoidCharacterProfile? resolvedProfile,
+            string? jobId)
+        {
+            if (jobId == null || !_prototypeManager.HasIndex<JobPrototype>(jobId))
+                return false;
+
+            if (_allegianceSystem.GetOriginPlatoonDenial(selectedProfile, GetPlatoonForJob(jobId)) is not { } denial)
+                return false;
+
+            string followUp = resolvedProfile == null
+                ? Loc.GetString("origin-platoon-denied-no-character")
+                : Loc.GetString("origin-platoon-denied-swapped", ("name", resolvedProfile.Name));
+
+            _chatManager.DispatchServerMessage(session, $"{Loc.GetString(denial)} {followUp}");
+            return true;
+        }
+        // cmu edit end
 
         private List<EntityUid> GetSpawnableStations()
         {
@@ -224,14 +258,14 @@ namespace Content.Server.GameTicking
             bool force)
         {
             _distressSignal.TheHive = _hive.CreateHive("Xenomorph Prime", "CMXenoHive");
-            _hive.CreateHive("Mycelial Confluence", "CMUPathogenHive");
+            var pathogenHive = _hive.CreateHive("Mycelial Confluence", "CMUPathogenHive"); // CMU14
 
             // For presets without CMDistressSignalRule (e.g. AU14 DistressSignal), the planet map
             // has already been loaded by LoadMaps and CMDistressSignalRuleSystem.OnRulePlayerSpawning
             // won't run, so map-placed weeds/tunnels need their hive assigned here. CMDistressSignal
             // handles its own assignment after it loads the planet via SpawnXenoMap.
             if (!IsGameRuleActive<CMDistressSignalRuleComponent>())
-                _distressSignal.SetFriendlyHives(_distressSignal.TheHive);
+                _distressSignal.SetFriendlyHives(_distressSignal.TheHive, pathogenHive); // CMU14
 
             // Allow game rules to spawn players by themselves if needed. (For example, nuke ops or wizard)
             RaiseLocalEvent(new RulePlayerSpawningEvent(readyPlayers, profiles, force));
@@ -300,6 +334,7 @@ namespace Content.Server.GameTicking
                 _auJobSelectionSystem.AssignThreatAndThirdPartyJobs(assignmentProfiles);
             }
 
+            RaiseLocalEvent(new CMURoundJobsReadyEvent()); // CMU14: apply event slots after normal setup.
             List<EntityUid> spawnableStations = GetSpawnableStations();
             _sawmill.Debug($"[RoundStart] Found {spawnableStations.Count} spawnable station(s).");
             Dictionary<NetUserId, (ProtoId<JobPrototype>?, EntityUid)> assignedJobs
@@ -317,7 +352,7 @@ namespace Content.Server.GameTicking
 
             // Defensive: any exception inside SpawnPlayers propagates to StartRound's
             // EXCEPTION_TOLERANCE catch (only enabled in Release/Tools builds), which calls
-            // RestartRound() — making the round appear to "instantly restart at start" in
+            // RestartRound() â€” making the round appear to "instantly restart at start" in
             // production. Wrap the threat spawn so a single subsystem can't take the round down.
             ThreatPrototype? selectedThreat = _auRoundSystem.SelectedThreat;
             switch (usesPostRoundstartThreatVote)
@@ -369,7 +404,7 @@ namespace Content.Server.GameTicking
                     }
                     catch (Exception threatEx)
                     {
-                        Log.Error($"SpawnThreatAtRoundStart threw — round will continue without threat spawn. {threatEx}");
+                        Log.Error($"SpawnThreatAtRoundStart threw â€” round will continue without threat spawn. {threatEx}");
                         int removed = ThreatSystem.RemoveThreatJobAssignments(assignedJobs);
                         if (removed > 0)
                         {
@@ -381,7 +416,7 @@ namespace Content.Server.GameTicking
                     break;
                 }
                 case true: _sawmill.Debug("[RoundStart] Threat spawn deferred until post-roundstart threat vote finishes."); break;
-                default:   Log.Debug("SpawnThreatAtRoundStart debug — no threat selected, skipping threat spawn."); break;
+                default:   Log.Debug("SpawnThreatAtRoundStart debug â€” no threat selected, skipping threat spawn."); break;
             }
 
             _stationJobs.AssignOverflowJobs(ref assignedJobs, playerNetIds, assignmentProfiles, spawnableStations);
@@ -422,14 +457,14 @@ namespace Content.Server.GameTicking
             // Spawn everybody in!
             foreach ((NetUserId player, (ProtoId<JobPrototype>? job, EntityUid station)) in assignedJobs)
             {
-                // Threat jobs are intentionally skipped here — ThreatSystem.SpawnThreatAtRoundStart
+                // Threat jobs are intentionally skipped here â€” ThreatSystem.SpawnThreatAtRoundStart
                 // (called above) already spawns those entities at threat markers and mind-transfers
                 // the players to them.
                 //
                 // ThirdParty jobs deliberately fall through to the standard spawn path. Putting them
                 // in this skip list (as PR #838 did) caused both distress and insurgency rounds to
                 // restart at start: those players ended up bodyless, then SpawnThirdParty's
-                // mind-transfer block (called below) hit GetMind→null→CreateMind→PlayerJoinGame on a
+                // mind-transfer block (called below) hit GetMindâ†’nullâ†’CreateMindâ†’PlayerJoinGame on a
                 // session still in lobby state, which threw, which propagated to StartRound's
                 // EXCEPTION_TOLERANCE catch and called RestartRound(). Keep them in the standard
                 // pipeline so they have a body even if SpawnThirdParty later no-ops.
@@ -446,9 +481,18 @@ namespace Content.Server.GameTicking
                 HumanoidCharacterProfile selectedProfile = profiles[player];
                 HumanoidCharacterProfile? resolvedProfile = ResolveProfileForAllegiance(player, selectedProfile, job);
 
+                // cmu edit start: say why an origin limited to certain platoons was refused
+                bool originDenied = NotifyOriginPlatoonDenied(playerSession, selectedProfile, resolvedProfile, job);
+                // cmu edit end
+
                 if (resolvedProfile == null)
                 {
-                    // No matching character for this platoon's allegiance — keep player in lobby
+                    // cmu edit start
+                    if (originDenied)
+                        continue;
+                    // cmu edit end
+
+                    // No matching character for this platoon's allegiance â€” keep player in lobby
                     _chatManager.DispatchServerMessage(playerSession,
                         Loc.GetString("allegiance-no-matching-character"));
                     continue;
@@ -516,7 +560,7 @@ namespace Content.Server.GameTicking
                         }
                         catch (Exception thirdPartyEx)
                         {
-                            Log.Error($"StartThirdPartySpawning threw — round will continue without third-party spawn. {thirdPartyEx}");
+                            Log.Error($"StartThirdPartySpawning threw â€” round will continue without third-party spawn. {thirdPartyEx}");
                         }
                     }
                     else if (_auRoundSystem.SelectedPreset is { ThirdPartyAutoSpawn: true } presetSchedule)
@@ -534,11 +578,11 @@ namespace Content.Server.GameTicking
                         }
                         catch (Exception thirdPartyEx)
                         {
-                            Log.Error($"Preset-owned StartThirdPartySpawning threw — round will continue without third-party spawns. {thirdPartyEx}");
+                            Log.Error($"Preset-owned StartThirdPartySpawning threw â€” round will continue without third-party spawns. {thirdPartyEx}");
                         }
                     }
                     else
-                        Log.Debug("StartThirdPartySpawning debug — no threat selected, skipping third-party spawn.");
+                        Log.Debug("StartThirdPartySpawning debug â€” no threat selected, skipping third-party spawn.");
 
                     break;
                 }
@@ -589,9 +633,18 @@ namespace Content.Server.GameTicking
             // Allegiance check: resolve the correct character profile for this job/platoon
             HumanoidCharacterProfile? resolvedProfile = ResolveProfileForAllegiance(player.UserId, character, jobId);
 
+            // cmu edit start: say why an origin limited to certain platoons was refused
+            bool originDenied = NotifyOriginPlatoonDenied(player, character, resolvedProfile, jobId);
+            // cmu edit end
+
             if (resolvedProfile == null)
             {
-                // No matching character for this platoon's allegiance — keep player in lobby
+                // cmu edit start
+                if (originDenied)
+                    return;
+                // cmu edit end
+
+                // No matching character for this platoon's allegiance â€” keep player in lobby
                 _chatManager.DispatchServerMessage(player,
                     Loc.GetString("allegiance-no-matching-character"));
                 return;
@@ -620,6 +673,13 @@ namespace Content.Server.GameTicking
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
                 return;
+
+            // CMU14: reserve the configured broadcaster as an observer on round start and late join.
+            if (EntityManager.System<Content.Server.CMU14.Cmtv.CmtvSystem>().IsCameraAccount(player.UserId))
+            {
+                JoinAsObserver(player);
+                return;
+            }
 
             if (IsThreatVoteRoundJoinBlocked(player))
                 return;
@@ -673,6 +733,9 @@ namespace Content.Server.GameTicking
 
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard,
             // etc.)
+            if (!CanSpawnEventJob(player, jobId)) // CMU14: enforce event invitations before custom spawning.
+                return;
+
             var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
             RaiseLocalEvent(bev);
 
@@ -683,6 +746,8 @@ namespace Content.Server.GameTicking
                 return;
             }
 
+            jobId = bev.JobId;
+
             // Figure out job restrictions
             var restrictedRoles = new HashSet<ProtoId<JobPrototype>>();
             var ev = new GetDisallowedJobsEvent(player, restrictedRoles);
@@ -691,6 +756,23 @@ namespace Content.Server.GameTicking
             HashSet<ProtoId<JobPrototype>>? jobBans = _banManager.GetJobBans(player.UserId);
             if (jobBans != null)
                 restrictedRoles.UnionWith(jobBans);
+
+            /* CMU14: the joint FoF roll owns fallback choices; direct late joins keep the
+             * selected job and use the capacity check below. Retain the old hooks here
+             * for upstream merge context, but never silently replace that job or side.
+            // CMU14: confirm before the FoF balancer sends a joiner to the opposite side.
+            if (lateJoin
+                && _fof.TryOpenBalanceConfirm(player, station, jobId))
+                return;
+
+            // CMU14: ForceOnForce faction lock and mid-round balance.
+            if (lateJoin
+                && _fof.TryDecideSpawn(player, station, jobId, character, restrictedRoles, out var fofJob, out var fofStation))
+            {
+                jobId = fofJob;
+                station = fofStation;
+            }
+            */
 
             // Pick best job best on prefs.
             string? presetId = CurrentPreset?.ID ?? Preset?.ID;
@@ -713,7 +795,41 @@ namespace Content.Server.GameTicking
                 return;
             }
 
-            DoSpawn(player, character, station, jobId, silent, out var mob, out var jobPrototype, out var jobName);
+            if (lateJoin && CurrentPreset?.ID.Equals("ForceOnForce", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                var respawn = EntityManager.System<Content.Server.CMU14.ForceOnForce.ForceOnForceRespawnSystem>();
+                if (_prototypeManager.TryIndex<JobPrototype>(jobId, out var respawnJob) &&
+                    !respawn.CanJoinSide(player.UserId, respawnJob.RoundSide))
+                {
+                    _chatManager.DispatchServerMessage(player, Loc.GetString("cmu-fof-respawn-side-locked"));
+                    return;
+                }
+                var remaining = respawn.Remaining(player.UserId);
+                if (remaining > TimeSpan.Zero)
+                {
+                    _chatManager.DispatchServerMessage(player,
+                        Loc.GetString("cmu-fof-respawn-wait", ("seconds", (int) Math.Ceiling(remaining.TotalSeconds))));
+                    return;
+                }
+                if (!_stationJobs.CanJoinForceOnForceSide(jobId))
+                {
+                    // CMU14: faction gameplay fixes.
+                    _chatManager.DispatchServerMessage(player, Loc.GetString(respawn.HasLockedSide(player.UserId)
+                        ? "cmu-fof-locked-side-full" : "cmu-fof-side-full"));
+                    return;
+                }
+            }
+
+            // cmu edit start: ask before taking a slot only the Foxtrot squad has left
+            if (lateJoin
+                && EntityManager.System<Content.Server.CMU14.Squads.Foxtrot.CMUFoxtrotSquadSystem>()
+                    .TryOpenReservedConfirm(player, character, station, jobId))
+                return;
+            // cmu edit end
+
+            // CMU14: DoSpawn can fail when no spawn point exists; skip this player, not the round.
+            if (!DoSpawn(player, character, station, jobId, silent, out var mob, out var jobPrototype, out var jobName))
+                return;
 
 /*
             // Deadcode
@@ -743,6 +859,9 @@ namespace Content.Server.GameTicking
             }
 */
 
+            // CMU14: give back the player's old role slots before the new assignment takes
+            // one, so respawning reopens closed roles instead of burning a slot per death.
+            _stationJobs.RefundPlayerJobs(player.UserId);
             _stationJobs.TryAssignJob(station, jobPrototype, player.UserId);
 
             if (lateJoin)
@@ -789,13 +908,13 @@ namespace Content.Server.GameTicking
                 character);
             RaiseLocalEvent(mob, aev, true);
 
-            _marinePresenceAnnounce.AnnounceLateJoin(lateJoin, silent, mob, jobId, jobName, jobPrototype); // RMC14
+            _marinePresenceAnnounce.AnnounceLateJoin(lateJoin, silent, mob, jobId, jobName, jobPrototype, character); // RMC14, CMU14: pass the profile for its chosen rank
         }
 
         /// <summary>
         /// Creates a mob on the specified station, creates the new mind, equips job-specific starting gear and loadout
         /// </summary>
-        public void DoSpawn(
+        public bool DoSpawn(
             ICommonSession player,
             HumanoidCharacterProfile character,
             EntityUid station,
@@ -805,6 +924,15 @@ namespace Content.Server.GameTicking
             out JobPrototype jobPrototype,
             out string jobName)
         {
+            // CMU14 Begin: direct spawns and fallback jobs must also respect event invitations.
+            if (!CanSpawnEventJob(player, jobId))
+            {
+                mob = EntityUid.Invalid;
+                jobPrototype = ProtoMan.Index<JobPrototype>(jobId);
+                jobName = jobPrototype.Name;
+                return false;
+            }
+            // CMU14 End
             PlayerJoinGame(player, silent);
 
             var data = player.ContentData();
@@ -813,12 +941,33 @@ namespace Content.Server.GameTicking
 
             jobPrototype = ProtoMan.Index<JobPrototype>(jobId);
 
-            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character);
-            DebugTools.AssertNotNull(mobMaybe);
-            mob = mobMaybe!.Value;
+            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character, player: player);
+            // CMU14 Begin: a missing spawn point used to throw here and abort round start.
+            // DebugTools.AssertNotNull(mobMaybe);
+            // mob = mobMaybe!.Value;
+            if (mobMaybe is not { } spawned || !spawned.IsValid())
+            {
+                mob = EntityUid.Invalid;
+                jobName = jobPrototype.Name;
+
+                if (LobbyEnabled)
+                    PlayerJoinLobby(player);
+                else
+                    JoinAsObserver(player);
+
+                _chatManager.DispatchServerMessage(player,
+                    Loc.GetString("game-ticker-player-no-spawn-point-when-joining", ("job", jobName)));
+                return false;
+            }
+
+            mob = spawned;
+            // CMU14 End
 
             // Apply origin effects (components, accents, items) after the character exists.
-            _originSystem.ApplyOrigin(mob, character);
+            // cmu edit start: the job decides who carries a passport
+            // _originSystem.ApplyOrigin(mob, character);
+            _originSystem.ApplyOrigin(mob, character, jobPrototype);
+            // cmu edit end
 
             var newMind = _mind.CreateMind(data.UserId, Name(mob));
             _mind.SetUserId(newMind, data.UserId);
@@ -830,6 +979,7 @@ namespace Content.Server.GameTicking
             _roles.MindAddJobRole(newMind, silent: silent, jobPrototype: jobId);
             jobName = _jobs.MindTryGetJobName(newMind);
             _admin.UpdatePlayerList(player);
+            return true; // CMU14
         }
 
         public void Respawn(ICommonSession player)
@@ -897,6 +1047,11 @@ namespace Content.Server.GameTicking
             EntityUid? ghost = _ghost.SpawnGhost(mind.Value);
             if (makeObserver)
                 _roles.MindAddRole(mind.Value, "MindRoleObserver");
+
+            // cmu edit start: a lobby observer's ghost looks like their selected character
+            if (ghost != null)
+                EntityManager.System<Content.Server.CMU14.Ghost.CMUGhostProfileAppearanceSystem>().DressAsSelectedCharacter(ghost.Value, player);
+            // cmu edit end
 
             _adminLogger.Add(LogType.LateJoin,
                 LogImpact.Low,

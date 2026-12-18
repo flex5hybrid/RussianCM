@@ -18,6 +18,9 @@ public sealed partial class ProjectileGrenadeSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private TransformSystem _transformSystem = default!;
+    // cmu edit start
+    [Dependency] private Content.Server.CMU14.Explosion.CMUGrenadeBodyBlockSystem _cmuGrenadeBodyBlock = default!;
+    // cmu edit end
 
     // RMC14
     private readonly List<EntityUid> _spawned = new();
@@ -52,10 +55,10 @@ public sealed partial class ProjectileGrenadeSystem : EntitySystem
     /// </summary>
     private void OnFragTrigger(Entity<ProjectileGrenadeComponent> entity, ref TriggerEvent args)
     {
-        if (args.Key != entity.Comp.TriggerKey)
+        if (args.Key != null && args.Key != entity.Comp.TriggerKey) // CMU14: null triggers activate every payload, including airbursts.
             return;
 
-        FragmentIntoProjectiles(entity.Owner, entity.Comp);
+        FragmentIntoProjectiles(entity.Owner, entity.Comp, args.User); // RMC14
         args.Handled = true;
     }
 
@@ -63,10 +66,34 @@ public sealed partial class ProjectileGrenadeSystem : EntitySystem
     /// Spawns projectiles at the coordinates of the grenade upon triggering
     /// Can customize the angle and velocity the projectiles come out at
     /// </summary>
-    private void FragmentIntoProjectiles(EntityUid uid, ProjectileGrenadeComponent component)
+    private void FragmentIntoProjectiles(EntityUid uid, ProjectileGrenadeComponent component, EntityUid? user)
     {
+        // cmu edit start
+        _cmuGrenadeBodyBlock.TrySeverHoldingHand(uid);
+        if (_cmuGrenadeBodyBlock.TryAbsorbShrapnel(uid, component))
+        {
+            QueueDel(uid);
+            return;
+        }
+        // cmu edit end
+
         var grenadeCoord = _transformSystem.GetMapCoordinates(uid);
-        var shootCount = 0;
+
+        // RMC14
+        var projectileRotation = _transformSystem.GetWorldRotation(uid) + Angle.FromDegrees(component.DirectionAngle);
+        var spawnDirection = projectileRotation.ToVec();
+        if (component.TileAlignedSpawnOffset)
+        {
+            var largestAxis = MathF.Max(MathF.Abs(spawnDirection.X), MathF.Abs(spawnDirection.Y));
+            if (largestAxis > 0)
+                spawnDirection /= largestAxis;
+        }
+
+        var spawnCoordinates = new MapCoordinates(
+            grenadeCoord.Position + spawnDirection * component.SpawnOffset,
+            grenadeCoord.MapId);
+        // RMC14
+
         var totalCount = component.Container.ContainedEntities.Count + component.UnspawnedCount;
 
         // RMC14 it was sometimes dividing by 0.
@@ -76,9 +103,53 @@ public sealed partial class ProjectileGrenadeSystem : EntitySystem
         var hitEntities = new List<EntityUid>();
         var segmentAngle = 360 / totalCount;
 
-        _spawned.Clear();
-        while (TrySpawnContents(grenadeCoord, component, out var contentUid))
+        // RMC14 fragmentation mortar shells (RMC-14 PR 10698): chance-based direct hits consume
+        // payload slots before the remaining fragments are fired.
+        var shooter = component.TriggerUserIsShooter ? user : null;
+        var remainingIndices = new List<int>(totalCount);
+        for (var index = 0; index < totalCount; index++)
         {
+            remainingIndices.Add(index);
+        }
+
+        EntityUid? pendingContent = null;
+        if (component.DirectHit && component.DirectHitChance != null)
+        {
+            if (!TrySpawnContents(spawnCoordinates, component, out var sample))
+                return;
+
+            var prepare = new PrepareFragmentIntoProjectilesEvent(
+                sample, spawnCoordinates, shooter, remainingIndices, hitEntities);
+            RaiseLocalEvent(uid, ref prepare);
+
+            var consumed = totalCount - remainingIndices.Count;
+            if (consumed > 0)
+            {
+                QueueDel(sample);
+                ConsumeContents(component, consumed - 1);
+            }
+            else
+            {
+                pendingContent = sample;
+            }
+        }
+
+        _spawned.Clear();
+        foreach (var shootIndex in remainingIndices)
+        {
+            EntityUid contentUid;
+            if (pendingContent is { } pending)
+            {
+                pendingContent = null;
+                contentUid = pending;
+            }
+            else if (!TrySpawnContents(spawnCoordinates, component, out contentUid))
+            {
+                break;
+            }
+
+            var shootCount = shootIndex; // RMC14
+
             Angle angle;
             if (component.RandomAngle)
                 angle = _random.NextAngle();
@@ -99,24 +170,47 @@ public sealed partial class ProjectileGrenadeSystem : EntitySystem
                     hitEntities = ev.HitEntities;
                     angle = ev.Angle;
                 }
-                shootCount++;
             }
 
             // RMC14
-            EntityUid? gunUid = null;
-            EntityUid? user = null;
+            EntityUid? gunUid = shooter == null ? null : uid;
+            var shooterUid = shooter;
 
             if (TryComp(uid, out ProjectileComponent? clusterProjectile))
             {
                 gunUid = clusterProjectile.Weapon;
-                user = clusterProjectile.Shooter;
+                shooterUid = clusterProjectile.Shooter;
             }
 
             // velocity is randomized to make the projectiles look
             // slightly uneven, doesn't really change much, but it looks better
             var direction = angle.ToVec().Normalized();
             var velocity = _random.NextVector2(component.MinVelocity, component.MaxVelocity);
-            _gun.ShootProjectile(contentUid, direction, velocity, gunUid, user, component.ProjectileSpeed);
+
+            // RMC14
+            var speedVariance = Math.Clamp(component.ProjectileSpeedVariance, 0, 1);
+            var speed = component.ProjectileSpeed;
+            if (speedVariance > 0)
+                speed *= _random.NextFloat(1 - speedVariance, 1 + speedVariance);
+
+            var minDamageMultiplier = MathF.Max(0, MathF.Min(
+                component.MinProjectileDamageMultiplier,
+                component.MaxProjectileDamageMultiplier));
+            var maxDamageMultiplier = MathF.Max(0, MathF.Max(
+                component.MinProjectileDamageMultiplier,
+                component.MaxProjectileDamageMultiplier));
+            if (TryComp(contentUid, out ProjectileComponent? projectile))
+            {
+                var damageMultiplier = minDamageMultiplier;
+                if (minDamageMultiplier != maxDamageMultiplier)
+                    damageMultiplier = _random.NextFloat(minDamageMultiplier, maxDamageMultiplier);
+
+                if (damageMultiplier != 1f)
+                    projectile.Damage *= damageMultiplier;
+            }
+
+            _gun.ShootProjectile(contentUid, direction, velocity, gunUid, shooterUid, speed);
+            // RMC14
             _spawned.Add(contentUid);
         }
 
@@ -128,6 +222,26 @@ public sealed partial class ProjectileGrenadeSystem : EntitySystem
                 FiredProjectiles = _spawned,
             });
         QueueDel(uid);
+    }
+
+    // RMC14
+    private void ConsumeContents(ProjectileGrenadeComponent component, int count)
+    {
+        while (count > 0 && component.UnspawnedCount > 0)
+        {
+            component.UnspawnedCount--;
+            count--;
+        }
+
+        while (count > 0 && component.Container.ContainedEntities.Count > 0)
+        {
+            var contentUid = component.Container.ContainedEntities[0];
+            if (!_container.Remove(contentUid, component.Container))
+                break;
+
+            QueueDel(contentUid);
+            count--;
+        }
     }
 
     /// <summary>
@@ -165,6 +279,8 @@ public sealed partial class ProjectileGrenadeSystem : EntitySystem
 
             if (!_container.Remove(contentUid, component.Container))
                 return false;
+
+            _transformSystem.SetMapCoordinates(contentUid, spawnCoordinates); // RMC14
 
             return true;
         }

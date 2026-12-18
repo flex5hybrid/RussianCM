@@ -1,0 +1,83 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/mob/hud/factions/lasalle_bionational.dmi)",
+    "size": {
+        "x": 16,
+        "y": 16
+    },
+    "states": [
+        {
+            "name": "ls_leader"
+        },
+        {
+            "name": "ls_security"
+        },
+        {
+            "name": "ls_merc"
+        },
+        {
+            "name": "ls_synth"
+        },
+        {
+            "name": "ls_medic"
+        },
+        {
+            "name": "ls_engi"
+        },
+        {
+            "name": "ls_spec"
+        },
+        {
+            "name": "ls_sg"
+        },
+        {
+            "name": "ls_com"
+        },
+        {
+            "name": "ls_guard"
+        },
+        {
+            "name": "ls_researcher"
+        },
+        {
+            "name": "ls_pilot"
+        },
+        {
+            "name": "ls_trainee"
+        },
+        {
+            "name": "ls_junior_exec"
+        },
+        {
+            "name": "ls_liaison"
+        },
+        {
+            "name": "ls_exec"
+        },
+        {
+            "name": "ls_senior_exec"
+        },
+        {
+            "name": "ls_exec_spec"
+        },
+        {
+            "name": "ls_exec_super"
+        },
+        {
+            "name": "ls_ass_man"
+        },
+        {
+            "name": "ls_div_man"
+        },
+        {
+            "name": "ls_chief_man"
+        },
+        {
+            "name": "ls_dep_director"
+        },
+        {
+            "name": "ls_director"
+        }
+    ]
+}

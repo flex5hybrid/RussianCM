@@ -1,0 +1,4 @@
+- files: ["cave_groan.ogg", "cave_impact.ogg", "rocksfalling3.ogg", "rocksfalling4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741"
+  source: "https://github.com/cmss13-devs/cmss13/pull/12741"

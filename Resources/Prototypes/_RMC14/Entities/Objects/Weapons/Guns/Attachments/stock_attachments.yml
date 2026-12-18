@@ -330,6 +330,8 @@
     - RMCAttachmentDoubleBarrelShotgunStock
   - type: AttachableWieldDelayMods
     modifiers: []
+  - type: AttachableSizeMods # CMU14: the launcher's built-in breech is already included in its base size.
+    modifiers: []
 
 - type: entity
   parent: RMCStockAttachmentBase
@@ -424,7 +426,9 @@
   parent: RMCStockAttachmentBase
   id: RMCAttachmentM54CStockSolid
   name: M41A solid stock
-  description: A rare stock distributed in small numbers. Compatible with the M41, this stock reduces recoil and scatter, but at a reduction to handling and agility. Also enhances the thwacking of things with the stock-end of the rifle.
+  # CMU14: the MK1 does not accept this stock.
+  # description: A rare stock distributed in small numbers. Compatible with the M41, this stock reduces recoil and scatter, but at a reduction to handling and agility. Also enhances the thwacking of things with the stock-end of the rifle.
+  description: A rare stock distributed in small numbers. Compatible with the M41A MK2, this stock reduces recoil and scatter, but at a reduction to handling and agility. Also enhances the thwacking of things with the stock-end of the rifle.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Attachments/m54_stocks/desert.rsi
@@ -1209,7 +1213,8 @@
     sprite: _RMC14/Objects/Weapons/Guns/Attachments/rmc_stock.rsi
     state: ak4047_stock
   - type: AttachableToggleable
-    active: true
+    # CMU14: AK-4047 stock starts collapsed like CM-SS13; default Active=false, so the pin is removed.
+    # active: true
     doAfterBreakOnMove: false
     doAfter: 0.5
     icon:

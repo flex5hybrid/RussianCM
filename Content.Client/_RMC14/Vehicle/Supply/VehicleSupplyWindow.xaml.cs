@@ -69,7 +69,7 @@ public sealed partial class VehicleSupplyWindow : FancyWindow
     {
         if (preview == null || string.IsNullOrWhiteSpace(preview.VehicleId))
         {
-            PreviewTitle.Text = "Vehicle Preview";
+            PreviewTitle.Text = Loc.GetString("cmu-vehicle-supply-preview-title"); // CMU14 Hardcode Localization
             VehiclePreview.SetPrototype(null);
             _previewLayers.Clear();
             _previewDirty = false;
@@ -81,7 +81,7 @@ public sealed partial class VehicleSupplyWindow : FancyWindow
             return;
         }
 
-        PreviewTitle.Text = preview.VehicleId;
+        PreviewTitle.Text = preview.Name; // CMU14 Hardcode Localization
         VehiclePreview.SetPrototype(preview.VehicleId);
         VehiclePreview.OverrideDirection = Direction.South;
 
@@ -209,9 +209,11 @@ public sealed partial class VehicleSupplyWindow : FancyWindow
             return overlay.BaseOffset;
 
         var angle = dir.ToAngle();
-        var normalized = angle.Theta % MathHelper.TwoPi;
+        // CMU14: var normalized = angle.Theta % MathHelper.TwoPi;
+        var normalized = angle.Theta % MathF.Tau;
         if (normalized < 0f)
-            normalized += MathHelper.TwoPi;
+            // CMU14: normalized += MathHelper.TwoPi;
+            normalized += MathF.Tau;
 
         var segment = MathHelper.PiOver2;
         var index = (int) Math.Floor(normalized / segment) & 3;

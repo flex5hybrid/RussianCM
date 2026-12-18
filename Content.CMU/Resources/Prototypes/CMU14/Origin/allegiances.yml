@@ -29,16 +29,16 @@
   roundStart: true
 
 - type: Allegiance
-  id: LaselleBionational
-  name: allegiance-laselle-name
-  description: allegiance-laselle-description
-  roundStart: true
-
-- type: Allegiance
   id: WeylandYutani
   name: allegiance-wy-name
   description: allegiance-wy-description
   roundStart: true
+
+- type: Allegiance
+  id: Prodigy
+  name: allegiance-prodigy-name
+  description: allegiance-prodigy-description
+  roundStart: false
 
 - type: Allegiance
   id: TWE

@@ -1,0 +1,584 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+# Shared parents (teal by default); each colour below only sets its sprite, construction graph and frame.
+
+- type: entity
+  parent: RMCBaseWindowFrame
+  id: CMUWindowFrameCharonsCrucibleBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_frame0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_frame0
+  - type: IconSmooth
+    key: windows
+    additionalKeys:
+    - doors
+    base: solaris_frame
+    mode: CardinalFlags
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTeal
+    node: windowFrame
+
+- type: entity
+  parent: RMCWindowFrameColonyReinforced
+  id: CMUWindowFrameCharonsCrucibleReinforcedBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rframe0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rframe0
+  - type: IconSmooth
+    key: windows
+    additionalKeys:
+    - doors
+    base: solaris_rframe
+    mode: CardinalFlags
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTealReinforced
+    node: windowFrame
+
+- type: entity
+  parent: CMBaseWindow
+  id: CMUWindowCharonsCrucibleBase
+  abstract: true
+  name: Window
+  description: A glass window inside a wall frame.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_window0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_window0
+  - type: IconSmooth
+    key: windows
+    additionalKeys:
+    - doors
+    base: solaris_window
+    mode: CardinalFlags
+  - type: Repairable
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 600 # excessive damage destroys window and frame
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+      - trigger:
+          !type:DamageTrigger
+          damage: 40
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              CMShardGlass:
+                min: 1
+                max: 1
+          - !type:ChangeConstructionNodeBehavior
+            node: windowFrame
+  - type: RMCWallExplosionDeletable
+  - type: DestroyedByExplosionType
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTeal
+    node: window
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleTeal
+    sound:
+      collection: WindowShatter
+
+- type: entity
+  parent: CMBaseWindow
+  id: CMUWindowCharonsCrucibleReinforcedBase
+  abstract: true
+  name: Reinforced Window
+  description: A glass window. The inside is reinforced with a few tempered matrix rods along the base. It looks rather strong. Might take a few good hits to shatter it.
+  components:
+  - type: ImmuneToUnarmed # CMU14: no punching through reinforced glass
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rwindow0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rwindow0
+  - type: IconSmooth
+    key: windows
+    additionalKeys:
+    - doors
+    base: solaris_rwindow
+    mode: CardinalFlags
+  - type: Repairable
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 600 # excessive damage destroys window and frame
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+      - trigger:
+          !type:DamageTrigger
+          damage: 100
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              CMShardGlass:
+                min: 1
+                max: 1
+              CMRodMetal:
+                min: 1
+                max: 1
+          - !type:ChangeConstructionNodeBehavior
+            node: windowFrame
+  - type: RMCWallExplosionDeletable
+  - type: DestroyedByExplosionType
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTealReinforced
+    node: window
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleTealReinforced
+    sound:
+      collection: WindowShatter
+
+- type: entity
+  parent: CMBaseWindow
+  id: CMUWindowCharonsCrucibleReinforcedTintedBase
+  abstract: true
+  name: Reinforced Window
+  description: A glass window. The inside is reinforced with a few tempered matrix rods along the base. It looks rather strong. Might take a few good hits to shatter it.
+  suffix: Tinted
+  components:
+  - type: Occluder
+  - type: ImmuneToUnarmed # CMU14: no punching through reinforced glass
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rwindow0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rwindow0
+  - type: IconSmooth
+    key: windows
+    additionalKeys:
+    - doors
+    base: solaris_rwindow
+    mode: CardinalFlags
+  - type: Repairable
+  - type: Destructible
+    thresholds:
+      - trigger:
+          !type:DamageTrigger
+          damage: 600 # excessive damage destroys window and frame
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:DoActsBehavior
+            acts: ["Destruction"]
+      - trigger:
+          !type:DamageTrigger
+          damage: 100
+        behaviors:
+          - !type:PlaySoundBehavior
+            sound:
+              collection: WindowShatter
+          - !type:SpawnEntitiesBehavior
+            spawn:
+              CMShardGlass:
+                min: 1
+                max: 1
+              CMRodMetal:
+                min: 1
+                max: 1
+          - !type:ChangeConstructionNodeBehavior
+            node: windowFrame
+  - type: RMCWallExplosionDeletable
+  - type: DestroyedByExplosionType
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTealReinforced
+    node: window
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleTealReinforced
+    sound:
+      collection: WindowShatter
+
+- type: entity
+  parent: CMBaseWindowIndestructible
+  id: CMUWindowCharonsCrucibleHullBase
+  abstract: true
+  name: Hull Window
+  description: A glass window. Something tells you this one is somehow indestructible.
+  components:
+  - type: Corrodible
+    isCorrodible: false
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rwindow0
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+    state: solaris_rwindow0
+  - type: IconSmooth
+    key: windows
+    additionalKeys:
+    - doors
+    base: solaris_rwindow
+    mode: CardinalFlags
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleBase
+  id: CMUWindowFrameCharonsCrucibleTeal
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTeal
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleBase
+  id: CMUWindowFrameCharonsCrucibleOrange
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrange
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleBase
+  id: CMUWindowFrameCharonsCrucibleOrangeAlt
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeAlt
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleBase
+  id: CMUWindowFrameCharonsCruciblePurple
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCruciblePurple
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleReinforcedBase
+  id: CMUWindowFrameCharonsCrucibleTealReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTealReinforced
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleReinforcedBase
+  id: CMUWindowFrameCharonsCrucibleOrangeReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeReinforced
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleReinforcedBase
+  id: CMUWindowFrameCharonsCrucibleOrangeAltReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeAltReinforced
+
+- type: entity
+  parent: CMUWindowFrameCharonsCrucibleReinforcedBase
+  id: CMUWindowFrameCharonsCruciblePurpleReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCruciblePurpleReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleBase
+  id: CMUWindowCharonsCrucibleTeal
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTeal
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleTeal
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleBase
+  id: CMUWindowCharonsCrucibleOrange
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrange
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleOrange
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleBase
+  id: CMUWindowCharonsCrucibleOrangeAlt
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeAlt
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleOrangeAlt
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleBase
+  id: CMUWindowCharonsCruciblePurple
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCruciblePurple
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCruciblePurple
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedBase
+  id: CMUWindowCharonsCrucibleTealReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTealReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleTealReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedBase
+  id: CMUWindowCharonsCrucibleOrangeReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleOrangeReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedBase
+  id: CMUWindowCharonsCrucibleOrangeAltReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeAltReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleOrangeAltReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedBase
+  id: CMUWindowCharonsCruciblePurpleReinforced
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCruciblePurpleReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCruciblePurpleReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedTintedBase
+  id: CMUWindowCharonsCrucibleTealReinforcedTinted
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleTealReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleTealReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedTintedBase
+  id: CMUWindowCharonsCrucibleOrangeReinforcedTinted
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleOrangeReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedTintedBase
+  id: CMUWindowCharonsCrucibleOrangeAltReinforcedTinted
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCrucibleOrangeAltReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCrucibleOrangeAltReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleReinforcedTintedBase
+  id: CMUWindowCharonsCruciblePurpleReinforcedTinted
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Construction
+    graph: CMUGraphWindowCharonsCruciblePurpleReinforced
+  - type: DestroyOnXenoPierceScissor
+    spawnPrototype: CMUWindowFrameCharonsCruciblePurpleReinforced
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleHullBase
+  id: CMUWindowCharonsCrucibleTealHull
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_teal.rsi
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleHullBase
+  id: CMUWindowCharonsCrucibleOrangeHull
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange.rsi
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleHullBase
+  id: CMUWindowCharonsCrucibleOrangeAltHull
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_orange2.rsi
+
+- type: entity
+  parent: CMUWindowCharonsCrucibleHullBase
+  id: CMUWindowCharonsCruciblePurpleHull
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+  - type: Icon
+    sprite: CMU14/Structures/CharonsCrucible/windows_purple.rsi
+
+# Fire_Colony tints some of its plain reinforced windows and windoors with a colour var (the red "Security Desk" glass,
+# grey office panes and one teal desk), so these keep that tint.
+- type: entity
+  parent: CMWindowReinforcedDirectional
+  id: CMUWindowReinforcedDirectionalRed
+  suffix: Red tint
+  components:
+  - type: Sprite
+    color: "#ff6548"
+
+- type: entity
+  parent: CMWindowReinforcedDirectional
+  id: CMUWindowReinforcedDirectionalGrey
+  suffix: Grey tint
+  components:
+  - type: Sprite
+    color: "#718184"
+
+- type: entity
+  parent: CMUWYRMCWindoorSoro
+  id: CMUWYRMCWindoorSoroRed
+  suffix: Weyland-Yutani, Locked, Red tint
+  components:
+  - type: Sprite
+    color: "#ff6548"
+
+- type: entity
+  parent: CMUWYRMCWindoorSoro
+  id: CMUWYRMCWindoorSoroGrey
+  suffix: Weyland-Yutani, Locked, Grey tint
+  components:
+  - type: Sprite
+    color: "#718184"
+
+- type: entity
+  parent: CMUWYRMCWindoorSoro
+  id: CMUWYRMCWindoorSoroTeal
+  suffix: Weyland-Yutani, Locked, Teal tint
+  components:
+  - type: Sprite
+    color: "#6abaab"
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroRed
+  id: CMUWYRMCWindoorSecureRed
+  name: Secure Glass Door
+  suffix: Weyland-Yutani, Locked, Secure, Red tint
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/Windoors/secure.rsi
+  - type: ImmuneToUnarmed
+
+- type: entity
+  parent: CMUWYRMCWindoorSoroTeal
+  id: CMUWYRMCWindoorSecureTeal
+  name: Secure Glass Door
+  suffix: Weyland-Yutani, Locked, Secure, Teal tint
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/Windoors/secure.rsi
+  - type: ImmuneToUnarmed

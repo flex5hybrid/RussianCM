@@ -48,7 +48,6 @@ public sealed partial class DetailedExamineEui : BaseEui
         {
             state.FullDescription = desc.FullDescription;
             state.Height = desc.Height;
-            state.Weight = desc.Weight;
             state.Age = desc.Age;
             state.Build = Loc.GetString($"build-type-{desc.Build.ToString().ToLowerInvariant()}");
 
@@ -60,6 +59,9 @@ public sealed partial class DetailedExamineEui : BaseEui
 
                 if (desc.Origin is { } origin && _prototypeManager.TryIndex(origin, out var originProto))
                     state.Origin = Loc.GetString(originProto.Name);
+
+                if (_prototypeManager.TryIndex(desc.Religion, out var religionProto))
+                    state.Religion = Loc.GetString(religionProto.Name);
 
                 if (desc.Allegiance is { } allegiance && _prototypeManager.TryIndex(allegiance, out var allegianceProto))
                     state.Allegiance = Loc.GetString(allegianceProto.Name);

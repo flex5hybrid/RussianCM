@@ -60,7 +60,7 @@ public sealed partial class RMCSuicideSystem : EntitySystem
                 var time = _timing.CurTime;
                 if (time < ent.Comp.LastAttempt + ent.Comp.Cooldown)
                 {
-                    _popup.PopupClient(Loc.GetString("rmc-suicide-fumble-self"), user, user, PopupType.SmallCaution);
+                    _popup.PopupEntity(Loc.GetString("rmc-suicide-fumble-self"), user, user, PopupType.SmallCaution);
                     return;
                 }
 
@@ -80,7 +80,7 @@ public sealed partial class RMCSuicideSystem : EntitySystem
                     _admin.Add(LogType.RMCSuicide, LogImpact.High, $"{ToPrettyString(user)} started to suicide.");
                     var selfMsg = Loc.GetString("rmc-suicide-start-self");
                     var othersMsg = Loc.GetString("rmc-suicide-start-others", ("user", user));
-                    _popup.PopupPredicted(selfMsg, othersMsg, user, user, PopupType.LargeCaution);
+                    _popup.PopupEntity(selfMsg, othersMsg, user, user, PopupType.LargeCaution);
                 }
             },
         });
@@ -94,7 +94,7 @@ public sealed partial class RMCSuicideSystem : EntitySystem
             _admin.Add(LogType.RMCSuicide, LogImpact.High, $"{ToPrettyString(user)}'s suicide was cancelled.");
             var selfMsg = Loc.GetString("rmc-suicide-cancel-self");
             var othersMsg = Loc.GetString("rmc-suicide-cancel-others", ("user", user));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user, PopupType.MediumCaution);
+            _popup.PopupEntity(selfMsg, othersMsg, user, user, PopupType.MediumCaution);
             return;
         }
 
@@ -121,9 +121,22 @@ public sealed partial class RMCSuicideSystem : EntitySystem
             return;
         }
 
+        // CMU14: a suicide only kills when the ammunition deals lethal damage; the shot is spent either way
+        var lethal = IsLethalAmmo(ev.Ammo);
+
         foreach (var (bullet, _) in ev.Ammo)
         {
             QueueDel(bullet);
+        }
+
+        if (!lethal)
+        {
+            _admin.Add(LogType.RMCSuicide, LogImpact.High, $"{ToPrettyString(user)} failed to suicide: ammunition is not lethal.");
+            var surviveSelf = Loc.GetString("cmu-suicide-survive-self");
+            var surviveOthers = Loc.GetString("cmu-suicide-survive-others", ("user", user));
+            _popup.PopupEntity(surviveSelf, surviveOthers, user, user, PopupType.MediumCaution);
+            _audio.PlayPredicted(gun.SoundGunshot, held, ent);
+            return;
         }
 
         _admin.Add(LogType.RMCSuicide, LogImpact.High, $"{ToPrettyString(user)} suicided.");

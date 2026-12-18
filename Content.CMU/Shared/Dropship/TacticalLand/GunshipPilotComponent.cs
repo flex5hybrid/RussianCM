@@ -67,6 +67,8 @@ public sealed partial class GunshipPilotSeatComponent : Component
     public EntProtoId PilotZoomActionId = "ActionGunshipPilotZoom";
 
     public GunshipControlInput HeldInputs;
+    public GunshipControlInput UncontrolledInputs;
+    public TimeSpan NextUncontrolledDirection;
     public ushort PressedActions;
     public EntityUid? MasterAlarmAction;
     public EntityUid? CameraCycleAction;
@@ -126,6 +128,8 @@ public sealed partial class GunshipPilotVisorComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class GunshipPilotHudComponent : Component
 {
+    public override bool SendOnlyToOwner => true;
+
     [DataField, AutoNetworkedField]
     public EntityUid Visor;
 

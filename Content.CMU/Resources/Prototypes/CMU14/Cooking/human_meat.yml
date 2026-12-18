@@ -1,0 +1,30 @@
+- type: constructionGraph
+  id: CMUHumanSteak
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: steak
+      completed:
+      - !type:PlaySound
+        sound: /Audio/Effects/sizzle.ogg
+      steps:
+      - minTemperature: 335
+  - node: steak
+    entity: CMUHumanSteak
+
+- type: entity
+  parent: FoodMeatCooked
+  id: CMUHumanSteak
+  components:
+  - type: CMUHumanMeat
+  - type: Construction
+    graph: CMUHumanSteak
+    node: steak
+
+- type: entity
+  parent: FoodMeatCutlet
+  id: CMUHumanMeatCutlet
+  components:
+  - type: CMUHumanMeat
+    wholeSlab: false

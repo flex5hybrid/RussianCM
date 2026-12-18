@@ -1,0 +1,9 @@
+- type: entity
+  parent: RMCPowerCellSmartgun
+  id: CMUPowerCellSmartgunDV9X
+  name: "DV-9x Smartgun Battery"
+  description: An experimental version of the DV-9 battery, meant for use with the M57A2 smartgun.
+  components:
+  - type: Battery
+    maxCharge: 25000
+    startingCharge: 25000

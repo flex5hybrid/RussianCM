@@ -1,0 +1,22 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/rollerbed.dmi, bigrollerempty_down, bigrollerempty_up, surgical_folded)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "bigroller_down",
+            "directions": 4
+        },
+        {
+            "name": "bigroller_up",
+            "directions": 4
+        },
+        {
+            "name": "surgical_folded"
+        }
+    ]
+}

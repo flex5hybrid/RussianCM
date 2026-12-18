@@ -16,6 +16,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformStrataBroken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformStrata
   - type: Sprite
     state: strata_metalplatform_broken
   - type: Construction
@@ -61,6 +64,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformStrata2Broken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformStrataTwo
   - type: Sprite
     state: strata_metalplatform2_broken
   - type: Construction
@@ -92,6 +98,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformStrata3Broken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformStrataThree
   - type: Sprite
     state: strata_metalplatform3_broken
   - type: Construction
@@ -126,6 +135,9 @@
   name: destroyed rock edge
   description: A solid chunk of desolate rocks. Looks like you could climb it with some difficulty. It has been destroyed.
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformStrataRock
   - type: Sprite
     state: strata_rock_platform_broken
   - type: Construction

@@ -63,9 +63,6 @@ cm-chatsan-replacement-skrell = frog host
 cm-chatsan-word-slopcade = slopcade
 cm-chatsan-replacement-slopcade = bad cades
 
-cm-chatsan-word-admins-marine = admins
-cm-chatsan-replacement-admins-marine = high command
-
 cm-chatsan-word-eorg-marine = eorg
 cm-chatsan-replacement-eorg-marine = warcrimes
 
@@ -850,29 +847,6 @@ cm-chatsan-replacement-evo = evolution
 
 cm-chatsan-word-evos = evos
 cm-chatsan-replacement-evos = evolutions
-
-cm-chatsan-word-tax = tax
-cm-chatsan-word-taxx = taxx
-cm-chatsan-word-taxxx = taxxx
-cm-chatsan-word-xax = xax
-cm-chatsan-replacement-tax = build
-
-cm-chatsan-word-taxes = taxes
-cm-chatsan-word-xaxes = xaxes
-cm-chatsan-replacement-taxes = building
-
-cm-chatsan-word-taxing = taxing
-cm-chatsan-word-taxxing = taxxing
-cm-chatsan-word-xaxing = xaxing
-cm-chatsan-replacement-taxing = building
-
-cm-chatsan-word-taxed = taxed
-cm-chatsan-word-xaxed = xaxed
-cm-chatsan-replacement-taxed = built
-
-cm-chatsan-word-taxer = taxer
-cm-chatsan-word-xaxer = xaxer
-cm-chatsan-replacement-taxer = builder
 
 cm-chatsan-word-vamp = vamp
 cm-chatsan-word-replacement-vamp = vampire lurker

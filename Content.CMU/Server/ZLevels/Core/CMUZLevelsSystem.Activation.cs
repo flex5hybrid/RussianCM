@@ -1,4 +1,7 @@
+using Content.Shared.CMU14.Ship;
+using Content.Shared._RMC14.Xenonids.Eye;
 using Content.Shared.CMU14.ZLevels.Core.Components;
+using Content.Shared.Gravity;
 using Content.Shared.Ghost.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -11,6 +14,7 @@ namespace Content.Server.CMU14.ZLevels.Core;
 public sealed partial class CMUZLevelsSystem
 {
     [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private CMUZeroGSpaceSystem _zeroG = default!;
 
     private readonly HashSet<EntityUid> _zFallWakeBuffer = new();
 
@@ -38,6 +42,7 @@ public sealed partial class CMUZLevelsSystem
         SubscribeLocalEvent<CMUZPhysicsComponent, AnchorStateChangedEvent>(OnAnchorStateChange);
         SubscribeLocalEvent<CMUZPhysicsComponent, PhysicsBodyTypeChangedEvent>(OnPhysicsBodyTypeChange);
         SubscribeLocalEvent<CMUZPhysicsComponent, MoveEvent>(OnZPhysicsMove);
+        SubscribeLocalEvent<CMUZPhysicsComponent, WeightlessnessChangedEvent>(OnWeightlessnessChanged);
     }
 
     private void OnAnchorStateChange(Entity<CMUZPhysicsComponent> ent, ref AnchorStateChangedEvent args)
@@ -50,6 +55,11 @@ public sealed partial class CMUZLevelsSystem
         CheckActivation(ent);
     }
 
+    private void OnWeightlessnessChanged(Entity<CMUZPhysicsComponent> ent, ref WeightlessnessChangedEvent args)
+    {
+        CheckActivation(ent);
+    }
+
     private void OnPhysicsBodyTypeChange(Entity<CMUZPhysicsComponent> ent, ref PhysicsBodyTypeChangedEvent args)
     {
         CheckActivation(ent);
@@ -57,21 +67,27 @@ public sealed partial class CMUZLevelsSystem
 
     private void OnZPhysicsMove(Entity<CMUZPhysicsComponent> ent, ref MoveEvent args)
     {
-        OnZPhysicsMoveGroundSnap(ent, ref args);
+        OnZPhysicsMoveGroundSnap(ent, ref args, out var unchangedGround);
 
-        if (!TryGetFallCheckTile(ent, out var map, out var tile))
+        if (!TryGetFallCheckTile(ent, unchangedGround, out var map, out var tile))
+        {
+            // A hovering shuttle can unload onto an empty upper map with no terrain grid.
+            // Leaving its deck must wake falling even though there is no tile to cache.
+            ent.Comp.LastFallCheckMap = EntityUid.Invalid;
+            CheckActivation(ent, unchangedGround);
             return;
+        }
 
         if (ent.Comp.LastFallCheckMap == map &&
             ent.Comp.LastFallCheckTile == tile)
         {
-            if (!HasHighGroundAtTile(map, tile))
+            if (!(unchangedGround?.FallCheck?.HasHighGround ?? HasHighGroundAtTile(map, tile)))
                 return;
         }
 
         ent.Comp.LastFallCheckMap = map;
         ent.Comp.LastFallCheckTile = tile;
-        CheckActivation(ent);
+        CheckActivation(ent, unchangedGround);
     }
 
     private void OnZPhysicsTileChanged(ref TileChangedEvent args)
@@ -89,7 +105,7 @@ public sealed partial class CMUZLevelsSystem
         }
     }
 
-    private void CheckActivation(Entity<CMUZPhysicsComponent> ent)
+    private void CheckActivation(Entity<CMUZPhysicsComponent> ent, ZGroundContact? unchangedGround = null)
     {
         if (!CanUseZPhysics(ent))
         {
@@ -97,7 +113,7 @@ public sealed partial class CMUZLevelsSystem
             return;
         }
 
-        SetActiveStatus(ent, true);
+        SetActiveStatus(ent, true, unchangedGround);
     }
 
     private bool CanUseZPhysics(Entity<CMUZPhysicsComponent> ent)
@@ -108,16 +124,15 @@ public sealed partial class CMUZLevelsSystem
             return false;
         }
 
-        if (HasComp<GhostComponent>(ent))
+        if (HasComp<GhostComponent>(ent) || HasComp<QueenEyeComponent>(ent))
             return false;
 
         var xform = Transform(ent);
-        // Child grids provide their own supporting surface. The Z movement loop
-        // cannot process their children and already stops them explicitly, so do
-        // not give those entities a transient falling marker during activation.
+        // Ordinary shuttles provide their own supporting surface. Linked decks
+        // opt into Z movement so occupants can traverse their boarding ramps.
         if (xform.MapUid is not { } map ||
             !HasComp<CMUZLevelMapComponent>(map) ||
-            xform.ParentUid != map ||
+            !IsZPhysicsParent(xform) ||
             xform.Anchored)
         {
             return false;
@@ -129,33 +144,51 @@ public sealed partial class CMUZLevelsSystem
                 return false;
         }
 
+        // Zero-g ships: nothing falls through open space, and nothing weightless aboard falls at all.
+        if (_zeroG.IsOverZeroGSpace(ent) || _zeroG.IsFloating(ent))
+            return false;
+
         return true;
     }
 
-    private void SetActiveStatus(EntityUid ent, bool active)
+    private void SetActiveStatus(EntityUid ent, bool active, ZGroundContact? unchangedGround = null)
     {
         if (active)
-            WakeZPhysics(ent);
+            WakeZPhysics(ent, unchangedGround, activationChecked: true);
         else
         {
             RemCompDeferred<CMUZFallingComponent>(ent);
         }
     }
 
-    private bool TryGetFallCheckTile(Entity<CMUZPhysicsComponent> ent, out EntityUid map, out Vector2i tile)
+    private bool TryGetFallCheckTile(Entity<CMUZPhysicsComponent> ent, ZGroundContact? unchangedGround,
+        out EntityUid map, out Vector2i tile)
     {
         map = default;
         tile = default;
 
+        // Ground snapping already resolved this exact position. The contact is only returned
+        // when no snap/transition/wake occurred; vehicles keep their separate center query.
+        if (unchangedGround?.FallCheck is { } fallCheck)
+        {
+            if (fallCheck.Grid is not { } cachedGrid)
+                return false;
+
+            map = cachedGrid;
+            tile = fallCheck.Tile;
+            return true;
+        }
+
         var xform = Transform(ent);
+        var worldPosition = _transform.GetWorldPosition(xform);
         if (xform.MapUid is not { } mapUid ||
-            !TryComp<MapGridComponent>(mapUid, out var grid))
+            !TryResolveMovementGrid(mapUid, worldPosition, out var gridUid, out var grid))
         {
             return false;
         }
 
-        map = mapUid;
-        tile = _map.TileIndicesFor(mapUid, grid, new MapCoordinates(_transform.GetWorldPosition(ent), xform.MapID));
+        map = gridUid;
+        tile = _map.TileIndicesFor(gridUid, grid, new MapCoordinates(worldPosition, xform.MapID));
         return true;
     }
 
@@ -164,7 +197,7 @@ public sealed partial class CMUZLevelsSystem
         if (!TryComp<MapGridComponent>(mapUid, out var grid))
             return false;
 
-        var query = _map.GetAnchoredEntitiesEnumerator(mapUid, grid, tile);
+        var query = _map.GetAnchoredEntities(mapUid, grid, tile);
         while (query.MoveNext(out var uid))
         {
             if (HasComp<CMUZLevelHighGroundComponent>(uid))

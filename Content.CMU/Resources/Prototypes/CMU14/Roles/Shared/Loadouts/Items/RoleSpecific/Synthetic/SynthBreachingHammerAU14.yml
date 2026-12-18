@@ -1,5 +1,5 @@
 - type: loadout
   id: SynthBreachingHammerAU14
-  cost: 15
+  cost: 20
   inhand:
   - RMCSynthBreachingHammer

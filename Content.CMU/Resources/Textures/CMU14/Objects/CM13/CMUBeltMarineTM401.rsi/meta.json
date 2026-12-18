@@ -1,0 +1,32 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/mob/humans/onmob/clothing/belts/belts_by_faction/WY.dmi, icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi, icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi, icons/obj/items/clothing/belts/belts_by_faction/WY.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "equipped-BELT",
+            "directions": 4
+        },
+        {
+            "name": "inhand-left",
+            "directions": 4
+        },
+        {
+            "name": "inhand-right",
+            "directions": 4
+        },
+        {
+            "name": "half"
+        },
+        {
+            "name": "full"
+        }
+    ]
+}

@@ -24,6 +24,8 @@ public sealed class CargoTest : GameTest
     [
         // This is ignored because it is explicitly intended to be able to sell for more than it costs.
         new("FunCrateGambling"),
+        // CMU14: the crate's random soap rolls a rare 500-credit syndicate soap about 1 in 250 times.
+        new("JanitorialSupplies"),
     ];
 
     [SidedDependency(Side.Server)]
@@ -119,7 +121,7 @@ public sealed class CargoTest : GameTest
                         );
                     }
 
-                    if (proto.HasComponent<StackComponent>(_sCompFact))
+                    if (proto.HasComp<StackComponent>(_sCompFact))
                     {
                         Assert.That(
                             staticPriceComp.Price,

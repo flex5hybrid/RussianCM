@@ -780,7 +780,7 @@ public sealed partial class TacticalMapWrapper : Control
         CooldownBar.MinValue = (float)LastUpdateAt.TotalSeconds;
         CooldownBar.MaxValue = (float)NextUpdateAt.TotalSeconds;
         CooldownBar.Value = (float)(LastUpdateAt.TotalSeconds + NextUpdateAt.TotalSeconds - time.CurTime.TotalSeconds);
-        CooldownLabel.Text = Loc.GetString("ui-tactical-map-cooldown-seconds", ("seconds", (int)cooldown.TotalSeconds));
+        CMUUpdateCooldownText((int) cooldown.TotalSeconds); // CMU14: only localize visible second changes.
     }
 
     private bool IsInQueenEyeMode()
@@ -840,6 +840,18 @@ public sealed partial class TacticalMapWrapper : Control
 
     private bool TryFindPlayerBlip(out Vector2i playerIndices)
     {
+        if (Map.CrewTile is { } vehicleTile) // CMU14
+        {
+            playerIndices = vehicleTile;
+            return true;
+        }
+
+        if (Map.GetGhostTile() is { } ghostTile) // CMU14: follow the same private position as the ring.
+        {
+            playerIndices = ghostTile;
+            return true;
+        }
+
         playerIndices = default;
 
         if (!TryGetCachedPlayerData(out int playerNetId, out TacticalMapUserComponent userComp))
@@ -909,6 +921,17 @@ public sealed partial class TacticalMapWrapper : Control
             }
         }
 
+        // CMU14 Begin: resolve the local hunter marker from its private map channel.
+        foreach ((int id, TacticalMapBlip blip) in userComp.YautjaBlips)
+        {
+            if (id == playerNetId)
+            {
+                playerIndices = blip.Indices;
+                return true;
+            }
+        }
+        // CMU14 End
+
         return false;
     }
 
@@ -931,7 +954,7 @@ public sealed partial class TacticalMapWrapper : Control
         SquadObjectivesContainer.Visible = true;
 
         // Clear existing labels
-        SquadObjectivesBox.DisposeAllChildren();
+        SquadObjectivesBox.ReleaseChildren();
 
         // Create a label for each objective type
         foreach (SquadObjectiveType objectiveType in Enum.GetValues<SquadObjectiveType>())

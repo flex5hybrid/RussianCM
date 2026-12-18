@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
+using Content.Server.CMU14.Language;
 using Content.Server._RMC14.Language.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.Radio.EntitySystems;
@@ -30,6 +31,7 @@ public sealed partial class TunableFrequencySystem : EntitySystem
 {
     [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private MaskedVoiceSystem _maskedVoice = default!;
     [Dependency] private INetManager _netManager = default!;
     [Dependency] private IReplayRecordingManager _replay = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -153,6 +155,7 @@ public sealed partial class TunableFrequencySystem : EntitySystem
             return;
 
         var spokenLanguage = language ?? SharedLanguageSystem.CommonLanguage;
+        senderName ??= _maskedVoice.GetMaskedName(sender);
 
         var senderPos = _transform.GetWorldPosition(sender);
         var senderMap = Transform(sender).MapID;
@@ -374,11 +377,14 @@ public sealed partial class TunableFrequencySystem : EntitySystem
         // a net carries sound, not meaning: the language pass runs before the radio
         // gets to chew on it, so a listener without the language hears mangled syllables
         // mangled further rather than clean words behind a little static
-        var understood = _language.ObfuscateMessageForListener(recipient, message, spokenLanguage, sender);
+        var understood = ObfuscateForListener(recipient, message, spokenLanguage, sender);
 
-        var finalMessage = intensity != RadioJamIntensity.None
-            ? _garble.GarbleMessage(understood, intensity)
-            : understood;
+        // a radio emote's marker sits on its first word, so garble the body and put it back
+        var finalMessage = intensity == RadioJamIntensity.None
+            ? understood
+            : CMURadioEmote.TryGetBody(understood, out var emoteBody)
+                ? CMURadioEmote.Mark(_garble.GarbleMessage(emoteBody, intensity))
+                : _garble.GarbleMessage(understood, intensity);
 
         SendToEntity(sender, recipient, finalMessage, frequency, senderName, spokenLanguage, alreadyObfuscated: true);
     }
@@ -438,10 +444,20 @@ public sealed partial class TunableFrequencySystem : EntitySystem
         var spokenLanguage = language ?? SharedLanguageSystem.CommonLanguage;
 
         if (!alreadyObfuscated)
-            message = _language.ObfuscateMessageForListener(receiver, message, spokenLanguage, sender);
+            message = ObfuscateForListener(receiver, message, spokenLanguage, sender);
 
         var chat = BuildChatMessage(sender, message, frequency, senderName, spokenLanguage);
         _netManager.ServerSendMessage(new MsgChatMessage { Message = chat }, actor.PlayerSession.Channel);
+    }
+
+    /// <summary>Language pass that leaves a radio emote's action readable and only scrambles its quoted speech.</summary>
+    private string ObfuscateForListener(EntityUid listener, string message, ProtoId<LanguagePrototype> language, EntityUid sender)
+    {
+        if (!CMURadioEmote.TryGetBody(message, out var body))
+            return _language.ObfuscateMessageForListener(listener, message, language, sender);
+
+        return CMURadioEmote.Mark(CMURadioEmote.MapSpeech(body,
+            said => _language.ObfuscateMessageForListener(listener, said, language, sender)));
     }
 
     private ChatMessage BuildChatMessage(
@@ -453,11 +469,12 @@ public sealed partial class TunableFrequencySystem : EntitySystem
     {
         var frequencyText = FormatFreq(frequency);
         var senderName = FormattedMessage.EscapeText(senderNameOverride ?? Name(sender));
-        var messageText = FormattedMessage.EscapeText(message);
+        var isEmote = CMURadioEmote.TryGetBody(message, out var body);
+        var messageText = FormattedMessage.EscapeText(body);
 
         var wrapped = $"[color=#5B9BD5][bold]FREQ {frequencyText}[/bold][/color] " +
                       $"[color=#C8D2E8]{senderName}[/color] " +
-                      $"says, \"{messageText}\"";
+                      (isEmote ? $"[italic]{messageText}[/italic]" : $"says, \"{messageText}\"");
 
         // same marker the channel radio puts on a foreign-language line, so a direct
         // frequency does not quietly read as plain speech

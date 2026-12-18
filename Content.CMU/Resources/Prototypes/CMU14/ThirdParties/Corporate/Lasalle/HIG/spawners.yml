@@ -1,0 +1,79 @@
+# Nightmare markers replace up to half the declared Lasalle roster, lowest priority first.
+
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnerLasalleHIGBase
+  abstract: true
+  suffix: HIG, survivor-scaled
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: surv_wy
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleHIGOperationsCommander
+  name: HIG Operations Commander spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleHIGOperationsCommander
+    group: HIG
+    survivorObjectives: &hig_survivor_warning
+    - CMULasalleSurvivorHIGPurge
+    - CMULasalleSurvivorHoldOut
+    priority: 0
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleHIGTeamLeader
+  name: HIG Team Leader spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleHIGTeamLeader
+    group: HIG
+    survivorObjectives: *hig_survivor_warning
+    priority: 1
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleHIGMedicalSpecialist
+  name: HIG Medical Specialist spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleHIGMedicalSpecialist
+    group: HIG
+    survivorObjectives: *hig_survivor_warning
+    priority: 2
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleHIGOperator
+  name: HIG Operator spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleHIGOperator
+    group: HIG
+    survivorObjectives: *hig_survivor_warning
+    priority: 3
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleHIGTechnicalSpecialist
+  name: HIG Technical Specialist spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleHIGTechnicalSpecialist
+    group: HIG
+    survivorObjectives: *hig_survivor_warning
+    priority: 3
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleHIGSupportSynthetic
+  name: HIG Support Synthetic spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleHIGSupportSynthetic
+    group: HIG
+    survivorObjectives: *hig_survivor_warning
+    priority: 4

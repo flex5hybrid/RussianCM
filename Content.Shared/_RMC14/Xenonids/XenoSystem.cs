@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared.CMU14.Blackfoot;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper; // CMU14
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Damage;
@@ -253,6 +254,12 @@ public sealed partial class XenoSystem : EntitySystem
 
     private void OnXenoHealthScannerAttemptTarget(Entity<XenoComponent> ent, ref HealthScannerAttemptTargetEvent args)
     {
+        // CMU14: yautja analyzers are built to read xeno physiology
+        if (args.Scanner is { } scannerUid
+            && TryComp<HealthScannerComponent>(scannerUid, out var scannerComp)
+            && scannerComp.AllowXenoTargets)
+            return;
+
         args.Popup = "The scanner can't make sense of this creature.";
         args.Cancelled = true;
     }
@@ -357,6 +364,11 @@ public sealed partial class XenoSystem : EntitySystem
 
     private void OnXenoMeleeHit(Entity<XenoComponent> xeno, ref MeleeHitEvent args)
     {
+        // CMU14 XenoClawSlash: mark the swing so CMArmorSystem can apply the XVX slash multiplier per target -
+        // a swing that catches a marine and a xeno must not boost the marine.
+        if (args.IsHit)
+            args.Impact = args.Impact with { Context = args.Impact.Context | DamageImpactContext.XenoClaw };
+
         foreach (var hit in args.HitEntities)
         {
             if (!TryComp<EntityStorageComponent>(hit, out var storage))
@@ -626,6 +638,9 @@ public sealed partial class XenoSystem : EntitySystem
 
                 var affectable = _affectableQuery.CompOrNull(uid);
                 var onWeeds = affectable != null && affectable.OnXenoWeeds && affectable.OnFriendlyWeeds;
+                // CMU14: a stationary Popper can have stale contacts when mycelium grows or disappears beneath it.
+                if (HasComp<CMUPathogenPopperComponent>(uid))
+                    onWeeds = _weeds.IsOnFriendlyWeeds(uid);
 
                 if (affectable == null || !onWeeds)
                 {

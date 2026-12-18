@@ -1,5 +1,6 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
+  displayWeight: 14
   id: AU14JobCivilianOrbitalSecurity
   roundSide: Civilian
   roundForce: ORBITAL
@@ -38,11 +39,14 @@
     inverted: true
     traits:
     - Epilepsy
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-orbital
   accessGroups:
-  - auwy
   - AUPrisonStaff
   - auorbitalmanagement
   roleWeight: 0.25
@@ -85,6 +89,7 @@
   - CannedDrinksAU14
   - SmokablesRMC
   - EyewearRMC
+  - CMUGlassesStrap
   - MasksRMC
   - HeadwearCLFAU14
 

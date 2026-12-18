@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: AU14JobUNISCAmmoBearer
   icon: AU14JobIconGovRifleman
@@ -6,6 +6,10 @@
   roundForce: UNISC
   roundRole: AU14JobUNISCAmmoBearer
   roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: private
   - type: AssignSquad
     whitelist:
       tags:
@@ -28,7 +32,7 @@
     currentLanguage: English
     defaultLanguage: English
 
-  name: United Nations Interstellar Space Corps Ammo Bearer
+  name: Ammo Bearer
   description: au14-unisc-description
   playTimeTracker: AU14JobUNISCAmmoBearer
   ranks:
@@ -91,7 +95,7 @@
     pocket1: AU14PouchToolsFilledComtech
     pocket2: AU14PouchIFAKFill
     back: RMCBackpackAmmo
-    ears: AU14CMBHeadset
+    ears: CMUHeadsetUNISC
     gloves: AU14PVEHandsInsulatedBlackMarine
     suitstorage: RMCWeaponRifleM54CMK1
   storage:
@@ -99,8 +103,6 @@
     - CMUBoxMagazineRifleM54CMK1
     - CMUBoxMagazineRifleM54CMK1
     - CMUBoxMagazineRifleM54CMK1
-    outerClothing:
-    - CMEncryptionKeyUNISC
 
 - type: playTimeTracker
   id: AU14JobUNISCAmmoBearer

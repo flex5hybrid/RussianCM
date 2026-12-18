@@ -2,9 +2,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketBlueParka
-  name: Blue Parka
+  name: blue parka
   description: A nice parka, designed to keep you warm in cold weather.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/blueparka.rsi
   - type: Clothing
@@ -13,9 +14,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketGreenParka
-  name: Green Parka
+  name: green parka
   description: A nice parka, designed to keep you warm in cold weather.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/greenparka.rsi
   - type: Clothing
@@ -24,9 +26,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketRedParka
-  name: Red Parka
+  name: red parka
   description: A nice parka, designed to keep you warm in cold weather.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/redparka.rsi
   - type: Clothing
@@ -35,9 +38,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketYellowParka
-  name: Yellow Parka
+  name: yellow parka
   description: A nice parka, designed to keep you warm in cold weather.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/yellowparka.rsi
   - type: Clothing
@@ -47,9 +51,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketGrayPufferJacket
-  name: Gray Puffer Jacket
+  name: gray puffer jacket
   description: A stylish puffer jacket.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/graypufferjacket.rsi
   - type: Clothing
@@ -58,9 +63,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketKhakiPufferJacket
-  name: Khaki Puffer Jacket
+  name: khaki puffer jacket
   description: A stylish puffer jacket.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/kahkipufferjacket.rsi
   - type: Clothing
@@ -69,9 +75,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketOrangePufferJacket
-  name: Orange Puffer Jacket
+  name: orange puffer jacket
   description: A stylish puffer jacket.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/orangepufferjacket.rsi
   - type: Clothing
@@ -81,7 +88,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketGrayPufferVest
-  name: Gray Puffer Vest
+  name: gray puffer vest
   description: A stylish puffer vest.
   components:
   - type: Sprite
@@ -92,7 +99,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketKhakiPufferVest
-  name: Khaki Puffer Vest
+  name: khaki puffer vest
   description: A stylish puffer vest.
   components:
   - type: Sprite
@@ -103,7 +110,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketTanPufferVest
-  name: Tan Puffer Vest
+  name: tan puffer vest
   description: A stylish puffer vest.
   components:
   - type: Sprite
@@ -116,7 +123,7 @@
 - type: entity
   parent: RMCJacketWindbreaker
   id: AU14WindbreakerBlue
-  name: Blue Windbreaker
+  name: blue windbreaker
   description: A windbreaker designed to keep you warm in windy conditions. Its also waterproof.
   components:
   - type: Sprite
@@ -128,9 +135,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketBomberJacket
-  name: Bomber Jacket
+  name: bomber jacket
   description: A simple bomber jacket, originally designed for pilots.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/bomberjacket.rsi
   - type: Clothing
@@ -139,9 +147,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketOldCoat
-  name: Old Coat
+  name: old coat
   description: A very old coat, something your grandpa would wear...
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/oldcoat.rsi
   - type: Clothing
@@ -150,21 +159,26 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianJacketSnowSuit
-  name: Snow Jacket
+  name: snow jacket
   description: A white snow jacket for very cold conditions.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/snowsuit.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Civilian/Jacket/snowsuit.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 1.1
+    coolingCoefficient: 0.1
 
 #trench coats
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianTanTrenchCoat
-  name: Tan Trench Coat
+  name: tan trench coat
   description: A sturdy and well made trench coat, good for rainy weather.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/tantrenchcoat.rsi
   - type: Clothing
@@ -173,9 +187,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianGrayTrenchCoat
-  name: Gray Trench Coat
+  name: gray trench coat
   description: A sturdy and well made trench coat, good for rainy weather.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/graytrenchcoat.rsi
   - type: Clothing
@@ -184,9 +199,10 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianBrownTrenchCoat
-  name: Brown Trench Coat
+  name: brown trench coat
   description: A sturdy and well made trench coat, good for rainy weather.
   components:
+  - type: CMUConcealsHolsters
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/Jacket/browntrenchcoat.rsi
   - type: Clothing
@@ -195,7 +211,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianBaristaApron
-  name: Barista Apron
+  name: barista apron
   description: A sturdy and well made apron, good for keeping your clothes clean.
   components:
   - type: Sprite
@@ -207,18 +223,25 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianTurnoutGear
-  name: Firefighting Turnout Gear
+  name: firefighting turnout gear
   description: A pair of fire resistant turnouts, used both in the military and civilian sectors.
   components:
   - type: Sprite
     sprite: CMU14/Clothing/Civilian/ServiceOuterJumpsuits/firefighterturnouts.rsi
   - type: Clothing
     sprite: CMU14/Clothing/Civilian/ServiceOuterJumpsuits/firefighterturnouts.rsi
+  - type: TemperatureProtection
+    heatingCoefficient: 0.5
+    coolingCoefficient: 0.65
+  - type: FireProtection
+    reduction: 0.45
+  - type: CMUFireCoverage
+    uncoveredHeadPenalty: 0.6
 
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianFullSuitParamedicRed
-  name: Red Paramedic Jumpsuit
+  name: red paramedic jumpsuit
   description: A water proof jumpsuit designed for paramedics and EMTs.
   components:
   - type: Sprite
@@ -229,7 +252,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianFullSuitParamedicGreen
-  name: Green Paramedic Jumpsuit
+  name: green paramedic jumpsuit
   description: A water proof jumpsuit designed for paramedics and EMTs.
   components:
   - type: Sprite
@@ -240,7 +263,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianFullSuitSanitation
-  name: Sanitation Jumpsuit
+  name: sanitation jumpsuit
   description: A water proof jumpsuit designed for the hardworking man.
   components:
   - type: Sprite
@@ -250,8 +273,8 @@
 
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
-  id: AU14CivilianFullSuitWeYuEngineer
-  name: WeYu Engineer Jumpsuit
+  id: CMUClothingOuterSuitEngineer
+  name: We-Yu engineer jumpsuit
   description: A water proof jumpsuit designed for the hardworking man.
   components:
   - type: Sprite
@@ -263,7 +286,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianHazardVestParamedicGreen
-  name: Green Paramedic Hazard Vest
+  name: green paramedic hazard vest
   description: A reflective vest made to keep paramedics safe while working in dark conditions.
   components:
   - type: Sprite
@@ -274,7 +297,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianHazardVestParamedicWhite
-  name: White Paramedic Hazard Vest
+  name: white paramedic hazard vest
   description: A reflective vest made to keep paramedics safe while working in dark conditions.
   components:
   - type: Sprite
@@ -285,7 +308,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianHazardVestSanitation
-  name: Sanitation Hazard Vest
+  name: sanitation hazard vest
   description: A reflective vest made to keep sanitation workers safe while working in dark conditions.
   components:
   - type: Sprite
@@ -296,7 +319,7 @@
 - type: entity
   parent: [RMCAllowSuitStorageClothingHazardVest, RMCBaseJacket]
   id: AU14CivilianHazardVestKellandMiningCorporation
-  name: Kelland Mining Hazard Vest
+  name: Kelland Mining hazard vest
   description: A reflective vest made to keep Kelland Mining Corporation workers safe while working in dark conditions.
   components:
   - type: Sprite

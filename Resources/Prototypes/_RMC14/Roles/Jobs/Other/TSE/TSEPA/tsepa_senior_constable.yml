@@ -41,7 +41,9 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: RMCSpawnPointTSEPASeniorConstable
-  name: tsepa senior constable spawn point
+  # cmu edit start: TSEPA renamed to NSPA
+  name: nspa senior constable spawn point
+  # cmu edit end
   components:
   - type: SpawnPoint
     job_id: RMCTSEPASeniorConstable

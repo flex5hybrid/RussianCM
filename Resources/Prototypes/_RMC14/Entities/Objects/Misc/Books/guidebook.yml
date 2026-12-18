@@ -52,3 +52,113 @@
 #   - type: GuideHelp
 #     guides:
 #     - AU14SOP
+
+# cmu edit start
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookChemistry
+  name: "Chemical Reactions and How They Can Ruin Your Day"
+  description: A detailed manual containing everything you need to know about chemistry. Recipes and methodology included. Written by the United Americas Medical Service.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/chemistry.rsi
+  - type: GuideHelp
+    guides:
+    - RMCChemicals
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookCooking
+  name: "Pans and Dishes: Your Way Around the Marine Kitchens"
+  description: A huge book containing lots and lots of cooking recipes, perfect for those who wish to actually cook and not only stand in front of the microwave, staring at it. Written by Food Service Specialist Louis Covenant, United Americas.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/cooking.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideFood
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookDetective
+  name: "The Film Noir: Proper Procedures for Investigations"
+  description: A book discussing investigation procedure and police work. Written by Lawyer Ruben Knight, Weyland-Yutani Corporation.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/detective.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMilitaryPolice
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookDrinks
+  name: "Barman Recipes: Mixing Drinks and Changing Lives Under the Blitz"
+  description: One of the most popular recipe books for drinks in the entirety of humankind. Now on its 39th edition, it was first published in 1946 after the end of the Second World War by Sir Hugh Fairfax, one of the most prestigious barmen of all time. Written by Sir Hugh Fairfax, Three World Empire.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/bar.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideDrinks
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookEngineering
+  name: "Tools, Radiowaves And Electrical Grids"
+  description: A book containing basic, yet important information regarding engineering procedures. Written by the United States Aerospace Force.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/engineering_0.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookHacking
+  name: "Hack-A-Mole: How Electrical Components Work"
+  description: A guide specialized on the knowledge of 'hacking', being that of airlocks, vending machines, or anything else that your multitool/security access tuner is capable of messing with. Written by the United States Aerospace Force.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/hacking.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookMedical
+  name: "Principles and Practice of Medicine"
+  description: Firstly and foremost, do no harm. A detailed, thick, and heavy medical practitioner's guide, with the first five full pages only being the book's dedication. Written by Chief Medical Officer Pierre Corbeau, United Americas Medical Service.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/medical.rsi
+  - type: GuideHelp
+    guides:
+    - RMCMedical
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookReactor
+  name: "How to React: Steps to maintain a S-52 Fusion Reactor"
+  description: A manual containing information on how to maintain S-52 Fusion Ship Reactors, very popular engines among space vessels. Written by the United States Aerospace Force.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/supermatter.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookTelecomms
+  name: "Subspace Telecommunications And You"
+  description: An instructions manual regarding the use of communication channels and advice on how to be properly heard over the radiowaves while speaking all kinds of languages. Written by the United States Aerospace Force.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/particle.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideMarineCommunications
+# cmu edit end

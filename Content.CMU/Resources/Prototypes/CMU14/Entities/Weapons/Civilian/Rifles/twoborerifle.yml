@@ -6,8 +6,9 @@
   components:
   - type: Sprite
     sprite: CMU14/Weapons/Guns/Civilian/twobore_rifle.rsi
+  # One barrel per pull, like CM13 and the MOU53.
   - type: Gun
-    shotsPerBurst: 2
+    shotsPerBurst: 1
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/mateba.ogg
   - type: ShootUseDelay
@@ -16,7 +17,7 @@
       path: /Audio/_RMC14/Weapons/Guns/Breech/pkd_open_chamber.ogg
     closeSound:
       path: /Audio/_RMC14/Weapons/Guns/Breech/pkd_close_chamber.ogg
-    toggleDelay: 3
+    toggleDelay: 1.1 # the MOU53's break action
   - type: Clothing
     sprite: CMU14/Weapons/Guns/Civilian/twobore_rifle.rsi
   - type: BallisticAmmoProvider
@@ -35,7 +36,7 @@
     recoilUnwielded: 5
     scatterWielded: 5
     scatterUnwielded: 14
-    baseFireRate: 0.1
+    baseFireRate: 4 # the MOU53's rate of fire
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 1.5
     accuracyMultiplierUnwielded: 0.5
@@ -51,6 +52,8 @@
       rmc-aslot-stock: -.78, 0
   - type: Item
     size: Ginormous
+  # Brace for recoil or get flung, disarmed and maybe a broken arm.
+  - type: CMUTwoBoreRecoil
   - type: Tag
     tags:
     - AU14WeaponRifleTwoBore

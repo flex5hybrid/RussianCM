@@ -12,7 +12,7 @@ namespace Content.Shared.CMU14.Medical.Anatomy.BodyParts;
 ///     <see cref="Content.Shared.Damage.DamageableComponent"/>. The mob-state machine still
 ///     reads entity-level damage; this is a side ledger only.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
 [Access(typeof(SharedBodyPartHealthSystem))]
 public sealed partial class BodyPartHealthComponent : Component
 {
@@ -22,6 +22,10 @@ public sealed partial class BodyPartHealthComponent : Component
     /// </summary>
     [DataField]
     public DamageSpecifier BodyDamage = new();
+
+    /// <summary>Additional local injury paired with this part's outstanding gunshot damage, by damage type.</summary>
+    [DataField]
+    public DamageSpecifier? GunshotLocalDamage;
 
     [DataField, AutoNetworkedField]
     public FixedPoint2 Max = 100;

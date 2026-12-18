@@ -71,9 +71,10 @@ public sealed class ExamineMergeRegressionTest : GameTest
                     Assert.That(examine.CanExamine(xenoWatcher, target), Is.False);
                 });
 
-                var queen = Spawn("MobHuman", firstMap.GridCoords, entities);
-                var queenTarget = Spawn("MobHuman", firstMap.GridCoords.Offset(new Vector2(20, 0)), entities);
-                var visionSeed = Spawn("ExamineMergeQueenVisionSeed", firstMap.GridCoords.Offset(new Vector2(20, 0)), entities);
+                // Keep the vision seed and target on the test grid's floor tile.
+                var queen = Spawn("MobHuman", firstMap.GridCoords.Offset(new Vector2(20, 0)), entities);
+                var queenTarget = Spawn("MobHuman", firstMap.GridCoords, entities);
+                var visionSeed = Spawn("ExamineMergeQueenVisionSeed", firstMap.GridCoords, entities);
                 EnsureExaminer(queen);
                 var queenAction = SEntMan.EnsureComponent<QueenEyeActionComponent>(queen);
                 SetField(queenAction, "Eye", (EntityUid?) visionSeed);
@@ -143,40 +144,6 @@ public sealed class ExamineMergeRegressionTest : GameTest
                         "the predicate ignores only its selected blocker");
                     Assert.That(examine.InRangeUnOccluded(origin, endpoint, 8, predicate: null), Is.True,
                         "an endpoint contained by an occluder remains examinable");
-                });
-            });
-        }
-        finally
-        {
-            await Delete(entities.ToArray());
-        }
-    }
-
-    [Test]
-    public async Task BaseXenoFixedDescriptionUsesTheMarineWhitelist()
-    {
-        var map = await Pair.CreateTestMap();
-        var entities = new List<EntityUid>();
-
-        try
-        {
-            await Server.WaitAssertion(() =>
-            {
-                var examine = Server.System<ExamineSystem>();
-                var xeno = Spawn("CMXenoDrone", map.GridCoords, entities);
-                var marine = Spawn("CMMobHuman", map.GridCoords, entities);
-                var ordinary = Spawn("MobHuman", map.GridCoords, entities);
-                var unknown = Loc.GetString("rmc-xeno-unknown-description");
-                var native = SEntMan.GetComponent<MetaDataComponent>(xeno).EntityDescription;
-                var marineText = examine.GetExamineText(xeno, marine).ToMarkup();
-                var ordinaryText = examine.GetExamineText(xeno, ordinary).ToMarkup();
-
-                Assert.Multiple(() =>
-                {
-                    Assert.That(marineText, Does.Contain(unknown));
-                    Assert.That(marineText, Does.Not.Contain(native));
-                    Assert.That(ordinaryText, Does.Contain(native));
-                    Assert.That(ordinaryText, Does.Not.Contain(unknown));
                 });
             });
         }

@@ -1,0 +1,35 @@
+<Document>
+  # Charon's Crucible (LV-376)
+
+  <CMUGuideImage Path="/Textures/CMU14/Interface/LorePrimer/charons_crucible.png" MaxHeight="312"/>
+
+  <Box>
+    <CMUGuideImage Path="/Textures/CMU14/Interface/Paper/seegson.png" MaxHeight="64"/>
+    <CMUGuideImage Path="/Textures/CMU14/Decals/Lasalle/lasalle_logo.rsi/lasalle_logo_worn.png" MaxHeight="64"/>
+  </Box>
+
+  [italic]LV-376, 'Charon's Crucible'. A volcanic world of basalt cliffs and rivers of lava, home to Lasalle Bionational's Ecological Research Site. A former Seegson refinery and manufacturing hub.[/italic]
+
+  ## Colony Records
+  - [bold]Designation:[/bold] LV-376
+  - [bold]Established:[/bold] 2170
+  - [bold]Decommissioned:[/bold] 2179 (Seegson collapse)
+  - [bold]Taken over:[/bold] 2181 (Lasalle Bionational)
+  - [bold]Population:[/bold] 87 (before the sabotage incident)
+
+  ## Overview
+  Charon's Crucible was founded as a Seegson mining colony extracting pyrotrinium, a resource crucial to fusion reactors and weapon systems. After Seegson's collapse in 2179 the colony was abandoned and left in disrepair.
+
+  In 2181 Lasalle Bionational took control of the colony after mysterious ruins were discovered beneath the surface. The ruins drew heavy interest from Lasalle, who hoped to unlock the biological and technological potential hidden within. By 2182 the colony was reactivated and mining resumed, under heightened security.
+
+  ## The Sabotage and the Corporate Cover-Up
+  In 2182 the Working Joe androids, left operational since Seegson's era, were sabotaged. The failure was catastrophic: the androids killed most of the human population and communications were severed. A distress signal went out describing the sabotage, reports of strange creatures in the caves, and cryptic details about the ruins. The colony went dark shortly after, and nothing further has been heard.
+
+  ## The Botanical Facility's True Purpose
+  Originally built for food production, the botanical facility was repurposed by Lasalle Bionational for biological experimentation, using genetic material taken from the alien ruins in attempts to manipulate alien biology. These experiments inadvertently set loose dangerous creatures. Lasalle denies responsibility, but whispers of genetic tampering persist, and the creatures from the ruins still haunt the colony.
+
+  ## The Lasalle Bionational Kill Team
+  After receiving the distress signal in 2182, Lasalle Bionational dispatched a kill team to LV-376, arriving within a few months. Fully aware the creatures emerging from the depths were xenomorphs, their orders were clear: eliminate survivors, erase all records, and keep the disaster from the public eye.
+
+  What was meant to be a corporate cleanup soon became a desperate fight for survival, as the team found themselves trapped in a colony overtaken by the deadly aliens.
+</Document>

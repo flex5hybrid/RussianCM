@@ -39,19 +39,69 @@ public sealed partial class PlatoonPrototype : IPrototype
     public List<ProtoId<LanguagePrototype>> Languages { get; private set; } = new();
 
     /// <summary>
+    /// The language members of this platoon speak by default. It is spoken and understood even when it is
+    /// not listed in <see cref="Languages"/>. Unset falls back to the first entry of <see cref="Languages"/>.
+    /// </summary>
+    [DataField]
+    public ProtoId<LanguagePrototype>? DefaultLanguage { get; private set; }
+
+    /// <summary>
     /// Languages members can learn from this platoon.
     /// </summary>
     [DataField]
     public List<ProtoId<LanguagePrototype>> LearnableLanguages { get; private set; } = new();
 
     [DataField("name", required: true)]
-    public string Name { get; private set; } = string.Empty;
+    public LocId Name { get; private set; } = string.Empty;
+
+    /// <summary>
+    /// Whether this platoon is offered as an option in the lobby govfor/opfor votes.
+    /// Hidden platoons remain valid selections for defaults and code paths outside the votes.
+    /// </summary>
+    [DataField]
+    public bool ShowInVote { get; private set; } = true;
 
     [DataField("lorePrimer")]
     public ProtoId<LorePrimerPrototype>? LorePrimer { get; private set; }
 
     [DataField("reqlist", required: false)]
     public string Reqlist { get; private set; } = string.Empty;
+
+    [DataField]
+    public HashSet<EntProtoId> VehicleSupplyCatalog = new();
+
+    /// <summary>
+    ///     How many vehicles the side can pull up from its <see cref="VehicleSupplyCatalog"/> in a round: one tank,
+    ///     one VTOL, APC or armed light vehicle, one unarmed support vehicle and one fighter.
+    /// </summary>
+    [DataField]
+    public int MaxSuppliedVehicles = 4;
+
+    /// <summary>
+    ///     Equipment this platoon swaps for its own version when its members spawn, e.g. the standard satchel for
+    ///     the platoon's satchel. Applies to the job's starting gear and the player's loadout alike. A container is
+    ///     only swapped for one that holds at least as much, so nothing that goes in it is lost.
+    /// </summary>
+    [DataField]
+    public Dictionary<EntProtoId, EntProtoId> StartingGearOverrides = new();
+
+    /// <summary>
+    ///     The ration pack this platoon eats. Ration crates aboard its ship open full of these instead of UA MREs.
+    ///     Unset keeps the UA MRE.
+    /// </summary>
+    [DataField]
+    public EntProtoId? Rations;
+
+    /// <summary>
+    ///     Jobs that spawn with a different set of starting gear in this platoon, e.g. the platoon's own uniform,
+    ///     helmet and vest for its engineers. The player's loadout is still equipped first and keeps its slots.
+    /// </summary>
+    [DataField]
+    public Dictionary<ProtoId<JobPrototype>, ProtoId<StartingGearPrototype>> StartingGearJobOverrides = new();
+
+    /// <summary>How many vehicles from each of those four categories the side can pull up.</summary>
+    [DataField]
+    public int MaxSuppliedPerCategory = 1;
 
     [DataField]
     public ProtoId<PlatoonVendorSetPrototype>? VendorSet { get; private set; }

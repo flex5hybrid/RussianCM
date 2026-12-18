@@ -1,0 +1,21 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Almayer content that came across with it.
+
+- type: entity
+  parent: CMBaseWallInvincible
+  id: CMUWallAICoreHull
+  name: "Ultra Reinforced Hull"
+  description: "An extremely reinforced metal wall used to isolate potentially dangerous areas."
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Almayer/almayer_aicore.rsi
+    state: aiwall0
+  - type: Icon
+    sprite: CMU14/Structures/Almayer/almayer_aicore.rsi
+    state: hull
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    base: aiwall

@@ -1,18 +1,29 @@
+using Content.Shared.CMU14.Falling;
+using Content.Shared.CMU14.Yautja;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Shared.CMU14.Threats.Mobs.Xeno.ZJump;
+using Content.Shared.Movement.Systems;
+using Content.Shared.CMU14.Dropship.MultiDeck;
 using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.ZLevels;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.CMU14.ZLevels.Vehicles;
 using Content.Shared._RMC14.Fireman;
-using Content.Shared.Buckle.Components; // RuMC edit
+using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Chasm;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Movement.Events;
+using Content.Shared.Maps;
+using Content.Shared.ParaDrop;
 using Content.Shared.Throwing;
 using JetBrains.Annotations;
 using Robust.Shared.Audio;
@@ -28,7 +39,7 @@ public abstract partial class CMUSharedZLevelsSystem
 {
     public const int MaxZLevelsBelowRendering = 8;
 
-    private const float ZGravityForce = 9.8f;
+    public const float ZGravityForce = 9.8f;
     private const float ZVelocityLimit = 20.0f;
     protected const float MinActiveZVelocity = 0.05f;
 
@@ -52,12 +63,17 @@ public abstract partial class CMUSharedZLevelsSystem
     /// The minimum speed required to trigger LandEvent events.
     /// </summary>
     private const float ImpactVelocityLimit = 4.0f;
+    private const float SmallerBodyKnockdownCapSeconds = 2f;
     private const string FallDebugTag = "[DEBUG-CMUZ-FALL]";
     private static readonly ProtoId<DamageTypePrototype> BluntDamageType = "Blunt";
 
     private EntityQuery<FixturesComponent> _fixturesQuery;
     private EntityQuery<CMUZLevelHighGroundComponent> _highgroundQuery;
+    private EntityQuery<CMUZLevelFallThroughComponent> _fallThroughQuery; // RUMC: things that let a falling body through the tile they stand on (a hatch, a grate)
     private EntityQuery<CMUVehicleZTraversalComponent> _vehicleTraversalQuery;
+    private EntityQuery<DropshipDeckComponent> _dropshipDeckQuery;
+    private EntityQuery<ParaDroppingComponent> _paraDroppingQuery;
+    private readonly List<Entity<MapGridComponent>> _movementDeckCandidates = new();
     private readonly HashSet<EntityUid> _moveSnapSuppressed = new();
     private readonly HashSet<EntityUid> _fallImpactVictims = new();
     private readonly HashSet<(EntityUid Puller, EntityUid Pulled)> _deferredPullJointRefreshes = new();
@@ -87,7 +103,10 @@ public abstract partial class CMUSharedZLevelsSystem
         InitializeZPhysicsPresentation();
         _fixturesQuery = GetEntityQuery<FixturesComponent>();
         _highgroundQuery = GetEntityQuery<CMUZLevelHighGroundComponent>();
+        _fallThroughQuery = GetEntityQuery<CMUZLevelFallThroughComponent>(); // RUMC
         _vehicleTraversalQuery = GetEntityQuery<CMUVehicleZTraversalComponent>();
+        _dropshipDeckQuery = GetEntityQuery<DropshipDeckComponent>();
+        _paraDroppingQuery = GetEntityQuery<ParaDroppingComponent>();
         Subs.CVar(_configuration, CMUZLevelsCVars.DebugFalling, value => _debugFalling = value, true);
 
         SubscribeLocalEvent<DamageableComponent, CMUZLevelHitEvent>(OnFallDamage);
@@ -112,35 +131,47 @@ public abstract partial class CMUSharedZLevelsSystem
     }
 
     protected void OnZPhysicsMoveGroundSnap(Entity<CMUZPhysicsComponent> ent, ref MoveEvent args)
+        => OnZPhysicsMoveGroundSnap(ent, ref args, out _);
+
+    // Only passed directly to activation in the same move event. A height change, transition,
+    // or wake can invoke other systems, so those paths must query the current ground again.
+    protected readonly record struct ZGroundContact(float Distance, bool Sticky, ZFallCheck? FallCheck);
+    protected readonly record struct ZFallCheck(EntityUid? Grid, Vector2i Tile, bool HasHighGround);
+
+    protected void OnZPhysicsMoveGroundSnap(
+        Entity<CMUZPhysicsComponent> ent, ref MoveEvent args, out ZGroundContact? unchangedGround)
     {
         if (!Prof.IsEnabled)
         {
-            OnZPhysicsMoveGroundSnapCore(ent, ref args);
+            OnZPhysicsMoveGroundSnapCore(ent, ref args, out unchangedGround);
             return;
         }
 
         using var profile = Prof.Group("CMU Z Move Snap");
-        OnZPhysicsMoveGroundSnapCore(ent, ref args);
+        OnZPhysicsMoveGroundSnapCore(ent, ref args, out unchangedGround);
     }
 
-    private void OnZPhysicsMoveGroundSnapCore(Entity<CMUZPhysicsComponent> ent, ref MoveEvent args)
+    private void OnZPhysicsMoveGroundSnapCore(
+        Entity<CMUZPhysicsComponent> ent, ref MoveEvent args, out ZGroundContact? unchangedGround)
     {
-        if (_moveSnapSuppressed.Contains(ent.Owner))
+        unchangedGround = null;
+        if (_moveSnapSuppressed.Contains(ent.Owner) || _paraDroppingQuery.HasComp(ent.Owner))
             return;
 
         if (!ShouldProcessMoveGroundSnap(_net.IsClient, _timing.ApplyingState))
             return;
 
-        // Container insertion also raises MoveEvent. Only snap entities directly on
-        // a map; reparenting a contained item here breaks the insertion in progress.
+        // Containers and ordinary shuttle interiors are excluded. Linked decks
+        // opt in because their boarding ramps cross between maps.
         var xform = Transform(ent);
-        if (xform.MapUid is not { } map || xform.ParentUid != map || xform.Anchored)
+        if (xform.MapUid is not { } map || !IsZPhysicsParent(xform) || xform.Anchored)
             return;
 
         var oldVelocity = ent.Comp.Velocity;
         var oldHeight = ent.Comp.LocalPosition;
         Entity<CMUZPhysicsComponent?> nullableEnt = (ent.Owner, ent.Comp);
-        var distanceToGround = DistanceToGround(nullableEnt, out var stickyGround);
+        var distanceToGround = DistanceToGround(nullableEnt, out var stickyGround, out var fallCheck);
+        var ground = new ZGroundContact(distanceToGround, stickyGround, fallCheck);
 
         if (TryGetSweptStickyMoveGroundSnapDistance(ent, args, distanceToGround, stickyGround, out var sweptDistance))
         {
@@ -151,7 +182,10 @@ public abstract partial class CMUSharedZLevelsSystem
         var groundSnapDistance = GetMoveGroundSnapDistance(distanceToGround, stickyGround);
 
         if (MathF.Abs(groundSnapDistance) <= 0.001f)
+        {
+            unchangedGround = ground;
             return;
+        }
 
         ent.Comp.LocalPosition -= groundSnapDistance;
         if (stickyGround)
@@ -169,10 +203,37 @@ public abstract partial class CMUSharedZLevelsSystem
         WakeZPhysics(nullableEnt);
     }
 
+    [Dependency] private MovementModStatusSystem _jumpMovement = default!;
+
+    private bool FinishZJump(EntityUid uid)
+    {
+        if (!TryComp(uid, out CMUXenoZJumpComponent? jump) || jump.TakeoffMap is not { } origin)
+            return false;
+
+        jump.TakeoffMap = null;
+        Dirty(uid, jump);
+        if (Transform(uid).MapUid != origin)
+            return false;
+
+        _jumpMovement.TryUpdateMovementSpeedModDuration(uid, "CMUZJumpLandingSlowdown", TimeSpan.FromSeconds(2), 0.8f);
+        return true;
+    }
+
     private void OnFallDamage(Entity<DamageableComponent> ent, ref CMUZLevelHitEvent args)
     {
+        // CMU14: a Yautja descent is a controlled landing - CM-SS13 gives the species no fall damage from dropping a
+        // level, so this returns before both the knockdown and the Blunt damage. YautjaComponent is the species marker
+        // (CMUMobYautja, and a youngblood gains it when the role is taken); plain humans keep normal fall damage.
+        if (HasComp<YautjaComponent>(ent.Owner) || HasComp<CMUSoftLandingComponent>(ent.Owner))
+            return;
+
+        // CMU14: a CMUZLeap leaper (the Early Warning Joe) lands a dropped level like a yautja
+        if (TryComp(ent.Owner, out CMUZLeapComponent? zLeap) && zLeap.IgnoreFallDamage)
+            return;
+
         var knockdownTime = MathF.Min(args.ImpactPower * 0.25f, 5f);
-        _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(knockdownTime), true);
+        if (!args.SameLevelJump)
+            _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(knockdownTime), true);
 
         var damageType = _proto.Index(BluntDamageType);
         var damageAmount = MathF.Pow(args.ImpactPower, 2);
@@ -190,18 +251,25 @@ public abstract partial class CMUSharedZLevelsSystem
     /// </summary>
     private void OnFallAreaImpact(Entity<PhysicsComponent> ent, ref CMUZLevelHitEvent args)
     {
-        if (_vehicleTraversalQuery.HasComp(ent.Owner))
+        if (_vehicleTraversalQuery.HasComp(ent.Owner) || HasComp<CMUPathogenPopperComponent>(ent.Owner) ||
+            HasComp<CMUSoftLandingComponent>(ent.Owner) || !HasSolidFallImpact(ent.Owner))
             return;
 
         _fallImpactVictims.Clear();
         _lookup.GetEntitiesInRange(ent, 0.25f, _fallImpactVictims, LookupFlags.Uncontained);
 
+        var impactSeconds = MathF.Min(args.ImpactPower * ent.Comp.Mass * 0.1f, 10f);
+        TryComp(ent.Owner, out RMCSizeComponent? fallingSize);
         foreach (var victim in _fallImpactVictims)
         {
-            if (victim == ent.Owner || IsBuckledTo(victim, ent.Owner)) // RuMC edit
+            if (victim == ent.Owner || IsBuckledTo(victim, ent.Owner))
                 continue;
 
-            var knockdownTime = MathF.Min(args.ImpactPower * ent.Comp.Mass * 0.1f, 10f);
+            var knockdownTime = args.ZJump ? MathF.Min(impactSeconds, 0.5f) : impactSeconds;
+            if (fallingSize != null && HasComp<XenoComponent>(victim) &&
+                TryComp<RMCSizeComponent>(victim, out var victimSize) && fallingSize.Size < victimSize.Size)
+                knockdownTime = MathF.Min(knockdownTime, SmallerBodyKnockdownCapSeconds);
+
             _stun.TryKnockdown(victim, TimeSpan.FromSeconds(knockdownTime), true);
 
             var damageType = _proto.Index(BluntDamageType);
@@ -211,12 +279,25 @@ public abstract partial class CMUSharedZLevelsSystem
         }
     }
 
-    // RuMC edit start
+    private bool HasSolidFallImpact(EntityUid uid)
+    {
+        if (!TryComp<FixturesComponent>(uid, out var fixtures))
+            return false;
+
+        // Sensors can contribute mass without representing anything that can crush a body.
+        foreach (var fixture in fixtures.Fixtures.Values)
+        {
+            if (fixture.Hard)
+                return true;
+        }
+
+        return false;
+    }
+
     private bool IsBuckledTo(EntityUid victim, EntityUid strap)
     {
         return TryComp<BuckleComponent>(victim, out var buckle) && buckle.BuckledTo == strap;
     }
-    // RuMC edit end
 
 
     protected void UpdateZMovement(float frameTime)
@@ -237,6 +318,10 @@ public abstract partial class CMUSharedZLevelsSystem
 
         foreach (var uid in _zMovementUpdateQueue)
         {
+            // The parachute handles the transfer to the landing map and the descent onto its tile.
+            if (_paraDroppingQuery.HasComp(uid))
+                continue;
+
             if (!TryComp<CMUZPhysicsComponent>(uid, out var zPhys) ||
                 !HasComp<CMUZFallingComponent>(uid) ||
                 !TryComp(uid, out TransformComponent? xform) ||
@@ -247,7 +332,7 @@ public abstract partial class CMUSharedZLevelsSystem
 
             processed++;
 
-            if (xform.ParentUid != xform.MapUid)
+            if (!IsZPhysicsParent(xform))
             {
                 if (profiling)
                     _profileZMovementStoppedParent++;
@@ -266,6 +351,19 @@ public abstract partial class CMUSharedZLevelsSystem
                 if (_debugFalling)
                     DebugLogFalling(uid, "stop-no-z-map", $"map={xform.MapUid}");
                 StopZMovement(uid, zPhys);
+                continue;
+            }
+
+            // A horizontal leap can cross an opening. Resume normal fall checks on landing or interruption.
+            if (TryComp<YautjaLeapingComponent>(uid, out var leap) && leap.SameDeck && HasComp<ThrownItemComponent>(uid))
+                continue;
+
+            var beforeMovement = new CMUZBeforeMovementEvent(frameTime);
+            RaiseLocalEvent(uid, ref beforeMovement);
+
+            if (_hoverQuery.TryComp(uid, out var hover))
+            {
+                UpdateZHover(uid, zPhys, hover, xform, physics, frameTime);
                 continue;
             }
 
@@ -294,8 +392,10 @@ public abstract partial class CMUSharedZLevelsSystem
                     "tick",
                     $"frame={frameTime:F4} oldLocal={oldHeight:F3} local={zPhys.LocalPosition:F3} oldVel={oldVelocity:F3} vel={zPhys.Velocity:F3} distance={distanceToGround:F3} sticky={stickyGround} hasGround={hasGroundContact} fallingGround={fallingGroundContact} snap={groundSnapDistance:F3} body={physics.BodyStatus}");
 
+            // Throwing owns the airborne window even when a horizontal boost starts at floor height.
             if (hasGroundContact &&
-                physics.BodyStatus != BodyStatus.OnGround)
+                physics.BodyStatus != BodyStatus.OnGround &&
+                !HasComp<ThrownItemComponent>(uid))
             {
                 _physics.SetBodyStatus(uid, physics, BodyStatus.OnGround);
             }
@@ -317,6 +417,8 @@ public abstract partial class CMUSharedZLevelsSystem
                 }
             }
 
+            var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+            var sameLevelJump = jumping && hasGroundContact && zPhys.Velocity <= 0 && FinishZJump(uid);
             if (hasGroundContact && ShouldBounceOnGroundContact(zPhys.Velocity)) //Theres a ground
             {
                 if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
@@ -326,7 +428,7 @@ public abstract partial class CMUSharedZLevelsSystem
 
                     if (_debugFalling)
                         DebugLogFalling(uid, "land-event", $"impact={MathF.Abs(zPhys.Velocity):F3}");
-                    RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                    RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
                     var land = new LandEvent(null, true);
                     RaiseLocalEvent(uid, ref land);
                 }
@@ -672,6 +774,7 @@ public abstract partial class CMUSharedZLevelsSystem
         zPhys.LocalPosition = 0;
         DirtyZPhysics(uid, zPhys, oldVelocity, oldHeight);
         RemComp<CMUZFallingComponent>(uid);
+        RemComp<CMUZHoverComponent>(uid);
     }
 
     private void TryProcessZLevelBoundary(EntityUid uid, CMUZPhysicsComponent zPhys, bool stickyGround)
@@ -747,7 +850,8 @@ public abstract partial class CMUSharedZLevelsSystem
         {
             if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
             {
-                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+                var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+                RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, jumping));
                 var land = new LandEvent(null, true);
                 RaiseLocalEvent(uid, ref land);
             }
@@ -795,9 +899,11 @@ public abstract partial class CMUSharedZLevelsSystem
             _physics.SetBodyStatus(uid, physics, BodyStatus.OnGround);
         }
 
+        var jumping = TryComp(uid, out CMUXenoZJumpComponent? jump) && jump.TakeoffMap != null;
+        var sameLevelJump = jumping && FinishZJump(uid);
         if (MathF.Abs(zPhys.Velocity) >= ImpactVelocityLimit)
         {
-            RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity)));
+            RaiseLocalEvent(uid, new CMUZLevelHitEvent(MathF.Abs(zPhys.Velocity), jumping, sameLevelJump));
             var land = new LandEvent(null, true);
             RaiseLocalEvent(uid, ref land);
         }
@@ -835,15 +941,16 @@ public abstract partial class CMUSharedZLevelsSystem
     private bool HasCurrentTileHighGround(EntityUid uid)
     {
         var xform = Transform(uid);
+        var worldPosition = _transform.GetWorldPosition(xform);
         if (xform.MapUid is not { } mapUid ||
             !_zMapQuery.TryComp(mapUid, out _) ||
-            !_gridQuery.TryComp(mapUid, out var mapGrid))
+            !TryResolveMovementGrid(mapUid, worldPosition, out var gridUid, out var mapGrid))
         {
             return false;
         }
 
-        var worldPosI = _transform.GetGridOrMapTilePosition(uid);
-        var queryHigh = _map.GetAnchoredEntitiesEnumerator(mapUid, mapGrid, worldPosI);
+        var worldPosI = _map.WorldToTile(gridUid, mapGrid, worldPosition);
+        var queryHigh = _map.GetAnchoredEntities(gridUid, mapGrid, worldPosI);
         while (queryHigh.MoveNext(out var anchoredUid))
         {
             if (_highgroundQuery.HasComp(anchoredUid))
@@ -885,16 +992,22 @@ public abstract partial class CMUSharedZLevelsSystem
     /// <param name="maxFloors">How many z-levels down are we prepared to check? The default is 1, since in most cases we don't need to check more than that.</param>
     /// <returns></returns>
     public float DistanceToGround(Entity<CMUZPhysicsComponent?> target, out bool stickyGround, int maxFloors = 1)
+        => DistanceToGround(target, out stickyGround, out _, maxFloors);
+
+    private float DistanceToGround(Entity<CMUZPhysicsComponent?> target, out bool stickyGround,
+        out ZFallCheck? fallCheck, int maxFloors = 1)
     {
         if (!Prof.IsEnabled)
-            return DistanceToGroundCore(target, out stickyGround, maxFloors);
+            return DistanceToGroundCore(target, out stickyGround, out fallCheck, maxFloors);
 
         using var profile = Prof.Group("CMU Z DistanceToGround");
-        return DistanceToGroundCore(target, out stickyGround, maxFloors);
+        return DistanceToGroundCore(target, out stickyGround, out fallCheck, maxFloors);
     }
 
-    private float DistanceToGroundCore(Entity<CMUZPhysicsComponent?> target, out bool stickyGround, int maxFloors)
+    private float DistanceToGroundCore(Entity<CMUZPhysicsComponent?> target, out bool stickyGround,
+        out ZFallCheck? fallCheck, int maxFloors)
     {
+        fallCheck = null;
         if (!Resolve(target, ref target.Comp, false))
         {
             stickyGround = false;
@@ -917,7 +1030,8 @@ public abstract partial class CMUSharedZLevelsSystem
         }
 
         var worldPos = _transform.GetWorldPosition(xform);
-        return DistanceToGroundAtWorldPositionCore(target, xform.MapUid, worldPos, out stickyGround, maxFloors);
+        return QueryGroundDistance(target.Owner, xform.MapUid, worldPos, target.Comp.LocalPosition,
+            target.Comp.Velocity, out stickyGround, maxFloors, out fallCheck);
     }
 
     private bool TryGetVehicleFootprintDistanceToGround(
@@ -938,20 +1052,31 @@ public abstract partial class CMUSharedZLevelsSystem
             return false;
         }
 
-        CMUVehicleSupportFootprint.GenerateWorldSamples(
-            localBounds,
-            vehicleTraversal.SupportSampleSpacing,
-            vehicleTraversal.SupportSampleInset,
-            _transform.GetWorldPosition(xform),
-            _transform.GetWorldRotation(xform),
-            _vehicleSupportSamples);
+        // Bounds are still resolved on every query, so fixture edits invalidate the derived samples immediately.
+        if (vehicleTraversal.CachedSupportBounds != localBounds ||
+            vehicleTraversal.CachedSupportSpacing != vehicleTraversal.SupportSampleSpacing ||
+            vehicleTraversal.CachedSupportInset != vehicleTraversal.SupportSampleInset)
+        {
+            CMUVehicleSupportFootprint.GenerateLocalSamples(localBounds,
+                vehicleTraversal.SupportSampleSpacing, vehicleTraversal.SupportSampleInset,
+                vehicleTraversal.CachedSupportSamples);
+            vehicleTraversal.CachedSupportBounds = localBounds;
+            vehicleTraversal.CachedSupportSpacing = vehicleTraversal.SupportSampleSpacing;
+            vehicleTraversal.CachedSupportInset = vehicleTraversal.SupportSampleInset;
+        }
+        var (worldPosition, worldRotation) = _transform.GetWorldPositionRotation(xform);
+        CMUVehicleSupportFootprint.GenerateWorldSamples(vehicleTraversal.CachedSupportSamples,
+            worldPosition, worldRotation, _vehicleSupportSamples);
 
         var falling = HasComp<CMUZFallingComponent>(target);
         var supported = 0;
         var supportedDistance = 0f;
         var highestSupportedSurfaceDistance = float.MaxValue;
-        foreach (var sample in _vehicleSupportSamples)
+        var testedSamples = 0;
+        for (var sampleIndex = 0; sampleIndex < _vehicleSupportSamples.Count; sampleIndex++)
         {
+            var sample = _vehicleSupportSamples[sampleIndex];
+            testedSamples++;
             var sampleDistance = DistanceToGroundAtWorldPositionCore(target, xform.MapUid, sample, out var sampleStickyGround, maxFloors);
             if (!CMUVehicleSupportFootprint.IsSampleSupported(
                     sampleDistance,
@@ -960,6 +1085,11 @@ public abstract partial class CMUSharedZLevelsSystem
                     vehicleTraversal.SupportSnapDistance,
                     falling))
             {
+                // Once even all remaining samples cannot prevent tipping, the result is already known.
+                var maximumSupported = supported + _vehicleSupportSamples.Count - testedSamples;
+                if (!falling && CMUVehicleSupportFootprint.ShouldRejectSupport(maximumSupported,
+                        _vehicleSupportSamples.Count, vehicleTraversal.EdgeTipUnsupportedFraction))
+                    break;
                 continue;
             }
 
@@ -969,17 +1099,33 @@ public abstract partial class CMUSharedZLevelsSystem
             stickyGround |= sampleStickyGround;
         }
 
-        if (CMUVehicleSupportFootprint.ShouldRejectSupport(
-                supported,
-                _vehicleSupportSamples.Count,
-                vehicleTraversal.EdgeTipUnsupportedFraction,
-                falling))
+        var tipping = CMUVehicleSupportFootprint.ShouldRejectSupport(
+            supported, _vehicleSupportSamples.Count, vehicleTraversal.EdgeTipUnsupportedFraction, falling);
+
+        // A long hull straddles different heights on a narrow staircase. The
+        // highest corner can move it up a floor before its center reaches the
+        // crest, or the edge test can drop it back to the foot of the stairs.
+        // Only let an actual stair under the center override the footprint.
+        if (!falling && (tipping || stickyGround) && target.Comp is { } body)
+        {
+            var center = worldPosition + worldRotation.RotateVec(localBounds.Center);
+            var centerDistance = QueryGroundDistance(target.Owner, xform.MapUid, center,
+                body.LocalPosition, body.Velocity, out var centerSticky, maxFloors, out _, out var onHighGround);
+            if (onHighGround && centerSticky)
+            {
+                stickyGround = true;
+                distance = centerDistance;
+                return true;
+            }
+        }
+
+        if (tipping)
         {
             if (_debugFalling)
                 DebugLogFalling(
                     target.Owner,
                     "vehicle-support-reject",
-                    $"falling={falling} supported={supported}/{_vehicleSupportSamples.Count} edgeTip={vehicleTraversal.EdgeTipUnsupportedFraction:F3} sticky={stickyGround}");
+                    $"falling={falling} supported={supported}/{_vehicleSupportSamples.Count} checked={testedSamples} edgeTip={vehicleTraversal.EdgeTipUnsupportedFraction:F3} sticky={stickyGround}");
             stickyGround = false;
             distance = maxFloors;
             return true;
@@ -1026,23 +1172,55 @@ public abstract partial class CMUSharedZLevelsSystem
         if (!Resolve(target, ref target.Comp, false))
             return 0; //maybe in future: simpler distance calculation for entities without zPhysComp?
 
+        return QueryGroundDistance(target.Owner, mapUid, worldPos, target.Comp.LocalPosition, target.Comp.Velocity,
+            out stickyGround, maxFloors);
+    }
+
+    private float QueryGroundDistance(
+        EntityUid target,
+        EntityUid? mapUid,
+        Vector2 worldPos,
+        float localPosition,
+        float velocity,
+        out bool stickyGround,
+        int maxFloors)
+        => QueryGroundDistance(target, mapUid, worldPos, localPosition, velocity, out stickyGround, maxFloors, out _);
+
+    private float QueryGroundDistance(
+        EntityUid target,
+        EntityUid? mapUid,
+        Vector2 worldPos,
+        float localPosition,
+        float velocity,
+        out bool stickyGround,
+        int maxFloors,
+        out ZFallCheck? fallCheck)
+        => QueryGroundDistance(target, mapUid, worldPos, localPosition, velocity, out stickyGround,
+            maxFloors, out fallCheck, out _);
+
+    private float QueryGroundDistance(
+        EntityUid target,
+        EntityUid? mapUid,
+        Vector2 worldPos,
+        float localPosition,
+        float velocity,
+        out bool stickyGround,
+        int maxFloors,
+        out ZFallCheck? fallCheck,
+        out bool onHighGround)
+    {
+        onHighGround = false;
+        fallCheck = null;
+        stickyGround = false;
         if (mapUid is not { } resolvedMap ||
             !_zMapQuery.TryComp(resolvedMap, out var zMapComp))
         {
             if (_debugFalling)
-                DebugLogFalling(target.Owner, "distance-no-z-map", $"inputMap={mapUid} sampleWorld={worldPos}");
+                DebugLogFalling(target, "distance-no-z-map", $"inputMap={mapUid} sampleWorld={worldPos}");
             return 0;
         }
-        if (!TryResolveMovementGrid(resolvedMap, worldPos, out var checkingGridUid, out var mapGrid))
-        {
-            if (_debugFalling)
-                DebugLogFalling(target.Owner, "distance-no-grid", $"inputMap={resolvedMap} sampleWorld={worldPos}");
-            return 0;
-        }
-
         //Select current map by default
         Entity<CMUZLevelMapComponent> checkingMap = (resolvedMap, zMapComp);
-        MapGridComponent checkingGrid = mapGrid;
         var profiling = Prof.IsEnabled;
 
         for (var floor = 0; floor <= maxFloors; floor++)
@@ -1056,48 +1234,50 @@ public abstract partial class CMUSharedZLevelsSystem
                 {
                     if (_debugFalling)
                         DebugLogFalling(
-                            target.Owner,
+                            target,
                             "distance-map-down-missing",
                             $"floor={floor} checkingMap={checkingMap.Owner} sampleWorld={worldPos}");
                     break;
                 }
 
                 checkingMap = tempCheckingMap.Value;
-                if (!TryResolveMovementGrid(
-                        checkingMap.Owner,
-                        worldPos,
-                        out checkingGridUid,
-                        out var tempCheckingGrid))
-                {
-                    if (_debugFalling)
-                        DebugLogFalling(
-                            target.Owner,
-                            "distance-map-down-no-grid",
-                            $"floor={floor} checkingMap={checkingMap.Owner} sampleWorld={worldPos}");
-                    continue;
-                }
-
-                checkingGrid = tempCheckingGrid;
             }
 
-            var checkingTile = _map.WorldToTile(checkingGridUid, checkingGrid, worldPos);
-
-            if (TryGetHighGroundDistance(
-                    target,
-                    checkingGridUid,
-                    checkingGrid,
-                    checkingTile,
-                    worldPos,
-                    floor,
-                    out var highGroundDistance,
-                    ref stickyGround))
+            // A ship's ramp can leave a hole on a map that has no terrain grid.
+            // Continue down through that empty level to find its lower deck.
+            if (!TryResolveMovementGrid(checkingMap.Owner, worldPos, out var checkingGridUid, out var checkingGrid))
             {
+                if (floor == 0)
+                    fallCheck = new ZFallCheck(null, default, false);
+                continue;
+            }
+
+            var gridLocal = _map.WorldToLocal(checkingGridUid, checkingGrid, worldPos) / checkingGrid.TileSize;
+            var checkingTile = new Vector2i((int) Math.Floor(gridLocal.X), (int) Math.Floor(gridLocal.Y));
+            var foundHighGround = TryGetHighGroundDistance(
+                target,
+                localPosition,
+                velocity,
+                checkingGridUid,
+                checkingGrid,
+                checkingTile,
+                gridLocal,
+                floor,
+                out var highGroundDistance,
+                out var hasHighGroundOnTile,
+                ref stickyGround);
+            if (floor == 0)
+                fallCheck = new ZFallCheck(checkingGridUid, checkingTile, hasHighGroundOnTile);
+
+            if (foundHighGround)
+            {
+                onHighGround = hasHighGroundOnTile;
                 if (profiling)
                     _profileZDistanceHighGroundHits++;
 
                 if (_debugFalling)
                     DebugLogFalling(
-                        target.Owner,
+                        target,
                         "distance-highground-hit",
                         $"floor={floor} checkingMap={checkingMap.Owner} tile={checkingTile} sampleWorld={worldPos} distance={highGroundDistance:F3} sticky={stickyGround}");
                 return highGroundDistance;
@@ -1106,16 +1286,16 @@ public abstract partial class CMUSharedZLevelsSystem
             // A wall fills the full height of its own level, so its top is a walkable surface on the level above.
             // Without this check an entity crossing an upper-level opening over a wall falls down into that wall,
             // because z-physics previously recognized only floor tiles and explicit high-ground components.
-            if (floor > 0 && HasWallAt(checkingGridUid, checkingGrid, checkingTile))
+            if (floor > 0 && HasWallAt(checkingGridUid, checkingGrid, checkingTile, includeVerticalSupports: true))
             {
                 // The wall's top is a flat walkable surface, not an airborne contact. Mark it sticky just like
                 // flat high-ground so horizontal movement cannot leave the entity in the frictionless/sliding
                 // state while it is standing over an opening.
-                stickyGround = target.Comp.Velocity <= 0.01f && target.Comp.Velocity > -4f;
-                var wallTopDistance = target.Comp.LocalPosition + floor - 1;
+                stickyGround = velocity <= 0.01f && velocity > -4f;
+                var wallTopDistance = localPosition + floor - 1;
                 if (_debugFalling)
                     DebugLogFalling(
-                        target.Owner,
+                        target,
                         "distance-wall-top-hit",
                         $"floor={floor} checkingMap={checkingMap.Owner} tile={checkingTile} sampleWorld={worldPos} distance={wallTopDistance:F3}");
                 return wallTopDistance;
@@ -1123,43 +1303,71 @@ public abstract partial class CMUSharedZLevelsSystem
 
             //No ZEntities found, check floor tiles
             var tileFound = _map.TryGetTileRef(checkingGridUid, checkingGrid, checkingTile, out var tileRef);
-            var tileEmpty = !tileFound || tileRef.Tile.IsEmpty;
+            var tileEmpty = !tileFound || CMUZLevelOpeningCache.IsFallThroughTile(tileRef.Tile, TilDefMan);
             var tileType = _debugFalling && tileFound ? tileRef.Tile.TypeId.ToString() : "none";
+            // RUMC: a tile with something on it that lets a body through is not the ground; the condition that was here (kept): if (tileFound && !tileEmpty)
             if (tileFound &&
-                !tileEmpty)
+                !tileEmpty &&
+                !HasFallThroughAt(checkingGridUid, checkingGrid, checkingTile))
             {
                 if (profiling)
                     _profileZDistanceTileHits++;
 
                 if (_debugFalling)
                     DebugLogFalling(
-                        target.Owner,
+                        target,
                         "distance-tile-hit",
-                        $"floor={floor} checkingMap={checkingMap.Owner} tile={checkingTile} sampleWorld={worldPos} tileType={tileType} distance={target.Comp.LocalPosition + floor:F3}");
-                return target.Comp.LocalPosition + floor;
+                        $"floor={floor} checkingMap={checkingMap.Owner} tile={checkingTile} sampleWorld={worldPos} tileType={tileType} distance={localPosition + floor:F3}");
+                return localPosition + floor;
             }
 
             if (_debugFalling)
                 DebugLogFalling(
-                    target.Owner,
+                    target,
                     "distance-tile-miss",
-                    $"floor={floor} checkingMap={checkingMap.Owner} tile={checkingTile} sampleWorld={worldPos} tileFound={tileFound} tileEmpty={tileEmpty} tileType={tileType} local={target.Comp.LocalPosition:F3}");
+                    $"floor={floor} checkingMap={checkingMap.Owner} tile={checkingTile} sampleWorld={worldPos} tileFound={tileFound} tileEmpty={tileEmpty} tileType={tileType} local={localPosition:F3}");
         }
 
         if (profiling)
             _profileZDistanceMisses++;
 
         if (_debugFalling)
-            DebugLogFalling(target.Owner, "distance-miss", $"sampleWorld={worldPos} maxFloors={maxFloors}");
+            DebugLogFalling(target, "distance-miss", $"sampleWorld={worldPos} maxFloors={maxFloors}");
         return maxFloors;
     }
 
-    private bool TryResolveMovementGrid(
+    protected bool TryResolveMovementGrid(
         EntityUid mapUid,
         Vector2 worldPosition,
         out EntityUid gridUid,
         [NotNullWhen(true)] out MapGridComponent? grid)
     {
+        _movementDeckCandidates.Clear();
+        // The map grid itself is outside the child-grid tree. With no proxies it is
+        // the only possible support, even when the map tile under the body is empty.
+        if (!_movementGridTreeQuery.TryComp(mapUid, out var tree) || tree.Tree.ProxyCount == 0)
+        {
+            grid = _gridQuery.CompOrNull(mapUid);
+            gridUid = grid != null ? mapUid : default;
+            return grid != null;
+        }
+
+        // A deployed ramp sits on top of the landing pad. Prefer its supporting
+        // surface to the terrain floor when both grids occupy the same tile.
+        var candidates = _movementDeckCandidates;
+        FindMovementDecks(mapUid, Box2.CenteredAround(worldPosition, new Vector2(0.01f)), ref candidates);
+        foreach (var candidate in _movementDeckCandidates)
+        {
+            if (_dropshipDeckQuery.HasComp(candidate.Owner) &&
+                _map.TryGetTileRef(candidate.Owner, candidate.Comp,
+                    _map.WorldToTile(candidate.Owner, candidate.Comp, worldPosition), out var deckTile) &&
+                !CMUZLevelOpeningCache.IsFallThroughTile(deckTile.Tile, TilDefMan))
+            {
+                gridUid = candidate.Owner;
+                grid = candidate.Comp;
+                return true;
+            }
+        }
         if (_map.TryFindGridAt(mapUid, worldPosition, out gridUid, out grid))
             return true;
 
@@ -1173,12 +1381,34 @@ public abstract partial class CMUSharedZLevelsSystem
         return false;
     }
 
-    private bool HasWallAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    // Keep the deployed client's engine API unchanged; the server can filter before exact geometry tests.
+    protected virtual void FindMovementDecks(EntityUid mapUid, Box2 bounds, ref List<Entity<MapGridComponent>> candidates)
+    {
+        _map.FindGridsIntersecting(mapUid, bounds, ref candidates);
+    }
+
+    private bool HasWallAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile, bool includeVerticalSupports = false)
+    {
+        var anchoredEntities = _map.GetAnchoredEntities(gridUid, grid, tile);
+        while (anchoredEntities.MoveNext(out var anchored))
+        {
+            // Full-height beams and pillars have walkable tops, but are not opaque walls.
+            if (HasComp<ZLevelWallSupportComponent>(anchored) ||
+                (includeVerticalSupports && TryComp<StructuralSupportComponent>(anchored, out var support) &&
+                 support.IsVerticalSupport))
+                return true;
+        }
+
+        return false;
+    }
+
+    // RUMC method: whether something that lets a falling body through is anchored on the tile
+    private bool HasFallThroughAt(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
         var query = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
         while (query.MoveNext(out var anchored))
         {
-            if (HasComp<ZLevelWallSupportComponent>(anchored.Value))
+            if (_fallThroughQuery.HasComp(anchored.Value))
                 return true;
         }
 
@@ -1186,90 +1416,113 @@ public abstract partial class CMUSharedZLevelsSystem
     }
 
     private bool TryGetHighGroundDistance(
-        Entity<CMUZPhysicsComponent?> target,
+        EntityUid target,
+        float localPosition,
+        float velocity,
         EntityUid checkingGridUid,
         MapGridComponent checkingGrid,
         Vector2i checkingTile,
-        Vector2 worldPos,
+        Vector2 gridLocal,
         int floor,
         out float distance,
+        out bool hasHighGroundOnTile,
         ref bool stickyGround)
     {
         if (!Prof.IsEnabled)
             return TryGetHighGroundDistanceCore(
                 target,
+                localPosition,
+                velocity,
                 checkingGridUid,
                 checkingGrid,
                 checkingTile,
-                worldPos,
+                gridLocal,
                 floor,
                 out distance,
+                out hasHighGroundOnTile,
                 ref stickyGround);
 
         using var profile = Prof.Group("CMU Z HighGroundDistance");
         return TryGetHighGroundDistanceCore(
             target,
+            localPosition,
+            velocity,
             checkingGridUid,
             checkingGrid,
             checkingTile,
-            worldPos,
+            gridLocal,
             floor,
             out distance,
+            out hasHighGroundOnTile,
             ref stickyGround);
     }
 
+    private bool CanClimbHighGround(EntityUid target, CMUZLevelHighGroundComponent ground)
+    {
+        return ground.AllowVehicles ||
+               !_vehicleTraversalQuery.TryComp(target, out var vehicle) ||
+               vehicle.CanUseStairs;
+    }
+
     private bool TryGetHighGroundDistanceCore(
-        Entity<CMUZPhysicsComponent?> target,
+        EntityUid target,
+        float localPosition,
+        float velocity,
         EntityUid checkingGridUid,
         MapGridComponent checkingGrid,
         Vector2i checkingTile,
-        Vector2 worldPos,
+        Vector2 gridLocal,
         int floor,
         out float distance,
+        out bool hasHighGroundOnTile,
         ref bool stickyGround)
     {
         distance = 0f;
+        hasHighGroundOnTile = false;
         var found = false;
         var bestDistance = 0f;
         var bestSticky = false;
         var bestScore = float.MaxValue;
         var bestIsCurrentTile = false;
-        var gridLocal = _map.WorldToLocal(checkingGridUid, checkingGrid, worldPos) / checkingGrid.TileSize;
         var profiling = Prof.IsEnabled;
 
         for (var x = -1; x <= 1; x++)
         {
             for (var y = -1; y <= 1; y++)
             {
+                var tile = checkingTile + new Vector2i(x, y);
+                var local = gridLocal - new Vector2(tile.X, tile.Y);
+                if (!CanReachHighGroundSupport(local))
+                    continue;
+
                 if (profiling)
                     _profileZHighGroundTiles++;
 
-                var tile = checkingTile + new Vector2i(x, y);
                 var isCurrentTile = x == 0 && y == 0;
-                var query = _map.GetAnchoredEntitiesEnumerator(checkingGridUid, checkingGrid, tile);
-
-                while (query.MoveNext(out var uid))
+                var anchoredEntities = _map.GetAnchoredEntities(checkingGridUid, checkingGrid, tile);
+                while (anchoredEntities.MoveNext(out var anchoredUid))
                 {
+                    var uid = anchoredUid.Value;
                     if (profiling)
                         _profileZHighGroundAnchoredEntities++;
 
                     if (!_highgroundQuery.TryComp(uid, out var heightComp))
                         continue;
 
-                    if (floor == 0 && heightComp.SupportOnlyFromAbove)
+                    hasHighGroundOnTile |= isCurrentTile;
+                    if (floor == 0 && (heightComp.SupportOnlyFromAbove || !CanClimbHighGround(target, heightComp)))
                         continue;
 
                     if (heightComp.HeightCurve.Count == 0)
                         continue;
 
-                    var local = gridLocal - new Vector2(tile.X, tile.Y);
-                    if (!TryGetHighGroundCurveT(uid.Value, heightComp, local, isCurrentTile, out var t))
+                    if (!TryGetHighGroundCurveT(GetHighGroundGridDirection(uid), heightComp, local, isCurrentTile, out var t))
                         continue;
 
                     if (profiling)
                         _profileZHighGroundCandidates++;
 
-                    var candidateDistance = GetHighGroundDistance(target.Comp!, heightComp, t, floor);
+                    var candidateDistance = GetHighGroundDistance(localPosition, heightComp, t, floor);
                     var score = MathF.Abs(candidateDistance);
 
                     if (!ShouldReplaceHighGroundCandidate(isCurrentTile, score, found, bestIsCurrentTile, bestScore))
@@ -1282,7 +1535,7 @@ public abstract partial class CMUSharedZLevelsSystem
                     bestScore = score;
                     bestIsCurrentTile = isCurrentTile;
                     bestDistance = candidateDistance;
-                    bestSticky = ShouldUseStickyGround(isCurrentTile, target.Comp!.Velocity, heightComp);
+                    bestSticky = ShouldUseStickyGround(isCurrentTile, velocity, heightComp);
                 }
             }
         }
@@ -1328,6 +1581,15 @@ public abstract partial class CMUSharedZLevelsSystem
     {
         distance = 0f;
 
+        // Every swept sticky candidate rejects these velocities. Avoid searching intermediate
+        // tiles when jumping upward or falling too quickly to stick to a ramp.
+        if (target.Comp.Velocity > 0.01f || target.Comp.Velocity <= -4f)
+            return false;
+
+        // Rotation-only events cannot cross a ramp between two identical positions.
+        if (args.OldPosition == args.NewPosition)
+            return false;
+
         var oldMapCoordinates = _transform.ToMapCoordinates(args.OldPosition, false);
         var newMapCoordinates = _transform.ToMapCoordinates(args.NewPosition, false);
         if (oldMapCoordinates.MapId == MapId.Nullspace ||
@@ -1339,7 +1601,11 @@ public abstract partial class CMUSharedZLevelsSystem
 
         var delta = newMapCoordinates.Position - oldMapCoordinates.Position;
         var moveDistance = delta.Length();
-        if (moveDistance <= 0.001f)
+        var sampleCount = Math.Clamp(
+            (int)MathF.Ceiling(moveDistance / MoveGroundSnapSweepStep),
+            1,
+            MaxMoveGroundSnapSweepSamples);
+        if (sampleCount <= 1)
             return false;
 
         var xform = Transform(target);
@@ -1356,13 +1622,12 @@ public abstract partial class CMUSharedZLevelsSystem
         if (ShouldProcessImmediateMoveSnapZLevelTransition(_net.IsClient, bestSnappedLocalPosition, currentStickyGround))
             return false;
 
-        var sampleCount = Math.Clamp(
-            (int)MathF.Ceiling(moveDistance / MoveGroundSnapSweepStep),
-            1,
-            MaxMoveGroundSnapSweepSamples);
         if (Prof.IsEnabled)
             _profileZMoveSnapSweepSamples += Math.Max(0, sampleCount - 1);
 
+        // The grid and endpoints are unchanged throughout this synchronous sweep.
+        var oldGridLocal = _map.WorldToLocal(mapUid, mapGrid, oldMapCoordinates.Position) / mapGrid.TileSize;
+        var newGridLocal = _map.WorldToLocal(mapUid, mapGrid, newMapCoordinates.Position) / mapGrid.TileSize;
         var found = false;
         var bestDistance = 0f;
         Entity<CMUZLevelMapComponent> checkingMap = (mapUid, zMapComp);
@@ -1376,8 +1641,8 @@ public abstract partial class CMUSharedZLevelsSystem
                     target,
                     checkingMap,
                     mapGrid,
-                    oldMapCoordinates.Position,
-                    newMapCoordinates.Position,
+                    oldGridLocal,
+                    newGridLocal,
                     sampleWorldPosition,
                     bestSnappedLocalPosition,
                     out var candidateDistance,
@@ -1402,8 +1667,8 @@ public abstract partial class CMUSharedZLevelsSystem
         Entity<CMUZPhysicsComponent> target,
         Entity<CMUZLevelMapComponent> checkingMap,
         MapGridComponent checkingGrid,
-        Vector2 oldWorldPosition,
-        Vector2 newWorldPosition,
+        Vector2 oldGridLocal,
+        Vector2 newGridLocal,
         Vector2 sampleWorldPosition,
         float bestSnappedLocalPosition,
         out float distance,
@@ -1415,10 +1680,8 @@ public abstract partial class CMUSharedZLevelsSystem
         distance = 0f;
         snappedLocalPosition = 0f;
 
-        var checkingTile = _map.WorldToTile(checkingMap, checkingGrid, sampleWorldPosition);
-        var oldGridLocal = _map.WorldToLocal(checkingMap, checkingGrid, oldWorldPosition) / checkingGrid.TileSize;
-        var newGridLocal = _map.WorldToLocal(checkingMap, checkingGrid, newWorldPosition) / checkingGrid.TileSize;
         var sampleGridLocal = _map.WorldToLocal(checkingMap, checkingGrid, sampleWorldPosition) / checkingGrid.TileSize;
+        var checkingTile = new Vector2i((int) Math.Floor(sampleGridLocal.X), (int) Math.Floor(sampleGridLocal.Y));
 
         var found = false;
         var bestDistance = 0f;
@@ -1431,29 +1694,34 @@ public abstract partial class CMUSharedZLevelsSystem
                 var tile = checkingTile + new Vector2i(x, y);
                 var isCurrentTile = x == 0 && y == 0;
                 var tileOrigin = new Vector2(tile.X, tile.Y);
-                var query = _map.GetAnchoredEntitiesEnumerator(checkingMap, checkingGrid, tile);
+                var sampleLocal = sampleGridLocal - tileOrigin;
+                if (!CanReachHighGroundSupport(sampleLocal))
+                    continue;
 
-                while (query.MoveNext(out var uid))
+                var anchoredEntities = _map.GetAnchoredEntities(checkingMap.Owner, checkingGrid, tile);
+                while (anchoredEntities.MoveNext(out var anchoredUid))
                 {
+                    var uid = anchoredUid.Value;
                     if (!_highgroundQuery.TryComp(uid, out var heightComp))
                         continue;
 
                     if (heightComp.SupportOnlyFromAbove ||
+                        !CanClimbHighGround(target, heightComp) ||
                         heightComp.HeightCurve.Count == 0)
                     {
                         continue;
                     }
 
-                    var sampleLocal = sampleGridLocal - tileOrigin;
-                    if (!TryGetHighGroundCurveT(uid.Value, heightComp, sampleLocal, isCurrentTile, out var sampleT))
+                    var direction = GetHighGroundGridDirection(uid);
+                    if (!TryGetHighGroundCurveT(direction, heightComp, sampleLocal, isCurrentTile, out var sampleT))
                         continue;
 
-                    var oldT = GetHighGroundCurveT(uid.Value, heightComp, oldGridLocal - tileOrigin);
-                    var newT = GetHighGroundCurveT(uid.Value, heightComp, newGridLocal - tileOrigin);
+                    var oldT = GetHighGroundCurveT(direction, heightComp, oldGridLocal - tileOrigin);
+                    var newT = GetHighGroundCurveT(direction, heightComp, newGridLocal - tileOrigin);
                     if (!ShouldUseSweptStickyHighGround(heightComp, oldT, newT, target.Comp.Velocity))
                         continue;
 
-                    var candidateDistance = GetHighGroundDistance(target.Comp, heightComp, sampleT, 0);
+                    var candidateDistance = GetHighGroundDistance(target.Comp.LocalPosition, heightComp, sampleT, 0);
                     var candidateSnappedLocalPosition = target.Comp.LocalPosition - candidateDistance;
                     if (!ShouldUseSweptStickyMoveSnap(candidateSnappedLocalPosition, bestSnappedLocalPosition) ||
                         (found && candidateSnappedLocalPosition <= bestLocalPosition + 0.001f))
@@ -1476,8 +1744,18 @@ public abstract partial class CMUSharedZLevelsSystem
         return true;
     }
 
+    private static bool CanReachHighGroundSupport(Vector2 local)
+    {
+        // Every flat, corner, and cardinal ramp support test is contained in this square.
+        // Reject unreachable tiles before enumerating their anchored entities. The small margin
+        // keeps this conservative when mirrored ramp axes (1 - local) round at the edge.
+        const float reach = HighGroundEdgeSupport + 0.000001f;
+        return !(local.X < -reach || local.X > 1f + reach ||
+                 local.Y < -reach || local.Y > 1f + reach);
+    }
+
     private bool TryGetHighGroundCurveT(
-        EntityUid highGround,
+        Direction direction,
         CMUZLevelHighGroundComponent heightComp,
         Vector2 local,
         bool isCurrentTile,
@@ -1490,7 +1768,7 @@ public abstract partial class CMUSharedZLevelsSystem
             if (local.X < 0f || local.X > 1f || local.Y < 0f || local.Y > 1f)
                 return false;
 
-            t = GetHighGroundCurveT(highGround, heightComp, local);
+            t = GetHighGroundCurveT(direction, heightComp, local);
             return true;
         }
 
@@ -1504,7 +1782,7 @@ public abstract partial class CMUSharedZLevelsSystem
                 return false;
             }
 
-            t = GetHighGroundCurveT(highGround, heightComp, local);
+            t = GetHighGroundCurveT(direction, heightComp, local);
             return true;
         }
 
@@ -1518,11 +1796,11 @@ public abstract partial class CMUSharedZLevelsSystem
                 return false;
             }
 
-            t = GetHighGroundCurveT(highGround, heightComp, local);
+            t = GetHighGroundCurveT(direction, heightComp, local);
             return IsNearHighGroundTopEdge(heightComp, t);
         }
 
-        if (!TryGetHighGroundRampAxes(highGround, local, out var ramp, out var side))
+        if (!TryGetHighGroundRampAxes(direction, local, out var ramp, out var side))
             return false;
 
         if (!IsNearHighGroundTopEdge(heightComp, ramp) ||
@@ -1536,12 +1814,11 @@ public abstract partial class CMUSharedZLevelsSystem
         return true;
     }
 
-    private float GetHighGroundCurveT(EntityUid highGround, CMUZLevelHighGroundComponent heightComp, Vector2 local)
+    private static float GetHighGroundCurveT(Direction direction, CMUZLevelHighGroundComponent heightComp, Vector2 local)
     {
         if (heightComp.Corner)
         {
-            var dir = _transform.GetWorldRotation(highGround).GetCardinalDir();
-            return dir switch
+            return direction switch
             {
                 Direction.East => (local.X + 1f - local.Y) / 2f,
                 Direction.West => (1f - local.X + local.Y) / 2f,
@@ -1551,17 +1828,15 @@ public abstract partial class CMUSharedZLevelsSystem
             };
         }
 
-        if (TryGetHighGroundRampAxes(highGround, local, out var ramp, out _))
+        if (TryGetHighGroundRampAxes(direction, local, out var ramp, out _))
             return ramp;
 
         return 0.5f;
     }
 
-    private bool TryGetHighGroundRampAxes(EntityUid highGround, Vector2 local, out float ramp, out float side)
+    private static bool TryGetHighGroundRampAxes(Direction direction, Vector2 local, out float ramp, out float side)
     {
-        var dir = _transform.GetWorldRotation(highGround).GetCardinalDir();
-
-        (ramp, side) = dir switch
+        (ramp, side) = direction switch
         {
             Direction.East => (local.X, local.Y),
             Direction.West => (1f - local.X, local.Y),
@@ -1570,8 +1845,21 @@ public abstract partial class CMUSharedZLevelsSystem
             _ => (0.5f, 0.5f),
         };
 
-        return dir is Direction.East or Direction.West or Direction.North or Direction.South;
+        return direction is Direction.East or Direction.West or Direction.North or Direction.South;
     }
+
+    private Direction GetHighGroundGridDirection(EntityUid highGround)
+    {
+        var xform = Transform(highGround);
+        // Samples are already in grid coordinates, so rotating a deck must not
+        // rotate its height curve a second time.
+        return (_dropshipDeckQuery.HasComp(xform.ParentUid)
+            ? xform.LocalRotation
+            : _transform.GetWorldRotation(highGround)).GetCardinalDir();
+    }
+
+    protected bool IsZPhysicsParent(TransformComponent xform)
+        => xform.ParentUid == xform.MapUid || _dropshipDeckQuery.HasComp(xform.ParentUid);
 
     private static bool IsFlatHighGround(CMUZLevelHighGroundComponent heightComp)
     {
@@ -1603,7 +1891,7 @@ public abstract partial class CMUSharedZLevelsSystem
     }
 
     private float GetHighGroundDistance(
-        CMUZPhysicsComponent zPhysics,
+        float localPosition,
         CMUZLevelHighGroundComponent heightComp,
         float t,
         int floor)
@@ -1612,7 +1900,7 @@ public abstract partial class CMUSharedZLevelsSystem
 
         var curve = heightComp.HeightCurve;
         if (curve.Count == 1)
-            return zPhysics.LocalPosition + floor - curve[0];
+            return localPosition + floor - curve[0];
 
         var step = 1f / (curve.Count - 1);
         var index = (int)(t / step);
@@ -1621,7 +1909,7 @@ public abstract partial class CMUSharedZLevelsSystem
         var y0 = curve[Math.Clamp(index, 0, curve.Count - 1)];
         var y1 = curve[Math.Clamp(index + 1, 0, curve.Count - 1)];
 
-        return zPhysics.LocalPosition + floor - MathHelper.Lerp(y0, y1, frac);
+        return localPosition + floor - MathHelper.Lerp(y0, y1, frac);
     }
 
     /// <summary>
@@ -1639,11 +1927,12 @@ public abstract partial class CMUSharedZLevelsSystem
         if (!TryMapUp(currentMapUid.Value, out var mapAboveUid))
             return false;
 
-        if (!_gridQuery.TryComp(mapAboveUid.Value, out var mapAboveGrid))
+        var world = _transform.GetWorldPosition(ent);
+        if (!TryResolveMovementGrid(mapAboveUid.Value, world, out var aboveGrid, out var mapAboveGrid))
             return false;
 
-        if (_map.TryGetTileRef(mapAboveUid.Value, mapAboveGrid, _transform.GetWorldPosition(ent), out var tileRef) &&
-            !tileRef.Tile.IsEmpty)
+        if (_map.TryGetTileRef(aboveGrid, mapAboveGrid, world, out var tileRef) &&
+            !CMUZLevelOpeningCache.IsFallThroughTile(tileRef.Tile, TilDefMan))
             return true;
 
         return false;
@@ -1662,11 +1951,12 @@ public abstract partial class CMUSharedZLevelsSystem
         if (!TryMapUp(map, out var mapAboveUid))
             return false;
 
-        if (!_gridQuery.TryComp(mapAboveUid.Value, out var mapAboveGrid))
+        var world = new Vector2(indices.X + 0.5f, indices.Y + 0.5f);
+        if (!TryResolveMovementGrid(mapAboveUid.Value, world, out var aboveGrid, out var mapAboveGrid))
             return false;
 
-        if (_map.TryGetTileRef(mapAboveUid.Value, mapAboveGrid, indices, out var tileRef) &&
-            !tileRef.Tile.IsEmpty)
+        if (_map.TryGetTileRef(aboveGrid, mapAboveGrid, world, out var tileRef) &&
+            !CMUZLevelOpeningCache.IsFallThroughTile(tileRef.Tile, TilDefMan))
             return true;
 
         return false;
@@ -1694,7 +1984,7 @@ public abstract partial class CMUSharedZLevelsSystem
         {
             var tile = _map.WorldToTile(checkingMap, checkingGrid, worldPosition);
             if (_map.TryGetTileRef(checkingMap, checkingGrid, tile, out var tileRef) &&
-                !tileRef.Tile.IsEmpty)
+                !CMUZLevelOpeningCache.IsFallThroughTile(tileRef.Tile, TilDefMan))
             {
                 if (!_mapQuery.TryComp(checkingMap.Owner, out var map))
                     return false;
@@ -1922,6 +2212,10 @@ public abstract partial class CMUSharedZLevelsSystem
             return true;
         }
 
+        // Ghosts are exempt from pit falls
+        if (HasComp<GhostComponent>(ent))
+            return false;
+
         //welp, that default Chasm behavior. Not really good, but ok for now.
         if (HasComp<ChasmFallingComponent>(ent))
         {
@@ -1960,7 +2254,9 @@ public sealed class CMUZLevelFallEvent : EntityEventArgs;
 /// It is called on an entity when it hits the floor or ceiling with force.
 /// </summary>
 /// <param name="impactPower">The speed at the moment of impact. Always positive</param>
-public sealed class CMUZLevelHitEvent(float impactPower) : EntityEventArgs
+public sealed class CMUZLevelHitEvent(float impactPower, bool zJump = false, bool sameLevelJump = false) : EntityEventArgs
 {
+    public bool ZJump = zJump;
+    public bool SameLevelJump = sameLevelJump;
     public float ImpactPower = impactPower;
 }

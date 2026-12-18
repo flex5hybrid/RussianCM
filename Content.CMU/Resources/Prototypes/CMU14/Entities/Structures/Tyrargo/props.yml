@@ -1,0 +1,16 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Tyrargo content that came across with it.
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUTyrargoPropTyrargoBoards1
+  name: "Boards"
+  description: "Salvaged wooden boards."
+  components:
+  # non-dense decor: no fixtures, so it never collides
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: CMU14/Structures/Tyrargo/tyrargo_props.rsi
+    state: boards_2
+    drawdepth: FloorObjects

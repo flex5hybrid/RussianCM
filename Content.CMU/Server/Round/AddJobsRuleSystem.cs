@@ -9,6 +9,9 @@ using Content.Shared.CMU14.Threats;
 using Content.Shared.CMU14.util;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Roles;
+using Content.Server.CMU14.Ops.ForceOnForce;
+using Content.Server.CMU14.Squads.Foxtrot;
+using Content.Shared.CMU14.Round.Roles;
 using Robust.Server.Player;
 using Robust.Shared.Prototypes;
 using JetBrains.Annotations;
@@ -25,12 +28,14 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
     [Dependency] private PlatoonSpawnRuleSystem _platoonSpawnRule = default!;
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private CMUFoxtrotSquadSystem _foxtrotSquad = default!;
+
+    private static bool IsFighterAircrew(ProtoId<JobPrototype> job)
+        => job.Id is "AU14JobGOVFORFighterPilot" or "AU14JobGOVFORFighterSystemsOfficer"
+            or "AU14JobOPFORFighterPilot" or "AU14JobOPFORFighterSystemsOfficer";
 
     protected override void Started(EntityUid uid, AddJobsRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
-
-
-
         PlatoonPrototype? platoon = null;
         var planet = _auRoundSystem.GetSelectedPlanet();
         var protoMgr = IoCManager.Resolve<IPrototypeManager>();
@@ -74,6 +79,10 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
             component.Jobs = jobsToAdd;
         }
 
+        var insurgency = presetId == "Insurgency";
+        if (insurgency && component.Jobs != null)
+            component.Jobs = component.Jobs.Where(job => !IsFighterAircrew(job.Key)).ToDictionary();
+
         // --- Job Scaling Logic ---
         // ForceOnForce: read from planet's JobScalingFof
         // Insurgency: read from planet's JobScalingIns
@@ -116,9 +125,22 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
                 // (i.e. colony jobs that live on the station already). We'll scale those directly on the station.
                 var stationOnlyScaling = new Dictionary<ProtoId<JobPrototype>, JobScaleEntry>();
 
+                // GOVFOR and OPFOR scale 1:1
+                var scaledJobs = new Dictionary<string, JobScaleEntry>();
                 foreach (var (jobId, entry) in scaleDef.Jobs)
                 {
+                    scaledJobs[jobId] = entry;
+
+                    var mirror = FofJobs.Mirror(jobId);
+                    if (mirror != null && !scaleDef.Jobs.ContainsKey(mirror) && !scaledJobs.ContainsKey(mirror))
+                        scaledJobs[mirror] = entry;
+                }
+
+                foreach (var (jobId, entry) in scaledJobs)
+                {
                     var jobProtoId = new ProtoId<JobPrototype>(jobId);
+                    if (insurgency && IsFighterAircrew(jobProtoId))
+                        continue;
                     var isComponentJob = component.Jobs.ContainsKey(jobProtoId);
 
                     if (isComponentJob)
@@ -191,6 +213,20 @@ public sealed partial class AddJobsRuleSystem : GameRuleSystem<AddJobsRuleCompon
             }
         }
         // --- END: Job Scaling Logic ---
+
+        // The Foxtrot squad's slots sit on top of the regular, scaled slots.
+        if (component.Jobs != null && !string.IsNullOrEmpty(component.ShipFaction))
+        {
+            var side = component.ShipFaction.ToLowerInvariant() switch
+            {
+                "govfor" => RoundJobSide.Govfor,
+                "opfor" => RoundJobSide.Opfor,
+                _ => RoundJobSide.None,
+            };
+
+            if (side != RoundJobSide.None)
+                _foxtrotSquad.AddReservedSlots(component.Jobs, side);
+        }
 
         // If there are no jobs to add, return early
         if (component.Jobs == null || component.Jobs.Count == 0)

@@ -1,10 +1,13 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobMobBoss
+  displayWeight: 10
   roundSide: ThirdParty
   roundForce: MOB
   roundRole: MobBoss
   roundComponents:
+  - type: CMUMobMember
+    statusIcon: CMUMobBossIcon
   - type: Skills
     skills:
       RMCSkillFireman: 1
@@ -24,6 +27,10 @@
   description: au14-job-description-mobboss
   setPreference: true
   playTimeTracker: AU14JobMobBoss
+  requirements:
+  - !type:DepartmentTimeRequirement
+    department: AU14DepartmentCriminal
+    time: 7200 # 2 hours
   startingGear: AU14GearMobBoss
   icon: "AU14JobIconColonyMobBoss"
   hasIcon: false
@@ -42,8 +49,8 @@
     jumpsuit: CMJumpsuitLiaisonCharcoal
     shoes: RMCShoesLaceup
     id: AU14IDCardMobBoss
-    ears: AU14HeadsetMob
     back: CMSatchel
+    pocket1: CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase

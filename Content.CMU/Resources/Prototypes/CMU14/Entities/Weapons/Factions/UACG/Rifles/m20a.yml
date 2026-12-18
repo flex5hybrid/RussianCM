@@ -1,10 +1,11 @@
 - type: entity
-  parent: CMBaseWeaponRifle
+  parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
   name: M20a Pulse Rifle
   id: AUWeaponRifleM20A
   description: More commonly known as the Harrington Rifle, a past designation of the USCMC and the phased out predecessor of the M41A Pulse Rifle. More commonly seen in the hands of territorial guard or in colony armories for emergencies.
   suffix: Filled
   components:
+  - type: CMUAmmoCounter
   - type: Sprite
     sprite: CMU14/Weapons/Guns/UACG/m20a38x32.rsi
     layers:
@@ -19,21 +20,23 @@
   - type: Clothing
     sprite: CMU14/Weapons/Guns/UACG/m20a.rsi
   - type: Gun
-    shotsPerBurst: 3
+    shotsPerBurst: 4
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
     - Burst
+    - FullAuto
     soundGunshot:
-      collection: AU14M41FireSound
+      collection: AU14M41OldFireSound
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
     - Burst
+    - FullAuto
     recoilUnwielded: 4
-    scatterWielded: 6
-    scatterUnwielded: 20
-    baseFireRate: 3.5
+    scatterWielded: 5
+    scatterUnwielded: 15
+    baseFireRate: 5.0
     burstScatterMult: 1
     modifiers:
       Burst:
@@ -41,7 +44,13 @@
         maxScatterModifier: 10
         useBurstScatterMult: true
         unwieldedScatterMultiplier: 2
-        shotsToMaxScatter: 6
+        shotsToMaxScatter: 8
+      FullAuto:
+        fireDelay: 0
+        maxScatterModifier: 13
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 8
   - type: MagazineAmmoProvider
     autoEject: false
     soundAutoEject: null
@@ -68,6 +77,7 @@
           tags:
           - RMCAttachmentRailFlashlight
           - RMCAttachmentMagneticHarness
+          - RMCAttachmentS42xTelescopicMiniscope
       rmc-aslot-underbarrel:
         locked: true
         startingAttachable: AU14AttachmentM20AUnderbarrelShotgun
@@ -110,6 +120,31 @@
     bulletType: RMCBoxBulletsRifle
 
 - type: entity
+  parent: AU14MagazineRifleM20A
+  id: CMUMagazineRifleM20AAP
+  name: "M20a AP Magazine (10x24mm)"
+  description: A 40-round M20a magazine loaded with armor-piercing 10x24mm caseless.
+  components:
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMCartridgeRifle10x24mmAP
+    proto: CMCartridgeRifle10x24mmAP
+    capacity: 40
+  - type: Sprite
+    sprite: CMU14/Weapons/Guns/Ammo/Magazines/m20amag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#1F951F"
+  - type: RefillableByBulletBox
+    bulletType: RMCBoxBulletsRifleAP
+
+- type: entity
   parent: CMBaseCartridgeRifle
   id: AU14CartridgeRifleM20A
   name: Cartridge (10x24mm)
@@ -131,21 +166,21 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 40
+        Piercing: 35
   - type: DamageImpactProfile
     projectile:
       contact: Generic
       penetration: Medium
       energy: Medium
   - type: CMArmorPiercing
-    amount: 5
+    amount: 15
   - type: RMCProjectileDamageFalloff
     thresholds:
     - range: 24
       falloff: 9999
       ignoreModifiers: true
-    - range: 7
-      falloff: 4
+    - range: 8
+      falloff: 5
   - type: RMCProjectileAccuracy
     accuracy: 105
     thresholds:

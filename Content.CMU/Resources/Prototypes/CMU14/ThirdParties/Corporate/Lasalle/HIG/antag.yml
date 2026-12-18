@@ -1,0 +1,80 @@
+- type: roleType
+  id: CMUHostileSurvivor
+  name: cmu-role-type-hostile-survivor-name
+  color: '#d82000'
+  symbol: "⚔"
+
+- type: antag
+  id: CMULasalleHIG
+  name: cmu-antag-lasalle-hig-name
+  antagonist: true
+  setPreference: false
+  objective: cmu-antag-lasalle-hig-objective
+
+- type: entity
+  parent: MindRoleGhostRoleTeamAntagonist
+  id: MindRoleCMULasalleHIG
+  name: Lasalle HIG Mind Role
+  components:
+  - type: MindRole
+    roleType: CMUHostileSurvivor
+    antagPrototype: CMULasalleHIG
+    subtype: cmu-role-subtype-lasalle-hig
+  - type: RoleBriefing
+    briefing: cmu-lasalle-hig-briefing
+
+- type: objectiveIssuer
+  id: CMULasalleHIGHandler
+  name: cmu-objective-issuer-lasalle-hig
+
+# Standing orders from the CM13 story text. Listed in the character menu, never tracked.
+- type: entity
+  abstract: true
+  parent: BaseObjective
+  id: CMULasalleHIGDirectiveBase
+  components:
+  - type: Objective
+    issuer: CMULasalleHIGHandler
+    difficulty: 0
+  - type: CMUStandingDirectiveCondition
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleHIGDirectiveLiquidate
+  name: Liquidate all active biological assets.
+  description: Every live xenomorph on LV-376 is a containment failure. Put them down.
+  components:
+  - type: Objective
+    icon:
+      entity: CMXenoDrone
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleHIGDirectiveData
+  name: Recover any salvageable project data.
+  description: Pull the research archives off the colony's secure consoles and research laptops before anyone else does.
+  components:
+  - type: Objective
+    icon:
+      entity: CMUStationAlertComputer
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleHIGDirectiveSpecimens
+  name: Secure any inert or recoverable specimens.
+  description: Specimens that can be contained are company property. Bring them back intact.
+  components:
+  - type: Objective
+    icon:
+      entity: XenoEgg
+
+- type: entity
+  parent: CMULasalleHIGDirectiveBase
+  id: CMULasalleHIGDirectiveLeaks
+  name: Eliminate any potential intelligence leaks.
+  description: Survivors, outsiders and anyone else who saw what happened here can compromise Lasalle Bionational. Leave no witnesses.
+  components:
+  - type: Objective
+    icon:
+      sprite: CMU14/Weapons/Lasalle/a_m36.rsi
+      state: icon

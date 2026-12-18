@@ -1,0 +1,111 @@
+- type: entity
+  parent: RMCBaseWeaponLMG
+  id: CMUWeaponProdigyMinimi
+  name: FN Minimi machine gun
+  description: A lightweight machine gun used by Prodigy Security Forces.
+  suffix: Prodigy
+  components:
+  - type: Tag
+    tags:
+    - CMUWeaponProdigyMinimi
+  - type: Gun
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_ml66a.ogg
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    recoilWielded: 0
+    recoilUnwielded: 0
+    scatterWielded: 1
+    scatterUnwielded: 1
+    baseFireRate: 4.5
+    burstScatterMult: 3
+    modifiers:
+      Burst:
+        fireDelay: 0.35
+        maxScatterModifier: 10
+        shotsToMaxScatter: 10
+      FullAuto:
+        fireDelay: 0.01
+        maxScatterModifier: 3
+        shotsToMaxScatter: 4
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minimi/icon.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minimi/32x32.rsi
+  - type: Item
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/AUTORIFLEMAN/minimi/32x32.rsi
+    size: Large
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineLMGMinimi
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_sg_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineLMGMinimi
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentTwoPointSling
+        whitelist:
+          tags:
+          - RMCAttachmentS42xTelescopicMiniscope
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentBipod
+        whitelist:
+          tags:
+          - RMCAttachmentBipod
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-rail: 0.25, 0
+      rmc-aslot-harness: 0.35, 0.065
+      rmc-aslot-underbarrel: 0.418, -0.283
+  - type: Wieldable
+  - type: GunRequiresWield
+  - type: Corrodible
+    isCorrodible: true
+
+- type: entity
+  parent: RMCMagazineLMGBase
+  id: CMUMagazineLMGMinimi
+  name: Box magazine (10x30mm)
+  components:
+  - type: Tag
+    tags:
+    - RMCMagazineLMG
+    - CMUMagazineLMGMinimi
+  - type: BallisticAmmoProvider
+    mayTransfer: true
+    whitelist:
+      tags:
+      - CMCartridgeSmartGun10x30mm
+    proto: CMCartridgeSmartGun10x30mm
+    capacity: 250
+  - type: RefillableByBulletBox
+    bulletType: RMCBoxBulletsSmartGun
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/minimibox.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+
+

@@ -1,0 +1,86 @@
+# Cardboard crafting for the UPP heavy shell boxes. Mirrors the regular shell boxes (RMCBoxShells*Empty in
+# _RMC14 Recipes/Construction/magazine_box_crafting.yml and Recipes/Materials/cardboard.yml): 1 sheet of cardboard,
+# 0.25 s, result is the Empty box. The cardboard radial lists them under "shotgun shell boxes"
+# (RMCEmptyShotgunShellBoxesList, three entries added there); the construction menu (G, "Magazine boxes" category) has them too.
+
+- type: construction # CMU14
+  parent: RMC
+  name: Shell Box (Heavy Buckshot)
+  id: CMUBoxShellsHeavyBuckshotEmpty
+  graph: CMUBoxShellsHeavy
+  startNode: start
+  targetNode: CMUBoxShellsHeavyBuckshotEmpty
+  category: construction-category-cm-box-magazine
+  description: A box for holding heavy buckshot shells.
+  iconColor: "#7f1717"
+  objectType: Item
+
+- type: rmcConstruction # CMU14
+  parent: RMCCardboardBuildBase
+  id: CMUBoxShellsHeavyBuckshotEmptyBuild
+  name: heavy buckshot shell box
+  prototype: CMUBoxShellsHeavyBuckshotEmpty
+
+- type: construction # CMU14
+  parent: RMC
+  name: Shell Box (Heavy Slugs)
+  id: CMUBoxShellsHeavySlugsEmpty
+  graph: CMUBoxShellsHeavy
+  startNode: start
+  targetNode: CMUBoxShellsHeavySlugsEmpty
+  category: construction-category-cm-box-magazine
+  description: A box for holding heavy slug shells.
+  iconColor: "#3f8a3f"
+  objectType: Item
+
+- type: rmcConstruction # CMU14
+  parent: RMCCardboardBuildBase
+  id: CMUBoxShellsHeavySlugsEmptyBuild
+  name: heavy slug shell box
+  prototype: CMUBoxShellsHeavySlugsEmpty
+
+- type: construction # CMU14
+  parent: RMC
+  name: Shell Box (Heavy Flechette)
+  id: CMUBoxShellsHeavyFlechetteEmpty
+  graph: CMUBoxShellsHeavy
+  startNode: start
+  targetNode: CMUBoxShellsHeavyFlechetteEmpty
+  category: construction-category-cm-box-magazine
+  description: A box for holding heavy flechette shells.
+  iconColor: "#6b3a9e"
+  objectType: Item
+
+- type: rmcConstruction # CMU14
+  parent: RMCCardboardBuildBase
+  id: CMUBoxShellsHeavyFlechetteEmptyBuild
+  name: heavy flechette shell box
+  prototype: CMUBoxShellsHeavyFlechetteEmpty
+
+- type: constructionGraph # CMU14
+  id: CMUBoxShellsHeavy
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: CMUBoxShellsHeavyBuckshotEmpty
+      steps:
+      - material: RMCSheetCardboard
+        amount: 1
+        doAfter: 0.25
+    - to: CMUBoxShellsHeavySlugsEmpty
+      steps:
+      - material: RMCSheetCardboard
+        amount: 1
+        doAfter: 0.25
+    - to: CMUBoxShellsHeavyFlechetteEmpty
+      steps:
+      - material: RMCSheetCardboard
+        amount: 1
+        doAfter: 0.25
+  - node: CMUBoxShellsHeavyBuckshotEmpty
+    entity: CMUBoxShellsHeavyBuckshotEmpty
+  - node: CMUBoxShellsHeavySlugsEmpty
+    entity: CMUBoxShellsHeavySlugsEmpty
+  - node: CMUBoxShellsHeavyFlechetteEmpty
+    entity: CMUBoxShellsHeavyFlechetteEmpty

@@ -5,6 +5,7 @@
   description: A large cabinet with drawers.
   suffix: Empty
   components:
+  - type: CMULightObstacle # CMU14
   - type: XenoCrusherChargable
     instantDestroy: true
     passOnDestroy: true
@@ -17,6 +18,10 @@
         - Document
         - Folder
         - Write
+      # cmu edit start: intel (documents and devices) and objective items spawn in cabinets, so they have to fit
+      components:
+        - IntelDetectorTracked
+      # cmu edit end
   - type: Sprite
     sprite: _RMC14/Structures/Storage/filing_cabinet.rsi
     noRot: true
@@ -112,6 +117,10 @@
         - Document
         - Folder
         - Write
+      # cmu edit start: intel (documents and devices) and objective items spawn in cabinets, so they have to fit
+      components:
+        - IntelDetectorTracked
+      # cmu edit end
   - type: Sprite
     state: chestdrawer
     layers:
@@ -175,3 +184,7 @@
         - Document
         - Folder
         - Write
+      # cmu edit start: intel (documents and devices) and objective items spawn in cabinets, so they have to fit
+      components:
+        - IntelDetectorTracked
+      # cmu edit end

@@ -47,7 +47,8 @@ public sealed partial class DockingSystem : SharedDockingSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnShutdown(EntityUid uid, DockingComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, DockingComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, DockingComponent component, ref ComponentShutdown args)
     {
         if (component.DockedWith == null ||
             MetaData(uid).EntityLifeStage > EntityLifeStage.MapInitialized)
@@ -95,25 +96,11 @@ public sealed partial class DockingSystem : SharedDockingSystem
     {
         if (!args.Anchored)
         {
+            RememberCmuDockTransfer(entity); // CMU14: grid transfers unanchor and reanchor within one tick.
             Undock(entity);
         }
-    }
-
-    [SubscribeLocalEvent]
-    private void OnDockingReAnchor(Entity<DockingComponent> entity, ref ReAnchorEvent args)
-    {
-        var uid = entity.Owner;
-        var component = entity.Comp;
-
-        if (!component.Docked)
-            return;
-
-        var otherDock = component.DockedWith;
-        var other = Comp<DockingComponent>(otherDock!.Value);
-
-        Undock(entity);
-        Dock((uid, component), (otherDock.Value, other));
-        _console.RefreshShuttleConsoles();
+        else
+            RestoreCmuDockTransfer(entity); // CMU14
     }
 
     [SubscribeLocalEvent]
@@ -390,6 +377,9 @@ public sealed partial class DockingSystem : SharedDockingSystem
 
         foreach (var entity in _dockingBoltSet)
         {
+            if (!entity.Comp1.BoltOnFTL)
+                continue;
+
             if (enabled)
                 _dropship.LockDoor((entity, entity));
             else

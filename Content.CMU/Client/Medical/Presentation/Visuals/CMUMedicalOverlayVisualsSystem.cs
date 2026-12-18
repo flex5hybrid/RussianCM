@@ -1,11 +1,15 @@
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using Content.Client.Damage;
+using Content.Client.Body;
+using Content.Shared.Administration.Logs;
 using Content.Shared.CMU14.Medical.Core;
 using Content.Shared.CMU14.Medical.Presentation.Visuals;
 using Content.Shared.Body;
 using Content.Shared.Body.Part;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.Humanoid;
+using Robust.Shared.Prototypes;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameStates;
 using Robust.Shared.Configuration;
@@ -13,6 +17,12 @@ using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.Client.CMU14.Medical.Presentation.Visuals;
+
+[RegisterComponent]
+internal sealed partial class CMUReplayBodyComponent : Component
+{
+    public CMUReplayBody? State;
+}
 
 public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
 {
@@ -26,6 +36,7 @@ public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
     private const int VariantCount = 4;
 
     private static readonly Color BruteDamageColor = Color.FromHex("#FF0000");
+    private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ResPath BruteDamageOverlays = new("Mobs/Effects/brute_damage.rsi");
     private static readonly ResPath BurnDamageOverlays = new("Mobs/Effects/burn_damage.rsi");
     private static readonly ResPath TreatmentOverlays = new("CMU14/Mobs/Medical/treatment_overlays.rsi");
@@ -155,8 +166,28 @@ public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
         _queuedBodies.Add(body);
     }
 
+    internal void SetReplayBody(EntityUid doll, CMUReplayBody? body)
+    {
+        if (!TryComp<VisualBodyComponent>(doll, out _))
+            return;
+        var preview = EnsureComp<CMUReplayBodyComponent>(doll);
+        var previous = preview.State;
+        if (CMUReplayBody.Same(previous, body))
+            return;
+        preview.State = body;
+        EntityManager.System<VisualBodySystem>().SetReplayLimbs(doll, previous?.Missing ?? 0, body?.Missing ?? 0);
+        UpdateBody(doll);
+    }
+
     private void UpdateBody(EntityUid body)
     {
+        if (TryComp<CMUReplayBodyComponent>(body, out var replay))
+        {
+            if (TryComp<SpriteComponent>(body, out var preview))
+                RenderParts((body, preview), replay.State?.Parts ?? [], replay.State);
+            return;
+        }
+
         var ownsVisuals = _medicalEnabled && TryComp<CMUHumanMedicalComponent>(body, out var medical) &&
                          medical.LifeStage <= ComponentLifeStage.Running &&
                          HasComp<VisualBodyComponent>(body) && HasComp<CMUMedicalOverlayVisualsComponent>(body);
@@ -164,35 +195,55 @@ public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
         if (!TryComp<SpriteComponent>(body, out var sprite))
             return;
 
-        Entity<SpriteComponent> bodySprite = (body, sprite);
-        _desiredOverlays.Clear();
-        _desiredOverlayKeys.Clear();
-
-        if (!ownsVisuals)
+        if (!ownsVisuals || !TryComp<CMUMedicalOverlayVisualsComponent>(body, out var visuals))
         {
-            RemoveStaleOverlayLayers(bodySprite);
+            _desiredOverlayKeys.Clear();
+            RemoveStaleOverlayLayers((body, sprite));
             return;
         }
 
+        RenderParts((body, sprite), visuals.Parts);
+    }
+
+    private void RenderParts(Entity<SpriteComponent> bodySprite, IReadOnlyList<CMUMedicalOverlayPartVisual> parts,
+        CMUReplayBody? replay = null)
+    {
+        _desiredOverlays.Clear();
+        _desiredOverlayKeys.Clear();
         DisableAggregateDamageVisuals(bodySprite);
-
-        if (TryComp<CMUMedicalOverlayVisualsComponent>(body, out var medicalVisuals))
+        var bruteColor = replay?.BloodColor is { } hex
+            ? Color.FromHex(hex, BruteDamageColor) : GetBruteDamageColor(bodySprite.Owner);
+        for (var i = 0; i < parts.Count; i++)
         {
-            foreach (var part in medicalVisuals.Parts)
-            {
-                if (!_sprite.LayerMapTryGet(bodySprite.AsNullable(), part.Layer, out _, false))
-                    continue;
+            var part = parts[i];
+            if (replay?.IsMissing(part.Layer) == true || !_sprite.LayerMapTryGet(bodySprite.AsNullable(), part.Layer, out _, false))
+                continue;
 
-                AddDamageOverlays(part);
-                AddTreatmentOverlays(part);
-            }
+            AddDamageOverlays(part, bruteColor);
+            AddTreatmentOverlays(part);
         }
 
         RemoveStaleOverlayLayers(bodySprite);
         ApplyDesiredOverlays(bodySprite);
     }
 
-    private void AddDamageOverlays(CMUMedicalOverlayPartVisual part)
+    // follow the body's own brute colour, SynthSystem (white) and YautjaDamageVisualsSystem (green)
+    // recolour it. hardcoded red here made every synth bleed red
+    private Color GetBruteDamageColor(EntityUid body)
+    {
+        if (TryComp<DamageVisualsComponent>(body, out var damageVisuals) &&
+            damageVisuals.DamageOverlayGroups is { } groups &&
+            groups.TryGetValue(BruteGroup, out var brute) &&
+            brute.Color is { } hex &&
+            Color.TryFromHex(hex, out var color))
+        {
+            return color;
+        }
+
+        return BruteDamageColor;
+    }
+
+    private void AddDamageOverlays(CMUMedicalOverlayPartVisual part, Color bruteColor)
     {
         foreach (var kind in DamageOverlayOrder)
         {
@@ -205,6 +256,9 @@ public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
 
             if (!TryGetDamageOverlayState(part.Layer, kind, level, out var rsi, out var state, out var color))
                 continue;
+
+            if (kind == DamageOverlayKind.Brute)
+                color = bruteColor;
 
             AddDesiredOverlay(DamageOverlayKey(part.Layer, kind), rsi, state, color);
         }

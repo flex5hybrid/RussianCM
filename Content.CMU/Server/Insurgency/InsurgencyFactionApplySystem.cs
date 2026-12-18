@@ -60,6 +60,8 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<CLFMemberComponent, MapInitEvent>(OnMemberMapInit);
+        SubscribeLocalEvent<CLFMemberComponent, ComponentShutdown>(OnMemberShutdown);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
     }
 
@@ -75,6 +77,18 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
             return;
 
         ApplyToMember(ev.Mob, member, ev.Player, definition);
+    }
+
+    private void OnMemberMapInit(Entity<CLFMemberComponent> ent, ref MapInitEvent args)
+    {
+        if (_activeFaction?.CasinoPrivileges == true)
+            EnsureComp<CMUInsurgentCasinoMemberComponent>(ent);
+    }
+
+    private void OnMemberShutdown(Entity<CLFMemberComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(ent))
+            RemComp<CMUInsurgentCasinoMemberComponent>(ent);
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -97,16 +111,13 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
         _activeFaction?.Economy.DollarsToPointsRate ?? FactionDefinition.DefaultDollarsToPointsRate;
 
     /// <summary>
-    ///     Apply a faction definition for the round. Server-authoritative: callers pass an already
-    ///     validated definition (Default factions from the DB, Custom factions after the Phase 2
-    ///     server validation gate). Safe to call again to switch factions mid-setup.
+    ///     Apply a faction to this round using a private copy of its prototype data.
     /// </summary>
     public void ApplyFaction(FactionDefinition definition)
     {
-        // Never retain an editor/DB DTO or any of its nested collections. Runtime systems receive a
-        // server-owned copy that can no longer be changed through the caller's object graph.
         var runtimeDefinition = CloneFactionDefinition(definition);
         InsurgencyFactionValidator.Sanitize(runtimeDefinition);
+        EnsureGuaranteedStock(runtimeDefinition);
         _activeFaction = runtimeDefinition;
         _activeGeneration++;
 
@@ -116,6 +127,15 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
             RemComp<InsurgencyPendingFactionSelectionComponent>(leader);
 
         InjectVendorSections(runtimeDefinition);
+        var members = AllEntityQuery<CLFMemberComponent>();
+        while (members.MoveNext(out var uid, out _))
+        {
+            if (runtimeDefinition.CasinoPrivileges)
+                EnsureComp<CMUInsurgentCasinoMemberComponent>(uid);
+            else
+                RemComp<CMUInsurgentCasinoMemberComponent>(uid);
+        }
+
         AnnounceToMembers(runtimeDefinition);
 
         var ev = new InsurgencyFactionAppliedEvent(runtimeDefinition);
@@ -127,16 +147,16 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
         var clone = new FactionDefinition
         {
             SchemaVersion = source.SchemaVersion,
+            CasinoPrivileges = source.CasinoPrivileges,
             Metadata = new FactionMetadata
             {
-                Title = source.Metadata.Title,
-                Description = source.Metadata.Description,
-                RoleplayText = source.Metadata.RoleplayText,
-                RecruitedMessage = source.Metadata.RecruitedMessage,
+                Title = FactionMetadata.Localize(source.Metadata.Title),
+                Description = FactionMetadata.Localize(source.Metadata.Description),
+                RoleplayText = FactionMetadata.Localize(source.Metadata.RoleplayText),
+                RecruitedMessage = FactionMetadata.Localize(source.Metadata.RecruitedMessage),
                 FlagEntity = source.Metadata.FlagEntity,
                 StatusIcon = source.Metadata.StatusIcon,
                 RecruitStatusIcon = source.Metadata.RecruitStatusIcon,
-                BuiltinOverrideOf = source.Metadata.BuiltinOverrideOf,
                 OpposedGovforFactions = new List<string>(source.Metadata.OpposedGovforFactions),
             },
             Economy = new FactionEconomy
@@ -251,8 +271,7 @@ public sealed partial class InsurgencyFactionApplySystem : EntitySystem
         comp.Sections = CloneVendorSections(definition.Sections);
 
         // Any entity can be a faction vendor, so drop the access, job, rank, and faction restrictions.
-        // INSFOR members are never on a GOVFOR vendor's ID whitelist, and the faction editor may well
-        // reuse a real GOVFOR vendor as the base model.
+        // The base model may be a GOVFOR vendor with an ID whitelist.
         comp.Jobs.Clear();
         comp.Ranks.Clear();
         comp.Access.Clear();

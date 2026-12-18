@@ -1,5 +1,5 @@
 - type: loadout
   id: PortableDialysisAU14
-  cost: 15
+  cost: 4
   inhand:
   - RMCPortableDialysis

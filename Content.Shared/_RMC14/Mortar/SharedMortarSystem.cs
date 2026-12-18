@@ -61,6 +61,10 @@ public abstract partial class SharedMortarSystem : EntitySystem
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private CMUTopDownOrdnanceSystem _topDownOrdnance = default!;
+    // cmu edit start
+    [Dependency] private Content.Shared.CMU14.ZLevels.Core.EntitySystems.CMUSharedZLevelsSystem _cmuZLevels = default!;
+    [Dependency] private Content.Shared.Camera.SharedCameraRecoilSystem _cmuCameraRecoil = default!;
+    // cmu edit end
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
@@ -151,7 +155,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         _transform.AnchorEntity((mortar, xform));
 
         if (!IsOnPlanetZLevel(_transform.ToMapCoordinates(coordinates)))
-            _popup.PopupClient(Loc.GetString("rmc-mortar-deploy-end-not-planet"), user, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-mortar-deploy-end-not-planet"), user, user, PopupType.MediumCaution);
 
         _audio.PlayPredicted(mortar.Comp.DeploySound, mortar, user);
     }
@@ -166,7 +170,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         var user = args.User;
         var selfMsg = Loc.GetString("rmc-mortar-target-finish-self", ("mortar", mortar));
         var othersMsg = Loc.GetString("rmc-mortar-target-finish-others", ("user", user), ("mortar", mortar));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        _popup.PopupEntity(selfMsg, othersMsg, user, user);
         if (_net.IsClient)
             return;
 
@@ -199,7 +203,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         var user = args.User;
         var selfMsg = Loc.GetString("rmc-mortar-dial-finish-self", ("mortar", mortar));
         var othersMsg = Loc.GetString("rmc-mortar-dial-finish-others", ("user", user), ("mortar", mortar));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        _popup.PopupEntity(selfMsg, othersMsg, user, user);
     }
 
     private void OnMortarInteractUsing(Entity<MortarComponent> mortar, ref InteractUsingEvent args)
@@ -245,7 +249,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
                     ("user", user),
                     ("mortar", mortar),
                     ("shell", used));
-                _popup.PopupPredicted(selfMsg, othersMsg, mortar, user);
+                _popup.PopupEntity(selfMsg, othersMsg, mortar, user);
 
                 if (_net.IsServer)
                     _audio.PlayPvs(mortar.Comp.ReloadSound, mortar);
@@ -286,6 +290,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         var active = new ActiveMortarShellComponent
         {
+            User = user,
             Coordinates = _transform.ToCoordinates(coordinates),
             WarnAt = time + travelTime,
             ImpactWarnAt = time + travelTime + shell.ImpactWarningDelay,
@@ -303,13 +308,16 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         var selfMsg = Loc.GetString("rmc-mortar-shell-load-finish-self", ("mortar", mortar), ("shell", shellId));
         var othersMsg = Loc.GetString("rmc-mortar-shell-load-finish-others", ("user", user), ("mortar", mortar), ("shell", shellId));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        _popup.PopupEntity(selfMsg, othersMsg, user, user);
 
         othersMsg = Loc.GetString("rmc-mortar-shell-fire", ("mortar", mortar));
         _popup.PopupEntity(othersMsg, mortar, PopupType.MediumCaution);
 
         var filter = Filter.Pvs(mortar);
-        _audio.PlayPvs(mortar.Comp.FireSound, mortar);
+        // cmu edit start: the firing report is heard on every level of the z-network.
+        // _audio.PlayPvs(mortar.Comp.FireSound, mortar);
+        _cmuZLevels.ProjectOrdnanceAudioAcrossZ(_audio.PlayPvs(mortar.Comp.FireSound, mortar));
+        // cmu edit end
 
         var ev = new MortarFiredEvent(GetNetEntity(mortar));
         RaiseNetworkEvent(ev, filter);
@@ -321,7 +329,10 @@ public abstract partial class SharedMortarSystem : EntitySystem
             if (recipient.AttachedEntity is not { } player)
                 continue;
 
-            _rmcCameraShake.ShakeCamera(player, 3, 1);
+            // cmu edit start: one light kick instead of three full-strength shakes.
+            // _rmcCameraShake.ShakeCamera(player, 3, 1);
+            _cmuCameraRecoil.KickCamera(player, _random.NextVector2Box(0.3f, 0.3f));
+            // cmu edit end
         }
     }
 
@@ -383,16 +394,24 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         _audio.PlayPvs(ent.Comp.Sound, args.Coordinates);
 
-        var anchored = _rmcMap.GetAnchoredEntitiesEnumerator(args.Coordinates);
+        // cmu edit start: the camera looks down from the highest level of the column, not the impact level.
+        var coords = _transform.ToMapCoordinates(args.Coordinates);
+        var cameraCoords = _topDownOrdnance.GetTopSurface(coords);
+        // var anchored = _rmcMap.GetAnchoredEntitiesEnumerator(args.Coordinates);
+        var anchored = _rmcMap.GetAnchoredEntitiesEnumerator(cameraCoords);
+        // cmu edit end
         while (anchored.MoveNext(out var uid))
         {
             if (HasComp<MortarCameraComponent>(uid))
                 QueueDel(uid);
         }
 
-        var coords = _transform.ToMapCoordinates(args.Coordinates);
+        // cmu edit start
+        // var coords = _transform.ToMapCoordinates(args.Coordinates);
         Spawn(ent.Comp.Flare, coords);
-        var camera = Spawn(ent.Comp.Camera, coords);
+        // var camera = Spawn(ent.Comp.Camera, coords);
+        var camera = Spawn(ent.Comp.Camera, cameraCoords);
+        // cmu edit end
 
         if (TryGetPlanetOffset(coords, out var offset))
             coords = coords.Offset(offset);
@@ -405,7 +424,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         if (mortar.Comp.LaserTargetingMode)
         {
-            _popup.PopupPredictedCursor(Loc.GetString("rmc-mortar-dial-coordinates", ("mortar", mortar)), args.Actor, PopupType.SmallCaution);
+            _popup.PopupCursor(Loc.GetString("rmc-mortar-dial-coordinates", ("mortar", mortar)), args.Actor, PopupType.SmallCaution);
             return;
         }
 
@@ -423,7 +442,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         {
             var selfMsg = Loc.GetString("rmc-mortar-target-start-self", ("mortar", mortar));
             var othersMsg = Loc.GetString("rmc-mortar-target-start-others", ("user", user), ("mortar", mortar));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            _popup.PopupEntity(selfMsg, othersMsg, user, user);
         }
     }
 
@@ -431,7 +450,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         if (mortar.Comp.LaserTargetingMode)
         {
-            _popup.PopupPredictedCursor(Loc.GetString("rmc-mortar-dial-coordinates", ("mortar", mortar)), args.Actor, PopupType.SmallCaution);
+            _popup.PopupCursor(Loc.GetString("rmc-mortar-dial-coordinates", ("mortar", mortar)), args.Actor, PopupType.SmallCaution);
             return;
         }
 
@@ -449,7 +468,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         {
             var selfMsg = Loc.GetString("rmc-mortar-dial-start-self", ("mortar", mortar));
             var othersMsg = Loc.GetString("rmc-mortar-dial-start-others", ("user", user), ("mortar", mortar));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            _popup.PopupEntity(selfMsg, othersMsg, user, user);
         }
     }
 
@@ -474,7 +493,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         };
 
         if (_doAfter.TryStartDoAfter(args))
-            _popup.PopupClient(Loc.GetString("rmc-mortar-deploy-start", ("mortar", mortar)), user, user);
+            _popup.PopupEntity(Loc.GetString("rmc-mortar-deploy-start", ("mortar", mortar)), user, user);
     }
 
     protected bool HasSkillPopup(Entity<MortarComponent> mortar, EntityUid user, bool predicted)
@@ -484,7 +503,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         var msg = Loc.GetString("rmc-skills-no-training", ("target", mortar));
         if (predicted)
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
         else
             _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
 
@@ -525,7 +544,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         if (!CanOperateMortarAt(user.ToCoordinates()))
         {
-            _popup.PopupClient(Loc.GetString("rmc-mortar-covered", ("mortar", mortar)), user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-mortar-covered", ("mortar", mortar)), user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -561,9 +580,14 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         foreach (var session in _player.NetworkedSessions)
         {
+            // cmu edit start: warn people on every level of the z-network, not just the impact level.
+            // if (session.AttachedEntity is not { } recipient ||
+            //     !_transformQuery.TryComp(recipient, out var xform) ||
+            //     xform.MapID != coordinates.MapId)
             if (session.AttachedEntity is not { } recipient ||
                 !_transformQuery.TryComp(recipient, out var xform) ||
-                xform.MapID != coordinates.MapId)
+                !_cmuZLevels.IsSameZNetwork(xform.MapID, coordinates.MapId))
+            // cmu edit end
             {
                 continue;
             }
@@ -641,7 +665,10 @@ public abstract partial class SharedMortarSystem : EntitySystem
                     active.WarnRange,
                     "rmc-mortar-shell-warning",
                     "rmc-mortar-shell-warning-above");
-                _audio.PlayPvs(active.WarnSound, active.Coordinates);
+                // cmu edit start: the incoming whistle is heard on every level of the z-network.
+                // _audio.PlayPvs(active.WarnSound, active.Coordinates);
+                _cmuZLevels.ProjectOrdnanceAudioAcrossZ(_audio.PlayPvs(active.WarnSound, active.Coordinates));
+                // cmu edit end
             }
 
             if (!active.ImpactWarned && time >= active.ImpactWarnAt)
@@ -663,7 +690,10 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         _transform.SetCoordinates(shell.Owner, shell.Comp.Coordinates);
 
-        var ev = new MortarShellLandEvent(shell.Comp.Coordinates);
+        EntityUid? user = shell.Comp.User is { } activeUser && Exists(activeUser)
+            ? activeUser
+            : null;
+        var ev = new MortarShellLandEvent(shell.Comp.Coordinates, user);
         RaiseLocalEvent(shell.Owner, ref ev);
 
         var exploded = TriggerMortarShellExplosion(shell.Owner);
@@ -769,7 +799,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         var selfMsg = Loc.GetString("rmc-mortar-laser-linked-self", ("mortar", mortar), ("laserDesignator", laserDesignator));
         var othersMsg = Loc.GetString("rmc-mortar-laser-linked-others", ("user", user), ("mortar", mortar), ("laserDesignator", laserDesignator));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        _popup.PopupEntity(selfMsg, othersMsg, user, user);
     }
 
     public bool TryToggleLaserTargetingMode(Entity<MortarComponent> mortar, EntityUid user, bool laserMode, bool playSound = true)
@@ -781,7 +811,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         // Mortar must be deployed to toggle targeting mode
         if (!mortar.Comp.Deployed)
         {
-            _popup.PopupClient(Loc.GetString("rmc-mortar-not-deployed", ("mortar", mortar)), user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-mortar-not-deployed", ("mortar", mortar)), user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -791,7 +821,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
 
         var selfMsg = Loc.GetString(laserMode ? "rmc-mortar-laser-mode-switched-self" : "rmc-mortar-coordinates-mode-switched-self", ("mortar", mortar));
         var othersMsg = Loc.GetString(laserMode ? "rmc-mortar-laser-mode-switched-others" : "rmc-mortar-coordinates-mode-switched-others", ("user", user), ("mortar", mortar));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        _popup.PopupEntity(selfMsg, othersMsg, user, user);
 
         if (playSound)
             _audio.PlayPredicted(mortar.Comp.ToggleSound, mortar, user);
@@ -802,7 +832,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
     {
         if (mortar.Comp.IsLinking)
         {
-            _popup.PopupClient(Loc.GetString("rmc-mortar-already-linking"), user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-mortar-already-linking"), user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -820,7 +850,7 @@ public abstract partial class SharedMortarSystem : EntitySystem
         if (_doAfter.TryStartDoAfter(doAfter))
         {
             var msg = Loc.GetString("rmc-mortar-linking-start", ("mortar", mortar), ("laserDesignator", laserDesignator));
-            _popup.PopupClient(msg, mortar, user);
+            _popup.PopupEntity(msg, mortar, user);
             return true;
         }
         else

@@ -1,0 +1,76 @@
+author: Operator-Exi
+category: CMU
+changes:
+- message: Added the chemical synthesizer, a machine that brews a programmed chemical
+    step by step at the right temperature. Program it from a full research report
+    or a 30u vial sample, and feed it with beakers, pipes or inserters.
+  type: Add
+- message: The chemical synthesizer can plan up to three steps of intermediate chemicals
+    at faction clearance 3.
+  type: Add
+- message: The chemical synthesizer can be started and stopped from its right-click
+    menu, and has a Run continuously mode that keeps making as many batches as its
+    reactants allow, then waits for more.
+  type: Add
+- message: Added harvester and planter arms. They face left or right, work the 3x3
+    block of hydroponics trays on that side, and are animated reaching for each tray.
+  type: Add
+- message: Planter arms have a seed filter, set by holding a seed packet and using
+    the arm's right-click menu.
+  type: Add
+- message: Hotplates and chemistry chillers are now thermostat plates with on/off,
+    a target temperature and their own window.
+  type: Add
+- message: Added chemical synthesizer, harvester arm and planter arm machine boards.
+  type: Add
+- message: Every ASRS now has a Machine Boards tab with the synthesizer, harvester
+    arm, planter arm and seed extractor boards. The generator board crates moved there
+    from Engineering.
+  type: Add
+- message: Apples can mutate into poison apples, and berries into death and poison
+    berries.
+  type: Add
+- message: Added guidebook entries for the chemical synthesizer and the harvester
+    and planter arms, and corrected the botany mutation guide.
+  type: Add
+- message: Added Russian translations for the new chemistry and botany machines.
+  type: Add
+- message: The seed extractor now works in batches of 8 produce, with a window, power
+    pausing and inserter support. Plant bags can be dumped into it.
+  type: Tweak
+- message: The chemical synthesizer, harvester arm, planter arm, seed extractor and
+    cryo pod are built on and taken apart into the RMC machine frame instead of the
+    upstream one.
+  type: Tweak
+- message: Inserters can load and unload the chemical synthesizer's beakers.
+  type: Tweak
+- message: The automatic hydroponics tray now plants seed packets loaded into it.
+  type: Tweak
+- message: Chem grenades holding generated explosive chemicals now explode, and fuel
+    that does not catch fire no longer explodes a second time.
+  type: Tweak
+- message: 'Alcohol fires are smaller: their radius is halved, from 4 to 2.'
+  type: Tweak
+- message: Phenol-formaldehyde no longer needs methane as a catalyst. Reason being
+    is that it was being self-consumed due to a reaction code overlap and starved
+    the reaction.
+  type: Tweak
+- message: Plant heat mutations now use correct temperature ranges, and unviable mutations
+    are rarer.
+  type: Tweak
+- message: Plant chemical mutations now draw from CM chemicals.
+  type: Tweak
+- message: Disabled the Meatkudzu and gas-consuming or gas-exuding plant mutations.
+  type: Remove
+- message: The seed extractor machine board now uses steel, glass and thin LV cable.
+  type: Fix
+- message: A destroyed chemical synthesizer now breaks apart properly instead of leaving
+    a wreck beside itself.
+  type: Fix
+- message: Added WindowMachineComponent.AutomationOutputSlots, slots a player may
+    fill but an inserter may empty.
+  type: Code
+- message: Added CMUArmRigSystem, a reusable articulated robotic-arm rig, and CMUTrayFarmingSystem.TryPlantSeed.
+  type: Code
+time: '2026-12-03T23:23:32.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2565

@@ -2,6 +2,7 @@
   abstract: true
   parent: AU14JobMilitaryBaseAbstract
   id: AU14JobMilitaryDoctorBase
+  displayWeight: 6
   roundRole: MilitaryDoctor
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
@@ -23,6 +24,9 @@
         sprite: /Textures/CMU14/Interface/au14opforjobicons.rsi
         state: doctor
   requirements:
+  - !type:TotalJobsTimeRequirement
+    group: CMUJobsMedical
+    time: 18000 # 5 hours
   - !type:AgeRequirement
     requiredAge: 25
   - !type:TraitsRequirement
@@ -30,9 +34,17 @@
     traits:
     - NonResuscitable
     - Epilepsy
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - SlowRunner
     - Anemic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -48,7 +60,7 @@
   id: AU14GearGOVFORMilitaryDoctor
   equipment:
     shoes: CMBootsBlackFilled
-    ears: AU14HeadsetGovforAuxiliary
+    ears: CMUHeadsetGovforDoctor
     ears2: RMCM5CameraGear
   inhand:
     - AU14StampMO
@@ -87,6 +99,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -105,6 +118,7 @@
   accessGroups:
   - AU14OpforCorpsman
   - AU14OpforSquad
+  useLoadoutOfJob: AU14JobGOVFORMilitaryDoctor
 
 - type: startingGear
   id: AU14GearOPFORMilitaryDoctor
@@ -117,9 +131,9 @@
     pocket2: AU14PouchAutoinjectorFilledMilitaryDoctor
     back: AU14SatchelMilitaryDoctor
     outerClothing: RMCLabcoat
-    ears: AU14HeadsetGovforAuxiliary
+    ears: CMUHeadsetOpforDoctor
     ears2: RMCM5CameraGear
-    id: AU14IDCardGOVFORDoctor
+    id: AU14IDCardOPFORDoctor
     neck: ClothingNeckStethoscope
     eyes: RMCGlassesMedicalHUDGlasses
   inhand:

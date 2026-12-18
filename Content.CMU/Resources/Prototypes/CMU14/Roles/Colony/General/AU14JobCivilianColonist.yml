@@ -1,5 +1,5 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobCivilianColonist
   roundSide: Civilian
   roundForce: COLONY
@@ -30,7 +30,7 @@
   requireAdminNotify: false
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-colonycivilian
-  spawnMenuRoleName: Colonist (CMU)
+  spawnMenuRoleName: cmu-spawn-role-colonist-cmu
   accessGroups:
   - Colonist
   roleWeight: 0.25
@@ -47,6 +47,10 @@
   components:
   - type: SpawnPoint
     job_id: AU14JobCivilianColonist
+  # Until these roles' own spawn points are mapped in, they spawn here too.
+  - type: CMUSpawnPointExtraJobs
+    jobs:
+    - CMUJobCorporateExecutive
   - type: Sprite
     state: syn_spawn
 
@@ -69,6 +73,4 @@
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14

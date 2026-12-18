@@ -38,6 +38,7 @@ public sealed class StorageTest : GameTest
             foreach (var proto in protoManager.EnumeratePrototypes<EntityPrototype>())
             {
                 if (!proto.TryComp<StorageComponent>(out var storage, compFact) ||
+                    proto.HasComp<RemoveOnlyStorageComponent>(compFact) || // A sealed loadout cannot accept items to form an arbitrage loop.
                     storage.Whitelist != null ||
                     storage.MaxItemSize == null ||
                     !proto.TryComp<ItemComponent>(out var item, compFact))
@@ -103,7 +104,7 @@ public sealed class StorageTest : GameTest
         {
             foreach (var (proto, fill) in pair.GetPrototypesWithComponent<StorageFillComponent>())
             {
-                if (proto.HasComponent<EntityStorageComponent>(compFact))
+                if (proto.HasComp<EntityStorageComponent>(compFact))
                     continue;
 
                 StorageComponent? storage = null;
@@ -193,7 +194,7 @@ public sealed class StorageTest : GameTest
 
         foreach (var (proto, fill) in pair.GetPrototypesWithComponent<StorageFillComponent>())
         {
-            if (proto.HasComponent<StorageComponent>(compFact))
+            if (proto.HasComp<StorageComponent>(compFact))
                 continue;
 
             await server.WaitAssertion(() =>

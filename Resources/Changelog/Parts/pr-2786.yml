@@ -1,0 +1,15 @@
+author: TheHellFireo
+category: CMU
+changes:
+- message: Colony and Neroid mob members can craft a slot machine flatpack from the
+    Furniture menu with 5 metal sheets, 2 glass sheets and 2 lengths of cable. Drop
+    the flatpack on a clear tile and use a multitool to assemble it. Mob members can
+    claim private machines, tune payouts and inspect per-player results.
+  type: Add
+- message: Slots show spinning reels above the cabinet and play the result sound when
+    the last reel lands.
+  type: Tweak
+- message: Removed private slot machine flatpacks from shared requisitions.
+  type: Remove
+time: '2026-12-06T20:05:18.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2786

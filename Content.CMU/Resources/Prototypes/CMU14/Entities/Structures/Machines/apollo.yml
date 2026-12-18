@@ -18,6 +18,10 @@
   - type: ApcPowerReceiver
     powerLoad: 0
     needsPower: false
+  - type: Language
+    preset: AU14LanguagePresetSynth
+    currentLanguage: English
+    defaultLanguage: English
   - type: TypingIndicator
     proto: joe
   - type: IntrinsicRadioReceiver
@@ -70,6 +74,7 @@
     - radioGovforCharlie
     - radioGovforBravo
     - radioGovforIntel
+    - radioGovforFoxtrot
   - type: ActiveRadio
     channels:
     - radioAI
@@ -79,6 +84,7 @@
     - radioGovforCharlie
     - radioGovforBravo
     - radioGovforIntel
+    - radioGovforFoxtrot
 
 - type: entity
   id: AU14AICoreApolloOPFOR
@@ -94,6 +100,7 @@
     - radioOpforCharlie
     - radioOpforBravo
     - radioOpforIntel
+    - radioOpforVictor
     - radioOpforJTAC
   - type: ActiveRadio
     channels:
@@ -103,6 +110,7 @@
     - radioOpforCharlie
     - radioOpforBravo
     - radioOpforIntel
+    - radioOpforVictor
     - radioOpforJTAC
 
 - type: entity

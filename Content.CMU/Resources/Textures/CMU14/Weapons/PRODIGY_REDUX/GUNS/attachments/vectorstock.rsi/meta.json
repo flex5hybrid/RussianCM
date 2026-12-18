@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "sprites by PatoGrone",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "stock"
+    },
+    {
+      "name": "stock_on"
+    },
+    {
+      "name": "stock_on_a"
+    },
+    {
+      "name": "stock_on_a-on"
+    },
+    {
+      "name": "foldable_stock"
+    }
+  ]
+}

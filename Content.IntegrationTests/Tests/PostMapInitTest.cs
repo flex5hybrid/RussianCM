@@ -93,6 +93,11 @@ namespace Content.IntegrationTests.Tests
 
         private static readonly string[] GameMaps = GameDataScrounger.PrototypesOfKind<GameMapPrototype>().Where(x => x != PoolManager.TestMap).ToArray();
         private static readonly ResPath[] AllMapFiles = GameDataScrounger.FilesInDirectoryInVfs("/Maps", "*.yml");
+        // CMU14 Begin: skip cases that would return after starting a server.
+        private static readonly ResPath[] NonTestMapFiles = AllMapFiles
+            .Where(map => !SkipTestMaps || !TestMapsPaths.Any(path => map.ToRootedPath().ToString().StartsWith(path, StringComparison.Ordinal)))
+            .ToArray();
+        // CMU14 End
         private static readonly ResPath[] ShuttleMapFiles = GameDataScrounger
             .FilesInDirectoryInVfs("/Maps/Shuttles", "*.yml")
             .Concat(GameDataScrounger.FilesInDirectoryInVfs("/Maps/_RMC14/Shuttles", "*.yml"))
@@ -172,7 +177,8 @@ namespace Content.IntegrationTests.Tests
         }
 
         [Test]
-        [TestCaseSource(nameof(AllMapFiles))]
+        // [TestCaseSource(nameof(AllMapFiles))] // CMU14: filter skipped cases before fixture setup.
+        [TestCaseSource(nameof(NonTestMapFiles))] // CMU14
         public async Task NoSavedPostMapInitTest(ResPath map)
         {
             var pair = Pair;
@@ -365,7 +371,10 @@ namespace Content.IntegrationTests.Tests
 
                 var grids = mapSystem.GetAllGrids(mapId).ToList();
                 var gridUids = grids.Select(o => o.Owner).ToList();
-                targetGrid = gridUids.First();
+
+                // CMU14: always-spawned escape pods (SharedEvacuationSystem) add non-member
+                // grids to ship maps, so First() can be a pod.
+                //targetGrid = gridUids.First();
 
                 foreach (var grid in grids)
                 {
@@ -380,6 +389,20 @@ namespace Content.IntegrationTests.Tests
                         largest = area;
                         targetGrid = gridEnt;
                     }
+                }
+
+                // CMU14: if the load map enumerated no station grid, take the largest member
+                // grid from the station's own registry so the lookups below cannot hit a pod.
+                if (targetGrid is null
+                    || !memberQuery.HasComponent(targetGrid.Value))
+                {
+                    targetGrid = entManager.EntityQuery<StationDataComponent>(true)
+                        .SelectMany(d => d.Grids)
+                        .Where(memberQuery.HasComponent)
+                        .OrderByDescending(g => entManager.GetComponent<MapGridComponent>(g).LocalAABB.Width
+                            * entManager.GetComponent<MapGridComponent>(g).LocalAABB.Height)
+                        .Cast<EntityUid?>()
+                        .FirstOrDefault();
                 }
 
                 // Test shuttle can dock.
@@ -433,6 +456,15 @@ namespace Content.IntegrationTests.Tests
 
                     jobs.ExceptWith(spawnPoints);
 
+                    // cmu edit start: job spawn points that take extra jobs, like detectives at the deputy spawns
+                    var extraJobs = entManager.AllEntityQueryEnumerator<SpawnPointComponent, Content.Shared.CMU14.Spawners.CMUSpawnPointExtraJobsComponent>();
+                    while (extraJobs.MoveNext(out var extraPoint, out var extra))
+                    {
+                        if (extraPoint.SpawnType == SpawnPointType.Job)
+                            jobs.ExceptWith(extra.Jobs);
+                    }
+                    // cmu edit end
+
                     Assert.That(jobs, Is.Empty, $"There is no spawnpoints for {string.Join(", ", jobs)} on {mapProto}.");
                 }
 
@@ -474,7 +506,8 @@ namespace Content.IntegrationTests.Tests
         }
 
         [Test]
-        [TestCaseSource(nameof(AllMapFiles))]
+        // [TestCaseSource(nameof(AllMapFiles))] // CMU14: filter skipped cases before fixture setup.
+        [TestCaseSource(nameof(NonTestMapFiles))] // CMU14
         [EnsureCVar(Side.Server, typeof(CCVars), nameof(CCVars.GridFill), false)]
         public async Task NonGameMapsLoadableTest(ResPath mapPath)
         {

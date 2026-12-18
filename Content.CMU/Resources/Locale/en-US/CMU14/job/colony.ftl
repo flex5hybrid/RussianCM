@@ -53,7 +53,7 @@ au14-job-name-civilianshopkeep = Shopkeep
 au14-job-description-civilianshopkeep = Keep the colony shop stocked, handle trade, and provide daily essentials.
 au14-job-prefix-civilianshopkeep = SHOP
 
-au14-job-name-civilianwastemanagementspecialist = Waste Management Specialist
+au14-job-name-civilianwastemanagementspecialist = Waste Management
 au14-job-description-civilianwastemanagementspecialist = Clean, sanitize, and dispose. Sanity starts with sanitation.
 au14-job-prefix-civilianwastemanagementspecialist = WMS
 
@@ -66,9 +66,9 @@ au14-job-description-civiliancolonyadministrator = Oversee all colony operations
 au14-job-prefix-colonyadministrator = ADMIN
 au14-loadout-group-colony-administrator-skills = Skills
 
-au14-job-name-civilianfreightsystemsspecialist = Freight Systems Specialist
+au14-job-name-civilianfreightsystemsspecialist = Logistics Specialist
 au14-job-description-civilianfreightsystemsspecialist = Manage the ASRS and coordinate incoming and outgoing supplies.
-au14-job-prefix-freightsystemsspecialist = FSS
+au14-job-prefix-freightsystemsspecialist = LS
 
 au14-job-name-civilianengineer = Engineer
 au14-job-description-civilianengineer = Keep the colony’s lights on and repair broken infrastructure.
@@ -109,13 +109,13 @@ au14-job-name-civiliannurse = Nurse
 au14-job-description-civiliannurse = Support the physician with patient care and medical logistics.
 au14-job-prefix-nurse = NURS
 
-au14-job-name-ethicsandwellnessadvisor = Ethics And Wellness Advisor
-au14-job-description-ethicsandwellnessadvisor = Offer counseling, moral support and spiritual guidance.
-au14-job-prefix-ethicsandwellnessadvisor = EWA
+au14-job-name-ethicsandwellnessadvisor = Psychologist
+au14-job-description-ethicsandwellnessadvisor = Look after the mental health of the colony. Offer counseling, therapy and psychological support.
+au14-job-prefix-ethicsandwellnessadvisor = Psych.
 
-au14-job-name-colonyemergencyresponseofficer = Emergency Response Officer
+au14-job-name-colonyemergencyresponseofficer = Paramedic
 au14-job-description-colonyemergencyresponseofficer = Provide medical attention and care in hard to reach areas. Work with local security/law enforcement to do search and rescue.
-au14-job-prefix-emergencyresponseofficer = ERO
+au14-job-prefix-emergencyresponseofficer = Para.
 
 au14-med-vendor-locked = Medical supplies are restricted until Government Forces have deployed planetside.
 
@@ -140,10 +140,10 @@ au14-job-description-civilianscientist = You're a scientist employed by the Weyl
 au14-job-prefix-civilianscientist = SCI.
 
 au14-job-name-usasfrecruiter = UA Recruiter
-au14-job-description-usasfrecruiter = You're a recruiter from the United States Military. You've been stationed on the colony to legally enlist civilians into the UA Military. (Role available on LV-624)
+au14-job-description-usasfrecruiter = You're a recruiter from the United Americas. You've been stationed on the colony to legally enlist civilians into the UA Military. (Role available on LV-624)
 au14-job-prefix-usasfrecruiter = UA RECR
 
-au14-job-name-civiliancolonysynthetic = Colony Operations Synthetic
+au14-job-name-civiliancolonysynthetic = Operations Synthetic
 au14-job-description-civiliancolonysynthetic = You're an artificial person created by the Weyland-Yutani Corporation. Aid the colony personnel in their day to day tasks. You are incapable of utilizing ballistic weaponry. (WARNING: THIS ROLE REQUIRES HIGH ROLEPLAY PROWESS)
 au14-job-prefix-civiliancolonysynthetic = CSYNTH
 
@@ -162,6 +162,9 @@ au14-job-prefix-civilianminer = MIN
 au14-job-name-civiliancwpsranger = CWPS Ranger
 au14-job-description-civiliancwpsranger = You're a Ranger with the Colonial Wilderness Preservation Service. Enforce colony law, protect the ecosystem and keep the locals in check. No poaching, no dumping and no overfishing will happen on your watch. (Available on LV-112)
 au14-job-prefix-civiliancwpsranger = CWPS
+au14-job-name-civiliancwpsmarshal = CWPS Chief Ranger
+au14-job-description-civiliancwpsmarshal = You lead the rangers of the Colonial Wilderness Preservation Service. Direct your rangers, enforce colony law and keep the reserve and its wildlife safe. (Available on LV-112)
+au14-job-prefix-civiliancwpsmarshal = CWPSCR
 
 au14-job-name-civiliannspaConstable = NSPA Constable
 au14-job-description-civiliannspaConstable = You're a constable of the Neroid Sector Policing Authority. Provide the colony with rule of law and execute arrests and warrants. (Role avalible on LV-759)
@@ -170,6 +173,8 @@ au14-job-prefix-civiliannspaConstable = NSPA
 au14-job-name-civilianpapofficer = PAP Officer
 au14-job-description-civilianpapofficer = You're an Officer of the UPP People's Armed Police. Provide the colony with rule of law and execute arrests and warrants.
 au14-job-prefix-civilianpapofficer = PAP
+
+au14-job-description-informalmsscollaborator = You're an informal collaborator for the Ministry of Space Security. Secretly monitor the colony, report subversive activity, and assist your handler with denunciations.
 
 au14-job-name-civilianheadofservice = Head of Service
 au14-job-description-civilianheadofservice = Ensure stores and services are stocked, kitchens are manned and the colony stays clean. Coordinate with your department and the foreman to ensure the colony's needs are met.
@@ -187,6 +192,7 @@ au14-job-prefix-3rdpartyk9handler = K9
 
 au14-job-name-workingjoe = Working Joe
 au14-job-description-workingjoe = You are a Working Joe!  You are held to a higher standard and are required to obey not only the Server Rules but Law and Synthetic Rules.  Your primary job is to maintain the cleanliness of the ship, putting things in their proper place.  Your capacities are limited, but you have all the equipment you need, and the central AI has a plan! (WARNING: THIS ROLE REQUIRES HIGH ROLEPLAY PROWESS)
+cmu-job-workingjoe-whitelist-unlock = Requires the synthetic, ambassador, command or Yautja whitelist. Without one, you need all of:
 
 au14-job-name-apollo = APOLLO Central A.I.
 au14-job-description-apollo = You are APOLLO Central A.I. You were manufactured by Seegson Corporation to monitor the Working Joes. You are held to a higher standard. Listen to ingame admin's directives! (WARNING: THIS ROLE REQUIRES HIGH ROLEPLAY PROWESS)
@@ -267,3 +273,6 @@ cmu14-job-prefix-lawyer = LAWR
 cmu14-job-name-ppo = PPO
 cmu14-job-description-ppo = Personal Protection Officer, you are here to protect the VIP.
 cmu14-job-prefix-ppo = PPO
+au14-job-name-civiliancmbdetective = CMB Detective
+au14-job-description-civiliancmbdetective = You're the Colonial Marshal Bureau's detective. Work crime scenes with your forensic scanner and camera, match evidence against the colony's records and firearm registry, and build the case the Marshal and deputies act on.
+au14-job-prefix-cmbdetective = CMBDET

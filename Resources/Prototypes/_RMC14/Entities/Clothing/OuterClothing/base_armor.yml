@@ -76,6 +76,7 @@
       - RMCDetector
       - RMCMatebaHolster
       - RMCFoldingBarricade
+      - CMUTwoBoreBandolier # CMU14: cmss13 two bore bandolier attaches to armor
 
 - type: entity
   abstract: true
@@ -124,6 +125,7 @@
       - RMCScabbardKatana
       - RMCDetector
       - RMCFoldingBarricade
+      - CMUTwoBoreBandolier # CMU14: cmss13 two bore bandolier attaches to armor
 
 - type: entity
   abstract: true

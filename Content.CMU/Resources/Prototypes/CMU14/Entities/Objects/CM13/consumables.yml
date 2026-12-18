@@ -1,0 +1,82 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  parent: DrinkBeerBottleFull
+  id: CMUDrinkBeerGanucci
+  name: "Ganucci's Genuine Light Beer"
+  description: "A light beer with a watery taste and sour undertones. It's not the best, but it's dirt cheap, and brewed in Italy, so it's naturally popular with the masses. Contrary to popular belief, it is real beer, and not in fact druidic dirt water."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUDrinkBeerGanucci.rsi
+
+- type: entity
+  parent: DrinkBeerBottleFull
+  id: CMUDrinkBeerMono
+  name: "Mono Lager"
+  description: "This black and white beer bottle does not say where it's from, nor does it say what it is supposed to be. All you know is that it is a beer, and it has a rather bland taste. Makes you feel like you're looking through a photo from four centuries ago. Rumor is if you say the name fast enough, it makes you want to say a long-winded, villainous speech."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUDrinkBeerMono.rsi
+
+- type: entity
+  parent: RMCFoodSnackBurritoPackaged
+  id: CMUFoodSnackJerky
+  name: "Scaredy's Private Reserve Beef Jerky"
+  description: "Beef jerky made from the finest space cows."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFoodSnackJerky.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUFoodSnackJerky.rsi
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: RMCCoffeeCup
+  id: CMUCoffeeMugBlue
+  name: "Coffee Mug"
+  description: "A ceramic coffee mug. Practically guaranteed to fall and spill scalding-hot drink onto your brand-new shirt. Ouch."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUCoffeeMugBlue.rsi
+
+- type: entity
+  parent: RMCFoodSnackCheeseburgerPackaged
+  id: CMUFoodSnackCheeseburgerPackagedUnbranded
+  name: "Packaged Cheeseburger"
+  description: "A soggy microwavable burger. There's no time given for how long to cook it."
+  suffix: "Unbranded"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFoodSnackCheeseburgerPackagedUnbranded.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUFoodSnackCheeseburgerPackagedUnbranded.rsi
+
+- type: entity
+  parent: RMCFoodSnackBurritoPackaged
+  id: CMUFoodSnackBurritoPackagedUnbranded
+  name: "Packaged Burrito"
+  description: "A hard microwavable burrito. There's no time given for how long to cook it."
+  suffix: "Unbranded"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFoodSnackBurritoPackagedUnbranded.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUFoodSnackBurritoPackagedUnbranded.rsi
+
+- type: entity
+  parent: RMCFoodSnackHotdogPackaged
+  id: CMUFoodSnackHotdogPackagedUnbranded
+  name: "Packaged Hotdog"
+  description: "A singular squishy, room temperature, hot dog. There's no time given for how long to cook it, so you assume its probably good to go."
+  suffix: "Unbranded"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFoodSnackHotdogPackagedUnbranded.rsi
+    state: icon
+  - type: Item
+    sprite: CMU14/Objects/CM13/CMUFoodSnackHotdogPackagedUnbranded.rsi

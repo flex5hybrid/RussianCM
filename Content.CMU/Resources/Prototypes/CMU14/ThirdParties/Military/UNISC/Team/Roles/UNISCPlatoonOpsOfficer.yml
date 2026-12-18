@@ -1,17 +1,21 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: AU14JobUNISCPltOpsOff
-  icon: AU14JobIconPlatCo
+  icon: AU14JobIconOpsOfc
   roundSide: ThirdParty
   roundForce: UNISC
   roundRole: AU14JobUNISCPltOpsOff
   roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: xo
   - type: AssignSquad
     whitelist:
       tags:
       - AU14SquadUNISC
   - type: Skills
-    preset: AU14SkillPresetPlatoonCommander
+    preset: AU14SkillPresetPlatoonJuniorOfficer
   - type: MarineOrders
   - type: JobPrefix
     prefix:  au14-job-name-unisc-platoon-operations-officer
@@ -31,7 +35,7 @@
     currentLanguage: English
     defaultLanguage: English
 
-  name: UNISC Platoon Operations Officer
+  name: Platoon Ops Officer
   description: au14-unisc-description
   playTimeTracker: AU14JobUNISCPltOpsOff
   ranks:
@@ -76,7 +80,7 @@
     allowSpeech: true
     allowMovement: true
     name: UNISC Platoon Operations Officer
-    description: A United Nations Interstellar Space Corps Platoon Operations Officer, since the Platoon Commander didn't want to deploy today.
+    description: cmu-ghost-role-description-unisc-operations-officer
     reregister: false
     job: AU14JobUNISCPltOpsOff
     raffle:
@@ -95,14 +99,16 @@
     pocket1: AU14PouchSlingBinocs
     pocket2: AU14PouchIFAKFill
     back: AU14MolleSatchel
-    ears: AU14CMBHeadset
+    ears: CMUHeadsetUNISC
     gloves: AU14PVEHandsInsulatedBlackMarine
     suitstorage: AU14WeaponRifleM41AMK1Tactical
   storage:
+    outerClothing:
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP 
     back:
     - BedrollFolded
     - CMMRE
-    - CMEncryptionKeyUNISC
 
 - type: playTimeTracker
   id: AU14JobUNISCPltOpsOff

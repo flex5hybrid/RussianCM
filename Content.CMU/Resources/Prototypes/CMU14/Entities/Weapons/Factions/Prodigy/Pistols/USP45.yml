@@ -1,0 +1,118 @@
+- type: entity
+  parent: CMWeaponPistolBase
+  id: CMUWeaponPistolProdigyUSP
+  name: USP Pistol # TODO RMC14 sounds
+  description: A modernized H&K USP chambered in 9mm, designed for use by Prodigy Security Operators. Featuring a polymer frame, ambidextrous controls, and a threaded barrel for suppressor use
+  components:
+  - type: CMUAmmoCounter
+  - type: CMUCaselessGun
+  - type: Tag
+    tags:
+    - Sidearm
+    - CMUWeaponPistolUSP
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/STANDARD_ISSUE/USP.rsi
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/STANDARD_ISSUE/USP.rsi
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 8
+  - type: Gun
+    shotsPerBurst: 1
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_88m4_v7.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    scatterWielded: 8
+    scatterUnwielded: 8
+    baseFireRate: 8
+    burstScatterMult: 4
+    modifiers:
+      Burst:
+        fireDelay: 0.1665
+        maxScatterModifier: 10
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 6
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_88m4_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazinePistolUSP
+        startingItem: CMUMagazinePistolUSP
+  - type: GunDamageModifier
+    multiplier: 1.2
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCAttachmentSuppressorCompact
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBurstFireAssembly
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.625, 0.125
+      rmc-aslot-rail: -0.03, 0.185
+      rmc-aslot-underbarrel: 0.25, -0.125
+
+
+- type: entity
+  parent: CMBaseMagazinePistol
+  id: CMUMagazinePistolUSP
+  name: USP AP magazine (9mm)
+  description: A 18-round armor-piercing magazine for the USP combat pistol. It has found common use with Prodigy PSF operators to defeat armored threats when terminal effect is authorized.
+  components:
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - CMMagazinePistol
+    - CMUMagazinePistolUSP
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMCartridgePistol9mmAP
+    proto: CMCartridgePistolM77AP
+    capacity: 18
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/USPmag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: base
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#1F951F"
+  - type: MagazineVisuals
+    magState: base
+  - type: RefillableByBulletBox
+    bulletType: CMUBoxBulletsPistol9MMAP
+
+

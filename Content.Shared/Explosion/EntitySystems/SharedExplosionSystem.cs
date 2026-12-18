@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Armor;
 using Content.Shared.Explosion.Components;
 using Robust.Shared.Prototypes;
@@ -20,6 +21,17 @@ public abstract class SharedExplosionSystem : EntitySystem
     ///     a "default" option specified outside of yaml data-fields. Hence this const string.
     /// </remarks>
     public static readonly ProtoId<ExplosionPrototype> DefaultExplosionPrototypeId = "Default";
+
+    // CMU14 Begin: shared unobstructed blast envelope for targeting safety.
+    public static float CalculateBlastRadius(float totalIntensity, float slope, float maxIntensity)
+    {
+        var r0 = maxIntensity / slope;
+        var v0 = slope * MathF.PI / 3 * MathF.Pow(r0, 3);
+        if (totalIntensity <= v0)
+            return MathF.Cbrt(3 * totalIntensity / (slope * MathF.PI));
+        return r0 * (MathF.Sqrt(12 * totalIntensity / v0 - 3) / 6 + 0.5f);
+    }
+    // CMU14 End
 
     public override void Initialize()
     {
@@ -46,7 +58,14 @@ public abstract class SharedExplosionSystem : EntitySystem
     ///     specified in the yaml / by the component, but determined dynamically (e.g., by the quantity of a
     ///     solution in a reaction).
     /// </remarks>
-    public virtual void TriggerExplosive(EntityUid uid, ExplosiveComponent? explosive = null, bool delete = true, float? totalIntensity = null, float? radius = null, EntityUid? user = null)
+    public virtual void TriggerExplosive(
+        EntityUid uid,
+        ExplosiveComponent? explosive = null,
+        bool delete = true,
+        float? totalIntensity = null,
+        float? radius = null,
+        EntityUid? user = null,
+        Vector2? throwDirection = null) // RMC14
     {
     }
 
@@ -77,7 +96,8 @@ public abstract class SharedExplosionSystem : EntitySystem
                                         int maxTileBreak = int.MaxValue,
                                         bool canCreateVacuum = true,
                                         EntityUid? user = null,
-                                        bool addLog = true)
+                                        bool addLog = true,
+                                        Vector2? throwDirection = null) // RMC14
     {
     }
 

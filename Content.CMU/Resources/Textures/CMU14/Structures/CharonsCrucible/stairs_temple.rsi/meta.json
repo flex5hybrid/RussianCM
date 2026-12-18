@@ -1,0 +1,31 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/stairs/stairs_temple.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "rock_stairs",
+            "directions": 4
+        },
+        {
+            "name": "rock_stairs_end",
+            "directions": 4
+        },
+        {
+            "name": "rock_stairs_vertical_end",
+            "directions": 4
+        },
+        {
+            "name": "rock_stairs_vertical_middle",
+            "directions": 4
+        },
+        {
+            "name": "rock_stairs_vertical_rail_end",
+            "directions": 4
+        }
+    ]
+}

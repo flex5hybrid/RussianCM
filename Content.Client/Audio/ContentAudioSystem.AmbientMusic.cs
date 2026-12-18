@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Gameplay;
+using Content.Shared._RMC14.Rules; // CMU14
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
 using Content.Shared.EntityConditions;
@@ -154,6 +155,16 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
+        // CMU14 Begin: reserve the music channel while the hijack soundtrack is playing.
+        var hijackMusic = EntityQueryEnumerator<RMCHijackSongComponent>();
+        if (hijackMusic.MoveNext(out _, out _))
+        {
+            _ambientMusicStream = Audio.Stop(_ambientMusicStream);
+            _musicProto = null;
+            return;
+        }
+        // CMU14 End
+
         bool? isDone = null;
 
         if (TryComp(_ambientMusicStream, out AudioComponent? audioComp))
@@ -206,7 +217,7 @@ public sealed partial class ContentAudioSystem
         tracks.RemoveAt(tracks.Count - 1);
 
         var strim = _audio.PlayGlobal(
-            track.ToString(),
+            new ResolvedPathSpecifier(track),
             Filter.Local(),
             false,
             AudioParams.Default.AddVolume(_musicProto.Sound.Params.Volume + _volumeSlider));

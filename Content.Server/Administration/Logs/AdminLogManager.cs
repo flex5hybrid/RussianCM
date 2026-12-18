@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Administration.Systems;
+using Content.Server.CMU14.HelpRelay.ErrorRelay; // CMU14: Extreme log feed event for the error relay
 using Content.Server.Database;
 using Content.Server.EUI;
 using Content.Server.GameTicking;
@@ -16,6 +17,7 @@ using Prometheus;
 using Robust.Server.GameObjects;
 using Robust.Shared;
 using Robust.Shared.Configuration;
+using Robust.Shared.GameObjects; // CMU14: IEntityManager/EventSource for the error relay raise
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -40,6 +42,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     [Dependency] private ISharedPlaytimeManager _playtime = default!;
     [Dependency] private ISharedChatManager _chat = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IEntityManager _entMan = default!; // CMU14: raises Extreme admin logs for the error relay
 
     public const string SawmillId = "admin.logs";
 
@@ -93,8 +96,9 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
     private int NextLogId => Interlocked.Increment(ref _currentLogId);
     private GameRunLevel _runLevel = GameRunLevel.PreRoundLobby;
 
-    // 1 when saving, 0 otherwise
-    private int _savingLogs;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
+    // Keep failed batches separate: they already have round IDs and cache entries.
+    private List<AdminLog>? _retryLogs;
     private int _logsDropped;
 
     public void Initialize()
@@ -134,14 +138,32 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     public async Task Shutdown()
     {
-        if (!_logQueue.IsEmpty)
+        // Wait for an in-flight write before flushing the remaining queue.
+        await _saveLock.WaitAsync();
+        try
         {
-            await SaveLogs();
+            while (_retryLogs != null || !_logQueue.IsEmpty ||
+                   (_runLevel != GameRunLevel.PreRoundLobby && !_preRoundLogQueue.IsEmpty))
+            {
+                if (!await SaveLogs())
+                    break;
+            }
+        }
+        finally
+        {
+            _saveLock.Release();
         }
     }
 
     public async void Update()
     {
+        if (_retryLogs != null)
+        {
+            if (_timing.RealTime >= _nextUpdateTime)
+                await TrySaveLogs();
+            return;
+        }
+
         if (_runLevel == GameRunLevel.PreRoundLobby)
         {
             await PreRoundUpdate();
@@ -196,7 +218,7 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
 
     private async Task TrySaveLogs()
     {
-        if (Interlocked.Exchange(ref _savingLogs, 1) == 1)
+        if (!await _saveLock.WaitAsync(0))
             return;
 
         try
@@ -205,17 +227,18 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         }
         finally
         {
-            Interlocked.Exchange(ref _savingLogs, 0);
+            _saveLock.Release();
         }
     }
 
-    private async Task SaveLogs()
+    private async Task<bool> SaveLogs()
     {
         _nextUpdateTime = _timing.RealTime.Add(_queueSendDelay);
 
-        // TODO ADMIN LOGS array pool
-        var copy = new List<AdminLog>(_logQueue.Count + _preRoundLogQueue.Count);
-        copy.AddRange(_logQueue);
+        // Bound each database transaction and drain atomically. Snapshot + Clear loses logs
+        // that producers append between those two operations.
+        var batchSize = Math.Max(1, _queueMax);
+        var copy = _retryLogs ?? new List<AdminLog>(batchSize);
 
         if (_logQueue.Count >= _queueMax)
         {
@@ -228,28 +251,37 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             _sawmill.Error($"Dropped {dropped} logs. Current max threshold: {_dropThreshold}");
         }
 
-        if (_runLevel == GameRunLevel.PreRoundLobby && !_preRoundLogQueue.IsEmpty)
+        if (_retryLogs == null)
         {
-            _sawmill.Error($"Dropping {_preRoundLogQueue.Count} pre-round logs. Current cap: {_preRoundQueueMax}");
-        }
-        else
-        {
-            foreach (var log in _preRoundLogQueue)
+            if (_runLevel == GameRunLevel.PreRoundLobby)
             {
-                log.RoundId = _currentRoundId;
-                CacheLog(log);
+                // There is no database round to attach these to yet. Limit the drop to
+                // this snapshot so concurrent additions survive for the next batch.
+                var toDrop = _preRoundLogQueue.Count;
+                for (var i = 0; i < toDrop; i++)
+                    _preRoundLogQueue.TryDequeue(out _);
+                if (toDrop > 0)
+                    _sawmill.Error($"Dropping {toDrop} pre-round logs. Current cap: {_preRoundQueueMax}");
+            }
+            else
+            {
+                // Flush the lobby history first so a busy round cannot starve it indefinitely.
+                while (copy.Count < batchSize && _preRoundLogQueue.TryDequeue(out var log))
+                {
+                    log.RoundId = _currentRoundId;
+                    CacheLog(log);
+                    copy.Add(log);
+                }
             }
 
-            copy.AddRange(_preRoundLogQueue);
+            while (copy.Count < batchSize && _logQueue.TryDequeue(out var roundLog))
+                copy.Add(roundLog);
         }
 
-        _logQueue.Clear();
-        Queue.Set(0);
-
-        _preRoundLogQueue.Clear();
-        PreRoundQueue.Set(0);
-
-        var task = _db.AddAdminLogs(copy);
+        Queue.Set(_logQueue.Count);
+        PreRoundQueue.Set(_preRoundLogQueue.Count);
+        if (copy.Count == 0)
+            return true;
 
         _sawmill.Debug($"Saving {copy.Count} admin logs.");
 
@@ -257,43 +289,34 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         {
             if (_metricsEnabled)
             {
-                LogsSent.Inc(copy.Count);
-
                 using (DatabaseUpdateTime.NewTimer())
                 {
-                    await task;
+                    await _db.AddAdminLogs(copy);
                 }
+                LogsSent.Inc(copy.Count);
             }
             else
             {
-                await task;
+                await _db.AddAdminLogs(copy);
             }
+
+            _retryLogs = null;
+            return true;
         }
         catch (Exception ex)
         {
             _sawmill.Error($"Failed to save logs: {ex.Message}");
-            _sawmill.Warning("Re-enqueueing logs and retrying at the next update.");
-
-            foreach (var log in copy)
-            {
-                if (log.RoundId == _currentRoundId)
-                {
-                    _logQueue.Enqueue(log);
-                }
-                else
-                {
-                    _preRoundLogQueue.Enqueue(log);
-                }
-            }
-
-            Queue.Set(_logQueue.Count);
-            PreRoundQueue.Set(_preRoundLogQueue.Count);
+            _sawmill.Warning("Retaining the batch and retrying after the send delay.");
+            _retryLogs = copy;
+            _nextUpdateTime = _timing.RealTime.Add(_queueSendDelay);
+            return false;
         }
     }
 
     public void RoundStarting(int id)
     {
         _currentRoundId = id;
+        CMULastCombatant = null; // CMU14
         CacheNewRound();
     }
 
@@ -344,6 +367,19 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             return;
         }
 
+        // CMU14: keep alert policy independent of search severity for routine combat.
+        var originalImpact = impact;
+        impact = CMUImpact(type, impact, handler.Values);
+        var alertImpact = CMUCombatDamage(type) ? originalImpact : impact;
+        var points = CMUCapture(type, handler.Values);
+        CMUIncidentScene? scene = null;
+        if (points != null)
+        {
+            handler.Values["cmuPoints"] = points;
+            if (_entMan.TrySystem(out CMUIncidentSceneSystem? capture))
+                handler.Values["cmuScene"] = scene = capture.Capture(points[0]);
+        }
+
         var json = JsonSerializer.SerializeToDocument(handler.Values, _jsonOptions);
         var id = NextLogId;
         var players = GetPlayers(handler.Values, id);
@@ -367,7 +403,17 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             Players = players,
         };
 
-        DoAdminAlerts(players, message, impact, handler);
+        // CMU14 Begin: the error relay mirrors Extreme admin logs to its Discord feed.
+        // CMU14: if (impact == LogImpact.Extreme)
+        if (alertImpact == LogImpact.Extreme)
+        {
+            var cmuRelayEvent = new AdminLogExtremeEvent(type, message);
+            _entMan.EventBus.RaiseEvent(EventSource.Local, ref cmuRelayEvent);
+        }
+        // CMU14 End
+
+        // CMU14: DoAdminAlerts(players, message, impact, handler);
+        DoAdminAlerts(players, message, alertImpact, handler);
 
         if (preRound)
         {
@@ -376,7 +422,10 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
         else
         {
             _logQueue.Enqueue(log);
-            CacheLog(log);
+            // CMU14: CacheLog(log);
+            CacheLog(log, points);
+            if (scene != null) // CMU14: available while persistence is pending.
+                CMUCacheScene(log.RoundId, id, scene);
         }
     }
 
@@ -513,6 +562,28 @@ public sealed partial class AdminLogManager : SharedAdminLogManager, IAdminLogMa
             if (CreateCordLinks(coords, out var cordLinks))
                 _chat.SendAdminAlertNoFormatOrEscape(cordLinks);
         }
+    }
+
+    // CMU14 method: same link format as the private overload, but for arbitrary entities with a caller-supplied header
+    public bool CreateTpLinks(string header, List<(EntityUid Entity, string Name)> entities, out string outString)
+    {
+        outString = string.Empty;
+
+        if (entities.Count == 0)
+            return false;
+
+        outString = header;
+
+        for (var i = 0; i < entities.Count; i++)
+        {
+            var (entity, name) = entities[i];
+            outString += $"[cmdlink=\"{FormattedMessage.EscapeStringParameter(name)}\" command=\"tpto {EntityManager.GetNetEntity(entity)}\"/]";
+
+            if (i < entities.Count - 1)
+                outString += ", ";
+        }
+
+        return true;
     }
 
     /// <summary>

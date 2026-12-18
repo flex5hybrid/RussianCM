@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Construction;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Folded;
 using Content.Shared._RMC14.Map;
+using Content.Shared.CMU14.Placement; // CMU14
 using Content.Shared._RMC14.Scoping;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared._RMC14.Weapons.Ranged.Overheat;
@@ -69,6 +70,7 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private CMUPlacementSystem _placement = default!; // CMU14
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private RMCFoldableSystem _rmcFoldable = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
@@ -87,6 +89,7 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
 
     public override void Initialize()
     {
+        InitializeDeletedWeaponCleanup(); // CMU14: clear replicated references when a mounted gun is deleted.
         SubscribeLocalEvent<WeaponMountComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<WeaponMountComponent, FoldAttemptEvent>(OnFoldAttempt);
         SubscribeLocalEvent<WeaponMountComponent, AnchorAttemptEvent>(OnAnchorAttempt);
@@ -219,6 +222,13 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
 
     private void OnFoldAttempt(Entity<WeaponMountComponent> ent, ref FoldAttemptEvent args)
     {
+        // CMU14: empty tripods must not bypass the gunship's complete-mount deployment restriction.
+        if (args.Comp.IsFolded && CMUBlocksEmplacementDeployment(Transform(ent).Coordinates))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (Transform(ent).Anchored || ent.Comp.MountedEntity != null)
         {
             args.Cancelled = true;
@@ -227,6 +237,13 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
 
     private void OnAnchorAttempt(Entity<WeaponMountComponent> ent, ref AnchorAttemptEvent args)
     {
+        // CMU14: also reject a tripod carried aboard after being unfolded elsewhere.
+        if (CMUBlocksEmplacementDeployment(Transform(ent).Coordinates))
+        {
+            args.Cancel();
+            return;
+        }
+
         if (TryComp(ent, out FoldableComponent? foldable) && foldable.IsFolded)
         {
             args.Cancel();
@@ -321,11 +338,17 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
 
     private void OnDetachFromMount(Entity<WeaponMountComponent>ent, ref DetachFromMountDoAfterEvent args)
     {
-        if (args.Cancelled)
+        if (args.Cancelled || !DetachWeapon(ent)) // CMU14
             return;
 
+        _audio.PlayPredicted(ent.Comp.DetachSound, ent, args.User);
+    }
+
+    // CMU14: detachable guns use the same cleanup on tripod breakage and manual disassembly.
+    private bool DetachWeapon(Entity<WeaponMountComponent> ent)
+    {
         if (!_container.TryGetContainer(ent, ent.Comp.WeaponSlotId, out var container))
-            return;
+            return false;
 
         _container.EmptyContainer(container);
         if (TryComp(ent.Comp.MountedEntity, out MountableWeaponComponent? mountableWeapon))
@@ -348,7 +371,7 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
         DirtyField(ent.Owner, ent.Comp, nameof(WeaponMountComponent.MountedEntity));
 
         UpdateAppearance(ent);
-        _audio.PlayPredicted(ent.Comp.DetachSound, ent, args.User);
+        return true;
     }
 
     private void OnMountDeploy(Entity<WeaponMountComponent>ent, ref MountDeployDoafterEvent args)
@@ -432,25 +455,34 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
         if (ent.Comp.Broken)
         {
             var msg = Loc.GetString("emplacement-mount-deploy-broken", ("mount", ent));
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
             return false;
         }
 
         var direction = rotation.GetCardinalDir();
         coordinates = coordinates.Offset(direction.ToVec());
-        if (_rmcMap.IsTileBlocked(coordinates, CollisionGroup.MidImpassable))
+        if (!CMUCanDeployEmplacement(user, coordinates)) // CMU14: gunships reserve mounted weapons for hardpoints.
+            return false;
+
+        // CMU14: barricades may share the deployment tile's edges.
+        // if (_rmcMap.IsTileBlocked(coordinates, CollisionGroup.MidImpassable))
+        if (!_rmcMap.CanDeployWeaponOn(coordinates, CollisionGroup.MidImpassable, checkStructures: false))
         {
             var msg = Loc.GetString("rmc-sentry-need-open-area", ("sentry", ent));
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
             return false;
         }
 
         if (_rmcMap.HasAnchoredEntityEnumerator<WeaponMountComponent>(coordinates))
         {
             var msg = Loc.GetString("rmc-sentry-need-open-area", ("sentry", ent));
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
             return false;
         }
+
+        // CMU14: placement restrictions apply alongside CMU's mount exclusion rules.
+        if (!_placement.CanPlacePopup(ent, coordinates, user))
+            return false;
 
         var grid = _transform.GetGrid((user, Transform(user)));
         if (TryComp(grid, out MapGridComponent? mapGrid))
@@ -677,7 +709,7 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
             }
         }
 
-        if (checking.HasComponent<BarricadeComponent>())
+        if (checking.HasComp<BarricadeComponent>(_componentFactory))
         {
             foreach (var mount in mounts)
             {
@@ -715,6 +747,10 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
     private bool TryGetNearbyMounts(Entity<MapGridComponent> grid, EntityCoordinates coordinates, out List<Entity<WeaponMountComponent>> mounts, float range = 1.5f)
     {
         mounts = new List<Entity<WeaponMountComponent>>();
+        // CMU14: zero disables exclusion; it must not construct an inverted search box.
+        if (range <= 0)
+            return false;
+
         var position = _mapSystem.LocalToTile(grid, grid, coordinates);
         var checkArea = new Box2(position.X - range + 1, position.Y - range + 1, position.X + range, position.Y + range);
         var enumerable = _mapSystem.GetLocalAnchoredEntities(grid, grid, checkArea);
@@ -738,6 +774,9 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
     /// <returns>True if the mount can be assembled</returns>
     private bool CanAssembleMount(Entity<WeaponMountComponent> ent, EntityUid user)
     {
+        if (!_placement.CanPlacePopup(ent, _transform.GetMoverCoordinates(ent), user)) // CMU14: placement restrictions
+            return false;
+
         if (ent.Comp.MountExclusionAreaSize == 0)
             return true;
 
@@ -759,6 +798,10 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
     /// <param name="rotationDegrees">The rotation of the mount in degrees</param>
     public void RotateMount(Entity<WeaponMountComponent> ent, EntityUid? user, int rotationDegrees = 90)
     {
+        // CMU14: Auto-positioned door guns must stay facing out of the doorway.
+        if (ent.Comp.RotationLocked)
+            return;
+
         _transform.SetLocalRotation(ent, _transform.GetWorldRotation(ent) + Angle.FromDegrees(rotationDegrees));
         _audio.PlayPredicted(ent.Comp.RotateSound, ent, user);
 
@@ -863,6 +906,10 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
         ent.Comp.Broken = true;
         DirtyField(ent.Owner, ent.Comp, nameof(WeaponMountComponent.Broken));
 
+        // CMU14: a broken, folded tripod can no longer run its normal dismantling interaction.
+        if (_net.IsServer && !ent.Comp.IsWeaponLocked && ent.Comp.MountedEntity != null)
+            DetachWeapon(ent);
+
         UndeployMount(ent, null, foldable);
         UpdateAppearance(ent);
     }
@@ -905,7 +952,7 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
         _damage.TryChangeDamage(ent, args.Args.Damage);
         if (ent.Comp.MountedEntity != null)
         {
-            _popup.PopupClient(Loc.GetString("emplacement-mounted-weapon-overheated",
+            _popup.PopupEntity(Loc.GetString("emplacement-mounted-weapon-overheated",
                     ("weapon", ent.Comp.MountedEntity.Value)),
                 ent,
                 ent.Comp.User,
@@ -984,7 +1031,7 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
 
         if (popup)
         {
-            _popup.PopupClient(Loc.GetString("emplacement-mount-need-hands-free"),
+            _popup.PopupEntity(Loc.GetString("emplacement-mount-need-hands-free"),
                 mount,
                 user,
                 PopupType.MediumCaution);

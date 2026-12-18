@@ -15,6 +15,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Trigger.Systems;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Whitelist;
@@ -23,6 +24,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random; // CMU14: cloak malfunction flicker rolls
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Armor.ThermalCloak;
@@ -38,6 +40,7 @@ public sealed partial class ThermalCloakSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!; // CMU14: cloak malfunction flicker
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private INetManager _net = default!;
@@ -72,7 +75,14 @@ public sealed partial class ThermalCloakSystem : EntitySystem
         {
             var isMoving = physics.LinearVelocity.LengthSquared() > 0.01f;
             var target = isMoving ? cloakUser.MovingOpacity : cloakUser.Opacity;
-            var delta = MathF.Min(cloakUser.LerpSpeed * frameTime, MathF.Abs(target - cloakUser.CurrentOpacity));
+            // CMU14: rain leaves a faint silhouette; sparse interference is rendered on the client.
+            var lerpSpeed = cloakUser.LerpSpeed;
+            if (cloakUser.Malfunction)
+            {
+                target = MathF.Max(target, .035f);
+            }
+
+            var delta = MathF.Min(lerpSpeed * frameTime, MathF.Abs(target - cloakUser.CurrentOpacity)); // CMU14: lerpSpeed covers the flicker rate
             var newOpacity = cloakUser.CurrentOpacity + MathF.Sign(target - cloakUser.CurrentOpacity) * delta;
 
             if (!MathHelper.CloseToPercent(newOpacity, cloakUser.CurrentOpacity))
@@ -106,7 +116,7 @@ public sealed partial class ThermalCloakSystem : EntitySystem
         if (!_whitelist.IsWhitelistPass(ent.Comp.Whitelist, args.Performer))
         {
             var popup = Loc.GetString("cm-gun-unskilled", ("gun", ent.Owner));
-            _popup.PopupClient(popup, args.Performer, args.Performer, PopupType.SmallCaution);
+            _popup.PopupEntity(popup, args.Performer, args.Performer, PopupType.SmallCaution);
             return;
         }
 
@@ -172,7 +182,7 @@ public sealed partial class ThermalCloakSystem : EntitySystem
             SpawnCloakEffects(user, ent.Comp.CloakEffect);
 
             var popupOthers = Loc.GetString("rmc-cloak-activate-others", ("user", user));
-            _popup.PopupPredicted(Loc.GetString("rmc-cloak-activate-self"), popupOthers, user, user, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString("rmc-cloak-activate-self"), popupOthers, user, user, PopupType.Medium);
 
             if (_net.IsServer)
                 _audio.PlayPvs(ent.Comp.CloakSound, user);
@@ -201,7 +211,7 @@ public sealed partial class ThermalCloakSystem : EntitySystem
                 turnInvisible.UncloakTime = _timing.CurTime;
 
                 var forcedPopupOthers = Loc.GetString("rmc-cloak-forced-deactivate-others", ("user", user));
-                _popup.PopupPredicted(Loc.GetString("rmc-cloak-forced-deactivate-self"), forcedPopupOthers, user, user, PopupType.Medium);
+                _popup.PopupEntity(Loc.GetString("rmc-cloak-forced-deactivate-self"), forcedPopupOthers, user, user, PopupType.Medium);
             }
             else
             {
@@ -214,7 +224,7 @@ public sealed partial class ThermalCloakSystem : EntitySystem
 
                 turnInvisible.UncloakTime = _timing.CurTime;
                 var popupOthers = Loc.GetString("rmc-cloak-deactivate-others", ("user", user));
-                _popup.PopupPredicted(Loc.GetString("rmc-cloak-deactivate-self"), popupOthers, user, user, PopupType.Medium);
+                _popup.PopupEntity(Loc.GetString("rmc-cloak-deactivate-self"), popupOthers, user, user, PopupType.Medium);
             }
 
             ToggleLayers(user, ent.Comp.CloakedHideLayers, true);
@@ -246,12 +256,14 @@ public sealed partial class ThermalCloakSystem : EntitySystem
         if (args.Cancelled || !TryComp<EntityTurnInvisibleComponent>(args.User, out var comp))
             return;
 
-        if (comp.RestrictWeapons && comp.Enabled || comp.UncloakTime + comp.UncloakWeaponLock > _timing.CurTime)
+        var isYautjaCaster = HasComp<YautjaComponent>(args.User) && HasComp<YautjaCasterComponent>(ent.Owner);
+        if ((!isYautjaCaster && comp.RestrictWeapons && comp.Enabled) ||
+            comp.UncloakTime + comp.UncloakWeaponLock > _timing.CurTime)
         {
             args.Cancelled = true;
 
             var popup = Loc.GetString("rmc-cloak-attempt-shoot");
-            _popup.PopupClient(popup, args.User, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(popup, args.User, args.User, PopupType.SmallCaution);
         }
     }
 
@@ -265,7 +277,7 @@ public sealed partial class ThermalCloakSystem : EntitySystem
             args.Handled = true;
 
             var popup = Loc.GetString(ent.Comp.CancelMessage);
-            _popup.PopupClient(popup, args.User, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(popup, args.User, args.User, PopupType.SmallCaution);
         }
     }
 
@@ -299,6 +311,10 @@ public sealed partial class ThermalCloakSystem : EntitySystem
 
     public Entity<ThermalCloakComponent>? FindWornCloak(EntityUid player)
     {
+        // CMU14: a mob can be its own cloak (the Early Warning Joe's scoured scout cloak)
+        if (TryComp<ThermalCloakComponent>(player, out var own))
+            return (player, own);
+
         var slots = _inventory.GetSlotEnumerator(player, SlotFlags.BACK);
         while (slots.MoveNext(out var slot))
         {

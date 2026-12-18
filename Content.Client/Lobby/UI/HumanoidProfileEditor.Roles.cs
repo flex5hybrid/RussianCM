@@ -5,9 +5,11 @@ using Content.Client.Lobby.UI.Loadouts;
 using Content.Client.Lobby.UI.Roles;
 using Content.Client.Stylesheets;
 using Content.Shared.CMU14.Marines.Roles.Chevrons;
+using Content.Shared.CMU14.Round; // CMU14
 using Content.Shared.CMU14.Roles.Ranks;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Prototypes;
+using Content.Shared._RMC14.Rules; // CMU14
 using Content.Shared.CMU14.util;
 using Content.Shared.CCVar;
 using Content.Shared.Clothing;
@@ -38,23 +40,46 @@ public sealed partial class HumanoidProfileEditor
     private readonly List<(string Gamemode, string Id, RequirementsSelector Selector)> _antagPreferences = new();
     private readonly Dictionary<string, BoxContainer> _jobCategories;
 
+    // CMU14: FoF only assigns the AddColonist roster. Null means the prototype
+    // was unreadable and the colony tab falls back to every colonist role.
+    private HashSet<ProtoId<JobPrototype>>? _fofColonyJobs;
+
     private void UpdateJobPriorities()
     {
         foreach (var (gamemode, jobId, selector) in _jobPriorities)
         {
-            var priority = Profile?.GetJobPriorityForGamemode(gamemode, jobId) ?? JobPriority.Never;
+            // CMU14: faction gameplay fixes.
+            var priority = gamemode == GamemodeForceOnForce && _prototypeManager.TryIndex<JobPrototype>(jobId, out var job)
+                ? Profile?.GetForceOnForceJobPriority(job, _prototypeManager) ?? JobPriority.Never
+                : Profile?.GetJobPriorityForGamemode(gamemode, jobId) ?? JobPriority.Never;
             selector.Select((int) priority);
         }
+    // CMU14: faction gameplay fixes.
+    }
+
+    private void SetJobPriority(string gamemode, string jobId, JobPriority priority)
+    {
+        Profile = gamemode == GamemodeForceOnForce && _prototypeManager.TryIndex<JobPrototype>(jobId, out var job)
+            ? Profile?.WithForceOnForceJobPriority(job, priority, _prototypeManager)
+            : Profile?.WithGamemodeJobPriority(gamemode, jobId, priority);
     }
 
     public void RefreshLoadouts()
     {
-        _loadoutWindow?.Dispose();
+        _loadoutWindow?.Release();
     }
 
     private void OpenLoadout(JobPrototype jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto)
     {
-        _loadoutWindow?.Dispose();
+        OpenLoadout(jobProto, roleLoadout, roleLoadoutProto, LoadoutSystem.GetJobPrototype(jobProto.ID),
+            Loc.GetString("loadout-window-title-loadout", ("job", jobProto.LocalizedName)));
+    }
+
+    // CMU14: the global loadout uses the same editor without selecting a preview job.
+    private void OpenLoadout(JobPrototype? jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto,
+        string concreteKey, string title)
+    {
+        _loadoutWindow?.Release();
         _loadoutWindow = null;
         var collection = IoCManager.Instance;
 
@@ -66,13 +91,12 @@ public sealed partial class HumanoidProfileEditor
 
         _loadoutWindow = new LoadoutWindow(Profile, roleLoadout, roleLoadoutProto, session, collection)
         {
-            Title = Loc.GetString("loadout-window-title-loadout", ("job", jobProto.LocalizedName)),
+            Title = title,
         };
 
         _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
         _loadoutWindow.OpenCenteredLeft();
 
-        var concreteKey = LoadoutSystem.GetJobPrototype(jobProto.ID);
         _loadoutWindow.OnNameChanged += name =>
         {
             roleLoadout.EntityName = name;
@@ -106,13 +130,29 @@ public sealed partial class HumanoidProfileEditor
         UpdateJobPriorities();
     }
 
+    private bool _jobsNeedRefresh; // CMU14: defer job rows while editing a different tab.
+
     public void RefreshJobs()
     {
+        UpdateEventSideControls(); // CMU14
+        // CMU14: several profile and requirements updates can arrive before the player opens a role tab.
+        _jobsNeedRefresh = true;
+        RefreshJobSelectorsIfNeeded(TabContainer.CurrentTab);
+    }
+
+    private void RefreshJobSelectorsIfNeeded(int tab)
+    {
+        if (!_jobsNeedRefresh || tab is not (InsurgencyTabIndex or ColonyFallTabIndex or DistressSignalTabIndex or ForceOnForceTabIndex))
+            return;
+
+        _jobsNeedRefresh = false;
+        // CMU14 end
         foreach (var list in GetGamemodeJobLists())
-            list.DisposeAllChildren();
+            list.ReleaseChildren();
 
         _jobCategories.Clear();
         _jobPriorities.Clear();
+        LoadFoFColonyJobs(); // CMU14
 
         var departments = _prototypeManager.EnumeratePrototypes<DepartmentPrototype>()
             .Where(department => !department.EditorHidden)
@@ -127,6 +167,7 @@ public sealed partial class HumanoidProfileEditor
             ("humanoid-profile-editor-job-priority-high-button", (int) JobPriority.High),
         };
 
+        var added = new HashSet<(BoxContainer Target, string Job)>(); // CMU14: a job may belong to several departments.
         foreach (var department in departments)
         {
             var departmentName = Loc.GetString(department.Name);
@@ -146,6 +187,8 @@ public sealed partial class HumanoidProfileEditor
                 foreach (var (target, gamemode, sectionKey, sectionTitle) in
                          GetJobSections(department, job, departmentName))
                 {
+                    if (!added.Add((target, job.ID))) // CMU14
+                        continue;
                     AddJobSelector(
                         target,
                         gamemode,
@@ -159,10 +202,27 @@ public sealed partial class HumanoidProfileEditor
             }
         }
 
+        AddForceOnForceJobSelectors(items); // CMU14: one row per shared role, using the eligible side.
         foreach (var list in GetGamemodeJobLists())
             CrtLobbyTheme.Apply(list);
 
         UpdateJobPriorities();
+    }
+
+    // CMU14 method: FoF colony whitelist read from the AddColonist rule so the tab follows the YAML.
+    private void LoadFoFColonyJobs()
+    {
+        _fofColonyJobs = null;
+        if (!_prototypeManager.TryIndex<EntityPrototype>("AddColonist", out var proto)
+            || !proto.Components.TryGetValue(_componentFactory.GetComponentName<AddColonistRuleComponent>(), out var entry)
+            || entry.Component is not AddColonistRuleComponent rule)
+        {
+            _sawmill.Warning("AddColonist rule prototype unreadable, FoF colony tab shows every colonist role");
+            return;
+        }
+
+        _fofColonyJobs = new HashSet<ProtoId<JobPrototype>>(rule.Jobs.Keys);
+        _fofColonyJobs.UnionWith(rule.RandomJobs);
     }
 
     private void AddJobSelector(
@@ -210,7 +270,7 @@ public sealed partial class HumanoidProfileEditor
         {
             selector.LockRequirements(reason);
         }
-        else if (Profile != null && job.IsSynthetic != Profile.Synthetic)
+        else if (Profile != null && job.IsSynthetic != Profile.Synthetic && !job.CMUAnyCharacter) // CMU14: Joes that others can unlock take any character
         {
             selector.LockRequirements(FormattedMessage.FromUnformatted(
                 Loc.GetString(job.IsSynthetic
@@ -225,7 +285,8 @@ public sealed partial class HumanoidProfileEditor
         selector.OnSelected += selectedPriority =>
         {
             var selectedJobPriority = (JobPriority) selectedPriority;
-            Profile = Profile?.WithGamemodeJobPriority(gamemode, job.ID, selectedJobPriority);
+            // CMU14: faction gameplay fixes.
+            SetJobPriority(gamemode, job.ID, selectedJobPriority);
 
             foreach (var (otherGamemode, jobId, other) in _jobPriorities)
             {
@@ -242,7 +303,8 @@ public sealed partial class HumanoidProfileEditor
                     continue;
 
                 other.Select((int) JobPriority.Medium);
-                Profile = Profile?.WithGamemodeJobPriority(gamemode, jobId, JobPriority.Medium);
+                // CMU14: faction gameplay fixes.
+                SetJobPriority(gamemode, jobId, JobPriority.Medium);
             }
 
             ReloadPreview();
@@ -306,6 +368,9 @@ public sealed partial class HumanoidProfileEditor
 
     private IEnumerable<BoxContainer> GetGamemodeJobLists()
     {
+        // CMU14: shared FoF role priorities.
+        yield return FoFJobList;
+        yield return FoFColonyJobList;
         yield return InsurgencyGovernmentJobList;
         yield return InsurgencyInsurgentJobList;
         yield return InsurgencyCivilianJobList;
@@ -374,19 +439,22 @@ public sealed partial class HumanoidProfileEditor
         JobPrototype job,
         string departmentName)
     {
+        // CMU14: one govfor guard feeds the FoF, Insurgency and Distress Signal military lists.
         if (department.Faction == "govfor")
         {
-            var (segmentKey, segmentTitle) = GetMilitaryJobSegment(job);
+            var (key, title) = GetMilitaryJobSegment(job);
+            // CMU14: FoF rows are built once from both sides by AddForceOnForceJobSelectors.
+            // yield return (FoFJobList, GamemodeForceOnForce, $"fof-{key}", title);
             yield return (
                 InsurgencyGovernmentJobList,
                 GamemodeInsurgency,
-                $"insurgency-govfor-{segmentKey}",
-                Loc.GetString("humanoid-profile-editor-government-forces-label", ("segmentTitle", segmentTitle)));
+                $"insurgency-govfor-{key}",
+                Loc.GetString("humanoid-profile-editor-government-forces-label", ("segmentTitle", title)));
             yield return (
                 DistressGovernmentJobList,
                 GamemodeDistressSignal,
-                $"distress-govfor-{segmentKey}",
-                Loc.GetString("humanoid-profile-editor-government-forces-label", ("segmentTitle", segmentTitle)));
+                $"distress-govfor-{key}",
+                Loc.GetString("humanoid-profile-editor-government-forces-label", ("segmentTitle", title)));
             yield break;
         }
 
@@ -415,6 +483,13 @@ public sealed partial class HumanoidProfileEditor
                 GamemodeInsurgency,
                 $"insurgency-civilian-{department.ID}",
                 title);
+            // CMU14: FoF only assigns the AddColonist roster, hide roles it can never grant.
+            if (_fofColonyJobs == null || _fofColonyJobs.Contains(job.ID))
+                yield return (
+                    FoFColonyJobList,
+                    GamemodeForceOnForce,
+                    $"fof-colony-{department.ID}",
+                    title);
             yield return (
                 ColonyCivilianJobList,
                 GamemodeColonyFall,
@@ -425,9 +500,11 @@ public sealed partial class HumanoidProfileEditor
 
         if (!IsRoundStartThreatAssignmentJob(job))
             yield break;
-
-        yield return (ColonyThreatJobList, GamemodeColonyFall, "colony-threat", "Threat Jobs");
-        yield return (DistressThreatJobList, GamemodeDistressSignal, "distress-threat", "Threat Jobs");
+        // CMU14 hardcode Localization Begin: fix hardcode localization for forks    
+        var threatJobsTitle = Loc.GetString("humanoid-profile-editor-threat-jobs-section");
+        yield return (ColonyThreatJobList, GamemodeColonyFall, "colony-threat", threatJobsTitle);
+        yield return (DistressThreatJobList, GamemodeDistressSignal, "distress-threat", threatJobsTitle);
+        // CMU14 hardcode Localization End 
     }
 
     private static int CompareDepartmentsForCharacterSetup(DepartmentPrototype? x, DepartmentPrototype? y)
@@ -479,6 +556,8 @@ public sealed partial class HumanoidProfileEditor
         var id = job.ID;
         var name = job.LocalizedName;
 
+        if (job.RoundRole is "DropshipPilot" or "DropshipCrewChief") // CMU14: flightcrew section
+            return ("flightcrew", Loc.GetString("cmu-humanoid-profile-editor-segment-flightcrew"));
         if (id is "AU14JobGOVFORVehicleCommander")
             return ("flight", Loc.GetString("humanoid-profile-editor-segment-flight"));
         if (ContainsAny(id, name, "MilitaryDoctor"))
@@ -502,6 +581,9 @@ public sealed partial class HumanoidProfileEditor
                 "Working Joe",
                 "Auxiliary",
                 "DroneOperator",
+                // cmu edit start
+                "MortarOperator",
+                // cmu edit end
                 "Nurse",
                 "EngineeringTech",
                 "Correspondent"))
@@ -523,10 +605,11 @@ public sealed partial class HumanoidProfileEditor
         {
             "command" => 0,
             "officer" => 1,
-            "flight" => 2,
-            "support" => 3,
-            "leader" => 4,
-            _ => 5,
+            "flightcrew" => 2, // CMU14: flightcrew section
+            "flight" => 3,
+            "support" => 4,
+            "leader" => 5,
+            _ => 6,
         };
     }
 
@@ -544,9 +627,9 @@ public sealed partial class HumanoidProfileEditor
 
     public void RefreshAntags()
     {
-        InsurgencyAntagList.DisposeAllChildren();
-        ColonyAntagList.DisposeAllChildren();
-        DistressAntagList.DisposeAllChildren();
+        InsurgencyAntagList.ReleaseChildren();
+        ColonyAntagList.ReleaseChildren();
+        DistressAntagList.ReleaseChildren();
         _antagPreferences.Clear();
 
         PopulateAntagPreferences(InsurgencyAntagList, GamemodeInsurgency);
@@ -563,7 +646,9 @@ public sealed partial class HumanoidProfileEditor
         };
 
         var antagsByCategory = _prototypeManager.EnumerateCM<AntagPrototype>()
-            .Where(antag => antag.SetPreference)
+            // CMU14: an antag blacklisted for this gamemode is hidden from its preference tab.
+            .Where(antag => antag.SetPreference
+                && !antag.BlacklistedGamemodes.Contains(gamemode, StringComparer.OrdinalIgnoreCase))
             .GroupBy(antag => string.IsNullOrEmpty(antag.Category)
                 ? Loc.GetString("humanoid-profile-editor-antag-category-uncategorized")
                 : Loc.GetString(antag.Category))
@@ -669,9 +754,44 @@ public sealed partial class HumanoidProfileEditor
 
     private PlatoonRankPreferenceJobEntry? BuildRankPreferenceJobEntry(JobPrototype job)
     {
+        // CMU14: civilian agencies with a rank ladder use their own tab.
+        if (job.RoundSide == Content.Shared.CMU14.Round.Roles.RoundJobSide.Civilian)
+        {
+            if (CMURankPreferences.Agency(job) is not { } agency || job.Chevrons is not { Count: > 1 } chevrons)
+                return null;
+
+            var options = new List<RankOption>();
+            foreach (var (id, chevron) in chevrons)
+            {
+                if (!_prototypeManager.TryIndex<RankPrototype>(id, out var rank))
+                    continue;
+
+                var (unlocked, explanation) = EvaluateChevronRequirements(chevron.Requirements);
+                options.Add(new RankOption(id, rank.Name, rank.Paygrade, unlocked, explanation, chevron.Entity));
+            }
+
+            return options.Count > 1
+                ? new PlatoonRankPreferenceJobEntry(job.ID, GetJobDisplayName(job),
+                    new List<PlatoonRankOptions> { new(agency, agency, null, options) })
+                : null;
+        }
+        // CMU14 end
+
         var platoonOptions = new List<PlatoonRankOptions>();
+
+        // CMU14: only platoons a planet can actually vote in, shelved ones like BEAR stay hidden
+        var playable = new HashSet<ProtoId<PlatoonPrototype>>();
+        foreach (var planet in _entManager.System<RMCPlanetSystem>().GetAllPlanets())
+        {
+            playable.UnionWith(planet.Comp.PlatoonsGovfor);
+            playable.UnionWith(planet.Comp.PlatoonsOpfor);
+        }
+
         foreach (var platoon in _prototypeManager.EnumeratePrototypes<PlatoonPrototype>())
         {
+            if (!playable.Contains(platoon.ID))
+                continue;
+
             var chevronMap = ResolveChevronMapForPlatoon(job, platoon);
             if (chevronMap == null || chevronMap.Count == 0)
                 continue;
@@ -697,7 +817,7 @@ public sealed partial class HumanoidProfileEditor
 
             platoonOptions.Add(new PlatoonRankOptions(
                 platoon.ID,
-                platoon.Name,
+                Loc.GetString(platoon.Name), // CMU14: Hardcode localization
                 platoon.PlatoonPatch,
                 ranks));
         }
@@ -713,26 +833,32 @@ public sealed partial class HumanoidProfileEditor
     {
         if (platoon.ChevronOverrides != null)
         {
-            foreach (var (overrideJob, overrideChevrons) in platoon.ChevronOverrides)
-            {
-                if (!JobInheritsFrom(job.ID, overrideJob.Id))
-                    continue;
+            // CMU14: prefer the override for the closest ancestor job, not the first match
+            var best = platoon.ChevronOverrides
+                .Select(pair => (Chevrons: pair.Value, Distance: InheritanceDistance(job.ID, pair.Key.Id)))
+                .Where(pair => pair.Distance != null)
+                .OrderBy(pair => pair.Distance)
+                .FirstOrDefault();
 
-                return overrideChevrons.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
-            }
+            if (best.Chevrons != null)
+                return best.Chevrons.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
         }
 
         return job.Chevrons;
     }
 
-    private bool JobInheritsFrom(string jobId, string ancestorId)
+    // CMU14 method
+    private int? InheritanceDistance(string jobId, string ancestorId)
     {
         if (jobId == ancestorId)
-            return true;
+            return 0;
         if (!_prototypeManager.TryIndex<JobPrototype>(jobId, out var job) || job.Parents == null)
-            return false;
+            return null;
 
-        return job.Parents.Any(parent => JobInheritsFrom(parent, ancestorId));
+        return job.Parents
+            .Select(parent => InheritanceDistance(parent, ancestorId))
+            .Where(distance => distance != null)
+            .Min() + 1;
     }
 
     private (bool Unlocked, string? RequirementsText) EvaluateChevronRequirements(

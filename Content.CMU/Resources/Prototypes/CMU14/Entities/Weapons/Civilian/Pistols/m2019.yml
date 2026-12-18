@@ -22,12 +22,16 @@
     capacity: 6
     chambers: [ True, True, True, True, True, True ]
     ammoSlots: [ null, null, null, null, null, null ]
+    soundInsert:
+      path: /Audio/CMU14/Weapons/Guns/PKD/pkd_speed_load.ogg
+    soundEject:
+      path: /Audio/_RMC14/Weapons/Guns/Breech/pkd_open_chamber.ogg
   - type: Gun
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_cmb_1.ogg
+      collection: CMUGunPKD
     soundEmpty:
       path: /Audio/_RMC14/Weapons/Guns/gun_cmb_click1.ogg
   - type: RMCSelectiveFire

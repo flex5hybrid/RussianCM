@@ -1,0 +1,11 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Almayer content that came across with it.
+
+- type: entity
+  parent: CMUPropDenseBase
+  id: CMUAlmayerMachineryBigComputersComputerbrownComputer3
+  name: "Computer"
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Almayer/almayer_props.rsi
+    state: sensor_comp1

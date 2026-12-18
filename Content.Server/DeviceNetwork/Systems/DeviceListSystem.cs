@@ -22,7 +22,8 @@ public sealed partial class DeviceListSystem : SharedDeviceListSystem
         SubscribeLocalEvent<BeforeSerializationEvent>(OnMapSave);
     }
 
-    private void OnShutdown(EntityUid uid, DeviceListComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, DeviceListComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, DeviceListComponent component, ref ComponentShutdown args)
     {
         foreach (var conf in component.Configurators)
         {
@@ -96,7 +97,8 @@ public sealed partial class DeviceListSystem : SharedDeviceListSystem
 
         foreach (var recipient in args.Recipients)
         {
-            if (component.Devices.Contains(recipient.Owner) == component.IsAllowList)
+            if (recipient.OwnerEntity is { } recipientUid &&
+                component.Devices.Contains(recipientUid) == component.IsAllowList)
                 filteredRecipients.Add(recipient);
         }
 

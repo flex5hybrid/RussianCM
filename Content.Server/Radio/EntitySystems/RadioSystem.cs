@@ -1,7 +1,10 @@
 using Content.Server.Administration.Logs;
+using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
+using Content.Server.CMU14.Radio; // cmu edit
 using Content.Server.Power.Components;
+using Content.Shared.CMU14.Intel; // CMU14
 using Content.Shared.CMU14.Yautja;
 using Content.Server._RMC14.Language.Systems;
 using Content.Shared._RMC14.Chat;
@@ -37,6 +40,7 @@ public sealed partial class RadioSystem : SharedRadioSystem
     [Dependency] private INetManager _netMan = default!;
     [Dependency] private IReplayRecordingManager _replay = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private IAdminManager _admin = default!; // CMU14
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private ChatSystem _chat = default!;
@@ -180,7 +184,12 @@ public sealed partial class RadioSystem : SharedRadioSystem
         }
 
         var verb = Loc.GetString(speech.SpeechVerbStrings[_random.Next(speech.SpeechVerbStrings.Count)]);
-        var wrappedMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
+        // cmu edit start: radio emotes
+        var cmuEmote = CMURadioEmote.TryGetBody(message, out var cmuEmoteBody);
+        var wrappedMessage = cmuEmote
+            ? CMUWrapRadioEmote(channel, radioFontId ?? speech.FontId, radioFontSize, name, cmuEmoteBody, escapeMarkup)
+            : Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
+            // cmu edit end
             ("color", channel.Color),
             // RMC14
             ("fontType", radioFontId ?? speech.FontId),
@@ -191,7 +200,17 @@ public sealed partial class RadioSystem : SharedRadioSystem
             ("name", name),
             ("message", content));
 
-        var sendAttemptEv = new RadioSendAttemptEvent(channel, radioSource);
+        var sendAttemptChat = new ChatMessage(
+            ChatChannel.Radio,
+            message,
+            wrappedMessage,
+            GetNetEntity(messageSource),
+            _chatManager.EnsurePlayer(CompOrNull<ActorComponent>(messageSource)?.PlayerSession.UserId)?.Key,
+            languageIcon: languageIcon,
+            repeatCheckSender: !HasComp<ChatRepeatIgnoreSenderComponent>(radioSource),
+            display: CreateRadioDisplay(channel, name, verb));
+        var sendAttemptChatMsg = new MsgChatMessage { Message = sendAttemptChat };
+        var sendAttemptEv = new RadioSendAttemptEvent(channel, radioSource, messageSource, message, sendAttemptChatMsg);
         RaiseLocalEvent(ref sendAttemptEv);
         RaiseLocalEvent(radioSource, ref sendAttemptEv);
         var canSend = !sendAttemptEv.Cancelled;
@@ -234,13 +253,43 @@ public sealed partial class RadioSystem : SharedRadioSystem
 
             var listenerEntity = ResolveRadioListener(receiver);
 
-            if (listenerEntity.HasValue &&
-                listenerEntity.Value != messageSource &&
-                !_language.CanUnderstand(listenerEntity.Value, currentLanguage))
+            // CMU14: clan members and admin ghosts understand the language, so they only
+            // enter the block below to resolve the Yautja's true name
+            var unmaskName =
+                HasComp<YautjaComponent>(messageSource)
+                && listenerEntity is { } maskListener
+                && (HasComp<YautjaComponent>(maskListener)
+                    || (TryComp<GhostComponent>(maskListener, out var listenerGhost)
+                        && listenerGhost.CanGhostInteract
+                        && _admin.HasAdminFlag(maskListener, Content.Shared.Administration.AdminFlags.GhostSenses))); // cmu edit
+
+            if (listenerEntity.HasValue
+                && ((listenerEntity.Value != messageSource
+                  && !_language.CanUnderstand(listenerEntity.Value, currentLanguage))
+                    || unmaskName)) // CMU14
             {
                 actualName = _chat.GetSpeakerNameForListener(messageSource, listenerEntity, name);
                 actualMessage = _language.ObfuscateMessageForListener(listenerEntity.Value, message, currentLanguage, messageSource);
 
+                // cmu edit start: radio emotes keep the action readable and only scramble the quoted speech
+                if (cmuEmote)
+                {
+                    var emoteListener = listenerEntity.Value;
+                    var heardBody = emoteListener == messageSource
+                        ? cmuEmoteBody
+                        : CMURadioEmote.MapSpeech(cmuEmoteBody,
+                            said => _language.ObfuscateMessageForListener(emoteListener, said, currentLanguage, messageSource));
+                    actualMessage = CMURadioEmote.Mark(heardBody);
+                    actualWrappedMessage = CMUWrapRadioEmote(
+                        channel,
+                        radioFontId ?? speech.FontId,
+                        radioFontSize,
+                        FormattedMessage.EscapeText(actualName),
+                        heardBody,
+                        escapeMarkup);
+                }
+                else
+                // cmu edit end
                 actualWrappedMessage = Loc.GetString(
                     speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
                     ("color", channel.Color),
@@ -356,6 +405,9 @@ public sealed partial class RadioSystem : SharedRadioSystem
     private string GetRadioSpeakerName(EntityUid messageSource, RadioChannelPrototype channel, string voiceName)
     {
         var name = FormattedMessage.EscapeText(voiceName);
+        // CMU14: squad, job and fireteam prefixes would disclose the officer's cover.
+        if (EntityManager.IsUndercover(messageSource))
+            return name;
 
         if (TryComp(messageSource, out JobPrefixComponent? prefix))
         {

@@ -1,0 +1,187 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: stack
+  id: CMUIron
+  name: "Iron Sheet"
+  icon: { sprite: CMU14/Objects/CM13/iron.rsi, state: icon }
+  spawn: CMUSheetIron
+  maxCount: 50
+
+- type: entity
+  parent: SheetMetalBase
+  id: CMUSheetIron
+  name: "Iron"
+  description: "Iron is a transition metal and the most basic building material in space. It is solid at room temperature, easy to shape, and available in immense quantities."
+  suffix: "Single"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/iron.rsi
+    layers:
+    - state: silver
+      map: [ "base" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Objects/CM13/iron.rsi
+  - type: Stack
+    stackType: CMUIron
+    count: 1
+    baseLayer: base
+    layerStates:
+    - silver
+    - silver_2
+    - silver_3
+    - silver_4
+  - type: Appearance
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5
+
+- type: stack
+  id: CMUTritium
+  name: "Tritium Ingot"
+  icon: { sprite: CMU14/Objects/CM13/tritium.rsi, state: icon }
+  spawn: CMUSheetTritium
+  maxCount: 50
+
+- type: entity
+  parent: SheetMetalBase
+  id: CMUSheetTritium
+  name: "Tritium"
+  description: "Tritium is an isotope of hydrogen, H-3, turned into an ingot under immense pressures. The exact procedure to create and stabilize such ingots is still a trade secret."
+  suffix: "Single"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/tritium.rsi
+    layers:
+    - state: silver
+      map: [ "base" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Objects/CM13/tritium.rsi
+  - type: Stack
+    stackType: CMUTritium
+    count: 1
+    baseLayer: base
+    layerStates:
+    - silver
+    - silver_2
+    - silver_3
+    - silver_4
+  - type: Appearance
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5
+
+- type: stack
+  id: CMUOsmium
+  name: "Osmium Ingot"
+  icon: { sprite: CMU14/Objects/CM13/osmium.rsi, state: icon }
+  spawn: CMUSheetOsmium
+  maxCount: 50
+
+- type: entity
+  parent: SheetMetalBase
+  id: CMUSheetOsmium
+  name: "Osmium"
+  description: "Osmium is a transition metal. The densest naturally occurring element known to man, it is obviously known for its extreme hardness and durability and used as such."
+  suffix: "Single"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/osmium.rsi
+    layers:
+    - state: silver
+      map: [ "base" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Objects/CM13/osmium.rsi
+  - type: Stack
+    stackType: CMUOsmium
+    count: 1
+    baseLayer: base
+    layerStates:
+    - silver
+    - silver_2
+    - silver_3
+    - silver_4
+  - type: Appearance
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5
+
+- type: stack
+  id: CMUChitin
+  name: "Chitin Brick"
+  icon: { sprite: CMU14/Objects/CM13/chitin.rsi, state: icon }
+  spawn: CMUSheetChitin
+  maxCount: 50
+
+- type: entity
+  parent: SheetOtherBase
+  id: CMUSheetChitin
+  name: "Chitin"
+  description: "Chitin is the building block of an arthropod--such as an insect or crustacean's--exoskeleton. This sheet, in particular, came from aliens."
+  suffix: "Single"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/chitin.rsi
+    layers:
+    - state: chitin
+      map: [ "base" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Objects/CM13/chitin.rsi
+  - type: Stack
+    stackType: CMUChitin
+    count: 1
+    baseLayer: base
+    layerStates:
+    - chitin
+    - chitin_2
+    - chitin_3
+    - chitin_4
+  - type: Appearance
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5
+
+- type: stack
+  id: CMUEnrichedUranium
+  name: "Enriched Uranium Rod"
+  icon: { sprite: CMU14/Objects/CM13/enricheduranium.rsi, state: icon }
+  spawn: CMUSheetEnrichedUranium
+  maxCount: 50
+
+- type: entity
+  parent: SheetOtherBase
+  id: CMUSheetEnrichedUranium
+  name: "Enriched Uranium"
+  description: "Enriched uranium rods are made out of around 3 to 5 percent of U-235 mixed with regular U-238. While nowhere near weapons-grade, it is good enough to be used in a fission engine."
+  suffix: "Single"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/enricheduranium.rsi
+    layers:
+    - state: enruranium
+      map: [ "base" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Objects/CM13/enricheduranium.rsi
+  - type: Stack
+    stackType: CMUEnrichedUranium
+    count: 1
+    baseLayer: base
+    layerStates:
+    - enruranium
+    - enruranium_2
+    - enruranium_3
+    - enruranium_4
+  - type: Appearance
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5

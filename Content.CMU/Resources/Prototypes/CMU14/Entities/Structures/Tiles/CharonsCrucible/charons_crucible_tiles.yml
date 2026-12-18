@@ -1,0 +1,2982 @@
+# Floors from LV-376 Charon's Crucible (cmss13-devs/cmss13#12741).
+# Sprites are pixel exact ports of lava_turf.dmi, engineerruin.dmi and the new strata/almayer/prison/hybrisa/corsat states.
+
+- type: tile
+  abstract: true
+  parent: CMPlanetBase
+  id: CMUCharonsCrucibleRockBase
+  name: cmu-charons-crucible-tile-basalt
+  footstepSounds:
+    collection: FootstepAsteroid
+
+- type: tile
+  abstract: true
+  parent: CMPlanetBase
+  id: CMUCharonsCrucibleSandBase
+  name: cmu-charons-crucible-tile-sand
+
+- type: tile
+  abstract: true
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleLavaBedBase
+  name: cmu-charons-crucible-tile-lava
+  canDig: false
+
+- type: tile
+  abstract: true
+  parent: CMTileBaseUnpryable
+  id: CMUFloorEngineerRuinsBase
+  name: cmu-charons-crucible-tile-alien-floor
+  footstepSounds:
+    collection: FootstepAsteroid
+  indestructible: true
+
+- type: tile
+  abstract: true
+  parent: CMFloorStripedBase
+  id: CMUFloorCharonsCruciblePlatingBase
+  name: cmu-charons-crucible-tile-plating
+  footstepSounds:
+    collection: FootstepPlating
+
+# Colorable roof set; laid on the levels above the colony like CMU's other breachable roofs.
+- type: tile
+  abstract: true
+  parent: CMURoofDestroyable
+  id: CMURoofHullBase
+  name: cmu-charons-crucible-tile-hull
+
+
+- type: tile
+  parent: CMUCharonsCrucibleLavaBedBase
+  id: CMUCharonsCrucibleLavaBed
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/lava_bed.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMUSlipperyHull
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/slippery_hull.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleDirt
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_dirt.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+
+- type: tile
+  parent: CMUCharonsCrucibleSandBase
+  id: CMUCharonsCrucibleSand
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_sand.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBrock
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_brock.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorCharonsCrucible
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  baseTurf: CMFloorPlating
+  deconstructTools: [ Prying ] # CMU14: crowbar it up to the plating
+  itemDrop: CMTileItemSteel
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_charons_crucible.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataDeco
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_deco.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasalt
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullFull
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_full.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolid
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataDeco2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_deco2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand1.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand4
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand4.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg1.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg4
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg4.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTiles
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmooth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroid
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTiles2
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred1.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred4
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred4.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay1.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay4
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay4.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothU
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_u.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullDirAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_dir_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullDirWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_dir_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen1.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen4
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen4.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCave
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirt
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorable
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue1.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue2.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue4
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue4.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand4East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand4_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand4West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand4_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg4East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg4_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg4West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg4_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDir
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnection
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullCornerAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_corner_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTilesEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTilesWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles_west.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorCharonsCrucibleGrille
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_charons_crucible_grille.png
+  baseTurf: CMUFloorCharonsCrucible # CM13 /turf/open/floor/fire_colony pries up to the colony plating
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand4North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand4_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg4North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg4_north.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorAlmayerBlackfull2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_blackfull2.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleMedGrayTinted
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_med_gray_tinted.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTilesNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTiles2East
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles2_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTiles2West
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles2_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataFakeCatwalk
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_fake_catwalk.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred4East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred4_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred4West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred4_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay4East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay4_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay4West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay4_west.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorAlmayerBlack2East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_black2_east.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorAlmayerBlack2West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_black2_west.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleMedSlateTinted
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_med_slate_tinted.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt0
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt0.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt4
+  cmuPlateable: true
+  cmuShowsSubfloor: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt4.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt6
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt6.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt7
+  cmuPlateable: true
+  cmuShowsSubfloor: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt7.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt8
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt8.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltGlowing
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_glowing.png
+  cmuEmission: # CMU14: glows like the old CMUCharonsCrucibleGlow entities
+    color: "#FF6A00"
+    range: 0.15
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUCharonsCrucibleEngineerRuins
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/charons_crucible_engineer_ruins.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullDirAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_dir_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullTiles2North
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_tiles2_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred4North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred4_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay4North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay4_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothUEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_u_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothUWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_u_west.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleFloor314
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_floor314.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullDirAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_dir_alt_east.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorAlmayerBlack2North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_black2_north.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleFloor313
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_floor313.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleFloor112
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_floor112.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleFloor114
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_floor114.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleFloor311
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_floor311.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleFloor312
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_floor312.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidCorner
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_corner.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt10
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt10.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt11
+  cmuPlateable: true
+  cmuShowsSubfloor: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt11.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasalt12
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt12.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDir
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullDirSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_dir_southwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen4East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen4_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen4West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen4_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothUNorth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_u_north.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor0
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor0.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor1.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullDirNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_dir_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullDirAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_dir_alt_north.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidPlating
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_plating.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableFull
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_full.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionEnd
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_end.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen4North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen4_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue4East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue4_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue4West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue4_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3Northeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3_northeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3Northwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3_northwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3Southeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3_southeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSand3Southwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_sand3_southwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3Northeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3_northeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3Northwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3_northwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3Southeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3_southeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSeeg3Southwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_seeg3_southwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDirEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir_east.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDirWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTeal
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltBasaltDug
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_basalt_dug.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveSouth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_south.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtSouth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_south.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTiles
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_west.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirections
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleAlt
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_alt.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue4North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue4_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDirNorth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir_north.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveCorner
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_corner.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtCorner
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTiles2
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles2.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullCornerAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_corner_alt_north.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3Northeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3_northeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3Northwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3_northwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3Southeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3_southeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltred3Southwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altred3_southwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3Northeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3_northeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3Northwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3_northwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3Southeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3_southeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataMedbay3Southwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_medbay3_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurple
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorAlmayerBlack2Northwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_black2_northwest.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorAlmayerBlack2Northeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_black2_northeast.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirections
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionMiddle
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_middle.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorCharonsCrucibleWarningGrate
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_charons_crucible_warning_grate.png
+  baseTurf: CMUFloorCharonsCrucible # CM13 /turf/open/floor/fire_colony pries up to the colony plating
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleGrate
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_grate.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidCornerEast
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_corner_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidCornerWest
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_west.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3Northeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3_northeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3Northwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3_northwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3Southeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3_southeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataAltgreen3Southwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_altgreen3_southwest.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor0East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor0_east.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor0West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor0_west.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor1East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor1_east.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor1West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor1_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDir
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidCornerNorth
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionEndEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_end_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionEndWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_end_west.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothU
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_u.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3Northeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3_northeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3Northwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3_northwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3Southeast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3_southeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataLightblue3Southwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_lightblue3_southwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDirNortheast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir_northeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDirNorthwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir_northwest.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDirSoutheast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir_southeast.png
+
+- type: tile
+  parent: CMFloorStrataWhiteBase
+  id: CMUFloorStrataSmoothDirSouthwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_strata_smooth_dir_southwest.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor0North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor0_north.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorVehicleVanFloor1North
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_vehicle_van_floor1_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealFull
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_full.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveNorthEastSouthWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_north_east_south_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveNorthWestSouthEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_north_west_south_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveSouthEastNorthWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_south_east_north_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveSouthWestNorthEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_south_west_north_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtNorthEastSouthWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_north_east_south_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtNorthWestSouthEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_north_west_south_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtSouthEastNorthWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_south_east_north_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtSouthWestNorthEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_south_west_north_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltGlowingBasalt1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_glowing_basalt1.png
+  cmuEmission: # CMU14: glows like the old CMUCharonsCrucibleGlow entities
+    color: "#FF6A00"
+    range: 0.15
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltGlowingBasalt2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_glowing_basalt2.png
+  cmuEmission: # CMU14: glows like the old CMUCharonsCrucibleGlow entities
+    color: "#FF6A00"
+    range: 0.15
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltGlowingBasalt3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_glowing_basalt3.png
+  cmuEmission: # CMU14: glows like the old CMUCharonsCrucibleGlow entities
+    color: "#FF6A00"
+    range: 0.15
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltGlowingBasalt5
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_glowing_basalt5.png
+  cmuEmission: # CMU14: glows like the old CMUCharonsCrucibleGlow entities
+    color: "#FF6A00"
+    range: 0.15
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltGlowingBasalt9
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_glowing_basalt9.png
+  cmuEmission: # CMU14: glows like the old CMUCharonsCrucibleGlow entities
+    color: "#FF6A00"
+    range: 0.15
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsPlating
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_plating.png
+  isSubfloor: true # CM13 engineer_ruins/plating is bare plating
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnection
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableCornerAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_corner_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTilesEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTilesWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionEndNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_end_north.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirectionsEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions_east.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirectionsWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions_west.png
+
+- type: tile
+  parent: CMFloorStrataMetalBase
+  id: CMUFloorHybrisaTileTilegreyBroken
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_tile_tilegrey_broken.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDir
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTiles
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveCornerEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_corner_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveCornerWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_corner_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtCornerEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_corner_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtCornerWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTilesNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTiles2East
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles2_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTiles2West
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles2_west.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirectionsNorth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplate
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDir
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleFull
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_full.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTiles2
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles2.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirectionsEast
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions_east.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirectionsWest
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltCaveCornerSouth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_cave_corner_south.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleBasaltDirtCornerSouth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_basalt_dirt_corner_south.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_alt_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTiles2North
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_tiles2_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionMiddleEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_middle_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionMiddleWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_middle_west.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleGrateEast
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_grate_east.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleGrateWest
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_grate_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTiles
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_alt.png
+
+- type: tile
+  parent: CMPlanetBase
+  id: CMUFloorPlatingPlatingCatwalkPrison
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-catwalk
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_plating_catwalk_prison.png
+
+# RMCFloorPlatingCorsat for Charon's Crucible: it covers pipes, disposals and cables like a floor and takes floor
+# tiles. The map lays a CMCatwalkPrison over the tiles that were CMUFloorPlatingPlatingCatwalkPrison.
+- type: tile
+  parent: CMFloorPlating
+  id: CMUFloorPlatingCorsatCharonsCrucible
+  isSubfloor: false
+  cmuPlateable: true
+  sprite: /Textures/_RMC14/Tiles/corsat/plating.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirectionsNorth
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirNortheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_northeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirSoutheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_southeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableDirAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_dir_alt_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionMiddleNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_middle_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleGrateNorth
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_grate_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCruciblePlatingdmg1
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_platingdmg1.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCruciblePlatingdmg2
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_platingdmg2.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCruciblePlatingdmg3
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_platingdmg3.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTiles2
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles2.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionEnd
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_end.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAltNortheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt_northeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAltNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAltSoutheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt_southeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullConnectionAltSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_connection_alt_southwest.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothUEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_u_east.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothUWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_u_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_west.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirectionsNortheast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions_northeast.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirectionsNorthwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions_northwest.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirectionsSoutheast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions_southeast.png
+
+- type: tile
+  parent: CMFloorCorsatGreenBase
+  id: CMUFloorCorsatSolidDirectionsSouthwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_corsat_solid_directions_southwest.png
+
+- type: tile
+  parent: CMFloorStrataMetalBase
+  id: CMUFloorHybrisaTileTilegreyBrokenEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_tile_tilegrey_broken_east.png
+
+- type: tile
+  parent: CMFloorStrataMetalBase
+  id: CMUFloorHybrisaTileTilegreyBrokenWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_tile_tilegrey_broken_west.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCruciblePanelscorched
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_panelscorched.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothUNorth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_u_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnection
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealCornerAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_corner_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTilesEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTilesWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableCornerAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_corner_alt_north.png
+
+- type: tile
+  parent: CMFloorStrataMetalBase
+  id: CMUFloorHybrisaTileTilegreyBrokenNorth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_tile_tilegrey_broken_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateEast
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_east.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateWest
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_west.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDirEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir_east.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDirWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTilesNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTiles2East
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles2_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTiles2West
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles2_west.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirectionsNortheast
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions_northeast.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirectionsNorthwest
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions_northwest.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirectionsSoutheast
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions_southeast.png
+
+- type: tile
+  parent: CMUCharonsCrucibleRockBase
+  id: CMUCharonsCrucibleAsteroidDirectionsSouthwest
+  isSubfloor: false # CMU14: hides pipes, cables and disposals under it
+  cmuPlateable: true
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Lava/charons_crucible_asteroid_directions_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionMiddle
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_middle.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateNorth
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_north.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDirNorth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnection
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleCornerAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_corner_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTilesEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTilesWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_alt_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealTiles2North
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_tiles2_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateCorner
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTilesNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTiles2East
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles2_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTiles2West
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles2_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirNortheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_northeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirSoutheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_southeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealDirAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_dir_alt_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionEndEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_end_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionEndWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_end_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_alt_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleTiles2North
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_tiles2_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionEnd
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_end.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionEndNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_end_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarningGrateEast
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warning_grate_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirNortheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_northeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirSoutheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_southeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleDirAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_dir_alt_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_west.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLava
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateNortheast
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_northeast.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateNorthwest
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_northwest.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateSoutheast
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_southeast.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateSouthwest
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_southwest.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDirNortheast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir_northeast.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDirNorthwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir_northwest.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDirSoutheast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir_southeast.png
+
+- type: tile
+  parent: CMTileBase
+  id: CMUFloorPrisonFloorPlateSmoothDirSouthwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_prison_floor_plate_smooth_dir_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAlt
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionEnd
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_end.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealCornerAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_corner_alt_north.png
+
+- type: tile
+  parent: RMCFloorHybrisaBlackBase
+  id: CMUFloorHybrisaCarpetRugColorableBlackEast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_carpet_rug_colorable_black_east.png
+
+- type: tile
+  parent: RMCFloorHybrisaBlackBase
+  id: CMUFloorHybrisaCarpetRugColorableBlackWest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_carpet_rug_colorable_black_west.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsPlatingPlatingdmg1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_plating_platingdmg1.png
+  isSubfloor: true # CM13 engineer_ruins/plating is bare plating
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsPlatingPlatingdmg2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_plating_platingdmg2.png
+  isSubfloor: true # CM13 engineer_ruins/plating is bare plating
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsPlatingPlatingdmg3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_plating_platingdmg3.png
+  isSubfloor: true # CM13 engineer_ruins/plating is bare plating
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionMiddleEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_middle_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionMiddleWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_middle_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionMiddle
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_middle.png
+
+- type: tile
+  parent: RMCFloorHybrisaBlackBase
+  id: CMUFloorHybrisaCarpetRugColorableBlackNorth
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_carpet_rug_colorable_black_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionMiddleNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_middle_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateCornerEast
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_corner_east.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateCornerWest
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleCornerAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_corner_alt_north.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsPlatingPanelscorched
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_plating_panelscorched.png
+  isSubfloor: true # CM13 engineer_ruins/plating is bare plating
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAltNortheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt_northeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAltNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAltSoutheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt_southeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableConnectionAltSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_connection_alt_southwest.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleWarnplateCornerNorth
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_warnplate_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionCorner
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_corner.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionMiddle
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_middle.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionEndEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_end_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionEndWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_end_west.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamaged
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsFloor2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_floor2.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsFloor3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_floor3.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionEndNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_end_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaEast
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_east.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaWest
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAltEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAltWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionEndEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_end_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionEndWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_end_west.png
+
+- type: tile
+  parent: RMCFloorHybrisaBlackBase
+  id: CMUFloorHybrisaCarpetRugColorableBlackSoutheast
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_carpet_rug_colorable_black_southeast.png
+
+- type: tile
+  parent: RMCFloorHybrisaBlackBase
+  id: CMUFloorHybrisaCarpetRugColorableBlackSouthwest
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_hybrisa_carpet_rug_colorable_black_southwest.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaNorth
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAltNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionEndNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_end_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionMiddleEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_middle_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionMiddleWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_middle_west.png
+
+- type: tile
+  parent: RMCFloorResearchContainment
+  id: CMUFloorAlmayerResearchContainmentCornerVar1East
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_research_containment_corner_var1_east.png
+
+- type: tile
+  parent: RMCFloorResearchContainment
+  id: CMUFloorAlmayerResearchContainmentCornerVar1West
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_almayer_research_containment_corner_var1_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionMiddleNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_middle_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionCornerEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_corner_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionCornerWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_corner_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionMiddleEast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_middle_east.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionMiddleWest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_middle_west.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAltNortheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt_northeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAltNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAltSoutheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt_southeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorableTealConnectionAltSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_teal_connection_alt_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionCornerNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_corner_north.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionMiddleNorth
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_middle_north.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaNortheast
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_northeast.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaNorthwest
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_northwest.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaSoutheast
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_southeast.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaSouthwest
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_southwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAltNortheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt_northeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAltNorthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt_northwest.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAltSoutheast
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt_southeast.png
+
+- type: tile
+  parent: CMURoofHullBase
+  id: CMURoofHullColorablePurpleConnectionAltSouthwest
+  name: cmu-charons-crucible-tile-sloped-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/roof_hull_colorable_purple_connection_alt_southwest.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsSmoothFloor1
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_smooth_floor1.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsSmoothFloor2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_smooth_floor2.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsSmoothFloor3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_smooth_floor3.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage2
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage2.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage3
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage3.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage4
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage4.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage5
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage5.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage6
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage6.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage7
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage7.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage8
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage8.png
+
+- type: tile
+  parent: CMUFloorEngineerRuinsBase
+  id: CMUFloorEngineerRuinsEngineerRuinsDamagedDamage9
+  name: cmu-charons-crucible-tile-floor
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Engineer/floor_engineer_ruins_engineer_ruins_damaged_damage9.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaStraightEast
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_straight_east.png
+
+- type: tile
+  parent: CMUFloorCharonsCruciblePlatingBase
+  id: CMUFloorPlatingCharonsCrucibleFiltrationsideLavaStraightWest
+  cmuAutoTileGroup: CMULava # CMU14: lava next to it connects instead of edging off
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Floors/floor_plating_charons_crucible_filtrationside_lava_straight_west.png
+
+# The colony's glass roofing (CM13 glass_roof_2 under glass_3 decals, laid over open air on the level above).
+# Works like AU14LatticeTile4: see-through, walkable, and breaks into glass shards and rods.
+- type: tile
+  parent: AU14LatticeTile
+  id: CMUGlassRoof
+  name: cmu-charons-crucible-tile-glass-roof
+  sprite: /Textures/CMU14/Tiles/CharonsCrucible/Roofs/glass_roof.png
+  footstepSounds:
+    collection: FootstepHull
+  destroyDrops:
+  - id: CMShardGlass
+    amount: 1
+    maxAmount: 3
+    prob: 0.8
+  - id: CMRodMetal1
+    amount: 1
+    maxAmount: 3
+    prob: 0.8

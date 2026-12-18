@@ -78,10 +78,10 @@ public sealed partial class BlackfootFlightComponent : Component
     public TimeSpan StateStartedAt;
 
     [DataField, AutoNetworkedField]
-    public TimeSpan TakeoffDuration = TimeSpan.FromSeconds(16.562);
+    public TimeSpan TakeoffDuration = TimeSpan.FromSeconds(5);
 
     [DataField, AutoNetworkedField]
-    public TimeSpan LandingDuration = TimeSpan.FromSeconds(9);
+    public TimeSpan LandingDuration = TimeSpan.FromSeconds(2);
 
     [DataField, AutoNetworkedField]
     public Vector2i Footprint = new(3, 3);
@@ -211,43 +211,6 @@ public sealed partial class BlackfootGunshotComponent : Component
 {
     [DataField]
     public SoundSpecifier? Sound;
-}
-
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class BlackfootFuelPowerComponent : Component
-{
-    [DataField, AutoNetworkedField]
-    public float Fuel = 600f;
-
-    [DataField, AutoNetworkedField]
-    public float MaxFuel = 600f;
-
-    [DataField, AutoNetworkedField]
-    public float Battery = 600f;
-
-    [DataField, AutoNetworkedField]
-    public float MaxBattery = 600f;
-
-    [DataField, AutoNetworkedField]
-    public float IdleFuelDrain = 0.5f;
-
-    [DataField("vtolFuelDrain"), AutoNetworkedField]
-    public float VTOLFuelDrain = 3f;
-
-    [DataField, AutoNetworkedField]
-    public float FlightFuelDrain = 1f;
-
-    [DataField, AutoNetworkedField]
-    public float SensorBatteryDrain = 1f;
-
-    [DataField, AutoNetworkedField]
-    public float MinimumTakeoffFuel = 30f;
-
-    [DataField, AutoNetworkedField]
-    public float FuelLeakDrain = 2.5f;
-
-    [DataField, AutoNetworkedField]
-    public bool CrashOnZeroFuel = true;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
@@ -430,6 +393,7 @@ public sealed partial class BlackfootTowComponent : Component
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class BlackfootLandingPadComponent : Component
 {
+    public TimeSpan NextServiceDisplay;
     [DataField, AutoNetworkedField]
     public BlackfootLandingPadState State = BlackfootLandingPadState.Folded;
 
@@ -528,7 +492,7 @@ public sealed partial class BlackfootDeployableSupportComponent : Component
     public Vector2 Offset;
 
     [DataField]
-    public string DeployPopup = "The Blackfoot support assembly is deployed.";
+    public LocId DeployPopup = "cmu-blackfoot-support-deployed";
 
     [DataField]
     public ProtoId<ToolQualityPrototype> DeployTool = "Anchoring";
@@ -537,7 +501,7 @@ public sealed partial class BlackfootDeployableSupportComponent : Component
     public float DeployDelay = 2f;
 
     [DataField]
-    public string ToolPopup = "Use a wrench to assemble the Blackfoot support equipment.";
+    public LocId ToolPopup = "cmu-blackfoot-support-deploy-hint";
 
     [DataField]
     public bool RequireClearFootprint;
@@ -592,16 +556,16 @@ public sealed partial class BlackfootPackableSupportComponent : Component
     public float FinalDelay = 2f;
 
     [DataField]
-    public string ToolPopup = "Use a wrench, then a screwdriver, then a wrench again to pack this Blackfoot support equipment.";
+    public LocId ToolPopup = "cmu-blackfoot-support-pack-hint";
 
     [DataField]
-    public string InitialPopup = "The anchor bolts are loosened.";
+    public LocId InitialPopup = "cmu-blackfoot-support-anchors-loosened";
 
     [DataField]
-    public string PanelPopup = "The service panel is opened.";
+    public LocId PanelPopup = "cmu-blackfoot-support-panel-opened";
 
     [DataField]
-    public string PackedPopup = "The Blackfoot support equipment is packed up.";
+    public LocId PackedPopup = "cmu-blackfoot-support-packed";
 }
 
 [Serializable, NetSerializable]

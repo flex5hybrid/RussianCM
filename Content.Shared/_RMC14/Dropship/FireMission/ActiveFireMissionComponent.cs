@@ -13,6 +13,9 @@ public sealed partial class ActiveFireMissionComponent : Component
     [DataField, AutoNetworkedField]
     public FireMissionData? FireMissionData;
 
+    // CMU14: the mounted feeds committed at take-up.
+    [DataField] public Dictionary<EntityUid, EntityUid> CMULoads = new();
+
     /// <summary>
     ///     The start time of the firemission, this is the moment the pilot presses the "fire" button.
     /// </summary>

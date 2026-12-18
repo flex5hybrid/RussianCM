@@ -1,0 +1,15 @@
+ent-CMUBoxShellsHeavyBuckshotEmpty = shell box (Heavy Buckshot x 80)
+    .desc = An olive-drab UPP ammunition crate stamped with a red star and a dark red band.
+ent-CMUBoxShellsHeavyBuckshot = shell box (Heavy Buckshot x 80)
+    .desc = An olive-drab UPP ammunition crate stamped with a red star and a dark red band.
+    .suffix = Full
+ent-CMUBoxShellsHeavySlugsEmpty = shell box (Heavy Slugs x 80)
+    .desc = An olive-drab UPP ammunition crate stamped with a red star and a green band.
+ent-CMUBoxShellsHeavySlugs = shell box (Heavy Slugs x 80)
+    .desc = An olive-drab UPP ammunition crate stamped with a red star and a green band.
+    .suffix = Full
+ent-CMUBoxShellsHeavyFlechetteEmpty = shell box (Heavy Flechette x 80)
+    .desc = An olive-drab UPP ammunition crate stamped with a red star and a purple band.
+ent-CMUBoxShellsHeavyFlechette = shell box (Heavy Flechette x 80)
+    .desc = An olive-drab UPP ammunition crate stamped with a red star and a purple band.
+    .suffix = Full

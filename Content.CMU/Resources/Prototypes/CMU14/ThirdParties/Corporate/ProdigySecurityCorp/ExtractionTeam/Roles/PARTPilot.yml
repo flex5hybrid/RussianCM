@@ -1,10 +1,15 @@
 - type: job
   parent: AU14JobPARTSPartyContractorBase
   id: AU14JobPARTPilot
+  chevrons:
+    AU14RankPrDPilot:
+      entity: AU14ChevronPrDPilot
+      requirements: []
   roundSide: ThirdParty
   roundForce: PSC
   roundRole: PARTPilot
   roundComponents:
+  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillFirearms: 2
@@ -25,7 +30,7 @@
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: synth
 
-  name: Prodigy Extraction Pilot
+  name: Pilot
   description: au14-prodigyparty-description
   playTimeTracker: AU14JobPARTPilotTracker
   ranks:
@@ -37,7 +42,7 @@
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-psc
   accessGroups:
-  - auwy
+  - auprodigy
   - AUPrisonStaff
 - type: entity
   parent: AU14BaseMobSpeciesOrganicProdigy
@@ -80,7 +85,7 @@
   storage:
     back:
     - RMCGrenadeBlastM12
-    - CMMRE
+    - CMUMREFSR
     - RMCBinocularsPVE
     - AU14CMDefibrillator
     - CMPortableSurgicalBedSpawnFolded

@@ -1,0 +1,185 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobPMCCommandoSL
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: PMCCommandoSL
+  roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: whiteout
+  - type: Skills
+    skills:
+        RMCSkillCqc: 5
+        RMCSkillFirearms: 3
+        RMCSkillPolice: 2
+        RMCSkillFireman: 5
+        RMCSkillConstruction: 1
+        RMCSkillEngineer: 1
+        RMCSkillEndurance: 3
+        RMCSkillJtac: 1
+        RMCSkillLeadership: 3
+        RMCSkillVehicles: 1
+        RMCSkillSurgery: 2
+        RMCSkillMedical: 2
+        RMCSkillExecution: 1
+        RMCSkillMeleeWeapons: 1
+        RMCSkillOverwatch: 1
+  - type: JobPrefix
+    prefix: au14-job-prefix-AU14JobGOVFORSectionSergeantWYPMC
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Language
+    spokenLanguages:
+    - English
+    - Japanese
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - Japanese
+    - TacticalSignLanguage
+    currentLanguage: TacticalSignLanguage
+    defaultLanguage: TacticalSignLanguage
+  - type: MarineOrders
+  - type: SquadLeader
+    icon:
+      sprite: CMU14/Clothing/WY_PMC/commandos/icons.rsi
+      state: leader
+  - type: RMCPointing
+  - type: RMCTrackable
+  name: cmu-commando-name-leader
+  description: cmu-commando-description-leader
+  playTimeTracker: CMUJobPMCCommandoSL
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
+  ranks:
+    CMURankWYCommandoLeader: []
+  startingGear: CMUGearPMCCommandoSL
+  spawnMenuRoleName: WY Commando Leader (event)
+  greeting: cmu-commando-greeting
+  icon: CMUJobIconWYCommandoSL
+  joinNotifyCrew: false
+  supervisors: cmu-whiteout-supervisors-directorate
+  accessGroups:
+  - CMUWYCommand
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobPMCCommandoSL
+  name: WY Commando Leader
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-commando-name-leader
+    description: cmu-commando-description-leader
+    reregister: false
+    job: CMUJobPMCCommandoSL
+    raffle:
+      settings: short
+    rules: cmu-commando-rules
+
+- type: startingGear
+  id: CMUGearPMCCommandoSL
+  equipment:
+    id: CMUIDCardPMCCommandoSL
+    jumpsuit: CMUFatiguesWYCommandoSL
+    outerClothing: CMUArmorWYCommandoSL
+    gloves: CMUGlovesWYCommandoSL
+    head: CMUHelmetWYCommandoSL
+    shoes: RMCBootsPMCCommandoFilled
+    mask: RMCMaskCoifPMC
+    ears: AU14ColonyWeylandHeadset
+    back: CMUBackpackWYCommandoSL
+    belt: RMCMatebaBeltLuxurious
+    pocket1: RMCPouchToolsSocMarineRaiderFill
+    pocket2: RMCPouchMedicalSocDutchUnmarked
+    suitstorage: RMCWeaponRifleM54C2Whiteout
+    eyes: CMGlassesM42ScoutSight
+  storage:
+    head:
+    - RMCAttachmentRailFlashlight
+    back:
+    - AU14TeleBaton
+    - RMCMotionDetector
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    - RMCSynthResetKeySMART
+    - AU14CMDefibrillator
+    - CMURevivalKitWYCommando
+    outerClothing:
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    - RMCMagazineRifleM54CHEAP
+    belt:
+    - RMCSpeedLoaderMatebaHighImpact
+    - RMCSpeedLoaderMatebaHighImpact
+    - RMCSpeedLoaderMatebaHighImpact
+    - RMCSpeedLoaderMatebaHIAP
+    - RMCSpeedLoaderMatebaHIAP
+    - RMCSpeedLoaderMatebaHIAP
+    - CMUMatebaCommando
+    pocket2:
+    - CMHealthAnalyzer
+    - CMUpgradedTraumaKit10
+    - CMUpgradedTraumaKit10
+    - CMUpgradedBurnKit10
+    - CMUpgradedBurnKit10
+    - AU14PillCanisterOsteoCalc
+    - RMCPillCanisterMeralyneBicaridine
+    - RMCPillCanisterIron
+    - CMPillCanisterKelotaneDermaline
+    - CMPillCanisterDylovene
+    - CMTricordrazineAutoInjector
+    - AU14PillCanisterOxycodone
+    - CMDexalinPlusAutoInjector
+
+- type: playTimeTracker
+  id: CMUJobPMCCommandoSL
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconWYCommandoSL
+  icon:
+    sprite: CMU14/Clothing/WY_PMC/commandos/icons.rsi
+    state: leader
+
+# Mateba
+
+- type: entity
+  parent: RMCWeaponRevolverMateba
+  id: CMUMatebaCommando
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-bslot-barrel:
+        startingAttachable: RMCAttachmentMatebaStandard
+        whitelist:
+          tags:
+          - RMCAttachmentMatebaStandard
+          - RMCAttachmentMatebaMarksman
+          - RMCAttachmentMatebaSnubNose
+      rmc-aslot-barrel:
+        startingAttachable: RMCAttachmentRecoilCompensator
+        whitelist:
+          tags:
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentBarrelCharger
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentS6ReflexSight
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight

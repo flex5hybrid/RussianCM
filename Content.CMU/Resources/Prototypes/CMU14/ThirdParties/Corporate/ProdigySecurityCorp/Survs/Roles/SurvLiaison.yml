@@ -61,7 +61,7 @@
   requireAdminNotify: false
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-colonycivilian
-  spawnMenuRoleName: Prodigy Liaison (CMU, Surv)
+  spawnMenuRoleName: cmu-spawn-role-prodigy-liaison-cmu-surv
   accessGroups:
   - Colonist
   - auadmin
@@ -87,7 +87,7 @@
   - CMU14PortableVendorProdigy
   storage:
     back:
-    - CMMRE
+    - CMUMREFSR
     - CMU14StampProdigyLiaison
     - RMCRadioHandheldColony
     - RMCFlashlight

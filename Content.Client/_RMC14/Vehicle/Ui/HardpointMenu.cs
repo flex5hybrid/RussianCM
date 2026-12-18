@@ -26,11 +26,13 @@ namespace Content.Client._RMC14.Vehicle.Ui;
 public sealed partial class HardpointMenu : FancyWindow
 {
     public event Action<string>? OnRemove;
+    public event Action<string?>? OnRepair;
     private readonly IEntityManager _entManager = IoCManager.Resolve<IEntityManager>();
     public EntityUid? VehicleEntity;
     private bool _vehicleIconSet;
     private float _vehicleSpin;
-    private const float VehicleSpinSpeed = MathHelper.TwoPi / 6f;
+    // CMU14: private const float VehicleSpinSpeed = MathHelper.TwoPi / 6f;
+    private const float VehicleSpinSpeed = MathF.Tau / 6f;
     private const float PixelsPerMeter = 32f;
     private readonly List<PreviewOverlay> _previewOverlays = new();
 
@@ -68,6 +70,7 @@ public sealed partial class HardpointMenu : FancyWindow
     public HardpointMenu()
     {
         RobustXamlLoader.Load(this);
+        RepairFrameButton.OnPressed += _ => OnRepair?.Invoke(null);
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -85,8 +88,10 @@ public sealed partial class HardpointMenu : FancyWindow
 
         _vehicleSpin += frameTime * VehicleSpinSpeed;
 
-        if (_vehicleSpin > MathHelper.TwoPi)
-            _vehicleSpin -= MathHelper.TwoPi;
+        // CMU14: if (_vehicleSpin > MathHelper.TwoPi)
+        if (_vehicleSpin > MathF.Tau)
+            // CMU14: _vehicleSpin -= MathHelper.TwoPi;
+            _vehicleSpin -= MathF.Tau;
 
         var dir = new Angle(_vehicleSpin).GetDir();
         VehicleIcon.OverrideDirection = dir;
@@ -107,6 +112,7 @@ public sealed partial class HardpointMenu : FancyWindow
         _vehicleIconSet = true;
     }
 
+    // CMU14 method: vehicle damage and usability.
     public void Update(
         IReadOnlyList<HardpointUiEntry> hardpoints,
         float frameIntegrity,
@@ -121,7 +127,7 @@ public sealed partial class HardpointMenu : FancyWindow
         ErrorLabel.Visible = hasError;
         ErrorLabel.Text = hasError ? error! : string.Empty;
 
-        HardpointList.DisposeAllChildren();
+        HardpointList.ReleaseChildren();
 
         if (hasFrameIntegrity && frameMaxIntegrity > 0f)
         {
@@ -163,14 +169,6 @@ public sealed partial class HardpointMenu : FancyWindow
                         ? Color.FromHex("#2D5E8E")
                         : Color.FromHex("#314155"),
                 BorderThickness = new Thickness(1.5f)
-            };
-            panel.OnKeyBindDown += args =>
-            {
-                if (args.Function != EngineKeyFunctions.UIClick || !canRemove)
-                    return;
-
-                OnRemove?.Invoke(slotId);
-                args.Handle();
             };
 
             var root = new BoxContainer
@@ -301,6 +299,24 @@ public sealed partial class HardpointMenu : FancyWindow
 
                 rightColumn.AddChild(barRow);
             }
+
+            var actions = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+            var repair = new Button
+            {
+                Text = Loc.GetString("rmc-hardpoint-ui-repair"),
+                ToolTip = Loc.GetString("rmc-hardpoint-ui-repair-tooltip"),
+                Disabled = !hardpoint.HasItem || isRemoving,
+            };
+            repair.OnPressed += _ => OnRepair?.Invoke(slotId);
+            var remove = new Button
+            {
+                Text = Loc.GetString("rmc-hardpoint-ui-remove"),
+                Disabled = !canRemove,
+            };
+            remove.OnPressed += _ => OnRemove?.Invoke(slotId);
+            actions.AddChild(repair);
+            actions.AddChild(remove);
+            rightColumn.AddChild(actions);
 
             root.AddChild(centerColumn);
             root.AddChild(rightColumn);
@@ -487,9 +503,11 @@ public sealed partial class HardpointMenu : FancyWindow
             return offset.Base;
 
         var angle = dir.ToAngle();
-        var normalized = angle.Theta % MathHelper.TwoPi;
+        // CMU14: var normalized = angle.Theta % MathHelper.TwoPi;
+        var normalized = angle.Theta % MathF.Tau;
         if (normalized < 0f)
-            normalized += MathHelper.TwoPi;
+            // CMU14: normalized += MathHelper.TwoPi;
+            normalized += MathF.Tau;
 
         var segment = MathHelper.PiOver2;
         var index = (int) Math.Floor(normalized / segment) & 3;

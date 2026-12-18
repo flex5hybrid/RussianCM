@@ -55,11 +55,19 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
 
     private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
     {
-        var query = EntityQueryEnumerator<PredictedProjectileClientComponent>();
-        while (query.MoveNext(out var uid, out var predicted))
+        // CMU14 Begin: only prediction replays restore these coordinates after the solve.
+        if (_timing.IsFirstTimePredicted)
+            return;
+
+        // var query = EntityQueryEnumerator<PredictedProjectileClientComponent>();
+        // while (query.MoveNext(out var uid, out var predicted))
+        var query = EntityQueryEnumerator<PredictedProjectileClientComponent, TransformComponent>();
+        while (query.MoveNext(out var predicted, out var transform))
         {
-            predicted.Coordinates = Transform(uid).Coordinates;
+            // predicted.Coordinates = Transform(uid).Coordinates;
+            predicted.Coordinates = transform.Coordinates;
         }
+        // CMU14 End
     }
 
     private void OnAfterSolve(ref PhysicsUpdateAfterSolveEvent ev)
@@ -117,18 +125,29 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         if (_timing.ApplyingState || ent.Comp.Hit)
             return;
 
+        // CMU14: same rule the server uses in SharedProjectileSystem.OnStartCollide. the fly-by sound sensor
+        // isn't the projectile, so brushing a floodlight or a wall with it blew plasma bolts up client-side only
+        if (args.OurFixtureId != SharedProjectileSystem.ProjectileFixture || !args.OtherFixture.Hard)
+            return;
+
         if (!TryComp(ent, out ProjectileComponent? projectile) ||
             !TryComp(ent, out PhysicsComponent? physics) ||
-            _ignorePredictionHitQuery.HasComp(args.OtherEntity) ||
-            !IsSameMap(ent.Owner, args.OtherEntity))
+            // CMU14 Begin
+            // _ignorePredictionHitQuery.HasComp(args.OtherEntity) ||
+            // !IsSameMap(ent.Owner, args.OtherEntity))
+            !TryGetPredictedHit(projectile, args.OtherEntity, Transform(ent).MapID, out var target))
+            // CMU14 End
         {
             return;
         }
 
-        var netEnt = GetNetEntity(args.OtherEntity);
-        var pos = _transform.GetMapCoordinates(args.OtherEntity);
-        var hit = new HashSet<(NetEntity, MapCoordinates)> { (netEnt, pos) };
-        PredictHit(ent, projectile, physics, args.OtherEntity, hit);
+        // CMU14 Begin
+        // var netEnt = GetNetEntity(args.OtherEntity);
+        // var pos = _transform.GetMapCoordinates(args.OtherEntity);
+        // var hit = new HashSet<(NetEntity, MapCoordinates)> { (netEnt, pos) };
+        // PredictHit(ent, projectile, physics, args.OtherEntity, hit);
+        PredictHit(ent, projectile, physics, args.OtherEntity, [target]);
+        // CMU14 End
     }
 
     private void OnServerProjectileStartup(Entity<PredictedProjectileServerComponent> ent, ref ComponentStartup args)
@@ -186,37 +205,35 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
             return;
 
         // TODO gun prediction remove this once the client reliably detects collisions
-        var projectiles = EntityQueryEnumerator<PredictedProjectileClientComponent, ProjectileComponent, PhysicsComponent>();
-        while (projectiles.MoveNext(out var uid, out var predicted, out var projectile, out var physics))
+        // CMU14 Begin: build the hit payload directly from eligible projectile contacts.
+        // var projectiles = EntityQueryEnumerator<PredictedProjectileClientComponent, ProjectileComponent, PhysicsComponent>();
+        // while (projectiles.MoveNext(out var uid, out var predicted, out var projectile, out var physics))
+        var projectiles = EntityQueryEnumerator<PredictedProjectileClientComponent, ProjectileComponent, PhysicsComponent, TransformComponent>();
+        while (projectiles.MoveNext(out var uid, out var predicted, out var projectile, out var physics, out var transform))
         {
             if (predicted.Hit)
                 continue;
 
-            var contacts = _physics.GetContactingEntities(uid, physics, true);
-            if (contacts.Count == 0)
-                continue;
-
-            var hit = new HashSet<(NetEntity, MapCoordinates)>();
-            EntityUid? firstHit = null;
-            foreach (var contact in contacts)
-            {
-                if (_ignorePredictionHitQuery.HasComp(contact) ||
-                    !IsSameMap(uid, contact))
-                {
-                    continue;
-                }
-
-                var netEnt = GetNetEntity(contact);
-                var pos = _transform.GetMapCoordinates(contact);
-                hit.Add((netEnt, pos));
-                firstHit ??= contact;
-            }
-
-            if (firstHit is not { } firstHitEntity)
-                continue;
-
-            PredictHit((uid, predicted), projectile, physics, firstHitEntity, hit);
+            // var contacts = _physics.GetContactingEntities(uid, physics, true);
+            // if (contacts.Count == 0)
+            //     continue;
+            // var hit = new HashSet<(NetEntity, MapCoordinates)>();
+            // EntityUid? firstHit = null;
+            // foreach (var contact in contacts)
+            // {
+            //     if (_ignorePredictionHitQuery.HasComp(contact) || !IsSameMap(uid, contact))
+            //         continue;
+            //     var netEnt = GetNetEntity(contact);
+            //     var pos = _transform.GetMapCoordinates(contact);
+            //     hit.Add((netEnt, pos));
+            //     firstHit ??= contact;
+            // }
+            // if (firstHit is not { } firstHitEntity)
+            //     continue;
+            // PredictHit((uid, predicted), projectile, physics, firstHitEntity, hit);
+            PredictFromContacts((uid, predicted), projectile, physics, transform.MapID);
         }
+        // CMU14 End
 
         var predictedQuery = EntityQueryEnumerator<PredictedProjectileHitComponent, SpriteComponent, TransformComponent>();
         while (predictedQuery.MoveNext(out var uid, out var hit, out var sprite, out var xform))

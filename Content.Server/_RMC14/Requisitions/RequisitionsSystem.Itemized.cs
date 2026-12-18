@@ -69,6 +69,14 @@ public sealed partial class RequisitionsSystem
             }
         }
 
+        // CMU14: index each replenishing pool once, including shared Govfor supplies.
+        BindGovforStock(computer, runtime);
+        foreach (var source in runtime.Sources.Values)
+        {
+            if (!source.Unlimited && (source.SharedStock == null || source.Manifest.Keys.Any(id => !source.SharedStock.ContainsKey(id))))
+                runtime.LimitedSources.Add(source);
+        }
+
         var prices = RequisitionsPriceCalculator.Calculate(priceSources);
 
         var overrides = new Dictionary<EntProtoId, RequisitionsItemOverride>();
@@ -114,10 +122,23 @@ public sealed partial class RequisitionsSystem
     private bool TryGetDeterministicManifest(RequisitionsEntry entry, out Dictionary<EntProtoId, int> manifest)
     {
         manifest = new Dictionary<EntProtoId, int>();
+        // CMU14: free supply shipments must be delivered intact.
+        if (entry.Crate == IndustryOreShipment || entry.Crate == IndustryOilShipment)
+            return false;
+        if (entry.RoundLimit > 0) // CMU14: round-limited kits must remain whole crates.
+            return false;
         if (!_prototypeManager.TryIndex<EntityPrototype>(entry.Crate, out var cratePrototype))
             return false;
 
         var componentFactory = EntityManager.ComponentFactory;
+        // CMU14 begin: ASRS vendor entries are already items. Keep filled gear intact.
+        if (entry.CMUFactionVendorItem &&
+            cratePrototype.TryComp<ItemComponent>(CompName.Get<ItemComponent>(componentFactory), out _))
+        {
+            AddManifestItem(manifest, entry.Crate, 1);
+            return true;
+        }
+        // CMU14 end
         // Keep deployment crates intact when their contents cannot be carried as items.
         // Spawning the machine directly can leave it anchored on the delivery pad.
         if (cratePrototype.TryComp<SpawnOnTerminateComponent>(
@@ -298,19 +319,32 @@ public sealed partial class RequisitionsSystem
             return false;
         }
 
-        if (source.Unlimited)
+        // CMU14: even an otherwise unlimited bundle can contain a shared item.
+        // if (source.Unlimited)
+        if (source.Unlimited && source.SharedStock == null)
             return true;
 
         foreach (var (prototype, amount) in source.Manifest)
         {
-            if (source.Current[prototype] < amount)
+            // CMU14: a bundle and its individual items draw from the same account stock.
+            // if (source.Current[prototype] < amount)
+            var stock = source.StockFor(prototype);
+            if (!stock.Unlimited && stock.Current[prototype] < amount)
                 return false;
         }
 
+        // CMU14 begin
         foreach (var (prototype, amount) in source.Manifest)
-            source.Current[prototype] -= amount;
-
-        StartSourceReplenish(source, _timing.CurTime);
+        {
+            // source.Current[prototype] -= amount;
+            var stock = source.StockFor(prototype);
+            if (stock.Unlimited)
+                continue;
+            stock.Current[prototype] -= amount;
+            StartSourceReplenish(stock, _timing.CurTime);
+        }
+        // StartSourceReplenish(source, _timing.CurTime);
+        // CMU14 end
         return true;
     }
 
@@ -323,9 +357,17 @@ public sealed partial class RequisitionsSystem
         stock = default!;
         if (!_itemizedCatalogs.TryGetValue(computer, out var runtime) ||
             !runtime.Sources.TryGetValue(key, out var source) ||
-            source.Unlimited)
+            // CMU14: source.Unlimited)
+            source.Unlimited && source.SharedStock == null)
         {
             return false;
+        }
+
+        // CMU14: a shared bundle is available when all its required items are in stock.
+        if (source.SharedStock != null)
+        {
+            stock = GetGovforBundleStock(source, key, time);
+            return true;
         }
 
         var current = source.Manifest.Min(pair => source.Current[pair.Key] / pair.Value);
@@ -341,8 +383,12 @@ public sealed partial class RequisitionsSystem
 
         var changed = false;
         var waitingForStock = false;
-        foreach (var source in runtime.Sources.Values)
+        // CMU14: iterate only the distinct pools, never the order aliases.
+        // foreach (var source in runtime.Sources.Values)
+        foreach (var source in runtime.LimitedSources)
         {
+            // CMU14: another terminal may have already refilled this account's stock this tick.
+            changed |= source.LastReplenish == time;
             if (source.Unlimited || source.IsFull)
             {
                 source.NextReplenish = TimeSpan.Zero;
@@ -361,13 +407,16 @@ public sealed partial class RequisitionsSystem
             while (!source.IsFull && time >= source.NextReplenish)
             {
                 source.AddBundles(Math.Max(1, source.Entry.StockReplenishAmount));
+                source.LastReplenish = time; // CMU14
                 changed = true;
                 if (!source.IsFull)
                     source.NextReplenish += source.Entry.StockReplenishDelay;
             }
         }
 
-        if (waitingForStock && time >= computer.Comp.NextStockUiUpdate)
+        // CMU14: stock replenishes above even when nobody is watching its countdown.
+        if (waitingForStock && time >= computer.Comp.NextStockUiUpdate &&
+            _itemizedUi.IsUiOpen(computer.Owner, RequisitionsUIKey.Key))
         {
             computer.Comp.NextStockUiUpdate = time + TimeSpan.FromSeconds(1);
             changed = true;
@@ -388,17 +437,32 @@ public sealed partial class RequisitionsSystem
             if (!runtime.SourcesByItem.TryGetValue(item.Prototype, out var sourceKeys))
                 continue;
 
-            var sources = sourceKeys.Select(key => runtime.Sources[key]).ToList();
-            if (sources.Any(source => source.Unlimited))
-                continue;
+            var unlimited = false;
+            long current = 0;
+            long max = 0;
+            int? seconds = null;
+            foreach (var key in sourceKeys)
+            {
+                // CMU14: show the same remaining stock as checkout.
+                // var source = runtime.Sources[key];
+                var source = runtime.Sources[key].StockFor(item.Prototype);
+                if (source.Unlimited)
+                {
+                    unlimited = true;
+                    break;
+                }
 
-            var current = sources.Sum(source => source.Current[item.Prototype]);
-            var max = sources.Sum(source => source.Maximum[item.Prototype]);
-            var seconds = sources.Where(source => !source.IsFull)
-                .Select(source => SecondsUntilReplenish(source, time))
-                .DefaultIfEmpty(0)
-                .Min();
-            result.Add(new RequisitionsItemStockInfo(item.Prototype, current, max, seconds));
+                current += source.Current[item.Prototype];
+                max += source.Maximum[item.Prototype];
+                if (!source.IsFull)
+                {
+                    var next = SecondsUntilReplenish(source, time);
+                    seconds = seconds is { } previous ? Math.Min(previous, next) : next;
+                }
+            }
+
+            if (!unlimited)
+                result.Add(new RequisitionsItemStockInfo(item.Prototype, checked((int) current), checked((int) max), seconds ?? 0));
         }
 
         return result;
@@ -463,8 +527,10 @@ public sealed partial class RequisitionsSystem
             return;
         }
 
-        var simulated = runtime.Sources.Values
-            .Where(source => !source.Unlimited)
+        // CMU14: simulate each distinct stock pool once.
+        // var simulated = runtime.Sources.Values
+        //     .Where(source => !source.Unlimited)
+        var simulated = runtime.LimitedSources
             .ToDictionary(source => source, source => new Dictionary<EntProtoId, int>(source.Current));
         foreach (var (prototype, request) in requested)
         {
@@ -483,8 +549,20 @@ public sealed partial class RequisitionsSystem
         }
 
         account.Balance -= (int) totalCost;
+        CMUNotifyBalanceChanged(account); // CMU14
         Dirty(computer.Comp.Account.Value, account);
+        // cmu edit start: who bought each shipment, for the colony firearm registry
+        var firstShipment = elevator.Comp.Orders.Count;
+        // cmu edit end
         elevator.Comp.Orders.AddRange(shipments);
+        // cmu edit start
+        for (var i = 0; i < shipments.Count; i++)
+        {
+            var bought = new Content.Server.CMU14.Requisitions.CMURequisitionsOrderBoughtEvent(elevator, firstShipment + i, actor,
+                computer.Comp.Faction);
+            RaiseLocalEvent(ref bought);
+        }
+        // cmu edit end
         Dirty(elevator);
         SendCheckoutResult(computer, actor, args.RequestId, RequisitionsCheckoutResult.Success);
         SendUIStateAll();
@@ -511,9 +589,12 @@ public sealed partial class RequisitionsSystem
         IEnumerable<(RequisitionsItemEntry Item, int Amount)> requests)
     {
         var plan = RequisitionsPackingPlan.Build(requests, computer.ItemShipmentWeightLimit);
+        // CMU14: the return allowance is based on the price of the items in each physical shipment.
+        var costs = requests.ToDictionary(line => line.Item.Prototype, line => line.Item.Cost);
         var shipments = plan.Crates.Select(crate => new RequisitionsEntry
         {
             Crate = computer.ItemShipmentCrate,
+            Cost = crate.Items.Sum(id => costs[id]), // CMU14
             Entities = new List<EntProtoId>(crate.Items),
             PackedWeight = crate.Weight,
         }).ToList();
@@ -521,6 +602,7 @@ public sealed partial class RequisitionsSystem
         shipments.AddRange(plan.Loose.Select(item => new RequisitionsEntry
         {
             Crate = item.Prototype,
+            Cost = costs[item.Prototype], // CMU14
             PackedWeight = item.Weight,
         }));
         return shipments;
@@ -535,10 +617,13 @@ public sealed partial class RequisitionsSystem
         if (!runtime.SourcesByItem.TryGetValue(prototype, out var sourceKeys))
             return false;
 
-        if (sourceKeys.Any(key => runtime.Sources[key].Unlimited))
+        // CMU14: if (sourceKeys.Any(key => runtime.Sources[key].Unlimited))
+        if (sourceKeys.Any(key => runtime.Sources[key].StockFor(prototype).Unlimited))
             return true;
 
-        var sources = sourceKeys.Select(key => runtime.Sources[key])
+        // CMU14: resolve the shared pool for this item in mixed bundles.
+        // var sources = sourceKeys.Select(key => runtime.Sources[key])
+        var sources = sourceKeys.Select(key => runtime.Sources[key].StockFor(prototype))
             .OrderBy(source => CompleteBundles(source, simulated[source]))
             .ThenByDescending(source => simulated[source][prototype])
             .ToList();
@@ -582,19 +667,43 @@ public sealed partial class RequisitionsSystem
     {
         public readonly Dictionary<(int Category, int Order), ItemizedSource> Sources = new();
         public readonly Dictionary<EntProtoId, List<(int Category, int Order)>> SourcesByItem = new();
+        public readonly List<ItemizedSource> LimitedSources = new(); // CMU14
     }
 
-    private sealed class ItemizedSource
+    // CMU14: the Govfor account owns its shared item sources.
+    // private sealed class ItemizedSource
+    internal sealed class ItemizedSource
     {
         public readonly RequisitionsEntry Entry;
         public readonly Dictionary<EntProtoId, int> Manifest;
         public readonly Dictionary<EntProtoId, int> Maximum = new();
         public Dictionary<EntProtoId, int> Current = new();
         public readonly bool Unlimited;
+        // CMU14: limited orders can be backed by shared stock instead of local stock.
+        public TimeSpan? LastReplenish;
+        public Dictionary<EntProtoId, ItemizedSource>? SharedStock;
+        public ItemizedSource StockFor(EntProtoId item) => SharedStock?.GetValueOrDefault(item) ?? this;
         public readonly int MaxBundles;
         public TimeSpan NextReplenish;
 
-        public bool IsFull => Unlimited || Current.All(pair => pair.Value >= Maximum[pair.Key]);
+        // CMU14 Begin: this check runs for every itemized source on each update.
+        public bool IsFull
+        {
+            get
+            {
+                if (Unlimited)
+                    return true;
+
+                foreach (var (prototype, amount) in Current)
+                {
+                    if (amount < Maximum[prototype])
+                        return false;
+                }
+
+                return true;
+            }
+        }
+        // CMU14 End
 
         public ItemizedSource(RequisitionsEntry entry, Dictionary<EntProtoId, int> manifest, TimeSpan time)
         {

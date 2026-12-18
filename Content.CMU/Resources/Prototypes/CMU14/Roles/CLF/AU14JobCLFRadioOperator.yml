@@ -1,5 +1,5 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobCLFRadioOperator
   roundSide: ThirdParty
   roundForce: CLF
@@ -9,9 +9,12 @@
     suffix: ROMEO
   - type: NpcFactionMember
     factions:
+    - AUColonist
     - CLF
   - type: CLFMember
   - type: ANPRCRadioUser
+  # the cell has one leader, so the operator can recrypto too or a dead leader strands the key
+  - type: ANPRCCryptoAuthority
   - type: Skills
     skills:
       RMCSkillEndurance: 1
@@ -20,6 +23,7 @@
       RMCSkillEngineer: 2
       RMCSkillFireman: 1
       RMCSkillJtac: 4
+      RMCSkillCqc: 1
       RMCSkillLeadership: 1
       RMCSkillIntel: 1
       RMCSkillVehicles: 1
@@ -46,12 +50,18 @@
   playTimeTracker: AU14JobCLFRadioOperator
   basePlaytimeTracker: true
   requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 18000 # 5 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
     - NonResuscitable
     - Epilepsy
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
   ranks:
     RMCRankCivilian: []
   startingGear: AU14GearCLFRadioOperator
@@ -60,7 +70,7 @@
   requireAdminNotify: false
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-clflrs
-  spawnMenuRoleName: CLF Radio Operator (CMU)
+  spawnMenuRoleName: cmu-spawn-role-clf-radio-operator-cmu 
   accessGroups:
   - Colonist
   roleWeight: 0.25
@@ -70,8 +80,6 @@
   equipment:
     id: AU14IDCardCLFCivilian
     pocket1: ANPRCFreqCardCLF
-  inhand:
-  - AU14CLFHeadset
 
 - type: entity
   parent: CMSpawnPointJobBase

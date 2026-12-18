@@ -1,5 +1,6 @@
 - type: job
   parent: CMJobBase
+  displayWeight: 14
   id: AU14JobCivilianPaPOfficer
   roundSide: Civilian
   roundForce: PAP
@@ -31,13 +32,21 @@
   setPreference: false
   canBeAntag: false
   requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 14400 # 4 hours
   - !type:AgeRequirement
     requiredAge: 21
   - !type:TraitsRequirement
     inverted: true
     traits:
     - Epilepsy
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUAlcoholic
+    - CMUDrugAddict
   playTimeTracker: AU14JobCivilianPaPOfficer
   ranks:
     RMCRankCivilian: []
@@ -76,11 +85,11 @@
     suitstorage: AU14BeltHolsterPistolBlack
     pocket1: AU14PouchIFAKFill
     pocket2: AU14PouchGeneralLargeLEOFilled
-  inhand:
-  - AU14GunCasePistolT73
   storage:
     back:
     - AU14GuidebookLawColonial
+    - CMURecordsTablet
+    - ForensicScanner
 
 - type: entity
   parent: CMSpawnPointJobBase

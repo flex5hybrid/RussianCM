@@ -1,0 +1,32 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: CMPillKelotane
+  id: CMUPillKelotaneOxycodone
+  name: "Pill"
+  description: "A Kelotane-Oxycodone (2:1) pill. Heals burns while also significantly reducing pain."
+  components:
+  - type: Solution
+    id: food
+    solution:
+        maxVol: 15
+        reagents:
+        - ReagentId: CMKelotane
+          Quantity: 10
+        - ReagentId: CMUOxycodone
+          Quantity: 5
+  - type: ExamineRequiresSkill
+    skilledExamine: cmu-pill-contents-kelotane-oxycodone
+
+- type: entity
+  parent: CMPacketPillsKelotane
+  id: CMUPacketPillsKelotaneOxycodone
+  name: "Kelotane/Oxycodone Mix Pill Packet"
+  description: "This packet contains Kelotane/Oxycodone mix pills. Heals burns while also significantly reducing pain. Once you take them out, they don't go back in."
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUPillKelotaneOxycodone
+      amount: 4
+  - type: IconLabel
+    labelTextLocId: cmu-kelotane-oxycodone-container-label-text

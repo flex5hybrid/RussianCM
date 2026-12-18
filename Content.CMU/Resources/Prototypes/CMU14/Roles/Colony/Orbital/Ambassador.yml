@@ -1,10 +1,13 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobCivilianAmbassadorCCA
   roundSide: Civilian
   roundForce: CCA
   roundRole: CivilianAmbassadorCCA
   roundComponents:
+  - type: CMUExtraLanguages # the ambassador's own allegiance languages, on top of the colony's
+    languages:
+    - Swahili
   - type: AU14CallsignRole
     exempt: true
   - type: Skills
@@ -29,6 +32,7 @@
     - GOVFOR
   - type: Marine
     Faction: govfor
+  - type: Ambassador
 
   name: au14-job-name-civilianambassadorcca
   description: au14-job-description-civilianambassadorcca
@@ -49,6 +53,7 @@
   - AUPrisonStaff
   access:
   - AU14AccessColonyAmbassador
+  - AU14AccessAmbassadorCCA
   roleWeight: 0.25
 
 - type: startingGear
@@ -59,9 +64,12 @@
     id: AU14IDCardCCAAmbassador
     outerClothing: AU14CivilianJacketTanPufferVest
     ears: AU14AmbassadorCCAHeadset
+    ears2: AU14TranslatorDevice
     pocket1: AU14StampCCAA
+    pocket2: CMUPepperSpray
   inhand:
   - AU14PortableVendorCCA
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -82,13 +90,17 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
+  - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
+  - CivJumpsuitAU14
+  - CivJacketAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14
 
 # ├──[ CLF ]─────────────────────────────────────────────────────────┤
 
@@ -99,6 +111,9 @@
   roundForce: ICSC
   roundRole: CivilianAmbassadorICSC
   roundComponents:
+  - type: CMUExtraLanguages # the ambassador's own allegiance languages, on top of the colony's
+    languages:
+    - French
   - type: AU14CallsignRole
     exempt: true
   - type: Skills
@@ -123,6 +138,7 @@
     - GOVFOR
   - type: Marine
     Faction: govfor
+  - type: Ambassador
 
   name: au14-job-name-civilianambassadoricsc
   description: au14-job-description-civilianambassadoricsc
@@ -143,6 +159,7 @@
   - AUPrisonStaff
   access:
   - AU14AccessColonyAmbassador
+  - AU14AccessAmbassadorICSC
   roleWeight: 0.25
 
 - type: startingGear
@@ -153,9 +170,12 @@
     id: AU14IDCardICSCAmbassador
     outerClothing: RMCJacketCorporateBlack
     ears: AU14AmbassadorICSCHeadset
+    ears2: AU14TranslatorDevice
     pocket1: AU14StampICSCA
+    pocket2: CMUPepperSpray
   inhand:
   - AU14PortableVendorICSC
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -178,13 +198,17 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
+  - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
+  - CivJumpsuitAU14
+  - CivJacketAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14
 
 - type: job
   parent: CMJobBase
@@ -193,6 +217,10 @@
   roundForce: TWE
   roundRole: CivilianAmbassadorTWE
   roundComponents:
+  - type: CMUExtraLanguages # the ambassador's own allegiance languages, on top of the colony's
+    languages:
+    - English
+    - Japanese
   - type: AU14CallsignRole
     exempt: true
   - type: Skills
@@ -214,9 +242,10 @@
       state: twe_ambassador
   - type: NpcFactionMember
     factions:
-    - GOVFOR
+    - CMUTWE
   - type: Marine
-    Faction: govfor
+    Faction: ""
+  - type: Ambassador
 
   name: au14-job-name-civilianambassadortwe
   description: au14-job-description-civilianambassadortwe
@@ -237,6 +266,7 @@
   - AUPrisonStaff
   access:
   - AU14AccessColonyAmbassador
+  - AU14AccessAmbassadorTWE
   roleWeight: 0.25
 
 - type: startingGear
@@ -247,9 +277,12 @@
     id: AU14IDCardTWEAmbassador
     outerClothing: AU14CivilianJacketOldCoat
     ears: AU14ColonyAmbassadorTWEHeadset
+    ears2: AU14TranslatorDevice
     pocket1: AU14StampTWEA
+    pocket2: CMUPepperSpray
   inhand:
   - AU14PortableVendorTWE
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -270,13 +303,17 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
+  - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
+  - CivJumpsuitAU14
+  - CivJacketAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14
 
 - type: job
   parent: CMJobBase
@@ -285,6 +322,10 @@
   roundForce: UA
   roundRole: CivilianAmbassadorUA
   roundComponents:
+  - type: CMUExtraLanguages # the ambassador's own allegiance languages, on top of the colony's
+    languages:
+    - English
+    - Spanish
   - type: AU14CallsignRole
     exempt: true
   - type: Skills
@@ -310,6 +351,7 @@
   # - CMUVAI
   - type: Marine
   # Faction: ""
+  - type: Ambassador
 
   name: au14-job-name-civilianambassadorua
   description: au14-job-description-civilianambassadorua
@@ -330,6 +372,7 @@
   - AUPrisonStaff
   access:
   - AU14AccessColonyAmbassador
+  - AU14AccessAmbassadorUA
   roleWeight: 0.25
 
 - type: startingGear
@@ -340,9 +383,12 @@
     id: AU14IDCardUAAmbassador
     outerClothing: RMCFancySuitJacketBrown
     ears: AU14AmbassadorUAHeadset
+    ears2: AU14TranslatorDevice
     pocket1: AU14StampUAA
+    pocket2: CMUPepperSpray
   inhand:
   - AU14PortableVendorUA
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -363,13 +409,18 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
+  - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
+  - CivJumpsuitAU14
+  - CivJacketAU14
+  - RecruiterPatchesAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14
 
 - type: job
   parent: CMJobBase
@@ -378,6 +429,10 @@
   roundForce: UPP
   roundRole: CivilianAmbassadorUPP
   roundComponents:
+  - type: CMUExtraLanguages # the ambassador's own allegiance languages, on top of the colony's
+    languages:
+    - Mandarin
+    - Russian
   - type: AU14CallsignRole
     exempt: true
   - type: Skills
@@ -399,9 +454,10 @@
       state: upp_ambassador
   - type: NpcFactionMember
     factions:
-    - GOVFOR
+    - AUUpp
   - type: Marine
-    Faction: govfor
+    Faction: ""
+  - type: Ambassador
 
   name: au14-job-name-civilianambassadorupp
   description: au14-job-description-civilianambassadorupp
@@ -422,6 +478,7 @@
   - AUPrisonStaff
   access:
   - AU14AccessColonyAmbassador
+  - AU14AccessAmbassadorUPP
   roleWeight: 0.25
 
 - type: startingGear
@@ -432,9 +489,12 @@
     id: AU14IDCardUPPAmbassador
     outerClothing: RMCCoatSPP
     ears: AU14AmbassadorUPPHeadset
+    ears2: AU14TranslatorDevice
     pocket1: AU14StampUPPA
+    pocket2: CMUPepperSpray
   inhand:
   - AU14PortableVendorUPP
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -455,10 +515,14 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
+  - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
+  - CivJumpsuitAU14
+  - CivJacketAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14

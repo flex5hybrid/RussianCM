@@ -1,0 +1,6 @@
+- type: entity
+  parent: RMCHandsVeteranPMC
+  id: CMUHandsVeteranPMC
+  components:
+  - type: CMArmor
+    explosionArmor: 20

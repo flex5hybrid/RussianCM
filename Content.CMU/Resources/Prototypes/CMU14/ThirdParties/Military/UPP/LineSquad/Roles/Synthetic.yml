@@ -5,6 +5,7 @@
   roundForce: UPPLine
   roundRole: UPPLineSynthetic
   roundComponents:
+  - type: Synth
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
@@ -21,21 +22,17 @@
   - type: JobPrefix
     prefix: cmu-uppline-prefix-synthetic
   - type: Language
-    spokenLanguages:
-    - Russian
-    - English
-    - Mandarin
-    - TacticalSignLanguage
-    understoodLanguages:
-    - Russian
-    - English
-    - Mandarin
-    - TacticalSignLanguage
-    currentLanguage: Russian
+    preset: AU14LanguagePresetSynth
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+  - type: CMUExtraLanguages
     defaultLanguage: Russian
-  name: cmu-uppline-name-synthetic
+  name: cmu-job-title-uppline-synthetic
   description: cmu-uppline-description-synthetic
   playTimeTracker: CMUJobUPPLineSynthetic
+  isSynthetic: true
+  whitelisted: true
+  whitelistParent: CMUJobSyntheticWhitelist
   ranks:
     RMCRankCivilian: []
   startingGear: CMUGearUPPLineSynthetic
@@ -71,13 +68,14 @@
 - type: startingGear
   id: CMUGearUPPLineSynthetic
   equipment:
-    head: ArmorHelmetPMCOfficer
-    back: RMCPMCSyntheticSmartpack
-    belt: RMCBeltMedicBagPMCFilled
+    head: CMHeadCapSPPBeret
+    back: RMCSatchelSPP
+    belt: RMCBeltMedicBagSPPCommandoFilled
     suitstorage: RMCScabbardMacheteFilled
-    jumpsuit: RMCJumpsuitVeteranPMCSynth
-    outerClothing: RMCArmorM4PMCSynthFilled
-    shoes: RMCBootsPMCFilled
+    jumpsuit: CMJumpsuitSPP
+    outerClothing: RMCArmorSPPSupportSynth
+    shoes: RMCBootsSPPFilled
+    ears: RMCHeadsetGROM
     id: CMUIDCardUPPLineSynthetic
     pocket1: RMCPouchToolsSocFilledSynthetic
     pocket2: RMCPouchConstructionFillLowGrade

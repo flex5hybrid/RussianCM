@@ -13,8 +13,15 @@ public sealed partial class CLFSleeperAgentRuleSystem : GameRuleSystem<CLFSleepe
 {
     // matches IntelConsoleClaimSystem's group naming; "govfor" never had a fax machine
     private const string ClfFaxGroup = "clf";
-    private const string MilitaryFaxGroup = "military-command";
     private const string ClfPaperPrototype = "CMUPaperCLF";
+    // The advisory fans out to every command surface so burning one copy cannot bury it.
+    private static readonly string[] AdvisoryFaxGroups =
+    {
+        "military-command",
+        "marshal-bureau",
+        "colony-command",
+        "warship-command",
+    };
 
     [Dependency] private WantedSystem _wantedSystem = default!;
     [Dependency] private PlatoonSpawnRuleSystem _platoonSpawn = default!;
@@ -40,18 +47,21 @@ public sealed partial class CLFSleeperAgentRuleSystem : GameRuleSystem<CLFSleepe
         // Platoon voting means govfor is not always USCM; the advisory must wear
         // the deployed platoon's own letterhead and intelligence branch.
         var sender = AdvisorySender(_platoonSpawn.SelectedGovforPlatoon);
-        _wantedSystem.SendFaxToGroup(
-            MilitaryFaxGroup,
-            "Security Advisory",
-            BuildGovforFax(sender.Branch),
-            "paper_stamp-centcom",
-            new List<StampDisplayInfo>
-            {
-                new() { StampedColor = Color.FromHex("#1a3a6e"), StampedName = "INTEL" }
-            }, sender.Paper);
+        foreach (var group in AdvisoryFaxGroups)
+        {
+            _wantedSystem.SendFaxToGroup(
+                group,
+                "Security Advisory",
+                BuildGovforFax(sender.Branch),
+                "paper_stamp-centcom",
+                new List<StampDisplayInfo>
+                {
+                    new() { StampedColor = Color.FromHex("#1a3a6e"), StampedName = "INTEL" }
+                }, sender.Paper);
+        }
     }
 
-    private static string BuildClfFax()
+    private string BuildClfFax()
     {
         return "[head=3][color=#2e5a1e]Colony Liberation Front[/color][/head]\n\n" +
                "[color=#2e5a1e]▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄[/color]\n\n" +
@@ -59,10 +69,7 @@ public sealed partial class CLFSleeperAgentRuleSystem : GameRuleSystem<CLFSleepe
                "[bold]From:[/bold] [bold]CLF High Command[/bold]\n" +
                "[color=#2e5a1e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]\n" +
                "Comrades,\n" +
-               "  Intelligence confirms a sleeper operative has been embedded within the Government Forces " +
-               "unit currently deployed to this colony. They are operating under deep cover in a leadership " +
-               "position. Do not attempt direct contact — support their efforts by maintaining pressure " +
-               "on the occupiers, and do not compromise their identity.\n\n" +
+               Loc.GetString("cmu-clf-sleeper-fax-briefing") + "\n\n" +
                "Freedom or death,\n" +
                "[color=#2e5a1e][bolditalic]CLF High Command[/bolditalic][/color]\n" +
                "[color=#2e5a1e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]";
@@ -78,18 +85,15 @@ public sealed partial class CLFSleeperAgentRuleSystem : GameRuleSystem<CLFSleepe
             _ => ("CMPaper", "Command Intelligence"),
         };
 
-    private static string BuildGovforFax(string intelBranch)
+    private string BuildGovforFax(string intelBranch)
     {
-        return "[head=3][color=#1a3a6e]Intelligence Advisory — CONFIDENTIAL[/color][/head]\n\n" +
+        return "[head=3][color=#1a3a6e]Intelligence Advisory | CONFIDENTIAL[/color][/head]\n\n" +
                "[color=#1a3a6e]▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄[/color]\n\n" +
                "[bold]To:[/bold] [italic]Platoon Commander[/italic]\n" +
                $"[bold]From:[/bold] [bold]{intelBranch}[/bold]\n" +
                "[color=#1a3a6e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]\n" +
                "Commander,\n" +
-               "  Pre-deployment intelligence suggests CLF operatives may have infiltrated your unit " +
-               "prior to embarkation. Exercise caution with personnel in leadership and security roles. " +
-               "Conduct internal security screening at your discretion and report any suspicious activity " +
-               "to command. Treat this advisory with the highest confidentiality — do not distribute.\n\n" +
+               Loc.GetString("cmu-clf-sleeper-fax-advisory") + "\n\n" +
                "Signed,\n" +
                $"[color=#1a3a6e][bolditalic]{intelBranch}[/bolditalic][/color]\n" +
                "[color=#1a3a6e]‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾[/color]";

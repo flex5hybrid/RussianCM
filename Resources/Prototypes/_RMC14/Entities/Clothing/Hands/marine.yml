@@ -12,9 +12,11 @@
     fiberMaterial: fibers-leather
     fiberColor: fibers-black
   - type: FingerprintMask
-  - type: CMArmor # CMU14: armored like AU14GlovesBase/RMCHandsVeteran
-    melee: 40 # CMU14
-    bullet: 40 # CMU14
+  - type: CMArmor # CMU14: standard tactical gloves
+    # CMU14    melee: 40
+    # CMU14    bullet: 40
+    melee: 5
+    bullet: 0
     explosionArmor: 20 # CMU14
   - type: SquadArmor
     layer: Gloves

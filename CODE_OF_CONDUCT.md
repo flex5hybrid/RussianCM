@@ -1,10 +1,10 @@
-# CMU Code of Conduct
+# CM14 Code of Conduct
 
-CMU is built by volunteers from all over the world. Developers, mappers, spriters, testers,
+CM14 is built by volunteers from all over the world. Developers, mappers, spriters, testers,
 and people who just like talking about the game. Diversity is one of our strengths, but it
 only works if everyone can participate comfortably. This code sets the ground rules.
 
-It applies to everyone in CMU spaces at every level: commenters, contributors, and
+It applies to everyone in CM14 spaces at every level: commenters, contributors, and
 maintainers alike. It is not an exhaustive list of forbidden behavior. Read it as a guide
 to enriching the community, not a rulebook to argue against!
 
@@ -32,20 +32,20 @@ to enriching the community, not a rulebook to argue against!
   - unwelcome sexual attention;
   - advocating or encouraging any of the above;
   - repeated harassment: if someone asks you to stop, you stop.
-- **When we disagree, understand why.** CMU draws on a wide range of perspectives, and being
+- **When we disagree, understand why.** CM14 draws on a wide range of perspectives, and being
   unable to see why someone holds a view doesn't make them wrong! People make mistakes;
   blame doesn't fix them. Focus on resolving the issue and learning from it.
 
 ## Scope
 
-This code applies to the CMU GitHub repositories and spaces managed by the CMU project.
-Other spaces, such as the CMU Discord and game servers, have their own rules but follow the
+This code applies to the CM14 GitHub repositories and spaces managed by the CM14 project.
+Other spaces, such as the CM14 Discord and game servers, have their own rules but follow the
 same spirit.
 
 ## Enforcement
 
-If you believe someone is violating this code, report it by privately contacting a CMU
-code maintainer or the host(s) on the [CMU Discord](https://discord.gg/colonialmarines).
+If you believe someone is violating this code, report it by privately contacting a CM14
+code maintainer or the host(s) on the [CM14 Discord](https://discord.gg/cm14).
 
 Maintainers may take corrective action on content that violates this code: editing or
 deleting content, and temporarily or permanently blocking a user from the repository.

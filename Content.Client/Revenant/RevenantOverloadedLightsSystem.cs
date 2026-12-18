@@ -39,7 +39,8 @@ public sealed partial class RevenantOverloadedLightsSystem : SharedRevenantOverl
         Dirty(uid, light);
     }
 
-    private void OnShutdown(EntityUid uid, RevenantOverloadedLightsComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, RevenantOverloadedLightsComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, RevenantOverloadedLightsComponent component, ref ComponentShutdown args)
     {
         if (!_lights.TryGetLight(uid, out var light))
             return;

@@ -1,0 +1,12 @@
+author: troytroy400
+category: CMU
+changes:
+- message: New DS map Banerjee's Canal, a large city map.
+  type: Add
+- message: Removed the window shutters from Hybrisa Prospera.
+  type: Tweak
+- message: The fog and orange walls at the edge of the map no longer show on the tactical
+    map.
+  type: Tweak
+time: '2026-12-05T05:35:18.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2735

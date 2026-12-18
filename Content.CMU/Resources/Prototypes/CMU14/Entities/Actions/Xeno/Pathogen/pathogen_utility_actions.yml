@@ -1,0 +1,23 @@
+- type: entity  
+  parent: ActionXenoBase  
+  id: CMU14ActionXenoPathogenGuardianLink
+  name: Mycelial Link (50)
+  description: Spend your reserve to absorb 50% of damage to one ally for 10 seconds. Critical allies within 8 tiles draw 100% protection. Purple outlines show an active link.
+  components:  
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: shield_xeno
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: true
+    range: 30
+  - type: EntityTargetAction
+    event: !type:XenoGuardianLinkActionEvent
+    canTargetSelf: false
+    toggleOutline: false
+  - type: XenoActionPlasma
+    cost: 50

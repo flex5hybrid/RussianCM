@@ -25,6 +25,8 @@
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\XamlIL.targets" />
   <ItemGroup>
+    <!-- CMU14: Keep medical HUD colors visible when the player is starving or parched. -->
+    <Compile Remove="Nutrition\NutritionOverlay.cs;Nutrition\NutritionOverlaySystem.cs" />
     <Compile Include="..\Content.CMU\Client\**\*.cs" Link="CMU14\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Content.CMU\Client\**\*.xaml" Link="CMU14\%(RecursiveDir)%(Filename)%(Extension)" />
     <AdditionalFiles Include="..\Content.CMU\Client\**\*.xaml" Link="CMU14\%(RecursiveDir)%(Filename)%(Extension)" />

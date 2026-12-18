@@ -57,7 +57,8 @@ public sealed partial class XenoDespoilerCatalyzeSystem : EntitySystem
         args.Handled = true;
     }
 
-    private void OnShutdown(EntityUid uid, XenoDespoilerComponent comp, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, XenoDespoilerComponent comp, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, XenoDespoilerComponent comp, ref ComponentShutdown args)
     {
         if (TryComp<XenoDespoilerServerComponent>(uid, out var server))
             DespawnVisual(server);

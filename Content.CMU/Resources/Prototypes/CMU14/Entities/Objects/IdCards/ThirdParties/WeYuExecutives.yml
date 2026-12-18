@@ -2,10 +2,22 @@
   parent: CMIDCardBase
   categories: [ HideSpawnMenu ]
   id: CMUIDCardWeYuSiteDirector
-  name: WY site director ID card
+  name: WY director ID card
   components:
   - type: PresetIdCard
     job: CMUJobWeYuSiteDirector
+  - type: ItemIFF
+    factions:
+    - FactionWEYU
+
+- type: entity
+  parent: CMIDCardBase
+  categories: [ HideSpawnMenu ]
+  id: CMUIDCardWYDeltaTeamDirector
+  name: WY Delta Team director ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobWYDeltaTeamDirector
   - type: ItemIFF
     factions:
     - FactionWEYU
@@ -90,6 +102,18 @@
   components:
   - type: PresetIdCard
     job: CMUJobWeYuLawyer
+  - type: ItemIFF
+    factions:
+    - FactionWEYU
+
+- type: entity
+  parent: CMIDCardBase
+  categories: [ HideSpawnMenu ]
+  id: CMUIDCardWeYuProtectionSpecialist
+  name: WY personal protection specialist ID card
+  components:
+  - type: PresetIdCard
+    job: CMUJobWeYuProtectionSpecialist
   - type: ItemIFF
     factions:
     - FactionWEYU

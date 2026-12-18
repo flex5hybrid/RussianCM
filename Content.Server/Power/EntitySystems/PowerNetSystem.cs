@@ -12,6 +12,7 @@ using JetBrains.Annotations;
 using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Threading;
+using Robust.Shared.Profiling;
 
 namespace Content.Server.Power.EntitySystems
 {
@@ -26,6 +27,7 @@ namespace Content.Server.Power.EntitySystems
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private IParallelManager _parMan = default!;
         [Dependency] private BatterySystem _battery = default!;
+        [Dependency] private ProfManager _prof = default!;
 
         [Dependency] private EntityQuery<ApcPowerReceiverBatteryComponent> _apcBatteryQuery = default!;
         [Dependency] private EntityQuery<PowerNetworkBatteryComponent> _powerNetworkBatteryQuery = default!;
@@ -44,7 +46,6 @@ namespace Content.Server.Power.EntitySystems
             UpdatesAfter.Add(typeof(NodeGroupSystem));
             _solver = new(_cfg.GetCVar(CCVars.DebugPow3rDisableParallel));
 
-            SubscribeLocalEvent<ApcPowerReceiverComponent, MapInitEvent>(ApcPowerReceiverMapInit);
             SubscribeLocalEvent<ApcPowerReceiverComponent, ComponentInit>(ApcPowerReceiverInit);
             SubscribeLocalEvent<ApcPowerReceiverComponent, ComponentShutdown>(ApcPowerReceiverShutdown);
             SubscribeLocalEvent<ApcPowerReceiverComponent, ComponentRemove>(ApcPowerReceiverRemove);
@@ -74,18 +75,14 @@ namespace Content.Server.Power.EntitySystems
             _solver = new(val);
         }
 
-        private void ApcPowerReceiverMapInit(Entity<ApcPowerReceiverComponent> ent, ref MapInitEvent args)
-        {
-            _appearance.SetData(ent, PowerDeviceVisuals.Powered, ent.Comp.Powered);
-        }
-
         private void ApcPowerReceiverInit(EntityUid uid, ApcPowerReceiverComponent component, ComponentInit args)
         {
             AllocLoad(component.NetworkLoad);
         }
 
         private void ApcPowerReceiverShutdown(EntityUid uid, ApcPowerReceiverComponent component,
-            ComponentShutdown args)
+            // CMU14: ComponentShutdown args)
+            ref ComponentShutdown args)
         {
             _powerState.Loads.Free(component.NetworkLoad.Id);
         }
@@ -116,7 +113,8 @@ namespace Content.Server.Power.EntitySystems
             AllocBattery(component.NetworkBattery);
         }
 
-        private void BatteryShutdown(EntityUid uid, PowerNetworkBatteryComponent component, ComponentShutdown args)
+        // CMU14: private void BatteryShutdown(EntityUid uid, PowerNetworkBatteryComponent component, ComponentShutdown args)
+        private void BatteryShutdown(EntityUid uid, PowerNetworkBatteryComponent component, ref ComponentShutdown args)
         {
             _powerState.Batteries.Free(component.NetworkBattery.Id);
         }
@@ -133,11 +131,12 @@ namespace Content.Server.Power.EntitySystems
 
         private void PowerConsumerInit(EntityUid uid, PowerConsumerComponent component, ComponentInit args)
         {
-            _powerNetConnector.BaseNetConnectorInit(component);
+            _powerNetConnector.BaseNetConnectorInit(uid, component);
             AllocLoad(component.NetworkLoad);
         }
 
-        private void PowerConsumerShutdown(EntityUid uid, PowerConsumerComponent component, ComponentShutdown args)
+        // CMU14: private void PowerConsumerShutdown(EntityUid uid, PowerConsumerComponent component, ComponentShutdown args)
+        private void PowerConsumerShutdown(EntityUid uid, PowerConsumerComponent component, ref ComponentShutdown args)
         {
             _powerState.Loads.Free(component.NetworkLoad.Id);
         }
@@ -154,11 +153,12 @@ namespace Content.Server.Power.EntitySystems
 
         private void PowerSupplierInit(EntityUid uid, PowerSupplierComponent component, ComponentInit args)
         {
-            _powerNetConnector.BaseNetConnectorInit(component);
+            _powerNetConnector.BaseNetConnectorInit(uid, component);
             AllocSupply(component.NetworkSupply);
         }
 
-        private void PowerSupplierShutdown(EntityUid uid, PowerSupplierComponent component, ComponentShutdown args)
+        // CMU14: private void PowerSupplierShutdown(EntityUid uid, PowerSupplierComponent component, ComponentShutdown args)
+        private void PowerSupplierShutdown(EntityUid uid, PowerSupplierComponent component, ref ComponentShutdown args)
         {
             _powerState.Supplies.Free(component.NetworkSupply.Id);
         }
@@ -278,23 +278,30 @@ namespace Content.Server.Power.EntitySystems
         {
             base.Update(frameTime);
 
-            ReconnectNetworks();
+            using (_prof.Group("CMU Power Reconnect"))
+                ReconnectNetworks();
 
             // Synchronize batteries
-            RaiseLocalEvent(new NetworkBatteryPreSync());
+            using (_prof.Group("CMU Power Battery PreSync"))
+                RaiseLocalEvent(new NetworkBatteryPreSync());
 
             // Run power solver.
-            _solver.Tick(frameTime, _powerState, _parMan);
+            using (_prof.Group("CMU Power Solver"))
+                _solver.Tick(frameTime, _powerState, _parMan);
 
             // Synchronize batteries, the other way around.
-            RaiseLocalEvent(new NetworkBatteryPostSync());
+            using (_prof.Group("CMU Power Battery PostSync"))
+                RaiseLocalEvent(new NetworkBatteryPostSync());
 
             // Send events where necessary.
             // TODO: Instead of querying ALL power components every tick, and then checking if an event needs to be
             // raised, should probably assemble a list of entity Uids during the actual solver steps.
-            UpdateApcPowerReceiver(frameTime);
-            UpdatePowerConsumer();
-            UpdateNetworkBattery();
+            using (_prof.Group("CMU Power APC Receivers"))
+                UpdateApcPowerReceiver(frameTime);
+            using (_prof.Group("CMU Power Consumers"))
+                UpdatePowerConsumer();
+            using (_prof.Group("CMU Power Network Batteries"))
+                UpdateNetworkBattery();
         }
 
         private void ReconnectNetworks()

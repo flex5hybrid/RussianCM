@@ -12,6 +12,7 @@
     background:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_goon
+  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillEndurance: 2
@@ -34,9 +35,9 @@
   greeting: cmu-weyuexec-greeting
   icon: CMJobIconExecChief
   joinNotifyCrew: false
-  supervisors: cmu-weyuexec-supervisors-sitedirector
+  supervisors: cmu-weyuexec-supervisors-director
   accessGroups:
-  - auwy
+  - CMUWYCommand
   hidden: false
 
 - type: entity
@@ -46,7 +47,7 @@
   components:
   - type: GhostTakeoverAvailable
   - type: GhostRoleApplySpecial
-    squad: SquadPMC
+    squad: CMUSquadWYCorporate
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -68,7 +69,7 @@
     head: RMCHeadCapManager
     belt: RMCBeltHolsterPistolWeYaMK80Fill
     shoes: RMCShoesLaceup
-    ears: RMCHeadsetDistressPMCDirector
+    ears: RMCHeadsetDistressWeYa
     back: CMSatchel
     pocket1: RMCUniversalRecorder
     pocket2: CMClipboard

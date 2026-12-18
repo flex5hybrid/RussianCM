@@ -1,4 +1,4 @@
-ui-options-header-cmu-gunship = CMU Gunship Controls
+ui-options-header-cmu-gunship = CM14 Gunship Controls
 ui-options-function-cmu-gunship-forward = Move gunship forward
 ui-options-function-cmu-gunship-back = Move gunship backward
 ui-options-function-cmu-gunship-left = Strafe gunship left
@@ -118,6 +118,16 @@ cmu-gunship-direct-fire-no-ammunition = The direct-fire weapon has no compatible
 cmu-gunship-lag14-requires-stable-hover = The LAG-14 can only deploy while the gunship is in stable tactical hover.
 cmu-gunship-lag14-no-ground-below = There is no ground directly below the LAG-14.
 cmu-gunship-lag14-area-obstructed = The LAG-14 deployment area below is obstructed.
+
+# Dropship nav console alarm toggles
+cmu-gunship-firearm-header = Firearm
+cmu-gunship-firearm-enabled = Enabled
+cmu-gunship-firearm-disabled = Disabled
+
+cmu-dropship-master-alarm-header = Master Alarm
+cmu-dropship-master-alarm-mute = Mute Alarm
+cmu-dropship-master-alarm-unmute = Unmute Alarm
+
 
 cmu-tactical-land-session-active = This navigation console is already designating a tactical hover.
 cmu-tactical-land-console-unavailable = This navigation console cannot designate tactical landings.

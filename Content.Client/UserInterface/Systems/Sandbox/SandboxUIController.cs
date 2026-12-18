@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.Administration.Managers;
+using Content.Client.CMU14.Spawning; // CMU14
 using Content.Client.Gameplay;
 using Content.Client.Sandbox;
 using Content.Client.UserInterface.Controls;
@@ -35,8 +36,10 @@ public sealed partial class SandboxUIController : UIController, IOnStateChanged<
     private SandboxWindow? _window;
 
     // TODO hud refactor cache
-    private EntitySpawningUIController EntitySpawningController => UIManager.GetUIController<EntitySpawningUIController>();
-    private TileSpawningUIController TileSpawningController => UIManager.GetUIController<TileSpawningUIController>();
+    // CMU14: the content spawn menus, with categories, favourites and filters.
+    private CMUEntitySpawningUIController EntitySpawningController => UIManager.GetUIController<CMUEntitySpawningUIController>();
+    private CMUTileSpawningUIController TileSpawningController => UIManager.GetUIController<CMUTileSpawningUIController>();
+    // CMU14 end
     private DecalPlacerUIController DecalPlacerController => UIManager.GetUIController<DecalPlacerUIController>();
 
     private MenuButton? SandboxButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.SandboxButton;

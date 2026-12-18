@@ -1,4 +1,6 @@
-ui-options-header-rmc = CMU
+# cmu edit start
+ui-options-header-rmc = CM14
+# cmu edit end
 
 ui-options-function-rmc-activate-attachable-barrel = Activate barrel attachment
 ui-options-function-rmc-activate-attachable-rail = Activate rail attachment
@@ -15,10 +17,14 @@ ui-options-function-rmc-pick-up-dropped-items = Pick up dropped items
 ui-options-function-rmc-interact-with-other-hand = Interact with other hand
 ui-options-function-rmc-rest = Rest
 
-ui-options-header-rmc-xeno = Xenonid
+# cmu edit start: lore names
+ui-options-header-rmc-xeno = Xenomorph
+# cmu edit end
 
-ui-options-function-cm-xeno-wide-swing = Xenonid thrust attack
-ui-options-function-rmc-xeno-rest = Xenonid Rest
+# cmu edit start: lore names
+ui-options-function-cm-xeno-wide-swing = Xenomorph thrust attack
+ui-options-function-rmc-xeno-rest = Xenomorph Rest
+# cmu edit end
 
 ui-options-function-smart-equip-uniform = Smart-equip to uniform
 ui-options-function-smart-equip-armor = Smart-equip to armor

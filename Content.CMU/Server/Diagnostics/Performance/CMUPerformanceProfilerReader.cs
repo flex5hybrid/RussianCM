@@ -39,7 +39,12 @@ internal sealed record CMUPerformanceProfileReport(
     IReadOnlyList<CMUPerformanceProfileCounter> Counters,
     int EventsRead,
     bool Truncated,
-    CMUPerformanceProfileCoverage Coverage);
+    CMUPerformanceProfileCoverage Coverage)
+{
+    public IReadOnlyList<CMUPerformanceFrameSamples> FrameSamples { get; init; } = [];
+}
+
+internal sealed record CMUPerformanceFrameSamples(long IndexOffset, IReadOnlyList<CMUPerformanceProfileSample> Samples);
 
 internal readonly record struct CMUPerformanceProfileCoverage(
     string Status,
@@ -105,7 +110,8 @@ internal static class CMUPerformanceProfilerReader
         ProfManager profiler,
         IReadOnlySet<string> entitySystemNames,
         int frameLimit,
-        int eventLimit)
+        int eventLimit,
+        long sinceIndexOffset = 0)
     {
         if (!profiler.IsEnabled)
             return new([], [], [], 0, false, new("disabled", 0, 0, 0, 0, 0, 0));
@@ -115,6 +121,7 @@ internal static class CMUPerformanceProfilerReader
         int eventsToRead = Math.Clamp(eventLimit, 128, 100000);
         long validLogStart = buffer.LogWriteOffset - buffer.LogBuffer.LongLength;
         long validIndexStart = Math.Max(0, buffer.IndexWriteOffset - buffer.IndexBuffer.LongLength);
+        validIndexStart = Math.Clamp(sinceIndexOffset, validIndexStart, buffer.IndexWriteOffset);
         var candidates = new List<CMUPerformanceProfileCandidate>((int) Math.Min(int.MaxValue,
             buffer.IndexWriteOffset - validIndexStart));
         int indexed = 0;
@@ -162,12 +169,14 @@ internal static class CMUPerformanceProfilerReader
 
         var indices = selectedOffsets.ToList();
         var frames = new List<CMUPerformanceProfileFrame>(indices.Count);
-        var samples = new Dictionary<string, SampleAccumulator>(StringComparer.Ordinal);
+        var samples = new Dictionary<(string Kind, string Name), SampleAccumulator>();
+        var frameSamples = new List<CMUPerformanceFrameSamples>(indices.Count);
         var counters = new Dictionary<string, CounterAccumulator>(StringComparer.Ordinal);
         int eventsRead = 0;
 
         foreach (long offset in indices)
         {
+            var localSamples = new Dictionary<(string Kind, string Name), SampleAccumulator>();
             ref ProfIndex index = ref buffer.Index(offset);
             TimeAndAllocSample frameTiming = GetFrameTiming(buffer, index);
             long start = Math.Max(index.StartPos, validLogStart);
@@ -194,13 +203,13 @@ internal static class CMUPerformanceProfilerReader
                             firstTick ??= log.Value.Value.Int64;
                             lastTick = log.Value.Value.Int64;
                         }
-                        AddValue(profiler, entitySystemNames, samples, counters, log.Value);
+                        AddValue(profiler, entitySystemNames, localSamples, counters, log.Value);
                         break;
                     case ProfLogType.GroupEnd:
                         AddSample(
                             profiler,
                             entitySystemNames,
-                            samples,
+                            localSamples,
                             "group",
                             log.GroupEnd.StringId,
                             log.GroupEnd.Value);
@@ -211,6 +220,15 @@ internal static class CMUPerformanceProfilerReader
             frames.Add(new(offset, partial ? null : TryGetFrameNumber(profiler, buffer, index),
                 frameTiming.Time, frameTiming.Alloc, GetTickCount(profiler, buffer, index, start),
                 partial, firstTick, lastTick));
+            var rows = localSamples.Values.Select(sample => sample.ToRow()).ToArray();
+            frameSamples.Add(new(offset, rows));
+            foreach (var (key, local) in localSamples)
+            {
+                if (!samples.TryGetValue(key, out var total))
+                    samples.Add(key, local);
+                else
+                    total.Merge(local);
+            }
         }
 
         return new(
@@ -219,7 +237,7 @@ internal static class CMUPerformanceProfilerReader
             counters.Values.Select(counter => counter.ToRow()).ToArray(),
             eventsRead,
             truncated,
-            coverage);
+            coverage) { FrameSamples = frameSamples };
     }
 
     internal static IReadOnlyList<long> SelectFrameOffsets(
@@ -231,9 +249,15 @@ internal static class CMUPerformanceProfilerReader
         int framesToRead = Math.Clamp(frameLimit, 1, 128);
         int eventsToRead = Math.Clamp(eventLimit, 128, 100000);
         int rankedCount = Math.Max(1, framesToRead / 3);
-        var prioritized = new List<CMUPerformanceProfileCandidate>(framesToRead);
+        var prioritized = new List<CMUPerformanceProfileCandidate>(candidates.Count);
         var selected = new HashSet<long>();
 
+        // Preserve the current incident before adding historical extremes. A large old frame must
+        // not repeatedly consume the event budget while newer input or simulation stalls go unseen.
+        AddCandidates(candidates.OrderByDescending(candidate => candidate.Offset).Take(1));
+        AddCandidates(candidates
+            .Where(candidate => candidate.TickCount > 0)
+            .OrderByDescending(candidate => candidate.Offset).Take(1));
         AddCandidates(candidates.OrderByDescending(candidate => candidate.TimeSeconds).Take(rankedCount));
         AddCandidates(candidates.OrderByDescending(candidate => candidate.AllocatedBytes).Take(rankedCount));
         AddCandidates(candidates
@@ -246,6 +270,8 @@ internal static class CMUPerformanceProfilerReader
         var offsets = new List<long>(prioritized.Count);
         foreach (CMUPerformanceProfileCandidate candidate in prioritized)
         {
+            if (offsets.Count >= framesToRead)
+                break;
             if (offsets.Count > 0 && expectedEvents + candidate.EventCount > eventsToRead)
             {
                 truncated = true;
@@ -254,6 +280,12 @@ internal static class CMUPerformanceProfilerReader
 
             offsets.Add(candidate.Offset);
             expectedEvents += candidate.EventCount;
+            // Capture reads the retained tail when even the newest frame exceeds the budget.
+            if (expectedEvents > eventsToRead)
+            {
+                truncated = true;
+                break;
+            }
         }
 
         offsets.Sort();
@@ -263,8 +295,6 @@ internal static class CMUPerformanceProfilerReader
         {
             foreach (CMUPerformanceProfileCandidate candidate in source)
             {
-                if (prioritized.Count >= framesToRead)
-                    return;
                 if (selected.Add(candidate.Offset))
                     prioritized.Add(candidate);
             }
@@ -274,7 +304,7 @@ internal static class CMUPerformanceProfilerReader
     private static void AddValue(
         ProfManager profiler,
         IReadOnlySet<string> entitySystemNames,
-        Dictionary<string, SampleAccumulator> samples,
+        Dictionary<(string Kind, string Name), SampleAccumulator> samples,
         Dictionary<string, CounterAccumulator> counters,
         ProfLogValue log)
     {
@@ -299,7 +329,7 @@ internal static class CMUPerformanceProfilerReader
     private static void AddSample(
         ProfManager profiler,
         IReadOnlySet<string> entitySystemNames,
-        Dictionary<string, SampleAccumulator> samples,
+        Dictionary<(string Kind, string Name), SampleAccumulator> samples,
         string kind,
         int stringId,
         ProfValue value)
@@ -316,12 +346,12 @@ internal static class CMUPerformanceProfilerReader
 
     private static void AddSample(
         IReadOnlySet<string> entitySystemNames,
-        Dictionary<string, SampleAccumulator> samples,
+        Dictionary<(string Kind, string Name), SampleAccumulator> samples,
         string kind,
         string name,
         TimeAndAllocSample value)
     {
-        string key = $"{kind}:{name}";
+        var key = (kind, name);
         if (!samples.TryGetValue(key, out SampleAccumulator? sample))
         {
             sample = new(kind, name, kind == "sample" && entitySystemNames.Contains(name));
@@ -399,6 +429,15 @@ internal static class CMUPerformanceProfilerReader
         private double _maxSeconds;
         private long _totalAllocatedBytes;
         private long _maxAllocatedBytes;
+
+        public void Merge(SampleAccumulator other)
+        {
+            _count += other._count;
+            _totalSeconds += other._totalSeconds;
+            _maxSeconds = Math.Max(_maxSeconds, other._maxSeconds);
+            _totalAllocatedBytes += other._totalAllocatedBytes;
+            _maxAllocatedBytes = Math.Max(_maxAllocatedBytes, other._maxAllocatedBytes);
+        }
 
         public void Add(TimeAndAllocSample sample)
         {

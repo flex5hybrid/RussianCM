@@ -1,5 +1,6 @@
 using Content.Server.NPC.Systems;
 using Content.Server.Humanoid;
+using Content.Server.CMU14.Weapons.Ranged;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.MycotoxinInject;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -11,6 +12,7 @@ using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -26,6 +28,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Chat;
 using Content.Shared.StatusEffectNew;
 using Content.Server._RMC14.Language.Systems;
+using Content.Shared._RMC14.Language.Components;
 using Content.Shared.Radio.Components;
 using Content.Server.Ghost.Roles.Components;
 using Robust.Shared.Player;
@@ -34,9 +37,12 @@ using Content.Shared._RMC14.TacticalMap;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
 using Content.Shared._RMC14.Synth;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Whitelist;
 using Content.Shared._RMC14.Pulling;
+using Content.Shared._RMC14.Marines.Skills;
 using Robust.Shared.GameObjects;
 using Content.Shared.CMU14.Medical.Anatomy.BodyParts.Events;
 using Content.Shared.Body.Part;
@@ -46,21 +52,24 @@ namespace Content.Server.CMU14.Xenomorphs.Pathogen.Walker;
 
 public sealed partial class CMUPathogenWalkerSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly NpcFactionSystem _faction = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly IPrototypeManager _protoMgr = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly LanguageSystem _language = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly HumanoidOrganAppearanceSystem _humanoidAppearance = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private NpcFactionSystem _faction = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private IPrototypeManager _protoMgr = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private LanguageSystem _language = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private HumanoidOrganAppearanceSystem _humanoidAppearance = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private CMUHostileIFFSystem _hostileIFF = default!;
 
     private static readonly ProtoId<NpcFactionPrototype> WalkerFaction = "CMU14PathogenWalker";
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
@@ -75,12 +84,55 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<CMUWalkerCapacityEvent>(OnCheckCapacity);
         SubscribeLocalEvent<CMUMycotoxinInjectDoReanimateEvent>(OnReanimate);
         SubscribeLocalEvent<CMUPathogenWalkerComponent, MobStateChangedEvent>(OnWalkerDeath);
         SubscribeLocalEvent<CMUPathogenWalkerComponent, ExaminedEvent>(OnWalkerExamined);
+        SubscribeLocalEvent<CMUPathogenWalkerComponent, MindAddedMessage>(OnWalkerOccupied);
         SubscribeNetworkEvent<CMUPathogenWalkerAcceptNetEvent>(OnAcceptNet);
         SubscribeNetworkEvent<CMUPathogenWalkerDeclineNetEvent>(OnDeclineNet);
         SubscribeLocalEvent<BodyPartComponent, BodyPartSeveredEvent>(OnWalkerSevered);
+    }
+
+    private EntityUid? WalkerHive(EntityUid injector)
+    {
+        if (_hive.GetHive(injector) is { } hive)
+            return hive.Owner;
+
+        var hives = EntityQueryEnumerator<HiveComponent, MetaDataComponent>();
+        while (hives.MoveNext(out var uid, out _, out var meta))
+        {
+            if (meta.EntityPrototype?.ID == "CMUPathogenHive")
+                return uid;
+        }
+
+        return null;
+    }
+
+    private void OnCheckCapacity(ref CMUWalkerCapacityEvent args)
+    {
+        args.Full = IsFull(WalkerHive(args.Injector));
+    }
+
+    private bool IsFull(EntityUid? hive)
+    {
+        var remaining = _config.GetCVar(CMUWalkerCVars.MaxWalkersPerHive);
+        if (remaining <= 0)
+            return true;
+
+        // Pending offers and scheduled revivals reserve a slot. Permanently dead bodies do not.
+        var walkers = AllEntityQuery<CMUPathogenWalkerComponent, MobStateComponent>();
+        while (walkers.MoveNext(out var uid, out var walker, out var mob))
+        {
+            if (walker.Hive != hive || TerminatingOrDeleted(uid) ||
+                mob.CurrentState == MobState.Dead && walker.ReviveAt == null && walker.OfferExpiresAt == null)
+                continue;
+
+            if (--remaining == 0)
+                return true;
+        }
+
+        return false;
     }
 
     private void OnReanimate(CMUMycotoxinInjectDoReanimateEvent ev)
@@ -88,29 +140,30 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         var target = ev.Target;
         var injector = ev.Injector;
 
-        if (HasComp<CMUPathogenWalkerComponent>(target))
+        if (HasComp<CMUPathogenWalkerComponent>(target) || HasComp<CMUBloodburstedHostComponent>(target))
             return;
 
-        if (HasComp<SynthComponent>(target))
+        if (HasComp<SynthComponent>(target) || HasComp<YautjaComponent>(target))
+            return;
+
+        // Passive conversions reach this handler without the channel's validation.
+        var hive = WalkerHive(injector);
+        if (IsFull(hive))
             return;
 
         var walker = EnsureComp<CMUPathogenWalkerComponent>(target);
-
-        var hives = EntityQueryEnumerator<HiveComponent, MetaDataComponent>();
-        while (hives.MoveNext(out var hiveUid, out _, out var meta))
-        {
-            if (meta.EntityPrototype?.ID != "CMUPathogenHive")
-                continue;
-
+        walker.Hive = hive;
+        if (hive is { } hiveUid)
             _hive.SetHive(target, hiveUid);
-            walker.Hive = hiveUid;
-            break;
-        }
 
         RemComp<CMUOrganBlindnessComponent>(target);
         RemComp<CMUOrganVisionImpairmentComponent>(target);
 
         _faction.AddFaction(target, WalkerFaction);
+        // the dogtag IFF came along otherwise and the walker's old side shot straight through it
+        _hostileIFF.StripIFF(target);
+        // Reanimatable hosts like monkeys can lack the language component entirely.
+        EnsureComp<LanguageComponent>(target);
         _language.SetExclusiveLanguage(target, "Pathogen");
 
         EnsureComp<IntrinsicRadioReceiverComponent>(target);
@@ -128,6 +181,12 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         RaiseLocalEvent(target, ref whitelistEv);
 
         EquipMarker(target, walker);
+
+        foreach (var (skill, min) in walker.MinimumSkills)
+        {
+            if (_skills.GetSkill(target, skill) < min)
+                _skills.SetSkill(target, skill, min);
+        }
 
         // If the victim has a connected player, show the offer popup.
         // Otherwise skip straight to ghost role.
@@ -160,9 +219,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         // Decap is permanent death
         walker.ReviveAt = null;
         walker.RevivesUsed = walker.MaxRevives;
-        walker.OfferResolved = true;
-        walker.OfferExpiresAt = null;
-        Dirty(args.Body, walker);
+        EndOffer(args.Body, walker);
 
         RemComp<GhostTakeoverAvailableComponent>(args.Body);
         RemComp<GhostRoleComponent>(args.Body);
@@ -170,37 +227,50 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("cmu14-walker-permanent-death"), args.Body, PopupType.Medium);
     }
 
-    private void OnAcceptNet(CMUPathogenWalkerAcceptNetEvent ev, EntitySessionEventArgs args)
+    private void OnWalkerOccupied(Entity<CMUPathogenWalkerComponent> ent, ref MindAddedMessage args)
     {
-        var uid = GetEntity(ev.Target);
-        if (!TryComp<CMUPathogenWalkerComponent>(uid, out var walker) || walker.OfferResolved)
-            return;
+        // A new occupant must not inherit the previous player's timeout.
+        if (ent.Comp.OfferExpiresAt != null)
+            EndOffer(ent, ent.Comp);
+    }
 
+    private void EndOffer(EntityUid uid, CMUPathogenWalkerComponent walker)
+    {
         walker.OfferResolved = true;
         walker.OfferExpiresAt = null;
         Dirty(uid, walker);
-        ActivateWalker(uid, walker);
+    }
+
+    private void OnAcceptNet(CMUPathogenWalkerAcceptNetEvent ev, EntitySessionEventArgs args)
+    {
+        RespondToOffer(GetEntity(ev.Target), args.SenderSession, true);
     }
 
     private void OnDeclineNet(CMUPathogenWalkerDeclineNetEvent ev, EntitySessionEventArgs args)
     {
-        var uid = GetEntity(ev.Target);
-        if (!TryComp<CMUPathogenWalkerComponent>(uid, out var walker) || walker.OfferResolved)
-            return;
-
-        walker.OfferResolved = true;
-        walker.OfferExpiresAt = null;
-        Dirty(uid, walker);
-        MakeGhostRole(uid, walker);
+        RespondToOffer(GetEntity(ev.Target), args.SenderSession, false);
     }
 
-    private void ActivateWalker(EntityUid uid, CMUPathogenWalkerComponent walker)
+    private void RespondToOffer(EntityUid uid, ICommonSession sender, bool accepted)
     {
-        Revive(uid, walker);
+        if (!TryComp<CMUPathogenWalkerComponent>(uid, out var walker) ||
+            walker.OfferResolved || walker.OfferExpiresAt is not { } expiry || expiry <= _timing.CurTime ||
+            !TryGetWalkerSession(uid, out var recipient) || recipient != sender)
+            return;
+
+        if (accepted)
+        {
+            EndOffer(uid, walker);
+            Revive(uid, walker);
+        }
+        else
+            MakeGhostRole(uid, walker);
     }
 
     private void MakeGhostRole(EntityUid uid, CMUPathogenWalkerComponent walker)
     {
+        EndOffer(uid, walker);
+
         // Eject current mind so the ghost role system can hand out a fresh one.
         if (_mind.TryGetMind(uid, out var mindId, out _))
             _mind.TransferTo(mindId, null);
@@ -274,10 +344,6 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
                 walker.OfferExpiresAt != null &&
                 time >= walker.OfferExpiresAt)
             {
-                walker.OfferResolved = true;
-                walker.OfferExpiresAt = null;
-                Dirty(uid, walker);
-
                 MakeGhostRole(uid, walker);
             }
 
@@ -347,7 +413,7 @@ public sealed partial class CMUPathogenWalkerSystem : EntitySystem
         // Full CMU heal: parts, organs, bones, wounds, status effects - not just DamageableComponent.
         RaiseLocalEvent(uid, new RejuvenateEvent());
 
-        if (walker.Hive is { } hiveUid && hiveUid.IsValid())
+        if (walker.Hive is { } hiveUid && !TerminatingOrDeleted(hiveUid))
             _hive.SetHive(uid, hiveUid);
 
         _mobState.ChangeMobState(uid, MobState.Alive, null);

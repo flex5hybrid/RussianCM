@@ -313,3 +313,26 @@
   components:
   - type: Sprite
     sprite: CMU14/Structures/Walls/upp_door_greyglass.rsi
+
+# cmu edit start
+- type: entity
+  parent: CMAirlock
+  id: RMCAirlockSPPGrey
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/Airlocks/SPP/spp_grey_airlock.rsi
+
+- type: entity
+  parent: CMAirlockGlass
+  id: RMCAirlockSPPGreyGlass
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/Airlocks/SPP/spp_grey_airlock_glass.rsi
+
+- type: entity
+  parent: RMCAirlockSPPGrey
+  id: RMCAirlockSPPUtility
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Doors/Airlocks/SPP/spp_utility_airlock.rsi
+# cmu edit end

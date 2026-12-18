@@ -15,9 +15,17 @@ internal sealed class AuRoundSelectionState
     public string? SelectedGovforShip { get; set; }
     public string? SelectedOpforShip { get; set; }
     public List<ThirdPartyPrototype> SelectedThirdParties { get; } = new();
+    public HashSet<ThirdPartyPrototype> SpawnedThirdParties { get; } = new();
     public bool DistressSignalThirdPartiesLocked { get; set; }
     public bool DistressSignalThirdPartyFillCompleted { get; set; }
+    public Dictionary<string, int> LockedSurvivorSlots { get; } = new();
     public int DistressSignalSurvivorCount { get; set; }
+    public int? VehiclePopulation { get; private set; }
+
+    // Revalidating an empty survivor roster must not move the vehicle thresholds.
+    public void LockVehiclePopulation(int connectedPlayers) => VehiclePopulation ??= connectedPlayers;
+    /// <summary>Planet rare parties that rolled in for this Distress Signal round, with their arrival time.</summary>
+    public List<(ThirdPartyPrototype Party, TimeSpan Arrival)> RareThirdPartyArrivals { get; } = new();
 
     public void Reset()
     {
@@ -28,9 +36,13 @@ internal sealed class AuRoundSelectionState
         SelectedGovforShip = null;
         SelectedOpforShip = null;
         SelectedThirdParties.Clear();
+        SpawnedThirdParties.Clear();
         DistressSignalThirdPartiesLocked = false;
         DistressSignalThirdPartyFillCompleted = false;
+        LockedSurvivorSlots.Clear();
         DistressSignalSurvivorCount = 0;
+        VehiclePopulation = null;
+        RareThirdPartyArrivals.Clear();
     }
 
     public void ResetDistressSignalThirdPartyLock()
@@ -40,11 +52,17 @@ internal sealed class AuRoundSelectionState
 
         DistressSignalThirdPartiesLocked = false;
         DistressSignalThirdPartyFillCompleted = false;
+        LockedSurvivorSlots.Clear();
         DistressSignalSurvivorCount = 0;
+        VehiclePopulation = null;
+        RareThirdPartyArrivals.Clear();
     }
 
     public void SetPlanet(string planetId, RMCPlanetMapPrototypeComponent planet)
     {
+        if (SelectedPlanetId != planetId && LockedSurvivorSlots.Count > 0)
+            ResetDistressSignalThirdPartyLock();
+
         SelectedPlanetId = planetId;
         SelectedPlanet = planet;
     }

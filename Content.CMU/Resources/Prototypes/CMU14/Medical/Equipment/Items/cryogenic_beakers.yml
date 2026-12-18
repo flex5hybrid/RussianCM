@@ -1,0 +1,111 @@
+- type: entity
+  parent: CMBeakerLarge
+  id: CMULargeBeakerCryoxadone
+  name: cmu-large-beaker-marine-cryoxadone
+  suffix: CM14, Filled
+  components:
+  - type: Label
+    currentLabel: reagent-name-cmcryoxadone
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: CMCryoxadone
+        Quantity: 120
+
+- type: entity
+  parent: CMBeakerLarge
+  id: CMULargeBeakerAloxadone
+  name: large beaker of aloxadone
+  suffix: CM14, Filled
+  components:
+  - type: Label
+    currentLabel: reagent-name-aloxadone
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: Aloxadone
+        Quantity: 120
+
+- type: entity
+  parent: CMBeakerLarge
+  id: CMULargeBeakerTraumoxadone
+  name: large beaker of traumoxadone
+  suffix: CM14, Filled
+  components:
+  - type: Label
+    currentLabel: reagent-name-traumoxadone
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: Traumoxadone
+        Quantity: 120
+
+- type: entity
+  parent: CMBeakerLarge
+  id: CMULargeBeakerUrishoxadone
+  name: large beaker of urishoxadone
+  suffix: CM14, Filled
+  components:
+  - type: Label
+    currentLabel: reagent-name-urishoxadone
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: Urishoxadone
+        Quantity: 120
+
+- type: entity
+  parent: CMBeakerLarge
+  id: CMULargeBeakerDoxarubixadone
+  name: large beaker of doxarubixadone
+  suffix: CM14, Filled
+  components:
+  - type: Label
+    currentLabel: reagent-name-doxarubixadone
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: Doxarubixadone
+        Quantity: 120
+
+- type: entity
+  parent: CMBeakerLarge
+  id: CMULargeBeakerNecrosol
+  name: large beaker of necrosol
+  suffix: CM14, Filled
+  components:
+  - type: Label
+    currentLabel: reagent-name-necrosol
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: Necrosol
+        Quantity: 120
+
+- type: entity
+  parent: CMBeakerLarge
+  id: CMULargeBeakerOpporozidone
+  name: large beaker of opporozidone
+  suffix: CM14, Filled
+  components:
+  - type: Label
+    currentLabel: reagent-name-opporozidone
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 120
+      reagents:
+      - ReagentId: Opporozidone
+        Quantity: 120

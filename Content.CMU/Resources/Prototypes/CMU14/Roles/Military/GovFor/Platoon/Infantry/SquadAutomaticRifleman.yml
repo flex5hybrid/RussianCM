@@ -1,11 +1,12 @@
 - type: job
   abstract: true
   parent: AU14JobMilitaryBase
+  displayWeight: 0
   id: AU14JobSquadAutomaticRiflemanBaseAbstract
   name: au14-job-name-govforsquadautomaticrifleman
   description: au14-job-description-govforsquadautomaticrifleman
   icon: "AU14JobIconAFN"
-  spawnMenuRoleName: Automatic Rifleman (GOVFOR)
+  spawnMenuRoleName: cmu-spawn-role-automatic-rifleman-govfor
   startingGear: AU14GearGOVFORSquadAutomaticRifleman
   dummyStartingGear: AU14GearGOVFORAutoRiflemanDummy
   playTimeTracker: AU14JobGOVFORSquadAutomaticRifleman
@@ -64,12 +65,20 @@
       prefix: au14-job-prefix-AU14JobGOVFORSquadAutomaticRiflemanWYPMC
 
   requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 10800 # 3 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
     - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - NonResuscitable
-    - NoEnglish
     - CMUProstheticLeftArm
     - CMUProstheticRightArm
     - CMUProstheticLeftLeg
@@ -77,6 +86,9 @@
     - SlowRunner
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -135,6 +147,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -152,6 +165,7 @@
   dummyStartingGear: AU14GearopforAutoRiflemanDummy
   accessGroups:
   - AU14OpforGunner
+  useLoadoutOfJob: AU14JobGOVFORSquadAutomaticRifleman
 
 - type: startingGear
   id: AU14GearopforSquadAutomaticRifleman

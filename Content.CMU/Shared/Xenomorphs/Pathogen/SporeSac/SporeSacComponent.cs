@@ -25,7 +25,7 @@ public sealed partial class CMUXenoSporeSacComponent : Component
 
     /// <summary>Max range from the xeno to the target tile.</summary>
     [DataField, AutoNetworkedField]
-    public float Range = 5f;
+    public float Range = 1.5f;
 
     [DataField, AutoNetworkedField]
     public TimeSpan PlaceDelay = TimeSpan.FromSeconds(1.5);

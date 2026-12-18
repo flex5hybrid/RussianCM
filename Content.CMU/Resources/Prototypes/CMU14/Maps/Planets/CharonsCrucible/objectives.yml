@@ -1,0 +1,183 @@
+# Charon's Crucible objectives. Each objective entity is placed on the map; the hack targets and laptop markers sit in
+# the Lasalle labs and the AI core.
+
+# ├──[ HACK TARGETS ]────────────────────────────────────────────────┤
+
+# CMUMachineryComputerObjective (Structures/CM13/props.yml) is the low yield terminal.
+- type: entity
+  parent: CMUMachineryComputerObjective
+  id: CMUMachineryComputerObjectiveHighYield
+  name: "Secure Research Console"
+  description: "A locked-down research terminal holding a full Lasalle research archive behind heavy encryption."
+  suffix: High Yield
+
+- type: entity
+  parent: CMUPropBase
+  id: CMUSecureAIConsole
+  name: "Secure AI Console"
+  description: "A hardened console wired straight into the colony AI core. Its data logs sit behind layers of Lasalle encryption."
+  components:
+  - type: Physics
+    canCollide: false
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/computer.rsi
+    state: comm_logs
+  - type: InteractionOutline
+
+# ├──[ LASALLE RESEARCH LAPTOP ]─────────────────────────────────────┤
+
+- type: entity
+  parent: AU14ObjectiveItemWYLaptop
+  id: CMUObjectiveItemLasalleLaptop
+  name: "Lasalle Research Laptop"
+  description: "A Lasalle Bionational field laptop full of pyrotrinium research notes. Password protected and encrypted."
+
+- type: entity
+  parent: MarkerBase
+  id: CMULasalleLaptopSpawnMarker
+  name: Lasalle Research Laptop Spawn Marker
+  suffix: Fetch Objective
+  components:
+  - type: Sprite
+    state: red
+  - type: CMUObjectiveMarker
+    fetchId: CMULasalleLaptopSpawnMarker
+
+# ├──[ OBJECTIVES ]──────────────────────────────────────────────────┤
+
+- type: entity
+  parent: MarkerBase
+  id: CMUObjectiveLargePyrotriniumCrystal
+  name: Secure a Large Pyrotrinium Crystal Objective
+  suffix: Fetch Objective
+  components:
+  - type: Sprite
+    state: red
+  - type: CMUObjective
+    id: cmulargepyrotriniumcrystal
+    factionNeutral: true
+    allowedPresets: &charonsPresets
+    - ForceOnForce
+    - DistressSignal
+    - ColonyFall
+    - Insurgency
+    factions: &charonsFactions
+    - opfor
+    - govfor
+    - weyu
+    - CLF
+    repeating: false
+    objectiveLevel: 1
+    customPoints: 15
+    roundEndMessage: Securing a large pyrotrinium crystal
+    objectiveDescription: "Secure a Large Pyrotrinium Crystal"
+  - type: FetchObjective
+    targetPrototype: CMUPyrotriniumCrystal
+    fetchCount: 1
+    # The two crystals placed in the caves; within 48 tiles of where this objective is placed.
+    catalog: false
+
+- type: entity
+  parent: MarkerBase
+  id: CMUObjectiveLowYieldScientificData
+  name: Low Yield Scientific Data Recovery Objective
+  suffix: Hack Objective
+  components:
+  - type: Sprite
+    state: red
+  - type: CMUObjective
+    id: cmulowyieldscientificdata
+    factionNeutral: true
+    allowedPresets: *charonsPresets
+    factions: *charonsFactions
+    repeating: false
+    objectiveLevel: 1
+    customPoints: 15
+    roundEndMessage: Recovering low yield scientific data
+    objectiveDescription: "Low Yield Scientific Data Recovery - Hack Secure Console"
+  - type: InteractObjective
+    interactables:
+    - CMUMachineryComputerObjective
+    doAfterMessageBegin: "You begin pulling research data off the terminal..."
+    doAfterMessageComplete: "You recover a handful of research files."
+    interactTime: 10
+    interactionsNeeded: 1
+    totalCompletionsNeeded: 1
+
+- type: entity
+  parent: MarkerBase
+  id: CMUObjectiveHighYieldScientificData
+  name: High Yield Scientific Data Recovery Objective
+  suffix: Hack Objective
+  components:
+  - type: Sprite
+    state: red
+  - type: CMUObjective
+    id: cmuhighyieldscientificdata
+    factionNeutral: true
+    allowedPresets: *charonsPresets
+    factions: *charonsFactions
+    repeating: false
+    objectiveLevel: 1
+    customPoints: 25
+    roundEndMessage: Recovering high yield scientific data
+    objectiveDescription: "High Yield Scientific Data Recovery - Hack Secure Console"
+  - type: InteractObjective
+    interactables:
+    - CMUMachineryComputerObjectiveHighYield
+    doAfterMessageBegin: "You begin breaking the terminal's encryption..."
+    doAfterMessageComplete: "You download the terminal's research archive."
+    interactTime: 20
+    interactionsNeeded: 1
+    totalCompletionsNeeded: 1
+
+- type: entity
+  parent: MarkerBase
+  id: CMUObjectiveAICoreDataLog
+  name: Recover AI Core Data Log Objective
+  suffix: Hack Objective
+  components:
+  - type: Sprite
+    state: red
+  - type: CMUObjective
+    id: cmuaicoredatalog
+    factionNeutral: true
+    allowedPresets: *charonsPresets
+    factions: *charonsFactions
+    repeating: false
+    objectiveLevel: 2
+    customPoints: 30
+    roundEndMessage: Recovering the AI core data log
+    objectiveDescription: "Recover AI Core Data Log - Hack Secure AI Console"
+  - type: InteractObjective
+    interactables:
+    - CMUSecureAIConsole
+    doAfterMessageBegin: "You begin cracking the AI core's data logs..."
+    doAfterMessageComplete: "You copy the AI core's data log."
+    interactTime: 30
+    interactionsNeeded: 1
+    totalCompletionsNeeded: 1
+
+- type: entity
+  parent: MarkerBase
+  id: CMUObjectiveLasalleResearchLaptop
+  name: Retrieve Lasalle Research Laptop Objective
+  suffix: Fetch Objective
+  components:
+  - type: Sprite
+    state: red
+  - type: CMUObjective
+    id: cmulasalleresearchlaptop
+    factionNeutral: true
+    allowedPresets: *charonsPresets
+    factions: *charonsFactions
+    repeating: false
+    objectiveLevel: 2
+    customPoints: 30
+    roundEndMessage: Retrieving the Lasalle research laptop
+    objectiveDescription: "Retrieve Lasalle Research Laptop"
+  - type: FetchObjective
+    targetPrototype: CMUObjectiveItemLasalleLaptop
+    spawnMarkerId: CMULasalleLaptopSpawnMarker
+    spawnCount: 1
+    fetchCount: 1

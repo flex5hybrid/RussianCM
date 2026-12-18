@@ -18,9 +18,11 @@ public sealed partial class ExpendableLightSystem : VisualizerSystem<ExpendableL
         SubscribeLocalEvent<ExpendableLightComponent, ComponentShutdown>(OnLightShutdown);
     }
 
-    private void OnLightShutdown(EntityUid uid, ExpendableLightComponent component, ComponentShutdown args)
+    // CMU14: private void OnLightShutdown(EntityUid uid, ExpendableLightComponent component, ComponentShutdown args)
+    private void OnLightShutdown(EntityUid uid, ExpendableLightComponent component, ref ComponentShutdown args)
     {
         component.PlayingStream = _audioSystem.Stop(component.PlayingStream);
+        RemoveBurnAmbience(uid); // CMU14: release the owned, budgeted burn ambience.
     }
 
     protected override void OnAppearanceChange(EntityUid uid, ExpendableLightComponent comp, ref AppearanceChangeEvent args)
@@ -46,12 +48,23 @@ public sealed partial class ExpendableLightSystem : VisualizerSystem<ExpendableL
         if (!AppearanceSystem.TryGetData<ExpendableLightState>(uid, ExpendableLightVisuals.State, out var state, args.Component))
             return;
 
+        UpdateBurnAmbience((uid, comp), state); // CMU14
         switch (state)
         {
+            // CMU14 Begin: initialize the burning sprite for observers entering mid-burn.
+            case ExpendableLightState.PhaseOne:
+            case ExpendableLightState.PhaseTwo:
+            case ExpendableLightState.PhaseThree:
+            case ExpendableLightState.PhaseFour:
+            case ExpendableLightState.PhaseFive:
+            case ExpendableLightState.Fading:
+            // CMU14 End
             case ExpendableLightState.Lit:
-                _audioSystem.Stop(comp.PlayingStream);
-                comp.PlayingStream = _audioSystem.PlayPvs(
-                    comp.LoopedSound, uid)?.Entity;
+                // CMU14 Begin: burn audio shares the ambient budget instead of restarting on every appearance change.
+                // _audioSystem.Stop(comp.PlayingStream);
+                // comp.PlayingStream = _audioSystem.PlayPvs(
+                //     comp.LoopedSound, uid)?.Entity;
+                // CMU14 End
 
                 if (SpriteSystem.LayerMapTryGet((uid, args.Sprite), ExpendableLightVisualLayers.Overlay, out var layerIdx, true))
                 {

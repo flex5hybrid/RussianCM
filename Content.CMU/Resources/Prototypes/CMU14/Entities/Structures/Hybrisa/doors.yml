@@ -1,0 +1,18 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Hybrisa content that came across with it.
+
+- type: entity
+  parent: RMCShutterHybrisa
+  id: CMUShutterHybrisaOpen
+  suffix: Open
+  components:
+  - type: Door
+    state: Open
+  - type: Occluder
+    enabled: false
+  - type: Physics
+    canCollide: false
+  - type: Airtight
+    airBlocked: false
+  - type: RadiationBlocker
+    enabled: false

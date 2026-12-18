@@ -5,5 +5,8 @@
   maxLimit: 1
   loadouts:
   - SatchelEngineerAU14
+  - CMSatchelAU14
+  - SlingSatchelBlackAU14
+  - SlingSatchelBlueAU14
 
 # scientist

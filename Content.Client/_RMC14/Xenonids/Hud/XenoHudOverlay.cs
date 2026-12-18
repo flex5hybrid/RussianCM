@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Energy;
 using Content.Shared._RMC14.Xenonids.Dancer;
 using Content.Shared._RMC14.Xenonids.Despoiler;
+using Content.Shared._RMC14.Xenonids.Heatshield;
 using Content.Shared._RMC14.Xenonids.Maturing;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Plasma;
@@ -35,8 +36,9 @@ using static Robust.Shared.Utility.SpriteSpecifier;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.FixedPoint;
-using AbominationComponent = Content.Shared.CMU14.Threats.Mobs.Abomination.AbominationComponent;
-using AbominationMimicTransformedComponent = Content.Shared.CMU14.Threats.Mobs.Abomination.AbominationMimicTransformedComponent;
+using BiomorphComponent = Content.Shared.CMU14.Threats.Mobs.Biomorph.BiomorphComponent; // CMU14
+using BiomorphMimicTransformedComponent = Content.Shared.CMU14.Threats.Mobs.Biomorph.BiomorphMimicTransformedComponent; // CMU14
+using YautjaHudViewerComponent = Content.Shared.CMU14.Yautja.YautjaHudViewerComponent; // CMU14
 
 namespace Content.Client._RMC14.Xenonids.Hud;
 
@@ -49,6 +51,15 @@ public sealed partial class XenoHudOverlay : Overlay
     private static readonly ResPath RsiPathFreeze = new("/Textures/_RMC14/Effects/xeno_freeze.rsi");
     private static readonly ResPath RsiPathHypertension = new("/Textures/_RMC14/Interface/Alerts/hypertension.rsi");
     private static readonly ResPath RsiPathIntoxicated = new("/Textures/_RMC14/Interface/Alerts/xeno_toxins.rsi");
+
+    // CMU14 Begin: cache descriptors, while GetFrame still selects the current animation frame.
+    private static readonly Rsi[] HealthIcons = CreateBarIcons("xenohealth");
+    private static readonly Rsi[] CriticalHealthIcons = CreateBarIcons("xenohealth-", "1");
+    private static readonly Rsi[] PlasmaIcons = CreateBarIcons("plasma");
+    private static readonly Rsi[] ShieldIcons = CreateBarIcons("xenoshield");
+    private static readonly Rsi[] EnergyIcons = CreateBarIcons("xenoenergy");
+    private static readonly Rsi[] EnergyCapIcons = CreateBarIcons("cap");
+    // CMU14 End
 
     private static readonly Rsi[] AcidStackIcons =
     [
@@ -102,6 +113,7 @@ public sealed partial class XenoHudOverlay : Overlay
     private readonly EntityQuery<XenoEnergyComponent> _xenoEnergyQuery;
     private readonly EntityQuery<XenoMaturingComponent> _xenoMaturingQuery;
     private readonly EntityQuery<XenoPlasmaComponent> _xenoPlasmaQuery;
+    private readonly EntityQuery<XenoHeatshieldComponent> _xenoHeatshieldQuery;
     private readonly EntityQuery<TransformComponent> _xformQuery;
     private readonly EntityQuery<XenoShieldComponent> _xenoShieldQuery;
     private readonly EntityQuery<EntityActiveInvisibleComponent> _invisQuery;
@@ -133,6 +145,7 @@ public sealed partial class XenoHudOverlay : Overlay
         _xenoEnergyQuery = _entity.GetEntityQuery<XenoEnergyComponent>();
         _xenoMaturingQuery = _entity.GetEntityQuery<XenoMaturingComponent>();
         _xenoPlasmaQuery = _entity.GetEntityQuery<XenoPlasmaComponent>();
+        _xenoHeatshieldQuery = _entity.GetEntityQuery<XenoHeatshieldComponent>();
         _xformQuery = _entity.GetEntityQuery<TransformComponent>();
         _xenoShieldQuery = _entity.GetEntityQuery<XenoShieldComponent>();
         _invisQuery = _entity.GetEntityQuery<EntityActiveInvisibleComponent>();
@@ -148,13 +161,14 @@ public sealed partial class XenoHudOverlay : Overlay
         var isAdminGhost = _entity.TryGetComponent(_players.LocalEntity, out GhostComponent? ghost) &&
                            ghost.CanGhostInteract;
         var isXeno = _entity.HasComponent<XenoComponent>(_players.LocalEntity);
-        var isAbomination = _entity.HasComponent<AbominationComponent>(_players.LocalEntity) ||
-                             _entity.HasComponent<AbominationMimicTransformedComponent>(_players.LocalEntity);
+        var isBiomorph = _entity.HasComponent<BiomorphComponent>(_players.LocalEntity) || // CMU14
+                         _entity.HasComponent<BiomorphMimicTransformedComponent>(_players.LocalEntity); // CMU14
         var isGhost = false;
+        var isHunter = _entity.HasComponent<YautjaHudViewerComponent>(_players.LocalEntity); // CMU14: clan masks carry the xeno status HUD
 
         if (!_entity.HasComponent<CMGhostXenoHudComponent>(_players.LocalEntity))
         {
-            if (!isXeno && !isAdminGhost && !isAbomination)
+            if (!isXeno && !isAdminGhost && !isBiomorph && !isHunter) // CMU14
                 return;
         }
         else
@@ -163,6 +177,7 @@ public sealed partial class XenoHudOverlay : Overlay
                 isGhost = true;
             isXeno = true;
         }
+        _hudGeometry.Clear(); // CMU14: share geometry only within this viewport draw.
         var handle = args.WorldHandle;
         var eyeRot = args.Viewport.Eye?.Rotation ?? default;
 
@@ -186,33 +201,32 @@ public sealed partial class XenoHudOverlay : Overlay
             DrawSlow(in args, scaleMatrix, rotationMatrix);
             DrawStun(in args, scaleMatrix, rotationMatrix);
         }
+        else if (isHunter) // CMU14
+        {
+            DrawBars(in args, scaleMatrix, rotationMatrix, skipInvisible: true); // CMU14: no bars giving away a cloaked lurker
+        }
 
         if (isXeno || isAdminGhost)
             DrawInfectedIcon(in args, scaleMatrix, rotationMatrix);
 
-        if (isXeno || isAdminGhost || isAbomination)
+        if (isXeno || isAdminGhost || isBiomorph) // CMU14
             DrawSynthIcon(in args, scaleMatrix, rotationMatrix);
 
         handle.UseShader(null);
         handle.SetTransform(Matrix3x2.Identity);
     }
 
-    private void DrawBars(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
+    private void DrawBars(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix, bool skipInvisible = false) // CMU14
     {
         var handle = args.WorldHandle;
         var xenos = _entity.AllEntityQueryEnumerator<XenoComponent, SpriteComponent, TransformComponent>();
         while (xenos.MoveNext(out var uid, out var xeno, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
+            if (skipInvisible && _invisQuery.HasComp(uid)) // CMU14
                 continue;
 
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -227,13 +241,16 @@ public sealed partial class XenoHudOverlay : Overlay
             }
 
             UpdateHealth((uid, xeno, sprite, mobState), handle);
-            UpdatePlasma((uid, xeno, sprite), handle);
+            if (!_xenoHeatshieldQuery.HasComp(uid))
+                UpdatePlasma((uid, xeno, sprite), handle);
+            UpdateHeat((uid, xeno, sprite), handle);
             UpdateShields((uid, xeno, sprite), handle);
             UpdateEnergy((uid, xeno, sprite), handle);
             UpdateHypertension((uid, xeno, sprite), handle);
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawDeadIcon(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var icon = _healthIcons.GetDeadIcon().Icon;
@@ -256,10 +273,7 @@ public sealed partial class XenoHudOverlay : Overlay
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -277,6 +291,7 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawAcidStacks(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -284,19 +299,10 @@ public sealed partial class XenoHudOverlay : Overlay
             .AllEntityQueryEnumerator<VictimXenoAcidStacksComponent, SpriteComponent, TransformComponent>();
         while (stacks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -316,6 +322,7 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawIntoxicatedStacks(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -323,19 +330,10 @@ public sealed partial class XenoHudOverlay : Overlay
             .AllEntityQueryEnumerator<XenoIntoxicatedComponent, SpriteComponent, TransformComponent>();
         while (stacks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -364,6 +362,7 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawRank(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -373,19 +372,10 @@ public sealed partial class XenoHudOverlay : Overlay
             if (comp.Rank < 2 || _xenoMaturingQuery.HasComp(uid))
                 continue;
 
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -416,6 +406,7 @@ public sealed partial class XenoHudOverlay : Overlay
         return icons;
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawMarkedIcons(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -424,19 +415,10 @@ public sealed partial class XenoHudOverlay : Overlay
 
         while (stacks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -454,6 +436,7 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawYellowMarkedIcons(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -462,19 +445,10 @@ public sealed partial class XenoHudOverlay : Overlay
 
         while (stacks.MoveNext(out var uid, out _, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -492,6 +466,7 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawSlow(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -500,22 +475,13 @@ public sealed partial class XenoHudOverlay : Overlay
 
         while (slows.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
             if (_xenoQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -533,6 +499,7 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawStun(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -541,22 +508,13 @@ public sealed partial class XenoHudOverlay : Overlay
 
         while (slows.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
             if (_xenoQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -574,25 +532,17 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawInfectedIcon(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
         var infected = _entity.AllEntityQueryEnumerator<VictimInfectedComponent, SpriteComponent, TransformComponent>();
         while (infected.MoveNext(out var uid, out var comp, out var sprite, out var xform))
         {
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -612,6 +562,7 @@ public sealed partial class XenoHudOverlay : Overlay
         }
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void DrawSynthIcon(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
@@ -621,19 +572,10 @@ public sealed partial class XenoHudOverlay : Overlay
             if (!ShouldDrawSynthIcon(comp))
                 continue;
 
-            if (xform.MapID != args.MapId)
-                continue;
-
-            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
-                continue;
-
             if (_invisQuery.HasComp(uid))
                 continue;
 
-            var bounds = _sprite.GetLocalBounds((uid, sprite));
-            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!TryGetHudGeometry(uid, sprite, xform, args.MapId, args.WorldAABB, out var bounds, out var worldPos))
                 continue;
 
             var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
@@ -656,6 +598,7 @@ public sealed partial class XenoHudOverlay : Overlay
         return !synth.HideXenoSynthIcon;
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void UpdateHealth(Entity<XenoComponent, SpriteComponent, MobStateComponent?> ent, DrawingHandleWorld handle)
     {
         var (uid, xeno, sprite, mobState) = ent;
@@ -672,7 +615,7 @@ public sealed partial class XenoHudOverlay : Overlay
             _mobThresholds.TryGetDeadThreshold(uid, out deadThresholdNullable, mobThresholds);
         }
 
-        string state;
+        Rsi icon; // CMU14: reuse the descriptor for this bar level.
         if (_mobState.IsCritical(uid, mobState) ||
             _mobState.IsAlive(uid) &&
             critThresholdNullable != null &&
@@ -684,8 +627,9 @@ public sealed partial class XenoHudOverlay : Overlay
             deadThreshold -= critThreshold;
             damage -= critThreshold;
             var level = ContentHelpers.RoundToLevels(damage.Double(), deadThreshold.Double(), 11);
-            var name = level > 0 ? $"{level * 10}" : "1";
-            state = $"xenohealth-{name}";
+            // CMU14 Begin
+            icon = CriticalHealthIcons[level];
+            // CMU14 End
         }
         else
         {
@@ -694,11 +638,13 @@ public sealed partial class XenoHudOverlay : Overlay
                 return;
 
             var level = ContentHelpers.RoundToLevels((critThresholdNullable - damage).Value.Double(), critThresholdNullable.Value.Double(), 11);
-            var name = level > 0 ? $"{level * 10}" : "0";
-            state = $"xenohealth{name}";
+            // CMU14 Begin
+            icon = HealthIcons[level];
+            // CMU14 End
         }
 
-        var icon = new Rsi(RsiPath, state);
+        // CMU14: the health descriptor is selected above.
+        // var icon = new Rsi(RsiPath, state);
         var rsi = _resourceCache.GetResource<RSIResource>(icon.RsiPath).RSI;
         if (!rsi.TryGetState(icon.RsiState, out _))
             return;
@@ -713,6 +659,7 @@ public sealed partial class XenoHudOverlay : Overlay
         handle.DrawTexture(texture, position);
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void UpdatePlasma(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle)
     {
         var (uid, xeno, sprite) = ent;
@@ -725,9 +672,9 @@ public sealed partial class XenoHudOverlay : Overlay
         var plasma = comp.Plasma;
         var max = comp.MaxPlasma;
         var level = ContentHelpers.RoundToLevels(plasma.Double(), max, 11);
-        var name = level > 0 ? $"{level * 10}" : "0";
-        var state = $"plasma{name}";
-        var icon = new Rsi(RsiPath, state);
+        // CMU14 Begin
+        var icon = PlasmaIcons[level];
+        // CMU14 End
         var texture = _sprite.GetFrame(icon, _timing.CurTime);
 
         var bounds = _sprite.GetLocalBounds((uid, sprite));
@@ -738,6 +685,37 @@ public sealed partial class XenoHudOverlay : Overlay
         handle.DrawTexture(texture, position);
     }
 
+    // Heatshield rework: heat replaces the plasma bar for the Defender Heatshield strain.
+    private void UpdateHeat(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle)
+    {
+        var (uid, xeno, sprite) = ent;
+        if (!_xenoHeatshieldQuery.TryComp(uid, out var comp) || comp.MaxHeat <= 0)
+            return;
+
+        var level = ContentHelpers.RoundToLevels(comp.Heat, comp.MaxHeat, 11);
+        var icon = PlasmaIcons[level];
+        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+
+        var color = comp.Heat >= comp.MaxHeat
+            ? Color.FromHex("#FF2A1A")
+            : comp.Heat >= comp.OverheatWarningThreshold
+                ? Color.FromHex("#FF6A1A")
+                : Color.FromHex("#FFB347");
+
+        if (comp.Overheated)
+        {
+            var pulse = 0.6f + 0.4f * MathF.Sin((float) _timing.CurTime.TotalSeconds * 6f);
+            color = color.WithAlpha(pulse);
+        }
+
+        var bounds = _sprite.GetLocalBounds((uid, sprite));
+        var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y;
+        var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X;
+
+        handle.DrawTexture(texture, new Vector2(xOffset, yOffset), color);
+    }
+
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void UpdateHypertension(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle)
     {
         var (uid, xeno, sprite) = ent;
@@ -745,7 +723,7 @@ public sealed partial class XenoHudOverlay : Overlay
             return;
 
         var level = Math.Clamp(hyper.Stacks, 0, hyper.MaxStacks);
-        var icon = new Rsi(RsiPathHypertension, $"level_{level}");
+        var icon = GetHypertensionIcon(level); // CMU14: cache custom prototype levels too.
         var texture = _sprite.GetFrame(icon, _timing.CurTime);
 
         var bounds = _sprite.GetLocalBounds((uid, sprite));
@@ -755,6 +733,7 @@ public sealed partial class XenoHudOverlay : Overlay
         handle.DrawTexture(texture, new Vector2(xOffset, yOffset));
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void UpdateShields(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle)
     {
         var (uid, xeno, sprite) = ent;
@@ -780,9 +759,9 @@ public sealed partial class XenoHudOverlay : Overlay
         var shield = xenoShield.ShieldAmount;
         var max = critThresholdNullable.Value.Double();
         var level = ContentHelpers.RoundToLevels(shield.Double(), max, 11);
-        var name = level > 0 ? $"{level * 10}" : "0";
-        var state = $"xenoshield{name}";
-        var icon = new Rsi(RsiPath, state);
+        // CMU14 Begin
+        var icon = ShieldIcons[level];
+        // CMU14 End
         var texture = _sprite.GetFrame(icon, _timing.CurTime);
 
         var bounds = _sprite.GetLocalBounds((uid, sprite));
@@ -804,13 +783,14 @@ public sealed partial class XenoHudOverlay : Overlay
         UpdatePurpleBar(ent, handle, comp.Current, comp.Max, comp.GenerationCap);
     }
 
+    // CMU14 method: reuse HUD descriptors and geometry without changing category visibility.
     private void UpdatePurpleBar(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle, double energy, double max, int? generationCap)
     {
         var (uid, xeno, sprite) = ent;
         var level = ContentHelpers.RoundToLevels(energy, max, 11);
-        var name = level > 0 ? $"{level * 10}" : "0";
-        var state = $"xenoenergy{name}";
-        var icon = new Rsi(RsiPath, state);
+        // CMU14 Begin
+        var icon = EnergyIcons[level];
+        // CMU14 End
         var texture = _sprite.GetFrame(icon, _timing.CurTime);
 
         var bounds = _sprite.GetLocalBounds((uid, sprite));
@@ -823,9 +803,9 @@ public sealed partial class XenoHudOverlay : Overlay
         if (generationCap != null && energy >= generationCap)
         {
             var level2 = ContentHelpers.RoundToLevels(generationCap.Value, max, 11);
-            var name2 = level2 > 0 ? $"{level2 * 10}" : "0";
-            var state2 = $"cap{name2}";
-            var icon2 = new Rsi(RsiPath, state2);
+            // CMU14 Begin
+            var icon2 = EnergyCapIcons[level2];
+            // CMU14 End
             var texture2 = _sprite.GetFrame(icon2, _timing.CurTime);
             handle.DrawTexture(texture2, position);
         }

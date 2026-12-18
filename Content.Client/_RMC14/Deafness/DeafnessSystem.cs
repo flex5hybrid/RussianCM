@@ -31,7 +31,8 @@ public sealed partial class DeafnessSystem : SharedDeafnessSystem
         Subs.CVar(_cfg, CCVars.AudioMasterVolume, value => _configuredMasterVolume = value, true);
     }
 
-    private void OnDeafShutdown(EntityUid uid, DeafComponent component, ComponentShutdown args)
+    // CMU14: private void OnDeafShutdown(EntityUid uid, DeafComponent component, ComponentShutdown args)
+    private void OnDeafShutdown(EntityUid uid, DeafComponent component, ref ComponentShutdown args)
     {
         if (_player.LocalEntity == uid || _overriddenEntity == uid)
             RestoreMasterGain();

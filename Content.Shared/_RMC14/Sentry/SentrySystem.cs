@@ -1,9 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._RMC14.Interaction;
+using Content.Shared.CMU14.Sentry; // cmu edit
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.NPC;
+using Content.Shared.CMU14.Placement; // CMU14
 using Content.Shared._RMC14.Tools;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared.NPC.Systems;
@@ -48,6 +50,7 @@ public sealed partial class SentrySystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private FixtureSystem _fixture = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private CMUPlacementSystem _placement = default!; // CMU14
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private RMCInteractionSystem _rmcInteraction = default!;
     [Dependency] private SharedRMCNPCSystem _rmcNpc = default!;
@@ -163,10 +166,18 @@ public sealed partial class SentrySystem : EntitySystem
         {
             case SentryMode.Off:
             {
+                // cmu edit start: a broken sentry won't power up until it's repaired
+                if (HasComp<CMUSentryBrokenComponent>(sentry))
+                {
+                    _popup.PopupEntity(Loc.GetString("cmu-sentry-broken-cant-turn-on", ("sentry", sentry)), sentry, user, PopupType.SmallCaution);
+                    return;
+                }
+                // cmu edit end
+
                 if (!TryComp<SentryTargetingComponent>(sentry, out var targeting) || targeting.FriendlyFactions.Count == 0)
                 {
                     var noFactionMsg = Loc.GetString("rmc-sentry-no-faction-set", ("sentry", sentry));
-                    _popup.PopupClient(noFactionMsg, sentry, user);
+                    _popup.PopupEntity(noFactionMsg, sentry, user);
                     return;
                 }
 
@@ -175,20 +186,20 @@ public sealed partial class SentrySystem : EntitySystem
                     if (sentry != defense && defense.Comp.Mode == SentryMode.On)
                     {
                         var ret = Loc.GetString("rmc-sentry-too-close", ("defense", defense));
-                        _popup.PopupClient(ret, sentry, user);
+                        _popup.PopupEntity(ret, sentry, user);
                         return;
                     }
                 }
                 mode = SentryMode.On;
                 var msg = Loc.GetString("rmc-sentry-on", ("sentry", sentry));
-                _popup.PopupClient(msg, sentry, user);
+                _popup.PopupEntity(msg, sentry, user);
                 break;
             }
             default:
             {
                 mode = SentryMode.Off;
                 var msg = Loc.GetString("rmc-sentry-off", ("sentry", sentry));
-                _popup.PopupClient(msg, sentry, user);
+                _popup.PopupEntity(msg, sentry, user);
                 break;
             }
         }
@@ -205,6 +216,11 @@ public sealed partial class SentrySystem : EntitySystem
 
     private void OnSentryInteractUsing(Entity<SentryComponent> sentry, ref InteractUsingEvent args)
     {
+        // cmu edit start: leave tools another system already used alone, like a broken sentry's repair
+        if (args.Handled)
+            return;
+        // cmu edit end
+
         if (sentry.Comp.IsLocked)
             return;
 
@@ -240,7 +256,7 @@ public sealed partial class SentrySystem : EntitySystem
                 _audio.PlayPredicted(sentry.Comp.ScrewdriverSound, sentry, user);
                 var selfMsg = Loc.GetString("rmc-sentry-rotate-self", ("sentry", sentry));
                 var othersMsg = Loc.GetString("rmc-sentry-rotate-others", ("user", user), ("sentry", sentry));
-                _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+                _popup.PopupEntity(selfMsg, othersMsg, user, user);
                 args.Handled = true;
             }
             else
@@ -250,7 +266,7 @@ public sealed partial class SentrySystem : EntitySystem
                     ret = Loc.GetString("rmc-sentry-active-norot", ("sentry", sentry));
                 else
                     ret = Loc.GetString("rmc-sentry-item-norot", ("sentry", sentry));
-                _popup.PopupClient(ret, sentry, user);
+                _popup.PopupEntity(ret, sentry, user);
             }
             return;
         }
@@ -262,7 +278,7 @@ public sealed partial class SentrySystem : EntitySystem
             !_tag.HasTag(used, magazineTag))
         {
             var msg = Loc.GetString("rmc-sentry-magazine-does-not-fit", ("sentry", sentry), ("magazine", used));
-            _popup.PopupClient(msg, sentry, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, sentry, user, PopupType.SmallCaution);
             return;
         }
 
@@ -282,7 +298,7 @@ public sealed partial class SentrySystem : EntitySystem
         {
             var selfMsg = Loc.GetString("rmc-sentry-magazine-swap-start-user", ("magazine", used), ("sentry", sentry));
             var othersMsg = Loc.GetString("rmc-sentry-magazine-swap-start-others", ("user", user), ("magazine", used), ("sentry", sentry));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            _popup.PopupEntity(selfMsg, othersMsg, user, user);
         }
     }
 
@@ -303,7 +319,7 @@ public sealed partial class SentrySystem : EntitySystem
 
         var selfMsg = Loc.GetString("rmc-sentry-magazine-swap-finish-user", ("magazine", used), ("sentry", sentry));
         var othersMsg = Loc.GetString("rmc-sentry-magazine-swap-finish-others", ("user", user), ("magazine", used), ("sentry", sentry));
-        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+        _popup.PopupEntity(selfMsg, othersMsg, user, user);
 
         _audio.PlayPredicted(sentry.Comp.MagazineSwapSound, sentry, user);
     }
@@ -325,7 +341,7 @@ public sealed partial class SentrySystem : EntitySystem
 
         var selfMsg = Loc.GetString("rmc-sentry-disassemble-finish-self", ("sentry", sentry));
         var othersMsg = Loc.GetString("rmc-sentry-disassemble-finish-others", ("user", user), ("sentry", sentry));
-        _popup.PopupPredicted(selfMsg, othersMsg, sentry, user);
+        _popup.PopupEntity(selfMsg, othersMsg, sentry, user);
     }
 
     private void StartAssignFaction(Entity<SentryComponent> sentry, EntityUid user)
@@ -356,7 +372,7 @@ public sealed partial class SentrySystem : EntitySystem
         RaiseLocalEvent(sentry.Owner, ref ev);
 
         var msg = Loc.GetString("rmc-sentry-faction-assigned", ("sentry", sentry));
-        _popup.PopupPredicted(msg, msg, sentry, args.User);
+        _popup.PopupEntity(msg, msg, sentry, args.User);
 
         UpdateState(sentry);
     }
@@ -382,7 +398,7 @@ public sealed partial class SentrySystem : EntitySystem
             _targeting.ClearFactionAssignment((sentry.Owner, targeting));
 
         var msg = Loc.GetString("rmc-sentry-faction-cleared", ("sentry", sentry));
-        _popup.PopupPredicted(msg, msg, sentry, args.User);
+        _popup.PopupEntity(msg, msg, sentry, args.User);
 
         UpdateState(sentry);
     }
@@ -420,19 +436,29 @@ public sealed partial class SentrySystem : EntitySystem
 
     private void OnSentryUpgradeBuiMsg(Entity<SentryComponent> oldSentry, ref SentryUpgradeBuiMsg args)
     {
-        _ui.CloseUi(oldSentry.Owner, SentryUiKey.Key);
-
-        var user = args.Actor;
-        var upgrade = args.Upgrade;
-        Entity<SentryUpgradeItemComponent> item = default;
-        if (upgrade == default ||
-            !CanUpgradePopup(oldSentry, ref item, user, upgrade))
+        // CMU14: the menu can outlive the sentry being deployed; the mode check moved out of CanUpgradePopup.
+        if (oldSentry.Comp.Mode != SentryMode.Item)
         {
+            _ui.CloseUi(oldSentry.Owner, SentryUiKey.Key);
             return;
         }
 
+        TryUpgradeSentry(oldSentry, args.Actor, args.Upgrade, oldSentry.Comp.Upgrades);
+    }
+
+    public bool TryUpgradeSentry(EntityUid oldSentry, EntityUid user, EntProtoId upgrade, EntProtoId[]? possibleUpgrades)
+    {
+        _ui.CloseUi(oldSentry, SentryUiKey.Key);
+
+        Entity<SentryUpgradeItemComponent> item = default;
+        if (upgrade == default ||
+            !CanUpgradePopup(oldSentry, ref item, user, possibleUpgrades, upgrade))
+        {
+            return false;
+        }
+
         if (_net.IsClient)
-            return;
+            return true;
 
         var coordinates = _transform.GetMapCoordinates(oldSentry);
         var rotation = _transform.GetWorldRotation(oldSentry);
@@ -443,6 +469,8 @@ public sealed partial class SentrySystem : EntitySystem
         var newSentry = Spawn(upgrade, coordinates, rotation: rotation);
         var ev = new SentryUpgradedEvent(oldSentry, newSentry, user);
         RaiseLocalEvent(newSentry, ref ev);
+
+        return true;
     }
 
     private void UpdateState(Entity<SentryComponent> sentry)
@@ -485,6 +513,10 @@ public sealed partial class SentrySystem : EntitySystem
                 _pointLight.SetEnabled(sentry, true);
                 break;
         }
+
+        // CMU14: let fixed support variants keep broken wrecks nonblocking after a mode refresh.
+        var updated = new CMUSentryStateUpdatedEvent();
+        RaiseLocalEvent(sentry, ref updated);
     }
 
     private bool CanDeployPopup(
@@ -498,7 +530,7 @@ public sealed partial class SentrySystem : EntitySystem
 
         if (HasComp<VehicleInteriorOccupantComponent>(user))
         {
-            _popup.PopupClient(Loc.GetString("emplacement-mount-deploy-vehicle"), user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("emplacement-mount-deploy-vehicle"), user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -508,12 +540,17 @@ public sealed partial class SentrySystem : EntitySystem
 
         var direction = rotation.GetCardinalDir();
         coordinates = coordinates.Offset(direction.ToVec());
-        if (!_rmcMap.CanBuildOn(coordinates))
+        // CMU14: allow deploying against barricades while preserving other obstruction checks.
+        // if (!_rmcMap.CanBuildOn(coordinates))
+        if (!_rmcMap.CanDeployWeaponOn(coordinates))
         {
             var msg = Loc.GetString("rmc-sentry-need-open-area", ("sentry", sentry));
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
             return false;
         }
+
+        if (!_placement.CanPlacePopup(sentry, coordinates, user)) // CMU14: placement restrictions
+            return false;
 
         return true;
     }
@@ -530,7 +567,7 @@ public sealed partial class SentrySystem : EntitySystem
         if (!_container.CanInsert(used, slot, true))
         {
             var msg = Loc.GetString("rmc-sentry-magazine-invalid", ("item", used));
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -539,7 +576,7 @@ public sealed partial class SentrySystem : EntitySystem
             !HasComp<BypassInteractionChecksComponent>(user))
         {
             var msg = Loc.GetString("rmc-sentry-magazine-swap-not-empty");
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -551,29 +588,30 @@ public sealed partial class SentrySystem : EntitySystem
         Entity<SentryUpgradeItemComponent> upgrade,
         EntityUid user)
     {
-        if (!CanUpgradePopup(sentry, ref upgrade, user, null))
+        if (sentry.Comp.Mode != SentryMode.Item)
+        {
+            var msg = Loc.GetString("rmc-sentry-upgrade-not-item", ("sentry", sentry));
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
+            return;
+        }
+
+        if (!CanUpgradePopup(sentry, ref upgrade, user, sentry.Comp.Upgrades, null))
             return;
 
         _ui.OpenUi(sentry.Owner, SentryUiKey.Key, user);
     }
 
-    private bool CanUpgradePopup(
-        Entity<SentryComponent> sentry,
+    public bool CanUpgradePopup(
+        EntityUid sentry,
         ref Entity<SentryUpgradeItemComponent> upgradeItem,
         EntityUid user,
+        EntProtoId[]? possibleUpgrades,
         EntProtoId? upgrade)
     {
-        if (sentry.Comp.Upgrades is not { Length: > 0 } upgrades)
+        if (possibleUpgrades is not { Length: > 0 } upgrades)
         {
             var msg = Loc.GetString("rmc-sentry-upgrade-not-upgradeable", ("sentry", sentry));
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
-            return false;
-        }
-
-        if (sentry.Comp.Mode != SentryMode.Item)
-        {
-            var msg = Loc.GetString("rmc-sentry-upgrade-not-item", ("sentry", sentry));
-            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -583,7 +621,7 @@ public sealed partial class SentrySystem : EntitySystem
                 !TryComp(active, out SentryUpgradeItemComponent? upgradeComp))
             {
                 var msg = Loc.GetString("rmc-sentry-upgrade-not-holding", ("sentry", sentry));
-                _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+                _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
                 return false;
             }
 
@@ -616,7 +654,7 @@ public sealed partial class SentrySystem : EntitySystem
         {
             var selfMsg = Loc.GetString("rmc-sentry-disassemble-start-self", ("sentry", sentry));
             var othersMsg = Loc.GetString("rmc-sentry-disassemble-start-others", ("user", user), ("sentry", sentry));
-            _popup.PopupPredicted(selfMsg, othersMsg, sentry, user);
+            _popup.PopupEntity(selfMsg, othersMsg, sentry, user);
         }
     }
 
@@ -624,6 +662,11 @@ public sealed partial class SentrySystem : EntitySystem
     {
         if (sentry.Comp.Mode == mode)
             return false;
+
+        // cmu edit start: a broken sentry won't power up until it's repaired
+        if (mode == SentryMode.On && HasComp<CMUSentryBrokenComponent>(sentry))
+            return false;
+        // cmu edit end
 
         sentry.Comp.Mode = mode;
         UpdateState(sentry);
@@ -679,6 +722,6 @@ public sealed partial class SentrySystem : EntitySystem
         _damageableSystem.TryChangeDamage(args.User, sentry.Comp.SpikeDamage, origin: sentry, tool: sentry);
         var self = Loc.GetString("rmc-sentry-spikes-self");
         var others = Loc.GetString("rmc-sentry-spikes-others", ("target", args.User));
-        _popup.PopupPredicted(self, others, sentry, args.User, PopupType.SmallCaution);
+        _popup.PopupEntity(self, others, sentry, args.User, PopupType.SmallCaution);
     }
 }

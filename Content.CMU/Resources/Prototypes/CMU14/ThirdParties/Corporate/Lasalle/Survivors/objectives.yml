@@ -1,0 +1,36 @@
+# On a nightmare round the HIG spawners (HIG/spawners.yml) give the Lasalle survivors these, so their character menu
+# tells them the HIG are not a rescue. Listed in the character menu, never tracked.
+
+- type: objectiveIssuer
+  id: CMULasalleSurvivorInstinct
+  name: cmu-objective-issuer-lasalle-survivor
+
+- type: entity
+  abstract: true
+  parent: BaseObjective
+  id: CMULasalleSurvivorWarningBase
+  components:
+  - type: Objective
+    issuer: CMULasalleSurvivorInstinct
+    difficulty: 0
+  - type: CMUStandingDirectiveCondition
+
+- type: entity
+  parent: CMULasalleSurvivorWarningBase
+  id: CMULasalleSurvivorHIGPurge
+  name: The HIG are not here to save you.
+  description: Lasalle's Hazard Intervention Group have landed, and this is no rescue. They are wiping the slate clean with a total purge of the colony - every specimen, every record, and every member of staff who saw what happened here. Do whatever you can to survive.
+  components:
+  - type: Objective
+    icon:
+      entity: CMUHelmetHIG
+
+- type: entity
+  parent: CMULasalleSurvivorWarningBase
+  id: CMULasalleSurvivorHoldOut
+  name: Band together and hold out.
+  description: Find the other survivors and stick together. Your only hope is that a force from outside intervenes before the purge reaches you. If nobody comes, you won't survive the day.
+  components:
+  - type: Objective
+    icon:
+      entity: CMPackFlare

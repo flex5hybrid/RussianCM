@@ -1,0 +1,24 @@
+<spawning:CMUTileSpawnWindow
+    xmlns="https://spacestation14.io"
+    xmlns:spawning="clr-namespace:Content.Client.CMU14.Spawning"
+    Title="{Loc tile-spawn-window-title}"
+    SetSize="340 420"
+    MinSize="300 200">
+    <BoxContainer Orientation="Vertical">
+        <BoxContainer Orientation="Horizontal">
+            <LineEdit Name="SearchBar" Access="Public" HorizontalExpand="True" PlaceHolder="{Loc window-search-bar-placeholder}"/>
+            <Button Name="ClearButton" Access="Public" Text="{Loc window-clear-button}"/>
+        </BoxContainer>
+        <BoxContainer Orientation="Horizontal">
+            <Label Text="{Loc cmu-tile-spawn-window-category-label}" Margin="0 0 4 0"/>
+            <OptionButton Name="CategoryButton" Access="Public" HorizontalExpand="True"/>
+        </BoxContainer>
+        <ItemList Name="TileList" Access="Public" VerticalExpand="True"/>
+        <BoxContainer Orientation="Horizontal">
+            <Button Name="MirroredButton" Access="Public" ToggleMode="True" Text="{Loc tile-spawn-window-mirror-button-text}"/>
+            <Button Name="EraseButton" Access="Public" ToggleMode="True" Text="{Loc window-erase-button-text}"/>
+        </BoxContainer>
+        <Label Name="RotationLabel" Access="Public"/>
+        <Label Name="HoverLabel" Access="Public" FontColorOverride="#B8C4D0" ClipText="True"/>
+    </BoxContainer>
+</spawning:CMUTileSpawnWindow>

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -153,7 +154,8 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             _subscribedSessions.Remove(args.SenderSession);
     }
 
-    private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ComponentShutdown args)
+    // CMU14: private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ComponentShutdown args)
+    private void OnSteeringShutdown(EntityUid uid, NPCSteeringComponent component, ref ComponentShutdown args)
     {
         // Cancel any active pathfinding jobs as they're irrelevant.
         component.PathfindToken?.Cancel();
@@ -228,54 +230,65 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
 
         // Not every mob has the modifier component so do it as a separate query.
-        var npcs = new (EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)[Count<ActiveNPCComponent>()];
-
-        var query = EntityQueryEnumerator<ActiveNPCComponent, NPCSteeringComponent, InputMoverComponent, TransformComponent>();
-        var index = 0;
-
-        while (query.MoveNext(out var uid, out _, out var steering, out var mover, out var xform))
+        var count = Count<ActiveNPCComponent>();
+        if (count == 0)
         {
-            npcs[index] = (uid, steering, mover, xform);
-            index++;
+            ActiveSteeringGauge.Set(0);
+            if (_subscribedSessions.Count == 0)
+                return;
         }
 
-        // Dependency issues across threads.
-        var options = new ParallelOptions
+        var npcs = ArrayPool<(EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)>.Shared.Rent(count);
+        try
         {
-            MaxDegreeOfParallelism = 1,
-        };
-        var curTime = _timing.CurTime;
 
-        _activeSteeringCount = 0;
+            var query = EntityQueryEnumerator<ActiveNPCComponent, NPCSteeringComponent, InputMoverComponent, TransformComponent>();
+            var index = 0;
 
-        Parallel.For(0, index, options, i =>
-        {
-            var (uid, steering, mover, xform) = npcs[i];
-            Steer(uid, steering, mover, xform, frameTime, curTime);
-        });
+            while (query.MoveNext(out var uid, out _, out var steering, out var mover, out var xform))
+            {
+                npcs[index] = (uid, steering, mover, xform);
+                index++;
+            }
 
-        ActiveSteeringGauge.Set(_activeSteeringCount);
+            // Steering has cross-entity dependencies and must remain sequential.
+            var curTime = _timing.CurTime;
 
-        if (_subscribedSessions.Count > 0)
-        {
-            var data = new List<NPCSteeringDebugData>(index);
+            _activeSteeringCount = 0;
 
             for (var i = 0; i < index; i++)
             {
-                var (uid, steering, mover, _) = npcs[i];
-
-                data.Add(new NPCSteeringDebugData(
-                    GetNetEntity(uid),
-                    mover.CurTickSprintMovement,
-                    steering.Interest,
-                    steering.Danger,
-                    steering.DangerPoints));
+                var (uid, steering, mover, xform) = npcs[i];
+                Steer(uid, steering, mover, xform, frameTime, curTime);
             }
 
-            var filter = Filter.Empty();
-            filter.AddPlayers(_subscribedSessions);
+            ActiveSteeringGauge.Set(_activeSteeringCount);
 
-            RaiseNetworkEvent(new NPCSteeringDebugEvent(data), filter);
+            if (_subscribedSessions.Count > 0)
+            {
+                var data = new List<NPCSteeringDebugData>(index);
+
+                for (var i = 0; i < index; i++)
+                {
+                    var (uid, steering, mover, _) = npcs[i];
+
+                    data.Add(new NPCSteeringDebugData(
+                        GetNetEntity(uid),
+                        mover.CurTickSprintMovement,
+                        steering.Interest,
+                        steering.Danger,
+                        steering.DangerPoints));
+                }
+
+                var filter = Filter.Empty();
+                filter.AddPlayers(_subscribedSessions);
+
+                RaiseNetworkEvent(new NPCSteeringDebugEvent(data), filter);
+            }
+        }
+        finally
+        {
+            ArrayPool<(EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)>.Shared.Return(npcs, clearArray: true);
         }
     }
 
@@ -376,7 +389,9 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         CollisionAvoidance(uid, offsetRot, worldPos, agentRadius, layer, mask, xform, danger);
         DebugTools.Assert(!float.IsNaN(danger[0]));
 
-        Separation(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, danger);
+        // CMU14: soft swarm spacing also supplies movement when members have arrived.
+        // Separation(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, danger);
+        Separation(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, interest, danger);
 
         // Blend last and current tick
         Blend(steering, frameTime, interest, danger);
@@ -423,7 +438,10 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
     {
         // If we already have a pathfinding request then don't grab another.
         // If we're in range then just beeline them; this can avoid stutter stepping and is an easy way to look nicer.
-        if (steering.Pathfind || targetDistance < steering.RepathRange)
+        // CMU14: keep using A* when a moving target would otherwise trigger a straight-line shortcut.
+        // if (steering.Pathfind || targetDistance < steering.RepathRange)
+        var avoidHazards = HasComp<NPCPathAvoidanceComponent>(uid);
+        if (steering.Pathfind || (!avoidHazards && targetDistance < steering.RepathRange))
             return;
 
         // Short-circuit with no path.
@@ -431,7 +449,9 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
         // If this still causes issues future sloth adjust the collision mask.
         // Thanks past sloth I already realised.
-        if (targetPoly != null &&
+        // CMU14: a clear physics ray can still cross an avoidance area.
+        // if (targetPoly != null &&
+        if (!avoidHazards && targetPoly != null &&
             steering.Coordinates.Position.Equals(Vector2.Zero) &&
             TryComp<PhysicsComponent>(uid, out var physics) &&
             _interaction.InRangeUnobstructed(uid, steering.Coordinates.EntityId, range: 30f, (CollisionGroup)physics.CollisionMask))
@@ -444,6 +464,10 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
         steering.PathfindToken = new CancellationTokenSource();
 
         var flags = _pathfindingSystem.GetFlags(uid);
+
+        // CMU14: hive-controlled swarms have steering capabilities but no HTN blackboard.
+        if (IsSwarmLesser(uid))
+            flags = steering.Flags;
 
         var result = await _pathfindingSystem.GetPathSafe(
             uid,

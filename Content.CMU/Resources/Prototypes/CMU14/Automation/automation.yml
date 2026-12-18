@@ -1,0 +1,391 @@
+# The factory floor: the automation kit, and the conveyor belts made of it. A belt is put down from a stack in the hand and carries what lies on it the way it faces; the
+# machines with their ports on put what they make on a belt that leads away from them and take what they need from a belt that leads to them. The sprites are cut from a
+# belt sheet supplied for the project (Textures/CMU14/Objects/Automation/conveyor.rsi): the brown belt is the slow one, the teal one the fast one.
+
+- type: stack
+  id: RUMCKitAutomation
+  name: automation kit
+  spawn: RUMCKitAutomationItem
+  maxCount: 50
+
+- type: entity
+  parent: BaseItem
+  id: RUMCKitAutomationItem
+  name: automation kit
+  description: "A box of the drives, the little circuits and the wiring that make a belt, a sorter or a hand for the factory floor."
+  components:
+  - type: Stack
+    stackType: RUMCKitAutomation
+    count: 1
+  - type: Sprite
+    sprite: CMU14/Objects/Electric/kit.rsi
+    state: icon
+    color: "#e08a3c"
+  - type: Item
+    size: Small
+
+- type: craftRecipe
+  id: RUMCCraftKitAutomation
+  name: au14-craft-recipe-kitautomation
+  output: RUMCKitAutomationItem
+  outputCount: 2
+  time: 16
+  minigames: [Center, Hold]
+  tools:
+  - Hammering
+  consumables:
+  - stack: RUMCKitDrive
+    amount: 1
+  - stack: RUMCKitSimpleCircuits
+    amount: 1
+  - stack: RUMCKitWiring
+    amount: 1
+  - stack: RUMCKitFasteners
+    amount: 1
+
+# ---------------------------------------------------------------- the belts in the hand
+
+- type: stack
+  id: RUMCConveyorBelt
+  name: conveyor belt
+  icon: { sprite: CMU14/Objects/Automation/conveyor.rsi, state: icon_slow }
+  spawn: RUMCConveyorBeltItem
+  maxCount: 20
+
+- type: entity
+  parent: BaseItem
+  id: RUMCConveyorBeltItem
+  name: conveyor belt
+  description: "A tile of belt. Click the floor to put one down; use it in the hand to turn the way it will carry."
+  components:
+  - type: GuideHelp
+    guides:
+    - CMUGuideIndustryMachines
+    - CMUGuideIndustry
+  - type: Stack
+    stackType: RUMCConveyorBelt
+    count: 1
+  - type: BeltPlacer
+    belt: RUMCConveyorBeltTile
+  - type: Sprite
+    sprite: CMU14/Objects/Automation/conveyor.rsi
+    state: icon_slow
+  - type: Item
+    size: Small
+
+- type: stack
+  id: RUMCConveyorBeltFast
+  name: fast conveyor belt
+  icon: { sprite: CMU14/Objects/Automation/conveyor.rsi, state: icon_fast }
+  spawn: RUMCConveyorBeltFastItem
+  maxCount: 20
+
+- type: entity
+  parent: BaseItem
+  id: RUMCConveyorBeltFastItem
+  name: fast conveyor belt
+  description: "A tile of the fast belt. Click the floor to put one down; use it in the hand to turn the way it will carry."
+  components:
+  - type: GuideHelp
+    guides:
+    - CMUGuideIndustryMachines
+    - CMUGuideIndustry
+  - type: Stack
+    stackType: RUMCConveyorBeltFast
+    count: 1
+  - type: BeltPlacer
+    belt: RUMCConveyorBeltTileFast
+  - type: Sprite
+    sprite: CMU14/Objects/Automation/conveyor.rsi
+    state: icon_fast
+  - type: Item
+    size: Small
+
+# ---------------------------------------------------------------- the belts on the floor
+
+- type: entity
+  id: RUMCConveyorBeltTile
+  name: conveyor belt
+  description: "Carries what lies on it the way it faces. Right-click it to turn it, or to take it up."
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: GuideHelp
+    guides:
+    - CMUGuideIndustryMachines
+    - CMUGuideIndustry
+  - type: Transform
+    anchored: true
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: CMU14/Objects/Automation/conveyor.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: belt_slow
+      map: [ "belt" ]
+  # Runs, reverses and stops on a lever's or button's signal.
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConveyorVisuals.State:
+        belt:
+          Off: { state: belt_slow_off }
+          Forward: { state: belt_slow }
+          Reverse: { state: belt_slow_r }
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      conveyor:
+        shape: !type:PolygonShape
+          vertices:
+          - -0.50,-0.50
+          - 0.50,-0.50
+          - 0.50,0.50
+          - -0.50,0.50
+        layer:
+        - ConveyorMask
+        hard: false
+  - type: Conveyor
+    speed: 1.5
+  - type: DeviceLinkSink
+    ports:
+    - Reverse
+    - Forward
+    - Off
+  - type: ConveyorBelt
+    item: RUMCConveyorBeltItem
+    startActive: false # CMU14: starts off until a lever, a button or its right-click menu runs it
+
+- type: entity
+  parent: RUMCConveyorBeltTile
+  id: RUMCConveyorBeltTileFast
+  name: fast conveyor belt
+  description: "Carries what lies on it the way it faces, twice as quick. Right-click it to turn it, or to take it up."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Automation/conveyor.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: belt_fast
+      map: [ "belt" ]
+  # Runs, reverses and stops on a lever's or button's signal.
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConveyorVisuals.State:
+        belt:
+          Off: { state: belt_fast_off }
+          Forward: { state: belt_fast }
+          Reverse: { state: belt_fast_r }
+  - type: Conveyor
+    speed: 3
+  - type: ConveyorBelt
+    item: RUMCConveyorBeltFastItem
+    startActive: true
+
+# ---------------------------------------------------------------- the crafts
+
+- type: entity
+  parent: AU14RoboticArmFlipped
+  id: CMUInserterArm
+  name: inserter arm
+  description: Moves items from behind it into machines, containers or conveyor belts in front. Right-click to rotate, stop or pick it up. Examine it to check the transfer direction.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: GuideHelp
+    guides:
+    - CMUGuideIndustryMachines
+    - CMUGuideIndustry
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    scale: 1,1
+    noRot: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.2,-0.2,0.2,0.2"
+        density: 190
+        layer:
+        - MobMask
+  - type: Rotatable
+    rotateWhileAnchored: true
+  - type: PortableStructure
+  - type: ContainerContainer
+    containers:
+      cmu-inserter-claw: !type:ContainerSlot
+        showEnts: true
+        occludes: false
+  - type: CMUInserter
+
+- type: craftRecipe
+  id: CMUCraftInserterArm
+  name: cmu-craft-inserter-arm
+  output: CMUInserterArm
+  time: 12
+  minigames: [Center, Stitch]
+  tools:
+  - Hammering
+  consumables:
+  - stack: RUMCKitAutomation
+    amount: 1
+  - stack: RUMCKitDrive
+    amount: 1
+  - stack: CMSteel
+    amount: 2
+
+- type: craftRecipe
+  id: RUMCCraftConveyorBelt
+  name: au14-craft-recipe-conveyorbelt
+  output: RUMCConveyorBeltItem
+  outputCount: 4
+  time: 12
+  minigames: [Stitch, Trace]
+  tools:
+  - Hammering
+  consumables:
+  - stack: RUMCKitAutomation
+    amount: 1
+  - stack: CMSteel
+    amount: 2
+  - stack: RUMCRubberSheet
+    amount: 1
+
+- type: craftRecipe
+  id: RUMCCraftConveyorBeltFast
+  name: au14-craft-recipe-conveyorbeltfast
+  output: RUMCConveyorBeltFastItem
+  outputCount: 4
+  time: 14
+  minigames: [Center, Stitch]
+  tools:
+  - Hammering
+  consumables:
+  - stack: RUMCKitAutomation
+    amount: 1
+  - stack: RUMCKitDrive
+    amount: 1
+  - stack: CMSteel
+    amount: 2
+  - stack: RUMCRubberSheet
+    amount: 1
+
+# ---------------------------------------------------------------- the tray arms
+# CMU14 (ARCH-03): arms that work hydroponics trays, to close the botany loop with inserters. Each arm works the 3x3 block of
+# trays in front of it: it stands at the middle of one edge of the block, facing into it, and works up to three tiles ahead
+# (nine trays), one tray per action. The tile behind it stays free for an inserter or belt to load or unload it. The harvester
+# keeps the produce in its output slots for an inserter to take; the planter plants seed packets an inserter (or a hand) puts in
+# its seed slots, keeping those its gene filter refuses. Automatic trays farm themselves and are left alone. They are not
+# parented on the inserter arm, which would make them inserters too; the look is the robotic arm, tinted (no new art).
+# CMU14 (ARCH-01, GraphAudit-FrameAndTileAlignment): built on the RMC machine frame (CMMachineFrame graph) from a board
+# sold by the circuits cash vendor, and anchored with a wrench (no PortableStructure), so the wrench snaps the rotation.
+
+- type: entity
+  abstract: true
+  parent: [ AU14RoboticArmFlipped, RMCConstructibleMachine ] # CMU14 (ARCH-01): RMC frame graph
+  id: CMUTrayArmBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: GuideHelp
+    guides:
+    - CMUGuideIndustryMachines
+    - CMUGuideIndustry
+  - type: Transform
+    anchored: true
+  - type: Anchorable # CMU14 (ARCH-01): wrench to anchor or move, like BaseMachine
+    delay: 2
+  - type: Sprite
+    scale: 1,1
+    # CMU14 (ECS-04): set up like the inserter's; CMUTrayArmVisualsSystem cuts layer 0's art into the inserter's rig, draws
+    # the shoulder on the arm's tile, keeps the base upright and animates the reach the server records
+    noRot: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.2,-0.2,0.2,0.2"
+        density: 190
+        layer:
+        - MobMask
+  - type: Rotatable
+    rotateWhileAnchored: true
+    increment: 180 # CMU14 (ECS-03): the arm faces left or right only
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      direct:
+        !type:CableDeviceNode
+        nodeGroupID: Apc
+        connection: Direct
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: ExtensionCableReceiver
+
+- type: entity
+  parent: CMUTrayArmBase
+  id: CMUTrayArmHarvester
+  name: harvester arm
+  description: Faces left or right and works the 3x3 block of hydroponics trays on that side, up to three tiles away, one tray at a time. It harvests a ripe plant, clears away a dead one, and keeps the produce for an inserter to take. It leaves automatic trays alone. Needs power. Wrench it to anchor or move it; right-click to rotate it.
+  components:
+  - type: Machine # CMU14 (ARCH-01)
+    board: CMUTrayArmHarvesterMachineCircuitboard
+  - type: Sprite
+    color: "#a8e08a"
+  - type: ItemSlots
+    slots:
+      produce1: { whitelist: { components: [ Produce ] }, ejectOnInteract: true }
+      produce2: { whitelist: { components: [ Produce ] }, ejectOnInteract: true }
+      produce3: { whitelist: { components: [ Produce ] }, ejectOnInteract: true }
+      produce4: { whitelist: { components: [ Produce ] }, ejectOnInteract: true }
+      produce5: { whitelist: { components: [ Produce ] }, ejectOnInteract: true }
+      produce6: { whitelist: { components: [ Produce ] }, ejectOnInteract: true }
+  - type: ContainerContainer
+    containers:
+      produce1: !type:ContainerSlot
+      produce2: !type:ContainerSlot
+      produce3: !type:ContainerSlot
+      produce4: !type:ContainerSlot
+      produce5: !type:ContainerSlot
+      produce6: !type:ContainerSlot
+      machine_board: !type:Container # CMU14 (ARCH-01): this override replaces RMCConstructibleMachine's list
+      machine_parts: !type:Container
+  - type: WindowMachine
+    outputSlots: [ produce1, produce2, produce3, produce4, produce5, produce6 ]
+  - type: CMUTrayArm
+    mode: Harvest
+    produceSlots: [ produce1, produce2, produce3, produce4, produce5, produce6 ]
+
+- type: entity
+  parent: CMUTrayArmBase
+  id: CMUTrayArmPlanter
+  name: planter arm
+  description: Faces left or right and works the 3x3 block of hydroponics trays on that side, up to three tiles away, one tray at a time. It plants a seed packet from its seed slots in an empty tray. It leaves automatic trays alone. Load it by hand or with an inserter. Needs power. Wrench it to anchor or move it; right-click to rotate it.
+  components:
+  - type: Machine # CMU14 (ARCH-01)
+    board: CMUTrayArmPlanterMachineCircuitboard
+  - type: Sprite
+    color: "#e0c88a"
+  - type: ItemSlots
+    slots:
+      seed1: { whitelist: { components: [ Seed ] } }
+      seed2: { whitelist: { components: [ Seed ] } }
+      seed3: { whitelist: { components: [ Seed ] } }
+  - type: ContainerContainer
+    containers:
+      seed1: !type:ContainerSlot
+      seed2: !type:ContainerSlot
+      seed3: !type:ContainerSlot
+      machine_board: !type:Container # CMU14 (ARCH-01): this override replaces RMCConstructibleMachine's list
+      machine_parts: !type:Container
+  - type: WindowMachine
+    stackSlots: [ seed1, seed2, seed3 ]
+  - type: CMUTrayArm
+    mode: Plant
+    seedSlots: [ seed1, seed2, seed3 ]

@@ -34,7 +34,7 @@ public sealed partial class JobTitleChangerSystem : EntitySystem
 
     }
 
-    private void OnJobTitleChangerShutdown(EntityUid uid, JobTitleChangerComponent comp, ComponentShutdown args)
+    private void OnJobTitleChangerShutdown(EntityUid uid, JobTitleChangerComponent comp, ref ComponentShutdown args)
     {
         if (_containers.TryGetContainingContainer(uid, out var container))
         {

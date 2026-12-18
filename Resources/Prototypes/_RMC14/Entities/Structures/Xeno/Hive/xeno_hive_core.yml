@@ -4,6 +4,8 @@
   name: hive core
   description: A giant pulsating mound of mass. It looks very much alive.
   components:
+  - type: CMUThreatStructure # CMU14: a core is worth more to the Early Warning Joe's Purge the Nest
+    weight: 3 # CMU14
   - type: Transform
     anchored: true
   - type: Physics
@@ -151,6 +153,8 @@
     xenoDamage:
       types:
         Slash: 25
+  - type: DamageMultiplierFlags
+    flags: Pylon
   - type: HiveLesserSpawner
   - type: HivePylon
   - type: XenoWeedsSpreading

@@ -1,0 +1,219 @@
+# UPP heavy (8 gauge) shell boxes: the large backpack-worn crates, the heavy counterpart of the regular 12 gauge
+# RMCBoxShells* boxes in _RMC14 magazine_boxes.yml. Same structure as those: the Empty prototype carries the sprite
+# and the CMItemSlots whitelist, the full prototype only adds startingItem. 20 slots, one heavy handful (4 shells)
+# per slot = 80 shells. Each box only takes the unique tag of its own heavy handful, so it refuses regular 12 gauge
+# shells and the other heavy types. Art: upp_shell_boxes.rsi (olive crate, red star, per-type colour band).
+# Cardboard crafting for the Empty boxes: Recipes/Construction/upp_heavy_shell_box_crafting.yml
+
+# Heavy Buckshot
+- type: entity # CMU14
+  parent: RMCBoxMagazineShellBase
+  id: CMUBoxShellsHeavyBuckshotEmpty
+  name: shell box (Heavy Buckshot x 80)
+  description: An olive-drab UPP ammunition crate stamped with a red star and a dark red band.
+  components:
+  - type: Clothing
+    sprite: CMU14/Clothing/LACN/Storage/lacnammopack.rsi
+  - type: Construction
+    graph: CMUBoxShellsHeavy
+    node: CMUBoxShellsHeavyBuckshotEmpty
+  - type: Sprite
+    sprite: _CMU14/Objects/Weapons/Guns/Ammunition/Boxes/upp_shell_boxes.rsi
+    layers:
+    - state: box
+    - state: fill_full_base
+      map: [ "enum.CMItemSlotsLayers.Fill" ]
+    - state: fill_full_color
+      map: [ "enum.CMItemSlotsLayers2.Fill" ]
+      color: "#7f1717"
+    - state: star
+    - state: band
+      color: "#7f1717"
+    - state: lid
+      map: [ "lid" ]
+    - state: lid_band
+      map: [ "lid_marking" ]
+      color: "#7f1717"
+  - type: GenericVisualizer
+    visuals:
+      enum.DeployableItemVisuals.Deployed:
+        lid:
+          True: { visible: false }
+          False: { visible: true }
+        lid_marking:
+          True: { visible: false }
+          False: { visible: true }
+      enum.CMItemSlotsLayers.Fill:
+        enum.CMItemSlotsLayers.Fill:
+          Empty: { state: fill_full_base, visible: false }
+          Low: { state: fill_low_base, visible: true }
+          Medium: { state: fill_medium_base, visible: true }
+          High: { state: fill_high_base, visible: true }
+          Full: { state: fill_full_base, visible: true }
+        enum.CMItemSlotsLayers2.Fill:
+          Empty: { state: fill_full_color, visible: false }
+          Low: { state: fill_low_color, visible: true }
+          Medium: { state: fill_medium_color, visible: true }
+          High: { state: fill_high_color, visible: true }
+          Full: { state: fill_full_color, visible: true }
+  - type: CMItemSlots
+    count: 20
+    slot:
+      whitelist:
+        tags:
+        - RMCShellShotgunHeavyBuckshot
+
+- type: entity # CMU14
+  parent: CMUBoxShellsHeavyBuckshotEmpty
+  id: CMUBoxShellsHeavyBuckshot
+  suffix: Full
+  components:
+  - type: CMItemSlots
+    startingItem: RMCShellShotgunHeavyBuckshot
+    count: 20
+    slot:
+      whitelist:
+        tags:
+        - RMCShellShotgunHeavyBuckshot
+
+# Heavy Slugs
+- type: entity # CMU14
+  parent: RMCBoxMagazineShellBase
+  id: CMUBoxShellsHeavySlugsEmpty
+  name: shell box (Heavy Slugs x 80)
+  description: An olive-drab UPP ammunition crate stamped with a red star and a green band.
+  components:
+  - type: Clothing
+    sprite: CMU14/Clothing/LACN/Storage/lacnammopack.rsi
+  - type: Construction
+    graph: CMUBoxShellsHeavy
+    node: CMUBoxShellsHeavySlugsEmpty
+  - type: Sprite
+    sprite: _CMU14/Objects/Weapons/Guns/Ammunition/Boxes/upp_shell_boxes.rsi
+    layers:
+    - state: box
+    - state: fill_full_base
+      map: [ "enum.CMItemSlotsLayers.Fill" ]
+    - state: fill_full_color
+      map: [ "enum.CMItemSlotsLayers2.Fill" ]
+      color: "#3f8a3f"
+    - state: star
+    - state: band
+      color: "#3f8a3f"
+    - state: lid
+      map: [ "lid" ]
+    - state: lid_band
+      map: [ "lid_marking" ]
+      color: "#3f8a3f"
+  - type: GenericVisualizer
+    visuals:
+      enum.DeployableItemVisuals.Deployed:
+        lid:
+          True: { visible: false }
+          False: { visible: true }
+        lid_marking:
+          True: { visible: false }
+          False: { visible: true }
+      enum.CMItemSlotsLayers.Fill:
+        enum.CMItemSlotsLayers.Fill:
+          Empty: { state: fill_full_base, visible: false }
+          Low: { state: fill_low_base, visible: true }
+          Medium: { state: fill_medium_base, visible: true }
+          High: { state: fill_high_base, visible: true }
+          Full: { state: fill_full_base, visible: true }
+        enum.CMItemSlotsLayers2.Fill:
+          Empty: { state: fill_full_color, visible: false }
+          Low: { state: fill_low_color, visible: true }
+          Medium: { state: fill_medium_color, visible: true }
+          High: { state: fill_high_color, visible: true }
+          Full: { state: fill_full_color, visible: true }
+  - type: CMItemSlots
+    count: 20
+    slot:
+      whitelist:
+        tags:
+        - RMCShellShotgunHeavySlugs
+
+- type: entity # CMU14
+  parent: CMUBoxShellsHeavySlugsEmpty
+  id: CMUBoxShellsHeavySlugs
+  suffix: Full
+  components:
+  - type: CMItemSlots
+    startingItem: RMCShellShotgunHeavySlugs
+    count: 20
+    slot:
+      whitelist:
+        tags:
+        - RMCShellShotgunHeavySlugs
+
+# Heavy Flechette
+- type: entity # CMU14
+  parent: RMCBoxMagazineShellBase
+  id: CMUBoxShellsHeavyFlechetteEmpty
+  name: shell box (Heavy Flechette x 80)
+  description: An olive-drab UPP ammunition crate stamped with a red star and a purple band.
+  components:
+  - type: Clothing
+    sprite: CMU14/Clothing/LACN/Storage/lacnammopack.rsi
+  - type: Construction
+    graph: CMUBoxShellsHeavy
+    node: CMUBoxShellsHeavyFlechetteEmpty
+  - type: Sprite
+    sprite: _CMU14/Objects/Weapons/Guns/Ammunition/Boxes/upp_shell_boxes.rsi
+    layers:
+    - state: box
+    - state: fill_full_base
+      map: [ "enum.CMItemSlotsLayers.Fill" ]
+    - state: fill_full_color
+      map: [ "enum.CMItemSlotsLayers2.Fill" ]
+      color: "#6b3a9e"
+    - state: star
+    - state: band
+      color: "#6b3a9e"
+    - state: lid
+      map: [ "lid" ]
+    - state: lid_band
+      map: [ "lid_marking" ]
+      color: "#6b3a9e"
+  - type: GenericVisualizer
+    visuals:
+      enum.DeployableItemVisuals.Deployed:
+        lid:
+          True: { visible: false }
+          False: { visible: true }
+        lid_marking:
+          True: { visible: false }
+          False: { visible: true }
+      enum.CMItemSlotsLayers.Fill:
+        enum.CMItemSlotsLayers.Fill:
+          Empty: { state: fill_full_base, visible: false }
+          Low: { state: fill_low_base, visible: true }
+          Medium: { state: fill_medium_base, visible: true }
+          High: { state: fill_high_base, visible: true }
+          Full: { state: fill_full_base, visible: true }
+        enum.CMItemSlotsLayers2.Fill:
+          Empty: { state: fill_full_color, visible: false }
+          Low: { state: fill_low_color, visible: true }
+          Medium: { state: fill_medium_color, visible: true }
+          High: { state: fill_high_color, visible: true }
+          Full: { state: fill_full_color, visible: true }
+  - type: CMItemSlots
+    count: 20
+    slot:
+      whitelist:
+        tags:
+        - RMCShellShotgunHeavyFlechette
+
+- type: entity # CMU14
+  parent: CMUBoxShellsHeavyFlechetteEmpty
+  id: CMUBoxShellsHeavyFlechette
+  suffix: Full
+  components:
+  - type: CMItemSlots
+    startingItem: RMCShellShotgunHeavyFlechette
+    count: 20
+    slot:
+      whitelist:
+        tags:
+        - RMCShellShotgunHeavyFlechette

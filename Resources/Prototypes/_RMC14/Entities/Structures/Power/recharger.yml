@@ -32,7 +32,7 @@
       machine_parts: !type:Container
   - type: ApcPowerReceiver
     needsPower: false # TODO RMC14
-    powerLoad: 0 #15 kW
+    powerLoad: 1
   - type: Charger
     chargeRate: 1000
     chargeLevelSteps: 6
@@ -43,12 +43,14 @@
         whitelist:
           tags:
           - Stunbaton
+          - CMUAttachmentNightVisionScope # CMU14
           components:
           - PowerCell
           - BatteryAmmoProvider
           - Defibrillator
           - Visor
           - PortableDialysis
+          - CMUAutocompressor # CMU14: rechargeable chest compressor
           # SmartGun Battery
   - type: ItemMapper
     sprite: _RMC14/Structures/Power/recharger.rsi
@@ -69,6 +71,8 @@
   id: RMCRechargerLocked
   suffix: locked
   components:
+  - type: ApcPowerReceiver
+    powerLoad: 1
   - type: Transform
     anchored: true
   - type: Anchorable

@@ -9,3 +9,20 @@
     - state: simple_onfire
       shader: unshaded
       color: "#FFA500"
+
+- type: entity
+  id: CMUFireSpreadWarning
+  name: flickering embers
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: CMU14/Effects/fire_spread_warning.rsi
+    noRot: true
+    drawdepth: Effects
+    layers:
+    - state: embers
+      shader: unshaded
+  - type: CMUFireSpreadWarning

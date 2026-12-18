@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Light.Components;
+using Content.Shared.Maps; // CMU14
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
@@ -12,6 +13,7 @@ public sealed partial class TileEmissionOverlay : Overlay
     public override OverlaySpace Space => OverlaySpace.BeforeLighting;
 
     [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private ITileDefinitionManager _tileDefs = default!; // CMU14
 
     private SharedMapSystem _mapSystem;
     private SharedTransformSystem _xformSystem;
@@ -66,6 +68,30 @@ public sealed partial class TileEmissionOverlay : Overlay
             {
                 var gridInvMatrix = _xformSystem.GetInvWorldMatrix(grid);
                 var localBounds = gridInvMatrix.TransformBox(bounds);
+
+                // CMU14 start: tiles with cmuEmission (Charon's Crucible lava) glow like TileEmission entities.
+                var tileMatrix = Matrix3x2.Multiply(_xformSystem.GetWorldMatrix(grid.Owner), invMatrix);
+                var tiles = _mapSystem.GetLocalTilesIntersecting(grid.Owner, grid.Comp, localBounds);
+                var setTileMatrix = false;
+                while (tiles.MoveNext(out var tileRef))
+                {
+                    if (!_tileDefs.TryGetDefinition(tileRef.Tile.TypeId, out var tileDef) ||
+                        tileDef is not ContentTileDefinition { CMUEmission: { } emission })
+                    {
+                        continue;
+                    }
+
+                    if (!setTileMatrix)
+                    {
+                        worldHandle.SetTransform(tileMatrix);
+                        setTileMatrix = true;
+                    }
+
+                    var tileBounds = _lookup.GetLocalBounds(tileRef.GridIndices, grid.Comp.TileSize).Enlarged(emission.Range);
+                    worldHandle.DrawRect(tileBounds, emission.Color);
+                }
+                // CMU14 end
+
                 _entities.Clear();
                 _lookup.GetLocalEntitiesIntersecting(grid.Owner, localBounds, _entities);
 

@@ -1,0 +1,18 @@
+author: KeiKiyomi
+category: CMU
+changes:
+- message: Added printable Mk86 and FOGO-ATGM gunship hardpoints, specialized ammunition,
+    and an autoloading ammunition rack.
+  type: Add
+- message: The pilot-operated launcher can fire Bangalore explosives; each box contains
+    5 shots, and each shot fires 3 Bangalores.
+  type: Add
+- message: The pilot operated launcher can now load and fire a 12 round magazine of
+    HE "Mini-Minnies" one round every .25 seconds. Does half the damage of an HE Mini
+    Mike
+  type: Add
+- message: ATGM gunners can guide missiles with their cursor; the finder is optional
+    only on the dropship.
+  type: Tweak
+time: '2026-12-04T00:46:31.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2445

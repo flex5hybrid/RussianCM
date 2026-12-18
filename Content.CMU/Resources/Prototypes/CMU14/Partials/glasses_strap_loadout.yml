@@ -1,0 +1,7 @@
+# GOVFOR/OPFOR take the glasses strap from their eyewear picks, which allow three, so it fits beside a pair of glasses.
+# It spawns in the bag and is attached at spawn to the glasses the character wears.
+# Law enforcement and security use the CMUGlassesStrap group instead: EyewearRMC is shared by most other roles.
+- type: !Partial:0 loadoutGroup
+  id: EyewearRMCPVE
+  loadouts:
+  - CMUGlassesStrapLoadout

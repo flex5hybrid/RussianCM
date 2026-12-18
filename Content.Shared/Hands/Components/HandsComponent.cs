@@ -186,7 +186,8 @@ public sealed class HandsComponentState(
     DisplacementData? handDisplacement,
     DisplacementData? leftHandDisplacement,
     DisplacementData? rightHandDisplacement,
-    bool canBeStripped) : ComponentState
+    // CMU14: bool canBeStripped) : ComponentState
+    bool canBeStripped, TimeSpan nextThrowTime) : ComponentState
 {
     public string? ActiveHandId = activeHandId;
     public readonly Dictionary<string, Hand> Hands = new(hands);
@@ -196,6 +197,7 @@ public sealed class HandsComponentState(
     public readonly DisplacementData? LeftHandDisplacement = leftHandDisplacement == null ? null : new(leftHandDisplacement);
     public readonly DisplacementData? RightHandDisplacement = rightHandDisplacement == null ? null : new(rightHandDisplacement);
     public readonly bool CanBeStripped = canBeStripped;
+    public readonly TimeSpan NextThrowTime = nextThrowTime; // CMU14
 }
 
 /// <summary>
@@ -215,17 +217,15 @@ public sealed class HandsComponentActiveHandDeltaState(string? activeHandId) : I
     public HandsComponentState CreateNewFullState(HandsComponentState fullState)
     {
         var newState = new HandsComponentState(
-            fullState.ActiveHandId,
+            ActiveHandId,
             fullState.Hands,
             fullState.SortedHands,
             fullState.ShowInHands,
             fullState.HandDisplacement,
             fullState.LeftHandDisplacement,
             fullState.RightHandDisplacement,
-            fullState.CanBeStripped)
-        {
-            ActiveHandId = fullState.ActiveHandId,
-        };
+            // CMU14: fullState.CanBeStripped);
+            fullState.CanBeStripped, fullState.NextThrowTime);
         return newState;
     }
 }

@@ -1,0 +1,112 @@
+# Glasses an explosion can throw off the wearer's face unless a glasses strap is attached.
+# Only the root prototype of each glasses family is listed; children inherit the component.
+# Goggles, visors, HUD goggles, sights, mesons, welding gear, eyepatches and blindfolds are left out on purpose.
+
+# SS14 glasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlasses
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesCheapSunglasses  # sun glasses, RMC sunglasses, TriMax/TriMex shades and their children
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesCommand
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesGar
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesGarGiga
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesGarOrange
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesJamjar
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesJensen
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesMercenary
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesNoir
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesOutlawGlasses
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesGlassesSecurity
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: ClothingEyesChameleon  # disguised as sun glasses
+  components:
+  - type: CMUKnockOffGlasses
+
+# RMC glasses
+
+- type: !PartialOnly:0 entity
+  id: CMGlassesSecurity
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: RMCGlassesAviators
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: RMCGlassesJensen
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: RMCGlassesMarineRpg
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: RMCGlassesMonocle
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: RMCGlassesMedicalHUDGlasses  # HealthMate HUD, SensorMate HUD
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: RMCGlassesHUDSecurity  # PatrolMate HUD
+  components:
+  - type: CMUKnockOffGlasses
+
+- type: !PartialOnly:0 entity
+  id: RMCHipsterGlasses  # prescription and rounded glasses
+  components:
+  - type: CMUKnockOffGlasses

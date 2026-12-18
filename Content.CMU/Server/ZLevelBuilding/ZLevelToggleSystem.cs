@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Content.Server.CMU14.Construction.CustomConstruction;
 using Content.Server.GameTicking;
+using Content.Server.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.Administration;
 using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.Administration.Logs;
@@ -39,6 +40,7 @@ public sealed partial class ZLevelToggleSystem : EntitySystem
     [Dependency] private  CustomConstructionMenuSystem _menu = default!;
     [Dependency] private  SharedPopupSystem _popup = default!;
     [Dependency] private  ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private  CMUZLevelsSystem _zLevels = default!;
 
     /// <summary>Persisted denial list (one GameMapPrototype id per line) in the server's user-data folder.</summary>
     private static readonly ResPath SaveFile = new("/au14_zlevel_disabled.txt");
@@ -50,6 +52,9 @@ public sealed partial class ZLevelToggleSystem : EntitySystem
     // Round-scoped; cleared on restart.
     private readonly Dictionary<string, HashSet<EntityUid>> _loadedMaps = new();
 
+    // Maps whose z-network is denied this round, so levels attached to that network later are denied too.
+    private readonly HashSet<EntityUid> _deniedMaps = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -59,8 +64,50 @@ public sealed partial class ZLevelToggleSystem : EntitySystem
         SubscribeNetworkEvent<RequestOpenZLevelTogglesEvent>(OnRequestOpen);
         SubscribeNetworkEvent<SetZLevelToggleEvent>(OnSetToggle);
 
-        SubscribeLocalEvent<PostGameMapLoad>(OnPostGameMapLoad);
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _loadedMaps.Clear());
+        // After the z-network is built, so a denial reaches every authored level of the map.
+        SubscribeLocalEvent<PostGameMapLoad>(OnPostGameMapLoad, after: new[] { typeof(CMUZLevelsSystem) });
+        SubscribeLocalEvent<CMUZLevelNetworkUpdatedEvent>(OnNetworkUpdated);
+        SubscribeLocalEvent<CMUZLevelMapLeftNetworkEvent>(OnMapLeftNetwork);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ =>
+        {
+            _loadedMaps.Clear();
+            _deniedMaps.Clear();
+        });
+    }
+
+    /// <summary>
+    /// Allows or denies z-level building on <paramref name="mapUid"/> and on every level of its z-network. A denial
+    /// also covers levels attached to that network later this round. Not persisted; the per-prototype admin tool
+    /// uses this for every map it applies to.
+    /// </summary>
+    public void SetNetworkEnabled(EntityUid mapUid, bool enabled)
+    {
+        if (enabled)
+            _deniedMaps.Remove(mapUid);
+        else
+            _deniedMaps.Add(mapUid);
+
+        RefreshDenial(_zLevels.GetAllNetworkMaps(mapUid));
+    }
+
+    private void OnNetworkUpdated(ref CMUZLevelNetworkUpdatedEvent args)
+    {
+        RefreshDenial(args.Network.Comp.ZLevelByEntity.Keys);
+    }
+
+    private void RefreshDenial(IEnumerable<EntityUid> levels)
+    {
+        var denied = levels.Any(_deniedMaps.Contains);
+        foreach (var level in levels)
+        {
+            if (TerminatingOrDeleted(level))
+                continue;
+
+            if (denied)
+                EnsureComp<ZBuildingDeniedComponent>(level);
+            else
+                RemComp<ZBuildingDeniedComponent>(level);
+        }
     }
 
     /// <summary>A game map finished loading: remember its map entity and apply a persisted denial, if any.</summary>
@@ -79,7 +126,7 @@ public sealed partial class ZLevelToggleSystem : EntitySystem
         set.Add(mapUid);
 
         if (_disabled.Contains(ev.GameMap.ID))
-            ApplyToMap(mapUid, false);
+            SetNetworkEnabled(mapUid, false);
     }
 
     private void OnRequestOpen(RequestOpenZLevelTogglesEvent msg, EntitySessionEventArgs args)
@@ -124,7 +171,7 @@ public sealed partial class ZLevelToggleSystem : EntitySystem
             foreach (var mapUid in maps)
             {
                 if (!Deleted(mapUid))
-                    ApplyToMap(mapUid, msg.Enabled);
+                    SetNetworkEnabled(mapUid, msg.Enabled);
             }
         }
 
@@ -135,14 +182,12 @@ public sealed partial class ZLevelToggleSystem : EntitySystem
             session);
     }
 
-    private void ApplyToMap(EntityUid mapUid, bool enabled)
+    private void OnMapLeftNetwork(ref CMUZLevelMapLeftNetworkEvent args)
     {
-        var comp = EnsureComp<ZBuildableMapComponent>(mapUid);
-        if (comp.Enabled == enabled)
-            return;
-
-        comp.Enabled = enabled;
-        Dirty(mapUid, comp);
+        if (TerminatingOrDeleted(args.Map))
+            _deniedMaps.Remove(args.Map);
+        else if (!_deniedMaps.Contains(args.Map))
+            RemComp<ZBuildingDeniedComponent>(args.Map);
     }
 
     // -------------------------------------------------------------------------

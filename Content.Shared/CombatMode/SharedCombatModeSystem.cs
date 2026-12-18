@@ -6,6 +6,8 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Robust.Shared.Timing;
 
+using Robust.Shared.GameStates;
+
 namespace Content.Shared.CombatMode;
 
 public abstract partial class SharedCombatModeSystem : EntitySystem
@@ -20,6 +22,8 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<CombatModeComponent, ComponentGetState>(OnCombatModeGetState);
+        SubscribeLocalEvent<CombatModeComponent, ComponentHandleState>(OnCombatModeHandleState);
         SubscribeLocalEvent<CombatModeComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<CombatModeComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<CombatModeComponent, ToggleCombatActionEvent>(OnActionPerform);
@@ -31,7 +35,8 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
         Dirty(uid, component);
     }
 
-    private void OnShutdown(EntityUid uid, CombatModeComponent component, ComponentShutdown args)
+    // CMU14: private void OnShutdown(EntityUid uid, CombatModeComponent component, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, CombatModeComponent component, ref ComponentShutdown args)
     {
         _actionsSystem.RemoveAction(uid, component.CombatToggleActionEntity);
 
@@ -46,8 +51,9 @@ public abstract partial class SharedCombatModeSystem : EntitySystem
         args.Handled = true;
         SetInCombatMode(uid, !component.IsInCombatMode, component);
 
-        var msg = component.IsInCombatMode ? "action-popup-combat-enabled" : "action-popup-combat-disabled";
-        _popup.PopupEntity(Loc.GetString(msg), args.Performer, args.Performer);
+        // CMU14: no popup when toggling combat mode
+        // var msg = component.IsInCombatMode ? "action-popup-combat-enabled" : "action-popup-combat-disabled";
+        // _popup.PopupEntity(Loc.GetString(msg), args.Performer, args.Performer);
     }
 
     public void SetCanDisarm(EntityUid entity, bool canDisarm, CombatModeComponent? component = null)

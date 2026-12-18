@@ -4,8 +4,9 @@
   id: AU14JobSquadRiflemanBaseAbstract # Rifleman Abstraction
   name: au14-job-name-govforsquadrifleman
   description: au14-job-description-govforsquadrifleman
+  supervisors: cmu-job-supervisors-rifleman
   icon: "AU14JobIconGovRifleman"
-  spawnMenuRoleName: Rifleman (GOVFOR)
+  spawnMenuRoleName: cmu-spawn-role-rifleman-govfor
   startingGear: AU14GearGOVFORSquadRifleman
   dummyStartingGear: AU14GearGOVFORRiflemanDummy
   playTimeTracker: AU14JobGOVFORSquadRifleman
@@ -88,7 +89,12 @@
     inverted: true
     traits:
     - Epilepsy
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - CMUProstheticLeftArm
     - CMUProstheticRightArm
     - CMUProstheticLeftLeg
@@ -96,6 +102,9 @@
     - SlowRunner
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -154,6 +163,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -166,11 +176,12 @@
   roundForce: OPFOR
   icon: "AU14JobIconOPFORRifleman"
   spawnMenuRoleName: Rifleman (OPFOR)
-  supervisors: au14-job-supervisors-opfor
+  supervisors: cmu-job-supervisors-rifleman
   startingGear: AU14GearopforSquadRifleman
   dummyStartingGear: AU14GearopforRiflemanDummy
   accessGroups:
   - AU14OpforSquad
+  useLoadoutOfJob: AU14JobGOVFORSquadRifleman
 
 - type: startingGear
   id: AU14GearopforSquadRifleman
@@ -197,6 +208,7 @@
     jumpsuit: AU14JungleFatigues
     ears: AU14HeadsetOpforMarine
 
+# Platoon Overrides
 - type: job
   parent: AU14JobSquadRiflemanBase
   id: AU14JobGOVFORSquadRiflemanCMBCIU

@@ -1,0 +1,31 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/vehicles/interiors/seats.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "vehicle_seat",
+            "directions": 4
+        },
+        {
+            "name": "alt_vehicle_seat",
+            "directions": 4
+        },
+        {
+            "name": "alt1_vehicle_seat",
+            "directions": 4
+        },
+        {
+            "name": "alt2_vehicle_seat",
+            "directions": 4
+        },
+        {
+            "name": "alt3_vehicle_seat",
+            "directions": 4
+        }
+    ]
+}

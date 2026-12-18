@@ -7,6 +7,7 @@
   roundComponents:
   - type: NpcFactionMember
     factions:
+    - AUColonist
     - CLF
   - type: Skills
     skills:
@@ -71,8 +72,6 @@
     shoes: RMCShoesJackboots
     belt: AU14BeltMedicBagSupportSynth
     suitstorage: AU14CMDefibrillator
-  inhand:
-  - AU14CLFHeadset
 
 - type: entity
   id: AU14CLFSurvMedicPreset
@@ -109,7 +108,7 @@
       - [ RMCGogglesBallistic ]
       - [ RMCMaskScarfGray ]
       - [ CMMaskCoif ]
-      - [ CMMaskGas ]
+      - [ CMUMaskGas ]
       - [ RMCMaskKeffiyehBlack ]
       - [ ]
       - [ ]

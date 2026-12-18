@@ -1,11 +1,12 @@
 - type: job
   abstract: true
   parent: AU14JobMilitaryBase
+  displayWeight: 3
   id: AU14JobDCCBaseAbstract
   name: au14-job-name-govfordcc
   description: au14-job-description-govfordcc
   icon: "AU14JobIconDCC"
-  spawnMenuRoleName: Dropship Crew Chief (GOVFOR)
+  spawnMenuRoleName: au14-spawn-role-name-govfor-dropship-crew-chief
   startingGear: AU14GearGOVFORDCC
   dummyStartingGear: AU14GearGOVFORDCCDummy
   playTimeTracker: AU14JobGOVFORDCC
@@ -45,6 +46,7 @@
     RMC:
     - type: Skills
       skills:
+        CMUSkillAircrew: 1
         RMCSkillFirearms: 2
         RMCSkillFireman: 1
         RMCSkillIntel: 1
@@ -59,6 +61,7 @@
     UPP:
     - type: Skills
       skills:
+        CMUSkillAircrew: 1
         RMCSkillFirearms: 2
         RMCSkillFireman: 1
         RMCSkillIntel: 1
@@ -75,6 +78,7 @@
     WYPMC:
     - type: Skills
       skills:
+        CMUSkillAircrew: 1
         RMCSkillFirearms: 2
         RMCSkillFireman: 1
         RMCSkillIntel: 1
@@ -90,12 +94,20 @@
       prefix: au14-job-prefix-AU14JobGOVFORDCCWYPMC
 
   requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
     - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - NonResuscitable
-    - NoEnglish
     - CMUProstheticLeftArm
     - CMUProstheticRightArm
     - CMUProstheticLeftLeg
@@ -103,6 +115,11 @@
     - SlowRunner
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
+    - CMUMotionSick
+    - CMUFearOfHeights
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -161,6 +178,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -180,6 +198,7 @@
   - AU14OpforPilot
   - AU14OpforCorpsman
   - AU14OpforSquad
+  useLoadoutOfJob: AU14JobGOVFORDCC
 
 - type: startingGear
   id: AU14GearopforDCC

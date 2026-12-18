@@ -7,6 +7,8 @@ using Content.Shared.CMU14.Medical.Injuries.Wounds;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Synth;
+using Content.Shared._RMC14.Weapons.Ranged;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -16,6 +18,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Projectiles;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -36,6 +40,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
     [Dependency] private CMUWoundLedgerSystem _woundLedger = default!;
 
     private const float HealScanInterval = 1f;
+    private static readonly FixedPoint2 XenoAndGunSeveranceMultiplier = FixedPoint2.New(0.4f);
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
 
@@ -44,6 +49,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
     private bool _medicalEnabled;
     private bool _bodyPartEnabled;
     private float _bodyPartDamagePropagation;
+    private float _explosionLimbSeveranceMultiplier;
     private bool _severanceHeadDisabled;
     private bool _severanceTorsoDisabled;
 
@@ -59,6 +65,8 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         Cfg.OnValueChanged(CMUMedicalCCVars.Enabled, v => _medicalEnabled = v, true);
         Cfg.OnValueChanged(CMUMedicalCCVars.BodyPartEnabled, v => _bodyPartEnabled = v, true);
         Cfg.OnValueChanged(CMUMedicalCCVars.BodyPartDamagePropagation, v => _bodyPartDamagePropagation = v, true);
+        Cfg.OnValueChanged(CMUMedicalCCVars.ExplosionLimbSeveranceMultiplier,
+            v => _explosionLimbSeveranceMultiplier = MathF.Max(0f, v), true);
         Cfg.OnValueChanged(CMUMedicalCCVars.SeveranceHeadDisabled, v => _severanceHeadDisabled = v, true);
         Cfg.OnValueChanged(CMUMedicalCCVars.SeveranceTorsoDisabled, v => _severanceTorsoDisabled = v, true);
     }
@@ -72,7 +80,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
     {
         if (args.BodyDamageOnly)
             return;
-        if (args.DamageDelta is null || args.DamageDelta.Empty)
+        if (args.DamageDelta is null || (args.DamageDelta.Empty && args.LimbInjury == null))
         {
             // Explicit aggregate overwrites can lower individual types without an applied delta.
             // Clamp attribution now so later regional repair cannot spend obsolete debt on a new injury.
@@ -85,7 +93,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
                 {
                     var balance = available.DamageDict.GetValueOrDefault(type);
                     var retained = FixedPoint2.Min(balance, amount);
-                    health.BodyDamage.DamageDict[type] = retained;
+                    SpendBodyDamage(health, type, amount - retained);
                     available.DamageDict[type] = balance - retained;
                 }
             }
@@ -96,7 +104,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         var delta = args.DamageDelta!;
         var positive = DamageSpecifier.GetPositive(delta);
         var localizable = ExtractLocalizableDamage(positive);
-        if (!localizable.Empty)
+        if (!localizable.Empty || args.LimbInjury != null)
             ApplyPartDamage(ent, localizable, args);
 
         ApplyAttributedHealing(ent.Owner, delta);
@@ -124,8 +132,45 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
             return;
 
         TrackBodyDamage(ent.Owner, partUid, damage);
-        TryApplyPartDamage(ent.Owner, partUid, damage, tool: args.Tool, origin: args.Origin, impact: args.Impact, targetZone: args.TargetZone);
+        if (args.LimbInjury is { } local && TryComp<BodyPartHealthComponent>(partUid, out var health))
+        {
+            health.GunshotLocalDamage ??= new DamageSpecifier();
+            health.GunshotLocalDamage += local - damage;
+        }
+        TryApplyPartDamage(ent.Owner, partUid, args.LimbInjury ?? damage, tool: args.Tool, origin: args.Origin, impact: args.Impact, targetZone: args.TargetZone);
     }
+
+    // Called after armor and global damage modifiers, before whole-body damage is committed.
+    internal DamageSpecifier? SplitExtremityGunshot(EntityUid body, EntityUid? part, EntityUid? origin,
+        EntityUid? tool, DamageImpact impact, ref DamageSpecifier damage)
+    {
+        if (!_medicalEnabled || !_bodyPartEnabled ||
+            !TryComp<BodyPartComponent>(part, out var anatomy) || anatomy.Body != body ||
+            anatomy.PartType is not (BodyPartType.Hand or BodyPartType.Foot) ||
+            !IsGunDamage(origin, tool) ||
+            (tool != null && impact.Delivery != DamageImpactDelivery.Projectile))
+            return null;
+
+        var injury = ExtractLocalizableDamage(damage);
+        foreach (var type in injury.DamageDict.Keys)
+        {
+            if (!_damageable.CanBeDamagedBy(body, type))
+                injury.DamageDict.Remove(type);
+        }
+
+        if (injury.Empty)
+            return null;
+
+        damage = damage.Clone();
+        foreach (var (type, amount) in injury.DamageDict)
+            damage.DamageDict[type] = FixedPoint2.Max(FixedPoint2.Epsilon, amount * 0.25f);
+        return injury;
+    }
+
+    private bool IsGunDamage(EntityUid? origin, EntityUid? tool)
+        => HasComp<RMCBulletComponent>(tool) ||
+           (TryComp<ProjectileComponent>(tool, out var projectile) && HasComp<GunComponent>(projectile.Weapon)) ||
+           (tool == null && HasComp<GunComponent>(origin)); // Hitscan uses the gun as its origin.
 
     /// <summary>Records the exact applied aggregate share before regional injury can trigger severance.</summary>
     public void TrackBodyDamage(EntityUid body, EntityUid part, DamageSpecifier damage)
@@ -142,12 +187,26 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
             ? health.BodyDamage.DamageDict.GetValueOrDefault(type)
             : FixedPoint2.Zero;
 
+    public Dictionary<ProtoId<DamageGroupPrototype>, FixedPoint2> GetAttributedDamagePerGroup(EntityUid part)
+        => TryComp<BodyPartHealthComponent>(part, out var health)
+            ? health.BodyDamage.GetDamagePerGroup(_prototypes)
+            : new Dictionary<ProtoId<DamageGroupPrototype>, FixedPoint2>();
+
     /// <summary>Returns this site's outstanding contribution to aggregate brute/burn damage.</summary>
     public FixedPoint2 GetOutstandingBodyDamage(EntityUid part)
         => TryComp<BodyPartHealthComponent>(part, out var health) ? health.BodyDamage.GetTotal() : FixedPoint2.Zero;
 
-    /// <summary>Heals only the selected part's outstanding contribution of the requested group.</summary>
+    /// <summary>Spends a local treatment budget, or an aggregate budget when only updating body damage.
+    /// Returns the amount spent in the caller's units.</summary>
     public FixedPoint2 HealPartDamage(EntityUid body, EntityUid part, ProtoId<DamageGroupPrototype> group, FixedPoint2 amount, bool healPart = true)
+        => HealRegionalDamage(body, part, group, amount, localBudget: healPart, healPart: healPart);
+
+    // The repair tool restores structural HP itself, including injuries that never reached the body.
+    internal void AccountForRoboticRepair(EntityUid body, EntityUid part, ProtoId<DamageGroupPrototype> group, FixedPoint2 amount)
+        => HealRegionalDamage(body, part, group, amount, localBudget: true, healPart: false);
+
+    private FixedPoint2 HealRegionalDamage(EntityUid body, EntityUid part, ProtoId<DamageGroupPrototype> group,
+        FixedPoint2 amount, bool localBudget, bool healPart)
     {
         if (amount <= FixedPoint2.Zero || !TryComp<BodyPartComponent>(part, out var anatomy) || anatomy.Body != body ||
             !TryComp<BodyPartHealthComponent>(part, out var health) || !_prototypes.TryIndex(group, out var prototype) ||
@@ -160,13 +219,29 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         foreach (var type in prototype.DamageTypes)
         {
             var tracked = health.BodyDamage.DamageDict.GetValueOrDefault(type);
-            var healed = FixedPoint2.Min(remaining, FixedPoint2.Min(tracked, aggregate.DamageDict.GetValueOrDefault(type)));
-            if (healed <= FixedPoint2.Zero)
+            var available = FixedPoint2.Min(tracked, aggregate.DamageDict.GetValueOrDefault(type));
+            if (available <= FixedPoint2.Zero)
                 continue;
 
-            health.BodyDamage.DamageDict[type] = tracked - healed;
-            delta.DamageDict[type] = -healed;
-            remaining -= healed;
+            var extra = health.GunshotLocalDamage?.DamageDict.GetValueOrDefault(type) ?? FixedPoint2.Zero;
+            if (localBudget && extra > FixedPoint2.Zero)
+            {
+                var local = FixedPoint2.Min(remaining, available + Proportion(extra, available, tracked));
+                // Keep the last hundredth of body damage until the last local repair.
+                var bodyShare = Proportion(tracked, local, tracked + extra);
+                health.GunshotLocalDamage!.DamageDict[type] = extra - (local - bodyShare);
+                health.BodyDamage.DamageDict[type] = tracked - bodyShare;
+                remaining -= local;
+                if (bodyShare > FixedPoint2.Zero)
+                    delta.DamageDict[type] = -bodyShare;
+            }
+            else
+            {
+                var healed = FixedPoint2.Min(remaining, available);
+                SpendBodyDamage(health, type, healed);
+                delta.DamageDict[type] = -healed;
+                remaining -= healed;
+            }
         }
 
         var total = amount - remaining;
@@ -177,6 +252,25 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
             SetCurrent((part, health), health.Current + total * (FixedPoint2)_bodyPartDamagePropagation);
         _damageable.ApplyBodyDamageProjection(body, delta);
         return total;
+    }
+
+    private static FixedPoint2 Proportion(FixedPoint2 total, FixedPoint2 amount, FixedPoint2 whole)
+        => FixedPoint2.FromHundredths((int)((long)total.Value * amount.Value / whole.Value));
+
+    // Body healing consumes the corresponding share of local gunshot injury on this part only.
+    private static FixedPoint2 SpendBodyDamage(BodyPartHealthComponent health, ProtoId<DamageTypePrototype> type, FixedPoint2 amount)
+    {
+        if (amount <= FixedPoint2.Zero)
+            return FixedPoint2.Zero;
+
+        var tracked = health.BodyDamage.DamageDict[type];
+        health.BodyDamage.DamageDict[type] = tracked - amount;
+        if (health.GunshotLocalDamage == null || !health.GunshotLocalDamage.DamageDict.TryGetValue(type, out var extra))
+            return amount;
+
+        var localShare = Proportion(extra, amount, tracked);
+        health.GunshotLocalDamage.DamageDict[type] = extra - localShare;
+        return amount + localShare;
     }
 
     /// <summary>
@@ -262,9 +356,9 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
                 if (healed <= FixedPoint2.Zero)
                     continue;
 
-                health.BodyDamage.DamageDict[type] = tracked - healed;
+                var local = SpendBodyDamage(health, type, healed);
                 remaining -= healed;
-                var regionalHealing = healed * (FixedPoint2)_bodyPartDamagePropagation;
+                var regionalHealing = local * (FixedPoint2)_bodyPartDamagePropagation;
                 HealOneDamagedPart(body, part, anatomy, health, ref regionalHealing);
             }
         }
@@ -280,7 +374,8 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         EntityUid? origin = null,
         DamageImpact impact = default,
         TargetBodyZone? targetZone = null,
-        MobState? stateAtImpact = null)
+        MobState? stateAtImpact = null,
+        bool ignoreResistance = false)
     {
         if (!_medicalEnabled || !_bodyPartEnabled)
             return false;
@@ -295,7 +390,7 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         if (scale != 1f)
             localizable *= scale;
 
-        return TryApplyPartDamageToPart(body, partUid, localizable, origin, tool, mechanism, impact, targetZone, stateAtImpact);
+        return TryApplyPartDamageToPart(body, partUid, localizable, origin, tool, mechanism, impact, targetZone, stateAtImpact, ignoreResistance);
     }
 
     private bool TryApplyPartDamageToPart(
@@ -307,13 +402,14 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         CMUTraumaMechanism? mechanism,
         DamageImpact impact,
         TargetBodyZone? targetZone,
-        MobState? stateAtImpact)
+        MobState? stateAtImpact,
+        bool ignoreResistance)
     {
         if (!TryComp<BodyPartHealthComponent>(partUid, out var health) ||
             !TryComp<BodyPartComponent>(partUid, out var partComp) || partComp.Body != body)
             return false;
 
-        var modified = ApplyResistance(damage, health.Resistance);
+        var modified = ignoreResistance ? damage : ApplyResistance(damage, health.Resistance);
         var total = (float)modified.GetTotal();
         if (total <= 0)
             return false;
@@ -325,10 +421,25 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
             ? DamageImpactSeverance.Calculate(modified, impact) * (FixedPoint2)_bodyPartDamagePropagation
             : FixedPoint2.Zero;
 
+        if (severanceDeduction > FixedPoint2.Zero &&
+            (HasComp<XenoComponent>(origin) || HasComp<XenoComponent>(tool) ||
+             IsGunDamage(origin, tool)))
+            severanceDeduction *= XenoAndGunSeveranceMultiplier;
+
+        if (impact.Delivery == DamageImpactDelivery.Projectile &&
+            TryComp<CMUProjectileSeveranceComponent>(tool, out var pellet))
+            severanceDeduction *= pellet.Multiplier;
+
+        // Blast damage is spread across the whole body. Increase its ability to sever
+        // exposed limbs without multiplying health damage or changing head/torso rules.
+        if (impact.Delivery == DamageImpactDelivery.Explosion &&
+            partType is BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot)
+            severanceDeduction *= (FixedPoint2)_explosionLimbSeveranceMultiplier;
+
         health.Current -= deduction;
         if (severanceDeduction > FixedPoint2.Zero)
             health.SeveranceDamage += severanceDeduction;
-        Dirty(partUid, health);
+        DirtyHealth(partUid, health, deduction != FixedPoint2.Zero, severanceDeduction > FixedPoint2.Zero);
 
         var organs = CollectOrgans(partUid);
         var trauma = Trauma.CreateContactResult(partType, modified, organs.Count > 0, origin, tool, impact, mechanism, targetZone);
@@ -381,12 +492,13 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
             return;
 
         var prev = health.Current;
+        var previousSeverance = health.SeveranceDamage;
         var healed = FixedPoint2.Min(missing, remaining);
         var next = prev + healed;
 
         health.Current = next;
         health.SeveranceDamage = FixedPoint2.Max(FixedPoint2.Zero, health.SeveranceDamage - healed);
-        Dirty(partUid, health);
+        DirtyHealth(partUid, health, prev != next, previousSeverance != health.SeveranceDamage);
         RaiseHealedThresholdEvent(body, partUid, part.PartType, health, prev, next);
 
         remaining -= healed;
@@ -494,6 +606,9 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
 
     private bool CanAutomaticallySever(EntityUid body, BodyPartType type, DamageImpact impact, MobState? stateAtImpact = null)
     {
+        if ((impact.Context & DamageImpactContext.NonGibbing) != 0 &&
+            type is BodyPartType.Head or BodyPartType.Torso)
+            return false;
         if (type != BodyPartType.Head)
             return true;
 
@@ -588,11 +703,12 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         if (newCurrent > part.Comp.Max)
             newCurrent = part.Comp.Max;
         var prev = part.Comp.Current;
+        var previousSeverance = part.Comp.SeveranceDamage;
         part.Comp.Current = newCurrent;
         part.Comp.SeveranceDamage = FixedPoint2.Min(
             part.Comp.SeveranceDamage,
             FixedPoint2.Max(FixedPoint2.Zero, part.Comp.Max - newCurrent));
-        Dirty(part.Owner, part.Comp);
+        DirtyHealth(part.Owner, part.Comp, prev != newCurrent, previousSeverance != part.Comp.SeveranceDamage);
 
         if (part.Comp.Max <= FixedPoint2.Zero)
             return;
@@ -602,6 +718,17 @@ public abstract partial class SharedBodyPartHealthSystem : EntitySystem
         var prevFraction = prev.Float() / part.Comp.Max.Float();
         var nextFraction = newCurrent.Float() / part.Comp.Max.Float();
         RaisePainThresholdEvents(body, part.Owner, partBody.PartType, prevFraction, nextFraction);
+    }
+
+    private void DirtyHealth(EntityUid uid, BodyPartHealthComponent health, bool currentChanged, bool severanceChanged)
+    {
+        // RT generates single-field deltas; a change to both fields needs a full state.
+        if (currentChanged && severanceChanged)
+            Dirty(uid, health);
+        else if (currentChanged)
+            DirtyField(uid, health, nameof(health.Current));
+        else if (severanceChanged)
+            DirtyField(uid, health, nameof(health.SeveranceDamage));
     }
 
     public void RestoreToFractionCap(Entity<BodyPartHealthComponent?> part, float capFraction)

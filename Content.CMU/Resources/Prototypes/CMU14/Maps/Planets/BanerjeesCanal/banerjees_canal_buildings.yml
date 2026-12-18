@@ -1,0 +1,297 @@
+# Per-building indoor areas for Banerjee's Canal. Each one inherits the general indoor
+# area's flags; only the name differs so every building gets its own APC.
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalAirportTerminal
+  name: Banerjee's Canal - Airport Terminal
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalFactory
+  name: Banerjee's Canal - Factory
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalCorporateOffices
+  name: Banerjee's Canal - Corporate Offices
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalHospital
+  name: Banerjee's Canal - Hospital
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalPoliceStation
+  name: Banerjee's Canal - Police Station
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalApartments
+  name: Banerjee's Canal - Apartments
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalDormitories
+  name: Banerjee's Canal - Dormitories
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalAdministration
+  name: Banerjee's Canal - Administration
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalOperationsCenter
+  name: Banerjee's Canal - Operations Center
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalCommunicationsCenter
+  name: Banerjee's Canal - Communications Center
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalWorkshop
+  name: Banerjee's Canal - Workshop
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalGarage
+  name: Banerjee's Canal - Garage
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalMiningExchange
+  name: Banerjee's Canal - Mining Exchange
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalExecutiveResidence
+  name: Banerjee's Canal - Executive Residence
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalCasino
+  name: Banerjee's Canal - Casino
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalRecreationCenter
+  name: Banerjee's Canal - Recreation Center
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalHydroponics
+  name: Banerjee's Canal - Hydroponics
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalResidentialBlock
+  name: Banerjee's Canal - Residential Block
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalBurgerDiner
+  name: Banerjee's Canal - Burger Diner
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalClothingStore
+  name: Banerjee's Canal - Clothing Store
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalBoardingHouse
+  name: Banerjee's Canal - Boarding House
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalChapel
+  name: Banerjee's Canal - Chapel
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalBunkhouse
+  name: Banerjee's Canal - Bunkhouse
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalLiquorStore
+  name: Banerjee's Canal - Liquor Store
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalOffice
+  name: Banerjee's Canal - Office
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalButcher
+  name: Banerjee's Canal - Butcher
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalArcade
+  name: Banerjee's Canal - Arcade
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalLibrary
+  name: Banerjee's Canal - Library
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalPizzeria
+  name: Banerjee's Canal - Pizzeria
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalGroceryStore
+  name: Banerjee's Canal - Grocery Store
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalRestaurant
+  name: Banerjee's Canal - Restaurant
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalElectricalWorkshop
+  name: Banerjee's Canal - Electrical Workshop
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalToolStorage
+  name: Banerjee's Canal - Tool Storage
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalConvenienceStore
+  name: Banerjee's Canal - Convenience Store
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalBar
+  name: Banerjee's Canal - Bar
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalMechanicsHome
+  name: Banerjee's Canal - Mechanic's Home
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalSmallResidence
+  name: Banerjee's Canal - Small Residence
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalPharmacy
+  name: Banerjee's Canal - Pharmacy
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalLaundromat
+  name: Banerjee's Canal - Laundromat
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalCoffeeShop
+  name: Banerjee's Canal - Coffee Shop
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalWaterTreatment
+  name: Banerjee's Canal - Water Treatment
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalFuelDepot
+  name: Banerjee's Canal - Fuel Depot
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalPublicRestrooms
+  name: Banerjee's Canal - Public Restrooms
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalUtilityShed
+  name: Banerjee's Canal - Utility Shed
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalCargoStorage
+  name: Banerjee's Canal - Cargo Storage
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalConstructionSite
+  name: Banerjee's Canal - Construction Site
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalStudioApartment
+  name: Banerjee's Canal - Studio Apartment
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalSensorOutpost
+  name: Banerjee's Canal - Sensor Outpost
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalRadioOffice
+  name: Banerjee's Canal - Radio Office
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalSecurityOffice
+  name: Banerjee's Canal - Security Office
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalReception
+  name: Banerjee's Canal - Reception
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalSafehouse
+  name: Banerjee's Canal - Safehouse
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalEmergencyShelter
+  name: Banerjee's Canal - Emergency Shelter
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalRestroom
+  name: Banerjee's Canal - Restroom
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalRecordsOffice
+  name: Banerjee's Canal - Records Office
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalGuardPost
+  name: Banerjee's Canal - Guard Post
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalCommsBooth
+  name: Banerjee's Canal - Comms Booth
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalBarKiosk
+  name: Banerjee's Canal - Bar Kiosk
+
+- type: entity
+  parent: RMCAreaBanerjeesCanalInside
+  id: RMCAreaBanerjeesCanalLoaderShed
+  name: Banerjee's Canal - Loader Shed

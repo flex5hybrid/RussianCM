@@ -409,7 +409,7 @@ public sealed partial class ChemicalPropertyStatusSystem : EntitySystem
 
     private void OnMovementStatusChanged(Entity<ChemicalNerveStimulationComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         _movement.RefreshMovementSpeedModifiers((ent.Owner, null));
@@ -424,7 +424,7 @@ public sealed partial class ChemicalPropertyStatusSystem : EntitySystem
 
     private void OnMuscleStatusChanged(Entity<ChemicalMuscleStimulationComponent> ent, ref ComponentShutdown args)
     {
-        if (TerminatingOrDeleted(ent))
+        if (args.LifeStage >= EntityLifeStage.Terminating)
             return;
 
         _movement.RefreshMovementSpeedModifiers((ent.Owner, null));

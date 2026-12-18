@@ -72,6 +72,26 @@ public sealed class CMUAutodocSchedulerTest
         await pair.CleanReturnAsync();
     }
 
+    // CMU14: a failure defers dependent work, not every operation in the queue.
+    [Test]
+    public void FailedSitePreservesItsQueueAndAllowsIndependentWork()
+    {
+        var pod = new CMUAutodocPodComponent();
+        var failed = CreateStep(1f);
+        var related = CreateStep(2f);
+        var independent = CreateStep(3f) with { Type = BodyPartType.Head };
+        pod.Queue.AddRange([failed, related, independent]);
+        pod.DeferredSites.Add((failed.Type, failed.Symmetry));
+        Assert.That(CMUAutodocSystem.SelectNextProcedure(pod), Is.True);
+        Assert.That(pod.Queue[0], Is.EqualTo(independent));
+        pod.Queue.RemoveAt(0);
+        Assert.That(CMUAutodocSystem.SelectNextProcedure(pod), Is.False);
+        Assert.That(pod.Queue, Is.EqualTo(new[] { failed, related }));
+        pod.DeferredSites.Clear();
+        Assert.That(CMUAutodocSystem.SelectNextProcedure(pod), Is.True);
+        Assert.That(pod.Queue[0], Is.EqualTo(failed));
+    }
+
     private static CMUAutodocQueuedStep CreateStep(float durationSeconds)
     {
         return new CMUAutodocQueuedStep(

@@ -268,7 +268,7 @@
   parent: ActionXenoBase
   id: ActionXenoApplySalve
   name: Apply Salve (200)
-  description: Apply a salve to use some of your health to heal allied Xenos up to 100 health over 5 seconds. You can stack multiple salves.
+  description: Apply a salve to use some of your health to heal an allied Xeno over 5 seconds, or heal an allied human for up to 75 Brute and 50 Burn while dealing 5 Poison damage and stopping all external bleeding. # CMU14
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -282,6 +282,7 @@
     range: 2
   - type: EntityTargetAction
     event: !type:XenoApplySalveActionEvent
+      canTreatHumans: true # CMU14
   - type: RMCDazeableAction
   - type: ActionBlockIfResting
 
@@ -466,8 +467,9 @@
 - type: entity
   id: ActionXenoVomitBile
   parent: ActionXenoBase
-  name: Vomit Bile (40)
-  description: Extinguishes a nearby hivemate or sprays volatile bile over enemies in the three tiles in front of you.
+  name: Vomit Bile # CMU14: plasma cost replaced by heat
+  # CMU14: Extinguishes a nearby hivemate or sprays volatile bile over enemies in the three tiles in front of you.
+  description: Extinguishes a hivemate or sprays volatile bile at an enemy and across three rows in front of you. Ignites enemies while you are burning.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -478,14 +480,16 @@
       state: xeno_spit
       map: ["enum.ActionVisuals.Icon"]
   - type: TargetAction
-    range: 1.8
+    # range: 1.8 # CMU14
+    range: 5.4 # CMU14: triple bile targeting range.
     checkCanAccess: false
   - type: EntityTargetAction
     targetCheckCanInteract: false
   - type: WorldTargetAction
     event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoVomitBileActionEvent
-  - type: XenoActionPlasma
-    cost: 40
+  # CMU14: removed XenoActionPlasma cost 40; Heatshield now uses heat.
+  # - type: XenoActionPlasma
+  #   cost: 40
   - type: ActionBlockIfResting
 
 - type: entity

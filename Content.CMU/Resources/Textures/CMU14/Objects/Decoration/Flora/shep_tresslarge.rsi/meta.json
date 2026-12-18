@@ -1,0 +1,110 @@
+{
+    "version": 1,
+    "license": "CC0-1.0",
+    "copyright": "Taken from https://github.com/CorvaeOboro/ultima_online_mods/tree/main/ART/ART_Tree",
+    "size": {
+        "x": 128,
+        "y": 160
+    },
+    "states": [
+        {
+            "name": "trunk01"
+        },
+        {
+            "name": "trunk02"
+        },
+        {
+            "name": "trunk03"
+        },
+        {
+            "name": "trunk04"
+        },
+        {
+            "name": "trunk05"
+        },
+        {
+            "name": "trunk06"
+        },
+        {
+            "name": "trunk07"
+        },
+        {
+            "name": "trunk08"
+        },
+        {
+            "name": "foliage00"
+        },
+        {
+            "name": "foliage01g"
+        },
+        {
+            "name": "foliage02g"
+        },
+        {
+            "name": "foliage03g"
+        },
+        {
+            "name": "foliage04g"
+        },
+        {
+            "name": "foliage05g"
+        },
+        {
+            "name": "foliage06g"
+        },
+        {
+            "name": "foliage07g"
+        },
+        {
+            "name": "foliage08g"
+        },
+        {
+            "name": "foliage01y"
+        },
+        {
+            "name": "foliage02y"
+        },
+        {
+            "name": "foliage03y"
+        },
+        {
+            "name": "foliage04y"
+        },
+        {
+            "name": "foliage05y"
+        },
+        {
+            "name": "foliage06y"
+        },
+        {
+            "name": "foliage07y"
+        },
+        {
+            "name": "foliage08y"
+        },
+        {
+            "name": "foliage01o"
+        },
+        {
+            "name": "foliage02o"
+        },
+        {
+            "name": "foliage03o"
+        },
+        {
+            "name": "foliage04o"
+        },
+        {
+            "name": "foliage05o"
+        },
+        {
+            "name": "foliage06o"
+        },
+        {
+            "name": "foliage07o"
+        },
+        {
+            "name": "foliage08o"
+        }
+    ]
+}

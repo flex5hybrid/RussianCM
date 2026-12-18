@@ -1,0 +1,16 @@
+- type: entity
+  id: CMUInsurgencyDoorFrame
+  # spawned by the Insurgency rule with a runtime site; never mapped or saved
+  save: false
+  name: wrecked door frame
+  description: The mounting rails of a destroyed door. New plasteel plating can be welded onto them.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Structures/Doors/Shutters/shutters.rsi
+    state: assembly
+    drawdepth: FloorObjects
+  - type: Clickable
+  - type: InteractionOutline
+  - type: CMUInsurgencyDoorFrame

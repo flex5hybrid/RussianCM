@@ -71,9 +71,14 @@
     inverted: true
     traits:
     - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-wy
-  spawnMenuRoleName: Prodigy Corporate Goon (CMU)
+  spawnMenuRoleName: cmu-spawn-role-prodigy-corporate-goon-cmu 
   accessGroups:
   - auprodigy
   - AUPrisonStaff
@@ -87,7 +92,7 @@
     jumpsuit: CMU14ProdigyJumpsuitGrey
     shoes: RMCBootsSPPBlackFilled
     head: CMU14ProdigyCapGrey
-    belt: RMCBeltSecurityWeYaFilled
+    belt: AU14BeltSecurityWeYaFilled
     back: CMSatchelMarine
     ears: CMU14ColonyProdigyHeadset
     ears2: RMCM5CameraGear
@@ -132,3 +137,4 @@
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
+  - CMUGlassesStrap

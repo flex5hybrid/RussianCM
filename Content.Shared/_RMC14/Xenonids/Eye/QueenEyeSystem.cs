@@ -13,6 +13,7 @@ using Content.Shared.Ghost.Components;
 using Content.Shared.Mind;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -39,6 +40,8 @@ public sealed partial class QueenEyeSystem : EntitySystem
     [Dependency] private SharedVisibilitySystem _visibility = default!;
     [Dependency] private SharedViewSubscriberSystem _viewSubscriber = default!;
     [Dependency] private SharedXenoWatchSystem _xenoWatch = default!;
+    [Dependency] private SharedXenoWeedsSystem _weeds = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     private SeedJob _seedJob;
     private ViewJob _job;
@@ -83,6 +86,8 @@ public sealed partial class QueenEyeSystem : EntitySystem
         SubscribeLocalEvent<QueenEyeComponent, MoveEvent>(OnQueenEyeMove);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
+
+        InitializeZLevels();
     }
 
     private void OnQueenEyeActionMapInit(Entity<QueenEyeActionComponent> ent, ref MapInitEvent args)
@@ -134,6 +139,8 @@ public sealed partial class QueenEyeSystem : EntitySystem
         _eye.SetTarget(ent, ent.Comp.Eye, eye);
         _eye.SetDrawFov(ent, false);
         _mover.SetRelay(ent, ent.Comp.Eye.Value);
+
+        AddQueenEyeZLevelActions(ent);
     }
 
     private void OnQueenEyeActionGetVisMask(Entity<QueenEyeActionComponent> ent, ref GetVisMaskEvent args)
@@ -153,6 +160,11 @@ public sealed partial class QueenEyeSystem : EntitySystem
             return;
 
         _xenoWatch.SetWatching(eye, args.Watching);
+
+        // CMU14: changing the camera target unsubscribes the queen eye, but the client still
+        // needs its watch state and movement relay while watching another xeno.
+        if (_net.IsServer && TryComp(ent, out ActorComponent? actor))
+            _viewSubscriber.AddViewSubscriber(eye, actor.PlayerSession);
     }
 
     private void OnQueenEyeActionUnwatch(Entity<QueenEyeActionComponent> ent, ref XenoUnwatchEvent args)
@@ -160,7 +172,10 @@ public sealed partial class QueenEyeSystem : EntitySystem
         if (ent.Comp.Eye is not { } eye)
             return;
 
-        RemCompDeferred<XenoWatchingComponent>(eye);
+        // CMU14: RemCompDeferred<XenoWatchingComponent>(eye);
+        _xenoWatch.ClearEyeWatch(eye);
+        if (!TerminatingOrDeleted(eye))
+            _eye.SetTarget(ent, eye);
     }
 
     private void OnQueenEyeOvipositorChanged(Entity<QueenEyeActionComponent> ent, ref XenoOvipositorChangedEvent args)
@@ -435,6 +450,8 @@ public sealed partial class QueenEyeSystem : EntitySystem
 
     private bool RemoveQueenEye(Entity<QueenEyeActionComponent> ent)
     {
+        RemoveQueenEyeZLevelActions(ent);
+
         if (ent.Comp.Eye == null)
             return false;
 
@@ -476,6 +493,36 @@ public sealed partial class QueenEyeSystem : EntitySystem
         return Resolve(queen, ref queen.Comp, false) && queen.Comp.Eye != null;
     }
 
+    // CMU14: both tactical maps use the same authoritative movement and weed checks.
+    public bool TryTeleport(EntityUid queen, EntityCoordinates target)
+    {
+        if (!_net.IsServer || !target.IsValid(EntityManager) ||
+            !float.IsFinite(target.X) || !float.IsFinite(target.Y) ||
+            !TryComp(queen, out QueenEyeActionComponent? action) || action.Eye is not { } eye ||
+            TerminatingOrDeleted(eye) || !TryComp(eye, out QueenEyeComponent? eyeComp) || eyeComp.Queen != queen ||
+            _transform.GetMapId(target) != Transform(queen).MapID ||
+            _transform.GetGrid(target) is not { } grid || !TryComp(grid, out MapGridComponent? gridComp))
+            return false;
+
+        var tile = _map.CoordinatesToTile(grid, gridComp, target);
+        var center = _map.GridTileToLocal(grid, gridComp, tile);
+        if (!_weeds.IsOnWeeds((grid, gridComp), center))
+        {
+            _popup.PopupCursor(Loc.GetString("rmc-xeno-queen-eye-no-weeds"), queen, PopupType.MediumCaution);
+            return false;
+        }
+
+        // Teleporting must also leave xeno watch; otherwise the camera stays on the watched xeno.
+        if (TryComp(queen, out ActorComponent? actor))
+        {
+            if (HasComp<XenoWatchingComponent>(queen)) _xenoWatch.Unwatch(queen, actor.PlayerSession);
+            if (HasComp<XenoWatchingComponent>(eye)) _xenoWatch.Unwatch(eye, actor.PlayerSession);
+        }
+        _eye.SetTarget(queen, eye);
+        _transform.SetCoordinates(eye, center);
+        return true;
+    }
+
     public bool CanSeeTarget(Entity<QueenEyeActionComponent?> queen, EntityUid target)
     {
         if (!Resolve(queen, ref queen.Comp, false) ||
@@ -497,8 +544,7 @@ public sealed partial class QueenEyeSystem : EntitySystem
 
     public bool CanSeeTarget(Entity<QueenEyeActionComponent?> queen, EntityCoordinates target)
     {
-        if (!Resolve(queen, ref queen.Comp, false) ||
-            queen.Comp.Eye == null)
+        if (!IsMovingRemoteEye(queen.Owner)) // CMU14: applies to both remote-eye forms
         {
             return false;
         }

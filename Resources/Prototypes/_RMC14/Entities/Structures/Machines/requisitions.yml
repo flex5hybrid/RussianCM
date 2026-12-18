@@ -106,7 +106,7 @@
     - OrderSender
   - type: GuideHelp
     guides:
-    - Cargo
+    - RMCRequisitions # CMU14: the base SS14 Cargo guide does not match CMU; link the requisitions guide
   - type: CargoSellBlacklist
   - type: ApcPowerReceiver
     powerLoad: 0
@@ -124,6 +124,12 @@
     containers:
       board: !type:Container
         ents: []
+        showEnts: False
+        occludes: True
+      ItemCabinet: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
   - type: Corrodible
     isCorrodible: false
   - type: InteractedBlacklist
@@ -133,10 +139,20 @@
   - type: RMCMesonsNonviewable
 
 - type: entity
-  parent: CMASRSConsole
+  parent: [ CMASRSConsole, CMUASRSVehicleGoodies ] # cmu edit: vehicle tabs, which the colony ASRS doesn't get
   id: CMASRSConsolePowered
   suffix: Powered
   components:
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+      ItemCabinet: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
   - type: ApcPowerReceiver
     powerLoad: 0
     needsPower: false # intentionally!
@@ -168,7 +184,7 @@
           !type:PhysShapeAabb
           bounds: "-2.3,-2.3,2.3,2.3"
         layer:
-        - MidImpassable
+        - WallLayer
         mask:
         - ItemMask
         density: 1000
@@ -192,6 +208,7 @@
   description: That looks like it doesn't open easily.
   suffix: Raised
   components:
+  - type: CMULightObstacle # CMU14
   - type: Transform
     anchored: false
     noRot: false
@@ -240,20 +257,40 @@
   - type: CargoSellBlacklist
 
 - type: entity
-  parent: [ CMASRSConsole ]
+  parent: [ CMASRSConsole, CMUASRSVehicleGoodies ] # cmu edit: vehicle tabs, which the colony ASRS doesn't get
   id: CMASRSConsoleGovfor
   name: ASRS console (Govfor)
   components:
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+      ItemCabinet: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
   - type: AccessReader
     access: [ [ "AU14AccessGovforCommand" ], [ "AU14AccessGovforReq" ] ]
   - type: RequisitionsComputer
     faction: govfor
 
 - type: entity
-  parent: [ CMASRSConsole ]
+  parent: [ CMASRSConsole, CMUASRSVehicleGoodies ] # cmu edit: vehicle tabs, which the colony ASRS doesn't get
   id: CMASRSConsoleOpfor
   name: ASRS console (Opfor)
   components:
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+      ItemCabinet: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
   - type: AccessReader
     access: [ [ "AU14AccessOpforCommand" ], [ "AU14AccessOpforReq" ] ]
   - type: RequisitionsComputer
@@ -276,10 +313,20 @@
     faction: opfor
 
 - type: entity
-  parent: [ CMASRSConsole ]
+  parent: [ CMASRSConsole, CMUASRSColonyJeepKits ]
   id: CMASRSConsoleColony
   name: ASRS console (Colony)
   components:
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+      ItemCabinet: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
   - type: AccessReader
     access: [ [ "CMAccessRequisitions" ], [ "CMAccessColonyCommand" ] ]
   - type: RequisitionsComputer

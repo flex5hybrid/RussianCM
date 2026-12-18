@@ -2,9 +2,11 @@ using System.Numerics;
 using Content.Client.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.Dropship.TacticalLand;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
+using Content.Shared.CMU14.Weapons.Ranged.IFF;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Prototypes;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -21,13 +23,20 @@ namespace Content.Client.CMU14.Dropship.TacticalLand;
 /// </summary>
 public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
 {
+    private const string HighlightShaderId = "cmu-gunship-pilot-iff";
     private static readonly ProtoId<ShaderPrototype> OutlineShader = "RMCAuraOutline";
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromMilliseconds(500);
     private static readonly Color FriendlyColor = new(0.14f, 1f, 0.25f, 0.95f);
     private static readonly Color NeutralColor = new(1f, 0.58f, 0.08f, 0.95f);
     private static readonly Color HostileColor = new(1f, 0.08f, 0.08f, 0.98f);
+    private static readonly EntProtoId<IFFFactionComponent> ClfIff = "FactionCLF";
+    private static readonly EntProtoId<IFFFactionComponent> ColonistIff = "FactionSurvivor";
+    private static readonly ProtoId<NpcFactionPrototype> ClfFaction = "CLF";
+    private static readonly ProtoId<NpcFactionPrototype> ColonistFaction = "AUColonist";
 
     [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -40,7 +49,7 @@ public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
     private ShaderInstance _friendlyShader = default!;
     private ShaderInstance _neutralShader = default!;
     private ShaderInstance _hostileShader = default!;
-    private readonly Dictionary<EntityUid, HighlightState> _highlighted = new();
+    private readonly Dictionary<EntityUid, SpriteComponent> _highlighted = new();
     private readonly HashSet<EntityUid> _seen = new();
     private readonly List<EntityUid> _remove = new();
     private readonly HashSet<EntProtoId<IFFFactionComponent>> _pilotIff = new();
@@ -97,7 +106,10 @@ public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
         var eye = _eye.CurrentEye;
         var viewBounds = _eye.GetWorldViewbounds();
         _seen.Clear();
-        GetIffFactions(pilot, _pilotIff);
+        if (HasComp<CMUIFFRemovedComponent>(pilot))
+            _pilotIff.Clear();
+        else
+            GetIffFactions(pilot, _pilotIff);
         AddHighlightsFromMap(pilot, hud.Dropship!.Value, eye.Position.MapId, viewBounds, null);
 
         if (hud.PilotPanning && hud.ViewOffset == 0 && !hud.RearView)
@@ -199,9 +211,44 @@ public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
 
     private ShaderInstance GetRelationshipShader(EntityUid pilot, EntityUid target)
     {
-        GetIffFactions(target, _targetIff);
+        if (HasComp<CMUIFFRemovedComponent>(target))
+            return _neutralShader;
+
+        var hasIdentification = GetIffFactions(target, _targetIff);
+        var concealedClf = _targetIff.Contains(ClfIff)
+            || !hasIdentification
+            && TryComp(target, out NpcFactionMemberComponent? apparentFaction)
+            && apparentFaction.Factions.Contains(ClfFaction);
+        if (concealedClf)
+        {
+            // Only the dropship silhouette sees this identity. Do not expose
+            // the insurgent's real IFF or NPC hostility through the outline.
+            _targetIff.Clear();
+            _targetIff.Add(ColonistIff);
+        }
+
         if (_pilotIff.Overlaps(_targetIff))
             return _friendlyShader;
+
+        var apparentColonist = _targetIff.Contains(ColonistIff);
+        // An equipped ID is the visible identity, including an unrecognized
+        // or blank ID. NPC allegiance must not reveal who is wearing it.
+        if (hasIdentification && !apparentColonist)
+            return _neutralShader;
+
+        if (apparentColonist)
+        {
+            if (TryComp(pilot, out NpcFactionMemberComponent? observer))
+            {
+                if (observer.Factions.Contains(ColonistFaction)
+                    || observer.FriendlyFactions.Contains(ColonistFaction))
+                    return _friendlyShader;
+                if (observer.HostileFactions.Contains(ColonistFaction))
+                    return _hostileShader;
+            }
+
+            return _neutralShader;
+        }
 
         if (TryComp(pilot, out NpcFactionMemberComponent? pilotFaction) &&
             TryComp(target, out NpcFactionMemberComponent? targetFaction))
@@ -223,41 +270,42 @@ public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
         return _neutralShader;
     }
 
-    private void GetIffFactions(EntityUid entity, HashSet<EntProtoId<IFFFactionComponent>> factions)
+    private bool GetIffFactions(EntityUid entity, HashSet<EntProtoId<IFFFactionComponent>> factions)
     {
         factions.Clear();
+        var hasIdentification = false;
+        var slots = _inventory.GetSlotEnumerator(entity, SlotFlags.IDCARD);
+        while (slots.NextItem(out var item))
+        {
+            hasIdentification = true;
+            if (TryComp(item, out ItemIFFComponent? iff))
+                factions.UnionWith(iff.Factions);
+        }
+
+        if (hasIdentification)
+            return true;
+
         var ev = new GetIFFFactionEvent(SlotFlags.IDCARD, factions);
         RaiseLocalEvent(entity, ref ev);
+        return false;
     }
 
     private void ApplyHighlight(EntityUid uid, SpriteComponent sprite, ShaderInstance shader)
     {
-        if (!_highlighted.TryGetValue(uid, out var state))
-        {
-            state = new HighlightState(sprite, sprite.PostShader);
-            _highlighted.Add(uid, state);
-        }
-        else if (!IsPilotShader(sprite.PostShader))
-        {
-            // Preserve an effect applied by another client visual system while
-            // the pilot HUD was running so it can be restored afterwards.
-            state = state with { OriginalShader = sprite.PostShader };
-            _highlighted[uid] = state;
-        }
-
-        if (sprite.PostShader == shader)
+        _highlighted[uid] = sprite;
+        if (_sprites.TryGetPostShader(sprite, HighlightShaderId, out var current) && current.Shader == shader)
             return;
 
-        sprite.PostShader = shader;
+        // Own one post-shader entry so other visual systems keep their effects.
+        _sprites.SetPostShader(sprite, new SpriteComponent.PostShaderArgs(HighlightShaderId, shader));
     }
 
     private void RestoreHighlight(EntityUid uid)
     {
-        if (!_highlighted.Remove(uid, out var state) || TerminatingOrDeleted(uid))
+        if (!_highlighted.Remove(uid, out var sprite) || TerminatingOrDeleted(uid))
             return;
 
-        if (IsPilotShader(state.Sprite.PostShader))
-            state.Sprite.PostShader = state.OriginalShader;
+        _sprites.RemovePostShader(sprite, HighlightShaderId);
     }
 
     private void ClearHighlights()
@@ -268,12 +316,4 @@ public sealed partial class GunshipPilotIffOutlineSystem : EntitySystem
             RestoreHighlight(uid);
     }
 
-    private bool IsPilotShader(ShaderInstance? shader)
-    {
-        return shader == _friendlyShader || shader == _neutralShader || shader == _hostileShader;
-    }
-
-    private sealed record HighlightState(
-        SpriteComponent Sprite,
-        ShaderInstance? OriginalShader);
 }

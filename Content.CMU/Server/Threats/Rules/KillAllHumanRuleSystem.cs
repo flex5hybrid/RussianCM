@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Ship;
 using Content.Server.CMU14.RoundStatistics;
 using Content.Server.CMU14.Round;
 using Content.Server.GameTicking;
@@ -37,6 +38,7 @@ public sealed partial class KillAllHumanRuleSystem : GameRuleSystem<KillAllHuman
         base.Initialize();
 
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<CMUAdriftChangedEvent>(OnAdriftChanged);
         SubscribeLocalEvent<EvacuationLaunchedEvent>(OnEvacuationLaunched);
         SubscribeLocalEvent<GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<GotUnequippedEvent>(OnGotUnequipped);
@@ -84,6 +86,8 @@ public sealed partial class KillAllHumanRuleSystem : GameRuleSystem<KillAllHuman
         => _area.TryGetArea(uid, out Entity<AreaComponent>? area, out _)
             && area.Value.Comp.CountAsArrestedForEndConditions;
 
+    private void OnAdriftChanged(ref CMUAdriftChangedEvent ev) => CheckVictoryCondition();
+
     private void CheckVictoryCondition()
     {
         EntityQueryEnumerator<ActiveGameRuleComponent, KillAllHumanRuleComponent, GameRuleComponent> queryRule
@@ -94,7 +98,7 @@ public sealed partial class KillAllHumanRuleSystem : GameRuleSystem<KillAllHuman
         int eliminated = 0, total = 0;
         int requiredPercent = Math.Clamp(ruleComp.Percent, 1, 100);
         bool countArrests = ruleComp.Arrest;
-        bool crashedDropship = _threatRuleHelper.HasCrashedDropship();
+        bool hijackLanded = _threatRuleHelper.HasLandedDropshipHijack();
 
         EntityQueryEnumerator<MobStateComponent, HumanoidProfileComponent> query = _entMan
             .EntityQueryEnumerator<MobStateComponent, HumanoidProfileComponent>();
@@ -111,10 +115,10 @@ public sealed partial class KillAllHumanRuleSystem : GameRuleSystem<KillAllHuman
                 continue;
             }
 
-            if (crashedDropship && _rmcPlanet.IsOnPlanet(Transform(uid)) && mobState.CurrentState != MobState.Dead)
+            if (hijackLanded && _rmcPlanet.IsOnPlanet(Transform(uid)) && !_threatRuleHelper.IsEliminated(uid, mobState))
                 continue;
 
-            if (mobState.CurrentState == MobState.Dead)
+            if (_threatRuleHelper.IsEliminated(uid, mobState))
                 eliminated++;
 
             else if (HasPrisonJumpsuit(uid)

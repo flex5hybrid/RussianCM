@@ -95,11 +95,26 @@ public abstract partial class XRFScannerSystem : EntitySystem
     {
         processing.Clear();
     }
+    /// <summary>
+    ///     Whether <paramref name="user"/> may load this scanner. The server refuses WY's scanners
+    ///     while the colony has revoked its research licence.
+    /// </summary>
+    protected virtual bool CanStartScan(Entity<XRFScannerComponent> ent, EntityUid user)
+    {
+        return true;
+    }
+
     public void OnInteractUsing(Entity<XRFScannerComponent> ent, ref InteractUsingEvent args)
     {
         if (ent.Comp.Processing)
         {
             _popups.PopupEntity(Loc.GetString("research-xrf-scanner-processing"), ent);
+            return;
+        }
+
+        if (!CanStartScan(ent, args.User))
+        {
+            args.Handled = true;
             return;
         }
         //TODO: skillcheck here
@@ -141,7 +156,7 @@ public abstract partial class XRFScannerSystem : EntitySystem
             return;
         if (sample.Count == 0)
         {
-            _popups.PopupEntity("research-xrf-scanner-conflict", ent.Owner);
+            _popups.PopupEntity(Loc.GetString("research-xrf-scanner-conflict"), ent.Owner);
             return;
         }
         ent.Comp.Processing = true;
@@ -220,14 +235,14 @@ public abstract partial class XRFScannerSystem : EntitySystem
     {
         if (ent.Comp.Processing)
         {
-            _popups.PopupClient(Loc.GetString("research-xrf-scanner-processing"), args.User);
+            _popups.PopupSelf(Loc.GetString("research-xrf-scanner-processing"), args.User);
             return;
         }
         if (_consys.TryGetContainer(ent.Owner, "sample", out var container))
         {
             if (container.Count == 0)
             {
-                _popups.PopupClient(Loc.GetString("research-xrf-scanner-empty"), args.User);
+                _popups.PopupSelf(Loc.GetString("research-xrf-scanner-empty"), args.User);
             }
             else
             {
@@ -254,7 +269,7 @@ public abstract partial class XRFScannerSystem : EntitySystem
                 PrintResult(ent, false, Loc.GetString("xrf-scanner-fail-unknown"));
                 return;
             }
-            _mets.SetEntityName(sample.ContainedEntities[0], string.Format("vial ({0})", reagent.LocalizedName));
+            _mets.SetEntityName(sample.ContainedEntities[0], Loc.GetString("xrf-scanner-vial-name", ("reagent", reagent.LocalizedName)));
             DirtyEntity(sample.ContainedEntities[0]);
             if (_net.IsServer)
             {

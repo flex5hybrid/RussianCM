@@ -4,13 +4,22 @@
   jobBlacklistGroup:
   - AllGovforJobs
   - AllOpforJobs
+  - AllCLFJobs
+  - AllWeYuJobs
+  - AllColonyDepartmentHeadJobs
   briefing:
     text: cmu-antag-bounty-hunter-greeting
     color: Goldenrod
     sound: "/Audio/Ambience/Antag/headrev_start.ogg"
   startingGear: CMUGearBountyHunter
+  startingSkills:
+    RMCSkillCqc: 2
+    RMCSkillMeleeWeapons: 3
+    RMCSkillPolice: 2
+    RMCSkillFirearms: 2
   components:
   - type: BountyHunter
+  - type: SynthGunAccess
   mindRoles:
   - MindRoleBountyHunter
 
@@ -22,8 +31,11 @@
   - type: AntagSelection
     selectionTime: JobsAssigned
     antags:
-    - !type:FixedAntagCount
+    - !type:RandomAntagCount
       proto: BountyHunter
+      range:
+        min: 1
+        max: 2
 
 - type: entity
   parent: BaseMindRoleAntag
@@ -34,16 +46,24 @@
     antagPrototype: BountyHunterRole
     exclusiveAntag: true
     roleType: SoloAntagonist
+    subtype: cmu-role-subtype-bounty-hunter
+  - type: CMUAdminRoleIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/cm_job_icons.rsi
+      state: free_rfn
 
 - type: antag
   parent: CMUAntagColonyBase
   id: BountyHunterRole
   name: cmu-antag-bounty-hunter-name
   setPreference: true
+  blacklistedGamemodes:
+  - DistressSignal
   objective: cmu-antag-bounty-hunter-objective
 
 - type: startingGear
   id: CMUGearBountyHunter
   equipment:
-    pocket1: RMCHandcuffs
+    belt: AU14BeltBrowneFilled
+    pocket1: RMCSpaceCash1000
     pocket2: RMCSpaceCash1000

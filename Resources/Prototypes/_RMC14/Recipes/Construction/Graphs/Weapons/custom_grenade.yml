@@ -6,6 +6,7 @@
   - node: start
     entity: RMCCustomGrenade
     actions:
+    - !type:CMUSetGrenadeLauncherCompatibility # CMU14
     - !type:AppearanceChange
     edges:
     - to: caseWithTrigger
@@ -23,6 +24,7 @@
 
   - node: caseWithTrigger
     actions:
+    - !type:CMUSetGrenadeLauncherCompatibility # CMU14
     - !type:AppearanceChange
     - !type:PlaySound
       sound: /Audio/Machines/button.ogg
@@ -43,6 +45,7 @@
 
   - node: caseWithPayload
     actions:
+    - !type:CMUSetGrenadeLauncherCompatibility # CMU14
     - !type:AppearanceChange
     - !type:PlaySound
       sound: /Audio/Machines/button.ogg
@@ -63,6 +66,8 @@
 
   - node: grenade
     actions:
+    - !type:CMUSetGrenadeLauncherCompatibility # CMU14
+      assembled: true
     - !type:AppearanceChange
     - !type:AdminLog
       message: "A grenade was crafted"

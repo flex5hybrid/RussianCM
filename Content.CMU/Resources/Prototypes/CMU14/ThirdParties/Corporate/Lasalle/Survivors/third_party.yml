@@ -1,0 +1,35 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Listed only by the Charon's Crucible planet.
+
+- type: partySpawn
+  id: CMULasalleSurvSpawn
+  leadersToSpawn:
+    CMUJobLasalleSurvLiaison: 1
+  gruntsToSpawn:
+    CMUJobLasalleSurvSecurity: 2
+    CMUJobLasalleSurvColonist: 2
+    CMUJobLasalleSurvMedicalTechnician: 1
+    CMUJobLasalleSurvXenoarchaeologist: 1
+    CMUJobLasalleSurvXenobiologist: 1
+    CMUJobLasalleSurvXenofloraSpecialist: 1
+    CMUJobLasalleSurvIndustrialTechnician: 1
+    CMUJobLasalleSurvSynthetic: 1
+  scalewithpop: false
+  spawnTogether: true
+
+- type: thirdParty
+  id: CMULasalleSurv
+  announceAsSurvivors: true
+  survivorReplacementGroup: HIG
+  displayName: Lasalle Bionational Survivors
+  partyspawn: CMULasalleSurvSpawn
+  blacklistedGamemodes:
+    - insurgency
+    - forceonforce
+    - colonyfall
+  entrymethod: ground
+  weight: 25
+  minplayers: 34
+  maxplayers: 400
+  ghostsNeeded: 0
+  roundstart: true

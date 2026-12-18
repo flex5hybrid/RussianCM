@@ -1,0 +1,179 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobPMCCommandoSmart
+  chevrons:
+    CMURankWYCommando:
+      entity: CMUChevronWYCommando
+      requirements: []
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: PMCCommandoSmart
+  roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: whiteout
+  - type: Skills
+    skills:
+        RMCSkillCqc: 3
+        RMCSkillFirearms: 3
+        RMCSkillPolice: 2
+        RMCSkillFireman: 3
+        RMCSkillConstruction: 1
+        RMCSkillEngineer: 1
+        RMCSkillEndurance: 4
+        RMCSkillJtac: 1
+        RMCSkillMeleeWeapons: 1
+        RMCSkillVehicles: 1
+        RMCSkillSurgery: 2
+        RMCSkillSmartGun: 1
+        RMCSkillMedical: 2
+  - type: JobPrefix
+    prefix: au14-job-prefix-AU14JobGOVFORSquadAutomaticRiflemanWYPMC
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Language
+    spokenLanguages:
+    - English
+    - Japanese
+    - TacticalSignLanguage
+    understoodLanguages:
+    - English
+    - Japanese
+    - TacticalSignLanguage
+    currentLanguage: TacticalSignLanguage
+    defaultLanguage: TacticalSignLanguage
+  name: cmu-commando-name-smart
+  description: cmu-commando-description
+  playTimeTracker: CMUJobPMCCommandoSmart
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
+  ranks:
+    CMURankWYCommando: []
+  startingGear: CMUGearPMCCommandoSmart
+  spawnMenuRoleName: WY Commando Smartgunner (event)
+  greeting: cmu-commando-greeting
+  icon: CMUJobIconWYCommandoSmart
+  joinNotifyCrew: false
+  supervisors: cmu-commando-leader
+  accessGroups:
+  - CMUWYCommand
+  hidden: false
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobPMCCommandoSmart
+  name: WY Commando Smartgunner
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-commando-name-smart
+    description: cmu-commando-description
+    reregister: false
+    job: CMUJobPMCCommandoSmart
+    raffle:
+      settings: short
+    rules: cmu-commando-rules
+
+- type: startingGear
+  id: CMUGearPMCCommandoSmart
+  equipment:
+    id: CMUIDCardPMCCommandoSmart
+    jumpsuit: CMUFatiguesWYCommandoSmart
+    outerClothing: CMUArmorWYCommandoSmart
+    gloves: CMUGlovesWYCommando
+    head: CMUHelmetWYCommandoSmart
+    shoes: RMCBootsPMCCommandoFilled
+    mask: RMCMaskCoifPMC
+    ears: AU14ColonyWeylandHeadset
+    back: RMCScabbardMacheteSGFilled
+    belt: RMCBeltSmartGunOperatorPistolPMC
+    pocket1: RMCPouchDrumPMCFill
+    pocket2: RMCPouchMedicalSocDutchUnmarked
+    suitstorage: RMCSmartGunPMC
+    eyes: RMCGlassesSmartGunSight
+  storage:
+    head:
+    - RMCAttachmentRailFlashlight
+    outerClothing:
+    - RMCPowerCellSmartgun
+    - RMCPowerCellSmartgun
+    - CMMagazinePistolMK80
+    - CMMagazinePistolMK80
+    belt:
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - CMUVP78Commando
+    pocket2:
+    - CMHealthAnalyzer
+    - CMUpgradedTraumaKit10
+    - CMUpgradedTraumaKit10
+    - CMUpgradedBurnKit10
+    - CMUpgradedBurnKit10
+    - AU14PillCanisterOsteoCalc
+    - RMCPillCanisterMeralyneBicaridine
+    - RMCPillCanisterIron
+    - CMPillCanisterKelotaneDermaline
+    - CMPillCanisterDylovene
+    - CMTricordrazineAutoInjector
+    - AU14PillCanisterOxycodone
+    - CMDexalinPlusAutoInjector
+
+- type: playTimeTracker
+  id: CMUJobPMCCommandoSmart
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: CMUJobIconWYCommandoSmart
+  icon:
+    sprite: CMU14/Clothing/WY_PMC/commandos/icons.rsi
+    state: smart
+
+# VP-78
+
+- type: entity
+  parent: RMCMK80
+  id: CMUVP78Commando
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: RMCAttachmentBarrelCharger
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCAttachmentSuppressorCompact
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentS6ReflexSight
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS5MicroRedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        locked: true
+        startingAttachable:  RMCAttachmentLaserLightModule
+        whitelist:
+          tags:
+          - RMCAttachmentLaserLightModule
+  - type: Tag
+    tags:
+    - Sidearm
+    - CMUVP78Commando
+
+- type: Tag
+  id: CMUVP78Commando

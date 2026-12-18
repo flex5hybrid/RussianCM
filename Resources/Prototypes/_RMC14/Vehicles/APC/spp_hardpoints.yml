@@ -7,17 +7,20 @@
     sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
   - type: Item
     size: Large
-  - type: PowerLoaderGrabbable
+  - type: PowerLoaderGrabbable # CMU14: show the module in the clamp
+    virtualRight: CMUVirtualVehicleModuleRight
+    virtualLeft: CMUVirtualVehicleModuleLeft
 
 - type: entity
   parent: VehicleSPPAPCHardpointBase
-  id: VehicleSPPAPCWheel
-  name: UPP APC wheel
+  id: VehicleUPPAPCWheel # CMU14
+  name: KI-31 APC wheel
   description: A reinforced APC wheel produced for UPP vehicles.
   components:
   - type: Sprite
     state: spp_tires
   - type: HardpointItem
+    damageRegion: Sides
     hardpointType: Wheel
     vehicleFamily: APC
     slotType: Wheel
@@ -26,6 +29,7 @@
     repairRate: 0.0165
   - type: HardpointIntegrity
     maxIntegrity: 500
+    integrity: 500
   - type: VehicleWheelItem
   - type: RemoveComponents
     components:
@@ -37,6 +41,13 @@
   name: UPP APC turret
   description: A rotating turret mount for an UPP APC.
   components:
+  - type: HardpointState
+  - type: ContainerContainer
+    containers:
+      turret-cannon: !type:ContainerSlot
+        ent: null
+        showEnts: False
+        occludes: True
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/sppapc.rsi
     state: apc_turret_0
@@ -49,6 +60,7 @@
     repairRate: 0.008
   - type: HardpointIntegrity
     maxIntegrity: 500
+    integrity: 500
   - type: VehicleTurret
     rotateToCursor: true
     stabilizedRotation: false
@@ -84,9 +96,20 @@
 - type: entity
   parent: RMCAPCDualCannon
   id: VehicleSPPAPCMinigun
-  name: UPP APC minigun
-  description: A minigun fitted to an UPP APC turret.
+  name: 7.62mm MG7-R APC minigun
+  description: A 7.62mm minigun fitted to an UPP APC turret.
   components:
+  # cmu edit start: caseless
+  - type: CMUCaselessGun
+  # cmu edit end
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+  - type: HardpointIntegrity
+    integrity: 500
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
     state: apc_minigun
@@ -116,20 +139,46 @@
     offsetWest: "0,-1.2"
     muzzleOffset: "0,0"
     useAimDirection: true
+  - type: BallisticAmmoProvider
+    cycleable: false
+    proto: VehicleCartridgeSentry762x54mmR
+    capacity: 500
+  - type: VehicleHardpointAmmo
+    magazineSize: 500
+    maxStoredMagazines: 2
+  - type: RefillableByBulletBox
+    bulletType: VehicleAmmoBoxCupola_UPP
   - type: HardpointVisual
     vehicleState: apc_minigun_0
 
 - type: entity
   parent: RMCAPCFrontCannon
   id: VehicleSPPAPCAutocannon
-  name: UPP APC autocannon
-  description: A frontal autocannon hardpoint for an UPP APC.
+  name: 30mm 12A15 APC autocannon
+  description: A 30mm frontal autocannon hardpoint for an UPP APC, designated 12A15.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+  - type: HardpointIntegrity
+    integrity: 350
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
     state: apc_autocannon
   - type: HardpointItem
     compatibilityId: SPPAPC
+  - type: BallisticAmmoProvider
+    cycleable: false
+    proto: VehicleCartridgeAceAutocannon
+    capacity: 40
+  - type: VehicleHardpointAmmo
+    magazineSize: 40
+    maxStoredMagazines: 2
+  - type: RefillableByBulletBox
+    bulletType: VehicleAmmoBoxAceAutocannon
   - type: GunMuzzleOffset
     useDirectionalOffsets: true
     rotateDirectionalOffsets: true
@@ -145,9 +194,15 @@
 - type: entity
   parent: VehicleTankTowLauncher
   id: VehicleSPPAPCHJ35Launcher
-  name: HJ35 APC launcher
-  description: A missile launcher fitted to the secondary mount of an UPP APC.
+  name: 84mm HJ-35 ATGM launcher
+  description: An APC-compatible ATGM launcher fitted to the secondary mount of an UPP APC.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
     state: hj35launcher
@@ -159,15 +214,24 @@
     damageMultiplier: 0.11
   - type: HardpointIntegrity
     maxIntegrity: 350
+    integrity: 350
   - type: HardpointVisual
     vehicleState: apc_hj35_0
 
 - type: entity
   parent: RMCAPCFlareLauncher
   id: VehicleSPPAPCFlareLauncher
-  name: UPP APC flare launcher
-  description: A flare launcher hardpoint for UPP APC support slots.
+  name: DM26-O Sigpat APC flare launcher
+  description: An APC-compatible flare launcher hardpoint UPP armored personnel carriers.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
+  - type: HardpointIntegrity
+    integrity: 500
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/hardpoints/sppapc.rsi
     state: spp_flare_launcher

@@ -6,8 +6,8 @@
   description: A secured command terminal used to formally initiate a faction's withdrawal from the operation.
   components:
   - type: Sprite
-    sprite: _RMC14/Structures/Machines/computer.rsi
-    state: terminal1_old
+    sprite: CMU14/Bosenmori/Exact/f296dfb968b89c38f716.rsi
+    state: source
   - type: InteractionOutline
   - type: ApcPowerReceiver
     powerLoad: 0
@@ -42,10 +42,14 @@
 - type: entity
   parent: AU14WithdrawConsoleBase
   id: AU14WithdrawConsoleColony
-  name: withdraw console (Colony)
+  name: colony stalemate console
   suffix: Colony
-  description: A secured colony administration terminal for initiating a formal withdrawal. Requires one authorized colony administrator keycard to unlock.
+  description: A terminal for the colony administrator to propose a stalemate. All participating factions must agree to end the operation.
   components:
+  - type: UserInterface
+    interfaces:
+      enum.WithdrawConsoleUiKey.Key:
+        type: ColonyStalemateConsoleBui
   - type: WithdrawConsole
     faction: colony
     requiredIdCount: 1

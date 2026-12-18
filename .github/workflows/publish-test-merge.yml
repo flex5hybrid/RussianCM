@@ -1,6 +1,7 @@
 name: Publish Test Merge
 
-run-name: "Publish test merge PRs ${{ inputs.pr_numbers }} to main server"
+# CMU14: Test merges are dispatched directly and share the live release lock.
+run-name: Publish test merges${{ inputs.pr_numbers && format(' (+{0})', inputs.pr_numbers) || '' }}${{ inputs.remove_pr_numbers && format(' (-{0})', inputs.remove_pr_numbers) || '' }}
 
 concurrency:
   group: publish
@@ -10,9 +11,19 @@ on:
   workflow_dispatch:
     inputs:
       pr_numbers:
-        description: Pull request number(s) to merge-test and publish, separated by spaces, commas, or new lines.
-        required: true
+        description: Optional PR number(s) to add on top of every open PR marked "Test Merge" (spaces, commas, or new lines). Live PRs that are not marked or typed here come off the server.
+        required: false
         type: string
+      remove_pr_numbers:
+        description: Optional PR number(s) to leave out even though they are marked "Test Merge". They lose the mark once the publish succeeds.
+        required: false
+        type: string
+      # CMU14: Use the public placeholders for this release when private audio is unavailable.
+      skip_private_audio:
+        description: Use public audio placeholders for this release
+        type: boolean
+        default: false
+
 permissions:
   contents: read
   issues: write
@@ -21,12 +32,14 @@ permissions:
 env:
   DOTNET_VERSION: 10.0.x
   CONFIGURATION: Release
-  AUDIO_REPO_TOKEN: ${{ secrets.AUDIO_REPO_TOKEN }}
 
 jobs:
   prepare:
     name: Resolve PR merges
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # CMU14: Use GitHub-hosted publish runners.
+    # runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
@@ -34,71 +47,43 @@ jobs:
       base_sha: ${{ steps.pr.outputs.base_sha }}
       base_ref: ${{ steps.pr.outputs.base_ref }}
       prs_json: ${{ steps.pr.outputs.prs_json }}
+      removed_json: ${{ steps.pr.outputs.removed_json }}
       merge_sha: ${{ steps.merge.outputs.sha }}
+      engine_sha: ${{ steps.merge.outputs.engine_sha }} # CMU14
+      private-build-sha: ${{ steps.private.outputs.sha }}
+      merged_json: ${{ steps.merge.outputs.merged_json }}
+      conflicts_json: ${{ steps.merge.outputs.conflicts_json }}
     steps:
-      - name: Validate PRs
+      # CMU14: All platforms must use the same private source revision.
+      - name: Resolve private package revision
+        if: vars.CMU_USE_PRIVATE_BUILDER == 'true'
+        id: private
+        uses: actions/github-script@v9.0.0
+        with:
+          github-token: ${{ secrets.CMU_PRIVATE_BUILD_TOKEN }}
+          script: |
+            const { data } = await github.rest.git.getRef({
+              // CMU14: owner: 'AU-14', repo: 'CMU-ServerBuild', ref: 'heads/main',
+              owner: 'cmss13-devs', repo: 'CMU-ServerBuild', ref: 'heads/main',
+            });
+            core.setOutput('sha', data.object.sha);
+
+      # CMU14: the PR set lives in .github/scripts/test_merge.js so the label bookkeeping shares it.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: false
+          sparse-checkout: .github/scripts
+
+      - name: Collect PRs
         id: pr
         uses: actions/github-script@v9.0.0
         env:
           PR_NUMBERS: ${{ inputs.pr_numbers }}
+          REMOVE_NUMBERS: ${{ inputs.remove_pr_numbers }}
         with:
           script: |
-            const raw = process.env.PR_NUMBERS ?? '';
-            const pullNumbers = [...new Set((raw.match(/\d+/g) ?? []).map(Number))]
-              .filter(number => Number.isInteger(number) && number > 0);
-
-            if (pullNumbers.length === 0) {
-              core.setFailed('pr_numbers must contain at least one positive pull request number.');
-              return;
-            }
-
-            const allowedBases = new Set(['master', 'staging', 'stable']);
-            const pulls = [];
-
-            for (const pullNumber of pullNumbers) {
-              const { data: pull } = await github.rest.pulls.get({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: pullNumber,
-              });
-
-              if (pull.state !== 'open') {
-                core.setFailed(`PR #${pullNumber} is ${pull.state}; only open PRs can be test-merge published.`);
-                return;
-              }
-
-              if (!allowedBases.has(pull.base.ref)) {
-                core.setFailed(`PR #${pullNumber} targets ${pull.base.ref}; test-merge publish only supports master, staging, or stable.`);
-                return;
-              }
-
-              pulls.push({
-                number: pullNumber,
-                title: pull.title,
-                url: pull.html_url,
-                base_ref: pull.base.ref,
-                base_sha: pull.base.sha,
-                head_sha: pull.head.sha,
-              });
-            }
-
-            const baseRef = pulls[0].base_ref;
-            if (pulls.some(pull => pull.base_ref !== baseRef)) {
-              core.setFailed(`All PRs must target the same base branch. Got: ${pulls.map(pull => `#${pull.number}->${pull.base_ref}`).join(', ')}`);
-              return;
-            }
-
-            const { data: baseBranch } = await github.rest.git.getRef({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              ref: `heads/${baseRef}`,
-            });
-            const baseSha = baseBranch.object.sha;
-
-            core.setOutput('base_ref', baseRef);
-            core.setOutput('base_sha', baseSha);
-            core.setOutput('prs_json', JSON.stringify(pulls));
-            core.notice(`Publishing test merge for ${pulls.map(pull => `#${pull.number}`).join(', ')} onto ${baseRef} @ ${baseSha}.`);
+            await require('./.github/scripts/test_merge.js').collect({github, context, core});
 
       - uses: actions/checkout@v7
         with:
@@ -119,19 +104,47 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B test-merge-source "${{ steps.pr.outputs.base_sha }}"
 
-          echo "$PRS_JSON" | jq -r '.[].number' | while read -r pr_number; do
+          : > "$RUNNER_TEMP/merged.jsonl"
+          : > "$RUNNER_TEMP/conflicts.jsonl"
+
+          # CMU14: oldest PR first; a PR that conflicts is skipped and flagged instead of failing the run.
+          # Use the validated PR heads so private builds reproduce the same tree.
+          while read -r pr_number head_sha; do
+            [ -n "$pr_number" ] || continue
             echo "Merging PR #$pr_number"
             git fetch --no-tags origin "pull/${pr_number}/head:refs/remotes/origin/test-merge-pr-${pr_number}"
-            git merge --no-ff --no-edit "refs/remotes/origin/test-merge-pr-${pr_number}"
-          done
+            test "$(git rev-parse "refs/remotes/origin/test-merge-pr-${pr_number}")" = "$head_sha"
+            entry="$(echo "$PRS_JSON" | jq -c --argjson n "$pr_number" '.[] | select(.number == $n)')"
+            if git merge --no-ff --no-edit "$head_sha"; then
+              echo "$entry" >> "$RUNNER_TEMP/merged.jsonl"
+            else
+              files="$(git diff --name-only --diff-filter=U | jq -R . | jq -sc .)"
+              git merge --abort
+              echo "::warning::PR #$pr_number conflicts and was left out of this test merge."
+              echo "$entry" | jq -c --argjson files "$files" '. + {files: $files}' >> "$RUNNER_TEMP/conflicts.jsonl"
+            fi
+          done < <(echo "$PRS_JSON" | jq -r '.[] | [.number, .head_sha] | @tsv')
+
+          merged_json="$(jq -sc . "$RUNNER_TEMP/merged.jsonl")"
+          conflicts_json="$(jq -sc . "$RUNNER_TEMP/conflicts.jsonl")"
+          echo "merged_json=$merged_json" >> "$GITHUB_OUTPUT"
+          echo "conflicts_json=$conflicts_json" >> "$GITHUB_OUTPUT"
+
+          if [ "$(echo "$merged_json" | jq length)" -eq 0 ] && [ "$(echo "$PRS_JSON" | jq length)" -gt 0 ]; then
+            echo "::error::Every PR in the test merge conflicted; nothing to publish."
+            exit 1
+          fi
 
           if ! git diff --quiet "${{ steps.pr.outputs.base_sha }}" -- .github/workflows; then
             echo "::notice::Test merge includes workflow file changes; restoring .github/workflows to base before creating the test merge patch."
-            git checkout "${{ steps.pr.outputs.base_sha }}" -- .github/workflows
+            # CMU14: Remove added workflow files too, matching private source preparation.
+            git restore --source "${{ steps.pr.outputs.base_sha }}" --staged --worktree .github/workflows
           fi
 
-          pull_list="$(echo "$PRS_JSON" | jq -r 'map("#" + (.number | tostring)) | join(", ")')"
+          pull_list="$(echo "$merged_json" | jq -r 'map("#" + (.number | tostring)) | join(", ")')"
           git diff --binary --output=test-merge.patch "${{ steps.pr.outputs.base_sha }}"
+          # CMU14: carry only the merged gitlink to the privileged publisher.
+          echo "engine_sha=$(git rev-parse HEAD:RobustToolbox)" >> "$GITHUB_OUTPUT"
           git reset --soft "${{ steps.pr.outputs.base_sha }}"
 
           if git diff --cached --quiet; then
@@ -154,86 +167,81 @@ jobs:
   package:
     name: Package ${{ matrix.name }}
     if: always() && needs.prepare.result == 'success'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # CMU14: Use GitHub-hosted publish runners.
+    # runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
+    # CMU14: Package code only needs to read the source.
+    permissions:
+      contents: read
+    timeout-minutes: 60
     needs: prepare
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: client
-            command: client
-            restore: dotnet restore
+            platform: client
           - name: server-win-x64
-            command: server --platform win-x64
-            restore: dotnet restore --runtime win-x64 /p:TargetOs=Windows
+            platform: win-x64
           - name: server-linux-x64
-            command: server --platform linux-x64
-            restore: dotnet restore --runtime linux-x64 /p:TargetOs=Linux
+            platform: linux-x64
 
     steps:
+      # CMU14: Load release tooling from the invoking workflow revision.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.prepare.outputs.base_sha }}
-          persist-credentials: true
-          submodules: false
+          persist-credentials: false
+          sparse-checkout: |
+            Tools
+            .github/actions/build-public-package
+            .github/actions/setup-public-package
 
-      - uses: actions/download-artifact@v8.0.1
+      # CMU14: setup runs beside the full checkout on the same package runner.
+      - uses: ./.github/actions/setup-public-package
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        background: true
+        with:
+          audio-token: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
+
+      - uses: actions/checkout@v7
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        with:
+          ref: ${{ needs.prepare.outputs.base_sha }}
+          path: publish-source
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: test-merge-patch
           path: .test-merge
 
-      - name: Apply test merge patch
-        shell: bash
+      # CMU14: Client/server source and build logs stay in the private build repository.
+      # Only the PRs that merged go in; with none left this is a plain base build without a patch.
+      - name: Request verified package
+        if: vars.CMU_USE_PRIVATE_BUILDER == 'true'
+        env:
+          AUDIO_REPO_TOKEN: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
+          CMU_PRIVATE_BUILD_TOKEN: ${{ secrets.CMU_PRIVATE_BUILD_TOKEN }}
+          CMU_PRIVATE_BUILD_SHA: ${{ needs.prepare.outputs.private-build-sha }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.base_sha }}
+          PLATFORM: ${{ matrix.platform }}
+          CMU_TEST_MERGE_PRS: ${{ needs.prepare.outputs.merged_json }}
         run: |
-          set -euo pipefail
+          audio_args=()
+          if [ -n "$AUDIO_REPO_TOKEN" ]; then audio_args+=(--require-audio); fi
+          patch_args=()
+          if [ "$(echo "$CMU_TEST_MERGE_PRS" | jq length)" -gt 0 ]; then patch_args+=(--patch .test-merge/test-merge.patch); fi
+          python3 Tools/request_private_package.py --source-sha "$SOURCE_SHA" --platform "$PLATFORM" "${patch_args[@]}" "${audio_args[@]}"
 
-          if [ -s .test-merge/test-merge.patch ]; then
-            git apply --index --binary .test-merge/test-merge.patch
-          else
-            echo "No content changes to apply."
-          fi
+      - wait-all:
 
-      - name: Checkout submodules
-        run: |
-          git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
-          git submodule update --init --recursive --depth=1
-
-      - name: Checkout ColonialMarinesAudio
-        if: ${{ env.AUDIO_REPO_TOKEN != '' }}
-        uses: actions/checkout@v7
+      # CMU14: Build from the public source unless private packaging is explicitly enabled.
+      - name: Build public package
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        uses: ./.github/actions/build-public-package
         with:
-          repository: AU-14/ColonialMarinesAudio
-          token: ${{ env.AUDIO_REPO_TOKEN }}
-          path: __audio-overlay
-
-      - name: Rsync CMAudio into Resources
-        if: ${{ env.AUDIO_REPO_TOKEN != '' }}
-        run: |
-          mkdir -p Content.CMU/Resources/Audio/CMU14/Private/
-          rsync -a --delete \
-            __audio-overlay/Resources/Audio/_CMU14/Private/ \
-            Content.CMU/Resources/Audio/CMU14/Private/
-          du -sh Content.CMU/Resources/Audio/CMU14/Private/
-          rm -rf __audio-overlay
-
-      - uses: actions/setup-dotnet@v6.0.0
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-          cache: true
-          cache-dependency-path: |
-            **/*.csproj
-            **/*.props
-            **/*.targets
-            **/packages.lock.json
-
-      - name: Restore dependencies
-        run: ${{ matrix.restore }}
-
-      - name: Build Packaging
-        run: dotnet build Content.Packaging --configuration ${{ env.CONFIGURATION }} --no-restore /m
-
-      - name: Package ${{ matrix.name }}
-        run: dotnet run --project Content.Packaging --configuration ${{ env.CONFIGURATION }} --no-build --no-restore -- ${{ matrix.command }} --no-restore
+          platform: ${{ matrix.platform }}
+          patch: .test-merge/test-merge.patch
 
       - name: Upload ${{ matrix.name }} package
         uses: actions/upload-artifact@v7
@@ -246,115 +254,74 @@ jobs:
 
   publish:
     name: Publish test merge version
+    # CMU14: artifact selection reads this run's completed packages.
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+      pull-requests: write
     if: always() && needs.prepare.result == 'success' && needs.package.result == 'success'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # CMU14: Use GitHub-hosted publish runners.
+    # runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
+    timeout-minutes: 25 # CMU14: includes the announcement.
     needs:
       - prepare
       - package
+    # CMU14: publish only with the invoking revision's tools. The patch stays on the build side.
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.prepare.outputs.base_sha }}
-          persist-credentials: true
-          submodules: false
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            Tools
+            .github/scripts
+            .github/actions/download-release
 
-      - uses: actions/download-artifact@v8.0.1
+      - uses: actions/checkout@v7
         with:
-          name: test-merge-patch
-          path: .test-merge
+          repository: cmss13-devs/RobustToolbox
+          ref: ${{ needs.prepare.outputs.engine_sha }}
+          path: RobustToolbox
+          persist-credentials: false
+          sparse-checkout: MSBuild
 
-      - name: Apply test merge patch
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ -s .test-merge/test-merge.patch ]; then
-            git apply --index --binary .test-merge/test-merge.patch
-          else
-            echo "No content changes to apply."
-          fi
-
-      - name: Checkout RobustToolbox
-        run: |
-          git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
-          git submodule update --init --depth=1 RobustToolbox
-          cd RobustToolbox
-          git fetch --unshallow --tags origin
-
-      - uses: actions/download-artifact@v8.0.1
+      - uses: ./.github/actions/download-release
         with:
-          pattern: test-merge-release-*
-          path: release
-          merge-multiple: true
-
-      - name: Show package sizes
-        run: ls -lh release/
+          prefix: test-merge-release
 
       - name: Publish test merge version
-        run: Tools/publish_multi_request.py
+        id: cdn # CMU14: announce only once the CDN publish succeeds.
+        run: python3 Tools/publish_multi_request.py --upload-workers 1 # CMU14
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           PUBLISH_VERSION: ${{ needs.prepare.outputs.merge_sha }}
           GITHUB_REPOSITORY: ${{ github.repository }}
 
-      - name: Comment on PR
+      # CMU14: one edited status comment per PR plus TM labels, instead of a new comment per deploy.
+      - name: Update test merge labels and comments
+        if: steps.cdn.outputs.published == 'true' # CMU14
         uses: actions/github-script@v9.0.0
         env:
           BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
           MERGE_SHA: ${{ needs.prepare.outputs.merge_sha }}
-          PRS_JSON: ${{ needs.prepare.outputs.prs_json }}
+          MERGED_JSON: ${{ needs.prepare.outputs.merged_json }}
+          CONFLICTS_JSON: ${{ needs.prepare.outputs.conflicts_json }}
+          REMOVED_JSON: ${{ needs.prepare.outputs.removed_json }}
         with:
           script: |
-            const baseSha = process.env.BASE_SHA;
-            const mergeSha = process.env.MERGE_SHA;
-            const pulls = JSON.parse(process.env.PRS_JSON ?? '[]');
+            await require('./.github/scripts/test_merge.js').finalize({github, context, core});
 
-            function shortSha(sha) {
-              return sha.substring(0, 7);
-            }
-
-            function commitLink(sha) {
-              return `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/commit/${sha}`;
-            }
-
-            function formatUtc(date) {
-              const pad = value => value.toString().padStart(2, '0');
-              return [
-                `${pad(date.getUTCMonth() + 1)}/${pad(date.getUTCDate())}/${date.getUTCFullYear()}`,
-                `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())} +00:00`,
-              ].join(' ');
-            }
-
-            const publishedAt = formatUtc(new Date());
-            const pullLines = pulls.map(pull =>
-              `PR #${pull.number}: [${shortSha(pull.head_sha)}](${commitLink(pull.head_sha)}) ${pull.title}`);
-
-            const body = [
-              '<details>',
-              `<summary>Test Merge Deployed @ ${publishedAt}:</summary>`,
-              '',
-              '**Revision**',
-              '',
-              `Origin: [${shortSha(baseSha)}](${commitLink(baseSha)})`,
-              ...pullLines,
-              `Server: ${mergeSha}`,
-              '</details>',
-            ].join('\n');
-
-            for (const pull of pulls) {
-              try {
-                await github.rest.issues.createComment({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: pull.number,
-                  body,
-                });
-              } catch (error) {
-                if (error.status === 403 && error.response?.data?.message === 'Resource not accessible by integration') {
-                  core.warning(`Could not comment on PR #${pull.number} because GITHUB_TOKEN cannot write issue comments in this context.`);
-                  continue;
-                }
-
-                throw error;
-              }
-            }
+      # CMU14: use this trusted checkout even if updating the labels failed.
+      - name: Announce published test merges
+        if: >-
+          !cancelled() && steps.cdn.outputs.published == 'true' &&
+          needs.prepare.outputs.merge_sha != needs.prepare.outputs.base_sha &&
+          needs.prepare.outputs.merged_json != '[]'
+        run: |
+          python3 -m pip install requests pyyaml
+          python3 Tools/actions_announce_test_merges.py
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
+          MERGED_JSON: ${{ needs.prepare.outputs.merged_json }}

@@ -4,6 +4,11 @@
   name: M240-T incinerator unit #cmu14
   description: An improved version of the M240 incinerator unit, the M240-T model is capable of dispersing a larger variety of fuel types. #cmu14
   components:
+  - type: RMCFlamerAmmoProvider # CMU14
+    streamRange: 0
+  # CMU14: no flat use delay, cadence is ShootUseDelay plus WieldDelay
+  #- type: UseDelay
+  #  delay: 3
   - type: Corrodible
     isCorrodible: false
   - type: Sprite
@@ -81,6 +86,8 @@
     maxIntensity: 80
     maxRange: 5
     maxDuration: 24
+    allowBlueFire: true # CMU14: specialist M240-T tanks (and their B/X/EX/custom children) may fire blue fire
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: Tag
     tags:
     - RMCTankFlamerLarge

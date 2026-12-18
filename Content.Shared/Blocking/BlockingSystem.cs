@@ -1,12 +1,14 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Shared.Actions;
 using Content.Shared.Blocking.Components;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.Damage;
 using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Item;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Item.ItemToggle.Components;
@@ -18,6 +20,7 @@ using Content.Shared.Toggleable;
 using Content.Shared.Verbs;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing; // CMU14
 using Robust.Shared.Toolshed.Syntax;
 using Robust.Shared.Utility;
 
@@ -32,9 +35,11 @@ public sealed partial class BlockingSystem : EntitySystem
     [Dependency] private ItemToggleSystem _toggle = default!;
     [Dependency] private SharedActionsSystem _actionsSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
+    [Dependency] private SharedItemSystem _itemSystem = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private IGameTiming _timing = default!; // CMU14
     [Dependency] private TurfSystem _turf = default!;
 
     [Dependency] private EntityQuery<BlockingComponent> _blockQuery;
@@ -194,6 +199,16 @@ public sealed partial class BlockingSystem : EntitySystem
             }
         }
 
+        // CMU14 Begin: remember the body being anchored, not temporary physics from item pickup.
+        // A shield can be picked up in a fighter seat and raised after the user has disembarked.
+        if (TryComp<BlockingUserComponent>(user, out var blockingUser) &&
+            TryComp<PhysicsComponent>(user, out var originalPhysics))
+        {
+            blockingUser.OriginalBodyType = originalPhysics.BodyType;
+            DirtyField(user, blockingUser, nameof(BlockingUserComponent.OriginalBodyType));
+        }
+        // CMU14 End
+
         //Don't allow someone to block if they're somehow not anchored.
         _transformSystem.AnchorEntity(user, xform);
         if (!xform.Anchored)
@@ -216,6 +231,7 @@ public sealed partial class BlockingSystem : EntitySystem
 
         entity.Comp.IsRaised = true;
         DirtyField(entity, entity.Comp, nameof(BlockingComponent.IsRaised));
+        SetYautjaShieldHeldPrefix(entity.Owner, readied: true);
 
         return true;
     }
@@ -266,6 +282,7 @@ public sealed partial class BlockingSystem : EntitySystem
         }
 
         entity.Comp.IsRaised = false;
+        SetYautjaShieldHeldPrefix(entity.Owner, readied: false);
         DirtyField(entity, entity.Comp, nameof(BlockingComponent.IsRaised));
         return true;
     }
@@ -286,6 +303,17 @@ public sealed partial class BlockingSystem : EntitySystem
         return true;
     }
 
+    private void SetYautjaShieldHeldPrefix(EntityUid item, bool readied)
+    {
+        if (!TryComp(item, out YautjaShieldHeldPrefixComponent? shield) ||
+            !TryComp(item, out ItemComponent? heldItem))
+        {
+            return;
+        }
+
+        _itemSystem.SetHeldPrefix(item, readied ? shield.Readied : shield.Lowered, component: heldItem);
+    }
+
     /// <summary>
     /// Tries to enable a blocking entity, allowing it to block incoming damage.
     /// </summary>
@@ -293,6 +321,10 @@ public sealed partial class BlockingSystem : EntitySystem
     /// <param name="user">User that is trying to use the blocking entity</param>
     private void StartBlocking(Entity<BlockingComponent> entity, EntityUid user)
     {
+        // CMU14: restored hand containers replay equip events while networked components are enumerated.
+        if (_timing.ApplyingState)
+            return;
+
         entity.Comp.User = user;
         DirtyField(entity, entity.Comp, nameof(BlockingComponent.User));
 
@@ -320,6 +352,10 @@ public sealed partial class BlockingSystem : EntitySystem
     /// <param name="user"> The person holding the blocking item </param>
     private void StopBlocking(Entity<BlockingComponent> entity, EntityUid user)
     {
+        // CMU14: the authoritative state owns blocking membership and shield physics during restoration.
+        if (_timing.ApplyingState)
+            return;
+
         if (entity.Comp.IsRaised)
             LowerShield(entity, user);
 

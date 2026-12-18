@@ -1,0 +1,203 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/turf/walls/lava/windows_teal.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "solaris_window0"
+        },
+        {
+            "name": "solaris_rwindow0"
+        },
+        {
+            "name": "solaris_frame0"
+        },
+        {
+            "name": "solaris_rframe0"
+        },
+        {
+            "name": "solaris_window1"
+        },
+        {
+            "name": "solaris_rwindow1"
+        },
+        {
+            "name": "solaris_frame1"
+        },
+        {
+            "name": "solaris_rframe1"
+        },
+        {
+            "name": "solaris_window2"
+        },
+        {
+            "name": "solaris_rwindow2"
+        },
+        {
+            "name": "solaris_frame2"
+        },
+        {
+            "name": "solaris_rframe2"
+        },
+        {
+            "name": "solaris_window3"
+        },
+        {
+            "name": "solaris_rwindow3"
+        },
+        {
+            "name": "solaris_frame3"
+        },
+        {
+            "name": "solaris_rframe3"
+        },
+        {
+            "name": "solaris_window4"
+        },
+        {
+            "name": "solaris_rwindow4"
+        },
+        {
+            "name": "solaris_frame4"
+        },
+        {
+            "name": "solaris_rframe4"
+        },
+        {
+            "name": "solaris_window5"
+        },
+        {
+            "name": "solaris_rwindow5"
+        },
+        {
+            "name": "solaris_frame5"
+        },
+        {
+            "name": "solaris_rframe5"
+        },
+        {
+            "name": "solaris_window6"
+        },
+        {
+            "name": "solaris_rwindow6"
+        },
+        {
+            "name": "solaris_frame6"
+        },
+        {
+            "name": "solaris_rframe6"
+        },
+        {
+            "name": "solaris_window7"
+        },
+        {
+            "name": "solaris_rwindow7"
+        },
+        {
+            "name": "solaris_frame7"
+        },
+        {
+            "name": "solaris_rframe7"
+        },
+        {
+            "name": "solaris_window8"
+        },
+        {
+            "name": "solaris_rwindow8"
+        },
+        {
+            "name": "solaris_frame8"
+        },
+        {
+            "name": "solaris_rframe8"
+        },
+        {
+            "name": "solaris_window9"
+        },
+        {
+            "name": "solaris_rwindow9"
+        },
+        {
+            "name": "solaris_frame9"
+        },
+        {
+            "name": "solaris_rframe9"
+        },
+        {
+            "name": "solaris_window10"
+        },
+        {
+            "name": "solaris_rwindow10"
+        },
+        {
+            "name": "solaris_frame10"
+        },
+        {
+            "name": "solaris_rframe10"
+        },
+        {
+            "name": "solaris_window11"
+        },
+        {
+            "name": "solaris_rwindow11"
+        },
+        {
+            "name": "solaris_frame11"
+        },
+        {
+            "name": "solaris_rframe11"
+        },
+        {
+            "name": "solaris_window12"
+        },
+        {
+            "name": "solaris_rwindow12"
+        },
+        {
+            "name": "solaris_frame12"
+        },
+        {
+            "name": "solaris_rframe12"
+        },
+        {
+            "name": "solaris_window13"
+        },
+        {
+            "name": "solaris_rwindow13"
+        },
+        {
+            "name": "solaris_frame13"
+        },
+        {
+            "name": "solaris_rframe13"
+        },
+        {
+            "name": "solaris_window14"
+        },
+        {
+            "name": "solaris_rwindow14"
+        },
+        {
+            "name": "solaris_frame14"
+        },
+        {
+            "name": "solaris_rframe14"
+        },
+        {
+            "name": "solaris_window15"
+        },
+        {
+            "name": "solaris_rwindow15"
+        },
+        {
+            "name": "solaris_frame15"
+        },
+        {
+            "name": "solaris_rframe15"
+        }
+    ]
+}

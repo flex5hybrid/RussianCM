@@ -161,6 +161,10 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         SubscribeLocalEvent<VictimBurstComponent, ExaminedEvent>(OnVictimBurstExamine);
 
         SubscribeLocalEvent<BursterComponent, MoveInputEvent>(OnTryMove);
+
+        // cmu edit start
+        CMUInitialize();
+        // cmu edit end
         IntializeAI();
 
     }
@@ -200,7 +204,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        if (ent.Comp.SpawnedLarva is { } larva && EntityManager.EntityExists(larva))
+        if (ent.Comp.SpawnedLarva is { } larva && Exists(larva))
             QueueDel(larva);
 
         RemCompDeferred<VictimInfectedComponent>(ent);
@@ -322,7 +326,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             !HasComp<InfectOnPullAttemptImmuneComponent>(args.PullerUid) &&
             !HasComp<SynthComponent>(args.PullerUid))
         {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-parasite-nonplayer-pull", ("parasite", ent)), ent, args.PullerUid, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-parasite-nonplayer-pull", ("parasite", ent)), ent, args.PullerUid, PopupType.SmallCaution);
             args.Cancelled = true;
         }
     }
@@ -331,7 +335,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     {
         if (HasComp<OnFireComponent>(args.User))
         {
-            _popup.PopupClient("Touching the parasite while you're on fire would burn it!", ent, args.User, PopupType.MediumCaution);
+            _popup.PopupEntity("Touching the parasite while you're on fire would burn it!", ent, args.User, PopupType.MediumCaution);
             args.Cancel();
             return;
         }
@@ -374,7 +378,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             // Unable to leap while underneath an airlock
             if (HasComp<DoorComponent>(contact) && !HasComp<ResinDoorComponent>(contact))
             {
-                _popup.PopupClient(Loc.GetString("cm-xeno-leap-blocked"), Transform(ent).Coordinates, ent);
+                _popup.PopupCoordinates(Loc.GetString("cm-xeno-leap-blocked"), Transform(ent).Coordinates, ent);
                 args.Cancelled = true;
                 return;
             }
@@ -631,7 +635,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (!IsInfectable(parasite, victim))
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-failed-cant-infect", ("target", victim)), victim, user, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-xeno-failed-cant-infect", ("target", victim)), victim, user, PopupType.MediumCaution);
 
             return false;
         }
@@ -643,7 +647,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             && !_standing.IsDown(victim, standing))
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-failed-cant-reach", ("target", victim)), victim, user, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-xeno-failed-cant-reach", ("target", victim)), victim, user, PopupType.MediumCaution);
 
             return false;
         }
@@ -651,7 +655,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (_mobState.IsDead(victim))
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-failed-target-dead"), victim, user, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-xeno-failed-target-dead"), victim, user, PopupType.MediumCaution);
 
             return false;
         }
@@ -659,7 +663,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (_mobState.IsDead(parasite))
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-failed-parasite-dead"), victim, user, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-xeno-failed-parasite-dead"), victim, user, PopupType.MediumCaution);
 
             return false;
         }
@@ -724,13 +728,19 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         }
 
         parasite.Comp.InfectedVictim = victim;
-        parasite.Comp.FallOffAt = _timing.CurTime + parasite.Comp.FallOffDelay;
+        // cmu edit start: holds on for two to five minutes
+        CMUSetHugTime(parasite);
+        // cmu edit end
         Dirty(parasite);
 
         RemCompDeferred<RMCGibOnDeathComponent>(parasite); // No gibbing on someone's face
         RemCompDeferred<ParasiteAIComponent>(parasite);
         var ev = new XenoParasiteInfectEvent(victim, parasite.Owner);
         RaiseLocalEvent(victim, ev, true);
+
+        // CMU14: the host only shows infected after the hold, so tell the parasite's player the latch landed
+        if (_net.IsServer)
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-infect-attached-self", ("target", victim)), parasite, parasite, PopupType.MediumCaution);
 
         ParasiteLeapHit(parasite);
         return true;
@@ -807,6 +817,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         var paraQuery = EntityQueryEnumerator<XenoParasiteComponent>();
         while (paraQuery.MoveNext(out var uid, out var para))
         {
+            CMUUpdateNestedHugTime((uid, para)); // CMU14: nesting also shortens an attachment already in progress.
             if (para.FallOffAt < time && !para.FellOff && para.InfectedVictim != null)
             {
                 var infectedVictim = para.InfectedVictim.Value;
@@ -820,7 +831,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 _inventory.TryUnequip(infectedVictim, "mask", true, true, true);
 
                 var victimComp = EnsureComp<VictimInfectedComponent>(infectedVictim);
+                RefreshIncubationMultipliers((infectedVictim, victimComp)); // CMU14: apply the nest bonus to newly completed infections.
                 victimComp.InfectorUser = para.InfectorUser;
+                victimComp.InfectorParasite = GetNetEntity(uid); // CMU14: a late dialog reply must survive parasite cleanup.
                 victimComp.InfectorWantsLarva = para.InfectorWantsLarva;
                 victimComp.InfectorLarvaClaimPending = para.InfectorLarvaClaimPending;
                 SetHive((infectedVictim, victimComp), _hive.GetHive(uid)?.Owner);
@@ -838,6 +851,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         {
             if (_net.IsClient)
                 continue;
+
+            if (infected.SpawnedLarva is { } spawnedLarva && TerminatingOrDeleted(spawnedLarva)) // CMU14
+                infected.SpawnedLarva = null;
 
             if (infected.BurstAt + infected.AutoBurstTime <= time && infected.SpawnedLarva != null)
             {
@@ -882,6 +898,12 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 // Refresh multipliers since some become more/less effective
                 RefreshIncubationMultipliers(uid);
             }
+
+            CMUUpdateNeomorphSymptom((uid, infected), time); // CMU14: an infected host can recognize a recurring early symptom.
+            // cmu edit start: the shared late symptoms begin 30 seconds before the burst
+            if (time < infected.BurstAt - TimeSpan.FromSeconds(30))
+                continue;
+            // cmu edit end
 
             // Warn on the last to final stage of a burst
             if (!infected.DidBurstWarning && stage == infected.BurstWarningStart)
@@ -1057,7 +1079,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 : "rmc-xeno-infection-burst-now-xeno";
 
             var messageLarva = Loc.GetString(burstLocId, ("victim", Identity.Entity(victim, EntityManager)));
-            _popup.PopupClient(messageLarva, spawnedLarva, spawnedLarva, PopupType.MediumCaution);
+            _popup.PopupEntity(messageLarva, spawnedLarva, spawnedLarva, PopupType.MediumCaution);
         }
         else
         {
@@ -1081,6 +1103,10 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
         if (_net.IsClient)
             return;
+
+        // CMU14: only a completed backburst spends this host for walker recruitment.
+        if (ent.Comp.BurstsFromBack)
+            EnsureComp<Content.Shared.CMU14.Xenomorphs.Pathogen.Walker.CMUBloodburstedHostComponent>(ent.Owner);
 
         var burstComp = EnsureComp<VictimBurstComponent>(ent.Owner);
         burstComp.BurstsFromBack = ent.Comp.BurstsFromBack;
@@ -1275,26 +1301,34 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         Dirty(burst);
     }
 
-    protected bool TrySetLarvaClaimChoice(Entity<XenoParasiteComponent> parasite, EntityUid victim, NetUserId userId, bool wantsLarva)
+    // CMU14 method: a completed infection owns the claim independently of its spent parasite.
+    protected bool TrySetLarvaClaimChoice(NetEntity parasiteId, EntityUid victim, NetUserId userId, bool wantsLarva)
     {
-        if (parasite.Comp.InfectedVictim != victim ||
-            parasite.Comp.InfectorUser != userId)
-        {
-            return false;
-        }
-
-        parasite.Comp.InfectorWantsLarva = wantsLarva;
-        parasite.Comp.InfectorLarvaClaimPending = false;
-        Dirty(parasite);
-
         if (TryComp(victim, out VictimInfectedComponent? infected) &&
-            infected.InfectorUser == userId)
+            infected.InfectorParasite == parasiteId &&
+            infected.InfectorUser == userId &&
+            infected.InfectorLarvaClaimPending)
         {
             infected.InfectorWantsLarva = wantsLarva;
             infected.InfectorLarvaClaimPending = false;
             Dirty(victim, infected);
+            return true;
         }
 
+        // Before fall-off there is no infection component, so the attached parasite still owns the claim.
+        if (!TryGetEntity(parasiteId, out var parasiteUid) ||
+            !TryComp<XenoParasiteComponent>(parasiteUid.Value, out var parasite) ||
+            parasite.FellOff ||
+            parasite.InfectedVictim != victim ||
+            parasite.InfectorUser != userId ||
+            !parasite.InfectorLarvaClaimPending)
+        {
+            return false;
+        }
+
+        parasite.InfectorWantsLarva = wantsLarva;
+        parasite.InfectorLarvaClaimPending = false;
+        Dirty(parasiteUid.Value, parasite);
         return true;
     }
 
@@ -1336,6 +1370,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     protected void ClearInfectorUser(Entity<VictimInfectedComponent> victim)
     {
         victim.Comp.InfectorUser = null;
+        victim.Comp.InfectorParasite = null; // CMU14
         victim.Comp.InfectorWantsLarva = false;
         victim.Comp.InfectorLarvaClaimPending = false;
         Dirty(victim);
@@ -1348,7 +1383,14 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     public void SpawnLarva(Entity<VictimInfectedComponent> victim, out EntityUid spawned)
     {
         var larvaContainer = _container.EnsureContainer<ContainerSlot>(victim.Owner, victim.Comp.LarvaContainerId);
-        spawned = SpawnInContainerOrDrop(victim.Comp.BurstSpawn, victim.Owner, larvaContainer.ID);
+        // CMU14 start: hive assignment can wake the queue during spawn initialization.
+        var overrides = new ComponentRegistry
+        {
+            ["Burster"] = new EntityPrototype.ComponentRegistryEntry(new BursterComponent { BurstFrom = victim.Owner }),
+        };
+        // spawned = SpawnInContainerOrDrop(victim.Comp.BurstSpawn, victim.Owner, larvaContainer.ID);
+        spawned = SpawnInContainerOrDrop(victim.Comp.BurstSpawn, victim.Owner, larvaContainer.ID, overrides: overrides);
+        // CMU14 end
         LinkLarvaToVictim(victim, spawned);
     }
 
@@ -1369,11 +1411,12 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         burster.BurstFrom = victim.Owner;
         Dirty(spawned, burster);
 
-        // Let the accepted infector claim this specific larva before hive assignment wakes the general larva queue.
+        // CMU14: the spawn-time victim link protects the reservation until this claim can be transferred.
         LarvaLinked(victim, spawned);
 
         if (HasComp<XenoComponent>(spawned))
-            _hive.SetHive(spawned, victim.Comp.Hive);
+            // CMU14: xeno feedback and lifecycle.
+            _hive.SetHive(spawned, victim.Comp.Hive ?? _hive.GetHive(spawned)?.Owner);
     }
 
     public void SetBurstsFromBack(Entity<VictimInfectedComponent> victim, bool burstsFromBack)

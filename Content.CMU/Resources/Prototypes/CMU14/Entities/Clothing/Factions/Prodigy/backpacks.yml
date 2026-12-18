@@ -1,0 +1,61 @@
+- type: entity
+  parent: CMBackpack
+  id: CMUProdigyBackpack
+  name: Prodigy combat backpack
+  description: Standard-issue combat backpack for Prodigy Security Forces personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/backpacks/backpack.rsi
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,22,1
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMBackpackWelder
+  id: CMUProdigyBackpackCT
+  name: Prodigy combat technician welderpack
+  description: A ruggedized Prodigy Corporation backpack with an integrated fuel tank for refilling welders in the field.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/backpacks/CTbackpack.rsi
+  - type: Storage
+    grid:
+    - 0,0,20,1
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMSatchelMarine
+  id: CMUProdigySatchelMedical
+  name: Prodigy medical satchel
+  description: A sterile medical satchel issued to Prodigy Corporation corpsmen and medics.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/backpacks/medicalsatchel.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: RMCSatchelDemoSpec
+  id: CMUProdigyBackpackRocket
+  name: Prodigy rocket backpack
+  description: A specialized Prodigy Corporation backpack with reinforced tubes for carrying rockets and launcher munitions.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/backpacks/rocketbackpack.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+
+- type: entity
+  parent: CMSatchelMarine
+  id: CMUProdigySatchel
+  name: Prodigy tactical satchel
+  description: A lightweight tactical satchel issued to Prodigy Security Forces personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/backpacks/satchel.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }

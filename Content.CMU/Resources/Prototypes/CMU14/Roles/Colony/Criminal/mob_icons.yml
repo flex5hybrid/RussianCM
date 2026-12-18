@@ -1,0 +1,19 @@
+- type: factionIcon
+  id: CMUMobGoonIcon
+  priority: 12
+  visibleToGhosts: false
+  visibleToAdminGhosts: true
+  showTo:
+    components:
+    - CMUMobMember
+  icon:
+    sprite: /Textures/CMU14/Interface/au14colonyjobicons.rsi
+    state: mob_goon
+
+- type: factionIcon
+  parent: CMUMobGoonIcon
+  id: CMUMobBossIcon
+  priority: 11
+  icon:
+    sprite: /Textures/CMU14/Interface/au14colonyjobicons.rsi
+    state: mob_boss

@@ -1,33 +1,103 @@
 - type: platoon
   id: USCM
-  name: US Colonial Marines
+  vehicleSupplyCatalog:
+  - CMUFighterGround
+  - VehicleTank
+  - VehicleAPC
+  - CMUVehicleAPCWolfpack
+  - VehicleAPCMed
+  - VehicleAPCCommand
+  - VehicleAev
+  - VehicleHumvee
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - VehicleHumveeMedical
+  - VehicleBlackfootDoorGunVariant
+  - VehicleBlackfootTransport
+  name: cmu-platoon-uscm-name
   lorePrimer: AU14PrimerPlatoonUSCM
   Allegiance: UA
   reqlist: USCMCargoCatalog
   vendorSet: USCM
   platoonPatch: /Textures/CMU14/Clothing/Patches/uscm_patch.rsi/icon.png
   #platoonflag:  uaflag
+  defaultLanguage: English
   languages:
     - English
   CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
   compatibleFighters:
-    - /Maps/CMU14/ShuttlesDropships/ud_6.yml
+    - /Maps/CMU14/Dropships/ud_6.yml
   possibleships:
       - USSBushRedux
-  techTree: CMUIntelTechTree_GOVFOR # CMUIntelTechTree_UA (TODO)
+  techTree: CMUIntelTechTree_UA
 
 - type: platoon
   id: LACN
-  name: LACN Landing Forces
+  vehicleSupplyCatalog:
+  - CMUFighterGround
+  - VehicleTank
+  - VehicleAPC
+  - CMUVehicleAPCWolfpack
+  - VehicleAPCMed
+  - VehicleHumvee
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - VehicleHumveeMedical
+  - VehicleBlackfootDoorGunVariant
+  - VehicleBlackfootTransport
+  name: cmu-platoon-lacn-name
   lorePrimer: AU14PrimerPlatoonLACN
   Allegiance: UA
+  defaultLanguage: Portuguese
   languages:
     - Spanish
-    - Brazilian
+    - Portuguese
   reqlist: LACNCargoCatalog
   vendorSet: LACN
+  rations: CMUMRELACN
+  # LACN versions of the standard satchels and the uniforms support roles spawn in.
+  startingGearOverrides:
+    CMSatchelMarine: CMULACNSatchel
+    CMSatchelMarineTech: CMULACNSatchelEngineer
+    CMJumpsuitMaintTech: CMULACNRequisitionsFieldUniform # the aux (logistics) tech's loadout jumpsuit; engineers get theirs from their own set
+    CMJumpsuitOrdnanceTech: CMULACNEngineerFieldUniform
+    RMCScrubsOliveNurse: CMULACNMedicalScrubs
+    RMCScrubsOlive: CMULACNSurgicalScrubs
+    AU14ScrubsGreenDoctorSurgical: CMULACNSurgicalScrubs
+  # Support roles spawn in the full LACN set their equipment racks hand out (see lacn_starting_gear.yml).
+  startingGearJobOverrides:
+    AU14JobGOVFOREngineeringTech: CMUGearLACNGOVFOREngineeringTech
+    AU14JobOPFOREngineeringTech: CMUGearLACNOPFOREngineeringTech
+    AU14JobGOVFORAuxTech: CMUGearLACNGOVFORAuxTech
+    AU14JobOPFORAuxTech: CMUGearLACNOPFORAuxTech
+    AU14JobGOVFOROfficerEngi: CMUGearLACNGOVFOROfficerEngi
+    AU14JobOPFOROfficerEngi: CMUGearLACNOPFOROfficerEngi
+    AU14JobGOVFOROfficerLogistics: CMUGearLACNGOVFOROfficerLogistics
+    AU14JobOPFOROfficerLogistics: CMUGearLACNOPFOROfficerLogistics
+    AU14JobGOVFORNurse: CMUGearLACNGOVFORNurse
+    AU14JobOPFORNurse: CMUGearLACNOPFORNurse
+    AU14JobGOVFORMilitaryDoctor: CMUGearLACNGOVFORMilitaryDoctor
+    AU14JobOPFORMilitaryDoctor: CMUGearLACNOPFORMilitaryDoctor
+    AU14JobGOVFORDSPilot: CMUGearLACNGOVFORDSPilot
+    AU14JobGOVFORDCC: CMUGearLACNGOVFORDCC
+    AU14JobGOVFORGunshipPilot: CMUGearLACNGOVFORGunshipPilot
+    AU14JobGOVFOROfficerMedical: CMUGearLACNGOVFOROfficerMedical
+    AU14JobGOVFORPlatCo: CMUGearLACNGOVFORPlatCo
+    AU14JobGOVFORAdjutant: CMUGearLACNGOVFORAdjutant
+    AU14JobGOVFORadvisor: CMUGearLACNGOVFORadvisor
+    AU14JobGOVFOROfficerIntel: CMUGearLACNGOVFOROfficerIntel
+    AU14JobGOVFOROfficerMP: CMUGearLACNGOVFOROfficerMP
+    AU14JobOPFORDSPilot: CMUGearLACNOPFORDSPilot
+    AU14JobOPFORDCC: CMUGearLACNOPFORDCC
+    AU14JobOPFORGunshipPilot: CMUGearLACNOPFORGunshipPilot
+    AU14JobOPFOROfficerMedical: CMUGearLACNOPFOROfficerMedical
+    AU14JobOPFORPlatCo: CMUGearLACNOPFORPlatCo
+    AU14JobOPFORAdjutant: CMUGearLACNOPFORAdjutant
+    AU14JobOPFORadvisor: CMUGearLACNOPFORadvisor
+    AU14JobOPFOROfficerIntel: CMUGearLACNOPFOROfficerIntel
+    AU14JobOPFOROfficerMP: CMUGearLACNOPFOROfficerMP
   platoonPatch: /Textures/CMU14/Clothing/Patches/brazilunit_patch.rsi/icon.png
   chevronOverrides:
     AU14JobPlatCoBase:
@@ -154,6 +224,16 @@
         entity: CMU14ChevronLACNFirstClassSergeant
         requirements: []
 
+    AU14JobGOVFORFighterPilot:
+      CMU14RankLACNEnsign:
+        entity: CMU14ChevronLACNEnsign
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      CMU14RankLACNEnsign:
+        entity: CMU14ChevronLACNEnsign
+        requirements: []
+
     AU14JobAuxTechBase:
       CMU14RankLACNSecondClassCorporal:
         entity: CMU14ChevronLACNSecondClassCorporal
@@ -205,6 +285,17 @@
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
+          time: 36000 #10 hours
+      CMU14RankLACNFirstClassCorporal:
+        entity: CMU14ChevronLACNFirstClassCorporal
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      CMU14RankLACNThirdClassSergeant:
+        entity: CMU14ChevronLACNThirdClassSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
           time: 36000 #10 hours
       CMU14RankLACNFirstClassCorporal:
         entity: CMU14ChevronLACNFirstClassCorporal
@@ -322,23 +413,40 @@
     - USSBushRedux
   #platoonflag: uaflag
   CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
-  techTree: CMUIntelTechTree_GOVFOR
+  techTree: CMUIntelTechTree_UA
 
 - type: platoon
-  id: UPP
-  name: UPP Naval Infantry
-  lorePrimer: AU14PrimerPlatoonUPP
+  id: BEAR
+  vehicleSupplyCatalog:
+  - CMUFighterGroundUPP
+  - VehicleSPPTank
+  - VehicleSPPAPC
+  - VehicleSPPVan
+  - VehicleSPPVanArmed
+  - VehicleSPPVanMedical
+  - VehicleSPPVanLogistics
+  - VehicleSPPVanPrisoner
+  name: cmu-platoon-bear-name
+  # The platoon's own satchel in place of the standard one.
+  startingGearOverrides:
+    CMSatchelMarine: RuMCUPPNavalInfantrySatchel
+  showInVote: false
+  lorePrimer: RuMCPrimerPlatoonBEAR
   Allegiance: UPP
+  defaultLanguage: Russian
   languages:
     - Russian
     - German
     - Mandarin
     - Spanish
-  reqlist: UPPCargoCatalog
-  vendorSet: UPP
-  platoonPatch: /Textures/CMU14/Clothing/Patches/naval_patch.rsi/icon.png
+    - English
+    - TacticalSignLanguage
+  reqlist: BEARCargoCatalog
+  vendorSet: BEAR
+  rations: AU14MREUPP
+  platoonPatch: /Textures/_RuMC14/Clothing/Patches/BEAR.rsi/icon.png
   chevronOverrides:
     AU14JobPlatCoBase:
       UPP_Major:
@@ -458,6 +566,16 @@
         entity: AU14ChevronUPPNIWarrantOfficer
         requirements: []
 
+    AU14JobGOVFORFighterPilot:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
     AU14JobAuxTechBase:
       UPP_Corporal:
         entity: AU14ChevronUPPNICorporal
@@ -509,6 +627,17 @@
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
           time: 36000 #10 hours
       UPP_Sergeant:
         entity: AU14ChevronUPPNISergeant
@@ -638,16 +767,386 @@
   #   DCC: AU14JobGOVFORDCCUPP
   #   SupportSynth: AU14JobGOVFORAuxSupportSynthUPP
   CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
-  techTree: CMUIntelTechTree_GOVFOR
+  techTree: CMUIntelTechTree_UPP
+
+- type: platoon
+  id: UPP
+  vehicleSupplyCatalog:
+  - CMUFighterGroundUPP
+  - VehicleSPPTank
+  - VehicleSPPAPC
+  - VehicleSPPVan
+  - VehicleSPPVanArmed
+  - VehicleSPPVanMedical
+  - VehicleSPPVanLogistics
+  - VehicleSPPVanPrisoner
+  name: cmu-platoon-upp-name
+  # The platoon's own satchel in place of the standard one.
+  startingGearOverrides:
+    CMSatchelMarine: RuMCUPPNavalInfantrySatchel
+  lorePrimer: AU14PrimerPlatoonUPP
+  Allegiance: UPP
+  defaultLanguage: Mandarin
+  languages:
+    - Russian
+    - German
+    - Mandarin
+    - Spanish
+  reqlist: UPPCargoCatalog
+  vendorSet: UPP
+  rations: AU14MREUPP
+  startingGearJobOverrides:
+    AU14JobGOVFORRadioTelephoneOperator: CMUGearUPPGOVFORRadioTelephoneOperator
+    AU14JobOPFORRadioTelephoneOperator: CMUGearUPPOPFORRadioTelephoneOperator
+  platoonPatch: /Textures/CMU14/Clothing/Patches/naval_patch.rsi/icon.png
+  chevronOverrides:
+    AU14JobPlatCoBase:
+      UPP_Major:
+        entity: AU14ChevronUPPNIMajor
+        requirements: []
+      UPP_JuniorColonel:
+        entity: AU14ChevronUPPNIJuniorColonel
+        requirements: []
+      UPP_Colonel:
+        entity: AU14ChevronUPPNIColonel
+        requirements: []
+
+    AU14JobadvisorBase:
+      UPP_SeniorCommissar:
+        entity: AU14ChevronUPPNISeniorCommisar
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORadvisor
+          time: 36000 # 10 hours
+      UPP_Commissar:
+        entity: AU14ChevronUPPNICommisar
+        requirements: []
+
+    AU14JobAdjutantBase:
+      UPP_Captain:
+        entity: AU14ChevronUPPNICaptain
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORadvisor
+          time: 36000 # 10 hours
+      UPP_SeniorLieutenant:
+        entity: AU14ChevronUPPNISeniorLieutenant
+        requirements: []
+
+    AU14JobOfficerEngiBase:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobOfficerIntelBase:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobOfficerLogisticsBase:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobOfficerMedicalBase:
+      UPP_Lieutenant:
+        entity: AU14ChevronUPPNILieutenant
+        requirements: []
+
+    AU14JobOfficerMPBase:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobPlatOpBase:
+      UPP_Lieutenant:
+        entity: AU14ChevronUPPNILieutenant
+        requirements: []
+
+    AU14JobVehicleCommanderBase:
+      UPP_FirstSergeant:
+        entity: AU14ChevronUPPNIFirstSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORVehicleCommander
+          time: 36000 #10 hours
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements: []
+
+    AU14JobSectionSergeantBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSectionSergeant
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
+    AU14JobSquadSergeantBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadSergeant
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
+    AU14JobDCCBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORDCC
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
+    AU14JobDSPilotBase:
+      UPP_SeniorWarrantOfficer:
+        entity: AU14ChevronUPPNISeniorWarrantOfficer
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORDSPilot
+          time: 36000 #10 hours
+      UPP_WarrantOfficer:
+        entity: AU14ChevronUPPNIWarrantOfficer
+        requirements: []
+
+    AU14JobGOVFORFighterPilot:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobAuxTechBase:
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORAuxTech
+          time: 86400 # 24 hours
+      UPP_SeniorGefreiter:
+        entity: AU14ChevronUPPNISeniorGefreiter
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORAuxTech
+          time: 36000 #10 hours
+      UPP_Gefreiter:
+        entity: AU14ChevronUPPNIGefreiter
+        requirements: []
+
+    AU14JobEngineeringTechBase:
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFOREngineeringTech
+          time: 86400 # 24 hours
+      UPP_SeniorGefreiter:
+        entity: AU14ChevronUPPNISeniorGefreiter
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFOREngineeringTech
+          time: 36000 #10 hours
+      UPP_Gefreiter:
+        entity: AU14ChevronUPPNIGefreiter
+        requirements: []
+
+    AU14JobSquadCombatTechBase:
+      UPP_Gefreiter:
+        entity: AU14ChevronUPPNIGefreiter
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadCombatTech
+          time: 36000 #10 hours
+      UPP_Private:
+        entity: AU14ChevronUPPNIPrivate
+        requirements: []
+
+    CMUJobDroneOperatorBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 #10 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements: []
+
+    AU14JobSquadAutomaticRiflemanBase:
+      UPP_Gefreiter:
+        entity: AU14ChevronUPPNIGefreiter
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadAutomaticRifleman
+          time: 36000 #10 hours
+      UPP_Private:
+        entity: AU14ChevronUPPNIPrivate
+        requirements: []
+
+    AU14JobSquadRiflemanBase:
+      UPP_Gefreiter:
+        entity: AU14ChevronUPPNIGefreiter
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadRifleman
+          time: 36000 #10 hours
+      UPP_Private:
+        entity: AU14ChevronUPPNIPrivate
+        requirements: []
+
+    AU14JobWeaponsSpecialistBase:
+      UPP_Gefreiter:
+        entity: AU14ChevronUPPNIGefreiter
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORWeaponsSpecialist
+          time: 36000 #10 hours
+      UPP_Private:
+        entity: AU14ChevronUPPNIPrivate
+        requirements: []
+
+    AU14JobMilitaryDoctorBase:
+      UPP_JuniorLieutenant:
+        entity: AU14ChevronUPPNIJuniorLieutenant
+        requirements: []
+
+    AU14JobNurseBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORNurse
+          time: 86400 # 24 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORNurse
+          time: 36000 #10 hours
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements: []
+
+    AU14JobPlatoonCorpsmanBase:
+      UPP_Gefreiter:
+        entity: AU14ChevronUPPNIGefreiter
+        requirements: []
+
+    AU14JobGOVFORCombatCorrespondentBase:
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements: []
+
+    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+      UPP_Plutonowy:
+        entity: AU14ChevronUPPNIPlutonowy
+        requirements: []
+
+    AU14JobMilitaryPoliceBase:
+      UPP_SeniorSergeant:
+        entity: AU14ChevronUPPNISeniorSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORMilitaryPoliceMan
+          time: 86400 # 24 hours
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORMilitaryPoliceMan
+          time: 36000 #10 hours
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements: []
+
+    AU14JobRadioTrafficOperatorBase:
+      UPP_SeniorGefreiter:
+        entity: AU14ChevronUPPNISeniorGefreiter
+        requirements: []
+
+    AU14JobVehicleCrewmanBase:
+      UPP_Sergeant:
+        entity: AU14ChevronUPPNISergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORVehicleCrewman
+          time: 36000 #10 hours
+      UPP_Corporal:
+        entity: AU14ChevronUPPNICorporal
+        requirements: []
+
+    AU14JobAuxSupportSynthBase:
+      UPP_WarrantOfficer:
+        entity: AU14ChevronUPPNIWarrantOfficer
+        requirements: []
+
+  possibleships:
+      - USSBushRedux
+  # jobClassOverride:
+  #   SquadRifleman: AU14JobGOVFORSquadRiflemanUPP
+  #   PlatCo: AU14JobGOVFORPlatCoUPP
+  #   PlatOp: AU14JobGOVFORPlatOpUPP
+  #   # SectionSergeant: AU14JobGOVFORSectionSergeantUPP # unused
+  #   SquadSergeant: AU14JobGOVFORSquadSergeantUPP
+  #   RadioTelephoneOperator: AU14JobGOVFORRadioTelephoneOperatorUPP
+  #   SquadCombatTech: AU14JobGOVFORSquadCombatTechUPP
+  #   SquadAutomaticRifleman: AU14JobGOVFORSquadAutomaticRiflemanUPP
+  #   PlatoonCorpsman: AU14JobGOVFORPlatoonCorpsmanUPP
+  #   DSPilot: AU14JobGOVFORDSPilotUPP
+  #   DCC: AU14JobGOVFORDCCUPP
+  #   SupportSynth: AU14JobGOVFORAuxSupportSynthUPP
+  CompatibleDropships:
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
+  - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
+  techTree: CMUIntelTechTree_UPP
 
 - type: platoon
   id: WEYU
-  name: WY PMC
+  npcFaction: AUWeYu
+  vehicleSupplyCatalog:
+  - CMUFighterGround
+  - VehicleTankPMC
+  - VehicleAPCPMC
+  - VehicleHumvee
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - VehicleHumveeMedical
+  - VehicleBlackfootDoorGunVariant
+  - VehicleBlackfootTransport
+  name: cmu-platoon-weyu-name
+  # The platoon's own satchel in place of the standard one.
+  startingGearOverrides:
+    CMSatchelMarine: RMCSatchelLightpackWeYa
   lorePrimer: AU14PrimerPlatoonWEYU
+  Allegiance: WeylandYutani
   reqlist: WYPMCCargoCatalog
   vendorSet: WYPMC
+  rations: RMCMREWeYaPMC
   platoonPatch: /Textures/CMU14/Clothing/Patches/wy_white_patch.rsi/icon.png
   chevronOverrides:
     AU14JobPlatCoBase:
@@ -762,6 +1261,16 @@
         entity: AU14ChevronWeYuPilot
         requirements: []
 
+    AU14JobGOVFORFighterPilot:
+      AU14RankWeYuPilot:
+        entity: AU14ChevronWeYuPilot
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      AU14RankWeYuPilot:
+        entity: AU14ChevronWeYuPilot
+        requirements: []
+
     AU14JobAuxTechBase:
       AU14RankWeYuEnforcer:
         entity: AU14ChevronWeYuEnforcer
@@ -813,6 +1322,17 @@
         requirements:
         - !type:RoleTimeRequirement
           role: CMUJobGOVFORDroneOperator
+          time: 36000 #10 hours
+      AU14RankWeYuEnforcerSenior:
+        entity: AU14ChevronWeYuEnforcerSenior
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      AU14RankWeYuEnforcerLead:
+        entity: AU14ChevronWeYuEnforcerLead
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
           time: 36000 #10 hours
       AU14RankWeYuEnforcerSenior:
         entity: AU14ChevronWeYuEnforcerSenior
@@ -926,6 +1446,7 @@
         entity: AU14ChevronWeYuAdjutant
         requirements: []
 
+  defaultLanguage: English
   languages:
     - English
     - Japanese
@@ -943,20 +1464,39 @@
   #   DCC: AU14JobGOVFORDCCWYPMC
     # Synth
   CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
   possibleships:
       - USSBushRedux
   compatibleFighters:
-  - /Maps/CMU14/ShuttlesDropships/f84owl.yml
-  - /Maps/CMU14/ShuttlesDropships/ud_6.yml
-  techTree: CMUIntelTechTree_GOVFOR
+  - /Maps/CMU14/Dropships/f84owl.yml
+  - /Maps/CMU14/Dropships/ud_6.yml
+  techTree: CMUIntelTechTree_TWE
 
 - type: platoon
   id: CMBCIU
-  name: CMB Crisis Intervention
+  vehicleSupplyCatalog:
+  - CMUFighterGround
+  - AU14VehicleCivHSVan
+  - AU14VehicleCivArmoredTruck
+  - AU14VehicleCivVan
+  - AU14VehicleCivEMSAmbulance
+  - VehicleBlackfootTransport
+  - VehicleAPC
+  - CMUVehicleAPCWolfpack
+  - VehicleAPCMed
+  - VehicleHumvee
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - VehicleHumveeMedical
+  - VehicleBlackfootDoorGunVariant
+  name: cmu-platoon-cmbciu-name
+  # The platoon's own satchel in place of the standard one.
+  startingGearOverrides:
+    CMSatchelMarine: RMCSatchelTSEPA
   lorePrimer: AU14PrimerPlatoonCMBCIU
   Allegiance: UA
+  defaultLanguage: English
   languages:
     - English
   reqlist: CMBCIUCargoCatalog
@@ -1033,6 +1573,16 @@
         entity: AU14ChevronCMBDeputy
         requirements: []
 
+    AU14JobGOVFORFighterPilot:
+      AU14RankCMBSrDeputy:
+        entity: AU14ChevronCMBSrDeputy
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      AU14RankCMBSrDeputy:
+        entity: AU14ChevronCMBSrDeputy
+        requirements: []
+
     AU14JobAuxTechBase:
       AU14RankCMBDeputy:
         entity: AU14ChevronCMBDeputy
@@ -1055,6 +1605,11 @@
         requirements: []
 
     CMUJobDroneOperatorBase:
+      AU14RankCMBChiefDeputy:
+        entity: AU14ChevronCMBSrDeputy
+        requirements: []
+
+    CMUJobMortarOperatorBase:
       AU14RankCMBChiefDeputy:
         entity: AU14ChevronCMBSrDeputy
         requirements: []
@@ -1153,17 +1708,30 @@
   possibleships:
       - USSBushRedux
   CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
   compatibleFighters:
-    - /Maps/CMU14/ShuttlesDropships/cmbsquadcar.yml
-  techTree: CMUIntelTechTree_GOVFOR
+    - /Maps/CMU14/Dropships/cmbsquadcar.yml
+  techTree: CMUIntelTechTree_UA
 
 - type: platoon
   id: HAZOPS
-  name: USCM Hazardous Operations Unit
+  vehicleSupplyCatalog:
+  - VehicleTank
+  - CMUFighterGround
+  - VehicleAev
+  - VehicleAPC
+  - CMUVehicleAPCWolfpack
+  - VehicleAPCMed
+  - VehicleHumvee
+  - VehicleHumveeMedical
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - VehicleBlackfootTransport
+  name: cmu-platoon-hazops-name
   lorePrimer: AU14PrimerPlatoonHAZOPS
   Allegiance: UA
+  defaultLanguage: English
   languages:
     - English
   reqlist: HAZOPSCargoCatalog
@@ -1172,21 +1740,659 @@
   possibleships:
       - USSBushRedux
   CompatibleDropships:
-  - /Maps/CMU14/Shuttles/osprey.yml
+  - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
+  compatibleFighters:
+  - /Maps/CMU14/Dropships/f84owl.yml
+  - /Maps/CMU14/Dropships/ud_6.yml
+  techTree: CMUIntelTechTree_UA
+
+- type: platoon
+  id: VAIPO
+  vehicleSupplyCatalog:
+  - CMUFighterGround
+  - VehicleTank
+  - VehicleAPC
+  - CMUVehicleAPCWolfpack
+  - VehicleHumvee
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - VehicleHumveeMedical
+  - VehicleBlackfootDoorGunVariant
+  - VehicleBlackfootTransport
+  - VehicleAev
+  name: cmu-platoon-vaipo-name
+  lorePrimer: AU14PrimerPlatoonVAIPO
+  reqlist: VAIPOCargoCatalog
+  Allegiance: UA
+  defaultLanguage: English
+  languages:
+    - English
+    - TacticalSignLanguage
+  vendorSet: VAIPO
+  rations: CMUMREFSR
+  platoonPatch: /Textures/CMU14/Clothing/Patches/merc_patch.rsi/icon.png
+  chevronOverrides:
+    AU14JobPlatCoBase:
+      VAI_VASCGroupCommander:
+        entity: CMU14ChevronVASCGroupCommander
+        requirements: []
+
+    AU14JobadvisorBase:
+      VAI_VASCGroupAdvisor:
+        entity: CMU14ChevronVASCGroupAdvisor
+        requirements: []
+
+    AU14JobAdjutantBase:
+      VAI_VASCGroupCommanderAssistant:
+        entity: CMU14ChevronVASCGroupCommanderAssistant
+        requirements: []
+
+    AU14JobOfficerEngiBase:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobOfficerIntelBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobOfficerLogisticsBase:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobOfficerMedicalBase:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobOfficerMPBase:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobPlatOpBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobVehicleCommanderBase:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobSectionSergeantBase:
+      VAI_TeamLeader:
+        entity: AU14ChevronVASCTeamLeader
+        requirements: []
+
+    AU14JobSquadSergeantBase:
+      VAI_TeamLeader:
+        entity: AU14ChevronVASCTeamLeader
+        requirements: []
+
+    AU14JobDCCBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobDSPilotBase:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobGOVFORFighterPilot:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      VAI_VASCDepartamentLeader:
+        entity: CMU14ChevronVASCDepartamentLeader
+        requirements: []
+
+    AU14JobAuxTechBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobEngineeringTechBase:
+      VAI_Engineer:
+        entity: AU14ChevronVASCEngineer
+        requirements: []
+
+    AU14JobSquadCombatTechBase:
+      VAI_Engineer:
+        entity: AU14ChevronVASCEngineer
+        requirements: []
+
+    CMUJobDroneOperatorBase:
+      VAI_Engineer:
+        entity: AU14ChevronVASCEngineer
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      VAI_Engineer:
+        entity: AU14ChevronVASCEngineer
+        requirements: []
+
+    AU14JobSquadAutomaticRiflemanBase:
+      VAI_Machinegunner:
+        entity: AU14ChevronVASCMachinegunner
+        requirements: []
+
+    AU14JobSquadRiflemanBase:
+      VAI_Mercenary:
+        entity: AU14ChevronVASCMercenary
+        requirements: []
+
+    AU14JobWeaponsSpecialistBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobMilitaryDoctorBase:
+      VAI_MedicalSpecialist:
+        entity: AU14ChevronVASCMedicalSpecialist
+        requirements: []
+
+    AU14JobNurseBase:
+      VAI_MedicalSpecialist:
+        entity: AU14ChevronVASCMedicalSpecialist
+        requirements: []
+
+    AU14JobPlatoonCorpsmanBase:
+      VAI_MedicalSpecialist:
+        entity: AU14ChevronVASCMedicalSpecialist
+        requirements: []
+
+    AU14JobGOVFORCombatCorrespondentBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobMilitaryPoliceBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobRadioTrafficOperatorBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobVehicleCrewmanBase:
+      VAI_VASCSpecialist:
+        entity: CMU14ChevronVASCSpecialist
+        requirements: []
+
+    AU14JobAuxSupportSynthBase:
+      VAI_Synthetic:
+        entity: AU14ChevronVASCSynthetic
+        requirements: []
+
+  CompatibleDropships:
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
   compatibleFighters:
-  - /Maps/CMU14/ShuttlesDropships/f84owl.yml
-  - /Maps/CMU14/ShuttlesDropships/ud_6.yml
-  techTree: CMUIntelTechTree_GOVFOR
+    - /Maps/CMU14/Dropships/f84owl.yml
+    - /Maps/CMU14/Dropships/ud_6.yml
+  possibleships:
+      - USSBushRedux
+  techTree: CMUIntelTechTree_UA
+
+- type: platoon
+  id: RMC
+  vehicleSupplyCatalog:
+  - CMUFighterGround
+  - VehicleTankTWE
+  - VehicleHumvee
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - VehicleHumveeMedical
+  name: cmu-platoon-rmc-name
+  # the small RMC pack is a satchel underneath, same as the other platoons' own satchels
+  startingGearOverrides:
+    CMSatchelMarine: AU14SmallBackpackRMC
+  lorePrimer: AU14PrimerPlatoonRMC
+  Allegiance: TWE
+  defaultLanguage: English
+  languages:
+    - Japanese
+    - English
+  reqlist: RMCCargoCatalog
+  vendorSet: RMC
+  rations: AU14MRETWERMC
+  platoonPatch: /Textures/CMU14/Clothing/Patches/rmc_patch.rsi/icon.png
+  chevronOverrides:
+    AU14JobPlatCoBase:
+      RMC_Major:
+        entity: AU14ChevronRMCMajor
+        requirements: []
+      RMC_LieutenantColonel:
+        entity: AU14ChevronRMCLieutenantColonel
+        requirements: []
+      RMC_Colonel:
+        entity: AU14ChevronRMCColonel
+        requirements: []
+
+    AU14JobadvisorBase:
+      RMC_WarrantOfficer1:
+        entity: AU14ChevronRMCWarrantOfficer1
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORadvisor
+          time: 36000 # 10 hours
+      RMC_WarrantOfficer2:
+        entity: AU14ChevronRMCWarrantOfficer2
+        requirements: []
+
+    AU14JobAdjutantBase:
+      RMC_Captain:
+        entity: AU14ChevronRMCCaptain
+        requirements: []
+
+    AU14JobOfficerEngiBase:
+      RMC_2Lieutenant:
+        entity: AU14ChevronRMCSecondLieutenant
+        requirements: []
+
+    AU14JobOfficerIntelBase:
+      RMC_2Lieutenant:
+        entity: AU14ChevronRMCSecondLieutenant
+        requirements: []
+
+    AU14JobOfficerLogisticsBase:
+      RMC_2Lieutenant:
+        entity: AU14ChevronRMCSecondLieutenant
+        requirements: []
+
+    AU14JobOfficerMedicalBase:
+      RMC_Lieutenant:
+        entity: AU14ChevronRMCLieutenant
+        requirements: []
+
+    AU14JobOfficerMPBase:
+      RMC_2Lieutenant:
+        entity: AU14ChevronRMCSecondLieutenant
+        requirements: []
+
+    AU14JobPlatOpBase:
+      RMC_Lieutenant:
+        entity: AU14ChevronRMCLieutenant
+        requirements: []
+
+    AU14JobVehicleCommanderBase:
+      RMC_WarrantOfficer1:
+        entity: AU14ChevronRMCWarrantOfficer1
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORVehicleCommander
+          time: 36000 #10 hours
+      RMC_WarrantOfficer2:
+        entity: AU14ChevronRMCWarrantOfficer2
+        requirements: []
+
+    AU14JobSectionSergeantBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSectionSergeant
+          time: 36000 #10 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements: []
+
+    AU14JobSquadSergeantBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadSergeant
+          time: 36000 #10 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements: []
+
+    AU14JobDCCBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORDCC
+          time: 36000 #10 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements: []
+
+    AU14JobDSPilotBase:
+      RMC_WarrantOfficer1:
+        entity: AU14ChevronRMCWarrantOfficer1
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORDSPilot
+          time: 36000 #10 hours
+      RMC_WarrantOfficer2:
+        entity: AU14ChevronRMCWarrantOfficer2
+        requirements: []
+
+    AU14JobGOVFORFighterPilot:
+      RMC_2Lieutenant:
+        entity: AU14ChevronRMCSecondLieutenant
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      RMC_2Lieutenant:
+        entity: AU14ChevronRMCSecondLieutenant
+        requirements: []
+
+    AU14JobAuxTechBase:
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORAuxTech
+          time: 86400 # 24 hours
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORAuxTech
+          time: 36000 #10 hours
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements: []
+
+    AU14JobEngineeringTechBase:
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFOREngineeringTech
+          time: 86400 # 24 hours
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFOREngineeringTech
+          time: 36000 #10 hours
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements: []
+
+    AU14JobSquadCombatTechBase:
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadCombatTech
+          time: 36000 #10 hours
+      RMC_Marine:
+        entity: AU14ChevronRMCMarine
+        requirements: []
+
+    CMUJobDroneOperatorBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORDroneOperator
+          time: 36000 #10 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements: []
+
+    CMUJobMortarOperatorBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: CMUJobGOVFORMortarOperator
+          time: 36000 #10 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements: []
+
+    AU14JobSquadAutomaticRiflemanBase:
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadAutomaticRifleman
+          time: 36000 #10 hours
+      RMC_Marine:
+        entity: AU14ChevronRMCMarine
+        requirements: []
+
+    AU14JobSquadRiflemanBase:
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORSquadRifleman
+          time: 36000 #10 hours
+      RMC_Marine:
+        entity: AU14ChevronRMCMarine
+        requirements: []
+
+    AU14JobWeaponsSpecialistBase:
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORWeaponsSpecialist
+          time: 36000 #10 hours
+      RMC_Marine:
+        entity: AU14ChevronRMCMarine
+        requirements: []
+
+    AU14JobMilitaryDoctorBase:
+      RMC_2Lieutenant:
+        entity: AU14ChevronRMCSecondLieutenant
+        requirements: []
+
+    AU14JobNurseBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORNurse
+          time: 86400 # 24 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORNurse
+          time: 36000 #10 hours
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements: []
+
+    AU14JobPlatoonCorpsmanBase:
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements: []
+
+    AU14JobGOVFORCombatCorrespondentBase:
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements: []
+
+    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements: []
+
+    AU14JobMilitaryPoliceBase:
+      RMC_ColourSergeant:
+        entity: AU14ChevronRMCCoourlourSergeant
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORMilitaryPoliceMan
+          time: 86400 # 24 hours
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORMilitaryPoliceMan
+          time: 36000 #10 hours
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements: []
+
+    AU14JobRadioTrafficOperatorBase:
+      RMC_LanceCorporal:
+        entity: AU14ChevronRMCLanceCorporal
+        requirements: []
+
+    AU14JobVehicleCrewmanBase:
+      RMC_Sergeant:
+        entity: AU14ChevronRMCSergent
+        requirements:
+        - !type:RoleTimeRequirement
+          role: AU14JobGOVFORVehicleCrewman
+          time: 36000 #10 hours
+      RMC_Corporal:
+        entity: AU14ChevronRMCCorporal
+        requirements: []
+
+    AU14JobAuxSupportSynthBase:
+      RMC_WarrantOfficer2:
+        entity: AU14ChevronRMCWarrantOfficer2
+        requirements: []
+
+  # jobClassOverride:
+  #   SquadRifleman: AU14JobGOVFORSquadRiflemanRMC
+  #   PlatCo: AU14JobGOVFORPlatCoRMC
+  #   PlatOp: AU14JobGOVFORPlatOpRMC
+  #   SectionSergeant: AU14JobGOVFORSectionSergeantRMC
+  #   SquadSergeant: AU14JobGOVFORSquadSergeantRMC
+  #   RadioTelephoneOperator: AU14JobGOVFORRadioTelephoneOperatorRMC
+  #   SquadCombatTech: AU14JobGOVFORSquadCombatTechRMC
+  #   SquadAutomaticRifleman: AU14JobGOVFORSquadAutomaticRiflemanRMC
+  #   PlatoonCorpsman: AU14JobGOVFORPlatoonCorpsmanRMC
+  #   DSPilot: AU14JobGOVFORDSPilotRMC
+  #   DCC: AU14JobGOVFORDCCRMC
+  #   SupportSynth: AU14JobGOVFORAuxSupportSynthRMC
+  CompatibleDropships:
+  - /Maps/CMU14/Dropships/Mohawk/omaha_deployment.yml
+  - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
+  compatibleFighters: #TODO: RMC Fighters
+    - /Maps/CMU14/Dropships/f84owl.yml
+    - /Maps/CMU14/Dropships/ud_6.yml
+  possibleships: #TODO: RMC Ship
+      - USSBushRedux
+  techTree: CMUIntelTechTree_TWE
+
+# Add more platoons as needed
+
+- type: lorePrimer
+  id: RuMCPrimerPlatoonBEAR
+  PlatoonInfo: lore-primer-platoon-bear-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonLACN
+  PlatoonInfo: lore-primer-platoon-lacn-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonUSCM
+  PlatoonInfo: lore-primer-platoon-uscm-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonUPP
+  PlatoonInfo: lore-primer-platoon-upp-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonWEYU
+  PlatoonInfo: lore-primer-platoon-weyu-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonCMBCIU
+  PlatoonInfo: lore-primer-platoon-cmbciu-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonHAZOPS
+  PlatoonInfo: lore-primer-platoon-hazops-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonVAIPO
+  PlatoonInfo: lore-primer-platoon-vaipo-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonProdigySF
+  PlatoonInfo: lore-primer-platoon-prodigysf-info
+
+- type: lorePrimer
+  id: AU14PrimerPlatoonRMC
+  PlatoonInfo: lore-primer-platoon-rmc-info
 
 - type: platoon
   id: ProdigySF
-  name: Prodigy Security Forces
+  showInVote: false
+  vehicleSupplyCatalog:
+  - CMUFighterGround
+  - VehicleTank
+  - VehicleHumvee
+  - VehicleHumveeMedical
+  - VehicleHumveeTransport
+  - CM14VehicleHumveeMP
+  - AU14VehicleCivArmoredTruck
+  - AU14VehicleCivTruck
+  - AU14VehicleCivEMSAmbulance
+  - VehicleAev
+  name: cmu-platoon-prodigysf-name
+  # The platoon's own satchel in place of the standard one.
+  startingGearOverrides:
+    CMSatchelMarine: RMCSatchelLightpackBlack
+  startingGearJobOverrides:
+    AU14JobGOVFOREngineeringTech: CMUGearProdigyGOVFOREngineeringTech
+    AU14JobOPFOREngineeringTech: CMUGearProdigyOPFOREngineeringTech
+    AU14JobGOVFORAuxTech: CMUGearProdigyGOVFORAuxTech
+    AU14JobOPFORAuxTech: CMUGearProdigyOPFORAuxTech
+    AU14JobGOVFOROfficerEngi: CMUGearProdigyGOVFOROfficerEngi
+    AU14JobOPFOROfficerEngi: CMUGearProdigyOPFOROfficerEngi
+    AU14JobGOVFOROfficerLogistics: CMUGearProdigyGOVFOROfficerLogistics
+    AU14JobOPFOROfficerLogistics: CMUGearProdigyOPFOROfficerLogistics
+    AU14JobGOVFORNurse: CMUGearProdigyGOVFORNurse
+    AU14JobOPFORNurse: CMUGearProdigyOPFORNurse
+    AU14JobGOVFORMilitaryDoctor: CMUGearProdigyGOVFORMilitaryDoctor
+    AU14JobOPFORMilitaryDoctor: CMUGearProdigyOPFORMilitaryDoctor
+    AU14JobGOVFORDSPilot: CMUGearProdigyGOVFORDSPilot
+    AU14JobGOVFORDCC: CMUGearProdigyGOVFORDCC
+    AU14JobGOVFORGunshipPilot: CMUGearProdigyGOVFORGunshipPilot
+    AU14JobGOVFOROfficerMedical: CMUGearProdigyGOVFOROfficerMedical
+    AU14JobGOVFORPlatCo: CMUGearProdigyGOVFORPlatCo
+    AU14JobGOVFORAdjutant: CMUGearProdigyGOVFORAdjutant
+    AU14JobGOVFORRadioTelephoneOperator: CMUGearProdigyGOVFORRadioTelephoneOperator
+    AU14JobGOVFORadvisor: CMUGearProdigyGOVFORadvisor
+    AU14JobGOVFOROfficerIntel: CMUGearProdigyGOVFOROfficerIntel
+    AU14JobGOVFOROfficerMP: CMUGearProdigyGOVFOROfficerMP
+    AU14JobOPFORDSPilot: CMUGearProdigyOPFORDSPilot
+    AU14JobOPFORDCC: CMUGearProdigyOPFORDCC
+    AU14JobOPFORGunshipPilot: CMUGearProdigyOPFORGunshipPilot
+    AU14JobOPFOROfficerMedical: CMUGearProdigyOPFOROfficerMedical
+    AU14JobOPFORPlatCo: CMUGearProdigyOPFORPlatCo
+    AU14JobOPFORAdjutant: CMUGearProdigyOPFORAdjutant
+    AU14JobOPFORRadioTelephoneOperator: CMUGearProdigyOPFORRadioTelephoneOperator
+    AU14JobOPFORadvisor: CMUGearProdigyOPFORadvisor
+    AU14JobOPFOROfficerIntel: CMUGearProdigyOPFOROfficerIntel
+    AU14JobOPFOROfficerMP: CMUGearProdigyOPFOROfficerMP
   lorePrimer: AU14PrimerPlatoonProdigySF
+  Allegiance: Prodigy
   reqlist: ProdigyCargoCatalog
+  defaultLanguage: English
   languages:
     - English
   vendorSet: ProdigySF
+  rations: CMUMREFSR
   platoonPatch: /Textures/CMU14/Clothing/Patches/merc_red_patch.rsi/icon.png
   chevronOverrides:
     AU14JobPlatCoBase:
@@ -1272,6 +2478,16 @@
           time: 36000 #10 hours
       AU14RankPrDPilot:
         entity: AU14ChevronPrDPilot
+        requirements: []
+
+    AU14JobGOVFORFighterPilot:
+      AU14RankPrDCommander:
+        entity: AU14ChevronPrDCommander
+        requirements: []
+
+    AU14JobOPFORFighterPilot:
+      AU14RankPrDCommander:
+        entity: AU14ChevronPrDCommander
         requirements: []
 
     AU14JobAuxTechBase:
@@ -1440,532 +2656,11 @@
 
   #platoonflag:  uaflag
   CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
+  - /Maps/CMU14/Dropships/Mohawk/midway_deployment.yml
   - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
   compatibleFighters:
-    - /Maps/CMU14/ShuttlesDropships/f84owl.yml
-    - /Maps/CMU14/ShuttlesDropships/ud_6.yml
+    - /Maps/CMU14/Dropships/f84owl.yml
+    - /Maps/CMU14/Dropships/ud_6.yml
   possibleships:
       - USSBushRedux
-  techTree: CMUIntelTechTree_GOVFOR
-
-- type: platoon
-  id: VAIPO
-  name: VAI Primary Operations
-  lorePrimer: AU14PrimerPlatoonVAIPO
-  reqlist: VAIPOCargoCatalog
-  Allegiance: UA
-  languages:
-    - English
-    - TacticalSignLanguage
-  vendorSet: VAIPO
-  platoonPatch: /Textures/CMU14/Clothing/Patches/merc_patch.rsi/icon.png
-  chevronOverrides:
-    AU14JobPlatCoBase:
-      VAI_VASCGroupCommander:
-        entity: CMU14ChevronVASCGroupCommander
-        requirements: []
-
-    AU14JobadvisorBase:
-      VAI_VASCGroupAdvisor:
-        entity: CMU14ChevronVASCGroupAdvisor
-        requirements: []
-
-    AU14JobAdjutantBase:
-      VAI_VASCGroupCommanderAssistant:
-        entity: CMU14ChevronVASCGroupCommanderAssistant
-        requirements: []
-
-    AU14JobOfficerEngiBase:
-      VAI_VASCDepartamentLeader:
-        entity: CMU14ChevronVASCDepartamentLeader
-        requirements: []
-
-    AU14JobOfficerIntelBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobOfficerLogisticsBase:
-      VAI_VASCDepartamentLeader:
-        entity: CMU14ChevronVASCDepartamentLeader
-        requirements: []
-
-    AU14JobOfficerMedicalBase:
-      VAI_VASCDepartamentLeader:
-        entity: CMU14ChevronVASCDepartamentLeader
-        requirements: []
-
-    AU14JobOfficerMPBase:
-      VAI_VASCDepartamentLeader:
-        entity: CMU14ChevronVASCDepartamentLeader
-        requirements: []
-
-    AU14JobPlatOpBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobVehicleCommanderBase:
-      VAI_VASCDepartamentLeader:
-        entity: CMU14ChevronVASCDepartamentLeader
-        requirements: []
-
-    AU14JobSectionSergeantBase:
-      VAI_TeamLeader:
-        entity: AU14ChevronVASCTeamLeader
-        requirements: []
-
-    AU14JobSquadSergeantBase:
-      VAI_TeamLeader:
-        entity: AU14ChevronVASCTeamLeader
-        requirements: []
-
-    AU14JobDCCBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobDSPilotBase:
-      VAI_VASCDepartamentLeader:
-        entity: CMU14ChevronVASCDepartamentLeader
-        requirements: []
-
-    AU14JobAuxTechBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobEngineeringTechBase:
-      VAI_Engineer:
-        entity: AU14ChevronVASCEngineer
-        requirements: []
-
-    AU14JobSquadCombatTechBase:
-      VAI_Engineer:
-        entity: AU14ChevronVASCEngineer
-        requirements: []
-
-    CMUJobDroneOperatorBase:
-      VAI_Engineer:
-        entity: AU14ChevronVASCEngineer
-        requirements: []
-
-    AU14JobSquadAutomaticRiflemanBase:
-      VAI_Machinegunner:
-        entity: AU14ChevronVASCMachinegunner
-        requirements: []
-
-    AU14JobSquadRiflemanBase:
-      VAI_Mercenary:
-        entity: AU14ChevronVASCMercenary
-        requirements: []
-
-    AU14JobWeaponsSpecialistBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobMilitaryDoctorBase:
-      VAI_MedicalSpecialist:
-        entity: AU14ChevronVASCMedicalSpecialist
-        requirements: []
-
-    AU14JobNurseBase:
-      VAI_MedicalSpecialist:
-        entity: AU14ChevronVASCMedicalSpecialist
-        requirements: []
-
-    AU14JobPlatoonCorpsmanBase:
-      VAI_MedicalSpecialist:
-        entity: AU14ChevronVASCMedicalSpecialist
-        requirements: []
-
-    AU14JobGOVFORCombatCorrespondentBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobMilitaryPoliceBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobVehicleCrewmanBase:
-      VAI_VASCSpecialist:
-        entity: CMU14ChevronVASCSpecialist
-        requirements: []
-
-    AU14JobAuxSupportSynthBase:
-      VAI_Synthetic:
-        entity: AU14ChevronVASCSynthetic
-        requirements: []
-
-  CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
-  - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
-  compatibleFighters:
-    - /Maps/CMU14/ShuttlesDropships/f84owl.yml
-    - /Maps/CMU14/ShuttlesDropships/ud_6.yml
-  possibleships:
-      - USSBushRedux
-  techTree: CMUIntelTechTree_GOVFOR
-
-- type: platoon
-  id: RMC
-  name: TWE Royal Marine Commandos
-  lorePrimer: AU14PrimerPlatoonRMC
-  Allegiance: TWE
-  languages:
-    - Japanese
-    - English
-  reqlist: RMCCargoCatalog
-  vendorSet: RMC
-  platoonPatch: /Textures/CMU14/Clothing/Patches/rmc_patch.rsi/icon.png
-  chevronOverrides:
-    AU14JobPlatCoBase:
-      RMC_Major:
-        entity: AU14ChevronRMCMajor
-        requirements: []
-      RMC_LieutenantColonel:
-        entity: AU14ChevronRMCLieutenantColonel
-        requirements: []
-      RMC_Colonel:
-        entity: AU14ChevronRMCColonel
-        requirements: []
-
-    AU14JobadvisorBase:
-      RMC_WarrantOfficer1:
-        entity: AU14ChevronRMCWarrantOfficer1
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORadvisor
-          time: 36000 # 10 hours
-      RMC_WarrantOfficer2:
-        entity: AU14ChevronRMCWarrantOfficer2
-        requirements: []
-
-    AU14JobAdjutantBase:
-      RMC_Captain:
-        entity: AU14ChevronRMCCaptain
-        requirements: []
-
-    AU14JobOfficerEngiBase:
-      RMC_2Lieutenant:
-        entity: AU14ChevronRMCSecondLieutenant
-        requirements: []
-
-    AU14JobOfficerIntelBase:
-      RMC_2Lieutenant:
-        entity: AU14ChevronRMCSecondLieutenant
-        requirements: []
-
-    AU14JobOfficerLogisticsBase:
-      RMC_2Lieutenant:
-        entity: AU14ChevronRMCSecondLieutenant
-        requirements: []
-
-    AU14JobOfficerMedicalBase:
-      RMC_Lieutenant:
-        entity: AU14ChevronRMCLieutenant
-        requirements: []
-
-    AU14JobOfficerMPBase:
-      RMC_2Lieutenant:
-        entity: AU14ChevronRMCSecondLieutenant
-        requirements: []
-
-    AU14JobPlatOpBase:
-      RMC_Lieutenant:
-        entity: AU14ChevronRMCLieutenant
-        requirements: []
-
-    AU14JobVehicleCommanderBase:
-      RMC_WarrantOfficer1:
-        entity: AU14ChevronRMCWarrantOfficer1
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORVehicleCommander
-          time: 36000 #10 hours
-      RMC_WarrantOfficer2:
-        entity: AU14ChevronRMCWarrantOfficer2
-        requirements: []
-
-    AU14JobSectionSergeantBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORSectionSergeant
-          time: 36000 #10 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements: []
-
-    AU14JobSquadSergeantBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORSquadSergeant
-          time: 36000 #10 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements: []
-
-    AU14JobDCCBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORDCC
-          time: 36000 #10 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements: []
-
-    AU14JobDSPilotBase:
-      RMC_WarrantOfficer1:
-        entity: AU14ChevronRMCWarrantOfficer1
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORDSPilot
-          time: 36000 #10 hours
-      RMC_WarrantOfficer2:
-        entity: AU14ChevronRMCWarrantOfficer2
-        requirements: []
-
-    AU14JobAuxTechBase:
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORAuxTech
-          time: 86400 # 24 hours
-      RMC_Corporal:
-        entity: AU14ChevronRMCCorporal
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORAuxTech
-          time: 36000 #10 hours
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements: []
-
-    AU14JobEngineeringTechBase:
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFOREngineeringTech
-          time: 86400 # 24 hours
-      RMC_Corporal:
-        entity: AU14ChevronRMCCorporal
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFOREngineeringTech
-          time: 36000 #10 hours
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements: []
-
-    AU14JobSquadCombatTechBase:
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORSquadCombatTech
-          time: 36000 #10 hours
-      RMC_Marine:
-        entity: AU14ChevronRMCMarine
-        requirements: []
-
-    CMUJobDroneOperatorBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
-        requirements:
-        - !type:RoleTimeRequirement
-          role: CMUJobGOVFORDroneOperator
-          time: 36000 #10 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements: []
-
-    AU14JobSquadAutomaticRiflemanBase:
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORSquadAutomaticRifleman
-          time: 36000 #10 hours
-      RMC_Marine:
-        entity: AU14ChevronRMCMarine
-        requirements: []
-
-    AU14JobSquadRiflemanBase:
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORSquadRifleman
-          time: 36000 #10 hours
-      RMC_Marine:
-        entity: AU14ChevronRMCMarine
-        requirements: []
-
-    AU14JobWeaponsSpecialistBase:
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORWeaponsSpecialist
-          time: 36000 #10 hours
-      RMC_Marine:
-        entity: AU14ChevronRMCMarine
-        requirements: []
-
-    AU14JobMilitaryDoctorBase:
-      RMC_2Lieutenant:
-        entity: AU14ChevronRMCSecondLieutenant
-        requirements: []
-
-    AU14JobNurseBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORNurse
-          time: 86400 # 24 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORNurse
-          time: 36000 #10 hours
-      RMC_Corporal:
-        entity: AU14ChevronRMCCorporal
-        requirements: []
-
-    AU14JobPlatoonCorpsmanBase:
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements: []
-
-    AU14JobGOVFORCombatCorrespondentBase:
-      RMC_Corporal:
-        entity: AU14ChevronRMCCorporal
-        requirements: []
-
-    AU14JobRadioTelephoneOperatorBase: # FTL not RTO
-      RMC_Corporal:
-        entity: AU14ChevronRMCCorporal
-        requirements: []
-
-    AU14JobMilitaryPoliceBase:
-      RMC_ColourSergeant:
-        entity: AU14ChevronRMCCoourlourSergeant
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORMilitaryPoliceMan
-          time: 86400 # 24 hours
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORMilitaryPoliceMan
-          time: 36000 #10 hours
-      RMC_Corporal:
-        entity: AU14ChevronRMCCorporal
-        requirements: []
-
-    AU14JobRadioTrafficOperatorBase:
-      RMC_LanceCorporal:
-        entity: AU14ChevronRMCLanceCorporal
-        requirements: []
-
-    AU14JobVehicleCrewmanBase:
-      RMC_Sergeant:
-        entity: AU14ChevronRMCSergent
-        requirements:
-        - !type:RoleTimeRequirement
-          role: AU14JobGOVFORVehicleCrewman
-          time: 36000 #10 hours
-      RMC_Corporal:
-        entity: AU14ChevronRMCCorporal
-        requirements: []
-
-    AU14JobAuxSupportSynthBase:
-      RMC_WarrantOfficer2:
-        entity: AU14ChevronRMCWarrantOfficer2
-        requirements: []
-
-  # jobClassOverride:
-  #   SquadRifleman: AU14JobGOVFORSquadRiflemanRMC
-  #   PlatCo: AU14JobGOVFORPlatCoRMC
-  #   PlatOp: AU14JobGOVFORPlatOpRMC
-  #   SectionSergeant: AU14JobGOVFORSectionSergeantRMC
-  #   SquadSergeant: AU14JobGOVFORSquadSergeantRMC
-  #   RadioTelephoneOperator: AU14JobGOVFORRadioTelephoneOperatorRMC
-  #   SquadCombatTech: AU14JobGOVFORSquadCombatTechRMC
-  #   SquadAutomaticRifleman: AU14JobGOVFORSquadAutomaticRiflemanRMC
-  #   PlatoonCorpsman: AU14JobGOVFORPlatoonCorpsmanRMC
-  #   DSPilot: AU14JobGOVFORDSPilotRMC
-  #   DCC: AU14JobGOVFORDCCRMC
-  #   SupportSynth: AU14JobGOVFORAuxSupportSynthRMC
-  CompatibleDropships:
-  - /Maps/CMU14/Shuttles/alamo.yml
-  - /Maps/_RMC14/Shuttles/dynamic_gunship.yml
-  compatibleFighters: #TODO: RMC Fighters
-    - /Maps/CMU14/ShuttlesDropships/f84owl.yml
-    - /Maps/CMU14/ShuttlesDropships/ud_6.yml
-  possibleships: #TODO: RMC Ship
-      - USSBushRedux
-  techTree: CMUIntelTechTree_GOVFOR
-
-# Add more platoons as needed
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonLACN
-  PlatoonInfo: "Latin American Colonial Navy, Landing Forces (LACN). A branch of the United Americas' space forces, LACN specializes in rapid deployment and shock tactics for planetary assault and occupation."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonUSCM
-  PlatoonInfo: "The United States Colonial Marines (USCM) 4th Division, 13th Strike Group, 13th Regiment, known as the “Lucky Thirteen”, is a Colonial Marine expeditionary force formed to patrol the outer colonies for threats to the United Americas. The Lucky Thirteen is composed primarily of reservists and B-rate troops drawn from the inner UA colonies following the Tychon Tackle. They have been deployed to the Neroid Sector to bolster the United Americas response to the growing number of insurgencies."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonUPP
-  PlatoonInfo: "The Union of Progressive Peoples Naval Infantry (UPP), under the 5th Fleet of the 5th Division, is known as the 'North Stars.' Drawn from Chinese (former CANC), Russian, German, and Spanish conscripts, the unit is considered one of the most culturally diverse formations in the UPP, even among the 5th Fleet. The 'North Stars' are regarded as underfunded, even by UPP standards, yet despite this, they continue to demonstrate an undying loyalty to the party."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonWEYU
-  PlatoonInfo: "The Weyland-Yutani Private Military Company (WEYU PMC), known as the 'Whiteshields', is the organized security force of Weyland-Yutani. While usually reserved for operations directly related to Weyland-Yutani facilities, whether for security or containment, colonial governments have often found hiring them to be more efficient and effective than relying on the local military."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonCMBCIU
-  PlatoonInfo: "The Colonial Marshals Bureau Crisis Intervention Unit (CMB CIU) is a specialized unit of deputies and marshals tasked with responding to hostage situations, worker strikes, terrorist incidents, and any other high-profile crisis serious enough to require intervention beyond the capabilities of local law enforcement."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonHAZOPS
-  PlatoonInfo: "The United States Colonial Marines Hazardous Operations Unit (HAZOPS) specializes in high-risk environments, including chemical, biological, radiological, and explosive threats. HAZOPS teams are trained for rapid response and containment in CBRN conditions."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonProdigySF
-  PlatoonInfo: "The Prodigy Corporation Security Forces are a motley group of former military personnel, former law enforcement officers, and independently hired mercenaries employed by the Prodigy Corporation, which contracts them out to whichever faction is willing to pay the most."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonVAIPO
-  PlatoonInfo: "Vanguard Arrow Inc, 'Primary Operations' (VAIPO). A security detail firm specializing in the protection of high-value targets/assets and rapid response services.  They are United States-based Private Military Company comprised of former UA forces and veterans alike."
-
-- type: lorePrimer
-  id: AU14PrimerPlatoonRMC
-  PlatoonInfo: "The Three World Empire Royal Marine Commandos (TWE RMC) are a specialized and highly disciplined force trained in rapid deployment, boarding actions, reconnaissance, sabotage, and precision strikes way behind enemy lines."
+  techTree: CMUIntelTechTree_Other

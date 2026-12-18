@@ -1,0 +1,65 @@
+- type: entity
+  parent: RMCSentry
+  id: CMUSentryProdigyMinigun
+  name: PSTC-1 Minigun Sentry
+  description: A compact version of the PST-1 defenses. Designed for quick deployment of the associated type in the field.
+  components:
+  - type: UserIFF
+    factions: []
+  - type: EntityIFF
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/minigunsentry.rsi
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    - map: [ "sentry" ]
+      state: icon
+  - type: Icon
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/minigunsentry.rsi
+    state: icon
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SentryLayers.Layer:
+        sentry:
+          Item: { state: icon }
+          Off: { state: minigun-deployed-noammo }
+          On: { state: minigun-deployed-on }
+  - type: Gun
+    fireRate: 9
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: GunDamageModifier
+    multiplier: 0.6
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.25
+        density: 20
+        mask:
+        - ItemMask
+        restitution: 0.3
+        friction: 0.2
+      sentry:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 20
+        layer:
+        - BulletImpassable
+        hard: false
+  - type: Sentry
+    deployDelay: 0.75
+    undeployDelay: 0.75
+    upgrades: null

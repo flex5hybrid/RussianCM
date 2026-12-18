@@ -47,6 +47,10 @@ namespace Content.Server.Database
         public DbSet<AdminWatchlist> AdminWatchlists { get; set; } = null!;
         public DbSet<AdminMessage> AdminMessages { get; set; } = null!;
         public DbSet<RoleWhitelist> RoleWhitelists { get; set; } = null!;
+        public DbSet<YautjaClan> YautjaClans { get; set; } = null!;
+        public DbSet<YautjaClanMember> YautjaClanMembers { get; set; } = null!;
+        public DbSet<YautjaClanPetition> YautjaClanPetitions { get; set; } = null!; // CMU14
+        public DbSet<YautjaClanSect> YautjaClanSects { get; set; } = null!; // CMU14
         public DbSet<BanTemplate> BanTemplate { get; set; } = null!;
         public DbSet<IPIntelCache> IPIntelCache { get; set; } = null!;
         public DbSet<CustomVoteLog> CustomVoteLog { get; set; } = null!;
@@ -131,6 +135,35 @@ namespace Content.Server.Database
             modelBuilder.Entity<Profile>()
                 .Property(p => p.Build)
                 .HasDefaultValue(string.Empty);
+
+            // CMU14
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.BloodType)
+                .HasDefaultValue(string.Empty);
+
+            // cmu edit start
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.Religion)
+                .HasDefaultValue(string.Empty);
+
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.ArmorFlavorText)
+                .HasDefaultValue(string.Empty);
+
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.HelmetFlavorText)
+                .HasDefaultValue(string.Empty);
+
+            // CMU14 Synthetic Profile Fields Begin
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.SyntheticGeneration)
+                .HasDefaultValue(1);
+
+            modelBuilder.Entity<Profile>()
+                .Property(p => p.SyntheticModelSuffix)
+                .HasDefaultValue(string.Empty);
+            // CMU14 End
+            // cmu edit end
 
             modelBuilder.Entity<Profile>()
                 .Property(p => p.HideMetaInformation)
@@ -403,6 +436,23 @@ namespace Content.Server.Database
                 .HasPrincipalKey(p => p.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<YautjaClanMember>()
+                .HasIndex(member => member.PlayerUserId)
+                .IsUnique();
+
+            modelBuilder.Entity<YautjaClanMember>()
+                .HasOne(member => member.Player)
+                .WithOne(player => player.YautjaClanMembership)
+                .HasForeignKey<YautjaClanMember>(member => member.PlayerUserId)
+                .HasPrincipalKey<Player>(player => player.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<YautjaClanMember>()
+                .HasOne(member => member.Clan)
+                .WithMany(clan => clan.Members)
+                .HasForeignKey(member => member.ClanId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             // Changes for modern HWID integration
             modelBuilder.Entity<Player>()
                 .OwnsOne(p => p.LastSeenHWId)
@@ -638,8 +688,12 @@ namespace Content.Server.Database
         public bool Synthetic { get; set; }
         public string? ThreatPreference { get; set; }
         public string? GamemodeJobPriorities { get; set; }
+        // CMU14: Force on Force roles, hijacking, announcements and identification.
+        public int FoFSide { get; set; }
+        public int FoFFallback { get; set; }
         public string? GamemodeAntagPreferences { get; set; }
         public string? GamemodeThreatPreferences { get; set; }
+        [Column("yautja_profile")] public string? YautjaProfile { get; set; }
         public string ShortExamine { get; set; } = string.Empty;
         public string FullDescription { get; set; } = string.Empty;
         public string MedicalRecord { get; set; } = string.Empty;
@@ -648,6 +702,15 @@ namespace Content.Server.Database
         public string Height { get; set; } = string.Empty;
         public int Weight { get; set; } = 160;
         public string Build { get; set; } = string.Empty;
+        public string BloodType { get; set; } = string.Empty; // CMU14
+        // cmu edit start
+        public bool FoxtrotSquadOptIn { get; set; }
+        public string Religion { get; set; } = string.Empty;
+        public string ArmorFlavorText { get; set; } = string.Empty;
+        public string HelmetFlavorText { get; set; } = string.Empty;
+        public int SyntheticGeneration { get; set; } = 1; // CMU14
+        public string SyntheticModelSuffix { get; set; } = string.Empty; // CMU14
+        // cmu edit end
         public bool HideMetaInformation { get; set; }
     }
 
@@ -797,11 +860,21 @@ namespace Content.Server.Database
         public IPAddress LastSeenAddress { get; set; } = null!;
         public TypedHwid? LastSeenHWId { get; set; }
 
+        // CMU14: nullable keeps existing players on the Blooded compatibility default.
+        public int? YautjaRank { get; set; }
+        public int YautjaWhitelistFlags { get; set; }
+        public YautjaClanMember? YautjaClanMembership { get; set; }
+
         // Data that changes with each round
         public List<Round> Rounds { get; set; } = null!;
         public List<AdminLogPlayer> AdminLogs { get; set; } = null!;
 
         public DateTime? LastReadRules { get; set; }
+
+        // CMU14: opted out of the playtime leaderboard. Explicit column name: the snake-case
+        // convention splits this acronym differently than the shipped migration.
+        [Column("cmu_playtime_hidden")]
+        public bool CMUPlaytimeHidden { get; set; }
 
         public List<AdminNote> AdminNotesReceived { get; set; } = null!;
         public List<AdminNote> AdminNotesCreated { get; set; } = null!;

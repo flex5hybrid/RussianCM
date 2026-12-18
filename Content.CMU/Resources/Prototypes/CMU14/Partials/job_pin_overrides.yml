@@ -1,0 +1,245 @@
+# Pins are selected once in CMUGlobalLoadout.
+- type: !Partial:0 roleLoadout
+  id: JobCMAuxiliarySupportOfficer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMDropshipCrewChief
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPilotDropship
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPilotGunship
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMIntelOfficer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMCommandingOfficer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMExecutiveOfficer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMStaffOfficer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMChiefEngineer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMMaintTech
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMOrdnanceTech
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMCombatTech
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMFireteamLeader
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMHospitalCorpsman
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMRifleman
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSmartGunOperator
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSquadLeader
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMWeaponsSpecialist
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMCMO
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMDoctor
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMFieldDoctor
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMNurse
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMResearcher
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMProvostInspector
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMChiefMP
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMMilitaryPolice
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMMilitaryWarden
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMCorrespondent
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMLiaison
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMMessTech
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSeniorEnlistedAdvisor
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobRMCJobSynthetic
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMCargoTech
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMQuartermaster
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSurvivor
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobRMCJobSyntheticColony
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSurvivorCorporate
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSurvivorDoctor
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSurvivorEngineer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSurvivorScientist
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMSurvivorSecurity
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobRMCSurvivorCommandingOfficer
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPVERifleman
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPVEHospitalCorpsman
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPVESmartGunOperator
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPVESquadLeader
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPVESectionSergeant
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: JobCMPVEPlatoonCommander
+  groups:
+  - !Remove RMCLoadoutGroupPins
+
+- type: !Partial:0 roleLoadout
+  id: AU14JobCivilianNSPAConstable
+  groups:
+  - !Remove RMCLoadoutGroupPins

@@ -44,6 +44,7 @@
     buildable:
     - RMCGrilleBuild
     - RMCFenceBuild
+    - CMURodsCatwalkHybrisaLatticeBuild # CMU14: structural lattice from 5 rods
   - type: UserInterface
     interfaces:
       enum.RMCConstructionUiKey.Key:

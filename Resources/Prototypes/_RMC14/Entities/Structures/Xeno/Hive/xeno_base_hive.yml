@@ -2,6 +2,7 @@
   abstract: true
   id: BaseHiveStructure
   components:
+  - type: CMUThreatStructure # CMU14: counted by the Early Warning Joe's Purge the Nest
   - type: FixedIdentity
     name: cmu-job-name-xeno-unknown
     whitelist:
@@ -29,6 +30,10 @@
     damageModifierSet: Resin
   - type: Injurable
     damageContainer: StructuralXeno
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 0.85
   - type: RMCNightVisionVisible
     priority: -1
     transparency: 0.2

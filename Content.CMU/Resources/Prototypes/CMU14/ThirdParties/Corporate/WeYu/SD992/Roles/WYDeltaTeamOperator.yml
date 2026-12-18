@@ -1,0 +1,125 @@
+- type: job
+  parent: CMJobBase
+  id: CMUJobWYDeltaTeamOperator
+  chevrons:
+    CMURankWYPMCWeaponSpecialist:
+      entity: CMUChevronWYPMCWeaponSpecialist
+      requirements: []
+  roundSide: ThirdParty
+  roundForce: WY
+  roundRole: WYDeltaTeamOperator
+  roundComponents:
+  - type: RegulationAppearance
+  - type: NpcFactionMember
+    factions:
+    - AUWeYu
+  - type: Skills
+    skills:
+      RMCSkillOverwatch: 2
+      RMCSkillEndurance: 3
+      RMCSkillFirearms: 4
+      RMCSkillCqc: 3
+      RMCSkillFireman: 3
+      RMCSkillPolice: 3
+      RMCSkillSmartGun: 1
+      RMCSkillConstruction: 4
+      RMCSkillEngineer: 4
+  - type: SquadArmorWearer
+  - type: JobPrefix
+    prefix: cmu-wybio-prefix-delta-operator
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: smartgunner
+  name: cmu-wybio-name-delta-operator
+  description: cmu-sd992-description
+  playTimeTracker: CMUJobWYDeltaTeamOperator
+  ranks:
+    CMURankWYPMCWeaponSpecialist: []
+  startingGear: CMUGearWYDeltaTeamOperator
+  spawnMenuRoleName: WY Delta Team Operator (3rd party)
+  greeting: cmu-sd992-greeting
+  icon: "RMCJobIconPMCGunner"
+  joinNotifyCrew: false
+  supervisors: cmu-wybio-supervisors-leader
+  accessGroups:
+  - CMUWYSecurity
+  - AUPrisonStaff
+  access:
+  - CMUAccessWYResearch
+  hidden: false
+
+- type: playTimeTracker
+  id: CMUJobWYDeltaTeamOperator
+
+- type: entity
+  parent: AU14BaseMobSpeciesOrganicWeYu
+  id: CMUJobWYDeltaTeamOperator
+  name: WY Delta Team Operator (3rd party)
+  components:
+  - type: GhostTakeoverAvailable
+  - type: GhostRoleApplySpecial
+    squad: CMUSquadWYSecurity
+  - type: GhostRole
+    makeSentient: true
+    allowSpeech: true
+    allowMovement: true
+    name: cmu-wybio-name-delta-operator
+    description: cmu-sd992-description
+    reregister: false
+    job: CMUJobWYDeltaTeamOperator
+    raffle:
+      settings: short
+    rules: cmu-wybio-rules
+
+- type: startingGear
+  id: CMUGearWYDeltaTeamOperator
+  equipment:
+    id: AU14IDCardColonyCorporateLiaison
+    jumpsuit: AU14WYPMCFatigues
+    outerClothing: CMU14WYPMCM5XSmartgunHarness
+    head: CMU14WYPMCM5XHelmet
+    eyes: RMCGlassesSmartGunSight
+    gloves: RMCHandsVeteranCBRN
+    shoes: RMCBootsCBRN
+    ears: RMCHeadsetDistressWeYa
+    belt: CMUBeltSmartGunOperatorPistolWYIrradiatedFilled
+    back: RMCSatchelMarineIntelSatchel
+    pocket1: CMUPouchDrumWYIrradiatedFill
+    pocket2: AU14PouchIFAKFill
+    suitstorage: CMUSmartGunM57A2Terminator
+  storage:
+    back:
+    - CMUPowerCellSmartgunDV9X
+    - CMUPowerCellSmartgunDV9X
+    - CMUPowerCellSmartgunDV9X
+    - CMUPowerCellSmartgunDV9X
+    - CMUPowerCellSmartgunDV9X
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMREWeYaPMC
+
+- type: entity
+  parent: RMCPouchDrumPMC
+  id: CMUPouchDrumWYIrradiatedFill
+  suffix: WY, Irradiated, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSmartGunirradiated
+      amount: 3
+
+- type: entity
+  parent: RMCBeltSmartGunOperatorPistolPMC
+  id: CMUBeltSmartGunOperatorPistolWYIrradiatedFilled
+  suffix: WY, Irradiated, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMK80
+    - id: CMMagazinePistolMK80
+      amount: 2
+    - id: RMCMagazineSmartGunirradiated
+      amount: 2

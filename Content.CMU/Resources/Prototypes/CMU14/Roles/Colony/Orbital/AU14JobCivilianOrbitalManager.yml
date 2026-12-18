@@ -1,5 +1,6 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
+  displayWeight: 18
   id: AU14JobCivilianOrbitalManager
   roundSide: Civilian
   roundForce: ORBITAL
@@ -39,7 +40,8 @@
     inverted: true
     traits:
     - NonResuscitable
-    - NoEnglish
+    - CMUAlcoholic
+    - CMUDrugAddict
   ranks:
     AU14RankSeniorOrbitalManager:
     - !type:RoleTimeRequirement
@@ -54,7 +56,6 @@
   supervisors: au14-job-supervisors-orbitalmanager
   accessGroups:
   - auadmin
-  - auwy
   - Colonist
   - CMCargoTech
   - auorbitalmanagement
@@ -71,6 +72,7 @@
     pocket1: AU14StampOrbitalMan
   inhand:
     - AU14BriefcaseLawBundle
+    - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -91,6 +93,7 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14

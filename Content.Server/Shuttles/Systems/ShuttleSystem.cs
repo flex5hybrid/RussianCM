@@ -116,7 +116,13 @@ public sealed partial class ShuttleSystem : SharedShuttleSystem
             return;
         }
 
-        if (component.Enabled)
+        // CMU14: legacy planet maps can contain saved shuttle physics.
+        // A map cannot move, but its stored velocity is inherited when boarding a grid.
+        if (HasComp<MapComponent>(uid))
+        {
+            Disable(uid, component: physicsComponent);
+        }
+        else if (component.Enabled)
         {
             Enable(uid, component: physicsComponent, shuttle: component);
         }
@@ -146,6 +152,13 @@ public sealed partial class ShuttleSystem : SharedShuttleSystem
         if (!Resolve(uid, ref manager, ref component, ref shuttle, false))
             return;
 
+        // CMU14: toggling a saved map's shuttle must not make its physics movable again.
+        if (HasComp<MapComponent>(uid))
+        {
+            Disable(uid, manager, component);
+            return;
+        }
+
         _physics.SetBodyType(uid, BodyType.Dynamic, manager: manager, body: component);
         _physics.SetBodyStatus(uid, component, BodyStatus.InAir);
         _physics.SetFixedRotation(uid, false, manager: manager, body: component);
@@ -161,7 +174,8 @@ public sealed partial class ShuttleSystem : SharedShuttleSystem
         _physics.SetFixedRotation(uid, true, manager: manager, body: component);
     }
 
-    private void OnShuttleShutdown(EntityUid uid, ShuttleComponent component, ComponentShutdown args)
+    // CMU14: private void OnShuttleShutdown(EntityUid uid, ShuttleComponent component, ComponentShutdown args)
+    private void OnShuttleShutdown(EntityUid uid, ShuttleComponent component, ref ComponentShutdown args)
     {
         // None of the below is necessary for any cleanup if we're just deleting.
         if (Comp<MetaDataComponent>(uid).EntityLifeStage >= EntityLifeStage.Terminating)

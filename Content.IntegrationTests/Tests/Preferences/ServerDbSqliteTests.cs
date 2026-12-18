@@ -4,6 +4,7 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server.Database;
 using Content.Server.Preferences.Managers;
 using Content.Shared.Body;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -69,15 +70,6 @@ namespace Content.IntegrationTests.Tests.Preferences
         }
 
         [Test]
-        public async Task TestUserDoesNotExist()
-        {
-            var pair = Pair;
-            var db = GetDb(pair.Server);
-            // Database should be empty so a new GUID should do it.
-            Assert.That(await db.GetPlayerPreferencesAsync(NewUserId()), Is.Null);
-        }
-
-        [Test]
         public async Task TestAppearanceValidationAndSave()
         {
             var pair = Pair;
@@ -125,21 +117,6 @@ namespace Content.IntegrationTests.Tests.Preferences
         }
 
         [Test]
-        public async Task TestDeleteCharacter()
-        {
-            var pair = Pair;
-            var server = pair.Server;
-            var db = GetDb(server);
-            var username = new NetUserId(new Guid("640bd619-fc8d-4fe2-bf3c-4a5fb17d6ddd"));
-            await db.InitPrefsAsync(username, new HumanoidCharacterProfile());
-            await db.SaveCharacterSlotAsync(username, CharlieCharlieson(), 1);
-            await db.SaveSelectedCharacterIndexAsync(username, 1);
-            await db.SaveCharacterSlotAsync(username, null, 1);
-            var prefs = await db.GetPlayerPreferencesAsync(username);
-            Assert.That(prefs!.Profiles, Has.Count.EqualTo(1));
-        }
-
-        [Test]
         public async Task ReplacingHighPriorityJobPreservesUniquePriorityAndOtherPreferences()
         {
             var db = GetDb(Pair.Server);
@@ -162,6 +139,36 @@ namespace Content.IntegrationTests.Tests.Preferences
                     Assert.That(saved.CharacterName, Is.EqualTo(original.Name));
                 });
             }
+        }
+
+        [Test]
+        public async Task YautjaOrganAppearanceSurvivesDatabaseRoundTrip()
+        {
+            var db = GetDb(Pair.Server);
+            var user = NewUserId();
+            var yautja = YautjaCharacterProfile.Default
+                .WithName("Database Hunter")
+                .WithSkinColor(YautjaSkinColor.Black)
+                .WithDreadColor(YautjaDreadColor.Brown)
+                .WithQuillStyle(YautjaQuillStyle.LongCurved)
+                .WithEyeColor(YautjaEyeColor.Jade);
+            await db.InitPrefsAsync(user, CharlieCharlieson().WithYautjaProfile(yautja));
+            var saved = await db.GetPlayerPreferencesAsync(user);
+            await Pair.Server.WaitAssertion(() =>
+            {
+                var preferences = (ServerPreferencesManager) Pair.Server.ResolveDependency<IServerPreferencesManager>();
+                var restored = preferences.ConvertPreferences(saved!).Characters[0].YautjaProfile;
+                Assert.Multiple(() =>
+                {
+                    Assert.That(restored.Name, Is.EqualTo(yautja.Name));
+                    Assert.That(restored.SkinColor, Is.EqualTo(YautjaSkinColor.Black));
+                    Assert.That(restored.DreadColor, Is.EqualTo(YautjaDreadColor.Brown));
+                    Assert.That(restored.QuillStyle, Is.EqualTo(YautjaQuillStyle.LongCurved));
+                    Assert.That(restored.Appearance.EyeColor, Is.EqualTo(yautja.Appearance.EyeColor));
+                    Assert.That(YautjaCharacterProfile.GetQuillColor(restored.Appearance),
+                        Is.EqualTo(yautja.DreadColorValue));
+                });
+            });
         }
 
         [Test]

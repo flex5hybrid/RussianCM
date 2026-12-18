@@ -22,4 +22,14 @@ public static class FractureSeverityExtensions
 
     public static bool RequiresSurgery(this FractureSeverity self)
         => self.IsAtLeast(FractureSeverity.Compound);
+
+    public static string GetLocalizedName(this FractureSeverity self)
+        => Loc.GetString(self switch
+        {
+            FractureSeverity.Hairline => "cmu-medical-fracture-severity-hairline",
+            FractureSeverity.Simple => "cmu-medical-fracture-severity-simple",
+            FractureSeverity.Compound => "cmu-medical-fracture-severity-compound",
+            FractureSeverity.Shattered => "cmu-medical-fracture-severity-shattered",
+            _ => "cmu-medical-fracture-severity-none",
+        });
 }

@@ -14,7 +14,10 @@ rmc-health-analyzer-healthy = {$percent} healthy
 rmc-health-analyzer-unknown-reagents = [color=white][italic]Unknown reagents detected.[/italic][/color]
 rmc-health-analyzer-additional-reagents = { $count } additional known reagents omitted. Overdose warnings are listed first.
 
-rmc-health-analyzer-advice-epinedrine = [color=#6bd43c][font="Emoji"]💉[/font][/color] Administer a single dose of epinedrine.
+# cmu edit start
+# rmc-health-analyzer-advice-epinedrine = [color=#6bd43c][font="Emoji"]💉[/font][/color] Administer a single dose of epinedrine.
+rmc-health-analyzer-advice-epinedrine = [color=#6bd43c][font="Emoji"]💉[/font][/color] Administer a single dose of epinephrine.
+# cmu edit end
 rmc-health-analyzer-advice-defib = [color=yellow][font="Emoji"]⚡[/font][/color] Apply shock via defibrillator!
 rmc-health-analyzer-advice-defib-repeated = [color=yellow][font="Emoji"]⚡[/font][/color] Apply repeated shocks via defibrillator.
 rmc-health-analyzer-advice-cpr = [color=skyblue][font="Emoji"]🫀[/font][/color] Perform CPR regularly to prevent braindeath.
@@ -34,3 +37,6 @@ rmc-health-analyzer-advice-dexalin = [color=#5887D5][font="Emoji"]💉[/font][/c
 rmc-health-analyzer-advice-bicaridine = [color=#ed4847][font="Emoji"]💉[/font][/color] Administer a single dose of bicaridine.
 rmc-health-analyzer-advice-kelotane = [color=#f5e123][font="Emoji"]💉[/font][/color] Administer a single dose of kelotane.
 rmc-health-analyzer-advice-dylovene = [color=#3fc92a][font="Emoji"]💉[/font][/color] Administer a single dose of dylovene.
+
+rmc-health-analyzer-fumbling = You start fumbling around with { THE($target) }...
+rmc-health-analyzer-cannot-analyze = You can't analyze that!

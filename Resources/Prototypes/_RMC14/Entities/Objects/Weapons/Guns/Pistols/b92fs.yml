@@ -8,6 +8,10 @@
     scatterWielded: 8
     scatterUnwielded: 8
     baseFireRate: 10
+  # CMU14 start: the M92FS keeps its empty magazine in (no auto-eject)
+  - type: MagazineAmmoProvider
+    autoEject: false
+  # CMU14 end
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Pistols/b92fs.rsi
   - type: Clothing

@@ -1,7 +1,9 @@
+using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.UniformAccessories;
 using Content.Shared.CMU14.Radio;
 using Content.Shared.Clothing;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
 using Content.Shared.Radio;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Containers;
@@ -19,6 +21,7 @@ namespace Content.Server.CMU14.Radio;
 public sealed partial class AccessoryHeadsetSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedMarineSystem _marine = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private RankChangerSystem _rankChanger = default!;
     [Dependency] private RankSystem _rank = default!;
@@ -26,6 +29,9 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeInsurgentIssue();
+
+        SubscribeLocalEvent<AccessoryHeadsetComponent, GotEquippedEvent>(OnEquipped);
 
         // When the earpiece itself is inserted into / removed from a uniform's accessory container
         SubscribeLocalEvent<AccessoryHeadsetComponent, EntGotInsertedIntoContainerMessage>(OnInserted);
@@ -47,6 +53,12 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
         args.Channel ??= component.DefaultChannel;
     }
 
+    private void OnEquipped(Entity<AccessoryHeadsetComponent> ent, ref GotEquippedEvent args)
+    {
+        if ((args.SlotFlags & SlotFlags.EARS) != 0)
+            GrantRadio(ent, args.EquipTarget);
+    }
+
     /// <summary>
     ///     Earpiece inserted into a uniform accessory container. If the uniform is currently worn, grant radio.
     /// </summary>
@@ -65,7 +77,7 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Earpiece removed from a uniform container. Remove radio from the wearer.
+    ///     Removing the earpiece from the ear slot or a uniform revokes its radio.
     /// </summary>
     private void OnRemoved(Entity<AccessoryHeadsetComponent> ent, ref EntGotRemovedFromContainerMessage args)
     {
@@ -183,6 +195,10 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
             Dirty(target, wearerComp);
         }
 
+        // an earpiece standing in for a headset gives the same rank/role icons one would
+        if (TryComp(ent, out GrantMarineIconsComponent? icons))
+            _marine.GiveMarineHud(target, icons.Factions, icons.BypassFactionIcons);
+
         Dirty(ent);
     }
 
@@ -226,6 +242,12 @@ public sealed partial class AccessoryHeadsetSystem : EntitySystem
 
         // Remove default channel component
         RemCompDeferred<AccessoryRadioWearerComponent>(target.Value);
+
+        if (HasComp<GrantMarineIconsComponent>(ent) &&
+            !_inventory.TryGetInventoryEntity<GrantMarineIconsComponent>(target.Value, out _))
+        {
+            RemCompDeferred<ShowMarineIconsComponent>(target.Value);
+        }
 
         ClearTracking(ent);
     }

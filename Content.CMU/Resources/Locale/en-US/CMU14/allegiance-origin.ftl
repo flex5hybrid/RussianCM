@@ -1,5 +1,9 @@
 # Allegiance prototypes
 allegiance-no-matching-character = None of your characters have an allegiance that matches this platoon. Create a character with the correct allegiance or enable "Ignore Allegiance" in the lobby.
+origin-platoon-denied-default = Your character's origin can't serve in this platoon.
+origin-platoon-denied-swapped = You are joining as {$name} instead.
+origin-platoon-denied-no-character = None of your other characters can take this job, so you stay in the lobby.
+origin-ua-artificial-womb-platoon-denied = Artificial Womb (A.W.) characters can't be played in any platoon but the USCM.
 allegiance-ua-name = United Americas
 allegiance-ua-description = The United Americas. A major interstellar superpower encompassing North and South America.
 allegiance-upp-name = Union of Progressive Peoples
@@ -10,10 +14,10 @@ allegiance-is-name = Independent
 allegiance-is-description = Independent Core System Colonies.
 allegiance-clf-name = Colonial Liberation Front
 allegiance-clf-description = Colonial Liberation Front. A colonist militia fighting for independence from corporate and governmental control.
-allegiance-laselle-name = Laselle Bionational
-allegiance-laselle-description = Laselle Bionational. A powerful biotech corporation with its own colonial interests.
 allegiance-wy-name = Weyland-Yutani
 allegiance-wy-description = Weyland-Yutani Corporation. "Building Better Worlds." The dominant megacorporation in human space.
+allegiance-prodigy-name = Prodigy Corporation
+allegiance-prodigy-description = Prodigy Corporation. A private contractor that offers its security forces to whichever faction aligns best with their endeavours.
 allegiance-twe-name = Three World Empire
 allegiance-twe-description = Three World Empire. A constitutional monarchy spanning the United Kingdom, Japan, India, and Australia.
 allegiance-neutral-name = Non-Aligned
@@ -36,8 +40,12 @@ origin-ua-brazil-name = UA - Brazil
 origin-ua-brazil-description = Born in Brazil, part of the United Americas.
 origin-ua-argentina-name = UA - Argentina
 origin-ua-argentina-description = Born in Argentina, part of the United Americas.
+origin-ua-artificial-womb-name = UA - Artificial Womb
+origin-ua-artificial-womb-description = You were grown in an artificial womb for USCM military service. As an A.W. Soldier, you must have a weapon produced pre-2010 or the name of the weapon's creator as your last name. A.W. last names must not include numbers or symbols and must be a single word. A.W. Soldiers can only serve in the USCM.
 
 # Origins - Three World Empire
+origin-twe-uk-name = TWE - United Kingdom
+origin-twe-uk-description = Born in the United Kingdom, a core member of the Three World Empire.
 origin-twe-japan-name = TWE - Japan
 origin-twe-japan-description = Born in Japan, a core member of the Three World Empire.
 origin-twe-india-name = TWE - India
@@ -50,6 +58,8 @@ origin-twe-luna-name = TWE - Lunar Born
 origin-twe-luna-description = Born aboard a TWE vessel or space station.
 origin-twe-australia-name = TWE - Australia
 origin-twe-australia-description = Born in Australia, a core member of the Three World Empire.
+origin-twe-newzealand-name = TWE - New Zealand
+origin-twe-newzealand-description = Born in New Zealand, a core member of the Three World Empire.
 origin-twe-other-name = TWE - Other
 origin-twe-other-description = From elsewhere within the Three World Empire.
 origin-twe-tian-name = TWE - Tian

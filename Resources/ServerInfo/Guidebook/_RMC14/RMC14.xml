@@ -1,7 +1,8 @@
 ﻿<Document>
-  #CMU Guidebook
+  #CM14 Guidebook
 
-  Welcome to Colonial Marines Universe!
+  <!-- CMU14: upstream cmu edit markers removed from this file. The parser only skips a comment right after a control, so a marker before a tag's first child renders as a guidebook error. -->
+  Welcome to Colonial Marines 14!
 
   This is an MRP+ server set in the Aliens Universe inspired by CM-SS13 and CM-SS13 PvE!
 

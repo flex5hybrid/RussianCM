@@ -1,12 +1,16 @@
+using System.Linq; // CMU14
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Shared.CMU14.Xenomorphs.Pathogen; // CMU14
 using Content.Shared._RMC14.TacticalMap; // CMU14
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared._RMC14.Xenonids.Eye;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Watch;
+using Content.Shared.Mobs; // CMU edit
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Popups;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
@@ -36,27 +40,56 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
 
         SubscribeLocalEvent<XenoWatchedComponent, ComponentRemove>(OnWatchedRemove);
         SubscribeLocalEvent<XenoWatchedComponent, EntityTerminatingEvent>(OnWatchedRemove);
+        SubscribeLocalEvent<XenoWatchedComponent, MobStateChangedEvent>(OnWatchedMobStateChanged); // CMU edit
 
         SubscribeLocalEvent<XenoWatchingComponent, ComponentRemove>(OnWatchingRemove);
         SubscribeLocalEvent<XenoWatchingComponent, EntityTerminatingEvent>(OnWatchingRemove);
+        SubscribeLocalEvent<XenoWatchingComponent, PlayerDetachedEvent>(OnWatcherDetached);
 
         SubscribeLocalEvent<ExpandICChatRecipientsEvent>(OnExpandRecipients);
+
+        InitializeCMUWendigoPack(); // CMU14
+        InitializeCMUWatchWindow(); // CMU14
     }
 
     private void OnWatchedRemove<T>(Entity<XenoWatchedComponent> ent, ref T args)
     {
-        foreach (var watching in ent.Comp.Watching)
+        // CMU14: foreach (var watching in ent.Comp.Watching)
+        foreach (var watching in ent.Comp.Watching.ToArray())
         {
             if (TerminatingOrDeleted(watching))
                 continue;
 
-            RemCompDeferred<XenoWatchingComponent>(watching);
+            // CMU14: RemCompDeferred<XenoWatchingComponent>(watching);
+            // Unwatch also releases the mirrored queen or Overmind eye.
+            if (!TryComp(watching, out XenoWatchingComponent? link) || link.Watching != ent.Owner)
+                continue;
+
+            if (TryComp(watching, out ActorComponent? actor))
+                Unwatch(watching, actor.PlayerSession);
+            else
+                RemoveWatcher(watching, watching: link);
         }
     }
 
+    // CMU edit start
+    private void OnWatchedMobStateChanged(Entity<XenoWatchedComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Dead)
+            return;
+
+        OnWatchedRemove(ent, ref args);
+    }
+    // CMU edit end
+
     private void OnWatchingRemove<T>(Entity<XenoWatchingComponent> ent, ref T args)
     {
-        RemoveWatcher(ent);
+        RemoveWatcher(ent.Owner, watching: ent.Comp);
+    }
+
+    private void OnWatcherDetached(Entity<XenoWatchingComponent> ent, ref PlayerDetachedEvent args)
+    {
+        Unwatch(ent.Owner, args.Player);
     }
 
     private void OnExpandRecipients(ExpandICChatRecipientsEvent ev)
@@ -133,19 +166,43 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         }
 
         _ui.SetUiState(ent.Owner, XenoWatchUIKey.Key, new XenoWatchBuiState(xenos, hive.Comp.BurrowedLarva));
+        SendCMUWatchState(ent); // CMU14: richer watch window state
+    }
+
+    // CMU14: tactical maps may expose watch targets only to their living queen.
+    public bool CanQueenWatch(EntityUid queen, EntityUid target) =>
+        queen != target && !TerminatingOrDeleted(queen) && !TerminatingOrDeleted(target) &&
+        HasComp<QueenEyeActionComponent>(queen) && HasComp<XenoComponent>(queen) &&
+        !HasComp<GhostComponent>(queen) && HasComp<XenoComponent>(target) &&
+        !_mobState.IsDead(queen) && !_mobState.IsDead(target) && _hive.FromSameHive(queen, target);
+
+    public void WatchFromTacticalMap(EntityUid queen, EntityUid target)
+    {
+        if (!CanQueenWatch(queen, target) || !TryComp(queen, out ActorComponent? actor))
+            return;
+        if (TryGetWatched(queen, out var watched))
+        {
+            if (watched == target && TryComp(queen, out EyeComponent? view) && view.Target == target) return;
+            // Release the previous view subscription when switching between map icons.
+            Unwatch(queen, actor.PlayerSession);
+        }
+        Watch(queen, target);
     }
 
     public override void Watch(Entity<HiveMemberComponent?, ActorComponent?, EyeComponent?> watcher, Entity<HiveMemberComponent?> toWatch)
     {
         base.Watch(watcher, toWatch);
 
-        if (!HasQueenPopup(watcher))
+        // CMU14: Wendigo pack members watch each other without a hive or queen.
+        var cmuPackWatch = IsCMUWendigoPackWatch(watcher, toWatch);
+
+        if (!cmuPackWatch && !HasQueenPopup(watcher)) // CMU14
             return;
 
         if (watcher.Owner == toWatch.Owner)
             return;
 
-        if (!_hive.FromSameHive((watcher, watcher.Comp1), toWatch))
+        if (!cmuPackWatch && !_hive.FromSameHive((watcher, watcher.Comp1), toWatch)) // CMU14
             return;
 
         if (!Resolve(watcher, ref watcher.Comp2, false))
@@ -154,7 +211,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         _eye.SetTarget(watcher, toWatch, watcher);
         _viewSubscriber.AddViewSubscriber(toWatch, watcher.Comp2.PlayerSession);
 
-        RemoveWatcher(watcher);
+        RemoveWatcher(watcher, toWatch.Owner);
         EnsureComp<XenoWatchingComponent>(watcher).Watching = toWatch;
         EnsureComp<XenoWatchedComponent>(toWatch).Watching.Add(watcher);
 
@@ -177,15 +234,25 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
         RemoveWatcher(watcher);
     }
 
-    private void RemoveWatcher(EntityUid toRemove)
+    private void RemoveWatcher(EntityUid toRemove, EntityUid? keepView = null, XenoWatchingComponent? watching = null)
     {
-        if (!TryComp(toRemove, out XenoWatchingComponent? watching))
+        // ComponentRemove runs after the component is marked deleted; retain the event's instance.
+        if (watching == null && !TryComp(toRemove, out watching))
             return;
+
+        if (watching.Watching is { } oldView && oldView != keepView &&
+            TryComp<ActorComponent>(toRemove, out var actor))
+            _viewSubscriber.RemoveViewSubscriber(oldView, actor.PlayerSession);
+
+        if (watching.Watching != keepView && TryComp<EyeComponent>(toRemove, out var eye) &&
+            eye.Target == watching.Watching && !TerminatingOrDeleted(toRemove))
+            _eye.SetTarget(toRemove, null, eye);
 
         if (TryComp(watching.Watching, out XenoWatchedComponent? watched))
         {
             watched.Watching.Remove(toRemove);
-            if (watched.Watching.Count == 0)
+            // CMU14: if (watched.Watching.Count == 0)
+            if (watched.Watching.Count == 0 && !TerminatingOrDeleted(watching.Watching.Value) && watched.Running)
                 RemCompDeferred<XenoWatchedComponent>(watching.Watching.Value);
         }
 
@@ -195,10 +262,8 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
 
     private bool HasQueenPopup(EntityUid xeno)
     {
-        // CMU14: pathogens have no queen; their hive persists through the core
-        if (HasComp<CMUPathogenHiveMemberComponent>(xeno))
-            return true;
-
+        // CMU14: pathogens have no queen, their Overmind is the evolution granter that keeps the hivemind up,
+        // so watching follows the same rule as hivemind chat.
         if (_xenoEvolution.HasLiving<XenoEvolutionGranterComponent>(1, null, _hive.GetHive(xeno)))
             return true;
 

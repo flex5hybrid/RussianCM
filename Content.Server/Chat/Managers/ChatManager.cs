@@ -12,9 +12,13 @@ using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
 using Content.Server.Discord.DiscordLink;
 using Content.Server.Ghost;
+// cmu edit start
+using Content.Server.CMU14.Hearing;
+// cmu edit end
 using Content.Server.Players.RateLimiting;
 using Content.Server.Preferences.Managers;
 using Content.Shared._RMC14.CCVar;
+using Content.Server.CMU14.Chat; // CMU14
 using Content.Shared._RMC14.Chat;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -153,7 +157,7 @@ internal sealed partial class ChatManager : IChatManager
 
     public void SendAdminAnnouncement(string message, AdminFlags? flagBlacklist, AdminFlags? flagWhitelist)
     {
-        var clients = _adminManager.ActiveAdmins.Where(p =>
+        var clients = _adminManager.ActiveAdmins.Where(p => // CMU14
         {
             var adminData = _adminManager.GetAdminData(p);
 
@@ -176,6 +180,14 @@ internal sealed partial class ChatManager : IChatManager
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Admin announcement: {message}");
     }
 
+    // CMU14: unescaped variant of SendAdminAnnouncement for command links; same audience, the caller must escape all dynamic text
+    public void SendAdminAnnouncementNoFormatOrEscape(string message)
+    {
+        var clients = _adminManager.ActiveAdmins.Select(p => p.Channel);
+
+        ChatMessageToMany(ChatChannel.Admin, message, message, default, false, true, clients);
+    }
+
     public void SendAdminAnnouncementMessage(ICommonSession player, string message, bool suppressLog = true)
     {
         var wrappedMessage = Loc.GetString("chat-manager-send-admin-announcement-wrap-message",
@@ -186,7 +198,7 @@ internal sealed partial class ChatManager : IChatManager
 
     public void SendAdminAlert(string message)
     {
-        var clients = _adminManager.ActiveAdmins
+        var clients = _adminManager.ActiveAdminsWithFlag(AdminFlags.AdminAlerts) // cmu edit
             .Where(p => _adminManager.HasAdminFlag(p, AdminFlags.EditNotes)) // RMC14
             .Select(p => p.Channel);
         var wrappedMessage = Loc.GetString("chat-manager-send-admin-announcement-wrap-message",
@@ -197,7 +209,7 @@ internal sealed partial class ChatManager : IChatManager
 
     public void SendAdminAlertNoFormatOrEscape(string message)
     {
-        var clients = _adminManager.ActiveAdmins.Select(p => p.Channel);
+        var clients = _adminManager.ActiveAdminsWithFlag(AdminFlags.AdminAlerts).Select(p => p.Channel); // cmu edit
 
         ChatMessageToMany(ChatChannel.AdminAlert, message, message, default, false, true, clients);
     }
@@ -236,7 +248,7 @@ internal sealed partial class ChatManager : IChatManager
 
     public void SendHookAdmin(string sender, string message)
     {
-        var clients = _adminManager.ActiveAdmins.Select(p => p.Channel);
+        var clients = _adminManager.ActiveAdminsWithFlag(AdminFlags.Adminchat).Select(p => p.Channel); // cmu edit
 
         var wrappedMessage = Loc.GetString("chat-manager-send-hook-admin-wrap-message", ("senderName", sender), ("message", FormattedMessage.EscapeText(message)));
         foreach (var client in clients)
@@ -332,21 +344,26 @@ internal sealed partial class ChatManager : IChatManager
             wrappedMessage = Loc.GetString("chat-manager-send-ooc-patron-wrap-message", ("patronColor", $"{color}"),("playerName", player.Name), ("message", FormattedMessage.EscapeText(message)));
         }
 
+        // CMU14: mark verified Twitch subscribers in OOC.
+        if (_entityManager.System<Content.Server.CMU14.Cmtv.CmtvSystem>().IsSubscriber(player.UserId))
+            wrappedMessage = Loc.GetString("cmu-cmtv-subscriber", ("message", wrappedMessage));
+
         //TODO: player.Name color, this will need to change the structure of the MsgChatMessage
         ChatMessageToAll(ChatChannel.OOC, message, wrappedMessage, EntityUid.Invalid, hideChat: false, recordReplay: true, colorOverride: colorOverride, author: player.UserId);
         _discordLink.SendMessage(message, player.Name, ChatChannel.OOC);
+        _entityManager.System<Content.Server.Chat.Systems.ChatSystem>().CMUCheckSpeech(player, message); // CMU14
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"OOC from {player:Player}: {message}");
     }
 
     private void SendAdminChat(ICommonSession player, string message)
     {
-        if (!_adminManager.IsAdmin(player))
+        if (!_adminManager.HasAdminFlag(player, AdminFlags.Adminchat)) // cmu edit: admin chat needs its flag
         {
             _adminLogger.Add(LogType.Chat, LogImpact.Extreme, $"{player:Player} attempted to send admin message but was not admin");
             return;
         }
 
-        var clients = _adminManager.ActiveAdmins.Select(p => p.Channel);
+        var clients = _adminManager.ActiveAdminsWithFlag(AdminFlags.Adminchat).Select(p => p.Channel); // cmu edit
         var wrappedMessage = Loc.GetString("chat-manager-send-admin-chat-wrap-message",
                                         ("adminChannelName", Loc.GetString("chat-manager-admin-channel-name")),
                                         ("playerName", player.Name), ("message", FormattedMessage.EscapeText(message)));
@@ -437,11 +454,17 @@ internal sealed partial class ChatManager : IChatManager
         ChatDisplayMetadata? display = null)
     // RMC14
     {
+        // cmu edit start
+        if (!_entityManager.System<CMUUnconsciousHearingSystem>().FilterForListener(channel, source, client, ref message, ref wrappedMessage))
+            return;
+        // cmu edit end
+
         var user = author == null ? null : EnsurePlayer(author);
         var netSource = _entityManager.GetNetEntity(source);
         user?.AddEntity(netSource);
 
-        speechStyleClass ??= _entityManager.GetComponentOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass;
+        // CMU14: speechStyleClass ??= _entityManager.GetComponentOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass;
+        speechStyleClass ??= _entityManager.GetSpeechBubbleStyle(source);
         var repeatCheckSender = !_entityManager.HasComponent<ChatRepeatIgnoreSenderComponent>(source);
         // CMU14
         var ghostFollowEntity = NetEntity.Invalid;
@@ -513,7 +536,8 @@ internal sealed partial class ChatManager : IChatManager
         user?.AddEntity(netSource);
 
         // CMU14
-        var speechStyleClass = _entityManager.GetComponentOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass;
+        // CMU14: var speechStyleClass = _entityManager.GetComponentOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass;
+        var speechStyleClass = _entityManager.GetSpeechBubbleStyle(source);
         var repeatCheckSender = !_entityManager.HasComponent<ChatRepeatIgnoreSenderComponent>(source);
         foreach (var client in clients)
         {

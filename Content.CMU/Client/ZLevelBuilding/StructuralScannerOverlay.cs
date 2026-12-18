@@ -91,7 +91,13 @@ public sealed class StructuralScannerOverlay : Overlay
             // Localized caves share an authored station map. Without exact generated-tile state on the client,
             // treating the whole map as underground would paint ordinary colony floors as unstable cavern.
             if (!stone.LocalizedToAuthoredLevel)
-                DrawUndergroundInstability(handle, gridUid, grid, center, GetRoofSpan(mapUid));
+            {
+                var cavern = stone.CavernSeed != 0 && stone.Caverns != null
+                    ? new CMUCavernField(stone.CavernSeed, stone.Caverns)
+                    : null;
+                var depth = _entMan.TryGetComponent<CMUZLevelMapComponent>(mapUid, out var level) ? level.Depth : 0;
+                DrawUndergroundInstability(handle, gridUid, grid, center, GetRoofSpan(mapUid), cavern, depth);
+            }
             return;
         }
 
@@ -105,24 +111,35 @@ public sealed class StructuralScannerOverlay : Overlay
     }
 
     /// <summary>
-    /// The map's real roof span. Settings live on the source map ABOVE a stone level (mirrors the server's
-    /// GetSettings); falls back to the stone map itself, then the default.
+    /// The map's real roof span. CMU14: mirrors the server's source-map walk (ZLevelBuildingSystem
+    /// GetSourceMapForStone): the nearest level, starting with this one and going up, that has settings; otherwise
+    /// the default (GraphAudit STATE-02). The version that was here (kept), which read the level above first and only
+    /// one level up:
+    /// CMU14: if (_entMan.TryGetComponent(mapUid, out CMUZLevelMapComponent? z) &amp;&amp; z.MapAbove is { } above &amp;&amp;
+    /// CMU14:     _entMan.TryGetComponent(above, out ZBuildableMapComponent? aboveSettings))
+    /// CMU14:     return Math.Max(1, aboveSettings.MaxRoofSpan);
+    /// CMU14: return _entMan.TryGetComponent(mapUid, out ZBuildableMapComponent? own) ? Math.Max(1, own.MaxRoofSpan) : DefaultRoofSpan;
     /// </summary>
     private int GetRoofSpan(EntityUid mapUid)
     {
-        if (_entMan.TryGetComponent(mapUid, out CMUZLevelMapComponent? z) && z.MapAbove is { } above &&
-            _entMan.TryGetComponent(above, out ZBuildableMapComponent? aboveSettings))
+        var current = mapUid;
+        for (var guard = 0; guard < 64; guard++)
         {
-            return Math.Max(1, aboveSettings.MaxRoofSpan);
+            if (_entMan.TryGetComponent(current, out ZBuildableMapComponent? settings))
+                return Math.Max(1, settings.MaxRoofSpan);
+
+            if (!_entMan.TryGetComponent(current, out CMUZLevelMapComponent? z) || z.MapAbove is not { } above)
+                break;
+
+            current = above;
         }
 
-        return _entMan.TryGetComponent(mapUid, out ZBuildableMapComponent? own)
-            ? Math.Max(1, own.MaxRoofSpan)
-            : DefaultRoofSpan;
+        return DefaultRoofSpan;
     }
 
     /// <summary>Underground: shade open tiles whose roof is unsupported (red) or marginal (yellow).</summary>
-    private void DrawUndergroundInstability(DrawingHandleWorld handle, EntityUid gridUid, MapGridComponent grid, Vector2i center, int roofSpan)
+    private void DrawUndergroundInstability(DrawingHandleWorld handle, EntityUid gridUid, MapGridComponent grid,
+        Vector2i center, int roofSpan, CMUCavernField? cavern, int depth)
     {
         _solidTiles.Clear();
         for (var dx = -DrawRadius; dx <= DrawRadius; dx++)
@@ -130,7 +147,7 @@ public sealed class StructuralScannerOverlay : Overlay
             for (var dy = -DrawRadius; dy <= DrawRadius; dy++)
             {
                 var tile = center + new Vector2i(dx, dy);
-                if (IsSolid(gridUid, grid, tile))
+                if (cavern?.IsOpen(tile, depth) == true || IsSolid(gridUid, grid, tile))
                     continue;
 
                 var nearest = NearestSolidDistance(gridUid, grid, tile, roofSpan);
@@ -178,7 +195,7 @@ public sealed class StructuralScannerOverlay : Overlay
             {
                 for (var dy = -searchRadius; dy <= searchRadius; dy++)
                 {
-                    var anchored = _map.GetAnchoredEntitiesEnumerator(
+                    var anchored = _map.GetAnchoredEntities(
                         belowGridUid,
                         belowGrid,
                         belowCenter + new Vector2i(dx, dy));
@@ -260,7 +277,7 @@ public sealed class StructuralScannerOverlay : Overlay
         var solid = !_map.TryGetTileRef(gridUid, grid, tile, out var tileRef) || tileRef.Tile.IsEmpty;
         if (!solid)
         {
-            var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+            var anchored = _map.GetAnchoredEntities(gridUid, grid, tile);
             while (anchored.MoveNext(out var uid))
             {
                 if (_entMan.HasComponent<ZLevelWallSupportComponent>(uid) ||

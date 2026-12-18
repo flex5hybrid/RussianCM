@@ -1,0 +1,206 @@
+- type: entity
+  parent: [ CMBaseWeaponGun, BaseItem ]
+  id: CMUMachineGunProdigyGAU
+  categories: [ HideSpawnMenu ]
+  name: GAU-79X Deployable Minigun
+  description: yeah A deployable minigun with a high rate of fire. It is designed to be mounted on a tripod or vehicle, and is capable of sustained fire against infantry and light vehicles.
+  components:
+  - type: Item
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplacedminigun/minigun-32x32.rsi
+    size: Huge
+  - type: AmmoCounter
+  - type: StaticPrice
+    price: 500
+  - type: MagazineAmmoProvider
+    autoEject: true
+  - type: RMCAmmoEject
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: RMCNameItemOnVend
+    item: PrimaryGun
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplacedminigun/minigun-icon.rsi
+    layers:
+    - state: minigun
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplacedminigun/minigun-32x32.rsi
+    slots:
+    - suitStorage
+    - Back
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 20
+  - type: Gun
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m2c2.ogg
+      params:
+        volume: -2
+        variation: 0.05
+    soundEmpty:
+      path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - FullAuto
+    recoilUnwielded: 0
+    scatterUnwielded: 0
+    baseFireRate: 7
+    modifiers:
+      FullAuto:
+        maxScatterModifier: 0
+        useBurstScatterMult: false
+        unwieldedScatterMultiplier: 0
+        shotsToMaxScatter: 125
+  - type: RMCWeaponAccuracy
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineMinigunProdigyBox
+  - type: GunDamageModifier
+    multiplier: 1
+  - type: GunRequiresSkills
+    skills:
+      RMCSkillEngineer: 1
+  - type: GunSkilledRecoil
+    setRecoil: 0
+    skills:
+      RMCSkillFirearms: 0
+    mustBeWielded: false
+  - type: WieldedCrosshair
+    rsi:
+      sprite: _RMC14/Interface/MousePointer/lmg_mouse.rsi
+      state: all
+  - type: MountableWeapon
+  - type: GunUnskilledPenalty
+    firearms: 0
+    angleIncrease: 0
+    accuracyAddMult: 0
+  - type: Scope
+    scopePopup: null
+    unScopePopup: null
+    canUseInsideContainer: true
+    canUseNightVision: true
+    zoomLevels:
+    - zoom: 1
+      offset: 7
+      doAfter: 0
+      allowMovement: true
+  - type: Tag
+    tags:
+    - CMUMachineGunProdigyGAU
+  - type: Overheat
+
+- type: entity
+  parent: RMCMagazineSmartGun
+  id: CMUMagazineMinigunProdigyBox
+  name: "GAU-79X box magazine (10x30mm)"
+  components:
+  - type: Tag
+    tags:
+    - CMUMagazineMinigunProdigyBox
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - CMCartridgeSmartGun10x30mm
+    proto: CMCartridgeSmartGun10x30mm
+    capacity: 1000
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/minigunbox.rsi
+
+- type: entity
+  parent: [RMCBaseWeaponMount, BaseItem]
+  id: CMUGAUMount
+  name: GAU-79X deployable minigun
+  description: The disassembled GAU-79X minigun, with its tripod folded up and unable to fire.
+  components:
+  - type: Item
+    size: Huge
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplacedminigun/minigun-32x32.rsi
+    state: minigun
+    layers:
+    - state: minigun
+      map: [ "enum.WeaponMountComponentVisualLayers.Mounted" ]
+      visible: false
+    - state: minigun-magazine-1
+      map: [ "enum.WeaponMountComponentVisualLayers.MountedAmmo" ]
+      visible: false
+    - state: minigun
+      map: [ "enum.WeaponMountComponentVisualLayers.Folded" ]
+      visible: false
+    - state: minigun-broken
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplacedminigun/minigun-icon.rsi
+      map: [ "enum.WeaponMountComponentVisualLayers.Broken" ]
+      visible: false
+    - state: mag-0
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/REQ_LOOT/emplacedminigun/minigun-icon.rsi
+      map: [ "enum.WeaponMountComponentVisualLayers.FoldedAmmo" ]
+      visible: false
+    - state: minigun-overheat
+
+      map: [ "enum.WeaponMountComponentVisualLayers.Overheated" ]
+      visible: false
+  - type: Strap
+    enabled: false
+  - type: Clothing
+    slots:
+    - suitStorage
+    - Back
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 230
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Breakage" ]
+  - type: CollisionWake
+  - type: WeaponMount
+    fixedWeaponPrototype: "CMUMachineGunProdigyGAU"
+    isWeaponSecured: true
+    isWeaponLocked: true
+    canRotateWithoutTool: true
+    mountOnDeploy: false
+    mountExclusionAreaSize: 0
+    barricadeExclusionAreaSize: 0
+    assembleDelay: 3
+    undeploySound: null
+    acidableWhileUndeployed: true
+  - type: Tag
+    tags:
+    - CMUGAUMount
+  - type: Foldable
+    folded: true
+    isLocked: true
+  - type: Corrodible
+    isCorrodible: true
+
+- type: Tag
+  id: CMUGAUMount
+
+- type: Tag
+  id: CMUMachineGunProdigyGAU
+
+- type: Tag
+  id: CMUMagazineMinigunProdigyBox

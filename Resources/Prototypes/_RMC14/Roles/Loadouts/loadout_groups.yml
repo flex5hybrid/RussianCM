@@ -62,7 +62,7 @@
   id: EyewearRMC
   name: rmc-loadout-group-eyewear
   minLimit: 0
-  maxLimit: 12
+  maxLimit: 3
   loadouts:
   - GogglesM1A1ClearAU14
   - GogglesM1A1AU14
@@ -76,28 +76,12 @@
   - GogglesM1A1LaserPrescriptionAU14
   - GogglesM1A1OrangePrescriptionAU14
   - GogglesM1A1PolarizedPrescriptionAU14
-  - AviatorsRMC
-  - EyepatchRMC
-  - GlassesRPGRMC
-  - GlassesRPGRMCOld
-  - GlassesPrescriptionRMC
-  - HippieGlassesRMC
   - GogglesRMC
   - GogglesPrescriptionRMC
   - GogglesBlackRMC
-  - GogglesOrangeRMC # TODO add prescription variants of all the goggles
+  - GogglesOrangeRMC
   - GogglesAdvancedRMC
   - GogglesM1A1RMC
-  - PersonalShadesRMC
-  - PersonalShadesPrescriptionRMC
-  - SunglassesRMC
-  - SunglassesPrescriptionRMC
-  - GlassesTriMaxYellowRMC
-  - GlassesTriMaxYellowPrescriptionRMC
-  - GlassesTriMaxBronzeRMC
-  - GlassesTriMaxBronzePrescriptionRMC
-  - GlassesTriMaxBlackRMC
-  - GlassesTriMaxBlackPrescriptionRMC
   - GogglesRedRMC
   - GogglesBlueRMC
   - GogglesPurpleRMC
@@ -105,6 +89,28 @@
   - GogglesPolarizedBlueRMC
   - GogglesPolarizedOrangeRMC
   - GogglesM1A1BlueRMC
+  - SunglassesAU14
+  - AviatorsRMC
+  - AviatorsRMCSilver
+  - SunglassesBigAU14
+  - EyepatchRMC
+  - GlassesRPGRMC
+  - GlassesRPGRMCOld
+  - GlassesPrescriptionRMC
+  - HipsterGlassesAU14
+  - HippieGlassesRMC
+  - PersonalShadesRMC
+  - PersonalShadesPrescriptionRMC
+  - SunglassesRMC
+  - SunglassesPrescriptionRMC
+  - GlassesTriMaxYellowAU14
+  - GlassesTriMaxYellowPrescriptionRMC
+  - GlassesTriMaxBronzeAU14
+  - GlassesTriMaxBronzePrescriptionRMC
+  - GlassesTriMaxBlackAU14
+  - GlassesTriMaxBlackPrescriptionRMC
+  - GlassesPersonalOrangeAU14
+  - GlassesBiMexOrangeAU14
   - HippieGlassesBloodredRMC
   - HippieGlassesGreenRMC
   - HippieGlassesMidnightRMC
@@ -117,7 +123,7 @@
   id: EyewearRMCPVE
   name: rmc-loadout-group-eyewear
   minLimit: 0
-  maxLimit: 1
+  maxLimit: 3
   loadouts:
   - GogglesM1A1ClearAU14
   - GogglesM1A1AU14
@@ -132,6 +138,8 @@
   - GogglesM1A1OrangePrescriptionAU14
   - GogglesM1A1PolarizedPrescriptionAU14
   - AviatorsRMC
+  - AviatorsRMCSilver
+  - CM14SunglassesChrome
   - EyepatchRMC
   - GlassesRPGRMC
   - GlassesRPGRMCOld
@@ -147,14 +155,22 @@
   - GlassesTriMaxBronzePrescriptionRMC
   - GlassesTriMaxBlackRMC
   - GlassesTriMaxBlackPrescriptionRMC
+  - HippieGlassesBloodredRMC
+  - HippieGlassesGreenRMC
+  - HippieGlassesMidnightRMC
+  - HippieGlassesNightblueRMC
+  - HippieGlassesPinkRMC
+  - HippieGlassesSunriseRMC
+  - HippieGlassesSunsetRMC
 
 # Masks
 - type: loadoutGroup
   id: MasksRMC
   name: rmc-loadout-group-masks
   minLimit: 0
-  maxLimit: 21
+  maxLimit: 3
   loadouts:
+  - MaskSterileAU14
   - BalaclavaRMC
   - BalaclavaGreenRMC
   - CoifRMC
@@ -195,35 +211,52 @@
   id: MasksRMCPVE
   name: rmc-loadout-group-masks
   minLimit: 0
-  maxLimit: 1
+  maxLimit: 3
   loadouts:
+  - MaskSterileAU14
   - BalaclavaRMC
+  - BalaclavaGreenRMC
   - CoifRMC
+  - MaskScarfSquadRMC
   - MaskScarfRedRMC
   - MaskScarfBlackRMC
   - MaskScarfGrayRMC
   - MaskScarfGreenRMC
   - MaskScarfTanRMC
+  - TornScarfBlackRMC
+  - TornScarfDesertRMC
+  - TornScarfGreenRMC
+  - TornScarfGreyRMC
+  - TornScarfUrbanRMC
+  - TornScarfSnowRMC
+  - CoifGreenRMC
+  - CoifGreyRMC
+  - CoifTanRMC
+  - BalaclavaSkullBlueRMC
+  - BalaclavaSkullBlackRMC
   - KeffiyehRMC
   - KeffiyehBlackRMC
   - KeffiyehBlueRMC
   - KeffiyehGreenRMC
   - KeffiyehWhiteRMC
   - KeffiyehRedRMC
+  - SmockRMC
+  - SmockCamoRMC
+  - NeckerchiefSquadRMC
+  - NeckerchiefRedRMC
+  - NeckerchiefBlackRMC
+  - NeckerchiefGreenRMC
+  - NeckerchiefGrayRMC
+  - NeckerchiefTanRMC
+  - NeckerchiefWhiteRMC
 
 # Headwear
 - type: loadoutGroup
   id: HeadwearRMC
   name: rmc-loadout-group-headwear
   minLimit: 0
-  maxLimit: 10
+  maxLimit: 3
   loadouts:
-  - SquadBeretRMC
-  - GreenBeretRMC
-  - TanBeretRMC
-  - BoonieRMC
-  - BoonieTanRMC
-  - CapRMC
   - BrownHeadbandRMC
   - GreenHeadbandRMC
   - GrayHeadbandRMC
@@ -240,13 +273,18 @@
   id: HeadwearRMCPVE
   name: rmc-loadout-group-headwear
   minLimit: 0
-  maxLimit: 1
+  maxLimit: 3
   loadouts:
   - BrownHeadbandRMC
   - GreenHeadbandRMC
   - GrayHeadbandRMC
   - RedHeadbandRMC
   - TanHeadbandRMC
+  - SquadHeadbandRMC
+  - HeadBeanieRMC
+  - HeadBeanieTanRMC
+  - HeadBeanieGreenRMC
+  - HeadBeanieGrayRMC
   - UNMCHeadsetRMC
 
 # Helmet Garbs
@@ -256,8 +294,6 @@
   minLimit: 0
   maxLimit: 10
   loadouts:
-  - FakeNVGRMC
-  - FakeNVGPVERMC
   - BuckshotSpentRMC
   - FlechetteSpentRMC
   - SlugSpentRMC
@@ -297,8 +333,6 @@
   - ChaplainPatchRMC
   - PeaceFlairRMC
   - MovieTicketRMC
-  - FakeNVGRMC
-  - FakeNVGPVERMC
 
 # Accessories
 - type: loadoutGroup
@@ -307,10 +341,8 @@
   minLimit: 0
   maxLimit: 10
   loadouts:
-  - UNMCSquadPatchRMC
   - SquadArmbandRMC
   - PatchPeaceRMC
-  - PDTLKitRMC
 
 # Accessories
 - type: loadoutGroup
@@ -319,23 +351,15 @@
   minLimit: 0
   maxLimit: 2
   loadouts:
-  - PaintSkullRMC
-  - PaintHeartRMC
-  - PaintMedicRMC
-  - PaintUNRMC
-  - PaintTargetRMC
-  - PaintSmileyFaceRMC
-  - PaintNeutralFaceRMC
-  - PaintCrossRMC
-  - PaintInscriptionRMC
-  - PaintMixtapeRMC
+  - SquadArmbandRMC
+  - PatchPeaceRMC
 
 # Paperwork
 - type: loadoutGroup
   id: PaperworkRMC
   name: rmc-loadout-group-paperwork
   minLimit: 0
-  maxLimit: 9
+  maxLimit: 2
   loadouts:
   - PenRMC
   - PenFountainRMC
@@ -372,7 +396,7 @@
   id: RecreationalRMC
   name: rmc-loadout-group-recreational
   minLimit: 0
-  maxLimit: 7
+  maxLimit: 2
   loadouts:
   - CassettePlayerRMC
   - MagazineBootsN54RMC
@@ -411,6 +435,9 @@
   - CustomM44RMC
   - HG45AguilaCaseRMC
   - HG45MarinaCaseRMC
+  # cmu edit start
+  - TPR9CivilianCaseCMU
+  # cmu edit end
 
 # SPP Weapons
 - type: loadoutGroup
@@ -427,7 +454,7 @@
   id: CannedDrinksRMC
   name: rmc-loadout-group-canned-drinks
   minLimit: 0
-  maxLimit: 14
+  maxLimit: 1
   loadouts:
   - BottledWaterRMC
   - GrapeJuiceRMC
@@ -460,7 +487,7 @@
   id: SmokablesRMC
   name: rmc-loadout-group-smokables
   minLimit: 0
-  maxLimit: 11
+  maxLimit: 2
   loadouts:
   - LuckySlothsPackRMC
   - ArcturianAcePackRMC
@@ -644,19 +671,13 @@
   id: SynthGlassesRMC
   name: rmc-loadout-group-synthetic-glasses
   minLimit: 0
-  maxLimit: 2
+  maxLimit: 3
   loadouts:
   - AviatorsRMC
   - EyepatchRMC
   - GlassesRPGRMC
   - GlassesRPGRMCOld
   - GlassesPrescriptionRMC
-  - GogglesRMC
-  - GogglesPrescriptionRMC
-  - GogglesBlackRMC
-  - GogglesOrangeRMC # TODO add prescription variants of all the goggles
-  - GogglesAdvancedRMC
-  - GogglesM1A1RMC
   - PersonalShadesRMC
   - PersonalShadesPrescriptionRMC
   - SunglassesRMC
@@ -667,13 +688,6 @@
   - GlassesTriMaxBronzePrescriptionRMC
   - GlassesTriMaxBlackRMC
   - GlassesTriMaxBlackPrescriptionRMC
-  - GogglesRedRMC
-  - GogglesBlueRMC
-  - GogglesPurpleRMC
-  - GogglesYellowRMC
-  - GogglesPolarizedBlueRMC
-  - GogglesPolarizedOrangeRMC
-  - GogglesM1A1BlueRMC
   - GlassesSecurityRMC
 
 - type: loadoutGroup
@@ -695,14 +709,8 @@
   id: SynthHeadwearRMC
   name: rmc-loadout-group-synthetic-headwear
   minLimit: 0
-  maxLimit: 2
+  maxLimit: 3
   loadouts:
-  - SquadBeretRMC
-  - GreenBeretRMC
-  - TanBeretRMC
-  - BoonieRMC
-  - BoonieTanRMC
-  - CapRMC
   - BeretEngineerRMC
   - CapMPRMC
   - CapQuartermasterRMC
@@ -768,6 +776,7 @@
   id: SynthMasksRMC
   name: rmc-loadout-group-masks
   minLimit: 1
+  maxLimit: 3
   loadouts:
   - MaskScarfSquadRMC
   - MaskScarfRedRMC

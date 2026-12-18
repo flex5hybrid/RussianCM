@@ -1,0 +1,60 @@
+- type: entity
+  parent: CMMaskCoif
+  id: CMUProdigyMaskBalaclava
+  name: Prodigy balaclava
+  description: A tactical balaclava issued to Prodigy Security Forces personnel. Can be folded down around the neck.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/masks/balaclava.rsi
+    layers:
+    - state: icon
+      map: [ "unfoldedLayer" ]
+    - state: icon
+      map: [ "foldedLayer" ]
+      visible: false
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/masks/balaclava.rsi
+  - type: FoldableClothing
+    foldedEquippedPrefix: folded
+    foldedHeldPrefix: folded
+    foldedHideLayers:
+    - Hair
+    - HeadTop
+    - HeadSide
+    unfoldedHideLayers:
+    - Hair
+    - HeadTop
+    - HeadSide
+    - Snout
+
+- type: entity
+  parent: [CMBaseMask, CMUBaseGasMaskFilterSlot]
+  id: CMUProdigyMaskGas
+  name: Prodigy gas mask
+  description: A standard-issue Prodigy Corporation tactical gas mask.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/masks/gasmask.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/PRODIGY_REDUX/FORALL/masks/gasmask.rsi
+  - type: HideLayerClothing
+    slots:
+    - HeadTop
+    - HeadSide
+    - Snout
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - GasMask
+  - type: MycotoxinProtection
+    fullProtection: false
+
+- type: entity
+  parent: CMUProdigyMaskGas
+  id: CMUProdigyMaskGasPrescription
+  name: prescription Prodigy gas mask
+  description: A standard-issue Prodigy Corporation tactical gas mask. Contains prescription lenses.
+  components:
+  - type: VisionCorrection
+    visionBonus: -4

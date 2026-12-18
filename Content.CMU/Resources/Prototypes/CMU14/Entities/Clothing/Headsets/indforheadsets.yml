@@ -3,7 +3,7 @@
   abstract: true
   parent: RMCHeadsetShip
   id: AU14HeadsetMilitaryBase
-  suffix: CMU
+  suffix: CM14
 
 # ├──[ ENCRYPTIONKEYS ]──────────────────────────────────────────────┤
 - type: entity
@@ -36,9 +36,11 @@
     - radioGovforAlpha
     - radioGovforBravo
     - radioGovforCharlie
+    - radioGovforFoxtrot
     - radioOpforAlpha
     - radioOpforBravo
     - radioOpforCharlie
+    - radioOpforVictor
   - type: RMCHeadset
     radioTextIncrease: 3
   - type: GrantSquadLeaderTracker

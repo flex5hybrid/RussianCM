@@ -1,0 +1,81 @@
+# Everything here is at least placed on the Charon's Crucible map.
+
+- type: entityTable
+  id: CMUWorkingJoeLasalleLootTable
+  table: !type:GroupSelector
+    rolls: !type:RangeNumberSelector
+      range: 3, 6
+    children:
+    # Duty tools
+    - id: CMWrench
+      weight: 3
+    - id: CMScrewdriver
+      weight: 3
+    - id: CMWirecutter
+      weight: 3
+    - id: CMMultitool
+      weight: 2
+    - id: CMWelderSmall
+      weight: 2
+    - id: CMUCableThinLVStack
+      weight: 2
+    - id: CMTRayScanner
+      weight: 1
+    - id: CMUReagentScanner
+      weight: 1
+    # Company paperwork
+    - id: CMUPaperSEEGSON
+      weight: 3
+    - id: CMPaper
+      weight: 2
+    - id: CMClipboard
+      weight: 2
+    - id: CMFolderBlack
+      weight: 1
+    - id: CMFolderWhite
+      weight: 1
+    - id: CMPen
+      weight: 1
+    # Confiscated from colonists
+    - id: AU14IDCardColonyColonist
+      weight: 2
+    - id: AU14IDCardColonyEngineer
+      weight: 1
+    - id: AU14IDCardColonyNurse
+      weight: 1
+    - id: AU14IDCardColonyForeman
+      weight: 1
+    - id: RMCSpaceCash1
+      weight: 2
+    - id: RMCSpaceCash50
+      weight: 1
+    - id: RMCLighter
+      weight: 1
+    - id: CMUMatchbookKoorlander
+      weight: 1
+    - id: RMCCigarette
+      weight: 1
+    - id: CMUFoodSnackBurritoPackagedUnbranded
+      weight: 1
+    # Found on rounds
+    - id: CMFlare
+      weight: 3
+    - id: RMCPowerCell
+      weight: 1
+    - id: CMUFloraDataDisk
+      weight: 1
+    # Ore and samples
+    - id: CMUPyrotriniumCrystal
+      weight: 2
+    - id: CMUSampleJar
+      weight: 2
+
+- type: entity
+  parent: AU14IMPBackpackWorkingJoe
+  id: CMUBackpackWorkingJoeLasalleLoot
+  suffix: CMU, Lasalle Joe loot
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: CMUWorkingJoeLasalleLootTable

@@ -47,6 +47,19 @@ public sealed partial class ContentTileDefinition : IPrototype, IInheritingProto
     [DataField]
     public List<ProtoId<ContentTileDefinition>> BaseWhitelist { get; private set; } = new();
 
+    /// <summary>
+    /// CMU14: floor tiles that normally go on plating can also be laid on this tile, like on a subfloor.
+    /// </summary>
+    [DataField("cmuPlateable")]
+    public bool CMUPlateable { get; private set; }
+
+    /// <summary>
+    /// CMU14: subfloor entities (pipes, disposals, cables) laid on this tile stay visible and reachable, as on a subfloor,
+    /// though the tile is not one.
+    /// </summary>
+    [DataField("cmuShowsSubfloor")]
+    public bool CMUShowsSubfloor { get; private set; }
+
     [DataField]
     public HashSet<ProtoId<ToolQualityPrototype>> DeconstructTools = new();
 
@@ -132,10 +145,35 @@ public sealed partial class ContentTileDefinition : IPrototype, IInheritingProto
     /// </summary>
     [DataField] public bool Transparent = false;
 
+    // cmu edit start
+    /// <summary>
+    /// Stops people below from looking up through this tile even though it's <see cref="Transparent"/>, e.g. roofs.
+    /// Grates leave this off so you can see up through them.
+    /// </summary>
+    [DataField("cmuBlocksLookUp")] public bool CMUBlocksLookUp = false;
+
+    /// <summary>
+    /// Z-levels treat this tile as empty space: things fall through it and it isn't a floor, ceiling or roof.
+    /// Unlike a real empty tile it still holds air, so open air inside a hull doesn't vent.
+    /// </summary>
+    [DataField("cmuFallThrough")] public bool CMUFallThrough = false;
+    // cmu edit end
+
     /// <summary>
     /// Hide this tile in the tile placement editor.
     /// </summary>
     [DataField] public bool EditorHidden { get; private set; } = false;
+
+    // cmu edit start
+    /// <summary>
+    /// Extra tile spawn menu categories (locale keys or plain text), on top of the ones read off the sprite folder.
+    /// </summary>
+    [DataField("editorCategories")] public List<string> ExtraEditorCategories = new();
+
+    private List<string>? _editorCategories;
+
+    public IReadOnlyList<string> EditorCategories => _editorCategories ??= TileEditorCategories.Build(this);
+    // cmu edit end
 
     public void AssignTileId(ushort id)
     {

@@ -1,8 +1,10 @@
 using System.Text.RegularExpressions;
 using Content.Server.Administration.Logs;
+using Content.Shared.CMU14.Round.Antags.Rider; // CMU14
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Eye; // CMU14
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Psychic;
@@ -26,6 +28,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedCMChatSystem _chat = default!;
+    [Dependency] private QueenEyeSystem _queenEye = default!; // CMU14
     [Dependency] private DialogSystem _dialog = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -91,9 +94,26 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
         }
 
         SendPsychicMessage(queen, target.Value, text, PsychicMessageKind.Whisper);
-        SendQueenConfirmation(queen, Loc.GetString("rmc-xeno-psychic-whisper-sent", ("target", QueenTargetName(queen, target.Value))));
         var escaped = FormattedMessage.EscapeText(text);
-        SendGhostCopy(queen, text, Loc.GetString("rmc-xeno-psychic-ghost-whisper", ("queen", queen.Owner), ("target", target.Value), ("message", escaped)));
+
+        // CMU14 Begin: a rider's psychic whisper renders exactly like the normal rider whisper
+        var isRider = HasComp<RiderComponent>(queen);
+        if (isRider)
+        {
+            if (TryComp(queen, out ActorComponent? riderActor))
+                _chat.ChatMessageToOne(ChatChannel.Local, escaped,
+                    Loc.GetString("rider-whisper-echo", ("text", escaped)), queen, false, riderActor.PlayerSession.Channel);
+
+            SendGhostCopy(queen, text,
+                Loc.GetString("rider-whisper-ghost", ("rider", queen.Owner), ("host", target.Value), ("message", escaped)),
+                rider: true);
+        }
+        else
+        {
+            SendQueenConfirmation(queen, Loc.GetString("rmc-xeno-psychic-whisper-sent", ("target", QueenTargetName(queen, target.Value))));
+            SendGhostCopy(queen, text, Loc.GetString("rmc-xeno-psychic-ghost-whisper", ("queen", queen.Owner), ("target", target.Value), ("message", escaped)));
+        }
+        // CMU14 End
         _adminLog.Add(LogType.RMCXenoPsychic, LogImpact.Low, $"Psychic whisper from {ToPrettyString(queen):user} to {ToPrettyString(target.Value):target}: {text}");
         _actions.StartUseDelay(action);
     }
@@ -231,11 +251,25 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
 
     private bool CanWhisperTo(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target)
     {
+        // CMU14: check the current eye again when the dialog is submitted.
+        if (TryComp(queen, out QueenEyeActionComponent? action) && action.Eye is { } eye)
+        {
+            return IsLivingRecipient(queen, target) &&
+                   _queenEye.CanWhisperFromEye((queen.Owner, action), eye, target, queen.Comp.WhisperRange);
+        }
+        // CMU14 End
         return IsValidRecipient(queen, target, queen.Comp.WhisperRange);
     }
 
     private bool IsValidRecipient(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target, float range)
     {
+        // CMU14: eye whispers and body-centered abilities share recipient eligibility.
+        return IsLivingRecipient(queen, target) && _transform.InRange(queen.Owner, target, range);
+    }
+
+    private bool IsLivingRecipient(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target)
+    {
+        // CMU14 End
         if (queen.Owner == target || TerminatingOrDeleted(target))
             return false;
 
@@ -246,7 +280,8 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
             return false;
         }
 
-        return _transform.InRange(queen.Owner, target, range);
+        // CMU14: return _transform.InRange(queen.Owner, target, range);
+        return true; // CMU14
     }
 
     private bool TryGetWatchedXeno(Entity<XenoPsychicCommunicationComponent> queen, out EntityUid watched)
@@ -314,6 +349,12 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
             _ => Loc.GetString("rmc-xeno-psychic-message-alien", ("message", escapedMessage)),
         };
 
+        // CMU14 Begin: riders whisper plainly, matching their normal whisper to the host
+        var isRider = HasComp<RiderComponent>(queen);
+        if (isRider)
+            wrapped = Loc.GetString("rider-whisper-wrap", ("text", escapedMessage));
+        // CMU14 End
+
         var author = CompOrNull<ActorComponent>(queen)?.PlayerSession.UserId;
         _chat.ChatMessageToOne(
             ChatChannel.Local,
@@ -322,7 +363,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
             queen,
             false,
             actor.PlayerSession.Channel,
-            PsychicColor,
+            isRider ? null : PsychicColor, // CMU14: default chat color for riders
             recordReplay: true,
             author: author);
     }
@@ -346,9 +387,12 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
             author: actor.PlayerSession.UserId);
     }
 
-    private void SendGhostCopy(Entity<XenoPsychicCommunicationComponent> queen, string message, string wrapped)
+    private void SendGhostCopy(Entity<XenoPsychicCommunicationComponent> queen, string message, string wrapped, bool rider = false) // CMU14
     {
-        var ghosts = Filter.Empty().AddWhereAttachedEntity(HasComp<GhostComponent>);
+        // CMU14: rider copies follow the normal whisper's ghost filter, honoring muted hearing
+        var ghosts = rider
+            ? Filter.Empty().AddWhereAttachedEntity(HasComp<GhostHearingComponent>)
+            : Filter.Empty().AddWhereAttachedEntity(HasComp<GhostComponent>);
         if (ghosts.Count == 0)
             return;
 
@@ -359,7 +403,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
             ghosts,
             ChatChannel.Local,
             queen,
-            colorOverride: PsychicColor,
+            colorOverride: rider ? null : PsychicColor, // CMU14: rider copies carry their color in the wrap
             recordReplay: true,
             author: author);
     }

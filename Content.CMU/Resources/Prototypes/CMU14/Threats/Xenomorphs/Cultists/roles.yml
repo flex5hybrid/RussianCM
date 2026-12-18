@@ -66,6 +66,7 @@
   id: cultistJob
   name: Cultist
   components:
+  - type: CMUCallInCharacter
   - type: Threat
   - type: GhostTakeoverAvailable
   - type: GhostRoleApplySpecial
@@ -91,6 +92,7 @@
     back: AU14CultistSatchelBlack
     head: ClothingHeadHatHoodCulthood
     pocket1: AU14PouchIFAKFill
+    pocket2: RMCFlashlight
   inhand:
   - AU14PortableVendorCultist
   storage:
@@ -106,6 +108,11 @@
     antagPrototype: CultistRole
     exclusiveAntag: true
     roleType: TeamAntagonist
+    subtype: cmu-role-subtype-cultist
+  - type: CMUAdminRoleIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/xeno_hud.rsi
+      state: hudalien_ally
 
 # The subversion key uses the existing cultist policy, with a distinct ownership
 # marker so an ordinary reset preserves roles acquired independently of the key.

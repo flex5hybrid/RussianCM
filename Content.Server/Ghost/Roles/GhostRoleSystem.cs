@@ -1,3 +1,5 @@
+using Content.Server.Ghost.Roles.Events;
+using Content.Server.Players.JobWhitelist;
 using System.Linq;
 using Content.Server._RMC14.Ghost.Roles;
 using Content.Server.Administration.Logs;
@@ -45,6 +47,7 @@ namespace Content.Server.Ghost.Roles;
 [UsedImplicitly]
 public sealed partial class GhostRoleSystem : EntitySystem
 {
+    [Dependency] private JobWhitelistManager _jobWhitelist = default!;
     [Dependency] private IBanManager _ban = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private EuiManager _euiManager = default!;
@@ -70,6 +73,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
     private readonly Dictionary<ICommonSession, MakeGhostRoleEui> _openMakeGhostRoleUis = new();
 
     private static readonly ProtoId<JobPrototype> XenoLarvaRole = "CMXenoLarva";
+    private static readonly ProtoId<JobPrototype> CmuBloodbursterRole = "CMUJobPathogenBloodburster"; // CMU14
 
     [ViewVariables]
     public IReadOnlyCollection<Entity<GhostRoleComponent>> GhostRoles => _ghostRoles.Values;
@@ -80,6 +84,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(Reset);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
+        InitializeCallInCharacters(); // CMU14
 
         SubscribeLocalEvent<GhostTakeoverAvailableComponent, MindAddedMessage>(OnMindAdded);
         SubscribeLocalEvent<GhostTakeoverAvailableComponent, MindRemovedMessage>(OnMindRemoved);
@@ -259,6 +264,9 @@ public sealed partial class GhostRoleSystem : EntitySystem
                 continue;
             }
 
+            if (UpdateCallInChoice(entityUid, raffle)) // CMU14
+                continue;
+
             var foundWinner = false;
             var deciderPrototype = ProtoMan.Index(ghostRole.RaffleConfig.Decider);
 
@@ -267,7 +275,9 @@ public sealed partial class GhostRoleSystem : EntitySystem
                 raffle.CurrentMembers.AsEnumerable(),
                 session =>
                 {
-                    var success = TryTakeover(session, raffle.Identifier);
+                    // CMU14: a call-in winner chooses an identity before taking control.
+                    // var success = TryTakeover(session, raffle.Identifier);
+                    var success = TryOfferCallInChoice(session, (entityUid, ghostRole)) || TryTakeover(session, raffle.Identifier);
                     foundWinner |= success;
                     return success;
                 }
@@ -280,6 +290,8 @@ public sealed partial class GhostRoleSystem : EntitySystem
             }
 
             // raffle over
+            if (_callInChoices.ContainsKey(raffle.Identifier)) // CMU14
+                continue;
             RemoveRaffleAndUpdateEui(entityUid, raffle);
         }
     }
@@ -302,12 +314,21 @@ public sealed partial class GhostRoleSystem : EntitySystem
         return player.AttachedEntity is not { } entity || HasComp<GhostComponent>(entity);
     }
 
-    private bool CanRequestGhostRole(ICommonSession player, Entity<GhostRoleComponent> role)
+    private bool CanRequestGhostRole(ICommonSession player, Entity<GhostRoleComponent> role, bool explicitRequest = false) // CMU14
     {
+        if (IsReservedCallIn(player, role.Comp.Identifier, explicitRequest)) // CMU14
+            return false;
         if (!CanRequestGhostRole(player))
             return false;
 
         TryPrototypes(role, out var antags, out var jobs);
+
+        // CMU14: faction role whitelists apply to ghost roles too.
+        foreach (var job in jobs)
+        {
+            if (!_jobWhitelist.IsAllowed(player, job))
+                return false;
+        }
 
         // Preserve the fork's fail-closed role-ban check until the session's ban cache is available.
         if ((jobs.Count > 0 || antags.Count > 0) && _ban.GetRoleBans(player.UserId) == null)
@@ -316,7 +337,12 @@ public sealed partial class GhostRoleSystem : EntitySystem
         if (_ban.IsRoleBanned(player, antags) || _ban.IsRoleBanned(player, jobs))
             return false;
 
-        return IsRoleAllowed(player, jobs, antags, role.Comp.Requirements);
+        if (!IsRoleAllowed(player, jobs, antags, role.Comp.Requirements))
+            return false;
+
+        var attempt = new GhostRoleRequestAttemptEvent(player, role.Owner, role.Comp, ExplicitRequest: explicitRequest); // CMU14
+        RaiseLocalEvent(role.Owner, ref attempt);
+        return !attempt.Cancelled;
     }
 
     private bool TryTakeover(ICommonSession player, uint identifier)
@@ -375,6 +401,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
         //     return;
         // }
         if (role.Comp.Taken
+            || IsPendingForceRole(role.Owner) // CMU14: staged force bodies still have reserved assignments.
             || MetaData(role.Owner).EntityPaused
             || IsBlockedXenoGhostRole(role.Owner))
         {
@@ -450,6 +477,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     private void OnRaffleShutdown(Entity<GhostRoleRaffleComponent> ent, ref ComponentShutdown args)
     {
+        CloseCallInChoice(ent.Comp.Identifier); // CMU14
         _ghostRoleRaffles.Remove(ent.Comp.Identifier);
     }
 
@@ -546,7 +574,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
         if (!_ghostRoles.TryGetValue(identifier, out var roleEnt))
             return;
 
-        if (!CanRequestGhostRole(player, roleEnt))
+        if (!CanRequestGhostRole(player, roleEnt, explicitRequest: true)) // CMU14: report custom eligibility denials only on a request.
             return;
         if (roleEnt.Comp.RaffleConfig is not null)
         {
@@ -721,6 +749,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
             _mindSystem.WipeMind(player);
         }
 
+        ApplyWinningCallInCharacter(player, mob, role); // CMU14
         string characterName;
         // I genuinely can't think of a single reason why ghost roles need a player's character name,
         // Ghost roles should use anonymised names, but I'm going to leave this to re-enable functionality
@@ -753,6 +782,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
         var metaQuery = GetEntityQuery<MetaDataComponent>();
         return _ghostRoles.Count(pair =>
             metaQuery.TryComp(pair.Value.Owner, out var meta) &&
+            !_callInChoices.ContainsKey(pair.Key) && // CMU14: reserved for its winner.
             !meta.EntityPaused &&
             !pair.Value.Comp.Taken &&
             !IsControlledGhostRole(pair.Value.Owner));
@@ -791,6 +821,8 @@ public sealed partial class GhostRoleSystem : EntitySystem
                 continue;
             }
 
+            if (_callInChoices.ContainsKey(id)) // CMU14: the raffle already has a winner.
+                continue;
             if (meta.EntityPaused)
                 continue;
 
@@ -857,6 +889,9 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     private void OnPlayerAttached(PlayerAttachedEvent message)
     {
+        // CMU14: remember played bodies, including directly assigned third parties and ghost roles.
+        if (IsOrganicCallInHuman(message.Entity))
+            _playedNames.Add(Name(message.Entity));
         // Close the session of any player that has a ghost roles window open and isn't a ghost anymore.
         if (!_openUis.ContainsKey(message.Player))
             return;
@@ -900,6 +935,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     public void Reset(RoundRestartCleanupEvent ev)
     {
+        ClearCallInCharacters(); // CMU14
         foreach (var session in _openUis.Keys)
         {
             CloseEui(session);
@@ -1001,10 +1037,11 @@ public sealed partial class GhostRoleSystem : EntitySystem
                TryComp(uid, out MindContainerComponent? mind) && mind.HasMind;
     }
 
+    // CMU14: queue-only castes keep GhostRole for mind transfer, but cannot enter the raffle.
     private bool IsBlockedXenoGhostRole(EntityUid uid)
     {
         return TryComp(uid, out XenoComponent? xeno) &&
-               xeno.Role == XenoLarvaRole;
+               (xeno.Role == XenoLarvaRole || xeno.Role == CmuBloodbursterRole);
     }
 
     private void OnTakeoverTakeRole(EntityUid uid, GhostTakeoverAvailableComponent component, ref TakeGhostRoleEvent args)

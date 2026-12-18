@@ -4,16 +4,11 @@
 using System;
 using System.Collections.Generic;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.Markdown.Sequence;
-using Robust.Shared.Serialization.Markdown.Value;
 
 namespace Content.Client.CMU14.Construction.CustomConstruction;
 
 /// <summary>
-/// Search/ancestry index over every selectable entity prototype, shared by the multi-select pickers
-/// (Mass Entity Editor, Z-Sync Lists): display names, lowercase haystacks, and full ancestor chains
-/// with ABSTRACT parents included (EnumerateAllParents; falls back to walking raw "parent:" YAML
-/// mappings if the enumeration yields nothing client-side).
+/// Searchable entity catalog and abstract-inclusive ancestry for the Mass Entity Editor and Z-Sync Lists.
 /// </summary>
 public sealed class EntityParentIndex
 {
@@ -37,99 +32,27 @@ public sealed class EntityParentIndex
 
             var name = string.IsNullOrEmpty(proto.Name) ? proto.ID : proto.Name;
             index.All.Add((proto.ID, name, $"{name} {proto.ID}".ToLowerInvariant()));
-        }
 
-        index.All.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.InvariantCultureIgnoreCase));
-
-        foreach (var (id, _, _) in index.All)
-        {
             var parents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                foreach (var (parentId, _) in prototypes.EnumerateAllParents<EntityPrototype>(id, includeSelf: false))
+                foreach (var (parentId, _) in prototypes.EnumerateAllParents<EntityPrototype>(proto.ID))
                 {
-                    parents.Add(parentId);
+                    if (parents.Add(parentId))
+                        index.ParentCounts[parentId] = index.ParentCounts.GetValueOrDefault(parentId) + 1;
                 }
             }
             catch (Exception e)
             {
-                Logger.GetSawmill("au14.massedit").Warning($"EnumerateAllParents failed for {id}: {e.Message}");
+                Logger.GetSawmill("au14.massedit").Warning($"EnumerateAllParents failed for {proto.ID}: {e.Message}");
             }
-            index.Parents[id] = parents;
+            index.Parents[proto.ID] = parents;
         }
 
-        var anyParents = false;
-        foreach (var parents in index.Parents.Values)
-        {
-            if (parents.Count > 0)
-            {
-                anyParents = true;
-                break;
-            }
-        }
-
-        if (!anyParents)
-            index.BuildFromMappings(prototypes);
-
-        foreach (var parents in index.Parents.Values)
-        {
-            foreach (var parentId in parents)
-            {
-                index.ParentCounts[parentId] = index.ParentCounts.GetValueOrDefault(parentId) + 1;
-            }
-        }
-
+        index.All.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.InvariantCultureIgnoreCase));
         return index;
     }
 
     public bool HasAncestor(string id, string ancestorId) =>
         Parents.TryGetValue(id, out var parents) && parents.Contains(ancestorId);
-
-    /// <summary>Fallback ancestry from raw "parent:" YAML nodes (works for abstract prototypes too).</summary>
-    private void BuildFromMappings(IPrototypeManager prototypes)
-    {
-        var directCache = new Dictionary<string, List<string>>();
-
-        List<string> GetDirect(string id)
-        {
-            if (directCache.TryGetValue(id, out var cached))
-                return cached;
-
-            var list = new List<string>();
-            if (prototypes.TryGetMapping(typeof(EntityPrototype), id, out var mapping) &&
-                mapping.TryGet("parent", out var parentNode))
-            {
-                switch (parentNode)
-                {
-                    case ValueDataNode value when !string.IsNullOrWhiteSpace(value.Value):
-                        list.Add(value.Value);
-                        break;
-                    case SequenceDataNode sequence:
-                        foreach (var child in sequence)
-                        {
-                            if (child is ValueDataNode v && !string.IsNullOrWhiteSpace(v.Value))
-                                list.Add(v.Value);
-                        }
-                        break;
-                }
-            }
-
-            directCache[id] = list;
-            return list;
-        }
-
-        foreach (var (id, _, _) in All)
-        {
-            var parents = Parents[id];
-            var queue = new Queue<string>(GetDirect(id));
-            while (queue.TryDequeue(out var parentId))
-            {
-                if (!parents.Add(parentId))
-                    continue;
-
-                foreach (var grand in GetDirect(parentId))
-                    queue.Enqueue(grand);
-            }
-        }
-    }
 }

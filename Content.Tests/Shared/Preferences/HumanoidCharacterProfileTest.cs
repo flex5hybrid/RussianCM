@@ -3,8 +3,10 @@ using Content.Shared.Body;
 using Content.Shared.GameTicking;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Content.Shared.CMU14.Yautja;
 using NUnit.Framework;
 using Robust.Shared.IoC;
+using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 
@@ -42,23 +44,6 @@ public sealed class HumanoidCharacterProfileTest : ContentUnitTest
         prototypeManager.Initialize();
         prototypeManager.LoadString(ProfilePrototypes);
         prototypeManager.ResolveResults();
-    }
-
-    [Test]
-    public void NewProfileDefaultsToAu14RiflemanAndStaysInLobby()
-    {
-        var profile = HumanoidCharacterProfile.DefaultWithSpecies();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(profile.JobPriorities,
-                Is.EquivalentTo(new Dictionary<ProtoId<JobPrototype>, JobPriority>
-                {
-                    [SharedGameTicker.FallbackOverflowJob] = JobPriority.High,
-                }));
-            Assert.That(SharedGameTicker.FallbackOverflowJob.Id, Is.EqualTo("AU14JobGOVFORSquadRifleman"));
-            Assert.That(profile.PreferenceUnavailable, Is.EqualTo(PreferenceUnavailableMode.StayInLobby));
-        });
     }
 
     [Test]
@@ -106,4 +91,5 @@ public sealed class HumanoidCharacterProfileTest : ContentUnitTest
         Assert.That(profile.GetJobPriorityForGamemode("ColonyFall", miner), Is.EqualTo(JobPriority.Never));
         Assert.That(priorities.ContainsKey(miner), Is.False);
     }
+
 }

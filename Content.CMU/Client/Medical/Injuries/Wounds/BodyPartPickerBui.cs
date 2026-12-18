@@ -1,5 +1,5 @@
 using Content.Shared.CMU14.Medical.Injuries.Wounds;
-using Content.Shared.Body.Part;
+using Content.Shared.CMU14.Medical.Treatment.Surgery;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -36,18 +36,21 @@ public sealed class BodyPartPickerBui : BoundUserInterface
         if (_window is null)
             return;
 
-        _window.PartList.DisposeAllChildren();
+        _window.PartList.ReleaseChildren();
 
         if (state.Available.Count == 0)
         {
-            var empty = new Label { Text = "No wounds to bandage." };
+            var empty = new Label { Text = Loc.GetString("cmu-medical-body-part-picker-empty") };
             _window.PartList.AddChild(empty);
             return;
         }
 
         foreach (var entry in state.Available)
         {
-            var label = $"{FormatPart(entry.Type, entry.Symmetry)} — {entry.UntreatedWounds} wound(s)";
+            var label = Loc.GetString(
+                "cmu-medical-body-part-picker-entry",
+                ("part", SharedCMUSurgeryFlowSystem.FormatPartName(entry.Type, entry.Symmetry)),
+                ("count", entry.UntreatedWounds));
             var button = new Button
             {
                 Text = label,
@@ -58,16 +61,5 @@ public sealed class BodyPartPickerBui : BoundUserInterface
             button.OnPressed += _ => SendMessage(new BodyPartPickerSelectMessage(captured));
             _window.PartList.AddChild(button);
         }
-    }
-
-    private static string FormatPart(BodyPartType type, BodyPartSymmetry symmetry)
-    {
-        var side = symmetry switch
-        {
-            BodyPartSymmetry.Left => "Left ",
-            BodyPartSymmetry.Right => "Right ",
-            _ => string.Empty,
-        };
-        return side + type;
     }
 }

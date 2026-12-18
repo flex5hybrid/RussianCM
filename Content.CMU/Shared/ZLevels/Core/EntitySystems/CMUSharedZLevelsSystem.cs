@@ -42,6 +42,7 @@ public abstract partial class CMUSharedZLevelsSystem : EntitySystem
     private EntityQuery<MapComponent> _mapQuery;
     private EntityQuery<CMUZLevelMapComponent> _zMapQuery;
     private EntityQuery<MapGridComponent> _gridQuery;
+    private EntityQuery<GridTreeComponent> _movementGridTreeQuery;
     private EntityQuery<TransformComponent> _xformQuery;
 
     public override void Initialize()
@@ -51,10 +52,12 @@ public abstract partial class CMUSharedZLevelsSystem : EntitySystem
         _mapQuery = GetEntityQuery<MapComponent>();
         _zMapQuery = GetEntityQuery<CMUZLevelMapComponent>();
         _gridQuery = GetEntityQuery<MapGridComponent>();
+        _movementGridTreeQuery = GetEntityQuery<GridTreeComponent>();
         _xformQuery = GetEntityQuery<TransformComponent>();
 
         InitBuckle();
         InitMovement();
+        InitHover();
         InitThrowing();
         InitView();
     }
@@ -166,6 +169,56 @@ public abstract partial class CMUSharedZLevelsSystem : EntitySystem
 
         outputMapUid = (target, targetComp);
         return true;
+    }
+
+    /// <summary>
+    /// Walks down the z-network from <paramref name="startOffset"/> and returns the coordinates of the first
+    /// level with a solid (non-opening) tile at this world position. Falls back to the lowest level's
+    /// coordinates when no level has solid ground, so hover effects always have a map to live on.
+    /// </summary>
+    [PublicAPI]
+    public bool TryProjectToGroundEffectMap(
+        Entity<CMUZLevelMapComponent?> sourceMap,
+        int startOffset,
+        Vector2 worldPosition,
+        out MapCoordinates coords)
+    {
+        coords = default;
+
+        if (startOffset >= 0)
+            startOffset = -1;
+
+        MapComponent? lowestMap = null;
+
+        for (var offset = startOffset;
+             TryMapOffset(sourceMap, offset, out var projectedMap, out var projectedMapComp);
+             offset--)
+        {
+            lowestMap = projectedMapComp;
+
+            if (!HasSolidProjectionTile(projectedMap.Value.Owner, worldPosition))
+                continue;
+
+            coords = new MapCoordinates(worldPosition, projectedMapComp.MapId);
+            return true;
+        }
+
+        if (lowestMap == null)
+            return false;
+
+        coords = new MapCoordinates(worldPosition, lowestMap.MapId);
+        return true;
+    }
+
+    public bool HasSolidProjectionTile(EntityUid mapUid, Vector2 worldPosition)
+    {
+        if (!TryResolveMovementGrid(mapUid, worldPosition, out var gridUid, out var grid) ||
+            !_map.TryGetTileRef(gridUid, grid, worldPosition, out var tileRef))
+        {
+            return false;
+        }
+
+        return !CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, TilDefMan);
     }
 
     [PublicAPI]

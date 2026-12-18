@@ -1,0 +1,21 @@
+# I'll admit the food processor will need to be expanded, but I'm not touching that for now.
+
+- type: microwaveMealRecipe
+  id: CMURecipeFriesRawSticks
+  name: space fries recipe
+  result: FoodMealFries
+  time: 10
+  group: Savory
+  solids:
+    CMUFoodRawSticks: 1
+
+- type: microwaveMealRecipe
+  id: CMURecipeBoiledSpaghettiRaw
+  name: boiled spaghetti recipe
+  result: FoodNoodlesBoiled
+  time: 10
+  group: Pasta
+  reagents:
+    Water: 5
+  solids:
+    CMUFoodSpaghettiRaw: 1

@@ -14,6 +14,9 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Tag;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.CMU14.TileMovement;
+using Content.Shared.CMU14.Movement; // CMU14
+using Content.Shared.CMU14.ZLevels.Core.Components; // CMU14
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems; // CMU14
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -69,6 +72,7 @@ public abstract partial class SharedMoverController : VirtualController
     [Dependency] protected EntityQuery<PullableComponent> PullableQuery = default!;
     [Dependency] protected EntityQuery<TransformComponent> XformQuery = default!;
     [Dependency] protected EntityQuery<CMUTileMovementComponent> TileMovementQuery = default!;
+    [Dependency] protected EntityQuery<CMUWalkingLedgeGuardComponent> WalkingLedgeGuardQuery = default!; // CMU14
     [Dependency] protected EntityQuery<GhostComponent> GhostQuery = default!; // CMU14
 
     private static readonly ProtoId<TagPrototype> FootstepSoundTag = "FootstepSound";
@@ -243,6 +247,20 @@ public abstract partial class SharedMoverController : VirtualController
         {
             if (!weightless)
             {
+                // CMU14: a pounce/throw owns the velocity while airborne. Discard the old
+                // walking slide so landing cannot resume a destination behind the mover.
+                // EndSlide also zeros velocity, which would cancel the pounce itself.
+                if (TileMovementQuery.TryComp(uid, out var airborneTileMovement))
+                {
+                    airborneTileMovement.SlideActive = false;
+                    airborneTileMovement.FailureSlideActive = false;
+                    airborneTileMovement.WasWeightlessLastTick = false;
+                    airborneTileMovement.MovementKeyInitialDownTime = null;
+                    airborneTileMovement.CurrentSlideMoveButtons = MoveButtons.None;
+                    airborneTileMovement.LastTickLocalCoordinates = null;
+                    Dirty(uid, airborneTileMovement);
+                }
+
                 UsedMobMovement[uid] = false;
                 return;
             }
@@ -264,7 +282,10 @@ public abstract partial class SharedMoverController : VirtualController
         // Try doing tile movement instead of the usual analog movement, if this entity has it enabled.
         if (TileMovementQuery.TryComp(uid, out var tileMovement) // CMU14: ghosts and contained mobs never slide
             && !GhostQuery.HasComponent(uid)
-            && !_container.IsEntityInContainer(uid))
+            && !_container.IsEntityInContainer(uid)
+            // cmu edit start: walk-only tile movement leaves running to normal movement, once any slide has finished
+            && !(tileMovement.WalkOnly && mover.Sprinting && !tileMovement.SlideActive))
+            // cmu edit end
         {
             if (!weightless && !inAirHelpless)
             {
@@ -297,12 +318,25 @@ public abstract partial class SharedMoverController : VirtualController
             var walkSpeed = moveSpeedComponent?.WeightlessWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
             var sprintSpeed = moveSpeedComponent?.WeightlessSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
 
+            // cmu edit start: zero-g ships. Adrift over open space there's nothing to push off and no drag.
+            var cmuZeroG = new Content.Shared.CMU14.Ship.CMUZeroGMovementEvent();
+            RaiseLocalEvent(uid, ref cmuZeroG);
+
+            // Crawling and the like still slow you down while weightless.
+            walkSpeed *= cmuZeroG.SpeedMultiplier;
+            sprintSpeed *= cmuZeroG.SpeedMultiplier;
+            // cmu edit end
+
             wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
 
             var ev = new CanWeightlessMoveEvent(uid);
             RaiseLocalEvent(uid, ref ev, true);
 
             touching = ev.CanMove || xform.GridUid != null || MapGridQuery.HasComp(xform.GridUid);
+            // cmu edit start: the open space around a zero-g ship is still part of its grid, but there's nothing there
+            if (cmuZeroG.Adrift && !ev.CanMove)
+                touching = false;
+            // cmu edit end
 
             // If we're not on a grid, and not able to move in space check if we're close enough to a grid to touch.
             if (!touching && MobMoverQuery.TryComp(uid, out var mobMover))
@@ -321,21 +355,38 @@ public abstract partial class SharedMoverController : VirtualController
             else
             {
                 friction = moveSpeedComponent?.OffGridFriction ?? _offGridDamping;
+                // cmu edit start: drifting through open space never slows down by itself
+                if (cmuZeroG.Adrift)
+                    friction = 0f;
+                // cmu edit end
             }
 
             accel = moveSpeedComponent?.WeightlessAcceleration ?? MovementSpeedModifierComponent.DefaultWeightlessAcceleration;
+            // cmu edit start
+            accel *= cmuZeroG.AccelerationMultiplier;
+            // cmu edit end
+
         }
         else
         {
-            var virtualGroundEvent = new IsVirtualGroundForMovementEvent();
-            RaiseLocalEvent(uid, ref virtualGroundEvent);
-
             // Should we ignore the friction of the tile we're standing on?
             if (MapGridQuery.TryComp(xform.GridUid, out var gridComp)
                 && _mapSystem.TryGetTileRef(xform.GridUid.Value, gridComp, xform.Coordinates, out var tile)
-                && physicsComponent.BodyStatus == BodyStatus.OnGround
-                && !(tile.Tile.IsEmpty && virtualGroundEvent.Grounded))
-                tileDef = (ContentTileDefinition)_tileDefinitionManager[tile.Tile.TypeId];
+                && physicsComponent.BodyStatus == BodyStatus.OnGround)
+            {
+                // CMU: virtual support only changes friction on empty tiles. Ordinary floors do not
+                // need the potentially expensive Z-level support search.
+                var virtualGround = false;
+                if (tile.Tile.IsEmpty)
+                {
+                    var virtualGroundEvent = new IsVirtualGroundForMovementEvent();
+                    RaiseLocalEvent(uid, ref virtualGroundEvent);
+                    virtualGround = virtualGroundEvent.Grounded;
+                }
+
+                if (!virtualGround)
+                    tileDef = (ContentTileDefinition)_tileDefinitionManager[tile.Tile.TypeId];
+            }
 
             var walkSpeed = moveSpeedComponent?.CurrentWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
             var sprintSpeed = moveSpeedComponent?.CurrentSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
@@ -377,6 +428,16 @@ public abstract partial class SharedMoverController : VirtualController
         if (!weightless || touching)
             Accelerate(ref velocity, in wishDir, accel, frameTime);
 
+        // CMU14: while walking, clamp movement at the edge of a tile with no standable ground.
+        if (!mover.Sprinting &&
+            velocity != Vector2.Zero &&
+            WalkingLedgeGuardQuery.HasComp(uid))
+        {
+            var ledgeGuard = new CMUWalkingLedgeGuardEvent(velocity, frameTime);
+            RaiseLocalEvent(uid, ref ledgeGuard);
+            velocity = ledgeGuard.Velocity;
+        }
+
         SetWishDir((uid, mover), wishDir);
 
         /*
@@ -415,6 +476,10 @@ public abstract partial class SharedMoverController : VirtualController
                 TryGetSound(weightless, uid, mover, mobMover, xform, out var sound, tileDef: tileDef))
             {
                 var soundModifier = mover.Sprinting ? InputMoverComponent.SprintingSoundModifier : InputMoverComponent.WalkingSoundModifier;
+                // CMU14
+                var volumeEv = new GetMobFootstepVolumeEvent();
+                RaiseLocalEvent(uid, ref volumeEv);
+                soundModifier += volumeEv.Modifier;
 
                 var audioParams = sound.Params
                     .AddVolume(sound.Params.Volume + soundModifier)
@@ -423,11 +488,15 @@ public abstract partial class SharedMoverController : VirtualController
                 // If we're a relay target then predict the sound for all relays.
                 if (relaySource != null)
                 {
-                    _audio.PlayPredicted(sound, uid, relaySource.Value, audioParams);
+                    // CMU14: bound sources before allocation and filter their original floor.
+                    // _audio.PlayPredicted(sound, uid, relaySource.Value, audioParams);
+                    PlayCMUFootstepSound(sound, uid, relaySource.Value, audioParams);
                 }
                 else
                 {
-                    _audio.PlayPredicted(sound, uid, uid, audioParams);
+                    // CMU14
+                    // _audio.PlayPredicted(sound, uid, uid, audioParams);
+                    PlayCMUFootstepSound(sound, uid, uid, audioParams);
                 }
             }
         }
@@ -577,7 +646,7 @@ public abstract partial class SharedMoverController : VirtualController
     {
         sound = null;
 
-        if (!CanSound() || !_tags.HasTag(uid, FootstepSoundTag))
+        if (!CanSound())
             return false;
 
         var coordinates = xform.Coordinates;
@@ -611,6 +680,18 @@ public abstract partial class SharedMoverController : VirtualController
             return false;
 
         mobMover.StepSoundDistance -= distanceNeeded;
+
+        // CMU14: water movement overrides footwear, including silent walking.
+        var mobSound = new GetMobFootstepSoundEvent();
+        RaiseLocalEvent(uid, ref mobSound);
+        if (mobSound.Handled)
+        {
+            sound = mobSound.Sound;
+            return sound != null;
+        }
+
+        if (!_tags.HasTag(uid, FootstepSoundTag))
+            return false;
 
         if (FootstepModifierQuery.TryComp(uid, out var moverModifier))
         {
@@ -796,6 +877,10 @@ public abstract partial class SharedMoverController : VirtualController
                 TryGetSound(false, uid, inputMover, mobMover, targetTransform, out var sound, tileDef: tileDef))
             {
                 var soundModifier = inputMover.Sprinting ? 3.5f : 1.5f;
+                // CMU14
+                var volumeEv = new GetMobFootstepVolumeEvent();
+                RaiseLocalEvent(uid, ref volumeEv);
+                soundModifier += volumeEv.Modifier;
                 var volume = sound.Params.Volume + soundModifier;
 
                 var audioParams = sound.Params
@@ -805,11 +890,15 @@ public abstract partial class SharedMoverController : VirtualController
                 // If we're a relay target then predict the sound for all relays.
                 if (relayTarget != null)
                 {
-                    _audio.PlayPredicted(sound, uid, relayTarget.Source, audioParams);
+                    // CMU14
+                    // _audio.PlayPredicted(sound, uid, relayTarget.Source, audioParams);
+                    PlayCMUFootstepSound(sound, uid, relayTarget.Source, audioParams);
                 }
                 else
                 {
-                    _audio.PlayPredicted(sound, uid, uid, audioParams);
+                    // CMU14
+                    // _audio.PlayPredicted(sound, uid, uid, audioParams);
+                    PlayCMUFootstepSound(sound, uid, uid, audioParams);
                 }
             }
 
@@ -854,7 +943,23 @@ public abstract partial class SharedMoverController : VirtualController
                 {
                     var previousButtons = tileMovement.CurrentSlideMoveButtons;
                     var previousInitialKeyDownTime = tileMovement.MovementKeyInitialDownTime;
-                    InitializeSlideToCenter(physicsUid, tileMovement);
+
+                    // cmu change
+                    var crossedZLevel = XformQuery.TryGetComponent(tileMovement.Origin.EntityId, out var originParentXform) &&
+                        originParentXform.MapUid != targetTransform.MapUid;
+
+                    if (crossedZLevel && previousButtons != MoveButtons.None)
+                    {
+                        var offset = DirVecForButtons(previousButtons);
+                        offset = inputMover.TargetRelativeRotation.RotateVec(offset);
+                        InitializeSlideToTarget(physicsUid, tileMovement, targetTransform.LocalPosition + offset, previousButtons);
+                    }
+                    else
+                    {
+                        InitializeSlideToCenter(physicsUid, tileMovement);
+                    }
+                    // cmu change
+
                     tileMovement.CurrentSlideMoveButtons = previousButtons;
                     tileMovement.MovementKeyInitialDownTime = previousInitialKeyDownTime;
                     UpdateSlide(physicsUid, physicsUid, tileMovement, inputMover);
@@ -1123,7 +1228,10 @@ public abstract partial class SharedMoverController : VirtualController
     {
         // A relayed mover controls another entity, so its own static body (for example an
         // oviposited queen) must not prevent the movable relay target from receiving input.
-        if (RelayQuery.HasComp(entity))
+        // Only active relays count: during ComponentShutdown the component still exists but
+        // is no longer relaying, and skipping the check there would leave CanMove enabled
+        // after the relay is gone (e.g. a static queen leaving her eye).
+        if (RelayQuery.TryComp(entity, out var relay) && relay.LifeStage == ComponentLifeStage.Running)
             return;
 
         // If we don't have a physics component, or have a static body type then we can't move.

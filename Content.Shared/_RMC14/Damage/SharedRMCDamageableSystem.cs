@@ -41,6 +41,9 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.CMU14.GasMask;
+using Content.Shared.CMU14.ShipWeapons; // CMU14
+using Content.Shared.CMU14.Yautja;
+using Content.Shared._RMC14.Smoke;
 using Content.Shared.Storage;
 using Robust.Shared.Containers;
 
@@ -68,6 +71,8 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
     [Dependency] private SharedContainerSystem _con = default!;
     [Dependency] private ItemSlotsSystem _itemSlot = default!;
     [Dependency] private SharedGasMaskSystem _mask = default!;
+
+    private readonly List<(EntityUid, UserDamageOverTimeComponent)> _damagedUsers = new(); // CMU14
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
@@ -205,18 +210,29 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
 
     private void OnMultiplierFlagsDamageModify(Entity<DamageMultiplierFlagsComponent> ent, ref DamageModifyEvent args)
     {
-        if (!_damageableQuery.HasComp(ent) ||
-            !TryComp(args.Tool, out DamageMultipliersComponent? multComponent))
-        {
+        if (!_damageableQuery.HasComp(ent))
             return;
+
+        if (TryComp(args.Tool, out DamageMultipliersComponent? multComponent))
+        {
+            foreach (var flag in multComponent.Multipliers.Keys)
+            {
+                if ((ent.Comp.Flags & flag) == DamageMultiplierFlag.None)
+                    continue;
+
+                args.Damage *= multComponent.Multipliers[flag];
+            }
         }
 
-        foreach (var flag in multComponent.Multipliers.Keys)
+        if (TryComp(args.Tool, out DamageBoostsComponent? boostComponent))
         {
-            if ((ent.Comp.Flags & flag) == DamageMultiplierFlag.None)
-                continue;
+            foreach (var boost in boostComponent.Boosts)
+            {
+                if ((ent.Comp.Flags & boost.Flags) == DamageMultiplierFlag.None)
+                    continue;
 
-            args.Damage *= multComponent.Multipliers[flag];
+                args.Damage += boost.Damage;
+            }
         }
     }
 
@@ -250,6 +266,17 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
             return;
 
         var modifyTotal = args.Damage.GetTotal();
+        // Structural blast damage cannot consume a human's remaining damage budget.
+        // Injurable discards unsupported types when committing the damage.
+        if (TryComp<InjurableComponent>(ent, out var injurable))
+        {
+            modifyTotal = FixedPoint2.Zero;
+            foreach (var (type, amount) in args.Damage.DamageDict)
+            {
+                if (_damageable.CanBeDamagedBy((ent.Owner, injurable), type))
+                    modifyTotal += amount;
+            }
+        }
         var totalDamage = _damageable.GetTotalDamage((ent.Owner, damageable));
         if (modifyTotal <= FixedPoint2.Zero || totalDamage + modifyTotal <= ent.Comp.Max)
             return;
@@ -379,11 +406,11 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
         if (!_prototypes.TryIndex(groupId, out var group))
             return equal;
 
-        var currentDamage = _damageable.GetAllDamage(damageable);
+        var currentDamage = _damageable.GetDamageByType(damageable.Comp); // CMU14: read current values without cloning every damage type.
         _types.Clear();
         foreach (var type in group.DamageTypes)
         {
-            if (currentDamage.DamageDict.TryGetValue(type, out var current) &&
+            if (currentDamage.TryGetValue(type, out var current) &&
                 current > FixedPoint2.Zero)
             {
                 _types.Add(type);
@@ -399,7 +426,7 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
             for (var i = _types.Count - 1; i >= 0; i--)
             {
                 var type = _types[i];
-                var current = currentDamage.DamageDict[type];
+                var current = currentDamage[type]; // CMU14
 
                 var existingHeal = add ? -damage.GetValueOrDefault(type) : damage.GetValueOrDefault(type);
                 left += existingHeal;
@@ -517,6 +544,17 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
         }
 
         _damageable.TryChangeDamage(target, damageBase, ignoreResistances);
+    }
+
+    // CMU14 method
+    private static DamageSpecifier WithoutInhaledDamage(DamageSpecifier damage)
+    {
+        if (!damage.DamageDict.ContainsKey(LethalDamageType))
+            return damage;
+
+        var filtered = new DamageSpecifier(damage);
+        filtered.DamageDict.Remove(LethalDamageType);
+        return filtered;
     }
 
     public virtual bool TryGetDestroyedAt(EntityUid destructible, [NotNullWhen(true)] out FixedPoint2? destroyed)
@@ -638,8 +676,14 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
             }
         }
 
+        // CMU14: DoDamage can kill entities and mutate this component set through death
+        // hooks, which invalidates the live enumerator mid-scan. Iterate a snapshot.
+        _damagedUsers.Clear();
         var userDamageOverTimeQuery = EntityQueryEnumerator<UserDamageOverTimeComponent>();
         while (userDamageOverTimeQuery.MoveNext(out var user, out var userDamage))
+            _damagedUsers.Add((user, userDamage));
+
+        foreach (var (user, userDamage) in _damagedUsers)
         {
             if (time < userDamage.NextDamageAt)
                 continue;
@@ -702,6 +746,14 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
 
                 userDamage.NextDamageAt = time + userDamage.DamageEvery;
 
+                // CMU14: internals keep out the same gases a filter does, but only hold neurotoxin out for a while per exposure.
+                var internalsSealed = _mask.IsBreathingInternals(user);
+                if (internalsSealed && TryComp<GasMaskFilterDamageComponent>(contact, out var internalsDamage) && internalsDamage.Neurotoxin)
+                    internalsSealed = _mask.TryBlockNeurotoxinWithInternals(user);
+
+                if (internalsSealed && HasComp<GasMaskFilterDamageComponent>(contact))
+                    continue;
+
                 //this is horrible
                 if (TryComp<ContainerManagerComponent>(user, out var uinv))
                 {
@@ -718,10 +770,11 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
                                     slot.ContainerSlot is not null && slot.ContainerSlot.ContainedEntity is not null &&
                                     TryComp<GasMaskFilterComponent>(slot.ContainerSlot.ContainedEntity.Value, out var filt))
                                 {
-                                    if (filt.Integrity != 0.0f && TryComp<GasMaskFilterDamageComponent>(contact, out var dam))
+                                    if (TryComp<GasMaskFilterDamageComponent>(contact, out var dam) &&
+                                        (filt.Integrity != 0.0f || dam.OrbitalGas && filt.LastOrbitalGasDamage == time)) // CMU14
                                     {
                                         _mask.DamageFilter(slot.ContainerSlot.ContainedEntity.Value, filt, dam);
-                                        if (dam.Neurotoxin == filt.NeurotoxinResist)
+                                        if (dam.OrbitalGas || dam.Neurotoxin == filt.NeurotoxinResist) // CMU14
                                             blocked = true;
                                     }
                                 }
@@ -747,11 +800,11 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
                                             TryComp<GasMaskFilterComponent>
                                             (slot.ContainerSlot.ContainedEntity.Value, out var filt))
                                         {
-                                            if (filt.Integrity != 0.0f && TryComp<GasMaskFilterDamageComponent>
-                                                (contact, out var dam))
+                                            if (TryComp<GasMaskFilterDamageComponent>(contact, out var dam) &&
+                                                (filt.Integrity != 0.0f || dam.OrbitalGas && filt.LastOrbitalGasDamage == time)) // CMU14
                                             {
                                                 _mask.DamageFilter(slot.ContainerSlot.ContainedEntity.Value, filt, dam);
-                                                if (dam.Neurotoxin == filt.NeurotoxinResist)
+                                                if (dam.OrbitalGas || dam.Neurotoxin == filt.NeurotoxinResist) // CMU14
                                                     blocked = true;
                                             }
                                         }
@@ -764,20 +817,40 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
                         continue;
                 }
 
+                if (HasComp<YautjaComponent>(user) &&
+                    HasComp<EvenSmokeComponent>(contact) &&
+                    _random.Prob(0.75f))
+                {
+                    continue;
+                }
+
+                // CMU14: orbital organ and xeno effects use the same filter/internals protection as poison.
+                if (HasComp<CMUOrbitalGasComponent>(contact))
+                {
+                    var exposure = new CMUOrbitalGasExposureEvent(user);
+                    RaiseLocalEvent(contact, ref exposure);
+                }
+
+                // CMU14 Begin: internals keep smoke out of the lungs, so only the burn on the skin gets through
+                var sealedLungs = HasComp<EvenSmokeComponent>(contact) && internalsSealed;
+
                 if (damage.Damage != null)
-                    DoDamage((contact, damage), user, damage.Damage);
+                    DoDamage((contact, damage), user, sealedLungs ? WithoutInhaledDamage(damage.Damage) : damage.Damage);
 
                 if (damage.ArmorPiercingDamage != null)
-                    DoDamage((contact, damage), user, damage.ArmorPiercingDamage, true, acidic: damage.Acidic);
+                    DoDamage((contact, damage), user, sealedLungs ? WithoutInhaledDamage(damage.ArmorPiercingDamage) : damage.ArmorPiercingDamage, true, acidic: damage.Acidic);
 
-                if (damage.Emotes is { Count: > 0 } emotes)
+                if (!sealedLungs && damage.Emotes is { Count: > 0 } emotes)
                 {
                     var emote = _random.Pick(emotes);
                     DoEmote(user, emote);
                 }
 
-                if (damage.Popup is { } popup && _random.Prob(0.5f))
+                if (sealedLungs && _random.Prob(0.5f))
+                    _popup.PopupEntity(Loc.GetString("cmu-smoke-internals-acid-burns"), user, user, PopupType.SmallCaution);
+                else if (!sealedLungs && damage.Popup is { } popup && _random.Prob(0.5f))
                     _popup.PopupEntity(popup, user, user, PopupType.SmallCaution);
+                // CMU14 End
 
                 _audio.PlayPvs(damage.Sound, user);
 

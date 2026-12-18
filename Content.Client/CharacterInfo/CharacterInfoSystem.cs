@@ -4,6 +4,7 @@ using Content.Shared.Roles;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility; // CMU14: lore primer pictures
 
 namespace Content.Client.CharacterInfo;
 
@@ -48,7 +49,9 @@ public sealed partial class CharacterInfoSystem : EntitySystem
             msg.Job,
             msg.JobTitle,
             Name(entity),
-            msg.LorePrimerLines);
+            msg.LorePrimerLines,
+            msg.LorePrimerImage, // CMU14: lore primer pictures
+            msg.LorePrimerLogos); // CMU14: lore primer pictures
 
         OnCharacterUpdate?.Invoke(data);
     }
@@ -67,7 +70,9 @@ public sealed partial class CharacterInfoSystem : EntitySystem
         ProtoId<JobPrototype>? JobId,
         string JobTitle,
         string EntityName,
-        List<string> LorePrimerLines
+        List<string> LorePrimerLines,
+        SpriteSpecifier? LorePrimerImage, // CMU14: lore primer pictures
+        List<SpriteSpecifier> LorePrimerLogos // CMU14: lore primer pictures
     );
 
     /// <summary>

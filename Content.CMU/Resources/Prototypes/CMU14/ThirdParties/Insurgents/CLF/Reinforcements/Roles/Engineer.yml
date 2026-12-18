@@ -69,7 +69,6 @@
   equipment:
     head: RMCHelmetWelding
     mask: RMCCombatUtilityKnifeA
-    ears: RMCHeadsetDistressCLF
     jumpsuit: RMCJumpsuitCLFWebbingBuckshot
     outerClothing: RMCCoatMilitia
     gloves: CMHandsInsulated

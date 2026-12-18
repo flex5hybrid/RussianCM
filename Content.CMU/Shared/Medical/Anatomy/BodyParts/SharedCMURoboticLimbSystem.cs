@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using Content.Shared.CMU14.Medical.Anatomy.BodyParts.Events;
 using Content.Shared.CMU14.Medical.Core;
+using Content.Shared.CMU14.Medical.Defibrillator;
+using Content.Shared.CMU14.Medical.Synth;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Repairable;
@@ -72,6 +74,7 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
         SubscribeLocalEvent<CMUHumanMedicalComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<CMUHumanMedicalComponent, DamageModifyAfterResistEvent>(OnDamageModifyAfterResist);
         SubscribeLocalEvent<CMUHumanMedicalComponent, DamageDealtEvent>(OnHealingDamageDealt, before: [typeof(DamageableSystem)]);
+        SubscribeLocalEvent<CMUHumanMedicalComponent, RMCDefibrillatorProtectedDamageEvent>(OnDefibProtectedDamage);
 
         CacheRepairableDamageTypes();
 
@@ -139,6 +142,41 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
             args.Damage = adjusted;
     }
 
+    private void OnDefibProtectedDamage(Entity<CMUHumanMedicalComponent> ent, ref RMCDefibrillatorProtectedDamageEvent args)
+    {
+        if (HasComp<SynthComponent>(ent.Owner))
+            return;
+
+        args.Protected = GetProtectedDefibDamage(ent.Owner);
+    }
+
+    /// <summary>
+    /// Returns the robotic limb damage medical healing cannot remove, per damage type.
+    /// The defib revival threshold must not count it against the patient.
+    /// </summary>
+    public DamageSpecifier GetProtectedDefibDamage(EntityUid body)
+    {
+        var aggregate = _damageable.GetAllDamage(body);
+        var protectedDamage = new DamageSpecifier();
+        foreach (var (part, _) in _medicalIndex.GetBodyParts(body))
+        {
+            if (!HasComp<CMURoboticLimbComponent>(part) ||
+                !TryComp<BodyPartHealthComponent>(part, out var health))
+                continue;
+
+            foreach (var (type, amount) in health.BodyDamage.DamageDict)
+            {
+                var available = aggregate.DamageDict.GetValueOrDefault(type);
+                if (amount <= FixedPoint2.Zero || available <= FixedPoint2.Zero)
+                    continue;
+
+                protectedDamage.DamageDict[type] = FixedPoint2.Min(amount, available);
+            }
+        }
+
+        return protectedDamage;
+    }
+
     private void OnInteractUsing(Entity<CMUHumanMedicalComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled ||
@@ -170,7 +208,7 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
 
         if (!TryPickRepairTarget(user, ent.Owner, repairKind, out var part, out var robotic))
         {
-            _popup.PopupClient(Loc.GetString("rmc-repairable-not-damaged", ("target", ent.Owner)),
+            _popup.PopupEntity(Loc.GetString("rmc-repairable-not-damaged", ("target", ent.Owner)),
                 user,
                 user,
                 PopupType.SmallCaution);
@@ -269,9 +307,10 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
         PopupRepairFinish(args.User, ent.Owner, used, part, args.RepairKind);
     }
 
-    private TimeSpan GetRepairDelay(EntityUid user, EntityUid patient, CMURoboticLimbComponent robotic)
+    public TimeSpan GetRepairDelay(EntityUid user, EntityUid patient, CMURoboticLimbComponent robotic)
     {
-        var delay = user == patient ? robotic.SelfRepairTime : robotic.RepairTime;
+        var selfPenalty = user == patient && !HasComp<CMUNoSelfRepairPenaltyComponent>(user);
+        var delay = selfPenalty ? robotic.SelfRepairTime : robotic.RepairTime;
         var multiplier = _skills.GetSkillDelayMultiplier(user, robotic.RepairSkill);
         return TimeSpan.FromSeconds(delay.TotalSeconds * multiplier);
     }
@@ -396,7 +435,7 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
         }
 
         var group = repairKind == CMURoboticLimbRepairKind.Brute ? BruteGroup : BurnGroup;
-        _partHealth.HealPartDamage(body, part, group, repaired, healPart: false);
+        _partHealth.AccountForRoboticRepair(body, part, group, repaired);
 
         return repaired;
     }
@@ -506,7 +545,7 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
 
         var selfMsg = Loc.GetString(selfKey, ("target", target), ("tool", tool), ("limb", limb));
         var othersMsg = Loc.GetString(othersKey, ("user", user), ("target", target), ("tool", tool), ("limb", limb));
-        _popup.PopupPredicted(selfMsg, othersMsg, target, user);
+        _popup.PopupEntity(selfMsg, othersMsg, target, user);
     }
 
     private void PopupRepairFinish(
@@ -526,28 +565,34 @@ public sealed partial class SharedCMURoboticLimbSystem : EntitySystem
 
         var selfMsg = Loc.GetString(selfKey, ("target", target), ("tool", tool), ("limb", limb));
         var othersMsg = Loc.GetString(othersKey, ("user", user), ("target", target), ("tool", tool), ("limb", limb));
-        _popup.PopupPredicted(selfMsg, othersMsg, target, user);
+        _popup.PopupEntity(selfMsg, othersMsg, target, user);
     }
 
     private string LimbName(EntityUid part)
     {
         if (!TryComp<BodyPartComponent>(part, out var bodyPart))
-            return "limb";
+            return Loc.GetString("cmu-robotic-limb-type-limb");
 
-        var type = bodyPart.PartType switch
+        var type = Loc.GetString(bodyPart.PartType switch
         {
-            BodyPartType.Arm => "arm",
-            BodyPartType.Hand => "hand",
-            BodyPartType.Leg => "leg",
-            BodyPartType.Foot => "foot",
-            _ => "limb",
-        };
-        return bodyPart.Symmetry switch
+            BodyPartType.Arm => "cmu-robotic-limb-type-arm",
+            BodyPartType.Hand => "cmu-robotic-limb-type-hand",
+            BodyPartType.Leg => "cmu-robotic-limb-type-leg",
+            BodyPartType.Foot => "cmu-robotic-limb-type-foot",
+            _ => "cmu-robotic-limb-type-limb",
+        });
+
+        var sideKey = bodyPart.Symmetry switch
         {
-            BodyPartSymmetry.Left => "left " + type,
-            BodyPartSymmetry.Right => "right " + type,
-            _ => type,
+            BodyPartSymmetry.Left => "cmu-robotic-limb-side-left",
+            BodyPartSymmetry.Right => "cmu-robotic-limb-side-right",
+            _ => null,
         };
+
+        if (sideKey == null)
+            return type;
+
+        return Loc.GetString("cmu-robotic-limb-sided", ("side", Loc.GetString(sideKey)), ("type", type));
     }
 }
 

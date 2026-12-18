@@ -56,6 +56,9 @@ public sealed partial class VehicleSupplyEntry
     [DataField]
     public List<EntProtoId> Hardpoints = new();
 
+    [DataField] // CMU14: issued once, when a new frame comes out of the depot.
+    public List<EntProtoId> FactoryModules = new();
+
     [DataField]
     public List<VehicleSupplyLoadoutCategory> LoadoutCategories = new();
 
@@ -68,6 +71,10 @@ public sealed partial class VehicleSupplyConsoleComponent : Component
 {
     [DataField(required: true)]
     public List<VehicleSupplyEntry> Vehicles = new();
+
+    // CMU14: optional groundside mapping override; ships inherit their side.
+    [DataField]
+    public string? Faction;
 
     [DataField]
     public float LiftSearchRange = 20f;

@@ -6,5 +6,5 @@ namespace Content.Shared.CMU14.Medical.Treatment.FirstAid;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class CMUOrganClampComponent : Component, ICMSurgeryToolComponent
 {
-    public string ToolName => "an organ clamp";
+    public LocId ToolName => "cmu-surgery-tool-organ-clamp";
 }

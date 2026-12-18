@@ -13,6 +13,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Prototypes;
 using Content.Shared.Stunnable;
@@ -47,10 +48,12 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
     [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
 
     private EntityQuery<HiveComponent> _query;
     private EntityQuery<HiveMemberComponent> _memberQuery;
 
+    private static readonly ProtoId<NpcFactionPrototype> RmcXenoFaction = "RMCXeno";
     private readonly HashSet<EntityUid> _contacting = new();
 
     public override void Initialize()
@@ -95,6 +98,7 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
             var boost = Spawn(null, MapCoordinates.Nullspace);
             var evoOverride = EnsureComp<EvolutionOverrideComponent>(boost);
             evoOverride.Amount = 10;
+            evoOverride.IgnoreGranter = true; // CMU14: hijacking requires leaving the ovipositor.
             Dirty(boost, evoOverride);
 
             EnsureComp<TimedDespawnComponent>(boost).Lifetime = 180;
@@ -156,7 +160,7 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
             if (!prototype.TryComp(out XenoComponent? xeno, _compFactory))
                 continue;
 
-            if (xeno.UnlockAt == TimeSpan.Zero || prototype.HasComponent<XenoHiddenComponent>(_compFactory))
+            if (xeno.UnlockAt == TimeSpan.Zero || prototype.HasComp<XenoHiddenComponent>(_compFactory))
                 continue;
 
             ent.Comp.Unlocks.GetOrNew(xeno.UnlockAt).Add(prototype.ID);
@@ -263,22 +267,10 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         if (hive.IndividualAllies.Contains(ent))
             return true;
 
-        if (TryComp<NpcFactionMemberComponent>(ent, out var factionComp))
-        {
-            bool hit = false;
-            // O(n) at best i think
-            foreach (var fac in factionComp.Factions)
-            {
-                if (hive.Allies.Contains(fac))
-                {
-                    hit = true;
-                    break;
-                }
-            }
-            return hit;
-        }
-
-        return false;
+        // CMU14: most hives have no faction alliances. Skip the target lookup in that case.
+        return hive.Allies.Count > 0
+               && TryComp<NpcFactionMemberComponent>(ent, out var factions)
+               && hive.Allies.Overlaps(factions.Factions);
     }
 
     /// <summary>
@@ -310,6 +302,27 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         {
             Log.Error($"Tried to set hive of {ToPrettyString(member)} to bad hive entity {ToPrettyString(hive)}");
             return; // invalid hive was passed, prevent it breaking anything else
+        }
+
+        var oldFaction = old is { } oldHive && _query.TryComp(oldHive, out var previousHiveComp)
+            ? previousHiveComp.NpcFaction
+            : null;
+        var newFaction = hiveEnt?.Comp.NpcFaction;
+
+        if (oldFaction != newFaction)
+        {
+            if (oldFaction is { } oldFactionId)
+                _npcFaction.RemoveFaction(member.Owner, oldFactionId);
+
+            if (newFaction is { } newFactionId)
+            {
+                _npcFaction.RemoveFaction(member.Owner, RmcXenoFaction);
+                _npcFaction.AddFaction(member.Owner, newFactionId);
+            }
+            else if (oldFaction is not null)
+            {
+                _npcFaction.AddFaction(member.Owner, RmcXenoFaction);
+            }
         }
 
         comp.Hive = hive;
@@ -553,13 +566,15 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         RaiseLocalEvent(hive, ref ev, true);
     }
 
-    public bool JoinBurrowedLarva(Entity<HiveComponent> hive, ICommonSession session)
+    public bool JoinBurrowedLarva(Entity<HiveComponent> hive, ICommonSession session, bool ignorePoolGate = false) // CMU14
     {
         if (_net.IsClient)
             return false;
 
-        if (!hive.Comp.BurrowedLarvaEnabled // CMU14
-            || hive.Comp.BurrowedLarva <= 0)
+        // CMU14: presets with the pool disabled (Colony Fall) must still reincarnate sacrificed xenos
+        if (!ignorePoolGate
+            && (!hive.Comp.BurrowedLarvaEnabled
+                || hive.Comp.BurrowedLarva <= 0))
             return false;
 
         if (!TryGetBurrowedLarvaSpawnPosition(hive, out var position))
@@ -584,6 +599,12 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
 
     private bool TryGetBurrowedLarvaSpawnPosition(Entity<HiveComponent> hive, out EntityCoordinates position)
     {
+        // CMU14: xeno feedback and lifecycle.
+        // Hijack evacuates the hive before the old core finishes being destroyed.
+        if (hive.Comp.HijackSurged &&
+            TryGetBurrowedLarvaSpawnPositionAt<XenoEvolutionGranterComponent>(hive, out position))
+            return true;
+
         if (TryGetBurrowedLarvaSpawnPositionAt<HiveCoreComponent>(hive, out position) ||
             TryGetBurrowedLarvaSpawnPositionAt<XenoEvolutionGranterComponent>(hive, out position) ||
             TryGetBurrowedLarvaSpawnPositionAtXeno(hive, out position))
@@ -635,6 +656,7 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
     {
         return member.Hive == hive.Owner &&
                !TerminatingOrDeleted(uid) &&
+               !EntityManager.IsQueuedForDeletion(uid) && // CMU14: hijack queues planet cores/xenos in the same tick it respawns their players
                !HasComp<BurrowedLarvaSpawnBlockedComponent>(uid) &&
                !_mobState.IsDead(uid);
     }

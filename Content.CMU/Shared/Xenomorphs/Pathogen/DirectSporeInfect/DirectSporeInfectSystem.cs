@@ -1,4 +1,3 @@
-using Content.Shared.CMU14.Xenomorphs.Pathogen.Mycotoxin;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Parasite;
@@ -8,9 +7,7 @@ using Content.Shared.Popups;
 using Content.Shared.DoAfter;
 using Content.Shared.CMU14.Xenomorphs.Pathogen.Walker;
 using Content.Shared._RMC14.Xenonids.Hive;
-using Content.Shared.Inventory;
 using Robust.Shared.Network;
-using Robust.Shared.Random;
 
 namespace Content.Shared.CMU14.Xenomorphs.Pathogen.DirectSporeInfect;
 
@@ -23,8 +20,6 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
     [Dependency] private XenoSystem _xeno = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedXenoParasiteSystem _parasite = default!;
     [Dependency] private INetManager _net = default!;
 
@@ -48,7 +43,7 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
 
         if (!_xeno.CanAbilityAttackTarget(xeno, target.Value))
         {
-            _popup.PopupClient(
+            _popup.PopupEntity(
                 Loc.GetString("cmu-xeno-direct-spore-infect-invalid"),
                 xeno,
                 xeno);
@@ -57,7 +52,7 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
 
         if (_mobState.IsDead(target.Value))
         {
-            _popup.PopupClient(
+            _popup.PopupEntity(
                 Loc.GetString("cmu-xeno-direct-spore-infect-dead"),
                 xeno,
                 xeno);
@@ -66,7 +61,7 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
 
         if (HasComp<CMUPathogenWalkerComponent>(target.Value))
         {
-            _popup.PopupClient(
+            _popup.PopupEntity(
                 Loc.GetString("cmu-xeno-direct-spore-infect-invalid"),
                 xeno,
                 xeno);
@@ -75,7 +70,7 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
 
         if (!HasComp<InfectableComponent>(target.Value))
         {
-            _popup.PopupClient(
+            _popup.PopupEntity(
                 Loc.GetString("cmu-xeno-direct-spore-infect-invalid"),
                 xeno,
                 xeno);
@@ -84,7 +79,7 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
 
         if (HasComp<VictimInfectedComponent>(target.Value))
         {
-            _popup.PopupClient(
+            _popup.PopupEntity(
                 Loc.GetString("cmu-xeno-direct-spore-infect-already"),
                 xeno,
                 xeno);
@@ -134,45 +129,13 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
         if (_mobState.IsDead(target))
             return;
 
-        if (HasComp<VictimInfectedComponent>(target))
+        if (HasComp<VictimInfectedComponent>(target) || HasComp<CMUPathogenWalkerComponent>(target))
             return;
 
         if (!_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, xeno.Comp.PlasmaCost))
             return;
 
         var sourceHive = _hive.GetHive(xeno.Owner)?.Owner;
-
-        EntityUid? protItem = null;
-        foreach (var slot in new[] { "mask", "head" })
-        {
-            if (!_inventory.TryGetSlotEntity(target, slot, out var item))
-                continue;
-            if (!TryComp(item, out MycotoxinProtectionComponent? _))
-                continue;
-            protItem = item;
-            break;
-        }
-
-        if (protItem != null && !_random.Prob(0.1f))
-        {
-            _popup.PopupClient(
-                Loc.GetString("cmu-xeno-direct-spore-infect-blocked"),
-                xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        // Strip the protective item on success
-        if (protItem != null)
-        {
-            foreach (var slot in new[] { "mask", "head" })
-            {
-                if (_inventory.TryGetSlotEntity(target, slot, out var slotItem) && slotItem == protItem)
-                {
-                    _inventory.TryUnequip(target, slot, force: true);
-                    break;
-                }
-            }
-        }
 
         args.Handled = true;
 
@@ -185,7 +148,7 @@ public sealed partial class CMUXenoDirectSporeInfectSystem : EntitySystem
                 _parasite.SetHive((target, victimComp), hiveEnt);
         }
 
-        _popup.PopupPredicted(
+        _popup.PopupEntity(
             Loc.GetString("cmu-xeno-direct-spore-infect-hit", ("target", target)),
             Loc.GetString("cmu-xeno-direct-spore-infect-hit", ("target", target)),
             xeno,

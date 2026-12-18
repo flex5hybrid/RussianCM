@@ -2,6 +2,7 @@
 // Copyright (c) 2026 wray-git
 // SPDX-License-Identifier: AGPL-3.0-only
 using Content.Shared.CMU14.ZLevelBuilding;
+using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.Maps;
 using Robust.Server.GameObjects;
@@ -25,6 +26,7 @@ public sealed partial class TileApplierSystem : EntitySystem
     [Dependency] private  ITileDefinitionManager _tileDef = default!;
 
     /// <summary>The invisible per-tile support marker spawned on laid floors (see tiles.yml).</summary>
+    private const string LaidFloorProto = "CMUZLaidFloor";
     private const string TileFloorSupportProto = "AU14TileFloorSupport";
 
     private EntityQuery<MapGridComponent> _gridQuery;
@@ -39,6 +41,7 @@ public sealed partial class TileApplierSystem : EntitySystem
         _zMapQuery = GetEntityQuery<CMUZLevelMapComponent>();
         SubscribeLocalEvent<TileApplierComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<TileFloorSupportComponent, EntityTerminatingEvent>(OnSupportTerminating);
+        SubscribeLocalEvent<ZLaidFloorComponent, AnchorStateChangedEvent>(OnLaidFloorAnchorChanged);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
         SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ =>
         {
@@ -62,31 +65,55 @@ public sealed partial class TileApplierSystem : EntitySystem
             _tileDef.TryGetDefinition(ent.Comp.Tile, out var def))
         {
             var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-            // Rebuilding also replaces the claim when the new tile has the same value (and no tile event fires).
-            _queuedTileRemovals.Remove((gridUid, tile));
-            _map.SetTile(gridUid, grid, tile, new Tile(def.TileId));
-
-            // On an upper z-level the floor needs structural support or it caves in: drop an invisible support
-            // marker so the tile is tracked. Ground / underground floors rest on the ground and are inherently
-            // stable, so we skip the marker there (and avoid a per-tile entity on every normal floor).
-            if (IsUpperLevel(xform.MapUid) && !TileHasFloorSupport(gridUid, grid, tile))
-                Spawn(TileFloorSupportProto, _map.GridTileToLocal(gridUid, grid, tile));
+            LayFloor((gridUid, grid), tile, xform.MapUid, new Tile(def.TileId));
         }
 
         // The tile is laid; the applier entity has done its job.
         QueueDel(ent.Owner);
     }
 
+    public EntityUid? LayFloor(Entity<MapGridComponent> grid, Vector2i tile, EntityUid? map, Tile floor)
+    {
+        var replacing = _queuedTileRemovals.Remove((grid.Owner, tile));
+        var newFloor = replacing || !_map.TryGetTileRef(grid.Owner, grid.Comp, tile, out var previous) ||
+                       CMUZLevelOpeningCache.IsFallThroughTile(previous.Tile, _tileDef);
+        _map.SetTile(grid.Owner, grid.Comp, tile, floor);
+        return newFloor ? MarkLaidFloor(grid, tile, map) : null;
+    }
+
+    public EntityUid MarkLaidFloor(Entity<MapGridComponent> grid, Vector2i tile, EntityUid? map)
+    {
+        foreach (var uid in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile))
+        {
+            if (!TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid) &&
+                (HasComp<TileFloorSupportComponent>(uid) || HasComp<ZLaidFloorComponent>(uid)))
+                return uid;
+        }
+
+        return Spawn(IsUpperLevel(map) ? TileFloorSupportProto : LaidFloorProto, _map.GridTileToLocal(grid.Owner, grid.Comp, tile));
+    }
+
+    private void OnLaidFloorAnchorChanged(Entity<ZLaidFloorComponent> ent, ref AnchorStateChangedEvent args)
+    {
+        if (!args.Anchored && !TerminatingOrDeleted(ent))
+            QueueDel(ent);
+    }
+
     /// <summary>When a tile's support marker dies (collapses), remove the floor tile it stood for.</summary>
     private void OnSupportTerminating(Entity<TileFloorSupportComponent> ent, ref EntityTerminatingEvent args)
     {
-        var xform = Transform(ent);
+        QueueFloorRemoval(ent.Owner);
+    }
+
+    public void QueueFloorRemoval(EntityUid owner)
+    {
+        var xform = Transform(owner);
         if (!xform.Anchored || xform.GridUid is not { } gridUid || TerminatingOrDeleted(gridUid) || !_gridQuery.TryComp(gridUid, out var grid))
             return;
 
         var tile = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
-        _queuedTileRemovals[(gridUid, tile)] = ent.Owner;
-        _pendingTileRemovals.Enqueue((gridUid, tile, ent.Owner));
+        _queuedTileRemovals[(gridUid, tile)] = owner;
+        _pendingTileRemovals.Enqueue((gridUid, tile, owner));
     }
 
     public override void Update(float frameTime)
@@ -125,7 +152,8 @@ public sealed partial class TileApplierSystem : EntitySystem
     {
         foreach (var anchored in _map.GetAnchoredEntities(gridUid, grid, tile))
         {
-            if (!TerminatingOrDeleted(anchored) && HasComp<TileFloorSupportComponent>(anchored))
+            if (!TerminatingOrDeleted(anchored) && !EntityManager.IsQueuedForDeletion(anchored) &&
+                (HasComp<TileFloorSupportComponent>(anchored) || HasComp<ZLaidFloorComponent>(anchored)))
                 return true;
         }
 

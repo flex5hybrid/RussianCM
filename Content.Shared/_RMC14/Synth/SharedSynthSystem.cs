@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Damage; // CMU14
 using Content.Shared._RMC14.IdentityManagement;
+using Content.Shared._RMC14.Marines.Skills; // CMU14
 using Content.Shared._RMC14.Medical.HUD.Components;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Medical.Unrevivable;
@@ -8,6 +9,7 @@ using Content.Shared._RMC14.Repairable;
 using Content.Shared._RMC14.StatusEffect;
 using Content.Shared.Actions;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.CMU14.Medical.Synth; // CMU14
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -36,6 +38,7 @@ namespace Content.Shared._RMC14.Synth;
 public abstract partial class SharedSynthSystem : EntitySystem
 {
     private static readonly TimeSpan UnableUsePopupCooldown = TimeSpan.FromSeconds(1);
+    private static readonly EntProtoId<SkillDefinitionComponent> ConstructionSkill = "RMCSkillConstruction"; // CMU14
     private static readonly ProtoId<DamageGroupPrototype>[] SynthImmuneGroups = ["Toxin", "Airloss"]; // CMU14
     private readonly HashSet<ProtoId<DamageTypePrototype>> _synthImmuneTypes = new(); // CMU14
 
@@ -50,11 +53,13 @@ public abstract partial class SharedSynthSystem : EntitySystem
     [Dependency] private RMCStatusEffectSystem _rmcStatusEffects = default!;
     [Dependency] private MobThresholdSystem _mobThreshold = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SkillsSystem _skills = default!; // CMU14
     [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
         base.Initialize();
+        InitializeGenerations(); // CMU14: shared generation speed and pounce mechanics.
 
         SubscribeLocalEvent<SynthComponent, ComponentStartup>(OnSynthStartup);
         SubscribeLocalEvent<SynthComponent, ComponentShutdown>(OnShutdown);
@@ -278,7 +283,7 @@ public abstract partial class SharedSynthSystem : EntitySystem
         }
 
         var ev = new RMCSynthRepairEvent();
-        var repairTime = selfRepair ? synth.Comp.SelfRepairTime : synth.Comp.RepairTime;
+        var repairTime = GetRepairTime(synth, user); // CMU14
         var doAfter = new DoAfterArgs(EntityManager, user, repairTime, ev, synth, used: args.Used)
         {
             BreakOnMove = true,
@@ -301,12 +306,12 @@ public abstract partial class SharedSynthSystem : EntitySystem
                     if (!selfRepair)
                         return;
 
-                    _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+                    _popup.PopupEntity(selfMsg, othersMsg, user, user);
                 }
             }
             else
             {
-                _popup.PopupClient(Loc.GetString("rmc-repairable-not-damaged", ("target", synth)), user, user, PopupType.SmallCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-repairable-not-damaged", ("target", synth)), user, user, PopupType.SmallCaution);
             }
         }
         else if (HasComp<RMCCableCoilComponent>(used))
@@ -323,12 +328,23 @@ public abstract partial class SharedSynthSystem : EntitySystem
                     if (!selfRepair)
                         return;
 
-                    _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+                    _popup.PopupEntity(selfMsg, othersMsg, user, user);
                 }
             }
             // No damage: leave InteractUsing unhandled so AfterInteract can open synth surgery dispatch.
         }
     }
+
+    // CMU14 start: FLOW-11. The chassis repair delay. Self-repair pays SelfRepairTime unless the user has
+    // CMUNoSelfRepairPenaltyComponent, in which case it takes as long as someone else doing it.
+    public TimeSpan GetRepairTime(Entity<SynthComponent> synth, EntityUid user)
+    {
+        var selfPenalty = user == synth.Owner && !HasComp<CMUNoSelfRepairPenaltyComponent>(user);
+        return selfPenalty
+            ? synth.Comp.SelfRepairTime
+            : synth.Comp.RepairTime * _skills.GetSkillDelayMultiplier(user, ConstructionSkill);
+    }
+    // CMU14 end
 
     private void OnSynthRepairDoAfter(Entity<SynthComponent> synth, ref RMCSynthRepairEvent args)
     {
@@ -350,7 +366,7 @@ public abstract partial class SharedSynthSystem : EntitySystem
 
             var selfMsg = Loc.GetString("rmc-synth-repair-brute-finish-self", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
             var othersMsg = Loc.GetString("rmc-synth-repair-brute-finish", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            _popup.PopupEntity(selfMsg, othersMsg, user, user);
         }
         else if (HasComp<RMCCableCoilComponent>(args.Used) && _stack.TryUse(args.Used.Value, 1))
         {
@@ -359,7 +375,7 @@ public abstract partial class SharedSynthSystem : EntitySystem
 
             var selfMsg = Loc.GetString("rmc-synth-repair-burn-finish-self", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
             var othersMsg = Loc.GetString("rmc-synth-repair-burn-finish", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            _popup.PopupEntity(selfMsg, othersMsg, user, user);
         }
     }
 
@@ -385,7 +401,7 @@ public abstract partial class SharedSynthSystem : EntitySystem
         if (args.Handled)
         {
             var msg = Loc.GetString(ent.Comp.Popup, ("user", args.User), ("used", args.Used), ("target", args.Target));
-            _popup.PopupClient(msg, args.User, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, args.User, args.User, PopupType.SmallCaution);
         }
     }
 
@@ -419,7 +435,7 @@ public abstract partial class SharedSynthSystem : EntitySystem
         synthComp.NextUnableUsePopup = time + UnableUsePopupCooldown;
 
         var msg = Loc.GetString("rmc-species-synth-programming-prevents-use", ("user", synth), ("tool", tool));
-        _popup.PopupClient(msg, synth, synth, PopupType.SmallCaution);
+        _popup.PopupEntity(msg, synth, synth, PopupType.SmallCaution);
     }
 }
 

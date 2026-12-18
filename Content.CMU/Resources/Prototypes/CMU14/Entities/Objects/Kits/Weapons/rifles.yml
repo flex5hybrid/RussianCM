@@ -21,6 +21,52 @@
         amount: 2
       - id: RMCMagazineRifleMAR40
         amount: 7
+        
+- type: entity
+  parent: RMCKitBase
+  id: AU14KitWeaponM20A
+  name: M20A rifle case
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,9,3
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+      - id: AUWeaponRifleM20A
+        amount: 1
+      - id: AU14MagazineRifleM20A
+        amount: 9
+  
+- type: entity
+  parent: RMCKitBase
+  id: CMUKitWeaponM20A2
+  name: M20A2 rifle case
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,11,3 # 12 slots
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+      - id: CMUWeaponRifleM20A2
+        amount: 1
+      - id: AU14MagazineRifleM20A
+        amount: 9
+      - id: CMUMagazineRifleM20AAP
+        amount: 1
 
 - type: entity
   parent: RMCKitBase
@@ -112,7 +158,13 @@
       - id: AU14WeaponRifleM16A1
         amount: 1
       - id: RMCMagazineRifleM16
-        amount: 9
+        amount: 5
+      - id: CMUMagazineRifleM16APExt
+        amount: 1
+      - id: CMUMagazineRifleM16AP
+        amount: 1
+      - id: CMUMagazineRifleM16Extended
+        amount: 2
 
 - type: entity
   parent: RMCKitBase
@@ -134,7 +186,13 @@
       - id: AU14WeaponRifleM16A2
         amount: 1
       - id: RMCMagazineRifleM16
-        amount: 9
+        amount: 5
+      - id: CMUMagazineRifleM16APExt
+        amount: 1
+      - id: CMUMagazineRifleM16AP
+        amount: 1
+      - id: CMUMagazineRifleM16Extended
+        amount: 2
 
 - type: entity
   parent: RMCKitBase
@@ -146,7 +204,7 @@
   - type: Storage
     maxItemSize: Ginormous
     grid:
-    - 0,0,9,3
+    - 0,0,9,4
   - type: Sprite
     sprite: _RMC14/Objects/Storage/procase_mini.rsi
   - type: Icon
@@ -155,32 +213,14 @@
     contents:
       - id: AU14WeaponRifleKramerAR
         amount: 1
+      - id: CMULACNAttachmentKramerStock
+        amount: 1
+      - id: CMULACNAttachmentKarbineStock
+        amount: 1
       - id: AU14WeaponRifleKramerMagazineAP
         amount: 1
       - id: AU14WeaponRifleKramerMagazineStandard
         amount: 8
-
-- type: entity
-  parent: RMCKitBase
-  id: AU14KitWeaponM20a
-  name: M20A rifle case
-  components:
-  - type: Item
-    size: Ginormous
-  - type: Storage
-    maxItemSize: Ginormous
-    grid:
-    - 0,0,9,3
-  - type: Sprite
-    sprite: _RMC14/Objects/Storage/procase_mini.rsi
-  - type: Icon
-    sprite: _RMC14/Objects/Storage/procase_mini.rsi
-  - type: StorageFill
-    contents:
-      - id: AUWeaponRifleM20A
-        amount: 1
-      - id: AU14MagazineRifleM20A
-        amount: 9
 
 - type: entity
   parent: RMCKitBase
@@ -387,3 +427,27 @@
         amount: 1
       - id: AU14MagazineRifleXM20A2
         amount: 5
+
+- type: entity
+  parent: RMCKitBase
+  id: CMU14KitWeaponM41AMK1PMC
+  name: M41A/2 MK1 rifle case
+  components:
+  - type: Item
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Ginormous
+    grid:
+    - 0,0,9,3
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: Icon
+    sprite: _RMC14/Objects/Storage/procase_mini.rsi
+  - type: StorageFill
+    contents:
+      - id: CMU14WeaponRifleM41AMK1PMC
+        amount: 1
+      - id: CMMagazineRifleM54CMK1AP
+        amount: 1
+      - id: CMMagazineRifleM54CMK1
+        amount: 8

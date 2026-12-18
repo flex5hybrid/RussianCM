@@ -1,0 +1,71 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: CMUSuitFirefighter
+  id: CMUSuitProximityHZP12
+  name: "HZP-12 Entry-Type Proximity Suit"
+  description: "The 'HZP-12' is a bulky extreme environment suit manufactured by Lorenz SysTech Development under Seegson industrial contract for personnel operating in severe thermal hazard zones."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CharonsCrucible/CMUSuitProximityHZP12.rsi
+  - type: RMCImmuneToIgnition
+    immuneToDirectHits: false
+  - type: ClothingGrantComponents
+    components:
+    - type: RMCImmuneToFireTileDamage
+      bypassWhitelist:
+        components:
+        - RMCFireImmunityBypass
+    - type: CMULavaProtection
+  - type: FireProtection
+    reduction: 0.9
+  - type: CMUFireCoverage
+    uncoveredHeadPenalty: 0.6
+  - type: TemperatureProtection
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.3
+  # 16% slower, not the firefighter suit's 38%.
+  - type: ClothingSpeedModifier
+    walkModifier: 0.84
+    sprintModifier: 0.84
+
+- type: entity
+  parent: CMUFireHelmet
+  id: CMUHoodProximityHZP12
+  name: "HZP-12 Entry-Type Proximity Hood"
+  description: "A sealed thermal hood component of the HZP-12 proximity suit system. It provides head and neck protection against extreme heat."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CharonsCrucible/CMUHoodProximityHZP12.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CharonsCrucible/CMUHoodProximityHZP12.rsi
+  - type: RMCImmuneToIgnition
+    immuneToDirectHits: false
+  - type: FireProtection
+    reduction: 0.2
+
+- type: entity
+  parent: CMHandsInsulated
+  id: CMUGlovesProximityHZP12
+  name: "HZP-12 Entry-Type Proximity Gloves"
+  description: "Thermal-insulated boots designed for use with the HZP-12 proximity suit system."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CharonsCrucible/CMUGlovesProximityHZP12.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CharonsCrucible/CMUGlovesProximityHZP12.rsi
+  - type: FireProtection
+    reduction: 0.05
+
+- type: entity
+  parent: RMCBootsCBRN
+  id: CMUBootsProximityHZP12
+  name: "HZP-12 Entry-Type Proximity Boots"
+  description: "Thermal-insulated boots designed for use with the HZP-12 proximity suit system."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/CharonsCrucible/CMUBootsProximityHZP12.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/CharonsCrucible/CMUBootsProximityHZP12.rsi
+  - type: FireProtection
+    reduction: 0.05

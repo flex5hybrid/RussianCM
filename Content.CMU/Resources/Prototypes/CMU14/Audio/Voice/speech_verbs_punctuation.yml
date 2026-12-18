@@ -1,0 +1,15 @@
+# Extra punctuation verbs, wired up in SpeechComponent.SuffixSpeechVerbs.
+# Priority 5 beats the plain "?" and "!" verbs but loses to "!!" (yells, priority 10).
+- type: speechVerb
+  id: CMUDemand
+  name: cmu-chat-speech-verb-name-demand
+  speechVerbStrings:
+  - cmu-chat-speech-verb-demand
+  priority: 5
+
+- type: speechVerb
+  id: CMUSing
+  name: cmu-chat-speech-verb-name-sing
+  speechVerbStrings:
+  - cmu-chat-speech-verb-sing
+  priority: 5

@@ -1,0 +1,14 @@
+- type: entity
+  parent: RMCActionCassetteBase
+  id: CMUActionCassetteAutoplay
+  name: Autoplay
+  description: Toggles moving on to the next song by itself when the current one ends.
+  components:
+  - type: Action
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/cassette_player.rsi
+      state: walkman_next
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:CMUCassetteAutoplayToggleActionEvent

@@ -155,6 +155,18 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
         UpdateEntityLanguages(ent.Owner);
     }
 
+    // cmu edit start: lets CMU systems pick the language a character speaks by default
+    public void SetDefaultLanguage(Entity<LanguageComponent?> ent, ProtoId<LanguagePrototype> language)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        ent.Comp.DefaultLanguage = language;
+        if (!TryFixCurrentLanguage(ent))
+            Dirty(ent);
+    }
+    // cmu edit end
+
     public bool TryFixCurrentLanguage(Entity<LanguageComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp, false))
@@ -253,6 +265,21 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
             return ObfuscateMessageSisterLanguage(speakerMessage, language, similarity);
 
         return ObfuscateMessage(speakerMessage, language);
+    }
+
+    // CMU14 method: preserve the disguised body's actual language restrictions.
+    public void CopyLanguages(EntityUid source, EntityUid target)
+    {
+        if (!TryComp<LanguageComponent>(source, out var original))
+            return;
+
+        var copy = EnsureComp<LanguageComponent>(target);
+        copy.SpokenLanguages = new(original.SpokenLanguages);
+        copy.UnderstoodLanguages = new(original.UnderstoodLanguages);
+        copy.CurrentLanguage = original.CurrentLanguage;
+        copy.DefaultLanguage = original.DefaultLanguage;
+        copy.Preset = original.Preset;
+        Dirty(target, copy);
     }
 
     public void SetExclusiveLanguage(Entity<LanguageComponent?> ent, ProtoId<LanguagePrototype> language)

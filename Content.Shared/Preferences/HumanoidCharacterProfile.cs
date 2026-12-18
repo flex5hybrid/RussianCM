@@ -4,9 +4,12 @@ using System.Text.RegularExpressions;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.NamedItems;
 using Content.Shared._RMC14.Xenonids.Name;
+using Content.Shared.CMU14.Medical.Blood; // CMU14
 using Content.Shared.CMU14.Allegiance;
 using Content.Shared.CMU14.Origin;
+using Content.Shared.CMU14.Preferences; // CMU14
 using Content.Shared.CMU14.Threats;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.CCVar;
 using Content.Shared.Clothing;
 using Content.Shared.Chat.Prototypes;
@@ -53,6 +56,9 @@ namespace Content.Shared.Preferences
 
         public const int MinWeight = 90;
         public const int MaxWeight = 300;
+        public const int MinSyntheticGeneration = 1; // CMU14
+        public const int MaxSyntheticGeneration = 4; // CMU14
+        public const int SyntheticModelSuffixMaxLength = 12; // CMU14
 
         /// <summary>
         /// Job preferences for initial spawn.
@@ -232,12 +238,20 @@ namespace Content.Shared.Preferences
         [DataField]
         public ProtoId<PlatoonPrototype>? Platoon { get; private set; } = null;
 
+        [DataField]
+        public YautjaCharacterProfile YautjaProfile { get; private set; } = YautjaCharacterProfile.Default;
         /// <summary>
         /// Whether this character is a synthetic. Requires the synthetic job whitelist to
         /// set to true; if true, the character will only be resolved into synthetic jobs.
         /// </summary>
         [DataField]
         public bool Synthetic { get; private set; } = false;
+
+        [DataField]
+        public int SyntheticGeneration { get; private set; } = MinSyntheticGeneration; // CMU14
+
+        [DataField]
+        public string SyntheticModelSuffix { get; private set; } = string.Empty; // CMU14
 
         [DataField]
         public string ShortExamine { get; private set; } = string.Empty;
@@ -307,7 +321,10 @@ namespace Content.Shared.Preferences
             string height = "",
             int weight = 160,
             BuildType build = BuildType.Average,
-            bool hideMetaInformation = false)
+            bool hideMetaInformation = false,
+            YautjaCharacterProfile? yautjaProfile = null,
+            int syntheticGeneration = MinSyntheticGeneration, // CMU14
+            string syntheticModelSuffix = "") // CMU14
         {
             Name = name;
             FlavorText = flavortext;
@@ -334,10 +351,13 @@ namespace Content.Shared.Preferences
             Origin = origin;
             Platoon = platoon;
             Synthetic = synthetic;
+            SyntheticGeneration = Math.Clamp(syntheticGeneration, MinSyntheticGeneration, MaxSyntheticGeneration); // CMU14
+            SyntheticModelSuffix = ClampSyntheticModelSuffix(syntheticModelSuffix); // CMU14
             _threatPreferences = threatPreferences ?? new();
             _gamemodeJobPriorities = NormalizeGamemodeJobPriorities(gamemodeJobPriorities);
             _gamemodeAntagPreferences = NormalizeGamemodeSetPreferences(gamemodeAntagPreferences);
             _gamemodeThreatPreferences = NormalizeGamemodeSetPreferences(gamemodeThreatPreferences);
+            YautjaProfile = yautjaProfile?.Clone() ?? YautjaCharacterProfile.Default;
             ShortExamine = shortExamine;
             FullDescription = fullDescription;
             MedicalRecord = medicalRecord;
@@ -350,7 +370,7 @@ namespace Content.Shared.Preferences
             HideMetaInformation = hideMetaInformation;
         }
 
-        private static string NormalizePreferenceGamemode(string? gamemode)
+        private static string NormalizePreferenceGamemode(string? gamemode) // CMU14 Method
         {
             if (string.IsNullOrWhiteSpace(gamemode))
                 return string.Empty;
@@ -360,6 +380,9 @@ namespace Content.Shared.Preferences
                 "insurgency" => "Insurgency",
                 "colonyfall" => "ColonyFall",
                 "distresssignal" => "DistressSignal",
+                // CMU14: Force on Force keeps its own preference store; military and colony
+                // role preferences are edited on the Force on Force tab directly.
+                "forceonforce" => "ForceOnForce",
                 _ => gamemode.Trim()
             };
         }
@@ -487,8 +510,21 @@ namespace Content.Shared.Preferences
                 other.Height,
                 other.Weight,
                 other.Build,
-                other.HideMetaInformation)
+                other.HideMetaInformation,
+                other.YautjaProfile,
+                other.SyntheticGeneration, // CMU14
+                other.SyntheticModelSuffix) // CMU14
         {
+            // CMU14: Force on Force roles, hijacking, announcements and identification.
+            FoFSide = other.FoFSide;
+            FoFFallback = other.FoFFallback;
+            BloodType = other.BloodType; // CMU14
+            // cmu edit start
+            FoxtrotSquadOptIn = other.FoxtrotSquadOptIn;
+            Religion = other.Religion;
+            ArmorFlavorText = other.ArmorFlavorText;
+            HelmetFlavorText = other.HelmetFlavorText;
+            // cmu edit end
         }
 
         /// <summary>
@@ -713,7 +749,9 @@ namespace Content.Shared.Preferences
 
         public HumanoidCharacterProfile WithSex(Sex sex)
         {
-            return new(this) { Sex = sex };
+            var profile = new HumanoidCharacterProfile(this) { Sex = sex }; // CMU14: keep the record build's overlay matched to sex.
+            profile.Appearance = CMUHumanBodyType.Apply(profile.Appearance, profile.Species, sex, profile.Build); // CMU14
+            return profile;
         }
 
         public HumanoidCharacterProfile WithVoice(ProtoId<EmoteSoundsPrototype> voice)
@@ -728,13 +766,17 @@ namespace Content.Shared.Preferences
 
         public HumanoidCharacterProfile WithSpecies(string species)
         {
-            return new(this) { Species = species };
+            var profile = new HumanoidCharacterProfile(this) { Species = species }; // CMU14: remove or restore the human build overlay when species changes.
+            profile.Appearance = CMUHumanBodyType.Apply(profile.Appearance, profile.Species, profile.Sex, profile.Build); // CMU14
+            return profile;
         }
 
 
         public HumanoidCharacterProfile WithCharacterAppearance(HumanoidCharacterAppearance appearance)
         {
-            return new(this) { Appearance = appearance };
+            var profile = new HumanoidCharacterProfile(this); // CMU14: Build controls the human body overlay even when other markings change.
+            profile.Appearance = CMUHumanBodyType.Apply(appearance, profile.Species, profile.Sex, profile.Build); // CMU14
+            return profile;
         }
 
         public HumanoidCharacterProfile WithSpawnPriorityPreference(SpawnPriorityPreference spawnPriority)
@@ -830,12 +872,43 @@ namespace Content.Shared.Preferences
             };
         }
 
+        public HumanoidCharacterProfile WithYautjaProfile(YautjaCharacterProfile profile)
+        {
+            return new(this) { YautjaProfile = profile.Clone() };
+        }
+
         public HumanoidCharacterProfile WithSynthetic(bool synthetic)
         {
             return new(this)
             {
                 Synthetic = synthetic
             };
+        }
+
+        // CMU14 method
+        public HumanoidCharacterProfile WithSyntheticGeneration(int generation)
+        {
+            return new(this)
+            {
+                SyntheticGeneration = Math.Clamp(generation, MinSyntheticGeneration, MaxSyntheticGeneration)
+            };
+        }
+
+        // CMU14 method
+        public HumanoidCharacterProfile WithSyntheticModelSuffix(string suffix)
+        {
+            return new(this)
+            {
+                SyntheticModelSuffix = ClampSyntheticModelSuffix(suffix)
+            };
+        }
+
+        // CMU14 method
+        private static string ClampSyntheticModelSuffix(string suffix)
+        {
+            return suffix.Length > SyntheticModelSuffixMaxLength
+                ? suffix[..SyntheticModelSuffixMaxLength]
+                : suffix;
         }
 
         public HumanoidCharacterProfile WithShortExamine(string shortExamine)
@@ -875,7 +948,9 @@ namespace Content.Shared.Preferences
 
         public HumanoidCharacterProfile WithBuild(BuildType build)
         {
-            return new(this) { Build = build };
+            var profile = new HumanoidCharacterProfile(this) { Build = build }; // CMU14: records Build is the source of the human body overlay.
+            profile.Appearance = CMUHumanBodyType.Apply(profile.Appearance, profile.Species, profile.Sex, build); // CMU14
+            return profile;
         }
 
         public HumanoidCharacterProfile WithHideMetaInformation(bool hideMetaInformation)
@@ -915,14 +990,23 @@ namespace Content.Shared.Preferences
         public HumanoidCharacterProfile WithJobFromCvar(IConfigurationManager cfg)
         {
             // This path should run only rarely, so the cvar does not need to be locally stored
-            var jobs = new HashSet<string>(cfg.GetCVar(CCVars.NewCharacterJobs).Split(","));
+            // CMU14: walk the cvar in list order so the first entry reliably gets High priority;
+            // a HashSet iterates in hash order. Skip jobs validation would drop anyway (unknown ids
+            // and setPreference false roles like marine squad jobs, which cannot hold preferences).
+            var jobs = cfg.GetCVar(CCVars.NewCharacterJobs).Split(",");
+            var prototypes = IoCManager.Resolve<IPrototypeManager>();
             var priority = JobPriority.High;
             Dictionary<ProtoId<JobPrototype>, JobPriority> priorities = new();
 
-            foreach (var job in jobs)
+            foreach (var entry in jobs)
             {
                 // Remove whitespaces in case the input contained any
-                priorities.Add(job.Trim(), priority);
+                var job = entry.Trim();
+                if (!prototypes.TryIndex<JobPrototype>(job, out var proto) || !proto.SetPreference)
+                    continue;
+
+                if (!priorities.TryAdd(job, priority))
+                    continue;
 
                 // There can be only one High priority
                 priority = JobPriority.Medium;
@@ -978,11 +1062,12 @@ namespace Content.Shared.Preferences
         public IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> GetJobPrioritiesForGamemode(string? gamemode)
         {
             var key = NormalizePreferenceGamemode(gamemode);
-            if (string.IsNullOrEmpty(key) ||
-                !_gamemodeJobPriorities.TryGetValue(key, out var priorities))
-            {
+            // CMU14
+            if (string.IsNullOrEmpty(key))
                 return _jobPriorities;
-            }
+
+            if (!_gamemodeJobPriorities.TryGetValue(key, out var priorities))
+                return _jobPriorities;
 
             return NormalizeJobPriorities(priorities);
         }
@@ -1142,6 +1227,12 @@ namespace Content.Shared.Preferences
 
             var list = new HashSet<ProtoId<TraitPrototype>>(_traitPreferences) { traitId };
 
+            // cmu edit start: picking a trait drops any trait it cannot be taken with
+            list.RemoveWhere(other => other != traitId &&
+                                      protoManager.TryIndex(other, out var otherTrait) &&
+                                      traitProto.CMUConflictsWith(otherTrait));
+            // cmu edit end
+
             if (traitCategory == null || traitCategory.MaxTraitPoints < 0)
             {
                 return new(this)
@@ -1202,6 +1293,15 @@ namespace Content.Shared.Preferences
             if (Gender != other.Gender) return false;
             if (Species != other.Species) return false;
             if (PreferenceUnavailable != other.PreferenceUnavailable) return false;
+            // CMU14: Force on Force roles, hijacking, announcements and identification.
+            if (FoFSide != other.FoFSide || FoFFallback != other.FoFFallback) return false;
+            if (BloodType != other.BloodType) return false; // CMU14
+            // cmu edit start
+            if (FoxtrotSquadOptIn != other.FoxtrotSquadOptIn) return false;
+            if (Religion != other.Religion) return false;
+            if (ArmorFlavorText != other.ArmorFlavorText) return false;
+            if (HelmetFlavorText != other.HelmetFlavorText) return false;
+            // cmu edit end
             if (SpawnPriority != other.SpawnPriority) return false;
             if (SquadPreference != other.SquadPreference) return false;
             if (!_jobPriorities.SequenceEqual(other._jobPriorities)) return false;
@@ -1219,7 +1319,31 @@ namespace Content.Shared.Preferences
             if (Allegiance != other.Allegiance) return false;
             if (Origin != other.Origin) return false;
             if (Platoon != other.Platoon) return false;
+            if (!YautjaProfile.Appearance.Equals(other.YautjaProfile.Appearance) ||
+                YautjaProfile.Name != other.YautjaProfile.Name ||
+                YautjaProfile.Age != other.YautjaProfile.Age ||
+                YautjaProfile.Sex != other.YautjaProfile.Sex ||
+                YautjaProfile.Gender != other.YautjaProfile.Gender ||
+                YautjaProfile.ArmorPrototype != other.YautjaProfile.ArmorPrototype ||
+                YautjaProfile.MaskPrototype != other.YautjaProfile.MaskPrototype ||
+                YautjaProfile.MaskAccessoryPrototype != other.YautjaProfile.MaskAccessoryPrototype ||
+                YautjaProfile.GreavesPrototype != other.YautjaProfile.GreavesPrototype ||
+                YautjaProfile.BracerPrototype != other.YautjaProfile.BracerPrototype ||
+                YautjaProfile.CasterPrototype != other.YautjaProfile.CasterPrototype ||
+                YautjaProfile.ClanRank != other.YautjaProfile.ClanRank ||
+                YautjaProfile.OwnerRank != other.YautjaProfile.OwnerRank ||
+                YautjaProfile.Status != other.YautjaProfile.Status ||
+                YautjaProfile.CapePrototype != other.YautjaProfile.CapePrototype ||
+                YautjaProfile.CapeColor != other.YautjaProfile.CapeColor ||
+                YautjaProfile.TranslatorType != other.YautjaProfile.TranslatorType ||
+                YautjaProfile.InvisibilitySound != other.YautjaProfile.InvisibilitySound ||
+                YautjaProfile.Legacy != other.YautjaProfile.Legacy ||
+                YautjaProfile.Unique != other.YautjaProfile.Unique ||
+                YautjaProfile.FlavorText != other.YautjaProfile.FlavorText)
+                return false;
             if (Synthetic != other.Synthetic) return false;
+            if (SyntheticGeneration != other.SyntheticGeneration) return false; // CMU14
+            if (SyntheticModelSuffix != other.SyntheticModelSuffix) return false; // CMU14
             if (ShortExamine != other.ShortExamine) return false;
             if (FullDescription != other.FullDescription) return false;
             if (MedicalRecord != other.MedicalRecord) return false;
@@ -1351,6 +1475,12 @@ namespace Content.Shared.Preferences
                 name = GetName(Species, gender);
             }
 
+            // cmu edit start
+            name = Content.Shared.CMU14.Preferences.CMUCharacterName.Normalize(name,
+                Origin == Content.Shared.CMU14.Preferences.CMUCharacterName.ArtificialWombOrigin,
+                Synthetic);
+            // cmu edit end
+
             string flavortext;
             var maxFlavorTextLength = configManager.GetCVar(CCVars.MaxFlavorTextLength);
             if (FlavorText.Length > maxFlavorTextLength)
@@ -1391,7 +1521,8 @@ namespace Content.Shared.Preferences
                 _ => BuildType.Average // Invalid enum values.
             };
 
-            var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, Sex);
+            var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, sex); // CMU14: validate markings against the normalized sex.
+            appearance = CMUHumanBodyType.Apply(appearance, Species, sex, build); // CMU14: migrate and validate saved character builds.
 
             var prefsUnavailableMode = PreferenceUnavailable switch
             {
@@ -1500,10 +1631,14 @@ namespace Content.Shared.Preferences
             }
 
             // Validate allegiance
-            if (Allegiance != null && !prototypeManager.HasIndex<AllegiancePrototype>(Allegiance.Value))
+            // cmu edit start: drop allegiances that can no longer be picked at round start
+            if (Allegiance != null &&
+                (!prototypeManager.TryIndex<AllegiancePrototype>(Allegiance.Value, out var allegiance) ||
+                 !allegiance.RoundStart))
             {
                 Allegiance = null;
             }
+            // cmu edit end
 
             // Validate origin
             if (Origin != null && !prototypeManager.HasIndex<OriginPrototype>(Origin.Value))
@@ -1521,6 +1656,17 @@ namespace Content.Shared.Preferences
             _gamemodeJobPriorities = gamemodeJobPriorities;
 
             PreferenceUnavailable = prefsUnavailableMode;
+            // CMU14: Force on Force roles, hijacking, announcements and identification.
+            if (!Enum.IsDefined(FoFSide)) FoFSide = ForceOnForceSide.Either;
+            if (!Enum.IsDefined(FoFFallback)) FoFFallback = ForceOnForceFallback.StayInLobby;
+            if (!Enum.IsDefined(BloodType)) BloodType = CMUBloodTypes.DefaultTypes[0]; // CMU14
+            SyntheticGeneration = Math.Clamp(SyntheticGeneration, MinSyntheticGeneration, MaxSyntheticGeneration); // CMU14
+            SyntheticModelSuffix = ClampSyntheticModelSuffix(SyntheticModelSuffix); // CMU14
+            // cmu edit start
+            if (!prototypeManager.HasIndex(Religion)) Religion = Content.Shared.CMU14.Religion.CMUReligionPrototype.Atheist;
+            ArmorFlavorText = Content.Shared.CMU14.GearFlavor.CMUGearFlavorText.Clamp(ArmorFlavorText);
+            HelmetFlavorText = Content.Shared.CMU14.GearFlavor.CMUGearFlavorText.Clamp(HelmetFlavorText);
+            // cmu edit end
 
             _antagPreferences.Clear();
             _antagPreferences.UnionWith(antags);
@@ -1533,20 +1679,29 @@ namespace Content.Shared.Preferences
             _threatPreferences.UnionWith(threats);
             _gamemodeThreatPreferences = gamemodeThreatPreferences;
 
+            MigrateGlobalLoadout(prototypeManager); // CMU14: migrate pins before job validation removes them.
+
             // Checks prototypes exist for all loadouts and dump / set to default if not.
             var toRemove = new ValueList<string>();
 
             foreach (var (roleName, loadouts) in _loadouts)
             {
-                if (!prototypeManager.HasIndex<RoleLoadoutPrototype>(roleName))
+                // CMU14: concrete pilot jobs can inherit their loadout from a parent job.
+                var resolvedRole = roleName;
+                if (!prototypeManager.HasIndex<RoleLoadoutPrototype>(resolvedRole))
                 {
-                    toRemove.Add(roleName);
-                    continue;
+                    var jobId = roleName.StartsWith("Job") ? roleName.Substring(3) : roleName;
+                    var (_, inherited) = LoadoutSystem.GetJobLoadoutInfo(jobId, prototypeManager);
+                    if (inherited == null)
+                    {
+                        toRemove.Add(roleName);
+                        continue;
+                    }
+                    resolvedRole = inherited.ID;
                 }
 
-                // This happens after we verify the prototype exists
-                // These values are set equal in the database and we need to make sure they're equal here too!
-                loadouts.Role = roleName;
+                // CMU14: preserve the concrete selection key while validating the inherited loadout.
+                loadouts.Role = resolvedRole;
                 loadouts.EnsureValid(this, session, collection);
             }
 
@@ -1623,6 +1778,21 @@ namespace Content.Shared.Preferences
                 if (!protoManager.TryIndex(trait, out var traitProto))
                     continue;
 
+                // cmu edit start: the first of two traits that cannot be taken together wins
+                var conflicts = false;
+                foreach (var kept in result)
+                {
+                    if (protoManager.TryIndex(kept, out var keptProto) && traitProto.CMUConflictsWith(keptProto))
+                    {
+                        conflicts = true;
+                        break;
+                    }
+                }
+
+                if (conflicts)
+                    continue;
+                // cmu edit end
+
                 // Always valid.
                 if (traitProto.Category == null)
                 {
@@ -1694,6 +1864,16 @@ namespace Content.Shared.Preferences
             hashCode.Add((int)ArmorPreference);
             hashCode.Add(SquadPreference);
             hashCode.Add((int)PreferenceUnavailable);
+            // CMU14: Force on Force roles, hijacking, announcements and identification.
+            hashCode.Add(FoFSide);
+            hashCode.Add(FoFFallback);
+            hashCode.Add(BloodType); // CMU14
+            // cmu edit start
+            hashCode.Add(FoxtrotSquadOptIn);
+            hashCode.Add(Religion);
+            hashCode.Add(ArmorFlavorText);
+            hashCode.Add(HelmetFlavorText);
+            // cmu edit end
             hashCode.Add(NamedItems);
             hashCode.Add(PlaytimePerks);
             hashCode.Add(XenoPrefix);
@@ -1702,6 +1882,8 @@ namespace Content.Shared.Preferences
             hashCode.Add(Origin);
             hashCode.Add(Platoon);
             hashCode.Add(Synthetic);
+            hashCode.Add(SyntheticGeneration); // CMU14
+            hashCode.Add(SyntheticModelSuffix); // CMU14
             hashCode.Add(ShortExamine);
             hashCode.Add(FullDescription);
             hashCode.Add(MedicalRecord);
@@ -1746,6 +1928,7 @@ namespace Content.Shared.Preferences
         public RoleLoadout GetLoadoutOrDefault(string id, ICommonSession? session, ProtoId<SpeciesPrototype>? species,
             IEntityManager entManager, IPrototypeManager protoManager)
         {
+            MigrateGlobalLoadout(protoManager); // CMU14: also preserve legacy selections before the profile is saved.
             if (_loadouts.TryGetValue(id, out var loadout))
             {
                 TryMigrateLoadout(loadout, id, protoManager, session, this);

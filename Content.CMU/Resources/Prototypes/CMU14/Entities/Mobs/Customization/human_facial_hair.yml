@@ -1,0 +1,7 @@
+# cmss13 /datum/sprite_accessory/facial_hair/full_english, Professor Van Bandolier's moustache.
+- type: marking
+  id: CMUHumanFacialHairFullEnglish
+  bodyPart: FacialHair
+  sprites:
+  - sprite: CMU14/Mobs/Customization/human_facial_hair_full_english.rsi
+    state: full_english

@@ -135,3 +135,14 @@
   components:
   - type: Sprite
     state: barrel_yellow
+
+# cmu edit start
+- type: entity
+  parent: RMCBarrelBase
+  id: RMCBarrelBlack
+  name: black barrel
+  description: A black storage barrel.
+  components:
+  - type: Sprite
+    state: barrel_black
+# cmu edit end

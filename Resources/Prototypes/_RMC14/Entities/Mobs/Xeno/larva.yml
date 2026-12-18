@@ -11,6 +11,7 @@
     - RMCGuideRoleDrone
   - type: GhostRole
     name: cmu-job-name-xeno-unknown
+  - type: RMCAnimalPrey
   - type: Sprite
     sprite: CMU14/Mobs/Xenos/Larva/larva.rsi # AU14-Edit
     layers:
@@ -25,6 +26,7 @@
     carrierWhitelist:
       components:
       - Synth
+      - Yautja # CMU14: Yautja may carry this caste too - CM-SS13's grab gate reaches MOB_SIZE_XENO (mob_grab.dm:82-89).
   - type: MobState
     allowedStates:
     - Alive
@@ -103,13 +105,17 @@
     - RMCSynthGrabbable
   - type: RMCBuckleOffset
     offset: 0, 0
-  - type: XenoRankNames
+  - type: XenoRankNames # CMU14
     rankNames:
       0: rmc-xeno-young-larva
       2: rmc-xeno-mature-larva
       3: rmc-xeno-elder-larva
-      4: rmc-xeno-elder-larva
-      5: rmc-xeno-elder-larva
+      4: rmc-xeno-ancient-larva
+      5: rmc-xeno-prime-larva
+      6: rmc-xeno-apex-larva
+      7: rmc-xeno-royal-larva
+      8: rmc-xeno-nemesis
+      9: rmc-xeno-nemesis
   - type: FixedIdentity
     name: cmu-job-name-xeno-unknown
   - type: VentCrawler

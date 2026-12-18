@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Threats.Mobs.Biomorph; // CMU14
 using System.Numerics;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Pulling;
@@ -10,6 +11,7 @@ using Content.Shared.DragDrop;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Humanoid; // CMU14: HumanoidProfileComponent for the Yautja instant-carry gate
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mobs;
 using Content.Shared.MouseRotator;
@@ -25,8 +27,12 @@ using Content.Shared.Strip;
 using Content.Shared.Throwing;
 using Content.Shared.Whitelist;
 using Robust.Shared.Physics.Events;
+using Robust.Shared.Physics.Components; // CMU14
+using Robust.Shared.Physics.Systems; // CMU14
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
+using Content.Shared.CMU14.Yautja; // CMU14: YautjaComponent / YautjaBadBloodComponent for the instant-carry gate
+using Content.Shared.CMU14.Fireman; // CMU14: escape multiplier, xeno grabber and the aggressive-grabbed event (FLOW-02)
 
 namespace Content.Shared._RMC14.Fireman;
 
@@ -37,6 +43,7 @@ public sealed partial class FiremanCarrySystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!; // CMU14
     [Dependency] private RMCPullingSystem _rmcPulling = default!;
     [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
     [Dependency] private SkillsSystem _skills = default!;
@@ -123,6 +130,11 @@ public sealed partial class FiremanCarrySystem : EntitySystem
         }
 
         args.ItemUid = actualItem;
+
+        // CMU14: a throw ends the carry. Without this the victim kept BeingCarried and stayed parented to the
+        // thrower after being flung, so it could not be picked up again. StopCarry clears the carry state, restores
+        // standing, unparents on the next tick and deletes the virtual item that represented the victim in hand.
+        StopCarry(carrier.AsNullable(), (actualItem, carriable));
     }
 
     private EntityUid GetActualItem(EntityUid itemUid)
@@ -134,19 +146,19 @@ public sealed partial class FiremanCarrySystem : EntitySystem
     {
         if (!carriable.BeingCarried)
         {
-            _popup.PopupClient(Loc.GetString("rmc-fireman-carry-need-carry-first"), carrier, carrier, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-need-carry-first"), carrier, carrier, PopupType.SmallCaution);
             return false;
         }
 
         if (!carriable.CanThrow)
         {
-            _popup.PopupClient(Loc.GetString("rmc-fireman-carry-cant-throw"), carrier, carrier, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-cant-throw"), carrier, carrier, PopupType.SmallCaution);
             return false;
         }
 
         if (!ValidateCarrierWhitelist(carrier, target, carriable))
         {
-            _popup.PopupClient(Loc.GetString("rmc-fireman-carry-cant-throw"), carrier, carrier, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-cant-throw"), carrier, carrier, PopupType.SmallCaution);
             return false;
         }
 
@@ -159,7 +171,23 @@ public sealed partial class FiremanCarrySystem : EntitySystem
         if (!TryComp(user, out CanFiremanCarryComponent? carrier) || args.Target != user)
             return;
 
-        if (!_rmcPulling.IsPulling(user, ent.Owner))
+        // CMU14: a Yautja lifting an eligible human or xenomorph only needs the aggressive grab. CM-SS13's GRAB_CARRY
+        // holds the victim directly with no separate pull object, and demanding a live pull here made the carry fail
+        // whenever the pull had already dropped (walking, being stunned), which is why pickups felt intermittent.
+        // CMU14: the upstream line was removed outright; kept here so a downmerge flags the divergence:
+        // if (!_rmcPulling.IsPulling(user, ent.Owner))
+        //     return;
+        var yautjaInstant = HasComp<YautjaComponent>(user) &&
+                            (HasComp<XenoComponent>(ent.Owner) ||
+                             HasComp<HumanoidProfileComponent>(ent.Owner) ||
+                             HasComp<BiomorphComponent>(ent.Owner));
+        if (!yautjaInstant && !_rmcPulling.IsPulling(user, ent.Owner))
+            return;
+
+        // CMU14: a Yautja dragging a human themselves without an aggressive grab is stripping them, not
+        // carrying them. This handler runs before SharedStrippableSystem, so claiming the event there would swallow
+        // the strip and replace it with the "grab them aggressively" popup - leave it untouched instead.
+        if (yautjaInstant && !carrier.AggressiveGrab)
             return;
 
         args.Handled = true;
@@ -169,7 +197,15 @@ public sealed partial class FiremanCarrySystem : EntitySystem
 
         if (!carrier.AggressiveGrab)
         {
-            _popup.PopupClient(Loc.GetString("rmc-fireman-carry-need-aggressive-grab"), ent, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-need-aggressive-grab"), ent, user, PopupType.MediumCaution);
+            return;
+        }
+
+        // CMU14: a Yautja lifts an eligible human or xenomorph outright - CM-SS13's grab carries in one motion, so
+        // there is no hold-still timer. Every other carrier, and every other target type, keeps the normal do-after.
+        if (yautjaInstant)
+        {
+            StartCarry((ent.Owner, ent.Comp), user, carrier);
             return;
         }
 
@@ -186,7 +222,7 @@ public sealed partial class FiremanCarrySystem : EntitySystem
             return;
 
         var target = Identity.Name(ent, EntityManager, args.User);
-        _popup.PopupClient(Loc.GetString("rmc-fireman-carry-start-loading", ("targetName", target)), ent, user, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-start-loading", ("targetName", target)), ent, user, PopupType.Medium);
     }
 
     private bool CanCarryEntity(EntityUid user, EntityUid target, CanFiremanCarryComponent carrier, FiremanCarriableComponent carriable)
@@ -198,7 +234,7 @@ public sealed partial class FiremanCarrySystem : EntitySystem
             !HasComp<ChemicalMuscleStimulationComponent>(user) &&
             !_skills.HasSkill(user, carriable.Skill, 1))
         {
-            _popup.PopupClient(Loc.GetString("rmc-fireman-carry-not-trained"), target, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-not-trained"), target, user, PopupType.MediumCaution);
             return false;
         }
 
@@ -228,6 +264,21 @@ public sealed partial class FiremanCarrySystem : EntitySystem
         if (_transform.IsParentOf(Transform(ent.Owner), user))
             return;
 
+        // CMU14: the carry body used to be inline here; it is now the shared StartCarry so the instant Yautja path
+        // runs exactly the same initialisation.
+        StartCarry((ent.Owner, ent.Comp), user, carrier);
+        args.Handled = true; // CMU14: moved here from the carry body (shared with the instant Yautja path).
+    }
+
+    // CMU14: the carry itself, split out of the do-after handler so a Yautja can lift an eligible human or xeno
+    // outright and both paths share the same initialisation.
+    // CMU14 method
+    private void StartCarry(Entity<FiremanCarriableComponent> ent, EntityUid user, CanFiremanCarryComponent carrier)
+    {
+        if (_transform.IsParentOf(Transform(ent.Owner), user))
+            return;
+
+
         ent.Comp.BeingCarried = true;
         Dirty(ent);
 
@@ -239,14 +290,34 @@ public sealed partial class FiremanCarrySystem : EntitySystem
         if (!_timing.ApplyingState && !HasComp<MouseRotatorComponent>(user))
             RemCompDeferred<NoRotateOnMoveComponent>(user);
 
-        args.Handled = true;
+        // CMU14: upstream set `args.Handled = true;` here. It moved to the do-after caller because StartCarry is
+        // shared with the instant Yautja path, which has no do-after to mark handled.
+        // args.Handled = true;
 
         _transform.SetParent(ent, user);
         _transform.SetLocalPosition(ent, Vector2.Zero);
+
+        // CMU14: parenting preserves world momentum, but a carried body must be stationary relative to its carrier.
+        if (TryComp(ent, out PhysicsComponent? physics))
+            _physics.ResetDynamics(ent, physics);
+
         _standing.Down(ent, changeCollision: true);
+
+        // CMU14: match the aggressive-grab state. OnAggressiveGrab gives a xenomorph KnockedDownComponent,
+        // only calling Down() left a carried xeno with its normal standing sprite, so it looked like an ordinary xeno
+        // glued onto the carrier.
+        if (HasComp<XenoComponent>(ent))
+            EnsureComp<KnockedDownComponent>(ent);
 
         _movementSpeed.RefreshMovementSpeedModifiers(user);
         _rmcSprite.SetRenderOrder(user, 1);
+
+        // CMU14: the carried mob has to occupy one of the carrier's hands through a virtual item. ValidateThrow
+        // requires the carrier to be holding the carried entity before it can be thrown, and StopCarry deletes the
+        // matching virtual item on drop, so without this a carried mob could be picked up but never thrown. Spawned
+        // here so the instant Yautja path and the delayed path share exactly the same initialisation.
+        _virtualItem.TrySpawnVirtualItemInHand(ent.Owner, user, dropOthers: false, silent: true);
+
     }
 
     private void OnCarriableStandAttempt(Entity<FiremanCarriableComponent> ent, ref StandAttemptEvent args)
@@ -270,7 +341,11 @@ public sealed partial class FiremanCarrySystem : EntitySystem
             return;
 
         var ev = new BreakFiremanCarryDoAfterEvent();
-        var doAfter = new DoAfterArgs(EntityManager, ent, ent.Comp.Delay, ev, ent);
+        // CMU14: STATE-02: FiremanCarriableComponent.BreakDelay (2 s) is never read; the struggle has always used the
+        // 3 s carry Delay. Do not switch to BreakDelay while tuning, it would make every escape faster.
+        // CMU14: FLOW-02: the grabber's CMUGrabEscapeMultiplier lengthens the struggle. Upstream passed ent.Comp.Delay:
+        // var doAfter = new DoAfterArgs(EntityManager, ent, ent.Comp.Delay, ev, ent);
+        var doAfter = new DoAfterArgs(EntityManager, ent, ent.Comp.Delay * GetGrabEscapeMultiplier(ent), ev, ent); // CMU14
         if (!_doAfter.TryStartDoAfter(doAfter))
             return;
 
@@ -279,7 +354,7 @@ public sealed partial class FiremanCarrySystem : EntitySystem
             return;
 
         var selfMsg = Loc.GetString("rmc-pull-break-start-self", ("puller", puller));
-        _popup.PopupClient(selfMsg, ent, ent, PopupType.MediumCaution);
+        _popup.PopupEntity(selfMsg, ent, ent, PopupType.MediumCaution);
 
         var others = Filter.PvsExcept(ent, entityManager: EntityManager);
         foreach (var other in others.Recipients)
@@ -312,7 +387,7 @@ public sealed partial class FiremanCarrySystem : EntitySystem
 
         StopCarry(puller, (ent, ent));
         var selfMsg = Loc.GetString("rmc-pull-break-finish-self", ("puller", puller));
-        _popup.PopupClient(selfMsg, ent, ent, PopupType.MediumCaution);
+        _popup.PopupEntity(selfMsg, ent, ent, PopupType.MediumCaution);
 
         var others = Filter.PvsExcept(ent, entityManager: EntityManager);
         foreach (var other in others.Recipients)
@@ -391,6 +466,10 @@ public sealed partial class FiremanCarrySystem : EntitySystem
         if (ent.Comp.AggressiveGrab ||
             _timing.CurTime < ent.Comp.PullTime + grabDelay)
         {
+            // CMU14: FLOW-02: an early click used to be dropped without a word, so the window was a guess
+            if (!ent.Comp.AggressiveGrab && TryComp(ent, out PullerComponent? early) && early.Pulling is { } earlyTarget)
+                _popup.PopupEntity(Loc.GetString("cmu-pull-aggressive-not-ready"), earlyTarget, ent, PopupType.SmallCaution);
+
             return;
         }
 
@@ -400,8 +479,28 @@ public sealed partial class FiremanCarrySystem : EntitySystem
             return;
         }
 
+        // CMU14: FLOW-02: the upgrade itself (validation, AggressiveGrab, UpdateCanMove, standing down, the xeno
+        // knockdown, effect and popups) moved unchanged into TryAggressiveGrab so the Machine Grip shares it.
+        TryAggressiveGrab(ent, pulling);
+    }
+
+    // CMU14: FLOW-02: the body of OnCarrierPullToggle after its delay check, public so a one-click grab (the Early
+    // Warning Joe's Machine Grip) runs exactly the same upgrade. The grabber must be pulling the target. Raises
+    // CMUAggressiveGrabbedEvent on the carrier (and broadcast) on success (ARCH-04).
+    // CMU14 method
+    public bool TryAggressiveGrab(Entity<CanFiremanCarryComponent> carrier, EntityUid target)
+    {
+        var ent = carrier;
+        var pulling = target;
+        if (ent.Comp.AggressiveGrab ||
+            !TryComp(ent, out PullerComponent? puller) ||
+            puller.Pulling != pulling)
+        {
+            return false;
+        }
+
         if (!ValidateAggressiveGrab(ent, pulling))
-            return;
+            return false;
 
         ent.Comp.AggressiveGrab = true;
         Dirty(ent);
@@ -415,7 +514,7 @@ public sealed partial class FiremanCarrySystem : EntitySystem
         _rmcPulling.PlayPullEffect(ent, pulling);
 
         var selfMsg = Loc.GetString("rmc-pull-aggressive-self", ("pulled", pulling));
-        _popup.PopupClient(selfMsg, pulling, ent, PopupType.SmallCaution);
+        _popup.PopupEntity(selfMsg, pulling, ent, PopupType.SmallCaution);
 
         var others = Filter.PvsExcept(ent, entityManager: EntityManager);
         foreach (var other in others.Recipients)
@@ -428,31 +527,48 @@ public sealed partial class FiremanCarrySystem : EntitySystem
             var msg = Loc.GetString("rmc-pull-aggressive-others", ("puller", pullerName), ("pulled", pulledName));
             _popup.PopupEntity(msg, ent, recipient, PopupType.SmallCaution);
         }
+
+        var grabbed = new CMUAggressiveGrabbedEvent(ent.Owner, pulling);
+        RaiseLocalEvent(ent.Owner, ref grabbed, broadcast: true);
+        return true;
     }
 
-    private bool ValidateAggressiveGrab(Entity<CanFiremanCarryComponent> carrier, EntityUid target)
+    // CMU14: FLOW-02: popup lets CanAggressiveGrab ask the same question silently. Upstream signature:
+    // private bool ValidateAggressiveGrab(Entity<CanFiremanCarryComponent> carrier, EntityUid target)
+    private bool ValidateAggressiveGrab(Entity<CanFiremanCarryComponent> carrier, EntityUid target, bool popup = true) // CMU14
     {
         if (HasComp<XenoComponent>(target))
         {
-            if (!TryComp(target, out FiremanCarriableComponent? carriable) ||
-                carriable.CarrierWhitelist == null ||
-                !_whitelist.IsValid(carriable.CarrierWhitelist, carrier.Owner))
+            // CMU14: FLOW-02: a CMUXenoGrabber may grab small castes too, alongside the Yautja carrier whitelist.
+            // The upstream condition is unchanged as whitelistPass.
+            var whitelistPass = TryComp(target, out FiremanCarriableComponent? carriable) &&
+                                carriable.CarrierWhitelist != null &&
+                                _whitelist.IsValid(carriable.CarrierWhitelist, carrier.Owner);
+            if (!whitelistPass && !CMUCanGrabXeno(carrier.Owner, target, out var onCooldown))
             {
-                _popup.PopupClient(Loc.GetString("rmc-fireman-carry-cant-grab-aggressively"), target, carrier, PopupType.MediumCaution);
+                if (popup)
+                {
+                    var refusal = onCooldown ? "cmu-pull-aggressive-xeno-cooldown" : "rmc-fireman-carry-cant-grab-aggressively";
+                    _popup.PopupEntity(Loc.GetString(refusal), target, carrier, PopupType.MediumCaution);
+                }
+
                 return false;
             }
+            // CMU14 end
         }
         else if (TryComp(target, out FiremanCarriableComponent? carriable))
         {
             if (carriable.CarrierWhitelist != null && !_whitelist.IsValid(carriable.CarrierWhitelist, carrier.Owner))
             {
-                _popup.PopupClient(Loc.GetString("rmc-fireman-carry-cant-grab-aggressively"), target, carrier, PopupType.MediumCaution);
+                if (popup) // CMU14
+                    _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-cant-grab-aggressively"), target, carrier, PopupType.MediumCaution);
                 return false;
             }
 
             if (carriable.CarrierWhitelist == null && !_skills.HasSkill(carrier.Owner, carriable.Skill, 1))
             {
-                _popup.PopupClient(Loc.GetString("rmc-fireman-carry-not-trained-grab"), target, carrier, PopupType.MediumCaution);
+                if (popup) // CMU14
+                    _popup.PopupEntity(Loc.GetString("rmc-fireman-carry-not-trained-grab"), target, carrier, PopupType.MediumCaution);
                 return false;
             }
         }
@@ -508,8 +624,18 @@ public sealed partial class FiremanCarrySystem : EntitySystem
             RemCompDeferred<BeingFiremanCarriedComponent>(target);
 
             if (carrying == target)
+            {
+                // CMU14: discard residual carry motion before detaching, without cancelling an intentional throw.
+                if (!HasComp<ThrownItemComponent>(target) && TryComp(target, out PhysicsComponent? physics))
+                    _physics.ResetDynamics(target, physics);
+
                 _toReparent.Add((target, user));
+            }
         }
+
+        // Why: only xenos get the carry's knockdown, so a carried-and-released marine must keep theirs.
+        if (HasComp<XenoComponent>(target))
+            RemCompDeferred<KnockedDownComponent>(target);
 
         _standing.Stand(target);
         _actionBlocker.UpdateCanMove(target);
@@ -526,9 +652,15 @@ public sealed partial class FiremanCarrySystem : EntitySystem
     {
         try
         {
-            foreach (var (target, _) in _toReparent)
+            foreach (var (target, carrier) in _toReparent) // CMU14
             {
                 if (TerminatingOrDeleted(target))
+                    continue;
+
+                // CMU14: discard an old release if the target has since been picked up or strapped in.
+                var xform = Transform(target);
+                if (xform.ParentUid != carrier ||
+                    TryComp<FiremanCarriableComponent>(target, out var carriable) && carriable.BeingCarried)
                     continue;
 
                 var coordinates = _transform.GetMoverCoordinates(target);
@@ -536,6 +668,10 @@ public sealed partial class FiremanCarrySystem : EntitySystem
                     continue;
 
                 _transform.SetCoordinates(target, coordinates);
+                // CMU14: clear motion introduced by the reparent itself.
+                xform.ActivelyLerping = false;
+                if (!HasComp<ThrownItemComponent>(target) && TryComp(target, out PhysicsComponent? physics))
+                    _physics.ResetDynamics(target, physics);
             }
         }
         finally

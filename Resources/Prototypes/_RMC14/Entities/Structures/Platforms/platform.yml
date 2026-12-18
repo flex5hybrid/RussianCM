@@ -4,6 +4,13 @@
   name: platform
   description: A square metal surface resting on four legs.
   components:
+  # CMU14: corners and rounded edges also need a graph to leave repairable wreckage.
+  - type: Construction
+    graph: CMPlatformBaseDestructible
+    node: start
+  - type: CMURepairablePlatform
+  - type: RMCRepairable
+    fuelUsed: 1
   - type: VehicleSmashable
   - type: Transform
     anchored: true
@@ -24,6 +31,14 @@
   name: destroyed platform
   description: A square metal surface resting on four legs. It has been destroyed.
   components:
+  # CMU14: weld the wreck in place using the standard structure repair interaction.
+  - type: Damageable
+  - type: Injurable # CMU14: every Damageable needs Injurable to store and filter damage
+    damageContainer: Inorganic
+  - type: RMCRepairable
+    fuelUsed: 1
+  - type: RMCGenericExamine
+    message: cmu-platform-repair-examine
   - type: Transform
     anchored: true
     gridTraversal: false
@@ -65,6 +80,9 @@
     snap:
     - Wall
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: CMPlatform
   - type: Physics
     canCollide: false
   - type: Sprite
@@ -277,6 +295,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformKutjevoBroken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformKutjevo
   - type: Sprite
     state: kutjevo_platform_broken
   - type: Construction
@@ -358,6 +379,9 @@
   name: destroyed rubber cord platform
   description: Reliable steel and a polymer rubber substitute. Doesn't crack under cold weather. It has been destroyed.
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformShiva
   - type: Sprite
     state: shiva_broken
   - type: Construction
@@ -393,6 +417,9 @@
   name: destroyed raised rock edge
   description: A collection of stones and rocks that provide ample grappling and vaulting opportunity. Indicates a change in elevation. You could probably climb it. It has been destroyed.
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformKutjevoRock
   - type: Sprite
     state: kutjevo_rock_broken
   - type: Construction
@@ -426,6 +453,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformHybrisaEdgeBroken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformHybrisaEdge
   - type: Sprite
     state: hybrisametal_broken
   - type: Construction
@@ -457,6 +487,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformHybrisaBroken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformHybrisa
   - type: Sprite
     state: hybrisametal_broken
   - type: Construction
@@ -488,6 +521,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformHybrisa2Broken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformHybrisaTwo
   - type: Sprite
     state: hybrisaplatform2_broken
   - type: Construction
@@ -519,6 +555,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformHybrisa3Broken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformHybrisaThree
   - type: Sprite
     state: hybrisaplatform3_broken
   - type: Construction
@@ -577,6 +616,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformHybrisaRockBroken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformHybrisaRock
   - type: Sprite
     state: kutjevo_rockdark_broken
   - type: Construction
@@ -608,6 +650,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformHybrisaStoneBroken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformHybrisaStone
   - type: Sprite
     state: stone_broken
   - type: Construction
@@ -640,6 +685,9 @@
   parent: CMPlatformBroken
   id: RMCPlatformSandstoneBroken
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformSandstone
   - type: Sprite
     state: stone_broken
     color: "#b29082"

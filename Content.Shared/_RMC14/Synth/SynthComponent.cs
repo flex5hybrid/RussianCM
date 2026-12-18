@@ -99,7 +99,7 @@ public sealed partial class SynthComponent : Component
     /// The time it takes to repair the synth.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan RepairTime = TimeSpan.FromSeconds(0);
+    public TimeSpan RepairTime = TimeSpan.FromSeconds(7); // CMU14
 
     /// <summary>
     /// The time it takes to repair the synth, if you are the synth.
@@ -174,6 +174,12 @@ public sealed partial class SynthComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public new bool Initialized;
+    // CMU14 SynthThrowSystem Begin: adding new Datafields for new throw system
+    [DataField] 
+    public float ThrowSpeedMultiplier = 1.1f; 
+    [DataField]
+    public float CarriedThrowRange = 4f;
+    // CMU14 SynthThrowSystem End
 }
 
 public sealed partial class RMCToggleSynthHudActionEvent : InstantActionEvent;

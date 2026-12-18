@@ -204,6 +204,8 @@
     - state: mag-1
       map: ["enum.GunVisualLayers.Mag"]
     - state: ammo_band
+      # CMU14: match the other AP inventory bands
+      # color: "#212121"
       color: "#1F951F"
   - type: RefillableByBulletBox
     bulletType: CMUBoxBulletsRifleType71AP
@@ -275,7 +277,7 @@
   - type: CartridgeAmmo
     proto: RMCBulletRifle545x39mmHEAP
 
-- type: entity # 5.45x39mm REG Projectile 
+- type: entity # 5.45x39mm REG Projectile
   parent: RMCBaseBullet
   id: RMCBulletRifle545x39mm
   categories: [ HideSpawnMenu ]

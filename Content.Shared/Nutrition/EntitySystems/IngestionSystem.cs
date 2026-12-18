@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Logs;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -26,6 +27,7 @@ using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Nutrition.EntitySystems;
@@ -118,6 +120,15 @@ public sealed partial class IngestionSystem : EntitySystem
     private void OnEdibleInteract(Entity<EdibleComponent> entity, ref AfterInteractEvent args)
     {
         if (args.Handled || args.Target == null || !args.CanReach)
+            return;
+
+        // CMU14: severed limbs and organs are surgery items first. An
+        // unclaimed click on a patient must not start a force-feed (BUG-638).
+        if (HasComp<OrganComponent>(entity))
+            return;
+
+        // CMU14 (FLOW-20): a spray bottle clicked on someone sprays them (server SpraySystem); don't predict a force-feed.
+        if (HasComp<Content.Shared.Fluids.Components.SprayComponent>(entity))
             return;
 
         args.Handled = TryIngest(args.User, args.Target.Value, entity);
@@ -249,7 +260,9 @@ public sealed partial class IngestionSystem : EntitySystem
         var food = args.Ingested;
         var forceFed = args.User != entity.Owner;
 
-        if (!_body.TryGetOrgansWithComponent<StomachComponent>(entity!, out var stomachs))
+        var stomachs = _body.EnumerateOrgans<StomachComponent>(entity!)
+            .Select(organ => new Entity<StomachComponent>(organ.Owner, organ.Comp2)).ToList();
+        if (stomachs.Count == 0)
             return;
 
         // Can we digest the specific item we're trying to eat?
@@ -266,6 +279,10 @@ public sealed partial class IngestionSystem : EntitySystem
             return;
         }
 
+        // CMU14: voluntary meals have a little headroom past normal fullness.
+        if (!forceFed && IsTooFullForMeal(entity, food, args.Ingest))
+            return;
+
         // Exit early if we're just trying to get verbs
         if (!args.Ingest)
         {
@@ -277,7 +294,25 @@ public sealed partial class IngestionSystem : EntitySystem
         if (!CanConsume(args.User, entity, args.Ingested, out var solution, out var time))
             return;
 
-        if (!_doAfter.TryStartDoAfter(GetEdibleDoAfterArgs(args.User, entity, food, time ?? TimeSpan.Zero)))
+        // CMU14: eating and drinking take twice as long. Pills, swallowed or force-fed, keep their usual time.
+        var delay = time ?? TimeSpan.Zero;
+        if (!HasComp<PillComponent>(food))
+            delay *= CMUIngestionDelayMultiplier;
+
+        // cmu edit start: eating your own food with a fork or spoon in hand is instant
+        // CMU14: if (!forceFed && TryGetUtensils(args.User, food, out var cmuUtensils) && cmuUtensils.Count > 0)
+        //     delay = TimeSpan.Zero;
+        // cmu edit end
+
+        // CMU14: self-feeding from several plates still uses one mouth.
+        // if (!_doAfter.TryStartDoAfter(GetEdibleDoAfterArgs(args.User, entity, food, delay)))
+        var bite = GetEdibleDoAfterArgs(args.User, entity, food, delay);
+        if (!forceFed && IsSolidMeal(food))
+        {
+            bite.DuplicateCondition = DuplicateConditions.SameEvent;
+            bite.CancelDuplicate = false;
+        }
+        if (!_doAfter.TryStartDoAfter(bite))
             return;
 
         args.Handled = true;
@@ -305,6 +340,10 @@ public sealed partial class IngestionSystem : EntitySystem
 
         var food = args.Target.Value;
 
+        // CMU14: recheck delayed and repeated bites before removing any food.
+        if (args.User == entity.Owner && IsTooFullForMeal(entity, food, true))
+            return;
+
         var blockerEv = new IngestibleEvent();
         RaiseLocalEvent(food, ref blockerEv);
 
@@ -314,7 +353,9 @@ public sealed partial class IngestionSystem : EntitySystem
         if (!CanConsume(args.User, entity, food, out var solution, out _))
             return;
 
-        if (!_body.TryGetOrgansWithComponent<StomachComponent>(entity!, out var stomachs))
+        var stomachs = _body.EnumerateOrgans<StomachComponent>(entity!)
+            .Select(organ => new Entity<StomachComponent>(organ.Owner, organ.Comp2)).ToList();
+        if (stomachs.Count == 0)
             return;
 
         var forceFed = args.User != entity.Owner;
@@ -401,6 +442,7 @@ public sealed partial class IngestionSystem : EntitySystem
         var afterEv = new IngestedEvent(args.User, entity, split, forceFed, beforeEv.Transfer >= beforeEv.Max);
         RaiseLocalEvent(food, ref afterEv);
 
+        var cmuSensitive = CMU14.Medical.CMUResearchAlerts.SensitiveReagent(split); // CMU14
         var transferred = directBloodstream
             ? _bloodstream.TryAddToBloodstream((entity, bloodstream), split)
             : _stomach.TryTransferSolution((stomachToUse.Value, stomachToUse.Value.Comp), split);
@@ -411,6 +453,11 @@ public sealed partial class IngestionSystem : EntitySystem
             _solutionContainer.TryAddSolution(solution.Value, split);
             return;
         }
+
+        // CMU14: alert only after the food or pill has actually transferred.
+        if (cmuSensitive != null)
+            _adminLogger.Add(LogType.Ingestion, LogImpact.Extreme,
+                $"{ToPrettyString(args.User):user} administered {cmuSensitive:reagent} to {ToPrettyString(entity):target} via {ToPrettyString(food):food}");
 
         if (!afterEv.Destroy)
         {
@@ -427,7 +474,8 @@ public sealed partial class IngestionSystem : EntitySystem
             return;
 
         // Tell the food that it's time to die.
-        var finishedEv = new FullyEatenEvent(args.User);
+        // CMU14: var finishedEv = new FullyEatenEvent(args.User);
+        var finishedEv = new FullyEatenEvent(args.User) { Eater = entity };
         RaiseLocalEvent(food, ref finishedEv);
 
         var eventArgs = new DestructionEventArgs();
@@ -438,6 +486,9 @@ public sealed partial class IngestionSystem : EntitySystem
         // Don't try to repeat if its being deleted
         args.Repeat = false;
     }
+
+    // CMU14: multiplier on eating/drinking do-afters, self-fed or force-fed. Pills are exempt.
+    public const double CMUIngestionDelayMultiplier = 2;
 
     /// <summary>
     /// Gets the DoAfterArgs for the specific event
@@ -488,7 +539,12 @@ public sealed partial class IngestionSystem : EntitySystem
 
         var edible = ProtoMan.Index(entity.Comp.Edible);
 
-        _audio.PlayPredicted(entity.Comp.UseSound ?? edible.UseSound, args.Target, args.User);
+        // CMU14: the local eater still hears bites completed outside client prediction.
+        var sound = entity.Comp.UseSound ?? edible.UseSound;
+        if (_net.IsClient && !_timing.IsFirstTimePredicted)
+            _audio.PlayPvs(sound, args.Target);
+        else
+            _audio.PlayPredicted(sound, args.Target, args.User);
 
         var flavors = _flavorProfile.GetLocalizedFlavorsMessage(entity.Owner, args.Target, args.Split);
 
@@ -538,7 +594,7 @@ public sealed partial class IngestionSystem : EntitySystem
             _forensics.TransferDna(entity, args.Target, false);
 
             // CMU14: Let players choose whether eating and drinking continue automatically.
-            args.Repeat = !args.ForceFed && ShouldAutoIngest(entity);
+            args.Repeat = !args.ForceFed && ShouldAutoIngest(args.User);
             return;
         }
 

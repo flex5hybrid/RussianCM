@@ -1,6 +1,17 @@
 using System.Linq;
-using Content.Server.CMU14.ZLevels.Core;
+using Content.Server.Camera;
+using Content.Server.CMU14.Dropship.MultiDeck;
+using Content.Server.CMU14.ForceOnForce;
+using Content.Server.CMU14.Ops.ForceOnForce;
+using Content.Shared.CMU14.Dropship.MultiDeck;
+using Content.Shared.Camera;
+using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.Intel;
+using Content.Shared._RMC14.Overwatch;
+using Content.Shared._RMC14.TacticalMap;
+using Content.Shared.CMU14.Callsigns;
 using Content.Server.CMU14.VendorMarker;
+using Robust.Shared.Log;
 using Robust.Shared.Prototypes;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Maps;
@@ -9,19 +20,26 @@ using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Rules;
+using Content.Shared.CMU14.Dropship.Exchange;
 using Content.Shared.CMU14.Round;
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.CMU14.util;
 using Content.Shared.GameTicking.Components;
 using Robust.Shared.EntitySerialization.Systems;
 using Content.Server._RMC14.Requisitions;
 using Content.Shared._RMC14.Telephone;
+using Content.Shared._RMC14.Vendors;
 using Content.Shared._RMC14.Ladder;
+using Robust.Shared.Utility;
+
 using Content.Shared.CMU14;
 
 namespace Content.Server.CMU14.Round;
 
 public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawnRuleComponent>
 {
+    private static readonly ResPath ExchangeMohawkPath = new("/Maps/CMU14/Dropships/Mohawk/midway_deployment.yml");
+
     [Dependency] private AccessReaderSystem _accessReader = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;
@@ -30,7 +48,26 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
     [Dependency] private MapLoaderSystem _mapLoader = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
-    [Dependency] private CMUZLevelsSystem _zLevels = default!;
+    [Dependency] private SharedOverwatchConsoleSystem _overwatch = default!;
+    [Dependency] private SharedTacticalMapSystem _tacticalMap = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private FactionSwapSystem _factionSwap = default!;
+    [Dependency] private MultiDeckDropshipSystem _multiDeck = default!;
+    [Dependency] private CameraNetworkSystem _cameraNetworks = default!;
+    [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
+
+    private readonly ISawmill _sawmill = Logger.GetSawmill("cmu.platoon");
+
+    // Mohawk fit camera network seeds. Loaded dropships get a Govfor/Opfor
+    // variant appended so opposing factions' transports never share a network.
+    private static readonly HashSet<ProtoId<CameraNetworkPrototype>> DropshipCameraNetworkSeeds =
+        new() { "CMUMohawkOmaha", "CMUMohawkMidway" };
+
+    private static readonly Dictionary<string, string> ShipFactionCameraSuffixes = new()
+    {
+        ["govfor"] = "Govfor",
+        ["opfor"] = "Opfor",
+    };
 
     // Store selected platoons in the system
     private PlatoonPrototype? _selectedGovforPlatoon;
@@ -43,6 +80,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             // Reapply catalogs to any existing requisitions consoles
             var reqSys = EntityManager.EntitySysManager.GetEntitySystem<RequisitionsSystem>();
             reqSys?.ReapplyPlatoonCatalogs();
+            EntityManager.System<Content.Server._RMC14.Vehicle.VehicleSupplySystem>().ReapplySupplyCatalogs();
         }
     }
 
@@ -55,6 +93,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             _selectedOpforPlatoon = value;
             var reqSys = EntityManager.EntitySysManager.GetEntitySystem<RequisitionsSystem>();
             reqSys?.ReapplyPlatoonCatalogs();
+            EntityManager.System<Content.Server._RMC14.Vehicle.VehicleSupplySystem>().ReapplySupplyCatalogs();
         }
     }
 
@@ -83,6 +122,18 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         SelectedGovforPlatoon = govPlatoon;
         SelectedOpforPlatoon = opPlatoon;
 
+        // Each side gets its platoon's intel list however the platoon was picked (vote, planet default or admin),
+        // not only when it won a vote.
+        ApplyPlatoonTechTrees();
+
+        // --- SHIP FACTION TAGGING ---
+        // Ships load as faction-less game maps, and every shipside system (hospital
+        // emergency console, faction terminals, requisition markers, the
+        // summoned-third-party pad) keys off ShipFactionComponent. Tag the round's
+        // voted ships now that the votes have concluded.
+        TagShipFaction("govfor");
+        TagShipFaction("opfor");
+
         // --- SHIP VENDOR MARKER LOGIC ---
         if ((planetComp.GovforInShip || planetComp.OpforInShip))
         {
@@ -97,9 +148,9 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                     SetPhonesFactionForParent(shipUid, shipFaction.Faction);
 
                 PlatoonPrototype? shipPlatoon = null;
-                if (shipFaction.Faction == "govfor" && planetComp.GovforInShip && govPlatoon != null)
+                if (shipFaction.Faction == "govfor" && planetComp.GovforInShip)
                     shipPlatoon = govPlatoon;
-                else if (shipFaction.Faction == "opfor" && planetComp.OpforInShip && opPlatoon != null)
+                else if (shipFaction.Faction == "opfor" && planetComp.OpforInShip)
                     shipPlatoon = opPlatoon;
                 else
                     continue;
@@ -109,202 +160,18 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                 {
                     var transform = _entityManager.GetComponent<TransformComponent>(markerUid);
                     if (!markerComp.Ship ||
-                        !IsMarkerOnShipOrZLevel(shipUid, shipTransform, transform) ||
+                        !_factionSwap.IsMarkerOnShipOrZLevel(shipUid, shipTransform, transform) ||
                         !usedShipMarkers.Add(markerUid))
                     {
                         continue;
                     }
 
-                    var doorProtoId = GetLockedDoorPrototype(markerComp.Class, shipFaction.Faction);
-
-                    if (doorProtoId != null)
-                    {
-                        if (_prototypeManager.TryIndex(doorProtoId, out _))
-                            _entityManager.SpawnAttachedTo(doorProtoId, transform.Coordinates, rotation: transform.LocalRotation);
+                    if (TrySpawnFactionTerminal(markerComp.Class, shipFaction.Faction, transform))
                         continue;
-                    }
-
-                    // --- OVERWATCH CONSOLE MARKER LOGIC ---
-                    if (markerComp.Class == PlatoonMarkerClass.OverwatchConsole)
-                    {
-                        var overwatchConsoleProtoId = FactionPrototype(shipFaction.Faction,
-                            "RMCOverwatchConsoleGovforRotating", "RMCOverwatchConsoleOpforRotating");
-                        if (overwatchConsoleProtoId != null && _prototypeManager.TryIndex(overwatchConsoleProtoId, out _))
-                        {
-                            _entityManager.SpawnEntity(overwatchConsoleProtoId, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    // --- INTEL COMPUTER MARKER LOGIC ---
-                    if (markerComp.Class == PlatoonMarkerClass.IntelComputer)
-                    {
-                        var intelConsoleProtoId = FactionPrototype(shipFaction.Faction,
-                            "RMCComputerIntelGovfor", "RMCComputerIntelOpfor");
-                        if (intelConsoleProtoId != null && _prototypeManager.TryIndex(intelConsoleProtoId, out _))
-                        {
-                            _entityManager.SpawnEntity(intelConsoleProtoId, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    // --- TECH TREE CONSOLE MARKER LOGIC ---
-                    if (markerComp.Class == PlatoonMarkerClass.TechTree)
-                    {
-                        var techTreeProtoId = FactionPrototype(shipFaction.Faction,
-                            "RMCTechTreeConsoleGovfor", "RMCTechTreeConsoleOpfor");
-                        if (techTreeProtoId != null && _prototypeManager.TryIndex(techTreeProtoId, out _))
-                        {
-                            _entityManager.SpawnEntity(techTreeProtoId, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    // --- GROUNDSIDE OPERATIONS CONSOLE MARKER LOGIC ---
-                    if (markerComp.Class == PlatoonMarkerClass.GroundsideOps)
-                    {
-                        var groundsideProtoId = FactionPrototype(shipFaction.Faction,
-                            "RMCGroundsideOperationsConsole", "RMCGroundsideOperationsConsoleOpfor");
-                        if (groundsideProtoId != null && _prototypeManager.TryIndex(groundsideProtoId, out _))
-                        {
-                            _entityManager.SpawnEntity(groundsideProtoId, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    if (markerComp.Class == PlatoonMarkerClass.RosterConsole)
-                    {
-                        var rosterConsoleProtoId = FactionPrototype(shipFaction.Faction,
-                            "CMUGovforRosterConsole", "CMUOpforRosterConsole");
-                        if (rosterConsoleProtoId != null && _prototypeManager.TryIndex(rosterConsoleProtoId, out _))
-                        {
-                            _entityManager.SpawnEntity(rosterConsoleProtoId, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    if (markerComp.Class == PlatoonMarkerClass.TacticalMap)
-                    {
-                        var tacMapProtoId = shipFaction.Faction switch
-                        {
-                            "govfor" => "CMUTacticalMapTableGovfor",
-                            "opfor" => "CMUTacticalMapTableOpfor",
-                            _ => null,
-                        };
-                        if (tacMapProtoId != null && _prototypeManager.TryIndex(tacMapProtoId, out _))
-                            _entityManager.SpawnEntity(tacMapProtoId, transform.Coordinates);
-                        continue;
-                    }
-
-                    // --- GROUNDSIDE OPS SEGREGATED MARKERS ---
-                    if (markerComp.Class == PlatoonMarkerClass.GroundsideOpsGovfor)
-                    {
-                        _entityManager.SpawnEntity("RMCGroundsideOperationsConsoleGovfor", transform.Coordinates);
-                        continue;
-                    }
-                    if (markerComp.Class == PlatoonMarkerClass.GroundsideOpsOpfor)
-                    {
-                        _entityManager.SpawnEntity("RMCGroundsideOperationsConsoleOpfor", transform.Coordinates);
-                        continue;
-                    }
-
-                    // --- ALLIANCE CONSOLE MARKERS ---
-                    if (markerComp.Class == PlatoonMarkerClass.AllianceConsoleGovfor)
-                    {
-                        _entityManager.SpawnEntity("AU14AllianceConsoleGovfor", transform.Coordinates);
-                        continue;
-                    }
-                    if (markerComp.Class == PlatoonMarkerClass.AllianceConsoleOpfor)
-                    {
-                        _entityManager.SpawnEntity("AU14AllianceConsoleOpfor", transform.Coordinates);
-                        continue;
-                    }
-
-                    // --- ORBITAL CANNON MARKERS ---
-                    if (markerComp.Class == PlatoonMarkerClass.OrbitalCannonGovfor)
-                    {
-                        _entityManager.SpawnEntity("AU14OrbitalCannonGovfor", transform.Coordinates);
-                        continue;
-                    }
-                    if (markerComp.Class == PlatoonMarkerClass.OrbitalCannonOpfor)
-                    {
-                        _entityManager.SpawnEntity("AU14OrbitalCannonOpfor", transform.Coordinates);
-                        continue;
-                    }
-
-                    // --- WITHDRAW CONSOLE MARKERS ---
-                    if (markerComp.Class == PlatoonMarkerClass.WithdrawConsoleGovfor)
-                    {
-                        _entityManager.SpawnEntity("AU14WithdrawConsoleGovFor", transform.Coordinates);
-                        continue;
-                    }
-                    if (markerComp.Class == PlatoonMarkerClass.WithdrawConsoleOpfor)
-                    {
-                        _entityManager.SpawnEntity("AU14WithdrawConsoleOpFor", transform.Coordinates);
-                        continue;
-                    }
-                    if (markerComp.Class == PlatoonMarkerClass.WithdrawConsoleColony)
-                    {
-                        _entityManager.SpawnEntity("AU14WithdrawConsoleColony", transform.Coordinates);
-                        continue;
-                    }
-
-                    // --- COMMAND TABLET MARKERS ---
-                    if (markerComp.Class == PlatoonMarkerClass.CommandTabletGovfor)
-                    {
-                        _entityManager.SpawnEntity("AU14TabletGovfor", transform.Coordinates);
-                        continue;
-                    }
-                    if (markerComp.Class == PlatoonMarkerClass.CommandTabletOpfor)
-                    {
-                        _entityManager.SpawnEntity("AU14TabletOpfor", transform.Coordinates);
-                        continue;
-                    }
-
-                    // --- OBJECTIVES CONSOLE MARKER LOGIC ---
-                    if (markerComp.Class == PlatoonMarkerClass.ObjectivesConsole)
-                    {
-                        string? objectivesConsoleProtoId = null;
-                        if (shipFaction.Faction == "govfor")
-                            objectivesConsoleProtoId = "ComputerObjectivesGovfor";
-                        else if (shipFaction.Faction == "opfor")
-                            objectivesConsoleProtoId = "ComputerObjectivesOpfor";
-                        // Add more factions as needed
-                        if (objectivesConsoleProtoId != null && _prototypeManager.TryIndex(objectivesConsoleProtoId, out _))
-                        {
-                            _entityManager.SpawnEntity(objectivesConsoleProtoId, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    // --- GENERIC FETCH RETURN POINT MARKER LOGIC ---
-                    if (markerComp.Class == PlatoonMarkerClass.ReturnPointGeneric)
-                    {
-                        string? fetchReturnProtoId = null;
-                        if (shipFaction.Faction == "govfor")
-                            fetchReturnProtoId = "fetchreturngovfor";
-                        else if (shipFaction.Faction == "opfor")
-                            fetchReturnProtoId = "fetchreturnopfor";
-                        // Add more factions as needed
-                        if (fetchReturnProtoId != null && _prototypeManager.TryIndex(fetchReturnProtoId, out _))
-                        {
-                            _entityManager.SpawnEntity(fetchReturnProtoId, transform.Coordinates);
-                        }
-                        continue;
-                    }
 
                     if (markerComp.Class == PlatoonMarkerClass.DropshipDestination)
                     {
-                        string dropshipDestinationProtoId = "CMDropshipDestinationHome";
-                        var dropshipEntity = _entityManager.SpawnEntity(dropshipDestinationProtoId, transform.Coordinates);
-                        // Inherit the metadata name from the marker
-                        if (_entityManager.TryGetComponent<MetaDataComponent>(markerUid, out var markerMeta) &&
-                            _entityManager.TryGetComponent<MetaDataComponent>(dropshipEntity, out var destMeta))
-                        {
-                            _metaData.SetEntityName(dropshipEntity, markerMeta.EntityName, destMeta);
-                        }
-                        _sharedDropshipSystem.SetFactionController(dropshipEntity, shipFaction.Faction);
-                        _sharedDropshipSystem.SetDestinationType(dropshipEntity, "Dropship");
+                        SpawnDropshipDestination((markerUid, markerComp), transform, shipFaction.Faction);
                         continue;
                     }
 
@@ -315,8 +182,10 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                     {
                         if (_prototypeManager.TryIndex<EntityPrototype>(vendorProtoId, out var vendorProto))
                         {
-                            var spawned = _entityManager.SpawnEntity(vendorProto.ID, transform.Coordinates);
+                            // SpawnEntity has no rotation parameter, so spawn attached to keep the marker's rotation
+                            var spawned = _entityManager.SpawnAttachedTo(vendorProto.ID, transform.Coordinates, rotation: transform.LocalRotation);
                             SetRequisitionsVendorAccess(spawned, markerComp.Class, shipFaction.Faction);
+                            SetVendorRadioFaction(spawned, markerComp, shipFaction.Faction);
                             if (_entityManager.TryGetComponent<RotaryPhoneComponent>(spawned, out var spawnedPhone))
                             {
                                 if (!string.IsNullOrEmpty(shipFaction.Faction))
@@ -328,56 +197,10 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                         }
                     }
 
-                    // --- REQUISITIONS CONSOLE / LIFT MARKER LOGIC (shipside) ---
-                    if (markerComp.Class == PlatoonMarkerClass.RequisitionsConsole)
-                    {
-                        string? reqConsoleProto = null;
-                        // Use ship faction directly for ship markers (don't rely on marker govfor/opfor flags)
-                        if (shipFaction.Faction == "govfor")
-                            reqConsoleProto = "CMASRSConsoleGovfor";
-                        else if (shipFaction.Faction == "opfor")
-                            reqConsoleProto = "CMASRSConsoleOpfor";
-
-                        if (reqConsoleProto != null && _prototypeManager.TryIndex(reqConsoleProto, out _))
-                        {
-                            _entityManager.SpawnEntity(reqConsoleProto, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    if (markerComp.Class == PlatoonMarkerClass.RequisitionsLift)
-                    {
-                        string? liftProto = null;
-                        // For ships we can use the ship faction
-                        if (shipFaction.Faction == "govfor")
-                            liftProto = "CMCargoElevatorGovfor";
-                        else if (shipFaction.Faction == "opfor")
-                            liftProto = "CMCargoElevatorOpfor";
-
-                        if (liftProto != null && _prototypeManager.TryIndex(liftProto, out _))
-                        {
-                            _entityManager.SpawnEntity(liftProto, transform.Coordinates);
-                        }
-                        continue;
-                    }
-
-                    // --- ANALYZER MARKER LOGIC (shipside) ---
-                    if (markerComp.Class == PlatoonMarkerClass.Analyzer)
-                    {
-                        string? analyzerProto = null;
-                        // Use ship faction directly for ship markers
-                        if (shipFaction.Faction == "govfor")
-                            analyzerProto = "AU14AnalyzerMachine";
-                        else if (shipFaction.Faction == "opfor")
-                            analyzerProto = "AU14AnalyzerMachineOpfor";
-
-                        if (analyzerProto != null && _prototypeManager.TryIndex(analyzerProto, out _))
-                        {
-                            _entityManager.SpawnEntity(analyzerProto, transform.Coordinates);
-                        }
-                        continue;
-                    }
                 }
+
+                if (shipFaction.Faction == "opfor")
+                    _factionSwap.ConvertGovforEntitiesToOpfor(shipUid, shipTransform);
             }
         }
 
@@ -389,10 +212,15 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         {
             var transform = _entityManager.GetComponent<TransformComponent>(markerUid);
 
-            // Skip markers that are both or neither
-            if ((markerComp.Govfor && markerComp.Opfor) || (!markerComp.Govfor && !markerComp.Opfor))
+            // Ship markers are resolved only by the owning ship, never by a fixed faction flag.
+            if (markerComp.Ship ||
+                (markerComp.Govfor ? 1 : 0) + (markerComp.Opfor ? 1 : 0) + (markerComp.Colony ? 1 : 0) != 1)
                 continue;
             if (!usedMarkers.Add(markerUid)) // already in set so skip
+                continue;
+
+            var faction = markerComp.Govfor ? "govfor" : markerComp.Opfor ? "opfor" : "colony";
+            if (TrySpawnFactionTerminal(markerComp.Class, faction, transform))
                 continue;
 
             PlatoonPrototype? platoon = null;
@@ -403,54 +231,14 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             else
                 continue;
 
-            // --- OVERWATCH CONSOLE MARKER LOGIC ---
-            if (markerComp.Class == PlatoonMarkerClass.OverwatchConsole)
-            {
-                string? overwatchConsoleProtoId = null;
-                if (markerComp.Govfor)
-                    overwatchConsoleProtoId = "RMCOverwatchConsoleGovfor";
-                else if (markerComp.Opfor)
-                    overwatchConsoleProtoId = "RMCOverwatchConsoleOpfor";
-                else if (markerComp.Ship)
-                {
-                    // Try to determine ship faction by parent entity
-                    var parentUid = transform.ParentUid;
-                    if (_entityManager.TryGetComponent<ShipFactionComponent>(parentUid, out var shipFaction))
-                    {
-                        overwatchConsoleProtoId = shipFaction.Faction == "govfor"
-                            ? "RMCOverwatchConsoleGovfor"
-                            : shipFaction.Faction == "opfor"
-                                ? "RMCOverwatchConsoleOpfor"
-                                : null;
-                    }
-                }
-
-                if (overwatchConsoleProtoId != null && _prototypeManager.TryIndex(overwatchConsoleProtoId, out _))
-                    _entityManager.SpawnEntity(overwatchConsoleProtoId, transform.Coordinates);
-                continue;
-            }
-
-            // --- OBJECTIVES CONSOLE MARKER LOGIC ---
-            if (markerComp.Class == PlatoonMarkerClass.ObjectivesConsole)
-            {
-                string? objectivesConsoleProtoId = null;
-                if (markerComp.Govfor)
-                    objectivesConsoleProtoId = "ComputerObjectivesGovfor";
-                else if (markerComp.Opfor)
-                    objectivesConsoleProtoId = "ComputerObjectivesOpfor";
-                if (objectivesConsoleProtoId != null && _prototypeManager.TryIndex(objectivesConsoleProtoId, out _))
-                {
-                    _entityManager.SpawnEntity(objectivesConsoleProtoId, transform.Coordinates);
-                }
-                continue;
-            }
-
             // --- VENDOR MARKER LOGIC ---
             if (!TryResolvePlatoonVendor(platoon, markerComp.Class, out var vendorProtoId))
                 continue;
             if (!_prototypeManager.TryIndex<EntityPrototype>(vendorProtoId, out var vendorProto))
                 continue;
-            var spawnedEnt = _entityManager.SpawnEntity(vendorProto.ID, transform.Coordinates);
+            var spawnedEnt = _entityManager.SpawnAttachedTo(vendorProto.ID, transform.Coordinates, rotation: transform.LocalRotation);
+            SetRequisitionsVendorAccess(spawnedEnt, markerComp.Class, markerComp.Govfor ? "govfor" : "opfor");
+            SetVendorRadioFaction(spawnedEnt, markerComp, faction);
             if (_entityManager.TryGetComponent<RotaryPhoneComponent>(spawnedEnt, out var spawnedPhone2))
             {
                 spawnedPhone2.Faction = markerComp.Govfor ? "govfor" : "opfor";
@@ -490,6 +278,17 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             destinationRandom);
     }
 
+    private EntityUid SpawnDropshipDestination(Entity<VendorMarkerComponent> marker, TransformComponent transform, string faction)
+    {
+        var destination = SpawnAttachedTo("CMDropshipDestinationHome", transform.Coordinates, rotation: transform.LocalRotation);
+        // Anchored markers snap to tile centers; the grid origin can require a separate offset.
+        _sharedDropshipSystem.SetLandingOffset(destination, marker.Comp.LandingOffset);
+        _metaData.SetEntityName(destination, Name(marker));
+        _sharedDropshipSystem.SetFactionController(destination, faction);
+        _sharedDropshipSystem.SetDestinationType(destination, "Dropship");
+        return destination;
+    }
+
     private void LoadPlatoonShuttles(
         RMCPlanetMapPrototypeComponent planetComp,
         PlatoonPrototype? platoon,
@@ -504,6 +303,10 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
 
         var mapRandom = new Random();
         var dropships = platoon.CompatibleDropships.ToList();
+        // Raijin's cave and facility roofs must be mapped before Lexington can operate here.
+        if (planetComp.MapId == "AUTrijentMap")
+            dropships.RemoveAll(path => path.Filename is "dynamic_gunship.yml" or "lexingtonsmall.yml");
+
         for (var i = 0; i < dropshipCount && dropships.Count > 0; i++)
         {
             var index = mapRandom.Next(dropships.Count);
@@ -517,19 +320,37 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             {
                 var gridMapId = _entityManager.GetComponent<TransformComponent>(grid).MapID;
                 _mapSystem.InitializeMap(gridMapId);
-                PrepareLoadedShuttleGrid(grid, faction, planetComp);
+                PrepareLoadedShuttleGrid(grid, faction, planetComp, DropshipDestinationComponent.DestinationType.Dropship);
+
+                // Dynamic gunships and the Osprey exchange for the Midway, regardless
+                // of the platoon's regular round-start Mohawk.
+                if (mapId.Filename is "dynamic_gunship.yml" or "osprey.yml" &&
+                    HasComp<DropshipComponent>(grid))
+                {
+                    var exchange = EnsureComp<CMUDropshipMohawkExchangeComponent>(grid);
+                    exchange.Faction = faction;
+                    exchange.MohawkPath = ExchangeMohawkPath;
+                }
+
                 SpawnShuttleConsoleMarkers(
                     grid,
                     faction,
                     DropshipDestinationComponent.DestinationType.Dropship,
                     "dropshipshuttlevmarker");
-                TryFlyShuttleToDestination(
+                var launched = TryFlyShuttleToDestination(
                     grid,
                     faction,
                     DropshipDestinationComponent.DestinationType.Dropship,
                     planetComp,
                     usedDestinations,
                     destinationRandom);
+                if (!launched && HasComp<MultiDeckDropshipComponent>(grid))
+                {
+                    // A large ship must not consume a round slot when no home pad
+                    // has enough clearance. Try another compatible design instead.
+                    QueueDel(grid);
+                    i--;
+                }
             }
         }
 
@@ -543,7 +364,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             if (!_mapLoader.TryLoadGrid(fighterMap, out _, out var grid))
                 continue;
 
-            PrepareLoadedShuttleGrid(grid.Value, faction, planetComp);
+            PrepareLoadedShuttleGrid(grid.Value, faction, planetComp, DropshipDestinationComponent.DestinationType.Figher);
             SpawnShuttleConsoleMarkers(
                 grid.Value,
                 faction,
@@ -559,15 +380,156 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         }
     }
 
+    /// <summary>
+    /// Loads the replacement shuttle for a gunship-for-Mohawk exchange onto its own
+    /// initialized map without launching it, so a bad map aborts the exchange early.
+    /// </summary>
+    public bool TryLoadExchangeShuttle(ResPath path, out EntityUid map, out List<EntityUid> grids)
+    {
+        map = default;
+        grids = new List<EntityUid>();
+        if (!_mapLoader.TryLoadMap(path, out var loadedMap, out var loadedGrids))
+            return false;
+
+        map = loadedMap.Value.Owner;
+        _mapSystem.InitializeMap(loadedMap.Value.Comp.MapId);
+        foreach (var grid in loadedGrids)
+        {
+            grids.Add(grid);
+        }
+
+        return grids.Count > 0;
+    }
+
+    /// <summary>
+    /// Prepares exchange shuttle grids exactly like the round-start transports
+    /// (faction access, consoles, cameras) and flies them to the given pad.
+    /// </summary>
+    public bool TryLaunchExchangeShuttle(List<EntityUid> grids, string faction, EntityUid destination)
+    {
+        var planetComp = _auRoundSystem.GetSelectedPlanet();
+        if (planetComp == null)
+            return false;
+
+        var launched = false;
+        foreach (var grid in grids)
+        {
+            PrepareLoadedShuttleGrid(grid, faction, planetComp, DropshipDestinationComponent.DestinationType.Dropship);
+            SpawnShuttleConsoleMarkers(
+                grid,
+                faction,
+                DropshipDestinationComponent.DestinationType.Dropship,
+                "dropshipshuttlevmarker");
+
+            if (FindNavComputerOnGrid(grid) is not { } navComputer)
+                continue;
+
+            var navComp = _entityManager.GetComponent<DropshipNavigationComputerComponent>(navComputer);
+            if (_sharedDropshipSystem.FlyTo((navComputer, navComp), destination, null, fleetTransfer: true))
+                launched = true;
+        }
+
+        return launched;
+    }
+
     private void PrepareLoadedShuttleGrid(
         EntityUid grid,
         string faction,
-        RMCPlanetMapPrototypeComponent planetComp)
+        RMCPlanetMapPrototypeComponent planetComp,
+        DropshipDestinationComponent.DestinationType type)
     {
         SetPhonesFactionOnGrid(grid, faction);
+        EnsureComp<PlatoonAircraftComponent>(grid);
+
+        if (faction == "opfor")
+            _factionSwap.ConvertGovforEntitiesToOpfor(grid, Transform(grid));
+
+        if (HasComp<MultiDeckDropshipComponent>(grid))
+        {
+            var shipFaction = EnsureComp<ShipFactionComponent>(grid);
+            shipFaction.Faction = faction;
+            Dirty(grid, shipFaction);
+        }
+
+        SplitShipCameraNetworks(grid, faction);
+
+        // Single-deck gunships also contain prebuilt controls and pilot seats. Reassign
+        // these before the initial flight, just like consoles created from markers.
+        var accessPrefix = faction == "opfor" ? "AU14AccessOpfor" : "AU14AccessGovfor";
+        var previousPrefix = faction == "opfor" ? "AU14AccessGovfor" : "AU14AccessOpfor";
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (TryComp<AU14CallsignConsoleComponent>(child, out var callsigns))
+            {
+                callsigns.Faction = faction;
+                Dirty(child, callsigns);
+            }
+            if (TryComp<TacticalMapComputerComponent>(child, out var tactical))
+                _tacticalMap.SetComputerFaction((child, tactical), faction);
+            if (TryComp<OverwatchConsoleComponent>(child, out var overwatch))
+                _overwatch.SetGroup((child, overwatch), faction.ToUpperInvariant());
+
+            var navigation = HasComp<DropshipNavigationComputerComponent>(child);
+            if (navigation)
+            {
+                var reader = EnsureComp<AccessReaderComponent>(child);
+                EnsureComp<ActivatableUIRequiresAccessComponent>(child);
+                _accessReader.TrySetAccesses((child, reader),
+                    new List<HashSet<ProtoId<AccessLevelPrototype>>>
+                    {
+                        new() { accessPrefix + "FTL" },
+                        new() { accessPrefix + "Pilot" },
+                    }, updateOriginal: true);
+            }
+            else if (TryComp<AccessReaderComponent>(child, out var access))
+            {
+                var groups = access.AccessLists.Select(group => group.Select(id =>
+                    new ProtoId<AccessLevelPrototype>(id.Id.Replace(previousPrefix, accessPrefix))).ToHashSet()).ToList();
+                _accessReader.TrySetAccesses((child, access), groups, updateOriginal: true);
+            }
+
+            if (!navigation && !HasComp<DropshipTerminalWeaponsComponent>(child))
+                continue;
+            var whitelist = EnsureComp<WhitelistedShuttleComponent>(child);
+            whitelist.Faction = faction;
+            whitelist.ShuttleType = type;
+            Dirty(child, whitelist);
+        }
 
         if (faction == "opfor" && planetComp.OpforInShip)
             OffsetLaddersOnGrid(grid, 100);
+    }
+
+    // Split a ship's Mohawk camera networks by faction so it never sees the enemy
+    // transport's cameras; unknown factions log and skip, which leaks nothing cross-faction.
+    private void SplitShipCameraNetworks(EntityUid grid, string faction)
+    {
+        if (!ShipFactionCameraSuffixes.TryGetValue(faction, out var suffix))
+        {
+            _sawmill.Error("Unknown ship faction {Faction}, leaving camera networks on the shared Mohawk seeds", faction);
+            return;
+        }
+
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (TryComp<CameraNetworkMemberComponent>(child, out var member))
+                _cameraNetworks.SetMemberNetworks(child, FactionDropshipCameraNetworks(member.Networks, suffix));
+            if (TryComp<CameraNetworkReceiverComponent>(child, out var receiver))
+                _cameraNetworks.SetReceiverNetworks(child, FactionDropshipCameraNetworks(receiver.Networks, suffix));
+        }
+    }
+
+    private static HashSet<ProtoId<CameraNetworkPrototype>> FactionDropshipCameraNetworks(
+        HashSet<ProtoId<CameraNetworkPrototype>> networks,
+        string suffix)
+    {
+        var result = new HashSet<ProtoId<CameraNetworkPrototype>>();
+        foreach (var network in networks)
+            result.Add(DropshipCameraNetworkSeeds.Contains(network) ? $"{network}{suffix}" : network);
+
+        return result;
     }
 
     private void SpawnShuttleConsoleMarkers(
@@ -597,7 +559,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             SpawnWeaponsConsole(weaponsProto, markerUid, faction, type);
     }
 
-    private void TryFlyShuttleToDestination(
+    private bool TryFlyShuttleToDestination(
         EntityUid grid,
         string faction,
         DropshipDestinationComponent.DestinationType type,
@@ -606,18 +568,42 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         Random destinationRandom)
     {
         EntityUid? destination = null;
-        if (UsesShipDestination(planetComp, faction))
-            destination = FindDestination(faction, type, usedDestinations, destinationRandom, grid);
-
-        destination ??= FindDestination(faction, type, usedDestinations, destinationRandom);
+        if (HasComp<MultiDeckDropshipComponent>(grid))
+            destination = FindMultiDeckDestination(grid, faction, planetComp, usedDestinations, destinationRandom);
+        else
+            destination = FindDestination(faction, type, usedDestinations, destinationRandom, planetComp);
 
         var navComputer = FindNavComputerOnGrid(grid);
         if (destination == null || navComputer == null)
-            return;
+            return false;
 
         var navComp = _entityManager.GetComponent<DropshipNavigationComputerComponent>(navComputer.Value);
         var navEntity = new Entity<DropshipNavigationComputerComponent>(navComputer.Value, navComp);
-        _sharedDropshipSystem.FlyTo(navEntity, destination.Value, null);
+        if (!_sharedDropshipSystem.FlyTo(navEntity, destination.Value, null, fleetTransfer: true))
+            return false;
+        usedDestinations.Add(destination.Value);
+        return true;
+    }
+
+    private EntityUid? FindMultiDeckDestination(EntityUid dropship, string faction,
+        RMCPlanetMapPrototypeComponent planet, HashSet<EntityUid> used, Random random)
+    {
+        var candidates = new List<EntityUid>();
+        var destinations = AllEntityQuery<DropshipDestinationComponent, TransformComponent>();
+        while (destinations.MoveNext(out var uid, out var destination, out var transform))
+        {
+            if (used.Contains(uid) || destination.Ship != null || destination.FactionController != faction ||
+                destination.Destinationtype != DropshipDestinationComponent.DestinationType.Dropship)
+                continue;
+
+            if (!IsStartingDestination(transform, faction, planet))
+                continue;
+
+            var origin = _multiDeck.GetLandingOrigin(dropship, transform.Coordinates, uid);
+            if (_multiDeck.IsLandingClear(dropship, origin, _transform.GetWorldRotation(uid)))
+                candidates.Add(uid);
+        }
+        return candidates.Count == 0 ? null : candidates[random.Next(candidates.Count)];
     }
 
     private EntityUid? FindDestination(
@@ -625,7 +611,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         DropshipDestinationComponent.DestinationType type,
         HashSet<EntityUid> usedDestinations,
         Random destinationRandom,
-        EntityUid? gridUid = null)
+        RMCPlanetMapPrototypeComponent planet)
     {
         var candidates = new List<EntityUid>();
         var query = AllEntityQuery<DropshipDestinationComponent>();
@@ -637,11 +623,8 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             if (comp.FactionController != faction || comp.Destinationtype != type)
                 continue;
 
-            if (gridUid != null &&
-                _entityManager.GetComponent<TransformComponent>(destUid).GridUid != gridUid)
-            {
+            if (!IsStartingDestination(Transform(destUid), faction, planet))
                 continue;
-            }
 
             candidates.Add(destUid);
         }
@@ -650,8 +633,23 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
             return null;
 
         var picked = candidates[destinationRandom.Next(candidates.Count)];
-        usedDestinations.Add(picked);
         return picked;
+    }
+
+    private bool IsStartingDestination(TransformComponent destination, string faction, RMCPlanetMapPrototypeComponent planet)
+    {
+        if (!UsesShipDestination(planet, faction))
+            return HasComp<RMCPlanetComponent>(destination.GridUid) || HasComp<RMCPlanetComponent>(destination.MapUid);
+
+        var carriers = AllEntityQuery<ShipFactionComponent, TransformComponent>();
+        while (carriers.MoveNext(out var carrier, out var owner, out var transform))
+        {
+            if (owner.Faction == faction && !HasComp<DropshipComponent>(carrier) &&
+                _factionSwap.IsMarkerOnShipOrZLevel(carrier, transform, destination))
+                return true;
+        }
+
+        return false;
     }
 
     private List<EntityUid> FindMarkersOnGrid(EntityUid grid, string markerProtoId)
@@ -691,13 +689,14 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         DropshipDestinationComponent.DestinationType type)
     {
         var transform = _entityManager.GetComponent<TransformComponent>(markerUid);
-        var console = _entityManager.SpawnEntity(protoId, transform.Coordinates);
+        var console = _entityManager.SpawnAttachedTo(protoId, transform.Coordinates, rotation: transform.LocalRotation);
         if (!_entityManager.HasComponent<WhitelistedShuttleComponent>(console))
             _entityManager.AddComponent<WhitelistedShuttleComponent>(console);
 
         var whitelist = _entityManager.GetComponent<WhitelistedShuttleComponent>(console);
         whitelist.Faction = faction;
         whitelist.ShuttleType = type;
+        Dirty(console, whitelist);
     }
 
     private void SetPhonesFactionOnGrid(EntityUid grid, string faction)
@@ -753,160 +752,7 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
                faction == "opfor" && planetComp.OpforInShip;
     }
 
-    private static string? GetLockedDoorPrototype(PlatoonMarkerClass markerClass, string faction)
-    {
-        return markerClass switch
-        {
-            PlatoonMarkerClass.LockedFTLDoor => FactionPrototype(
-                faction,
-                "CMAirlockGovforLockedFTL",
-                "CMAirlockOpforLockedFTL"),
-            PlatoonMarkerClass.LockedFTLGlassDoor => FactionPrototype(
-                faction,
-                "CMAirlockGovforGlassLockedFTL",
-                "CMAirlockOpforGlassLockedFTL"),
-            PlatoonMarkerClass.LockedCommandDoor => FactionPrototype(
-                faction,
-                "CMAirlockCommandGovforLocked",
-                "CMAirlockCommandOpforLocked"),
-            PlatoonMarkerClass.LockedSecurityDoor => FactionPrototype(
-                faction,
-                "CMAirlockSecurityGovforLocked",
-                "CMAirlockSecurityOpforLocked"),
-            PlatoonMarkerClass.LockedSecurityDoorGlass => FactionPrototype(
-                faction,
-                "CMAirlockSecurityGovforGlassLocked",
-                "CMAirlockSecurityOpforGlassLocked"),
-            PlatoonMarkerClass.LockedGlassDoor => FactionPrototype(
-                faction,
-                "CMAirlockGovforGlassLocked",
-                "CMAirlockOpforGlassLocked"),
-            PlatoonMarkerClass.LockedCommandGlassDoor => FactionPrototype(
-                faction,
-                "CMAirlockCommandGovforGlassLocked",
-                "CMAirlockCommandOpforGlassLocked"),
-            PlatoonMarkerClass.LockedEngineeringDoor => FactionPrototype(
-                faction,
-                "CMAirlockEngineerGovforLocked",
-                "CMAirlockEngineerOpforLocked"),
-            PlatoonMarkerClass.LockedEngineeringGlassDoor => FactionPrototype(
-                faction,
-                "CMAirlockEngineerGovforGlassLocked",
-                "CMAirlockEngineerOpforGlassLocked"),
-            PlatoonMarkerClass.LockedMedicalDoor => FactionPrototype(
-                faction,
-                "CMAirlockMedicalGovforLocked",
-                "CMAirlockMedicalOpforLocked"),
-            PlatoonMarkerClass.LockedMedicalGlassDoor => FactionPrototype(
-                faction,
-                "CMAirlockMedicalGovforGlassLocked",
-                "CMAirlockMedicalOpforGlassLocked"),
-            PlatoonMarkerClass.LockedNormalDoor => FactionPrototype(
-                faction,
-                "CMAirlockGovforLocked",
-                "CMAirlockOpforLocked"),
-            PlatoonMarkerClass.LockedDoubleNormalDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorGovforLocked",
-                "CMDoubleDoorOpforLocked"),
-            PlatoonMarkerClass.LockedDoubleGlassDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorGovforGlassLocked",
-                "CMDoubleDoorOpforGlassLocked"),
-            PlatoonMarkerClass.LockedDoubleCommandDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorCommandGovforLocked",
-                "CMDoubleDoorCommandOpforLocked"),
-            PlatoonMarkerClass.LockedDoubleCommandGlassDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorCommandGovforGlassLocked",
-                "CMDoubleDoorCommandOpforGlassLocked"),
-            PlatoonMarkerClass.LockedDoubleSecurityDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorSecurityGovforLocked",
-                "CMDoubleDoorSecurityOpforLocked"),
-            PlatoonMarkerClass.LockedDoubleSecurityGlassDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorSecurityGovforGlassLocked",
-                "CMDoubleDoorSecurityOpforGlassLocked"),
-            PlatoonMarkerClass.LockedDoubleMedicalDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorMedicalGovforLocked",
-                "CMDoubleDoorMedicalOpforLocked"),
-            PlatoonMarkerClass.LockedDoubleMedicalGlassDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorMedicalGovforGlassLocked",
-                "CMDoubleDoorMedicalOpforGlassLocked"),
-            PlatoonMarkerClass.LockedDoubleEngineeringDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorEngineerGovforLocked",
-                "CMDoubleDoorEngineerOpforLocked"),
-            PlatoonMarkerClass.LockedDoubleEngineeringGlassDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorEngineerGovforGlassLocked",
-                "CMDoubleDoorEngineerOpforGlassLocked"),
-            PlatoonMarkerClass.LockedLogisticsDoor => FactionPrototype(
-                faction,
-                "CMAirlockLogisticsGovforLocked",
-                "CMAirlockLogisticsOpforLocked"),
-            PlatoonMarkerClass.LockedLogisticsGlassDoor => FactionPrototype(
-                faction,
-                "CMAirlockLogisticsGovforGlassLocked",
-                "CMAirlockLogisticsOpforGlassLocked"),
-            PlatoonMarkerClass.LockedDoubleLogisticsDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorLogisticsGovforLocked",
-                "CMDoubleDoorLogisticsOpforLocked"),
-            PlatoonMarkerClass.LockedDoubleLogisticsGlassDoor => FactionPrototype(
-                faction,
-                "CMDoubleDoorLogisticsGovforGlassLocked",
-                "CMDoubleDoorLogisticsOpforGlassLocked"),
-            PlatoonMarkerClass.LaptopCallsign => FactionPrototype(
-                faction,
-                "AU14ItemLaptopCallsignGOVFOR",
-                "AU14ItemLaptopCallsignOPFOR"),
-            PlatoonMarkerClass.CommsArrayShip => FactionPrototype(
-                faction,
-                "AU14CommsArrayShipGovfor",
-                "AU14CommsArrayShipOpfor"),
-            _ => null,
-        };
-    }
-
-    private static string? FactionPrototype(string faction, string govforPrototype, string opforPrototype)
-    {
-        return faction switch
-        {
-            "govfor" => govforPrototype,
-            "opfor" => opforPrototype,
-            _ => null,
-        };
-    }
-
-    private bool IsMarkerOnShipOrZLevel(EntityUid shipUid, TransformComponent shipTransform, TransformComponent markerTransform)
-    {
-        if (markerTransform.ParentUid == shipUid || markerTransform.GridUid == shipUid)
-            return true;
-
-        if (shipTransform.MapUid is not { } shipMap ||
-            markerTransform.MapUid is not { } markerMap)
-        {
-            return false;
-        }
-
-        if (markerMap == shipMap)
-            return false;
-
-        if (!_zLevels.TryGetZNetwork(shipMap, out var shipNetwork) ||
-            !_zLevels.TryGetZNetwork(markerMap, out var markerNetwork))
-        {
-            return false;
-        }
-
-        return shipNetwork.Value.Owner == markerNetwork.Value.Owner;
-    }
-
-    private bool TryResolvePlatoonVendor(
+    public bool TryResolvePlatoonVendor(
         PlatoonPrototype platoon,
         PlatoonMarkerClass markerClass,
         out EntProtoId vendorProtoId)
@@ -928,18 +774,138 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         return false;
     }
 
+    /// <summary>
+    ///     Tags the round's voted ship for one side with its faction, using the grids
+    ///     its game map loaded with. Ships have no faction of their own; shipside
+    ///     systems resolve everything through ShipFactionComponent.
+    /// </summary>
+    private void TagShipFaction(string faction)
+    {
+        var shipId = faction == "govfor"
+            ? _auRoundSystem.ResolveGovforShip(null)
+            : _auRoundSystem.ResolveOpforShip(null);
+        if (string.IsNullOrEmpty(shipId) || !_auRoundSystem.TryGetLoadedShipGrids(shipId, faction, out var grids))
+            return;
+
+        // The game-map event contains the main deck; the z-level loader loads the remaining decks separately.
+        var shipGrids = new HashSet<EntityUid>(grids);
+        var shipMaps = new HashSet<EntityUid>();
+        foreach (var grid in grids)
+        {
+            if (TerminatingOrDeleted(grid) || Transform(grid).MapUid is not { } map)
+                continue;
+
+            shipMaps.UnionWith(_zLevels.GetAllNetworkMaps(map));
+        }
+
+        foreach (var map in shipMaps)
+        {
+            foreach (var grid in _mapSystem.GetAllGrids(Transform(map).MapID))
+                shipGrids.Add(grid.Owner);
+        }
+
+        foreach (var grid in shipGrids)
+        {
+            if (TerminatingOrDeleted(grid) ||
+                TryComp<ShipFactionComponent>(grid, out var existing) && !string.IsNullOrEmpty(existing.Faction))
+                continue;
+
+            var shipFaction = EnsureComp<ShipFactionComponent>(grid);
+            shipFaction.Faction = faction;
+            Dirty(grid, shipFaction);
+
+            SplitShipCameraNetworks(grid, faction);
+        }
+    }
+
+    private bool TrySpawnFactionTerminal(PlatoonMarkerClass markerClass, string faction, TransformComponent transform)
+    {
+        var suffix = faction switch
+        {
+            "govfor" => "Govfor",
+            "opfor" => "Opfor",
+            "colony" => "Colony",
+            _ => null,
+        };
+        if (suffix == null)
+            return false;
+
+        var prototype = markerClass switch
+        {
+            PlatoonMarkerClass.ResearchTerminal => "CMUResearchDataTerminal" + suffix,
+            PlatoonMarkerClass.HospitalEmergencyComputer => "CMUHospitalEmergencyComputer" + suffix,
+            _ => null,
+        };
+        if (prototype == null)
+            return false;
+
+        _entityManager.SpawnAttachedTo(prototype, transform.Coordinates, rotation: transform.LocalRotation);
+        return true;
+    }
+
+    private void SetVendorRadioFaction(EntityUid vendor, VendorMarkerComponent marker, string faction)
+    {
+        var radio = faction switch
+        {
+            "govfor" => "ANPRC117GRadioFilled",
+            "opfor" => "ANPRC117GRadioOPFORFilled",
+            _ => null,
+        };
+        if (radio == null || !TryComp<CMAutomatedVendorComponent>(vendor, out var stock))
+            return;
+
+        // Platoon vendors can serve either side. Vend the matching radio and its installed fill card.
+        var changed = false;
+        foreach (var section in stock.Sections)
+        {
+            foreach (var entry in section.Entries)
+            {
+                if (entry.Id.Id is not ("ANPRC117GRadioFilled" or "ANPRC117GRadioOPFORFilled") ||
+                    entry.Id.Id == radio)
+                    continue;
+
+                entry.Id = radio;
+                changed = true;
+            }
+        }
+
+        var spares = marker.GovforSpareHeadsets;
+        if (spares > 0 && faction == "govfor")
+        {
+            stock.Sections.Add(new CMVendorSection
+            {
+                Name = "Headsets",
+                Entries = [new CMVendorEntry { Id = "AU14HeadsetGovforMarine", Amount = spares, Max = spares, Multiplier = spares }],
+            });
+            changed = true;
+        }
+
+        if (changed)
+            Dirty(vendor, stock);
+    }
+
     private void SetRequisitionsVendorAccess(EntityUid vendor, PlatoonMarkerClass markerClass, string faction)
     {
-        if (markerClass != PlatoonMarkerClass.ReqVend ||
+        // spec kit limit is counted per side off this, multi-deck ships can't rely on the grid's faction
+        if (markerClass == PlatoonMarkerClass.SWeapons &&
+            TryComp<CMAutomatedVendorComponent>(vendor, out var automatedVendor))
+        {
+            automatedVendor.Faction = faction;
+            Dirty(vendor, automatedVendor);
+        }
+
+        if (markerClass is not (PlatoonMarkerClass.ReqVend or PlatoonMarkerClass.SWeapons) ||
             !TryComp<AccessReaderComponent>(vendor, out var accessReader))
         {
             return;
         }
 
-        ProtoId<AccessLevelPrototype>? access = faction switch
+        ProtoId<AccessLevelPrototype>? access = (faction, markerClass) switch
         {
-            "govfor" => "AU14AccessGovforReq",
-            "opfor" => "AU14AccessOpforReq",
+            ("govfor", PlatoonMarkerClass.ReqVend) => "AU14AccessGovforReq",
+            ("opfor", PlatoonMarkerClass.ReqVend) => "AU14AccessOpforReq",
+            ("govfor", PlatoonMarkerClass.SWeapons) => "AU14AccessGovforSquadWeaponsSpecialist",
+            ("opfor", PlatoonMarkerClass.SWeapons) => "AU14AccessOpforSquadWeaponsSpecialist",
             _ => null,
         };
 
@@ -954,5 +920,17 @@ public sealed partial class PlatoonSpawnRuleSystem : GameRuleSystem<PlatoonSpawn
         // Clear selections on rule end/restart so they don't persist across restarts
         SelectedGovforPlatoon = null;
         SelectedOpforPlatoon = null;
+        ApplyPlatoonTechTrees();
+    }
+
+    /// <summary>
+    ///     Points each side's intel console at its platoon's faction list, or back to the default when there's no
+    ///     platoon (so a list never carries over into the next round).
+    /// </summary>
+    private void ApplyPlatoonTechTrees()
+    {
+        var intel = EntityManager.System<IntelSystem>();
+        intel.SetTeamTechTreeOverride(Team.GovFor, SelectedGovforPlatoon?.TechTree);
+        intel.SetTeamTechTreeOverride(Team.OpFor, SelectedOpforPlatoon?.TechTree);
     }
 }

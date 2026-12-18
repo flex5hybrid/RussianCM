@@ -22,7 +22,9 @@ public sealed partial class RMCSelectiveFireSystem : EntitySystem
     {
         SubscribeAllEvent<RequestStopShootEvent>(OnStopShootRequest);
 
-        SubscribeLocalEvent<RMCSelectiveFireComponent, ExaminedEvent>(OnExamine);
+        // cmu edit start: listed under the weapon stats examine verb instead (CMUWeaponStatsSystem)
+        // SubscribeLocalEvent<RMCSelectiveFireComponent, ExaminedEvent>(OnExamine);
+        // cmu edit end
         SubscribeLocalEvent<RMCSelectiveFireComponent, ItemWieldedEvent>(SelectiveFireRefreshWield,
             after: new[] { typeof(AttachableHolderSystem) });
         SubscribeLocalEvent<RMCSelectiveFireComponent, ItemUnwieldedEvent>(SelectiveFireRefreshWield,
@@ -110,6 +112,8 @@ public sealed partial class RMCSelectiveFireSystem : EntitySystem
         var ev = new GunGetFireRateEvent(gunComponent.SelectedMode == SelectiveFire.Burst ? gun.Comp.BaseFireRate * gun.Comp.BurstFireRateMultiplier : gun.Comp.BaseFireRate);
         RaiseLocalEvent(gun, ref ev);
         gunComponent.FireRate = ev.FireRate;
+        if (gunComponent.SelectedMode == SelectiveFire.Burst)
+            gunComponent.BurstFireRate = ev.FireRate;
 
         if (ContainsMods(gun, gunComponent.SelectedMode))
         {
@@ -130,6 +134,13 @@ public sealed partial class RMCSelectiveFireSystem : EntitySystem
 
         RefreshWieldableFireModeValues(gun);
     }
+
+    // cmu edit start: read by the weapon stats examine window
+    public int? GetShotsToMaxScatter(Entity<RMCSelectiveFireComponent> gun, SelectiveFire mode)
+    {
+        return gun.Comp.Modifiers.TryGetValue(mode, out var mods) ? mods.ShotsToMaxScatter : null;
+    }
+    // cmu edit end
 
     public bool ContainsMods(Entity<RMCSelectiveFireComponent> gun, SelectiveFire mode)
     {

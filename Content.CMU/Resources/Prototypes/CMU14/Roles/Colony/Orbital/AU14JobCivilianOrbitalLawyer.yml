@@ -1,5 +1,5 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobCivilianOrbitalLawyer
   roundSide: Civilian
   roundForce: ORBITAL
@@ -34,13 +34,14 @@
   - Colonist
   - auorbitallaw
   requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 18000 # 5 hours
   - !type:AgeRequirement
     requiredAge: 21
   - !type:TraitsRequirement
     inverted: true
     traits:
     - NonResuscitable
-    - NoEnglish
   ranks:
     AU14RankOrbitalCounselorIC:
     - !type:RoleTimeRequirement
@@ -73,6 +74,8 @@
     shoes: RMCShoesLeather
     id: AU14IDCardOrbitalLawyer
     ears: AU14OrbitalHeadset
+    pocket1: CMUOrbitalRecordsTablet
+    pocket2: RMCSpaceCash50
     back: CMSatchel
     neck: AU14MedalLawyerBadge
   storage:
@@ -81,6 +84,7 @@
     - CMPaperBin30
   inhand:
   - AU14BriefcaseLawBundle
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase

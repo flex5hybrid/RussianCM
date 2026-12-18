@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using Content.Client._RMC14.Movement;
+using Content.Shared._RMC14.Xenonids.Lunge; // CMU14
 using Content.Shared._RMC14.Actions;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
@@ -163,7 +164,9 @@ namespace Content.Client.Actions
         public bool HasToggleIcon(EntityUid? actionId)
         {
             return TryComp<SpriteComponent>(actionId, out var sprite)
-                && _sprite.LayerExists((actionId.Value, sprite), ActionVisuals.IconToggled);
+                && _sprite.LayerMapTryGet((actionId.Value, sprite), ActionVisuals.IconToggled, out var index, false)
+                && _sprite.TryGetLayer((actionId.Value, sprite), index, out var layer, false)
+                && !layer.Blank;
         }
 
         public IEnumerable<Entity<ActionComponent>> GetClientActions()
@@ -357,6 +360,15 @@ namespace Content.Client.Actions
 
                 PerformAction((user, user.Comp), (uid, action));
             }
+            // CMU14: capture the selected marine's center and the predicted movement tick once, at input.
+            else if (comp.Event is XenoLungeActionEvent && targetEnt is { } marine)
+            {
+                var request = new RequestPerformActionEvent(GetNetEntity(uid), GetNetEntity(marine),
+                    GetNetCoordinates(coords), _rmcLagCompensation.GetLastRealTick(null));
+                var aim = GetNetCoordinates(EntityManager.System<SharedTransformSystem>().GetMoverCoordinates(marine));
+                RaisePredictiveEvent(new CMUWarriorLungeRequest(request, GameTiming.CurTick, aim));
+            }
+            // CMU14 end
             else
                 RaisePredictiveEvent(new RequestPerformActionEvent(GetNetEntity(uid), GetNetEntity(targetEnt), GetNetCoordinates(coords), _rmcLagCompensation.GetLastRealTick(null)));
 

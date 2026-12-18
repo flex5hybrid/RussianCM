@@ -434,7 +434,9 @@ public sealed partial class SapperWorkbenchSystem : EntitySystem
         {
             return HasComp<MachineBoardComponent>(uid) ||
                    HasComp<ComputerBoardComponent>(uid) ||
-                   HasComp<DoorElectronicsComponent>(uid);
+                   HasComp<DoorElectronicsComponent>(uid) ||
+                   // BaseElectronics boards (air alarm, mailing unit, APC...) carry only Circuitboard.
+                   HasComp<CircuitboardComponent>(uid);
         }
 
         if (req.AnyPowerCell)
@@ -492,7 +494,7 @@ public sealed partial class SapperWorkbenchSystem : EntitySystem
                 {
                     // Stacks shrink precisely; only what the recipe needs is taken.
                     var take = Math.Min(stack.Count, need);
-                    _stacks.SetCount(uid, stack.Count - take, stack);
+                    _stacks.SetCount((uid, stack), stack.Count - take);
                     need -= take;
                 }
                 else

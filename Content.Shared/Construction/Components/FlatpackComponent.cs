@@ -25,6 +25,10 @@ public sealed partial class FlatpackComponent : Component
     [DataField, ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public EntProtoId? Entity;
 
+    // CMU14: Optional restriction on who can assemble this flatpack.
+    [DataField]
+    public Content.Shared.Whitelist.EntityWhitelist? UnpackWhitelist;
+
     /// <summary>
     /// Sound effect played upon the object being unpacked.
     /// </summary>

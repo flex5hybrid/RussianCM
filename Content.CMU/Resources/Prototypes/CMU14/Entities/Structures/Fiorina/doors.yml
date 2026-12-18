@@ -1,0 +1,11 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Fiorina content that came across with it.
+
+- type: entity
+  parent: CMAirlock
+  id: CMUAirlockPrisonAlt
+  name: "Airlock"
+  suffix: Prison, Alt
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/Fiorina/celldoor_alt.rsi

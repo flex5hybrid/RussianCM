@@ -10,12 +10,13 @@
 
 - type: thirdParty
   id: UPPTDLostTeam
+  allowSavedCharacters: true
   announceAsSurvivors: true
   partyspawn: UPPTDLostTeamSpawn
   entrymethod: shuttle
-  dropshippath: /Maps/CMU14/ShuttlesDropships/rmc_ert_spp_shuttle.yml
+  dropshippath: /Maps/CMU14/Dropships/rmc_ert_spp_shuttle.yml
   weight:  20
   minplayers: 0
   maxplayers: 400
-  GhostsNeeded: 3
+  ghostsNeeded: 3
   roundstart: false

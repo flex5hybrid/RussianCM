@@ -8,6 +8,7 @@ using Content.Client.CMU14.ZLevels.Culling;
 using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
+using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Maps;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -35,21 +36,23 @@ public sealed partial class ScalingViewport
     private static readonly ProtoId<ShaderPrototype> StencilEqualDrawShader = "StencilEqualDraw";
     private static readonly Color StairPreviewTint = new(0.05f, 0.05f, 0.05f, 0.48f);
 
-    private CMUClientZLevelsSystem? _zLevels;
-    private SharedMapSystem? _mapSystem;
-    private SharedTransformSystem? _transform;
-    private EntityLookupSystem? _lookup;
-    private ExamineSystem? _examine;
-    private SharedContainerSystem? _containers;
-    private CMUZLevelSpriteCullingSystem? _spriteCulling;
+    // Screens are cached for the whole client process while entity systems are rebuilt on every
+    // reconnect. Resolve these per use; a cached reference is a dead system after one reconnect.
+    private CMUClientZLevelsSystem _zLevels => _entityManager.System<CMUClientZLevelsSystem>();
+    private SharedMapSystem _mapSystem => _entityManager.System<SharedMapSystem>();
+    private SharedTransformSystem _transform => _entityManager.System<SharedTransformSystem>();
+    private EntityLookupSystem _lookup => _entityManager.System<EntityLookupSystem>();
+    private ExamineSystem _examine => _entityManager.System<ExamineSystem>();
+    private SharedContainerSystem _containers => _entityManager.System<SharedContainerSystem>();
+    private CMUZLevelSpriteCullingSystem _spriteCulling => _entityManager.System<CMUZLevelSpriteCullingSystem>();
+    private EntityQuery<TransformComponent> _xformQuery => _entityManager.GetEntityQuery<TransformComponent>();
     private ShaderInstance? _stencilClearShaderInstance;
     private ShaderInstance? _stencilMaskShaderInstance;
     private ShaderInstance? _stencilEqualDrawShaderInstance;
 
-    private EntityQuery<TransformComponent>? _xformQuery;
-
     private List<Entity<MapGridComponent>> _zLevelGrids = new();
     private List<Entity<MapGridComponent>> _stairPreviewGrids = new();
+    private EntityUid? _stairPreviewFullGrid;
     private readonly List<StairPreviewOrigin> _stairPreviewOrigins = new(CMUZLevelViewerComponent.MaxStairPreviewPositions);
     private readonly CMUZViewportRenderPlan _zRenderPlan = new();
     private readonly List<Box2> _stairPreviewTileBounds = new();
@@ -76,14 +79,20 @@ public sealed partial class ScalingViewport
 
     internal static ZLevelRenderDebugStats LastZRenderDebugStats { get; } = new();
 
+    /// <summary>Allows focused camera feeds to render depth passes without distance blur.</summary>
+    public bool ApplyZLevelBlur { get; set; } = true;
+
     /// <summary>
-    /// We are looking for at least one empty tile on the screen.
-    /// This is used to ensure that it makes sense to draw the z-planes and that they are visible.
+    /// CAS target and mortar camera feeds blur lower levels by <see cref="CMUZLevelsCVars.OrdnanceCameraBlurStrength"/>
+    /// instead of the general z-level blur strength.
     /// </summary>
-    public bool TryFindEmptyTiles(EntityUid mapUid, IClydeViewport viewport)
-    {
-        return TryFindEmptyTiles(mapUid, viewport, null, out _);
-    }
+    public bool UseOrdnanceCameraBlur { get; set; }
+
+    internal float GetZLevelBlurStrength()
+        => GetZLevelBlurStrength(_cfg, UseOrdnanceCameraBlur);
+
+    internal static float GetZLevelBlurStrength(IConfigurationManager cfg, bool ordnanceCamera)
+        => cfg.GetCVar(ordnanceCamera ? CMUZLevelsCVars.OrdnanceCameraBlurStrength : CMUZLevelsCVars.BlurStrength);
 
     private bool TryFindEmptyTiles(
         EntityUid mapUid,
@@ -120,15 +129,11 @@ public sealed partial class ScalingViewport
     {
         combinedOpeningBounds = default;
 
-        if (_xformQuery is null || !_xformQuery.Value.TryComp(mapUid, out var xform))
+        if (!_xformQuery.TryComp(mapUid, out var xform))
             return true;
 
         var mapId = xform.MapID;
 
-        if (_mapSystem is null || _transform is null)
-            return true;
-
-        _zLevels ??= _entityManager.System<CMUClientZLevelsSystem>();
         var openingCache = _zLevels.OpeningCache;
 
         var foundOpening = openingCache.TryFindOpeningBounds(
@@ -148,10 +153,20 @@ public sealed partial class ScalingViewport
 
     internal void RenderZLevelPasses(IClydeViewport viewport)
     {
+        if (!_entityManager.EntitySysManager.TryGetEntitySystem<CMUClientZLevelsSystem>(out _))
+        {
+            ClearZLevelCompositeState();
+            ResetLowerRenderGrace();
+            viewport.Render();
+            return;
+        }
+
         using var renderState = new CMUZViewportRenderState(viewport);
+        _zEye.ApplyZLevelBlur = ApplyZLevelBlur;
+        _zEye.UseOrdnanceCameraBlur = UseOrdnanceCameraBlur;
         viewport.ClearColor = Color.Black;
         ClearZLevelCompositeState();
-        _zRenderPlan.Reset();
+        _zRenderPlan.Reset(LowerRenderGracePending());
         _zRenderDiagnostics = _cfg.GetCVar(CMUZLevelsCVars.ClientDiagnosticsEnabled);
         if (_zRenderDiagnostics)
             LastZRenderDebugStats.Reset();
@@ -186,19 +201,9 @@ public sealed partial class ScalingViewport
         }
 
         var fallbackEye = _eye;
+        _zEye.SourceEye = fallbackEye;
 
         using var zRenderProfile = _prof.Group("CMU Z Render");
-
-        // Cache frequently accessed components/systems
-        _xformQuery ??= _entityManager.GetEntityQuery<TransformComponent>();
-
-        // Cache systems and components
-        _zLevels ??= _entityManager.System<CMUClientZLevelsSystem>();
-        _mapSystem ??= _entityManager.System<SharedMapSystem>();
-        _transform ??= _entityManager.System<SharedTransformSystem>();
-        _lookup ??= _entityManager.System<EntityLookupSystem>();
-        _examine ??= _entityManager.System<ExamineSystem>();
-        _containers ??= _entityManager.System<SharedContainerSystem>();
 
         if (!TryGetZLevelViewEntity(fallbackEye, out var viewEntity, out var zLevelViewer, out var viewXform) ||
             viewXform.MapUid is null)
@@ -382,6 +387,12 @@ public sealed partial class ScalingViewport
         if (_zRenderDiagnostics)
             LastZRenderDebugStats.LowestDepth = lowestDepth;
 
+        // Level drawn last onto the viewport; a stair preview is composited separately.
+        var finalDepth = (zLevelViewer.LookUp && _zLevels.TryMapOffset(viewXform.MapUid.Value, 1, out _, out _)) ? 1 : 0;
+
+        // Blind viewers must not see the level above through the separate composites.
+        var viewerBlind = _entityManager.TryGetComponent(viewEntity, out BlindableComponent? blindable) && blindable.IsBlind;
+
         //From the lowest depth to the highest, render each level
         using (var passProfile = _prof.Group("CMU Z Render Passes"))
         {
@@ -389,29 +400,25 @@ public sealed partial class ScalingViewport
             {
                 if (depth == 0)
                 {
-                    if (zLevelViewer.LookUp)
-                    {
-                        _zEye.LowestDepth = lowestDepth;
-                        _zEye.Depth = 0;
-                        _zEye.HighestDepth = lookUp;
-                        _zEye.BaseMapId = viewXform.MapID;
-                        _zEye.WeatherSourceMapId = viewXform.MapID;
-                        _zEye.Position = fallbackEye.Position;
-                        _zEye.DrawFov = fallbackEye.DrawFov;
-                        _zEye.DrawLight = fallbackEye.DrawLight;
-                        _zEye.Offset = fallbackEye.Offset;
-                        _zEye.Rotation = fallbackEye.Rotation;
-                        _zEye.Scale = fallbackEye.Scale;
-                        _zEye.VisualZOffset = Vector2.Zero;
-                        _zEye.BlurCurrentLevel = true;
-                        _zEye.ConfigureVisibleEntityIndicators(false, _zOpeningBounds);
-
-                        viewport.Eye = _zEye;
-                    }
-                    else
-                    {
-                        viewport.Eye = fallbackEye;
-                    }
+                    // The base pass must describe the passes actually rendered too.
+                    // Inferring them from the existence of a lower map suppressed
+                    // parallax when the opening gate skipped that lower level.
+                    _zEye.LowestDepth = lowestDepth;
+                    _zEye.Depth = 0;
+                    _zEye.HighestDepth = lookUp;
+                    _zEye.BaseMapId = viewXform.MapID;
+                    _zEye.WeatherSourceMapId = viewXform.MapID;
+                    _zEye.Position = fallbackEye.Position;
+                    _zEye.DrawFov = fallbackEye.DrawFov;
+                    _zEye.DrawLight = fallbackEye.DrawLight;
+                    _zEye.Offset = fallbackEye.Offset;
+                    _zEye.Rotation = fallbackEye.Rotation;
+                    _zEye.Scale = fallbackEye.Scale;
+                    _zEye.VisualZOffset = Vector2.Zero;
+                    _zEye.BlurCurrentLevel = zLevelViewer.LookUp;
+                    _zEye.IsFinalPass = finalDepth == 0;
+                    _zEye.ConfigureVisibleEntityIndicators(false, _zOpeningBounds);
+                    viewport.Eye = _zEye;
                 }
                 else
                 {
@@ -450,12 +457,16 @@ public sealed partial class ScalingViewport
                     _zEye.Scale = fallbackEye.Scale;
                     _zEye.VisualZOffset = offset;
                     _zEye.BlurCurrentLevel = false;
+                    _zEye.IsFinalPass = depth == finalDepth;
                     _zEye.ConfigureVisibleEntityIndicators(
                         _cfg.GetCVar(CMUZLevelsCVars.VisibleEntityIndicators) && depth == 1 && !separateStairPreview,
                         _zOpeningBounds);
 
                     if (separateStairPreview)
                     {
+                        if (viewerBlind)
+                            continue;
+
                         var stairPreviewStart = _zRenderDiagnostics ? Stopwatch.GetTimestamp() : 0;
                         if (RenderStairPreviewComposite(viewport, _zEye) && _zRenderDiagnostics)
                             LastZRenderDebugStats.StairPreviewCompositesRendered++;
@@ -497,7 +508,7 @@ public sealed partial class ScalingViewport
 
         // AU14 (building overhaul): stage 1 of the look-up cycle. When the viewer toggled faint mode, is not
         // already looking up and is not under a ceiling, ghost the level directly above at low alpha.
-        if (lookUp == 0 && zLevelViewer.FaintUp)
+        if (lookUp == 0 && zLevelViewer.FaintUp && !viewerBlind)
             RenderFaintUpperComposite(viewport, fallbackEye, viewXform, lowestDepth, weatherSourceMapId);
 
         if (_zRenderDiagnostics)
@@ -506,15 +517,25 @@ public sealed partial class ScalingViewport
 
     private void RenderZSpritePass(IClydeViewport viewport, CMUZVisibilityMask? mask = null)
     {
-        _zLevels ??= _entityManager.System<CMUClientZLevelsSystem>();
+        if (!_entityManager.EntitySysManager.TryGetEntitySystem<CMUClientZLevelsSystem>(out _))
+        {
+            viewport.Render();
+            return;
+        }
+
         _zLevels.RenderViewport(viewport, mask);
         if (mask is null || !_zRenderDiagnostics)
             return;
 
-        _spriteCulling ??= _entityManager.System<CMUZLevelSpriteCullingSystem>();
         LastZRenderDebugStats.SpriteCullCandidates += _spriteCulling.LastCandidates;
         LastZRenderDebugStats.SpritesCulled += _spriteCulling.LastHidden;
     }
+
+    // Grace renders the lower passes against the previous frame's aperture masks. Without them
+    // FindLowerPass misses on MapId and the whole level below renders unmasked for the window.
+    private bool LowerRenderGracePending()
+        => _zLowerRenderGraceLowestDepth < 0
+            && _timing.CurTime <= _zLowerRenderGraceUntil;
 
     private void ResetLowerRenderGrace()
     {
@@ -604,7 +625,7 @@ public sealed partial class ScalingViewport
         // aperture, plus one for texture filtering; repeated lower passes accumulate this support.
         var pixels = 1f;
         if (_cfg.GetCVar(CMUZLevelsCVars.BlurEnabled))
-            pixels += Math.Clamp(_cfg.GetCVar(CMUZLevelsCVars.BlurStrength), 0f, 2f);
+            pixels += Math.Clamp(GetZLevelBlurStrength(), 0f, 2f);
 
         var origin = viewport.LocalToWorld(Vector2.Zero).Position;
         var xStep = viewport.LocalToWorld(Vector2.UnitX).Position - origin;
@@ -659,13 +680,8 @@ public sealed partial class ScalingViewport
                 return true;
             }
 
-            if (candidate != uid &&
-                TryResolveZLevelViewer(uid, out viewEntity, out viewer, out xform))
-            {
-                CacheZLevelViewEntity(uid, viewEntity);
-                return true;
-            }
-
+            // Remote eyes without a Z-level viewer use the normal camera renderer.
+            // Falling back to the owner would render the owner's map at the remote coordinates.
             ClearZLevelViewEntityCache();
             return false;
         }
@@ -694,13 +710,6 @@ public sealed partial class ScalingViewport
 
         var candidate = eye.Target ?? eyeEntity;
         if (TryResolveZLevelViewer(candidate, out viewEntity, out viewer, out xform))
-        {
-            CacheZLevelViewEntity(eyeEntity, viewEntity);
-            return true;
-        }
-
-        if (candidate != eyeEntity &&
-            TryResolveZLevelViewer(eyeEntity, out viewEntity, out viewer, out xform))
         {
             CacheZLevelViewEntity(eyeEntity, viewEntity);
             return true;
@@ -736,8 +745,7 @@ public sealed partial class ScalingViewport
         for (var i = 0; i < 8; i++)
         {
             if (_entityManager.TryGetComponent<CMUZLevelViewerComponent>(current, out var currentViewer) &&
-                _xformQuery is not null &&
-                _xformQuery.Value.TryComp(current, out var currentXform) &&
+                _xformQuery.TryComp(current, out var currentXform) &&
                 currentXform.MapUid is not null)
             {
                 viewEntity = current;
@@ -746,8 +754,7 @@ public sealed partial class ScalingViewport
                 return true;
             }
 
-            if (_containers is null ||
-                !_containers.TryGetContainingContainer((current, null, null), out var container))
+            if (!_containers.TryGetContainingContainer((current, null, null), out var container))
             {
                 break;
             }
@@ -760,8 +767,7 @@ public sealed partial class ScalingViewport
 
     private MapId GetWeatherSourceMapId(EntityUid baseMap, MapId fallback)
     {
-        if (_zLevels is null ||
-            !_zLevels.TryGetZNetwork(baseMap, out var network) ||
+        if (!_zLevels.TryGetZNetwork(baseMap, out var network) ||
             !_zLevels.TryGetMapAtDepth(network.Value, 0, out _, out var groundMapComp))
         {
             return fallback;
@@ -813,6 +819,7 @@ public sealed partial class ScalingViewport
 
     private static void CopyZEye(ZEye target, ZEye source)
     {
+        target.SourceEye = source.SourceEye;
         target.LowestDepth = source.LowestDepth;
         target.Depth = source.Depth;
         target.HighestDepth = source.HighestDepth;
@@ -826,6 +833,9 @@ public sealed partial class ScalingViewport
         target.Scale = source.Scale;
         target.VisualZOffset = source.VisualZOffset;
         target.BlurCurrentLevel = source.BlurCurrentLevel;
+        target.IsFinalPass = source.IsFinalPass;
+        target.ApplyZLevelBlur = source.ApplyZLevelBlur;
+        target.UseOrdnanceCameraBlur = source.UseOrdnanceCameraBlur;
     }
 
     private void DrawZLevelComposites(IRenderHandle handle, UIBox2i drawBox)
@@ -857,19 +867,20 @@ public sealed partial class ScalingViewport
         if (!_cfg.GetCVar(CMUZLevelsCVars.FaintUpperEnabled))
             return;
 
-        if (_zLevels is null || _transform is null || _mapSystem is null || viewXform.MapUid is not { } mapUid)
+        if (viewXform.MapUid is not { } mapUid)
             return;
 
         if (!_zLevels.TryMapOffset(mapUid, 1, out _, out var upperMapComp))
             return;
 
-        // Ceiling check: any non-empty tile on the upper map straight above the viewer means we're indoors.
+        // Ceiling check: a solid tile or roof on the upper map straight above the viewer means we're indoors.
+        // Grates can be seen up through.
         var viewerPos = _transform.GetWorldPosition(viewXform);
         var aboveCoords = new MapCoordinates(viewerPos, upperMapComp.MapId);
         if (_mapSystem.TryFindGridAt(aboveCoords, out var upperGridUid, out var upperGridComp))
         {
             var tileRef = _mapSystem.GetTileRef(upperGridUid, upperGridComp, aboveCoords);
-            if (!tileRef.Tile.IsEmpty)
+            if (!CMUZLevelOpeningCache.CanLookUpThrough(tileRef.Tile, _tile))
                 return;
         }
 
@@ -895,6 +906,7 @@ public sealed partial class ScalingViewport
         _zEye.Scale = fallbackEye.Scale;
         _zEye.VisualZOffset = offset;
         _zEye.BlurCurrentLevel = false;
+        _zEye.IsFinalPass = false;
         _zEye.ConfigureVisibleEntityIndicators(false, _zOpeningBounds);
 
         _stairPreviewViewport.Eye = _zEye;
@@ -949,10 +961,6 @@ public sealed partial class ScalingViewport
         _zRenderPlan.StairTiles.Clear();
         _stairPreviewTileBounds.Clear();
         if (_stairPreviewViewport is null ||
-            _mapSystem is null ||
-            _transform is null ||
-            _lookup is null ||
-            _examine is null ||
             _stairPreviewOrigins.Count == 0 ||
             !TryGetViewportWorldAabb(_stairPreviewViewport, out var worldAabb))
         {
@@ -976,7 +984,8 @@ public sealed partial class ScalingViewport
                     Vector2.Transform(localBounds.TopRight, gridMatrix),
                     Vector2.Transform(localBounds.BottomRight, gridMatrix));
                 var bounds = visibleTile.Bounds;
-                if (!CanAnyStairPreviewOriginSeeTile(visibleTile, mapId, _stairPreviewEye.VisualZOffset))
+                if (grid.Owner != _stairPreviewFullGrid &&
+                    !CanAnyStairPreviewOriginSeeTile(visibleTile, mapId, _stairPreviewEye.VisualZOffset))
                     continue;
 
                 _zRenderPlan.StairTiles.Add(visibleTile);
@@ -1008,6 +1017,7 @@ public sealed partial class ScalingViewport
     private void SetStairPreviewOrigins(CMUZLevelViewerComponent viewer, Vector2 viewerPosition)
     {
         _stairPreviewOrigins.Clear();
+        _stairPreviewFullGrid = viewer.StairPreviewGrid;
 
         var count = Math.Clamp(
             viewer.StairPreviewPositionCount,
@@ -1034,9 +1044,6 @@ public sealed partial class ScalingViewport
         MapId mapId,
         Vector2 renderOffset)
     {
-        if (_examine is null)
-            return false;
-
         var target = new MapCoordinates(tile.Bounds.Center, mapId);
         foreach (var origin in _stairPreviewOrigins)
         {
@@ -1102,6 +1109,7 @@ public sealed partial class ScalingViewport
 
     private void ClearZLevelCompositeState()
     {
+        _zEye.BaseMapId = MapId.Nullspace;
         _drawStairPreviewComposite = false;
         _drawFaintUpperComposite = false; // AU14: faint upper ghost is re-decided every frame
     }
@@ -1122,6 +1130,8 @@ public sealed partial class ScalingViewport
         _stairPreviewViewport?.Dispose();
         _stairPreviewViewport = null;
         _zRenderPlan.Reset();
+        // Grace must die with the masks it renders through, else the window renders unmasked.
+        ResetLowerRenderGrace();
         _stairPreviewTileBounds.Clear();
         ClearZLevelCompositeState();
     }
@@ -1252,6 +1262,7 @@ public sealed partial class ScalingViewport
     {
         private readonly List<Box2> _visibleEntityIndicatorBounds = new();
 
+        public Robust.Shared.Graphics.IEye? SourceEye;
         public int LowestDepth;
         public int Depth;
         public int HighestDepth;
@@ -1259,6 +1270,10 @@ public sealed partial class ScalingViewport
         public MapId WeatherSourceMapId;
         public Vector2 VisualZOffset;
         public bool BlurCurrentLevel;
+        /// <summary>Last pass drawn onto the viewport.</summary>
+        public bool IsFinalPass;
+        public bool ApplyZLevelBlur = true;
+        public bool UseOrdnanceCameraBlur;
 
         public IReadOnlyList<Box2> VisibleEntityIndicatorBounds => _visibleEntityIndicatorBounds;
         public bool DrawVisibleEntityIndicators { get; private set; }

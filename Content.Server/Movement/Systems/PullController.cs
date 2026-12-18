@@ -131,6 +131,14 @@ public sealed partial class PullController : VirtualController
         if (HasComp<BeingFiremanCarriedComponent>(pulled))
             return false;
 
+        // Input can arrive after a ladder, medevac, or shuttle has moved the player to another map.
+        if (_transformSystem.GetMapId(coords) != Transform(player).MapID)
+            return false;
+
+        // CMU14: discard a moving player's click before it can queue a destination.
+        if (_corpseDrag.MustStopToHandleCorpse(player, pulled!.Value))
+            return false;
+
         pullerComp.NextThrow = _timing.CurTime + pullerComp.ThrowCooldown;
 
         // Cap the distance
@@ -290,9 +298,10 @@ public sealed partial class PullController : VirtualController
 
             var impulseModifierLerp = Math.Min(1.0f, Math.Max(0.0f, (physics.Mass - AccelModifierLowMass) / (AccelModifierHighMass - AccelModifierLowMass)));
             var impulseModifier = MathHelper.Lerp(AccelModifierLow, AccelModifierHigh, impulseModifierLerp);
-            var multiplier = diffLength < 1 ? impulseModifier * diffLength : impulseModifier;
             // Note the implication that the real rules of physics don't apply to pulling control.
-            var accel = diff.Normalized() * multiplier;
+            // Near the destination this is already proportional to distance. Avoid normalizing
+            // zero while the body still has velocity and needs the damping below.
+            var accel = diff * (impulseModifier / MathF.Max(1f, diffLength));
             // Now for the part where velocity gets shutdown...
             if (diffLength < SettleShutdownDistance && physics.LinearVelocity.Length() >= SettleMinimumShutdownVelocity)
             {
@@ -304,6 +313,13 @@ public sealed partial class PullController : VirtualController
             PhysicsSystem.WakeBody(pullableEnt, body: physics);
 
             var impulse = accel * physics.Mass * frameTime;
+            // CMU14: apply the corpse's drag speed to manual positioning, too.
+            if (!TryLimitCorpsePullImpulse(puller, pullableEnt, physics, ref impulse))
+            {
+                RemCompDeferred<PullMovingComponent>(pullableEnt);
+                continue;
+            }
+            // CMU14 end
             PhysicsSystem.ApplyLinearImpulse(pullableEnt, impulse, body: physics);
 
             // if the puller is weightless or can't move, then we apply the inverse impulse (Newton's third law).

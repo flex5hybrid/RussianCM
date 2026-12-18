@@ -50,9 +50,28 @@ public sealed partial class XenoCrestSystem : EntitySystem
 
         args.Handled = true;
 
+        // CMU14: moved into SetLowered so Heatshield Absorb can reuse it.
+        SetLowered(xeno, !xeno.Comp.Lowered);
+
+        foreach (var action in _rmcActions.GetActionsWithEvent<XenoToggleCrestActionEvent>(xeno))
+        {
+            _actions.SetToggled(action.AsNullable(), xeno.Comp.Lowered);
+        }
+    }
+
+    /// <summary>
+    /// Sets the crest state and applies every associated effect (size, armour, speed and appearance).
+    /// Exposed so the Heatshield strain can reuse the crest when its Absorb toggle is used.
+    /// </summary>
+    // CMU14 method
+    public void SetLowered(Entity<XenoCrestComponent> xeno, bool lowered)
+    {
+        if (xeno.Comp.Lowered == lowered)
+            return;
+
         if (TryComp<RMCSizeComponent>(xeno, out var size))
         {
-            if (!xeno.Comp.Lowered)
+            if (lowered)
             {
                 xeno.Comp.OriginalSize = size.Size;
                 size.Size = xeno.Comp.CrestSize;
@@ -62,18 +81,13 @@ public sealed partial class XenoCrestSystem : EntitySystem
             Dirty(xeno.Owner, size);
         }
 
-        xeno.Comp.Lowered = !xeno.Comp.Lowered;
+        xeno.Comp.Lowered = lowered;
         Dirty(xeno);
 
         _armor.UpdateArmorValue((xeno, null));
 
         _movementSpeed.RefreshMovementSpeedModifiers((xeno.Owner, null));
-        _appearance.SetData(xeno, XenoVisualLayers.Crest, xeno.Comp.Lowered);
-
-        foreach (var action in _rmcActions.GetActionsWithEvent<XenoToggleCrestActionEvent>(xeno))
-        {
-            _actions.SetToggled(action.AsNullable(), xeno.Comp.Lowered);
-        }
+        _appearance.SetData(xeno, XenoVisualLayers.Crest, lowered);
     }
 
     private void OnXenoCrestRefreshMovementSpeed(Entity<XenoCrestComponent> xeno, ref RefreshMovementSpeedModifiersEvent args)
@@ -104,7 +118,7 @@ public sealed partial class XenoCrestSystem : EntitySystem
     {
         if (xeno.Comp.Lowered)
         {
-            _popup.PopupClient(Loc.GetString("cm-xeno-toggle-crest-cant-fortify"), xeno, xeno);
+            _popup.PopupEntity(Loc.GetString("cm-xeno-toggle-crest-cant-fortify"), xeno, xeno);
             args.Cancelled = true;
         }
     }
@@ -113,7 +127,7 @@ public sealed partial class XenoCrestSystem : EntitySystem
     {
         if (xeno.Comp.Lowered)
         {
-            _popup.PopupClient(Loc.GetString("cm-xeno-toggle-crest-cant-tail-sweep"), xeno, xeno);
+            _popup.PopupEntity(Loc.GetString("cm-xeno-toggle-crest-cant-tail-sweep"), xeno, xeno);
             args.Cancelled = true;
         }
     }
@@ -122,7 +136,7 @@ public sealed partial class XenoCrestSystem : EntitySystem
     {
         if (xeno.Comp.Lowered)
         {
-            _popup.PopupClient(Loc.GetString("cm-xeno-toggle-crest-cant-rest"), xeno, xeno);
+            _popup.PopupEntity(Loc.GetString("cm-xeno-toggle-crest-cant-rest"), xeno, xeno);
             args.Cancelled = true;
         }
     }

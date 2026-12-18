@@ -86,7 +86,9 @@ public static partial class PoolManager
         PoolSettings? settings = null,
         ITestContextLike? testContext = null)
     {
-        return await Instance.GetPair(settings, testContext);
+        var pair = await Instance.GetPair(settings, testContext);
+        pair.MarkBorrowed(); // CMU14: so a stale double dispose from the last borrower can't kill this test's pair
+        return pair;
     }
 
     /// <summary>
@@ -127,10 +129,15 @@ public static partial class PoolManager
             systems.LoadExtraSystemType<TestDestructibleListenerSystem>();
         };
 
-        var server = new RobustIntegrationTest.ServerIntegrationInstance(options);
-        await server.WaitIdleAsync();
-        server.Resolve<ILogManager>().GetSawmill("loc").Level = LogLevel.Error;
-        server.CfgMan.OnValueChanged(RTCVars.FailureLogLevel, value => logHandler.FailureLevel = value, true);
+        var server = await PrototypeStartup.Start(
+            () => new RobustIntegrationTest.ServerIntegrationInstance(options),
+            async instance =>
+            {
+                await instance.WaitIdleAsync();
+                instance.Resolve<ILogManager>().GetSawmill("loc").Level = LogLevel.Error;
+                instance.CfgMan.OnValueChanged(RTCVars.FailureLogLevel, value => logHandler.FailureLevel = value, true);
+            },
+            testOut);
         return (server, logHandler);
     }
 

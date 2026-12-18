@@ -1,0 +1,62 @@
+- type: entity
+  parent: [ RMCBaseSlideMagazineVisualsBallistic, RMCBaseWeaponGrenadeLauncher ]
+  id: CMUWeaponLauncherProdigySL
+  name: M420 grenade launcher
+  description: A modernized M320 grenade launcher manufactured by H&K, designed to be a more reliable and versatile weapon for infantry use. It features a break-action design, allowing for quick reloading and the ability to fire a variety of 40mm grenades. The M420 is known for its durability, ease of use, and compatibility with various attachments, making it a preferred choice for military and law enforcement personnel.
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/SL/m420.rsi
+    layers:
+    - sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/SL/m420.rsi
+      state: icon
+      map: [ "enum.BreechVisuals.Open" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.BreechVisuals.Open:
+        enum.BreechVisuals.Open:
+          True: { state: bolt-open }
+          False: { state: icon }
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/SL/m420.rsi
+    slots:
+    - Back
+    - suitStorage
+  - type: UniqueAction
+  - type: BreechLoaded
+    needOpenClose: false
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/m79_shoot.ogg
+  - type: RMCSelectiveFire
+    baseFireRate: 0.833
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - LauncherCompatibleGrenade
+    capacity: 1
+    soundInsert:
+      path: /Audio/_RMC14/Weapons/Guns/Reload/m79_reload.ogg
+    proto: RMCBatonSlugHIRR
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-rail: 0, 0.093
+  - type: Tag
+    tags:
+    - CMUWeaponLauncherProdigySL
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+      - CMUPathogenWalker
+
+- type: Tag
+  id: RMCWeaponLauncherM420

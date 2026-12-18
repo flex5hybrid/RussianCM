@@ -36,18 +36,18 @@ namespace Content.Server.CMU14.Smelting;
 /// </summary>
 public sealed partial class SmeltingPotSystem : EntitySystem
 {
-    [Dependency] private  IGameTiming _timing = default!;
-    [Dependency] private  IPrototypeManager _prototype = default!;
-    [Dependency] private  SharedStackSystem _stack = default!;
-    [Dependency] private  SharedPopupSystem _popup = default!;
-    [Dependency] private  SharedAudioSystem _audio = default!;
-    [Dependency] private  SharedHandsSystem _hands = default!;
-    [Dependency] private  SharedTransformSystem _transform = default!;
-    [Dependency] private  SharedAppearanceSystem _appearance = default!;
-    [Dependency] private  EntityLookupSystem _lookup = default!;
-    [Dependency] private  DamageableSystem _damageable = default!;
-    [Dependency] private  ThrowingSystem _throwing = default!;
-    [Dependency] private  SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
+    [Dependency] private SharedRMCEmoteSystem _emote = default!;
 
     /// <summary>Played once when a batch finishes.</summary>
     private static readonly SoundSpecifier BatchDoneSound = new SoundPathSpecifier("/Audio/Effects/sizzle.ogg");
@@ -123,6 +123,17 @@ public sealed partial class SmeltingPotSystem : EntitySystem
                 pot,
                 args.User);
             return;
+        }
+
+        // recipes eat 2 at a time, so an odd load leaves a unit that can never smelt and used to lock the
+        // pot to that material until someone found the empty verb. spit it out instead
+        if (pot.Comp.Material is { } leftover &&
+            leftover != stack.StackTypeId &&
+            pot.Comp.BatchEndsAt == null &&
+            FindRecipe(pot, leftover) is { } leftoverRecipe &&
+            pot.Comp.Amount < leftoverRecipe.InputAmount)
+        {
+            EmptyInput(pot, args.User);
         }
 
         if (pot.Comp.Material is { } loaded && loaded != stack.StackTypeId)
@@ -248,8 +259,9 @@ public sealed partial class SmeltingPotSystem : EntitySystem
             amount -= chunk;
 
             var ent = Spawn(spawnProto, coords);
+            EnsureComp<Content.Shared.CMU14.ColonyEconomy.ASRSSellableComponent>(ent);
             if (TryComp<StackComponent>(ent, out var stack))
-                _stack.SetCount(ent, chunk, stack);
+                _stack.SetCount((ent, stack), chunk);
 
             // Put the first stack straight into the collector's hands; the rest land at the pot's feet.
             if (first && user != null)

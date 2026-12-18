@@ -7,20 +7,23 @@
     sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
   - type: Item
     size: Large
-  - type: PowerLoaderGrabbable
+  - type: PowerLoaderGrabbable # CMU14: show the module in the clamp
+    virtualRight: CMUVirtualVehicleModuleRight
+    virtualLeft: CMUVirtualVehicleModuleLeft
   - type: RemoveComponents
     components:
     - type: Pullable
 
 - type: entity
   parent: RMCAPCHardpointBase
-  id: RMCAPCWheel
-  name: APC wheel
+  id: RMCAPCWheel # CMU14
+  name: 17R5 XML-V APC wheel
   description: A reinforced APC wheel.
   components:
   - type: Sprite
     state: tires
   - type: HardpointItem
+    damageRegion: Sides
     hardpointType: Wheel
     vehicleFamily: APC
     slotType: Wheel
@@ -28,6 +31,7 @@
     repairRate: 0.0165
   - type: HardpointIntegrity
     maxIntegrity: 500
+    integrity: 500
   - type: VehicleWheelItem
   - type: RemoveComponents
     components:
@@ -36,9 +40,15 @@
 - type: entity
   parent: RMCAPCHardpointBase
   id: RMCAPCFrontCannon
-  name: APC frontal cannon
-  description: A fixed forward cannon for an APC hardpoint.
+  name: 20mm RE700 APC frontal cannon
+  description: A fixed forward Republic Electric RE700 20mm rotary cannon for an APC hardpoint.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     state: front_cannon
   - type: HardpointItem
@@ -49,6 +59,7 @@
     repairRate: 0.01
   - type: HardpointIntegrity
     maxIntegrity: 350
+    integrity: 350
   - type: VehicleTurret
   - type: GunUseGunOrigin
   - type: GunIgnoreContainerOwnerCollision
@@ -80,9 +91,15 @@
 - type: entity
   parent: RMCAPCHardpointBase
   id: RMCAPCDualCannon
-  name: APC dual cannon
+  name: 20MW PARS-150 "Boyars" dual cannon
   description: A dual cannon turret for an APC hardpoint.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     state: dual_cannon
   - type: HardpointItem
@@ -93,6 +110,7 @@
     repairRate: 0.008
   - type: HardpointIntegrity
     maxIntegrity: 500
+    integrity: 500
   - type: VehicleTurret
   - type: GunUseGunOrigin
   - type: GunIgnoreContainerOwnerCollision
@@ -129,7 +147,7 @@
 - type: entity
   parent: RMCAPCHardpointBase
   id: RMCAPCCommsRelay
-  name: APC comms relay
+  name: AN/VRC-52 APC comms relay
   description: A communications relay array for APC support slots.
   components:
   - type: Sprite
@@ -142,6 +160,7 @@
     repairRate: 0.0125
   - type: HardpointIntegrity
     maxIntegrity: 100
+    integrity: 100
   - type: HardpointVisual
     vehicleState: comms_relay_0
   - type: VehicleSensor
@@ -150,9 +169,15 @@
 - type: entity
   parent: RMCAPCHardpointBase
   id: RMCAPCFlareLauncher
-  name: APC flare launcher
+  name: M74A1L APC flare launcher
   description: A flare launcher hardpoint for APC support slots.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     state: flare_launcher
   - type: HardpointItem
@@ -163,6 +188,7 @@
     repairRate: 0.0125
   - type: HardpointIntegrity
     maxIntegrity: 500
+    integrity: 500
   - type: VehicleTurret
   - type: GunUseGunOrigin
   - type: GunIgnoreContainerOwnerCollision
@@ -202,7 +228,7 @@
 - type: entity
   parent: RMCAPCHardpointBase
   id: RMCAPCFreightStorage
-  name: APC freight storage
+  name: M577-C2 APC freight storage
   description: A cargo pod for APC support slots.
   components:
   - type: Sprite
@@ -226,6 +252,9 @@
   name: APC port gun
   description: A mounted M56 FPW port gun.
   components:
+  # cmu edit start: caseless
+  - type: CMUCaselessGun
+  # cmu edit end
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/Interiors/apc.rsi
     state: m56_FPW
@@ -266,6 +295,8 @@
   id: VehicleAPCM56FPWPortGunRight
   name: APC port gun (starboard)
   components:
+  - type: HardpointIntegrity
+    integrity: 100
   - type: GunFireArc
     arc: 90
     angleOffset: 90
@@ -280,6 +311,8 @@
   id: VehicleAPCM56FPWPortGunLeft
   name: APC port gun (port)
   components:
+  - type: HardpointIntegrity
+    integrity: 100
   - type: GunFireArc
     arc: 90
     angleOffset: -90

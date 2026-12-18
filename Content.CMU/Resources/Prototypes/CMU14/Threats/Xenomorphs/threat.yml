@@ -1,11 +1,12 @@
 
 - type: threat
   id: XenoThreat
+  xenofauna: true # non-humanoid threat life; EW Joe xenofauna directives
   allowConsecutiveVotes: true
   burrowedLarvaEnabled: true
   lorePrimer: AU14PrimerThreatXeno
   roundstartspawns: XenoThreatSpawns
-  blacklistedgamemodes:
+  blacklistedGamemodes:
    - ColonyFall
   jobScaling: DefaultDistressScale
 
@@ -29,14 +30,15 @@
 
 - type: threat
   id: XenoThreatCF
+  xenofauna: true # non-humanoid threat life; EW Joe xenofauna directives
   allowConsecutiveVotes: true
   burrowedLarvaEnabled: true
   lorePrimer: AU14PrimerThreatXeno
   roundstartspawns: XenoThreatSpawnsCF
   thirdpartyinterval: 9100
-  whitelistedgamemodes:
+  whitelistedGamemodes:
   - ColonyFall
-  blacklistedgamemodes:
+  blacklistedGamemodes:
   - DistressSignal
   winconditions:
   - KillAllColonistRule

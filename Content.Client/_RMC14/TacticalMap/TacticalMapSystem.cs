@@ -12,10 +12,19 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ActiveTacticalMapUserComponent, AfterAutoHandleStateEvent>(OnCrewMarkerChanged); // CMU14
         SubscribeLocalEvent<TacticalMapUserComponent, AfterAutoHandleStateEvent>(OnUserState);
         SubscribeLocalEvent<TacticalMapComputerComponent, AfterAutoHandleStateEvent>(OnComputerState);
         SubscribeLocalEvent<TacticalMapLinesComponent, AfterAutoHandleStateEvent>(OnLinesState);
         SubscribeLocalEvent<TacticalMapLabelsComponent, AfterAutoHandleStateEvent>(OnLabelsState);
+    }
+
+    // CMU14: a moving hull only changes contacts on the personal map.
+    private void OnCrewMarkerChanged(Entity<ActiveTacticalMapUserComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (EntityManager.System<SharedUserInterfaceSystem>().TryGetOpenUi(ent.Owner, TacticalMapUserUi.Key, out var bui) &&
+            bui is TacticalMapUserBui user)
+            user.RefreshCrewMarker();
     }
 
     private void RefreshUser(EntityUid ent)

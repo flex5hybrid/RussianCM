@@ -13,6 +13,13 @@ public sealed partial class XenoSecretionLimitedComponent : Component
     [DataField, AutoNetworkedField]
     public int Amount = 1;
 
+    /// <summary>
+    /// When true, this structure can be built without an amount limit.
+    /// The component is still kept for hijack cleanup and other structure tracking.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool Unlimited;
+
     [DataField, AutoNetworkedField]
     public EntityUid? Xeno;
 }

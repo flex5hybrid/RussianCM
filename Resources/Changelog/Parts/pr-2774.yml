@@ -1,0 +1,20 @@
+author: troytroy400
+category: CMU
+changes:
+- message: You spawn with the passport of your character's origin. Use it in hand
+    to open its data page, with a photo of your character in colony clothes and their
+    details. Synths and GOVFOR/OPFOR don't get one. Spries by Nzzy.
+  type: Add
+- message: Taser probes leave prongs stuck in you after the wire comes off. They hurt
+    while you walk and leave a small wound when pulled out. Right click yourself or
+    someone else and pick Remove taser prongs. The medical scanner also shows embedded
+    taser prongs. The Projectile Disabler Gun is now called the Projectile Taser.
+  type: Add
+- message: Fistbump, high five, hug, handshake and tail swipe are now in a Gestures
+    submenu on the right click menu to reduce menu clutter.
+  type: Tweak
+- message: Slice no longer shows on the right click menu unless you're holding a tool
+    that can slice to reduce menu clutter.
+  type: Tweak
+time: '2026-12-05T11:14:46.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2774

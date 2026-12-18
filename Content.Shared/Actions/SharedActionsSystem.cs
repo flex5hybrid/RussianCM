@@ -1,7 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._RMC14.Xenonids.Lunge; // CMU14
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Movement;
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems; // CMU14
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
@@ -42,6 +44,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
     // RMC14
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
+    [Dependency] private CMUSharedZLevelsSystem _zLevels = default!; // CMU14
 
     [Dependency] private EntityQuery<ActionComponent> _actionQuery = default!;
     [Dependency] private EntityQuery<ActionsComponent> _actionsQuery = default!;
@@ -85,6 +88,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         SubscribeLocalEvent<WorldTargetActionComponent, ActionSetTargetEvent>(OnWorldSetTarget);
 
         SubscribeAllEvent<RequestPerformActionEvent>(OnActionRequest);
+        SubscribeAllEvent<CMUWarriorLungeRequest>(OnWarriorLungeRequest); // CMU14
     }
 
     private void OnActionMapInit(Entity<ActionComponent> ent, ref MapInitEvent args)
@@ -133,6 +137,9 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (GetAction(action) is not { } ent)
             return;
 
+        if (ent.Comp.Cooldown is { } previous && previous.Start == start && previous.End == end)
+            return;
+
         ent.Comp.Cooldown = new ActionCooldown
         {
             Start = start,
@@ -143,7 +150,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
     public void RemoveCooldown(Entity<ActionComponent?>? action)
     {
-        if (GetAction(action) is not { } ent)
+        if (GetAction(action) is not { } ent || ent.Comp.Cooldown == null)
             return;
 
         ent.Comp.Cooldown = null;
@@ -165,6 +172,9 @@ public abstract partial class SharedActionsSystem : EntitySystem
             return;
 
         if (ent.Comp.Cooldown is not { } cooldown)
+            return;
+
+        if (cooldown.End == GameTiming.CurTime)
             return;
 
         ent.Comp.Cooldown = new ActionCooldown
@@ -218,11 +228,15 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (GetAction(action) is not { } ent)
             return;
 
+        var previous = ent.Comp.UseDelay;
         if (ent.Comp.UseDelay != null && lowerDelay != null)
             ent.Comp.UseDelay -= lowerDelay;
 
         if (ent.Comp.UseDelay < TimeSpan.Zero)
             ent.Comp.UseDelay = null;
+
+        if (ent.Comp.UseDelay == previous)
+            return;
 
         UpdateAction(ent);
         DirtyField(ent, ent.Comp, nameof(ActionComponent.UseDelay));
@@ -471,6 +485,15 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
         var targetAction = Comp<TargetActionComponent>(uid);
 
+        // CMU14: the queen still performs the whisper, but selects its recipient from the active eye.
+        if (comp.Event is Content.Shared._RMC14.Xenonids.Psychic.XenoPsychicWhisperActionEvent &&
+            TryComp(user, out Content.Shared._RMC14.Xenonids.Eye.QueenEyeActionComponent? queenEye) &&
+            queenEye.Eye is { } eye)
+        {
+            return _queenEye.CanWhisperFromEye((user, queenEye), eye, target, targetAction.Range);
+        }
+        // CMU14 End
+
         // not using the ValidateBaseTarget logic since its raycast fails if the target is e.g. a wall
         if (targetAction.CheckCanAccess)
         {
@@ -510,7 +533,10 @@ public abstract partial class SharedActionsSystem : EntitySystem
         // even if we don't check for obstructions, we may still need to check the range.
         var xform = Transform(user);
         if (xform.MapID != _transform.GetMapId(coords))
-            return false;
+        {
+            // CMU14: unlimited range actions reach the other floors, like the queen healing through her eye
+            return comp.Range <= 0 && xform.MapUid is { } userMap && _zLevels.IsSameZNetwork(_transform.GetMap(coords), userMap);
+        }
 
         if (comp.Range <= 0)
             return true;

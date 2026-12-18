@@ -1,7 +1,7 @@
 # Potential for language system addition in the future
 
 - type: job
-  parent: AU14JobLEOBase
+  parent: CMJobBase
   id: AU14JobMigratingColonistJob
   roundSide: Civilian
   roundForce: COLONY
@@ -22,14 +22,14 @@
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: synth
 
-  name: New Colonist
+  name: cmu-job-name-new-colonist 
   description: Wether by choice, necessity or force you have arrived in orbit of this colony to establish your new life on the frontier. Time to get to work.
   setPreference: true
   playTimeTracker: AU14JobReturningColonistPlaytime
   ranks:
     RMCRankCivilian: []
   startingGear: AU14GearCivilianColonist
-  spawnMenuRoleName: Colonist (3rd party)
+  spawnMenuRoleName: cmu-spawn-role-colonist-3rd-party 
   icon: "CMJobIconEmpty"
   requireAdminNotify: false
   joinNotifyCrew: false
@@ -78,19 +78,6 @@
       - [ AU14SlingSatchelBlue ]
       - [ AU14SlingSatchelBlack ]
       - [ CMSatchel ]
-    -
-      - [ RMCSpaceCash100 ]
-      - [ RMCSpaceCash100 ]
-      - [ RMCSpaceCash100 ]
-      - [ RMCSpaceCash10 ]
-      - [ RMCSpaceCash20 ]
-      - [ RMCSpaceCash20 ]
-      - [ RMCSpaceCash20 ]
-      - [ RMCSpaceCash200 ]
-      - [ RMCSpaceCash50 ]
-      - [ RMCSpaceCash50 ]
-      - [ RMCSpaceCash50 ]
-      - [ RMCSpaceCash50 ]
 
 - type: playTimeTracker
   id: AU14JobReturningColonistPlaytime

@@ -18,6 +18,7 @@ using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
 using Content.Shared.Actions;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -26,12 +27,14 @@ using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mobs;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Systems;
 using Content.Server.Movement.Components;
 using Content.Server.Destructible;
 using Robust.Shared.Audio;
@@ -41,14 +44,18 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Physics;
 using Robust.Server.GameObjects;
+using Robust.Shared.Random;
 
 namespace Content.Server.CMU14.Dropship.TacticalLand;
 
 public sealed partial class DropshipTacticalLandSystem
 {
     [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private ActionBlockerSystem _gunshipActionBlocker = default!;
+    [Dependency] private IRobustRandom _gunshipRandom = default!;
     [Dependency] private InventorySystem _pilotInventory = default!;
     [Dependency] private SharedNightVisionSystem _nightVision = default!;
+    [Dependency] private SharedGunSystem _pilotGuns = default!;
     [Dependency] private SharedContainerSystem _gunshipContainers = default!;
     [Dependency] private SharedAppearanceSystem _directFireAppearance = default!;
     [Dependency] private SharedActionsSystem _gunshipActions = default!;
@@ -61,9 +68,14 @@ public sealed partial class DropshipTacticalLandSystem
     private static readonly TimeSpan GunshipHudUpdateInterval = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan GunshipCameraUpdateInterval = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan StationaryProximityRefreshInterval = TimeSpan.FromSeconds(1);
-    private static readonly AudioParams GunshipAlarmAudioParams = AudioParams.Default
+    private static readonly AudioParams ProximityAlarmAudioParams = AudioParams.Default
         .WithLoop(true)
-        .WithMaxDistance(24f);
+        .WithMaxDistance(24f)
+        .WithVolume(-10f); // proximity and integrity alarms get distinct volumes
+    private static readonly AudioParams LowIntegrityAlarmAudioParams = AudioParams.Default
+        .WithLoop(true)
+        .WithMaxDistance(24f)
+        .WithVolume(-17f);
     private static readonly Vector2i[] GunshipProximityOffsets =
     [
         new(-1, -1), new(0, -1), new(1, -1),
@@ -78,6 +90,9 @@ public sealed partial class DropshipTacticalLandSystem
     private const float GunshipCursorPanSpeed = 64f;
     private const float GunshipCursorPvsIncrease = 0.5f;
     private const float GunshipPilotPvsScale = 1f + GunshipCursorPvsIncrease;
+    // Panning is client-local: the server still loads around the pilot.
+    // Cover both the 24-tile displacement and the fully zoomed-out viewport.
+    private const float GunshipPilotPanningPvsScale = 2.25f + GunshipCursorMaxOffset / 10f;
     private TimeSpan _nextGunshipAlarmUpdate;
     private TimeSpan _nextGunshipHudUpdate;
     private readonly HashSet<EntityUid> _gunshipHudWearers = new();
@@ -111,6 +126,22 @@ public sealed partial class DropshipTacticalLandSystem
         SubscribeNetworkEvent<GunshipPilotPanningInputEvent>(OnGunshipPilotPanningInput);
         SubscribeNetworkEvent<GunshipOpenNavigationInputEvent>(OnGunshipOpenNavigationInput);
         SubscribeNetworkEvent<GunshipDirectFireAimEvent>(OnGunshipDirectFireAim);
+        SubscribeLocalEvent<MobStateChangedEvent>(OnPilotMobStateChanged);
+    }
+
+    private void OnPilotMobStateChanged(MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Critical && args.NewMobState != MobState.Dead)
+            return;
+
+        if (!TryComp(args.Target, out BuckleComponent? buckle)
+            || buckle.BuckledTo is not { } seatUid
+            || !TryComp(seatUid, out GunshipPilotSeatComponent? seatComp)
+            || seatComp.Pilot != args.Target)
+            return;
+
+        seatComp.HeldInputs = GunshipControlInput.None;
+        seatComp.PressedActions = 0;
     }
 
     private void OnGunshipVisorStartup(Entity<GunshipPilotVisorComponent> ent, ref ComponentStartup args)
@@ -168,7 +199,7 @@ public sealed partial class DropshipTacticalLandSystem
             }
         }
 
-        if (navigationConsole is not { } console)
+        if (navigationConsole is not { } console || !_dropship.CanUseNavigation(console, pilot))
             return;
 
         var before = new BeforeActivatableUIOpenEvent(pilot);
@@ -184,7 +215,7 @@ public sealed partial class DropshipTacticalLandSystem
     private void OnGunshipDirectFireAim(GunshipDirectFireAimEvent ev, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } pilot ||
-            !TryGetPilotDirectFireMount(pilot, out var grid, out _, out var point, out _, out var weapon, out _, out _))
+            !TryGetPilotDirectFireMount(pilot, out var grid, out _, out var point, out _, out var weapon))
         {
             return;
         }
@@ -198,17 +229,13 @@ public sealed partial class DropshipTacticalLandSystem
         out DropshipTacticalHoverComponent hover,
         out Entity<GunshipDirectFirePointComponent> point,
         out EntityUid weaponUid,
-        out GunshipDirectFireWeaponComponent weapon,
-        out EntityUid? ammoUid,
-        out DropshipAmmoComponent? ammo)
+        out GunshipDirectFireWeaponComponent weapon)
     {
         grid = default;
         hover = default!;
         point = default;
         weaponUid = default;
         weapon = default!;
-        ammoUid = null;
-        ammo = null;
 
         if (!TryGetControlledGunshipSeat(pilot, out var seat) ||
             seat.Comp.ViewOffset != 0 ||
@@ -219,7 +246,7 @@ public sealed partial class DropshipTacticalLandSystem
             !TryComp(pilot, out GunshipPilotHudComponent? hud) ||
             hud.Dropship != seatGrid ||
             TryComp(seatGrid, out DropshipComponent? dropship) && dropship.Crashed ||
-            !TryGetDirectFireMount(seatGrid, out point, out weaponUid, out weapon, out ammoUid, out ammo))
+            !TryGetDirectFireMount(seatGrid, out point, out weaponUid, out weapon))
         {
             return false;
         }
@@ -233,15 +260,11 @@ public sealed partial class DropshipTacticalLandSystem
         EntityUid grid,
         out Entity<GunshipDirectFirePointComponent> point,
         out EntityUid weaponUid,
-        out GunshipDirectFireWeaponComponent weapon,
-        out EntityUid? ammoUid,
-        out DropshipAmmoComponent? ammo)
+        out GunshipDirectFireWeaponComponent weapon)
     {
         point = default;
         weaponUid = default;
         weapon = default!;
-        ammoUid = null;
-        ammo = null;
 
         if (!TryComp(grid, out DropshipComponent? dropship))
             return false;
@@ -263,22 +286,6 @@ public sealed partial class DropshipTacticalLandSystem
             point = (pointUid, directPoint);
             weaponUid = containedWeapon;
             weapon = directWeapon;
-
-            if (!_gunshipContainers.TryGetContainer(pointUid, weaponPoint.AmmoContainerSlotId, out var ammoContainer))
-                return true;
-
-            foreach (var containedAmmo in ammoContainer.ContainedEntities)
-            {
-                if (!TryComp(containedAmmo, out DropshipAmmoComponent? foundAmmo) ||
-                    MetaData(containedAmmo).EntityPrototype?.ID != directWeapon.AmmoPrototype.Id)
-                {
-                    continue;
-                }
-
-                ammoUid = containedAmmo;
-                ammo = foundAmmo;
-                break;
-            }
 
             return true;
         }
@@ -757,7 +764,8 @@ public sealed partial class DropshipTacticalLandSystem
         if (!TryComp(pilot, out BuckleComponent? buckle) ||
             buckle.BuckledTo is not { } seatUid ||
             !TryComp(seatUid, out GunshipPilotSeatComponent? seatComp) ||
-            seatComp.Pilot != pilot)
+            seatComp.Pilot != pilot ||
+            !_gunshipActionBlocker.CanConsciouslyPerformAction(pilot))
         {
             return false;
         }
@@ -790,6 +798,32 @@ public sealed partial class DropshipTacticalLandSystem
             {
                 StopGunshipControl((seatUid, seat), restorePilot: true);
                 continue;
+            }
+
+            if (!_gunshipActionBlocker.CanConsciouslyPerformAction(pilot))
+            {
+                seat.HeldInputs = GunshipControlInput.None;
+                seat.PressedActions = 0;
+                if (seat.UncontrolledInputs == GunshipControlInput.None || _timing.CurTime >= seat.NextUncontrolledDirection)
+                {
+                    var previous = seat.UncontrolledInputs;
+                    do
+                    {
+                        seat.UncontrolledInputs = _gunshipRandom.Next(4) switch
+                        {
+                            0 => GunshipControlInput.Forward,
+                            1 => GunshipControlInput.Back,
+                            2 => GunshipControlInput.Left,
+                            _ => GunshipControlInput.Right,
+                        };
+                    } while (seat.UncontrolledInputs == previous);
+                    seat.NextUncontrolledDirection = _timing.CurTime + TimeSpan.FromSeconds(10);
+                }
+            }
+            else
+            {
+                seat.UncontrolledInputs = GunshipControlInput.None;
+                seat.NextUncontrolledDirection = TimeSpan.Zero;
             }
 
             if (Transform(seatUid).GridUid is not { } grid ||
@@ -840,6 +874,8 @@ public sealed partial class DropshipTacticalLandSystem
                 hover.GunshipLinearVelocity == Vector2.Zero &&
                 hover.GunshipAngularVelocityDegrees == 0f)
             {
+                hover.GunshipVisualThrust = Vector2.Zero;
+                hover.GunshipVisualTurn = 0f;
                 hover.GunshipFlightSimulationAccumulator = 0f;
                 continue;
             }
@@ -859,6 +895,8 @@ public sealed partial class DropshipTacticalLandSystem
         Entity<DropshipTacticalHoverComponent> hover,
         float frameTime)
     {
+        hover.Comp.GunshipVisualThrust = Vector2.Zero;
+        hover.Comp.GunshipVisualTurn = 0f;
         if (hover.Comp.AltitudeTransitionAt != null)
         {
             if (seat is { } altitudeSeat)
@@ -887,7 +925,9 @@ public sealed partial class DropshipTacticalLandSystem
         var maneuveringAccelerationMultiplier = maneuveringFault ? 0.45f : 1f;
         var maximumTurnSpeedMultiplier = maneuveringFault ? 0.60f : 1f;
         var controls = seat?.Comp;
-        var thrustMultiplier = controls != null
+        var uncontrolled = controls != null && controls.UncontrolledInputs != GunshipControlInput.None;
+        var inputs = uncontrolled ? controls!.UncontrolledInputs : controls?.HeldInputs ?? GunshipControlInput.None;
+        var thrustMultiplier = uncontrolled ? 1f : controls != null
             ? Math.Clamp(controls.ThrustPercent / 100f, 0f, 1f)
             : 0f;
 
@@ -922,10 +962,12 @@ public sealed partial class DropshipTacticalLandSystem
         }
 
         var turn = 0f;
-        if (seat?.Comp.HeldInputs.HasFlag(GunshipControlInput.RotateLeft) == true)
+        if (inputs.HasFlag(GunshipControlInput.RotateLeft))
             turn += 1f;
-        if (seat?.Comp.HeldInputs.HasFlag(GunshipControlInput.RotateRight) == true)
+        if (inputs.HasFlag(GunshipControlInput.RotateRight))
             turn -= 1f;
+
+        hover.Comp.GunshipVisualTurn = turn * maneuveringAccelerationMultiplier * thrustMultiplier;
 
         if (turn != 0f)
         {
@@ -943,13 +985,13 @@ public sealed partial class DropshipTacticalLandSystem
         }
 
         var localMovement = Vector2.Zero;
-        if (seat?.Comp.HeldInputs.HasFlag(GunshipControlInput.Forward) == true)
+        if (inputs.HasFlag(GunshipControlInput.Forward))
             localMovement += Vector2.UnitY;
-        if (seat?.Comp.HeldInputs.HasFlag(GunshipControlInput.Back) == true)
+        if (inputs.HasFlag(GunshipControlInput.Back))
             localMovement -= Vector2.UnitY;
-        if (seat?.Comp.HeldInputs.HasFlag(GunshipControlInput.Right) == true)
+        if (inputs.HasFlag(GunshipControlInput.Right))
             localMovement += Vector2.UnitX;
-        if (seat?.Comp.HeldInputs.HasFlag(GunshipControlInput.Left) == true)
+        if (inputs.HasFlag(GunshipControlInput.Left))
             localMovement -= Vector2.UnitX;
 
         if (localMovement != Vector2.Zero)
@@ -958,6 +1000,7 @@ public sealed partial class DropshipTacticalLandSystem
             localMovement = Vector2.Normalize(localMovement);
             localMovement.X *= maneuveringAccelerationMultiplier;
             localMovement.Y *= propulsionAccelerationMultiplier;
+            hover.Comp.GunshipVisualThrust = localMovement * thrustMultiplier;
             hover.Comp.GunshipLinearVelocity += rotation.RotateVec(localMovement) *
                 controls!.TranslationAcceleration * thrustMultiplier * frameTime;
 
@@ -1073,6 +1116,7 @@ public sealed partial class DropshipTacticalLandSystem
                     rotation,
                     boundaryOnly: step < steps,
                     candidatesPrepared: true,
+                    allowUnmappedAir: true,
                     out blockers))
             {
                 completedFraction = (step - 1f) / steps;
@@ -1163,7 +1207,7 @@ public sealed partial class DropshipTacticalLandSystem
         Vector2 targetPosition,
         Angle targetRotation)
     {
-        return IsGunshipFootprintClear(dropship, targetMap, targetPosition, targetRotation, out _);
+        return IsGunshipFootprintClear(dropship, targetMap, targetPosition, targetRotation, false, out _);
     }
 
     private bool IsGunshipFootprintClear(
@@ -1171,10 +1215,11 @@ public sealed partial class DropshipTacticalLandSystem
         EntityUid targetMap,
         Vector2 targetPosition,
         Angle targetRotation,
+        bool allowUnmappedAir,
         out HashSet<EntityUid> blockers)
     {
         return IsGunshipFootprintClear(dropship, targetMap, targetPosition, targetRotation,
-            boundaryOnly: false, candidatesPrepared: false, out blockers);
+            boundaryOnly: false, candidatesPrepared: false, allowUnmappedAir, out blockers);
     }
 
     private bool IsGunshipFootprintClear(
@@ -1184,6 +1229,7 @@ public sealed partial class DropshipTacticalLandSystem
         Angle targetRotation,
         bool boundaryOnly,
         bool candidatesPrepared,
+        bool allowUnmappedAir,
         out HashSet<EntityUid> blockers)
     {
         if (TryComp(dropship.Owner, out DropshipTacticalHoverComponent? hover))
@@ -1228,7 +1274,15 @@ public sealed partial class DropshipTacticalLandSystem
         {
             var sample = targetPosition + rotatedCenter;
             if (!_map.TryGetTileRef(targetMap, targetGrid, sample, out var targetTile))
-                return false;
+            {
+                // Open-air flight levels (generated z-layers) have no tile chunks. Unmapped
+                // sky is flyable while world still exists below the sample; past the lowest
+                // level it is outside the flight zone.
+                if (!allowUnmappedAir || !HasFlightWorldBelow(targetMap, sample))
+                    return false;
+
+                continue;
+            }
 
             var opening = CMUZLevelOpeningCache.IsOpeningTile(targetTile.Tile, _tile);
             if (targetTile.Tile.IsEmpty && !opening)
@@ -1255,6 +1309,17 @@ public sealed partial class DropshipTacticalLandSystem
                              targetTile.GridIndices))
                 {
                     flightHover.FlightTerrainCandidates.Add(anchored);
+                    // Nonblocking terrain (ladders, grates, and other floor
+                    // structures) needs its original pose preserved too. It
+                    // will never enter the hard-fixture loop below.
+                    if (!flightHover.FlightTerrainAnchors.ContainsKey(anchored)
+                        && TryComp(anchored, out TransformComponent? terrainXform)
+                        && terrainXform.ParentUid == targetMap)
+                    {
+                        flightHover.FlightTerrainAnchors.Add(anchored,
+                            new DropshipTerrainAnchorPose(terrainXform.LocalPosition, terrainXform.LocalRotation));
+                    }
+
                     if (IsHardFlightCandidate(anchored, blockMask))
                         candidates.Add(anchored);
                 }
@@ -1345,6 +1410,23 @@ public sealed partial class DropshipTacticalLandSystem
         }
 
         return !blocked;
+    }
+
+    // True while some lower z-network level still has a mapped tile at this position.
+    // Defines the flight zone edge for open-air flight levels.
+    private bool HasFlightWorldBelow(EntityUid mapUid, Vector2 worldPosition)
+    {
+        for (var offset = -1; ; offset--)
+        {
+            if (!_zLevels.TryMapOffset(mapUid, offset, out var lower))
+                return false;
+
+            var coordinates = new MapCoordinates(worldPosition, Transform(lower.Value.Owner).MapID);
+            if (_map.TryFindGridAt(coordinates, out var gridUid, out var grid) &&
+                _map.TryGetTileRef(gridUid, grid, _map.WorldToTile(gridUid, grid, worldPosition), out var tile) &&
+                !tile.Tile.IsEmpty)
+                return true;
+        }
     }
 
     private bool PrepareGunshipCollisionCandidates(
@@ -1613,7 +1695,13 @@ public sealed partial class DropshipTacticalLandSystem
         var snappedDegrees = Math.Round(currentRotation.Degrees / 90d) * 90d;
         var snappedRotation = Angle.FromDegrees(snappedDegrees);
 
-        var clear = IsGunshipFootprintClear((grid, dropshipGrid), targetMap.Value.Owner, position, snappedRotation, out var blockers);
+        // Landings still demand real floor on the target level. Flight over
+        // unmapped sky is decided inside the footprint check.
+        var landing = offset < 0 &&
+            (hover.GroundMap == targetMap.Value.Owner || hover.GroundMap is null && hover.GroundMapOffset == -1);
+
+        var clear = IsGunshipFootprintClear((grid, dropshipGrid), targetMap.Value.Owner, position, snappedRotation,
+            !landing, out var blockers);
         if (!clear && !CanGunshipCrashThrough(blockers))
         {
             _popup.PopupEntity(Loc.GetString("cmu-gunship-target-level-blocked"), seat, pilot, PopupType.MediumCaution);
@@ -1625,8 +1713,7 @@ public sealed partial class DropshipTacticalLandSystem
         hover.GunshipAngularVelocityDegrees = 0f;
         hover.AltitudeTargetMap = targetMap.Value.Owner;
         hover.AltitudeOffset = offset;
-        hover.AltitudeLanding = offset < 0 &&
-            (hover.GroundMap == targetMap.Value.Owner || hover.GroundMap is null && hover.GroundMapOffset == -1);
+        hover.AltitudeLanding = landing;
         hover.AltitudePilot = pilot;
         hover.AltitudeTransitionAt = _timing.CurTime + GunshipAltitudeTransitionTime;
 
@@ -1704,7 +1791,8 @@ public sealed partial class DropshipTacticalLandSystem
 
         var position = _transform.GetWorldPosition(hover.Owner);
         var rotation = _transform.GetWorldRotation(hover.Owner);
-        var clear = IsGunshipFootprintClear((hover.Owner, dropshipGrid), map, position, rotation, out var blockers);
+        var clear = IsGunshipFootprintClear((hover.Owner, dropshipGrid), map, position, rotation,
+            !landing, out var blockers);
         if (!clear)
         {
             if (!CanGunshipCrashThrough(blockers))
@@ -2055,12 +2143,23 @@ public sealed partial class DropshipTacticalLandSystem
             return;
         }
 
+        // Destination selection owns the eye until its session ends. The
+        // periodic flight-camera update must not replace that preview.
+        if (pilotEye.Target is { } target && HasComp<DropshipPilotEyeComponent>(target))
+            return;
+
         var linked = TryComp(pilot, out GunshipPilotHudComponent? hud) && hud.Dropship == dropship;
         var remote = linked && (seat.Comp.ViewOffset != 0 || seat.Comp.RearView);
 
         _eye.SetTarget(pilot, remote ? eye : null, pilotEye);
         _eye.SetDrawFov(pilot, !remote, pilotEye);
-        _eye.SetPvsScale((pilot, pilotEye), linked ? GunshipPilotPvsScale : seat.Comp.OriginalPvsScale);
+        var panning = linked
+            && seat.Comp.ViewOffset == 0
+            && !seat.Comp.RearView
+            && seat.Comp.PilotPanning;
+        _eye.SetPvsScale((pilot, pilotEye), linked
+            ? panning ? GunshipPilotPanningPvsScale : GunshipPilotPvsScale
+            : seat.Comp.OriginalPvsScale);
 
         if (linked && seat.Comp.ViewOffset == 0 && !seat.Comp.RearView && seat.Comp.PilotPanning)
         {
@@ -2128,6 +2227,10 @@ public sealed partial class DropshipTacticalLandSystem
 
     private void StopGunshipControl(Entity<GunshipPilotSeatComponent> seat, bool restorePilot)
     {
+        seat.Comp.HeldInputs = GunshipControlInput.None;
+        seat.Comp.PressedActions = 0;
+        seat.Comp.UncontrolledInputs = GunshipControlInput.None;
+        seat.Comp.NextUncontrolledDirection = TimeSpan.Zero;
         if (seat.Comp.Pilot is { } pilot)
         {
             DisablePilotHudActions(pilot, seat);
@@ -2231,11 +2334,12 @@ public sealed partial class DropshipTacticalLandSystem
                     lowIntegrityAlarm = dropshipIntegrity.LowIntegrityAlarmActive;
                 }
 
-                hasDirectFireWeapon = TryGetDirectFireMount(grid, out _, out var foundWeapon, out _, out _, out var directAmmo);
+                hasDirectFireWeapon = TryGetDirectFireMount(grid, out _, out var foundWeapon, out _)
+                    && IsGunshipFirearmArmed(grid); // fire-control toggle gates auto-selection
                 if (hasDirectFireWeapon)
                 {
                     directFireWeapon = foundWeapon;
-                    directFireAmmo = directAmmo?.Rounds ?? 0;
+                    directFireAmmo = _pilotGuns.GetAmmoCount(foundWeapon);
                 }
             }
 
@@ -2351,6 +2455,19 @@ public sealed partial class DropshipTacticalLandSystem
         remote.Platform = dropship;
         remote.SelectedWeapon = weapon;
         Dirty(pilot, remote);
+    }
+
+    // The ship's direct-fire weapon only auto-selects while every console arms fire-control.
+    private bool IsGunshipFirearmArmed(EntityUid grid)
+    {
+        var children = Transform(grid).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (TryComp(child, out GunshipControlsComponent? controls) && !controls.Armed)
+                return false;
+        }
+
+        return true;
     }
 
     private void UpdateGunshipStaticZoom(Entity<GunshipPilotHudComponent> wearer, bool linked)
@@ -2495,15 +2612,18 @@ public sealed partial class DropshipTacticalLandSystem
         return hazards.Count > 0;
     }
 
-    private void UpdateGunshipAlarmAudio(Entity<DropshipIntegrityComponent> dropship)
+    // Made public so the nav console master alarm toggle can refresh streams.
+    public void UpdateGunshipAlarmAudio(Entity<DropshipIntegrityComponent> dropship)
     {
         UpdateGunshipAlarmStream(dropship.Owner,
             dropship.Comp.ProximityAlarmActive && !dropship.Comp.MasterAlarmSilenced,
             dropship.Comp.ProximityAlarmSound,
+            ProximityAlarmAudioParams,
             ref dropship.Comp.ProximityAlarmStream);
         UpdateGunshipAlarmStream(dropship.Owner,
             dropship.Comp.LowIntegrityAlarmActive && !dropship.Comp.MasterAlarmSilenced,
             dropship.Comp.LowIntegrityAlarmSound,
+            LowIntegrityAlarmAudioParams,
             ref dropship.Comp.LowIntegrityAlarmStream);
     }
 
@@ -2511,6 +2631,7 @@ public sealed partial class DropshipTacticalLandSystem
         EntityUid dropship,
         bool active,
         SoundSpecifier sound,
+        AudioParams audioParams,
         ref EntityUid? stream)
     {
         if (!active)
@@ -2522,7 +2643,7 @@ public sealed partial class DropshipTacticalLandSystem
         if (stream is { } playing && !TerminatingOrDeleted(playing))
             return;
 
-        stream = _audio.PlayPvs(sound, dropship, GunshipAlarmAudioParams)?.Entity;
+        stream = _audio.PlayPvs(sound, dropship, audioParams)?.Entity;
     }
 
     private void OnDropshipIntegrityShutdown(Entity<DropshipIntegrityComponent> ent, ref ComponentShutdown args)

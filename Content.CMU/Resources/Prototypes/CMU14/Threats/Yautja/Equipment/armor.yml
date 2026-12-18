@@ -15,21 +15,25 @@
       - Gun
       - MeleeWeapon
       tags:
-      - Flashlight
       - Knife
-      - RMCMacheteScabbard
-      - RMCScabbardKatana
   - type: YautjaTechItem
+  - type: YautjaCapeMount # cmss13 wears the cape on the armour as an accessory, freeing the back slot
   - type: RMCArmorSpeedTier
     speedTier: very light
   - type: CMArmor
-    melee: 35
+    melee: 25
     bullet: 40
-    bio: 45
-    explosionArmor: 40
+    bio: 20 # CM-SS13 base MEDIUM
+    explosionArmor: 30 # CM-SS13 base bomb MEDIUMHIGH
   - type: CMHardArmor
   - type: Corrodible
     isCorrodible: false
+
+  - type: RMCImmuneToIgnition
+    intensityResistance: 10
+    immuneToDirectHits: false
+  - type: StaticPrice
+    price: 100
 
 - type: entity
   parent: CMUYautjaArmorBase
@@ -38,16 +42,16 @@
   description: Ancient armor made from a strange alloy. It feels cold with an alien weight.
   components:
   - type: CMArmor
-    melee: 35
+    melee: 25
     bullet: 40
-    bio: 45
-    explosionArmor: 40
+    bio: 20 # CM-SS13 base MEDIUM
+    explosionArmor: 30 # CM-SS13 base bomb MEDIUMHIGH
 
 - type: entity
   parent: CMUYautjaHeavyClanArmor
   id: CMUYautjaStoneArmor
   name: alien stone armor
-  description: A suit of armor made entirely out of stone. It looks incredibly heavy.
+  description: A suit of armor made entirely out of stone. Looks incredibly heavy.
   suffix: Yautja, Flavor
   components:
   - type: Sprite
@@ -55,16 +59,25 @@
   - type: Clothing
     sprite: CMU14/Yautja/armor_heavy_clan.rsi
   - type: CMArmor
-    melee: 35
-    bullet: 40
-    bio: 50
-    explosionArmor: 45
+    melee: 25
+    bullet: 50
+    bio: 25 # CM-SS13 hunter MEDIUMHIGH
+    explosionArmor: 35 # CM-SS13 hunter bomb HIGH
+  - type: RemoveComponents
+    components:
+    - type: YautjaTechItem
 
 - type: entity
   parent: CMUYautjaArmorBase
   id: CMUYautjaClanArmor
   name: clan armor
   description: A suit of armor with light padding. It looks old, yet functional.
+  components:
+  - type: CMArmor
+    melee: 35
+    bullet: 45
+    bio: 25 # CM-SS13 hunter MEDIUMHIGH
+    explosionArmor: 35 # CM-SS13 hunter bomb HIGH
 
 - type: entity
   parent: CMUYautjaClanArmor
@@ -460,8 +473,9 @@
 - type: entity
   parent: CMUYautjaClanArmor
   id: CMUYautjaThrallArmorEbony
-  name: ebony thrall armor
-  description: A human-sized suit of alien thrall armor.
+  name: alien armor
+  description: Armor made from a strange alloy. It feels cold with an alien weight. It has been adapted to carry both
+    human and alien melee weaponry.
   suffix: Thrall, Ebony
   components:
   - type: YautjaTechItem
@@ -475,10 +489,10 @@
   - type: Clothing
     sprite: CMU14/Yautja/armor_thrall_ebony.rsi
   - type: CMArmor
-    melee: 35
-    bullet: 40
-    bio: 40
-    explosionArmor: 35
+    melee: 45
+    bullet: 45
+    bio: 25 # CM-SS13 thrall MEDIUMHIGH
+    explosionArmor: 30 # CM-SS13 thrall bomb MEDIUMHIGH
 
 - type: entity
   parent: CMUYautjaThrallArmorEbony
@@ -520,6 +534,107 @@
   - type: Clothing
     sprite: CMU14/Yautja/armor_thrall_bone.rsi
 
+# cmss13 thrall half (old) and light armour only swap the sprite, the stats are the full set's
+- type: entity
+  parent: CMUYautjaThrallArmorEbony
+  id: CMUYautjaThrallArmorHalfEbony
+  suffix: Thrall, Half, Ebony
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_half_ebony.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_half_ebony.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorSilver
+  id: CMUYautjaThrallArmorHalfSilver
+  suffix: Thrall, Half, Silver
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_half_silver.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_half_silver.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorGold
+  id: CMUYautjaThrallArmorHalfGold
+  suffix: Thrall, Half, Gold
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_half_gold.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_half_gold.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorCrimson
+  id: CMUYautjaThrallArmorHalfCrimson
+  suffix: Thrall, Half, Crimson
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_half_crimson.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_half_crimson.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorBone
+  id: CMUYautjaThrallArmorHalfBone
+  suffix: Thrall, Half, Bone
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_half_bone.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_half_bone.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorEbony
+  id: CMUYautjaThrallArmorLightEbony
+  suffix: Thrall, Light, Ebony
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_light_ebony.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_light_ebony.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorSilver
+  id: CMUYautjaThrallArmorLightSilver
+  suffix: Thrall, Light, Silver
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_light_silver.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_light_silver.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorGold
+  id: CMUYautjaThrallArmorLightGold
+  suffix: Thrall, Light, Gold
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_light_gold.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_light_gold.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorCrimson
+  id: CMUYautjaThrallArmorLightCrimson
+  suffix: Thrall, Light, Crimson
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_light_crimson.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_light_crimson.rsi
+
+- type: entity
+  parent: CMUYautjaThrallArmorBone
+  id: CMUYautjaThrallArmorLightBone
+  suffix: Thrall, Light, Bone
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_thrall_light_bone.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_thrall_light_bone.rsi
+
 - type: entity
   parent: CMUYautjaClanArmor
   id: CMUYautjaHeavyClanArmor
@@ -532,17 +647,28 @@
     sprite: CMU14/Yautja/armor_heavy_clan.rsi
     equipDelay: 2
     unequipDelay: 2
+  - type: YautjaTechItem
   - type: RMCArmorSpeedTier
     speedTier: very light
   - type: ClothingSpeedModifier
-    walkModifier: 1
-    sprintModifier: 1
+    walkModifier: 0.75
+    sprintModifier: 0.75
   - type: HeldSpeedModifier
   - type: CMArmor
-    melee: 35
-    bullet: 40
-    bio: 50
-    explosionArmor: 50
+    melee: 50
+    bullet: 50
+    bio: 35 # CM-SS13 powered HIGHPLUS
+    explosionArmor: 45 # CM-SS13 powered bomb VERYHIGH
+  - type: RMCImmuneToIgnition
+    intensityResistance: 20
+    immuneToDirectHits: false
+  - type: AllowSuitStorage
+    whitelist:
+      components:
+      - Gun
+      - MeleeWeapon
+      tags:
+      - Knife
 
 - type: entity
   parent: CMUYautjaHeavyClanArmor
@@ -588,8 +714,6 @@
 - type: entity
   parent: CMUYautjaClanArmor
   id: CMUYautjaBadBloodArmorPatchwork
-  name: patchwork clan armor
-  description: A suit of Yautja armor rebuilt from scavenged and mismatched plates.
   components:
   - type: Sprite
     sprite: CMU14/Yautja/armor_badblood_patchwork.rsi
@@ -598,13 +722,16 @@
   - type: CMArmor
     melee: 35
     bullet: 20
-    bio: 45
-    explosionArmor: 40
+    bio: 20 # CM-SS13 scalable MEDIUM
+    explosionArmor: 30 # CM-SS13 scalable bomb base
+
+  - type: YautjaTechItem
+  - type: YautjaScalableRepair
+    damagedText: cmu-yautja-repair-damaged
 
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorLunatic
-  name: lunatic clan armor
   components:
   - type: Sprite
     sprite: CMU14/Yautja/armor_badblood_lunatic.rsi
@@ -614,7 +741,6 @@
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorScavenger
-  name: scavenger clan armor
   components:
   - type: Sprite
     sprite: CMU14/Yautja/armor_badblood_scavenger.rsi
@@ -624,7 +750,6 @@
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorVenator
-  name: venator clan armor
   components:
   - type: Sprite
     sprite: CMU14/Yautja/armor_badblood_venator.rsi
@@ -634,7 +759,6 @@
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorCommando
-  name: commando clan armor
   components:
   - type: Sprite
     sprite: CMU14/Yautja/armor_badblood_commando.rsi
@@ -644,7 +768,6 @@
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorBane
-  name: bane clan armor
   components:
   - type: Sprite
     sprite: CMU14/Yautja/armor_badblood_bane.rsi
@@ -654,7 +777,6 @@
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorPatchworkAlt
-  name: alternate patchwork clan armor
   suffix: Alternate
   components:
   - type: Sprite
@@ -665,7 +787,6 @@
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorScavengerAlt
-  name: alternate scavenger clan armor
   suffix: Alternate
   components:
   - type: Sprite
@@ -676,7 +797,6 @@
 - type: entity
   parent: CMUYautjaBadBloodArmorPatchwork
   id: CMUYautjaBadBloodArmorCommandoAlt
-  name: alternate commando clan armor
   suffix: Alternate
   components:
   - type: Sprite
@@ -690,17 +810,21 @@
   id: CMUYautjaEmissaryArmorClassic
   name: YM4 pattern clan armor
   suffix: Classic
-  description: A suit of oversized armor built from M3 pattern plating and smart-gunner mesh, built for something larger than any normal man.
+  description: A suit of oversized armor built from M3 pattern plating and Smart-Gunner mesh, built for something larger
+    than any normal man.
   components:
   - type: Sprite
     sprite: CMU14/Yautja/armor_emissary_classic.rsi
   - type: Clothing
     sprite: CMU14/Yautja/armor_emissary_classic.rsi
+  - type: YautjaTechItem
   - type: CMArmor
     melee: 35
     bullet: 40
-    bio: 50
-    explosionArmor: 45
+    bio: 20 # CM-SS13 scalable MEDIUM
+    explosionArmor: 30 # CM-SS13 scalable bomb base
+  - type: YautjaScalableRepair
+    damagedText: cmu-yautja-repair-damaged
 
 - type: entity
   parent: CMUYautjaEmissaryArmorClassic
@@ -753,25 +877,34 @@
   - type: Clothing
     sprite: CMU14/Yautja/body_mesh.rsi
   - type: CMArmor
-    melee: 20
-    bullet: 10
-    bio: 10
-    explosionArmor: 10
+    melee: 10 # CM-SS13 hunter melee LOW
+    bullet: 20 # CM-SS13 hunter bullet MEDIUM
+    bio: 25 # CM-SS13 hunter MEDIUMHIGH
+    explosionArmor: 30 # CM-SS13 hunter bomb HIGH
   - type: Corrodible
     isCorrodible: false
   - type: YautjaTechItem
+  - type: StaticPrice
+    price: 50
 
 - type: entity
   parent: CMUYautjaBodyMesh
   id: CMUYautjaAncientAlienMesh
   name: ancient alien mesh suit
   description: A strange alloy weave in the form of a vest. It feels cold with an alien weight.
+  components:
+  - type: CMArmor
+    melee: 10 # CM-SS13 base melee LOW
+    bullet: 15 # CM-SS13 base bullet MEDIUMLOW
+    bio: 20 # CM-SS13 base MEDIUM
+    explosionArmor: 25 # CM-SS13 base bomb MEDIUMHIGH
 
 - type: entity
   parent: CMUYautjaBodyMesh
   id: CMUYautjaThrallChainshirt
-  name: thrall chainshirt
-  description: A light alien mesh undersuit sized for a human thrall.
+  name: alien mesh suit
+  description: A strange alloy weave in the form of a vest. It feels cold with an alien weight. It has been adapted for
+    human physiology.
   suffix: Yautja, Thrall
   components:
   - type: YautjaTechItem
@@ -781,10 +914,33 @@
     blockThrow: false
     blockShoot: false
   - type: CMArmor
-    melee: 20
-    bullet: 10
-    bio: 10
-    explosionArmor: 10
+    melee: 10 # CM-SS13 thrall (base chainshirt) melee LOW
+    bullet: 15 # CM-SS13 thrall (base chainshirt) bullet MEDIUMLOW
+    bio: 20 # CM-SS13 thrall (base chainshirt) bio MEDIUM
+    explosionArmor: 25 # CM-SS13 thrall (base chainshirt) bomb MEDIUMHIGH
+
+- type: entity
+  parent: CMUYautjaThrallChainshirt
+  id: CMUYautjaThrallClothSuit
+  name: alien fiberweave suit
+  description: A lightweight one-piece suit woven from an unfamiliar alien fibre, adapted for humans, who are bound to
+    Yautja clans.
+  suffix: Yautja, Thrall, Crimson
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/thrall_jumpsuit.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/thrall_jumpsuit.rsi
+
+- type: entity
+  parent: CMUYautjaThrallClothSuit
+  id: CMUYautjaThrallClothSuitAlt
+  suffix: Yautja, Thrall, Tan
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/thrall_jumpsuit_alt.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/thrall_jumpsuit_alt.rsi
 
 - type: entity
   parent: ClothingShoesBase
@@ -809,12 +965,18 @@
         volume: -4
   - type: YautjaTechItem
   - type: CMArmor
-    melee: 20
-    bullet: 10
-    bio: 10
-    explosionArmor: 10
+    melee: 35
+    bullet: 45
+    bio: 20 # CM-SS13 base MEDIUM
+    explosionArmor: 30 # CM-SS13 base bomb MEDIUMHIGH
   - type: Corrodible
     isCorrodible: false
+
+  - type: RMCImmuneToIgnition
+    intensityResistance: 10
+    immuneToDirectHits: false
+  - type: StaticPrice
+    price: 50
 
 - type: entity
   parent: CMUYautjaGreavesBase
@@ -826,7 +988,8 @@
   parent: CMUYautjaClanGreaves2
   id: CMUYautjaStoneGreaves
   name: alien stone greaves
-  description: Heavy stone greaves balanced for hunters who can carry the impossible.
+  description: A pair of armored, perfectly balanced boots. Perfect for running through cement because they're
+    incredibly heavy.
   suffix: Yautja, Flavor
   components:
   - type: Sprite
@@ -834,16 +997,25 @@
   - type: Clothing
     sprite: CMU14/Yautja/greaves_clan_2.rsi
   - type: CMArmor
-    melee: 20
-    bullet: 10
-    bio: 10
-    explosionArmor: 10
+    melee: 40
+    bullet: 50
+    bio: 25 # CM-SS13 stone MEDIUMHIGH
+    explosionArmor: 35 # CM-SS13 stone bomb HIGH
+  - type: RemoveComponents
+    components:
+    - type: YautjaTechItem
 
 - type: entity
-  parent: CMUYautjaGreavesBase
+  parent: [CMUYautjaGreavesBase, CMUYautjaKnifeGreavesSlot]
   id: CMUYautjaClanGreaves
   name: clan greaves
   description: A pair of armored, perfectly balanced boots. Ideal for running through the jungle.
+  components:
+  - type: CMArmor
+    melee: 45
+    bullet: 50
+    bio: 25 # CM-SS13 clan MEDIUMHIGH
+    explosionArmor: 35 # CM-SS13 clan bomb HIGH
 
 - type: entity
   parent: CMUYautjaClanGreaves
@@ -1037,10 +1209,11 @@
 
 
 - type: entity
-  parent: CMUYautjaClanGreaves
+  parent: [CMUYautjaGreavesBase, CMUYautjaThrallGreavesSlot]
   id: CMUYautjaThrallGreavesEbony
-  name: ebony thrall greaves
-  description: Human-sized alien greaves for a Yautja thrall.
+  name: alien greaves
+  description: Greaves made from scraps of cloth and a strange alloy. They feel cold with an alien weight. They have
+    been adapted for compatibility with human equipment.
   suffix: Thrall, Ebony
   components:
   - type: YautjaTechItem
@@ -1054,10 +1227,10 @@
   - type: Clothing
     sprite: CMU14/Yautja/greaves_thrall_ebony.rsi
   - type: CMArmor
-    melee: 20
-    bullet: 10
-    bio: 10
-    explosionArmor: 10
+    melee: 35
+    bullet: 45
+    bio: 25 # CM-SS13 thrall MEDIUMHIGH
+    explosionArmor: 30 # CM-SS13 thrall bomb MEDIUMHIGH
 
 - type: entity
   parent: CMUYautjaThrallGreavesEbony
@@ -1099,20 +1272,127 @@
   - type: Clothing
     sprite: CMU14/Yautja/greaves_thrall_bone.rsi
 
+# same for the half and light (boots) greaves
+- type: entity
+  parent: CMUYautjaThrallGreavesEbony
+  id: CMUYautjaThrallGreavesHalfEbony
+  suffix: Thrall, Half, Ebony
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_half_ebony.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_half_ebony.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesSilver
+  id: CMUYautjaThrallGreavesHalfSilver
+  suffix: Thrall, Half, Silver
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_half_silver.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_half_silver.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesGold
+  id: CMUYautjaThrallGreavesHalfGold
+  suffix: Thrall, Half, Gold
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_half_gold.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_half_gold.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesCrimson
+  id: CMUYautjaThrallGreavesHalfCrimson
+  suffix: Thrall, Half, Crimson
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_half_crimson.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_half_crimson.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesBone
+  id: CMUYautjaThrallGreavesHalfBone
+  suffix: Thrall, Half, Bone
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_half_bone.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_half_bone.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesEbony
+  id: CMUYautjaThrallGreavesLightEbony
+  suffix: Thrall, Light, Ebony
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_light_ebony.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_light_ebony.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesSilver
+  id: CMUYautjaThrallGreavesLightSilver
+  suffix: Thrall, Light, Silver
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_light_silver.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_light_silver.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesGold
+  id: CMUYautjaThrallGreavesLightGold
+  suffix: Thrall, Light, Gold
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_light_gold.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_light_gold.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesCrimson
+  id: CMUYautjaThrallGreavesLightCrimson
+  suffix: Thrall, Light, Crimson
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_light_crimson.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_light_crimson.rsi
+
+- type: entity
+  parent: CMUYautjaThrallGreavesBone
+  id: CMUYautjaThrallGreavesLightBone
+  suffix: Thrall, Light, Bone
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_thrall_light_bone.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_thrall_light_bone.rsi
+
 - type: entity
   parent: CMUYautjaClanGreaves
   id: CMUYautjaBadBloodGreavesPatchwork
-  name: patchwork clan greaves
   components:
   - type: Sprite
     sprite: CMU14/Yautja/greaves_badblood_patchwork.rsi
   - type: Clothing
     sprite: CMU14/Yautja/greaves_badblood_patchwork.rsi
+  - type: YautjaTechItem
+  - type: CMArmor
+    melee: 40
+    bullet: 45
+    bio: 20 # CM-SS13 scalable MEDIUM
+    explosionArmor: 30 # CM-SS13 scalable bomb base
+  - type: YautjaScalableRepair
+    damagedText: cmu-yautja-repair-damaged-they
 
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesLunatic
-  name: lunatic clan greaves
   components:
   - type: Sprite
     sprite: CMU14/Yautja/greaves_badblood_lunatic.rsi
@@ -1122,7 +1402,6 @@
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesScavenger
-  name: scavenger clan greaves
   components:
   - type: Sprite
     sprite: CMU14/Yautja/greaves_badblood_scavenger.rsi
@@ -1132,7 +1411,6 @@
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesVenator
-  name: venator clan greaves
   components:
   - type: Sprite
     sprite: CMU14/Yautja/greaves_badblood_venator.rsi
@@ -1142,7 +1420,6 @@
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesCommando
-  name: commando clan greaves
   components:
   - type: Sprite
     sprite: CMU14/Yautja/greaves_badblood_commando.rsi
@@ -1152,7 +1429,6 @@
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesBane
-  name: bane clan greaves
   components:
   - type: Sprite
     sprite: CMU14/Yautja/greaves_badblood_bane.rsi
@@ -1162,7 +1438,6 @@
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesPatchworkAlt
-  name: alternate patchwork clan greaves
   suffix: Alternate
   components:
   - type: Sprite
@@ -1173,7 +1448,6 @@
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesScavengerAlt
-  name: alternate scavenger clan greaves
   suffix: Alternate
   components:
   - type: Sprite
@@ -1184,7 +1458,6 @@
 - type: entity
   parent: CMUYautjaBadBloodGreavesPatchwork
   id: CMUYautjaBadBloodGreavesCommandoAlt
-  name: alternate commando clan greaves
   suffix: Alternate
   components:
   - type: Sprite
@@ -1196,13 +1469,22 @@
 - type: entity
   parent: CMUYautjaClanGreaves
   id: CMUYautjaEmissaryGreavesClassic
-  name: YM4 pattern clan greaves
+  name: clan combat boots
+  description: A pair of armored boots modified with human armor plating, though still scaled to fit a hunter.
   suffix: Classic
   components:
   - type: Sprite
     sprite: CMU14/Yautja/greaves_emissary_classic.rsi
   - type: Clothing
     sprite: CMU14/Yautja/greaves_emissary_classic.rsi
+  - type: YautjaTechItem
+  - type: CMArmor
+    melee: 40
+    bullet: 45
+    bio: 20 # CM-SS13 scalable MEDIUM
+    explosionArmor: 30 # CM-SS13 scalable bomb base
+  - type: YautjaScalableRepair
+    damagedText: cmu-yautja-repair-damaged-they
 
 - type: entity
   parent: CMUYautjaEmissaryGreavesClassic
@@ -1252,6 +1534,8 @@
   - type: Sprite
     sprite: CMU14/Yautja/cape_full.rsi
     state: icon
+    color: "#654321"
+  - type: YautjaCape
   - type: Item
     size: Small
   - type: Clothing
@@ -1263,16 +1547,25 @@
       collection: storageRustle
     unequipSound:
       collection: RMCEquipArmor
+  - type: Corrodible
+    isCorrodible: false
+  - type: YautjaTechItem
+    blockPickup: false
+    blockUse: false
+    blockMelee: false
+    blockThrow: false
+    blockShoot: false
 
 - type: entity
   parent: CMUYautjaCapeBase
   id: CMUYautjaCapeFull
-  name: battle-worn cape
+  name: yautja cape
   description: A battle-worn cape passed down by elder Yautja.
 
 - type: entity
   parent: CMUYautjaCapeFull
   id: CMUYautjaCapeCeremonial
+  name: yautja ceremonial cape
   suffix: Ceremonial
   components:
   - type: Sprite
@@ -1284,6 +1577,7 @@
 - type: entity
   parent: CMUYautjaCapeFull
   id: CMUYautjaCapeThird
+  name: yautja third-cape
   suffix: Third
   components:
   - type: Sprite
@@ -1295,6 +1589,7 @@
 - type: entity
   parent: CMUYautjaCapeFull
   id: CMUYautjaCapeHalf
+  name: yautja half-cape
   suffix: Half
   components:
   - type: Sprite
@@ -1306,6 +1601,7 @@
 - type: entity
   parent: CMUYautjaCapeFull
   id: CMUYautjaCapeQuarter
+  name: yautja quarter-cape
   suffix: Quarter
   components:
   - type: Sprite
@@ -1317,7 +1613,7 @@
 - type: entity
   parent: CMUYautjaCapeFull
   id: CMUYautjaCapePoncho
-  name: councilor poncho
+  name: yautja poncho
   components:
   - type: Sprite
     sprite: CMU14/Yautja/cape_poncho.rsi
@@ -1328,6 +1624,7 @@
 - type: entity
   parent: CMUYautjaCapeFull
   id: CMUYautjaCapeDamaged
+  name: yautja damaged cape
   suffix: Damaged
   components:
   - type: Sprite
@@ -1335,3 +1632,516 @@
     state: icon
   - type: Clothing
     sprite: CMU14/Yautja/cape_damaged.rsi
+
+# CMSS13 preference-only legacy and unique armor sets.
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaClanArmorScalable
+  suffix: Scalable
+  components:
+  - type: YautjaTechItem
+  - type: CMArmor
+    melee: 35
+    bullet: 40
+    bio: 20 # CM-SS13 scalable MEDIUM
+    explosionArmor: 35 # CM-SS13 hunter bomb HIGH
+  - type: YautjaScalableRepair
+    damagedText: cmu-yautja-repair-damaged
+
+- type: entity
+  parent: CMUYautjaEmissaryArmorClassic
+  id: CMUYautjaEmissaryArmorCamoConforming
+  suffix: Camo Conforming
+  components:
+  - type: Appearance
+  - type: ItemCamouflage
+    camouflageVariations:
+      Classic: CMU14/Yautja/armor_emissary_classic.rsi
+      Desert: CMU14/Yautja/armor_emissary_desert.rsi
+      Jungle: CMU14/Yautja/armor_emissary_jungle.rsi
+      Snow: CMU14/Yautja/armor_emissary_snow.rsi
+      Urban: CMU14/Yautja/armor_emissary_urban.rsi
+
+- type: entity
+  parent: CMUYautjaBodyMesh
+  id: CMUYautjaBodyMeshScalable
+  suffix: Scalable
+  components:
+  - type: YautjaTechItem
+  - type: CMArmor
+    melee: 10
+    bullet: 15 # CM-SS13 scalable bullet MEDIUMLOW
+    bio: 20 # CM-SS13 scalable MEDIUM
+    explosionArmor: 25 # CM-SS13 scalable bomb MEDIUMHIGH
+  - type: YautjaScalableRepair
+    damagedText: cmu-yautja-repair-worn
+
+- type: entity
+  abstract: true
+  id: CMUYautjaKnifeGreavesSlot
+  components:
+  - type: ContainerContainer
+    containers:
+      item: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      item:
+        name: cm-knife
+        startingItem: CMUYautjaCeremonialDagger
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        whitelist:
+          tags:
+          - CMUYautjaCeremonialDagger
+          - CMUYautjaDuellingKnife
+          - CMUYautjaPlasmaPistol
+  - type: CMItemSlots
+    startingItem: CMUYautjaCeremonialDagger
+  - type: Appearance
+
+- type: entity
+  abstract: true
+  id: CMUYautjaThrallGreavesSlot
+  components:
+  - type: ContainerContainer
+    containers:
+      item: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      item:
+        name: cm-knife
+        startingItem: CMUYautjaCeremonialDagger
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        whitelist:
+          tags:
+          - RMCM5Bayonet
+          - ThrowingKnife
+          - CMWeaponPistolM1984
+          - RMCb92fs
+          - CMUYautjaDuellingKnife
+          - RMCStraightRazor
+          - CMUYautjaCeremonialDagger
+  - type: CMItemSlots
+    startingItem: CMUYautjaCeremonialDagger
+  - type: Appearance
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaClanGreavesScalable
+  suffix: Scalable
+  components:
+  - type: YautjaTechItem
+  - type: CMArmor
+    melee: 40
+    bullet: 45
+    bio: 20 # CM-SS13 scalable MEDIUM
+    explosionArmor: 35 # CM-SS13 hunter bomb HIGH
+  - type: YautjaScalableRepair
+    damagedText: cmu-yautja-repair-damaged-they
+
+- type: entity
+  parent: CMUYautjaEmissaryGreavesClassic
+  id: CMUYautjaEmissaryGreavesCamoConforming
+  suffix: Camo Conforming
+  components:
+  - type: Appearance
+  - type: ItemCamouflage
+    camouflageVariations:
+      Classic: CMU14/Yautja/greaves_emissary_classic.rsi
+      Desert: CMU14/Yautja/greaves_emissary_desert.rsi
+      Jungle: CMU14/Yautja/greaves_emissary_jungle.rsi
+      Snow: CMU14/Yautja/greaves_emissary_snow.rsi
+      Urban: CMU14/Yautja/greaves_emissary_urban.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacyDragon
+  name: dragon legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_dragon.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_dragon.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacySwamp
+  name: swamp legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_swamp.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_swamp.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacyEnforcer
+  name: enforcer legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_enforcer.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_enforcer.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacyCollector
+  name: collector legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_collector.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_collector.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniqueAnubys
+  name: anubys unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_anubys.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_anubys.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniqueCleopatra
+  name: cleopatra unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_cleopatra.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_cleopatra.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniquePlated
+  name: plated unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_plated.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_plated.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniqueRonin
+  name: ronin unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_ronin.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_ronin.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacyDragon
+  name: dragon legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_dragon.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_dragon.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacySwamp
+  name: swamp legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_swamp.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_swamp.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacyEnforcer
+  name: enforcer legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_enforcer.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_enforcer.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacyCollector
+  name: collector legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_collector.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_collector.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniqueAnubys
+  name: anubys unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_anubys.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_anubys.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniqueCleopatra
+  name: cleopatra unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_cleopatra.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_cleopatra.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniquePlated
+  name: plated unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_plated.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_plated.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniqueRonin
+  name: ronin unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_ronin.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_ronin.rsi
+
+# Sets by DimDim from cmss13 PR #12174 (never merged upstream).
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacyShadow
+  name: shadow legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_shadow.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_shadow.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacyKnight
+  name: knight legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_knight.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_knight.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacySeeker
+  name: seeker legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_seeker.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_seeker.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorLegacySerpent
+  name: serpent legacy clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_legacy_serpent.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_legacy_serpent.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniqueSeekerInitiate
+  name: seeker initiate unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_seeker_initiate.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_seeker_initiate.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniqueSeekerAdept
+  name: seeker adept unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_seeker_adept.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_seeker_adept.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniqueDefender
+  name: defender xenobone unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_defender.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_defender.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniqueWarrior
+  name: warrior xenobone unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_warrior.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_warrior.rsi
+
+- type: entity
+  parent: CMUYautjaClanArmor
+  id: CMUYautjaArmorUniquePraetorian
+  name: praetorian xenobone unique clan armor
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/armor_unique_praetorian.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/armor_unique_praetorian.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacyShadow
+  name: shadow legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_shadow.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_shadow.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacyKnight
+  name: knight legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_knight.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_knight.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacySeeker
+  name: seeker legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_seeker.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_seeker.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesLegacySerpent
+  name: serpent legacy clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_legacy_serpent.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_legacy_serpent.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniqueSeekerInitiate
+  name: seeker initiate unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_seeker_initiate.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_seeker_initiate.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniqueSeekerAdept
+  name: seeker adept unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_seeker_adept.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_seeker_adept.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniqueDefender
+  name: defender xenobone unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_defender.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_defender.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniqueWarrior
+  name: warrior xenobone unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_warrior.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_warrior.rsi
+
+- type: entity
+  parent: CMUYautjaClanGreaves
+  id: CMUYautjaGreavesUniquePraetorian
+  name: praetorian xenobone unique clan greaves
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/greaves_unique_praetorian.rsi
+  - type: Clothing
+    sprite: CMU14/Yautja/greaves_unique_praetorian.rsi
+
+# Bone capes by DimDim from cmss13 PR #12174: drawn in their own colours, never tinted.
+
+- type: entity
+  parent: CMUYautjaCapeFull
+  id: CMUYautjaCapeBoneFull
+  name: yautja bone cape
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/cape_full_bone.rsi
+    state: icon
+    color: "#FFFFFF"
+  - type: Clothing
+    sprite: CMU14/Yautja/cape_full_bone.rsi
+  - type: YautjaCape
+    color: "#FFFFFF"
+    recolorable: false
+
+- type: entity
+  parent: CMUYautjaCapeFull
+  id: CMUYautjaCapeBoneThird
+  name: yautja bone third-cape
+  suffix: Bone Third
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/cape_third_bone.rsi
+    state: icon
+    color: "#FFFFFF"
+  - type: Clothing
+    sprite: CMU14/Yautja/cape_third_bone.rsi
+  - type: YautjaCape
+    color: "#FFFFFF"
+    recolorable: false
+
+- type: entity
+  parent: CMUYautjaCapeFull
+  id: CMUYautjaCapeBoneCeremonial
+  name: yautja ceremonial bone cape
+  suffix: Bone Ceremonial
+  components:
+  - type: Sprite
+    sprite: CMU14/Yautja/cape_ceremonial_bone.rsi
+    state: icon
+    color: "#FFFFFF"
+  - type: Clothing
+    sprite: CMU14/Yautja/cape_ceremonial_bone.rsi
+  - type: YautjaCape
+    color: "#FFFFFF"
+    recolorable: false

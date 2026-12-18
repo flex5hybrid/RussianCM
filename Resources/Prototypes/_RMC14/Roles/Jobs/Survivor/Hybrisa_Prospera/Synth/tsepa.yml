@@ -2,7 +2,9 @@
   parent: RMCSurvivorForeconSynth
   id: RMCSyntheticColonyHybrisaTSEPA
   startingGear: RMCGearSyntheticColonistHybrisaTSEPA
-  spawnMenuRoleName: TSEPA Support Synth (Hybrisa Survivor)
+  # cmu edit start: TSEPA renamed to NSPA
+  spawnMenuRoleName: NSPA Support Synth (Hybrisa Survivor)
+  # cmu edit end
   ranks:
     RMCRankTSEPAConstable: [ ]
   icon: "RMCJobIconTSEPASynth"
@@ -80,7 +82,9 @@
 
 - type: entity
   id: RMCSurvivorPresetHybrisaSynthTSEPA
-  name: survivor synth hybrisa tsepa colonist preset
+  # cmu edit start: TSEPA renamed to NSPA
+  name: survivor synth hybrisa nspa colonist preset
+  # cmu edit end
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityPreset

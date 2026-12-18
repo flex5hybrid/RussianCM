@@ -8,8 +8,11 @@
     combattech: AU14ComtechGearVendor
     JuniorOfficer: AU14JOGenericVendor
     MilitaryDoctor: AU14MilitaryDoctorGenericVendor
-    VehicleCrew: AU14USCMVehicleCrewmanVendor
+    VehicleCrew: AU14VehicleCrewmanVendorUSCM
     SentryDeployer: RMCDeployerSentry
+    EngiEquipment: AU14EngineeringStaffVendor
+    MessFood: RMCNutriCoVendor
+    MessDrink: RMCVendorNutriCoDrink
 
 - type: platoonVendorSet
   id: USCM
@@ -27,11 +30,15 @@
     SquadSergeant: AU14USCMsquadleaderequipmentvendor
     MilitaryPolice: AU14MilitaryPolicemanVendorUSCM
     ReqVend: AU14USCMRequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorUSCM
 
 - type: platoonVendorSet
   id: LACN
   parent: AU14BasePlatoonVendorSet
   vendors:
+    MessDrink: CMUNutriCoDrinkLACN
+    Rifleman: AU14LACNequipmentvendor
     Clothing: AU14LACNclothingequipmentvendor
     ShipsideUniform: AU14LACNShipsideUniformVendor
     Weapons: AU14LACNWeaponsVendor
@@ -44,11 +51,19 @@
     SquadSergeant: AU14LACNsquadleaderequipmentvendor
     MilitaryPolice: AU14MilitaryPolicemanVendorLACN
     ReqVend: AU14LACNRequisitionVendor
+    MilitaryDoctor: CMULACNMilitaryDoctorVendor
+    ReqEquipment: CMULACNRequisitionsEquipmentVendor
+    EngiEquipment: CMULACNEngineeringEquipmentVendor
+    combattech: CMULACNComtechGearVendor
+    Rto: CMULACNRTOVendor
+    VehicleCrew: AU14VehicleCrewmanVendorLACN
 
 - type: platoonVendorSet
   id: UPP
   parent: AU14BasePlatoonVendorSet
   vendors:
+    MessDrink: CMUNutriCoDrinkSPP
+    MessFood: CMUNutriCoVendorSPP
     Rifleman: AU14UPPequipmentvendor
     Clothing: AU14UPPclothingapparelvendor
     ShipsideUniform: AU14UPPShipsideUniformVendor
@@ -63,11 +78,36 @@
     Pilot: AU14UPPAirCrewWeaponsVendor
     MilitaryPolice: AU14MilitaryPolicemanVendorUPP
     ReqVend: AU14UPPRequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorUPP
+
+- type: platoonVendorSet
+  id: BEAR
+  parent: AU14BasePlatoonVendorSet
+  vendors:
+    MessDrink: CMUNutriCoDrinkSPP
+    MessFood: CMUNutriCoVendorSPP
+    Rifleman: RuMCBEARequipmentvendor
+    Clothing: RuMCBEARclothingapparelvendor
+    ShipsideUniform: RuMCBEARShipsideUniformVendor
+    Weapons: RuMCBEARWeaponsVendor
+    SWeapons: RuMCBEARSpecialWeaponsVendor
+    Corpsman: RuMCBEARMedicalVendor
+    Arifleman: RuMCBEARgunnerequipment
+    Dcc: RuMCBEARaircrewvendor
+    OperationsOfficer: RuMCBEARcommandvendor
+    SectionSergeant: RuMCBEARSectionLeaderVendor
+    SquadSergeant: AU14UPPSquadLeaderVendor
+    Pilot: RuMCBEARAirCrewWeaponsVendor
+    MilitaryPolice: RuMCBEARMilitaryPolicemanVendor
+    ReqVend: RuMCBEARRequisitionVendor
+    VehicleCrew: AU14VehicleCrewmanVendorUPP
 
 - type: platoonVendorSet
   id: WYPMC
   parent: AU14BasePlatoonVendorSet
   vendors:
+    MessFood: CMUNutriCoVendorPMC
     Clothing: AU14WYclothingequipmentvendor
     ShipsideUniform: AU14WYShipsideUniformVendor
     Weapons: AU14WYWeaponsVendor
@@ -81,6 +121,8 @@
     MilitaryPolice: AU14MilitaryPolicemanGenericVendor
     ReqVend: AU14WYPMCRequisitionVendor
     SentryDeployer: AU14DeployerSentryWeYu
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorWYPMC
 
 - type: platoonVendorSet
   id: CMBCIU
@@ -99,11 +141,14 @@
     Pilot: AU14CMBCIUPilotVendor
     MilitaryPolice: AU14MilitaryPolicemanGenericVendorCIU
     ReqVend: AU14CMBCIURequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorCMBCIU
 
 - type: platoonVendorSet
   id: HAZOPS
   parent: AU14BasePlatoonVendorSet
   vendors:
+    Rifleman: AU14HAZOPSequipmentvendor
     Clothing: AU14HAZOPSclothingequipmentvendor
     ShipsideUniform: AU14HAZOPSShipsideUniformVendor
     Weapons: AU14HAZOPSWeaponsVendor
@@ -116,30 +161,14 @@
     SquadSergeant: AU14HAZOPSsquadleaderequipmentvendor
     MilitaryPolice: AU14MilitaryPolicemanVendorUSCM
     ReqVend: AU14HAZOPSRequisitionVendor
-
-- type: platoonVendorSet
-  id: ProdigySF
-  parent: AU14BasePlatoonVendorSet
-  vendors:
-    Clothing: AU14prodigyclothingequipmentvendor
-    ShipsideUniform: AU14ProdigyShipsideUniformVendor
-    Weapons: AU14prodigyWeaponsVendor
-    SWeapons: AU14SpecVend
-    Corpsman: AU14prodigycorpsmanvendor
-    Arifleman: AU14prodigySGequipmentvendor
-    Dcc: AU14prodigyaircrewvendor
-    OperationsOfficer: AU14prodigycommandequipmentvendor
-    SectionSergeant: AU14prodigysectionleaderequipmentvendor
-    SquadSergeant: AU14prodigysquadleaderequipmentvendor
-    ExtraVendor1: VMarkerOpforDeco5
-    Deco1: VMarkerOpforDeco5
-    MilitaryPolice: AU14MilitaryPolicemanGenericVendor
-    ReqVend: AU14ProdigyRequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorHAZOPS
 
 - type: platoonVendorSet
   id: VAIPO
   parent: AU14BasePlatoonVendorSet
   vendors:
+    MessFood: CMUNutriCoVendorPMC
     Clothing: AU14VAIPOclothingequipmentvendor
     ShipsideUniform: AU14VAIPOShipsideUniformVendor
     Weapons: AU14VAIPOWeaponsVendor
@@ -150,15 +179,17 @@
     OperationsOfficer: AU14VAIPOcommandequipmentvendor
     SectionSergeant: AU14VAIPOsectionleaderequipmentvendor
     SquadSergeant: AU14VAIPOsquadleaderequipmentvendor
-    ExtraVendor1: VMarkerOpforDeco5
-    Deco1: VMarkerOpforDeco5
     MilitaryPolice: AU14MilitaryPolicemanGenericVendor
     ReqVend: AU14VAIPORequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorVAIPO
 
 - type: platoonVendorSet
   id: RMC
   parent: AU14BasePlatoonVendorSet
   vendors:
+    MessDrink: CMUNutriCoDrinkRMC
+    MessFood: CMUNutriCoVendorRCM
     Rifleman: AU14RMCequipmentvendor
     Clothing: AU14RMCclothingequipmentvendor
     ShipsideUniform: AU14RMCShipsideUniformVendor
@@ -173,7 +204,29 @@
     SquadSergeant: AU14RMCsquadleaderequipmentvendor
     Pilot: AU14RMCAircrewWeaponsVendor
     combattech: AU14RMCComtechGearVendor
-    ExtraVendor1: VMarkerOpforDeco5
-    Deco1: VMarkerOpforDeco5
     MilitaryPolice: AU14MilitaryPolicemanGenericVendor
     ReqVend: AU14RMCRequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorRMC
+
+- type: platoonVendorSet
+  id: ProdigySF
+  parent: AU14BasePlatoonVendorSet
+  vendors:
+    combattech: CMU14ComtechGearRackProdigy
+    MessFood: CMUNutriCoVendorPMC
+    Rifleman: AU14prodigyequipmentvendor
+    Clothing: AU14prodigyclothingequipmentvendor
+    ShipsideUniform: AU14ProdigyShipsideUniformVendor
+    Weapons: AU14prodigyWeaponsVendor
+    SWeapons: CMU14ProdigySECFORWSRack
+    Corpsman: AU14prodigycorpsmanvendor
+    Arifleman: AU14prodigySGequipmentvendor
+    Dcc: AU14prodigyaircrewvendor
+    OperationsOfficer: AU14prodigycommandequipmentvendor
+    SectionSergeant: AU14prodigysectionleaderequipmentvendor
+    SquadSergeant: AU14prodigysquadleaderequipmentvendor
+    MilitaryPolice: AU14MilitaryPolicemanVendorProdigy
+    ReqVend: AU14ProdigyRequisitionVendor
+    EngiEquipment: AU14EngineeringStaffVendor
+    VehicleCrew: AU14VehicleCrewmanVendorProdigy

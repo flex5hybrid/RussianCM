@@ -45,7 +45,9 @@ public sealed partial class LarvaQueueSystem : EntitySystem
     private static readonly ProtoId<TagPrototype> LarvaTag = "RMCXenoLarva";
     private static readonly ProtoId<JobPrototype> LarvaRole = "CMXenoLarva";
     private static readonly ProtoId<JobPrototype> BloodbursterRole = "CMUJobPathogenBloodburster";
+    private static readonly ProtoId<JobPrototype> PopperRole = "CMU14JobPathogenPopper";
     private static readonly TimeSpan ClaimConfirmDuration = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ClaimRetryInterval = TimeSpan.FromSeconds(5); // CMU14
 
     private readonly Dictionary<EntityUid, LarvaQueueState> _queues = [];
     private readonly Dictionary<NetUserId, PendingLarvaQueueClaim> _pendingClaims = [];
@@ -53,7 +55,9 @@ public sealed partial class LarvaQueueSystem : EntitySystem
     private readonly Dictionary<EntityUid, int> _pendingBurrowedLarvaClaims = [];
     private readonly List<EntityUid> _emptyQueues = [];
     private readonly List<NetUserId> _expiredClaims = [];
+    private readonly List<EntityUid> _retryHives = []; // CMU14
     private int _nextClaimId;
+    private TimeSpan _nextClaimRetry; // CMU14
 
     private EntityQuery<GhostComponent> _ghostQuery;
     private EntityQuery<HiveComponent> _hiveQuery;
@@ -102,6 +106,14 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             return;
 
         var userId = actor.PlayerSession.UserId;
+        // CMU14: reject stale choices before cancelling another hive's pending offer.
+        // Existing members can still leave the queue after their hive becomes inactive.
+        if (!_hive.CMUIsHiveActive((hiveId, hiveComp)) &&
+            (!TryGetQueue(hiveId, out var existingQueue) || !existingQueue.TryGetUserStatus(userId, out _)))
+        {
+            return;
+        }
+
         var actorEntity = actor.PlayerSession.AttachedEntity ?? ent.Owner;
         var queue = QueueFor(hiveId);
 
@@ -174,10 +186,18 @@ public sealed partial class LarvaQueueSystem : EntitySystem
 
     private void OnPlayerAttached(PlayerAttachedEvent ev)
     {
-        if (_ghostQuery.HasComp(ev.Entity))
+        // CMU14: the dialog belongs to the old body. Transfer the original
+        // offer to the ghost or retained role without restarting its timer.
+        if (_ghostQuery.HasComp(ev.Entity) || IsQueueRetainedRole(ev.Entity))
+        {
+            if (_pendingClaims.TryGetValue(ev.Player.UserId, out var pending) &&
+                pending.ExpiresAt > _timing.CurTime)
+                ShowPendingClaim(ev.Entity, ev.Player.UserId, pending);
             return;
+        }
 
         CancelPendingClaim(ev.Player.UserId, timedOut: false);
+
         RemoveFromAllQueues(ev.Player.UserId);
     }
 
@@ -252,6 +272,24 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         {
             _queues.Remove(hiveId);
         }
+
+        // CMU14: a larva that stops being reserved (infector closed the prompt, a dialog got replaced) wakes
+        // nothing up, so it sat catatonic until someone else joined the queue
+        if (time < _nextClaimRetry)
+            return;
+
+        _nextClaimRetry = time + ClaimRetryInterval;
+        _retryHives.Clear();
+        foreach (var (hiveId, queue) in _queues)
+        {
+            if (queue.ReadyCount > 0)
+                _retryHives.Add(hiveId);
+        }
+
+        foreach (var hiveId in _retryHives)
+        {
+            TryClaimNextForHive(hiveId);
+        }
     }
 
     private LarvaQueueState QueueFor(EntityUid hive)
@@ -320,12 +358,12 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         return false;
     }
 
-    private bool CanQueueLarva(EntityUid uid, HiveMemberComponent member, Entity<HiveComponent> hive)
+    private bool CanQueueLarva(EntityUid uid, HiveMemberComponent member, Entity<HiveComponent> hive, bool ignoreReservation = false) // CMU14
     {
         if (!CanQueueBodyCommon(uid, member, hive, out var xeno))
             return false;
 
-        if (IsReservedForParasiteClaim(uid))
+        if (!ignoreReservation && IsReservedForParasiteClaim(uid)) // CMU14
             return false;
 
         if (xeno.Role == LarvaRole)
@@ -338,17 +376,44 @@ public sealed partial class LarvaQueueSystem : EntitySystem
     {
         if (!TryComp(uid, out BursterComponent? burster) ||
             !TryComp(burster.BurstFrom, out VictimInfectedComponent? infected) ||
-            infected.SpawnedLarva != uid ||
+            // CMU14: BurstFrom is available during initialization, before SpawnLarva can store its return value.
+            // infected.SpawnedLarva != uid ||
+            (infected.SpawnedLarva is { } linkedLarva && linkedLarva != uid) ||
             !(infected.InfectorWantsLarva || infected.InfectorLarvaClaimPending) ||
             infected.InfectorUser is not { } userId)
         {
             return false;
         }
 
+        // CMU14: an unanswered prompt only holds the larva while the infector can still answer it. closing it
+        // (or another dialog replacing it) left the larva reserved for nobody
         return _player.TryGetSessionById(userId, out var session) &&
                session.AttachedEntity is { } attached &&
                _ghostQuery.HasComp(attached) &&
-               _mind.TryGetMind(session, out _, out _);
+               _mind.TryGetMind(session, out _, out _) &&
+               (infected.InfectorWantsLarva || HasLarvaClaimPrompt(attached, burster.BurstFrom));
+    }
+
+    // CMU14
+    private bool HasLarvaClaimPrompt(EntityUid ghost, EntityUid victim)
+    {
+        if (!TryComp(ghost, out DialogComponent? dialog))
+            return false;
+
+        var victimNet = GetNetEntity(victim);
+        foreach (var option in dialog.Options)
+        {
+            if (option.Event is XenoParasiteLarvaClaimChoiceEvent ev && ev.Victim == victimNet)
+                return true;
+        }
+
+        return false;
+    }
+
+    // CMU14: the infector's retry must not pull a larva out from under a queue offer that's already open
+    public bool IsOfferedToQueue(EntityUid larva)
+    {
+        return _pendingEntityClaims.ContainsKey(larva);
     }
 
     private bool TryOfferAbandonedXeno(Entity<HiveComponent> hive, LarvaQueueState queue)
@@ -395,7 +460,8 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             return false;
         }
 
-        return xeno.Role != LesserDroneRole;
+        // CMU14: xeno feedback and lifecycle.
+        return xeno.Role != LesserDroneRole && xeno.Role != PopperRole;
     }
 
     private bool TryOfferEntityClaim(EntityUid uid, Entity<HiveComponent> hive, LarvaQueueState queue)
@@ -435,6 +501,17 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         return false;
     }
 
+    private bool IsQueueRetainedRole(EntityUid entity) // CMU14
+    {
+        if (HasComp<XenoParasiteComponent>(entity))
+            return true;
+
+        if (TryComp(entity, out XenoComponent? xeno))
+            return xeno.Role == LesserDroneRole || xeno.Role == PopperRole;
+
+        return false;
+    }
+
     private void OpenPendingClaim(
         NetUserId userId,
         ICommonSession session,
@@ -453,7 +530,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             hive,
             target,
             target == null,
-            _timing.CurTime + ClaimConfirmDuration);
+            _timing.CurTime + ClaimConfirmDuration, xenoName); // CMU14
 
         _pendingClaims[userId] = pending;
         if (target is { } targetId)
@@ -461,6 +538,14 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         else
             _pendingBurrowedLarvaClaims[hive] = GetPendingBurrowedLarvaClaims(hive) + 1;
 
+        ShowPendingClaim(attached, userId, pending); // CMU14
+    }
+
+    // CMU14: keep the claim id valid across a body change.
+    private void ShowPendingClaim(EntityUid attached, NetUserId userId, PendingLarvaQueueClaim pending)
+    {
+        var claimId = pending.ClaimId;
+        var xenoName = pending.XenoName;
         var options = new List<DialogOption>
         {
             new(
@@ -479,7 +564,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             Loc.GetString(
                 "rmc-xeno-larva-queue-confirm-message",
                 ("xeno", xenoName),
-                ("seconds", (int) ClaimConfirmDuration.TotalSeconds)));
+                ("seconds", (int) Math.Ceiling((pending.ExpiresAt - _timing.CurTime).TotalSeconds)))); // CMU14: retain the original offer deadline.
     }
 
     private void OnLarvaQueueClaimConfirm(LarvaQueueClaimConfirmEvent ev)
@@ -500,7 +585,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
 
         if (!_player.TryGetSessionById(ev.UserId, out var session) ||
             session.AttachedEntity is not { } attached ||
-            !_ghostQuery.HasComp(attached))
+            !_ghostQuery.HasComp(attached) && !IsQueueRetainedRole(attached)) // CMU14
         {
             TryClaimNextForHive(pending.Hive);
             return;
@@ -511,7 +596,8 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         {
             if (_hiveQuery.TryComp(pending.Hive, out var hive) &&
                 TryComp(target, out HiveMemberComponent? member) &&
-                (CanQueueLarva(target, member, (pending.Hive, hive)) ||
+                // CMU14: the offer already won the larva, an infector who ghosted since doesn't take it back
+                (CanQueueLarva(target, member, (pending.Hive, hive), ignoreReservation: true) ||
                  CanQueueAbandonedXeno(target, member, (pending.Hive, hive))))
             {
                 claimed = ClaimQueueableXeno(target, session);
@@ -690,7 +776,8 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         if (!_player.TryGetSessionById(userId, out session!))
             return false;
 
-        if (session.AttachedEntity is { } attached && _ghostQuery.HasComp(attached))
+        if (session.AttachedEntity is { } attached &&
+            (_ghostQuery.HasComp(attached) || IsQueueRetainedRole(attached))) // CMU14
             return true;
 
         RemoveFromAllQueues(userId);
@@ -705,7 +792,9 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         for (var i = 0; i < queue.ReadyUsers.Count; i++)
         {
             var userId = queue.ReadyUsers[i];
-            if (!TryGetQueuedSession(userId, out var session) || session.AttachedEntity is not { } attached)
+            // CMU14: a position notification may arrive between body detach and ghost attach.
+            // Reading the queue must not remove a player or skip the next position.
+            if (!_player.TryGetSessionById(userId, out var session) || session.AttachedEntity is not { } attached)
                 continue;
 
             _popup.PopupEntity(
@@ -745,5 +834,5 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         EntityUid Hive,
         EntityUid? Target,
         bool BurrowedLarva,
-        TimeSpan ExpiresAt);
+        TimeSpan ExpiresAt, string XenoName); // CMU14
 }

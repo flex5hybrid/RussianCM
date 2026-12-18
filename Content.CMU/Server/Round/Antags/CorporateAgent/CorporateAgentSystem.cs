@@ -12,8 +12,8 @@ namespace Content.Server.CMU14.Round.Antags.CorporateAgent;
 
 public sealed partial class CorporateAgentSystem : EntitySystem
 {
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly WantedSystem _wanted = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private WantedSystem _wanted = default!;
 
     private EntityQuery<FetchItemComponent> _fetchQuery = default!;
 
@@ -47,9 +47,9 @@ public sealed partial class CorporateAgentSystem : EntitySystem
 
         _wanted.SendFaxToGroup(
             ColonyCmbFax.MarshalBureauFaxGroup,
-            "Exfiltration Confirmed",
+            Loc.GetString("cmu-corporate-agent-exfil-fax-title"),
             $"[head=3]{agent.Corporation}[/head]\n\n" +
-            $"  Operative has exfiltrated {held} high-value items from the colony. Payment authorized.\n\n" +
+            $"  {Loc.GetString("cmu-corporate-agent-exfil-fax-body", ("count", held))}\n\n" +
             $"[bolditalic]{agent.Corporation}[/bolditalic]",
             "paper_stamp-centcom",
             new List<StampDisplayInfo>
@@ -58,25 +58,25 @@ public sealed partial class CorporateAgentSystem : EntitySystem
             }, agent.PaperPrototype);
 
         // Weyland-Yutani counterintelligence notices the Laselle traffic.
-        if (agent.WyCounterIntel)
-            _wanted.SendFaxToGroup(
-                ColonyCmbFax.MarshalBureauFaxGroup,
-                "Corporate Espionage Alert",
-                ColonyCmbFax.Build("Corporate Espionage Alert",
-                    "Our monitoring division has intercepted unauthorized Laselle Bionational transmissions " +
-                    "originating from your colony. Corporate spies are stealing Weyland-Yutani research assets. " +
-                    "Detain anyone found with WY research property; the bounty has been authorized."),
-                "paper_stamp-cmb",
-                new List<StampDisplayInfo>
-                {
-                    new() { StampedColor = Color.FromHex("#b0901b"), StampedName = "CMB" },
-                }, ColonyCmbFax.CmbPaperPrototype);
+        if (!agent.WyCounterIntel)
+            return;
+
+        var heading = Loc.GetString("cmu-corporate-agent-fax-title");
+        _wanted.SendFaxToGroup(
+            ColonyCmbFax.MarshalBureauFaxGroup,
+            heading,
+            ColonyCmbFax.Build(heading, Loc.GetString("cmu-corporate-agent-fax-body")),
+            "paper_stamp-cmb",
+            new List<StampDisplayInfo>
+            {
+                new() { StampedColor = Color.FromHex("#b0901b"), StampedName = "CMB" },
+            }, ColonyCmbFax.CmbPaperPrototype);
     }
 
     private int CountFetchItems(EntityUid holder)
     {
         var count = 0;
-        var enumerator = EntityManager.AllEntityQueryEnumerator<FetchItemComponent>();
+        var enumerator = AllEntityQuery<FetchItemComponent>();
         while (enumerator.MoveNext(out var item, out _))
         {
             if (IsHeldBy(item, holder))
@@ -88,7 +88,7 @@ public sealed partial class CorporateAgentSystem : EntitySystem
     private bool IsHeldBy(EntityUid item, EntityUid holder)
     {
         var current = item;
-        while (EntityManager.TryGetComponent(current, out TransformComponent? xform))
+        while (TryComp(current, out TransformComponent? xform))
         {
             if (xform.ParentUid == holder)
                 return true;

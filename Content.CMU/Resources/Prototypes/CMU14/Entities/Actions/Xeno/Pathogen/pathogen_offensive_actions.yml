@@ -260,6 +260,27 @@
     checkCanAccess: false
   - type: WorldTargetAction
     event: !type:XenoLeapActionEvent
+
+- type: entity  
+  id: CMU14ActionXenoPathogenPierceLeap  
+  parent: ActionXenoBase  
+  name: Flurry Rush  
+  description: Leap through enemies in a given direction, then strike them all when the leap ends.
+  components:  
+  - type: Action  
+    itemIconStyle: NoItem  
+    useDelay: 12  
+  - type: Sprite  
+    layers:  
+    - sprite: CMU14/Actions/actions_pathogen.rsi  
+      state: prae_pierce
+      map: ["enum.ActionVisuals.Icon"]  
+  - type: TargetAction  
+    range: 6  
+    checkCanAccess: false  
+  - type: WorldTargetAction  
+    event: !type:PathogenPierceLeapActionEvent  
+  - type: RMCDazeableAction
  
 - type: entity
   id: CMU14ActionXenoPathogenHeadbutt
@@ -402,7 +423,7 @@
   parent: ActionXenoBase
   id: CMU14ActionXenoPathogenSprayAcid
   name: Spray Acid (40)
-  description: Sprays acid along the ground in a line, covering tiles with it. [color=red]Will coat barricades in acid and significantly strengthen acid inflicted from Charge Spit![/color]
+  description: Sprays acid along the ground in a line, covering tiles with it. [color=red]Will coat barricades in acid![/color]
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -743,7 +764,7 @@
   id: CMU14ActionXenoPathogenParalyzingSlash
   parent: ActionXenoBase
   name: Blight Slash
-  description: Prime your next strike to slow the target on hit.
+  description: Prime your next strike to slow the target for 3 seconds. After a hit, wait 6 seconds to arm it again.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -774,7 +795,7 @@
       state: plant_sac
       map: ["enum.ActionVisuals.Icon"]
   - type: TargetAction
-    range: 5
+    range: 1.5
     checkCanAccess: false
     deselectOnMiss: false
   - type: WorldTargetAction
@@ -823,7 +844,7 @@
   id: CMU14ActionXenoPathogenCyclone
   parent: ActionXenoBase
   name: Cyclone
-  description: Channel briefly then spin in a devastating circle. Hit enough targets to trigger additional expanding spin cycles.
+  description: Channel briefly then spin in a devastating circle. Hit two distinct targets during the three opening pulses to trigger three more cycles.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -873,11 +894,11 @@
   parent: ActionXenoStomp
   id: CMU14ActionXenoPathogenCrush
   name: Crush (25)
-  description: Slam the ground with a 7x7 AOE, slowing down and disarming all enemies in range. Deals heavy damage to targets you are on top of.
+  description: Slam the ground around you to slow and disarm enemies. Deals heavy damage to targets underfoot. Shares a 15-second cooldown with Stomp.
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 12
+    useDelay: 15
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -885,16 +906,19 @@
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:XenoStompActionEvent
+  - type: ActionSharedCooldown
+    id: CMU14ActionXenoPathogenCrush
+    cooldown: 15
 
 - type: entity
   id: CMU14ActionXenoPathogenDirectionalStomp
   parent: ActionXenoBase
   name: Stomp (30)
-  description: Slam the ground in a cone in front of you, dealing heavy damage and knocking back all enemies caught in the blast.
+  description: Slam the ground in a cone in front of you, dealing heavy damage and knocking enemies back. Shares a 15-second cooldown with Crush.
   components:
   - type: Action
     itemIconStyle: NoItem
-    useDelay: 18
+    useDelay: 15
   - type: Sprite
     layers:
     - sprite: CMU14/Actions/actions_pathogen.rsi
@@ -906,6 +930,9 @@
   - type: WorldTargetAction
     event: !type:XenoDirectionalStompActionEvent
   - type: ActionBlockIfResting
+  - type: ActionSharedCooldown
+    id: CMU14ActionXenoPathogenCrush
+    cooldown: 15
 
 - type: entity
   id: CMU14ActionXenoPathogenStomp
@@ -928,7 +955,7 @@
   parent: ActionXenoBase
   id: CMU14ActionXenoPathogenImpale
   name: Impale (80)
-  description: Impales an adjacent enemy with your tail. Hits twice on a marked target and removes the mark. Pierces armor.
+  description: Impales an adjacent enemy with your tail. Penetrates armor.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -950,6 +977,12 @@
     cost: 80
   - type: RMCCooldownOnMiss
     missCooldown: 0.7
+
+- type: entity
+  parent: CMU14ActionXenoPathogenImpale
+  id: CMU14ActionXenoPathogenImpaleBloodletter  
+  name: Open Vein (80)
+  description: Strike directly at a vulnerable vein, causing major blood loss. Penetrates armor.
 
 - type: entity
   parent: ActionXenoBase
@@ -1013,6 +1046,12 @@
   - type: ActionBlockIfResting
   - type: XenoOffensiveAction
 
+- type: entity  
+  parent: CMU14ActionXenoPathogenHeadbite  
+  id: CMU14ActionXenoPathogenHeadbiteBloodletter  
+  name: Exsanguinate
+  description: Execute a critically injured target, causing massive blood loss and healing you for 150 HP.
+
 - type: entity
   id: CMU14ActionXenoPathogenDislocate
   parent: ActionXenoBase
@@ -1064,7 +1103,7 @@
   parent: ActionXenoBase
   id: CMU14ActionXenoPathogenScissorCut
   name: Savage (25)
-  description: Cuts enemies and fences in a straight line. If Super-Empowered, slows enemies hit too.
+  description: Cuts enemies in an area in front of you.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -1082,3 +1121,95 @@
   - type: ActionBlockIfResting
   - type: XenoActionPlasma
     cost: 25
+
+- type: entity
+  parent: CMU14ActionXenoPathogenScissorCut
+  id: CMU14ActionXenoPathogenScissorCutBloodletter
+  name: Ravage (25)
+  description: Cuts enemies in an area in front of you, causing slight blood loss. Also slows targets.
+
+- type: entity  
+  parent: ActionXenoBase  
+  id: CMU14ActionXenoPathogenGuardianSweep  
+  name: Tentacle Sweep  
+  description: Swing your tentacles in a wide arc, knocking enemies away and slowing them down. 
+  components:  
+  - type: Action  
+    itemIconStyle: NoItem
+    useDelay: 10
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: tail_sweep
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction  
+    event: !type:XenoGuardianSweepActionEvent  
+  - type: ActionBlockIfResting  
+  - type: XenoActionPlasma  
+    cost: 50
+
+- type: entity  
+  id: CMU14ActionXenoPathogenGuardianFling
+  parent: ActionXenoBase  
+  name: Tentacle Slam
+  description: Smash a target with your tentacles and send them flying away. Also heals you.
+  components:  
+  - type: Action  
+    itemIconStyle: NoItem
+    useDelay: 7
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: fling
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction  
+    range: 2
+    deselectOnMiss: false  
+  - type: EntityTargetAction  
+    event: !type:XenoFlingActionEvent  
+    toggleOutline: false  
+  - type: XenoOffensiveAction  
+  - type: RMCDazeableAction
+
+- type: entity
+  id: CMU14ActionXenoPathogenGrapple
+  parent: ActionXenoBase
+  name: Grapple
+  description: Lift up a close range target with your appendages and fling them behind you.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 12
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: lunge
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 1.5
+    deselectOnMiss: false
+  - type: EntityTargetAction
+    event: !type:XenoFlingActionEvent
+    toggleOutline: false
+  - type: XenoOffensiveAction
+  - type: RMCDazeableAction
+
+- type: entity
+  parent: ActionXenoBase
+  id: CMU14ActionXenoPathogenRend
+  name: Whirl
+  description: Whirl your blades in a wide arc, hitting enemies around you.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 2.5
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Actions/actions_pathogen.rsi
+      state: rav_clothesline
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:XenoRendActionEvent
+  - type: ActionBlockIfResting
+  - type: XenoActionPlasma
+    cost: 50

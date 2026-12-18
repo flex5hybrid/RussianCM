@@ -49,18 +49,23 @@ public sealed partial class CMUZLevelsSystem
     }
 
     public override void WakeZPhysics(Entity<CMUZPhysicsComponent?> ent)
+        => WakeZPhysics(ent, null);
+
+    private void WakeZPhysics(Entity<CMUZPhysicsComponent?> ent, ZGroundContact? unchangedGround,
+        bool activationChecked = false)
     {
         if (!Prof.IsEnabled)
         {
-            WakeZPhysicsCore(ent);
+            WakeZPhysicsCore(ent, unchangedGround, activationChecked);
             return;
         }
 
         using var profile = Prof.Group("CMU Z Wake");
-        WakeZPhysicsCore(ent);
+        WakeZPhysicsCore(ent, unchangedGround, activationChecked);
     }
 
-    private void WakeZPhysicsCore(Entity<CMUZPhysicsComponent?> ent)
+    private void WakeZPhysicsCore(Entity<CMUZPhysicsComponent?> ent, ZGroundContact? unchangedGround,
+        bool activationChecked)
     {
         if (!_zLevelsEnabled ||
             !Resolve(ent, ref ent.Comp, false))
@@ -69,14 +74,32 @@ public sealed partial class CMUZLevelsSystem
         }
 
         var resolved = new Entity<CMUZPhysicsComponent>(ent.Owner, ent.Comp);
-        if (!CanUseZPhysics(resolved))
+        // Activation has no callbacks between its eligibility check and this call.
+        if (!activationChecked && !CanUseZPhysics(resolved))
         {
             RemCompDeferred<CMUZFallingComponent>(ent.Owner);
             return;
         }
 
-        Entity<CMUZPhysicsComponent?> distanceEnt = (ent.Owner, ent.Comp);
-        var distance = DistanceToGround(distanceEnt, out var stickyGround);
+        // Hovering bodies are held in the air by UpdateZHover and must never be put to sleep.
+        if (IsZHovering(ent.Owner))
+        {
+            EnsureComp<CMUZFallingComponent>(ent.Owner);
+            return;
+        }
+
+        float distance;
+        bool stickyGround;
+        if (unchangedGround is { } ground)
+        {
+            distance = ground.Distance;
+            stickyGround = ground.Sticky;
+        }
+        else
+        {
+            Entity<CMUZPhysicsComponent?> distanceEnt = (ent.Owner, ent.Comp);
+            distance = DistanceToGround(distanceEnt, out stickyGround);
+        }
         if (ShouldSleepZPhysics(
                 distance,
                 stickyGround,

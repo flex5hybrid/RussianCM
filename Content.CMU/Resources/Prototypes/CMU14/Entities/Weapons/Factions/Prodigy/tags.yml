@@ -1,0 +1,100 @@
+# Tags referenced by the Prodigy Security Forces firearms, magazines and attachments.
+
+- type: Tag
+  id: CMUWeaponPistolUSP
+
+- type: Tag
+  id: CMUMagazinePistolUSP
+
+- type: Tag
+  id: CMUWeaponLauncherProdigySL
+
+- type: Tag
+  id: CMUWeaponProdigyMinimi
+
+- type: Tag
+  id: CMUMagazineLMGMinimi
+
+- type: Tag
+  id: CMUMagazineMinigunProdigyDrum
+
+- type: Tag
+  id: CMUWeaponProdigyAUGX
+
+- type: Tag
+  id: CMUWeaponProdigyAUGXMagazine
+
+- type: Tag
+  id: CMUWeaponProdigyAUGXMagazineAP
+
+- type: Tag
+  id: CMUWeaponProdigyAUGXMagazineWP
+
+- type: Tag
+  id: CMUWeaponProdigyAUGXMagazineHEAP
+
+- type: Tag
+  id: CMUWeaponProdigyMCSX
+
+- type: Tag
+  id: CMUWeaponProdigyMCSXMagazine
+
+- type: Tag
+  id: CMUWeaponProdigyMCSXMagazineAP
+
+- type: Tag
+  id: CMUWeaponProdigyMCSXMagazineWP
+
+- type: Tag
+  id: CMUWeaponProdigyMCSXMagazineHEAP
+
+- type: Tag
+  id: CMUWeaponProdigyVectorX
+
+- type: Tag
+  id: CMUMagazineSMGVectorX
+
+- type: Tag
+  id: CMUMagazineSMGVectorXAP
+
+- type: Tag
+  id: CMUMagazineSMGVectorXWP
+
+- type: Tag
+  id: CMUMagazineSMGVectorXHEAP
+
+- type: Tag
+  id: CMUAttachmentProdigyVectorStockCollapsible
+
+- type: Tag
+  id: CMUWeaponProdigyHeavyShotgun
+
+- type: Tag
+  id: CMUWeaponProdigyAA12Buckshot
+
+- type: Tag
+  id: CMUWeaponProdigyAA12Flechette
+
+- type: Tag
+  id: CMUWeaponProdigyAA12Slugs
+
+- type: Tag
+  id: CMUWeaponProdigyAA12Explosive
+
+- type: Tag
+  id: CMUWeaponShotgunProdigyKSG
+
+- type: Tag
+  id: CMUWeaponProdigyG3DMR
+
+- type: Tag
+  id: CMUMagazineRifleG3DMR
+
+- type: Tag
+  id: CMUMagazineSniperProdigyFlak
+
+- type: Tag
+  id: CMUMagazineSniperProdigyIncendiary
+
+- type: Tag
+  id: CMUArcticIntegratedOptic

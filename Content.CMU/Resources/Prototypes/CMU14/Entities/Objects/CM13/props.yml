@@ -1,0 +1,251 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Generic CM13 content that came across with it.
+
+- type: entity
+  parent: BaseItem
+  id: CMUSampleJar
+  name: "Sample Jar"
+  description: "A glass jar holding a preserved specimen. Something in it is still looking at you."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUSampleJar.rsi
+    state: icon
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: BaseItem
+  id: CMUBrokenComponent
+  name: "Broken Component"
+  description: "A burnt-out electronic component. Good for nothing but scrap."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUBrokenComponent.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage
+
+- type: entity
+  parent: BaseItem
+  id: CMUInfraredEmitter
+  name: "Infrared Emitter"
+  description: "Emits a visible or invisible beam and is triggered when the beam is interrupted."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUInfraredEmitter.rsi
+    state: icon
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: BaseItem
+  id: CMUFloraDataDisk
+  name: "Flora Data Disk"
+  description: "A small disk used for carrying data on plant genetics."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFloraDataDisk.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: BaseItem
+  id: CMUFirstAidArmAssembly
+  name: "First Aid/Robot Arm Assembly"
+  description: "A first aid kit with a robot arm permanently grafted to it."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUFirstAidArmAssembly.rsi
+    state: icon
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: BaseItem
+  id: CMUPackageWrap
+  name: "Package Wrapper"
+  description: "Brown paper used for wrapping packages."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUPackageWrap.rsi
+    state: icon
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: BaseItem
+  id: CMUPaintBucket
+  name: "Paint Bucket"
+  description: "It's a paint bucket."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUPaintBucket.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: CMU14/Objects/CM13/CMUPaintBucket.rsi
+
+- type: entity
+  parent: BaseItem
+  id: CMUReagentScanner
+  name: "Reagent Scanner"
+  description: "A hand-held reagent scanner which identifies chemical agents."
+  components:
+  - type: SolutionScanner # held in hand, it gives the reagent scan examine option
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUReagentScanner.rsi
+    state: icon
+  - type: Item
+    size: Small
+    sprite: CMU14/Objects/CM13/CMUReagentScanner.rsi
+
+- type: entity
+  parent: CMStockPartBase
+  id: CMUSubspaceAmplifier
+  name: "Subspace Amplifier"
+  description: "A compact micro-machine capable of amplifying weak subspace transmissions."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUSubspaceAmplifier.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: CMStockPartBase
+  id: CMUSubspaceWavelengthAnalyzer
+  name: "Subspace Wavelength Analyzer"
+  description: "A sophisticated analyzer capable of analyzing cryptic subspace wavelengths."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUSubspaceWavelengthAnalyzer.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: BaseItem
+  id: CMUWeedExtract
+  name: "Weed Extract"
+  description: "A piece of slimy, purplish weed."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUWeedExtract.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+
+- type: entity
+  parent: BaseItem
+  id: CMUHandheldBellTower
+  name: "Handheld R-1NG Bell Tower"
+  description: "A compact and disposable warning device. It has been taken apart for parts."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUHandheldBellTower.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUCasingShellSpent
+  name: "Spent Shell"
+  description: "A spent shotgun shell."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUCasingShellSpent.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage
+
+- type: entity
+  parent: BaseItem
+  id: CMUTrashCardboardTube
+  name: "Cardboard Tube"
+  description: "A tube... of cardboard."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUTrashCardboardTube.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage
+
+- type: entity
+  parent: BaseItem
+  id: CMUTrashEatBar
+  name: "EAT Bar Wrapper"
+  description: "This is rubbish."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUTrashEatBar.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage
+
+# Ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: BaseItem
+  id: CMUTrashBurgerWrapper
+  name: "Burger Wrapper"
+  description: "A greasy plastic film that once held a Cheeseburger."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUTrashBurgerWrapper.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage
+
+- type: entity
+  parent: BaseItem
+  id: CMUTrashBurritoWrapper
+  name: "Burrito Wrapper"
+  description: "A foul-smelling plastic film that once held a microwave burrito."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUTrashBurritoWrapper.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage
+
+- type: entity
+  parent: BaseItem
+  id: CMUTrashHotdogWrapper
+  name: "Hotdog Wrapper"
+  description: "A musty plastic film that once held a hotdog."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/CMUTrashHotdogWrapper.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - Trash
+  - type: SpaceGarbage

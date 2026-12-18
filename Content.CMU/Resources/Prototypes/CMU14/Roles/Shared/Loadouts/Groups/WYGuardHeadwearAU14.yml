@@ -6,8 +6,11 @@
   loadouts:
   - WYArmorHelmetPMCCorporateAU14
   - WYArmorHelmetPMCCorporateHybrisaAU14
-  - WYArmorHelmetPMCKutjevoSecurityAU14
+  - CMUWYArmorHelmetPMCRiot
   - WYHeadCapWeylandYutaniDarkAU14
+  - CMUWYHeadBeretWeylandYutani
+  - WYLeadCorporateSecurityCapAU14
+  - WYLeadCorporateSecurityTacticalCapAU14
 
 # civs
 # colonist

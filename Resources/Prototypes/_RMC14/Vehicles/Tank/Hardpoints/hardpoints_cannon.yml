@@ -1,9 +1,15 @@
 - type: entity
   parent: VehicleTankHardpointBase
-  id: VehicleTankLTBCannon
-  name: LTB cannon
-  description: A light tank cannon hardpoint.
+  id: VehicleTankLTBCannon # CMU14
+  name: 86mm M32B1 LTB cannon
+  description: A light tank cannon barrel, takes 86mm shells, designed specifically for M34A2 Longstreet.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     state: ltb_cannon
   - type: HardpointItem
@@ -14,8 +20,11 @@
     repairRate: 0.01
   - type: HardpointIntegrity
     maxIntegrity: 550
+    integrity: 550
   - type: VehicleTurretAttachment
   - type: VehicleTurret
+    useBarrelDirectionForShots: true
+    fireWhileRotatingGraceDegrees: 180
     offsetRotatesWithTurret: true
     useDirectionalOffsets: true
     pixelOffsetNorth: "0,30"
@@ -64,9 +73,18 @@
 - type: entity
   parent: VehicleTankHardpointBase
   id: VehicleTankLTAAAPMinigun
-  name: LTAAAP minigun
-  description: A light anti-air minigun hardpoint.
+  name: 20mm M238E rotary cannon
+  description: A light anti-air LTAA AP rotary cannon hardpoint, extended length variant.
   components:
+  # cmu edit start: caseless
+  - type: CMUCaselessGun
+  # cmu edit end
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     state: ltaaap_minigun
   - type: HardpointItem
@@ -77,6 +95,7 @@
     repairRate: 0.01
   - type: HardpointIntegrity
     maxIntegrity: 400
+    integrity: 400
   - type: VehicleTurretAttachment
   - type: VehicleTurret
     fireWhileRotatingGraceDegrees: 180
@@ -120,6 +139,7 @@
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 4
     accuracyMultiplierUnwielded: 4
+    modifiedAccuracyMultiplier: 4
   - type: BallisticAmmoProvider
     cycleable: false
     proto: VehicleCartridgeLTAAAP
@@ -147,10 +167,16 @@
 
 - type: entity
   parent: VehicleTankHardpointBase
-  id: VehicleTankAceAutocannon
-  name: ACE autocannon
-  description: An ACE autocannon hardpoint.
+  id: VehicleTankAceAutocannon # CMU14
+  name: 30mm XM317 autocannon
+  description: A 30mm AC3-E autocannon, designated XM317. Still undergoes testing.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     state: ace_autocannon
   - type: HardpointItem
@@ -161,8 +187,11 @@
     repairRate: 0.01
   - type: HardpointIntegrity
     maxIntegrity: 550
+    integrity: 550
   - type: VehicleTurretAttachment
   - type: VehicleTurret
+    useBarrelDirectionForShots: true
+    fireWhileRotatingGraceDegrees: 180
     offsetRotatesWithTurret: true
     showOverlay: true
     useDirectionalOffsets: true
@@ -213,13 +242,18 @@
     vehicleState: ace_autocannon_0
     damagedVehicleState: ace_autocannon_1
 
-
 - type: entity
   parent: VehicleTankHardpointBase
-  id: VehicleTankAutocannonTWE
-  name: Improper L26A2 45mm Autocannon
+  id: VehicleTankAutocannonTWE # CMU14
+  name: 45mm L26A2 autocannon
   description: Tosubishi Heavy Industrial Manufacturing main gun for the FV150. Its rapid fire rate and multipurpose ammunition offers stopping power against infantry, structures, and medium armor. Careful use can even disable tanks.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     sprite: CMU14/Structures/vehicles/fv150/icons.rsi
     state: heavy_autocannon
@@ -231,8 +265,11 @@
     repairRate: 0.01
   - type: HardpointIntegrity
     maxIntegrity: 500
+    integrity: 500
   - type: VehicleTurretAttachment
   - type: VehicleTurret
+    useBarrelDirectionForShots: true
+    fireWhileRotatingGraceDegrees: 180
     offsetRotatesWithTurret: true
     showOverlay: true
     useDirectionalOffsets: true
@@ -282,12 +319,19 @@
   - type: HardpointVisual
     vehicleState: heavy_autocannon_0
     damagedVehicleState: heavy_autocannon_1
+
 - type: entity
   parent: VehicleTankHardpointBase
-  id: VehicleTankHeavyElectrolaserTWE
-  name: Improper L215A1 Heavy Electrolaser
+  id: VehicleTankHeavyElectrolaserTWE # CMU14
+  name: 20MW L215A1 heavy electrolaser
   description: An experimental prototype made by Tosubishi Heavy Industrial Manufacturing. An arcing electroshock laser assisted cannon, currently going through field testing. Theoretically it has limitless firing potential, as long as it is powered.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     sprite: CMU14/Structures/vehicles/fv150/icons.rsi
     state: heavy_electrolaser
@@ -299,8 +343,11 @@
     repairRate: 0.01
   - type: HardpointIntegrity
     maxIntegrity: 500
+    integrity: 500
   - type: VehicleTurretAttachment
   - type: VehicleTurret
+    useBarrelDirectionForShots: true
+    fireWhileRotatingGraceDegrees: 180
     offsetRotatesWithTurret: true
     showOverlay: true
     useDirectionalOffsets: true
@@ -313,7 +360,7 @@
   - type: GunUseGunOrigin
   - type: GunIgnoreContainerOwnerCollision
   - type: Gun
-    fireRate: 0.3
+    fireRate: 0.6
     projectileSpeed: 60
     selectedMode: FullAuto
     availableModes:
@@ -351,10 +398,16 @@
 
 - type: entity
   parent: VehicleTankHardpointBase
-  id: VehicleTankDragonFlamer
-  name: DRGN flamer
-  description: A DRGN flamer hardpoint.
+  id: VehicleTankDragonFlamer # CMU14
+  name: DRG-NF flamethrower
+  description: A DRG-NF flamethrower hardpoint.
   components:
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        ents: []
+        showEnts: False
+        occludes: True
   - type: Sprite
     state: drgn_flamer
   - type: HardpointItem
@@ -365,8 +418,11 @@
     repairRate: 0.01
   - type: HardpointIntegrity
     maxIntegrity: 450
+    integrity: 450
   - type: VehicleTurretAttachment
   - type: VehicleTurret
+    useBarrelDirectionForShots: true
+    fireWhileRotatingGraceDegrees: 180
     showOverlay: true
     overlayRsi: _RMC14/Structures/Vehicles/tank.rsi
     overlayState: drgn_flamer_0
@@ -391,6 +447,7 @@
     accuracyMultiplier: 4
     accuracyMultiplierUnwielded: 4
   - type: ShootAtFixedPoint
+  - type: CMUCenteredProjectileSpread # CMU14: the main DRGN jet flies down the middle of its shard fan
   - type: BallisticAmmoProvider
     cycleable: false
     proto: VehicleCartridgeDragonFlame

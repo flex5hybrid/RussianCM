@@ -28,6 +28,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.GameStates; // CMU14
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -84,7 +85,7 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
         _pickupDroppedItemsQuery = GetEntityQuery<RMCPickupDroppedItemsComponent>();
 
         SubscribeLocalEvent<GunComponent, IsUnholsterableEvent>(AllowUnholster);
-        SubscribeLocalEvent<MeleeWeaponComponent, IsUnholsterableEvent>(AllowUnholster);
+        SubscribeLocalEvent<MeleeWeaponComponent, IsUnholsterableEvent>(OnMeleeIsUnholsterable); // CMU14: flashlights and other 0 damage utility items aren't weapons
         SubscribeLocalEvent<BlockingComponent, IsUnholsterableEvent>(AllowUnholster);
 
         SubscribeLocalEvent<CMItemSlotsComponent, MapInitEvent>(OnSlotsFillMapInit);
@@ -99,6 +100,10 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
         SubscribeLocalEvent<CMHolsterComponent, AfterAutoHandleStateEvent>(OnHolsterComponentHandleState);
         SubscribeLocalEvent<CMHolsterComponent, EntInsertedIntoContainerMessage>(OnHolsterEntInsertedIntoContainer);
         SubscribeLocalEvent<CMHolsterComponent, EntRemovedFromContainerMessage>(OnHolsterEntRemovedFromContainer);
+
+        // CMU14: a dropped item can be deleted before its owner's next network update.
+        SubscribeLocalEvent<RMCPickupDroppedItemsComponent, ComponentGetState>(OnDroppedItemsGetState);
+        SubscribeLocalEvent<RMCPickupDroppedItemsComponent, ComponentHandleState>(OnDroppedItemsHandleState);
 
         SubscribeLocalEvent<RMCItemPickupComponent, DroppedEvent>(OnItemDropped);
         SubscribeLocalEvent<RMCItemPickupComponent, RMCDroppedEvent>(OnItemDropped);
@@ -118,7 +123,7 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
                 InputCmdHandler.FromDelegate(session =>
                 {
                     if (session?.AttachedEntity is { } entity)
-                        OnHolster(entity, 1);
+                        OnHolsterSecondary(entity); // CMU14: draws the next weapon after the one primary would take
                 }, handle: false))
             .Bind(CMKeyFunctions.CMHolsterTertiary,
                 InputCmdHandler.FromDelegate(session =>
@@ -357,8 +362,13 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
 
     protected void HandleDroppedItem(Entity<RMCItemPickupComponent> item, EntityUid user)
     {
-        if (_pickupDroppedItemsQuery.TryComp(user, out var pickupDroppedItems))
+        // CMU14: if (_pickupDroppedItemsQuery.TryComp(user, out var pickupDroppedItems))
+        if (_pickupDroppedItemsQuery.TryComp(user, out var pickupDroppedItems) &&
+            !pickupDroppedItems.DroppedItems.Contains(item.Owner))
+        {
             pickupDroppedItems.DroppedItems.Add(item.Owner);
+            Dirty(user, pickupDroppedItems);
+        }
     }
 
     protected void TryPickupDroppedItems(EntityUid user)
@@ -385,7 +395,9 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
             {
                 if (_hands.TryPickupAnyHand(user, item))
                 {
-                    pickupDroppedItems.DroppedItems.Remove(item);
+                    // CMU14: pickupDroppedItems.DroppedItems.Remove(item);
+                    pickupDroppedItems.DroppedItems.RemoveAll(uid => uid == item);
+                    Dirty(user, pickupDroppedItems);
                     break;
                 }
             }
@@ -610,7 +622,7 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
             }
         }
 
-        _popup.PopupClient(Loc.GetString("cm-inventory-unable-equip"), user, user, PopupType.SmallCaution);
+        _popup.PopupEntity(Loc.GetString("cm-inventory-unable-equip"), user, user, PopupType.SmallCaution);
         return false;
     }
 
@@ -767,7 +779,7 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
                 _timing.CurTime < holster.LastEjectAt + cooldown)
             {
                 stop = true;
-                _popup.PopupPredicted(holster.CooldownPopup, user, user, PopupType.SmallCaution);
+                _popup.PopupBroadcast(holster.CooldownPopup, user, user, PopupType.SmallCaution);
                 return false;
             }
 

@@ -1,3 +1,4 @@
+<!-- CMU14: use the in-game xenomorph and facehugger names. -->
 <Document>
 
   #So, you've ascended to the throne of the Hive!
@@ -5,7 +6,7 @@
     <GuideEntityEmbed Entity="RMCGuidebookXenoQueen"/>
   </Box>\n
   - As the matriarch, your duty is to expand, defend, and lead. Without you, the Hive crumbles, but with you, it thrives.
-  - For intermediate players wishing to try out the commanding side of Xenonids, this will start with what should be done at the start.
+  - For intermediate players wishing to try out the commanding side of Xenomorphs, this will start with what should be done at the start.
 
   #Now what?
   First we must choose our hive location, this is not that all important and selecting where you spawn as your hive location will do. Once you have found a hive location follow the steps.
@@ -46,7 +47,7 @@
 
   In the case that you must get up to help aid the battle, make sure to be ready to neurospit and screech at any moment. Fighting at the frontline as a Queen involves the use of your frenzy pheromones and neurospit to drag lone hosts. If there is a big group of hosts, and you can screech onto them, your biggest threat is the specialists so make sure to position around them.
 
-  Remember that Xenonids fight best in choked spaces and fortified ground, do not attempt to fight in open ground.
+  Remember that Xenomorphs fight best in choked spaces and fortified ground, do not attempt to fight in open ground.
 
   - Ovi Queen
 

@@ -1,5 +1,6 @@
 using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Hands;
+using Content.Shared._RMC14.Marines; // CMU14
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Xenonids.Collision;
@@ -44,6 +45,9 @@ public sealed partial class TackleSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedGunSystem _gunSystem = default!;
 
+    private const float YautjaTackleChanceMultiplier = 0.2f; // CMU14: CM-SS13 tackle_mult for a Yautja target
+    private const int YautjaTackleCounterOffset = 2; // CMU14: CM-SS13 tackle counter offset for a Yautja target
+
     private readonly List<EntityUid> _trackersToRemove = new();
 
     public override void Initialize()
@@ -69,48 +73,6 @@ public sealed partial class TackleSystem : EntitySystem
 
         DoDisarmEffects(user, target);
 
-        // CMU Related Change
-        if (TryComp(target, out YautjaComponent? yautja) &&
-            !HasComp<YautjaBadBloodComponent>(target) &&
-            HasComp<XenoComponent>(user))
-        {
-            if (_net.IsClient)
-                return;
-
-            if (!_random.Prob(yautja.XenoTackleSuccessChance))
-            {
-                _adminLog.Add(LogType.RMCTackle, $"{ToPrettyString(user)} tried to tackle {ToPrettyString(target)}.");
-                var selfPopup = Loc.GetString("cm-tackle-try-self", ("target", Identity.Name(target, EntityManager, user)));
-                var targetPopup = Loc.GetString("cm-tackle-try-target", ("user", Identity.Name(user, EntityManager, target)));
-                DoPvsPopups(user,
-                    target,
-                    selfPopup,
-                    targetPopup,
-                    other => Loc.GetString("cm-tackle-try-observer",
-                        ("user", Identity.Name(user, EntityManager, other)),
-                        ("target", Identity.Name(target, EntityManager, other))));
-                return;
-            }
-
-            _adminLog.Add(LogType.RMCTackle, $"{ToPrettyString(user)} tackled down {ToPrettyString(target)}.");
-            var successSelf = Loc.GetString("cm-tackle-success-self", ("target", Identity.Name(target, EntityManager, user)));
-            var successTarget = Loc.GetString("cm-tackle-success-target", ("user", Identity.Name(user, EntityManager, target)));
-            DoPvsPopups(user,
-                target,
-                successSelf,
-                successTarget,
-                other => Loc.GetString("cm-tackle-success-observer",
-                    ("user", Identity.Name(user, EntityManager, other)),
-                    ("target", Identity.Name(target, EntityManager, other))));
-
-            _audio.PlayPvs(target.Comp.KnockdownSound, target);
-            var yautjaKnockdown = tackle.StunMin < tackle.StunMax
-                ? _random.Next(tackle.StunMin, tackle.StunMax)
-                : tackle.StunMin;
-            _stun.TryKnockdown(target.Owner, yautjaKnockdown * 2, true, drop: false, force: true);
-            return;
-        }
-
         var time = _timing.CurTime;
         var recently = EnsureComp<TackledRecentlyComponent>(user);
         var tracker = recently.Trackers.GetValueOrDefault(target);
@@ -127,8 +89,23 @@ public sealed partial class TackleSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (tracker.Count < tackle.Min ||
-            tracker.Count < _random.Next(tackle.Min, tackle.Max + 1))
+        // CMU14: upstream condition, kept verbatim and bound to a local so a Yautja can be resolved
+        // separately below; upstream was `if (tracker.Count < tackle.Min || tracker.Count < _random.Next(...))`.
+        var failing = tracker.Count < tackle.Min ||
+                      tracker.Count < _random.Next(tackle.Min, tackle.Max + 1);
+
+        // CMU14 Begin: CM-SS13 (/mob/living/carbon/xenomorph/attack_alien.dm) tackles a Yautja with
+        // tackle_mult 0.2 and +2 on both ends of the tackle counter, so its fail check differs.
+        if (IsRegularYautja(target))
+        {
+            var minTackles = tackle.Min + YautjaTackleCounterOffset;
+            var maxTackles = tackle.Max + YautjaTackleCounterOffset;
+            failing = tracker.Count < minTackles ||
+                      (tracker.Count < maxTackles && !_random.Prob(tackle.Chance * YautjaTackleChanceMultiplier));
+        }
+        // CMU14 End
+
+        if (failing) // CMU14: tests the condition assembled above instead of the upstream expression
         {
             _adminLog.Add(LogType.RMCTackle, $"{ToPrettyString(user)} tried to tackle {ToPrettyString(target)}.");
 
@@ -174,6 +151,10 @@ public sealed partial class TackleSystem : EntitySystem
             stun = _random.Next(tackle.StunMin, tackle.StunMax);
 
         stun *= 2;
+        // CMU14 Begin: castes can tune marine capture time independently of other targets.
+        if (tackle.MarineStunDuration is { } marineStun && HasComp<MarineComponent>(target) && !IsRegularYautja(target))
+            stun = marineStun;
+        // CMU14 End
         _stun.TryParalyze(target, stun, true);
     }
 
@@ -242,7 +223,6 @@ public sealed partial class TackleSystem : EntitySystem
         var attackerSkill = _skills.GetSkill(user, disarm.Skill);
         var defenderSkill = _skills.GetSkill(target.Owner, disarm.Skill);
         disarmChance -= 5 * attackerSkill;
-        disarmChance -= GetYautjaShoveChanceBonus(user) * 100f;
         disarmChance += 5 * defenderSkill;
 
         if (disarmChance <= 25)
@@ -339,11 +319,13 @@ public sealed partial class TackleSystem : EntitySystem
         _colorFlash.RaiseEffect(Color.Aqua, new List<EntityUid> { target }, Filter.PvsExcept(user));
     }
 
-    private float GetYautjaShoveChanceBonus(EntityUid user)
+    // CMU14 method
+    /// <summary>
+    /// CM-SS13 keeps Bad Bloods outside its Yautja species rules, so only regular Yautja get them here.
+    /// </summary>
+    private bool IsRegularYautja(EntityUid target)
     {
-        return TryComp(user, out YautjaComponent? yautja)
-            ? yautja.ShoveChanceBonus
-            : 0f;
+        return HasComp<YautjaComponent>(target) && !HasComp<YautjaBadBloodComponent>(target);
     }
 
     private void DoPvsPopups(EntityUid user, EntityUid target, string selfPopup, string targetPopup, Func<EntityUid, string> othersPopup, PopupType selfPopupType = PopupType.Small)

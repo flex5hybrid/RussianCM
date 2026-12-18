@@ -1,11 +1,12 @@
 - type: job
   abstract: true
   parent: AU14JobMilitaryBase
+  displayWeight: 2
   id: AU14JobVehicleCrewmanBaseAbstract
   name: au14-job-name-vehiclecrewman
   description: au14-job-description-vehiclecrewman
   icon: "AU14JobIconGovTankCrewman"
-  spawnMenuRoleName: Vehicle Crewman (GOVFOR)
+  spawnMenuRoleName: au14-spawn-role-name-govfor-vehicle-crewman
   startingGear: AU14GearGOVFORVehicleCrewman
   dummyStartingGear: AU14GearGOVFORVehicleCrewmanDummy
   playTimeTracker: AU14JobGOVFORVehicleCrewman
@@ -32,16 +33,36 @@
     icon: # TODO: copy paste this for OPFOR but use their version of course
       sprite: /Textures/CMU14/Interface/au14govforjobicons.rsi
       state: govfor_vc
+  - type: CMVendorUser
+    id: AU14JobGOVFORVehicleCrewman
+    points: 50
+  roundForceComponents:
+    OPFOR:
+    - type: CMVendorUser
+      id: AU14JobOPFORVehicleCrewman
+      points: 50
   requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 18000 # 5 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
     - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - NonResuscitable
-    - NoEnglish
     - SlowRunner
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
+    - CMUMotionSick
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -79,8 +100,8 @@
   dummyStartingGear: AU14GearOPFORVehicleCrewmanDummy
   accessGroups:
   - AU14OpforVehicleCrew
+  useLoadoutOfJob: AU14JobGOVFORVehicleCrewman
 
-# ├──[ Starting Gear ]───────────────────────────────────────────────┤
 - type: startingGear
   id: AU14GearGOVFORVehicleCrewman
   equipment:
@@ -116,6 +137,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14

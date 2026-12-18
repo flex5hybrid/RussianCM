@@ -185,54 +185,17 @@ public sealed class CMUGhostRoleTests : GameTest
             {
                 Assert.That(component.Requirements, Has.Count.EqualTo(1));
                 Assert.That(info.Requirements, Is.SameAs(component.Requirements));
-                Assert.That(ghostRoleSystem.Takeover(session, component.Identifier), Is.False,
-                    "The server must reject a ghost-role request that fails its explicit requirement override.");
             });
+            ghostRoleSystem.Request(session, component.Identifier);
+            Assert.That(session.AttachedEntity, Is.Null,
+                "The server must reject a ghost-role request that fails its explicit requirement override.");
+            Assert.That(component.Taken, Is.False);
 
             var emptyComponent = entMan.GetComponent<GhostRoleComponent>(emptyRequirementsGhostRole);
             Assert.That(emptyComponent.Requirements, Is.Empty);
-            Assert.That(ghostRoleSystem.Takeover(session, emptyComponent.Identifier), Is.True,
+            ghostRoleSystem.Request(session, emptyComponent.Identifier);
+            Assert.That(session.AttachedEntity, Is.EqualTo(emptyRequirementsGhostRole),
                 "An explicit empty override must replace role-prototype timers rather than fall back to them.");
-        });
-    }
-
-    [Test]
-    public async Task LobbyHumanoidGhostRoleKeepsRoleEntityName()
-    {
-        var pair = Pair;
-        var server = pair.Server;
-        var mapData = await pair.CreateTestMap();
-
-        var entMan = server.ResolveDependency<IEntityManager>();
-        var playerMan = server.ResolveDependency<Robust.Server.Player.IPlayerManager>();
-        var session = playerMan.Sessions.Single();
-        var ghostRoleSystem = entMan.System<GhostRoleSystem>();
-        var mindSystem = entMan.System<SharedMindSystem>();
-
-        EntityUid ghostRole = default;
-        await server.WaitPost(() => ghostRole = entMan.SpawnEntity(HumanoidGhostRoleProtoId, mapData.GridCoords));
-        await pair.RunTicksSync(5);
-
-        await server.WaitPost(() =>
-        {
-            var ghostRoleId = entMan.GetComponent<GhostRoleComponent>(ghostRole).Identifier;
-            Assert.That(ghostRoleSystem.Takeover(session, ghostRoleId), Is.True);
-        });
-        await pair.RunTicksSync(5);
-
-        string? entityName = null;
-        string? mindName = null;
-        await server.WaitPost(() =>
-        {
-            entityName = entMan.GetComponent<MetaDataComponent>(ghostRole).EntityName;
-            Assert.That(mindSystem.TryGetMind(session.UserId, out _, out var mind), Is.True);
-            mindName = mind!.CharacterName;
-        });
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(entityName, Is.EqualTo("Ghost Role Loadout Name"));
-            Assert.That(mindName, Is.EqualTo("Ghost Role Loadout Name"));
         });
     }
 

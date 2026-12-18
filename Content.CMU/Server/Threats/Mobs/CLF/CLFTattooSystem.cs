@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Threats.Mobs.WorkingJoe;
 using Content.Server.CMU14.Insurgency;
 using Content.Server.CMU14.Language;
 using Content.Server.Administration.Logs;
@@ -30,6 +31,8 @@ namespace Content.Server.CMU14.Threats.Mobs.CLF;
 
 public sealed partial class CLFTattooSystem : EntitySystem
 {
+    [Dependency] private WorkingJoeConversionSystem _joeConversion = default!;
+
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private InsurgencyFactionApplySystem _insforApply = default!;
@@ -138,7 +141,7 @@ public sealed partial class CLFTattooSystem : EntitySystem
         }
 
         // Check if target's job is in a blocked department
-        if (IsInBlockedDepartment(target, comp))
+        if (_joeConversion.IsProtected(target) || IsInBlockedDepartment(target, comp))
         {
             _popup.PopupEntity(Loc.GetString("clf-tattoo-target-blocked"), user, user);
             args.Handled = true;
@@ -223,7 +226,7 @@ public sealed partial class CLFTattooSystem : EntitySystem
         args.Handled = true;
 
         // Final safety checks
-        if (HasComp<CLFMemberComponent>(target))
+        if (_joeConversion.IsProtected(target) || HasComp<CLFMemberComponent>(target))
             return;
 
         if (IsDeadOrCrit(target))

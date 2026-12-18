@@ -187,6 +187,14 @@ public sealed partial class FloorTileSystem : EntitySystem
         if (tileDef.BaseWhitelist.Count > 0 && tileDef.BaseWhitelist.Contains(currentTurfId))
             return true;
 
+        // CMU14: plateable ground (catwalks, colony floors, rock) takes anything that goes on plating.
+        if (tileDef.BaseTurf is { } baseTurf &&
+            _tileDefinitionManager.TryGetDefinition(currentTurfId, out var current) &&
+            current is ContentTileDefinition { CMUPlateable: true } &&
+            _tileDefinitionManager.TryGetDefinition(baseTurf, out var under) &&
+            under is ContentTileDefinition { IsSubFloor: true })
+            return true;
+
         return false;
     }
 

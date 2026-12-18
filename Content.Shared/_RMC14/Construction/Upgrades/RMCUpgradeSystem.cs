@@ -51,9 +51,34 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
         RefreshUpgradePrototypes();
     }
 
+    // CMU14: an upgrade replaces the entity and anchors the replacement.
+    // Check again on selection because it can be moved while the UI is open.
+    [Dependency] private Content.Shared._RMC14.Map.RMCMapSystem _rmcMap = default!;
+
+    public bool CanUpgradeInPlace(EntityUid target)
+    {
+        if (!HasComp<Content.Shared._RMC14.Entrenching.BarricadeComponent>(target))
+            return true;
+
+        var transform = Transform(target);
+        if (!transform.Anchored)
+            return false;
+
+        var anchored = _rmcMap.GetAnchoredEntitiesEnumerator(target);
+        while (anchored.MoveNext(out var other))
+        {
+            if (other != target && HasComp<Content.Shared._RMC14.Entrenching.BarricadeComponent>(other) &&
+                Transform(other).LocalRotation.GetCardinalDir() == transform.LocalRotation.GetCardinalDir())
+                return false;
+        }
+
+        return true;
+    }
+    // CMU14 end
+
     private void OnInteractUsing(Entity<RMCConstructionUpgradeTargetComponent> ent, ref InteractUsingEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || !CanUpgradeInPlace(ent)) // CMU14
             return;
 
         var user = args.User;
@@ -71,7 +96,7 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
         if (!_skills.HasSkill(user, ent.Comp.Skill, ent.Comp.SkillAmountRequired))
         {
             var failPopup = Loc.GetString("rmc-construction-failure", ("ent", ent));
-            _popup.PopupClient(failPopup, ent, user, PopupType.SmallCaution);
+            _popup.PopupEntity(failPopup, ent, user, PopupType.SmallCaution);
 
             args.Handled = true;
             return;
@@ -80,7 +105,7 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
         if (_xenoAcid.IsMelted(ent))
         {
             var failPopup = Loc.GetString("rmc-construction-melted");
-            _popup.PopupClient(failPopup, ent, user, PopupType.SmallCaution);
+            _popup.PopupEntity(failPopup, ent, user, PopupType.SmallCaution);
 
             args.Handled = true;
             return;
@@ -117,7 +142,7 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
             var materialStack = Spawn(stackProto.Spawn, coordinates);
             if (TryComp<StackComponent>(materialStack, out var stack))
             {
-                _stack.SetCount(materialStack, upgradeComp.Amount, stack);
+                _stack.SetCount((materialStack, stack), upgradeComp.Amount);
             }
         }
 
@@ -128,6 +153,9 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
     private void OnUpgradeBuiMsg(Entity<RMCConstructionUpgradeTargetComponent> ent, ref RMCConstructionUpgradeBuiMsg args)
     {
         _ui.CloseUi(ent.Owner, RMCConstructionUpgradeUiKey.Key);
+
+        if (!CanUpgradeInPlace(ent)) // CMU14
+            return;
 
         var user = args.Actor;
 
@@ -155,7 +183,7 @@ public sealed partial class RMCUpgradeSystem : EntitySystem
                 if (!_stack.TryUse((upgradeItem.Value, stack), upgradeComp.Amount))
                 {
                     var failPopup = Loc.GetString(upgradeComp.FailurePopup, ("ent", ent));
-                    _popup.PopupClient(failPopup, ent, user, PopupType.SmallCaution);
+                    _popup.PopupEntity(failPopup, ent, user, PopupType.SmallCaution);
                     return;
                 }
             }

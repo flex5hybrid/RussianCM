@@ -16,6 +16,8 @@
 - type: vendingMachineInventory
   id: AU14VendorKoorCigs
   startingInventory:
+    PackPaperRolling: 20
+    PackPaperRollingFilters: 10
     AU14CigaretteKoorlander: 50
     AU14CigaretteLadyFingers: 20
     RMCMatchboxFull: 15
@@ -96,6 +98,14 @@
       - id: CMJumpsuitLiaisonBlazer
         amount: 30
       - id: CMJumpsuitLiaisonCharcoal
+        amount: 30
+      - id: RMCJumpsuitLiaisonBlackSuitskirt
+        amount: 30
+      - id: RMCJumpsuitLiaisonCharcoalSuitskirt
+        amount: 30
+      - id: RMCJumpsuitLiaisonFieldSuitskirt
+        amount: 30
+      - id: RMCJumpsuitLiaisonSkirt
         amount: 30
     - name: Miscellaneous Clothes
       entries:
@@ -309,11 +319,13 @@
       takeAll: CMStandard
       entries:
       - id: CMGlassesSecurity
-      - id: CMBeltSecurityMPFilled
+      - id: AU14BeltSecurityFilled
       - id: RMCBoxZiptie
       - id: AU14GuidebookLawMarine
       - id: AU14GuidebookSOP
-      - id: AU14Scissors
+      - id: CMUScissorsRegulation
+      - id: CMUPepperSpray
+      - id: CMUPepperSprayAntidote
     - name: Hat
       choices: { CMHat: 1 }
       entries:
@@ -328,10 +340,12 @@
     - name: Pouches
       choices: { RMCPouch: 2 }
       entries:
-      - id: RMCPouchGeneralMedium
+      - id: RMCPouchGeneralLarge
       - id: AU14PouchIFAKFill
       - id: RMCPouchMagazinePistol
       - id: RMCPouchPistol
+      - id: RMCPouchShotgunLarge
+      - id: AU14PouchPoliceEquipmentMP
     - name: Record Keeping
       takeAll: CMRecordKeeping
       entries:
@@ -339,10 +353,15 @@
       - id: RMCUniversalRecorder
       - id: CMHandLabeler
       - id: RMCDigitalClock
+      - id: CMUPhotoCamera
     - name: Inmate Restraining Gear
       entries:
       - id: AU14ClothingOuterStraitjacket
         amount: 5 # TODO: bandaid - remove after mappers have placed this
+    - name: Armbands
+      entries: 
+      - id: RMCMPArmband
+        amount: 5
 
 - type: entity
   parent: ColMarTechBase
@@ -361,7 +380,12 @@
     - AU14JobOPFORMilitaryDoctor
     - AU14JobOPFOROfficerMedical
     - AU14JobOPFORAuxSupportSynth
+    - AU14JobOPFORNurse
     sections:
+    - name: cmu-vendor-section-pressurized-canisters
+      entries:
+      - id: RMCPouchReagentCanister
+        amount: 1
     - name: Essential Equipment
       takeAll: CMUEssentialEquipment
       entries:
@@ -400,7 +424,9 @@
       choices: { CMUPlatoonMedicalStorage: 1 }
       entries:
       - id: CMBeltMedicBag
+        recommended: true
       - id: AU14BeltMedicBagBlack
+      - id: CMBeltMedical
     - name: Medical Webbing
       choices: { CMUPlatoonSurgicalWebbing: 1 }
       entries:
@@ -414,6 +440,10 @@
       choices: { CMUPlatoonMedicalMasks: 1 }
       entries:
       - id: CMMaskSterile
+    - name: Synthetic Supplies
+      entries:
+      - id: CMUSynthBloodPackFull
+        amount: 2
 
 - type: entity
   parent: CMVendorBundleRiflemanApparel
@@ -444,6 +474,7 @@
   - type: CMAutomatedVendor
     jobs:
     - AU14JobGOVFORWeaponsSpecialist
+    - AU14JobOPFORWeaponsSpecialist
     pointsType: Specialist
     sections:
     - name: Weapons Specialist Sets
@@ -501,5 +532,6 @@
   - type: AccessReader
     access:
     - [ "AU14AccessGovforSquadWeaponsSpecialist" ]
+    - [ "AU14AccessOpforSquadWeaponsSpecialist" ]
   - type: Sprite
     sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/specialist_gear.rsi

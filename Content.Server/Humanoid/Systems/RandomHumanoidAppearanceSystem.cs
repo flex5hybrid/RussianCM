@@ -4,6 +4,7 @@ using Content.Server.Humanoid.Components;
 using Content.Shared.Body;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
+using Content.Shared.Humanoid.Prototypes; // CMU14
 using Content.Shared.Preferences;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -56,6 +57,34 @@ public sealed partial class RandomHumanoidAppearanceSystem : EntitySystem
         HumanoidCharacterProfile profile,
         RandomHumanoidAppearanceWhitelistedComponent whitelist)
     {
+        // CMU14 start: forced sex, skin and age come first, so the hair, beard and name follow the sex.
+        if (whitelist.Sex is { } sex && profile.Sex != sex &&
+            ProtoMan.TryIndex<SpeciesPrototype>(profile.Species, out var species) &&
+            species.Sexes.Contains(sex))
+        {
+            var gender = HumanoidCharacterProfile.RandomGender(sex);
+            profile = profile.WithSex(sex)
+                .WithGender(gender)
+                .WithName(HumanoidCharacterProfile.RandomName(species, gender))
+                .WithVoice(species.DefaultSoundsBySex[(int) sex]);
+        }
+
+        if (whitelist.AllowedSkinColorsHex is { Count: > 0 })
+        {
+            var skin = Color.FromHex(_random.Pick(whitelist.AllowedSkinColorsHex));
+            if (ProtoMan.TryIndex<SpeciesPrototype>(profile.Species, out var skinSpecies) &&
+                ProtoMan.TryIndex(skinSpecies.SkinColoration, out var coloration))
+            {
+                skin = coloration.Strategy.ClosestSkinColor(skin);
+            }
+
+            profile = profile.WithCharacterAppearance(profile.Appearance.WithSkinColor(skin));
+        }
+
+        if (whitelist.Age is { } age)
+            profile = profile.WithAge(age);
+        // CMU14 end
+
         List<string>? hairOptions = null;
         if (profile.Sex == Sex.Male && whitelist.AllowedMaleHairStyles is { Count: > 0 })
             hairOptions = whitelist.AllowedMaleHairStyles;
@@ -64,8 +93,25 @@ public sealed partial class RandomHumanoidAppearanceSystem : EntitySystem
         else if (whitelist.AllowedHairStyles is { Count: > 0 })
             hairOptions = whitelist.AllowedHairStyles;
 
+        // cmu edit start: keep trying the allowed styles until one applies, so a style that can't be used
+        // doesn't leave the random civilian haircut in place
+        // if (hairOptions is { Count: > 0 })
+        //     profile = WithMarking(profile, HumanoidVisualLayers.Hair, _random.Pick(hairOptions));
         if (hairOptions is { Count: > 0 })
-            profile = WithMarking(profile, HumanoidVisualLayers.Hair, _random.Pick(hairOptions));
+        {
+            var shuffled = hairOptions.ToList();
+            _random.Shuffle(shuffled);
+            foreach (var style in shuffled)
+            {
+                var styled = WithMarking(profile, HumanoidVisualLayers.Hair, style);
+                if (!ReferenceEquals(styled, profile))
+                {
+                    profile = styled;
+                    break;
+                }
+            }
+        }
+        // cmu edit end
 
         if (whitelist.AllowedHairColorsHex is { Count: > 0 })
         {
@@ -94,11 +140,15 @@ public sealed partial class RandomHumanoidAppearanceSystem : EntitySystem
             return WithMarkingColor(profile, HumanoidVisualLayers.FacialHair, hairColor);
         }
 
-        return WithMarking(
-            profile,
-            HumanoidVisualLayers.FacialHair,
-            HairStyles.DefaultFacialHairStyle,
-            Color.Black);
+        // cmu edit start: clean-shaven means no facial hair at all. The default facial hair style isn't a marking
+        // here, so setting it left the random beard in place in its own random colour.
+        // return WithMarking(
+        //     profile,
+        //     HumanoidVisualLayers.FacialHair,
+        //     HairStyles.DefaultFacialHairStyle,
+        //     Color.Black);
+        return WithoutMarkings(profile, HumanoidVisualLayers.FacialHair);
+        // cmu edit end
     }
 
     private HumanoidCharacterProfile WithMarking(

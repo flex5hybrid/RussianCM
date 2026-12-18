@@ -1,0 +1,24 @@
+author: sunsetxyz
+category: CMU
+changes:
+- message: 'Rules | Insurgency Rules: IOs are now properly defined; they may enter
+    colony after 15 minutes have passed, specified they are not to search common INSOFR
+    base locations.'
+  type: Admin
+- message: 'GOVFOR SOP | Departments: CMO may freely authorise research related to
+    Fire and Stimulants, but now requires the commander''s permission before performing
+    any experimentation related to Alien Life.'
+  type: Admin
+- message: 'Rules | Roleplay Rules: Mutinies are back to requiring moderator permission
+    before starting one.'
+  type: Admin
+- message: 'GOVFOR SOP | Command: The chain of command returns and is as follows:
+    CO, XO, SO, IO, CMP, LO, EO, CMO, Synth, Fighter Pilot, Fighter Systems Officer,
+    Gunship Pilot, Transport Pilot, Highest Rank. A clause has been added that, in
+    emergencies where command staff simply does not exist, synths'' orders acting
+    as command must be followed.'
+  type: Admin
+- message: 'GOVFOR SOP | Departments: Fixed department SOP formatting.'
+  type: Admin
+time: '2026-12-09T10:25:44.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2792

@@ -1,0 +1,113 @@
+- type: entity
+  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  id: CMUProdigyKatana
+  name: Wakizashi
+  description: Holding this makes you feel like a samurai and a metal gear....rising. Careful, it'll shatter into pieces if a explosion hits it.
+  components:
+  - type: Clothing
+    slots:
+    - belt
+    - suitstorage
+  - type: Tag
+    tags:
+    - Machete
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/wakizashi.rsi
+    state: icon
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 66
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Slash: 35
+  - type: DamageImpactProfile
+    melee:
+      contact: Slash
+      penetration: Low
+    thrown:
+      contact: Fragment
+      penetration: Low
+  - type: UsableWhileDevoured
+  - type: Item
+    size: Large
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/wakizashi.rsi
+  - type: DisarmMalus
+    malus: 0.225
+  - type: Tool
+    qualities:
+    - Prying
+  - type: Prying
+    pryPowered: false
+    speedModifier: 0.8
+    useSound:
+      path: /Audio/Items/crowbar.ogg
+  - type: CMSurgeryTool
+  - type: CMBoneSaw
+  - type: CMUImprovisedSurgeryTool
+    delayMultiplier: 2.1
+    mishapChance: 0.18
+    mishapDamageType: Slash
+    mishapDamageAmount: 5
+    failurePenalties:
+      retractor: 2
+      bone_saw: 1
+  - type: DeleteOnExplosion
+
+- type: entity
+  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  id: CMUProdigyTanto
+  name: Tanto
+  description: Huh. A katana but smaller?
+  components:
+  - type: Clothing
+    slots:
+    - belt
+    - suitstorage
+  - type: Tag
+    tags:
+    - Machete
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/tanto.rsi
+    state: icon
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 46
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Slash: 30
+  - type: DamageImpactProfile
+    melee:
+      contact: Slash
+      penetration: Low
+    thrown:
+      contact: Fragment
+      penetration: Low
+  - type: UsableWhileDevoured
+  - type: Item
+    size: Large
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/tanto.rsi
+  - type: DisarmMalus
+    malus: 0.225
+  - type: Tool
+    qualities:
+    - Prying
+  - type: Prying
+    pryPowered: false
+    speedModifier: 0.8
+    useSound:
+      path: /Audio/Items/crowbar.ogg
+  - type: CMSurgeryTool
+  - type: CMBoneSaw
+  - type: CMUImprovisedSurgeryTool
+    delayMultiplier: 2.1
+    mishapChance: 0.18
+    mishapDamageType: Slash
+    mishapDamageAmount: 5
+    failurePenalties:
+      retractor: 2
+      bone_saw: 1
+  - type: DeleteOnExplosion

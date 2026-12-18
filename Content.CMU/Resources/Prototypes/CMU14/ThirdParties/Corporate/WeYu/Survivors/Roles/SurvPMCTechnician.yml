@@ -1,5 +1,5 @@
 - type: job
-  parent: AU14JobLEOBase
+  parent: AU14JobWYPMCPartyContractorBase
   id: AU14JobWYSurvEngineer
   roundSide: ThirdParty
   roundForce: WY
@@ -9,26 +9,26 @@
     factions:
     - AUWeYu
   - type: Skills
-    preset: AU14SkillPresetPlatoonCombatTechnician
+    preset: CMUSkillPresetWYPMCTechnician
   - type: JobPrefix
     prefix: au14-job-prefix-govforsquadcombattech
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
-      state: synth
+      state: pmc_gun
 
   name: au14-job-name-wypmc-engineer
   description: au14-wysurv-description
   ranks:
-    AU14RankWeYuOperator: []
-  spawnMenuRoleName: WY PMC Combat Engineer (Survivor)
+    CMURankWYPMCTechnician: []
+  spawnMenuRoleName: cmu-spawn-role-wy-pmc-combat-engineer-survivor 
   startingGear: AU14GearWYPSurvEngineer
   greeting: au14-wysurv-greeting
   icon: "RMCJobIconPMCEngineer"
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-wy
   accessGroups:
-  - auwy
+  - CMUWYSecurity
   - AUPrisonStaff
   hidden: false
 
@@ -39,7 +39,7 @@
   components:
   - type: GhostTakeoverAvailable
   - type: GhostRoleApplySpecial
-    squad: SquadPMC
+    squad: CMUSquadWYSecurity
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -76,7 +76,7 @@
     - CMMagazineSMGM63
     - CMMagazineSMGM63
     back:
-    - RMCMREWeYa
+    - RMCMREWeYaPMC
     - RMCRadioHandheldColonyOff
     - CMMagazineSMGM63
     - RMCExplosivePlastic

@@ -1,0 +1,29 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/medical_decals.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "triagedecaldir_north"
+        },
+        {
+            "name": "triagedecaldir_south"
+        },
+        {
+            "name": "triagedecaldir_west"
+        },
+        {
+            "name": "triagedecaldir_east"
+        },
+        {
+            "name": "docstripingdir_south"
+        },
+        {
+            "name": "docstripingdir_east"
+        }
+    ]
+}

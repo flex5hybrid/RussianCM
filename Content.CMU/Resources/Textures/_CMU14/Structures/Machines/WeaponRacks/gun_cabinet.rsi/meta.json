@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Front (south) copied from the RMC m54c gun rack empty sprite, originally from cmss13 icons/obj/structures/gun_racks.dmi (CC-BY-SA-3.0). Side and back directions and the olive equipment-cabinet tint drawn for CMU; mask punched from the same front frame.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "empty",
+      "directions": 4
+    },
+    {
+      "name": "mask",
+      "directions": 4
+    }
+  ]
+}

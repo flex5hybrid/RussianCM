@@ -5,7 +5,7 @@
   name: au14-job-name-govforplatco
   description: au14-job-description-govforplatco
   icon: "AU14JobIconPlatCo"
-  spawnMenuRoleName: Platoon Commander (GOVFOR)
+  spawnMenuRoleName: au14-spawn-role-name-govfor-platoon-commander
   supervisors: au14-job-supervisors-govforplatco
   startingGear: AU14GearGOVFORPlatCo
   dummyStartingGear: AU14GearGOVFORPlatCoDummy
@@ -28,6 +28,7 @@
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
+  - type: CMUMutinyLoyalist # command and MPs side with command in a mutiny
   - type: AU14CallsignRole
     suffix: "6"
     commandElement: true
@@ -36,11 +37,20 @@
   - type: ANPRCRadioUser
   - type: ANPRCCryptoAuthority
   - type: Skills
-    preset: AU14SkillPresetPlatoonCommander
+    preset: CMUSkillPresetPlatoonCommanderBattalion
   - type: JobPrefix
     prefix: au14-job-prefix-govforplatco
   - type: AU14SilenceOrderAbility
+  - type: CMUBuildOrderAbility
+    options:
+    - CMBarricadeMetal
+    - CMBarricadeBurn
+    - CMBarricadeBrute
+    - CMBarricadeExplosive
+    - CMBarricadeFolding
+    - CMBarricadeSandbag
   - type: AU14CallToAttentionAbility
+    canCall: false
     attentionFocusPriority: 300
   - type: AU14CallToAttentionImmune
   - type: RMCSpeechBubbleSpecificStyle
@@ -72,15 +82,16 @@
   - !type:TraitsRequirement
     inverted: true
     traits:
-    - SocialAnxiety
-    - SocialAnxietyHeavy
-    - FrontalLisp
     - NonResuscitable
     - Epilepsy
-    - NoEnglish
-    - SlowRunner
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUClaustrophobic
+    - CMUFearOfBlood
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -112,7 +123,7 @@
   roundSide: Opfor
   roundForce: OPFOR
   icon: "AU14JobIconOPFORPlatCo"
-  spawnMenuRoleName: Platoon Commander (OPFOR)
+  spawnMenuRoleName: Commanding Officer (OPFOR)
   supervisors: au14-job-supervisors-opforplatco
   startingGear: AU14GearOPFORPlatCo
   dummyStartingGear: AU14GearOPFORPlatCoDummy
@@ -120,6 +131,8 @@
   - AU14OpforCommand
 
 # ├──[ Starting Gear ]───────────────────────────────────────────────┤
+  useLoadoutOfJob: AU14JobGOVFORPlatCo
+
 - type: startingGear
   id: AU14GearGOVFORPlatCo
   equipment:
@@ -127,6 +140,7 @@
     ears: AU14HeadsetGovforCommand
     pocket1: AU14StampCO
   inhand:
+    - CMUKitPlatoonCommander
     - AU14TabletGovfor
   storage:
     back:
@@ -139,6 +153,7 @@
     ears: AU14HeadsetOpforCommand
     pocket1: AU14StampCO
   inhand:
+    - CMUKitPlatoonCommander
     - AU14TabletOpfor
   storage:
     back:
@@ -153,11 +168,13 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
   - GOVFORPlatCOSidearmBeltAU14
+  - CMUForceWeylandResetKeyCommand # EW Joe RB-40
 
 - type: startingGear
   id: AU14GearGOVFORPlatCoDummy
@@ -201,8 +218,8 @@
   parent: AU14JobPlatCoBase
   id: AU14JobGOVFORPlatCoCMBCIU
   roundForce: CMBCIU
-  name: Platoon Commander
-  spawnMenuRoleName: Platoon Commander (CMBCIU)
+  name: Commanding Officer
+  spawnMenuRoleName: Commanding Officer (CMBCIU)
   ranks:
     AU14RankCMBMarshal: []
 
@@ -212,15 +229,15 @@
   roundForce: RMC
   name: au14-job-name-govforplatcoRMC
   description: au14-job-description-govforplatco
-  spawnMenuRoleName: Platoon Commander (TWE RMC)
+  spawnMenuRoleName: Commanding Officer (TWE RMC)
 
 - type: job
   parent: AU14JobPlatCoBase
   id: AU14JobGOVFORPlatCoUPP
   roundForce: UPP
   requirements: []
-  name: Platoon Commander
-  spawnMenuRoleName: Platoon Commander (UPP)
+  name: Commanding Officer
+  spawnMenuRoleName: Commanding Officer (UPP)
   ranks:
     UPP_Captain:
     - !type:RoleTimeRequirement
@@ -238,7 +255,7 @@
   roundForce: WYPMC
   requirements: []
   name: PMC Operations Director
-  spawnMenuRoleName: Platoon Commander (WYPMC)
+  spawnMenuRoleName: Commanding Officer (WYPMC)
   ranks:
     AU14RankWeYuCommanderSenior:
     - !type:RoleTimeRequirement

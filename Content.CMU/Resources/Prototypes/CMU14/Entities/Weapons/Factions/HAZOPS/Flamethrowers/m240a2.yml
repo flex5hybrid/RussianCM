@@ -56,6 +56,8 @@
     heavy: 0.806
   - type: GunRequiresWield
   - type: RMCFlamerAmmoProvider
+  - type: CMUFlamerZFalloff
+    falloffPerLevel: 0.45
   - type: MagazineVisuals
     magState: mag
     steps: 1
@@ -94,6 +96,15 @@
     whitelist:
       components:
       - PyroWhitelist
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-underbarrel:
+        # Same locked HME-88B the M240-T ships with: the pyro kit relies on it to put out its own flames.
+        locked: true
+        startingAttachable: RMCAttachmentUnderbarrelExtinguisherSpec
+        whitelist:
+          tags:
+          - RMCAttachmentExtinguisher
 
 - type: Tag
   id: AU14WeaponFlamerM240A2HAZOPS
@@ -115,7 +126,9 @@
       map: [ "enum.SolutionContainerLayers.Fill" ]
   - type: RMCFlamerTank
     maxIntensity: 70
-    maxRange: 7
+    maxRange: 10
+    allowBlueFire: true # specialist heavy tank, FL3 equivalent
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
@@ -150,7 +163,9 @@
       map: [ "enum.SolutionContainerLayers.Fill" ]
   - type: RMCFlamerTank
     maxIntensity: 70
-    maxRange: 7
+    maxRange: 10
+    allowBlueFire: true # specialist heavy tank, FL3 equivalent
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:
@@ -185,7 +200,9 @@
       map: [ "enum.SolutionContainerLayers.Fill" ]
   - type: RMCFlamerTank
     maxIntensity: 70
-    maxRange: 6
+    maxRange: 7
+    allowBlueFire: true # specialist heavy tank, FL3 equivalent
+    coneMaxWidth: 5 # CMU14: specialist tanks get the widest flame cone
   - type: SolutionContainerManager
     solutions:
       rmc_flamer_tank:

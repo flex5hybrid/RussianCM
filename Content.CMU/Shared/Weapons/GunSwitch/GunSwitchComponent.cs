@@ -29,20 +29,11 @@ public sealed partial class GunSwitchComponent : Component
     /// <summary>Chance per shot to jam the host weapon while engaged.</summary>
     [DataField]
     public float JamChance = 0.10f;
-
-    /// <summary>Chance per shot the whole gun blows up in the wielder's hands.</summary>
-    [DataField]
-    public float ExplodeChance = 0.01f;
-
-    /// <summary>Piercing damage dealt to the wielder when the gun blows up.</summary>
-    [DataField]
-    public float ExplodeDamage = 20f;
 }
 
 /// <summary>
 ///     Lives on the GUN while the Switch is dumping: once a Switch-engaged gun fires a single shot,
-///     it keeps firing on its own (even with the trigger released) until it runs dry, jams, blows
-///     up, or leaves the shooter's hands. Server-only bookkeeping; removed automatically.
+///     it keeps firing on its own (even with the trigger released) until it runs dry, jams, or leaves the shooter's hands. Server-only bookkeeping; removed automatically.
 /// </summary>
 [RegisterComponent]
 public sealed partial class GunSwitchDumpingComponent : Component

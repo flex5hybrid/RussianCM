@@ -1,0 +1,49 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/turf/walls/engineer/engineerruin_smooth.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "engineer_stone"
+        },
+        {
+            "name": "engineer_stone0",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone1",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone2",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone3",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone4",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone5",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone6",
+            "directions": 4
+        },
+        {
+            "name": "engineer_stone7",
+            "directions": 4
+        },
+        {
+            "name": "hull"
+        }
+    ]
+}

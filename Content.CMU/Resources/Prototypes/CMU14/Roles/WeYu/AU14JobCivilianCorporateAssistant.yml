@@ -1,8 +1,17 @@
 - type: job
   parent: CMJobBase
+  displayWeight: 21
   id: AU14JobCivilianCorporateAssistant
+  # Playtime awards are name badges, not service medals, for office and science staff.
+  medals:
+    Bronze: RMCMedalBronzeNametagService
+    Silver: RMCMedalSilverNametagService
+    Gold: RMCMedalGoldNametagService
+    Platinum: RMCMedalPlatinumNametagService
   roundSide: Civilian
   roundForce: WY
+  roundProfiles:
+  - AU14RoundJobProfileThirdParty
   roundRole: CivilianCorporateAssistant
   roundComponents:
   - type: Skills
@@ -19,13 +28,14 @@
     icon:
       sprite: /Textures/CMU14/Interface/au14colonyjobicons.rsi
       state: corporate_assistant
-  - type: AssignSquad
-    whitelist:
-      tags:
-      - SquadPMC
+  - type: CMUAssignSquad
+    squad: CMUSquadWYCorporate
 
-  name: au14-job-name-civiliancorporateassistant
+  name: cmu-job-title-corporate-assistant
   playTimeTracker: AU14JobCivilianCorporateAssistant
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 7200 # 2 hours
   description: au14-job-description-civiliancorporateassistant
   setPreference: true
   ranks:
@@ -84,7 +94,12 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
   - PaperworkRMC
+  - WYCLJumpsuitAU14
+  - WYCLOuterwearAU14
+  - WYCLHeadwearAU14
+  - WYCLFootwearAU14
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC

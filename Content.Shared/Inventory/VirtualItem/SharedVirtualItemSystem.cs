@@ -278,10 +278,16 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
     /// <param name="virtualItem">The virtual item, if spawned</param>
     public bool TrySpawnVirtualItem(EntityUid blockingEnt, EntityUid user, [NotNullWhen(true)] out EntityUid? virtualItem)
     {
+        // CMU14: deferred interactions can outlive the real item.
+        virtualItem = null;
+        if (TerminatingOrDeleted(blockingEnt) || TerminatingOrDeleted(user))
+            return false;
+
         var pos = Transform(user).Coordinates;
         virtualItem = PredictedSpawnAttachedTo(VirtualItem, pos);
         var virtualItemComp = Comp<VirtualItemComponent>(virtualItem.Value);
         virtualItemComp.BlockingEntity = blockingEnt;
+        CMUOnVirtualItemCreated((virtualItem.Value, virtualItemComp), user); // CMU14
         Dirty(virtualItem.Value, virtualItemComp);
         return true;
     }
@@ -292,9 +298,11 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
     public void DeleteVirtualItem(Entity<VirtualItemComponent> item, EntityUid user)
     {
         var userEv = new VirtualItemDeletedEvent(item.Comp.BlockingEntity, user);
+        userEv.VirtualItem = item.Owner; // cmu edit
         RaiseLocalEvent(user, userEv);
 
         var targEv = new VirtualItemDeletedEvent(item.Comp.BlockingEntity, user);
+        targEv.VirtualItem = item.Owner; // cmu edit
         RaiseLocalEvent(item.Comp.BlockingEntity, targEv);
 
         if (TerminatingOrDeleted(item))

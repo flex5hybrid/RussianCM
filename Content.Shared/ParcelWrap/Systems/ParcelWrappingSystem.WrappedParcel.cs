@@ -1,3 +1,5 @@
+using Content.Shared.CMU14.Requisitions; // CMU14
+using Content.Shared.Labels.EntitySystems; // CMU14
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction.Events;
@@ -75,6 +77,9 @@ public sealed partial class ParcelWrappingSystem
         if (!args.CanAccess || !args.CanComplexInteract)
             return;
 
+        if (!CMUCanOpenMail(entity, args.User, false)) // CMU14
+            return;
+
         if (!entity.Comp.CanSelfUnwrap && entity.Comp.Contents.Contains(args.User))
             return;
 
@@ -95,7 +100,8 @@ public sealed partial class ParcelWrappingSystem
 
         if (args.Target is { } target && TryComp<WrappedParcelComponent>(target, out var parcel))
         {
-            UnwrapInternal(args.User, (target, parcel));
+            if (CMUCanOpenMail(target, args.User, true)) // CMU14
+                UnwrapInternal(args.User, (target, parcel));
             args.Handled = true;
         }
     }
@@ -111,8 +117,23 @@ public sealed partial class ParcelWrappingSystem
         }
     }
 
+    // CMU14: match the name check for signing a colony receipt. Ordinary parcels remain unrestricted.
+    private bool CMUCanOpenMail(EntityUid parcel, EntityUid user, bool popup)
+    {
+        if (!TryComp<CMUColonyMailParcelComponent>(parcel, out var address) || Name(user) == address.Recipient)
+            return true;
+
+        if (popup)
+            _popup.PopupEntity(Loc.GetString("cmu-colony-mail-wrong-recipient", ("name", address.Recipient)), parcel, user);
+
+        return false;
+    }
+
     private bool TryStartUnwrapDoAfter(EntityUid user, Entity<WrappedParcelComponent> parcel)
     {
+        if (!CMUCanOpenMail(parcel, user, true)) // CMU14
+            return true;
+
         return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager,
             user,
             parcel.Comp.UnwrapDelay,
@@ -137,6 +158,13 @@ public sealed partial class ParcelWrappingSystem
     {
         var parcelTransform = Transform(parcel);
         _audio.PlayPredicted(parcel.Comp.UnwrapSound, parcelTransform.Coordinates, user);
+
+        // CMU14: receipts and other paper labels must outlive the disposable wrapper.
+        if (_container.TryGetContainer(parcel.Owner, LabelSystem.ContainerName, out var labels) &&
+            labels.ContainedEntities.Count > 0)
+        {
+            _container.Remove(labels.ContainedEntities[0], labels, force: true);
+        }
 
         var containedEntity = parcel.Comp.Contents.ContainedEntity;
         if (containedEntity is { } parcelContents)

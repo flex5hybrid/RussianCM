@@ -1,0 +1,31 @@
+author: P-MCT
+category: CMU
+changes:
+- message: Round-start survivors on Distress Signal planets now start in the colony
+    instead of on a shuttle in space.
+  type: Fix
+- message: The sensor tower now shows on the tactical map on Charon's Crucible and
+    Fort McNeil.
+  type: Fix
+- message: The RT-01 no longer loses health when its wheels are fitted, and is sturdier.
+  type: Fix
+- message: Xenos can use scab resin over lava to cross it.
+  type: Add
+- message: Professor Von Bandolier may rarely turn up on Charon's Crucible.
+  type: Add
+- message: Charon's Crucible now supports the FOB kit.
+  type: Add
+- message: 'The Welding Kit now works like CM13''s: worn on the back, refuels welders,
+    and explodes if shot or touched with a lit welder.'
+  type: Add
+- message: Charon's Crucible map inserts show up more often, and the Lasalle kill
+    team scenario slightly more often.
+  type: Tweak
+- message: Lattices can now be constructed with 5 metal rods in hand (that means you
+    can make temporary bridges), including an option for the construction menu.
+  type: Tweak
+- message: Map makers can now turn survivor Working Joes off per planet and set how
+    often they spawn hostile.
+  type: Tweak
+time: '2026-12-04T07:24:23.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2742

@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/effects/lasalle_logo.dmi)",
+    "size": {
+        "x": 128,
+        "y": 64
+    },
+    "states": [
+        {
+            "name": "lasalle_logo_worn"
+        }
+    ]
+}

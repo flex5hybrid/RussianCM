@@ -1,5 +1,5 @@
 using System.Linq;
-using System.Text;
+// CMU14: using System.Text;
 using Content.Shared.UserInterface;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
@@ -30,6 +30,9 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private ForensicsSystem _forensicsSystem = default!;
     [Dependency] private TagSystem _tag = default!;
+    // cmu edit start
+    [Dependency] private Robust.Shared.Network.INetManager _net = default!;
+    // cmu edit end
 
     private static readonly ProtoId<TagPrototype> DNASolutionScannableTag = "DNASolutionScannable";
 
@@ -75,6 +78,23 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
                 scanner.Comp.DNAs.AddRange(_forensicsSystem.GetSolutionsDNA(args.Args.Target.Value));
             }
 
+            // cmu edit start
+            if (TryComp<DnaComponent>(args.Args.Target, out var targetDna) &&
+                targetDna.DNA != null &&
+                !scanner.Comp.DNAs.Contains(targetDna.DNA))
+            {
+                scanner.Comp.DNAs.Add(targetDna.DNA);
+            }
+
+            if (TryComp<FingerprintComponent>(args.Args.Target, out var targetPrint) &&
+                targetPrint.Fingerprint != null &&
+                _forensicsSystem.CanAccessFingerprint(args.Args.Target.Value, out _) &&
+                !scanner.Comp.Fingerprints.Contains(targetPrint.Fingerprint))
+            {
+                scanner.Comp.Fingerprints.Add(targetPrint.Fingerprint);
+            }
+            // cmu edit end
+
             scanner.Comp.LastScannedName = Identity.Name(args.Args.Target.Value, EntityManager, args.Args.User);
 
             DirtyFields(scanner.AsNullable(),
@@ -85,8 +105,9 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
                 nameof(ForensicScannerComponent.Residues),
                 nameof(ForensicScannerComponent.LastScannedName));
 
-            var scanned = new ForensicScannerScannedEvent(args.Args.Target.Value);
-            RaiseLocalEvent(scanner.Owner, ref scanned);
+            // CMU14: event carries the scanner for broadcast consumers
+            var scanned = new ForensicScannerScannedEvent(scanner, args.Args.Target.Value);
+            RaiseLocalEvent(scanner.Owner, ref scanned, true); // cmu edit: broadcast too, for the colony bounty and forensics systems
         }
 
         OpenUserInterface(args.Args.User, scanner);
@@ -128,6 +149,15 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnAfterInteract(Entity<ForensicScannerComponent> scanner, ref AfterInteractEvent args)
     {
+        // cmu edit start: used on the floor, it scans the blood stains there
+        if (args.Target == null && args.CanReach)
+        {
+            var floor = new Content.Shared.CMU14.Forensics.CMUForensicScanFloorEvent(scanner, args.User, args.ClickLocation);
+            RaiseLocalEvent(ref floor);
+            return;
+        }
+        // cmu edit end
+
         if (args.Target == null || !args.CanReach)
                 return;
 
@@ -175,7 +205,9 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
 
     private void OpenUserInterface(EntityUid user, Entity<ForensicScannerComponent> scanner)
     {
-        _uiSystem.OpenUi(scanner.Owner, ForensicScannerUiKey.Key, user, true);
+        // cmu edit start
+        _uiSystem.OpenUi(scanner.Owner, ForensicScannerUiKey.Key, user, _net.IsClient);
+        // cmu edit end
 
         UpdateUi(scanner);
     }
@@ -184,6 +216,10 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
     private void OnPrint(Entity<ForensicScannerComponent> scanner, ref ForensicScannerPrintMessage args)
     {
         var user = args.Actor;
+
+        // CMU14: a cleared scanner has no report to print.
+        if (string.IsNullOrEmpty(scanner.Comp.LastScannedName))
+            return;
 
         if (_gameTiming.CurTime < scanner.Comp.PrintReadyAt)
         {
@@ -205,6 +241,8 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
 
         _metaData.SetEntityName(printed, Loc.GetString("forensic-scanner-report-title", ("entity", scanner.Comp.LastScannedName)));
 
+        // CMU14: print all sections of the scanner display.
+        /*
         var text = new StringBuilder();
 
         text.AppendLine(Loc.GetString("forensic-scanner-interface-fingerprints"));
@@ -232,6 +270,9 @@ public sealed partial class SharedForensicScannerSystem : EntitySystem
         }
 
         _paperSystem.SetContent((printed, paperComp), text.ToString());
+        */
+        _paperSystem.SetContent((printed, paperComp), FormatReport(scanner.Comp));
+        // CMU14 end
         var audioParams = scanner.Comp.SoundPrint?.Params ?? AudioParams.Default;
         audioParams = audioParams.WithVariation(0.25f).AddVolume(3f).WithRolloffFactor(2.8f).WithMaxDistance(4.5f);
         _audioSystem.PlayPredicted(scanner.Comp.SoundPrint, scanner, user, audioParams);

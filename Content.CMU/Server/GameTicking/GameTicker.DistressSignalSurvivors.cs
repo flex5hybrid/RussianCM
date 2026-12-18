@@ -1,3 +1,4 @@
+using Content.Server._RMC14.Vehicle;
 using Content.Shared.GameTicking;
 
 namespace Content.Server.GameTicking;
@@ -6,7 +7,8 @@ public sealed partial class GameTicker
 {
     internal static readonly TimeSpan DistressSignalSurvivorAnnouncementLeadTime = TimeSpan.FromMinutes(1);
 
-    private bool _distressSignalSurvivorAnnouncementSent;
+    private int? _announcedDistressSignalSurvivorCount;
+    private bool _pendingVehicleAnnouncement;
 
     private void TryAnnounceDistressSignalSurvivors()
     {
@@ -14,7 +16,7 @@ public sealed partial class GameTicker
                 LobbyEnabled,
                 RunLevel,
                 Paused,
-                _distressSignalSurvivorAnnouncementSent,
+                _auRoundSystem.VehiclePopulation.HasValue && !_pendingVehicleAnnouncement,
                 _roundStartTime,
                 _gameTiming.CurTime))
         {
@@ -26,18 +28,37 @@ public sealed partial class GameTicker
 
     private void EnsureDistressSignalSurvivorAnnouncement()
     {
-        if (_distressSignalSurvivorAnnouncementSent)
-            return;
-
-        TryLockAndAnnounceDistressSignalSurvivors();
+        TryLockAndAnnounceDistressSignalSurvivors(revalidate: true);
     }
 
-    private bool TryLockAndAnnounceDistressSignalSurvivors()
+    private bool TryLockAndAnnounceDistressSignalSurvivors(bool revalidate = false)
     {
-        if (!_auRoundSystem.TryLockDistressSignalThirdParties(out var survivorCount))
+        var locked = _auRoundSystem.VehiclePopulation.HasValue;
+        var rosterLocked = _auRoundSystem.TryLockDistressSignalThirdParties(out var survivorCount, revalidate);
+        // Insurgency has no survivor roster, but uses the same lobby deadline and round-start fallback.
+        if (!locked && (_auRoundSystem.SelectedPreset ?? CurrentPreset ?? Preset)?.ID == "Insurgency")
+            _auRoundSystem.LockVehiclePopulation(_playerManager.PlayerCount);
+        if (!locked && _auRoundSystem.VehiclePopulation.HasValue)
+        {
+            EntityManager.System<VehicleSupplySystem>().ReapplySupplyCatalogs();
+            _pendingVehicleAnnouncement = true;
+        }
+
+        if (_pendingVehicleAnnouncement &&
+            EntityManager.System<VehicleSupplySystem>().TryGetGovforVehicleAnnouncement(out var announcement))
+        {
+            _pendingVehicleAnnouncement = false;
+            if (announcement != null)
+                _chatManager.DispatchServerAnnouncement(announcement);
+        }
+
+        if (!rosterLocked)
             return false;
 
-        _distressSignalSurvivorAnnouncementSent = true;
+        if (_announcedDistressSignalSurvivorCount == survivorCount)
+            return true;
+
+        _announcedDistressSignalSurvivorCount = survivorCount;
         var message = survivorCount > 0
             ? Loc.GetString("cmu-distress-signal-survivors-spawning", ("count", survivorCount))
             : Loc.GetString("cmu-distress-signal-no-survivors");
@@ -47,7 +68,8 @@ public sealed partial class GameTicker
 
     private void ResetDistressSignalSurvivorAnnouncement()
     {
-        _distressSignalSurvivorAnnouncementSent = false;
+        _announcedDistressSignalSurvivorCount = null;
+        _pendingVehicleAnnouncement = false;
         _auRoundSystem.ResetLockedDistressSignalThirdParties();
     }
 

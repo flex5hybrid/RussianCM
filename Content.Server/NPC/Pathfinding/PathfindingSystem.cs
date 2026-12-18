@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Server.Destructible;
+using Content.Server.NPC.Components; // CMU14
 using Content.Server.NPC.Systems;
 using Content.Shared.Access.Components;
 using Content.Shared.Administration;
@@ -54,6 +55,7 @@ namespace Content.Server.NPC.Pathfinding
         [Dependency] private SharedPhysicsSystem _physics = default!;
         [Dependency] private ProfManager _prof = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
+        [Dependency] private Content.Shared.CMU14.CharonsCrucible.CMUInLavaSystem _cmuLava = default!; // CMU14
 
         [Dependency] private EntityQuery<AccessReaderComponent> _accessReaderQuery = default!;
         [Dependency] private EntityQuery<DestructibleComponent> _destructibleQuery = default!;
@@ -73,6 +75,8 @@ namespace Content.Server.NPC.Pathfinding
         /// How many paths we can process in a single tick.
         /// </summary>
         private const int PathTickLimit = 256;
+
+        private readonly ParallelOptions _parallelOptions = new();
 
         private int _portalIndex;
         private readonly Dictionary<int, PathPortal> _portals = new();
@@ -101,10 +105,8 @@ namespace Content.Server.NPC.Pathfinding
         public override void Update(float frameTime)
         {
             base.Update(frameTime);
-            var options = new ParallelOptions()
-            {
-                MaxDegreeOfParallelism = _parallel.ParallelProcessCount,
-            };
+            var options = _parallelOptions;
+            options.MaxDegreeOfParallelism = _parallel.ParallelProcessCount;
 
             var profiling = _prof.IsEnabled;
             if (profiling)
@@ -120,48 +122,77 @@ namespace Content.Server.NPC.Pathfinding
             _stopwatch.Restart();
             var queued = _pathRequests.Count;
             var amount = Math.Min(PathTickLimit, _pathRequests.Count);
+            if (amount == 0)
+            {
+                if (profiling)
+                {
+                    _prof.WriteValue("PathfinderSystem Queued Requests", 0);
+                    _prof.WriteValue("PathfinderSystem Processed Requests", 0);
+                    _prof.WriteValue("PathfinderSystem Continuing Requests", 0);
+                    _prof.WriteValue("PathfinderSystem Completed Requests", 0);
+                    _prof.WriteValue("PathfinderSystem NoPath Requests", 0);
+                }
+                return;
+            }
+
             var results = ArrayPool<PathResult>.Shared.Rent(amount);
-
-            if (profiling)
+            try
             {
-                using var profile = _prof.Group("PathfinderSystem.ProcessRequests");
-                Parallel.For(0, amount, options, i =>
+                if (profiling)
                 {
-                    ProcessPathRequest(results, i);
-                });
-            }
-            else
-            {
-                Parallel.For(0, amount, options, i =>
+                    using var profile = _prof.Group("PathfinderSystem.ProcessRequests");
+                    ProcessPathRequests(results, amount, options);
+                }
+                else
                 {
-                    ProcessPathRequest(results, i);
-                });
+                    ProcessPathRequests(results, amount, options);
+                }
+
+                var continuing = 0;
+                var completed = 0;
+                var noPath = 0;
+
+                if (profiling)
+                {
+                    using var profile = _prof.Group("PathfinderSystem.CleanupRequests");
+                    CleanupPathRequests(results, amount, ref continuing, ref completed, ref noPath);
+                }
+                else
+                {
+                    CleanupPathRequests(results, amount, ref continuing, ref completed, ref noPath);
+                }
+
+                if (profiling)
+                {
+                    _prof.WriteValue("PathfinderSystem Queued Requests", queued);
+                    _prof.WriteValue("PathfinderSystem Processed Requests", amount);
+                    _prof.WriteValue("PathfinderSystem Continuing Requests", continuing);
+                    _prof.WriteValue("PathfinderSystem Completed Requests", completed);
+                    _prof.WriteValue("PathfinderSystem NoPath Requests", noPath);
+                }
+
             }
-
-            var continuing = 0;
-            var completed = 0;
-            var noPath = 0;
-
-            if (profiling)
+            finally
             {
-                using var profile = _prof.Group("PathfinderSystem.CleanupRequests");
-                CleanupPathRequests(results, amount, ref continuing, ref completed, ref noPath);
+                ArrayPool<PathResult>.Shared.Return(results);
             }
-            else
+        }
+
+        private void ProcessPathRequests(PathResult[] results, int amount, ParallelOptions options)
+        {
+            // A single request cannot benefit from worker scheduling.
+            if (amount == 1)
             {
-                CleanupPathRequests(results, amount, ref continuing, ref completed, ref noPath);
+                ProcessPathRequest(results, 0);
+                return;
             }
 
-            if (profiling)
-            {
-                _prof.WriteValue("PathfinderSystem Queued Requests", queued);
-                _prof.WriteValue("PathfinderSystem Processed Requests", amount);
-                _prof.WriteValue("PathfinderSystem Continuing Requests", continuing);
-                _prof.WriteValue("PathfinderSystem Completed Requests", completed);
-                _prof.WriteValue("PathfinderSystem NoPath Requests", noPath);
-            }
+            ProcessPathRequestsParallel(results, amount, options);
+        }
 
-            ArrayPool<PathResult>.Shared.Return(results);
+        private void ProcessPathRequestsParallel(PathResult[] results, int amount, ParallelOptions options)
+        {
+            Parallel.For(0, amount, options, i => ProcessPathRequest(results, i));
         }
 
         private void ProcessPathRequest(PathResult[] results, int i)
@@ -475,8 +506,12 @@ namespace Content.Server.NPC.Pathfinding
             if (!TryGetChunk(origin, comp, out var chunk))
                 return null;
 
-            var chunkPos = new Vector2(MathHelper.Mod(localPos.X, ChunkSize), MathHelper.Mod(localPos.Y, ChunkSize));
-            var polys = chunk.Polygons[(int)chunkPos.X * ChunkSize + (int)chunkPos.Y];
+            // CMU14: floor before wrapping so tiny negative positions cannot round up to ChunkSize.
+            // var chunkPos = new Vector2(MathHelper.Mod(localPos.X, ChunkSize), MathHelper.Mod(localPos.Y, ChunkSize));
+            // var polys = chunk.Polygons[(int)chunkPos.X * ChunkSize + (int)chunkPos.Y];
+            var tileX = MathHelper.Mod((int) MathF.Floor(localPos.X), ChunkSize);
+            var tileY = MathHelper.Mod((int) MathF.Floor(localPos.Y), ChunkSize);
+            var polys = chunk.Polygons[tileX * ChunkSize + tileY];
 
             foreach (var poly in polys)
             {
@@ -499,7 +534,12 @@ namespace Content.Server.NPC.Pathfinding
                 (layer, mask) = _physics.GetHardCollision(entity, fixtures);
             }
 
-            return new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            // CMU14: snapshot this NPC's avoidance areas for the pathfinding worker.
+            // return new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            var request = new AStarPathRequest(start, end, flags, range, layer, mask, cancelToken);
+            if (TryComp<NPCPathAvoidanceComponent>(entity, out var avoidance))
+                request.AvoidanceAreas = avoidance.Areas;
+            return request;
         }
 
         public PathFlags GetFlags(EntityUid uid)
@@ -535,6 +575,11 @@ namespace Content.Server.NPC.Pathfinding
             {
                 flags |= PathFlags.Interact;
             }
+
+            // CMU14 Begin
+            if (blackboard.TryGetValue<bool>(NPCBlackboard.NavAvoidHazards, out var avoid, EntityManager) && avoid)
+                flags |= PathFlags.AvoidHazards;
+            // CMU14 End
 
             return flags;
         }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using Content.Server.GameTicking;
 using Content.Shared.CCVar;
+using Content.Shared.GameTicking;
 using Robust.Server.DataMetrics;
 using Robust.Server.Player;
 using Robust.Shared;
@@ -37,8 +38,20 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
     private readonly CMUPerformanceChurnTracker _churn = new();
     private readonly CMUPerformanceErrorTracker _errors = new();
     private readonly CMUPerformancePhaseTracker _phases = new();
+    private readonly CMUPerformanceSpikeCapture _spikeCapture = new();
+    private readonly CMUPerformanceDiagnosticsCost _updateCost = new();
+    private readonly CMUPerformanceDiagnosticsCost _detailCost = new();
+    private readonly CMUPerformanceDiagnosticsCost _runtimeCost = new();
+    private readonly CMUPerformanceDiagnosticsCost _probeCost = new();
+    private readonly CMUPerformanceDiagnosticsCost _sampleCost = new();
+    private readonly CMUPerformanceDetailGate _detailGate = new();
     private readonly CMUPerformanceRollingWindow _shortRates = new(ShortRateWindowSeconds);
     private readonly CMUPerformanceRollingWindow _churnRates = new(ChurnRateWindowSeconds);
+
+    private HashSet<string>? _entitySystemNames;
+    private readonly Dictionary<string, string> _sanitizedNames = new(StringComparer.Ordinal);
+    private IReadOnlySet<string> EntitySystemNames => _entitySystemNames ??=
+        _entitySystemManager.GetEntitySystemTypes().Select(type => type.Name).ToHashSet(StringComparer.Ordinal);
 
     private ISawmill _sawmill = default!;
     private GameTicker? _ticker;
@@ -80,7 +93,6 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
     private TimeSpan _incidentStartTime;
     private TimeSpan _errorWindowStart;
     private TimeSpan _nextErrorReportTime;
-    private TimeSpan _nextStallDetailTime;
 
     private double _worstFrameMilliseconds;
     private double _worstTps = double.PositiveInfinity;
@@ -146,6 +158,9 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         _config.OnValueChanged(CVars.ProfEnabled, OnProfilerEnabledChanged);
 
         InitializeMetrics();
+        _pvsMetrics = new(Prometheus.Metrics.DefaultFactory, _timing.RealTime);
+        InitializePhysicsMetrics();
+        InitializePerformanceWindow();
 
         if (_enabled)
         {
@@ -182,7 +197,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             $"perfIncidentId={_activeIncidentId} serverTps={_lastObservation?.AchievedTps ?? 0:F2} ",
             $"serverTpsValid={_lastObservation?.TpsValid ?? false} perfSampleAgeSeconds={(_lastObservation == null ? -1 : (now - _lastObservation.RealTime).TotalSeconds):F2} ",
             $"lastStallTick={_lastStallTick} lastStallMs={_lastStallMs:F2} ",
-            $"lastStallAgeSeconds={(_lastStallTime == null ? -1 : (now - _lastStallTime.Value).TotalSeconds):F2}");
+            $"lastStallAgeSeconds={(_lastStallTime == null ? -1 : (now - _lastStallTime.Value).TotalSeconds):F2} ") + DescribeMemory();
     }
 
     public void Update()
@@ -193,7 +208,9 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         if (!_enabled)
             return;
 
+        using var cost = _updateCost.Measure();
         TimeSpan now = _timing.RealTime;
+        ObserveRuntime(now);
         RetryCompletedProfile();
         _metricLastCompletedTick = _timing.CurTick.Value;
         bool allocationBreach = ProbeProfiler(now);
@@ -210,7 +227,10 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             ResetEpoch("round-change");
         }
 
-        double stallThreshold = Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceStallMilliseconds));
+        if (_windowEnabled && now >= _windowNextReport)
+            WritePerformanceWindow(now);
+
+        double stallThreshold = GetStallThreshold();
         bool hardStall = stallThreshold > 0 &&
                          _timing.RealFrameTime.TotalMilliseconds >= stallThreshold;
         if (!hardStall && !allocationBreach && _pendingSyncIncidentId == 0 && now < _nextSampleTime)
@@ -227,11 +247,15 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         _config.UnsubValueChanged(CCVars.CMUServerPerformanceDiagnosticsEnabled, SetEnabled);
         _config.UnsubValueChanged(CCVars.CMUServerPerformanceLogEnabled, SetLogEnabled);
         _config.UnsubValueChanged(CVars.ProfEnabled, OnProfilerEnabledChanged);
+        ShutdownPerformanceWindow();
         UnhookEntityEvents();
         if (_profilerEnabledByDiagnostics && _profiler.IsEnabled)
             SetProfilerCVar(false);
         _profilerEnabledByDiagnostics = false;
         _meter?.Dispose();
+        _memory.Dispose();
+        _entitySystemNames = null;
+        _sanitizedNames.Clear();
         _initialized = false;
     }
 
@@ -250,9 +274,9 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             $"tick={observation.Tick} targetTps={observation.TargetTps:F2} achievedTps={observation.AchievedTps:F2} ",
             $"fps={observation.AverageFps:F2} frameMs={observation.FrameMilliseconds:F2} ",
             $"entities={observation.EntityCount} components={observation.ComponentCount} ",
-            $"players={observation.Players} profiler={_profiler.IsEnabled} metrics={_config.GetCVar(CVars.MetricsEnabled)} ",
+            $"players={observation.Players} profiler={_profiler.IsEnabled} metrics={_config.GetCVar(CVars.MetricsEnabled)} windowEnabled={_windowEnabled} ",
             $"profilerEventCapacity={_profiler.Buffer.LogBuffer.Length} profilerIndexCapacity={_profiler.Buffer.IndexBuffer.Length} ",
-            $"churnIncidents={_config.GetCVar(CCVars.CMUServerPerformanceChurnIncidents)} capturePhase=input-post-engine");
+            $"churnIncidents={_config.GetCVar(CCVars.CMUServerPerformanceChurnIncidents)} capturePhase=input-post-engine ") + DescribeMemory() + " " + DescribeDiagnosticsCost();
     }
 
     public bool CaptureManualReport()
@@ -282,6 +306,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
 
     private void Sample(TimeSpan now)
     {
+        using var cost = _sampleCost.Measure();
         double interval = Math.Clamp(_config.GetCVar(CCVars.CMUServerPerformanceSampleInterval), 0.1f, 60f);
         double elapsed = _lastSampleTime == default
             ? interval
@@ -399,11 +424,11 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         if (thresholds.StallMilliseconds > 0 && observation.FrameMilliseconds >= thresholds.StallMilliseconds)
             RecordStall(observation);
         // A severe new stall must not disappear behind an earlier churn incident's two-minute cooldown.
-        double criticalMs = _config.GetCVar(CCVars.CMUServerPerformanceCriticalStallMilliseconds);
         bool gameplayStall = IsGameplay(observation) && thresholds.StallMilliseconds > 0 &&
                              observation.FrameMilliseconds >= thresholds.StallMilliseconds;
-        if ((gameplayStall || criticalMs > 0 && observation.FrameMilliseconds >= criticalMs) && now >= _nextStallDetailTime)
-            CaptureDetailedReport(observation, gameplayStall ? "gameplay-stall" : "critical-stall", bypassCooldown: false);
+        if (_lastDetailTime != now && _spikeCapture.ShouldCapture(now, observation.FrameMilliseconds,
+                observation.AllocatedBytes, thresholds.StallMilliseconds, thresholds.AllocationBytesPerFrame))
+            CaptureDetailedReport(observation, gameplayStall ? "gameplay-stall" : "allocation-or-stall", bypassCooldown: true);
         if (_pendingSyncIncidentId != 0)
         {
             _nextSyncDetailTime = now + TimeSpan.FromSeconds(30);
@@ -517,20 +542,21 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
 
     private void HandleHeartbeatAndBaseline(in CMUServerPerformanceObservation observation)
     {
-        if (_detector.Active)
-            return;
-
         double heartbeatSeconds = Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceHeartbeatInterval));
         if (heartbeatSeconds > 0 && observation.RealTime >= _nextHeartbeatTime)
         {
             _sawmill.Info(BuildObservationLine(
                 "heartbeat",
                 observation,
-                0,
-                CMUPerformanceIncidentReason.None,
-                observation.SuppressRateTriggers ? "warmup" : "healthy"));
+                _detector.Active ? _activeIncidentId : 0,
+                _detector.Active ? _detector.ActiveReasons : CMUPerformanceIncidentReason.None,
+                _detector.Active ? _incidentSeverity : observation.SuppressRateTriggers ? "warmup" : "healthy"));
             _nextHeartbeatTime = observation.RealTime + TimeSpan.FromSeconds(heartbeatSeconds);
         }
+
+        // Keep the pre-incident comparison baseline, while sampling heartbeats on the same cadence during lag.
+        if (_detector.Active)
+            return;
 
         double baselineSeconds = Math.Max(5, _config.GetCVar(CCVars.CMUServerPerformanceBaselineInterval));
         if (observation.RealTime < _nextBaselineTime || observation.SuppressRateTriggers)
@@ -560,6 +586,10 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         }
 
         _nextStallLogTime = observation.RealTime + TimeSpan.FromSeconds(1);
+        LogOperations();
+        _sawmill.Warning(Invariant(
+            $"[CMU-PERF] runtime-window incidentId={_activeIncidentId} observedTick={observation.Tick} ",
+            $"windowMs={_runtimeWindowMs:F3} gcPauseMs={_gcPauseMs:F3} processWide=true"));
         var phase = _phases.LastFrameWorst;
         _sawmill.Warning(Invariant(
             $"[CMU-PERF] stall incidentId={_activeIncidentId} scope={Scope(observation)} round={observation.RoundId} ",
@@ -582,11 +612,26 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         string source,
         bool bypassCooldown)
     {
+        // Stall/incident summaries are emitted independently. Bound repeated automatic
+        // parsing and detail logs without discarding their occurrence or worst scalars.
+        if (source != "manual" && !_detailGate.TryCapture(_timing.RealTime,
+                observation.FrameMilliseconds, observation.AllocatedBytes))
+        {
+            _suppressedDetailReports++;
+            _detailPending = true;
+            if (_nextDetailTime < _detailGate.NextAllowed) _nextDetailTime = _detailGate.NextAllowed;
+            return;
+        }
+        using var cost = _detailCost.Measure();
+        using var reportScope = _profiler.Group("CMU Diagnostics Report");
         _detailPending = false;
         _lastDetailTime = observation.RealTime;
-        double stallMs = _config.GetCVar(CCVars.CMUServerPerformanceStallMilliseconds);
-        if (stallMs > 0 && observation.FrameMilliseconds >= stallMs)
-            _nextStallDetailTime = observation.RealTime + TimeSpan.FromSeconds(30);
+        _memory.Sample(_timing.RealTime);
+        _sawmill.Warning(Invariant($"[CMU-PERF] memory incidentId={_activeIncidentId} source={source} ") + DescribeMemory() + " " + DescribePvsRetention());
+        LogOperations();
+        if (_spikeCapture.ShouldCapture(observation.RealTime, observation.FrameMilliseconds, observation.AllocatedBytes,
+                GetStallThreshold(), _config.GetCVar(CCVars.CMUServerPerformanceAllocationMiBPerFrame) * BytesPerMiB))
+            _spikeCapture.Record(observation.RealTime, observation.FrameMilliseconds, observation.AllocatedBytes);
         if (!bypassCooldown)
         {
             double cooldown = Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceDetailCooldown));
@@ -596,9 +641,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         int top = Math.Clamp(_config.GetCVar(CCVars.CMUServerPerformanceReportTop), 1, 25);
         CMUPerformanceChurnSnapshot current = _churn.Snapshot();
         CMUPerformanceChurnSnapshot baseline = _churnBaseline ?? current;
-        var systemNames = _entitySystemManager.GetEntitySystemTypes()
-            .Select(type => type.Name)
-            .ToHashSet(StringComparer.Ordinal);
+        var systemNames = EntitySystemNames;
         int frames = Math.Clamp(_config.GetCVar(CCVars.CMUServerPerformanceProfileFrames), 1, 64);
         int maxEvents = Math.Clamp(_config.GetCVar(CCVars.CMUServerPerformanceProfileMaxEvents), 128, 100000);
         CMUPerformanceProfileReport profile = CMUPerformanceProfilerReader.Capture(
@@ -606,10 +649,11 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             systemNames,
             frames,
             maxEvents);
-        if (profile.Frames.Count == 0 && _profiler.IsEnabled)
+        if (_profiler.IsEnabled && (profile.Frames.Count == 0 || profile.Coverage.UnindexedEvents > 0))
         {
             // Input processing can itself be slow. Its current frame is not indexed until this
-            // callback returns, so make one retry next frame without waiting for the detail cooldown.
+            // callback returns. Older completed frames do not explain that work, so retry once
+            // next frame even when the first capture found usable older history.
             _retryProfileAfterIndex = _profiler.Buffer.IndexWriteOffset;
             _retryProfileIncidentId = _activeIncidentId;
             _retryProfileSyncIncidentId = _pendingSyncIncidentId;
@@ -623,6 +667,8 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             $"baselineComponentsAdded={baseline.ComponentsAdded} currentComponentsAdded={current.ComponentsAdded}"));
 
         LogProfile(profile, top);
+        LogPvsStages();
+        LogPhysicsStages();
         foreach (var phase in _phases.Drain().OrderByDescending(row => row.MaxMs))
         {
             _sawmill.Warning(Invariant(
@@ -647,6 +693,8 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
 
         _sawmill.Warning(Invariant(
             $"[CMU-PERF] detail-end incidentId={_activeIncidentId} source={source}"));
+        // Completed scopes only: this report is included in the next status/report.
+        _sawmill.Warning("[CMU-PERF] diagnostics-cost " + DescribeDiagnosticsCost());
 
         // The report itself allocates and runs inside the current profiler frame. Skip that frame so diagnostics do not
         // attribute their own bounded report generation to gameplay or open a follow-up allocation incident.
@@ -670,9 +718,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             $"overflowErrors={errors.Overflow} correlationOnly=true"));
         foreach (var source in errors.Sources.OrderByDescending(source => source.Count).Take(4))
         {
-            string sample = CMURecentServerErrors.Format(new(0, source.Sawmill, source.Last));
-            if (sample.Length > 2048)
-                sample = sample[..2048] + " [truncated; see original error]";
+            var sample = CMUPerformanceErrorTracker.FormatSample(source);
             _sawmill.Warning(Invariant(
                 $"[CMU-PERF] error-source incidentId={_activeIncidentId} source={SanitizeName(source.Sawmill)} ",
                 $"count={source.Count} firstAt={source.FirstAt:O} lastAt={source.Last.Timestamp:O} ",
@@ -687,10 +733,12 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         _retryProfileAfterIndex = null;
         if (_retryProfileIncidentId != _activeIncidentId)
             return;
-        var names = _entitySystemManager.GetEntitySystemTypes().Select(type => type.Name).ToHashSet(StringComparer.Ordinal);
+        using var cost = _detailCost.Measure();
+        var names = EntitySystemNames;
         var report = CMUPerformanceProfilerReader.Capture(_profiler, names,
             _config.GetCVar(CCVars.CMUServerPerformanceProfileFrames),
-            _config.GetCVar(CCVars.CMUServerPerformanceProfileMaxEvents));
+            _config.GetCVar(CCVars.CMUServerPerformanceProfileMaxEvents),
+            sinceIndexOffset: index);
         _sawmill.Warning(Invariant(
             $"[CMU-PERF] profile-retry incidentId={_activeIncidentId} syncIncidentId={_retryProfileSyncIncidentId} observedTick={_timing.CurTick} ",
             $"reason=frame-completed originalIndex={index} currentIndex={_profiler.Buffer.IndexWriteOffset} ",
@@ -706,6 +754,17 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
 
         CaptureDetailedReport(observation, "cooldown-expired", bypassCooldown: false);
     }
+
+    private string DescribeDiagnosticsCost() => Invariant(
+        $"updateCalls={_updateCost.Calls} updateTotalMs={_updateCost.TotalMilliseconds:F3} updateMaxMs={_updateCost.MaximumMilliseconds:F3} ",
+        $"updateAllocatedBytes={_updateCost.AllocatedBytes} detailCalls={_detailCost.Calls} detailTotalMs={_detailCost.TotalMilliseconds:F3} ",
+        $"detailMaxMs={_detailCost.MaximumMilliseconds:F3} detailAllocatedBytes={_detailCost.AllocatedBytes} ",
+        $"runtimeCalls={_runtimeCost.Calls} runtimeTotalMs={_runtimeCost.TotalMilliseconds:F3} runtimeMaxMs={_runtimeCost.MaximumMilliseconds:F3} ",
+        $"memoryReadCalls={_memory.Cost.Calls} memoryReadTotalMs={_memory.Cost.TotalMilliseconds:F3} memoryReadMaxMs={_memory.Cost.MaximumMilliseconds:F3} ",
+        $"probeCalls={_probeCost.Calls} probeTotalMs={_probeCost.TotalMilliseconds:F3} probeMaxMs={_probeCost.MaximumMilliseconds:F3} ",
+        $"sampleCalls={_sampleCost.Calls} sampleTotalMs={_sampleCost.TotalMilliseconds:F3} sampleMaxMs={_sampleCost.MaximumMilliseconds:F3} ",
+        $"coalescedDetails={_detailGate.Coalesced} coalescedWorstFrameMs={_detailGate.WorstFrameMilliseconds:F3} ",
+        $"coalescedWorstAllocatedBytes={_detailGate.WorstAllocatedBytes} elapsedMainThread=true detailIncludedInUpdate=true subspansOverlap=true cumulative=true");
 
     private void LogProfile(CMUPerformanceProfileReport profile, int top)
     {
@@ -739,6 +798,20 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
                 $"timeMs={frame.TimeSeconds * 1000:F3} allocatedBytes={frame.AllocatedBytes} ticks={frame.TickCount} ",
                 $"partial={frame.Partial} firstRetainedTick={frame.FirstTick?.ToString(CultureInfo.InvariantCulture) ?? "unknown"} ",
                 $"lastRetainedTick={frame.LastTick?.ToString(CultureInfo.InvariantCulture) ?? "unknown"}"));
+            var frameSamples = profile.FrameSamples.FirstOrDefault(row => row.IndexOffset == frame.IndexOffset);
+            if (frameSamples == null)
+                continue;
+            var selected = frameSamples.Samples.OrderByDescending(row => row.TotalSeconds).Take(5)
+                .Concat(frameSamples.Samples.OrderByDescending(row => row.TotalAllocatedBytes).Take(3))
+                .Concat(frameSamples.Samples.Where(row => row.Name.StartsWith("CMU ", StringComparison.Ordinal)).Take(5))
+                .Distinct();
+            foreach (var row in selected)
+            {
+                _sawmill.Warning(Invariant(
+                    $"[CMU-PERF] profile-frame-sample incidentId={_activeIncidentId} index={frame.IndexOffset} ",
+                    $"kind={row.Kind} name={SanitizeName(row.Name)} calls={row.Count} ",
+                    $"totalMs={row.TotalSeconds * 1000:F3} allocatedBytes={row.TotalAllocatedBytes} inclusive=true partial={frame.Partial}"));
+            }
         }
 
         LogProfileRows("system-time", profile.Samples
@@ -757,6 +830,11 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             .Where(row => !row.EntitySystem)
             .OrderByDescending(row => row.TotalAllocatedBytes)
             .Take(Math.Min(top, 5)));
+
+        // Parent scopes otherwise crowd the individual physics stages out of the top-five engine rows.
+        LogProfileRows("physics-time", profile.Samples.Where(row => !row.EntitySystem && row.Name is
+            "PreSolve" or "Broadphase" or "Collide" or "Generate Manifolds" or
+            "Build Islands" or "Solve Islands" or "PostSolve"));
 
         var gcCounters = profile.Counters.Where(row => row.Name is "Gen 0 Count" or "Gen 1 Count" or "Gen 2 Count");
         foreach (CMUPerformanceProfileCounter counter in gcCounters.Concat(profile.Counters
@@ -818,7 +896,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             $"sentPacketsTotal={observation.SentPacketsTotal} receivedPacketsTotal={observation.ReceivedPacketsTotal} ",
             $"profileFrame={observation.ProfileFrame?.ToString(CultureInfo.InvariantCulture) ?? "unknown"} ",
             $"allocatedBytes={observation.AllocatedBytes} profiler={_profiler.IsEnabled} ",
-            $"metrics={_config.GetCVar(CVars.MetricsEnabled)}");
+            $"metrics={_config.GetCVar(CVars.MetricsEnabled)} ") + DescribeMemory();
     }
 
     private IReadOnlyList<CMUNetworkMessageRate> CaptureMessageRates(double elapsed)
@@ -847,6 +925,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         if (now < _nextProfilerProbeTime)
             return _allocationBreachPending;
 
+        using var cost = _probeCost.Measure();
         _nextProfilerProbeTime = now + TimeSpan.FromSeconds(ProfilerProbeSeconds);
         if (!CMUPerformanceProfilerReader.TryGetFrameWindow(
                 _profiler,
@@ -921,6 +1000,12 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         _shortRates.Reset();
         _churnRates.Reset();
         _detector.Reset();
+        _spikeCapture.Clear();
+        _operations.Clear();
+        _pvsMetrics.Reset(now);
+        _physicsMetrics.Reset(now);
+        ResetPerformanceWindow(now, true);
+        _lastRuntimeSample = default;
         _churnBaseline = _churn.Snapshot();
         _lastMessageBandwidth = new(_netManager.MessageBandwidthUsage);
         _haveNetworkStats = false;
@@ -978,6 +1063,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             _profilerEnabledByDiagnostics = false;
             _sawmill.Info("[CMU-PERF] diagnostics-disabled");
         }
+        RefreshPerformanceWindowEnabled(enabled);
     }
 
     private void SetLogEnabled(bool enabled)
@@ -1058,6 +1144,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             $"capturePhase=input-post-engine churnIncidents={_config.GetCVar(CCVars.CMUServerPerformanceChurnIncidents)} ",
             $"sampleSeconds={Math.Max(0.1, _config.GetCVar(CCVars.CMUServerPerformanceSampleInterval)):F2} ",
             $"stallMs={Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceStallMilliseconds)):F1} ",
+            $"gameplayStallMs={Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceGameplayStallMilliseconds)):F1} ",
             $"criticalStallMs={Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceCriticalStallMilliseconds)):F1}"));
 
         bool runtimeMetrics = _config.GetCVar(CVars.MetricsRuntime);
@@ -1071,15 +1158,25 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         {
             _sawmill.Warning(Invariant(
                 $"[CMU-PERF] runtime-metrics-disabled metrics={metrics} runtime={runtimeMetrics} ",
-                $"retainedHeapRssGcThreadPoolUnavailable=true action=enable-and-scrape-runtime-metrics"));
+                $"memoryLogSamplesAvailable=true gcPauseWindowAvailable=true action=enable-and-scrape-runtime-metrics-for-continuous-history"));
         }
+    }
+
+    private double GetStallThreshold()
+    {
+        double general = Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceStallMilliseconds));
+        double gameplay = Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceGameplayStallMilliseconds));
+        if (gameplay > 0 && !_timing.Paused && _ticker?.RunLevel == GameRunLevel.InRound &&
+            _ticker.RoundDuration().TotalSeconds >= 30)
+            return general > 0 ? Math.Min(general, gameplay) : gameplay;
+        return general;
     }
 
     private CMUPerformanceIncidentThresholds ReadThresholds()
     {
         bool churn = _config.GetCVar(CCVars.CMUServerPerformanceChurnIncidents);
         return new(
-            Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceStallMilliseconds)),
+            GetStallThreshold(),
             Math.Clamp(_config.GetCVar(CCVars.CMUServerPerformanceLowTpsRatio), 0, 1),
             Math.Clamp(_config.GetCVar(CCVars.CMUServerPerformanceLowFpsRatio), 0, 1),
             Math.Max(0, _config.GetCVar(CCVars.CMUServerPerformanceBreachDuration)),
@@ -1234,6 +1331,7 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
             return;
 
         _churn.ComponentAdded(args.ComponentType.Name);
+        ObserveWindowProjectile(args);
         _componentAddCounter?.Add(1);
     }
 
@@ -1269,9 +1367,19 @@ public sealed partial class CMUServerPerformanceDiagnosticsManager : ICMUServerP
         return double.IsFinite(value) ? value : 0;
     }
 
-    private static string SanitizeName(string name)
+    private string SanitizeName(string name)
     {
-        return name.Replace(' ', '_').Replace('\r', '_').Replace('\n', '_');
+        if (name.AsSpan().IndexOfAny(' ', '\r', '\n') < 0) return name;
+        if (_sanitizedNames.TryGetValue(name, out var cached)) return cached;
+        var sanitized = string.Create(name.Length, name, static (chars, source) =>
+        {
+            for (var i = 0; i < source.Length; i++)
+                chars[i] = source[i] is ' ' or '\r' or '\n' ? '_' : source[i];
+        });
+        // Names can originate in diagnostics extensions. Bound retained count and string length.
+        if (name.Length <= 256 && _sanitizedNames.Count < 2048)
+            _sanitizedNames.Add(name, sanitized);
+        return sanitized;
     }
 
     internal static string Invariant(params FormattableString[] values)

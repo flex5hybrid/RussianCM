@@ -1,0 +1,409 @@
+# Construction graphs for the Charon's Crucible framed windows, cloned from RMC's Solaris windows.
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCrucibleTeal
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCrucibleTeal
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlass
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCrucibleTeal
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlass1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCrucibleTealReinforced
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCrucibleTealReinforced
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlassReinforced
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCrucibleTealReinforced
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlassReinforced1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCrucibleOrange
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCrucibleOrange
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlass
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCrucibleOrange
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlass1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCrucibleOrangeReinforced
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCrucibleOrangeReinforced
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlassReinforced
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCrucibleOrangeReinforced
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlassReinforced1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCrucibleOrangeAlt
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCrucibleOrangeAlt
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlass
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCrucibleOrangeAlt
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlass1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCrucibleOrangeAltReinforced
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCrucibleOrangeAltReinforced
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlassReinforced
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCrucibleOrangeAltReinforced
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlassReinforced1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCruciblePurple
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCruciblePurple
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlass
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCruciblePurple
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlass1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing
+
+- type: constructionGraph
+  parent: RMC
+  id: CMUGraphWindowCharonsCruciblePurpleReinforced
+  start: start
+  graph:
+  - node: start # not currently buildable
+
+  - node: windowFrame
+    entity: CMUWindowFrameCharonsCruciblePurpleReinforced
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 2
+      - !type:DeleteEntity
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Anchoring
+        doAfter: 2
+        duplicateConditions: All
+
+    - to: window
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - material: CMGlassReinforced
+        amount: 2
+        doAfter: 2
+
+  - node: window
+    entity: CMUWindowCharonsCruciblePurpleReinforced
+    edges:
+    - to: windowFrame
+      completed:
+      - !type:SnapToGrid
+        southRotation: true
+      - !type:SpawnPrototype
+        prototype: CMSheetGlassReinforced1
+        amount: 2
+      conditions:
+      - !type:EntityAnchored {}
+      steps:
+      - tool: Screwing
+      - tool: Prying
+      - tool: Screwing

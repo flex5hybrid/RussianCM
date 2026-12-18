@@ -1,7 +1,7 @@
 - type: guideEntry
   parent: RMC
   id: CMUResearchIndex
-  name: Research
+  name: cmu-guide-entry-research
   text: "/ServerInfo/Guidebook/CMU14/research/CMURBIndex.xml"
   priority: 3
   children:
@@ -11,38 +11,46 @@
 - type: guideEntry
   parent: RMC
   id: CMUResearch
-  name: Chemistry
+  name: cmu-guide-entry-research-chemistry
   priority: 1
   text: "/ServerInfo/Guidebook/CMU14/research/CMUResearch.xml"
   children:
   - CMURDT
   - CMUXRF
   - CMUSIM
+  - CMUChemSynthesizer
 
 - type: guideEntry
   parent: RMC
   id: CMURDT
-  name: The Research Data Terminal
+  name: cmu-guide-entry-research-rdt
   priority: 1
   text: "/ServerInfo/Guidebook/CMU14/research/CMURDT.xml"
 
 - type: guideEntry
   parent: RMC
   id: CMUXRF
-  name: The XRF Scanner
+  name: cmu-guide-entry-research-xrf
   priority: 2
   text: "/ServerInfo/Guidebook/CMU14/research/CMUXRF.xml"
 
 - type: guideEntry
   parent: RMC
   id: CMUSIM
-  name: The Synthesis Simulator
+  name: cmu-guide-entry-research-simulator
   priority: 3
   text: "/ServerInfo/Guidebook/CMU14/research/CMUSIM.xml"
 
 - type: guideEntry
   parent: RMC
+  id: CMUChemSynthesizer
+  name: cmu-guide-entry-research-synthesizer
+  priority: 4
+  text: "/ServerInfo/Guidebook/CMU14/research/CMUChemSynthesizer.xml"
+
+- type: guideEntry
+  parent: RMC
   id: CMUBotany
-  name: Hydroponics
+  name: cmu-guide-entry-research-hydroponics
   priority: 2
   text: "/ServerInfo/Guidebook/CMU14/research/CMUBotany.xml"

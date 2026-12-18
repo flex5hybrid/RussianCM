@@ -4,6 +4,7 @@ using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server.Antag.Components;
 using Content.Server.Chat.Managers;
+using Content.Server.CMU14.Round; // CMU14
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Events;
 using Content.Server.GameTicking.Rules;
@@ -25,6 +26,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
+using Content.Shared._RMC14.Marines.Skills; // CMU14
 using Content.Shared.Whitelist;
 using JetBrains.Annotations;
 using Robust.Server.Audio;
@@ -59,6 +61,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     [Dependency] private IBanManager _ban = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IPrototypeManager _proto = default!; // CMU14: antag gamemode-blacklist lookups
     [Dependency] private IServerPreferencesManager _pref = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private ArrivalsSystem _arrivals = default!;
@@ -71,6 +74,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     [Dependency] private MindSystem _mind = default!;
     [Dependency] private PlayTimeTrackingSystem _playTime = default!;
     [Dependency] private RoleSystem _role = default!;
+    [Dependency] private SkillsSystem _skills = default!; // CMU14
     [Dependency] private TransformSystem _transform = default!;
 
     // arbitrary random number to give late joining some mild interest.
@@ -347,8 +351,11 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
 
     private float GetWeight(ICommonSession player)
     {
+        // CMU14: pity weighting, see AntagPitySystem.
         // TODO: Actually add weights! This is placeholder for a future PR.
-        return 1f;
+        // CMU14
+        // return 1f;
+        return EntityManager.EntitySysManager.GetEntitySystem<AntagPitySystem>().GetWeight(player);
     }
 
     private void AssignAntags(Entity<AntagSelectionComponent> gameRule)
@@ -790,6 +797,13 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
 
         _loadout.Equip(antag, gear, prototype.RoleLoadout);
 
+        // CMU14: Grant starting skills without overriding existing higher levels
+        foreach (var (type, level) in prototype.StartingSkills)
+        {
+            if (_skills.GetSkill(antag, type) < level)
+                _skills.SetSkill(antag, type, level);
+        }
+
         // Ensure that we have the right mind for our entity.
         if (!_mind.TryGetMind(player, out var mind, out var mindComp) || mindComp.OwnedEntity != antag)
             mind = _mind.CreateMind(player.UserId, Name(antag));
@@ -799,7 +813,8 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         AssignMind(gameRule, prototype, mind, antag);
 
         Log.Debug($"Assigned {ToPrettyString(antag):target}, mind {ToPrettyString(mind):target} as antagonist: {ToPrettyString(gameRule):user}");
-        _adminLogger.Add(LogType.AntagSelection, $"Assigned {ToPrettyString(antag):target}, mind {ToPrettyString(mind):target} as antagonist: {ToPrettyString(gameRule):user}");
+        // CMU14: _adminLogger.Add(LogType.AntagSelection, $"Assigned {ToPrettyString(antag):target}, mind {ToPrettyString(mind):target} as antagonist: {ToPrettyString(gameRule):user}");
+        _adminLogger.Add(LogType.AntagSelection, LogImpact.Extreme, $"Assigned {ToPrettyString(antag):target}, mind {ToPrettyString(mind):target} as antagonist: {ToPrettyString(gameRule):user}");
 
         SendBriefing(player, prototype.Briefing);
 

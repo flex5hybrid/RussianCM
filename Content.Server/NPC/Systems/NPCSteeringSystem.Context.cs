@@ -216,6 +216,7 @@ public sealed partial class NPCSteeringSystem
                     // We're still coming to a stop so wait for the do_after.
                     if (body.LinearVelocity.LengthSquared() > 0.01f)
                     {
+                        CMUHoldAtObstacle(steering); // CMU14: actually brake instead of circling on the blended heading.
                         return true;
                     }
 
@@ -234,6 +235,7 @@ public sealed partial class NPCSteeringSystem
                         steering.Status = SteeringStatus.NoPath;
                         return false;
                     case SteeringObstacleStatus.Continuing:
+                        CMUHoldAtObstacle(steering); // CMU14: stand still so move-breaking do-afters (prying) aren't cancelled.
                         CheckPath(uid, steering, xform, needsPath, targetDistance);
                         return true;
                     default:
@@ -423,6 +425,10 @@ public sealed partial class NPCSteeringSystem
             return;
         }
 
+        // CMU14: preserve hazard detours when the entity has already moved off the first polygon.
+        if (HasComp<NPCPathAvoidanceComponent>(uid))
+            return;
+
         // Otherwise, take the node after the nearest node.
 
         // TODO: Really need layer support
@@ -513,6 +519,10 @@ public sealed partial class NPCSteeringSystem
         foreach (var ent in ents)
         {
             // TODO: If we can access the door or smth.
+            // CMU14: do not steer away from bodies the swarm can pass through.
+            if (IsSwarmPassable(uid, ent))
+                continue;
+
             if (!_physicsQuery.TryGetComponent(ent, out var otherBody) ||
                 !otherBody.Hard ||
                 !otherBody.CanCollide ||
@@ -580,11 +590,25 @@ public sealed partial class NPCSteeringSystem
         int mask,
         PhysicsComponent body,
         TransformComponent xform,
+        Span<float> interest, // CMU14: soft spacing for swarm members.
         Span<float> danger)
     {
         var objectRadius = 0.25f;
         var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
         var ourVelocity = body.LinearVelocity;
+        // CMU14: accumulate soft spacing before blending it into the destination seek.
+        var swarmSeparation = Vector2.Zero;
+        var swarmProximity = 0f;
+        var allowSwarmSpacing = TryComp<NPCSteeringComponent>(uid, out var swarmSteering) &&
+            (swarmSteering.Status == SteeringStatus.InRange || swarmSteering.CurrentPath.Count > 0);
+        // In a narrow passage, yield spacing to the route rather than pinning members against walls.
+        foreach (var obstacleDanger in danger)
+        {
+            if (obstacleDanger <= 0.01f)
+                continue;
+            allowSwarmSpacing = false;
+            break;
+        }
         _factionQuery.TryGetComponent(uid, out var ourFaction);
         var ents = _entSetPool.Get();
         _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Approximate);
@@ -592,6 +616,13 @@ public sealed partial class NPCSteeringSystem
         foreach (var ent in ents)
         {
             // TODO: If we can access the door or smth.
+            // CMU14: passable bodies do not block paths, but lessers keep soft spacing.
+            if (allowSwarmSpacing && AccumulateSwarmSeparation(uid, ent, worldPos, ref swarmSeparation, ref swarmProximity))
+                continue;
+
+            if (IsSwarmPassable(uid, ent))
+                continue;
+
             if (!_physicsQuery.TryGetComponent(ent, out var otherBody) ||
                 !otherBody.Hard ||
                 !otherBody.CanCollide ||
@@ -645,6 +676,8 @@ public sealed partial class NPCSteeringSystem
             }
         }
 
+        // CMU14: static obstacle danger still wins over this soft movement preference.
+        ApplySwarmSeparation(offsetRot, swarmSeparation, swarmProximity, interest);
         _entSetPool.Return(ents);
     }
 

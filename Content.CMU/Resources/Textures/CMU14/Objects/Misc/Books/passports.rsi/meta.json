@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Resprited by nzzy for CM14.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "cca"
+    },
+    {
+      "name": "icsc"
+    },
+    {
+      "name": "other"
+    },
+    {
+      "name": "twe"
+    },
+    {
+      "name": "uacaribbean"
+    },
+    {
+      "name": "ualunarandoffworld"
+    },
+    {
+      "name": "uanorthamerica"
+    },
+    {
+      "name": "uasouthamerica"
+    },
+    {
+      "name": "upp"
+    }
+  ]
+}

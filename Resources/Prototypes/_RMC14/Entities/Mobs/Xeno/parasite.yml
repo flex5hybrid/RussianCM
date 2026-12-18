@@ -10,6 +10,7 @@
   - type: GuideHelp
     guides:
     - RMCGuideRoleParasite
+  - type: RMCAnimalPrey
   - type: GhostRole
     name: cm-job-name-xeno-parasite
     prob: 0
@@ -22,6 +23,7 @@
     carrierWhitelist:
       components:
       - Synth
+      - Yautja # CMU14: Yautja may carry this caste too - CM-SS13's grab gate reaches MOB_SIZE_XENO (mob_grab.dm:82-89).
   - type: MobState
     allowedStates:
     - Alive
@@ -80,6 +82,10 @@
     # - RMCDecalSpawnerGibsParasite # TODO
     - RMCGibEffectXenoSmall
   - type: XenoParasite
+    # CMU14: attachment timing is balance data, not a test or system constant.
+    fallOffDelay: 15
+    cmuMinHugTime: 120
+    cmuMaxHugTime: 300
   - type: InfectOnPullAttempt
   - type: Item
     size: Invalid
@@ -134,13 +140,18 @@
     stateName: parasite
   - type: RMCBuckleOffset
     offset: 0, 0
-  - type: XenoRankNames #TODO change ranks based on total hugs done
+  - type: XenoRankNames # CMU14
+  # TODO: change ranks based on total hugs done
     rankNames:
       0: rmc-xeno-young
       2: rmc-xeno-mature-parasite
       3: rmc-xeno-elder-parasite
       4: rmc-xeno-ancient-parasite
       5: rmc-xeno-prime-parasite
+      6: rmc-xeno-apex-parasite
+      7: rmc-xeno-royal-parasite
+      8: rmc-xeno-nemesis
+      9: rmc-xeno-nemesis
   - type: FixedIdentity
     name: cmu-job-name-xeno-unknown
     whitelist:
@@ -176,6 +187,7 @@
     - ActionXenoZoom
   - type: XenoStrain
     name: rmc-xeno-watcher-name
+    baseCaste: CMXenoParasite # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-watcher-description
     popup: rmc-xeno-watcher-popup
   - type: XenoZoom

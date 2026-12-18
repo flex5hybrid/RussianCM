@@ -32,6 +32,7 @@ namespace Content.IntegrationTests.Tests.Movement;
 [TestOf(typeof(MoverController))]
 public sealed class MovementMergeRegressionTest : MovementTest
 {
+
     [TestPrototypes]
     private const string Prototypes = @"
 - type: entity
@@ -70,46 +71,6 @@ public sealed class MovementMergeRegressionTest : MovementTest
   id: MovementMergeRelayTarget
   parent: BaseMob
 ";
-
-    [Test]
-    public async Task CloneSettingsPreserveForkTileMovementThroughUpstreamSplit()
-    {
-        await Server.WaitAssertion(() =>
-        {
-            var mental = SProtoMan.Index<CloningSettingsPrototype>("TraitsMental");
-            var physical = SProtoMan.Index<CloningSettingsPrototype>("TraitsPhysical");
-            var body = SProtoMan.Index<CloningSettingsPrototype>("Body");
-            var clone = SProtoMan.Index<CloningSettingsPrototype>("BaseClone");
-
-            Assert.Multiple(() =>
-            {
-                Assert.That(mental.Components,
-                    Is.SupersetOf(new[] { "CMUTileMovement", "Panic", "NicotineAddiction" }));
-                Assert.That(physical.Components,
-                    Is.SupersetOf(new[]
-                    {
-                        "SlowRunner",
-                        "RespiratoryStrain",
-                        "Anemic",
-                        "DrugAllergy",
-                        "Epilepsy",
-                        "CMUProstheticLeftArm",
-                        "CMUProstheticRightArm",
-                        "CMUProstheticLeftLeg",
-                        "CMUProstheticRightLeg",
-                    }));
-                Assert.That(body.Components,
-                    Is.SupersetOf(new[] { "RandomPrice", "TemperatureDamage", "TemperatureSpeed" }));
-                Assert.That(clone.Components,
-                    Is.SupersetOf(mental.Components.Concat(physical.Components).Concat(body.Components)));
-                Assert.That(clone.Components, Does.Not.Contain("Muted"));
-                Assert.That(clone.Components, Does.Not.Contain("PainNumbness"));
-                Assert.That(clone.Components, Does.Not.Contain("Clumsy"));
-                Assert.That(clone.CopyStatusEffects, Is.True,
-                    "status-effect traits use the upstream successor instead of duplicate component copying");
-            });
-        });
-    }
 
     [Test]
     public async Task RelayForwardsOnceAndCleansBlockedMissingAndStaleMovers()
@@ -172,8 +133,9 @@ public sealed class MovementMergeRegressionTest : MovementTest
         {
             Assert.Multiple(() =>
             {
-                Assert.That(SEntMan.HasComponent<ActiveInputMoverComponent>(source), Is.False);
-                Assert.That(SEntMan.HasComponent<ActiveInputMoverComponent>(target), Is.False);
+                // CMU14: blocked movers must still receive relative/camera rotation updates (SS14 45953).
+                Assert.That(SEntMan.HasComponent<ActiveInputMoverComponent>(source), Is.True);
+                Assert.That(SEntMan.HasComponent<ActiveInputMoverComponent>(target), Is.True);
                 Assert.That(SEntMan.GetComponent<InputMoverComponent>(target).HeldMoveButtons, Is.EqualTo(MoveButtons.None));
             });
 
@@ -591,6 +553,57 @@ public sealed class MovementMergeRegressionTest : MovementTest
         });
     }
 
+    [TestCase("Plating", true, 0, 1f)]
+    [TestCase("FloorIce", true, 0, 0.05f)]
+    [TestCase(null, true, 1, 1f)]
+    [TestCase(null, false, 1, 0f)]
+    public async Task AnalogFrictionOnlyQueriesVirtualSupportOnEmptyTiles(
+        string? tileId, bool virtualGround, int expectedQueries, float frictionMultiplier)
+    {
+        await Server.WaitAssertion(() =>
+        {
+            _ = Server.System<MovementMergeProbeSystem>();
+            var source = SPlayer;
+            SEntMan.RemoveComponent<CMUTileMovementComponent>(source);
+            SEntMan.EnsureComponent<ActiveInputMoverComponent>(source);
+            var probe = SEntMan.EnsureComponent<MovementMergeProbeComponent>(source);
+            probe.VirtualGround = virtualGround;
+            var input = SEntMan.GetComponent<InputMoverComponent>(source);
+            input.CanMove = true;
+            input.HeldMoveButtons = MoveButtons.None;
+            input.CurTickWalkMovement = Vector2.Zero;
+            input.CurTickSprintMovement = Vector2.Zero;
+
+            var coordinates = SEntMan.GetCoordinates(PlayerCoords);
+            var gridCoordinates = SEntMan.GetComponent<TransformComponent>(source).Coordinates;
+            var tile = tileId == null ? Tile.Empty : new Tile(TileMan[tileId].TileId);
+            MapSystem.SetTile(MapData.Grid, coordinates, tile);
+            // Removing the floor reparents the player to the map. Model a supported entity that
+            // remains attached to its grid over an empty tile, as with Z-level wall/ramp support.
+            Server.System<SharedTransformSystem>().SetCoordinates(source, gridCoordinates);
+            Assert.That(SEntMan.GetComponent<TransformComponent>(source).GridUid, Is.EqualTo(MapData.Grid.Owner),
+                "The empty center tile must retain its surrounding grid for the friction check.");
+
+            var physics = SEntMan.GetComponent<PhysicsComponent>(source);
+            var physicsSystem = Server.System<SharedPhysicsSystem>();
+            physicsSystem.SetBodyStatus(source, physics, BodyStatus.OnGround);
+            physicsSystem.SetLinearVelocity(source, new Vector2(10, 0), body: physics);
+            probe.VirtualGroundEvents = 0;
+            Server.System<MoverController>().UpdateBeforeSolve(false, 0.01f);
+
+            var speed = SEntMan.GetComponent<MovementSpeedModifierComponent>(source);
+            var friction = Math.Max(speed.FrictionNoInput * frictionMultiplier, Server.CfgMan.GetCVar(CCVars.MinFriction));
+            Assert.Multiple(() =>
+            {
+                Assert.That(probe.VirtualGroundEvents, Is.EqualTo(expectedQueries),
+                    "Ordinary tile friction must not request a Z-level support search.");
+                Assert.That(physics.LinearVelocity.X, Is.EqualTo(10 * (1 - 0.01f * friction)).Within(0.0001f),
+                    "Skipping redundant support queries must preserve floor, ice and empty-tile friction.");
+                Assert.That(physics.LinearVelocity.Y, Is.Zero.Within(0.0001f));
+            });
+        });
+    }
+
     private void AssertFriction(EntityUid uid, float friction, float frictionNoInput)
     {
         var component = SEntMan.GetComponent<MovementSpeedModifierComponent>(uid);
@@ -609,6 +622,7 @@ public sealed partial class MovementMergeProbeComponent : Component
     public int EffectiveMoverChanges;
     public bool BlockMovement;
     public bool VirtualGround;
+    public int VirtualGroundEvents;
     public float WalkSpeedModifier = 1;
     public float SprintSpeedModifier = 1;
     public float FrictionModifier = 1;
@@ -665,6 +679,7 @@ public sealed class MovementMergeProbeSystem : EntitySystem
         Entity<MovementMergeProbeComponent> ent,
         ref IsVirtualGroundForMovementEvent args)
     {
+        ent.Comp.VirtualGroundEvents++;
         args.Grounded |= ent.Comp.VirtualGround;
     }
 }

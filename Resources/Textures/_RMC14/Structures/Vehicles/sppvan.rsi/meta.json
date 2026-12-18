@@ -28,6 +28,10 @@
             "directions": 4
         },
         {
+            "name": "damaged_frame_prisoner",
+            "directions": 4
+        },
+        {
             "name": "MISC"
         },
         {

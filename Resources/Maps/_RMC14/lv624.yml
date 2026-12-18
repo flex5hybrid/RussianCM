@@ -145219,14 +145219,14 @@ entities:
     - type: Transform
       pos: 37.5,-95.5
       parent: 1
-- proto: RMCCableCoil
+- proto: CMUCableThinLVStack # CMU14: replaced RMCCableCoil, thin LV cable
   entities:
   - uid: 20005
     components:
     - type: Transform
       pos: 42.508247,-7.5118093
       parent: 1
-- proto: RMCCableCoil1
+- proto: CMUCableThinLVStack1 # CMU14: replaced RMCCableCoil1, thin LV cable
   entities:
   - uid: 20006
     components:
@@ -145240,7 +145240,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -54.5,-50.5
       parent: 1
-- proto: RMCCableCoil30
+- proto: CMUCableThinLVStack # CMU14: replaced RMCCableCoil30, thin LV cable
   entities:
   - uid: 20008
     components:
@@ -151556,7 +151556,7 @@ entities:
     - type: Transform
       pos: 7.369315,-40.479717
       parent: 1
-- proto: RMCInflatableDoor
+- proto: CMUInflatableDoor # CMU14
   entities:
   - uid: 21021
     components:
@@ -151573,14 +151573,14 @@ entities:
     - type: Transform
       pos: 34.5,26.5
       parent: 1
-- proto: RMCInflatableDoorBroken
+- proto: CMUInflatableDoorBroken # CMU14
   entities:
   - uid: 21024
     components:
     - type: Transform
       pos: 35.5,28.5
       parent: 1
-- proto: RMCInflatableWall
+- proto: CMUInflatableWall # CMU14
   entities:
   - uid: 21025
     components:
@@ -151712,7 +151712,7 @@ entities:
     - type: Transform
       pos: 33.5,26.5
       parent: 1
-- proto: RMCInflatableWallBroken
+- proto: CMUInflatableWallBroken # CMU14
   entities:
   - uid: 21051
     components:

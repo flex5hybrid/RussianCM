@@ -1,0 +1,113 @@
+- type: entity
+  parent: [RMCBaseWeaponLauncher, RMCBaseAttachableHolder]
+  name: PZX-3
+  id: CMUWeaponLauncherProdigyPZX3
+  description: "The PZX-3 Shoulder Launched Multipurpose Assault Weapon is a powerful anti-armor infantry weapon. Used to take out light-tanks and enemy structures, it is a dangerous weapon with a variety of combat uses, depending on the loaded ammunition, and is capable of firing both shells and rocket-propelled grenades."
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/rocketlauncher/icon.rsi
+    layers:
+      - state: base
+        map: ["enum.GunVisualLayers.Base"]
+      - state: mag-0-0
+        map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/rocketlauncher/32x32.rsi
+  - type: Item
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/rocketlauncher/32x32.rsi
+    size: Large
+  - type: Appearance
+  - type: MagazineVisuals
+    magState: mag-0
+    steps: 1
+    zeroVisible: false
+  - type: Gun
+    fireRate: 0.83
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/m5_shoot.ogg
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+        - CMURocketAmmo110mm        # FIXED: was the prototype IDs, which are not tags
+  - type: Corrodible
+    isCorrodible: false
+  - type: RMCMagneticItem
+  - type: CMUBackblast
+    nearEffect: CMUBackblastSmokeNear
+    farEffect: CMUBackblastSmokeFar
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+      - CMUPathogenWalker
+  - type: GunUserWhitelist # CMU14
+    whitelist:
+      components:
+      - DemoSpecWhitelist
+
+- type: entity
+  id: CMURocket110mm
+  name: 110mm high-explosive rocket
+  parent: BaseItem
+  description: A rocket tube compatible with the PZX-3 loaded with a HE warhead. Deals high damage to soft targets on direct hit and splashes other targets in a 5-meter-wide area. Has decreased effect on heavily armored targets.
+  components:
+  - type: Tag
+    tags:
+    - CMURocketAmmo110mm
+  - type: CartridgeAmmo
+    proto: RMCProjectileRocket84mm
+    deleteOnSpawn: false
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/rocket.rsi
+    layers:
+    - state: HE
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: Item
+    size: Normal
+  - type: Appearance
+  - type: SpentAmmoVisuals
+    state: m5_84mm_he
+    suffix: false
+  - type: IgnorePredictionHide
+  - type: AssistedReloadAmmo
+
+- type: entity
+  id: CMURocket110mmAntiArmor
+  name: 110mm anti-armor rocket
+  parent: CMURocket110mm
+  description: A rocket tube compatible with the PZX-3 loaded with an AP warhead. Capable of piercing and downing heavily armored targets. Deals very little to no splash damage. Inflicts guaranteed stun to most targets. Has high accuracy within 7 meters.
+  components:
+  - type: CartridgeAmmo
+    proto: RMCProjectileRocket84mmAntiArmor
+    deleteOnSpawn: false
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/rocket.rsi
+    layers:
+    - state: AP
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: SpentAmmoVisuals
+    state: m5_84mm_ap
+    suffix: false
+  - type: IgnorePredictionHide
+
+- type: entity
+  parent: CMURocket110mm
+  id: CMURocket110mmWhitePhosphorus
+  name: 110mm white phosphorus rocket
+  description: A rocket tube loaded with a white phosphorus incendiary warhead. Has two damaging factors. On hit disperses X-Variant Napthal (blue flames) in a 4-meter radius circle, ignoring cover, while simultaneously bursting into highly heated shrapnel that ignites targets within slightly bigger area.
+  components:
+  - type: CartridgeAmmo
+    proto: RMCProjectileRocket84mmWhitePhosphorus
+    deleteOnSpawn: false
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/rocket.rsi
+    layers:
+    - state: incendiary
+      map: ["enum.AmmoVisualLayers.Base"]
+  - type: SpentAmmoVisuals
+    state: m5_84mm_incendiary
+    suffix: false
+  - type: IgnorePredictionHide
+
+- type: Tag
+  id: CMURocketAmmo110mm

@@ -1,0 +1,623 @@
+meta:
+  format: 7
+  category: Grid
+  engineVersion: v290.0.0
+  forkId: ""
+  forkVersion: ""
+  time: 11/30/2026 07:10:36
+  entityCount: 69
+maps: []
+grids:
+- 1
+orphans:
+- 1
+nullspace:
+- 50
+tilemap:
+  0: Space
+  1: CMFloorPlating
+  12: CMUFloorPlatingCorsatCharonsCrucible
+  2: CMUFloorStrataAltred3East
+  3: CMUFloorStrataAltred3Northeast
+  4: CMUFloorStrataAltred3Northwest
+  5: CMUFloorStrataAltred3Southeast
+  6: CMUFloorStrataAltred3Southwest
+  7: CMUFloorStrataAltred3West
+  8: CMUFloorStrataAltred4
+  9: CMUFloorStrataAltred4East
+  10: CMUFloorStrataAltred4North
+  11: CMUFloorStrataAltred4West
+entities:
+- proto: ""
+  entities:
+  - uid: 1
+    components:
+    - type: MetaData
+      name: grid
+    - type: Transform
+      parent: invalid
+    - type: MapGrid
+      chunks:
+        0,0:
+          ind: 0,0
+          tiles: AQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAJAAAAAAAACQAAAAAAAAsAAAAAAAALAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAACQAAAAAAAAYAAAAAAAAFAAAAAAAACwAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAgAAAAAAAAHAAAAAAAAAgAAAAAAAAoAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAJAAAAAAAABwAAAAAAAAIAAAAAAAALAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAACAAAAAAAAAQAAAAAAAADAAAAAAAACgAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAgAAAAAAAAIAAAAAAAACgAAAAAAAAoAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: Broadphase
+    - type: Physics
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+    - type: Fixtures
+      fixtures: {}
+    - type: OccluderTree
+    - type: SpreaderGrid
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: GridPathfinding
+    - type: Gravity
+      inherent: True
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+      enabled: True
+    - type: ExplosionAirtightGrid
+    - type: RadiationGridResistance
+    - type: GridAtmosphere
+      version: 2
+      data:
+        chunkSize: 4
+    - type: GasTileOverlay
+    - type: AreaGrid
+      labels: {}
+      colors: {}
+      areas:
+        0,0: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,0: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,0: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,0: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,0: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,0: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        0,1: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,1: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,1: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,1: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,1: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,1: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        0,2: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,2: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,2: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,2: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,2: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,2: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        0,3: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,3: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,3: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,3: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,3: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,3: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        0,4: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,4: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,4: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,4: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,4: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,4: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        0,5: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,5: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,5: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,5: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,5: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,5: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        0,6: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,6: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,6: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,6: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,6: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,6: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        0,7: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        1,7: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        2,7: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        3,7: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        4,7: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+        5,7: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+      areaEntities: {}
+    - type: ChunkContainer
+      chunkEntities:
+      - 50
+    - type: TileHistory
+      chunkHistory: {}
+    - type: ImplicitRoof
+- proto: AU14PacketGrenadeFragM12Filled
+  entities:
+  - uid: 11
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.458099,1.5735846
+- proto: ChunkEntity
+  entities:
+  - uid: 50
+    components:
+    - type: ChunkEntity
+      root: 1
+    - type: DecalChunk
+      maxDecalId: 7
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            0: 1,1
+            1: 4,1
+            2: 3,2
+            3: 1,3
+            4: 4,3
+            5: 2,4
+            6: 1,6
+            7: 4,6
+- proto: CMApc
+  entities:
+  - uid: 10
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 4.5,6.5
+- proto: CMDeployableBarrier
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,1.5
+  - uid: 3
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,1.5
+- proto: CMRack
+  entities:
+  - uid: 4
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,3.5
+  - uid: 5
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,4.5
+  - uid: 6
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,4.5
+- proto: CMShellShotgunBuckshot
+  entities:
+  - uid: 7
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.6875,2.3125
+- proto: CMUAirtightSeal
+  entities:
+  - uid: 9
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,3.5
+      anchored: True
+- proto: CMUDoubleDoorCharonsCrucibleSolid
+  entities:
+  - uid: 8
+    components:
+    - type: MetaData
+      name: Old Seegson - Aerodrome - Hangar - Seegson Security Facility - Armory
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 0.5,4.5
+    - type: DoorBolt
+      boltsDown: True
+- proto: CMUGrenadeElectroshock
+  entities:
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.735326,6.364065
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.172718,6.3477464
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.4254837,6.3559055
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.800555,6.763875
+- proto: CMUMagazineRifleWEK17
+  entities:
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 59
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 59
+  - uid: 19
+    components:
+    - type: Transform
+      parent: 59
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 59
+  - uid: 20
+    components:
+    - type: Transform
+      parent: 59
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 59
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 59
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 59
+- proto: CMUPacketGrenadeElectroshockFilled
+  entities:
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.376561,6.878107
+- proto: CMUPatchSeegson
+  entities:
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.375,3.65625
+- proto: CMUPoliceBaton
+  entities:
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.270563,2.0223517
+    - type: CMULastHolder
+- proto: CMURackPartsLong
+  entities:
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,6.5
+- proto: CMUWallCharonsCrucibleReinforced
+  entities:
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,0.5
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,0.5
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,0.5
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,0.5
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,0.5
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,0.5
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,1.5
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,1.5
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,2.5
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,2.5
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,3.5
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,4.5
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,5.5
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,5.5
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,6.5
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,6.5
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,7.5
+  - uid: 44
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,7.5
+  - uid: 45
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,7.5
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,7.5
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,7.5
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,7.5
+- proto: CMUWeaponRifleWEK17
+  entities:
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 59
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 59
+- proto: CMWebbingBlack
+  entities:
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,2.5
+- proto: RMCBoxShellsBuckshotEmpty
+  entities:
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.46875,1.59375
+- proto: RMCBoxShotgunBuckshot
+  entities:
+  - uid: 54
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,3.5
+  - uid: 55
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,4.5
+- proto: RMCGrenadeBlastM12
+  entities:
+  - uid: 13
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.7027106,1.7857288
+  - uid: 14
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.808709,1.4185562
+- proto: RMCItemPoolBuckshot
+  entities:
+  - uid: 56
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,3.5
+  - uid: 57
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,4.5
+- proto: RMCLockerGun
+  entities:
+  - uid: 58
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,6.5
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 69
+          - 71
+          - 70
+          - 63
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+  - uid: 59
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,6.5
+    - type: ContainerContainer
+      containers:
+        entity_storage: !type:Container
+          ents:
+          - 19
+          - 49
+          - 21
+          - 20
+          - 18
+          showEnts: False
+          occludes: True
+        paper_label: !type:ContainerSlot
+          ent: null
+          showEnts: False
+          occludes: True
+- proto: RMCPodDoorButton
+  entities:
+  - uid: 60
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.8125,5.625
+    - type: RMCDoorButton
+      id: seeg_armory
+    - type: Fixtures
+      fixtures: {}
+- proto: RMCPodDoorHybrisaRedOpen
+  entities:
+  - uid: 61
+    components:
+    - type: MetaData
+      name: Armory Lockdown
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,3.5
+    - type: RMCPodDoor
+      id: seeg_armory
+  - uid: 62
+    components:
+    - type: MetaData
+      name: Armory Lockdown
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,4.5
+    - type: RMCPodDoor
+      id: seeg_armory
+- proto: RMCPouchFuelTank
+  entities:
+  - uid: 63
+    components:
+    - type: Transform
+      parent: 58
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 58
+- proto: RMCRackParts
+  entities:
+  - uid: 64
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,3.5
+- proto: RMCSpawnerRandomGunShotgun
+  entities:
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,4.5
+- proto: RMCTablePrison
+  entities:
+  - uid: 66
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,1.5
+  - uid: 67
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,1.5
+  - uid: 68
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,6.5
+- proto: RMCTankFlamerColony
+  entities:
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 58
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 58
+  - uid: 70
+    components:
+    - type: Transform
+      parent: 58
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 58
+- proto: RMCWeaponFlamerColony
+  entities:
+  - uid: 71
+    components:
+    - type: Transform
+      parent: 58
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
+      storage: 58
+...

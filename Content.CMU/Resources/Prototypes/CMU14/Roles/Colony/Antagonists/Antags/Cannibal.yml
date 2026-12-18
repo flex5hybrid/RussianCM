@@ -1,15 +1,23 @@
 - type: antagSpecifier
   id: Cannibal
   prefRoles: [ CannibalRole ]
-  jobWhitelist:
-  - AU14JobCivilianFoodServiceWorker
+  jobBlacklistGroup:
+  - AllGovforCommandStaff
+  - AllOpforCommandStaff
+  - AllCLFJobs
+# - AllColonyDepartmentHeadJobs
   briefing:
     text: cannibal-role-greeting
     color: DarkRed
     sound: "/Audio/Ambience/Antag/headrev_start.ogg"
   startingGear: AU14GearCannibal
+  startingSkills:
+    RMCSkillMedical: 1
+    RMCSkillMeleeWeapons: 1
   components:
   - type: Cannibal
+  - type: CMUHeartyAppetite
+  - type: SynthGunAccess
   mindRoles:
   - MindRoleCannibal
 
@@ -22,8 +30,11 @@
   - type: AntagSelection
     selectionTime: JobsAssigned
     antags:
-    - !type:FixedAntagCount
+    - !type:RandomAntagCount
       proto: Cannibal
+      range:
+        min: 1
+        max: 2
 
 - type: entity
   parent: BaseMindRoleAntag
@@ -34,12 +45,19 @@
     antagPrototype: CannibalRole
     exclusiveAntag: true
     roleType: SoloAntagonist
+    subtype: cmu-role-subtype-cannibal
+  - type: CMUAdminRoleIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/cm_job_icons.rsi
+      state: hudmutineer
 
 - type: antag
   parent: CMUAntagColonyBase
   id: CannibalRole
   name: roles-antag-cannibal-name
   setPreference: true
+  blacklistedGamemodes:
+  - DistressSignal
   objective: roles-antag-cannibal-objective
 
 - type: startingGear

@@ -22,7 +22,9 @@
 - type: entity
   parent: RMCEncryptionKeyTSE
   id: RMCEncryptionKeyTSEPA
-  name: TSEPA radio encryption key
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA radio encryption key
+  # cmu edit end
   components:
   - type: EncryptionKey
     channels:
@@ -55,7 +57,9 @@
 - type: entity
   parent: RMCHeadsetTSEAbstract
   id: RMCHeadsetTSEPA
-  name: TSEPA headset
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA headset
+  # cmu edit end
   components:
   - type: ContainerFill
     containers:

@@ -1,7 +1,9 @@
 name: Publish
 
 concurrency:
-  group: publish
+  # CMU14: A verification run must not cancel a live release.
+  # group: publish
+  group: ${{ inputs.dry_run && 'publish-dry-run' || 'publish' }}
   cancel-in-progress: true
 
 on:
@@ -14,120 +16,152 @@ on:
         type: boolean
         default: false
 
+      # CMU14: exercise the full build path without changing the live CDN release.
+      dry_run:
+        description: Build and verify packages without publishing
+        type: boolean
+        default: false
+
+      # CMU14: Use the public placeholders for this release when private audio is unavailable.
+      skip_private_audio:
+        description: Use public audio placeholders for this release
+        type: boolean
+        default: false
+
 env:
   DOTNET_VERSION: 10.0.x
   CONFIGURATION: Release
-  AUDIO_REPO_TOKEN: ${{ secrets.AUDIO_REPO_TOKEN }}
 
 jobs:
   changelog:
     uses: ./.github/workflows/update-changelog.yml
-    if: inputs.use_changelog == true
+    # CMU14: A dry run only builds and verifies packages.
+    # if: inputs.use_changelog == true
+    if: inputs.use_changelog && !inputs.dry_run
     secrets: inherit
     permissions:
       contents: write
 
   publish_start:
-    name: Start publish
-    needs: changelog
-    if: always() && (needs.changelog.result == 'success' || needs.changelog.result == 'skipped')
+    name: Prepare publish
+    permissions:
+      contents: read # CMU14
+    # CMU14: Resolve metadata without creating a partial CDN transaction during the build.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       already-published: ${{ steps.start.outputs.already-published }}
+      engine-version: ${{ steps.start.outputs.engine-version }}
+      private-build-sha: ${{ steps.private.outputs.sha }}
     steps:
+      # CMU14: read the pinned engine version without fetching a full engine tree.
       - uses: actions/checkout@v7
         with:
-          persist-credentials: true
-          submodules: false
-          sparse-checkout: |
-            RobustToolbox
-            Tools
+          persist-credentials: false
+          sparse-checkout: Tools
 
-      - name: Checkout RobustToolbox
-        run: |
-          git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
-          git submodule update --init --depth=1 RobustToolbox
-          cd RobustToolbox
-          git fetch --unshallow --tags origin
+      - name: Identify pinned engine
+        id: engine
+        run: echo "sha=$(git rev-parse HEAD:RobustToolbox)" >> "$GITHUB_OUTPUT"
 
-      - name: Start publish
+      - uses: actions/checkout@v7
+        with:
+          repository: cmss13-devs/RobustToolbox
+          ref: ${{ steps.engine.outputs.sha }}
+          path: RobustToolbox
+          persist-credentials: false
+          sparse-checkout: MSBuild
+
+      # CMU14: All platforms must use the same private source revision.
+      - name: Resolve private package revision
+        if: vars.CMU_USE_PRIVATE_BUILDER == 'true'
+        id: private
+        uses: actions/github-script@v9.0.0
+        with:
+          github-token: ${{ secrets.CMU_PRIVATE_BUILD_TOKEN }}
+          script: |
+            const { data } = await github.rest.git.getRef({
+              // CMU14: owner: 'AU-14', repo: 'CMU-ServerBuild', ref: 'heads/main',
+              owner: 'cmss13-devs', repo: 'CMU-ServerBuild', ref: 'heads/main',
+            });
+            core.setOutput('sha', data.object.sha);
+
+      - name: Check published version
         id: start
-        run: python3 Tools/publish_multi_request.py start
-        env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+        run: python3 Tools/publish_multi_request.py check
 
+  # CMU14: Build artifacts independently; upload retries must not rerun these jobs.
   package:
     name: Package ${{ matrix.name }}
-    needs: [changelog, publish_start]
+    # CMU14: Packaging can proceed while changelogs are still being generated.
+    needs: publish_start
     if: >-
       always() &&
-      (needs.changelog.result == 'success' || needs.changelog.result == 'skipped') &&
       needs.publish_start.result == 'success' &&
-      needs.publish_start.outputs.already-published != 'true'
+      (inputs.dry_run || needs.publish_start.outputs.already-published != 'true')
     runs-on: ubuntu-latest
+    # CMU14: Package code only needs to read the source.
+    permissions:
+      contents: read
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: client
-            command: client
-            restore: |
-              dotnet restore Content.Packaging/Content.Packaging.csproj
-              dotnet restore Content.Client/Content.Client.csproj
+            platform: client
           - name: server-win-x64
-            command: server --platform win-x64
-            restore: dotnet restore Content.Server/Content.Server.csproj --runtime win-x64 /p:TargetOs=Windows
+            platform: win-x64
           - name: server-linux-x64
-            command: server --platform linux-x64
-            restore: dotnet restore Content.Server/Content.Server.csproj --runtime linux-x64 /p:TargetOs=Linux
+            platform: linux-x64
 
     steps:
+      # CMU14: Load release tooling from the invoking workflow revision.
       - uses: actions/checkout@v7
         with:
-          persist-credentials: true
-          submodules: false
+          persist-credentials: false
+          sparse-checkout: |
+            Tools
+            .github/actions/build-public-package
+            .github/actions/setup-public-package
 
-      - name: Checkout submodules
-        run: |
-          git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
-          git submodule update --init --recursive --depth=1
-
-      - name: Checkout ColonialMarinesAudio
-        if: ${{ env.AUDIO_REPO_TOKEN != '' }}
-        uses: actions/checkout@v7
+      # CMU14: setup runs beside the full checkout on the same package runner.
+      - uses: ./.github/actions/setup-public-package
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        background: true
         with:
-          repository: AU-14/ColonialMarinesAudio
-          token: ${{ env.AUDIO_REPO_TOKEN }}
-          path: __audio-overlay
+          audio-token: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
+          cache-nuget: 'true'
 
-      - name: Rsync CMAudio into Resources
-        if: ${{ env.AUDIO_REPO_TOKEN != '' }}
-        run: |
-          mkdir -p Content.CMU/Resources/Audio/CMU14/Private/
-          rsync -a --delete \
-            __audio-overlay/Resources/Audio/_CMU14/Private/ \
-            Content.CMU/Resources/Audio/CMU14/Private/
-          du -sh Content.CMU/Resources/Audio/CMU14/Private/
-          rm -rf __audio-overlay
-
-      - uses: actions/setup-dotnet@v6.0.0
+      - uses: actions/checkout@v7
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-          cache: true
-          cache-dependency-path: |
-            **/*.csproj
-            **/*.props
-            **/*.targets
-            **/packages.lock.json
+          ref: ${{ github.sha }}
+          path: publish-source
+          persist-credentials: false
 
-      - name: Restore dependencies
-        run: ${{ matrix.restore }}
+      # CMU14: Client/server source and build logs stay in the private build repository.
+      - name: Request verified package
+        if: vars.CMU_USE_PRIVATE_BUILDER == 'true'
+        env:
+          AUDIO_REPO_TOKEN: ${{ !inputs.skip_private_audio && secrets.AUDIO_REPO_TOKEN || '' }}
+          CMU_PRIVATE_BUILD_TOKEN: ${{ secrets.CMU_PRIVATE_BUILD_TOKEN }}
+          CMU_PRIVATE_BUILD_SHA: ${{ needs.publish_start.outputs.private-build-sha }}
+          SOURCE_SHA: ${{ github.sha }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          audio_args=()
+          if [ -n "$AUDIO_REPO_TOKEN" ]; then audio_args+=(--require-audio); fi
+          python3 Tools/request_private_package.py --source-sha "$SOURCE_SHA" --platform "$PLATFORM" "${audio_args[@]}"
 
-      - name: Build Packaging
-        run: dotnet build Content.Packaging --configuration ${{ env.CONFIGURATION }} --no-restore /m
+      - wait-all:
 
-      - name: Package ${{ matrix.name }}
-        run: dotnet run --project Content.Packaging --configuration ${{ env.CONFIGURATION }} --no-build --no-restore -- ${{ matrix.command }} --no-restore
+      # CMU14: Build from the public source unless private packaging is explicitly enabled.
+      - name: Build public package
+        if: vars.CMU_USE_PRIVATE_BUILDER != 'true'
+        uses: ./.github/actions/build-public-package
+        with:
+          platform: ${{ matrix.platform }}
 
       - name: Upload ${{ matrix.name }} package
         uses: actions/upload-artifact@v7
@@ -138,35 +172,60 @@ jobs:
           retention-days: 1
           compression-level: 0
 
-      - name: Upload ${{ matrix.name }} to Robust.Cdn
-        run: python3 Tools/publish_multi_request.py upload release/*.zip
-        env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-
+  # CMU14: A failed CDN transaction retries only this job using immutable build artifacts.
   publish_finish:
-    name: Finish publish
+    name: Publish verified packages
     if: >-
       always() &&
+      (needs.changelog.result == 'success' || needs.changelog.result == 'skipped') &&
       needs.publish_start.result == 'success' &&
-      needs.publish_start.outputs.already-published != 'true'
+      (inputs.dry_run || needs.publish_start.outputs.already-published != 'true')
     runs-on: ubuntu-latest
-    needs: [publish_start, package]
+    timeout-minutes: 30
+    needs: [changelog, publish_start, package]
+    permissions:
+      contents: read
+      actions: read
+      issues: write # CMU14: test merge labels
+      pull-requests: write # CMU14
     steps:
+      - name: Require all packages
+        if: needs.package.result != 'success'
+        run: |
+          echo '::error::Required packages failed; the release was not published.'
+          exit 1
+
       - uses: actions/checkout@v7
         with:
-          persist-credentials: true
-          submodules: false
-          sparse-checkout: Tools
+          persist-credentials: false
+          sparse-checkout: |
+            Tools
+            .github/scripts
+            .github/actions/download-release
+
+      # CMU14: use the same retry rules as test merges.
+      - uses: ./.github/actions/download-release
+        with:
+          prefix: release
 
       - name: Publish version
-        if: needs.package.result == 'success'
-        run: python3 Tools/publish_multi_request.py finish
+        id: cdn # CMU14
+        if: ${{ !inputs.dry_run }}
+        run: python3 Tools/publish_multi_request.py --upload-workers 1
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+          PUBLISH_ENGINE_VERSION: ${{ needs.publish_start.outputs.engine-version }}
 
-      - name: Abort incomplete publish
-        if: needs.package.result != 'success'
-        continue-on-error: true
-        run: python3 Tools/publish_multi_request.py finish
+      # CMU14: a clean publish replaces any test merge build, so every test merge label goes, "Test Merge" included.
+      - name: End test merges
+        if: steps.cdn.outputs.published == 'true' # CMU14: a CDN skip leaves the live build unchanged.
+        uses: actions/github-script@v9.0.0
         env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+          PUBLISH_VERSION: ${{ github.sha }}
+        with:
+          script: |
+            await require('./.github/scripts/test_merge.js').endAll({github, context, core});
+
+      - name: Verify packages without publishing
+        if: inputs.dry_run
+        run: python3 Tools/publish_multi_request.py verify

@@ -1,0 +1,4 @@
+# CM14 makes fun.yml abstract. Enable its brass reaction for the chemistry hotplate.
+- type: !PartialOnly:0 reaction
+  id: BrassAlloy
+  abstract: !Remove

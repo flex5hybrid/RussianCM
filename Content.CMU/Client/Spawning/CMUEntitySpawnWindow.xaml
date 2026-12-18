@@ -1,0 +1,34 @@
+<spawning:CMUEntitySpawnWindow
+    xmlns="https://spacestation14.io"
+    xmlns:spawning="clr-namespace:Content.Client.CMU14.Spawning"
+    Title="{Loc entity-spawn-window-title}"
+    SetSize="400 560"
+    MinSize="350 200">
+    <BoxContainer Orientation="Vertical">
+        <BoxContainer Orientation="Horizontal">
+            <LineEdit Name="SearchBar" Access="Public" HorizontalExpand="True" PlaceHolder="{Loc window-search-bar-placeholder}"/>
+            <Button Name="ClearButton" Access="Public" Disabled="True" Text="{Loc window-clear-button}" />
+        </BoxContainer>
+        <BoxContainer Orientation="Horizontal">
+            <OptionButton Name="CategoryButton" Access="Public" HorizontalExpand="True" ToolTip="{Loc cmu-entity-spawn-window-category-tooltip}"/>
+            <OptionButton Name="OriginButton" Access="Public" MinWidth="90" ToolTip="{Loc cmu-entity-spawn-window-origin-tooltip}"/>
+        </BoxContainer>
+        <BoxContainer Orientation="Horizontal">
+            <CheckBox Name="ShowIdsCheckbox" Access="Public" Text="{Loc cmu-entity-spawn-window-show-ids}"/>
+            <OptionButton Name="SortButton" Access="Public" HorizontalExpand="True"/>
+        </BoxContainer>
+        <Label Name="CountLabel" Access="Public" StyleClasses="LabelSubText"/>
+        <ScrollContainer Name="PrototypeScrollContainer" Access="Public" MinSize="200 0" VerticalExpand="True">
+            <PrototypeListContainer Name="PrototypeList" Access="Public"/>
+        </ScrollContainer>
+        <BoxContainer Orientation="Horizontal">
+            <Button Name="ReplaceButton" Access="Public" ToggleMode="True" Text="{Loc entity-spawn-window-replace-button-text}"/>
+            <Button Name="EraseButton" Access="Public" ToggleMode="True" Text="{Loc window-erase-button-text}"/>
+            <OptionButton Name="OverrideMenu" Access="Public" HorizontalExpand="True" ToolTip="{Loc entity-spawn-window-override-menu-tooltip}" />
+        </BoxContainer>
+        <Label Name="RotationLabel" Access="Public"/>
+        <spawning:CMUZeroMeasureContainer Visible="False">
+            <EntitySpawnButton Name="MeasureButton" Access="Public" />
+        </spawning:CMUZeroMeasureContainer>
+    </BoxContainer>
+</spawning:CMUEntitySpawnWindow>

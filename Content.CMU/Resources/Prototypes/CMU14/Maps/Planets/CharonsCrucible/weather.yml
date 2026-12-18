@@ -1,0 +1,77 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: WeatherBase
+  id: CMUCharonsCrucibleAshDustVeryLight
+  components:
+  - type: WeatherStatusEffect
+    sprite:
+      sprite: /Textures/CMU14/Structures/CharonsCrucible/weather.rsi
+      state: ash_dust_slow
+    sound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/ash_storm_light.ogg
+      params:
+        loop: true
+        volume: -6
+
+- type: entity
+  parent: WeatherBase
+  id: CMUCharonsCrucibleAshDustLight
+  components:
+  - type: WeatherStatusEffect
+    sprite:
+      sprite: /Textures/CMU14/Structures/CharonsCrucible/weather.rsi
+      state: ash_dust_fast
+    sound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/ash_storm_light.ogg
+      params:
+        loop: true
+        volume: -6
+
+- type: entity
+  parent: WeatherBase
+  id: CMUCharonsCrucibleAshDustHeavy
+  components:
+  - type: WeatherStatusEffect
+    sprite:
+      sprite: /Textures/CMU14/Structures/CharonsCrucible/weather.rsi
+      state: ash_dust_storm
+    sound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/ash_storm_medium.ogg
+      params:
+        loop: true
+        volume: -6
+
+- type: entity
+  parent: WeatherBase
+  id: CMUCharonsCrucibleAshStormLight
+  components:
+  - type: WeatherStatusEffect
+    sprite:
+      sprite: /Textures/CMU14/Structures/CharonsCrucible/weather.rsi
+      state: ash_storm_light
+    sound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/ash_storm_medium.ogg
+      params:
+        loop: true
+        volume: -6
+
+- type: entity
+  parent: WeatherBase
+  id: CMUCharonsCrucibleAshStormHeavy
+  components:
+  - type: WeatherStatusEffect
+    sprite:
+      sprite: /Textures/CMU14/Structures/CharonsCrucible/weather.rsi
+      state: ash_storm
+    color: "#FFFFFFB9"
+    sound:
+      path: /Audio/CMU14/CharonsCrucible/Ambience/ash_storm_heavy.ogg
+      params:
+        loop: true
+        volume: -6
+  - type: WeatherHazard
+    damage:
+      types:
+        Heat: 1
+    interval: 2

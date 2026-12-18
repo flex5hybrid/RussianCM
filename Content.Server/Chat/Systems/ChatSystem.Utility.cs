@@ -1,7 +1,9 @@
+using Content.Server.Administration.Managers; // cmu edit
 using System.Linq;
 using System.Text;
 using Content.Server._RMC14.Chat.Chat;
 using Content.Shared.CMU14.Yautja;
+using Content.Server.CMU14.Chat; // CMU14
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Chat;
@@ -42,11 +44,11 @@ public sealed partial class ChatSystem
         var initialResult = range switch
         {
             ChatTransmitRange.Normal => MessageRangeCheckResult.Full,
-            ChatTransmitRange.GhostRangeLimit => data.Observer && data.Range < 0 && !_adminManager.IsAdmin(session)
+            ChatTransmitRange.GhostRangeLimit => data.Observer && data.Range < 0 && !_adminManager.HasAdminFlag(session, Content.Shared.Administration.AdminFlags.GhostSenses) // cmu edit
                 ? MessageRangeCheckResult.HideChat
                 : MessageRangeCheckResult.Full,
             ChatTransmitRange.HideChat => MessageRangeCheckResult.HideChat,
-            ChatTransmitRange.NoGhosts => data.Observer && !_adminManager.IsAdmin(session)
+            ChatTransmitRange.NoGhosts => data.Observer && !_adminManager.HasAdminFlag(session, Content.Shared.Administration.AdminFlags.GhostSenses) // cmu edit
                 ? MessageRangeCheckResult.Disallowed
                 : MessageRangeCheckResult.Full,
             _ => MessageRangeCheckResult.Full,
@@ -64,6 +66,7 @@ public sealed partial class ChatSystem
     /// <summary>
     /// Sends a chat message to players in voice range of the source.
     /// </summary>
+    // CMU14: anchor relayed vehicle speech bubbles at the exterior hull.
     private void SendInVoiceRange(
         ChatChannel channel,
         string message,
@@ -71,10 +74,14 @@ public sealed partial class ChatSystem
         EntityUid source,
         ChatTransmitRange range,
         NetUserId? author = null,
-        string? speechStyleClass = null)
+        // CMU14: string? speechStyleClass = null)
+        string? speechStyleClass = null, List<string>? heard = null)
     {
-        foreach (var (session, data) in GetRecipients(source, VoiceRange))
+        foreach (var (session, data) in GetRecipients(source, VoiceRange, channel == ChatChannel.Local ? ChatRecipientPurpose.Speech : ChatRecipientPurpose.NonSpeech))
         {
+            if (CMUMutedTv(source, session)) // CMU14
+                continue;
+
             if ((channel == ChatChannel.Local || channel == ChatChannel.Emotes) &&
                 !CanHearYautjaLocalSpeech(source, session, data))
             {
@@ -98,11 +105,15 @@ public sealed partial class ChatSystem
             else
                 RaiseLocalEvent(source, ref ev);
 
+            // CMU14: record recipients only after the final delivery decision.
+            if (!ev.EntHideChat && session.AttachedEntity != source)
+                heard?.Add(session.Name + (data.Observer ? " (observer)" : ""));
+
             _chatManager.ChatMessageToOne(
                 channel,
                 ev.Message,
                 GetYautjaVisibleWrappedMessage(ev.WrappedMessage, source, session),
-                source,
+                channel is ChatChannel.Local or ChatChannel.Emotes ? data.BubbleSource ?? source : source,
                 ev.EntHideChat,
                 session.Channel,
                 author: author,
@@ -118,7 +129,8 @@ public sealed partial class ChatSystem
                 null,
                 MessageRangeHideChatForReplay(range),
                 speechStyleClass: speechStyleClass ??
-                                  CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                                  // CMU14: CompOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass,
+                                  EntityManager.GetSpeechBubbleStyle(source),
                 repeatCheckSender: !HasComp<ChatRepeatIgnoreSenderComponent>(source)));
     }
 
@@ -201,7 +213,7 @@ public sealed partial class ChatSystem
         return Filter.Empty()
             .AddWhereAttachedEntity(HasComp<GhostComponent>)
             .Recipients
-            .Union(_adminManager.ActiveAdmins)
+            .Union(_adminManager.ActiveAdminsWithFlag(Content.Shared.Administration.AdminFlags.GhostSenses)) // cmu edit
             .Select(player => player.Channel);
     }
 
@@ -229,6 +241,7 @@ public sealed partial class ChatSystem
     private Dictionary<ICommonSession, ICChatRecipientData> GetRecipients(
         EntityUid source,
         float voiceGetRange,
+        ChatRecipientPurpose purpose = ChatRecipientPurpose.NonSpeech,
         bool ignoreXenos = false)
     {
         var recipients = new Dictionary<ICommonSession, ICChatRecipientData>();
@@ -263,7 +276,7 @@ public sealed partial class ChatSystem
 
         RaiseLocalEvent(new ExpandICChatRecipientsEvent(source, voiceGetRange, recipients));
 
-        var ev = new ChatMessageAfterGetRecipients(recipients);
+        var ev = new ChatMessageAfterGetRecipients(recipients, purpose);
         RaiseLocalEvent(source, ref ev);
 
         if (ignoreXenos)
@@ -278,11 +291,13 @@ public sealed partial class ChatSystem
         return recipients;
     }
 
+    // CMU14: anchor relayed vehicle speech bubbles at the exterior hull.
     public readonly record struct ICChatRecipientData(
         float Range,
         bool Observer,
         bool? HideChatOverride = null,
-        bool HasLOS = true);
+        bool HasLOS = true,
+        EntityUid? BubbleSource = null);
 
     private string ObfuscateMessageReadability(string message, float chance)
     {
@@ -365,8 +380,11 @@ public sealed partial class ChatSystem
             return false;
 
         return listener == source ||
+               HasComp<GhostComponent>(listener) || // CMU14: ghosts with ghost hearing toggled off still understand nearby speech
                HasComp<YautjaComponent>(listener) ||
+               TryGetListeningRider(listener, out _) || // CMU14: the controlled Rider hears local Yautja speech.
                HasComp<YautjaThrallComponent>(listener) ||
+               HasComp<YautjaHellhoundComponent>(listener) || // CMU14: hellhounds understand their handlers
                HasComp<YautjaHivebrokenXenoComponent>(listener);
     }
 }

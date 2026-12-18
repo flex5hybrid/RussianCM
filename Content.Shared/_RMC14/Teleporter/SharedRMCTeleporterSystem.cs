@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
+using Content.Shared.CMU14.Marines; // CMU14
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Movement.Pulling.Components;
@@ -18,14 +19,14 @@ public abstract partial class SharedRMCTeleporterSystem : EntitySystem
     [Dependency] private DamageableSystem _damageableSystem = default!;
 
     private EntityQuery<ActorComponent> _actorQuery;
-    private EntityQuery<AlmayerComponent> _almayerQuery;
+    private EntityQuery<WarshipComponent> _almayerQuery; // CMU14
     private EntityQuery<DropshipComponent> _dropshipQuery;
     private EntityQuery<MapGridComponent> _mapGridQuery;
 
     public override void Initialize()
     {
         _actorQuery = GetEntityQuery<ActorComponent>();
-        _almayerQuery = GetEntityQuery<AlmayerComponent>();
+        _almayerQuery = GetEntityQuery<WarshipComponent>(); // CMU14
         _dropshipQuery = GetEntityQuery<DropshipComponent>();
         _mapGridQuery = GetEntityQuery<MapGridComponent>();
 
@@ -133,7 +134,8 @@ public abstract partial class SharedRMCTeleporterSystem : EntitySystem
             _pulling.TryStopPull(pulling, pullable, user);
             _transform.SetMapCoordinates(user, teleport);
             _transform.SetMapCoordinates(pulling, teleport);
-            _pulling.TryStartPull(user, pulling);
+            // CMU14: _pulling.TryStartPull(user, pulling);
+            _pulling.TryStartPull(user, pulling, restoringPull: true); // CMU14: restore the grip across the teleport.
         }
         else
         {

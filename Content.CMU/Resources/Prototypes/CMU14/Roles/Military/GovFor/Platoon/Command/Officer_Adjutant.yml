@@ -5,7 +5,7 @@
   name: au14-job-name-govforadjutant
   description: au14-job-description-govforadjutant
   icon: "AU14JobIconGovAdjutant"
-  spawnMenuRoleName: Executive Officer (GOVFOR)
+  spawnMenuRoleName: au14-spawn-role-name-govfor-executive-officer
   supervisors: au14-job-supervisors-govforplatco
   startingGear: AU14GearGOVFORAdjutant
   dummyStartingGear: AU14GearGOVFORAdjutantDummy
@@ -36,6 +36,8 @@
   - type: ANPRCCryptoAuthority
   - type: AU14SilenceOrderAbility
   - type: AU14CallToAttentionAbility
+    canCall: false
+    attentionFocusPriority: 250
   - type: AU14CallToAttentionImmune
   - type: Skills
     preset: AU14SkillPresetOfficerAdjutant
@@ -63,22 +65,27 @@
     # - type: JobPrefix
     #   prefix: au14-job-prefix-govforadjutantCMBCIU
   requirements:
-  - !type:OverallPlaytimeRequirement
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 36000 # 10 hours
+  - !type:TotalJobsTimeRequirement
+    group: CMUJobsMilitaryCommand
     time: 18000 # 5 hours
   - !type:AgeRequirement
     requiredAge: 30
   - !type:TraitsRequirement
     inverted: true
     traits:
-    - SocialAnxiety
-    - SocialAnxietyHeavy
-    - FrontalLisp
     - NonResuscitable
     - Epilepsy
-    - NoEnglish
-    - SlowRunner
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUClaustrophobic
+    - CMUFearOfBlood
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -112,6 +119,8 @@
   - AU14OpforCommand
 
   # ├──[ Starting Gear ]───────────────────────────────────────────────┤
+  useLoadoutOfJob: AU14JobGOVFORAdjutant
+
 - type: startingGear
   id: AU14GearGOVFORAdjutant
   equipment:
@@ -145,6 +154,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -209,7 +219,13 @@
   parent: AU14JobAdjutantBase
   id: AU14JobGOVFORAdjutantUPP
   roundForce: UPP
-  requirements: []
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 36000 # 10 hours
+  - !type:TotalJobsTimeRequirement
+    group: CMUJobsMilitaryCommand
+    time: 18000 # 5 hours
   name: Executive Officer
   spawnMenuRoleName: Executive Officer (UPP)
   ranks:
@@ -227,7 +243,13 @@
   parent: AU14JobAdjutantBase
   id: AU14JobGOVFORAdjutantWYPMC
   roundForce: WYPMC
-  requirements: []
+  requirements:
+  - !type:TotalDepartmentsTimeRequirement
+    group: CMUDepartmentsMilitary
+    time: 36000 # 10 hours
+  - !type:TotalJobsTimeRequirement
+    group: CMUJobsMilitaryCommand
+    time: 18000 # 5 hours
   name: PMC Deputy Director
   spawnMenuRoleName: Executive Officer (WYPMC)
   ranks:

@@ -1,0 +1,45 @@
+- type: entity
+  parent: VehicleCartridgeSentry10x28mm
+  id: CMUCartridgeCupolaTracer
+  name: cartridge (10x28mm, tracer)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: false
+    proto: CMUBulletCupolaTracer
+    muzzleFlash: MuzzleFlashEffectVehicleOver
+
+- type: entity
+  parent: VehicleBulletSentry10x28mm
+  id: CMUBulletCupolaTracer
+  name: bullet (10x28mm, tracer)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/bullet_projectiles.rsi
+    drawdepth: Effects
+    layers:
+    - state: bullet
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    color: "#ff4300"
+    radius: 2.0
+    energy: 7.0
+
+- type: entity
+  parent: VehicleCartridgeSentry762x54mmR
+  id: CMUCartridgeCupolaTracer_UPP
+  name: cartridge (7.62x54mmR, tracer)
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CartridgeAmmo
+    deleteOnSpawn: false
+    proto: CMUBulletCupolaTracer_UPP
+    muzzleFlash: MuzzleFlashEffectVehicleOver
+
+- type: entity
+  parent: RMCBulletLMGQYJ72
+  id: CMUBulletCupolaTracer_UPP
+  name: bullet (7.62x54mmR, tracer)
+  categories: [ HideSpawnMenu ]

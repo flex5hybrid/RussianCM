@@ -7,6 +7,8 @@ using Content.Shared._RMC14.Ladder;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Vehicle;
+using Content.Shared._RMC14.Water;
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared.Construction;
 using Content.Shared.Construction.Components;
 using Content.Shared.Coordinates;
@@ -33,11 +35,13 @@ namespace Content.Shared._RMC14.Construction;
 public sealed partial class RMCConstructionSystem : EntitySystem
 {
     [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private CMUSharedZLevelsSystem _zLevels = default!;
     [Dependency] private FixtureSystem _fixture = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private RMCWaterSystem _water = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
@@ -87,10 +91,25 @@ public sealed partial class RMCConstructionSystem : EntitySystem
         if (_net.IsClient)
             return;
 
+        // CMU14 Begin: Del and Spawn below mutate the table this enumerates,
+        // which throws mid-enumeration; snapshot the uids first.
+        var toReplace = new List<EntityUid>();
         var query = EntityQueryEnumerator<RMCReplaceOnHijackLandComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        // CMU14
+        while (query.MoveNext(out var uid, out _))
         {
-            if (!TryComp(uid, out TransformComponent? xform) || xform.MapUid != ev.Map)
+            toReplace.Add(uid);
+        }
+
+        foreach (var uid in toReplace)
+        {
+            if (TerminatingOrDeleted(uid)
+                || !TryComp(uid, out RMCReplaceOnHijackLandComponent? comp))
+                continue;
+        // CMU14 End
+
+            if (!TryComp(uid, out TransformComponent? xform)
+                || !_zLevels.IsSameZNetwork(xform.MapUid, ev.Map)) // CMU14
                 continue;
 
             if (comp.Id is not { } id)
@@ -132,7 +151,10 @@ public sealed partial class RMCConstructionSystem : EntitySystem
         if (!TryComp(user, out TransformComponent? transform))
             return false;
 
-        if (proto.Skill is { } skill && !_skills.HasSkill(user, skill, proto.RequiredSkillLevel))
+        // CMU14: selected construction recipes also accept specialist training.
+        // if (proto.Skill is { } skill && !_skills.HasSkill(user, skill, proto.RequiredSkillLevel))
+        if (proto.Skill is { } skill && !_skills.HasSkill(user, skill, proto.RequiredSkillLevel) &&
+            !(proto.AlternativeSkill is { } alternative && _skills.HasSkill(user, alternative, proto.AlternativeSkillLevel)))
         {
             var message = Loc.GetString("rmc-construction-untrained-build");
             _popup.PopupEntity(message, ent, user, PopupType.SmallCaution);
@@ -141,6 +163,12 @@ public sealed partial class RMCConstructionSystem : EntitySystem
 
         var direction = transform.LocalRotation.GetCardinalDir();
         var coordinates = transform.Coordinates;
+        // CMU14: some builds go on the tile in front of the user
+        if (proto.CMUBuildInFront && transform.GridUid is { } buildGrid && TryComp(buildGrid, out MapGridComponent? buildGridComp))
+        {
+            var front = _map.LocalToTile(buildGrid, buildGridComp, coordinates) + direction.ToIntVec();
+            coordinates = _map.GridTileToLocal(buildGrid, buildGridComp, front);
+        }
 
         if (!proto.IgnoreBuildRestrictions && !CanBuildAt(coordinates, proto.Prototype, out var popup, direction: direction, collision: proto.RestrictedCollisionGroup, user: user))
         {
@@ -339,7 +367,7 @@ public sealed partial class RMCConstructionSystem : EntitySystem
         {
             var entity = SpawnAtPosition(entityPrototype, spawnPosition);
             spawnedEnts.Add(entity);
-            _stack.SetCount(entity, count);
+            _stack.SetCount((entity, null), count);
         }
 
         return spawnedEnts;
@@ -435,7 +463,7 @@ public sealed partial class RMCConstructionSystem : EntitySystem
 
         if (!CanBuildAt(ent.Owner.ToCoordinates(), Name(ent), out var popup, true))
         {
-            _popup.PopupClient(popup, ent, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(popup, ent, args.User, PopupType.SmallCaution);
             args.Cancel();
         }
     }
@@ -486,6 +514,16 @@ public sealed partial class RMCConstructionSystem : EntitySystem
 
         if (proto.TryComp(out BarricadeComponent? barricade, _componentFactory))
         {
+            var anchored = _rmcMap.GetAnchoredEntitiesEnumerator(coordinates);
+            while (anchored.MoveNext(out var uid))
+            {
+                if (!_water.IsActiveWater(uid, user ?? uid))
+                    continue;
+
+                popup = Loc.GetString("rmc-construction-not-proper-surface", ("construction", proto.Name));
+                return false;
+            }
+
             return !_weaponMount.HasWeaponMountNearbyPopup((gridId, grid), coordinates, proto, user: user);
         }
 

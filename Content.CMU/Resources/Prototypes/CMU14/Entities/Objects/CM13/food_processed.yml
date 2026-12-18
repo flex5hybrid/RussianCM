@@ -1,0 +1,108 @@
+# Outputs of the CM13 food processor (CMUMachineryProcessor) that upstream has no equivalent for.
+
+# /obj/item/reagent_container/food/snacks/meat/xenomeat/processed: the acid is gone, it is just meat.
+- type: entity
+  parent: FoodMeatXeno
+  id: CMUFoodMeatXenoProcessed
+  name: Processed Xeno Meat
+  description: Must be extra healthy. The acid has been processed out of it.
+  components:
+  - type: FlavorProfile
+    flavors:
+      - meaty
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 20
+      - ReagentId: Fat
+        Quantity: 5
+  - type: ToolRefinable
+    refineResult:
+    - id: FoodMeatCutlet
+      amount: 5
+
+# /obj/item/reagent_container/food/snacks/carpmeat/processed: the toxin is gone.
+- type: entity
+  parent: FoodMeatFish
+  id: CMUFoodMeatFishProcessed
+  name: Processed Carp Fillet
+  description: A fillet of fish with the carpotoxin processed out of it.
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 20
+      - ReagentId: Fat
+        Quantity: 5
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: UncookedAnimalProteins
+        Quantity: 5
+
+# /obj/item/reagent_container/food/snacks/rawsticks: cut potato, microwave it into fries.
+- type: entity
+  parent: FoodBaseTrash
+  id: CMUFoodRawSticks
+  name: Raw Potato Sticks
+  description: Raw fries, not very tasty.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/food_processed.rsi
+    state: rawsticks
+  - type: FlavorProfile
+    flavors:
+      - potatoes
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 3
+  - type: Item
+    size: Tiny
+
+# /obj/item/reagent_container/food/snacks/soydope: dope from a soy.
+- type: entity
+  parent: FoodBaseTrash
+  id: CMUFoodSoydope
+  name: Soy Dope
+  description: Dope from a soy.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/food_processed.rsi
+    state: soydope
+  - type: FlavorProfile
+    flavors:
+      - soy
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 2
+      - ReagentId: Protein
+        Quantity: 4
+  - type: Item
+    size: Tiny
+
+# /obj/item/reagent_container/food/snacks/spagetti: raw noodles, microwave them into boiled spaghetti.
+- type: entity
+  parent: FoodBaseTrash
+  id: CMUFoodSpaghettiRaw
+  name: Spaghetti
+  description: A bundle of raw spaghetti.
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CM13/food_processed.rsi
+    state: spaghetti_raw
+  - type: FlavorProfile
+    flavors:
+      - dough
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 1
+  - type: Item
+    size: Tiny

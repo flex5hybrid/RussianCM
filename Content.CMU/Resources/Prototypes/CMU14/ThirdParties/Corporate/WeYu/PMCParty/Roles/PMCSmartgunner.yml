@@ -1,6 +1,11 @@
 - type: job
   parent: CMJobBase
+  displayWeight: 10
   id: AU14JobWYPMCPartySmartgunner
+  chevrons:
+    CMURankWYPMCWeaponSpecialist:
+      entity: CMUChevronWYPMCWeaponSpecialist
+      requirements: []
   roundSide: ThirdParty
   roundForce: WY
   roundRole: WYPMCPartySmartgunner
@@ -10,6 +15,7 @@
     - AUWeYu
   - type: Skills
     skills:
+      RMCSkillOverwatch: 1
       RMCSkillEndurance: 3
       RMCSkillFirearms: 2
       RMCSkillFireman: 2
@@ -26,11 +32,11 @@
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: smartgunner
 
-  name: au14-job-name-wypmc-smartgun-operator
+  name: cmu-job-title-smartgun-operator
   description: au14-pmcparty-description
   playTimeTracker: AU14JobWYPMCPartySmartgunner
   ranks:
-    AU14RankWeYuSeniorOperator: []
+    CMURankWYPMCWeaponSpecialist: []
   spawnMenuRoleName: WY PMC Smartgun Operator (3rd party)
   startingGear: AU14GearWYPMCPartySmartgunner
   greeting: au14-pmcparty-greeting
@@ -38,7 +44,7 @@
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-wy
   accessGroups:
-  - auwy
+  - CMUWYSecurity
   - AUPrisonStaff
   hidden: false
 
@@ -49,7 +55,7 @@
   components:
   - type: GhostTakeoverAvailable
   - type: GhostRoleApplySpecial
-    squad: SquadPMC
+    squad: CMUSquadWYSecurity
   - type: GhostRole
     makeSentient: true
     allowSpeech: true
@@ -60,7 +66,7 @@
     job: AU14JobWYPMCPartySmartgunner
     raffle:
       settings: short
-    rules: au14-wypmc-description
+    rules: au14-pmcparty-description
 
 - type: startingGear
   id: AU14GearWYPMCPartySmartgunner

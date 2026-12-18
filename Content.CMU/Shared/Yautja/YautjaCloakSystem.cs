@@ -8,10 +8,15 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Atmos.Components;
-using Content.Shared.Humanoid;
+using Content.Shared.FixedPoint;
+using Content.Shared.Examine;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
+using Content.Shared.Light.Components;
 using Content.Shared.Mobs;
+using Content.Shared.CMU14.DamageTracking;
+using Content.Shared.CMU14.Movement;
+using Content.Shared.Mobs.Components;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared._RMC14.Xenonids.Devour;
@@ -19,7 +24,12 @@ using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
+using Content.Shared.Tag;
+using Content.Shared.Weather;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
@@ -32,28 +42,63 @@ public sealed partial class YautjaCloakSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedHideableHumanoidLayersSystem _humanoidLayers = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private TagSystem _tags = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedWeatherSystem _weather = default!;
     [Dependency] private YautjaPowerSystem _power = default!;
+
+    private static readonly ProtoId<TagPrototype> HideContextMenuTag = "HideContextMenu";
+
+    // Rain weather only. New rain prototypes must be added here or the cloak ignores them.
+    private static readonly EntProtoId[] RainWeathers =
+    [
+        "RMCHybrisaRain", "RMCHybrisaRainLight", "RMCHybrisaRainVeryLight",
+        "RMCTrijentRainLight", "RMCStrataStorm", "RMCStrataStormLight",
+        "RMCStrataStormVeryLight", "CMUWeatherAcidRain",
+    ];
 
     public override void Initialize()
     {
         SubscribeLocalEvent<YautjaBracerComponent, YautjaToggleCloakActionEvent>(OnToggleCloak);
         SubscribeLocalEvent<YautjaBracerComponent, YautjaBracerUnequippedEvent>(OnBracerUnequipped);
+        SubscribeLocalEvent<YautjaBracerComponent, EntGotInsertedIntoContainerMessage>(OnBracerInsertedIntoContainer);
 
         SubscribeLocalEvent<YautjaComponent, VaporHitEvent>(OnVaporHit);
+        SubscribeLocalEvent<CMUYautjaResearchOperatorComponent, VaporHitEvent>(OnVaporHit);
         SubscribeLocalEvent<YautjaComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<CMUYautjaResearchOperatorComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<YautjaComponent, XenoDevouredEvent>(OnDevour);
+        SubscribeLocalEvent<CMUYautjaResearchOperatorComponent, XenoDevouredEvent>(OnDevour);
         SubscribeLocalEvent<YautjaComponent, XenoParasiteInfectEvent>(OnParasiteInfect);
-        SubscribeLocalEvent<YautjaComponent, DamageChangedEvent>(OnDamageChanged);
+        SubscribeLocalEvent<CMUYautjaResearchOperatorComponent, XenoParasiteInfectEvent>(OnParasiteInfect);
+        SubscribeLocalEvent<YautjaComponent, ExamineAttemptEvent>(OnExamineAttempt);
+        SubscribeLocalEvent<CMUYautjaResearchOperatorComponent, ExamineAttemptEvent>(OnExamineAttempt);
+        SubscribeLocalEvent<YautjaComponent, GetMobFootstepVolumeEvent>(OnFootstepVolume);
         SubscribeLocalEvent<DamageableComponent, DamageChangedEvent>(OnAnyDamageChanged);
         SubscribeLocalEvent<ProjectileComponent, ProjectileHitEvent>(OnProjectileHit);
+        SubscribeLocalEvent<CMUYautjaOpticalCloakComponent, ActiveInvisibleToggledEvent>(OnInvisibilityToggled);
+    }
+
+    private void OnInvisibilityToggled(Entity<CMUYautjaOpticalCloakComponent> ent, ref ActiveInvisibleToggledEvent args)
+    {
+        if (!_net.IsServer || TerminatingOrDeleted(ent))
+            return;
+
+        // Another cloak may take over during the reverse sweep. Return its shader ownership immediately.
+        if (args.enabled && !ent.Comp.Enabled)
+            RemComp<CMUYautjaOpticalCloakComponent>(ent);
+
+        // A worn thermal harness can also end invisibility without using the bracer action.
+        if (!args.enabled && ent.Comp.Enabled)
+            SetOpticalTransition(ent, ent.Comp.Preset, false);
     }
 
     public override void Update(float frameTime)
@@ -65,12 +110,27 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         var query = EntityQueryEnumerator<YautjaBracerComponent>();
         while (query.MoveNext(out var uid, out var bracer))
         {
-            if (bracer.CloakDuration <= TimeSpan.Zero ||
-                bracer.User is not { } user ||
-                !HasComp<EntityActiveInvisibleComponent>(user))
-            {
+            if (bracer.User is not { } user
+                || !HasComp<EntityActiveInvisibleComponent>(user))
                 continue;
+
+            // Rain flicker is edge triggered. The tell fires once per transition.
+            if (TryComp<ThermalCloakUserComponent>(user, out var cloakUser)
+                && cloakUser.Malfunction != IsExposedToRain(user))
+            {
+                cloakUser.Malfunction = !cloakUser.Malfunction;
+                if (cloakUser.Malfunction)
+                {
+                    if (bracer.CloakWarningSound != null)
+                        _audio.PlayEntity(bracer.CloakWarningSound, user, user);
+                    _popup.PopupEntity(Loc.GetString("cmu-yautja-cloak-sputter-rain"), user, user, PopupType.MediumCaution);
+                }
+
+                Dirty(user, cloakUser);
             }
+
+            if (bracer.CloakDuration <= TimeSpan.Zero)
+                continue;
 
             if (!bracer.CloakWarningPlayed &&
                 bracer.CloakWarningSound != null &&
@@ -103,14 +163,46 @@ public sealed partial class YautjaCloakSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        // CMU14: CM-SS13 has no species gate on the cloak itself - a non-tech wearer goes through the bracer's
+        // check_random_function roll and only then cloaks. The utility system owns that flow (it lives in the
+        // server assembly), so it hands us the misuse entry point. A non-tech activation never falls through to
+        // TryToggleCloak(requireTechUser: true) below any more, so it can no longer print the refusal message for
+        // an action that was not refused - that refusal showed up alongside the do-after that had just started.
+        if (!CanUseYautjaCloak(args.Performer))
+        {
+            TryToggleCloakMisuse?.Invoke(ent, args.Performer);
+            return;
+        }
+
         TryToggleCloak(args.Performer, ent);
+    }
+
+    /// <summary>
+    /// CMU14: set by <c>YautjaBracerUtilitySystem</c> so a non-tech wearer's cloak button runs the bracer
+    /// misuse roll (CM-SS13 <c>check_random_function</c>) instead of being refused outright.
+    /// </summary>
+    public Func<Entity<YautjaBracerComponent>, EntityUid, bool>? TryToggleCloakMisuse;
+
+    public bool TryToggleCloakForced(Entity<YautjaBracerComponent> bracer, EntityUid user, FixedPoint2 powerCost)
+    {
+        return TryToggleCloak(user, bracer, requireTechUser: false, powerCost);
     }
 
     private bool TryToggleCloak(EntityUid user, Entity<YautjaBracerComponent>? bracerEnt = null)
     {
-        if (!CanUseYautjaCloak(user))
+        return TryToggleCloak(user, bracerEnt, requireTechUser: true, 25);
+    }
+
+    private bool TryToggleCloak(
+        EntityUid user,
+        Entity<YautjaBracerComponent>? bracerEnt,
+        bool requireTechUser,
+        FixedPoint2 powerCost)
+    {
+        if (requireTechUser && !CanUseYautjaCloak(user))
         {
-            _popup.PopupClient(Loc.GetString("cmu-yautja-tech-denied"), user, user, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cmu-yautja-tech-denied"), user, user, PopupType.SmallCaution);
             return false;
         }
 
@@ -121,7 +213,7 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         }
         else if (!_power.TryGetWornBracer(user, out bracer))
         {
-            _popup.PopupClient(Loc.GetString("cmu-yautja-not-enough-power"), user, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("cmu-yautja-not-enough-power"), user, user, PopupType.MediumCaution);
             return false;
         }
 
@@ -131,7 +223,7 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         {
             if (GetDamageOverTimeBlocker(user) is { } blocker)
             {
-                _popup.PopupClient(Loc.GetString(GetDamageOverTimePopup(blocker)), user, user, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString(GetDamageOverTimePopup(blocker)), user, user, PopupType.MediumCaution);
                 return false;
             }
 
@@ -139,14 +231,14 @@ public sealed partial class YautjaCloakSystem : EntitySystem
                 _timing.CurTime < bracer.Comp.CloakCooldownUntil)
             {
                 var remaining = (int) Math.Ceiling((bracer.Comp.CloakCooldownUntil - _timing.CurTime).TotalSeconds);
-                _popup.PopupClient(Loc.GetString("cmu-yautja-cloak-cooldown", ("seconds", remaining)), user, user, PopupType.SmallCaution);
+                _popup.PopupEntity(Loc.GetString("cmu-yautja-cloak-cooldown", ("seconds", remaining)), user, user, PopupType.SmallCaution);
                 return false;
             }
 
             if (_timing.CurTime < bracer.Comp.CloakCombatLockoutUntil)
             {
                 var remaining = (int) Math.Ceiling((bracer.Comp.CloakCombatLockoutUntil - _timing.CurTime).TotalSeconds);
-                _popup.PopupClient(
+                _popup.PopupEntity(
                     Loc.GetString("cmu-yautja-cloak-blocked-combat", ("seconds", remaining)),
                     user,
                     user,
@@ -154,13 +246,13 @@ public sealed partial class YautjaCloakSystem : EntitySystem
                 return false;
             }
 
-            if (!_power.HasPowerPopup(user, 25))
+            if (!_power.HasPowerPopup(user, powerCost))
                 return false;
         }
 
         if (TrySetInvisibility(bracer, user, enabling, false) && enabling)
         {
-            _power.TryRemovePower(user, 25);
+            _power.TryRemovePower(user, powerCost, popup: false);
 
             if (bracer.Comp.CloakDuration > TimeSpan.Zero)
             {
@@ -191,17 +283,33 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         _actions.SetToggled(ent.Comp.ToggleCloakAction, false);
     }
 
+    private void OnBracerInsertedIntoContainer(Entity<YautjaBracerComponent> ent, ref EntGotInsertedIntoContainerMessage args)
+    {
+        if (ent.Comp.User is not { } user)
+            return;
+
+        TrySetInvisibility(ent, user, false, true);
+        _actions.SetToggled(ent.Comp.ToggleCloakAction, false);
+    }
+
     private bool TrySetInvisibility(Entity<YautjaBracerComponent> bracer, EntityUid user, bool enabling, bool forced)
     {
         if (Deleted(user) || Terminating(user))
             return false;
 
-        var turnInvisible = EnsureComp<EntityTurnInvisibleComponent>(user);
-        turnInvisible.RestrictWeapons = bracer.Comp.CloakRestrictWeapons;
-        turnInvisible.UncloakWeaponLock = bracer.Comp.CloakUncloakWeaponLock;
-
-        if (enabling && !HasComp<EntityActiveInvisibleComponent>(user))
+        if (enabling)
         {
+            if (HasComp<EntityActiveInvisibleComponent>(user))
+                return false;
+
+            SetOpticalTransition(user, bracer.Comp.InvisibilitySound, true);
+            var turnInvisible = EnsureComp<EntityTurnInvisibleComponent>(user);
+            // CMU14: ThermalCloakSystem.OnAttemptShoot refuses any gun while RestrictWeapons is set, and the bracer
+            // used to set it for every wearer. Cloak no longer locks weapons at all - the bracer's
+            // CloakRestrictWeapons field defaults to false - so hunters and humans alike can fire while cloaked.
+            turnInvisible.RestrictWeapons = bracer.Comp.CloakRestrictWeapons;
+            turnInvisible.UncloakWeaponLock = bracer.Comp.CloakUncloakWeaponLock;
+
             var activeInvisibility = EnsureComp<EntityActiveInvisibleComponent>(user);
             var cloakUser = EnsureComp<ThermalCloakUserComponent>(user);
             cloakUser.Opacity = bracer.Comp.CloakOpacity;
@@ -224,11 +332,13 @@ public sealed partial class YautjaCloakSystem : EntitySystem
             if (bracer.Comp.CloakBlockFriendlyFire)
                 EnsureComp<EntityIFFComponent>(user);
 
-            ToggleLayers(user, bracer.Comp.CloakedHideLayers, false);
-            SpawnCloakEffects(user, bracer.Comp.CloakEffect);
+            // Keep every layer in the composed sprite. The optical sweep conceals equipment and
+            // hair together; toggling occlusion would change its silhouette before the sweep arrives.
+            HideFromContextMenu(user);
+            // The optical post-shader draws the activation seam on the actual body silhouette.
 
             var popupOthers = Loc.GetString("rmc-cloak-activate-others", ("user", YautjaDisplayName(user)));
-            _popup.PopupPredicted(Loc.GetString("rmc-cloak-activate-self"), popupOthers, user, user, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString("rmc-cloak-activate-self"), popupOthers, user, user, PopupType.Medium);
 
             if (_net.IsServer)
                 _audio.PlayPvs(bracer.Comp.CloakOnSound, user);
@@ -238,6 +348,14 @@ public sealed partial class YautjaCloakSystem : EntitySystem
 
         if (!enabling && TryComp<EntityActiveInvisibleComponent>(user, out var invisible))
         {
+            SetOpticalTransition(user, bracer.Comp.InvisibilitySound, false);
+            var turnInvisible = EnsureComp<EntityTurnInvisibleComponent>(user);
+            // CMU14: ThermalCloakSystem.OnAttemptShoot refuses any gun while RestrictWeapons is set, and the bracer
+            // used to set it for every wearer. Cloak no longer locks weapons at all - the bracer's
+            // CloakRestrictWeapons field defaults to false - so hunters and humans alike can fire while cloaked.
+            turnInvisible.RestrictWeapons = bracer.Comp.CloakRestrictWeapons;
+            turnInvisible.UncloakWeaponLock = bracer.Comp.CloakUncloakWeaponLock;
+
             invisible.Opacity = 1;
             Dirty(user, invisible);
 
@@ -251,10 +369,9 @@ public sealed partial class YautjaCloakSystem : EntitySystem
             var otherPopup = forced
                 ? Loc.GetString("rmc-cloak-forced-deactivate-others", ("user", YautjaDisplayName(user)))
                 : Loc.GetString("rmc-cloak-deactivate-others", ("user", YautjaDisplayName(user)));
-            _popup.PopupPredicted(selfPopup, otherPopup, user, user, PopupType.Medium);
+            _popup.PopupEntity(selfPopup, otherPopup, user, user, PopupType.Medium);
 
-            ToggleLayers(user, bracer.Comp.CloakedHideLayers, true);
-            SpawnCloakEffects(user, bracer.Comp.UncloakEffect);
+            RestoreContextMenu(user);
 
             if (bracer.Comp.CloakHideNightVision)
                 EnsureComp<RMCNightVisionVisibleComponent>(user);
@@ -274,6 +391,36 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         return false;
     }
 
+    private void SetOpticalTransition(EntityUid user, YautjaInvisibilitySound preset, bool enabled)
+    {
+        // Claim the sprite during local prediction too, so the generic invisibility shader cannot flash first.
+        var optical = EnsureComp<CMUYautjaOpticalCloakComponent>(user);
+        optical.Preset = preset;
+        // Action prediction may replay the toggle. Only the server starts the presentation clock.
+        if (!_net.IsServer)
+            return;
+        optical.From = CMUYautjaPresentation.CloakCoverage(optical, _timing.CurTime);
+        optical.Enabled = enabled;
+        optical.StartedAt = _timing.CurTime;
+        Dirty(user, optical);
+    }
+
+    private void HideFromContextMenu(EntityUid user)
+    {
+        if (!_tags.AddTag(user, HideContextMenuTag))
+            return;
+
+        EnsureComp<YautjaCloakContextHiddenComponent>(user);
+    }
+
+    private void RestoreContextMenu(EntityUid user)
+    {
+        if (!RemComp<YautjaCloakContextHiddenComponent>(user))
+            return;
+
+        _tags.RemoveTag(user, HideContextMenuTag);
+    }
+
     public void ForceDecloak(EntityUid user)
     {
         // Damage and mob-state events also fire while restoring replicated state. The server's
@@ -291,6 +438,8 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         _actions.SetToggled(bracer.Comp.ToggleCloakAction, false);
     }
 
+    // Taking a hit must not break the cloak by itself: a hunter can stay hidden
+    // to decline a fight. The rare projectile roll below is the only gunfire strip.
     private void OnProjectileHit(Entity<ProjectileComponent> ent, ref ProjectileHitEvent args)
     {
         if (_net.IsClient ||
@@ -314,12 +463,12 @@ public sealed partial class YautjaCloakSystem : EntitySystem
             args.Damage = new DamageSpecifier();
     }
 
-    private void OnVaporHit(Entity<YautjaComponent> ent, ref VaporHitEvent args)
+    private void OnVaporHit<T>(Entity<T> ent, ref VaporHitEvent args) where T : Component
     {
         ForceDecloak(ent.Owner);
     }
 
-    private void OnMobStateChanged(Entity<YautjaComponent> ent, ref MobStateChangedEvent args)
+    private void OnMobStateChanged<T>(Entity<T> ent, ref MobStateChangedEvent args) where T : Component
     {
         if (args.NewMobState != MobState.Dead)
             return;
@@ -327,35 +476,67 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         ForceDecloak(ent.Owner);
     }
 
-    private void OnDevour(Entity<YautjaComponent> ent, ref XenoDevouredEvent args)
+    private void OnDevour<T>(Entity<T> ent, ref XenoDevouredEvent args) where T : Component
     {
         ForceDecloak(ent.Owner);
     }
 
-    private void OnParasiteInfect(Entity<YautjaComponent> ent, ref XenoParasiteInfectEvent args)
+    private void OnParasiteInfect<T>(Entity<T> ent, ref XenoParasiteInfectEvent args) where T : Component
     {
         ForceDecloak(ent.Owner);
     }
 
-    private void OnDamageChanged(Entity<YautjaComponent> ent, ref DamageChangedEvent args)
+    private void OnExamineAttempt<T>(Entity<T> ent, ref ExamineAttemptEvent args) where T : Component
     {
-        if (args.DamageDelta?.AnyPositive() != true)
-            return;
-
-        ForceDecloak(ent.Owner);
-    }
-
-    private void OnAnyDamageChanged(Entity<DamageableComponent> target, ref DamageChangedEvent args)
-    {
-        if (_net.IsClient ||
-            args.Origin is not { } origin ||
-            args.DamageDelta?.AnyPositive() != true ||
-            (args.Tool == null && args.Impact.Delivery == DamageImpactDelivery.Unspecified))
+        if (args.Cancelled ||
+            !TryComp(ent, out EntityTurnInvisibleComponent? cloak) ||
+            !cloak.Enabled)
         {
             return;
         }
 
+        args.Cancel();
+    }
+
+    private void OnFootstepVolume(Entity<YautjaComponent> ent, ref GetMobFootstepVolumeEvent args)
+    {
+        var cloaked = TryComp(ent, out EntityTurnInvisibleComponent? cloak) && cloak.Enabled;
+        args.Modifier += cloaked ? ent.Comp.CloakedFootstepVolume : ent.Comp.FootstepVolume;
+    }
+
+    private void OnAnyDamageChanged(Entity<DamageableComponent> target, ref DamageChangedEvent args)
+    {
+        // Active acid burns the cloak off; plain hits still do not (see OnProjectileHit)
+        if (HasComp<UserAcidedComponent>(target)
+            && args.DamageDelta?.AnyPositive() == true)
+            ForceDecloak(target);
+
+        if (_net.IsClient ||
+            args.Origin is not { } origin ||
+            args.DamageDelta?.AnyPositive() != true)
+        {
+            return;
+        }
+
+        StampLastDamagedBy(target, origin);
+
+        if (args.Tool == null && args.Impact.Delivery == DamageImpactDelivery.Unspecified)
+            return;
+
         ApplyOffensiveCombatLockout(origin);
+    }
+
+    // the only global damage hook we're allowed (one subscription per component/event pair). the honour code
+    // credits a kill to whoever last hurt the victim, like cmss13 last_damage_data, so it needs this even when
+    // the death itself comes later from bleeding or organ failure with no origin
+    private void StampLastDamagedBy(EntityUid target, EntityUid origin)
+    {
+        if (origin == target || !HasComp<MobStateComponent>(target))
+            return;
+
+        var stamp = EnsureComp<CMULastDamagedByComponent>(target);
+        stamp.Origin = origin;
+        stamp.At = _timing.CurTime;
     }
 
     public void ApplyOffensiveCombatLockout(EntityUid attacker)
@@ -375,6 +556,33 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         Dirty(bracer);
     }
 
+    private bool IsExposedToRain(EntityUid user)
+    {
+        var xform = Transform(user);
+        // Live weather status only. Maps without a rain event never reach the tile check.
+        var raining = false;
+        foreach (var proto in RainWeathers)
+        {
+            if (_weather.HasWeather(xform.MapID, proto))
+            {
+                raining = true;
+                break;
+            }
+        }
+
+        // No grid means floating free. Containers block the sky even on a grid.
+        if (!raining
+            || xform.GridUid is not { } gridUid
+            || _container.IsEntityInContainer(user)
+            || !TryComp<MapGridComponent>(gridUid, out var grid))
+        {
+            return false;
+        }
+
+        var tile = _map.GetTileRef(gridUid, grid, xform.Coordinates);
+        return _weather.CanWeatherAffect((gridUid, grid, CompOrNull<RoofComponent>(gridUid)), tile);
+    }
+
     public YautjaCloakDotBlocker? GetDamageOverTimeBlocker(EntityUid user)
     {
         if (HasComp<UserAcidedComponent>(user))
@@ -392,6 +600,9 @@ public sealed partial class YautjaCloakSystem : EntitySystem
             return YautjaCloakDotBlocker.Other;
         }
 
+        if (IsExposedToRain(user))
+            return YautjaCloakDotBlocker.Water;
+
         return null;
     }
 
@@ -401,16 +612,9 @@ public sealed partial class YautjaCloakSystem : EntitySystem
         {
             YautjaCloakDotBlocker.Acid => "cmu-yautja-cloak-blocked-acid",
             YautjaCloakDotBlocker.Fire => "cmu-yautja-cloak-blocked-fire",
+            YautjaCloakDotBlocker.Water => "cmu-yautja-cloak-blocked-water",
             _ => "cmu-yautja-cloak-blocked-dot",
         };
-    }
-
-    private void ToggleLayers(EntityUid user, HashSet<HumanoidVisualLayers> layers, bool showLayers)
-    {
-        foreach (var layer in layers)
-        {
-            _humanoidLayers.SetPermanentLayerOcclusion(user, layer, !showLayers);
-        }
     }
 
     private void SpawnCloakEffects(EntityUid user, EntProtoId effect)
@@ -443,6 +647,7 @@ public sealed partial class YautjaCloakSystem : EntitySystem
     private bool CanUseYautjaCloak(EntityUid user)
     {
         return HasComp<YautjaComponent>(user) ||
+               HasComp<CMUYautjaResearchOperatorComponent>(user) ||
                (TryComp(user, out YautjaThrallComponent? thrall) && thrall.Blooded && thrall.TechAuthorized);
     }
 
@@ -459,4 +664,5 @@ public enum YautjaCloakDotBlocker : byte
     Acid,
     Fire,
     Other,
+    Water,
 }

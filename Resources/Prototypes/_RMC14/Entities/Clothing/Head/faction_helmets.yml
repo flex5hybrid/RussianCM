@@ -216,7 +216,7 @@
   - type: CMArmor
     melee: 30
     bullet: 15
-    bio: 100
+    bio: 15
     explosionArmor: 20
     # armor_rad = 55
   - type: ClothingGrantComponents

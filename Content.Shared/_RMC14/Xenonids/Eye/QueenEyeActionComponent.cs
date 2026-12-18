@@ -22,4 +22,16 @@ public sealed partial class QueenEyeActionComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntityUid? Eye;
+
+    [DataField]
+    public EntProtoId ZLevelUpAction = "CMUActionQueenEyeZLevelUp";
+
+    [DataField]
+    public EntProtoId ZLevelDownAction = "CMUActionQueenEyeZLevelDown";
+
+    [DataField]
+    public EntityUid? ZLevelUpActionEntity;
+
+    [DataField]
+    public EntityUid? ZLevelDownActionEntity;
 }

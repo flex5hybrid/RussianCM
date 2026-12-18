@@ -41,7 +41,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.CMU14.CargoVehicle;
 
-public sealed class CMUCargoVehicleSystem : EntitySystem
+public sealed partial class CMUCargoVehicleSystem : EntitySystem
 {
     private const string ReturnActionId = "CMUActionCargoVehicleReturn";
     private const string SelfDestructActionId = "CMUActionCargoVehicleSelfDestruct";
@@ -76,6 +76,7 @@ public sealed class CMUCargoVehicleSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<CMUCargoVehicleComponent, ComponentInit>(OnVehicleInit);
+        SubscribeLocalEvent<CMUCargoVehicleComponent, MapInitEvent>(OnVehicleMapInit);
         SubscribeLocalEvent<CMUCargoVehicleComponent, DamageChangedEvent>(OnVehicleDamageChanged);
         SubscribeLocalEvent<CMUCargoVehicleComponent, EntityTerminatingEvent>(OnVehicleTerminating);
         SubscribeLocalEvent<CMUCargoVehicleComponent, GetVerbsEvent<AlternativeVerb>>(OnVehicleGetVerbs);
@@ -121,10 +122,13 @@ public sealed class CMUCargoVehicleSystem : EntitySystem
     {
         ent.Comp.CargoContainer = _containers.EnsureContainer<ContainerSlot>(ent.Owner, ent.Comp.CargoContainerId);
 
+        UpdateBayAppearance(ent);
+    }
+
+    private void OnVehicleMapInit(Entity<CMUCargoVehicleComponent> ent, ref MapInitEvent args)
+    {
         if (TryComp(ent.Owner, out VehicleComponent? vehicle))
             _vehicles.TrySetOperator((ent.Owner, vehicle), ent.Owner);
-
-        UpdateBayAppearance(ent);
     }
 
     private void OnVehicleDamageChanged(Entity<CMUCargoVehicleComponent> ent, ref DamageChangedEvent args)
@@ -148,7 +152,8 @@ public sealed class CMUCargoVehicleSystem : EntitySystem
 
     private void OnVehicleGetVerbs(Entity<CMUCargoVehicleComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanInteract || !args.CanAccess || args.Using != null)
+        // no hands = ghosts and the like, they shouldn't get to work the bay
+        if (!args.CanInteract || !args.CanAccess || args.Hands == null || args.Using != null)
             return;
 
         if (ent.Comp.ArmingMode != CMUCargoVehicleArmingMode.None)

@@ -7,7 +7,9 @@
   roundComponents:
   - type: NpcFactionMember
     factions:
+    - AUColonist
     - CLF
+  - type: MarineOrders
   - type: Skills
     skills:
       RMCSkillCqc: 2
@@ -42,7 +44,7 @@
   - type: FactionLanguageLeader
     factionTag: CLF
 
-  name: au14-job-name-
+  name: au14-job-name-clfcellleader
   description: au14-clfsurv-greeting
   playTimeTracker: AU14CLFSurvivorLead
   startingGear: AU14GearCLFSurvLeader
@@ -99,7 +101,7 @@
       - [ RMCGogglesBallistic ]
       - [ RMCMaskScarfGray ]
       - [ CMMaskCoif ]
-      - [ CMMaskGas ]
+      - [ CMUMaskGas ]
       - [ RMCMaskKeffiyehBlack ]
       - [ ]
       - [ ]
@@ -130,9 +132,8 @@
     id: AU14IDCardCLFCellLeader
     shoes: RMCShoesJackboots
     belt: AU14BeltConstructionCLFSurv
-    suitstorage: RMCFlashlight
+  # Two hands: the flag and a flashlight. There's no outer clothing to hang a flashlight on.
   inhand:
-  - AU14CLFHeadset
   - AU14FlagCarriableCLF
   - RMCFlashlight
 - type: playTimeTracker

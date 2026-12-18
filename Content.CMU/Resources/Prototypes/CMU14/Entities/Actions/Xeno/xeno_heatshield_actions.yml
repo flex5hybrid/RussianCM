@@ -1,0 +1,59 @@
+- type: entity
+  parent: ActionXenoBase
+  id: CMUActionXenoAbsorb
+  name: Absorb Heat
+  description: Lower your crest to absorb heat from nearby fires and burning hivemates, then use it to fuel your abilities.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 5
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: crest_defense
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoAbsorbActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: ActionXenoBase
+  id: CMUActionXenoFuelJump
+  name: Fuel Jump (300 Heat)
+  description: Charge briefly, then dash forward, leaving a short-lived trail of fire. Costs 300 heat.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 8
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: prae_dash
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 15 # actual range is in XenoHeatshieldComponent, this allows max-range clamp casting like crusher charge
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoFuelJumpActionEvent
+  - type: ActionBlockIfResting
+
+- type: entity
+  parent: ActionXenoBase
+  id: CMUActionXenoFireSweep
+  name: Fire Sweep (150 Heat)
+  description: Spend all of your heat to ignite a C-shaped area in front of you. Requires at least 150 heat.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 12
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Actions/xeno_actions.rsi
+      state: charge
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 6
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:Content.Shared._RMC14.Xenonids.Heatshield.XenoFireSweepActionEvent
+  - type: ActionBlockIfResting

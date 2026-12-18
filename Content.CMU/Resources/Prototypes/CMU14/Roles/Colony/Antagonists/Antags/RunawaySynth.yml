@@ -2,12 +2,36 @@
   id: RunawaySynth
   prefRoles: [ RunawaySynthRole ]
   jobBlacklistGroup:
-  - AllGovforJobs
-  - AllOpforJobs
+  - AllGovforCommandStaff
+  - AllOpforCommandStaff
+  - AllCLFJobs
+# jobBlacklist:
+# - AU14JobCivilianCorporateLiaison
+# - AU14JobCivilianColonyAdministrator
+# - AU14JobCivilianOrbitalArbiter
   briefing:
     text: runawaysynth-role-greeting
     color: CornflowerBlue
     sound: "/Audio/Ambience/Antag/headrev_start.ogg"
+  startingSkills:
+    RMCSkillCqc: 4
+    RMCSkillEngineer: 4
+    RMCSkillConstruction: 3
+    RMCSkillOverwatch: 1
+    RMCSkillMedical: 4
+    RMCSkillSurgery: 3
+    RMCSkillResearch: 1
+    RMCSkillMeleeWeapons: 2
+    RMCSkillPilot: 2
+    RMCSkillPolice: 2
+    RMCSkillFireman: 5
+    RMCSkillFirearms: 2
+    RMCSkillPowerLoader: 2
+    RMCSkillVehicles: 2
+    RMCSkillJtac: 3
+    RMCSkillIntel: 2
+    RMCSkillDomestics: 2
+    RMCSkillNavigations: 1
   components:
   - type: RunawaySynth
   - type: Synth
@@ -15,35 +39,27 @@
     canUseGuns: true
     hideGeneration: true
     useHumanHealthIcons: true
+  # Same language setup as regular synths: speak and understand every human tongue (not the alien ones),
+  # and can learn Xeno, Yautja and Arcturian. These replace the human presets the character spawned with.
+  # Unlike regular synths (which start on Binary), a runaway starts speaking English. Both fields are set because
+  # the preset's currentLanguage would otherwise still be applied.
+  - type: Language
+    preset: AU14LanguagePresetSynth
+    currentLanguage: English
+    defaultLanguage: English
+  - type: LanguageLearning
+    preset: AU14LanguageLearningPresetSynth
+# - type: SynthGunAccess
   - type: ColonyBounty
     bounty: 2800
-    reason: Defective Equipment
-    recordName: Runaway Synthetic
-    cuffedCounts: false
+    reason: cmu-bounty-reason-runaway-synth
+    recordName: cmu-bounty-record-runaway-synth
+    captureCounts: false
     capturedFaxPaper: AUPaperRunawaySynthDead
     capturedFaxExtraRecipient: Colony Administrator
-  - type: Skills
-    skills:
-      RMCSkillCqc: 4
-      RMCSkillEngineer: 4
-      RMCSkillConstruction: 3
-      RMCSkillOverwatch: 1
-      RMCSkillMedical: 4
-      RMCSkillSurgery: 3
-      RMCSkillResearch: 1
-      RMCSkillMeleeWeapons: 2
-      RMCSkillPilot: 2
-      RMCSkillPolice: 2
-      RMCSkillFireman: 5
-      RMCSkillFirearms: 2
-      RMCSkillPowerLoader: 2
-      RMCSkillVehicles: 2
-      RMCSkillJtac: 3
-      RMCSkillIntel: 2
-      RMCSkillDomestics: 2
-      RMCSkillNavigations: 1
   mindRoles:
   - MindRoleRunawaySynth
+  startingGear: AU14GearRunawaySynth
 
 - type: entity
   id: RunawaySynth
@@ -54,8 +70,11 @@
   - type: AntagSelection
     selectionTime: JobsAssigned
     antags:
-    - !type:FixedAntagCount
+    - !type:RandomAntagCount
       proto: RunawaySynth
+      range:
+        min: 1
+        max: 3
 
 - type: entity
   parent: BaseMindRoleAntag
@@ -66,10 +85,24 @@
     antagPrototype: RunawaySynthRole
     exclusiveAntag: true
     roleType: SoloAntagonist
+    subtype: cmu-role-subtype-runaway-synth
+  - type: CMUAdminRoleIcon
+    icon:
+      sprite: /Textures/CMU14/Interface/au14colonyjobicons.rsi
+      state: synth
 
 - type: antag
   parent: CMUAntagColonyBase
   id: RunawaySynthRole
+  blacklistedGamemodes:
+  - DistressSignal
   name: roles-antag-runaway-synth-name
   setPreference: true
   objective: roles-antag-synth-objective
+
+- type: startingGear
+  id: AU14GearRunawaySynth
+  storage:
+    back:
+    - AUPaperRunawaySynth
+    - RMCLighter

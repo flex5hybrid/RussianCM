@@ -1,0 +1,14 @@
+author: woofwoofarfarfbark
+category: CMU
+changes:
+- message: Added three new roles to the UNISC, a Commanding Officer, Combat Technician,
+    and Ammo Bearer.
+  type: Add
+- message: UNISC Now has one more rifleman.
+  type: Tweak
+- message: the UNISC Operations Officer no longer has CO skills or the icon.
+  type: Tweak
+- message: UNISC Armor now shares values with VAI.
+  type: Tweak
+time: '2026-12-03T20:55:52.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2717

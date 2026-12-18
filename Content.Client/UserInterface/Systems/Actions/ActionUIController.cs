@@ -269,7 +269,12 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         if (_actions.Contains(action))
             return;
 
-        _actions.Add(action);
+        // CMU14: swarm commands are selected from their single menu action; Early Warning Joe abilities from
+        // their Signal wheel.
+        if (IsSwarmMenuCommand(action) || IsSignalWheelAction(action))
+            return;
+
+        AddDefaultHotbarAction(action); // CMU14: keep Sedate beside Silence Host when its action entity changes.
         RefreshVehicleHotbarOverride(forceUpdate: true);
     }
 
@@ -372,6 +377,10 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
         int i = 0;
         foreach (var action in actions)
         {
+            // CMU14: the Lesser swarm panel exposes these commands through a single action.
+            if (IsSwarmMenuCommand(action))
+                continue;
+
             if (i < existing.Count)
             {
                 existing[i++].UpdateData(action, _actionsSystem);
@@ -756,6 +765,10 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             if (EntityManager.HasComponent<VehicleHardpointActionComponent>(assign.ActionId))
                 continue;
 
+            // CMU14: default and saved Queen layouts can both assign swarm panel commands.
+            if (IsSwarmMenuCommand(assign.ActionId))
+                continue;
+
             _actions.Add(assign.ActionId);
         }
 
@@ -828,9 +841,34 @@ public sealed partial class ActionUIController : UIController, IOnStateChanged<G
             if (EntityManager.HasComponent<VehicleHardpointActionComponent>(action))
                 continue;
 
+            // CMU14: Early Warning Joe abilities live in their Signal wheel
+            if (IsSignalWheelAction(action))
+                continue;
+
             if (!_actions.Contains(action))
-                _actions.Add(action);
+                AddDefaultHotbarAction(action); // CMU14: use the same placement when loading the default bar.
         }
+    }
+
+    // CMU14 method: both forms of Sedate share the default slot before Silence Host.
+    private void AddDefaultHotbarAction(EntityUid action)
+    {
+        var prototype = EntityManager.GetComponent<MetaDataComponent>(action).EntityPrototype?.ID;
+        var insertAt = prototype switch
+        {
+            "CMUActionRiderSedateHost" or "CMUActionRiderSedateTarget" => _actions.FindIndex(
+                slot => slot is { } uid && EntityManager.TryGetComponent<MetaDataComponent>(uid, out var meta)
+                    && meta.EntityPrototype?.ID == "ActionRiderMute"),
+            "ActionRiderMute" => _actions.FindIndex(
+                slot => slot is { } uid && EntityManager.TryGetComponent<MetaDataComponent>(uid, out var meta)
+                    && meta.EntityPrototype?.ID is "CMUActionRiderSedateHost" or "CMUActionRiderSedateTarget") + 1,
+            _ => -1,
+        };
+
+        if (insertAt > 0 || insertAt == 0 && prototype != "ActionRiderMute")
+            _actions.Insert(insertAt, action);
+        else
+            _actions.Add(action);
     }
 
     /// <summary>

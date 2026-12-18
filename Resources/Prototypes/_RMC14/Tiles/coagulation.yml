@@ -191,3 +191,30 @@
   parent: RMCFloorCoagulationEastBase
   id: RMCFloorCoagulationEast7
   sprite: /Textures/_RMC14/Tiles/planet/coagulation/8_7.png
+
+# cmu edit start
+- type: tile
+  parent: RMCFloorCoagulationBase
+  id: RMCFloorCoagulationCorner01
+  sprite: /Textures/_RMC14/Tiles/planet/coagulation/7_7.png
+
+- type: tile
+  parent: RMCFloorCoagulationBase
+  id: RMCFloorCoagulationCorner02
+  sprite: /Textures/_RMC14/Tiles/planet/coagulation/7_7-2.png
+
+- type: tile
+  parent: RMCFloorCoagulationBase
+  id: RMCFloorCoagulationCornerBox
+  sprite: /Textures/_RMC14/Tiles/planet/coagulation/1_7.png
+
+- type: tile
+  parent: RMCFloorCoagulationBase
+  id: RMCFloorCoagulationCornerLogo
+  sprite: /Textures/_RMC14/Tiles/planet/coagulation/1_1.png
+
+- type: tile
+  parent: RMCFloorCoagulationBase
+  id: RMCFloorCoagulationCornerMarkedSE
+  sprite: /Textures/_RMC14/Tiles/planet/coagulation/7_1.png
+# cmu edit end

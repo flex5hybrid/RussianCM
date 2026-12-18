@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 wray-git
+using System.Linq; // RUMC
 using System.Numerics;
 using Content.Server.Chat.Managers;
 using Content.Server.Shuttles.Systems;
@@ -22,6 +23,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes; // RUMC: the prototypes of the rock that fell
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -42,19 +44,66 @@ namespace Content.Server.CMU14.ZLevelBuilding;
 /// </summary>
 public sealed partial class ZCaveInSystem : EntitySystem
 {
-    [Dependency] private  SharedMapSystem _map = default!;
-    [Dependency] private  SharedTransformSystem _transform = default!;
-    [Dependency] private  EntityLookupSystem _lookup = default!;
-    [Dependency] private  DamageableSystem _damage = default!;
-    [Dependency] private  SharedPopupSystem _popup = default!;
-    [Dependency] private  SharedAudioSystem _audio = default!;
-    [Dependency] private  ThrowingSystem _throwing = default!;
-    [Dependency] private  IRobustRandom _random = default!;
-    [Dependency] private  IGameTiming _timing = default!;
-    [Dependency] private  ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private  IChatManager _chat = default!;
-    [Dependency] private  TagSystem _tag = default!;
-    [Dependency] private  SharedPhysicsSystem _physics = default!;
+    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Tag.TagPrototype> WallTag = "Wall";
+
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private ZLandingSystem _landing = default!; // RUMC: where a falling thing lands
+    [Dependency] private IPrototypeManager _prototypes = default!; // RUMC: the parents of the rock, for its resource
+    [Dependency] private ZLevelSupportSystem _support = default!; // CMU14: authored cells above a cave-in are never taken
+    [Dependency] private ZLevelBuildingSystem _building = default!; // CMU14: settings source walk and generation removals
+    [Dependency] private ZFootprintCollapseSystem _footprint = default!; // CMU14: multi-tile structures collapse whole
+
+    // CMU14: per-collapse diagnostics, keyed by stone map, reported when the collapse finishes.
+    private readonly Dictionary<EntityUid, CaveCollapseStats> _collapseStats = new();
+
+    private sealed class CaveCollapseStats
+    {
+        public int BlocksAboveTaken;
+        public int SurfaceTilesAboveRemoved;
+        public int AuthoredCellsSpared;
+    }
+
+    // CMU14 Begin: pooled collections for the evaluation, collapse search, burial and drop paths (GraphAudit ECS-04).
+    // Each use rents its own instance and returns it cleared, so a nested use (inside another one's callbacks) never
+    // shares one that an outer frame is still iterating.
+    private sealed class CollectionPool<T> where T : class, new()
+    {
+        private readonly Stack<T> _free = new();
+        private readonly Action<T> _clear;
+
+        public CollectionPool(Action<T> clear) => _clear = clear;
+
+        public T Rent() => _free.Count > 0 ? _free.Pop() : new T();
+
+        public void Return(T item)
+        {
+            _clear(item);
+            _free.Push(item);
+        }
+    }
+
+    private readonly CollectionPool<HashSet<Vector2i>> _tileSetPool = new(set => set.Clear());
+    private readonly CollectionPool<List<Vector2i>> _tileListPool = new(list => list.Clear());
+    private readonly CollectionPool<Queue<Vector2i>> _tileQueuePool = new(queue => queue.Clear());
+    private readonly CollectionPool<List<EntityUid>> _entityListPool = new(list => list.Clear());
+    private readonly CollectionPool<HashSet<Entity<DamageableComponent>>> _victimSetPool = new(set => set.Clear());
+    private readonly CollectionPool<Stack<EntityPrototype>> _protoStackPool = new(stack => stack.Clear());
+
+    // The brute damage of a burial, built once; the damage system reads the specifier it is given.
+    private readonly DamageSpecifier _buryDamage = new() { DamageDict = { ["Blunt"] = FixedPoint2.New(25) } };
+    // CMU14 End
 
     private static readonly TimeSpan WarningTime = TimeSpan.FromSeconds(8);
 
@@ -69,7 +118,8 @@ public sealed partial class ZCaveInSystem : EntitySystem
     private const int TilesPerStep = 6;
 
     /// <summary>Safety cap on how many tiles one cavern collapse may bury.</summary>
-    private const int CollapseTileCap = 600;
+    // CMU14: lowered from 600 now that only the unsupported patch and one ring fall (GraphAudit FLOW-02).
+    private const int CollapseTileCap = 150;
     private const float DropshipCollapseDetectionRadius = 1.25f;
 
     private static readonly Vector2i[] Cardinals =
@@ -116,6 +166,8 @@ public sealed partial class ZCaveInSystem : EntitySystem
             _lastDigger.Clear();
             _loadBearingTerrain.Clear();
             _loadBearingTerrainAt.Clear();
+            _resourceByTile.Clear(); // RUMC: the resources that came down are forgotten with the level
+            _collapseStats.Clear(); // CMU14
         });
     }
 
@@ -161,14 +213,14 @@ public sealed partial class ZCaveInSystem : EntitySystem
     private void OnSupportRemoved(ref ZCaveSupportRemovedEvent args)
     {
         if (!TerminatingOrDeleted(args.Support))
-            DirtyAroundRemovedSupport(Transform(args.Support));
+            DirtyAroundRemovedSupport(args.Support, Transform(args.Support));
     }
 
     private void OnWallTerminating(Entity<ZLevelWallSupportComponent> ent, ref EntityTerminatingEvent args)
     {
         var xform = Transform(ent);
         if (xform.Anchored)
-            DirtyAroundRemovedSupport(xform);
+            DirtyAroundRemovedSupport(ent, xform);
     }
 
     private void OnStructuralTerminating(Entity<StructuralSupportComponent> ent, ref EntityTerminatingEvent args)
@@ -176,11 +228,15 @@ public sealed partial class ZCaveInSystem : EntitySystem
         // Player-built walls carry both markers and already passed through the wall-scoped subscription.
         var xform = Transform(ent);
         if (xform.Anchored && !HasComp<ZLevelWallSupportComponent>(ent))
-            DirtyAroundRemovedSupport(xform);
+            DirtyAroundRemovedSupport(ent, xform);
     }
 
-    private void DirtyAroundRemovedSupport(TransformComponent xform)
+    private void DirtyAroundRemovedSupport(EntityUid support, TransformComponent xform)
     {
+        // CMU14: generation replacing or clearing its own rock is not a lost support (GraphAudit ECS-02).
+        if (_building.IsGenerationRemoval(support))
+            return;
+
         if (xform.MapUid is not { } mapUid ||
             TerminatingOrDeleted(mapUid) ||
             !_stoneQuery.TryComp(mapUid, out var stone))
@@ -261,15 +317,20 @@ public sealed partial class ZCaveInSystem : EntitySystem
 
         // Candidate set = newly-changed tiles + tiles already counting down (so their warning can elapse into a
         // real collapse, and so a tile shored up in time is cleared). Both sets are small.
-        var candidates = new HashSet<Vector2i>(stoneMap.Comp.DirtyTiles);
+        // CMU14: a pooled set (GraphAudit ECS-04); the line that was here (kept):
+        // CMU14: var candidates = new HashSet<Vector2i>(stoneMap.Comp.DirtyTiles);
+        var candidates = _tileSetPool.Rent();
+        candidates.UnionWith(stoneMap.Comp.DirtyTiles);
         candidates.UnionWith(stoneMap.Comp.PendingCollapse.Keys);
         foreach (var tile in candidates)
         {
             // Remove only consumed input. Starting one collapse must not discard changes in another cavern.
             stoneMap.Comp.DirtyTiles.Remove(tile);
             if (EvaluateTile(stoneMap, (stoneMap.Comp.StoneGrid, grid), tile, span, chunkSize, now))
-                return; // a collapse just started; stop evaluating this level this pass
+                break; // a collapse just started; stop evaluating this level this pass (CMU14: was return)
         }
+
+        _tileSetPool.Return(candidates);
     }
 
     /// <summary>Returns true if this tile's warning elapsed and kicked off a cavern collapse.</summary>
@@ -284,7 +345,7 @@ public sealed partial class ZCaveInSystem : EntitySystem
         var pending = stoneMap.Comp.PendingCollapse;
 
         // Solid (or not-yet-dug) tiles can't cave in; clear any stale pending state.
-        if (IsSolid(grid, tile, stoneMap.Comp, chunkSize))
+        if (stoneMap.Comp.NaturalCaves.Contains(tile) || IsSolid(grid, tile, stoneMap.Comp, chunkSize))
         {
             pending.Remove(tile);
             return false;
@@ -313,14 +374,15 @@ public sealed partial class ZCaveInSystem : EntitySystem
         if (now < collapseAt)
             return false;
 
-        // Warning elapsed - collapse the WHOLE cavern this tile belongs to, not just this one tile.
+        // Warning elapsed - collapse the unsupported patch this tile belongs to (CMU14: not the whole cavern).
         StartCavernCollapse(stoneMap, grid, tile, chunkSize);
         return true;
     }
 
     /// <summary>
-    /// Flood-fills the connected open region (the cavern) containing <paramref name="origin"/> and queues every
-    /// tile in it to be buried - including the still-supported tiles - so the whole cavern caves in, not one tile.
+    /// Flood-fills the connected patch of unsupported open tiles containing <paramref name="origin"/>, adds one ring
+    /// of the open tiles bordering it, and queues them to be buried (at most <see cref="CollapseTileCap"/> tiles).
+    /// CMU14: before GraphAudit FLOW-02 this buried every tile of the connected cavern, supported or not.
     /// </summary>
     private void StartCavernCollapse(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i origin, int chunkSize)
     {
@@ -330,24 +392,60 @@ public sealed partial class ZCaveInSystem : EntitySystem
         var settings = GetSettings(stoneMap.Owner);
         var span = Math.Max(1, settings.MaxRoofSpan);
 
-        var region = new List<Vector2i>();
-        var seen = new HashSet<Vector2i> { origin };
-        var frontier = new Queue<Vector2i>();
+        // CMU14 Begin: a bounded cave-in (GraphAudit FLOW-02). Only the connected patch of genuinely unsupported
+        // tiles around the origin falls, plus one ring of the open tiles bordering it, instead of every tile of the
+        // connected cavern. The search that was here (kept):
+        // CMU14: var region = new List<Vector2i>();
+        // CMU14: var seen = new HashSet<Vector2i> { origin };
+        // CMU14: var frontier = new Queue<Vector2i>();
+        // CMU14: frontier.Enqueue(origin);
+        // CMU14:
+        // CMU14: while (frontier.TryDequeue(out var t) && region.Count < CollapseTileCap)
+        // CMU14: {
+        // CMU14:     if (stoneMap.Comp.NaturalCaves.Contains(t) || IsSolid(grid, t, stoneMap.Comp, chunkSize))
+        // CMU14:         continue;
+        // CMU14:
+        // CMU14:     // Built support beams shut off a spreading collapse like a valve: every open tile within a beam's
+        // CMU14:     // protected radius is neither buried NOR traversed, so a beam line that fully seals a passage stops
+        // CMU14:     // the cave-in dead there, and a lone beam still keeps its own protected pocket standing even while
+        // CMU14:     // the collapse flows around it.
+        // CMU14:     if (HasBuiltSupportWithin(grid, t, span))
+        // CMU14:         continue;
+        // CMU14:
+        // CMU14:     region.Add(t);
+        // CMU14:
+        // CMU14:     foreach (var dir in Cardinals)
+        // CMU14:     {
+        // CMU14:         var n = t + dir;
+        // CMU14:         if (seen.Add(n))
+        // CMU14:             frontier.Enqueue(n);
+        // CMU14:     }
+        // CMU14: }
+        // CMU14: pooled collections, returned at the end (GraphAudit ECS-04).
+        var region = _tileListPool.Rent();
+        var seen = _tileSetPool.Rent();
+        seen.Add(origin);
+        var frontier = _tileQueuePool.Rent();
         frontier.Enqueue(origin);
+        var regionSet = _tileSetPool.Rent();
+        var capHit = false;
 
-        while (frontier.TryDequeue(out var t) && region.Count < CollapseTileCap)
+        while (frontier.TryDequeue(out var t))
         {
-            if (IsSolid(grid, t, stoneMap.Comp, chunkSize))
-                continue;
+            if (region.Count >= CollapseTileCap)
+            {
+                capHit = true;
+                break;
+            }
 
-            // Built support beams shut off a spreading collapse like a valve: every open tile within a beam's
-            // protected radius is neither buried NOR traversed, so a beam line that fully seals a passage stops
-            // the cave-in dead there, and a lone beam still keeps its own protected pocket standing even while
-            // the collapse flows around it.
-            if (HasBuiltSupportWithin(grid, t, span))
+            // Built support beams still shut off the collapse like a valve: a tile inside a beam's protected
+            // radius is neither buried nor traversed. The origin is unstable by construction (EvaluateTile).
+            if (!IsCollapsibleOpenTile(stoneMap, grid, t, span, chunkSize) ||
+                t != origin && HasSupportWithin(grid, t, span, stoneMap.Comp, chunkSize))
                 continue;
 
             region.Add(t);
+            regionSet.Add(t);
 
             foreach (var dir in Cardinals)
             {
@@ -357,8 +455,41 @@ public sealed partial class ZCaveInSystem : EntitySystem
             }
         }
 
+        _tileSetPool.Return(seen); // CMU14
+        _tileQueuePool.Return(frontier); // CMU14
+
         if (region.Count == 0)
+        {
+            _tileListPool.Return(region); // CMU14
+            _tileSetPool.Return(regionSet); // CMU14
             return;
+        }
+
+        // One ring (eight-neighbour) of open tiles around the unsupported patch comes down with it.
+        var unstableCount = region.Count;
+        for (var i = 0; i < unstableCount && !capHit; i++)
+        {
+            for (var dx = -1; dx <= 1 && !capHit; dx++)
+            {
+                for (var dy = -1; dy <= 1; dy++)
+                {
+                    var n = region[i] + new Vector2i(dx, dy);
+                    if (regionSet.Contains(n) || !IsCollapsibleOpenTile(stoneMap, grid, n, span, chunkSize))
+                        continue;
+
+                    if (region.Count >= CollapseTileCap)
+                    {
+                        capHit = true;
+                        break;
+                    }
+
+                    region.Add(n);
+                    regionSet.Add(n);
+                }
+            }
+        }
+        _tileSetPool.Return(regionSet);
+        // CMU14 End
 
         // Accountability: log the cave-in (location + size) and alert admins, attributing it to the nearest
         // player on the level (the most likely over-miner). A whole cavern collapses as ONE event, so this fires
@@ -369,8 +500,16 @@ public sealed partial class ZCaveInSystem : EntitySystem
             $"Underground cave-in started at {origin} on {ToPrettyString(stoneMap.Owner)} ({region.Count} tiles); likely caused by {culprit}.");
         _chat.SendAdminAlert(Loc.GetString("au-cavein-admin-alert", ("count", region.Count), ("culprit", culprit)));
 
+        // CMU14: structured diagnostics (GraphAudit TEST-01). Once per cave-in, like the admin log above.
+        var aboveMap = TryComp<CMUZLevelMapComponent>(stoneMap.Owner, out var originZ) ? originZ.MapAbove : null;
+        Log.Info($"[zcavein] collapse-start path=cave map={ToPrettyString(stoneMap.Owner)} depth={originZ?.Depth ?? 0} " +
+                 $"localized={stoneMap.Comp.LocalizedToAuthoredLevel} above={ToPrettyString(aboveMap)} origin={origin} " +
+                 $"region={region.Count} capHit={capHit} cap={CollapseTileCap} span={span} culprit={culprit}");
+        _collapseStats[stoneMap.Owner] = new CaveCollapseStats();
+
         // Before the roof buries the cavern, fling loose rocks and lay see-through fog for atmosphere.
-        ThrowDebris(grid, region, settings);
+        // RUMC: ThrowDebris now knows the layer (the resource comes from it); the call that was here: ThrowDebris(grid, region, settings);
+        ThrowDebris(stoneMap, grid, region, settings);
         SpawnFog(grid, region, settings);
 
         foreach (var t in region)
@@ -385,21 +524,80 @@ public sealed partial class ZCaveInSystem : EntitySystem
         // Surface effects use committed burials; supports/stairs may still rescue queued cells.
         stoneMap.Comp.LastCollapseRegion.Clear();
         BuildCollapseFeedbackDistances(stoneMap.Comp, region);
+        _tileListPool.Return(region); // CMU14: everything above copied what it needed from it
     }
 
-    /// <summary>Spawns a handful of loose rocks across the doomed cavern and flings them 1-2 tiles in random directions.</summary>
-    private void ThrowDebris(Entity<MapGridComponent> grid, List<Vector2i> region, ZBuildableMapComponent settings)
+    // CMU14: an open cave tile that a collapse may bury: not a natural cave, not solid, not inside a beam's protected radius.
+    private bool IsCollapsibleOpenTile(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, int span, int chunkSize)
+    {
+        return !stoneMap.Comp.NaturalCaves.Contains(tile) &&
+               !IsSolid(grid, tile, stoneMap.Comp, chunkSize) &&
+               !HasBuiltSupportWithin(grid, tile, span);
+    }
+
+    // RUMC was (kept): /// <summary>Spawns a handful of loose rocks across the doomed cavern and flings them 1-2 tiles in random directions.</summary>
+    // RUMC was (kept): private void ThrowDebris(Entity<MapGridComponent> grid, List<Vector2i> region, ZBuildableMapComponent settings)
+    /// <summary>
+    /// Spawns a handful of the resource of the layer across the doomed cavern and flings it 1-2 tiles in random directions: stone where the rock above is stone, clay where the
+    /// layer above is clay, and so on.
+    /// </summary>
+    private void ThrowDebris(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, List<Vector2i> region, ZBuildableMapComponent settings)
     {
         var count = Math.Min(region.Count, 10);
         for (var i = 0; i < count; i++)
         {
             var tile = region[_random.Next(region.Count)];
+            if (!CanDropRoof(stoneMap.Owner, grid, tile))
+                continue;
             var coords = _map.GridTileToLocal(grid.Owner, grid.Comp, tile);
-            var rock = Spawn(settings.RockDebris, coords);
+            // RUMC: the debris is the resource of the layer; the line that was here: var rock = Spawn(settings.RockDebris, coords);
+            var rock = Spawn(CollapseResourceAt(stoneMap, grid, tile, settings), coords);
 
             var direction = _random.NextAngle().ToVec() * _random.NextFloat(1f, 2f);
             _throwing.TryThrow(rock, direction, baseThrowSpeed: 5f);
         }
+    }
+
+    // RUMC method
+    /// <summary>The resource that comes down at this tile: that of the rock standing over it on the level above, or the stone of the default when nothing stands there.</summary>
+    private EntProtoId CollapseResourceAt(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, ZBuildableMapComponent settings)
+    {
+        if (FindBlockAbove(stoneMap, grid, tile, out _) is { } block && MetaData(block).EntityPrototype is { } proto)
+            return CollapseResourceOf(proto, settings);
+
+        return settings.DefaultCollapseResource;
+    }
+
+    // RUMC method
+    /// <summary>The resource of a rock: its own entry in the settings, or that of the nearest parent that has one, or the default.</summary>
+    private EntProtoId CollapseResourceOf(EntityPrototype proto, ZBuildableMapComponent settings)
+    {
+        var seen = 0;
+        // CMU14: a pooled stack (GraphAudit ECS-04); the line that was here (kept): var stack = new Stack<EntityPrototype>();
+        var stack = _protoStackPool.Rent();
+        EntProtoId result = settings.DefaultCollapseResource;
+        stack.Push(proto);
+        while (stack.Count > 0 && seen++ < 64)
+        {
+            var current = stack.Pop();
+            if (settings.CollapseResources.TryGetValue(current.ID, out var resource))
+            {
+                result = resource;
+                break;
+            }
+
+            if (current.Parents is not { } parents)
+                continue;
+
+            foreach (var parent in parents)
+            {
+                if (_prototypes.TryIndex<EntityPrototype>(parent, out var parentProto))
+                    stack.Push(parentProto);
+            }
+        }
+
+        _protoStackPool.Return(stack);
+        return result;
     }
 
     /// <summary>Lays see-through fog over roughly every third cavern tile while it collapses.</summary>
@@ -421,6 +619,7 @@ public sealed partial class ZCaveInSystem : EntitySystem
             stoneMap.Comp.CollapseQueueIndex = 0;
             stoneMap.Comp.LastCollapseRegion.Clear();
             stoneMap.Comp.CollapseFeedbackDistances.Clear();
+            _collapseStats.Remove(stoneMap.Owner); // CMU14
             return;
         }
 
@@ -443,6 +642,15 @@ public sealed partial class ZCaveInSystem : EntitySystem
         // instantly destabilise all maps that happen to have no underground generated yet.
         if (stoneMap.Comp.CollapseQueueIndex >= queue.Count && count > 0)
         {
+            // CMU14: structured diagnostics for the finished cave-in (GraphAudit TEST-01).
+            _collapseStats.Remove(stoneMap.Owner, out var stats);
+            Log.Info($"[zcavein] collapse-end path=cave map={ToPrettyString(stoneMap.Owner)} " +
+                     $"depth={CompOrNull<CMUZLevelMapComponent>(stoneMap.Owner)?.Depth ?? 0} " +
+                     $"localized={stoneMap.Comp.LocalizedToAuthoredLevel} queued={queue.Count} " +
+                     $"buried={stoneMap.Comp.LastCollapseRegion.Count} blocksAboveTaken={stats?.BlocksAboveTaken ?? 0} " +
+                     $"surfaceTilesAboveRemoved={stats?.SurfaceTilesAboveRemoved ?? 0} " +
+                     $"authoredCellsAboveSpared={stats?.AuthoredCellsSpared ?? 0}");
+
             queue.Clear();
             stoneMap.Comp.CollapseQueueIndex = 0;
             TriggerSurfaceEffects(stoneMap, settings);
@@ -456,7 +664,7 @@ public sealed partial class ZCaveInSystem : EntitySystem
         // Keep a stable platform around any staircase: if a walk-through stair is on this tile or an adjacent
         // one, do not bury it and do not pull the floor out above it. Otherwise the tile a stair drops you onto
         // would vanish and you would instantly fall (and risk clipping through to the level below).
-        if (HasStairWithin(grid, tile, 1) ||
+        if (stoneMap.Comp.NaturalCaves.Contains(tile) ||!CanDropRoof(stoneMap.Owner, grid, tile) ||
             IsSolid(grid, tile, stoneMap.Comp, Math.Max(2, settings.ChunkSize)) ||
             HasBuiltSupportWithin(grid, tile, Math.Max(1, settings.MaxRoofSpan)))
             return;
@@ -464,27 +672,155 @@ public sealed partial class ZCaveInSystem : EntitySystem
         var coords = _map.GridTileToLocal(grid.Owner, grid.Comp, tile);
 
         // Brute damage to anyone caught under the falling roof.
-        var brute = new DamageSpecifier();
-        brute.DamageDict.Add("Blunt", FixedPoint2.New(25));
-
-        var entities = new HashSet<Entity<DamageableComponent>>();
+        // CMU14: a pooled set (GraphAudit ECS-04); the damage is copied per victim below. The lines that were here (kept):
+        // CMU14: var brute = new DamageSpecifier();
+        // CMU14: brute.DamageDict.Add("Blunt", FixedPoint2.New(25));
+        // CMU14: var entities = new HashSet<Entity<DamageableComponent>>();
+        // A copy per victim: damage handlers in this fork scale the passed specifier in place (the universal
+        // modifier, RMC brute multipliers), so a shared instance would compound across burials.
+        var entities = _victimSetPool.Rent();
         _lookup.GetLocalEntitiesIntersecting(grid.Owner, tile, entities);
         foreach (var ent in entities)
-            _damage.TryChangeDamage(ent.Owner, brute, origin: grid.Owner);
+            _damage.TryChangeDamage(ent.Owner, new DamageSpecifier(_buryDamage), origin: grid.Owner);
+        _victimSetPool.Return(entities);
 
         // Animated falling-rock effect as the roof comes down on this tile.
         Spawn(settings.CollapseRockProp, coords);
 
-        // Bury the tile in rock (the roof falling in).
-        Spawn(settings.StoneRockEntity, coords);
+        // RUMC: the block that was over this tile falls in: whatever stands on the level above is what lands here, and if nothing does, nothing does.
+        // RUMC was (kept): // Bury the tile in rock (the roof falling in).
+        // RUMC was (kept): Spawn(settings.StoneRockEntity, coords);
+        // CMU14: the call that was here (kept): if (TakeBlockAbove(stoneMap, grid, tile) is { } fallen)
+        var fallen = TakeBlockAbove(stoneMap, grid, tile, out var blockSpared);
+        if (fallen is { } fallenProto)
+            Spawn(fallenProto, coords);
+
         stoneMap.Comp.LastCollapseRegion.Add(tile);
 
         // The ground/default level directly above loses its floor tile in the SAME spot, so the surface caves
         // into the pit exactly where the underground gave way.
-        RemoveSurfaceTileAbove(stoneMap, grid, tile);
+        // CMU14: the call that was here (kept): RemoveSurfaceTileAbove(stoneMap, grid, tile);
+        var fillRock = _building.GetEffectiveRockEntity(settings, stoneMap.Owner);
+        var surfaceSpared = RemoveSurfaceTileAbove(stoneMap, grid, tile, fillRock);
+
+        // CMU14: an authored cell above is spared, so nothing of it falls in; the roof still comes down here as plain
+        // rock of this depth's layer, which leaves the tile solid instead of open and unstable under the authored
+        // floor (GraphAudit FLOW-01). Spawning is not a removal, so it dirties no cave tiles and cannot re-trigger the
+        // cave-in. It fills only when no load-bearing block stands in the tile yet: a player-built wall taken from an
+        // authored floor already fills it, while a fallen barricade or table does not. RemoveSurfaceTileAbove fills
+        // first when the floor is spared, so this only covers a block spared without a reachable surface tile.
+        // The condition that was here (kept): if (fallen is null && (blockSpared || surfaceSpared))
+        if ((blockSpared || surfaceSpared) && !HasLoadBearingAnchored(grid, tile))
+            Spawn(fillRock, coords);
     }
 
-    /// <summary>True if a walk-through staircase (CMUZLevelHighGround) sits on this tile or within <paramref name="range"/> tiles.</summary>
+    // CMU14: whether a load-bearing block (rock, wall, pillar) is anchored in this cave tile.
+    private bool HasLoadBearingAnchored(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        foreach (var anchored in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile))
+        {
+            if (IsLoadBearing(anchored))
+                return true;
+        }
+
+        return false;
+    }
+
+    // RUMC method
+    /// <summary>
+    /// Takes the block that stands over this stone tile on the level above (a rock, a wall: whatever holds a roof up) and returns what it is, so that the same
+    /// lands below. The block above is gone; it has fallen. Nothing is taken from a ship, a staircase or a wall of the border of the map, and when
+    /// there is no such block over the tile the result is null.
+    /// </summary>
+    // CMU14: it reports whether an authored block was spared; the signature that was here (kept):
+    // CMU14: private EntProtoId? TakeBlockAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile)
+    private EntProtoId? TakeBlockAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, out bool authoredSpared)
+    {
+        if (FindBlockAbove(stoneMap, grid, tile, out authoredSpared) is not { } block || MetaData(block).EntityPrototype?.ID is not { } id)
+            return null;
+
+        GetCollapseStats(stoneMap.Owner).BlocksAboveTaken++; // CMU14
+
+        // The resource of its layer comes down with it, for the surface scatter at the end of the cave-in.
+        if (!_resourceByTile.TryGetValue(stoneMap.Owner, out var byTile))
+            _resourceByTile[stoneMap.Owner] = byTile = new Dictionary<Vector2i, EntProtoId>();
+
+        byTile[tile] = CollapseResourceOf(MetaData(block).EntityPrototype!, GetSettings(stoneMap.Owner));
+
+        Del(block);
+        return id;
+    }
+
+    // RUMC: per cave, the resource that came down at each tile, kept until the cave-in is over.
+    private readonly Dictionary<EntityUid, Dictionary<Vector2i, EntProtoId>> _resourceByTile = new();
+
+    // RUMC method
+    /// <summary>The block that stands over this stone tile on the level above (a rock, a wall: whatever holds a roof up), or null when there is none, or it is a ship, a staircase or a wall of the border of the map.</summary>
+    private EntityUid? FindBlockAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, out bool authoredSpared)
+    {
+        authoredSpared = false;
+        if (!TryComp<CMUZLevelMapComponent>(stoneMap.Owner, out var zMap) || zMap.MapAbove is not { } aboveMap)
+            return null;
+
+        if (!TryComp<MapComponent>(aboveMap, out var aboveMapComp))
+            return null;
+
+        var worldPos = _transform.ToMapCoordinates(_map.GridTileToLocal(grid.Owner, grid.Comp, tile)).Position;
+        var aboveCoords = new MapCoordinates(worldPos, aboveMapComp.MapId);
+        if (!_map.TryFindGridAt(aboveCoords, out var aboveGridUid, out var aboveGrid) || HasComp<DropshipComponent>(aboveGridUid))
+            return null;
+
+        var aboveTile = _map.TileIndicesFor(aboveGridUid, aboveGrid, aboveCoords);
+        var authoredFloor = _support.IsAuthoredFloor(aboveMap, (aboveGridUid, aboveGrid), aboveTile);
+        foreach (var anchored in _map.GetAnchoredEntities(aboveGridUid, aboveGrid, aboveTile))
+        {
+            if (!IsLoadBearing(anchored) || IsIndestructibleWall(anchored) ||
+                HasComp<CMUZLevelHighGroundComponent>(anchored) || MetaData(anchored).EntityPrototype == null)
+                continue;
+
+            if (authoredFloor && !_support.IsConstructedStructure(anchored))
+            {
+                authoredSpared = true;
+                continue;
+            }
+
+            return anchored;
+        }
+
+        return null;
+    }
+
+    // A passage can be anchored on either grid. Open shafts and river water
+    // have no solid ceiling to drop, even if the water sits on a mapped tile.
+    private bool CanDropRoof(EntityUid map, Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        if (HasStairWithin(grid, tile, 1) || !TryComp<CMUZLevelMapComponent>(map, out var zMap) ||
+            zMap.MapAbove is not { } above || !TryComp<MapComponent>(above, out var upperMap))
+            return false;
+
+        var position = _transform.ToMapCoordinates(_map.GridTileToLocal(grid.Owner, grid.Comp, tile)).Position;
+        var coords = new MapCoordinates(position, upperMap.MapId);
+        if (!_map.TryFindGridAt(coords, out var uid, out var upper))
+            return false;
+        // Preserve the existing flight lockout for parked dropships.
+        if (HasComp<DropshipComponent>(uid))
+            return true;
+
+        var index = _map.TileIndicesFor(uid, upper, coords);
+        if (HasStairWithin((uid, upper), index, 1))
+            return false;
+
+        var solid = _map.TryGetTileRef(uid, upper, index, out var floor) && !floor.Tile.IsEmpty;
+        foreach (var anchored in _map.GetAnchoredEntities(uid, upper, index))
+        {
+            if (IsLoadBearing(anchored))
+                return true;
+            if (HasComp<Content.Shared._RMC14.Water.RMCWaterComponent>(anchored))
+                solid = false;
+        }
+        return solid;
+    }
+
     private bool HasStairWithin(Entity<MapGridComponent> grid, Vector2i tile, int range)
     {
         for (var dx = -range; dx <= range; dx++)
@@ -493,7 +829,9 @@ public sealed partial class ZCaveInSystem : EntitySystem
             {
                 foreach (var anchored in _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile + new Vector2i(dx, dy)))
                 {
-                    if (HasComp<CMUZLevelHighGroundComponent>(anchored))
+                    if (HasComp<CMUZLevelHighGroundComponent>(anchored) ||
+                        HasComp<CMUZLevelLadderComponent>(anchored) ||
+                        HasComp<CMUZLevelStairsComponent>(anchored))
                         return true;
                 }
             }
@@ -503,13 +841,17 @@ public sealed partial class ZCaveInSystem : EntitySystem
     }
 
     /// <summary>Removes the floor tile on the level directly above this stone tile, at the same world position.</summary>
-    private void RemoveSurfaceTileAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile)
+    // CMU14: it returns true when an authored floor above was spared, and it then fills the cave tile with
+    // fillRock (unless a load-bearing block already stands there) before only the player-built things on that floor
+    // fall in. The signature that was here (kept):
+    // CMU14: private void RemoveSurfaceTileAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile)
+    private bool RemoveSurfaceTileAbove(Entity<ZGeneratedStoneComponent> stoneMap, Entity<MapGridComponent> grid, Vector2i tile, string fillRock)
     {
         if (!TryComp<CMUZLevelMapComponent>(stoneMap.Owner, out var zMap) || zMap.MapAbove is not { } aboveMap)
-            return;
+            return false;
 
         if (!TryComp<MapComponent>(aboveMap, out var aboveMapComp))
-            return;
+            return false;
 
         var worldPos = _transform.ToMapCoordinates(_map.GridTileToLocal(grid.Owner, grid.Comp, tile)).Position;
         var surfaceCoords = new MapCoordinates(worldPos, aboveMapComp.MapId);
@@ -517,10 +859,10 @@ public sealed partial class ZCaveInSystem : EntitySystem
         // Dropships are their own grids. If one is parked over this cave-in, don't try to pull its tiles or
         // entities down into the cavern; just trip the flight-safety lockout and leave the ship grid alone.
         if (MarkDropshipsOverCollapse(surfaceCoords))
-            return;
+            return false;
 
         if (!_map.TryFindGridAt(surfaceCoords, out var surfaceGridUid, out var surfaceGridComp))
-            return;
+            return false;
 
         var surfaceTile = _map.TileIndicesFor(surfaceGridUid, surfaceGridComp, surfaceCoords);
 
@@ -529,13 +871,41 @@ public sealed partial class ZCaveInSystem : EntitySystem
         foreach (var anchored in _map.GetAnchoredEntities(surfaceGridUid, surfaceGridComp, surfaceTile))
         {
             if (IsIndestructibleWall(anchored))
-                return;
+                return false;
+        }
+
+        // CMU14: an authored floor above is left alone, with every mapped thing on it; the tile below is still buried
+        // (GraphAudit FLOW-01). Authored-ness is decided by the floor alone: a barricade, sandbags or a table a player
+        // put on a colony floor must not turn that floor into a collapsible one. The floor stays, so nothing on it
+        // falls: a player-built load-bearing wall was already taken by the block path above, and dropping anything
+        // else (a seat with a buckled mob, a locker) into the rock filled below would trap it. The check that was
+        // here (kept):
+        // CMU14: if (_support.IsAuthoredCell(aboveMap, (surfaceGridUid, surfaceGridComp), surfaceTile))
+        if (_support.IsAuthoredFloor(aboveMap, (surfaceGridUid, surfaceGridComp), surfaceTile))
+        {
+            GetCollapseStats(stoneMap.Owner).AuthoredCellsSpared++;
+
+            if (!HasLoadBearingAnchored(grid, tile))
+                Spawn(fillRock, _map.GridTileToLocal(grid.Owner, grid.Comp, tile));
+
+            return true;
         }
 
         // Tile removal synchronously unanchors contents on child grids. Transfer the anchored snapshot before
         // touching the floor so both child grids and map grids follow the same collapse path.
         DropBuiltEntitiesToLevelBelow(stoneMap.Owner, surfaceGridUid, surfaceGridComp, surfaceTile, worldPos);
         _map.SetTile(surfaceGridUid, surfaceGridComp, surfaceTile, Tile.Empty);
+        GetCollapseStats(stoneMap.Owner).SurfaceTilesAboveRemoved++; // CMU14
+        return false;
+    }
+
+    // CMU14: a collapse queued without StartCavernCollapse (e.g. tests) still gets counted.
+    private CaveCollapseStats GetCollapseStats(EntityUid stoneMap)
+    {
+        if (!_collapseStats.TryGetValue(stoneMap, out var stats))
+            _collapseStats[stoneMap] = stats = new CaveCollapseStats();
+
+        return stats;
     }
 
     /// <summary>
@@ -549,8 +919,23 @@ public sealed partial class ZCaveInSystem : EntitySystem
             return;
 
         // Snapshot first: unanchoring mutates the grid's anchored-entity set.
-        var anchored = new List<EntityUid>(_map.GetAnchoredEntities(surfaceGridUid, surfaceGrid, surfaceTile));
-        var belowCoords = new MapCoordinates(worldPos, belowMapComp.MapId);
+        // CMU14: a pooled list (GraphAudit ECS-04); the line that was here (kept):
+        // CMU14: var anchored = new List<EntityUid>(_map.GetAnchoredEntities(surfaceGridUid, surfaceGrid, surfaceTile));
+        var anchored = _entityListPool.Rent();
+        anchored.AddRange(_map.GetAnchoredEntities(surfaceGridUid, surfaceGrid, surfaceTile));
+
+        // CMU14: a multi-tile structure covering this tile falls with it, once (GraphAudit FLOW-06).
+        _footprint.AddCollapsingOwners(anchored);
+        // RUMC Landing Begin: it falls on until there is a solid tile under it, not only to the next level.
+        // RUMC was (kept): var belowCoords = new MapCoordinates(worldPos, belowMapComp.MapId);
+        var landingMap = _landing.FindLandingMap(belowMap, worldPos);
+        var belowCoords = new MapCoordinates(worldPos, TryComp<MapComponent>(landingMap, out var landingComp) ? landingComp.MapId : belowMapComp.MapId);
+        var surfaceMap = Transform(surfaceGridUid).MapUid;
+
+        // Furniture keeps its collision on open ground. Broken walls must remain inert even if
+        // another falling wall or newly generated rock reaches the landing tile later.
+        var inside = _landing.LandsInsideSolid(landingMap, worldPos);
+        // RUMC End
 
         foreach (var uid in anchored)
         {
@@ -560,7 +945,14 @@ public sealed partial class ZCaveInSystem : EntitySystem
             if (IsIndestructibleWall(uid))
                 continue; // never drop map-border walls
 
-            if (!TryComp<TransformComponent>(uid, out var xform))
+            // RUMC: a pit is part of the ground: when the tile under it collapses it is gone, it does not fall.
+            if (HasComp<ZDestroyedOnCollapseComponent>(uid))
+            {
+                QueueDel(uid);
+                continue;
+            }
+
+            if (!TryComp(uid, out TransformComponent? xform))
                 continue;
 
             _transform.Unanchor(uid, xform);
@@ -571,14 +963,35 @@ public sealed partial class ZCaveInSystem : EntitySystem
                 continue;
             }
 
+            // RUMC: on one level a thing falls only once.
+            if (!_landing.TryMarkFall(uid, surfaceMap))
+                continue;
+
             RemComp<StructuralSupportComponent>(uid);
             _transform.SetMapCoordinates(uid, belowCoords);
 
-            // Fallen structures are rubble: strip fixture hardness so a wall that lands inside (or later gets
-            // buried under) a cave rock can never sit there grinding contacts forever. That constant jitter was
-            // a physics drain that degraded server TPS (felt as ever-worsening UI lag) as the round ran on.
-            MakeFallenDebrisNonHard(uid);
+            if (_tag.HasTag(uid, WallTag) || inside)
+                MakeFallenDebrisNonHard(uid);
         }
+
+        _entityListPool.Return(anchored); // CMU14
+
+        // RUMC Loose Begin: what has fallen before and lies loose here falls again with the floor: as many times as there are floors to give way.
+        // CMU14: pooled; the line that was here (kept): var loose = new List<EntityUid>();
+        var loose = _entityListPool.Rent();
+        _landing.GetFallenDebrisOnTile(surfaceGridUid, surfaceGrid, surfaceTile, loose);
+        foreach (var uid in loose)
+        {
+            if (!_landing.TryMarkFall(uid, surfaceMap))
+                continue;
+
+            _transform.SetMapCoordinates(uid, belowCoords);
+            if (_tag.HasTag(uid, WallTag) || inside)
+                MakeFallenDebrisNonHard(uid);
+        }
+
+        _entityListPool.Return(loose); // CMU14
+        // RUMC End
     }
 
     // How far (in tiles) collapse rumble and vignette feedback reach from the collapsing region.
@@ -641,13 +1054,13 @@ public sealed partial class ZCaveInSystem : EntitySystem
     /// CMBaseWallInvincible family). These are map boundaries and must never fall or be moved.</summary>
     private bool IsIndestructibleWall(EntityUid uid)
     {
-        return _tag.HasTag(uid, "Wall") && !HasComp<DamageableComponent>(uid);
+        return _tag.HasTag(uid, WallTag) && !HasComp<DamageableComponent>(uid);
     }
 
     /// <summary>Turns a structure that has fallen through a collapsed floor into inert rubble: every fixture's
     /// collision layer/mask is zeroed (non-hard alone still raises contact events, so bullets would still "hit"
     /// the fallen wall - with no collision bits projectiles pass straight through and cave rocks never grind
-    /// contacts against it). The networked ZFallenDebris marker makes the client draw it battered.</summary>
+    /// contacts against it). The networked ZFallenDebris marker records that it has fallen (it may fall again, as often as the floor under it gives way).</summary>
     private void MakeFallenDebrisNonHard(EntityUid uid)
     {
         EnsureComp<ZFallenDebrisComponent>(uid);
@@ -886,13 +1299,25 @@ public sealed partial class ZCaveInSystem : EntitySystem
             // Damage entities on the surface tile.
             damaged.Clear();
             _lookup.GetLocalEntitiesIntersecting(surfaceGridUid, surfaceTile, damaged);
+            // CMU14: a copy per victim; damage handlers in this fork scale the passed specifier in place, so one shared
+            // instance compounded across victims. The call that was here (kept):
+            // CMU14: _damage.TryChangeDamage(ent.Owner, brute, origin: stoneMap.Owner);
             foreach (var ent in damaged)
-                _damage.TryChangeDamage(ent.Owner, brute, origin: stoneMap.Owner);
+                _damage.TryChangeDamage(ent.Owner, new DamageSpecifier(brute), origin: stoneMap.Owner);
 
             // Scatter some debris on the surface (30% chance per sampled tile).
             if (_random.Prob(0.30f))
-                Spawn(settings.RockDebris, _map.GridTileToLocal(surfaceGridUid, surfaceGridComp, surfaceTile));
+            {
+                // RUMC: the scatter on the surface is the resource that came down at the tile; the line that was here (kept): Spawn(settings.RockDebris, _map.GridTileToLocal(surfaceGridUid, surfaceGridComp, surfaceTile));
+                var resource = _resourceByTile.TryGetValue(stoneMap.Owner, out var byTile) && byTile.TryGetValue(region[i], out var fell)
+                    ? fell
+                    : new EntProtoId(settings.DefaultCollapseResource);
+                Spawn(resource, _map.GridTileToLocal(surfaceGridUid, surfaceGridComp, surfaceTile));
+            }
         }
+
+        // RUMC: the resources that came down are told; the cave-in is over.
+        _resourceByTile.Remove(stoneMap.Owner);
 
         // Brief grey vignette blink for players on the surface NEAR the cave-in - not map-wide.
         // Region tiles map 1:1 to surface world positions, so distance is measured against the region's
@@ -953,18 +1378,27 @@ public sealed partial class ZCaveInSystem : EntitySystem
         return marked;
     }
 
+    /// <summary>
+    /// CMU14: settings resolve through the same source-map walk generation uses, so a cave two or more levels below
+    /// the last level with settings reads them too; the fallback is ZLevelBuildingSystem's one cached default
+    /// (GraphAudit STATE-02). The walk stops at the first level that has a <see cref="ZBuildableMapComponent"/>,
+    /// starting with the stone level itself.
+    /// </summary>
+    // CMU14: the version that was here (kept):
+    // CMU14: private ZBuildableMapComponent GetSettings(EntityUid stoneMap)
+    // CMU14: {
+    // CMU14:     // Settings live on the source map above the stone level.
+    // CMU14:     if (TryComp<CMUZLevelMapComponent>(stoneMap, out var z) &&
+    // CMU14:         z.MapAbove is { } above &&
+    // CMU14:         TryComp<ZBuildableMapComponent>(above, out var aboveSettings))
+    // CMU14:     {
+    // CMU14:         return aboveSettings;
+    // CMU14:     }
+    // CMU14:
+    // CMU14:     return CompOrNull<ZBuildableMapComponent>(stoneMap) ?? new ZBuildableMapComponent();
+    // CMU14: }
     private ZBuildableMapComponent GetSettings(EntityUid stoneMap)
-    {
-        // Settings live on the source map above the stone level.
-        if (TryComp<CMUZLevelMapComponent>(stoneMap, out var z) &&
-            z.MapAbove is { } above &&
-            TryComp<ZBuildableMapComponent>(above, out var aboveSettings))
-        {
-            return aboveSettings;
-        }
-
-        return CompOrNull<ZBuildableMapComponent>(stoneMap) ?? new ZBuildableMapComponent();
-    }
+        => _building.GetLevelSettings(stoneMap);
 
     private static int FloorDiv(int a, int b) => (int) Math.Floor((double) a / b);
 

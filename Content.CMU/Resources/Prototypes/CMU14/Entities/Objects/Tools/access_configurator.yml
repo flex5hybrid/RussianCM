@@ -2,7 +2,7 @@
   parent: AccessConfiguratorUniversal
   id: CMUAdminAccessConfigurator
   name: admin access configurator
-  suffix: CMU, Admin
+  suffix: CM14, Admin
   description: If found, please return to your nearest High Command official.
   components:
   - type: AccessOverrider
@@ -75,6 +75,7 @@
     - AU14AccessGovforJuniorOfficer
     - AU14AccessGovforReq
     - AU14AccessGovforVehicleCrew
+    - CMUAccessKitchen # DEFAC open for business button
     - AU14AccessOpfor # opfor & opforsquad are identical
     - AU14AccessOpforSquad
     - AU14AccessOpforCommand
@@ -94,7 +95,15 @@
     - AU14AccessColonyAdministrator
     - AU14AccessColonyHeadOfService
     - AU14AccessCorporateWEYULiaison
+    - CMUAccessWYSecurity
+    - CMUAccessWYResearch
+    - CMUAccessWYArmory
     - AU14AccessColonyAmbassador
+    - AU14AccessAmbassadorUA
+    - AU14AccessAmbassadorTWE
+    - AU14AccessAmbassadorUPP
+    - AU14AccessAmbassadorICSC
+    - AU14AccessAmbassadorCCA
     - AU14AccessOrbitalManagement
     - AU14AccessOrbitalLaw
 

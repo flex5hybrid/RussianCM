@@ -1,4 +1,5 @@
 using Content.Shared.CCVar;
+using Content.Shared.CMU14.Atmos; // CMU14
 using Content.Shared.CMU14.Medical.Anatomy.BodyParts;
 using Content.Shared.Body.Part;
 using Content.Shared.Damage.Components;
@@ -167,7 +168,13 @@ public sealed partial class DamageableSystem
 
     private void OnIrradiated(Entity<DamageableComponent> ent, ref OnIrradiatedEvent args)
     {
-        var damageValue = FixedPoint2.New(args.TotalRads);
+        // CMU14: wearable rad shielding scales the dose before it becomes damage.
+        var rad = new GetRadProtectionEvent();
+        RaiseLocalEvent(ent, ref rad);
+        if (_inventoryQuery.TryComp(ent, out var inventory))
+            _inventory.RelayEvent((ent, inventory), ref rad);
+
+        var damageValue = FixedPoint2.New(args.TotalRads * rad.Multiplier);
 
         // Radiation should really just be a damage group instead of a list of types.
         DamageSpecifier damage = new();
@@ -242,7 +249,8 @@ public sealed partial class DamageableSystem
         }
 
         args.AppliedDamage = damageDone;
-        if (!damageDone.Empty)
+        // CMU14: if (!damageDone.Empty)
+        if (!damageDone.Empty || args.LimbInjury != null)
             OnEntityDamageChanged(
                 (ent, damageable),
                 damageDone,
@@ -251,7 +259,8 @@ public sealed partial class DamageableSystem
                 args.Tool,
                 args.Impact,
                 args.TargetPartEntity,
-                args.TargetZone);
+                // CMU14: args.TargetZone);
+                args.TargetZone, limbInjury: args.LimbInjury);
     }
 }
 
@@ -353,9 +362,12 @@ public record struct DamageDealtEvent(
 {
     // The result belongs to this invocation, even when notification handlers deal nested damage.
     public DamageSpecifier? AppliedDamage;
+    public DamageSpecifier? LimbInjury; // CMU14: full post-armor injury when the body receives a reduced share.
 }
 
-[Obsolete("Will be replaced with damage-model specific events; general 'took damage' can be served by DamageDealtEvent")]
+// CMU14: this post-change event also reports healing, direct damage assignments, and body-damage projection.
+// DamageDealtEvent is the injury request and cannot replace those notifications.
+// [Obsolete("Will be replaced with damage-model specific events; general 'took damage' can be served by DamageDealtEvent")]
 public sealed class DamageChangedEvent : EntityEventArgs
 {
     /// <summary>
@@ -396,6 +408,7 @@ public sealed class DamageChangedEvent : EntityEventArgs
     public readonly EntityUid? TargetPartEntity;
     public readonly TargetBodyZone? TargetZone;
     public readonly bool BodyDamageOnly;
+    public DamageSpecifier? LimbInjury { get; init; } // CMU14
 
     public DamageChangedEvent(
         DamageableComponent damageable,

@@ -10,6 +10,6 @@ public sealed partial class BodyPartPickerWindow : DefaultWindow
     public BodyPartPickerWindow()
     {
         RobustXamlLoader.Load(this);
-        Title = "Bandage";
+        Title = Loc.GetString("cmu-body-part-picker-title");
     }
 }

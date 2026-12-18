@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server._RMC14.Dropship;
 using Content.Server.Chat.Systems;
+using Content.Server.Explosion.Components;
 using Content.Server.Popups;
 using Content.Shared.CMU14.ZLevels.Core;
 using Content.Shared.CMU14.ZLevels.Ordnance;
@@ -10,6 +11,7 @@ using Content.Shared._RMC14.Mortar;
 using Content.Shared._RMC14.Rangefinder;
 using Content.Shared.Chat;
 using Content.Shared.Maps;
+using Content.Shared.Trigger.Systems;
 using Robust.Server.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -33,6 +35,19 @@ public sealed partial class MortarSystem : SharedMortarSystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private CMUTopDownOrdnanceSystem _topDownOrdnance = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TriggerSystem _trigger = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<ProjectileGrenadeComponent, MortarShellLandEvent>(OnProjectileGrenadeLand);
+    }
+
+    private void OnProjectileGrenadeLand(Entity<ProjectileGrenadeComponent> shell, ref MortarShellLandEvent args)
+    {
+        _trigger.Trigger(shell, args.User);
+    }
 
     protected override bool CanLoadPopup(
         Entity<MortarComponent> mortar,
@@ -240,7 +255,10 @@ public sealed partial class MortarSystem : SharedMortarSystem
         if (!_map.TryGetTileRef(gridUid, grid, tile, out var tileRef))
             return true;
 
-        if (CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile))
+        // cmu edit start: destroyable roofs render see-through but are still roofs to carve.
+        // if (CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile))
+        if (CMUZLevelOpeningCache.IsSkyOpeningTile(tileRef.Tile, _tile))
+        // cmu edit end
             return true;
 
         if (!CanReplaceMortarCarveTile(tileRef.Tile))
@@ -288,7 +306,10 @@ public sealed partial class MortarSystem : SharedMortarSystem
         ContentTileDefinition fringeDef)
     {
         if (!_map.TryGetTileRef(gridUid, grid, tile, out var tileRef) ||
-            CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile) ||
+            // cmu edit start
+            // CMUZLevelOpeningCache.IsOpeningTile(tileRef.Tile, _tile) ||
+            CMUZLevelOpeningCache.IsSkyOpeningTile(tileRef.Tile, _tile) ||
+            // cmu edit end
             !CanReplaceMortarCarveTile(tileRef.Tile))
         {
             return;
@@ -333,7 +354,7 @@ public sealed partial class MortarSystem : SharedMortarSystem
         if (_container.TryGetContainer(mortar, mortar.Comp.ContainerId, out var container) &&
             !_container.CanInsert(shell, container))
         {
-            _popup.PopupClient(Loc.GetString("rmc-mortar-cant-insert", ("shell", shell), ("mortar", mortar)), user, user, SmallCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-mortar-cant-insert", ("shell", shell), ("mortar", mortar)), user, user, SmallCaution);
             return false;
         }
 

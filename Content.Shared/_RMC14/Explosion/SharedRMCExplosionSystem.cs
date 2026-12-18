@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Deafness;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
+using Content.Shared.CMU14.Weapons.Grenades; // cmu edit
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared.Body.Systems;
 using Content.Shared.Coordinates;
@@ -24,6 +25,7 @@ using Content.Shared.Traits.Assorted;
 using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using NewStatusEffectsSystem = Content.Shared.StatusEffectNew.StatusEffectsSystem;
@@ -61,6 +63,8 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
 
         SubscribeLocalEvent<ExplosionRandomResistanceComponent, GetExplosionResistanceEvent>(OnExplosionRandomResistanceGet);
 
+        SubscribeLocalEvent<RMCExplosionResistanceWhenNotCollidableComponent, GetExplosionResistanceEvent>(OnExplosionResistanceWhenNotCollidableGet);
+
         SubscribeLocalEvent<StunOnExplosionReceivedComponent, ExplosionReceivedEvent>(OnStunOnExplosionReceivedBeforeExplode);
 
         SubscribeLocalEvent<DestroyedByExplosionTypeComponent, ExplosionReceivedEvent>(OnDestroyedByExplosionReceived);
@@ -80,7 +84,8 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
 
         foreach (var wall in _walls)
         {
-            QueueDel(wall);
+            // QueueDel(wall); // CMU14: preserve ore destruction drops.
+            DeleteExplosionTarget(wall);
         }
 
         if (ent.Comp.Whitelist != null &&
@@ -88,7 +93,8 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
             Transform(ent).ParentUid is { Valid: true } parent &&
             _entityWhitelist.IsWhitelistPass(ent.Comp.Whitelist, parent))
         {
-            QueueDel(parent);
+            // QueueDel(parent); // CMU14: preserve ore destruction drops.
+            DeleteExplosionTarget(parent);
         }
     }
 
@@ -98,6 +104,32 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
         var resistance = _random.NextFloat(ent.Comp.Min.Float(), ent.Comp.Max.Float());
         args.DamageCoefficient *= resistance;
     }
+
+    private void OnExplosionResistanceWhenNotCollidableGet(
+        Entity<RMCExplosionResistanceWhenNotCollidableComponent> ent,
+        ref GetExplosionResistanceEvent args)
+    {
+        if (!TryComp(ent, out PhysicsComponent? physics) ||
+            physics.CanCollide ||
+            !ent.Comp.Modifiers.TryGetValue(args.ExplosionPrototype, out var modifier))
+        {
+            return;
+        }
+
+        args.DamageCoefficient *= modifier;
+    }
+
+    // cmu edit start
+    public void ApplyExplosionStunOnly(
+        Entity<StunOnExplosionReceivedComponent> ent,
+        ProtoId<ExplosionPrototype> explosion,
+        MapCoordinates epicenter,
+        Content.Shared.Damage.DamageSpecifier wouldBeDamage)
+    {
+        var ev = new ExplosionReceivedEvent(explosion, epicenter, wouldBeDamage);
+        OnStunOnExplosionReceivedBeforeExplode(ent, ref ev);
+    }
+    // cmu edit end
 
     public void ChangeExplosionStunResistance(EntityUid ent, StunOnExplosionReceivedComponent? comp, bool isStunnable)
     {
@@ -109,6 +141,15 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
 
     private void OnStunOnExplosionReceivedBeforeExplode(Entity<StunOnExplosionReceivedComponent> ent, ref ExplosionReceivedEvent args)
     {
+        // cmu edit start: the mob a launched impact grenade struck isn't stunned by its blast
+        if (TryComp(ent, out CMUExplosionStunExemptComponent? exempt) &&
+            exempt.Epicenter.MapId == args.Epicenter.MapId &&
+            (exempt.Epicenter.Position - args.Epicenter.Position).Length() <= CMUExplosionStunExemptComponent.Range)
+        {
+            return;
+        }
+        // cmu edit end
+
         var damage = args.Damage.GetTotal();
         var factor = Math.Round(damage.Double() * 0.05) / 2;
         factor = Math.Min(20, factor);
@@ -121,7 +162,15 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
 
         // TODO RMC14 size-based throw ranges and speeds
         var pos = _transform.GetWorldPosition(ent);
-        var dir = pos - args.Epicenter.Position;
+        // RMC14
+        var dir = args.ThrowDirection ?? pos - args.Epicenter.Position;
+        if (dir.IsLengthZero())
+            dir = _random.NextVector2().Normalized();
+
+        var knockBackOrigin = args.ThrowDirection == null
+            ? args.Epicenter
+            : new MapCoordinates(pos - dir.Normalized(), args.Epicenter.MapId);
+        // RMC14
 
         // Humanoid calcuations
         if (size == RMCSizes.Humanoid)
@@ -141,7 +190,7 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
             var knockBackDistance = (float) Math.Clamp(severity / 5 / dir.Length(), 0.5, Math.Max(severity / 10, 0.5));
 
             if (!HasComp<XenoNestedComponent>(ent))
-                _sizeStun.KnockBack(ent, args.Epicenter, knockBackDistance, knockBackDistance, knockBackSpeed: (float) severity);
+                _sizeStun.KnockBack(ent, knockBackOrigin, knockBackDistance, knockBackDistance, knockBackSpeed: (float) severity); // RMC14
 
             var knockdownValue = severity * 0.1;
             var knockoutValue = damage.Double() * 0.1;
@@ -173,7 +222,7 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
             else
                 _slow.TrySlowdown(ent, TimeSpan.FromSeconds(factor / 3));
 
-            _sizeStun.KnockBack(ent, args.Epicenter, knockBackSpeed: 5, ignoreSize: true);
+            _sizeStun.KnockBack(ent, knockBackOrigin, knockBackSpeed: 5, ignoreSize: true); // RMC14
         }
         else if (factor > 10)
         {
@@ -200,7 +249,8 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
         }
 
         if (!TerminatingOrDeleted(ent))
-            QueueDel(ent);
+            // QueueDel(ent); // CMU14: preserve ore destruction drops.
+            DeleteExplosionTarget(ent);
     }
 
     private void OnMobGibbedByExplosionReceived(Entity<MobGibbedByExplosionTypeComponent> ent, ref ExplosionReceivedEvent args)
@@ -243,7 +293,7 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
         if (ent.Comp.Explosion is { } explosion)
             SpawnNextToOrDrop(explosion, ent);
 
-        if (ent.Comp.MaxShrapnel > 0)
+        if (ent.Comp.MaxShrapnel > 0 && Transform(ent).GridUid != null) // CMU14
         {
             foreach (var effect in ent.Comp.ShrapnelEffects)
             {
@@ -278,7 +328,8 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        Vector2? throwDirection = null) // RMC14
     {
     }
 
@@ -287,7 +338,8 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
         bool delete = true,
         float? totalIntensity = null,
         float? radius = null,
-        EntityUid? user = null)
+        EntityUid? user = null,
+        Vector2? throwDirection = null) // RMC14
     {
     }
 }

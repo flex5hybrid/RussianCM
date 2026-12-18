@@ -109,7 +109,7 @@ public abstract partial class SharedHeartSystem : EntitySystem
 
     private void OnHeartRemovedFromBody(Entity<HeartComponent> ent, ref OrganRemovedFromBodyEvent args)
     {
-        if (_net.IsClient || !TryComp<BodyComponent>(args.OldBody, out var bodyComponent))
+        if (Timing.ApplyingState || _net.IsClient || !TryComp<BodyComponent>(args.OldBody, out var bodyComponent))
             return;
 
         Entity<BodyComponent> body = (args.OldBody, bodyComponent);
@@ -185,6 +185,10 @@ public abstract partial class SharedHeartSystem : EntitySystem
         ReconcileRhythmStatus(args.Body);
         if (!IsCurrentHeartAttachment(attachment))
             return;
+        // a fresh or donor heart going into a corpse keeps beating forever, since dead bodies never advance,
+        // and the defib then refuses the shock. a corpse's heart is stopped
+        if (!ent.Comp.Stopped && TryComp<MobStateComponent>(args.Body, out var mob) && mob.CurrentState == MobState.Dead)
+            StopHeart(ent, args.Body, now);
         if (ent.Comp.Stopped)
         {
             // Collapse belongs to the recipient's circulation history, never the
@@ -487,6 +491,20 @@ public abstract partial class SharedHeartSystem : EntitySystem
         RaiseLocalEvent(ent, ref ev);
     }
 
+    /// <summary>Stops the heart in <paramref name="body"/>, like a heart condition giving out. False if it has none.</summary>
+    public bool TryInduceCardiacArrest(EntityUid body)
+    {
+        if (!MedicalIndex.TryGetOrgan<HeartComponent>(body, out var heart) ||
+            !TryComp(heart, out HeartComponent? comp) ||
+            comp.Stopped)
+        {
+            return false;
+        }
+
+        StopHeart((heart, comp), body, Timing.CurTime);
+        return comp.Stopped;
+    }
+
     public bool TryPrepareDefibrillation(EntityUid body, bool allowBeatingHeart,
         out CMUHeartRevivalToken? token, out string reason)
     {
@@ -522,6 +540,10 @@ public abstract partial class SharedHeartSystem : EntitySystem
     {
         if (_net.IsClient || !IsDefibrillationHeartValid(token))
             return false;
+        // Synths have no organ repair path (no metabolism, no synth heart
+        // surgery), so defib trauma would be permanently unrecoverable.
+        if (HasComp<SynthComponent>(token.Body))
+            return true;
         // Preserve the established 3–5 tissue damage. Eligibility itself is read-only;
         // this is reached only after all revival veto listeners have finished.
         var damage = new DamageSpecifier { DamageDict = { ["Blunt"] = FixedPoint2.New(Random.Next(3, 6)) } };

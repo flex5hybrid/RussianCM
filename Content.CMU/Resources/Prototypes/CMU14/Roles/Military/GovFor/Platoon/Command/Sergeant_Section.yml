@@ -14,7 +14,7 @@
   overwatchSortPriority: -6
   overwatchShowName: true
   canBeAntag: false
-  displayWeight: 7
+  displayWeight: 6
   accessGroups:
   - AU14GovforCommand
 
@@ -26,6 +26,7 @@
   roundProfiles:
   - AU14RoundJobProfileMilitaryBase
   roundComponents:
+  - type: AU14CallToAttentionAbility
   - type: AU14CallsignRole
     suffix: "7"
     commandElement: true
@@ -111,7 +112,12 @@
     - FrontalLisp
     - NonResuscitable
     - Epilepsy
-    - NoEnglish
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
+    - CMUWeakThrow
     - CMUProstheticLeftArm
     - CMUProstheticRightArm
     - CMUProstheticLeftLeg
@@ -119,6 +125,9 @@
     - SlowRunner
     - Anemic
     - Asthmatic
+    - CMUAlcoholic
+    - CMUDrugAddict
+    - CMUBadLeg
   ranks:
     RMCRankCivilian: []
   chevrons:
@@ -182,6 +191,7 @@
   - MasksRMCPVE
   - HeadwearRMCPVE
   - HelmetGarbsRMCPVE
+  - AccessoriesRMCPVE
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
@@ -199,6 +209,7 @@
   dummyStartingGear: AU14GearopforPlatoonSergantDummy
   accessGroups:
   - AU14OpforCommand
+  useLoadoutOfJob: AU14JobGOVFORSectionSergeant
 
 - type: startingGear
   id: AU14GearopforSectionSergeant

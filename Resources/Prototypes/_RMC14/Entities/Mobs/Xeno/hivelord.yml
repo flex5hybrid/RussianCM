@@ -11,6 +11,11 @@
   name: Hivelord
   description: A builder of really big hives.
   components:
+  - type: FiremanCarriable # CMU14: Yautja can aggressively grab, carry and throw this caste, matching
+    canThrow: true           # CM-SS13's grab gate (mob_grab.dm:82-89: Yautja reach MOB_SIZE_XENO, 3).
+    carrierWhitelist:
+      components:
+      - Yautja
   - type: GhostRole
     name: cmu-job-name-xeno-unknown
   - type: MobState
@@ -158,6 +163,7 @@
     - WallXenoResinReflective
     - WallXenoMembraneThick
     - DoorXenoResinThick
+    - CMUXenoResinLadder # CMU14
     - XenoStickyResin
     - XenoFastResin
     - XenoCollapseResin
@@ -234,6 +240,7 @@
     maxRemoteConstructDistance: 11
   - type: XenoStrain
     name: rmc-xeno-resin-whisperer-name
+    baseCaste: CMXenoHivelord # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-resin-whisperer-description
     popup: rmc-xeno-resin-whisperer-popup
   - type: XenoHidden
@@ -305,9 +312,13 @@
     - HiveRecoveryNodeXenoConstructionNode
     - HivePlasmaTreeXenoConstructionNode
   - type: XenoPlasma
-    plasma: 700
-    maxPlasma: 700
-    plasmaRegenOnWeeds: 5.5
+    # CMU14: 700 reserve and 5.5 regeneration gave 19.25 plasma per weed tick.
+    # plasma: 700
+    # maxPlasma: 700
+    # plasmaRegenOnWeeds: 5.5
+    plasma: 850
+    maxPlasma: 850
+    plasmaRegenOnWeeds: 9.5 # CMU14: 40.375 plasma per weed tick at 850 maximum.
     plasmaTransferDelay: 0.5
   - type: XenoPheromones
     pheromonesMultiplier: 3
@@ -323,6 +334,7 @@
   - type: XenoZoom
   - type: XenoStrain
     name: rmc-xeno-designer-name
+    baseCaste: CMXenoHivelord # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-designer-description
     popup: rmc-xeno-designer-popup
   - type: XenoHidden

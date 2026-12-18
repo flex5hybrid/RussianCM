@@ -1,0 +1,47 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/vehicles/interiors/rt01_general.dmi)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "door"
+        },
+        {
+            "name": "door_ex"
+        },
+        {
+            "name": "back_door"
+        },
+        {
+            "name": "viewport"
+        },
+        {
+            "name": "viewport_back"
+        },
+        {
+            "name": "viewport_back_1"
+        },
+        {
+            "name": "viewport_back_2"
+        },
+        {
+            "name": "windshield_viewport_top"
+        },
+        {
+            "name": "windshield_viewport_bottom"
+        },
+        {
+            "name": "windshield_viewport_front"
+        },
+        {
+            "name": "windshield_viewport_side"
+        },
+        {
+            "name": "windshield_viewport_side_top"
+        }
+    ]
+}

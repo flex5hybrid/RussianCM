@@ -7,7 +7,7 @@
     job: AU14JobCivilianDeliveryPizzaBoy
 
 - type: entity
-  parent: CMIDCardBase
+  parent: CMIDCardSilver
   id: AU14IDCardCivilianProfessorVonBandolier
   name: professor von bandolier ID card
   components:

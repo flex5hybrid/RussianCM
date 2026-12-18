@@ -163,7 +163,7 @@ public sealed partial class ChatUIController : IOnSystemChanged<CharacterInfoSys
         if (!_charInfoIsAttach)
             return;
 
-        var (_, _, _, jobId, jobTitle, entityName, _) = data;
+        var (_, _, _, jobId, jobTitle, entityName, _, _, _) = data; // CMU14: lore primer pictures added two fields
 
         // Mark this entity's name as our character name for the "UpdateHighlights" function.
         var newHighlights = "@" + entityName;

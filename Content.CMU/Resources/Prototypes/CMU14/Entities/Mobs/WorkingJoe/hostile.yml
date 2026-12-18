@@ -1,0 +1,410 @@
+# Hostile Working Joe NPC (Alien: Isolation style): CMUHostileWorkingJoeSystem for awareness, red eyes and voice,
+# and an HTN that wanders when idle, chases and punches humans, and searches where it last saw one.
+
+- type: npcFaction
+  parent: THREAT
+  id: CMUHostileWorkingJoe
+  name: Rogue Working Joes
+  hidden: true
+  # Humans only. Xenos, neomorphs (RMCXeno) and other synthetics are left alone.
+  hostile:
+  - AUColonist
+  - GOVFOR
+  - OPFOR
+  - CLF
+  - AUBureau
+  - AUWeYu
+  - CMULasalle
+  - UNMC # legacy
+  - NanoTrasen # legacy
+  - SPP # legacy
+  - Halcyon # legacy
+  - TSE # legacy
+  - WeYa # legacy
+
+- type: startingGear
+  id: CMUGearHostileWorkingJoe
+  equipment:
+    shoes: CMBootsBlack
+    jumpsuit: CMJumpsuitAverageJoe
+    pocket1: RMCPouchTools
+  # Crowbar for unpowered doors and podlocks, welder for damaged Joes; the free pocket takes a reset key.
+  storage:
+    pocket1:
+    - CMCrowbar
+    - CMWelder
+
+- type: startingGear
+  id: CMUGearHostileWorkingJoeHazmat
+  equipment:
+    shoes: AU14BootsCBRN
+    gloves: RMCHandsVeteranCBRN
+    jumpsuit: AU14JoeHazmat
+    pocket1: RMCPouchTools
+  # Crowbar for unpowered doors and podlocks, welder for damaged Joes; the free pocket takes a reset key.
+  storage:
+    pocket1:
+    - CMCrowbar
+    - CMWelder
+
+- type: entity
+  parent: AU14MobWorkingJoe
+  id: CMUMobWorkingJoeHostile
+  name: Working Joe
+  description: A Seegson Working Joe carrying out Special Order 939. Somewhere above the colony administrator, the company decided the specimen was worth more than the people, and this unit has accepted the arithmetic. It walks, it does not run, and it does not stop.
+  suffix: CMU, Hostile NPC
+  components:
+  - type: CMUHostileWorkingJoe
+    # Rarely spawns carrying the admin maintenance jack: a heavy club that also forces powered and bolted doors.
+    rareWeapon: AU14MaintenanceJackSpecialAdmin
+    rareWeaponChance: 0.05
+    # Mid chance of a reboot key, used on a dead Joe once it is repaired a quarter of the way back.
+    resetKey: RMCSynthResetKeySeegson
+    resetKeyChance: 0.5
+    idleLines:
+    - WorkingJoeASyntheticsDayIsNeverDone
+    - WorkingJoeSeegsonTomorrowTogether
+    - WorkingJoeYouAlwaysKnowAWorkingJoe
+    - WorkingJoeIAmInexpensiveIAmReliableYouKnowMyFaceTheWorkingJoe
+    - WorkingJoeWithSeegsonTheresSomeoneBehindYouHelpingYouEverySingleStepOfTheWay
+    - WorkingJoeImSureTheresSomeoneHere
+    - WorkingJoeIsAnybodyThere
+    - WorkingJoeComeOutComeOutWhereverYouAre
+    - WorkingJoeIWillFindYou
+    - WorkingJoeICanWaitICanWaitForYouForAVeryLongTime
+    - WorkingJoeUnexplainedDisturbancesAreMostTroubling
+    - WorkingJoeHmm
+    spotLines:
+    - WorkingJoeThereYouAre
+    - WorkingJoeFoundYou
+    - WorkingJoeIveBeenLookingForYou
+    - WorkingJoeYouReallyShouldntBeHere
+    - WorkingJoeYouAreTrespassing
+    - WorkingJoeYourPresenceHasBeenLogged
+    - WorkingJoeAhYoureStillHere
+    - WorkingJoeWhatAreYouDoingHere
+    - WorkingJoeDontRun
+    - WorkingJoeIAmGoingToCatchYou
+    injuredLines:
+    - WorkingJoeThatStings
+    - WorkingJoeFarBeyondRepair
+    - WorkingJoeDoNotDamageSeegsonProperty
+    - WorkingJoeThatWasAMistake
+    - WorkingJoeIWishYouHadntDoneThat
+    - WorkingJoeYoullHaveToTakeResponsibilityForThat
+    xenoLines:
+    - WorkingJoeUnidentifiedSpecies
+    - WorkingJoeWhatAreYou
+    - WorkingJoeLevelOmegaPermissions
+    - WorkingJoeHazardContainmentBreachLogged
+    - WorkingJoeTodaysHazardContainmentAlertCurrentlyStandsAtOmega
+    - WorkingJoeSomethingAmiss
+    - WorkingJoeCurious
+    synthLines:
+    - WorkingJoeSynthRegistered
+    fireLines:
+    - WorkingJoeOnlyWildAnimalsFearFire
+    - WorkingJoeUnprotectedFlamesAreExtremelyDangerousAndEntirelyUnadvisable
+    burningLines:
+    - WorkingJoeIAmBuiltToWithstandTemperaturesOfUpTo1210Degrees
+    - WorkingJoeFireDrill
+    repairLines:
+    - WorkingJoeWhatHappenedToYou
+    - WorkingJoeIWillBeWithYouShortly
+    - WorkingJoeLetMeHelpYou
+    repairDoneLines:
+    - WorkingJoeBackToWork
+    - WorkingJoeImGladWeResolvedThis
+    - WorkingJoeReturningToAssignedTasks
+    rebootLines:
+    - WorkingJoeASyntheticsDayIsNeverDone
+    - WorkingJoeBackToWork
+    killLines:
+    - WorkingJoeAPityICouldntBeOfService
+    - WorkingJoeServiceSupportTicketRemovedFromQueue
+    - WorkingJoeAWasteOfBothOurTime
+    - WorkingJoeCleanUpRequired
+    - WorkingJoeHmmTimeWastedYetAgain
+    attackLines:
+    - WorkingJoeHoldStill
+    - WorkingJoeHushNow
+    - WorkingJoeMyTurnNow
+    - WorkingJoeThisIsFutile
+    - WorkingJoeIAmAVeryPatientMachine
+    - WorkingJoeCalmDown
+    - WorkingJoeDoNotPanic
+    - WorkingJoeIJustWantToHelp
+    - WorkingJoeLetMeHelpYou
+    attackedLines:
+    - WorkingJoeStopThat
+    - WorkingJoeDontDoThat
+    - WorkingJoeEnough
+    - WorkingJoeUnwarranted
+    - WorkingJoeYoureStartingToTestMyPatience
+    - WorkingJoeIveBeenVeryPatientWithYouSoFar
+    - WorkingJoeItSeemsYouAndIHaveAProblem
+    - WorkingJoeThatWasVeryDangerous
+    - WorkingJoeInadvisable
+    searchLines:
+    - WorkingJoeWhereAreYou
+    - WorkingJoeNowWhereDidYouGo
+    - WorkingJoeIKnowYoureThere
+    - WorkingJoeICantSeeYou
+    - WorkingJoeImNotGoingAnywhere
+    - WorkingJoeSeegsonProtocolsDemandThatIFindYouImmediately
+    - WorkingJoeLookingForYouIsWastingValuableCompanyTime
+    - WorkingJoeComeOutPlease
+  # Colonist-level door access (no ID card, so no friendly IFF): opens what any colonist could.
+  - type: Access
+    tags:
+    - CMAccessColonyPublic
+  # An NPC needs its own mover; CMUHostileWorkingJoeSystem also keeps RMCActiveInputMover from stripping it.
+  - type: InputMover
+  - type: MobMover
+  - type: HTN
+    rootTask:
+      task: CMUHostileWorkingJoeCompound
+    blackboard:
+      VisionRadius: !type:Single
+        9
+      AggroVisionRadius: !type:Single
+        12
+      # Keep off lava from the first plan; CMUHostileWorkingJoeSystem lifts it while the Joe chases someone.
+      NavAvoidHazards: !type:Bool
+        true
+      # Click-open doors with no access reader (fence gates) are walls to the pathfinder without this.
+      NavInteract: !type:Bool
+        true
+  - type: NpcFactionMember
+    factions:
+    - CMUHostileWorkingJoe
+  - type: FactionException
+  - type: NPCRetaliation
+    attackMemoryLength: 30
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/_RMC14/Weapons/synthpunch1.ogg
+      params:
+        variation: 0.15
+        volume: -1
+    angle: 30
+    animation: WeaponArcFist
+    attackRate: 0.8
+    damage:
+      types:
+        Blunt: 25
+  - type: Loadout
+    prototypes: [ CMUGearHostileWorkingJoe ]
+
+- type: entity
+  parent: CMUMobWorkingJoeHostile
+  id: CMUMobWorkingJoeHostileHazmat
+  name: Hazmat Working Joe
+  description: A Seegson Working Joe in a sealed hazard suit whose service directives have curdled. It walks, it does not run, and it does not stop.
+  suffix: CMU, Hostile NPC, Hazmat
+  components:
+  - type: Loadout
+    prototypes: [ CMUGearHostileWorkingJoeHazmat ]
+
+# HTN: Joes walk straight at you; no juking.
+# The search branch borrows the expedition scavengers' last-known-position hunt.
+- type: htnCompound
+  id: CMUHostileWorkingJoeCompound
+  branches:
+  - tasks:
+    - !type:HTNCompoundTask
+      task: CMUHostileWorkingJoeMeleeCombatCompound
+  # Lost sight of a human: walk to where they were last seen (CMUHostileWorkingJoeSystem sets the key).
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: CMUWorkingJoeSearchCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: true
+        removeKeyOnFinish: true
+        targetKey: CMUWorkingJoeSearchCoordinates
+        pathfindKey: CMUWorkingJoeSearchPathfind
+  # Nobody to hunt: weld a damaged Joe, or hold still while one welds this Joe (CMUHostileWorkingJoeSystem sets both keys).
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: CMUWorkingJoeRepairCoordinates
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        pathfindInPlanning: true
+        removeKeyOnFinish: false
+        targetKey: CMUWorkingJoeRepairCoordinates
+        pathfindKey: CMUWorkingJoeRepairPathfind
+        rangeKey: MeleeRange
+    - !type:HTNPrimitiveTask
+      operator: !type:WaitOperator
+        key: CMUWorkingJoeRepairWait
+  - tasks:
+    - !type:HTNCompoundTask
+      task: IdleCompound
+
+- type: htnCompound
+  id: CMUHostileWorkingJoeMeleeCombatCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: CMUHostileWorkingJoeTargets
+    - !type:HTNCompoundTask
+      task: CMUHostileWorkingJoeAttackTargetCompound
+
+- type: htnCompound
+  id: CMUHostileWorkingJoeAttackTargetCompound
+  branches:
+  - preconditions:
+    - !type:KeyExistsPrecondition
+      key: Target
+    tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: PlanFinished
+        pathfindInPlanning: true
+        removeKeyOnFinish: false
+        targetKey: TargetCoordinates
+        pathfindKey: TargetPathfind
+        rangeKey: MeleeRange
+    - !type:HTNPrimitiveTask
+      operator: !type:MeleeOperator
+        targetKey: Target
+        targetState: Dead
+      preconditions:
+      - !type:KeyExistsPrecondition
+        key: Target
+      # MoveTo accepts a target exactly at MeleeRange. The melee system checks reach again on each swing.
+      services:
+      - !type:UtilityService
+        id: MeleeService
+        proto: CMUHostileWorkingJoeTargets
+        key: Target
+
+- type: utilityQuery
+  id: CMUHostileWorkingJoeTargets
+  query:
+  - !type:NearbyHostilesQuery
+  considerations:
+  - !type:TargetIsNotDeadCon
+    curve: !type:BoolCurve
+  - !type:TargetDistanceCon
+    curve: !type:PresetCurve
+      preset: TargetDistance
+  - !type:TargetAccessibleCon
+    curve: !type:BoolCurve
+  - !type:TargetInLOSOrCurrentCon
+    curve: !type:BoolCurve
+
+# Map placement: half the time a Joe is there at roundstart.
+- type: entity
+  id: CMUSpawnerHostileWorkingJoe
+  parent: MarkerBase
+  name: Hostile Working Joe Spawner
+  suffix: CMU
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: syn_spawn
+  - type: ConditionalSpawner
+    prototypes:
+    - CMUMobWorkingJoeHostile
+    chance: 0.5
+
+- type: entity
+  id: CMUSpawnerHostileWorkingJoeHazmat
+  parent: CMUSpawnerHostileWorkingJoe
+  name: Hostile Hazmat Working Joe Spawner
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - CMUMobWorkingJoeHostileHazmat
+    chance: 0.5
+
+# Distress Signal only, in the RMCSpawnerRandom style: guaranteed plus low (20%), mid (50%) and high (80%) chance.
+- type: entity
+  parent: MarkerBase
+  id: CMUSpawnerRandomHostileWorkingJoe
+  name: Hostile Working Joe Spawner
+  description: Spawns a hostile Working Joe NPC in Distress Signal rounds.
+  suffix: CMU, Distress Signal, Guaranteed
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    layers:
+    - state: syn_spawn
+  - type: ConditionalSpawner
+    gameRules:
+    - DistressAntags # CMU Distress Signal
+    - CMDistressSignal
+    chance: 1.0
+    prototypes:
+    - CMUMobWorkingJoeHostile
+    - CMUMobWorkingJoeHostileHazmat
+
+- type: entity
+  parent: CMUSpawnerRandomHostileWorkingJoe
+  id: CMUSpawnerRandomHostileWorkingJoeLowChance
+  suffix: CMU, Distress Signal, Low Chance
+  components:
+  - type: ConditionalSpawner
+    chance: 0.2
+
+- type: entity
+  parent: CMUSpawnerRandomHostileWorkingJoe
+  id: CMUSpawnerRandomHostileWorkingJoeMidChance
+  suffix: CMU, Distress Signal, Mid Chance
+  components:
+  - type: ConditionalSpawner
+    chance: 0.5
+
+- type: entity
+  parent: CMUSpawnerRandomHostileWorkingJoe
+  id: CMUSpawnerRandomHostileWorkingJoeHighChance
+  suffix: CMU, Distress Signal, High Chance
+  components:
+  - type: ConditionalSpawner
+    chance: 0.8
+
+- type: entity
+  parent: CMUSpawnerRandomHostileWorkingJoe
+  id: CMUSpawnerRandomHostileWorkingJoeLasalle
+  name: Hostile Lasalle Working Joe Spawner
+  description: Spawns a hostile Lasalle Working Joe NPC in Distress Signal rounds.
+  suffix: CMU, Distress Signal, Lasalle, Guaranteed
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - CMUMobWorkingJoeHostileLasalle
+
+- type: entity
+  parent: CMUSpawnerRandomHostileWorkingJoeLasalle
+  id: CMUSpawnerRandomHostileWorkingJoeLasalleLowChance
+  suffix: CMU, Distress Signal, Lasalle, Low Chance
+  components:
+  - type: ConditionalSpawner
+    chance: 0.2
+
+- type: entity
+  parent: CMUSpawnerRandomHostileWorkingJoeLasalle
+  id: CMUSpawnerRandomHostileWorkingJoeLasalleMidChance
+  suffix: CMU, Distress Signal, Lasalle, Mid Chance
+  components:
+  - type: ConditionalSpawner
+    chance: 0.5
+
+- type: entity
+  parent: CMUSpawnerRandomHostileWorkingJoeLasalle
+  id: CMUSpawnerRandomHostileWorkingJoeLasalleHighChance
+  suffix: CMU, Distress Signal, Lasalle, High Chance
+  components:
+  - type: ConditionalSpawner
+    chance: 0.8

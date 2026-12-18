@@ -42,6 +42,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
         SubscribeLocalEvent<BlackfootPackableSupportComponent, BlackfootSupportInitialWrenchDoAfterEvent>(OnInitialWrenchDoAfter);
         SubscribeLocalEvent<BlackfootPackableSupportComponent, BlackfootSupportPanelScrewdriverDoAfterEvent>(OnPanelScrewdriverDoAfter);
         SubscribeLocalEvent<BlackfootPackableSupportComponent, BlackfootSupportFinalWrenchDoAfterEvent>(OnFinalWrenchDoAfter);
+        SubscribeLocalEvent<BlackfootPackableSupportComponent, ComponentShutdown>(OnSupportShutdown);
     }
 
     private void OnActivate(Entity<BlackfootDeployableSupportComponent> ent, ref ActivateInWorldEvent args)
@@ -50,7 +51,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
             return;
 
         args.Handled = true;
-        _popup.PopupEntity(ent.Comp.ToolPopup, ent, args.User, PopupType.SmallCaution);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.ToolPopup), ent, args.User, PopupType.SmallCaution);
     }
 
     private void OnDeployInteractUsing(Entity<BlackfootDeployableSupportComponent> ent, ref InteractUsingEvent args)
@@ -61,7 +62,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
         if (!_tool.HasQuality(args.Used, ent.Comp.DeployTool))
         {
             args.Handled = true;
-            _popup.PopupEntity(ent.Comp.ToolPopup, ent, args.User, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString(ent.Comp.ToolPopup), ent, args.User, PopupType.SmallCaution);
             return;
         }
 
@@ -106,10 +107,13 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
             LinkPadAttachment(deployed, landingPad, ent.Comp.LandingPadAttachment);
         }
 
+        var deployedEvent = new BlackfootSupportDeployedEvent(deployed, args.User);
+        RaiseLocalEvent(ent, ref deployedEvent);
+
         if (ent.Comp.DeleteOnDeploy)
             QueueDel(ent.Owner);
 
-        _popup.PopupEntity(ent.Comp.DeployPopup, deployed, args.User);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.DeployPopup), deployed, args.User);
     }
 
     private void OnPackableActivate(Entity<BlackfootPackableSupportComponent> ent, ref ActivateInWorldEvent args)
@@ -187,7 +191,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
 
         ent.Comp.Stage = BlackfootSupportPackStage.AnchorsLoosened;
         Dirty(ent);
-        _popup.PopupEntity(ent.Comp.InitialPopup, ent, args.User);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.InitialPopup), ent, args.User);
     }
 
     private void OnPanelScrewdriverDoAfter(Entity<BlackfootPackableSupportComponent> ent, ref BlackfootSupportPanelScrewdriverDoAfterEvent args)
@@ -206,7 +210,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
 
         ent.Comp.Stage = BlackfootSupportPackStage.PanelOpen;
         Dirty(ent);
-        _popup.PopupEntity(ent.Comp.PanelPopup, ent, args.User);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.PanelPopup), ent, args.User);
     }
 
     private void OnFinalWrenchDoAfter(Entity<BlackfootPackableSupportComponent> ent, ref BlackfootSupportFinalWrenchDoAfterEvent args)
@@ -228,9 +232,13 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
         var xform = Transform(ent.Owner);
         var packed = Spawn(ent.Comp.PackedPrototype, xform.Coordinates);
         _transform.SetLocalRotation(packed, xform.LocalRotation);
+
+        var packedEvent = new BlackfootSupportPackedEvent(packed, args.User);
+        RaiseLocalEvent(ent, ref packedEvent);
+
         QueueDel(ent.Owner);
 
-        _popup.PopupEntity(ent.Comp.PackedPopup, packed, args.User);
+        _popup.PopupEntity(Loc.GetString(ent.Comp.PackedPopup), packed, args.User);
     }
 
     private bool CanDeploy(Entity<BlackfootDeployableSupportComponent> ent, out string reason)
@@ -303,7 +311,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
         var xform = Transform(ent.Owner);
         if (xform.MapUid is not { } mapUid)
         {
-            reason = "Place the Blackfoot support case on a deployed landing pad.";
+            reason = Loc.GetString("cmu-blackfoot-support-needs-pad");
             return false;
         }
 
@@ -331,7 +339,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
 
         if (pad.Owner == default)
         {
-            reason = "Place the Blackfoot support case on a deployed landing pad, then wrench it into the mount.";
+            reason = Loc.GetString("cmu-blackfoot-support-needs-pad-mount");
             return false;
         }
 
@@ -350,7 +358,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
             case BlackfootLandingPadAttachment.FuelPump:
                 if (pad.Comp.FuelPump is { } pump && Exists(pump))
                 {
-                    reason = "This Blackfoot landing pad already has a mounted fuel pump.";
+                    reason = Loc.GetString("cmu-blackfoot-support-pad-has-pump");
                     return false;
                 }
 
@@ -361,7 +369,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
                 {
                     if (computer.LandingPad == pad.Owner && Exists(uid))
                     {
-                        reason = "This Blackfoot landing pad already has a mounted flight computer.";
+                        reason = Loc.GetString("cmu-blackfoot-support-pad-has-computer");
                         return false;
                     }
                 }
@@ -406,7 +414,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
             centerTile.Value.Tile.IsEmpty ||
             !TryComp(centerTile.Value.GridUid, out MapGridComponent? grid))
         {
-            reason = "The Blackfoot support equipment must be deployed on valid ground.";
+            reason = Loc.GetString("cmu-blackfoot-support-invalid-ground");
             return false;
         }
 
@@ -421,14 +429,15 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
                 if (!_map.TryGetTileRef(centerTile.Value.GridUid, grid, tile, out var tileRef) ||
                     tileRef.Tile.IsEmpty)
                 {
-                    reason = $"The Blackfoot support equipment needs floor at deployment offset {x},{y}.";
+                    reason = Loc.GetString("cmu-blackfoot-support-needs-floor", ("x", x), ("y", y));
                     return false;
                 }
 
                 if (IsDeploymentTileBlocked(tileRef, grid, SupportBlockMask, ignoredEntity, out var blocker))
                 {
-                    var blockerName = blocker is { } blockerUid ? Name(blockerUid) : "something";
-                    reason = $"The Blackfoot support equipment is blocked by {blockerName} at deployment offset {x},{y}.";
+                    reason = blocker is { } blockerUid
+                        ? Loc.GetString("cmu-blackfoot-support-blocked-by", ("blocker", blockerUid), ("x", x), ("y", y))
+                        : Loc.GetString("cmu-blackfoot-support-blocked", ("x", x), ("y", y));
                     return false;
                 }
             }
@@ -509,20 +518,20 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
         {
             if (pad.Refueling || pad.Recharging)
             {
-                reason = "Stop the Blackfoot service cycle before packing the landing pad.";
+                reason = Loc.GetString("cmu-blackfoot-support-pack-pad-servicing");
                 return false;
             }
 
             if (pad.ParkedAircraft != null ||
                 FindParkedAircraft((ent.Owner, pad)) != null)
             {
-                reason = "Move the Blackfoot off the landing pad before packing it.";
+                reason = Loc.GetString("cmu-blackfoot-support-pack-pad-occupied");
                 return false;
             }
 
             if (pad.FuelPump is { } pump && Exists(pump))
             {
-                reason = "Pack the linked fuel pump before packing the landing pad.";
+                reason = Loc.GetString("cmu-blackfoot-support-pack-pad-pump");
                 return false;
             }
         }
@@ -532,7 +541,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
             TryComp(linkedPad, out BlackfootLandingPadComponent? linkedPadComp) &&
             linkedPadComp.Refueling)
         {
-            reason = "Stop refueling before packing the fuel pump.";
+            reason = Loc.GetString("cmu-blackfoot-support-pack-pump-refueling");
             return false;
         }
 
@@ -541,7 +550,7 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
             TryComp(computerPad, out BlackfootLandingPadComponent? computerPadComp) &&
             (computerPadComp.Refueling || computerPadComp.Recharging))
         {
-            reason = "Stop the Blackfoot service cycle before packing the flight computer.";
+            reason = Loc.GetString("cmu-blackfoot-support-pack-computer-servicing");
             return false;
         }
 
@@ -651,6 +660,12 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
         }
     }
 
+    private void OnSupportShutdown(Entity<BlackfootPackableSupportComponent> ent, ref ComponentShutdown args)
+    {
+        // Destruction must release the same links as packing up the equipment.
+        ClearSupportLinks(ent);
+    }
+
     private static string GetPackTool(BlackfootPackableSupportComponent comp)
     {
         return comp.Stage switch
@@ -662,14 +677,14 @@ public sealed partial class BlackfootSupportDeploySystem : EntitySystem
         };
     }
 
-    private static string GetPackToolPopup(BlackfootPackableSupportComponent comp)
+    private string GetPackToolPopup(BlackfootPackableSupportComponent comp)
     {
         return comp.Stage switch
         {
-            BlackfootSupportPackStage.Secured => "Use a wrench to loosen the anchor bolts.",
-            BlackfootSupportPackStage.AnchorsLoosened => "Use a screwdriver to open the service panel.",
-            BlackfootSupportPackStage.PanelOpen => "Use a wrench to fold and pack the support equipment.",
-            _ => comp.ToolPopup,
+            BlackfootSupportPackStage.Secured => Loc.GetString("cmu-blackfoot-support-pack-step-anchors"),
+            BlackfootSupportPackStage.AnchorsLoosened => Loc.GetString("cmu-blackfoot-support-pack-step-panel"),
+            BlackfootSupportPackStage.PanelOpen => Loc.GetString("cmu-blackfoot-support-pack-step-fold"),
+            _ => Loc.GetString(comp.ToolPopup),
         };
     }
 }

@@ -1,12 +1,56 @@
+
+- type: explosion
+  id: CMUYautjaCasterExplosion
+  damagePerIntensity:
+    types:
+      Blunt: 5
+      Heat: 5
+  tileBreakChance: [0, 0.5, 1]
+  tileBreakIntensity: [0, 10, 30]
+  tileBreakRerollReduction: 20
+  lightColor: "#0a2a6b"
+  texturePath: /Textures/Effects/fire.rsi
+  fireColor: Transparent
+  sound:
+    collection: CMExplosion
+    params:
+      volume: 385
+  smallSound:
+    collection: CMExplosion
+    params:
+      volume: 0
+
+- type: explosion
+  id: CMUYautjaEradicatorExplosion
+  damagePerIntensity:
+    types:
+      Blunt: 5
+      Heat: 5
+  tileBreakChance: [0, 0.5, 1]
+  tileBreakIntensity: [0, 10, 30]
+  tileBreakRerollReduction: 20
+  lightColor: "#0a2a6b"
+  texturePath: /Textures/Effects/fire.rsi
+  fireColor: Transparent
+  sound:
+    collection: CMExplosion
+    params:
+      volume: 385
+  smallSound:
+    collection: CMExplosion
+    params:
+      volume: 0
+
 - type: entity
   parent: MuzzleFlashEffect
   id: CMUYautjaPlasmaMuzzleFlash
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: Sprite
     drawdepth: BelowMobs
     offset: 0.25, 0
     scale: 1.45, 1.45
+    rotation: -90
     layers:
     - shader: unshaded
       map: ["enum.EffectLayers.Unshaded"]
@@ -19,8 +63,50 @@
     energy: 2.2
 
 - type: entity
+  parent: MuzzleFlashEffect
+  id: CMUYautjaPlasmaPistolMuzzleFlash
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    drawdepth: BelowMobs
+    offset: 0.25, 0
+    scale: 1.1, 1.1
+    rotation: -90
+    layers:
+    - shader: unshaded
+      map: ["enum.EffectLayers.Unshaded"]
+      sprite: CMU14/Yautja/plasma_projectiles.rsi
+      state: muzzle_energy
+  - type: PointLight
+    enabled: true
+    color: "#4fdcff"
+    radius: 2.5
+    energy: 1.8
+
+- type: entity
+  parent: MuzzleFlashEffect
+  id: CMUYautjaPlasmaRifleMuzzleFlash
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    drawdepth: BelowMobs
+    offset: 0.3, 0
+    scale: 1.75, 1.75
+    rotation: -90
+    layers:
+    - shader: unshaded
+      map: ["enum.EffectLayers.Unshaded"]
+      sprite: CMU14/Yautja/plasma_projectiles.rsi
+      state: muzzle_flash_blue
+  - type: PointLight
+    enabled: true
+    color: "#55c7ff"
+    radius: 4.25
+    energy: 2.9
+
+- type: entity
   id: CMUYautjaPlasmaImpactEffect
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: TimedDespawn
     lifetime: 0.55
@@ -48,23 +134,27 @@
 
 - type: entity
   id: CMUYautjaPlasmaHeavyImpactEffect
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: TimedDespawn
     lifetime: 0.75
   - type: Sprite
     drawdepth: Effects
-    scale: 1.9, 1.9
+    scale: 1.4, 1.4
     layers:
     - shader: unshaded
+      # CMU14: muzzle_energy is white art; tinting the unshaded layer is what makes the flash read as plasma.
+      color: "#55c7ff"
       map: ["enum.EffectLayers.Unshaded"]
       sprite: CMU14/Yautja/plasma_projectiles.rsi
       state: muzzle_energy
   - type: PointLight
     enabled: true
     color: "#55c7ff"
-    radius: 5.5
-    energy: 3.6
+    # CMU14: energy above ~1 clips every channel to white, which read as a bright white explosion. Kept low so the
+    # glow stays blue; radius trimmed to match.
+    radius: 3.5
+    energy: 1.2
   - type: RMCExplosionShockWave
     falloffPower: 34
     sharpness: 12
@@ -76,23 +166,24 @@
 
 - type: entity
   id: CMUYautjaPlasmaEradicatorImpactEffect
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: TimedDespawn
-    lifetime: 1.15
+    lifetime: 0.55
   - type: Sprite
     drawdepth: Effects
-    scale: 2.35, 2.35
+    scale: 1.15, 1.15
     layers:
     - shader: unshaded
+      color: "#2da4ff"
       map: ["enum.EffectLayers.Unshaded"]
       sprite: CMU14/Yautja/plasma_projectiles.rsi
-      state: bluespace
+      state: muzzle_energy
   - type: PointLight
     enabled: true
     color: "#2da4ff"
-    radius: 7
-    energy: 4.5
+    radius: 4
+    energy: 1.5
   - type: RMCExplosionShockWave
     falloffPower: 24
     sharpness: 16
@@ -104,7 +195,7 @@
 
 - type: entity
   id: CMUYautjaPlasmaSmallShockWave
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: TimedDespawn
     lifetime: 0.45
@@ -115,7 +206,7 @@
 
 - type: entity
   id: CMUYautjaPlasmaHeavyShockWave
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: TimedDespawn
     lifetime: 0.6
@@ -126,7 +217,7 @@
 
 - type: entity
   id: CMUYautjaPlasmaEradicatorShockWave
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: TimedDespawn
     lifetime: 0.8
@@ -139,7 +230,7 @@
   parent: BaseBullet
   id: CMUYautjaPlasmaBoltBase
   abstract: true
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: YautjaTechItem
     blockPickup: false
@@ -165,10 +256,7 @@
   - type: Ammo
     muzzleFlash: CMUYautjaPlasmaMuzzleFlash
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaImpactEffect
-    soundHit:
-      collection: WeakHit
-    forceSound: true
+    impactEffect: null
     damage:
       types:
         Heat: 0
@@ -189,65 +277,45 @@
   parent: CMUYautjaPlasmaBoltBase
   id: CMUYautjaPlasmaPistolBolt
   name: plasma pistol bolt
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
+  - type: Sprite
+    layers:
+    - state: ion
+      shader: unshaded
+  - type: Ammo
+    muzzleFlash: CMUYautjaPlasmaPistolMuzzleFlash
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaImpactEffect
+    impactEffect: null
     damage:
       types:
-        Heat: 18
-  - type: TriggerOnCollide
-    fixtureID: projectile
-  - type: ExplodeOnTrigger
-  - type: Explosive
-    explosionType: RMC
-    maxIntensity: 8
-    intensitySlope: 5
-    totalIntensity: 24
-    maxTileBreak: 0
-  - type: CMExplosionEffect
-    explosion: CMUYautjaPlasmaImpactEffect
-    shockWave: CMUYautjaPlasmaSmallShockWave
-    minShrapnel: 0
-    maxShrapnel: 0
-  - type: RMCScorchEffect
-    count: 1
-    scatterRadius: 0.5
-    radius: 0
+        Heat: 40
+  - type: ProjectileMaxRange
+    max: 22
 
 - type: entity
   parent: CMUYautjaPlasmaBoltBase
   id: CMUYautjaPlasmaRifleBolt
   name: plasma rifle bolt
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
+  - type: Sprite
+    layers:
+    - state: ion
+      shader: unshaded
+  - type: Ammo
+    muzzleFlash: CMUYautjaPlasmaRifleMuzzleFlash
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaHeavyImpactEffect
+    impactEffect: null
     damage:
       types:
-        Heat: 32
-        Structural: 8
-  - type: IgniteOnCollide
-    fireStacks: 0.35
-  - type: TriggerOnCollide
-    fixtureID: projectile
-  - type: ExplodeOnTrigger
-  - type: Explosive
-    explosionType: RMC
-    maxIntensity: 18
-    intensitySlope: 6
-    totalIntensity: 70
-    maxTileBreak: 1
-  - type: CMExplosionEffect
-    explosion: CMUYautjaPlasmaHeavyImpactEffect
-    shockWave: CMUYautjaPlasmaHeavyShockWave
-    minShrapnel: 3
-    maxShrapnel: 6
-    shrapnelSpeed: 5
-  - type: RMCScorchEffect
-    count: 2
-    scatterRadius: 1
-    radius: 1
+        Heat: 55
+  - type: CMArmorPiercing
+    amount: 50
+  - type: ProjectileMaxRange
+    max: 22
+  - type: YautjaIncendiaryPlasmaProjectile
+  - type: YautjaPlasmaRifleBolt
   - type: PointLight
     color: "#55c7ff"
     radius: 4.25
@@ -257,39 +325,29 @@
   parent: CMUYautjaPlasmaBoltBase
   id: CMUYautjaCasterStunBolt
   name: stun bolt
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
-  - type: StaminaDamageOnCollide
-    damage: 105
-  - type: StunOnCollide
-    stunAmount: 3
-    knockdownAmount: 3
+  - type: YautjaCasterStunProjectile
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaImpactEffect
+    impactEffect: null
     damage:
       types:
         Heat: 0
+  - type: ProjectileMaxRange
+    max: 22
 
 - type: entity
   parent: CMUYautjaPlasmaBoltBase
   id: CMUYautjaCasterImmobilizerBolt
   name: plasma immobilizer
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: Sprite
     layers:
-    - state: bluespace
+    - state: ion
       shader: unshaded
-  - type: StaminaDamageOnCollide
-    damage: 142.5
-  - type: StunOnCollide
-    stunAmount: 4
-    knockdownAmount: 4
-    slowdownAmount: 3
-    walkSpeedModifier: 0.45
-    sprintSpeedModifier: 0.45
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaEradicatorImpactEffect
+    impactEffect: null
     damage:
       types:
         Heat: 0
@@ -298,34 +356,38 @@
     radius: 3
     energy: 1.5
 
+  - type: YautjaCasterImmobilizerProjectile
+  - type: ProjectileMaxRange
+    max: 20
+  - type: YautjaMaxRangeEffect # cmss13 aoe_stun/do_at_max_range
 - type: entity
   parent: CMUYautjaPlasmaBoltBase
   id: CMUYautjaCasterLethalBolt
   name: plasma bolt
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: Sprite
     layers:
     - state: pulse1
       shader: unshaded
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaHeavyImpactEffect
+    impactEffect: null
     damage:
       types:
-        Heat: 38
-        Structural: 12
+        Heat: 75
+  - type: ProjectileMaxRange
+    max: 22
+  - type: YautjaCasterSingleLethalProjectile
   - type: TriggerOnCollide
     fixtureID: projectile
   - type: ExplodeOnTrigger
   - type: Explosive
-    explosionType: RMC
-    maxIntensity: 30
+    explosionType: CMUYautjaCasterExplosion
+    maxIntensity: 50
     intensitySlope: 6
-    totalIntensity: 120
+    totalIntensity: 50
     maxTileBreak: 2
   - type: CMExplosionEffect
-    explosion: CMUYautjaPlasmaHeavyImpactEffect
-    shockWave: CMUYautjaPlasmaHeavyShockWave
     minShrapnel: 7
     maxShrapnel: 12
     shrapnelSpeed: 6
@@ -337,49 +399,25 @@
     color: "#55b8ff"
     radius: 4.75
     energy: 3.2
-
-- type: explosion
-  id: CMUYautjaBadBloodPlasma
-  damagePerIntensity:
-    types:
-      Blunt: 2
-      Heat: 2
-  tileBreakChance: [0, 0.5, 1]
-  tileBreakIntensity: [0, 10, 30]
-  tileBreakRerollReduction: 20
-  lightColor: Orange
-  texturePath: /Textures/Effects/fire.rsi
-  fireColor: Transparent
-  sound:
-    collection: CMExplosion
-    params:
-      volume: 385
-  smallSound:
-    collection: CMExplosion
-    params:
-      volume: 0
-
 - type: entity
   parent: CMUYautjaCasterLethalBolt
   id: CMUYautjaBadBloodCasterLethalBolt
   name: unstable plasma bolt
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaHeavyImpactEffect
+    impactEffect: null # CMU14: no landing effect - the bolt simply disappears
     damage:
       types:
         Heat: 30
         Structural: 8
   - type: Explosive
-    explosionType: CMUYautjaBadBloodPlasma
+    explosionType: CMUYautjaCasterExplosion
     maxIntensity: 18
     intensitySlope: 6
     totalIntensity: 70
     maxTileBreak: 1
   - type: CMExplosionEffect
-    explosion: CMUYautjaPlasmaHeavyImpactEffect
-    shockWave: CMUYautjaPlasmaHeavyShockWave
     minShrapnel: 1
     maxShrapnel: 2
     shrapnelSpeed: 5
@@ -392,30 +430,33 @@
   parent: CMUYautjaPlasmaBoltBase
   id: CMUYautjaCasterEradicatorBolt
   name: plasma eradicator
-  categories: [ HideSpawnMenu ]
+  categories: [HideSpawnMenu]
   components:
   - type: Sprite
     layers:
     - state: bluespace
       shader: unshaded
   - type: Projectile
-    impactEffect: CMUYautjaPlasmaEradicatorImpactEffect
+    impactEffect: null
     damage:
       types:
-        Heat: 70
-        Structural: 24
+        Heat: 55
+  - type: ProjectileMaxRange
+    max: 20
+  - type: YautjaCasterEradicatorProjectile
+  - type: YautjaMaxRangeEffect # cmss13 aoe_lethal/do_at_max_range
+    trigger: true
   - type: TriggerOnCollide
     fixtureID: projectile
   - type: ExplodeOnTrigger
+  - type: DeleteOnTrigger
   - type: Explosive
-    explosionType: RMC
-    maxIntensity: 60
-    intensitySlope: 6
-    totalIntensity: 320
+    explosionType: CMUYautjaEradicatorExplosion
+    maxIntensity: 200
+    intensitySlope: 4.5
+    totalIntensity: 330
     maxTileBreak: 2
   - type: CMExplosionEffect
-    explosion: CMUYautjaPlasmaEradicatorImpactEffect
-    shockWave: CMUYautjaPlasmaEradicatorShockWave
     minShrapnel: 10
     maxShrapnel: 16
     shrapnelSpeed: 7
@@ -428,3 +469,59 @@
     color: "#2da4ff"
     radius: 6.5
     energy: 4.2
+- type: entity
+  parent: CMUYautjaPlasmaPistolBolt
+  id: CMUYautjaPlasmaPistolIncendiaryBolt
+  name: incendiary plasma pistol bolt
+  categories: [HideSpawnMenu]
+  components:
+  - type: Projectile
+    damage:
+      types:
+        Heat: 10
+  - type: YautjaIncendiaryPlasmaProjectile
+
+# cmss13 lance blows up on mobs, turfs, objects and at max range alike, so it is not a single-lethal bolt
+- type: entity
+  parent: CMUYautjaPlasmaBoltBase
+  id: CMUYautjaCasterLanceBolt
+  name: plasma lance bolt
+  categories: [HideSpawnMenu]
+  components:
+  - type: Sprite
+    layers:
+    - state: pulse1
+      shader: unshaded
+  - type: Projectile
+    impactEffect: null
+    damage:
+      types:
+        Heat: 75
+  - type: ProjectileMaxRange
+    max: 22
+  - type: YautjaGibHumansOnHit
+  - type: YautjaCasterEradicatorProjectile
+  - type: YautjaMaxRangeEffect # cmss13 lance/do_at_max_range
+    trigger: true
+  - type: TriggerOnCollide
+    fixtureID: projectile
+  - type: ExplodeOnTrigger
+  - type: DeleteOnTrigger
+  - type: Explosive
+    explosionType: CMUYautjaCasterExplosion
+    maxIntensity: 50
+    intensitySlope: 6
+    totalIntensity: 50
+    maxTileBreak: 2
+  - type: CMExplosionEffect
+    minShrapnel: 7
+    maxShrapnel: 12
+    shrapnelSpeed: 6
+  - type: RMCScorchEffect
+    count: 3
+    scatterRadius: 1.5
+    radius: 1
+  - type: PointLight
+    color: "#55b8ff"
+    radius: 4.75
+    energy: 3.2

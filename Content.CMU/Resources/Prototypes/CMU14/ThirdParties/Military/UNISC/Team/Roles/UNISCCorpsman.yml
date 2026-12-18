@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: AU14JobUNISCCorpsman
   icon: AU14JobIconCorpsman
@@ -6,6 +6,10 @@
   roundForce: UNISC
   roundRole: AU14JobUNISCCorpsman
   roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: medic
   - type: AssignSquad
     whitelist:
       tags:
@@ -28,7 +32,7 @@
     currentLanguage: English
     defaultLanguage: English
 
-  name: United Nations Interstellar Space Corps Corpsman
+  name: Corpsman
   description: au14-unisc-description
   playTimeTracker: AU14JobUNISCCorpsman
   ranks:
@@ -91,13 +95,9 @@
     pocket1: AU14PouchMedicalFilled
     pocket2: AU14PouchFirstResponderFilledMilitaryDoctor
     back: AU14CMDefibrillator
-    ears: AU14CMBHeadset
+    ears: CMUHeadsetUNISC
     gloves: CMHandsLatex
     suitstorage: RMCM1984BeltFilled
-  storage:
-    outerClothing:
-    - CMEncryptionKeyUNISC
-
 
 - type: playTimeTracker
   id: AU14JobUNISCCorpsman

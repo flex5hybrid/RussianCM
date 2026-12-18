@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 
@@ -16,7 +17,7 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan ReviveDelay = TimeSpan.FromSeconds(60);
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityUid? Hive;
 
     [DataField, AutoNetworkedField]
@@ -43,10 +44,20 @@ public sealed partial class CMUPathogenWalkerComponent : Component
     [DataField, AutoNetworkedField]
     public bool PreReviveJitterPlayed;
 
+    /// <summary>
+    /// Skills a walker gets raised to if the body had less. Planetside corpses have no job skills,
+    /// and at firearms 0 every gun is unusable.
+    /// </summary>
+    [DataField]
+    public Dictionary<EntProtoId<SkillDefinitionComponent>, int> MinimumSkills = new()
+    {
+        ["RMCSkillFirearms"] = 1,
+    };
+
     [DataField, AutoNetworkedField]
     public EntProtoId MarkerPrototype = "CMU14ClothingHeadWalkerMarker";
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityUid? MarkerItem;
 
     /// <summary>Seconds the infected player has to accept before it becomes a ghost role.</summary>

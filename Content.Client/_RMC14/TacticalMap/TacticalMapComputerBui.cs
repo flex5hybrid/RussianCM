@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.CMU14.TacticalMap.Reconstruction; // CMU14
 using Content.Client._RMC14.UserInterface;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Marines.Skills;
@@ -12,7 +13,7 @@ using Robust.Shared.Maths;
 namespace Content.Client._RMC14.TacticalMap;
 
 [UsedImplicitly]
-public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) : RMCPopOutBui<TacticalMapWindow>(owner, uiKey)
+public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) : CMUReconstructionBui(owner, uiKey) // CMU14: standard and classic map integration
 {
     [Dependency] private IPlayerManager _player = default!;
 
@@ -23,7 +24,14 @@ public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) 
     protected override void Open()
     {
         base.Open();
+        // CMU14: use the replacement unless classic was selected.
+        if (UsingReconstruction) return;
+        OpenClassicWindow();
+    }
 
+    // CMU14 method
+    protected override void OpenClassicWindow()
+    {
         var computer = EntMan.GetComponentOrNull<TacticalMapComputerComponent>(Owner);
 
         Window = this.CreatePopOutableWindow<TacticalMapWindow>();
@@ -38,6 +46,7 @@ public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) 
         TabContainer.SetTabVisible(Window.Wrapper.SquadTab, false);
 
         if (computer != null &&
+            computer.AllowCanvas &&
             _player.LocalEntity is { } player &&
             EntMan.System<SkillsSystem>().HasSkill(player, computer.Skill, computer.SkillLevel))
         {
@@ -156,12 +165,15 @@ public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) 
             bool WantsWeYu() => faction == "WEYU";
             if (WantsWeYu())
                 Window.Wrapper.Map.Lines.AddRange(lines.WeYuLines);
+            Window.Wrapper.Map.Lines.AddRange(lines.SharedLines); // CMU14
         }
 
-        if (_refreshed)
+        // CMU14: retain unpublished edits when the shared canvas updates.
+        if (_refreshed && KeepClassicDraft(Window.Wrapper.Canvas, Window.Wrapper.Map))
             return;
 
         // Canvas initial content
+        Window.Wrapper.Canvas.Lines.Clear(); // CMU14: replace the acknowledged baseline.
         if (lines != null) // CMU14 Statement
         {
             var computerComp = EntMan.GetComponentOrNull<TacticalMapComputerComponent>(Owner);
@@ -185,9 +197,11 @@ public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) 
             bool WantsWeYuCanvas() => faction == "WEYU";
             if (WantsWeYuCanvas())
                 Window.Wrapper.Canvas.Lines.AddRange(lines.WeYuLines);
+            Window.Wrapper.Canvas.Lines.AddRange(lines.SharedLines); // CMU14
         }
 
         _refreshed = true;
+        RememberClassicCanvas(Window.Wrapper.Canvas, Window.Wrapper.Map); // CMU14
     }
 
     private void UpdateBlips()
@@ -201,16 +215,19 @@ public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) 
             return;
         }
 
-        var blips = new TacticalMapBlip[computer.Blips.Count];
-        var entityIds = new int[computer.Blips.Count];
+        // CMU14 FOB Begin: merge the private UI overlay without modifying replicated console data.
+        var visibleBlips = WithFobMarkers(computer.Blips);
+        var blips = new TacticalMapBlip[visibleBlips.Count];
+        var entityIds = new int[visibleBlips.Count];
         var i = 0;
 
-        foreach (var (entityId, blip) in computer.Blips)
+        foreach (var (entityId, blip) in visibleBlips)
         {
             blips[i] = blip;
             entityIds[i] = entityId;
             i++;
         }
+        // CMU14 End
 
         Window.Wrapper.UpdateBlips(blips, entityIds);
 
@@ -242,14 +259,17 @@ public sealed partial class TacticalMapComputerBui(EntityUid owner, Enum uiKey) 
         TabContainer.SetTabTitle(Window.Wrapper.SquadTab, Loc.GetString("ui-tactical-map-tab-squad"));
         TabContainer.SetTabVisible(Window.Wrapper.SquadTab, true);
 
-        var totalCount = computer.SquadBlips.Count;
+        // CMU14 FOB Begin: include the same private overlay on the squad tab.
+        var squadBlips = WithFobMarkers(computer.SquadBlips);
+        var totalCount = squadBlips.Count;
         var blips = new TacticalMapBlip[totalCount];
         var i = 0;
-        foreach (var (_, blip) in computer.SquadBlips)
+        foreach (var (_, blip) in squadBlips)
         {
             blips[i] = blip;
             i++;
         }
+        // CMU14 End
 
         Window.Wrapper.UpdateSquadBlips(blips);
 

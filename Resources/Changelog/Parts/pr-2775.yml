@@ -1,0 +1,18 @@
+author: BattleOfKrasnoi
+category: CMU
+changes:
+- message: Gave the CMB & WYSEC point buy items.
+  type: Add
+- message: Added self defense kits for the Corporate Liaison to use.
+  type: Add
+- message: The CMB now gets the M45E2 Duty Pistol.
+  type: Add
+- message: Replaced the older Mod 88 sprite and replaced them with CM-SS13 PvE sprites.
+  type: Tweak
+- message: Removed the M2A1-C CSV from the regular WYSEC's loadout menu
+  type: Remove
+- message: Added the WY Corporate Body armor for the WYSEC to use, alongside an RC6
+    for them to use.
+  type: Add
+time: '2026-12-09T11:29:48.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2775

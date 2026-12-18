@@ -3,9 +3,10 @@ description: For issues that are not related to any other issue form.
 body:
   - type: markdown
     attributes:
+      # CMU14: link to project support.
       value: |
         Thank you for taking the time to fill out an issue. This template is intended for any issues that do not fit other issue templates.
-        For feedback or help running Space Station 14, please join our [Discord](https://discord.gg/rGvu9hKffJ).
+        For feedback or help running CM14, join the [CM14 Discord](https://discord.gg/cm14).
   - type: input
     attributes:
       label: What version did the issue occur in?

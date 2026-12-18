@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: AU14JobUNISCSquadleader
   icon: AU14JobIconSquadSgt
@@ -6,6 +6,10 @@
   roundForce: UNISC
   roundRole: AU14JobUNISCSquadleader
   roundComponents:
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: leader
   - type: AssignSquad
     whitelist:
       tags:
@@ -32,7 +36,7 @@
     currentLanguage: English
     defaultLanguage: English
 
-  name: United Nations Interstellar Space Corps Squad Leader
+  name: Squad Leader
   description: au14-unisc-description
   playTimeTracker: AU14JobUNISCSquadleader
   ranks:
@@ -96,15 +100,17 @@
     pocket1: AU14PouchSlingBinocs
     pocket2: AU14PouchIFAKFill
     back: AU14MolleSatchel
-    ears: AU14CMBHeadset
+    ears: CMUHeadsetUNISC
     gloves: AU14PVEHandsInsulatedBlackMarine
     suitstorage: AU14WeaponRifleM41AMK1Tactical
   storage:
+    outerClothing:
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP 
     back:
     - BedrollFolded
     - CMMRE
     - RMCBoxZiptie
-    - CMEncryptionKeyUNISC
 
 - type: playTimeTracker
   id: AU14JobUNISCSquadleader

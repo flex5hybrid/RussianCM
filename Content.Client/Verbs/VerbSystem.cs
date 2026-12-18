@@ -138,6 +138,9 @@ namespace Content.Client.Verbs
                 }
             }
 
+            // CMU14: visual-only CAS helpers have no entry even in the extended menu.
+            entities.RemoveAll(CMUIsCasVisualEffect);
+
             // Do we have to do FoV checks?
             if ((visibility & MenuVisibility.NoFov) == 0)
             {
@@ -154,7 +157,8 @@ namespace Content.Client.Verbs
 
             for (var i = entities.Count - 1; i >= 0; i--)
             {
-                if (_tagSystem.HasTag(entities[i], HideContextMenuTag))
+                if (_tagSystem.HasTag(entities[i], HideContextMenuTag) &&
+                    !CMUShowHiddenInMenu(player, entities[i])) // CMU14
                     entities.RemoveSwap(i);
             }
 

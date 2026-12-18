@@ -54,9 +54,11 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedIdCardSystem _idCard = default!;
     [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private CMUApolloAnnouncementSystem _apollo = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private ColonyBudgetSystem _budget = default!;
     [Dependency] private AdminConsoleSystem _adminConsole = default!;
+    [Dependency] private Content.Server.CMU14.CorporateRelations.CMUCorporateRelationsSystem _relations = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private RequisitionsSystem _requisitions = default!;
@@ -133,8 +135,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     /// <summary>
     ///     When a player spawns (round-start or late-join), find their ID card and add them
     ///     to every department console whose DepartmentId matches one of their job departments.
-    ///     CLF guerillas are a special case: they get added directly to the Labor console
-    ///     without being a formal member of the department prototype.
+    ///     Undercover CLF jobs also register with their civilian cover department.
     /// </summary>
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
     {
@@ -160,10 +161,11 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
                 jobDepartments[dept.ID] = dept.HeadOfDepartment == jobId;
         }
 
-        // Special case: CLF guerillas get added to the Labor department console
-        // without being in the department prototype itself.
+        // Civilian cover jobs appear on the public roster and receive its ordinary wage.
         if (jobId == "AU14JobCLFGuerilla")
             jobDepartments["AU14DepartmentLabor"] = false;
+        else if (jobId == "AU14JobCLFPhysician")
+            jobDepartments["AU14DepartmentColonyMedical"] = false;
 
         if (jobDepartments.Count == 0)
             return true;
@@ -274,9 +276,10 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     /// <summary>
     ///     Builds a catalog snapshot from the nearest ASRS computer matching the department's configured faction.
     /// </summary>
-    private List<DepartmentOrderCatalogCategory> BuildCatalog(EntityUid consoleUid, string asrsFaction)
+    private List<DepartmentOrderCatalogCategory> BuildCatalog(EntityUid consoleUid, DepartmentConsoleComponent department)
     {
         var result = new List<DepartmentOrderCatalogCategory>();
+        AddSupplyCatalog(department, result);
 
         var consoleCoords = _transform.GetMapCoordinates(consoleUid);
         Entity<RequisitionsComputerComponent>? nearest = null;
@@ -285,7 +288,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
         var computers = EntityQueryEnumerator<RequisitionsComputerComponent>();
         while (computers.MoveNext(out var compUid, out var comp))
         {
-            if (comp.Faction != asrsFaction)
+            if (comp.Faction != department.AsrsFaction)
                 continue;
 
             var compCoords = _transform.GetMapCoordinates(compUid);
@@ -311,7 +314,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             {
                 var entry = cat.Entries[entIdx];
                 var name = entry.Name ?? _prototypeManager.Index<EntityPrototype>(entry.Crate).Name;
-                entries.Add(new DepartmentOrderCatalogEntry(catIdx, entIdx, name, entry.Cost));
+                entries.Add(new DepartmentOrderCatalogEntry(catIdx, entIdx, name, GetEffectiveCost(entry.Cost, department.AsrsFaction, out _)));
             }
             result.Add(new DepartmentOrderCatalogCategory(cat.Name, entries));
         }
@@ -362,8 +365,8 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
                 continue;
             }
 
-            var name = idCard.FullName ?? "Unknown";
-            var jobTitle = idCard.LocalizedJobTitle ?? "Unknown";
+            var name = idCard.FullName ?? Loc.GetString("department-console-unknown");
+            var jobTitle = idCard.LocalizedJobTitle ?? Loc.GetString("department-console-unknown");
             var hasOverride = comp.SalaryOverrides.ContainsKey(idCardUid);
             var salary = hasOverride ? comp.SalaryOverrides[idCardUid] : comp.DefaultSalary;
 
@@ -382,7 +385,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             comp.SalaryOverrides.Remove(rem);
         }
 
-        var catalog = BuildCatalog(uid, comp.AsrsFaction);
+        var catalog = BuildCatalog(uid, comp);
 
         var state = new DepartmentConsoleBuiState(
             comp.DepartmentName,
@@ -459,7 +462,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
         // Check if the user has access to operate the console
         if (!_accessReader.IsAllowed(args.User, uid))
         {
-            _popup.PopupEntity("Access denied.", uid, args.User);
+            _popup.PopupEntity(Loc.GetString("department-console-access-denied"), uid, args.User);
             return;
         }
 
@@ -481,8 +484,8 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
         GrantDepartmentAccess(idCardUid, comp);
         UpdateAllUiForDepartment(uid, comp);
 
-        var name = idCard.FullName ?? "Unknown";
-        _popup.PopupEntity($"{name} has been hired to {comp.DepartmentName}.", uid, args.User);
+        var name = idCard.FullName ?? Loc.GetString("department-console-unknown");
+        _popup.PopupEntity(Loc.GetString("department-console-hired", ("name", name), ("department", comp.DepartmentName)), uid, args.User);
     }
 
     private void OnFire(EntityUid uid, DepartmentConsoleComponent comp, DepartmentConsoleFireBuiMsg msg)
@@ -543,7 +546,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
                 filter.AddPlayer(session);
         }
 
-        var sender = $"{comp.DepartmentName} Dept.";
+        var sender = Loc.GetString("department-console-announcement-sender", ("department", comp.DepartmentName));
         var announcementSound = new SoundPathSpecifier("/Audio/Announcements/announce.ogg");
         _chatSystem.DispatchFilteredAnnouncement(filter, msg.Message, uid, sender, true, announcementSound);
     }
@@ -584,6 +587,19 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     }
 
     /// <summary>
+    ///     What an ASRS entry really costs a department. Corporate ASRS orders pay colony sales tax plus a
+    ///     levy unless the colony has given WY a tax break; colony orders cost more once WY has withdrawn,
+    ///     and that surcharge goes nowhere.
+    /// </summary>
+    private int GetEffectiveCost(int baseCost, string asrsFaction, out float taxMultiplier)
+    {
+        var corporateOrder = asrsFaction == "corporate";
+        taxMultiplier = corporateOrder ? _relations.CorporateOrderSurcharge(_adminConsole.GetSalesTax()) : 0f;
+        var priceMultiplier = corporateOrder ? 1f : _relations.ColonyPriceMultiplier;
+        return (int) Math.Ceiling(baseCost * priceMultiplier * (1f + taxMultiplier));
+    }
+
+    /// <summary>
     ///     Handles ordering an item from the ASRS catalog through the department console.
     ///     Deducts from department budget, queues on the elevator with department metadata.
     ///     When ordering from the corporate ASRS ("corporate" faction), applies the current
@@ -591,6 +607,12 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     /// </summary>
     private void OnOrder(EntityUid uid, DepartmentConsoleComponent comp, DepartmentConsoleOrderBuiMsg msg)
     {
+        if (msg.CategoryIndex == SupplyCategory)
+        {
+            TryBuySupply((uid, comp), msg.Actor, msg.EntryIndex);
+            return;
+        }
+
         // Find the ASRS computer for this department's configured faction
         var consoleCoords = _transform.GetMapCoordinates(uid);
         Entity<RequisitionsComputerComponent>? nearestComputer = null;
@@ -627,10 +649,8 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
 
         var entry = category.Entries[msg.EntryIndex];
 
-        // Apply sales tax when ordering from the corporate ASRS
         var baseCost = entry.Cost;
-        var taxMultiplier = comp.AsrsFaction == "corporate" ? _adminConsole.GetSalesTax() : 0f;
-        var effectiveCost = (int) Math.Ceiling(baseCost * (1f + taxMultiplier));
+        var effectiveCost = GetEffectiveCost(baseCost, comp.AsrsFaction, out var taxMultiplier);
 
         if (effectiveCost > comp.DepartmentBudget)
             return;
@@ -642,9 +662,9 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
         if (!_requisitions.TryReserveStock(nearestComputer.Value, msg.CategoryIndex, msg.EntryIndex))
             return;
 
-        var orderedBy = "Unknown";
+        var orderedBy = Loc.GetString("department-console-unknown");
         if (_idCard.TryFindIdCard(msg.Actor, out var actorId))
-            orderedBy = actorId.Comp.FullName ?? "Unknown";
+            orderedBy = actorId.Comp.FullName ?? Loc.GetString("department-console-unknown");
 
         var deptOrder = new RequisitionsEntry
         {
@@ -653,8 +673,8 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             Crate = entry.Crate,
             Entities = new List<EntProtoId>(entry.Entities),
             DeptOrderedBy = orderedBy,
-            DeptReason = string.IsNullOrWhiteSpace(msg.Reason) ? "No reason given" : msg.Reason,
-            DeptDeliverTo = string.IsNullOrWhiteSpace(msg.DeliverTo) ? "No location specified" : msg.DeliverTo,
+            DeptReason = string.IsNullOrWhiteSpace(msg.Reason) ? Loc.GetString("department-console-order-no-reason") : msg.Reason,
+            DeptDeliverTo = string.IsNullOrWhiteSpace(msg.DeliverTo) ? Loc.GetString("department-console-order-no-location") : msg.DeliverTo,
             DeptAccessLevel = comp.DepartmentAccessLevel?.Id,
             DeptName = comp.DepartmentName,
         };
@@ -664,13 +684,18 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
         // Route sales tax revenue to the colony budget
         if (taxMultiplier > 0f)
         {
-            var taxRevenue = effectiveCost - baseCost;
+            var taxRevenue = (int) Math.Ceiling(baseCost * taxMultiplier);
             if (taxRevenue > 0)
                 _budget.AddToBudget(taxRevenue);
         }
 
         elevator.Value.Comp.Orders.Add(deptOrder);
         Dirty(elevator.Value);
+
+        // Department orders are the colony's too, so their guns go on the firearm registry under whoever ordered them.
+        var bought = new Content.Server.CMU14.Requisitions.CMURequisitionsOrderBoughtEvent(elevator.Value,
+            elevator.Value.Comp.Orders.Count - 1, msg.Actor, elevator.Value.Comp.Faction);
+        RaiseLocalEvent(ref bought);
         UpdateAllUiForDepartment(uid, comp);
     }
 
@@ -706,7 +731,11 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             // Skip this department if it can't afford its salaries
             if (deptCost > dept.DepartmentBudget)
             {
-                announcements.Add($"[bold]{dept.DepartmentName}[/bold]: Insufficient department budget (need ${deptCost:F0}, have ${dept.DepartmentBudget:F0})");
+                announcements.Add(Loc.GetString(
+                    "department-console-salary-insufficient",
+                    ("department", dept.DepartmentName),
+                    ("need", deptCost.ToString("F0")),
+                    ("have", dept.DepartmentBudget.ToString("F0"))));
                 continue;
             }
 
@@ -736,8 +765,17 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             if (totalTaxCollected > 0)
                 _budget.AddToBudget(totalTaxCollected);
 
-            announcements.Add($"[bold]{dept.DepartmentName}[/bold]: ${deptCost:F0} dispensed" +
-                (totalTaxCollected > 0 ? $" (${totalTaxCollected:F0} income tax)" : ""));
+            var salaryAnnouncement = Loc.GetString(
+                "department-console-salary-dispensed",
+                ("department", dept.DepartmentName),
+                ("amount", deptCost.ToString("F0")));
+            if (totalTaxCollected > 0)
+            {
+                salaryAnnouncement += " " + Loc.GetString(
+                    "department-console-income-tax",
+                    ("amount", totalTaxCollected.ToString("F0")));
+            }
+            announcements.Add(salaryAnnouncement);
 
             dept.DepartmentBudget -= deptCost;
             UpdateAllUiForDepartment(deptUid, dept);
@@ -750,8 +788,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             var message = Loc.GetString("department-console-salaries-dispensed");
             var sender = Loc.GetString("department-console-salary-announcement-title");
             var announcementSound = new SoundPathSpecifier("/Audio/Announcements/announce.ogg");
-            //_chatSystem.DispatchGlobalAnnouncement(message, sender, true, announcementSound); // CMU14: xenos must not receive colony announcements
-            _chatSystem.DispatchFilteredAnnouncement(ColonyAnnouncements.Recipients(EntityManager), message, sender: sender, playSound: true, announcementSound: announcementSound); // CMU14
+            _apollo.AnnounceColony(message, sender, announcementSound);
         }
     }
 
@@ -767,10 +804,28 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
         if (!dept.ColonyManaged)
             return false;
 
-        if (amount <= 0 || amount > _budget.GetBudget())
+        if (!float.IsFinite(amount)
+            || amount <= 0
+            || amount > _budget.GetBudget())
             return false;
 
         _budget.AddToBudget(-amount);
+        dept.DepartmentBudget += amount;
+        UpdateAllUiForDepartment(deptConsoleUid, dept);
+        return true;
+    }
+
+    /// <summary>
+    ///     Transfer credits from the colony ASRS account to a colony-managed department.
+    /// </summary>
+    public bool TransferASRSToDepartment(EntityUid deptConsoleUid, int amount)
+    {
+        if (!TryComp<DepartmentConsoleComponent>(deptConsoleUid, out var dept)
+            || !dept.ColonyManaged
+            || amount <= 0
+            || !_requisitions.TrySpendFunds("colony", amount))
+            return false;
+
         dept.DepartmentBudget += amount;
         UpdateAllUiForDepartment(deptConsoleUid, dept);
         return true;
@@ -781,7 +836,9 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     /// </summary>
     private void OnWithdraw(EntityUid uid, DepartmentConsoleComponent comp, DepartmentConsoleWithdrawBuiMsg msg)
     {
-        if (msg.Amount <= 0 || msg.Amount > comp.DepartmentBudget)
+        if (!float.IsFinite(msg.Amount)
+            || msg.Amount <= 0
+            || msg.Amount > comp.DepartmentBudget)
             return;
 
         var amount = (int) msg.Amount;
@@ -793,9 +850,9 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
     /// <summary>
     ///     Gets all department consoles for the budget console to list.
     /// </summary>
-    public List<(NetEntity Uid, string Name, float Budget)> GetAllDepartments()
+    public List<BudgetConsoleDepartmentInfo> GetAllDepartments()
     {
-        var result = new List<(NetEntity, string, float)>();
+        var result = new List<BudgetConsoleDepartmentInfo>();
         var seenDepartments = new HashSet<string>();
         var query = EntityQueryEnumerator<DepartmentConsoleComponent>();
         while (query.MoveNext(out var uid, out var dept))
@@ -808,7 +865,7 @@ public sealed partial class DepartmentConsoleSystem : EntitySystem
             if (dept.DepartmentId != null && !seenDepartments.Add(dept.DepartmentId))
                 continue;
 
-            result.Add((GetNetEntity(uid), dept.DepartmentName, dept.DepartmentBudget));
+            result.Add(new BudgetConsoleDepartmentInfo(GetNetEntity(uid), dept.DepartmentName, dept.DepartmentBudget));
         }
         return result;
     }

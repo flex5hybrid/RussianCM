@@ -50,6 +50,8 @@ using Content.Shared._RMC14.Item;
 using Content.Shared._RMC14.Light;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines;
+using Content.Shared.CMU14.Marines; // CMU14
+using Content.Shared.CMU14.Threats.Mobs.Wendigo.Lab; // CMU14
 using Content.Shared._RMC14.Marines.HyperSleep;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Rules;
@@ -114,6 +116,9 @@ namespace Content.Server._RMC14.Rules;
 
 public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistressSignalRuleComponent>
 {
+    // cmu edit start
+    [Dependency] private Content.Server.CMU14.Ship.CMUAdriftSystem _cmuAdrift = default!;
+    // cmu edit end
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private ARESCoreSystem _aresCore = default!;
@@ -231,6 +236,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         _xenoNestedQuery = GetEntityQuery<XenoNestedComponent>();
 
         SubscribeLocalEvent<LoadingMapsEvent>(OnMapLoading);
+        SubscribeLocalEvent<Content.Server.CMU14.Threats.ThreatSelectedEvent>(CMUOnTunnelThreatSelected); // CMU14
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeLocalEvent<RulePlayerSpawningEvent>(OnRulePlayerSpawning);
         SubscribeLocalEvent<PlayerSpawningEvent>(OnPlayerSpawning,
@@ -779,7 +785,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
                 if (TryComp(spawner, out TransformComponent? xform) &&
                     xform.GridUid != null)
                 {
-                    EnsureComp<AlmayerComponent>(xform.GridUid.Value);
+                    EnsureComp<WarshipComponent>(xform.GridUid.Value); // CMU14
                 }
 
                 if (comp.SetHunger && TryComp(ev.SpawnResult, out SatiationComponent? satiation))
@@ -825,6 +831,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
         _config.SetCVar(CCVars.GameDisallowLateJoins, false);
         _cmuPlanetMapName = null;
+        _cmuPendingTunnels.Clear(); // CMU14
 
         if (!_autoBalance)
             return;
@@ -869,6 +876,11 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
     private void OnDropshipHijackStart(ref DropshipHijackStartEvent ev)
     {
+        // CMU14: other presets own their cleanup and larva accounting in CMUHijackExtrasSystem.
+        var activeRules = QueryActiveRules();
+        if (!activeRules.MoveNext(out _, out _, out _) || ev.HijackerType == DropshipHijackerType.Other)
+            return;
+
         // For human hijacks, build a set of map IDs belonging to the hijacker's faction ship(s).
         // For xeno hijacks, keep legacy behavior (Almayer maps).
         var targetShipMaps = new HashSet<MapId>();
@@ -886,7 +898,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
             }
 
             // Also include Almayer maps as fallback
-            var almayerQuery = EntityQueryEnumerator<AlmayerComponent, TransformComponent>();
+            var almayerQuery = EntityQueryEnumerator<WarshipComponent, TransformComponent>(); // CMU14
             while (almayerQuery.MoveNext(out _, out var aXform))
             {
                 AddShipMapAndConnectedZLevelMapIds(targetShipMaps, aXform.MapUid);
@@ -904,19 +916,23 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
             var hiveStructures = EntityQueryEnumerator<HiveConstructionLimitedComponent, TransformComponent>();
             while (hiveStructures.MoveNext(out var id, out _, out var xform))
             {
-                EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(id);
-
-                if (xform.ParentUid != ev.Dropship && _rmcPlanet.IsOnPlanet(id.ToCoordinates()))
+                if ((ev.Dropship == null || xform.GridUid != ev.Dropship) && _rmcPlanet.IsOnPlanetLevel(xform)) // CMU14
+                {
+                    EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(id);
                     _destruction.DestroyEntity(id);
+                }
             }
+
+            EntityManager.System<Content.Server.CMU14.Dropship.CMUHijackExtrasSystem>().DestroyUnlimitedPlanetHiveCores(ev.Dropship); // CMU14: blight cores aren't build-limited
 
             var xenoLimitedStructures = EntityQueryEnumerator<XenoSecretionLimitedComponent, TransformComponent>();
             while (xenoLimitedStructures.MoveNext(out var id, out _, out var xform))
             {
-                EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(id);
-
-                if (xform.ParentUid != ev.Dropship && _rmcPlanet.IsOnPlanet(id.ToCoordinates()))
+                if ((ev.Dropship == null || xform.GridUid != ev.Dropship) && _rmcPlanet.IsOnPlanetLevel(xform)) // CMU14
+                {
+                    EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(id);
                     _destruction.DestroyEntity(id);
+                }
             }
 
             var xenos = EntityQueryEnumerator<XenoComponent, MobStateComponent, TransformComponent>();
@@ -928,7 +944,10 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
                 if (_mobState.IsDead(xeno))
                     continue;
 
-                if (transformComp.ParentUid != ev.Dropship && _rmcPlanet.IsOnPlanet(xeno.ToCoordinates()))
+                if (HasComp<CMUWendigoLabMadeComponent>(xeno)) // CMU14: lab-made Wendigos are not hive xenos
+                    continue;
+
+                if ((ev.Dropship == null || transformComp.GridUid != ev.Dropship) && _rmcPlanet.IsOnPlanetLevel(transformComp)) // CMU14
                 {
                     if (comp.CountedInSlots)
                         larva++;
@@ -1002,8 +1021,15 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
             //Get the maximum of either remaining marines or minimum amount
             var surgeAmount = Math.Max((int)Math.Ceiling(totalHostWeights * _hijackShipWeight) - xenoAmount, _hijackMinBurrowed);
             var rules = QueryActiveRules();
-            while (rules.MoveNext(out _, out var rule, out _))
+            // CMU14: hijack rewards apply once per round, a repeat hijack must not refund larva or refill the surge
+            while (rules.MoveNext(out var ruleUid, out _, out var rule, out _))
             {
+                if (rule.HijackBoostsApplied)
+                    continue;
+
+                rule.HijackBoostsApplied = true;
+                Dirty(ruleUid, rule);
+
                 // Reset Hivecore Cooldown
                 var hiveComp = EnsureComp<HiveComponent>(rule.Hive);
                 // Add all the stranded xenos up.
@@ -1224,12 +1250,19 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
             var xenos = EntityQueryEnumerator<ActorComponent, XenoComponent, MobStateComponent, TransformComponent>();
             while (xenos.MoveNext(out var xenoId, out _, out var xeno, out var mobState, out var xform))
             {
+                if (HasComp<CMUWendigoLabMadeComponent>(xenoId)) continue; // CMU14: lab-made Wendigos never decide the round
+
                 if (!xeno.ContributesToVictory)
                     continue;
 
                 if (HasComp<ThunderdomeMapComponent>(xform.MapUid) ||
                     (_containers.IsEntityInContainer(xenoId) && !HasComp<XenoEvolutionGranterComponent>(xenoId))) //Queen counts as alive in tunnels/pipes
                     continue;
+
+                // cmu edit start: adrift in space outside the ship doesn't keep the round going
+                if (_cmuAdrift.IsAdrift(xenoId))
+                    continue;
+                // cmu edit end
 
                 if (_mobState.IsAlive(xenoId, mobState) &&
                     (distress.AbandonedAt == null ||
@@ -1261,6 +1294,11 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
                 if (HasComp<ThunderdomeMapComponent>(xform.MapUid))
                     continue;
+
+                // cmu edit start: adrift in space outside the ship doesn't keep the round going
+                if (_cmuAdrift.IsAdrift(marineId))
+                    continue;
+                // cmu edit end
 
                 if (_mobState.IsAlive(marineId, mobState) &&
                     (distress.AbandonedAt == null ||
@@ -1343,7 +1381,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
             if (Timing.CurTime >= distress.QueenDiedCheck)
             {
-                if (_xenoEvolution.HasLiving<XenoComponent>(4))
+                if (_xenoEvolution.HasLiving<XenoComponent>(4, x => x.Comp.ContributesToVictory && !HasComp<CMUWendigoLabMadeComponent>(x))) // CMU14: only victory-eligible xenos decide the round
                     EndRound(distress, DistressSignalRuleResult.MinorMarineVictory);
                 else
                     EndRound(distress, DistressSignalRuleResult.MajorMarineVictory, "rmc-distress-signal-majormarinevictory-timeout");
@@ -1716,7 +1754,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
         if (time >= component.QueenDiedCheck)
         {
-            if (_xenoEvolution.HasLiving<XenoComponent>(4))
+            if (_xenoEvolution.HasLiving<XenoComponent>(4, x => x.Comp.ContributesToVictory && !HasComp<CMUWendigoLabMadeComponent>(x))) // CMU14: only victory-eligible xenos decide the round
                 EndRound(component, DistressSignalRuleResult.MinorMarineVictory);
             else
                 EndRound(component, DistressSignalRuleResult.MajorMarineVictory, "rmc-distress-signal-majormarinevictory-timeout");
@@ -1976,7 +2014,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     /// Sets the hive of all loaded xeno friendly entities (e.g. weeds).
     /// Only makes sense for distress signal with 1 hive, with multiple hives you would need to determine which weeds belong to which hive
     /// </summary>
-    public void SetFriendlyHives(EntityUid hive)
+    public void SetFriendlyHives(EntityUid hive, EntityUid? pathogenHive = null) // CMU14
     {
         var query = EntityQueryEnumerator<XenoFriendlyComponent>();
         while (query.MoveNext(out var weeds, out _))
@@ -2007,10 +2045,16 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         foreach (var tunnel in tunnels)
         {
             if (_xenoTunnel.TryPlaceTunnel(hive, null, tunnel.ToCoordinates(), out var newTunnel))
+            {
                 RemCompDeferred<DeletedByWeedKillerComponent>(newTunnel.Value);
+                if (pathogenHive is { } pathogen) // CMU14: only preplaced tunnels follow the threat vote.
+                    _cmuPendingTunnels.Add((newTunnel.Value, pathogen));
+            }
 
             QueueDel(tunnel);
         }
+
+        CMUAssignMapTunnels(); // CMU14
     }
 
     private void UnpowerFaxes(MapId map)
@@ -2103,7 +2147,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
     private void AddAllShipMapIds(ICollection<MapId> shipMaps)
     {
-        var almayerQuery = EntityQueryEnumerator<AlmayerComponent, TransformComponent>();
+        var almayerQuery = EntityQueryEnumerator<WarshipComponent, TransformComponent>(); // CMU14
         while (almayerQuery.MoveNext(out _, out var xform))
         {
             AddShipMapAndConnectedZLevelMapIds(shipMaps, xform.MapUid);

@@ -1,3 +1,4 @@
+using Content.Shared.CMU14;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
 using Content.Server.Preferences.Managers;
@@ -32,7 +33,16 @@ namespace Content.Server.CMU14.Round
     /// </summary>
     public sealed partial class AuRoundSystem : EntitySystem
     {
-        private const string DistressSignalPresetId = "DistressSignal";
+        internal const string DistressSignalPresetId = "DistressSignal";
+
+        /// <summary>Distress Signal only schedules more than one survivor group above this many players.</summary>
+        internal const int DistressSignalMultipleSurvivorGroupsMinPlayers = 100;
+
+        /// <summary>
+        ///     Share of the leftover third-party slots and bodies Distress Signal spends on random (non-survivor)
+        ///     parties. None: in Distress Signal other third parties only arrive when someone calls them in.
+        /// </summary>
+        internal const float DistressSignalRandomThirdPartyShare = 0f;
 
         private static readonly HashSet<string> NoThreatPresets = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -63,6 +73,7 @@ namespace Content.Server.CMU14.Round
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private ItemCamouflageSystem _camo = default!;
         [Dependency] private IChatManager _chatManager = default!;
+        [Dependency] private GameTicker _gameTicker = default!;
 
         [ViewVariables]
         public string? SelectedPlanetMapName => SelectedPlanetMap?.Announcement;
@@ -74,6 +85,11 @@ namespace Content.Server.CMU14.Round
         private RMCPlanetMapPrototypeComponent? SelectedPlanetMap { get; set; }
 
         private readonly AuRoundSelectionState _state = new();
+        // Survives vote restarts. Only a completed round changes the exclusions.
+        private string? _lastPlanet;
+        private string? _lastGovfor;
+        private string? _lastOpfor;
+
         private readonly AuRoundVoteSequenceTracker _voteSequence = new();
         private readonly ISawmill _sawmill = Logger.GetSawmill("content");
 
@@ -84,6 +100,8 @@ namespace Content.Server.CMU14.Round
         }
 
         public GamePresetPrototype? SelectedPreset => _state.SelectedPreset;
+        internal int? VehiclePopulation => _state.VehiclePopulation;
+        internal void LockVehiclePopulation(int connectedPlayers) => _state.LockVehiclePopulation(connectedPlayers);
 
         private RMCPlanetMapPrototypeComponent? _selectedPlanet
         {
@@ -118,8 +136,22 @@ namespace Content.Server.CMU14.Round
             set => _state.SelectedOpforShip = value;
         }
 
-        public void SetOpforShip(string shipId) => _selectedOpforShip = shipId;
-        public void SetGovforShip(string shipId) => _selectedGovforShip = shipId;
+        // Grids keyed by prototype id. Round setup tags the voted ship's faction
+        // once the votes have concluded.
+        // a list per map id: both sides can vote the same ship, and one load must not overwrite the other
+        private readonly Dictionary<string, List<IReadOnlyList<EntityUid>>> _loadedGameMapGrids = new();
+
+        public void SetOpforShip(string shipId)
+        {
+            _selectedOpforShip = shipId;
+            _gameTicker.UpdateInfoText();
+        }
+
+        public void SetGovforShip(string shipId)
+        {
+            _selectedGovforShip = shipId;
+            _gameTicker.UpdateInfoText();
+        }
         public void SetPreset(GamePresetPrototype? preset) => _selectedPreset = preset;
         public void SetSelectedThreat(ThreatPrototype? threat)
         {
@@ -143,10 +175,28 @@ namespace Content.Server.CMU14.Round
         private List<ThirdPartyPrototype> _selectedThirdParties => _state.SelectedThirdParties;
         public IReadOnlyList<ThirdPartyPrototype> SelectedThirdParties => _state.SelectedThirdParties;
 
+        private HashSet<ThirdPartyPrototype> _spawnedThirdParties => _state.SpawnedThirdParties;
+        public IReadOnlySet<ThirdPartyPrototype> SpawnedThirdParties => _spawnedThirdParties;
+
+        /// <summary>Records a deployed party so no selection path re-picks it this round; the ghost menu and admin tools deploy outside this schedule.</summary>
+        internal void MarkThirdPartySpawned(ThirdPartyPrototype party)
+            => _spawnedThirdParties.Add(party);
+
+        private void RememberLastRound(RoundEndTextAppendEvent args)
+        {
+            var platoons = _entityManager.System<PlatoonSpawnRuleSystem>();
+            _lastPlanet = _selectedPlanet?.MapId;
+            _lastGovfor = platoons.SelectedGovforPlatoon?.ID;
+            _lastOpfor = platoons.SelectedOpforPlatoon?.ID;
+        }
+
         public override void Initialize()
         {
 
             base.Initialize();
+            SubscribeLocalEvent<RoundEndTextAppendEvent>(RememberLastRound);
+            SubscribeLocalEvent<LoadingMapsEvent>(OnLoadingMaps);
+            SubscribeLocalEvent<PostGameMapLoad>(OnPostGameMapLoad);
             _voteSequence.Reset();
             _state.Reset();
             SelectedPlanetMap = null;
@@ -229,6 +279,7 @@ namespace Content.Server.CMU14.Round
             _state.SelectedThreat = null;
             _state.ResetDistressSignalThirdPartyLock();
             _selectedThirdParties.Clear();
+            _spawnedThirdParties.Clear();
             var sequenceId = _voteSequenceId;
             var presetVote = StartPresetVote(sequenceId, presetId =>
             {
@@ -273,15 +324,12 @@ namespace Content.Server.CMU14.Round
                     }
                 }
 
-                // Filter planets by their MinPlayers/MaxPlayers so planets intended for
-                // specific player counts cannot be voted for when out of range.
+                // Planets intended for specific player counts cannot be voted for when out of range.
                 var playerCount = _playerManager.PlayerCount;
-                planetProtos.RemoveAll(p =>
-                    // If MinPlayers is set (>0) and current players are fewer, exclude.
-                    (p.Planet.MinPlayers > 0 && playerCount < p.Planet.MinPlayers) ||
-                    // If MaxPlayers is set (>0) and current players exceed it, exclude.
-                    (p.Planet.MaxPlayers > 0 && playerCount > p.Planet.MaxPlayers)
-                );
+                planetProtos.RemoveAll(p => !AuRoundSelectionRules.IsPlanetInPopulationRange(
+                    p.Planet,
+                    _prototypeManager.TryIndex<GameMapPrototype>(p.Planet.MapId, out var map) ? map : null,
+                    playerCount));
 
                 if (planetProtos.Count == 0)
                 {
@@ -289,6 +337,7 @@ namespace Content.Server.CMU14.Round
                     return;
                 }
 
+                AuRoundSelectionRules.ExcludePrevious(planetProtos, _lastPlanet, p => p.Planet.MapId);
                 var planets = planetProtos
                     .Select(planet => planet.Planet)
                     .ToList();
@@ -319,6 +368,7 @@ namespace Content.Server.CMU14.Round
                         _state.SetPlanet(planet.Id, planet.Planet);
                         AnnounceVoteResult(args, Loc.GetString("au14-vote-name-planet"),
                             string.IsNullOrWhiteSpace(planet.Planet.VoteName) ? planet.Planet.MapId : planet.Planet.VoteName);
+                        _gameTicker.UpdateInfoText();
                     }
                 };
 
@@ -332,6 +382,7 @@ namespace Content.Server.CMU14.Round
                         if (_selectedPlanet == null && planetProtos.Count > 0)
                         {
                             _state.SetPlanet(planetProtos[0].Id, planetProtos[0].Planet);
+                            _gameTicker.UpdateInfoText();
                         }
                         SetCamoType();
                         StartPlatoonVotes(sequenceId);
@@ -431,6 +482,11 @@ namespace Content.Server.CMU14.Round
                 // third parties from silently becoming natural Insurgency spawns.
                 if (usesPresetSchedule &&
                     !AuRoundSelectionRules.IsExplicitlyWhitelistedForGamemode(proto, _selectedPreset.ID))
+                    continue;
+
+                // Distress Signal only schedules its round-start survivors; anyone else has to be called in.
+                if (_selectedPreset.ID.Equals(DistressSignalPresetId, StringComparison.OrdinalIgnoreCase) &&
+                    !(proto.RoundStart && proto.AnnounceAsSurvivors))
                     continue;
 
                 candidates.Add(proto);
@@ -548,9 +604,12 @@ namespace Content.Server.CMU14.Round
             if (!_prototypeManager.TryIndex(threat.RoundStartSpawn, out PartySpawnPrototype? spawn))
                 return false;
 
-            bodyCount = ThreatVoteSelection.CalculateBodyCount(spawn, playerCount);
+            bodyCount = ThreatVoteSelection.CalculateBodyCount(spawn, playerCount, threat.ThreatRatio);
             return true;
         }
+
+        internal int? GetLockedSurvivorSlots(ThirdPartyPrototype party)
+            => _state.LockedSurvivorSlots.TryGetValue(party.ID, out var slots) ? slots : null;
 
         private bool TryCalculateThirdPartyBodyCount(ThirdPartyPrototype party, int playerCount, out int bodyCount)
         {
@@ -558,14 +617,15 @@ namespace Content.Server.CMU14.Round
             if (!_prototypeManager.TryIndex(party.PartySpawn, out PartySpawnPrototype? spawn))
                 return false;
 
-            bodyCount = ThreatVoteSelection.CalculateBodyCount(spawn, playerCount).Total;
+            bodyCount = GetLockedSurvivorSlots(party) ?? ThreatVoteSelection.CalculateBodyCount(spawn, playerCount).Total;
             return true;
         }
 
-        private ThirdPartyPrototype? PickWeightedThirdParty(IReadOnlyList<ThirdPartyPrototype> candidates)
+        internal ThirdPartyPrototype? PickWeightedThirdParty(IReadOnlyList<ThirdPartyPrototype> candidates)
         {
+            var pool = candidates.Where(party => !_spawnedThirdParties.Contains(party)).ToList();
             var totalWeight = 0;
-            foreach (var candidate in candidates)
+            foreach (var candidate in pool)
             {
                 totalWeight += Math.Max(1, candidate.weight);
             }
@@ -574,14 +634,14 @@ namespace Content.Server.CMU14.Round
                 return null;
 
             var roll = _random.Next(totalWeight);
-            foreach (var candidate in candidates)
+            foreach (var candidate in pool)
             {
                 roll -= Math.Max(1, candidate.weight);
                 if (roll < 0)
                     return candidate;
             }
 
-            return candidates[candidates.Count - 1];
+            return pool[pool.Count - 1];
         }
 
         public void PreselectThirdPartiesForSelectedThreat()
@@ -627,7 +687,8 @@ namespace Content.Server.CMU14.Round
                 PickWeightedThirdParty,
                 GetThirdPartyBodyCount,
                 out var lockedBodyCount,
-                out var additionalBodyCount);
+                out var additionalBodyCount,
+                DistressSignalRandomThirdPartyShare);
 
             var lockedPartyCount = _selectedThirdParties.Count;
             if (lockedPartyCount > maxThirdParties || lockedBodyCount > bodyBudget)
@@ -660,7 +721,8 @@ namespace Content.Server.CMU14.Round
             Func<IReadOnlyList<ThirdPartyPrototype>, ThirdPartyPrototype?> pickThirdParty,
             Func<ThirdPartyPrototype, int> getBodyCount,
             out int lockedBodyCount,
-            out int additionalBodyCount)
+            out int additionalBodyCount,
+            float randomShare = 1f)
         {
             lockedBodyCount = lockedParties.Sum(party => Math.Max(0, getBodyCount(party)));
             var lockedIds = lockedParties
@@ -672,10 +734,19 @@ namespace Content.Server.CMU14.Round
                     !(party.RoundStart && party.AnnounceAsSurvivors))
                 .ToList();
 
+            var remainingSlots = Math.Max(0, maxThirdParties - lockedParties.Count);
+            var remainingBodies = Math.Max(0, bodyBudget - lockedBodyCount);
+            if (randomShare < 1f)
+            {
+                var share = Math.Max(0f, randomShare);
+                remainingSlots = (int) Math.Floor(remainingSlots * share);
+                remainingBodies = (int) Math.Floor(remainingBodies * share);
+            }
+
             return SelectThirdPartiesWithinBodyBudget(
                 fillCandidates,
-                Math.Max(0, maxThirdParties - lockedParties.Count),
-                Math.Max(0, bodyBudget - lockedBodyCount),
+                remainingSlots,
+                remainingBodies,
                 pickThirdParty,
                 getBodyCount,
                 out additionalBodyCount);
@@ -691,12 +762,12 @@ namespace Content.Server.CMU14.Round
 
         /// <summary>
         ///     Locks a safe Distress Signal third-party roster before the post-roundstart threat vote.
-        ///     The winning threat can fill any remaining capacity without changing the announced survivor count.
+        ///     Revalidation at round start replaces a roster that no longer fits the ready population.
         /// </summary>
-        public bool TryLockDistressSignalThirdParties(out int survivorCount)
+        public bool TryLockDistressSignalThirdParties(out int survivorCount, bool revalidate = false)
         {
             survivorCount = _state.DistressSignalSurvivorCount;
-            if (_state.DistressSignalThirdPartiesLocked)
+            if (_state.DistressSignalThirdPartiesLocked && (!revalidate || _state.LockedSurvivorSlots.Count > 0))
                 return true;
 
             if (_selectedPreset?.ID.Equals(DistressSignalPresetId, StringComparison.OrdinalIgnoreCase) != true ||
@@ -705,7 +776,8 @@ namespace Content.Server.CMU14.Round
                 return false;
             }
 
-            var playerCount = _playerManager.PlayerCount;
+            // Threat voting and spawning use ready profiles, not everyone connected to the server.
+            var playerCount = _gameTicker.ReadyPlayerCount();
             var platoonSpawnRule = _entityManager.EntitySysManager.GetEntitySystem<PlatoonSpawnRuleSystem>();
             var govforId = platoonSpawnRule.SelectedGovforPlatoon?.ID;
             var opforId = platoonSpawnRule.SelectedOpforPlatoon?.ID;
@@ -758,31 +830,72 @@ namespace Content.Server.CMU14.Round
             var bodyCounts = new Dictionary<ThirdPartyPrototype, int>();
             foreach (var party in candidates)
             {
-                bodyCounts[party] = TryCalculateThirdPartyBodyCount(party, playerCount, out var count)
-                    ? count
-                    : 0;
+                TryCalculateThirdPartyBodyCount(party, playerCount, out var count);
+                bodyCounts[party] = party.SurvivorReplacementGroup == null ? count : Math.Min(count, bodyBudget);
+            }
+
+            var survivorCandidates = candidates.Where(party => party.RoundStart && party.AnnounceAsSurvivors).ToList();
+            var survivorGroupLimit = GetDistressSignalSurvivorGroupLimit(playerCount, maxThirdParties);
+            // Preserve the announced roster when it still fits. An empty roster may now be able
+            // to spawn a group if more players readied up during the final minute.
+            if (_state.DistressSignalThirdPartiesLocked &&
+                _selectedThirdParties.Count > 0 &&
+                _selectedThirdParties.Count <= survivorGroupLimit &&
+                _selectedThirdParties.All(survivorCandidates.Contains) &&
+                _selectedThirdParties.Sum(party => bodyCounts[party]) <= bodyBudget)
+            {
+                return true;
             }
 
             List<ThirdPartyPrototype> selected = SelectThirdPartiesWithinBodyBudget(
-                candidates,
-                maxThirdParties,
+                survivorCandidates,
+                survivorGroupLimit,
                 bodyBudget,
                 PickWeightedThirdParty,
                 party => bodyCounts[party],
                 out var selectedBodyCount);
 
+            selected.AddRange(SelectAdditionalDistressSignalThirdParties(
+                candidates,
+                selected,
+                maxThirdParties,
+                bodyBudget,
+                PickWeightedThirdParty,
+                party => bodyCounts[party],
+                out _,
+                out var additionalBodyCount,
+                DistressSignalRandomThirdPartyShare));
+
+            RollRareThirdPartyArrivals(candidates, selected);
+
             SetSelectedThirdPartiesInSpawnOrder(selected);
+            // Lock zero as well: a later ready-up must not turn an announced empty roster into a deployment.
+            foreach (var id in _selectedPlanet.ThirdParties)
+            {
+                if (_prototypeManager.TryIndex(id, out var party) && party.SurvivorReplacementGroup != null)
+                    _state.LockedSurvivorSlots[party.ID] = selected.Contains(party) ? bodyCounts[party] : 0;
+            }
+
             survivorCount = CalculateAnnouncedSurvivorCount(selected, party => bodyCounts[party]);
             _state.DistressSignalSurvivorCount = survivorCount;
             _state.DistressSignalThirdPartiesLocked = true;
             _state.DistressSignalThirdPartyFillCompleted = false;
+            LockVehiclePopulation(_playerManager.PlayerCount);
 
             _sawmill.Info(
                 $"[AuRoundSystem] Locked Distress Signal third parties before round start: selected={
-                    selected.Count}, bodies={selectedBodyCount}/{bodyBudget}, survivors={survivorCount}, eligibleThreats=[{
+                    selected.Count}, readyPlayers={playerCount}, bodies={selectedBodyCount + additionalBodyCount}/{bodyBudget}, survivors={survivorCount}, eligibleThreats=[{
                         string.Join(", ", eligibleThreatIds)}].");
 
             return true;
+        }
+
+        /// <summary>One survivor group at most, unless the server is above the population threshold.</summary>
+        internal static int GetDistressSignalSurvivorGroupLimit(int playerCount, int maxThirdParties)
+        {
+            return playerCount > DistressSignalMultipleSurvivorGroupsMinPlayers
+                ? maxThirdParties
+                : Math.Min(1, maxThirdParties);
         }
 
         internal static (int MaxThirdParties, int BodyBudget) GetConservativeThirdPartyLimits(
@@ -862,6 +975,13 @@ namespace Content.Server.CMU14.Round
                     return;
                 }
 
+                // One ship is no choice, skip the vote window
+                if (possibleShips.Count == 1)
+                {
+                    onShipSelected(possibleShips[0]);
+                    return;
+                }
+
                 var shipOptions = possibleShips.Select(id => (id, (object)id)).ToList();
                 var voteopt = new VoteOptions
                 {
@@ -895,20 +1015,27 @@ namespace Content.Server.CMU14.Round
                 };
             }
 
-
-
-            if (presetProto.RequiresGovforVote && govforPlatoons.Count > 0)
+            List<(string text, object data)> BuildVoteOptions(List<ProtoId<PlatoonPrototype>> platoons, string? previous)
             {
-                var optionsplatoons = new List<(string text, object data)>();
-                foreach (var platoonId in govforPlatoons)
+                var options = new List<(string text, object data)>();
+                foreach (var platoonId in platoons)
                 {
                     var platoon = _prototypeManager.Index<PlatoonPrototype>(platoonId);
-                    optionsplatoons.Add((platoon.Name, platoon));
+                    if (!platoon.ShowInVote)
+                        continue;
+                    options.Add((Loc.GetString(platoon.Name), platoon));
                 }
 
+                AuRoundSelectionRules.ExcludePrevious(options, previous, o => ((PlatoonPrototype) o.data).ID);
+                return options;
+            }
+
+            var optionsplatoons = BuildVoteOptions(govforPlatoons, _lastGovfor);
+            if (presetProto.RequiresGovforVote && optionsplatoons.Count > 0)
+            {
                 var voteopt = new VoteOptions
                 {
-                    Title = "Govfor Vote",
+                    Title = Loc.GetString("au14-vote-title-govfor"),
                     Options = optionsplatoons,
                     Duration = duration
                 };
@@ -928,7 +1055,8 @@ namespace Content.Server.CMU14.Round
                     {
                         args.ResolveWinner(winnerId);
                         platoonSpawnRuleSystem.SelectedGovforPlatoon = winnerId;
-                        AnnounceVoteResult(args, Loc.GetString("au14-vote-name-govfor"), winnerId.Name);
+                        AnnounceVoteResult(args, Loc.GetString("au14-vote-name-govfor"), Loc.GetString(winnerId.Name));
+                        _gameTicker.UpdateInfoText();
 
                         // If this platoon declares a tech-tree, apply it immediately to the IntelSystem as a runtime override.
                         var intelSys = _entityManager.EntitySysManager.GetEntitySystem<Content.Shared._RMC14.Intel.IntelSystem>();
@@ -947,27 +1075,21 @@ namespace Content.Server.CMU14.Round
                                         return;
 
                                     StartShipVote(winnerId.PossibleShips,
-                                        "Govfor Ship Vote",
+                                        Loc.GetString("au14-vote-title-govfor-ship"),
                                         Loc.GetString("au14-vote-name-govfor-ship"),
-                                        shipId => _selectedGovforShip = shipId);
+                                        SetGovforShip);
                                 });
                         }
                     }
                 };
             }
 
-            if (presetProto.RequiresOpforVote && opforPlatoons.Count > 0)
+            optionsplatoons = BuildVoteOptions(opforPlatoons, _lastOpfor);
+            if (presetProto.RequiresOpforVote && optionsplatoons.Count > 0)
             {
-                var optionsplatoons = new List<(string text, object data)>();
-                foreach (var platoonId in opforPlatoons)
-                {
-                    var platoon = _prototypeManager.Index<PlatoonPrototype>(platoonId);
-                    optionsplatoons.Add((platoon.Name, platoon));
-                }
-
                 var voteopt = new VoteOptions
                 {
-                    Title = "Opfor Vote",
+                    Title = Loc.GetString("au14-vote-title-opfor"),
                     Options = optionsplatoons,
                     Duration = duration
                 };
@@ -987,7 +1109,8 @@ namespace Content.Server.CMU14.Round
                     {
                         args.ResolveWinner(winnerId);
                         platoonSpawnRuleSystem.SelectedOpforPlatoon = winnerId;
-                        AnnounceVoteResult(args, Loc.GetString("au14-vote-name-opfor"), winnerId.Name);
+                        AnnounceVoteResult(args, Loc.GetString("au14-vote-name-opfor"), Loc.GetString(winnerId.Name));
+                        _gameTicker.UpdateInfoText();
 
                         // If this platoon declares a tech-tree, apply it immediately to the IntelSystem as a runtime override.
                         var intelSys = _entityManager.EntitySysManager.GetEntitySystem<Content.Shared._RMC14.Intel.IntelSystem>();
@@ -1006,9 +1129,9 @@ namespace Content.Server.CMU14.Round
                                         return;
 
                                     StartShipVote(winnerId.PossibleShips,
-                                        "Opfor Ship Vote",
+                                        Loc.GetString("au14-vote-title-opfor-ship"),
                                         Loc.GetString("au14-vote-name-opfor-ship"),
-                                        shipId => _selectedOpforShip = shipId);
+                                        SetOpforShip);
                                 });
                         }
                     }
@@ -1028,9 +1151,102 @@ namespace Content.Server.CMU14.Round
             return _selectedOpforShip;
         }
 
+        /// <summary>
+        ///     The ship GOVFOR spawns on this round. If no ship vote ran, like when the round was force-started or the
+        ///     planet was set by an admin, it falls back to the first ship of the GOVFOR platoon, so a mode that keeps
+        ///     GOVFOR shipside never spawns them on the planet just because the vote didn't happen.
+        /// </summary>
+        public string? ResolveGovforShip(GamePresetPrototype? preset)
+        {
+            if (!string.IsNullOrEmpty(_selectedGovforShip))
+                return _selectedGovforShip;
+
+            preset ??= _selectedPreset;
+            if (preset is not { RequiresGovforVote: true } || _selectedPlanet is not { GovforInShip: true } planet)
+                return null;
+
+            var platoon = _entityManager.System<PlatoonSpawnRuleSystem>().SelectedGovforPlatoon;
+            if (platoon == null && planet.DefaultGovforPlatoon is { } fallback)
+                _prototypeManager.TryIndex(fallback, out platoon);
+
+            return platoon?.PossibleShips.FirstOrDefault();
+        }
+
+        /// <summary>The ship OPFOR spawns on this round, falling back the same way as <see cref="ResolveGovforShip"/>.</summary>
+        public string? ResolveOpforShip(GamePresetPrototype? preset)
+        {
+            if (!string.IsNullOrEmpty(_selectedOpforShip))
+                return _selectedOpforShip;
+
+            preset ??= _selectedPreset;
+            if (preset is not { RequiresOpforVote: true } || _selectedPlanet is not { OpforInShip: true } planet)
+                return null;
+
+            var platoon = _entityManager.System<PlatoonSpawnRuleSystem>().SelectedOpforPlatoon;
+            if (platoon == null && planet.DefaultOpforPlatoon is { } fallback)
+                _prototypeManager.TryIndex(fallback, out platoon);
+
+            return platoon?.PossibleShips.FirstOrDefault();
+        }
+
+        private void OnPostGameMapLoad(PostGameMapLoad ev)
+        {
+            if (!_loadedGameMapGrids.TryGetValue(ev.GameMap.ID, out var loads))
+                _loadedGameMapGrids[ev.GameMap.ID] = loads = new();
+
+            // loads from earlier rounds are gone by now
+            loads.RemoveAll(grids => grids.All(grid => TerminatingOrDeleted(grid)));
+            loads.Add(ev.Grids);
+        }
+
+        /// <summary>The grids the given game map loaded with this round, if it has loaded.</summary>
+        public bool TryGetLoadedShipGrids(string gameMapId, out IReadOnlyList<EntityUid> grids)
+        {
+            grids = default!;
+            if (!_loadedGameMapGrids.TryGetValue(gameMapId, out var loads) || loads.Count == 0)
+                return false;
+
+            grids = loads[^1];
+            return true;
+        }
+
+        // the load of this ship that belongs to the given side. with both sides on the same ship the
+        // plain lookup handed govfor the opfor copy, so govfor got tagged onto the opfor decks and spawned there
+        public bool TryGetLoadedShipGrids(string gameMapId, string faction, out IReadOnlyList<EntityUid> grids)
+        {
+            grids = default!;
+            if (!_loadedGameMapGrids.TryGetValue(gameMapId, out var loads) || loads.Count == 0)
+                return false;
+
+            foreach (var load in loads)
+            {
+                foreach (var grid in load)
+                {
+                    if (TryComp<ShipFactionComponent>(grid, out var ship) &&
+                        string.Equals(ship.Faction, faction, StringComparison.OrdinalIgnoreCase))
+                    {
+                        grids = load;
+                        return true;
+                    }
+                }
+            }
+
+            if (loads.Count != 1)
+                return false;
+
+            grids = loads[0];
+            return true;
+        }
+
         public bool IsVoteSequenceRunning()
         {
             return _voteSequenceRunning;
+        }
+
+        // the gamemode vote is the first step, the planet and platoon votes after it don't change the preset
+        public bool IsAwaitingPresetVote()
+        {
+            return _voteSequenceRunning && _selectedPreset == null;
         }
 
         public void StartVoteSequence(Action? onFinished = null)
@@ -1042,6 +1258,11 @@ namespace Content.Server.CMU14.Round
             StartFullVoteSequence();
             onFinished?.Invoke();
         }
+
+        /// <summary>
+        /// Stops the vote sequence and cancels its active votes.
+        /// </summary>
+        public void StopVoteSequence() => _voteSequence.Restart();
 
         public RMCPlanetMapPrototypeComponent? GetSelectedPlanet()
         {
@@ -1109,10 +1330,20 @@ namespace Content.Server.CMU14.Round
             {
                 _state.SetPlanet(planetId, planetComp);
                 SetCamoType();
+                _gameTicker.UpdateInfoText();
                 return true;
             }
 
             return false;
+        }
+
+        // Camo follows the planet actually being loaded; the lobby vote timer can miss it and leave the last round's camo
+        private void OnLoadingMaps(LoadingMapsEvent ev)
+        {
+            if (_selectedPlanet is { } planet && ev.Maps.Any(map => map.ID == planet.MapId))
+                SetCamoType(planet.Camouflage);
+            else
+                SetCamoType(CamouflageType.Jungle);
         }
 
         public void SetCamoType(CamouflageType? ct = null)

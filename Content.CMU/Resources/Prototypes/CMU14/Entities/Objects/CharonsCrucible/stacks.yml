@@ -1,0 +1,334 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: stack
+  id: CMUPyrotrinium
+  name: "Pyrotrinium Sheet"
+  icon: { sprite: CMU14/Objects/CharonsCrucible/pyrotrinium.rsi, state: icon }
+  spawn: CMUSheetPyrotrinium
+  maxCount: 50
+
+- type: entity
+  parent: SheetMetalBase
+  id: CMUSheetPyrotrinium
+  name: "Pyrotrinium"
+  description: "Refined from heat-resistant crystalline deposits, pyrotrinium is a dull red alloy prized for its exceptional thermal stability and conductivity. It is commonly used in reactor housings, power systems, and high-stress industrial equipment where conventional metals would fail."
+  suffix: "Single"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/pyrotrinium.rsi
+    layers:
+    - state: pyrotrinium
+      map: [ "base" ]
+  - type: Item
+    size: Normal
+    sprite: CMU14/Objects/CharonsCrucible/pyrotrinium.rsi
+  - type: Stack
+    stackType: CMUPyrotrinium
+    count: 1
+    baseLayer: base
+    layerStates:
+    - pyrotrinium
+    - pyrotrinium_2
+    - pyrotrinium_3
+    - pyrotrinium_4
+  - type: Appearance
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 14
+
+- type: entity
+  parent: CMUSheetPyrotrinium
+  id: CMUSheetPyrotrinium10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: CMUSheetPyrotrinium
+  id: CMUSheetPyrotrinium20
+  suffix: "20"
+  components:
+  - type: Stack
+    count: 20
+
+- type: entity
+  parent: CMUSheetPyrotrinium
+  id: CMUSheetPyrotrinium30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: CMUSheetPyrotrinium
+  id: CMUSheetPyrotrinium40
+  suffix: "40"
+  components:
+  - type: Stack
+    count: 40
+
+- type: entity
+  parent: CMUSheetPyrotrinium
+  id: CMUSheetPyrotrinium50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: CMUSheetIron
+  id: CMUSheetIron10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: CMUSheetIron
+  id: CMUSheetIron30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: CMUSheetIron
+  id: CMUSheetIron50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: CMUSheetTritium
+  id: CMUSheetTritium10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: CMUSheetTritium
+  id: CMUSheetTritium30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: CMUSheetTritium
+  id: CMUSheetTritium50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: CMUSheetOsmium
+  id: CMUSheetOsmium10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: CMUSheetOsmium
+  id: CMUSheetOsmium30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: CMUSheetOsmium
+  id: CMUSheetOsmium50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: CMUSheetChitin
+  id: CMUSheetChitin10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: CMUSheetChitin
+  id: CMUSheetChitin30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: CMUSheetChitin
+  id: CMUSheetChitin50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: CMUSheetEnrichedUranium
+  id: CMUSheetEnrichedUranium10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: CMUSheetEnrichedUranium
+  id: CMUSheetEnrichedUranium30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: CMUSheetEnrichedUranium
+  id: CMUSheetEnrichedUranium50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: RUMCCopperSheet
+  id: CMUSheetCopper10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: RUMCCopperSheet
+  id: CMUSheetCopper30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: RUMCCopperSheet
+  id: CMUSheetCopper50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: RUMCGoldSheet
+  id: CMUSheetGold10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: RUMCGoldSheet
+  id: CMUSheetGold30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: RUMCGoldSheet
+  id: CMUSheetGold50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: RUMCSilverSheet
+  id: CMUSheetSilver10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: RUMCSilverSheet
+  id: CMUSheetSilver30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: RUMCSilverSheet
+  id: CMUSheetSilver50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: RUMCPlatinumSheet
+  id: CMUSheetPlatinum10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: RUMCPlatinumSheet
+  id: CMUSheetPlatinum30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: RUMCPlatinumSheet
+  id: CMUSheetPlatinum50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: RUMCLeadSheet
+  id: CMUSheetLead10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: RUMCLeadSheet
+  id: CMUSheetLead30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30
+
+- type: entity
+  parent: RUMCLeadSheet
+  id: CMUSheetLead50
+  suffix: "50"
+  components:
+  - type: Stack
+    count: 50
+
+- type: entity
+  parent: RMCSheetAluminum
+  id: CMUSheetAluminum10
+  suffix: "10"
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: RMCSheetAluminum
+  id: CMUSheetAluminum30
+  suffix: "30"
+  components:
+  - type: Stack
+    count: 30

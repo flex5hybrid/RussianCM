@@ -2000,7 +2000,9 @@
 - type: entity
   parent: RMCAreaLv759Indoors
   id: RMCAreaLv759IndoorsColonialMarshals
-  name: TSEPA - Ironbridge Precinct
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct
+  # cmu edit end
   components:
   - type: Sprite
     state: security_hub
@@ -2010,22 +2012,30 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsPrisonersCells
-  name: TSEPA - Ironbridge Precinct - Maximum Security Ward - Cells
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Maximum Security Ward - Cells
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsPrisonersFoyer
-  name: TSEPA - Ironbridge Precinct - Maximum Security Ward - Foyer
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Maximum Security Ward - Foyer
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsPrisonersRecreationArea
-  name: TSEPA - Ironbridge Precinct - Maximum Security Ward - Recreation Area & Shower Room
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Maximum Security Ward - Recreation Area & Shower Room
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsGarage
-  name: TSEPA - Ironbridge Precinct - Vehicle Deployment & Maintenace
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Vehicle Deployment & Maintenace
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2033,32 +2043,44 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsArmoryFoyer
-  name: TSEPA - Ironbridge Precinct - Armory Foyer
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Armory Foyer
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsArmory
-  name: TSEPA - Ironbridge Precinct - Armory
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Armory
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsArmoryFiringrange
-  name: TSEPA - Ironbridge Precinct - Firing Range
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Firing Range
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsArmoryEvidenceroom
-  name: TSEPA - Ironbridge Precinct - Evidence Room
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Evidence Room
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsOffice
-  name: TSEPA - Ironbridge Precinct - Office
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Office
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsReception
-  name: TSEPA - Ironbridge Precinct - Reception Office
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Reception Office
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2066,7 +2088,9 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsHallwayCentral
-  name: TSEPA - Ironbridge Precinct - Central Hallway
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Central Hallway
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2074,12 +2098,16 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsHallwaySouth
-  name: TSEPA - Ironbridge Precinct - South Hallway
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - South Hallway
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsHallwayReception
-  name: TSEPA - Ironbridge Precinct - Reception Hallway
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Reception Hallway
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2087,7 +2115,9 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsHallwayNorth
-  name: TSEPA - Ironbridge Precinct - North Hallway
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - North Hallway
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2095,12 +2125,16 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsHallwayNorthLocker
-  name: TSEPA - Ironbridge Precinct - North Hallway - Locker Room
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - North Hallway - Locker Room
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsHoldingCells
-  name: TSEPA - Ironbridge Precinct - Holding Cells
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Holding Cells
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2108,7 +2142,9 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsHeadOffice
-  name: TSEPA - Ironbridge Precinct - Forensics Office
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Forensics Office
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2116,7 +2152,9 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsNorthOffice
-  name: TSEPA - Ironbridge Precinct - North Office
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - North Office
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2124,17 +2162,23 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsWardensOffice
-  name: TSEPA - Ironbridge Precinct - Wardens Office
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Wardens Office
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsInterrogation
-  name: TSEPA - Ironbridge Precinct - Interrogation
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Interrogation
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsPressRoom
-  name: TSEPA - Ironbridge Precinct - Court Room
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Court Room
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2142,17 +2186,23 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsChangingRoom
-  name: TSEPA - Ironbridge Precinct - Changing Room
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Changing Room
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsRestroom
-  name: TSEPA - Ironbridge Precinct - Restroom & Showers
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Restroom & Showers
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsSouthMaintenance
-  name: TSEPA - Ironbridge Precinct - Maintenance - South
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Maintenance - South
+  # cmu edit end
   components:
   - type: Area
     linkedLz: dropship_lz2
@@ -2160,12 +2210,16 @@
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsNorthMaintenance
-  name: TSEPA - Ironbridge Precinct - Maintenance - North
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Maintenance - North
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759IndoorsColonialMarshals
   id: RMCAreaLv759IndoorsColonialMarshalsSouthwestMaintenance
-  name: TSEPA - Ironbridge Precinct - Maintenance - Southwest
+  # cmu edit start: TSEPA renamed to NSPA
+  name: NSPA - Ironbridge Precinct - Maintenance - Southwest
+  # cmu edit end
 
 - type: entity
   parent: RMCAreaLv759Indoors

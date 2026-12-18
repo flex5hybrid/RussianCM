@@ -31,6 +31,8 @@ namespace Content.Shared.Entry
         public override void Init()
         {
             IgnorePrototypes();
+            // CMU14: register overrides so the 297 disk validator merges them with their base prototypes.
+            _prototypeManager.PartialDirectory(new ResPath("/Prototypes/CMU14/Partials/"), 0);
         }
 
         public override void PostInit()

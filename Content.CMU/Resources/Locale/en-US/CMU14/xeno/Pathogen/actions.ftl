@@ -7,6 +7,7 @@ cmu-xeno-spore-sac-max = You already have too many spore sacs placed.
 cmu-xeno-spore-sac-place-self = You secrete a spore sac.
 cmu-xeno-spore-sac-place-others = {$xeno} secretes a spore sac!
 cmu-xeno-spore-sac-too-far = That tile is too far away!
+cmu-xeno-spore-sac-blocked = You can't reach that spot to plant a sac.
 cmu-xeno-spore-sac-release = Spore sac quietly releases gas. 
 
 cmu-xeno-spore-cloud-inhale-self = You inhale some weird, musty gas...
@@ -16,8 +17,9 @@ cmu-xeno-spore-cloud-inhale-others = {$target} inhales a cloud of spores!
 cmu-xeno-direct-spore-infect-invalid = That target can't be infected.
 cmu-xeno-direct-spore-infect-dead = Your target is already dead.
 cmu-xeno-direct-spore-infect-already = Your target is already infected.
-cmu-xeno-direct-spore-infect-blocked = Something blocks your spores from taking hold!
 cmu-xeno-direct-spore-infect-hit = You force spores into {$target}!
+cmu-pathogen-mask-rip-self = You tear { POSS-ADJ($target) } {$mask} off!
+cmu-pathogen-mask-rip-others = { CAPITALIZE(THE($xeno)) } tears { POSS-ADJ($target) } {$mask} off!
 
 # Blight Wave
 cmu14-xeno-blight-wave-self = You emit a raspy guttural roar!
@@ -57,3 +59,12 @@ cmu-xeno-infection-burst-now-xeno-back = We rip {POSS-ADJ($victim)} spine out th
 # Queen word
 
 cmu-pathogen-words-of-the-overmind-header = The thoughts of the Overmind echo through the Confluence...
+
+cmu-neo-capture-struggle = {CAPITALIZE(THE($marine))} struggles against {THE($neo)}'s grip!
+
+cmu-root-reserve-name = Mycelial reserve
+cmu-root-reserve-desc = Absorbs damage to linked allies and nearby critical neomorphs. Recovers 10 points per second after 10 seconds without taking or absorbing damage.
+cmu-root-reserve-empty = Your mycelial reserve is empty.
+cmu-walker-host-not-critical = This host must be critical or dead before you can inject it.
+cmu-walker-host-spent = A bloodburster has already emerged from this host.
+cmu-weed-path-severed = These weeds have no living connection to a friendly node.

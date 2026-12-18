@@ -172,7 +172,7 @@ public sealed partial class XenoInvisibilitySystem : EntitySystem
 
         if (!xeno.Comp.DidPopup)
         {
-            _popup.PopupClient(Loc.GetString("cm-xeno-invisibility-expire"), xeno, xeno, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cm-xeno-invisibility-expire"), xeno, xeno, PopupType.SmallCaution);
             xeno.Comp.DidPopup = true;
             Dirty(xeno);
         }
@@ -223,7 +223,12 @@ public sealed partial class XenoInvisibilitySystem : EntitySystem
                     _popup.PopupEntity(Loc.GetString("rmc-xeno-invisibility-expire-bump"), uid, uid, PopupType.MediumCaution);
             }
 
-            RemoveInvisibility((uid, active), active.FullCooldown);
+            // CMU14: bumping an enemy refunds half the remaining cloak time.
+            // RemoveInvisibility((uid, active), active.FullCooldown);
+            var bumpCooldown = TryComp<XenoTurnInvisibleComponent>(uid, out var turnInvis)
+                ? GetRefundedCooldown((uid, turnInvis), active, turnInvis.RevealedRefundMultiplier)
+                : active.FullCooldown;
+            RemoveInvisibility((uid, active), bumpCooldown);
         }
     }
 

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.ObjectPool;
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared._RMC14.Explosion;
@@ -27,6 +28,9 @@ namespace Content.Server.Explosion.EntitySystems;
 
 public sealed partial class ExplosionSystem
 {
+    private readonly ObjectPool<List<(EntityUid, TransformComponent)>> _tileEntitySnapshots =
+        new DefaultObjectPool<List<(EntityUid, TransformComponent)>>(new DefaultPooledObjectPolicy<List<(EntityUid, TransformComponent)>>());
+
     /// <summary>
     ///     Used to limit explosion processing time. See <see cref="MaxProcessingTime"/>.
     /// </summary>
@@ -55,6 +59,67 @@ public sealed partial class ExplosionSystem
     ///     The explosion currently being processed.
     /// </summary>
     private Explosion? _activeExplosion;
+    private QueuedExplosion? _preparingExplosion;
+    private bool _preparationInvalidated;
+    private ExplosionPreparation? _preparation;
+    private IEnumerator<bool>? _preparationSteps;
+
+    private void CancelPreparation()
+    {
+        _preparationSteps?.Dispose();
+        _preparationSteps = null;
+        _preparation = null;
+        _preparingExplosion = null;
+        _preparationInvalidated = false;
+    }
+
+    private bool AdvancePreparation()
+    {
+        if (_preparationInvalidated && _preparingExplosion is { } restart)
+        {
+            _preparationSteps?.Dispose();
+            _preparation = new ExplosionPreparation();
+            _preparationSteps = PrepareExplosionTiles(restart.Epicenter, restart.Proto.ID,
+                restart.TotalIntensity, restart.Slope, restart.MaxTileIntensity, _preparation).GetEnumerator();
+            _preparationInvalidated = false;
+        }
+        if (_preparingExplosion == null)
+        {
+            if (!_explosionQueue.TryDequeue(out _preparingExplosion)) return true;
+            _queuedExplosions.Remove(_preparingExplosion);
+            var queued = _preparingExplosion;
+            if (!_map.MapExists(queued.Epicenter.MapId))
+            {
+                CancelPreparation();
+                return true;
+            }
+            _preparation = new ExplosionPreparation();
+            _preparationSteps = PrepareExplosionTiles(queued.Epicenter, queued.Proto.ID,
+                queued.TotalIntensity, queued.Slope, queued.MaxTileIntensity, _preparation).GetEnumerator();
+        }
+
+        try
+        {
+            for (var steps = 0; steps < 4096; steps++)
+            {
+                if (steps > 0 && Stopwatch.Elapsed.TotalMilliseconds >= MaxProcessingTime) return false;
+                if (_preparationSteps!.MoveNext()) continue;
+                var queued = _preparingExplosion;
+                var result = _preparation!.Result;
+                CancelPreparation();
+                _activeExplosion = SpawnExplosion(queued, result);
+                return true;
+            }
+            return false;
+        }
+        catch
+        {
+            CancelPreparation();
+            _nodeGroupSystem.PauseUpdating = false;
+            _pathfindingSystem.PauseUpdating = false;
+            throw;
+        }
+    }
 
     /// <summary>
     /// This list is used when raising <see cref="BeforeExplodeEvent"/> to avoid allocating a new list per event.
@@ -70,6 +135,15 @@ public sealed partial class ExplosionSystem
 
     private void OnMapRemoved(MapRemovedEvent ev)
     {
+        if (_preparingExplosion?.Epicenter.MapId == ev.MapId)
+        {
+            CancelPreparation();
+            if (_activeExplosion == null)
+            {
+                _nodeGroupSystem.PauseUpdating = false;
+                _pathfindingSystem.PauseUpdating = false;
+            }
+        }
         // If a map was deleted, check the explosion currently being processed belongs to that map.
         if (_activeExplosion?.Epicenter.MapId != ev.MapId)
             return;
@@ -85,12 +159,11 @@ public sealed partial class ExplosionSystem
     /// </summary>
     public override void Update(float frameTime)
     {
-        if (_activeExplosion == null && _explosionQueue.Count == 0)
+        if (_activeExplosion == null && _preparingExplosion == null && _explosionQueue.Count == 0)
             // nothing to do
             return;
 
         Stopwatch.Restart();
-        var x = Stopwatch.Elapsed.TotalMilliseconds;
 
         var tilesRemaining = TilesPerTick;
         while (tilesRemaining > 0 && MaxProcessingTime > Stopwatch.Elapsed.TotalMilliseconds)
@@ -98,16 +171,8 @@ public sealed partial class ExplosionSystem
             // if there is no active explosion, get a new one to process
             if (_activeExplosion == null)
             {
-                // EXPLOSION TODO allow explosion spawning to be interrupted by time limit. In the meantime, ensure that
-                // there is at-least 1ms of time left before creating a new explosion
-                if (MathF.Max(MaxProcessingTime - 1, 0.1f) < Stopwatch.Elapsed.TotalMilliseconds)
-                    break;
-
-                if (!_explosionQueue.TryDequeue(out var queued))
-                    break;
-
-                _queuedExplosions.Remove(queued);
-                _activeExplosion = SpawnExplosion(queued);
+                if (!AdvancePreparation()) break;
+                if (_activeExplosion == null && _explosionQueue.Count == 0) break;
 
                 // explosion spawning can be null if something somewhere went wrong. (e.g., negative explosion
                 // intensity).
@@ -169,7 +234,7 @@ public sealed partial class ExplosionSystem
             return;
         }
 
-        if (_explosionQueue.Count > 0)
+        if (_preparingExplosion != null || _explosionQueue.Count > 0)
             return;
 
         //wakey wakey
@@ -200,6 +265,13 @@ public sealed partial class ExplosionSystem
     ///     Find entities on a grid tile using the EntityLookupComponent and apply explosion effects.
     /// </summary>
     /// <returns>True if the underlying tile can be uprooted, false if the tile is blocked by a dense entity</returns>
+    internal bool CMUCanBlastTile(EntityUid grid, MapGridComponent component, Vector2i index)
+    {
+        var coords = _map.GridTileToLocal(grid, component, index);
+        var areas = EntityManager.System<Content.Shared._RMC14.Areas.AreaSystem>();
+        return !areas.CMUIsCasShelter(coords) && areas.CanCAS(coords);
+    }
+
     internal bool ExplodeTile(BroadphaseComponent lookup,
         Entity<MapGridComponent> grid,
         Vector2i tile,
@@ -211,7 +283,10 @@ public sealed partial class ExplosionSystem
         float? fireStacks,
         float? temperature,
         float currentIntensity,
-        EntityUid? cause)
+        EntityUid? cause,
+        EntityUid? sourceVehicle, // CMU14: preserve projectile attribution through queued processing.
+        Vector2? throwDirection, // RMC14
+        EntityUid? user) // RMC14
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size).Scale(0.9f);
@@ -228,69 +303,77 @@ public sealed partial class ExplosionSystem
 
         // get the entities on a tile. Note that we cannot process them directly, or we get
         // enumerator-changed-while-enumerating errors.
-        List<(EntityUid, TransformComponent)> list = new();
-        var state = (list, processed, EntityManager.TransformQuery);
-
-        // get entities:
-        lookup.DynamicTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
-        lookup.StaticTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
-        lookup.SundriesTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
-        lookup.StaticSundriesTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
-
-        // process those entities
-        foreach (var (uid, xform) in list)
+        var list = _tileEntitySnapshots.Get();
+        try
         {
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
-        }
+            var state = (list, processed, EntityManager.TransformQuery);
 
-        // heat the atmosphere
-        if (temperature != null)
-        {
-            _atmosphere.HotspotExpose(grid.Owner, tile, temperature.Value, currentIntensity, cause, true);
-        }
+            // get entities:
+            lookup.DynamicTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
+            lookup.StaticTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
+            lookup.SundriesTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
+            lookup.StaticSundriesTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
 
-        // We process anchored entities after the AABB lookup for performance reasons.
-        // The AABB lookup cannot performantly check if each anchored entity is on this tile without a bunch of wasted CPU time
-        // To get around this, we just skip them during the first loop.
-        // This prevents us from hitting walls with a greater intensity than intended.
-        // Walls and reinforced walls will break into girders. These girders will also be considered turf-blocking for
-        // the purposes of destroying floors. Again, ideally the process of damaging an entity should somehow return
-        // information about the entities that were spawned as a result, but without that information we just have to
-        var tileBlocked = false;
-        foreach (var entity in _anchored)
-        {
-            processed.Add(entity);
-            ProcessEntity(entity, epicenter, damage, throwForce, id, null, fireStacks, cause);
-            tileBlocked |= IsBlockingTurf(entity);
-        }
-        _anchored.Clear();
+            // process those entities
+            foreach (var (uid, xform) in list)
+            {
+                ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause, sourceVehicle, throwDirection, user); // CMU14, RMC14
+            }
 
-        if (!tileBlocked)
-            Spawn(ShockwaveSmoke, new EntityCoordinates(grid.Owner, tile));
+            // heat the atmosphere
+            if (temperature != null)
+            {
+                _atmosphere.HotspotExpose(grid.Owner, tile, temperature.Value, currentIntensity, cause, true);
+            }
 
-        // Next, we get the intersecting entities AGAIN, but purely for throwing. This way, glass shards spawned from
-        // windows will be flung outwards, and not stay where they spawned. This is however somewhat unnecessary, and a
-        // prime candidate for computational cost-cutting. Alternatively, it would be nice if there was just some sort
-        // of spawned-on-destruction event that could be used to automatically assemble a list of new entities that need
-        // to be thrown.
-        //
-        // All things considered, until entity spawning & destruction is sped up, this isn't all that time consuming.
-        // And throwing is disabled for nukes anyways.
-        if (throwForce <= 0)
+            // We process anchored entities after the AABB lookup for performance reasons.
+            // The AABB lookup cannot performantly check if each anchored entity is on this tile without a bunch of wasted CPU time
+            // To get around this, we just skip them during the first loop.
+            // This prevents us from hitting walls with a greater intensity than intended.
+            // Walls and reinforced walls will break into girders. These girders will also be considered turf-blocking for
+            // the purposes of destroying floors. Again, ideally the process of damaging an entity should somehow return
+            // information about the entities that were spawned as a result, but without that information we just have to
+            var tileBlocked = false;
+            foreach (var entity in _anchored)
+            {
+                processed.Add(entity);
+                ProcessEntity(entity, epicenter, damage, throwForce, id, null, fireStacks, cause, sourceVehicle, throwDirection, user); // CMU14, RMC14
+                tileBlocked |= IsBlockingTurf(entity);
+            }
+            _anchored.Clear();
+
+            if (!tileBlocked)
+                Spawn(ShockwaveSmoke, new EntityCoordinates(grid.Owner, tile));
+
+            // Next, we get the intersecting entities AGAIN, but purely for throwing. This way, glass shards spawned from
+            // windows will be flung outwards, and not stay where they spawned. This is however somewhat unnecessary, and a
+            // prime candidate for computational cost-cutting. Alternatively, it would be nice if there was just some sort
+            // of spawned-on-destruction event that could be used to automatically assemble a list of new entities that need
+            // to be thrown.
+            //
+            // All things considered, until entity spawning & destruction is sped up, this isn't all that time consuming.
+            // And throwing is disabled for nukes anyways.
+            if (throwForce <= 0)
+                return !tileBlocked;
+
+            list.Clear();
+            lookup.DynamicTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
+            lookup.SundriesTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
+
+            foreach (var (uid, xform) in list)
+            {
+                // Here we only throw, no dealing damage. Containers n such might drop their entities after being destroyed, but
+                // they should handle their own damage pass-through, with their own damage reduction calculation.
+                ProcessEntity(uid, epicenter, null, throwForce, id, xform, null, cause, sourceVehicle, throwDirection, user); // CMU14, RMC14
+            }
+
             return !tileBlocked;
-
-        list.Clear();
-        lookup.DynamicTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
-        lookup.SundriesTree.QueryAabb(ref state, GridQueryCallback, gridBox, true);
-
-        foreach (var (uid, xform) in list)
-        {
-            // Here we only throw, no dealing damage. Containers n such might drop their entities after being destroyed, but
-            // they should handle their own damage pass-through, with their own damage reduction calculation.
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, null, cause);
         }
-
-        return !tileBlocked;
+        finally
+        {
+            list.Clear();
+            _tileEntitySnapshots.Return(list);
+        }
     }
 
     private static bool GridQueryCallback(
@@ -324,37 +407,48 @@ public sealed partial class ExplosionSystem
         HashSet<EntityUid> processed,
         string id,
         float? fireStacks,
-        EntityUid? cause)
+        EntityUid? cause,
+        EntityUid? sourceVehicle, // CMU14
+        Vector2? throwDirection, // RMC14
+        EntityUid? user) // RMC14
     {
         var gridBox = Box2.FromDimensions(tile * DefaultTileSize, new Vector2(DefaultTileSize, DefaultTileSize));
         var worldBox = spaceMatrix.TransformBox(gridBox);
-        var list = new List<(EntityUid, TransformComponent)>();
-        var state = (list, processed, invSpaceMatrix, lookup.Owner, EntityManager.TransformQuery, gridBox, _transformSystem);
-
-        // get entities:
-        lookup.Comp.DynamicTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
-        lookup.Comp.StaticTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
-        lookup.Comp.SundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
-        lookup.Comp.StaticSundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
-
-        foreach (var (uid, xform) in state.Item1)
+        var list = _tileEntitySnapshots.Get();
+        try
         {
-            processed.Add(uid);
-            ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause);
+            var state = (list, processed, invSpaceMatrix, lookup.Owner, EntityManager.TransformQuery, gridBox, _transformSystem);
+
+            // get entities:
+            lookup.Comp.DynamicTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
+            lookup.Comp.StaticTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
+            lookup.Comp.SundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
+            lookup.Comp.StaticSundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
+
+            foreach (var (uid, xform) in state.Item1)
+            {
+                processed.Add(uid);
+                ProcessEntity(uid, epicenter, damage, throwForce, id, xform, fireStacks, cause, sourceVehicle, throwDirection, user); // CMU14, RMC14
+            }
+
+            if (throwForce <= 0)
+                return;
+
+            // Also, throw any entities that were spawned as shrapnel. Compared to entity spawning & destruction, this extra
+            // lookup is relatively minor computational cost, and throwing is disabled for nukes anyways.
+            list.Clear();
+            lookup.Comp.DynamicTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
+            lookup.Comp.SundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
+
+            foreach (var (uid, xform) in list)
+            {
+                ProcessEntity(uid, epicenter, null, throwForce, id, xform, fireStacks, cause, sourceVehicle, throwDirection, user); // CMU14, RMC14
+            }
         }
-
-        if (throwForce <= 0)
-            return;
-
-        // Also, throw any entities that were spawned as shrapnel. Compared to entity spawning & destruction, this extra
-        // lookup is relatively minor computational cost, and throwing is disabled for nukes anyways.
-        list.Clear();
-        lookup.Comp.DynamicTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
-        lookup.Comp.SundriesTree.QueryAabb(ref state, SpaceQueryCallback, worldBox, true);
-
-        foreach (var (uid, xform) in list)
+        finally
         {
-            ProcessEntity(uid, epicenter, null, throwForce, id, xform, fireStacks, cause);
+            list.Clear();
+            _tileEntitySnapshots.Return(list);
         }
     }
 
@@ -453,7 +547,10 @@ public sealed partial class ExplosionSystem
         string id,
         TransformComponent? xform,
         float? fireStacksOnIgnite,
-        EntityUid? cause)
+        EntityUid? cause,
+        EntityUid? sourceVehicle, // CMU14
+        Vector2? throwDirection, // RMC14
+        EntityUid? user) // RMC14
     {
         if (_deleteOnExplosionQuery.HasComp(uid))
         {
@@ -477,10 +574,15 @@ public sealed partial class ExplosionSystem
                 RaiseLocalEvent(entity, ref preparing);
                 // The tile spec already includes both universal explosion and all-damage
                 // modifiers. Applying the all-damage modifier again would scale the blast twice.
+                // cmu edit start: RMC14 attributes explosion damage to the user who caused it. Upstream also passes the
+                // exploding entity as the tool, but this fork applies armor to explosions and CMArmorSystem would then add
+                // the tool's armor piercing to the blast, so only the origin is changed. Without a user, the exploding
+                // entity stays the origin, as before.
                 var applied = _damageableSystem.TryChangeDamage(entity, preparing.Damage,
-                    damageable: damageable, origin: cause, impact: DamageImpact.Explosion, ignoreGlobalModifiers: true);
+                    damageable: damageable, origin: user ?? cause, impact: DamageImpact.Explosion, ignoreGlobalModifiers: true);
+                // cmu edit end
 
-                var received = new ExplosionReceivedEvent(id, epicenter, applied ?? new DamageSpecifier(), stateBeforeDamage);
+                var received = new ExplosionReceivedEvent(id, epicenter, applied ?? new DamageSpecifier(), stateBeforeDamage, sourceVehicle, throwDirection); // CMU14, RMC14
                 RaiseLocalEvent(entity, ref received);
 
                 if (_actorQuery.HasComp(entity))
@@ -511,12 +613,13 @@ public sealed partial class ExplosionSystem
             || EntityManager.IsQueuedForDeletion(uid)
             || HasComp<VehicleComponent>(uid)
             || HasComp<GridVehicleMoverComponent>(uid)
+            || CMUIsExplosionImmovable(uid) // CMU14
             || !_physicsQuery.TryGetComponent(uid, out var physics)
             || physics.BodyType != BodyType.Dynamic)
             return;
 
         var pos = _transformSystem.GetWorldPosition(xform);
-        var dir = pos - epicenter.Position;
+        var dir = throwDirection ?? pos - epicenter.Position; // RMC14
         if (dir.IsLengthZero())
             dir = _robustRandom.NextVector2().Normalized();
         _throwingSystem.TryThrow(
@@ -540,9 +643,19 @@ public sealed partial class ExplosionSystem
         TileHistoryComponent? history,
         ref (TileHistoryChunk? Chunk, Vector2i Indices)? chunk)
     {
+        // cmu edit start: a crashed ship coming apart loses any floor tile straight to space
+        if (CMUTryCollapseHullTile(tileRef, effectiveIntensity, maxTileBreak, damagedTiles, type))
+            return;
+        // cmu edit end
+
         if (_tileDefinitionManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.Indestructible)
             return;
 
+        // cmu edit start: tiles marked breakIgnoresVacuum (multi-Z grates) break even when vacuums are disabled
+        if (tileDef.BreakIgnoresVacuum)
+            canCreateVacuum = true;
+        else
+        // cmu edit end
         if (!CanCreateVacuum)
             canCreateVacuum = false;
         else if (tileDef.MapAtmosphere)
@@ -572,6 +685,9 @@ public sealed partial class ExplosionSystem
         if (tileDef.TileId == tileRef.Tile.TypeId)
             return;
 
+        // cmu edit start: roll the destroyed tile's drops in its place
+        CMUSpawnTileDestroyDrops(tileRef);
+        // cmu edit end
         damagedTiles.Add((tileRef.GridIndices, new Tile(tileDef.TileId)));
     }
 
@@ -742,10 +858,28 @@ sealed class Explosion
     public readonly EntityUid VisualEnt;
 
     public readonly EntityUid? Cause;
+    // CMU14 Begin
+    public readonly bool NonGibbing;
+    public readonly EntityUid? SourceVehicle; // Captured before projectile deletion.
+    // CMU14 End
+
+    // RMC14
+    /// <summary>
+    ///     Optional direction used instead of the vector from the epicenter for physics throwing.
+    /// </summary>
+    public readonly Vector2? ThrowDirection;
+
+    /// <summary>
+    ///     Optional user responsible for damage attribution.
+    /// </summary>
+    public readonly EntityUid? User;
+    // RMC14
 
     /// <summary>
     ///     Initialize a new instance for processing
     /// </summary>
+    private readonly bool _isCAS; // CMU14
+
     public Explosion(ExplosionSystem system,
         ExplosionPrototype explosionType,
         ExplosionSpaceTileFlood? spaceData,
@@ -760,12 +894,26 @@ sealed class Explosion
         IEntityManager entMan,
         EntityUid visualEnt,
         EntityUid? cause,
+        // CMU14 Begin
+        bool nonGibbing,
+        EntityUid? sourceVehicle,
+        bool isCAS,
+        // CMU14 End
+        Vector2? throwDirection, // RMC14
+        EntityUid? user, // RMC14
         SharedMapSystem mapSystem,
         DamageableSystem damageable,
         EntityQuery<TileHistoryComponent> historyQuery)
     {
         VisualEnt = visualEnt;
         Cause = cause;
+        // CMU14 Begin
+        _isCAS = isCAS;
+        NonGibbing = nonGibbing;
+        SourceVehicle = sourceVehicle;
+        // CMU14 End
+        ThrowDirection = throwDirection; // RMC14
+        User = user; // RMC14
         _system = system;
         _mapSystem = mapSystem;
         ExplosionType = explosionType;
@@ -895,6 +1043,9 @@ sealed class Explosion
     /// </summary>
     public int Process(int processingTarget)
     {
+        // CMU14 Begin
+        using var gibbingScope = _entMan.System<Content.Shared.Gibbing.GibbingSystem>().PreventGibbing(NonGibbing);
+        // CMU14 End
         // In case the explosion terminated early last tick due to exceeding the allocated processing time, use this
         // time to update the tiles.
         SetTiles();
@@ -921,7 +1072,9 @@ sealed class Explosion
 
                 // damage entities on the tile. Also figures out whether there are any solid entities blocking the floor
                 // from being destroyed.
-                var canDamageFloor = _system.ExplodeTile(_currentLookup,
+                // CMU14: preserve shelter along the footprint and keep ordinary CAS from opening a roof.
+                var exposed = !_isCAS || _system.CMUCanBlastTile(currentGrid.Owner, currentGrid.Comp1, _currentEnumerator.Current);
+                var canDamageFloor = exposed && _system.ExplodeTile(_currentLookup,
                     (currentGrid.Owner, currentGrid.Comp1),
                     _currentEnumerator.Current,
                     _currentThrowForce,
@@ -932,10 +1085,13 @@ sealed class Explosion
                     ExplosionType.FireStacks,
                     ExplosionType.Temperature,
                     _currentIntensity,
-                    Cause);
+                    Cause,
+                    SourceVehicle, // CMU14
+                    ThrowDirection, // RMC14
+                    User); // RMC14
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
-                if (canDamageFloor)
+                if (canDamageFloor && !_isCAS) // CMU14
                 {
                     var tileIndices = _currentEnumerator.Current;
                     var chunkIndices = SharedMapSystem.GetChunkIndices(tileIndices, TileSystem.ChunkSize);
@@ -968,7 +1124,10 @@ sealed class Explosion
                     ProcessedEntities,
                     ExplosionType.ID,
                     ExplosionType.FireStacks,
-                    Cause);
+                    Cause,
+                    SourceVehicle, // CMU14
+                    ThrowDirection, // RMC14
+                    User); // RMC14
             }
 
             if (!MoveNext())
@@ -1006,10 +1165,17 @@ sealed class Explosion
 /// </summary>
 public sealed partial class QueuedExplosion(ExplosionPrototype proto)
 {
+    // CMU14 Begin
+    public bool NonGibbing;
+    // CMU14 End
     public MapCoordinates Epicenter;
     public ExplosionPrototype Proto = proto;
     public float TotalIntensity, Slope, MaxTileIntensity, TileBreakScale;
     public int MaxTileBreak;
     public bool CanCreateVacuum;
+    public bool IsCAS; // CMU14: retained after the in-flight entity expires.
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public EntityUid? SourceVehicle; // CMU14: immutable firing-vehicle attribution.
+    public Vector2? ThrowDirection; // RMC14
+    public EntityUid? User; // RMC14
 }

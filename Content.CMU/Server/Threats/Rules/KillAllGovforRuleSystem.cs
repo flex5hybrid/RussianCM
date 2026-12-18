@@ -1,3 +1,4 @@
+using Content.Server.CMU14.Ship;
 using Content.Server.CMU14.RoundStatistics;
 using Content.Server.CMU14.Round;
 using Content.Server.GameTicking;
@@ -35,6 +36,7 @@ public sealed partial class KillAllGovforRuleSystem : GameRuleSystem<KillAllGovf
         base.Initialize();
 
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<CMUAdriftChangedEvent>(OnAdriftChanged);
         SubscribeLocalEvent<EvacuationLaunchedEvent>(OnEvacuationLaunched);
         SubscribeLocalEvent<GotEquippedEvent>(OnGotEquipped);
         SubscribeLocalEvent<GotUnequippedEvent>(OnGotUnequipped);
@@ -81,6 +83,8 @@ public sealed partial class KillAllGovforRuleSystem : GameRuleSystem<KillAllGovf
             && TryComp(uid, out NpcFactionMemberComponent? faction)
             && ThreatRuleHelper.HasFaction(faction, "govfor");
 
+    private void OnAdriftChanged(ref CMUAdriftChangedEvent ev) => CheckVictoryCondition();
+
     private void CheckVictoryCondition()
     {
         EntityQueryEnumerator<ActiveGameRuleComponent, KillAllGovforRuleComponent, GameRuleComponent> queryRule
@@ -110,7 +114,7 @@ public sealed partial class KillAllGovforRuleSystem : GameRuleSystem<KillAllGovf
                 continue;
             }
 
-            if (mobState.CurrentState == MobState.Dead)
+            if (_threatRuleHelper.IsEliminated(uid, mobState))
                 eliminated++;
             else if (HasPrisonJumpsuit(uid)
                 || (countArrests

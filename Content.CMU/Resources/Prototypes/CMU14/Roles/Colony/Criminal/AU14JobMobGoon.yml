@@ -1,10 +1,12 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
   id: AU14JobMobGoon
+  displayWeight: 8
   roundSide: ThirdParty
   roundForce: MOB
   roundRole: MobGoon
   roundComponents:
+  - type: CMUMobMember
   - type: Skills
     skills:
       RMCSkillFireman: 1
@@ -42,8 +44,8 @@
     jumpsuit: CMJumpsuitLiaisonCharcoal
     shoes: RMCShoesLaceup
     id: AU14IDCardMobGoon
-    ears: AU14HeadsetMob
     back: CMSatchel
+    pocket1: CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase

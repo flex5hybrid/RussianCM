@@ -52,7 +52,6 @@ public sealed partial class RMCProjectileSystem : EntitySystem
         SubscribeLocalEvent<PreventCollideWithDeadComponent, PreventCollideEvent>(OnPreventCollideWithDead);
         SubscribeLocalEvent<RMCProjectileSkipXenosComponent, PreventCollideEvent>(OnSkipXenosPreventCollide);
 
-        SubscribeLocalEvent<VehicleDamageMultiplierComponent, ProjectileHitEvent>(OnVehicleDamageMultiplierProjectileHit);
     }
 
     private void OnSkipXenosPreventCollide(Entity<RMCProjectileSkipXenosComponent> projectile, ref PreventCollideEvent args)
@@ -72,17 +71,6 @@ public sealed partial class RMCProjectileSystem : EntitySystem
         {
             args.Cancelled = true;
         }
-    }
-
-    private void OnVehicleDamageMultiplierProjectileHit(Entity<VehicleDamageMultiplierComponent> ent, ref ProjectileHitEvent args)
-    {
-        if (ent.Comp.Multiplier <= 1f)
-            return;
-
-        if (!HasComp<HardpointSlotsComponent>(args.Target))
-            return;
-
-        args.Damage *= ent.Comp.Multiplier;
     }
 
     private void OnDeleteOnCollideStartCollide(Entity<DeleteOnCollideComponent> ent, ref StartCollideEvent args)
@@ -184,7 +172,10 @@ public sealed partial class RMCProjectileSystem : EntitySystem
 
         var accuracy = projectile.Comp.Accuracy;
         var targetCoords = _transform.GetMoverCoordinates(args.OtherEntity);
-        var distance = (targetCoords.Position - projectile.Comp.ShotFrom.Value.Position).Length();
+        // CMU14: shot origins and targets may belong to different grids on the same map.
+        // var distance = (targetCoords.Position - projectile.Comp.ShotFrom.Value.Position).Length();
+        if (!targetCoords.TryDistance(EntityManager, _transform, projectile.Comp.ShotFrom.Value, out var distance))
+            return;
 
         foreach (var threshold in projectile.Comp.Thresholds)
         {
@@ -236,6 +227,11 @@ public sealed partial class RMCProjectileSystem : EntitySystem
 
     private void OnSpawnOnTerminatingMapInit(Entity<SpawnOnTerminateComponent> ent, ref MapInitEvent args)
     {
+        // CMU14: only projectiles travel from where they spawned, so only they need an origin. Map-placed crates and
+        // barrels in a map insert would otherwise keep pointing at the insert's grid after it merges and is deleted.
+        if (!HasComp<ProjectileComponent>(ent))
+            return;
+
         ent.Comp.Origin = _transform.GetMoverCoordinates(ent);
         Dirty(ent);
     }
@@ -278,7 +274,7 @@ public sealed partial class RMCProjectileSystem : EntitySystem
             }
         }
 
-        var spawn = SpawnAtPosition(ent.Comp.Spawn, coordinates);
+        var spawn = CMUSpawnVehicleImpact(ent, coordinates); // CMU14: preserve attribution and gibbing policy before impact MapInit.
         _hive.SetSameHive(ent.Owner, spawn);
 
         if (ent.Comp.Popup is { } popup)

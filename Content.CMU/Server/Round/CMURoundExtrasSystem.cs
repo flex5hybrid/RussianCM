@@ -8,10 +8,12 @@ using Content.Server.GameTicking.Events;
 using Content.Server.Maps;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.WeedKiller;
+using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Maps;
 using Robust.Shared.Audio;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.CMU14.Round;
@@ -22,9 +24,10 @@ namespace Content.Server.CMU14.Round;
 ///     announcements, and the ARES greeting/planet announcements. Stays off while the classic rule is
 ///     active so none of it happens twice.
 /// </summary>
-public sealed class CMURoundExtrasSystem : EntitySystem
+public sealed partial class CMURoundExtrasSystem : EntitySystem
 {
     [Dependency] private AuRoundSystem _auRound = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private MapInsertSystem _mapInsert = default!;
@@ -70,7 +73,9 @@ public sealed class CMURoundExtrasSystem : EntitySystem
 
         _distressSignal.ActiveNightmareScenario = scenario;
 
-        var inserts = EntityQueryEnumerator<MapInsertComponent>();
+        // The planet map is still paused here (the ticker initializes it after RoundStarting), and the
+        // plain enumerator skips paused entities, so it would find no inserts at all.
+        var inserts = EntityManager.AllEntityQueryEnumerator<MapInsertComponent>();
         while (inserts.MoveNext(out var uid, out var insert))
             _mapInsert.ProcessMapInsert((uid, insert));
 
@@ -89,9 +94,17 @@ public sealed class CMURoundExtrasSystem : EntitySystem
         if (_auRound.SelectedPreset?.ID is not { } preset || !XenoCleanupPresets.Contains(preset))
             return;
 
-        var structures = EntityQueryEnumerator<DeletedByWeedKillerComponent>();
+        // Paused planet map: see the insert pass.
+        var structures = EntityManager.AllEntityQueryEnumerator<DeletedByWeedKillerComponent>();
         while (structures.MoveNext(out var uid, out _))
+        {
+            // Stored experiment eggs are cargo, not mapped hive structures.
+            if (TryComp<XenoEggComponent>(uid, out var egg) && egg.State == XenoEggState.Item &&
+                _container.IsEntityInContainer(uid))
+                continue;
+
             QueueDel(uid);
+        }
     }
 
     public override void Update(float frameTime)

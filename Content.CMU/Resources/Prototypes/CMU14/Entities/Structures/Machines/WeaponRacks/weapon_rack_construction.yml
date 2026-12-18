@@ -1,0 +1,46 @@
+# Building the gun rack from metal: open the construction menu (default key G; the AU14 "All" spawnlist, Furniture
+# category), pick the rack and place it. The build step takes 4 CMSteel sheets; a crowbar (Prying) takes the rack
+# apart again, dropping any racked guns and giving the sheets back. This follows the AU14 buildables in
+# Economy/Construction/au14_buildables.yml. The rack is not anchored when built: wrench it down like any other rack.
+
+- type: constructionGraph
+  id: CMUWeaponRackGraph
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: built
+      completed:
+      - !type:SnapToGrid
+      steps:
+      - material: CMSteel
+        amount: 4
+        doAfter: 3
+  - node: built
+    entity: CMUWeaponRack
+    edges:
+    - to: start
+      completed:
+      - !type:EmptyAllContainers
+      - !type:SpawnPrototype
+        prototype: CMSheetMetal1
+        amount: 4
+      - !type:DeleteEntity
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: construction
+  id: CMUWeaponRackRecipe
+  name: gun rack
+  description: A cheap steel rifle rack with six upright cradles, built for easy access rather than security.
+  graph: CMUWeaponRackGraph
+  startNode: start
+  targetNode: built
+  category: Furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  isCM: true
+  spawnlist: AU14
+  conditions:
+  - !type:TileNotBlocked

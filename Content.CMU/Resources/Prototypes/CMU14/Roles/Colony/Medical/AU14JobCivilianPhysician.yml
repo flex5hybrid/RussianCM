@@ -1,5 +1,6 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
+  displayWeight: 12
   id: AU14JobCivilianPhysician
   roundSide: Civilian
   roundForce: COLONY
@@ -7,13 +8,13 @@
   roundComponents:
   - type: Skills
     skills:
-      RMCSkillFireman: 1
+      RMCSkillFireman: 2
       RMCSkillVehicles: 1
       RMCSkillDomestics: 1
-      RMCSkillMedical: 3
+      RMCSkillMedical: 4
       RMCSkillResearch: 1
-      RMCSkillSurgery: 2
-      RMCSkillFirearms: 2
+      RMCSkillSurgery: 3
+      RMCSkillFirearms: 1
   - type: JobPrefix
     prefix: au14-job-prefix-physician
   - type: TacticalMapIcon
@@ -26,10 +27,14 @@
   setPreference: true
   playTimeTracker: AU14JobCivilianPhysician
   requirements:
+  - !type:TotalJobsTimeRequirement
+    group: CMUJobsMedical
+    time: 10800 # 3 hours
   - !type:TraitsRequirement
     inverted: true
     traits:
     - NonResuscitable
+    - CMUFearOfBlood
   ranks:
     RMCRankCivilianDoctor: []
   icon: "AU14JobIconColonyPhysician"
@@ -37,11 +42,17 @@
   requireAdminNotify: false
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-colonycivilian
+  startingGear: AU14GearCivilianPhysician
   accessGroups:
   - Colonist
   - aumed
   - AUPrisonStaff
   roleWeight: 0.25
+
+- type: startingGear
+  id: AU14GearCivilianPhysician
+  equipment:
+    ears: CMUHeadsetColonyMedical
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -78,5 +89,3 @@
   - CannedDrinksAU14
   - SmokablesRMC
   - EyewearRMC
-  - MasksRMC
-  - HeadwearCLFAU14

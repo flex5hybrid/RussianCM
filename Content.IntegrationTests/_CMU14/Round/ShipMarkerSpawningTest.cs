@@ -5,6 +5,12 @@ using Content.Server.GameTicking;
 using Content.Server.Maps;
 using Content.Shared.CMU14;
 using Content.Shared.CMU14.util;
+using Content.Shared.CMU14.Chemistry.Research;
+using Content.Shared.CMU14.Hospital;
+using Content.Shared.Access;
+using Content.Shared.Access.Components;
+using Content.Shared.Access.Systems;
+using Robust.Shared.Prototypes;
 using Robust.Shared.EntitySerialization;
 
 namespace Content.IntegrationTests.CMU14.Round;
@@ -12,6 +18,9 @@ namespace Content.IntegrationTests.CMU14.Round;
 [TestFixture]
 public sealed class ShipMarkerSpawningTest
 {
+
+    private static readonly Robust.Shared.Prototypes.EntProtoId PlatoonSpawnPrototype = "PlatoonSpawn";
+
     [TestPrototypes]
     private const string Prototypes = """
         - type: entity
@@ -19,17 +28,20 @@ public sealed class ShipMarkerSpawningTest
           components:
           - type: RMCPlanetMapPrototype
             mapId: USSBushRedux
+            inRotation: false
             govforinship: true
             opforinship: true
             govfordropships: 0
             opfordropships: 0
         """;
 
-    [TestCase("WEYU", "govfor")]
-    [TestCase("USCM", "opfor")]
-    public async Task ShipMarkersSpawnVendorsAndConsolesAcrossDecks(string platoonId, string faction)
+    [Test]
+    public async Task IdenticalShipsResolveTerminalsByOwnerAndColonyMarkersKeepColonyAccess()
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = false, Dirty = true });
+        var govShip = await pair.CreateTestMap();
+        var opShip = await pair.CreateTestMap();
+        var colony = await pair.CreateTestMap();
         var server = pair.Server;
         var entities = server.EntMan;
 
@@ -37,61 +49,53 @@ public sealed class ShipMarkerSpawningTest
         {
             var ticker = entities.System<GameTicker>();
             var round = entities.System<AuRoundSystem>();
-            var platoons = entities.System<PlatoonSpawnRuleSystem>();
-            var zLevels = entities.System<CMUZLevelsSystem>();
-            var prototypes = server.ProtoMan;
-            var platoon = prototypes.Index<PlatoonPrototype>(platoonId);
-            if (faction == "govfor")
-                platoons.SelectedGovforPlatoon = platoon;
-            else
-                platoons.SelectedOpforPlatoon = platoon;
-
             Assert.That(round.SetPlanet("CMUTestShipMarkerPlanet"), Is.True);
-            var grids = ticker.LoadGameMap(prototypes.Index<GameMapPrototype>("USSBushRedux"),
-                out var mapId, DeserializationOptions.Default with { InitializeMaps = true });
-            Assert.That(grids, Is.Not.Empty);
-            foreach (var grid in grids)
-                entities.EnsureComponent<ShipFactionComponent>(grid).Faction = faction;
-
-            var map = entities.System<SharedMapSystem>().GetMap(mapId);
-            Assert.That(zLevels.TryMapUp(map, out var upper), Is.True);
-            var upperCoords = new EntityCoordinates(upper!.Value.Owner, new Vector2(2.5f, 66.5f));
-            entities.SpawnEntity("VMarkerShipOverwatchConsole", upperCoords);
-
-            var expected = new List<(EntityCoordinates Coordinates, string Prototype)>();
-            var vendors = prototypes.Index(platoon.VendorSet!.Value).Vendors;
-            var markers = entities.AllEntityQueryEnumerator<VendorMarkerComponent, TransformComponent>();
-            while (markers.MoveNext(out var marker, out var transform))
+            foreach (var (ship, faction) in new[] { (govShip, "govfor"), (opShip, "opfor") })
             {
-                if (!marker.Ship || !zLevels.IsSameZNetwork(transform.MapUid, map))
-                    continue;
-
-                if (vendors.TryGetValue(marker.Class, out var vendor))
-                    expected.Add((transform.Coordinates, vendor.Id));
-                else if (marker.Class == PlatoonMarkerClass.OverwatchConsole)
-                    expected.Add((transform.Coordinates, faction == "govfor"
-                        ? "RMCOverwatchConsoleGovforRotating" : "RMCOverwatchConsoleOpforRotating"));
-                else if (marker.Class == PlatoonMarkerClass.RosterConsole)
-                    expected.Add((transform.Coordinates, faction == "govfor"
-                        ? "CMUGovforRosterConsole" : "CMUOpforRosterConsole"));
+                entities.EnsureComponent<ShipFactionComponent>(ship.GridCoords.EntityId).Faction = faction;
+                var marker = entities.SpawnEntity("CMUVMarkerShipResearchTerminal", ship.GridCoords);
+                // Ship ownership must override baked faction flags and avoid a second ground spawn.
+                entities.GetComponent<VendorMarkerComponent>(marker).Govfor = true;
+                entities.SpawnEntity("CMUVMarkerShipHospitalEmergencyComputer", ship.GridCoords);
             }
+            entities.SpawnEntity("CMUVMarkerColonyHospitalEmergencyComputer", colony.GridCoords);
+            Assert.That(ticker.StartGameRule(PlatoonSpawnPrototype), Is.True);
 
-            Assert.That(expected.Count, Is.GreaterThan(20));
-            Assert.That(ticker.StartGameRule("PlatoonSpawn"), Is.True);
-
-            var spawned = new List<(EntityCoordinates Coordinates, string Prototype)>();
-            var query = entities.AllEntityQueryEnumerator<MetaDataComponent, TransformComponent>();
-            while (query.MoveNext(out var metadata, out var transform))
-                spawned.Add((transform.Coordinates, metadata.EntityPrototype?.ID));
-
-            Assert.Multiple(() =>
+            var terminals = entities.AllEntityQueryEnumerator<ResearchDataTerminalComponent, TransformComponent>();
+            var terminalCount = 0;
+            while (terminals.MoveNext(out var terminal, out var transform))
             {
-                foreach (var item in expected)
-                    Assert.That(spawned.Count(candidate => candidate == item), Is.EqualTo(1),
-                        $"{faction}/{platoonId}: expected one {item.Prototype} at {item.Coordinates}");
-            });
-        });
+                if (transform.GridUid != govShip.GridCoords.EntityId && transform.GridUid != opShip.GridCoords.EntityId)
+                    continue;
+                terminalCount++;
+                Assert.That(terminal.Faction,
+                    Is.EqualTo(transform.GridUid == govShip.GridCoords.EntityId ? "govfor" : "opfor"));
+            }
+            Assert.That(terminalCount, Is.EqualTo(2));
 
+            var computers = entities.AllEntityQueryEnumerator<HospitalEmergencyComputerComponent, TransformComponent>();
+            var computerCount = 0;
+            var access = entities.System<AccessReaderSystem>();
+            var credentials = new[] { "AU14AccessGovforMedical", "AU14AccessGovforCommand",
+                "AU14AccessOpforMedical", "AU14AccessOpforCommand", "CMAccessColonyMedbay", "CMAccessColonyCommand",
+                "AU14AccessColonyHeadPhysician" };
+            while (computers.MoveNext(out var uid, out _, out var transform))
+            {
+                var grid = transform.GridUid;
+                if (grid != govShip.GridCoords.EntityId && grid != opShip.GridCoords.EntityId && grid != colony.GridCoords.EntityId)
+                    continue;
+                computerCount++;
+                var faction = grid == govShip.GridCoords.EntityId ? "Govfor" : grid == opShip.GridCoords.EntityId ? "Opfor" : "Colony";
+                Assert.That(entities.GetComponent<MetaDataComponent>(uid).EntityPrototype!.ID,
+                    Is.EqualTo("CMUHospitalEmergencyComputer" + faction));
+                var reader = entities.GetComponent<AccessReaderComponent>(uid);
+                foreach (var credential in credentials)
+                    Assert.That(access.IsAllowed(new List<ProtoId<AccessLevelPrototype>> { credential }, [], uid, reader),
+                        Is.EqualTo(credential.Contains(faction)), $"{faction} computer / {credential}");
+                Assert.That(access.IsAllowed([], [], uid, reader), Is.False);
+            }
+            Assert.That(computerCount, Is.EqualTo(3));
+        });
         await pair.CleanReturnAsync();
     }
 }

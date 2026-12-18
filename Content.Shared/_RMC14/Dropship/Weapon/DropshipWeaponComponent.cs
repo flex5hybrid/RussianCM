@@ -6,12 +6,18 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Dropship.Weapon;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
 [Access(typeof(SharedDropshipWeaponSystem))]
 public sealed partial class DropshipWeaponComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]
     public string Abbreviation = string.Empty;
+
+    [DataField, AutoNetworkedField]
+    public DropshipLaserPattern LaserPattern;
+
+    [DataField, AutoNetworkedField]
+    public DropshipAirburstHeight AirburstHeight = DropshipAirburstHeight.Medium;
 
     [DataField, AutoNetworkedField]
     public TimeSpan FireDelay = TimeSpan.FromSeconds(2);
@@ -21,6 +27,16 @@ public sealed partial class DropshipWeaponComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool FireInTransport;
+
+    // cmu edit start: CAS penetration toggle; see DropshipWeaponSystem.Penetration.cs. Off by default.
+    [DataField, AutoNetworkedField]
+    public bool CMUPenetrationDisabled = true;
+    // cmu edit end
+
+    // CMU14 field
+    /// <summary>Requires a dedicated gunner console and manual firing.</summary>
+    [DataField, AutoNetworkedField]
+    public bool GunneryOnly;
 
     /// <summary>
     /// This attachment is controlled by a pilot-facing direct-fire system and
@@ -40,6 +56,12 @@ public sealed partial class DropshipWeaponComponent : Component
 
     [DataField, AutoNetworkedField]
     public SpriteSpecifier.Rsi? AmmoAttachedSprite;
+
+    /// <summary>
+    /// Loaded artwork on crew-compartment utility mounts; the unloaded artwork is defined by DropshipAttachedSprite.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public SpriteSpecifier.Rsi? UtilityAmmoAttachedSprite;
 
     /// <summary>
     ///     Specifies the ammo threshold at which the loaded ammo sprite changes.

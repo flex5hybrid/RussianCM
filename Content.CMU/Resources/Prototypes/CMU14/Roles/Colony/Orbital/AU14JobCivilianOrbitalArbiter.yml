@@ -1,5 +1,6 @@
 - type: job
-  parent: CMJobBase
+  parent: RMCJobRibbonBase
+  displayWeight: 16
   id: AU14JobCivilianOrbitalArbiter
   roundSide: Civilian
   roundForce: ORBITAL
@@ -37,13 +38,19 @@
   - auorbitalmanagement
   roleWeight: 0.25
   requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 18000 # 5 hours
+  - !type:RoleTimeRequirement
+    role: AU14JobCivilianOrbitalLawyer
+    time: 7200 # 2 hours
   - !type:AgeRequirement
     requiredAge: 21
   - !type:TraitsRequirement
     inverted: true
     traits:
     - NonResuscitable
-    - NoEnglish
+    - CMUAlcoholic
+    - CMUDrugAddict
   ranks:
     AU14RankOrbitalArbiterHS:
     - !type:RoleTimeRequirement
@@ -75,6 +82,8 @@
     shoes: RMCShoesLaceup
     id: AU14IDCardOrbitalArbiter
     ears: AU14OrbitalHeadsetManagement
+    pocket1: CMUOrbitalRecordsTablet
+    pocket2: RMCSpaceCash50
     back: CMSatchel
   storage:
     back:
@@ -84,6 +93,7 @@
     - CMPaperBin30
   inhand:
   - AU14BriefcaseLawBundle
+  - CMUMobilePhone
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -100,12 +110,16 @@
   points: 7
   groups:
   - CivSatchelAU14
+  - CMUCorporateSkirts
+  - CivFootwearAU14
+  - CivHatsAU14
+  - CivGlassesAU14
+  - CivJumpsuitAU14
+  - CivJacketAU14
   - PaperworkRMC
   - RecreationalRMC
   - CannedDrinksAU14
   - SmokablesRMC
-  - EyewearRMC
   - MasksRMC
-  - HeadwearCLFAU14
 
 # ├──[ ORBITAL COUNSEL ]─────────────────────────────────────────────┤

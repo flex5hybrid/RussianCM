@@ -2,11 +2,9 @@ using Content.Shared.ActionBlocker;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared.Buckle.Components;
-using Content.Shared.Damage;
+using Content.Shared.CMU14.Medical.Bloodloss;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Damage.Prototypes;
-using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -16,7 +14,6 @@ using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.CMU14.CrawlState;
@@ -30,13 +27,11 @@ public sealed partial class SharedCrawlWhileCritSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private SharedContainerSystem _container = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<CrawlWhileCritComponent, MobStateChangedEvent>(OnMobStateChanged);
-        SubscribeLocalEvent<CrawlWhileCritComponent, BeforeDamageChangedEvent>(OnBeforeDamage);
 
         SubscribeLocalEvent<ActiveCrawlWhileCritComponent, UpdateCanMoveEvent>(OnUpdateCanMove,
             after: new[] { typeof(MobStateSystem) });
@@ -50,7 +45,7 @@ public sealed partial class SharedCrawlWhileCritSystem : EntitySystem
 
         if (args.NewMobState == MobState.Critical)
         {
-            if (IsWithinCrawlWindow(ent))
+            if (CanCrawl(ent))
                 TryBeginCrawl(ent);
             else
                 ShowServerPopup(ent, "cmu-crawl-crit-past-window", PopupType.SmallCaution);
@@ -60,51 +55,41 @@ public sealed partial class SharedCrawlWhileCritSystem : EntitySystem
         StopCrawl(ent.Owner);
     }
 
-    private void OnBeforeDamage(Entity<CrawlWhileCritComponent> ent, ref BeforeDamageChangedEvent args)
+    /// <summary>Starts crawling for a mob that just passed out from blood loss, whatever their damage.</summary>
+    public void TryStartBloodlossCrawl(EntityUid uid)
     {
-        if (_timing.ApplyingState)
-            return;
-
-        if (args.Cancelled)
-            return;
-
-        if (!TryComp<ActiveCrawlWhileCritComponent>(ent, out var active) || !active.Started)
-            return;
-
-        if (!IsAbortingDamage(ent.Comp, args.Damage))
-            return;
-
-        ShowServerPopup(ent, "cmu-crawl-crit-stopped-hit", PopupType.SmallCaution);
-        StopCrawl(ent.Owner);
-    }
-
-    private bool IsAbortingDamage(CrawlWhileCritComponent comp, DamageSpecifier damage)
-    {
-        foreach (var groupId in comp.AbortOnDamageGroups)
+        if (!TryComp<CrawlWhileCritComponent>(uid, out var crawl) ||
+            !TryComp<MobStateComponent>(uid, out var state) ||
+            state.CurrentState != MobState.Critical)
         {
-            if (!_protoManager.TryIndex(groupId, out var group))
-                continue;
-
-            foreach (var type in group.DamageTypes)
-            {
-                if (damage.DamageDict.TryGetValue(type, out var amount) && amount > FixedPoint2.Zero)
-                    return true;
-            }
+            return;
         }
 
-        return false;
+        TryBeginCrawl((uid, crawl));
     }
 
+    private bool CanCrawl(Entity<CrawlWhileCritComponent> ent)
+    {
+        return HasComp<CMUBloodlossUnconsciousComponent>(ent) || IsWithinCrawlWindow(ent);
+    }
+
+    /// <summary>
+    /// Crawling is allowed while total damage is below the cutoff between the crit and dead thresholds
+    /// (halfway by default). Getting hit doesn't stop the crawl; only reaching this cutoff does.
+    /// </summary>
     private bool IsWithinCrawlWindow(Entity<CrawlWhileCritComponent> ent)
     {
         if (!TryComp<DamageableComponent>(ent, out var damageable))
             return false;
 
-        if (!_thresholds.TryGetThresholdForState(ent, MobState.Critical, out var critThreshold))
+        if (!_thresholds.TryGetThresholdForState(ent, MobState.Critical, out var critThreshold) ||
+            !_thresholds.TryGetThresholdForState(ent, MobState.Dead, out var deadThreshold))
+        {
             return false;
+        }
 
-        var overflow = _damageable.GetTotalDamage((ent, damageable)) - critThreshold.Value;
-        return overflow <= ent.Comp.CrawlWindow;
+        var cutoff = critThreshold.Value + (deadThreshold.Value - critThreshold.Value) * ent.Comp.CrawlCutoffFraction;
+        return _damageable.GetTotalDamage((ent, damageable)) < cutoff;
     }
 
     private void TryBeginCrawl(Entity<CrawlWhileCritComponent> ent)
@@ -184,8 +169,11 @@ public sealed partial class SharedCrawlWhileCritSystem : EntitySystem
         var query = EntityQueryEnumerator<ActiveCrawlWhileCritComponent, CrawlWhileCritComponent>();
         while (query.MoveNext(out var uid, out var active, out var crawl))
         {
-            if (!IsWithinCrawlWindow((uid, crawl)))
+            if (!CanCrawl((uid, crawl)))
             {
+                if (active.Started)
+                    ShowServerPopup(uid, "cmu-crawl-crit-too-hurt", PopupType.SmallCaution);
+
                 StopCrawl(uid);
                 continue;
             }

@@ -1,11 +1,12 @@
 - type: gamePreset
   id: ColonyFall
+  allowDiggingDown: false
   alias:
   - colonyfall
-  name: Colony Fall
+  name: cmu-gamemode-colonyfall-name
   showInVote: true
-  maxPlayers: 45
-  description: Live in an offworld colony as it falls into chaos.
+  maxPlayers: 90
+  description: cmu-gamemode-colonyfall-desc
   burrowedLarvaEnabled: false
   thirdPartyAutoSpawn: true
   thirdPartyInterval: 2250
@@ -13,47 +14,59 @@
   maxThirdParties: 2
   supportedPlanets:
   - SharedPlanetPool
-# - AUPlanetLV624 # Green Hell # missing threat spawns, scenario fails
   rules:
   - AuVoteRule
   - ColonyAntags
 
 - type: gamePreset
   id: DistressSignal
+  allowDiggingDown: false
   alias:
   - distresssignal
-  name: Distress Signal
+  name: cmu-gamemode-distresssignal-name
   showInVote: true
-  description: Investigate a mysterious distress signal as government forces.
+  description: cmu-gamemode-distresssignal-desc
   requiresGovforVote: true
+  strandedYautjaEnabled: true
+  thirdPartyForceShuttle: true
+  # CMU14: dropshipFabricatorStartingPoints: 18000
+  dropshipFabricatorStartingPoints: 12000
   supportedPlanets:
 # - CMUPlanetStableGarrisonRedux # Govfor can hunker-down in Garrison; can be rushed by threats
+# - CMUPlanetStableGarrisonDistress # govfor spawns planetside
 # - AUPlanetShepherdsPride # lot of forests/chokes
-  - CMUPlanetHopesRetreat
+# - CMUPlanetHopesRetreat # temporarily removed
   - AUPlanetBosenmoriBasho
-# - AUPlanetLV747 # Solaris Gulch
 # - AUPlanetLV759 # Hybrisa Metro # missing threat spawns, scenario fails
   - AUPlanetLV327 # Port Nereid
   - AUPlanetSorokyne
-  - AUPlanetCorsatStation
+# - AUPlanetCorsatStation # temporarily removed
+  - CMUPlanetSolarisRidge
+  - CMUPlanetFortMcNeil
   - AUPlanetTrijent
-  - AuPlanetKutjevo
+# - AuPlanetKutjevo # temporarily removed
   - AuPlanetShivasSnowball
-  - AuPlanetChances
+# - AuPlanetChances # temporarily removed
+  - CMUPlanetLV624
+  - CMUPlanetVaradero
+  - CMUPlanetCharonsCrucible # LV-376 Charon's Crucible
+  - CMUPlanetHybrisaProspera
+  - CMUPlanetBanerjeesCanal
   rules:
   - AuVoteRule
   - PlatoonSpawn
   - RemoveAllJobs
   - AddGovfor
-  - AddGovforCorrespondent
+  - AddGovforAuxiliaryStaffDistress
+  - DistressAntags
 
 - type: gamePreset
   id: Insurgency
   alias:
   - insurgency
-  name: Insurgency
+  name: cmu-gamemode-insurgency-name
   showInVote: true
-  description: Insurgency mode
+  description: cmu-gamemode-insurgency-desc
   minPlayers: 30
   burrowedLarvaEnabled: false
   requiresGovforVote: true
@@ -61,46 +74,52 @@
   thirdPartyInterval: 3600
   thirdPartyRatio: 0.15
   maxThirdParties: 3
+  dropshipFabricatorStartingPoints: 7500
+  # a cell lives or dies on not being found; radio DF made every transmission a giveaway
+  anprcDirectionFinding: false
   supportedPlanets:
   - SharedPlanetPool
-# - AUPlanetLV624 # Green Hell # map lacks medical, dropships - govfor spawns outside base
   rules:
   - AuVoteRule
   - PlatoonSpawn
   - AddGovfor
-  - AddGovforCorrespondent
+  - AddGovforAuxiliaryStaff
   - AddClf
   - ColonyAntags
   - InsWinConditionsRule
 
 - type: gamePreset
   id: ForceOnForce
+  allowDiggingDown: false
   alias:
   - forceonforce
-  name: Force on Force
+  name: cmu-gamemode-forceonforce-name
   showInVote: true
-  description: Two units face each other in combat.
-  minPlayers: 80
+  description: cmu-gamemode-forceonforce-desc
+  minPlayers: 165
+  burrowedLarvaEnabled: false
   requiresOpforVote: true
   requiresGovforVote: true
+  strandedYautjaEnabled: true
   thirdPartyAutoSpawn: true
   thirdPartyInterval: 1800
   thirdPartyRatio: 0.10
   maxThirdParties: 4
+  dropshipFabricatorStartingPoints: 18000
   supportedPlanets:
-  - SharedPlanetPool # Only Maintained maps can process feedback (Shep doesn't have base)
-# - AUPlanetGixensCaverns
-# - AUPlanetFlight
-# - AUPlanetLV759 # Hybrisa Metro
-# - AUPlanetCorsatStation
-# - AUPlanetSorokyne
-# - AUPlanetTrijent
+  - ForceOnForcePlanetPool
   rules:
   - AuVoteRule
   - PlatoonSpawn
   - RemoveAllJobs
   - AddGovfor
+  - AddGovforAuxiliaryStaff
+  - CMUAddGovforForceOnForce
   - AddOpfor
+  - AddOpforAuxiliaryStaff
+  - AddColonist
+  - FoFAntags
+  - FoFTimeLimitRule
 
 - type: gamePreset
   id: Jailbreak

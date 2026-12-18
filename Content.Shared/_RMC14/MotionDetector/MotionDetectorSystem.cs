@@ -53,6 +53,7 @@ public sealed partial class MotionDetectorSystem : EntitySystem
         _detectorQuery = GetEntityQuery<MotionDetectorComponent>();
         _storageQuery = GetEntityQuery<StorageComponent>();
 
+        InitializeUserLifetime(); // CMU14
         SubscribeLocalEvent<XenoParasiteInfectEvent>(OnXenoInfect);
         SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<XenoDevouredEvent>(OnMotionDetectorDevoured);
@@ -98,7 +99,7 @@ public sealed partial class MotionDetectorSystem : EntitySystem
         Toggle(ent);
 
         var user = args.User;
-        ent.Comp.LastUser = user;
+        SetLastUser(ent, user); // CMU14
         Dirty(ent);
 
         _audio.PlayPredicted(ent.Comp.ToggleSound, ent, user);
@@ -121,7 +122,7 @@ public sealed partial class MotionDetectorSystem : EntitySystem
         Toggle(ent);
 
         var user = args.User;
-        ent.Comp.LastUser = user;
+        SetLastUser(ent, user); // CMU14
         Dirty(ent);
 
         _audio.PlayPredicted(ent.Comp.ToggleSound, ent, user);
@@ -144,7 +145,7 @@ public sealed partial class MotionDetectorSystem : EntitySystem
                 ent.Comp.Short = !ent.Comp.Short;
                 Dirty(ent);
                 _audio.PlayPredicted(ent.Comp.ToggleSound, ent, user);
-                _popup.PopupClient($"You change the {Name(ent)} to {(ent.Comp.Short ? "short" : "long")} range mode", ent, user);
+                _popup.PopupEntity($"You change the {Name(ent)} to {(ent.Comp.Short ? "short" : "long")} range mode", ent, user);
             },
         });
     }
@@ -193,7 +194,7 @@ public sealed partial class MotionDetectorSystem : EntitySystem
         if (TryComp(ent, out MotionDetectorComponent? detector))
         {
             _motionDetector.Toggle((ent, detector));
-            detector.LastUser = user;
+            SetLastUser((ent.Owner, detector), user); // CMU14
             Dirty(ent);
         }
 
@@ -203,7 +204,7 @@ public sealed partial class MotionDetectorSystem : EntitySystem
         var popup = _motionDetector.IsEnabled((ent, detector))
             ? Loc.GetString("rmc-toggleable-motion-detector-on", ("gun", ent))
             : Loc.GetString("rmc-toggleable-motion-detector-off", ("gun", ent));
-        _popup.PopupClient(popup, user, user, PopupType.Large);
+        _popup.PopupEntity(popup, user, user, PopupType.Large);
     }
 
     private void OnGetBatteryDrain(Entity<ToggleableMotionDetectorComponent> ent, ref GunGetBatteryDrainEvent args)
@@ -356,12 +357,6 @@ public sealed partial class MotionDetectorSystem : EntitySystem
         var detectors = EntityQueryEnumerator<MotionDetectorComponent>();
         while (detectors.MoveNext(out var uid, out var detector))
         {
-            if (detector.LastUser is { } staleUser && TerminatingOrDeleted(staleUser)) // CMU14
-            {
-                detector.LastUser = null;
-                Dirty(uid, detector);
-            }
-
             if (!detector.Enabled)
                 continue;
 
@@ -400,6 +395,14 @@ public sealed partial class MotionDetectorSystem : EntitySystem
             UpdateAppearance((uid, detector));
             if (detector.Blips.Count == 0)
             {
+                // cmu edit start: movement on the level above or below pings without a blip
+                if (CMUDetectsOtherLevels(uid, range, time, detector.MoveTime, lastUser))
+                {
+                    _audio.PlayPvs(detector.ScanSound, uid);
+                    continue;
+                }
+                // cmu edit end
+
                 if (_rmcInventory.TryGetUserHoldingOrStoringItem(uid, out var user))
                     _audio.PlayEntity(detector.ScanEmptySound, user, uid);
 

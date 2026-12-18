@@ -8,7 +8,8 @@ using Robust.Shared.Maths;
 
 namespace Content.Client.Administration.UI.CustomControls;
 
-public sealed class AdminLogLabel : PanelContainer
+// CMU14: public sealed class AdminLogLabel : PanelContainer
+public sealed partial class AdminLogLabel : PanelContainer
 {
     private const string TimestampFormat = "yyyy-MM-dd HH:mm:ss";
 

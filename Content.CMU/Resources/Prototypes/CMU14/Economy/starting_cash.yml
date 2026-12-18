@@ -1,0 +1,59 @@
+# One bill rolled for each member of a party when the body spawns; it lands in a pocket or the back storage.
+# ThirdPartyPrototype.startingCash defaults to CMUStartingCashPreset. Migrants roll the rich table and
+# missionaries the wealthy one. Parties whose role presets already roll bills, or who arrive with nothing, set it to null.
+- type: entity
+  id: CMUStartingCashPreset
+  categories: [ HideSpawnMenu ]
+  name: starting cash
+  components:
+  - type: EntityPreset
+    randomGearOther:
+    -
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash10 ]
+      - [ RMCSpaceCash20 ]
+      - [ RMCSpaceCash20 ]
+      - [ RMCSpaceCash20 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash50 ]
+      - [ RMCSpaceCash50 ]
+      - [ RMCSpaceCash50 ]
+      - [ RMCSpaceCash50 ]
+
+- type: entity
+  id: CMUStartingCashPresetRich
+  categories: [ HideSpawnMenu ]
+  name: rich starting cash
+  components:
+  - type: EntityPreset
+    randomGearOther:
+    -
+      - [ RMCSpaceCash50 ]
+      - [ RMCSpaceCash50 ]
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash500 ]
+
+- type: entity
+  id: CMUStartingCashPresetWealthy
+  categories: [ HideSpawnMenu ]
+  name: wealthy starting cash
+  components:
+  - type: EntityPreset
+    randomGearOther:
+    -
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash100 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash200 ]
+      - [ RMCSpaceCash500 ]
+      - [ RMCSpaceCash500 ]

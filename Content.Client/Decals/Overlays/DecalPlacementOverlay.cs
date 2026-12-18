@@ -59,11 +59,17 @@ public sealed partial class DecalPlacementOverlay : Overlay
             localPos = localPos.Floored() + grid.TileSizeHalfVector;
         }
 
-        // Nothing uses snap cardinals so probably don't need preview?
-        var aabb = Box2.UnitCentered.Translated(localPos);
-        var box = new Box2Rotated(aabb, rotation, localPos);
+        // CMU14 start: preview the decal at its real size, the same way DecalOverlay draws a placed one
+        // (texture size at 32 px per tile, origin half a tile below the cursor, rotated about its centre),
+        // with an outline of its footprint, instead of squashing every decal into one tile.
+        var texture = _sprite.Frame0(decal.Sprite);
+        var origin = localPos - grid.TileSizeHalfVector;
+        var aabb = Box2.FromDimensions(origin, texture.Size / (float) EyeManager.PixelsPerMeter);
+        var box = new Box2Rotated(aabb, rotation, aabb.Center);
 
-        handle.DrawTextureRect(_sprite.Frame0(decal.Sprite), box, color);
+        handle.DrawTextureRect(texture, box, color);
+        handle.DrawRect(box, Color.White.WithAlpha(0.6f), false);
+        // CMU14 end
         handle.SetTransform(Matrix3x2.Identity);
     }
 }

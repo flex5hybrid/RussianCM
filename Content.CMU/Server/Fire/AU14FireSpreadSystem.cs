@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server.CMU14.Atmos;
 using Content.Server._RMC14.Atmos;
 using Content.Shared.CMU14.Fire;
 using Content.Shared._RMC14.Atmos;
@@ -36,7 +37,7 @@ namespace Content.Server.CMU14.Fire;
 ///      A configurable scatter roll may also spawn additional tile fires in a
 ///      radius around the igniting entity.
 ///
-/// Ground fire (<see cref="TileFireComponent"/>) also spreads to nearby
+/// AU14 ground fire (<see cref="CMUAllowFireSpreadComponent"/>) also spreads to nearby
 /// <see cref="FlamabilityComponent"/> entities using the same radius/chance logic.
 ///
 /// Burn duration: 50–340 s (configurable). After burn-out the entity is marked
@@ -52,14 +53,15 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private CMUSpreadingFireSystem _spread = default!;
 
     private const float BaseSpreadRadiusTiles = 3.35f;
+    private const float SpreadChanceMultiplier = 0.5f;
     private static readonly TimeSpan BaseSpreadInterval = TimeSpan.FromSeconds(70);
     private static readonly TimeSpan DamageInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan TileFireStepDelay = TimeSpan.FromSeconds(1.3);
 
     private static readonly ProtoId<DamageTypePrototype> HeatDamageType = "Heat";
-    private static readonly EntProtoId TileFireProto = "AU14TileFire";
     private static readonly EntProtoId FireVisualProto = "AU14FireVisualOverlay";
     private const float TileFireSpawnChance = 0.6f;
 
@@ -73,7 +75,6 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
     private static readonly TimeSpan HeldDamageInterval = TimeSpan.FromSeconds(1);
 
     private readonly Dictionary<EntityUid, TimeSpan> _tileFireNextSpread = new();
-    private readonly List<(TimeSpan SpawnAt, MapCoordinates Pos)> _pendingFires = new();
     private readonly HashSet<EntityUid> _pendingVisualSpawns = new();
     private readonly Dictionary<EntityUid, (EntityUid Holder, TimeSpan NextTick)> _heldBurningItems = new();
 
@@ -113,16 +114,6 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
         base.Update(frameTime);
 
         var now = _timing.CurTime;
-
-        // Process pending delayed tile fire spawns (iterate backwards for safe removal).
-        for (var i = _pendingFires.Count - 1; i >= 0; i--)
-        {
-            var (spawnAt, pos) = _pendingFires[i];
-            if (now < spawnAt)
-                continue;
-            Spawn(TileFireProto, pos);
-            _pendingFires.RemoveAt(i);
-        }
 
         // Snapshot burning entities before the loop — Ignite/Extinguish can modify
         // _burningEntities mid-iteration (e.g. via TrySpreadFrom → Ignite).
@@ -198,7 +189,8 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
         var tileQuery = EntityQueryEnumerator<TileFireComponent, TransformComponent>();
         while (tileQuery.MoveNext(out var uid, out _, out var xform))
         {
-            if (!_tileFireNextSpread.TryGetValue(uid, out var nextSpread) || now < nextSpread)
+            if (!HasComp<CMUAllowFireSpreadComponent>(uid) ||
+                !_tileFireNextSpread.TryGetValue(uid, out var nextSpread) || now < nextSpread)
                 continue;
 
             _tileFireNextSpread[uid] = now + BaseSpreadInterval;
@@ -267,6 +259,9 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
 
     private void OnTileFireInit(EntityUid uid, TileFireComponent _, ComponentInit args)
     {
+        if (!HasComp<CMUAllowFireSpreadComponent>(uid))
+            return;
+
         // Stagger initial spread so a batch of new fires doesn't all query at once.
         _tileFireNextSpread[uid] = _timing.CurTime + BaseSpreadInterval;
     }
@@ -358,7 +353,8 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
             if (flammable.OnFire)
                 continue;
 
-            if (!_random.Prob(sourceChance * MobIgniteChancePerSecond))
+            if (!_random.Prob(sourceChance * MobIgniteChancePerSecond) ||
+                !_rmc.CanBeIgnited(candidate, source, 1))
                 continue;
 
             _rmc.Ignite((candidate, flammable), 1, 30, null);
@@ -396,7 +392,7 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
             if (candidateFlam.OnFire || candidateFlam.Burnt)
                 continue;
 
-            if (!_random.Prob(sourceChance * candidateFlam.Chance))
+            if (!_random.Prob(sourceChance * candidateFlam.Chance * SpreadChanceMultiplier))
                 continue;
 
             Ignite(candidate, candidateFlam);
@@ -406,10 +402,10 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
 
             var candXform = Transform(candidate);
             var candPos = _transform.GetWorldPosition(candXform);
-            QueueIntermediateFires(worldPos, candPos, xform.MapID, now);
+            QueueIntermediateFires(source, worldPos, candPos, xform.MapID, now);
 
             if (sourceFlam != null && _random.Prob(sourceFlam.ScatterFireChance))
-                QueueScatterFires(worldPos, sourceFlam.ScatterFireRadius,
+                QueueScatterFires(source, worldPos, sourceFlam.ScatterFireRadius,
                     sourceFlam.ScatterFireMinCount, sourceFlam.ScatterFireMaxCount,
                     xform.MapID, now);
         }
@@ -419,7 +415,7 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
     /// Adds tile fires along the path between two world positions to the pending queue,
     /// each staggered by <see cref="TileFireStepDelay"/> so they appear to spread.
     /// </summary>
-    private void QueueIntermediateFires(Vector2 sourcePos, Vector2 targetPos, MapId mapId, TimeSpan now)
+    private void QueueIntermediateFires(EntityUid source, Vector2 sourcePos, Vector2 targetPos, MapId mapId, TimeSpan now)
     {
         var delta = targetPos - sourcePos;
         var distance = delta.Length();
@@ -436,7 +432,8 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
             var t = (float)i / steps;
             var rawPos = sourcePos + delta * t;
             var snapped = new Vector2((float)Math.Round(rawPos.X), (float)Math.Round(rawPos.Y));
-            _pendingFires.Add((now + TileFireStepDelay * i, new MapCoordinates(snapped, mapId)));
+            var igniteAt = now + CMUSpreadingFireSystem.WarningDuration + TileFireStepDelay * (i - 1);
+            _spread.TryWarn(source, _transform.ToCoordinates(new MapCoordinates(snapped, mapId)), igniteAt);
         }
     }
 
@@ -444,7 +441,7 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
     /// Adds randomly placed tile fires within <paramref name="radius"/> tiles of
     /// <paramref name="origin"/> to the pending queue with a small random delay each.
     /// </summary>
-    private void QueueScatterFires(Vector2 origin, float radius, int minCount, int maxCount, MapId mapId, TimeSpan now)
+    private void QueueScatterFires(EntityUid source, Vector2 origin, float radius, int minCount, int maxCount, MapId mapId, TimeSpan now)
     {
         var count = _random.Next(minCount, maxCount + 1);
         for (var i = 0; i < count; i++)
@@ -454,7 +451,8 @@ public sealed partial class AU14FireSpreadSystem : EntitySystem
             var rawPos = origin + new Vector2(MathF.Cos(angle) * dist, MathF.Sin(angle) * dist);
             var snapped = new Vector2((float)Math.Round(rawPos.X), (float)Math.Round(rawPos.Y));
             var delay = TimeSpan.FromSeconds(_random.NextDouble() * 1.0);
-            _pendingFires.Add((now + delay, new MapCoordinates(snapped, mapId)));
+            _spread.TryWarn(source, _transform.ToCoordinates(new MapCoordinates(snapped, mapId)),
+                now + CMUSpreadingFireSystem.WarningDuration + delay);
         }
     }
 }

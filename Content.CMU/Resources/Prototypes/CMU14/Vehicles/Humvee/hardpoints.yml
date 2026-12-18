@@ -1,0 +1,11 @@
+- type: entity
+  parent: CMUVehicleHumveeCannonBase
+  id: VehicleHumveeCannon
+  components:
+  # Five shots per second minus two heat per second reaches the cap in about six seconds.
+  - type: Overheat
+    maxHeat: 18
+    heatPerShot: 1
+    cooldownRate: 2
+    emergencyCooldownDelay: 5
+    emergencyCooldownMultiplier: 0

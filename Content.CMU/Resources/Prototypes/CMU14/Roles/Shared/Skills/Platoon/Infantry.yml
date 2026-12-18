@@ -70,7 +70,7 @@
       RMCSkillEndurance: 1
       RMCSkillEngineer: 1
       RMCSkillFirearms: 1
-      RMCSkillFireman: 2
+      RMCSkillFireman: 1
       RMCSkillVehicles: 1
       RMCSkillJtac: 1
 
@@ -107,3 +107,19 @@
       RMCSkillVehicles: 1
       RMCSkillJtac: 2
       RMCSkillPowerLoader: 2
+
+- type: entity
+  id: CMUSkillPresetPlatoonMortarOperator
+  name: Mortar Operator
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillConstruction: 2
+      RMCSkillCqc: 1
+      RMCSkillEndurance: 1
+      RMCSkillEngineer: 2 # mortar setup needs engineer 1+, matches the mortar pamphlet
+      RMCSkillFirearms: 1
+      RMCSkillFireman: 2
+      RMCSkillVehicles: 1
+      RMCSkillJtac: 4 # max JTAC level (master); fire missions, rangefinder, laser designator

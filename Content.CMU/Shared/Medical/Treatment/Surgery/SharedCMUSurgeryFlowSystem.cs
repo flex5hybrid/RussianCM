@@ -13,10 +13,12 @@ using Content.Shared.CMU14.Medical.Treatment.Surgery.Effects;
 using Content.Shared.CMU14.Medical.Treatment.Surgery.Markers;
 using Content.Shared.CMU14.Medical.Treatment.Surgery.Traits;
 using Content.Shared.CMU14.Medical.Injuries.Pain;
+using Content.Shared.CMU14.Medical.Injuries.Pain.Events;
 using Content.Shared._RMC14.Medical.Surgery;
 using Content.Shared._RMC14.Medical.Surgery.Steps;
 using Content.Shared._RMC14.Medical.Surgery.Steps.Parts;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared._RMC14.Repairable;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body;
@@ -40,6 +42,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using StaticLoc = Robust.Shared.Localization.Loc;
 
 namespace Content.Shared.CMU14.Medical.Treatment.Surgery;
 
@@ -58,6 +61,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
     [Dependency] protected ItemToggleSystem ItemToggle = default!;
     [Dependency] protected SharedPopupSystem Popup = default!;
     [Dependency] protected SharedPainShockSystem Pain = default!;
+    [Dependency] protected CMUSurgeryHoldDownSystem HoldDown = default!;
     [Dependency] protected CMUSurgerySessionSystem SurgerySessions = default!;
     [Dependency] protected SharedCMUSurgicalTraitSystem SurgicalTraits = default!;
     [Dependency] protected StatusEffectsSystem Status = default!;
@@ -106,6 +110,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
         SubscribeLocalEvent<CMUSurgeryArmedStepComponent, CMUSurgeryStepDoAfterEvent>(OnStepDoAfter);
         SubscribeLocalEvent<CMUSurgeryArmedStepComponent, CMUSurgeryAttemptActorLostEvent>(OnAttemptActorLost);
         SubscribeLocalEvent<CMUSurgeryArmedStepComponent, CMUMedicalWorkDueEvent>(OnArmedStepExpiryDue);
+        SubscribeLocalEvent<PainTierChangedEvent>(OnPainTierChanged);
         SubscribeLocalEvent<BodyComponent, BodyPartRemovedEvent>(OnSessionBodyPartRemoved);
         SubscribeLocalEvent<BodyComponent, CMUMedicalWorkDueEvent>(OnSessionTargetValidationDue);
     }
@@ -275,7 +280,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
 
             CMUSurgeryStepMetadataEntry? stepMetadata = null;
             metadataByStep?.TryGetValue(stepId, out stepMetadata);
-            var label = stepMetadata?.Label ?? stepPrototype.Name;
+            var label = stepMetadata?.Label is { } labelId ? Loc.GetString(labelId) : stepPrototype.Name;
             var toolCategory = stepMetadata is null
                 ? ResolveLegacyStepToolCategory(step)
                 : stepMetadata.ToolCategory;
@@ -294,7 +299,8 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
                 label,
                 toolCategory,
                 organCondition,
-                reinsertOrganSlot);
+                reinsertOrganSlot,
+                step.DoAfterSeconds);
             steps.Add(definition);
             stepsById.Add(stepId, definition);
         }
@@ -310,10 +316,12 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
             surgeryPrototype,
             surgery.Priority,
             requirement,
-            metadata?.DisplayName ?? surgeryPrototype.Name,
+            metadata?.DisplayName is { } nameId ? Loc.GetString(nameId) : surgeryPrototype.Name,
             metadata?.Category ?? string.Empty,
             metadata?.MinSkill ?? 0,
             metadata?.AllowSelfSurgery ?? false,
+            metadata?.AllowStanding ?? false,
+            metadata?.RequiresYautjaTech ?? false,
             validParts,
             selfSurgeryValidParts,
             steps.MoveToImmutable(),
@@ -343,6 +351,9 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
         // Synth surgery tools.
         _toolCategories["blowtorch"] = new[] { typeof(BlowtorchComponent) };
         _toolCategories["cable_coil"] = new[] { typeof(RMCCableCoilComponent) };
+        _toolCategories["yautja_medicomp_stabilizer"] = new[] { typeof(CMUYautjaMedicompStabilizerToolComponent) };
+        _toolCategories["yautja_medicomp_healing_gun"] = new[] { typeof(CMUYautjaMedicompHealingGunToolComponent) };
+        _toolCategories["yautja_medicomp_clamp"] = new[] { typeof(CMUYautjaMedicompClampToolComponent) };
     }
 
     public CMUSurgeryArmedStepComponent? TryArmStep(
@@ -414,7 +425,9 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
         // Missing-limb reattach rows do not have a limb entity yet, so they
         // resolve through a real body-part anchor while keeping the missing
         // slot type/symmetry as the logical target.
-        if (!CanOperateOnPatient(patient, surgeon, popup: true))
+        var allowStanding = TryGetDefinition(surgeryId, out var requestedDefinition)
+            && requestedDefinition.AllowStanding;
+        if (!CanOperateOnPatient(patient, surgeon, popup: true, allowStanding: allowStanding))
             return null;
 
         BodyPartType armedType;
@@ -713,13 +726,23 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
         ClearArmed(ent.Owner, ent.Comp, expired: true);
     }
 
-    public bool CanOperateOnPatient(EntityUid patient, EntityUid surgeon, bool popup = false)
+    public bool CanOperateOnPatient(EntityUid patient, EntityUid surgeon, bool popup = false, bool allowStanding = false)
     {
         if (HasComp<CMUAutodocContainedPatientComponent>(patient))
             return true;
 
         if (RmcSurgery.IsLyingDown(patient))
             return true;
+
+        if (allowStanding)
+            return true;
+
+        if (TryComp<CMUSurgeryArmedStepComponent>(patient, out var armed))
+        {
+            var surgeryId = string.IsNullOrEmpty(armed.LeafSurgeryId) ? armed.SurgeryId : armed.LeafSurgeryId;
+            if (TryGetDefinition(surgeryId, out var definition) && definition.AllowStanding)
+                return true;
+        }
 
         if (patient == surgeon && IsBuckledToStrap(patient))
             return true;
@@ -769,8 +792,22 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
         Popup.PopupEntity(Loc.GetString(locKey), user, user, PopupType.SmallCaution);
     }
 
-    private bool IsPainControlledForSurgery(EntityUid patient)
+    private bool IsPainControlledForSurgery(EntityUid patient, EntityUid surgeon)
     {
+        // Medicomp wound treatment is designed for conscious Yautja field care.
+        // Other procedures still require the normal pain control or restraint.
+        if (HasComp<YautjaComponent>(patient) &&
+            TryComp<CMUSurgeryArmedStepComponent>(patient, out var armed) &&
+            Prototypes.TryIndex<EntityPrototype>(armed.SurgeryId, out var surgery) &&
+            surgery.TryComp<CMUYautjaMedicompSurgeryConditionComponent>(out _, ComponentFactory))
+        {
+            return true;
+        }
+
+        // Someone else pinning the patient still stands in for painkillers.
+        if (HoldDown.IsHeldDownFor(patient, surgeon))
+            return true;
+
         if (TryComp<MobStateComponent>(patient, out var mobState)
             && mobState.CurrentState != MobState.Alive)
         {
@@ -793,9 +830,9 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
             || Pain.GetTierSuppression(patient) >= SurgeryPainSuppressionTierMinimum;
     }
 
-    private bool ShouldRejectSurgeryStepForPain(EntityUid patient)
+    private bool ShouldRejectSurgeryStepForPain(EntityUid patient, EntityUid surgeon)
     {
-        if (IsPainControlledForSurgery(patient))
+        if (IsPainControlledForSurgery(patient, surgeon))
             return false;
 
         return TryComp<PainShockComponent>(patient, out var pain)
@@ -890,7 +927,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
                 return true;
             }
 
-            if (ShouldRejectSurgeryStepForPain(patient))
+            if (ShouldRejectSurgeryStepForPain(patient, user))
             {
                 ShowSurgeryPainFailure(patient, user, applyReaction: false);
                 return true;
@@ -1099,9 +1136,42 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
             || (Net.IsServer && !SurgerySessions.IsAttemptCurrent(patient, ev.Attempt, ev.User, ev.Used, ev.Target, ev.StepId))
             || (Net.IsServer && !IsAttemptTargetStillValid(patient, armed, ev.Target))
             || !CanOperateOnPatient(patient, ev.User)
-            || ShouldRejectSurgeryStepForPain(patient))
+            || ShouldRejectSurgeryStepForPain(patient, ev.User))
         {
             args.Cancel();
+        }
+    }
+
+    private void OnPainTierChanged(ref PainTierChangedEvent args)
+    {
+        if (!Net.IsServer
+            || !TryComp<CMUSurgeryArmedStepComponent>(args.Body, out var armed)
+            || !SurgerySessions.TryGetSession(args.Body, out var session)
+            || session.ActiveAttempt is not { } attempt
+            || session.ActiveSurgeon is not { } surgeon
+            || !ShouldRejectSurgeryStepForPain(args.Body, surgeon)
+            || !SurgerySessions.CancelActiveAttempt(args.Body))
+        {
+            return;
+        }
+
+        CancelSurgeryDoAfter(surgeon, attempt);
+        ShowSurgeryPainFailure(args.Body, surgeon, applyReaction: true);
+        ReturnToAwaitingAction(args.Body, armed);
+    }
+
+    private void CancelSurgeryDoAfter(EntityUid surgeon, CMUSurgeryAttemptToken attempt)
+    {
+        if (!TryComp<DoAfterComponent>(surgeon, out var doAfters))
+            return;
+
+        foreach (var (id, doAfter) in doAfters.DoAfters)
+        {
+            if (doAfter.Args.Event is not CMUSurgeryStepDoAfterEvent ev || ev.Attempt != attempt)
+                continue;
+
+            DoAfter.Cancel(surgeon, id, doAfters);
+            return;
         }
     }
 
@@ -1128,7 +1198,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
                     return;
                 }
 
-                if (ShouldRejectSurgeryStepForPain(patient))
+                if (ShouldRejectSurgeryStepForPain(patient, args.User))
                     ShowSurgeryPainFailure(patient, args.User, applyReaction: true);
 
                 ReturnToAwaitingAction(patient, armed);
@@ -1147,7 +1217,7 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
             return;
         }
 
-        if (ShouldRejectSurgeryStepForPain(patient))
+        if (ShouldRejectSurgeryStepForPain(patient, args.User))
         {
             ShowSurgeryPainFailure(patient, args.User, applyReaction: true);
             SurgerySessions.TryConsumeAttempt(patient, args.Attempt, args.User, args.Used, args.Target, args.StepId);
@@ -1488,7 +1558,8 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
     {
         var access = GetSiteState(targetPart).Access;
         if (surgeryId != "CMUSurgeryCauterizeInternalBleeding"
-            || !HasComp<InternalBleedingComponent>(targetPart)
+            || (!HasComp<InternalBleedingComponent>(targetPart) &&
+                !EntityManager.System<SharedCMUWoundsSystem>().HasSuppressedInternalBleed(targetPart))
             || access is not (CMUSurgicalAccess.Shallow or CMUSurgicalAccess.Deep))
         {
             resolved = default!;
@@ -2070,12 +2141,30 @@ public abstract partial class SharedCMUSurgeryFlowSystem : EntitySystem
 
     public static string FormatPartName(BodyPartType type, BodyPartSymmetry symmetry)
     {
-        var side = symmetry switch
+        var typeName = StaticLoc.GetString(type switch
         {
-            BodyPartSymmetry.Left => "Left ",
-            BodyPartSymmetry.Right => "Right ",
-            _ => string.Empty,
+            BodyPartType.Torso => "cmu-medical-body-part-type-torso",
+            BodyPartType.Head => "cmu-medical-body-part-type-head",
+            BodyPartType.Arm => "cmu-medical-body-part-type-arm",
+            BodyPartType.Hand => "cmu-medical-body-part-type-hand",
+            BodyPartType.Leg => "cmu-medical-body-part-type-leg",
+            BodyPartType.Foot => "cmu-medical-body-part-type-foot",
+            BodyPartType.Tail => "cmu-medical-body-part-type-tail",
+            _ => "cmu-medical-body-part-type-other",
+        });
+
+        var sideKey = symmetry switch
+        {
+            BodyPartSymmetry.Left => "cmu-medical-body-part-side-left",
+            BodyPartSymmetry.Right => "cmu-medical-body-part-side-right",
+            _ => null,
         };
-        return side + type;
+
+        if (sideKey == null)
+            return typeName;
+
+        return StaticLoc.GetString("cmu-medical-body-part-sided",
+            ("side", StaticLoc.GetString(sideKey)),
+            ("type", typeName));
     }
 }

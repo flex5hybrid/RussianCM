@@ -77,6 +77,7 @@ public sealed partial class MenuButton : ContainerButton
 
     protected override void EnteredTree()
     {
+        base.EnteredTree(); // CMU14: 297 requires the base control lifecycle callback.
         _inputManager.OnKeyBindingAdded += OnKeyBindingChanged;
         _inputManager.OnKeyBindingRemoved += OnKeyBindingChanged;
         _inputManager.OnInputModeChanged += OnKeyBindingChanged;
@@ -87,6 +88,7 @@ public sealed partial class MenuButton : ContainerButton
         _inputManager.OnKeyBindingAdded -= OnKeyBindingChanged;
         _inputManager.OnKeyBindingRemoved -= OnKeyBindingChanged;
         _inputManager.OnInputModeChanged -= OnKeyBindingChanged;
+        base.ExitedTree(); // CMU14: 297 requires the base control lifecycle callback.
     }
 
 

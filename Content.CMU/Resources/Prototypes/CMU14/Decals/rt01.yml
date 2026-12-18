@@ -1,0 +1,20 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+# Hybrisa content that came across with it.
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaDirt
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/HunterShip/effects/hybrisa_decals.rsi
+    state: dirt
+
+- type: decal
+  id: CMUHybrisaDecalHybrisaDirt2
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/HunterShip/effects/hybrisa_decals.rsi
+    state: dirt_2

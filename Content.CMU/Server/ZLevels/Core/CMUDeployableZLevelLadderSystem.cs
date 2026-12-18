@@ -1,10 +1,12 @@
 using Content.Shared.CMU14.ZLevels.Core;
+using Content.Server.CMU14.ZLevelBuilding;
+using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.ZLevels.Core.Components;
+using Content.Shared.CMU14.ZLevels.Core.EntitySystems;
 using Content.Shared._RMC14.Ladder;
 using Content.Shared.Atmos;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Light.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
@@ -28,6 +30,7 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CMUZLevelsSystem _zLevels = default!;
+    [Dependency] private ZLevelBuildingSystem _building = default!;
 
     private static readonly TimeSpan SupportCheckInterval = TimeSpan.FromSeconds(1);
 
@@ -59,7 +62,7 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
         var query = EntityQueryEnumerator<CMUDeployedZLevelLadderComponent>();
         while (query.MoveNext(out var uid, out var deployed))
         {
-            if (!deployed.Retractable ||
+            if ((!deployed.Retractable && !deployed.MonitorsSupport) ||
                 deployed.UnsupportedCollapse ||
                 HasRequiredSupport((uid, deployed)))
             {
@@ -95,7 +98,7 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
 
     private bool TryDeploy(Entity<CMUDeployableZLevelLadderComponent> ent, EntityUid user)
     {
-        if (!TryGetDeployment(ent, user, out var deployment, out var popup))
+        if (!TryGetDeployment(Transform(user).Coordinates, out var deployment, out var popup))
         {
             if (popup != null)
                 _popup.PopupEntity(popup, ent, user, PopupType.SmallCaution);
@@ -135,6 +138,21 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
 
         QueueDel(ent);
         return true;
+    }
+
+    internal void LinkResinPair(EntityUid lower, EntityUid upper, LadderDeployment deployment)
+    {
+        PrepareSpawnedLadder(lower, deployment.LowerCoordinates);
+        PrepareSpawnedLadder(upper, deployment.UpperCoordinates);
+        var lowerState = EnsureComp<CMUDeployedZLevelLadderComponent>(lower);
+        var upperState = EnsureComp<CMUDeployedZLevelLadderComponent>(upper);
+        lowerState.OtherLadder = upper;
+        upperState.OtherLadder = lower;
+        lowerState.MonitorsSupport = true;
+        lowerState.Retractable = upperState.Retractable = false;
+        lowerState.ReturnPackedOnUnsupportedCollapse = upperState.ReturnPackedOnUnsupportedCollapse = false;
+        if (!IsDeploymentSupported(deployment, lowerState.SupportCollisionMask))
+            ScheduleUnsupportedCollapse((lower, lowerState));
     }
 
     private bool TryRetract(Entity<CMUDeployedZLevelLadderComponent> ent, EntityUid user)
@@ -189,16 +207,17 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
         QueueDel(other);
     }
 
-    private bool TryGetDeployment(
-        Entity<CMUDeployableZLevelLadderComponent> ent,
-        EntityUid user,
+    internal bool TryGetDeployment(
+        EntityCoordinates coordinates,
         out LadderDeployment deployment,
-        out string? popup)
+        out string? popup,
+        EntityUid? ignoredLadder = null,
+        bool requireVerticalBuilding = false)
     {
         deployment = default;
         popup = null;
 
-        var userXform = Transform(user);
+        var userXform = Transform(coordinates.EntityId);
         if (userXform.MapUid is not { } map ||
             !TryComp<CMUZLevelMapComponent>(map, out var zMap) ||
             !TryComp<MapGridComponent>(map, out var grid))
@@ -215,22 +234,31 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
             return false;
         }
 
-        var worldPosition = _transform.GetWorldPosition(user);
+        if (requireVerticalBuilding && (!_building.IsEnabledOn(map) || !_building.IsEnabledOn(upperMap.Value)))
+        {
+            popup = Loc.GetString("construction-step-condition-au14-zbuild-allowed");
+            return false;
+        }
+
+        var worldPosition = _transform.ToMapCoordinates(coordinates).Position;
+        _building.PrepareCavernConstruction(map, worldPosition);
+        _building.PrepareCavernConstruction(upperMap.Value, worldPosition);
         var tile = _map.WorldToTile(map, grid, worldPosition);
         if (!_map.TryGetTileRef(map, grid, tile, out var lowerTile) ||
-            lowerTile.Tile.IsEmpty)
+            CMUZLevelOpeningCache.IsFallThroughTile(lowerTile.Tile, _tile))
         {
             popup = Loc.GetString("cmu-zlevel-ladder-deploy-no-floor");
             return false;
         }
 
-        if (HasRoofAbove(currentMap, upperMap.Value, upperGrid, tile))
+        // The facade's Roof mode is this ladder's rule: pit veto, roof flag (not on generated stone), tile above.
+        if (_zLevels.IsCeiled(map, worldPosition, CMUZCeilingMode.Roof))
         {
             popup = Loc.GetString("cmu-zlevel-ladder-deploy-roof");
             return false;
         }
 
-        if (HasLadderAt(map, grid, tile) ||
+        if (HasLadderAt(map, grid, tile, ignoredLadder) ||
             HasLadderAt(upperMap.Value, upperGrid, tile))
         {
             popup = Loc.GetString("cmu-zlevel-ladder-deploy-blocked");
@@ -247,37 +275,14 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
         return true;
     }
 
-    private bool HasRoofAbove(
-        Entity<CMUZLevelMapComponent?> currentMap,
-        Entity<CMUZLevelMapComponent> upperMap,
-        MapGridComponent upperGrid,
-        Vector2i tile)
+    private bool HasLadderAt(EntityUid map, MapGridComponent grid, Vector2i tile, EntityUid? ignore = null)
     {
-        if (TryComp<RoofComponent>(currentMap, out var roof) &&
-            HasDirectRoofFlag(roof, tile))
-        {
-            return true;
-        }
-
-        return !CMUZLevelOpeningCache.IsOpeningTile((upperMap.Owner, upperGrid), tile, _map, _tile);
-    }
-
-    private static bool HasDirectRoofFlag(RoofComponent roof, Vector2i tile)
-    {
-        var chunkOrigin = SharedMapSystem.GetChunkIndices(tile, RoofComponent.ChunkSize);
-        if (!roof.Data.TryGetValue(chunkOrigin, out var bitMask))
-            return false;
-
-        var chunkRelative = SharedMapSystem.GetChunkRelative(tile, RoofComponent.ChunkSize);
-        var bitFlag = (ulong) 1 << (chunkRelative.X + chunkRelative.Y * RoofComponent.ChunkSize);
-        return (bitMask & bitFlag) == bitFlag;
-    }
-
-    private bool HasLadderAt(EntityUid map, MapGridComponent grid, Vector2i tile)
-    {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(map, grid, tile);
+        var anchored = _map.GetAnchoredEntities(map, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
+            if (uid == ignore)
+                continue;
+
             if (HasComp<CMUZLevelLadderComponent>(uid) ||
                 HasComp<LadderComponent>(uid))
             {
@@ -319,7 +324,7 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
             var adjacent = tile.Offset(dir);
 
             if (!_map.TryGetTileRef(grid.Owner, grid.Comp, adjacent, out var tileRef) ||
-                tileRef.Tile.IsEmpty)
+                CMUZLevelOpeningCache.IsFallThroughTile(tileRef.Tile, _tile))
             {
                 continue;
             }
@@ -333,7 +338,7 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
 
     private bool HasSupportFixtureAt(Entity<MapGridComponent> grid, Vector2i tile, CollisionGroup mask)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile);
+        var anchored = _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (uid is not { } support ||
@@ -517,7 +522,7 @@ public sealed partial class CMUDeployableZLevelLadderSystem : EntitySystem
         return (ladder, deployed);
     }
 
-    private readonly record struct LadderDeployment(
+    internal readonly record struct LadderDeployment(
         EntityCoordinates LowerCoordinates,
         EntityCoordinates UpperCoordinates,
         Entity<MapGridComponent> LowerGrid,

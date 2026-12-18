@@ -1,0 +1,56 @@
+- type: entity
+  parent: CMArmorM4PMCSmartGunHarness
+  id: CMU14WYPMCM5XSmartgunHarness
+  name: M5-X smartgun harness
+  description: A powered exoskeleton harness designed to support a smart gun and its operator. Overlapping armor plates provide heavy protection while the frame carries much of the weapon's weight.
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/M5-X SG Harness.rsi
+    state: icon
+  - type: Item
+    size: Huge
+  - type: Clothing
+    sprite: CMU14/Clothing/WY_PMC/WHITEOUT/M5-X SG Harness.rsi
+    slots:
+    - outerClothing
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+    equipDelay: 2
+    unequipDelay: 2
+  - type: CMArmor
+    melee: 50
+    bullet: 45
+    bio: 35
+    explosionArmor: 30
+  - type: CMHardArmor
+  - type: RMCBulkyArmor
+  - type: RMCArmorSpeedTier
+    speedTier: medium
+  - type: ClothingSpeedModifier
+    walkModifier: 0.666
+    sprintModifier: 0.666
+  - type: Corrodible
+    isCorrodible: false
+  - type: SmartGunArmor
+  - type: RemoveComponents
+    components:
+    - type: ClothingBlockBackpack
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,3,1
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: [ ]
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: FixedItemSizeStorage
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - RMCMagazineSmartGunirradiated
+      - RMCMagazineSmartGun

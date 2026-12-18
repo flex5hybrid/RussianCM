@@ -15,6 +15,7 @@ using Content.Shared._RMC14.Xenonids;
 using Robust.Shared.Audio.Systems;
 using System.Linq;
 using Content.Shared.CMU14.Medical.Anatomy.BodyParts;
+using Content.Shared.CMU14.Yautja;
 using Content.Server._RMC14.Decals;
 using Content.Server.Spawners.Components;
 using Content.Shared.Body.Events;
@@ -95,12 +96,20 @@ public sealed partial class AcidBloodSplashSystem : EntitySystem
             if (closeRangeTargets.Contains(target))
                 hitProbability += 30;
 
+            if (HasComp<YautjaComponent>(target))
+                hitProbability -= 70;
+
             hitProbability /= 100f; // Reduce the value to decimal
 
             if (_random.NextFloat() > hitProbability)
                 continue;
 
             ent.Comp.NextSplashAvailable = _timing.CurTime + ent.Comp.SplashCooldown;
+            // CMU14: xenos are immune to acid blood. CM-SS13 only lets the splatter hurt non-Xenos, so a Xeno
+            // attacking another Xeno never takes splash damage from the victim's blood.
+            if (HasComp<XenoComponent>(target))
+                continue;
+
             _damageable.TryChangeDamage(target, _xeno.TryApplyXenoAcidDamageMultiplier(target, ent.Comp.Damage), origin: ent.Owner);
             CMUStainTarget(ent, target); // CMU14
             i++;

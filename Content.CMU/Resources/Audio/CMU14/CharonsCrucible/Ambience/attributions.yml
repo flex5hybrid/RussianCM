@@ -1,0 +1,4 @@
+- files: ["ash_storm_heavy.ogg", "ash_storm_light.ogg", "ash_storm_medium.ogg", "engineer_temple.ogg", "charons_crucible_ambience.ogg", "lava_burn.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741"
+  source: "https://github.com/cmss13-devs/cmss13/pull/12741"

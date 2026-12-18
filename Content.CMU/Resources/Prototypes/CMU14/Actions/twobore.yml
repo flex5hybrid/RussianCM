@@ -1,0 +1,17 @@
+# CM13's "Brace for Recoil" (/datum/action/item_action/specialist/twobore_brace), granted by the two-bore while held.
+- type: entity
+  id: CMUActionTwoBoreBrace
+  parent: ActionMarineBase
+  name: Brace for Recoil
+  description: Plant your feet and brace the rifle against your shoulder. Lasts until you move, let go of it or fire.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+  - type: Sprite
+    layers:
+    - sprite: CMU14/Interface/Actions/twobore.rsi
+      state: brace
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:CMUTwoBoreBraceActionEvent

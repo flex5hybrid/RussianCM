@@ -13,11 +13,11 @@ using System.Linq;
 
 namespace Content.Server.Camera;
 
-public sealed class CameraNetworkSystem : EntitySystem
+public sealed partial class CameraNetworkSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _members = [];
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _receivers = [];
@@ -117,7 +117,10 @@ public sealed class CameraNetworkSystem : EntitySystem
     private void OnNetworkShutdown(Entity<CameraNetworkIdentityComponent> ent, ref ComponentShutdown args)
     {
         if (ent.Comp.Seed is { } seed && _seedNetworks.GetValueOrDefault(seed) == ent.Owner)
+        {
             _seedNetworks.Remove(seed);
+            _seedNetworksInitialized = false;
+        }
 
         RemoveNetworkIdentity(ent.Owner);
     }
@@ -133,6 +136,7 @@ public sealed class CameraNetworkSystem : EntitySystem
         // other round-cleanup subscribers cannot manufacture duplicate identities.
         _pendingMarkerReceivers.Clear();
         _mobileMarkerUpdates.Clear();
+        _seedNetworksInitialized = false;
         MarkerRevision = 0;
     }
 
@@ -976,6 +980,16 @@ public sealed class CameraNetworkSystem : EntitySystem
         }
 
         QueueAffectedReceivers(marker.Owner, directoryChanged);
+    }
+
+    /// <summary>
+    /// Tells the receivers on a camera's networks that its listing changed, such as a name set through
+    /// <see cref="RMCCameraComponent.NameOverride"/>, which raises no rename event of its own.
+    /// </summary>
+    public void RefreshMemberDirectory(EntityUid member)
+    {
+        if (TryComp(member, out CameraNetworkMemberComponent? component))
+            QueueMemberDirectoryChange((member, component));
     }
 
     private void QueueMemberDirectoryChange(Entity<CameraNetworkMemberComponent> member)

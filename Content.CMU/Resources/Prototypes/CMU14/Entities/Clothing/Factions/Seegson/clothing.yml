@@ -1,0 +1,46 @@
+# Seegson clothing, ported from cmss13-devs/cmss13#12741 (LV-376 Charon's Crucible).
+
+- type: entity
+  parent: RMCJumpsuitCivilianSecurity
+  id: CMUJumpsuitSeegsonSecurity
+  name: "Seegson Security Uniform"
+  description: "An armored uniform worn by Seegson corporate security members."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Seegson/CMUJumpsuitSeegsonSecurity.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Seegson/CMUJumpsuitSeegsonSecurity.rsi
+
+- type: entity
+  parent: RMCArmorVestCivilian
+  id: CMUArmorSeegsonSecurity
+  name: "Seegson Security Armor"
+  description: "An old Seegson security armored vest that protects against some damage."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Seegson/CMUArmorSeegsonSecurity.rsi
+
+- type: entity
+  parent: ArmorHelmetPMCCorporate
+  id: CMUHelmetSeegsonSecurity
+  name: "Seegson Security Helmet"
+  description: "A basic skull-helm worn by Seegson corporate security assets."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Seegson/CMUHelmetSeegsonSecurity.rsi
+  - type: Clothing
+    sprite: CMU14/Clothing/Seegson/CMUHelmetSeegsonSecurity.rsi
+
+- type: entity
+  parent: RMCPatchBase
+  id: CMUPatchSeegson
+  name: "Seegson Corporation Patch"
+  description: "An old corporate patch bearing the logo of Seegson Corporation, once known for its cheap, unreliable technology. Wearing it implies loyalty to profit over people."
+  components:
+  - type: Sprite
+    sprite: CMU14/Clothing/Seegson/CMUPatchSeegson.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: CMU14/Clothing/Seegson/CMUPatchSeegson.rsi
+      state: patch

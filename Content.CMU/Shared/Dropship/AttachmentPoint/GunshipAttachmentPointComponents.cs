@@ -16,6 +16,9 @@ public sealed partial class GunshipHardpointAttachmentPointComponent : Component
     {
         "RMCDropshipAttachmentDoorGun",
         "CMUDropshipAttachmentDoorGunM2C",
+        "CMUDropshipAttachmentDoorGunMk86",
+        "CMUDropshipAttachmentDoorGunUTESC",
+        "CMUDropshipAttachmentDoorGunGAU19M",
     };
 }
 
@@ -31,6 +34,7 @@ public sealed partial class GunshipUtilityAttachmentPointComponent : Component
     {
         "CMUDropshipAttachmentEEXRappelSystem",
         "RMCDropshipAttachmentLaunchBay",
+        "CMUDropshipAttachmentAmmoRack",
     };
 }
 
@@ -47,15 +51,33 @@ public sealed partial class GunshipDoorGunnerAttachmentComponent : Component;
 [RegisterComponent]
 public sealed partial class ActiveGunshipDoorGunnerComponent : Component
 {
+    [DataField]
     public EntityUid? AttachmentPoint;
+
+    [DataField]
     public EntityUid? HeldDoor;
 }
 
 /// <summary>
 /// Tracks all occupied door-gunner mounts currently preventing this door from closing.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class GunshipDoorGunnerHeldOpenComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public bool HeldOpen;
+
+    [DataField, AutoNetworkedField]
     public HashSet<EntityUid> Holders = new();
+}
+
+/// <summary>The deployed mount's pose before its gunner leaned outside.</summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class GunshipDoorGunnerHangingOutComponent : Component
+{
+    [DataField]
+    public Robust.Shared.Map.EntityCoordinates ReturnCoordinates;
+
+    [DataField]
+    public Angle ReturnRotation;
 }

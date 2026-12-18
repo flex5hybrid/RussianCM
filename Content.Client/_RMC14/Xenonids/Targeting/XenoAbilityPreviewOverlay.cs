@@ -565,11 +565,15 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         XenoPierceComponent pierce)
     {
         var direction = mousePos.Position - originMap.Position;
-        if (direction.Length() > pierce.Range)
-            mousePos = originMap.Offset(direction.Normalized() * (int)pierce.Range);
+        // CMU14: if (direction.Length() > pierce.Range)
+        //     mousePos = originMap.Offset(direction.Normalized() * (int)pierce.Range);
+        var range = (float)pierce.Range;
+        if (direction.Length() > range)
+            mousePos = originMap.Offset(direction.Normalized() * range);
 
         var color = PierceOutlineColor.WithAlpha(OutlineAlpha);
-        DrawLinePreview(args, player, xform.Coordinates, mousePos, (int)pierce.Range, color);
+        // CMU14: DrawLinePreview(args, player, xform.Coordinates, mousePos, (int)pierce.Range, color);
+        DrawLinePreview(args, player, xform.Coordinates, mousePos, range, color, ignoreBarricades: true);
     }
 
     private void DrawCharge(
@@ -936,10 +940,14 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         EntityCoordinates fromCoordinates,
         MapCoordinates target,
         float range,
-        Color color)
+        // CMU14: Color color)
+        Color color,
+        bool ignoreBarricades = false)
     {
         var toCoordinates = _transform.ToCoordinates(player, target);
-        var tiles = _line.DrawLine(fromCoordinates, toCoordinates, TimeSpan.Zero, range, out var blocker, hitBlocker: true);
+        // CMU14: var tiles = _line.DrawLine(fromCoordinates, toCoordinates, TimeSpan.Zero, range, out var blocker, hitBlocker: true);
+        var tiles = _line.DrawLine(fromCoordinates, toCoordinates, TimeSpan.Zero, range, out var blocker,
+            hitBlocker: !ignoreBarricades, ignoreBarricades: ignoreBarricades);
         if (tiles.Count == 0)
             return;
 

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Content.Server._RMC14.LinkAccount;
 using Content.Server.Administration.Logs;
 using Content.Shared.CMU14.BalanceRating;
+using Content.Shared.CMU14.Yautja;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CMU14.RoundStatistics;
 using Content.Shared.CCVar;
@@ -29,6 +30,12 @@ using MSLogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace Content.Server.Database
 {
+    public enum SetPatronTierResult
+    {
+        Success,
+        PlayerNotFound,
+        TierNotFound,
+    }
     public partial interface IServerDbManager
     {
         void Init();
@@ -163,6 +170,38 @@ namespace Content.Server.Database
             ImmutableTypedHwid? hwId);
         Task<PlayerRecord?> GetPlayerRecordByUserName(string userName, CancellationToken cancel = default);
         Task<PlayerRecord?> GetPlayerRecordByUserId(NetUserId userId, CancellationToken cancel = default);
+        Task<YautjaRank?> GetYautjaRank(Guid userId);
+        Task SetYautjaRank(Guid userId, YautjaRank rank);
+        Task<YautjaClanRecord?> GetYautjaClanAsync(int clanId);
+        Task<List<YautjaClanRecord>> GetYautjaClansAsync();
+        Task<YautjaClanMemberRecord?> GetYautjaClanMemberAsync(Guid userId);
+        Task<List<YautjaClanMemberRecord>> GetYautjaClanMembersAsync(int? clanId = null);
+        Task<List<YautjaClanMemberRecord>> GetYautjaClanlessMembersAsync();
+        Task<List<YautjaWhitelistHolderRecord>> GetYautjaWhitelistHoldersAsync();
+        Task<int> CreateYautjaClanAsync(string name, string description, int honor, string color, bool active = true);
+        Task<bool> UpdateYautjaClanAsync(int clanId, string name, string description, string color);
+        Task<bool> UpdateYautjaClanHonorAsync(int clanId, int honor);
+        Task<YautjaClanDeleteResult> DeactivateYautjaClanAsync(int clanId);
+        Task<bool> UpsertYautjaClanMemberAsync(YautjaClanMemberRecord member);
+        Task<bool> DeleteYautjaClanMemberAsync(Guid userId);
+        // CMU14: round-start antag pity persistence
+        Task<List<CmuAntagPityEntry>> GetCmuAntagPityAsync(long pruneBefore);
+        // CMU14: round-end flush writes every entry in one transaction
+        Task SaveCmuAntagPityBatchAsync(IReadOnlyList<CmuAntagPityEntry> entries);
+        Task<int> GetYautjaWhitelistFlagsAsync(Guid userId);
+        Task SetYautjaWhitelistFlagsAsync(Guid userId, int flags);
+        // CMU14 Clan Hall Begin
+        Task<List<YautjaHunterBoardRecord>> GetYautjaHunterBoardAsync();
+        Task<bool> UpdateYautjaClanExtrasAsync(int clanId, string sigil, string notice, string eliteNotes);
+        Task<bool> AddYautjaHonorAsync(Guid userId, int honor);
+        Task<List<YautjaClanPetitionRecord>> GetYautjaClanPetitionsAsync(int? clanId = null);
+        Task<bool> SetYautjaClanPetitionAsync(Guid userId, int? clanId);
+        Task<List<YautjaClanSectRecord>> GetYautjaClanSectsAsync(int? clanId = null);
+        Task<int?> CreateYautjaClanSectAsync(int clanId, string name, string description, int maxSects);
+        Task<bool> UpdateYautjaClanSectAsync(int sectId, int clanId, string name, string description);
+        Task<bool> DeleteYautjaClanSectAsync(int sectId, int clanId);
+        Task<bool> SetYautjaClanMemberSectAsync(Guid userId, int clanId, int? sectId);
+        // CMU14 End
         #endregion
 
         #region Connection Logs
@@ -232,9 +271,27 @@ namespace Content.Server.Database
         Task<Round> GetRound(int id);
         Task AddRoundPlayers(int id, params Guid[] playerIds);
         Task UpsertCMURoundOutcome(CMURoundOutcomeRecord record);
+        // CMU14 method
         Task<CMURoundStatisticsDashboard> GetCMURoundStatisticsDashboard(
-            int recentRounds,
+            CMURoundStatisticsQuery query,
             CancellationToken cancel = default);
+
+        // CMU14 method
+        Task<List<CMUPlaytimeLeaderboardRow>> GetCMUPlaytimeLeaderboardRows(
+            IReadOnlyCollection<string> trackers,
+            CancellationToken cancel = default);
+
+        // CMU14 method
+        Task<List<Guid>> GetCMUPlaytimeHiddenPlayers(CancellationToken cancel = default);
+
+        // CMU14 method
+        Task<bool> GetCMUPlaytimeHidden(NetUserId player, CancellationToken cancel = default);
+
+        // CMU14 method
+        Task SetCMUPlaytimeHidden(NetUserId player, bool hidden);
+
+        // CMU14 method
+        Task<List<Guid>> GetCMUPlaytimeBannedPlayers(CancellationToken cancel = default);
 
         #endregion
 
@@ -344,9 +401,30 @@ namespace Content.Server.Database
 
         Task<bool> HasLinkedAccount(Guid player, CancellationToken cancel);
 
+        // CMU14 method
+        Task<ulong?> GetLinkedDiscordId(Guid player, CancellationToken cancel);
+
+        // CMU14 method
+        Task<DiscordLinkResult> LinkDiscordAccountByCode(Guid code, ulong discordId);
+
         Task<RMCPatron?> GetPatron(Guid player, CancellationToken cancel);
 
         Task<List<RMCPatron>> GetAllPatrons();
+
+        Task<List<RMCPatronTier>> GetPatronTiers();
+
+        Task UpsertPatronTier(
+            string name,
+            ulong discordRole,
+            int priority,
+            bool showOnCredits,
+            bool ghostColor,
+            bool namedItems,
+            bool figurines,
+            bool lobbyMessage,
+            bool roundEndShoutout);
+
+        Task<SetPatronTierResult> SetPatronTier(Guid player, string tierName);
 
         Task SetGhostColor(Guid player, System.Drawing.Color? color);
 
@@ -740,6 +818,182 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.GetPlayerRecordByUserId(userId, cancel));
         }
 
+        public Task<YautjaRank?> GetYautjaRank(Guid userId)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaRank(userId));
+        }
+
+        public Task SetYautjaRank(Guid userId, YautjaRank rank)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetYautjaRank(userId, rank));
+        }
+
+        public Task<YautjaClanRecord?> GetYautjaClanAsync(int clanId)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaClanAsync(clanId));
+        }
+
+        // CMU14
+        public Task<List<CmuAntagPityEntry>> GetCmuAntagPityAsync(long pruneBefore)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetCmuAntagPityAsync(pruneBefore));
+        }
+
+        // CMU14
+        public Task SaveCmuAntagPityBatchAsync(IReadOnlyList<CmuAntagPityEntry> entries)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SaveCmuAntagPityBatchAsync(entries));
+        }
+
+        public Task<List<YautjaClanRecord>> GetYautjaClansAsync()
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaClansAsync());
+        }
+
+        public Task<YautjaClanMemberRecord?> GetYautjaClanMemberAsync(Guid userId)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaClanMemberAsync(userId));
+        }
+
+        public Task<List<YautjaClanMemberRecord>> GetYautjaClanMembersAsync(int? clanId = null)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaClanMembersAsync(clanId));
+        }
+
+        public Task<List<YautjaClanMemberRecord>> GetYautjaClanlessMembersAsync()
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaClanlessMembersAsync());
+        }
+
+        public Task<List<YautjaWhitelistHolderRecord>> GetYautjaWhitelistHoldersAsync()
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaWhitelistHoldersAsync());
+        }
+
+        public Task<int> CreateYautjaClanAsync(string name, string description, int honor, string color, bool active = true)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.CreateYautjaClanAsync(name, description, honor, color, active));
+        }
+
+        public Task<bool> UpdateYautjaClanAsync(
+            int clanId,
+            string name,
+            string description,
+            string color)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.UpdateYautjaClanAsync(clanId, name, description, color));
+        }
+
+        public Task<bool> UpdateYautjaClanHonorAsync(int clanId, int honor)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.UpdateYautjaClanHonorAsync(clanId, honor));
+        }
+
+        public Task<YautjaClanDeleteResult> DeactivateYautjaClanAsync(int clanId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.DeactivateYautjaClanAsync(clanId));
+        }
+
+        public Task<bool> UpsertYautjaClanMemberAsync(YautjaClanMemberRecord member)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.UpsertYautjaClanMemberAsync(member));
+        }
+
+        public Task<bool> DeleteYautjaClanMemberAsync(Guid userId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.DeleteYautjaClanMemberAsync(userId));
+        }
+
+        public Task<int> GetYautjaWhitelistFlagsAsync(Guid userId)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaWhitelistFlagsAsync(userId));
+        }
+
+        public Task SetYautjaWhitelistFlagsAsync(Guid userId, int flags)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetYautjaWhitelistFlagsAsync(userId, flags));
+        }
+
+        // CMU14 Clan Hall Begin
+        public Task<List<YautjaHunterBoardRecord>> GetYautjaHunterBoardAsync()
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaHunterBoardAsync());
+        }
+
+        public Task<bool> UpdateYautjaClanExtrasAsync(int clanId, string sigil, string notice, string eliteNotes)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.UpdateYautjaClanExtrasAsync(clanId, sigil, notice, eliteNotes));
+        }
+
+        public Task<bool> AddYautjaHonorAsync(Guid userId, int honor)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.AddYautjaHonorAsync(userId, honor));
+        }
+
+        public Task<List<YautjaClanPetitionRecord>> GetYautjaClanPetitionsAsync(int? clanId = null)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaClanPetitionsAsync(clanId));
+        }
+
+        public Task<bool> SetYautjaClanPetitionAsync(Guid userId, int? clanId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetYautjaClanPetitionAsync(userId, clanId));
+        }
+
+        public Task<List<YautjaClanSectRecord>> GetYautjaClanSectsAsync(int? clanId = null)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetYautjaClanSectsAsync(clanId));
+        }
+
+        public Task<int?> CreateYautjaClanSectAsync(int clanId, string name, string description, int maxSects)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.CreateYautjaClanSectAsync(clanId, name, description, maxSects));
+        }
+
+        public Task<bool> UpdateYautjaClanSectAsync(int sectId, int clanId, string name, string description)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.UpdateYautjaClanSectAsync(sectId, clanId, name, description));
+        }
+
+        public Task<bool> DeleteYautjaClanSectAsync(int sectId, int clanId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.DeleteYautjaClanSectAsync(sectId, clanId));
+        }
+
+        public Task<bool> SetYautjaClanMemberSectAsync(Guid userId, int clanId, int? sectId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetYautjaClanMemberSectAsync(userId, clanId, sectId));
+        }
+        // CMU14 End
+
         public Task<int> AddConnectionLogAsync(
             NetUserId userId,
             string userName,
@@ -880,12 +1134,50 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.UpsertCMURoundOutcome(record));
         }
 
+        // CMU14 method
         public Task<CMURoundStatisticsDashboard> GetCMURoundStatisticsDashboard(
-            int recentRounds,
+            CMURoundStatisticsQuery query,
             CancellationToken cancel = default)
         {
             DbReadOpsMetric.Inc();
-            return RunDbCommand(() => _db.GetCMURoundStatisticsDashboard(recentRounds, cancel));
+            return RunDbCommand(() => _db.GetCMURoundStatisticsDashboard(query, cancel));
+        }
+
+        // CMU14 method
+        public Task<List<CMUPlaytimeLeaderboardRow>> GetCMUPlaytimeLeaderboardRows(
+            IReadOnlyCollection<string> trackers,
+            CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetCMUPlaytimeLeaderboardRows(trackers, cancel));
+        }
+
+        // CMU14 method
+        public Task<List<Guid>> GetCMUPlaytimeHiddenPlayers(CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetCMUPlaytimeHiddenPlayers(cancel));
+        }
+
+        // CMU14 method
+        public Task<bool> GetCMUPlaytimeHidden(NetUserId player, CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetCMUPlaytimeHidden(player, cancel));
+        }
+
+        // CMU14 method
+        public Task SetCMUPlaytimeHidden(NetUserId player, bool hidden)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetCMUPlaytimeHidden(player, hidden));
+        }
+
+        // CMU14 method
+        public Task<List<Guid>> GetCMUPlaytimeBannedPlayers(CancellationToken cancel = default)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetCMUPlaytimeBannedPlayers(cancel));
         }
 
         public Task UpdateAdminRankAsync(AdminRank rank, CancellationToken cancel = default)
@@ -1258,6 +1550,20 @@ namespace Content.Server.Database
             return RunDbCommand(() => _db.HasLinkedAccount(player, cancel));
         }
 
+        // CMU14 method
+        public Task<ulong?> GetLinkedDiscordId(Guid player, CancellationToken cancel)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetLinkedDiscordId(player, cancel));
+        }
+
+        // CMU14 method
+        public Task<DiscordLinkResult> LinkDiscordAccountByCode(Guid code, ulong discordId)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.LinkDiscordAccountByCode(code, discordId));
+        }
+
         public Task<RMCPatron?> GetPatron(Guid player, CancellationToken cancel)
         {
             DbReadOpsMetric.Inc();
@@ -1268,6 +1574,42 @@ namespace Content.Server.Database
         {
             DbReadOpsMetric.Inc();
             return RunDbCommand(() => _db.GetAllPatrons());
+        }
+
+        public Task<List<RMCPatronTier>> GetPatronTiers()
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetPatronTiers());
+        }
+
+        public Task UpsertPatronTier(
+            string name,
+            ulong discordRole,
+            int priority,
+            bool showOnCredits,
+            bool ghostColor,
+            bool namedItems,
+            bool figurines,
+            bool lobbyMessage,
+            bool roundEndShoutout)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.UpsertPatronTier(
+                name,
+                discordRole,
+                priority,
+                showOnCredits,
+                ghostColor,
+                namedItems,
+                figurines,
+                lobbyMessage,
+                roundEndShoutout));
+        }
+
+        public Task<SetPatronTierResult> SetPatronTier(Guid player, string tierName)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetPatronTier(player, tierName));
         }
 
         public Task SetGhostColor(Guid player, System.Drawing.Color? color)

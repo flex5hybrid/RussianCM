@@ -26,7 +26,6 @@
   id: CMChatSanitizeMarine
   wordReplacements:
     cm-chatsan-word-slopcade: cm-chatsan-replacement-slopcade
-    cm-chatsan-word-admins-marine: cm-chatsan-replacement-admins-marine
     cm-chatsan-word-eorg-marine: cm-chatsan-replacement-eorg-marine
     cm-chatsan-word-rwall: cm-chatsan-replacement-rwall
     cm-chatsan-word-ne: cm-chatsan-replacement-ne
@@ -37,7 +36,6 @@
 - type: accent
   id: CMChatSanitizeXeno
   wordReplacements:
-    cm-chatsan-word-admins-xeno: cm-chatsan-replacement-admins-xeno
     cm-chatsan-word-eorg-xeno: cm-chatsan-replacement-eorg-xeno
     cm-chatsan-word-sniper: cm-chatsan-replacement-sniper
     cm-chatsan-word-m34: cm-chatsan-replacement-m34
@@ -344,19 +342,6 @@
     cm-chatsan-word-t4: cm-chatsan-replacement-t4
     cm-chatsan-word-evo: cm-chatsan-replacement-evo
     cm-chatsan-word-evos: cm-chatsan-replacement-evos
-    cm-chatsan-word-tax: cm-chatsan-replacement-tax
-    cm-chatsan-word-taxx: cm-chatsan-replacement-tax
-    cm-chatsan-word-taxxx: cm-chatsan-replacement-tax
-    cm-chatsan-word-taxes: cm-chatsan-replacement-taxes
-    cm-chatsan-word-taxing: cm-chatsan-replacement-taxing
-    cm-chatsan-word-taxxing: cm-chatsan-replacement-taxing
-    cm-chatsan-word-taxed: cm-chatsan-replacement-taxed
-    cm-chatsan-word-taxer: cm-chatsan-replacement-taxer
-    cm-chatsan-word-xax: cm-chatsan-replacement-tax
-    cm-chatsan-word-xaxes: cm-chatsan-replacement-taxes
-    cm-chatsan-word-xaxing: cm-chatsan-replacement-taxing
-    cm-chatsan-word-xaxed: cm-chatsan-replacement-taxed
-    cm-chatsan-word-xaxer: cm-chatsan-replacement-taxer
     cm-chatsan-word-vamp: cm-chatsan-word-replacement-vamp
     cm-chatsan-word-vamps: cm-chatsan-word-replacement-vamps
     cm-chatsan-word-pyro: cm-chatsan-word-replacement-pyro

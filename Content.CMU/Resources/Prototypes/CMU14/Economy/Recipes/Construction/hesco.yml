@@ -1,19 +1,5 @@
-- type: construction
-  parent: RMC
-  name: HESCO Barrier
-  id: AU14HESCOBarrier
-  graph: AU14HESCOGraph
-  startNode: start
-  targetNode: nodeFilled
-  category: construction-category-cm-structures
-  description: A modular, sand-filled defensive barrier used to protect against explosives and small arms fire.
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canBuildInImpassable: false
-  conditions:
-    - !type:TileNotBlocked
-    - !type:TileBarricadeClear
-
+# C-UGVs can build a finished wall with the same sandbag cost as this graph.
+# HESCO kits remain available for the ordinary staged placement and filling workflow.
 - type: constructionGraph
   parent: RMC
   id: AU14HESCOGraph
@@ -74,3 +60,24 @@
         doAfter: 1
       - tool: Prying
         doAfter: 2
+
+- type: construction
+  id: AU14HescoUGVRecipe
+  robotOnly: true
+  entityWhitelist:
+    components:
+    - CMUConstructionRobotOwner
+  name: HESCO wall
+  description: A fully raised and packed HESCO wall.
+  graph: AU14HESCOGraph
+  startNode: start
+  targetNode: nodeFilled
+  category: construction-category-structures
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: false
+  isCM: true
+  spawnlist: AU14
+  conditions:
+  - !type:TileNotBlocked
+  - !type:TileBarricadeClear

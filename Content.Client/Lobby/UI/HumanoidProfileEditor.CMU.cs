@@ -1,10 +1,22 @@
 using System.Linq;
+using System.Numerics; // CMU14
 using Content.Client._RMC14.NamedItems;
+// cmu edit start
+using Content.Client.Administration.UI.CustomControls;
+using Content.Client.Humanoid;
+// cmu edit end
 using Content.Client.Lobby.UI.Roles;
 using Content.Client.Message;
 using Content.Client.Stylesheets;
+using Content.Shared.CCVar;
 using Content.Shared.CMU14.CharacterDescription;
+using Content.Shared.CMU14.Medical.Blood; // CMU14
 using Content.Shared.CMU14.Roles;
+// cmu edit start
+using Content.Client.CMU14.Interface;
+using Content.Shared.CMU14.Squads.Foxtrot;
+using Content.Shared.CMU14.Squads.Preference;
+// cmu edit end
 using Content.Shared._RMC14.LinkAccount;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.NamedItems;
@@ -18,6 +30,7 @@ using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
@@ -30,17 +43,21 @@ public sealed partial class HumanoidProfileEditor
 {
     private const int CharacterDescriptionTabIndex = 1;
     private const int RegulationAppearanceTabIndex = 2;
-    private const int InsurgencyTabIndex = 3;
-    private const int ColonyFallTabIndex = 4;
-    private const int DistressSignalTabIndex = 5;
-    private const int TraitsTabIndex = 6;
-    private const int MarkingsTabIndex = 7;
-    private const int NamedItemsTabIndex = 8;
+    private const int InsurgencyTabIndex = 5;
+    private const int ColonyFallTabIndex = 6;
+    private const int DistressSignalTabIndex = 7;
+    // CMU14: Force on Force roles, hijacking, announcements and identification.
+    private const int ForceOnForceTabIndex = 8;
+    private const int TraitsTabIndex = 3;
+    private const int MarkingsTabIndex = 4;
+    private const int NamedItemsTabIndex = 9;
 
     private const float HighJobPreviewScrollDelay = 2.75f;
     private const string GamemodeInsurgency = "Insurgency";
     private const string GamemodeColonyFall = "ColonyFall";
     private const string GamemodeDistressSignal = "DistressSignal";
+    // CMU14: Force on Force roles, hijacking, announcements and identification.
+    private const string GamemodeForceOnForce = "ForceOnForce";
 
     private readonly List<AllegiancePrototype> _allegiances = new();
     private readonly List<OriginPrototype> _origins = new();
@@ -55,6 +72,32 @@ public sealed partial class HumanoidProfileEditor
     private float _previewJobTimer;
     private string _previewJobSignature = string.Empty;
     private bool _previewJobsDirty = true;
+
+    private void OnCrtDividerColorChanged(string _) => ApplyDividerColors();
+
+    private void OnCrtDividerEnabledChanged(bool _) => ApplyDividerColors();
+
+    private void UnsubscribeDividerColors()
+    {
+        _cfgManager.UnsubValueChanged(CCVars.CrtUiColor, OnCrtDividerColorChanged);
+        _cfgManager.UnsubValueChanged(CCVars.CrtUiEnabled, OnCrtDividerEnabledChanged);
+    }
+
+    private void ApplyDividerColors()
+    {
+        ApplyDividerColors(this, StyleNano.CrtGreenDim);
+    }
+
+    private static void ApplyDividerColors(Control control, Color color)
+    {
+        foreach (var child in control.Children)
+        {
+            if (child is HSeparator separator)
+                separator.Color = color;
+
+            ApplyDividerColors(child, color);
+        }
+    }
 
     private void InitializeCmu()
     {
@@ -72,7 +115,14 @@ public sealed partial class HumanoidProfileEditor
         TabContainer.SetTabTitle(TraitsTabIndex, Loc.GetString("humanoid-profile-editor-traits-tab"));
         TabContainer.SetTabTitle(MarkingsTabIndex, Loc.GetString("humanoid-profile-editor-markings-tab"));
         SetupGamemodeTabTitles();
+        // CMU14: Force on Force roles, hijacking, announcements and identification.
+        InitializeForceOnForcePreferences();
+        TabContainer.OnTabChanged += RefreshJobSelectorsIfNeeded; // CMU14: populate pending role lists before displaying them.
         TabContainer.OnTabChanged += _ => ReloadPreview(false);
+
+        ApplyDividerColors();
+        _cfgManager.OnValueChanged(CCVars.CrtUiColor, OnCrtDividerColorChanged);
+        _cfgManager.OnValueChanged(CCVars.CrtUiEnabled, OnCrtDividerEnabledChanged);
 
         RefreshAllegiances();
         AllegianceButton.OnItemSelected += args =>
@@ -88,13 +138,18 @@ public sealed partial class HumanoidProfileEditor
             SetOrigin(args.Id == 0 ? null : _origins[args.Id - 1].ID);
         };
 
+        // cmu edit start
+        InitializeReligion();
+        InitializeGearFlavor();
+        // cmu edit end
+
         InitializeCharacterDescription();
         InitializeRegulationAppearance();
 
         RefreshSynthetic();
 
         foreach (var value in Enum.GetValues<ArmorPreference>())
-            ArmorPreferenceButton.AddItem(value.ToString(), (int)value);
+            ArmorPreferenceButton.AddItem(Loc.GetString($"humanoid-profile-editor-preference-armor-{value.ToString().ToLowerInvariant()}"), (int)value);
 
         ArmorPreferenceButton.OnItemSelected += args =>
         {
@@ -102,48 +157,73 @@ public sealed partial class HumanoidProfileEditor
             SetArmorPreference((ArmorPreference)args.Id);
         };
 
-        SquadPreferenceButton.AddItem(Loc.GetString("loadout-none"), 0);
-        var squad = _entManager.System<SquadSystem>();
-        for (var i = 0; i < squad.SquadPrototypes.Length; i++)
+        // cmu edit start: one entry per GOVFOR/OPFOR platoon squad, named for both sides. The GOVFOR squad
+        // is stored and the mirrored OPFOR squad is used when joining OPFOR. Foxtrot has its own opt-in.
+        SquadPreferenceButton.AddItem(Loc.GetString("cmu-humanoid-profile-editor-squad-preference-none"), 0);
+        for (var i = 0; i < CMUPlatoonSquads.Govfor.Length && i < CMUPlatoonSquads.Opfor.Length; i++)
         {
-            var squadProto = squad.SquadPrototypes[i];
-            if (!squadProto.TryComp(out SquadTeamComponent? team, _componentFactory) || !team.RoundStart)
-                continue;
-
-            SquadPreferenceButton.AddItem(squadProto.Name, i + 1);
+            SquadPreferenceButton.AddItem(Loc.GetString("cmu-humanoid-profile-editor-squad-preference-entry",
+                    ("govfor", CMUSquadName(CMUPlatoonSquads.Govfor[i])),
+                    ("opfor", CMUSquadName(CMUPlatoonSquads.Opfor[i]))),
+                i + 1);
         }
 
         SquadPreferenceButton.OnItemSelected += args =>
         {
             SquadPreferenceButton.SelectId(args.Id);
-            if (args.Id == 0)
+            if (args.Id <= 0 || args.Id > CMUPlatoonSquads.Govfor.Length)
             {
                 SetSquadPreference(null);
                 return;
             }
 
-            if (squad.SquadPrototypes.TryGetValue(args.Id - 1, out var proto))
-                SetSquadPreference(proto.ID);
+            SetSquadPreference(new EntProtoId<SquadTeamComponent>(CMUPlatoonSquads.Govfor[args.Id - 1]));
         };
+        // cmu edit end
 
         PlaytimePerksButton.OnPressed += args => SetPlaytimePerks(args.Button.Pressed);
+        // cmu edit start
+        FoxtrotSquadOptInButton.OnPressed += args =>
+        {
+            Profile = Profile?.WithFoxtrotSquadOptIn(args.Button.Pressed);
+            UpdateFoxtrotSquadOptIn();
+            SetDirty();
+        };
+        UpdateFoxtrotSquadOptIn();
+        // cmu edit end
         XenoPrefix.OnTextChanged += args => SetXenoPrefix(args.Text);
         XenoPostfix.OnTextChanged += args => SetXenoPostfix(args.Text);
 
         RefreshThreatPreferences();
+        // CMU14: Force on Force roles, hijacking, announcements and identification.
+        UpdateEventSideControls(); // CMU14
+        FoFFallbackButton.SelectId((int) (Profile?.FoFFallback ?? ForceOnForceFallback.StayInLobby));
         InitializeNamedItems();
         CrtLobbyTheme.Apply(this);
     }
 
     private void InitializeCharacterDescription()
     {
+        // cmu edit start
         CharacterSkinColorPicker.SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv;
-        CharacterHairColorPicker.SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv;
         CharacterEyeColorPicker.SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv;
 
         CharacterSkinColorPicker.OnColorChanged += OnCharacterSkinColorChanged;
-        CharacterHairColorPicker.OnColorChanged += OnCharacterHairColorChanged;
         CharacterEyeColorPicker.OnColorChanged += OnCharacterEyeColorChanged;
+
+        CharacterSkinSlider.OnValueChanged += _ => OnCharacterSkinSliderChanged();
+        Skin.OnValueChanged += _ => SyncCharacterSkinControls();
+        SpeciesButton.OnItemSelected += _ => SyncCharacterSkinControls();
+
+        _markingsModel.OrganDataChanged += RefreshCharacterHairPickers;
+        _markingsModel.EnforcementsChanged += RefreshCharacterHairPickers;
+        _markingsModel.OrganProfileDataChanged += refresh =>
+        {
+            if (refresh)
+                RefreshCharacterHairPickers();
+        };
+        RefreshCharacterHairPickers();
+        // cmu edit end
 
         ShortExamineEdit.OnTextChanged += args => SetShortExamine(args.Text);
 
@@ -153,12 +233,6 @@ public sealed partial class HumanoidProfileEditor
             text.Length <= 2 && text.All(char.IsDigit) && (text.Length == 0 || int.Parse(text) <= 11);
         HeightFeetEdit.OnTextChanged += _ => UpdateHeightFromEdits();
         HeightInchesEdit.OnTextChanged += _ => UpdateHeightFromEdits();
-
-        WeightEdit.OnTextChanged += args =>
-        {
-            if (int.TryParse(args.Text, out var newWeight))
-                SetWeight(newWeight);
-        };
 
         FullDescriptionEdit.OnTextChanged += _ => SetFullDescription(Rope.Collapse(FullDescriptionEdit.TextRope));
         MedicalRecordEdit.OnTextChanged += _ => SetMedicalRecord(Rope.Collapse(MedicalRecordEdit.TextRope));
@@ -172,6 +246,17 @@ public sealed partial class HumanoidProfileEditor
         {
             BuildButton.SelectId(args.Id);
             SetBuild((BuildType)args.Id);
+        };
+
+        // CMU14: blood type
+        foreach (var bloodType in Enum.GetValues<CMUBloodType>())
+            BloodTypeButton.AddItem(CMUBloodTypes.Name(bloodType), (int)bloodType);
+
+        BloodTypeButton.OnItemSelected += args =>
+        {
+            BloodTypeButton.SelectId(args.Id);
+            Profile = Profile?.WithBloodType((CMUBloodType)args.Id);
+            SetDirty();
         };
 
         HideMetaInformationButton.OnToggled += args =>
@@ -268,18 +353,30 @@ public sealed partial class HumanoidProfileEditor
         DistressSignalTabs.SetTabTitle(0, Loc.GetString("humanoid-profile-editor-government-jobs-tab"));
         DistressSignalTabs.SetTabTitle(1, Loc.GetString("humanoid-profile-editor-threat-roles-tab"));
         DistressSignalTabs.SetTabTitle(2, Loc.GetString("humanoid-profile-editor-antags-tab"));
+        ForceOnForceTabs.SetTabTitle(0, Loc.GetString("humanoid-profile-editor-military-jobs-tab"));
+        ForceOnForceTabs.SetTabTitle(1, Loc.GetString("humanoid-profile-editor-colony-jobs-tab"));
     }
 
     private void UpdateCmuControls()
     {
+        // CMU14: Force on Force roles, hijacking, announcements and identification.
+        UpdateEventSideControls(); // CMU14
+        FoFFallbackButton.SelectId((int) (Profile?.FoFFallback ?? ForceOnForceFallback.StayInLobby));
         MarkPreviewJobsDirty();
         UpdateRegulationHairPickers();
         UpdateAllegianceControls();
         UpdateOriginControls();
+        // cmu edit start
+        UpdateReligionControls();
+        UpdateGearFlavorControls();
+        // cmu edit end
         UpdateArmorPreferenceControls();
         UpdateSquadPreferenceControls();
         UpdateNamedItems();
         UpdatePlaytimePerks();
+        // cmu edit start
+        UpdateFoxtrotSquadOptIn();
+        // cmu edit end
         UpdateCharacterDescriptionControls();
         UpdateXenoPrefix();
         UpdateXenoPostfix();
@@ -428,7 +525,8 @@ public sealed partial class HumanoidProfileEditor
         var previousSignature = _previewJobSignature;
         _previewJobs.Clear();
         if (Profile != null)
-            _previewJobs.AddRange(LobbyHighJobPreview.GetHighPriorityJobs(Profile, _prototypeManager));
+            _previewJobs.AddRange(LobbyHighJobPreview.GetHighPriorityJobs(EventProfile()!, _prototypeManager)
+                .Where(entry => !EventAccess.IsLocked(entry.Job.ID))); // CMU14
 
         _previewJobSignature = LobbyHighJobPreview.GetSignature(_previewJobs);
         _previewJobsDirty = false;
@@ -517,6 +615,7 @@ public sealed partial class HumanoidProfileEditor
         Profile = Profile?.WithOrigin(value is null
             ? (ProtoId<OriginPrototype>?) null
             : new ProtoId<OriginPrototype>(value));
+        CMURecomposeName();
         SetDirty();
     }
 
@@ -566,16 +665,15 @@ public sealed partial class HumanoidProfileEditor
         SetCharacterHeight(feet.Length == 1 && inches.Length is 1 or 2 ? $"{feet}'{inches}" : string.Empty);
     }
 
-    private void SetWeight(int value)
-    {
-        Profile = Profile?.WithWeight(value);
-        SetDirty();
-    }
-
+    // CMU14 method: keep the Character Records build and visible body in sync.
     private void SetBuild(BuildType value)
     {
-        Profile = Profile?.WithBuild(value);
-        SetDirty();
+        if (Profile is null)
+            return;
+
+        Profile = Profile.WithBuild(value);
+        _markingsModel.Markings = Profile.Appearance.Markings;
+        ReloadPreview();
     }
 
     private void SetHideMetaInformation(bool value)
@@ -628,17 +726,18 @@ public sealed partial class HumanoidProfileEditor
         if (Profile is null)
             return;
 
-        var index = 0;
-        if (Profile.SquadPreference is { } preference)
-        {
-            var squads = new List<EntityPrototype>(_entManager.System<SquadSystem>().SquadPrototypes)
-                .Select(squad => squad.ID)
-                .ToList();
-            index = squads.IndexOf(preference.Id) + 1;
-        }
-
-        SquadPreferenceButton.SelectId(index);
+        // cmu edit start: entries are the platoon squad slots; a preference for either side's squad selects it
+        var slot = CMUPlatoonSquads.GetSlot(Profile.SquadPreference?.Id);
+        SquadPreferenceButton.SelectId(slot >= 0 && slot < CMUPlatoonSquads.Govfor.Length ? slot + 1 : 0);
+        // cmu edit end
     }
+
+    // cmu edit start
+    private string CMUSquadName(string squadId)
+    {
+        return _prototypeManager.TryIndex<EntityPrototype>(squadId, out var proto) ? proto.Name : squadId;
+    }
+    // cmu edit end
 
     private void UpdateNamedItems()
     {
@@ -648,6 +747,21 @@ public sealed partial class HumanoidProfileEditor
         NamedItems.Armor.Text = Profile?.NamedItems.ArmorName ?? string.Empty;
         NamedItems.Sentry.Text = Profile?.NamedItems.SentryName ?? string.Empty;
     }
+
+    // cmu edit start
+    /// <summary>
+    /// The opt-in uses the lobby ready toggle's two looks, so on and off read at a glance.
+    /// </summary>
+    private void UpdateFoxtrotSquadOptIn()
+    {
+        var optedIn = Profile?.FoxtrotSquadOptIn ?? false;
+        CmuReadyToggle.Apply(FoxtrotSquadOptInButton, optedIn);
+        FoxtrotSquadOptInButton.Pressed = optedIn;
+        FoxtrotSquadOptInButton.Text = Loc.GetString(optedIn
+            ? "cmu-humanoid-profile-editor-foxtrot-squad-opted-in"
+            : "cmu-humanoid-profile-editor-foxtrot-squad-opted-out");
+    }
+    // cmu edit end
 
     private void UpdatePlaytimePerks()
     {
@@ -663,19 +777,19 @@ public sealed partial class HumanoidProfileEditor
         HeightInchesEdit.Text = heightParts.Length == 2 ? heightParts[1] : string.Empty;
         _loadingHeightControls = false;
 
-        WeightEdit.Text = (Profile?.Weight ?? 160).ToString();
+        // CMU14: legacy profile weight is retained only for stored profiles.
         FullDescriptionEdit.TextRope = new Rope.Leaf(Profile?.FullDescription ?? string.Empty);
         MedicalRecordEdit.TextRope = new Rope.Leaf(Profile?.MedicalRecord ?? string.Empty);
         CriminalRecordEdit.TextRope = new Rope.Leaf(Profile?.CriminalRecord ?? string.Empty);
         GeneralRecordEdit.TextRope = new Rope.Leaf(Profile?.GeneralRecord ?? string.Empty);
         BuildButton.SelectId((int)(Profile?.Build ?? BuildType.Average));
+        BloodTypeButton.SelectId((int)(Profile?.BloodType ?? CMUBloodType.OPositive)); // CMU14
         HideMetaInformationButton.Pressed = Profile?.HideMetaInformation ?? false;
         UpdateHideMetaInformationButtonText();
 
         SkinToneNameLabel.Text = Profile is null
             ? string.Empty
             : NamedColorHelper.NearestColorName(Profile.Appearance.SkinColor);
-        HairColorNameLabel.Text = GetNormalHairColorName(Profile);
         EyeColorNameLabel.Text = Profile is null
             ? string.Empty
             : NamedColorHelper.NearestColorName(Profile.Appearance.EyeColor);
@@ -684,36 +798,80 @@ public sealed partial class HumanoidProfileEditor
             return;
 
         _loadingCharacterColorControls = true;
-        CharacterSkinColorPicker.Color = Profile.Appearance.SkinColor;
-        CharacterHairColorPicker.Color = GetNormalHairColor(Profile) ?? Color.White;
         CharacterEyeColorPicker.Color = Profile.Appearance.EyeColor;
         _loadingCharacterColorControls = false;
+
+        // cmu edit start
+        SyncCharacterSkinControls();
+        // cmu edit end
     }
 
-    private static string GetNormalHairColorName(HumanoidCharacterProfile? profile)
+    // cmu edit start
+    private void SyncCharacterSkinControls()
     {
-        return GetNormalHairColor(profile) is { } color
-            ? NamedColorHelper.NearestColorName(color)
-            : string.Empty;
+        if (Profile is null)
+            return;
+
+        var skin = _prototypeManager.Index<SpeciesPrototype>(Profile.Species).SkinColoration;
+        var strategy = _prototypeManager.Index(skin).Strategy;
+        var unary = strategy.InputType == SkinColorationStrategyInput.Unary;
+
+        _loadingCharacterColorControls = true;
+        CharacterSkinSlider.Visible = unary;
+        CharacterSkinColorPicker.Visible = !unary;
+        if (unary)
+            CharacterSkinSlider.Value = strategy.ToUnary(Profile.Appearance.SkinColor);
+        else
+            CharacterSkinColorPicker.Color = Profile.Appearance.SkinColor;
+        _loadingCharacterColorControls = false;
+
+        SkinToneNameLabel.Text = NamedColorHelper.NearestColorName(Profile.Appearance.SkinColor);
     }
 
-    private static Color? GetNormalHairColor(HumanoidCharacterProfile? profile)
+    private void OnCharacterSkinSliderChanged()
     {
-        if (profile is null)
-            return null;
+        if (_loadingCharacterColorControls || Profile is null)
+            return;
 
-        foreach (var layers in profile.Appearance.Markings.Values)
+        Skin.Value = CharacterSkinSlider.Value;
+        OnSkinColorOnValueChanged();
+        SyncCharacterSkinControls();
+    }
+
+    private void RefreshCharacterHairPickers()
+    {
+        CharacterHairPickers.RemoveAllChildren();
+
+        foreach (var layer in new[] { HumanoidVisualLayers.Hair, HumanoidVisualLayers.FacialHair })
         {
-            if (layers.TryGetValue(HumanoidVisualLayers.Hair, out var markings) &&
-                markings.Count > 0 &&
-                markings[0].MarkingColors.Count > 0)
+            foreach (var (organ, organData) in _markingsModel.OrganData)
             {
-                return markings[0].MarkingColors[0];
+                if (!organData.Layers.Contains(layer) ||
+                    !_markingsModel.OrganProfileData.TryGetValue(organ, out var profileData))
+                {
+                    continue;
+                }
+
+                var markings = _markingsModel.EnforceGroupAndSexRestrictions
+                    ? _markingManager.MarkingsByLayerAndGroupAndSex(layer, organData.Group, profileData.Sex)
+                    : _markingManager.MarkingsByLayer(layer);
+
+                if (markings.Count == 0)
+                    break;
+
+                CharacterHairPickers.AddChild(new HSeparator { Color = StyleNano.CrtGreenDim, Margin = new Thickness(0, 5) });
+                CharacterHairPickers.AddChild(new Label { Text = Loc.GetString($"markings-layer-{layer}") });
+                CharacterHairPickers.AddChild(new LayerMarkingPicker(_markingsModel, organ, layer, markings)
+                {
+                    HorizontalExpand = true,
+                    MinHeight = 350,
+                    ShowFooter = false,
+                });
+                break;
             }
         }
-
-        return null;
     }
+    // cmu edit end
 
     private void OnCharacterSkinColorChanged(Color color)
     {
@@ -730,23 +888,9 @@ public sealed partial class HumanoidProfileEditor
         ReloadProfilePreview();
     }
 
-    private void OnCharacterHairColorChanged(Color color)
-    {
-        if (_loadingCharacterColorControls || Profile is null)
-            return;
-
-        foreach (var (organ, layers) in _markingsModel.Markings)
-        {
-            if (!layers.TryGetValue(HumanoidVisualLayers.Hair, out var markings))
-                continue;
-
-            foreach (var marking in markings)
-            {
-                for (var i = 0; i < marking.MarkingColors.Count; i++)
-                    _markingsModel.TrySetMarkingColor(organ, HumanoidVisualLayers.Hair, marking.MarkingId, i, color);
-            }
-        }
-    }
+    // cmu edit start
+    // hair color handler removed, hair is colored in the hair menu
+    // cmu edit end
 
     private void OnCharacterEyeColorChanged(Color color)
     {
@@ -779,7 +923,7 @@ public sealed partial class HumanoidProfileEditor
 
     public void RefreshSynthetic()
     {
-        SyntheticContainer.DisposeAllChildren();
+        SyntheticContainer.ReleaseChildren();
         var selector = new RequirementsSelector { Margin = new Thickness(3f, 3f, 3f, 0f) };
         selector.Setup(
             [("humanoid-profile-editor-synthetic-yes-button", 0),
@@ -806,13 +950,82 @@ public sealed partial class HumanoidProfileEditor
             selector.UnlockRequirements();
         }
 
+        // CMU14 Synthetic Character Preferences Begin
+        var generationRow = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            Margin = new Thickness(3f, 3f, 3f, 0f),
+            Visible = Profile?.Synthetic == true,
+        };
+        generationRow.AddChild(new Label
+        {
+            Text = Loc.GetString("cmu-profile-editor-synthetic-generation-label"),
+        });
+        generationRow.AddChild(new Control { HorizontalExpand = true });
+
+        var generationSelector = new OptionButton { MinWidth = 140 };
+        for (var generation = HumanoidCharacterProfile.MinSyntheticGeneration;
+             generation <= HumanoidCharacterProfile.MaxSyntheticGeneration;
+             generation++)
+        {
+            generationSelector.AddItem(
+                Loc.GetString($"cmu-profile-editor-synthetic-generation-{generation}"),
+                generation - HumanoidCharacterProfile.MinSyntheticGeneration);
+        }
+
+        generationSelector.SelectId((Profile?.SyntheticGeneration ?? HumanoidCharacterProfile.MinSyntheticGeneration)
+            - HumanoidCharacterProfile.MinSyntheticGeneration);
+        generationRow.AddChild(generationSelector);
+
+        var modelSuffixRow = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Horizontal,
+            Margin = new Thickness(3f, 3f, 3f, 0f),
+            Visible = Profile?.Synthetic == true,
+        };
+        modelSuffixRow.AddChild(new Label
+        {
+            Text = Loc.GetString("cmu-profile-editor-synthetic-model-suffix-label"),
+        });
+        modelSuffixRow.AddChild(new Control { HorizontalExpand = true });
+
+        var modelSuffixEdit = new LineEdit
+        {
+            MinSize = new Vector2(180, 0),
+            Text = Profile?.SyntheticModelSuffix ?? string.Empty,
+            IsValid = text => text.Length <= HumanoidCharacterProfile.SyntheticModelSuffixMaxLength,
+        };
+        modelSuffixRow.AddChild(modelSuffixEdit);
+
         selector.OnSelected += preference =>
         {
             Profile = Profile?.WithSynthetic(preference == 0);
+            generationRow.Visible = preference == 0;
+            modelSuffixRow.Visible = preference == 0;
+            CMUUpdateSyntheticNameFields();
+            CMURecomposeName();
             SetDirty();
+            UpdateSaveButton();
             RefreshJobs();
         };
+        generationSelector.OnItemSelected += args =>
+        {
+            generationSelector.SelectId(args.Id);
+            Profile = Profile?.WithSyntheticGeneration(args.Id + HumanoidCharacterProfile.MinSyntheticGeneration);
+            SetDirty();
+            UpdateSaveButton();
+        };
+        modelSuffixEdit.OnTextChanged += args =>
+        {
+            Profile = Profile?.WithSyntheticModelSuffix(args.Text);
+            SetDirty();
+            UpdateSaveButton();
+        };
+
         SyntheticContainer.AddChild(selector);
+        SyntheticContainer.AddChild(generationRow);
+        SyntheticContainer.AddChild(modelSuffixRow);
+        // CMU14 End
     }
 
     public void RefreshAllegiances()
@@ -843,8 +1056,8 @@ public sealed partial class HumanoidProfileEditor
 
     public void RefreshThreatPreferences()
     {
-        ColonyThreatPreferenceList.DisposeAllChildren();
-        DistressThreatPreferenceList.DisposeAllChildren();
+        ColonyThreatPreferenceList.ReleaseChildren();
+        DistressThreatPreferenceList.ReleaseChildren();
         _threatPreferenceButtons.Clear();
         PopulateThreatPreferenceList(ColonyThreatPreferenceList, GamemodeColonyFall);
         PopulateThreatPreferenceList(DistressThreatPreferenceList, GamemodeDistressSignal);
@@ -857,7 +1070,7 @@ public sealed partial class HumanoidProfileEditor
     {
         target.AddChild(new Label
         {
-            Text = "THREATS",
+            Text = Loc.GetString("humanoid-profile-editor-threats-label"), 
             Margin = new Thickness(6f, 4f, 0f, 6f),
             StyleClasses = { StyleNano.StyleClassCrtHeading },
         });
@@ -915,6 +1128,17 @@ public sealed partial class HumanoidProfileEditor
 
     private void SetThreatPreference(string gamemode, string threat, bool value)
     {
+        // An empty preference set means "open to all" server-side, so a first No press would be a
+        // no-op. Seed every visible threat so the press does what the buttons show.
+        if (Profile != null && Profile.GetThreatPreferencesForGamemode(gamemode).Count == 0)
+        {
+            foreach (var visible in _prototypeManager.EnumeratePrototypes<ThreatPrototype>()
+                         .Where(visible => IsThreatVisibleForGamemode(visible, gamemode)))
+            {
+                Profile = Profile.WithGamemodeThreatPreference(gamemode, visible.ID, true);
+            }
+        }
+
         Profile = Profile?.WithGamemodeThreatPreference(gamemode, new ProtoId<ThreatPrototype>(threat), value);
         SetDirty();
     }
@@ -923,7 +1147,10 @@ public sealed partial class HumanoidProfileEditor
     {
         foreach (var (gamemode, threat, yes, no) in _threatPreferenceButtons)
         {
-            var selected = Profile?.GetThreatPreferencesForGamemode(gamemode).Any(id => id.Id == threat) == true;
+            // An empty preference set behaves as "open to all"; show that instead of a false No.
+            var preferences = Profile?.GetThreatPreferencesForGamemode(gamemode);
+            var selected = preferences is not { Count: > 0 }
+                || preferences.Any(id => id.Id == threat);
             yes.Pressed = selected;
             no.Pressed = !selected;
         }
@@ -933,33 +1160,45 @@ public sealed partial class HumanoidProfileEditor
     {
         if (threat.BlacklistedGamemodes.Any(mode => mode.Equals(gamemode, StringComparison.OrdinalIgnoreCase)))
             return false;
-        return threat.whitelistedgamemodes.Count == 0 ||
-               threat.whitelistedgamemodes.Any(mode => mode.Equals(gamemode, StringComparison.OrdinalIgnoreCase));
+        return threat.WhitelistedGamemodes.Count == 0 ||
+               threat.WhitelistedGamemodes.Any(mode => mode.Equals(gamemode, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string GetThreatDisplayName(ThreatPrototype threat)
     {
+        if (threat.Name is { } name) // CMU14: use an authored threat name when available.
+            return Loc.GetString(name);
+
         var id = threat.ID;
         var suffix = string.Empty;
         if (id.EndsWith("OnMarker", StringComparison.OrdinalIgnoreCase))
         {
             id = id[..^"OnMarker".Length];
-            suffix = " (Marker)";
+            suffix = " " + Loc.GetString("humanoid-profile-editor-threat-marker-suffix"); 
         }
 
-        if (id.EndsWith("CF", StringComparison.OrdinalIgnoreCase))
+        if (id.EndsWith("CF", StringComparison.OrdinalIgnoreCase) ||
+            id.EndsWith("DS", StringComparison.OrdinalIgnoreCase)) 
+        {
             id = id[..^2];
+        }
         if (id.EndsWith("Threat", StringComparison.OrdinalIgnoreCase))
             id = id[..^"Threat".Length];
 
-        return id.ToLowerInvariant() switch
+        var key = id.ToLowerInvariant() switch
         {
-            "xeno" => "Xenomorph" + suffix,
-            "ape" => "Apes" + suffix,
-            "cultist" => "Cultists" + suffix,
-            "wendigo" => "Wendigo" + suffix,
-            _ => HumanizePrototypeId(id) + suffix,
+            "xeno" => "humanoid-profile-editor-threat-xeno",
+            "ape" => "humanoid-profile-editor-threat-ape",
+            "cultist" => "humanoid-profile-editor-threat-cultist",
+            "wendigo" => "humanoid-profile-editor-threat-wendigo",
+            "abominations" => "humanoid-profile-editor-threat-abomination",
+            "tribals" => "humanoid-profile-editor-threat-tribal",
+            "neomorphs" => "humanoid-profile-editor-threat-neomorph",
+            "badbloodclan" => "humanoid-profile-editor-threat-badbloodclan",
+            _ => null,
         };
+
+        return (key != null ? Loc.GetString(key) : HumanizePrototypeId(id)) + suffix;
     }
 
     private static string HumanizePrototypeId(string id)

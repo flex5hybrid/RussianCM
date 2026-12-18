@@ -1,0 +1,20 @@
+author: KeiKiyomi
+category: CMU
+changes:
+- message: CT vendor C-UGVs now start with metal, plasteel, wood and glass supplies.
+  type: Add
+- message: C-UGVs can repair structures in an assigned area and automatically repair
+    nearby synthetics.
+  type: Add
+- message: C-UGVs can build HESCO walls, automatically refuel, and use owner-set construction
+    priorities.
+  type: Add
+- message: Smart-welding visor controls, owner HUD status icons and a C-UGV guidebook
+    entry.
+  type: Add
+- message: C-UGVs try to avoid detected hazards when planning routes.
+  type: Tweak
+- message: Correct C-UGV material storage, multi-step construction and manual refueling.
+  type: Fix
+time: '2026-12-03T21:38:59.0000000+00:00'
+url: https://github.com/cmss13-devs/ColonialMarines14/pull/2650

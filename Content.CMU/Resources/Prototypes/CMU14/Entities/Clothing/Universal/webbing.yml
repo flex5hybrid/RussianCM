@@ -51,7 +51,7 @@
   parent: CMWebbingBase
   id: AU14WebbingDumpPouch
   name: dump pouch webbing
-  description: A pouch to dump your empty mags into.
+  description: A pouch to dump your empty mags into. Holds three full magazines, or three empty ones in the space of each full one.
   components:
     - type: Sprite
       sprite: CMU14/Clothing/UniversalWebbing/dumpouch.rsi
@@ -59,8 +59,10 @@
     - type: Storage
       maxItemSize: Normal
       grid:
-            - 0,0,5,1 # 3 slots
+        - 0,0,8,0 # 3 slots, or 9 empty magazines
     - type: FixedItemSizeStorage
+      size: 3,1
+    - type: CMUEmptyMagazineStorage
     - type: IgnoreContentsSize
       items:
         tags:
@@ -76,7 +78,7 @@
         - type: Storage
           maxItemSize: Small
           grid:
-            - 0,0,5,1 # 3 slots
+            - 0,0,8,0 # 3 slots, or 9 empty magazines
         - type: IgnoreContentsSize
           items:
             tags:
@@ -89,6 +91,8 @@
               - PillCanister
               - CMSurgicalCase
         - type: FixedItemSizeStorage
+          size: 3,1
+        - type: CMUEmptyMagazineStorage
         - type: RMCStorageEjectHand
           state: Open
         - type: ExplosionResistance
@@ -279,7 +283,7 @@
           amount: 5
 
 - type: entity
-  parent: CMWebbingBase
+  parent: CMWebbingSurgicalGreen
   id: CMU14DropSurgicalGreen
   name: green surgical drop pouch
   description: A greenish synthcotton drop pouch purpose-made for holding surgical tools.
@@ -288,52 +292,6 @@
   - type: Sprite
     sprite: CMU14/Clothing/UniversalWebbing/drop_surgical_green.rsi
     state: webbing
-  - type: Webbing
-    components:
-    - type: Storage
-      maxItemSize: Small
-      grid:
-      - 0,0,13,3 # 14 slots
-      whitelist:
-        tags:
-        - CMTraumaKit
-        - CMBurnKit
-        - CMSurgicalLine
-        - CMSynthGraft
-        - CMUCastItem
-        components:
-        - CMSurgeryTool
-    - type: FixedItemSizeStorage
-  - type: Storage
-    maxItemSize: Small
-    grid:
-    - 0,0,13,3 # 14 slots
-    whitelist:
-      tags:
-      - CMTraumaKit
-      - CMBurnKit
-      - CMSurgicalLine
-      - CMSynthGraft
-      - CMUCastItem
-      components:
-      - CMSurgeryTool
-  - type: FixedItemSizeStorage
-  - type: StorageFill
-    contents:
-    - id: CMScalpel
-    - id: CMHemostat
-    - id: CMRetractor
-    - id: CMTraumaKit10
-    - id: CMCautery
-    - id: CMCircularSaw
-    - id: CMSurgicalDrill
-    - id: CMBoneGel
-    - id: CMBonesetter
-    - id: CMUBoneGraftItem
-    - id: CMUOrganClampItem
-    - id: CMSurgicalLine
-    - id: CMSynthGraft
-    - id: CMUCastItem
 
 - type: entity
   parent: CMU14DropSurgicalGreen

@@ -1,3 +1,4 @@
+using Content.Shared.CMU14.Roles.Ranks;
 using System.Linq;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Shared.GameTicking;
@@ -140,7 +141,7 @@ public sealed partial class ChevronSystem : EntitySystem
         var profile = pending.Profile;
         var platoon = ResolvePlatoonFromMobFaction(mob);
         var chevronMap = ResolveChevronMapForPlatoon(jobPrototype, platoon);
-        TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, pending.JobId, platoon?.ID);
+        TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, pending.JobId, CMURankPreferences.Agency(jobPrototype) ?? platoon?.ID);
         RemComp<ChevronPendingComponent>(mob);
     }
 
@@ -169,7 +170,7 @@ public sealed partial class ChevronSystem : EntitySystem
 
         if (HasEquippedJumpsuit(mob))
         {
-            TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, jobId, platoon?.ID);
+            TrySpawnFirstValidChevron(chevronMap, profile, playTimes, mob, jobId, CMURankPreferences.Agency(jobPrototype) ?? platoon?.ID);
         }
         else
         {
@@ -249,7 +250,7 @@ public sealed partial class ChevronSystem : EntitySystem
         if (!TryComp<NpcFactionMemberComponent>(mob, out var factionMember))
             return null;
 
-        var platoonRule = EntitySystem.Get<PlatoonSpawnRuleSystem>();
+        var platoonRule = EntityManager.System<PlatoonSpawnRuleSystem>();
 
         foreach (var faction in factionMember.Factions)
         {
@@ -277,35 +278,40 @@ public sealed partial class ChevronSystem : EntitySystem
     {
         if (platoon?.ChevronOverrides != null)
         {
+            Dictionary<ProtoId<RankPrototype>, ChevronDefinition>? best = null;
+            var bestDistance = int.MaxValue;
             foreach (var (overrideJobId, overrideChevrons) in platoon.ChevronOverrides)
             {
-                if (JobInheritsFrom(job.ID, overrideJobId.Id))
+                if (InheritanceDistance(job.ID, overrideJobId.Id) is { } distance && distance < bestDistance)
                 {
-                    return overrideChevrons.ToDictionary(
-                        kvp => kvp.Key.Id,
-                        kvp => kvp.Value);
+                    best = overrideChevrons;
+                    bestDistance = distance;
                 }
             }
+
+            if (best != null)
+                return best.ToDictionary(kvp => kvp.Key.Id, kvp => kvp.Value);
         }
 
         return job.Chevrons;
     }
 
-    private bool JobInheritsFrom(string jobId, string ancestorId)
+    private int? InheritanceDistance(string jobId, string ancestorId)
     {
         if (jobId == ancestorId)
-            return true;
+            return 0;
 
         if (!_prototypes.TryIndex<JobPrototype>(jobId, out var job) || job.Parents == null)
-            return false;
+            return null;
 
+        int? closest = null;
         foreach (var parent in job.Parents)
         {
-            if (JobInheritsFrom(parent, ancestorId))
-                return true;
+            if (InheritanceDistance(parent, ancestorId) is { } distance && (closest == null || distance + 1 < closest))
+                closest = distance + 1;
         }
 
-        return false;
+        return closest;
     }
 
     private void TrySpawnFirstValidChevron(
@@ -381,7 +387,8 @@ public sealed partial class ChevronSystem : EntitySystem
             return null;
 
         // Try preferred rank first
-        var preferredRankId = platoon != null ? profile?.GetRankPreference(jobId, platoon.ID) : null;
+        var key = CMURankPreferences.Agency(jobPrototype) ?? platoon?.ID;
+        var preferredRankId = key != null ? profile?.GetRankPreference(jobId, key) : null;
         if (preferredRankId != null &&
             chevronMap.TryGetValue(preferredRankId, out var preferredDef) &&
             IsChevronValid(preferredDef, profile, playTimes) &&

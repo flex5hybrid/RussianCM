@@ -1,11 +1,18 @@
 #pragma warning disable RA0002 // The fixture controls phase durations and inspects committed transport state.
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.CMU14.Hospital;
+using Content.Server.CMU14.ColonyEconomy;
+using Content.Server.CMU14.Dropship;
+using Content.Server.CMU14.ZLevels.Core;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Medical.Stasis;
+using Content.Shared._RMC14.Requisitions.Components;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Hospital;
+using Content.Shared.CMU14.Threats;
+using Content.Shared.CMU14;
 using Content.Shared.CMU14.Round;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -17,12 +24,20 @@ namespace Content.IntegrationTests.CMU14.Medical.Hospital;
 [TestFixture]
 public sealed class HospitalFtlRoundTripTest
 {
-    [Test, Category("HospitalTransport"), Timeout(180000)]
-    public async Task RealDeliveryAndPickupRetryCooldownAndSettleOnceAfterReturning()
+    // CMU14: exercise each payment destination through the real settlement lifecycle.
+    [TestCase(false, false, "AU14HospitalEmergencyComputer", null)]
+    [TestCase(true, false, "CMUHospitalEmergencyComputerColony", null)]
+    [TestCase(false, true, "CMUHospitalEmergencyComputerColony", null)]
+    [TestCase(false, false, "CMUHospitalEmergencyComputerGovfor", "govfor")]
+    [TestCase(false, false, "CMUHospitalEmergencyComputerOpfor", "opfor")]
+    [Category("HospitalTransport"), CancelAfter(180000)]
+    public async Task RealDeliveryAndPickupRetryCooldownAndSettleOnceAfterReturning(bool staleReservation, bool differentDeck,
+        string computerPrototype, string? payoutFaction)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var map = await pair.CreateTestMap();
+        var computerDeck = differentDeck ? await pair.CreateTestMap() : map;
         var entities = server.EntMan;
         var originalArrivalTime = server.CfgMan.GetCVar(CCVars.FTLArrivalTime);
         var transportEntities = new HashSet<EntityUid>();
@@ -34,10 +49,14 @@ public sealed class HospitalFtlRoundTripTest
         EntityUid delivery = default;
         EntityUid pickup = default;
         EntityUid pickupReturnMap = default;
+        EntityUid? deckNetwork = null;
         HospitalEmergencyComputerComponent hospital = default!;
         var initialMaps = 0;
         var initialGrids = 0;
         var expectedReward = 0;
+        var colonyBudget = server.System<ColonyBudgetSystem>();
+        var originalBudget = 0f;
+        var accounts = new Dictionary<string, EntityUid>();
 
         try
         {
@@ -47,13 +66,34 @@ public sealed class HospitalFtlRoundTripTest
                 // are shortened; no successful FTL completion is injected by this test.
                 Assert.That(server.CfgMan.GetCVar(CCVars.FTLCooldown), Is.EqualTo(60f));
                 server.CfgMan.SetCVar(CCVars.FTLArrivalTime, 0.1f);
-                computer = entities.SpawnEntity("AU14HospitalEmergencyComputer", map.GridCoords);
+                if (differentDeck)
+                {
+                    // The Bush hospital pad is on another deck of a faction-owned carrier.
+                    entities.EnsureComponent<ShipFactionComponent>(computerDeck.Grid).Faction = "govfor";
+                    var zLevels = server.System<CMUZLevelsSystem>();
+                    var network = zLevels.CreateZNetwork();
+                    deckNetwork = network.Owner;
+                    Assert.That(zLevels.TryAddMapsIntoZNetwork(network,
+                        new Dictionary<EntityUid, int> { [map.MapUid] = 0, [computerDeck.MapUid] = 1 }), Is.True);
+                }
+                originalBudget = colonyBudget.GetBudget();
+                foreach (var faction in new[] { "govfor", "opfor", "unassigned" })
+                {
+                    var account = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+                    var accountComp = entities.AddComponent<RequisitionsAccountComponent>(account);
+                    accountComp.Faction = faction;
+                    accountComp.Balance = 100;
+                    accountComp.Started = true;
+                    accounts.Add(faction, account);
+                }
+                computer = entities.SpawnEntity(computerPrototype, computerDeck.GridCoords);
                 actor = entities.SpawnEntity("CMMobHuman", map.GridCoords);
                 entities.EnsureComponent<CMInStasisComponent>(actor);
                 // Keep the landing shuttle away from the hospital and its patient.
                 landing = entities.SpawnEntity("AU14HospitalDropshipLandingZone",
                     new EntityCoordinates(map.MapUid, new Vector2(50, 0)));
                 hospital = entities.GetComponent<HospitalEmergencyComputerComponent>(computer);
+                Assert.That(hospital.RequisitionsFaction, Is.EqualTo(payoutFaction));
                 hospital.MinCasualties = hospital.MaxCasualties = 1;
                 hospital.ShuttleStartupTime = 0.1f;
                 // Retain an observable departure phase between one-second polls.
@@ -70,6 +110,12 @@ public sealed class HospitalFtlRoundTripTest
                 Assert.That(hospital.Status, Is.EqualTo(HospitalEmergencyStatus.Arriving), hospital.TransportFailure);
                 delivery = CaptureTransport();
                 Assert.That(hospital.ExpectedDestination, Is.EqualTo(landing));
+                var otherPad = entities.SpawnEntity("AU14HospitalDropshipLandingZone",
+                    new EntityCoordinates(map.MapUid, new Vector2(60, 0)));
+                var permission = new CMUDropshipLandingPermissionEvent(otherPad);
+                entities.EventBus.RaiseLocalEvent(delivery, ref permission);
+                Assert.That(permission.Allowed, Is.False, "the hospital lease must not authorize another pad on the same carrier");
+                entities.DeleteEntity(otherPad);
                 patient = hospital.Patients.Single();
                 // Treatment is exercised by other tests. Preserve a healthy patient
                 // through the real transport clocks without adding ambient pathology.
@@ -83,6 +129,21 @@ public sealed class HospitalFtlRoundTripTest
             {
                 AssertLanded(delivery);
                 Assert.That(entities.GetComponent<TransformComponent>(patient).GridUid, Is.EqualTo(delivery));
+                Assert.That(server.System<AtmosphereSystem>().GetTileMixture(patient)?.Pressure, Is.GreaterThan(50f),
+                    "The patient must arrive on a pressurized cabin tile.");
+                var markers = entities.AllEntityQueryEnumerator<ThreatSpawnMarkerComponent, TransformComponent>();
+                var patientBerths = 0;
+                while (markers.MoveNext(out var berth, out var marker, out var transform))
+                {
+                    if (!marker.ThirdParty || transform.GridUid != delivery)
+                        continue;
+
+                    patientBerths++;
+                    Assert.That(server.System<AtmosphereSystem>().GetTileMixture(berth)?.Pressure, Is.GreaterThan(50f),
+                        $"Hospital berth at {transform.Coordinates} must be pressurized after landing.");
+                }
+
+                Assert.That(patientBerths, Is.Positive);
                 server.System<SharedTransformSystem>().SetCoordinates(patient, map.GridCoords);
                 entities.EventBus.RaiseLocalEvent(computer, new HospitalEmergencyReleaseShuttleMsg { Actor = actor });
                 AssertWaitingForCooldown(delivery);
@@ -98,6 +159,7 @@ public sealed class HospitalFtlRoundTripTest
                 Assert.That(hospital.Patients, Does.Contain(patient));
                 Assert.That(hospital.LastPayout, Is.Zero);
                 Assert.That(CashTotal(), Is.Zero);
+                AssertBudgets(0);
                 Assert.That(server.System<HospitalEmergencySystem>().AssessDischarge(patient).Cleared, Is.True);
                 entities.EventBus.RaiseLocalEvent(computer, new HospitalEmergencyRequestPickupMsg { Actor = actor });
                 Assert.That(hospital.Status, Is.EqualTo(HospitalEmergencyStatus.PickupInbound), hospital.TransportFailure);
@@ -129,6 +191,7 @@ public sealed class HospitalFtlRoundTripTest
                 Assert.That(hospital.Status, Is.EqualTo(HospitalEmergencyStatus.ShuttleDeparting));
                 Assert.That(hospital.LastPayout, Is.Zero);
                 Assert.That(CashTotal(), Is.Zero);
+                AssertBudgets(0);
                 Assert.That(entities.IsQueuedForDeletion(patient), Is.False);
             });
             await WaitForPhase(HospitalEmergencyStatus.RewardReady, 10);
@@ -140,31 +203,65 @@ public sealed class HospitalFtlRoundTripTest
                 Assert.That(hospital.Patients, Is.Empty);
                 Assert.That(hospital.LastMissedInjuries, Is.Zero);
                 Assert.That(hospital.LastPayout, Is.EqualTo(expectedReward));
-                Assert.That(CashTotal(), Is.EqualTo(expectedReward));
+                Assert.That(CashTotal(), Is.Zero, "Hospital payments go directly to the budget.");
+                AssertBudgets(expectedReward);
 
                 var duplicate = new FTLCompletedEvent(pickup, pickupReturnMap);
                 entities.EventBus.RaiseEvent(EventSource.Local, ref duplicate);
                 entities.EventBus.RaiseLocalEvent(computer, new HospitalEmergencyReleaseShuttleMsg { Actor = actor });
                 Assert.That(hospital.Status, Is.EqualTo(HospitalEmergencyStatus.RewardReady));
                 Assert.That(hospital.LastPayout, Is.EqualTo(expectedReward));
-                Assert.That(CashTotal(), Is.EqualTo(expectedReward), "Repeated completion/release cannot issue a second payment.");
+                Assert.That(CashTotal(), Is.Zero);
+                AssertBudgets(expectedReward); // Repeated completion/release cannot issue a second payment.
             });
+
+            // The next incident is the third shuttle call, using the same landing pad.
+            await server.WaitAssertion(() =>
+            {
+                if (staleReservation)
+                    server.System<SharedDropshipSystem>().SetDestinationShip(landing, pickup);
+                server.System<HospitalEmergencySystem>().SetNextIncidentDelay(TimeSpan.FromSeconds(1));
+            });
+            await WaitForPhase(HospitalEmergencyStatus.AwaitingApproval, 5);
+            await server.WaitAssertion(() =>
+            {
+                entities.EventBus.RaiseLocalEvent(computer, new HospitalEmergencyApproveLandingMsg { Actor = actor });
+                Assert.That(hospital.Status, Is.EqualTo(HospitalEmergencyStatus.Arriving), hospital.TransportFailure);
+                delivery = CaptureTransport();
+                patient = hospital.Patients.Single();
+                entities.EnsureComponent<CMInStasisComponent>(patient);
+            });
+            await WaitForPhase(HospitalEmergencyStatus.ManualUnloading, 10);
+            await server.WaitAssertion(() => AssertLanded(delivery));
         }
         finally
         {
             await server.WaitPost(() =>
             {
                 server.CfgMan.SetCVar(CCVars.FTLArrivalTime, originalArrivalTime);
+                colonyBudget.SetBudget(originalBudget);
+                foreach (var account in accounts.Values)
+                    entities.DeleteEntity(account);
                 foreach (var uid in transportEntities.Append(patient).Append(computer).Append(actor).Append(landing))
                 {
                     if (entities.EntityExists(uid))
                         entities.DeleteEntity(uid);
                 }
+                if (deckNetwork is { } network && entities.EntityExists(network))
+                    entities.DeleteEntity(network);
             });
         }
         await pair.CleanReturnAsync();
 
         int NonTransitMapCount() => entities.Count<MapComponent>() - entities.Count<FTLMapComponent>();
+
+        void AssertBudgets(int payout)
+        {
+            Assert.That(colonyBudget.GetBudget(), Is.EqualTo(originalBudget + (payoutFaction == null ? payout : 0)));
+            foreach (var (faction, account) in accounts)
+                Assert.That(entities.GetComponent<RequisitionsAccountComponent>(account).Balance,
+                    Is.EqualTo(100 + (faction == payoutFaction ? payout : 0)), $"Unexpected payment to {faction}.");
+        }
 
         int CashTotal()
         {
@@ -172,7 +269,7 @@ public sealed class HospitalFtlRoundTripTest
             var query = entities.EntityQueryEnumerator<StackComponent, MetaDataComponent, TransformComponent>();
             while (query.MoveNext(out _, out var stack, out var metadata, out var transform))
             {
-                if (metadata.EntityPrototype?.ID == hospital.CashPrototype.Id && transform.MapUid == map.MapUid)
+                if (metadata.EntityPrototype?.ID == "RMCSpaceCash" && transform.MapUid == computerDeck.MapUid)
                     total += stack.Count;
             }
             return total;

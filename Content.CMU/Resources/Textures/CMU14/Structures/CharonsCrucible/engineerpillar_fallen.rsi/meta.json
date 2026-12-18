@@ -1,0 +1,41 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/pull/12741 (icons/obj/structures/props/engineers/engineerpillar_fallen.dmi)",
+    "size": {
+        "x": 64,
+        "y": 64
+    },
+    "states": [
+        {
+            "name": "pillar_fallen_long"
+        },
+        {
+            "name": "pillar_damage"
+        },
+        {
+            "name": "pillar_fallen_middle"
+        },
+        {
+            "name": "pillar_fallen"
+        },
+        {
+            "name": "pillar_fallen_north"
+        },
+        {
+            "name": "pillar_fallen_east"
+        },
+        {
+            "name": "pillar_fallen_west"
+        },
+        {
+            "name": "pillar_fallen_long_north"
+        },
+        {
+            "name": "pillar_fallen_long_east"
+        },
+        {
+            "name": "pillar_fallen_long_west"
+        }
+    ]
+}

@@ -25,7 +25,8 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
     private static readonly string[] HeavyNoise = ["*static*", "kzzkt", "fzzzt", "~~~~", "krrkk", "----", "*static*"];
 
     private GameTick _jamCacheTick;
-    private readonly Dictionary<EntityUid, RadioJamIntensity> _jamCache = new();
+    private readonly record struct JammerReading(float Distance, float Range, Vector2 Position, EntityUid Uid);
+    private readonly Dictionary<EntityUid, JammerReading?> _jamCache = new();
 
     public override void Initialize()
     {
@@ -36,6 +37,10 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
 
     private void OnRadioReceive(Entity<TunableHeadsetComponent> receiver, ref RadioReceiveEvent args)
     {
+        // automated clear transmissions are never garbled
+        if (HasComp<CMUClearRadioTransmissionComponent>(args.RadioSource))
+            return;
+
         if (!_comms.EnabledOn(args.Channel))
             return;
 
@@ -82,8 +87,12 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
             transmitterWearing != null &&
             _crypto.HasMatchingCrypto(transmitterWearing.Radio, args.Channel))
         {
-            if (receiverAnprc != null && !_crypto.HasMatchingCrypto(receiverAnprc.Value, args.Channel))
+            if (receiverAnprc != null &&
+                !_crypto.HasMatchingCrypto(receiverAnprc.Value, args.Channel) &&
+                !_crypto.HasBrokenKey(receiverAnprc.Value, args.Channel.Faction))
+            {
                 needsCryptoGarble = true;
+            }
 
             if (txMode == RadioMode.CipherText && receiverAnprc == null)
                 needsCryptoGarble = true;
@@ -182,24 +191,24 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
 
     public RadioJamIntensity GetJamIntensity(EntityUid radioSource)
     {
+        RefreshJamCache();
+        if (!_jamCache.TryGetValue(radioSource, out var jammer))
+            jammer = FindClosestCoveringJammer(radioSource);
+        return JamIntensity(jammer);
+    }
+
+    private void RefreshJamCache()
+    {
         if (_timing.CurTick != _jamCacheTick)
         {
             _jamCache.Clear();
             _jamCacheTick = _timing.CurTick;
         }
-
-        if (_jamCache.TryGetValue(radioSource, out var cached))
-            return cached;
-
-        var intensity = ComputeJamIntensity(radioSource);
-        _jamCache[radioSource] = intensity;
-
-        return intensity;
     }
 
-    private RadioJamIntensity ComputeJamIntensity(EntityUid radioSource)
+    private static RadioJamIntensity JamIntensity(JammerReading? reading)
     {
-        if (FindClosestCoveringJammer(radioSource) is not { } jammer)
+        if (reading is not { } jammer)
             return RadioJamIntensity.None;
 
         var normalised = jammer.Distance / jammer.Range;
@@ -229,18 +238,36 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
         return true;
     }
 
-    private (float Distance, float Range, Vector2 Position)? FindClosestCoveringJammer(EntityUid radioSource)
+    /// <summary>The jammer whose field this set is sitting in, for the faceplate's direction finding.</summary>
+    public bool TryGetNearestJammer(EntityUid source, out EntityUid jammer, out Vector2 position)
     {
+        jammer = default;
+        position = default;
+
+        if (FindClosestCoveringJammer(source) is not { } found)
+            return false;
+
+        jammer = found.Uid;
+        position = found.Position;
+        return true;
+    }
+
+    private JammerReading? FindClosestCoveringJammer(EntityUid radioSource)
+    {
+        // Bearings need live positions. A fresh direction lookup also supplies subsequent
+        // intensity checks in this tick, instead of repeating the same jammer query.
+        RefreshJamCache();
         var closestDist = float.MaxValue;
         var closestRange = 1f;
         var closestPos = Vector2.Zero;
+        var closestUid = EntityUid.Invalid;
 
         var sourcePos = _transform.GetWorldPosition(radioSource);
         var sourceMap = Transform(radioSource).MapID;
 
         var query = EntityQueryEnumerator<ActiveRadioJammerComponent, RadioJammerComponent, TransformComponent>();
 
-        while (query.MoveNext(out _, out _, out var jam, out var xform))
+        while (query.MoveNext(out var jammerUid, out _, out var jam, out var xform))
         {
             if (xform.MapID != sourceMap)
                 continue;
@@ -259,12 +286,14 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
             closestDist = dist;
             closestRange = range;
             closestPos = jamPos;
+            closestUid = jammerUid;
         }
 
-        if (closestDist == float.MaxValue)
-            return null;
-
-        return (closestDist, closestRange, closestPos);
+        JammerReading? reading = closestDist == float.MaxValue
+            ? null
+            : new(closestDist, closestRange, closestPos, closestUid);
+        _jamCache[radioSource] = reading;
+        return reading;
     }
 
     public string GarbleMessage(string message, RadioJamIntensity intensity)
@@ -332,8 +361,12 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
         if (string.IsNullOrEmpty(channel.Faction))
             return message;
 
-        if (_crypto.HasMatchingCrypto(receiverAnprc, channel))
+        // a key this set has broken reads as well as a fill, for listening only
+        if (_crypto.HasMatchingCrypto(receiverAnprc, channel) ||
+            _crypto.HasBrokenKey(receiverAnprc, channel.Faction))
+        {
             return message;
+        }
 
         if (TryComp(messageSource, out WearingANPRCComponent? txWearing) &&
             TryComp(txWearing.Radio, out ANPRCRadioComponent? txRadio))
@@ -385,7 +418,11 @@ public sealed partial class ANPRCGarbleSystem : EntitySystem
 
     private ChatMessage RebuildChatMessage(ChatMessage original, string garbledBody)
     {
-        var newWrapped = ReplaceMessageBody(original.WrappedMessage, original.Message, garbledBody);
+        // radio emotes carry an invisible marker in the message that the wrap leaves out
+        var newWrapped = ReplaceMessageBody(
+            original.WrappedMessage,
+            CMURadioEmote.Strip(original.Message),
+            CMURadioEmote.Strip(garbledBody));
 
         return new ChatMessage(
             original.Channel,

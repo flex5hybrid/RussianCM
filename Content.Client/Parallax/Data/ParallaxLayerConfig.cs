@@ -1,4 +1,5 @@
 using System.Numerics;
+using Robust.Shared.Utility; // CMU14
 
 namespace Content.Client.Parallax.Data;
 
@@ -66,5 +67,12 @@ public sealed partial class ParallaxLayerConfig
     [DataField("scrolling")] public Vector2 Scrolling = Vector2.Zero;
 
     [DataField("shader")] public string? Shader = "unshaded";
+
+    /// <summary>
+    /// CMU14: textures bound to <see cref="Shader"/>'s sampler uniforms, by uniform name.
+    /// A layer with any gets its own instance of the shader.
+    /// </summary>
+    [DataField("cmuShaderTextures")]
+    public Dictionary<string, ResPath> CMUShaderTextures = new();
 }
 

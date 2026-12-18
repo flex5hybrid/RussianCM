@@ -1,8 +1,14 @@
+using Content.Shared.Damage.Components;
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 wray-git
 // SPDX-License-Identifier: AGPL-3.0-only
 using System.Numerics;
+using Content.Shared._RMC14.Areas;
 using Content.Server.CMU14.ZLevels.Core;
+using Content.Server.Procedural; // RUMC: the dungeons of the depth layers
+using Content.Shared._RMC14.Entrenching; // RUMC: the shovel of the game
+using Content.Shared._RMC14.Vehicle; // RUMC: nothing is dug under a vehicle
+using Content.Shared.Burial.Components; // RUMC: the shovel component
 using Content.Shared.CMU14.ZLevelBuilding;
 using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.Damage;
@@ -10,14 +16,18 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Ghost;
 using Content.Shared.Ghost.Components;
+using Content.Shared.Gravity;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
+using Content.Shared.Procedural; // RUMC: the noise features of the layers
 using Content.Shared.Station.Components;
 using Content.Shared.Tag;
+using Content.Shared.Whitelist; // RUMC: the tool that digs a layer
 using Robust.Server.GameObjects;
 using Robust.Shared.Random;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Noise; // RUMC: the noise of the caves and of the pools
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -36,17 +46,23 @@ namespace Content.Server.CMU14.ZLevelBuilding;
 /// </summary>
 public sealed partial class ZLevelBuildingSystem : EntitySystem
 {
-    [Dependency] private  CMUZLevelsSystem _zLevels = default!;
-    [Dependency] private  MapSystem _map = default!;
-    [Dependency] private  SharedMapSystem _mapManager = default!;
-    [Dependency] private  SharedTransformSystem _transform = default!;
-    [Dependency] private  ITileDefinitionManager _tileDef = default!;
-    [Dependency] private  DamageableSystem _damage = default!;
-    [Dependency] private  TurfSystem _turf = default!;
-    [Dependency] private  IRobustRandom _random = default!;
-    [Dependency] private  IGameTiming _timing = default!;
-    [Dependency] private  TagSystem _tag = default!;
-    [Dependency] private  ZBorderSyncSystem _borderSync = default!;
+    private static readonly Robust.Shared.Prototypes.ProtoId<Content.Shared.Tag.TagPrototype> WallTag = "Wall";
+
+    [Dependency] private CMUZLevelsSystem _zLevels = default!;
+    [Dependency] private MapSystem _map = default!;
+    [Dependency] private SharedMapSystem _mapManager = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ITileDefinitionManager _tileDef = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!; // RUMC: the tool that digs a layer
+    [Dependency] private EntityLookupSystem _lookup = default!; // RUMC: what lies on a tile of a cave
+    [Dependency] private ZBorderSyncSystem _borderSync = default!;
+    [Dependency] private DungeonSystem _dungeon = default!; // RUMC: the dungeons of the depth layers
+    [Dependency] private IPrototypeManager _protoMan = default!; // RUMC: the dungeon configs
 
     /// <summary>
     /// Global code switch for the whole building overhaul. Set to <c>false</c> to disable dig-down / lazy
@@ -55,7 +71,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     public bool GloballyEnabled = true;
 
     /// <summary>How far (in chunks) around a player to pre-generate stone as they move on a stone level.</summary>
-    private const int StreamRadiusChunks = 1;
+    private const int StreamRadiusChunks = 3;
 
     // The bare walk-through traversal stair spawned by the dig commands. It always goes on the LOWER of the two
     // connected levels, and the shaft tile on the upper level is opened (emptied) so descent works - see the
@@ -64,10 +80,11 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     private const string TraversalStair = "AU14ZStairPure";
 
     private TimeSpan _nextStream;
-    private static readonly TimeSpan StreamInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan StreamInterval = TimeSpan.FromSeconds(0.25);
 
     private EntityQuery<MapGridComponent> _gridQuery;
     private EntityQuery<GhostComponent> _ghostQuery;
+    private readonly ZBuildableMapComponent _defaultSettings = new();
 
     public override void Initialize()
     {
@@ -76,8 +93,14 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         _ghostQuery = GetEntityQuery<GhostComponent>();
 
         // Keyed by round-scoped map uids; drop with the round so stale entries never accumulate.
-        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ => _reflectedBorderChunks.Clear());
+        SubscribeLocalEvent<Content.Shared.GameTicking.RoundRestartCleanupEvent>(_ =>
+        {
+            _reflectedBorderChunks.Clear();
+            ClearGenerationQueue();
+            _generationRemovals.Clear(); // CMU14: round-scoped uids (GraphAudit ECS-02)
+        });
         _borderSync.ListsChanged += ClearReflectedBorderChunks;
+        SubscribeLocalEvent<ZStairPlacementQueryEvent>(OnStairPlacementQuery);
     }
 
     public override void Shutdown()
@@ -92,12 +115,44 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         if (!GloballyEnabled)
             return false;
 
+        // RUMC: the inside of a vehicle is a separate map; nothing may be dug or built under it.
+        if (HasComp<VehicleInteriorLinkComponent>(mapUid) || HasComp<ZBuildingDeniedComponent>(mapUid))
+            return false;
+
         // Default-on: only a component that explicitly says enabled:false opts the map out.
         return !TryComp<ZBuildableMapComponent>(mapUid, out var settings) || settings.Enabled;
     }
 
     private ZBuildableMapComponent GetSettings(EntityUid mapUid)
-        => CompOrNull<ZBuildableMapComponent>(mapUid) ?? new ZBuildableMapComponent();
+        => CompOrNull<ZBuildableMapComponent>(mapUid) ?? _defaultSettings;
+
+    // RUMC method
+    /// <summary>The settings that govern a stone level: those of the map it was dug from.</summary>
+    public ZBuildableMapComponent GetLevelSettings(EntityUid stoneMapUid)
+        => GetSettings(GetSourceMapForStone(stoneMapUid));
+
+    // RUMC method
+    /// <summary>Every entity that generating this level can leave behind: its rock, its veins, its pools and what lies about in its caves.</summary>
+    public HashSet<string> GetGeneratedEntityIds(EntityUid stoneMapUid)
+    {
+        var settings = GetLevelSettings(stoneMapUid);
+        var ids = new HashSet<string>(GetGeneratedRockIds(settings, stoneMapUid));
+
+        var tier = GetBiomeTier(settings, GetDepth(stoneMapUid));
+        foreach (var decor in tier != null ? tier.CaveDecor : settings.StoneCaveDecor)
+            ids.Add(decor.Entity.Id);
+
+        if (settings.Caverns != null)
+        {
+            foreach (var scenery in Enum.GetValues<CMUCavernScenery>())
+            {
+                if (CavernSceneryPrototype(scenery) is { } prototype)
+                    ids.Add(prototype);
+            }
+        }
+
+        return ids;
+    }
 
     /// <summary>True if there is a grid with a real (non-empty) floor tile directly under <paramref name="worldPos"/>.</summary>
     private bool HasWalkableFloorAt(EntityUid mapUid, Vector2 worldPos)
@@ -151,12 +206,36 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     }
 
     /// <summary>
+    /// Whether <paramref name="mapUid"/> is an authored level: marked by the game-map load
+    /// (<see cref="ZAuthoredLevelComponent"/>), or carrying <see cref="BecomesStationComponent"/> on the map entity
+    /// or on any grid of that map.
+    /// </summary>
+    public bool IsAuthoredLevel(EntityUid mapUid)
+    {
+        if (HasComp<ZAuthoredLevelComponent>(mapUid) || HasComp<BecomesStationComponent>(mapUid))
+            return true;
+
+        var query = EntityQueryEnumerator<BecomesStationComponent, MapGridComponent, TransformComponent>();
+        while (query.MoveNext(out _, out _, out _, out var xform))
+        {
+            if (xform.MapUid == mapUid)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Creates a brand-new underground stone map directly below <paramref name="mapUid"/>, bootstrapping a
     /// z-network for single-z maps on the fly. Only used when there is nothing below at all.
     /// </summary>
     private bool CreateStoneBelow(EntityUid mapUid, EntityUid sourceGrid, out Entity<ZGeneratedStoneComponent> below)
     {
         below = default;
+
+        // CMU14: the depth cap (no endless digging down), checked before anything is created.
+        if (!IsDepthWithinBuildCap((TryComp<CMUZLevelMapComponent>(mapUid, out var capZ) ? capZ.Depth : 0) - 1))
+            return false;
 
         // Make sure the source map is in a network at depth 0.
         if (!_zLevels.TryGetZNetwork(mapUid, out var network))
@@ -180,6 +259,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         // grid entity leaves the level invisible to DistanceToGround/HasTileAbove, so stairs and falling
         // silently stop working the moment a player stands on a lazily created level.
         EnsureComp<MapGridComponent>(newMapUid);
+        SetGeneratedGravity(newMapUid);
 
         if (!_zLevels.TryAddMapsIntoZNetwork(network.Value, new Dictionary<EntityUid, int> { [newMapUid] = depth - 1 }))
         {
@@ -189,6 +269,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
         var stone = EnsureComp<ZGeneratedStoneComponent>(newMapUid);
         stone.StoneGrid = newMapUid;
+        InheritCavernFootprint(sourceGrid, newMapUid, stone);
         below = (newMapUid, stone);
         return true;
     }
@@ -200,7 +281,13 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     ///
     /// Mirrors <see cref="DigIntoStone"/> but does NOT teleport any entity - only prepares the underground.
     /// </summary>
-    public bool PrepareStoneForStair(EntityUid mapUid, EntityUid sourceGrid, Vector2 worldPos, out EntityUid stoneGrid)
+    // RUMC: a stair may clear a single tile; the signature that was here (kept): public bool PrepareStoneForStair(EntityUid mapUid, EntityUid sourceGrid, Vector2 worldPos, out EntityUid stoneGrid)
+    /// <remarks>
+    /// The dig-down policy (<see cref="CanDigDown"/>) gates only new excavation: creating the level below, and the
+    /// first conversion of an existing level below into stone. An existing stone shaft stays usable (pit expand,
+    /// ladders, ropes, pits dug upward). <paramref name="ignorePolicy"/> skips the gate.
+    /// </remarks>
+    public bool PrepareStoneForStair(EntityUid mapUid, EntityUid sourceGrid, Vector2 worldPos, out EntityUid stoneGrid, bool singleTile = false, bool ignorePolicy = false)
     {
         stoneGrid = default;
 
@@ -211,6 +298,9 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
         if (TryComp<CMUZLevelMapComponent>(mapUid, out var zMapComp) && zMapComp.MapBelow is { } belowMap)
         {
+            if (IsSealedCavernTile(belowMap, worldPos))
+                return false;
+
             if ((!TryComp<ZGeneratedStoneComponent>(belowMap, out var stoneMarker) || stoneMarker.LocalizedToAuthoredLevel) &&
                 HasWalkableFloorAt(belowMap, worldPos))
             {
@@ -224,11 +314,18 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
                 return false;
             }
 
+            // A level below that is not stone yet: converting it is a new excavation.
+            if (!ignorePolicy && !CanDigDown && IsNewDownExcavation(mapUid, worldPos))
+                return false;
+
             if (!EnsureStoneOnMap(belowMap, sourceGrid, worldPos, out below))
                 return false;
         }
         else
         {
+            if (!ignorePolicy && !CanDigDown && IsNewDownExcavation(mapUid, worldPos))
+                return false;
+
             if (!CreateStoneBelow(mapUid, sourceGrid, out below))
                 return false;
         }
@@ -241,9 +338,20 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
         var landingCoords = new MapCoordinates(worldPos, belowMapComp.MapId);
         var landingTile = _map.TileIndicesFor(below.Comp.StoneGrid, belowGridComp, landingCoords);
+        var sourceMapUid = GetSourceMapForStone(below.Owner); // RUMC
 
+        if (IsCavernBoundary(below.Comp, landingTile))
+            return false;
+
+        var chunkSize = Math.Max(2, GetLevelSettings(below.Owner).ChunkSize); // CMU14: GraphAudit ECS-02
+        var existingChunks = GeneratedChunksAround(below.Comp, landingTile, 1, chunkSize); // CMU14
         EnsureChunkAt(below, below.Owner, landingTile);
-        ClearLandingPocket((below.Comp.StoneGrid, belowGridComp), landingTile, GetSettings(GetSourceMapForStone(below.Owner)).StoneRockEntity);
+        if (!singleTile)
+            EnsureStairLanding(below, belowGridComp, landingTile);
+        // RUMC: every rock and vein of the level is cleared, not the one rock; the line that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGridComp), landingTile, GetSettings(GetSourceMapForStone(below.Owner)).StoneRockEntity);
+        // CMU14: the call that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGridComp), landingTile, GetGeneratedRockIds(GetSettings(sourceMapUid), below.Owner), singleTile);
+        ClearLandingPocket((below.Comp.StoneGrid, belowGridComp), landingTile, GetGeneratedRockIds(GetSettings(sourceMapUid), below.Owner), existingChunks, chunkSize, singleTile);
+        TryScheduleBiomeDungeon(below, sourceMapUid, landingTile); // RUMC: a dungeon may be laid at the landing of a layer that has them
 
         stoneGrid = below.Comp.StoneGrid;
         return true;
@@ -253,11 +361,14 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     /// Ensures the z-level one step in <paramref name="direction"/> from <paramref name="mapUid"/> exists (creating
     /// an empty linked level + grid if needed), and returns a grid on it under <paramref name="worldPos"/>. Used by
     /// the z-stairs to reflect a support onto the adjacent level. Does NOT generate stone.
+    /// Creating a new level BELOW obeys the dig-down policy (<see cref="CanDigDown"/>) unless
+    /// <paramref name="ignorePolicy"/> is set; existing levels and levels above are always returned.
     /// </summary>
-    public bool EnsureNeighborLevel(EntityUid mapUid, int direction, EntityUid sourceGrid, Vector2 worldPos, out EntityUid targetMap, out EntityUid targetGrid)
+    public bool EnsureNeighborLevel(EntityUid mapUid, int direction, EntityUid sourceGrid, Vector2 worldPos, out EntityUid targetMap, out EntityUid targetGrid, bool ignorePolicy = false)
     {
         targetMap = default;
         targetGrid = default;
+        Robust.Shared.Utility.DebugTools.Assert(Math.Abs(direction) == 1);
 
         if (!IsEnabledOn(mapUid))
             return false;
@@ -272,6 +383,15 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         }
         else
         {
+            // A new level below is a new excavation.
+            if (direction < 0 && !ignorePolicy && !CanDigDown)
+                return false;
+
+            // CMU14: the depth cap (no endless building up or digging down). It holds for every caller, admin
+            // placement included, and is checked before anything is created.
+            if (!IsDepthWithinBuildCap((z?.Depth ?? 0) + direction))
+                return false;
+
             if (!_zLevels.TryGetZNetwork(mapUid, out var network))
             {
                 var created = _zLevels.CreateZNetwork();
@@ -290,6 +410,8 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
             // Map-grid, not a child grid: the CMU z-movement code only sees tiles/high-grounds on the map
             // entity's own MapGridComponent (see CreateStoneBelow).
             EnsureComp<MapGridComponent>(newMap);
+            if (depth + direction < 0)
+                SetGeneratedGravity(newMap);
 
             if (!_zLevels.TryAddMapsIntoZNetwork(network.Value, new Dictionary<EntityUid, int> { [newMap] = depth + direction }))
             {
@@ -327,6 +449,8 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
         if (TryComp<ZGeneratedStoneComponent>(belowMap, out var existing) && _gridQuery.HasComponent(existing.StoneGrid))
         {
+            if (!existing.LocalizedToAuthoredLevel)
+                SetGeneratedGravity(belowMap);
             below = (belowMap, existing);
             return true;
         }
@@ -337,8 +461,9 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         // Prefer an authored station grid even when this x/y is void. Stone generated there is localized to
         // empty tiles and cannot turn mapped colony terrain into part of the cave-in graph.
         EntityUid stoneGrid;
-        var localized = TryGetAuthoredStationGrid(belowMap, worldPos, out var authoredGrid);
-        if (localized)
+        var stationGrid = TryGetAuthoredStationGrid(belowMap, worldPos, out var authoredGrid);
+        var localized = HasComp<ZAuthoredLevelComponent>(belowMap) || stationGrid;
+        if (stationGrid)
         {
             stoneGrid = authoredGrid;
         }
@@ -355,9 +480,59 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         var stone = EnsureComp<ZGeneratedStoneComponent>(belowMap);
         stone.StoneGrid = stoneGrid;
         stone.LocalizedToAuthoredLevel = localized;
+        InheritCavernFootprint(sourceGrid, belowMap, stone);
+        if (localized && _gridQuery.TryComp(sourceGrid, out var sourceGridComp) &&
+            _gridQuery.TryComp(stoneGrid, out var stoneGridComp))
+        {
+            // An authored floor above may lie outside its own cave footprint (for example, the Redux sewer).
+            // Include those floors even if a previous surface dig initialized that footprint first.
+            var footprint = stone.CavernFootprint ??= new();
+            foreach (var sourceTile in _map.GetAllTiles(sourceGrid, sourceGridComp))
+            {
+                var position = _map.GridTileToWorldPos(sourceGrid, sourceGridComp, sourceTile.GridIndices);
+                footprint.Add(_map.TileIndicesFor(stoneGrid, stoneGridComp, new MapCoordinates(position, belowMapComp.MapId)));
+            }
+
+            footprint.RemoveWhere(index =>
+                _map.TryGetTileRef(stoneGrid, stoneGridComp, index, out var mapped) && !mapped.Tile.IsEmpty ||
+                TileHasAnchored(stoneGrid, stoneGridComp, index));
+        }
+        if (!localized)
+            SetGeneratedGravity(belowMap);
         Dirty(belowMap, stone);
         below = (belowMap, stone);
         return true;
+    }
+
+    private void InheritCavernFootprint(EntityUid sourceGrid, EntityUid map, ZGeneratedStoneComponent stone)
+    {
+        if (Transform(sourceGrid).MapUid is not { } sourceMap ||
+            !TryComp<ZGeneratedStoneComponent>(sourceMap, out var source) || source.CavernFootprint is not { } footprint ||
+            !_gridQuery.TryComp(source.StoneGrid, out var sourceGridComp) ||
+            !_gridQuery.TryComp(stone.StoneGrid, out var grid) || !TryComp<MapComponent>(map, out var mapComp))
+            return;
+
+        stone.CavernFootprint = new();
+        foreach (var tile in footprint)
+        {
+            var position = _map.GridTileToWorldPos(source.StoneGrid, sourceGridComp, tile);
+            stone.CavernFootprint.Add(_map.TileIndicesFor(stone.StoneGrid, grid, new MapCoordinates(position, mapComp.MapId)));
+        }
+    }
+
+    private void SetGeneratedGravity(EntityUid map)
+    {
+        var gravity = EnsureComp<GravityComponent>(map);
+        if (gravity.Inherent && gravity.Enabled)
+            return;
+        var changed = !gravity.Enabled;
+        gravity.Inherent = true;
+        gravity.Enabled = true;
+        Dirty(map, gravity);
+        if (!changed)
+            return;
+        var ev = new GravityChangedEvent(map, true);
+        RaiseLocalEvent(map, ref ev, true);
     }
 
     /// <summary>
@@ -365,7 +540,7 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     /// every tile with the stone floor and plants a minable rock on each, so the player has solid ground to
     /// mine through. The landing pocket is cleared separately by the caller.
     /// </summary>
-    public void EnsureChunkAt(Entity<ZGeneratedStoneComponent> below, EntityUid mapUid, Vector2i tile)
+    private void GenerateChunk(Entity<ZGeneratedStoneComponent> below, EntityUid mapUid, Vector2i tile)
     {
         if (!_gridQuery.TryComp(below.Comp.StoneGrid, out var grid))
             return;
@@ -374,18 +549,46 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         var size = Math.Max(2, settings.ChunkSize);
         var chunk = new Vector2i(FloorDiv(tile.X, size), FloorDiv(tile.Y, size));
 
-        if (!below.Comp.GeneratedChunks.Add(chunk))
+        if (below.Comp.GeneratedChunks.Contains(chunk))
             return;
 
-        if (settings.StoneFloorTiles.Count == 0)
+        // RUMC Layers Begin: the floor, the rock, the caves and the pools are those of the layer of this depth (clay, stone, black stone), not one set for all
+        var floorTiles = GetEffectiveFloorTiles(settings, mapUid);
+        var rockEntity = GetEffectiveRockEntity(settings, mapUid);
+
+        // RUMC: the check that was here (kept): if (settings.StoneFloorTiles.Count == 0)
+        if (floorTiles.Count == 0)
             return;
+
+        below.Comp.GeneratedChunks.Add(chunk);
 
         var origin = new Vector2i(chunk.X * size, chunk.Y * size);
+
+        var tier = GetBiomeTier(settings, GetDepth(mapUid));
+        var caves = tier != null ? tier.Caves : settings.StoneCaves;
+        var water = tier != null ? tier.Water : settings.StoneWater;
+        var decorations = tier != null ? tier.CaveDecor : settings.StoneCaveDecor;
+        var cavern = GetCavernField(below, settings);
+        var depth = GetDepth(mapUid);
+        if (below.Comp.NoiseSeed == 0)
+            below.Comp.NoiseSeed = cavern == null ? _random.Next(1, int.MaxValue) :
+                Math.Max(1, cavern.TileSeed(Vector2i.Zero, depth));
+        var caveNoise = cavern == null ? MakeNoise(below.Comp.NoiseSeed, caves) : null;
+        var waterNoise = cavern == null ? MakeNoise(below.Comp.NoiseSeed, water) : null;
+        // RUMC End
+
+        // Tile changes are batched before entities are anchored. Setting each tile separately rebuilds
+        // grid collision and dispatches terrain changes repeatedly while preparing a vertical column.
+        var floors = new List<(Vector2i, Tile)>();
+        var spawns = new List<(string Prototype, EntityCoordinates Coordinates)>();
         for (var x = 0; x < size; x++)
         {
             for (var y = 0; y < size; y++)
             {
                 var index = new Vector2i(origin.X + x, origin.Y + y);
+
+                if (below.Comp.CavernFootprint is { } footprint && !footprint.Contains(index))
+                    continue;
 
                 // Never overwrite pre-built / mapped content: skip tiles that already have a real floor tile or
                 // any anchored entity. This keeps existing structures on an already-mapped below level intact;
@@ -397,15 +600,39 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
                     continue;
 
                 // Random stone/dirt mix for the floor.
-                var floorId = _random.Pick(settings.StoneFloorTiles);
+                // RUMC: the floor of the layer; the line that was here (kept): var floorId = _random.Pick(settings.StoneFloorTiles);
+                var floorId = _random.Pick(floorTiles);
                 if (!_tileDef.TryGetDefinition(floorId, out var floorDef))
                     continue;
 
-                _map.SetTile(below.Comp.StoneGrid, grid, index, new Tile(floorDef.TileId));
-                if (below.Comp.LocalizedToAuthoredLevel)
-                    below.Comp.GeneratedTiles.Add(index);
-
                 var coords = _map.GridTileToLocal(below.Comp.StoneGrid, grid, index);
+                if (IsCavernBoundary(below.Comp, index))
+                {
+                    floors.Add((index, new Tile(floorDef.TileId)));
+                    if (below.Comp.LocalizedToAuthoredLevel && depth < 0 &&
+                        IsInteriorEdge(below.Comp, grid, index, out var landing) &&
+                        !TryGetBorderWallAbove(mapUid, _transform.ToMapCoordinates(coords).Position, out _))
+                    {
+                        // A mapped sewer cuts a hole in the generation footprint. Keep
+                        // its stair approaches clear and its other edges excavatable.
+                        below.Comp.AuthoredEdgeBedrock[index] = null;
+                        if (!landing)
+                            spawns.Add((rockEntity, coords));
+                    }
+                    else
+                        spawns.Add((CavernBedrock, coords));
+                    below.Comp.GeneratedTiles.Add(index);
+                    continue;
+                }
+                var natural = cavern?.IsOpen(index, depth) ??
+                              (caveNoise != null && caves != null && caveNoise.GetNoise(index.X, index.Y) > caves.Threshold);
+                var opening = natural && cavern != null && cavern.IsOpen(index, depth - 1);
+                // Authored levels below must never become an unprepared destination for a natural shaft.
+                if (opening && (!TryComp<CMUZLevelMapComponent>(mapUid, out var zMap) ||
+                                zMap.MapBelow is not { } lower ||
+                                !TryComp<ZGeneratedStoneComponent>(lower, out var lowerStone) ||
+                                lowerStone.LocalizedToAuthoredLevel))
+                    opening = false;
 
                 // Map-border reflection: if an indestructible border wall stands at this spot on the level
                 // above, mirror THAT wall here instead of a mineable rock, so the playfield boundary continues
@@ -413,13 +640,254 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
                 // border never propagates into levels nobody has entered.
                 if (TryGetBorderWallAbove(mapUid, _transform.ToMapCoordinates(coords).Position, out var wallProto))
                 {
-                    Spawn(wallProto, coords);
+                    floors.Add((index, new Tile(floorDef.TileId)));
+                    spawns.Add((wallProto, coords));
                     continue;
                 }
 
-                Spawn(settings.StoneRockEntity, coords);
+                if (!opening)
+                    floors.Add((index, new Tile(floorDef.TileId)));
+                if (below.Comp.LocalizedToAuthoredLevel)
+                    below.Comp.GeneratedTiles.Add(index);
+                if (natural)
+                    below.Comp.NaturalCaves.Add(index);
+                if (opening)
+                    continue;
+
+                if (cavern != null && natural)
+                {
+                    if (CavernSceneryPrototype(cavern.SceneryAt(index, depth)) is { } scenery)
+                        spawns.Add((scenery, coords));
+                    continue;
+                }
+
+                // RUMC Caves Begin: a pool where the water noise is high, an empty cave where the cave noise is.
+                // RUMC: the rock was spawned everywhere here (kept): Spawn(settings.StoneRockEntity, coords);
+                if ((cavern == null || natural) && waterNoise != null && water != null &&
+                    waterNoise.GetNoise(index.X, index.Y) > water.Threshold)
+                {
+                    below.Comp.NaturalCaves.Add(index);
+                    spawns.Add((tier?.WaterEntity ?? settings.WaterEntity, coords));
+                    continue;
+                }
+
+                if (natural)
+                {
+                    foreach (var decor in decorations)
+                    {
+                        if (_random.Prob(decor.Chance))
+                        {
+                            spawns.Add((decor.Entity.Id, coords));
+                            break;
+                        }
+                    }
+
+                    continue;
+                }
+
+                spawns.Add((rockEntity, coords));
+                // RUMC End
             }
         }
+
+        _map.SetTiles(below.Comp.StoneGrid, grid, floors);
+        foreach (var spawn in spawns)
+        {
+            var entity = Spawn(spawn.Prototype, spawn.Coordinates);
+            if (spawn.Prototype == CavernBedrock && below.Comp.LocalizedToAuthoredLevel && depth < 0)
+            {
+                var index = _map.TileIndicesFor(below.Comp.StoneGrid, grid, spawn.Coordinates);
+                below.Comp.AuthoredEdgeBedrock[index] = entity;
+            }
+        }
+
+        // RUMC: veins of ore and deposits are laid in a fresh chunk
+        SpawnOreVeins(below.Comp.StoneGrid, grid, GetEffectiveOreVeins(settings, mapUid), origin, size, rockEntity);
+        SpawnDeposits(below.Comp.StoneGrid, grid, below.Comp.NaturalCaves, tier != null ? tier.Deposits : settings.StoneDeposits, origin, size);
+    }
+
+    private static string? CavernSceneryPrototype(CMUCavernScenery scenery) => scenery switch
+    {
+        CMUCavernScenery.Water => "CMUCavernWater",
+        CMUCavernScenery.Lava => "CMUCavernLava",
+        CMUCavernScenery.Spring => "CMUCavernSpring",
+        CMUCavernScenery.Mineral => "CMUCavernMineral",
+        CMUCavernScenery.Crystal => "CMUCavernCrystal",
+        CMUCavernScenery.Stalagmite => "CMUCavernStalagmite",
+        CMUCavernScenery.DeadRoots => "CMUCavernDeadRoots",
+        CMUCavernScenery.DeadFungi => "CMUCavernDeadFungi",
+        CMUCavernScenery.Vent => "CMUCavernVent",
+        CMUCavernScenery.Pebbles => "CMUCavernPebbles",
+        CMUCavernScenery.Shale => "CMUCavernShale",
+        CMUCavernScenery.Calcite => "CMUCavernCalcite",
+        CMUCavernScenery.Limestone => "CMUCavernLimestone",
+        CMUCavernScenery.Silt => "CMUCavernSilt",
+        CMUCavernScenery.RootTangle => "CMUCavernRootTangle",
+        CMUCavernScenery.FungalMat => "CMUCavernFungalMat",
+        CMUCavernScenery.IronCrust => "CMUCavernIronCrust",
+        CMUCavernScenery.Scoria => "CMUCavernScoria",
+        _ => null,
+    };
+
+    // RUMC method
+    // Lays deposits (the ore, and the oil) on the floor of the caves of a fresh chunk, each with its chance for the chunk, on a cave tile where nothing lies
+    // yet: they lie in the open, where the cave is, and are found without breaking the rock. A chunk that has no cave has none of them.
+    private void SpawnDeposits(EntityUid gridUid, MapGridComponent grid, HashSet<Vector2i> caves, List<ZLevelDeposit> deposits, Vector2i origin, int size)
+    {
+        if (deposits.Count == 0)
+            return;
+
+        var free = new List<Vector2i>();
+        for (var x = 0; x < size; x++)
+        {
+            for (var y = 0; y < size; y++)
+            {
+                var tile = origin + new Vector2i(x, y);
+                if (caves.Contains(tile) && _map.TryGetTileRef(gridUid, grid, tile, out var floor) && !floor.Tile.IsEmpty &&
+                    !TileHasAnchored(gridUid, grid, tile) &&
+                    _lookup.GetLocalEntitiesIntersecting(gridUid, tile, gridComp: grid).Count == 0)
+                {
+                    free.Add(tile);
+                }
+            }
+        }
+
+        foreach (var deposit in deposits)
+        {
+            if (free.Count == 0)
+                return;
+
+            if (!_random.Prob(deposit.ChancePerChunk))
+                continue;
+
+            var index = _random.Next(free.Count);
+            var chosen = free[index];
+            free.RemoveAt(index);
+            Spawn(deposit.Entity, _map.GridTileToLocal(gridUid, grid, chosen));
+        }
+    }
+
+    // RUMC method
+    private static FastNoiseLite? MakeNoise(int levelSeed, ZLevelNoiseFeature? feature)
+    {
+        if (feature == null)
+            return null;
+
+        var noise = new FastNoiseLite(levelSeed + feature.SeedOffset * 7919);
+        noise.SetNoiseType(FastNoiseLite.NoiseType.OpenSimplex2);
+        noise.SetFractalType(FastNoiseLite.FractalType.FBm);
+        noise.SetFractalOctaves(Math.Max(1, feature.Octaves));
+        noise.SetFrequency(feature.Frequency);
+        return noise;
+    }
+
+    // RUMC method
+    private List<ZLevelOreVein> GetEffectiveOreVeins(ZBuildableMapComponent settings, EntityUid levelMapUid)
+    {
+        var tier = GetBiomeTier(settings, GetDepth(levelMapUid));
+        return tier != null ? tier.OreVeins : settings.StoneOreVeins;
+    }
+
+    // CMU14 Begin: generation must not dirty its own tiles (GraphAudit ECS-02). Rock that generation itself replaces
+    // (immediate Del inside the scope) or clears (deferred QueueDel, so tracked by uid) is not a lost support.
+    private int _suppressGenerationDirty;
+    private readonly HashSet<EntityUid> _generationRemovals = new();
+
+    /// <summary>
+    /// True while generation is replacing its own rock, or when <paramref name="uid"/> is rock that generation
+    /// queued for removal. Cave-in and support dirtying ignore such removals.
+    /// </summary>
+    public bool IsGenerationRemoval(EntityUid uid)
+        => _suppressGenerationDirty > 0 || _generationRemovals.Contains(uid);
+    // CMU14 End
+
+    // RUMC method
+    // Replaces some of the rock of a fresh chunk with veins of ore, in groups, the way the vanilla biomes lay their ore.
+    private void SpawnOreVeins(EntityUid gridUid, MapGridComponent grid, List<ZLevelOreVein> veins, Vector2i origin, int size, string rockEntity)
+    {
+        // CMU14: replacing rock with ore is not a lost support.
+        _suppressGenerationDirty++;
+        try
+        {
+            SpawnOreVeinsUnsuppressed(gridUid, grid, veins, origin, size, rockEntity);
+        }
+        finally
+        {
+            _suppressGenerationDirty--;
+        }
+    }
+
+    // CMU14: the body of SpawnOreVeins, unchanged, run inside the suppression scope.
+    private void SpawnOreVeinsUnsuppressed(EntityUid gridUid, MapGridComponent grid, List<ZLevelOreVein> veins, Vector2i origin, int size, string rockEntity)
+    {
+        foreach (var vein in veins)
+        {
+            if (!_random.Prob(vein.ChancePerChunk))
+                continue;
+
+            var center = origin + new Vector2i(_random.Next(size), _random.Next(size));
+            var wanted = _random.Next(vein.MinGroupSize, Math.Max(vein.MinGroupSize, vein.MaxGroupSize) + 1);
+
+            // The tiles around the middle that are still inside this chunk, in a random order.
+            var candidates = new List<Vector2i>();
+            for (var dx = -vein.Radius; dx <= vein.Radius; dx++)
+            {
+                for (var dy = -vein.Radius; dy <= vein.Radius; dy++)
+                {
+                    var tile = center + new Vector2i(dx, dy);
+                    if (dx * dx + dy * dy <= vein.Radius * vein.Radius &&
+                        tile.X >= origin.X && tile.X < origin.X + size &&
+                        tile.Y >= origin.Y && tile.Y < origin.Y + size)
+                    {
+                        candidates.Add(tile);
+                    }
+                }
+            }
+
+            _random.Shuffle(candidates);
+
+            var placed = 0;
+            foreach (var tile in candidates)
+            {
+                if (placed >= wanted)
+                    break;
+
+                if (ReplaceRock(gridUid, grid, tile, rockEntity, vein.Entity))
+                    placed++;
+            }
+        }
+    }
+
+    // RUMC method
+    private bool ReplaceRock(EntityUid gridUid, MapGridComponent grid, Vector2i tile, string rockEntity, EntProtoId vein)
+    {
+        EntityUid? rock = null;
+        foreach (var anchored in _map.GetAnchoredEntities(gridUid, grid, tile))
+        {
+            if (MetaData(anchored).EntityPrototype?.ID == rockEntity)
+            {
+                rock = anchored;
+                break;
+            }
+        }
+
+        if (rock == null)
+            return false;
+
+        var coords = _map.GridTileToLocal(gridUid, grid, tile);
+        // CMU14: the rock is replaced in place, so its removal is not a lost support.
+        _suppressGenerationDirty++;
+        try
+        {
+            Del(rock.Value);
+        }
+        finally
+        {
+            _suppressGenerationDirty--;
+        }
+
+        Spawn(vein, coords);
+        return true;
     }
 
     /// <summary>
@@ -435,6 +903,9 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     /// </summary>
     public bool DigDown(EntityUid digger)
     {
+        if (!CanDigDown)
+            return false;
+
         var xform = Transform(digger);
         if (xform.MapUid is not { } mapUid || xform.GridUid is not { } gridUid)
             return false;
@@ -449,7 +920,8 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
             // A real, walkable authored floor below (a building floor) -> just step down onto it.
             if ((!TryComp<ZGeneratedStoneComponent>(belowMap, out var stoneMarker) || stoneMarker.LocalizedToAuthoredLevel) &&
                 HasWalkableFloorAt(belowMap, worldPos))
-                return DescendToFloor(digger, gridUid, xform.Coordinates, belowMap);
+                return TryResolveDigLanding(mapUid, worldPos, out _, excavate: true) &&
+                       DescendToFloor(digger, gridUid, xform.Coordinates, belowMap);
 
             // Our stone, or an empty/void level -> turn it into diggable stone and dig in.
             if (!EnsureStoneOnMap(belowMap, gridUid, worldPos, out var existingStone))
@@ -479,12 +951,24 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         var landingCoords = new MapCoordinates(worldPos, Comp<MapComponent>(below.Owner).MapId);
         var landingTile = _map.TileIndicesFor(below.Comp.StoneGrid, belowGrid, landingCoords);
 
-        var settings = GetSettings(GetSourceMapForStone(below.Owner));
+        if (!TryResolveDigLanding(sourceMap, worldPos, out _, excavate: true) || IsCavernBoundary(below.Comp, landingTile))
+            return false;
+
+        // RUMC: the source map is kept for the dungeon; the line that was here (kept): var settings = GetSettings(GetSourceMapForStone(below.Owner));
+        var settingsSourceMap = GetSourceMapForStone(below.Owner);
+        var settings = GetSettings(settingsSourceMap);
 
         // NOTE: pass the STONE level itself (below.Owner), not the digger's current map - EnsureChunkAt
         // resolves generation settings relative to the map it is handed.
+        var chunkSize = Math.Max(2, GetLevelSettings(below.Owner).ChunkSize); // CMU14: GraphAudit ECS-02
+        var existingChunks = GeneratedChunksAround(below.Comp, landingTile, 1, chunkSize); // CMU14
         EnsureChunkAt(below, below.Owner, landingTile);
-        ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, settings.StoneRockEntity);
+        EnsureStairLanding(below, belowGrid, landingTile);
+        // RUMC: every rock and vein of the level is cleared; the line that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, settings.StoneRockEntity);
+        // CMU14: the call that was here (kept): ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, GetGeneratedRockIds(settings, below.Owner));
+        ClearLandingPocket((below.Comp.StoneGrid, belowGrid), landingTile, GetGeneratedRockIds(settings, below.Owner),
+            existingChunks, chunkSize, singleTile: below.Comp.AuthoredEdgeBedrock.ContainsKey(landingTile));
+        TryScheduleBiomeDungeon(below, settingsSourceMap, landingTile); // RUMC: a dungeon may be laid at the landing of a layer that has them
 
         // One traversal stair on the LOWER (stone) level, and an OPEN shaft on the surface above it so the dig
         // hole is a real, re-traversable shaft. Putting a stair on both levels (the old behavior) stacked two
@@ -587,24 +1071,95 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
     }
 
     /// <summary>Removes the generated rock on the landing tile (and its cardinal neighbours) so the digger isn't buried.</summary>
-    private void ClearLandingPocket(Entity<MapGridComponent> grid, Vector2i tile, string rockId)
+    // RUMC: it clears the rocks and veins of the level (a list), and a single tile on request. The version that was here (kept):
+    // RUMC: private void ClearLandingPocket(Entity<MapGridComponent> grid, Vector2i tile, string rockId)
+    // RUMC: {
+    // RUMC:     ClearRockAt(grid, tile, rockId);
+    // RUMC:     ClearRockAt(grid, tile + new Vector2i(1, 0), rockId);
+    // RUMC:     ClearRockAt(grid, tile + new Vector2i(-1, 0), rockId);
+    // RUMC:     ClearRockAt(grid, tile + new Vector2i(0, 1), rockId);
+    // RUMC:     ClearRockAt(grid, tile + new Vector2i(0, -1), rockId);
+    // RUMC: }
+    // CMU14: the pocket's rock counts as generation's own only in chunks this call generated (GraphAudit ECS-02).
+    // The signature that was here (kept): private void ClearLandingPocket(Entity<MapGridComponent> grid, Vector2i tile, List<string> rockIds, bool singleTile = false)
+    private void ClearLandingPocket(Entity<MapGridComponent> grid, Vector2i tile, List<string> rockIds,
+        HashSet<Vector2i> existingChunks, int chunkSize, bool singleTile = false)
     {
-        ClearRockAt(grid, tile, rockId);
-        ClearRockAt(grid, tile + new Vector2i(1, 0), rockId);
-        ClearRockAt(grid, tile + new Vector2i(-1, 0), rockId);
-        ClearRockAt(grid, tile + new Vector2i(0, 1), rockId);
-        ClearRockAt(grid, tile + new Vector2i(0, -1), rockId);
+        ClearPocketTile(tile);
+
+        if (singleTile)
+            return;
+
+        ClearPocketTile(tile + new Vector2i(1, 0));
+        ClearPocketTile(tile + new Vector2i(-1, 0));
+        ClearPocketTile(tile + new Vector2i(0, 1));
+        ClearPocketTile(tile + new Vector2i(0, -1));
+
+        void ClearPocketTile(Vector2i pocketTile)
+            => ClearRockAt(grid, pocketTile, rockIds, !existingChunks.Contains(ChunkOf(pocketTile, chunkSize)));
     }
 
-    private void ClearRockAt(Entity<MapGridComponent> grid, Vector2i tile, string rockId)
+    // CMU14 Begin: GraphAudit ECS-02
+    /// <summary>The chunks covering <paramref name="tile"/> ± <paramref name="radius"/> that are already generated.</summary>
+    private static HashSet<Vector2i> GeneratedChunksAround(ZGeneratedStoneComponent stone, Vector2i tile, int radius, int chunkSize)
+    {
+        var chunks = new HashSet<Vector2i>();
+        for (var x = FloorDiv(tile.X - radius, chunkSize); x <= FloorDiv(tile.X + radius, chunkSize); x++)
+        for (var y = FloorDiv(tile.Y - radius, chunkSize); y <= FloorDiv(tile.Y + radius, chunkSize); y++)
+        {
+            var chunk = new Vector2i(x, y);
+            if (stone.GeneratedChunks.Contains(chunk))
+                chunks.Add(chunk);
+        }
+
+        return chunks;
+    }
+
+    private static Vector2i ChunkOf(Vector2i tile, int chunkSize)
+        => new(FloorDiv(tile.X, chunkSize), FloorDiv(tile.Y, chunkSize));
+    // CMU14 End
+
+    // RUMC: it takes a list of rock ids; the signature that was here (kept): private void ClearRockAt(Entity<MapGridComponent> grid, Vector2i tile, List<string> rockIds)
+    /// <param name="generationRemoval">
+    /// True only for rock of a chunk generated in the same call: its removal is generation's own and dirties nothing.
+    /// Rock of a chunk that already existed is a lost support, so the cave-in re-evaluates the open tiles around it.
+    /// </param>
+    private void ClearRockAt(Entity<MapGridComponent> grid, Vector2i tile, List<string> rockIds, bool generationRemoval)
     {
         var anchored = _map.GetAnchoredEntities(grid.Owner, grid.Comp, tile);
         foreach (var ent in anchored)
         {
-            // Only remove our generated rock, never the player's own builds.
-            if (MetaData(ent).EntityPrototype?.ID == rockId)
+            // Only remove our generated rock (and its ore veins), never the player's own builds.
+            // RUMC: the check that was here (kept): if (MetaData(ent).EntityPrototype?.ID == rockId)
+            if (MetaData(ent).EntityPrototype?.ID is { } id && rockIds.Contains(id))
+            {
+                // CMU14: a generation removal, not a lost support (GraphAudit ECS-02); the line that was here (kept):
+                // CMU14: _generationRemovals.Add(ent);
+                if (generationRemoval)
+                    _generationRemovals.Add(ent);
                 QueueDel(ent);
+            }
         }
+    }
+
+    // RUMC method
+    // The walls the level generates: its rock and every vein that can replace some of it.
+    private List<string> GetGeneratedRockIds(ZBuildableMapComponent settings, EntityUid levelMapUid)
+    {
+        var ids = new List<string> { GetEffectiveRockEntity(settings, levelMapUid) };
+
+        foreach (var vein in GetEffectiveOreVeins(settings, levelMapUid))
+            ids.Add(vein.Entity.Id);
+
+        // A landing pocket is dug out of a pool as well.
+        var tier = GetBiomeTier(settings, GetDepth(levelMapUid));
+        if ((tier != null ? tier.Water : settings.StoneWater) != null)
+            ids.Add(tier?.WaterEntity ?? settings.WaterEntity);
+
+        if (settings.Caverns != null)
+            ids.AddRange(["CMUCavernWater", "CMUCavernLava", "CMUCavernSpring"]);
+
+        return ids;
     }
 
     /// <summary>Spawns an anchored entity at a tile, but never stacks a duplicate of the same prototype there.</summary>
@@ -621,16 +1176,88 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
 
     private bool TileHasAnchored(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
     {
-        foreach (var _ in _map.GetAnchoredEntities(gridUid, grid, tile))
-            return true;
+        foreach (var entity in _map.GetAnchoredEntities(gridUid, grid, tile))
+        {
+            if (!HasComp<AreaComponent>(entity))
+                return true;
+        }
         return false;
+    }
+
+    private bool IsInteriorEdge(ZGeneratedStoneComponent stone, MapGridComponent grid, Vector2i index, out bool landing)
+    {
+        landing = false;
+        var walkable = false;
+        for (var dx = -1; dx <= 1; dx++)
+        for (var dy = -1; dy <= 1; dy++)
+        {
+            var other = index + new Vector2i(dx, dy);
+            if (stone.CavernFootprint?.Contains(other) != false)
+                continue;
+
+            // Preserve the seal wherever this neighborhood touches actual void
+            // or the authored map perimeter, including at diagonal corners.
+            if (!_map.TryGetTileRef(stone.StoneGrid, grid, other, out var existing) || existing.Tile.IsEmpty)
+                return false;
+            foreach (var uid in _map.GetAnchoredEntities(stone.StoneGrid, grid, other))
+            {
+                if (IsIndestructibleWall(uid))
+                    return false;
+                landing |= HasComp<CMUZLevelHighGroundComponent>(uid) ||
+                           HasComp<CMUZLevelStairsComponent>(uid) ||
+                           HasComp<CMUZLevelLadderComponent>(uid);
+            }
+            walkable |= !_turf.IsTileBlocked(stone.StoneGrid, other, CollisionGroup.MobMask);
+        }
+
+        return landing || walkable;
+    }
+
+    private static bool IsCavernBoundary(ZGeneratedStoneComponent stone, Vector2i tile)
+    {
+        if (stone.CavernFootprint is not { } footprint ||
+            stone.AuthoredEdgeBedrock.TryGetValue(tile, out var wall) && wall == null)
+            return false;
+
+        // Include diagonals so corners cannot leave a route from the cave into protected terrain or void.
+        for (var x = -1; x <= 1; x++)
+        for (var y = -1; y <= 1; y++)
+        {
+            if (!footprint.Contains(tile + new Vector2i(x, y)))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether a vertical entrance would breach a generated cave's bedrock or exterior void.</summary>
+    public bool IsSealedCavernTile(EntityUid map, Vector2 position)
+        => IsSealedCavernTile(map, position, out _, out _);
+
+    private bool IsSealedCavernTile(EntityUid map, Vector2 position, out ZGeneratedStoneComponent? authoredEdge, out Vector2i tile)
+    {
+        authoredEdge = null;
+        tile = default;
+        if (!TryComp<ZGeneratedStoneComponent>(map, out var stone) || stone.CavernFootprint is not { } footprint ||
+            !_gridQuery.TryComp(stone.StoneGrid, out var grid) || !TryComp<MapComponent>(map, out var mapComp))
+            return false;
+
+        tile = _map.TileIndicesFor(stone.StoneGrid, grid, new MapCoordinates(position, mapComp.MapId));
+        if (!footprint.Contains(tile))
+            return !HasWalkableFloorAt(map, position);
+        if (!IsCavernBoundary(stone, tile))
+            return false;
+
+        if (stone.LocalizedToAuthoredLevel && GetDepth(map) < 0)
+            authoredEdge = stone;
+        return true;
     }
 
     /// <summary>An indestructible map-border wall: tagged as a wall but with no Damageable at all (the
     /// CMBaseWallInvincible family). These mark the playfield boundary.</summary>
     private bool IsIndestructibleWall(EntityUid uid)
     {
-        return _tag.HasTag(uid, "Wall") && !HasComp<Content.Shared.Damage.Components.DamageableComponent>(uid);
+        return _tag.HasTag(uid, WallTag) && !HasComp<Content.Shared.Damage.Components.DamageableComponent>(uid);
     }
 
     /// <summary>If an indestructible border wall stands at <paramref name="worldPos"/> on the level directly
@@ -733,8 +1360,12 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
                 string? wallProto = null;
                 foreach (var anchored in _map.GetAnchoredEntities(sourceGridUid, sourceGrid, sourceTile))
                 {
+                    // Anchored entities can be deleted mid-shutdown; MetaData throws on those.
+                    if (!TryComp(anchored, out MetaDataComponent? anchoredMeta))
+                        continue;
+
                     // Admin-editable border set (Z-Sync Lists tool) - see TryGetBorderWallAbove.
-                    if (MetaData(anchored).EntityPrototype is { } proto && _borderSync.ShouldReflect(proto.ID))
+                    if (anchoredMeta.EntityPrototype is { } proto && _borderSync.ShouldReflect(proto.ID))
                     {
                         wallProto = proto.ID;
                         break;
@@ -764,20 +1395,141 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
         }
     }
 
-    /// <summary>Find the map directly above a stone level (its "source" / parent map) so we can read its settings.</summary>
+    // RUMC: the source map is now the nearest one up that has settings (a stone level may lie under another stone level). The version that was here (kept):
+    // RUMC: /// <summary>Find the map directly above a stone level (its "source" / parent map) so we can read its settings.</summary>
+    // RUMC: private EntityUid GetSourceMapForStone(EntityUid stoneMap)
+    // RUMC: {
+    // RUMC:     if (TryComp<CMUZLevelMapComponent>(stoneMap, out var z) && z.MapAbove is { } above)
+    // RUMC:         return above;
+    // RUMC:     return stoneMap;
+    // RUMC: }
     private EntityUid GetSourceMapForStone(EntityUid stoneMap)
     {
-        if (TryComp<CMUZLevelMapComponent>(stoneMap, out var z) && z.MapAbove is { } above)
-            return above;
-        return stoneMap;
+        var current = stoneMap;
+        for (var guard = 0; guard < 64; guard++)
+        {
+            if (HasComp<ZBuildableMapComponent>(current))
+                return current;
+
+            if (!TryComp<CMUZLevelMapComponent>(current, out var z) || z.MapAbove is not { } above)
+                break;
+
+            current = above;
+        }
+
+        return current;
+    }
+
+    // RUMC Depth Begin: the layers of depth (clay, stone, black stone): which tier a depth is in, and the floor, the rock and the tool of it
+    private static ZLevelBiomeTier? GetBiomeTier(ZBuildableMapComponent settings, int depth)
+    {
+        foreach (var tier in settings.DepthBiomes)
+        {
+            if (tier.Contains(depth))
+                return tier;
+        }
+
+        return null;
+    }
+
+    public int GetDepth(EntityUid mapUid)
+        => TryComp<CMUZLevelMapComponent>(mapUid, out var z) ? z.Depth : 0;
+
+    private List<string> GetEffectiveFloorTiles(ZBuildableMapComponent settings, EntityUid levelMapUid)
+    {
+        var tier = GetBiomeTier(settings, GetDepth(levelMapUid));
+        return tier?.StoneFloorTiles is { Count: > 0 } tiles ? tiles : settings.StoneFloorTiles;
+    }
+
+    /// <summary>
+    /// The rock prototype that generation fills <paramref name="levelMapUid"/> with: its depth tier's rock when the
+    /// tier names one, otherwise <see cref="ZBuildableMapComponent.StoneRockEntity"/> of <paramref name="settings"/>
+    /// (the settings of the level's source map, see <see cref="GetLevelSettings"/>).
+    /// </summary>
+    public string GetEffectiveRockEntity(ZBuildableMapComponent settings, EntityUid levelMapUid)
+    {
+        var tier = GetBiomeTier(settings, GetDepth(levelMapUid));
+        return !string.IsNullOrEmpty(tier?.StoneRockEntity) ? tier.StoneRockEntity : settings.StoneRockEntity;
+    }
+
+    /// <summary>
+    /// Whether the tool may dig a pit at the level: it is the tool the level asks for (<see cref="GetEffectiveDigTool"/>), and below the clay it is
+    /// not a shovel. A shovel can carry the Pickaxe tag (the shovel of the game does, so that it breaks rock walls), and that must not let it dig into
+    /// the stone and on in it: the ground and the clay are for the shovel, the stone is for the pickaxe and the black stone for the jackhammer.
+    /// </summary>
+    public bool CanDigWith(EntityUid levelMapUid, EntityUid tool)
+    {
+        var need = GetEffectiveDigTool(levelMapUid);
+        if (_whitelist.IsWhitelistFail(need, tool))
+            return false;
+
+        if (!HasComp<ShovelComponent>(tool) && !HasComp<RMCShovelComponent>(tool))
+            return true;
+
+        return need?.Components is { } components && (components.Contains("Shovel") || components.Contains("RMCShovel"));
+    }
+
+    public EntityWhitelist? GetEffectiveDigTool(EntityUid levelMapUid)
+    {
+        var settings = GetSettings(GetSourceMapForStone(levelMapUid));
+        var depth = GetDepth(levelMapUid);
+        var tier = GetBiomeTier(settings, depth);
+        var below = GetBiomeTier(settings, depth - 1);
+
+        // Breaking from one layer into the next asks for the tool of the layer entered: a shovel from the ground into the clay, a pickaxe from the clay into the stone (the plain
+        // stone layer is the one with no tier: the pickaxe of the settings), and a jackhammer from the stone into the black stone.
+        if (below != tier)
+            return below?.RequiredEntryTool ?? below?.RequiredDigTool ?? settings.RequiredDigTool;
+
+        return tier?.RequiredDigTool ?? settings.RequiredDigTool;
+    }
+
+    // RUMC End
+    // RUMC method: lays a dungeon of the layer, once for a level, with the chance of the layer
+    private void TryScheduleBiomeDungeon(Entity<ZGeneratedStoneComponent> below, EntityUid sourceMapUid, Vector2i landingTile)
+    {
+        if (below.Comp.DungeonAttempted)
+            return;
+
+        below.Comp.DungeonAttempted = true;
+
+        var settings = GetSettings(sourceMapUid);
+        var tier = GetBiomeTier(settings, GetDepth(below.Owner));
+        if (tier is not { DungeonConfigs.Count: > 0 } || !_random.Prob(tier.DungeonChance))
+            return;
+
+        if (!_gridQuery.TryComp(below.Comp.StoneGrid, out var grid))
+            return;
+
+        var configId = _random.Pick(tier.DungeonConfigs);
+        if (!_protoMan.TryIndex(configId, out var config))
+            return;
+
+        var seed = _random.Next();
+
+        EnsureChunkAt(below, below.Owner, landingTile);
+
+        _dungeon.GenerateDungeon(config, below.Comp.StoneGrid, grid, landingTile, seed);
     }
 
     public override void Update(float frameTime)
     {
-        if (!GloballyEnabled || _timing.CurTime < _nextStream)
+        // QueueDel finishes at tick end. Prune once per tick, including when streaming is disabled.
+        if (_generationRemovals.Count != 0)
+            _generationRemovals.RemoveWhere(uid => Deleted(uid));
+
+        if (!GloballyEnabled)
             return;
 
+        if (_timing.CurTime < _nextStream)
+        {
+            ProcessGenerationQueue();
+            return;
+        }
+
         _nextStream = _timing.CurTime + StreamInterval;
+        _wantedChunks.Clear();
+        QueueDigPreparation();
 
         // Per-chunk-on-approach: generate stone around every player standing on a stone level.
         var query = EntityQueryEnumerator<ActorComponent, TransformComponent>();
@@ -787,35 +1539,46 @@ public sealed partial class ZLevelBuildingSystem : EntitySystem
             if (_ghostQuery.HasComponent(uid))
                 continue;
 
-            if (xform.MapUid is not { } mapUid)
-                continue;
-
-            if (!TryComp<ZGeneratedStoneComponent>(mapUid, out var stone) ||
-                !_gridQuery.TryComp(stone.StoneGrid, out var grid))
-            {
-                // Non-stone z-levels (upper platforms, void levels) still mirror the map-border walls around
-                // players; stone levels get theirs during chunk generation instead.
-                ReflectBorderAroundPlayer(mapUid, xform);
-                continue;
-            }
-
-            var settings = GetSettings(GetSourceMapForStone(mapUid));
-            var size = Math.Max(2, settings.ChunkSize);
-            var tile = _map.TileIndicesFor(stone.StoneGrid, grid, xform.Coordinates);
-
-            // An authored level may contain unrelated colony areas and voids. Only stream more cave when the
-            // player is currently in, or directly beside, a cave chunk already generated on that same level.
-            if (stone.LocalizedToAuthoredLevel && !IsNearGeneratedChunk(stone, tile, size))
-                continue;
-
-            for (var cx = -StreamRadiusChunks; cx <= StreamRadiusChunks; cx++)
-            {
-                for (var cy = -StreamRadiusChunks; cy <= StreamRadiusChunks; cy++)
-                {
-                    EnsureChunkAt((mapUid, stone), mapUid, tile + new Vector2i(cx * size, cy * size));
-                }
-            }
+            StreamAround(uid, xform);
         }
+
+        // Non-player explorers. Queued chunks are deduplicated, so an anchor that is also an actor costs nothing extra.
+        var anchors = EntityQueryEnumerator<CMUZStreamAnchorComponent, TransformComponent>();
+        while (anchors.MoveNext(out var uid, out _, out var xform))
+            StreamAround(uid, xform);
+
+        ProcessGenerationQueue();
+    }
+
+    /// <summary>
+    /// Streams stone around one explorer (a player or a <see cref="CMUZStreamAnchorComponent"/>), or mirrors the
+    /// map-border walls around it on a non-stone level. Near a chunk edge this generates the edge column
+    /// synchronously, so keep a few anchors per map.
+    /// </summary>
+    private void StreamAround(EntityUid uid, TransformComponent xform)
+    {
+        if (xform.MapUid is not { } mapUid || !IsEnabledOn(mapUid))
+            return;
+
+        if (!TryComp<ZGeneratedStoneComponent>(mapUid, out var stone) ||
+            !_gridQuery.TryComp(stone.StoneGrid, out var grid))
+        {
+            // Non-stone z-levels (upper platforms, void levels) still mirror the map-border walls around
+            // players; stone levels get theirs during chunk generation instead.
+            ReflectBorderAroundPlayer(mapUid, xform);
+            return;
+        }
+
+        var settings = GetSettings(GetSourceMapForStone(mapUid));
+        var size = Math.Max(2, settings.ChunkSize);
+        var tile = _map.TileIndicesFor(stone.StoneGrid, grid, xform.Coordinates);
+
+        // An authored level may contain unrelated colony areas and voids. Only stream more cave when the
+        // player is currently in, or directly beside, a cave chunk already generated on that same level.
+        if (stone.LocalizedToAuthoredLevel && !IsNearGeneratedChunk(stone, tile, size))
+            return;
+
+        QueueExploration((mapUid, stone), tile, size);
     }
 
     private static bool IsNearGeneratedChunk(ZGeneratedStoneComponent stone, Vector2i tile, int chunkSize)

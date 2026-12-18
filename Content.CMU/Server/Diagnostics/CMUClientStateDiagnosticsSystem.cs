@@ -18,12 +18,14 @@ namespace Content.Server.CMU14.Diagnostics;
 /// Correlates the state-request/ACK stream with bounded client-reported application progress.
 /// Diagnostic evidence never changes PVS, and receipt ACKs do not prove successful application/rendering.
 /// </summary>
-public sealed class CMUClientStateDiagnosticsSystem : EntitySystem
+public sealed partial class CMUClientStateDiagnosticsSystem : EntitySystem
 {
-    public const string SawmillName = "cmu.client_state";
+    internal const string SawmillId = "cmu.client_state";
+    protected override string SawmillName => SawmillId;
     private const int MaxDetailsPerWindow = 8;
     private const int MaxSummarySamples = 8;
     private static readonly TimeSpan ReportInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan MemoryHeartbeatInterval = TimeSpan.FromSeconds(60);
 
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IServerGameStateManager _gameStates = default!;
@@ -41,6 +43,7 @@ public sealed class CMUClientStateDiagnosticsSystem : EntitySystem
     private TimeSpan _nextSummary;
     private TimeSpan _nextDetailsWindow;
     private TimeSpan _nextErrorReport;
+    private TimeSpan _nextMemoryHeartbeat;
     private TimeSpan? _lastCleanup;
     private GameTick? _cleanupTick;
     private int _details;
@@ -79,6 +82,7 @@ public sealed class CMUClientStateDiagnosticsSystem : EntitySystem
             _nextSummary = _windowStart + ReportInterval;
             _nextDetailsWindow = _windowStart + ReportInterval;
             _nextErrorReport = TimeSpan.Zero;
+            _nextMemoryHeartbeat = _windowStart + MemoryHeartbeatInterval;
             _gameStates.ClientRequestFull += OnClientRequestFull;
             _gameStates.ClientAck += OnClientAck;
             _players.PlayerStatusChanged += OnPlayerStatusChanged;
@@ -106,6 +110,14 @@ public sealed class CMUClientStateDiagnosticsSystem : EntitySystem
         // One bounded pass over connected sessions every 30 seconds; never enumerate entities or components.
         if (_enabled && _timing.RealTime >= _nextSummary)
             WriteSummary(_timing.RealTime, "interval");
+
+        // Incident reports only sample memory when a client stall opens, so a memory explosion
+        // with no stall reports leaves no growth curve. Heartbeat the correlation context at Info.
+        if (_enabled && _timing.RealTime >= _nextMemoryHeartbeat)
+        {
+            _nextMemoryHeartbeat = _timing.RealTime + MemoryHeartbeatInterval;
+            _sawmill.Info($"memory-heartbeat round={_ticker.RoundId} phase={_ticker.RunLevel} {_performance.GetCorrelationContext()}");
+        }
     }
 
     private ClientTrace GetTrace(ICommonSession session)
@@ -305,7 +317,9 @@ public sealed class CMUClientStateDiagnosticsSystem : EntitySystem
             !double.IsFinite(msg.AverageFps) || msg.AppliedAgeSeconds < -1 || msg.AppliedAgeSeconds > 86400 ||
             msg.AppliedTick != GameTick.Zero && msg.AppliedAgeSeconds < 0 ||
             msg.AverageFps < -1 || msg.AverageFps > 10000 ||
-            msg.BufferedStates < 0 || msg.BufferedStates > 65536 || msg.TargetBuffer < 0 || msg.TargetBuffer > 65536)
+            msg.BufferedStates < 0 || msg.BufferedStates > 65536 || msg.TargetBuffer < 0 || msg.TargetBuffer > 65536 ||
+            msg.ApplicableStates < 0 || msg.ApplicableStates > 65536 ||
+            msg.EntityCount < 0 || msg.EntityCount > 10000000 || msg.CachedServerEntities < 0 || msg.CachedServerEntities > 10000000)
             return;
 
         var now = _timing.RealTime;
@@ -318,6 +332,7 @@ public sealed class CMUClientStateDiagnosticsSystem : EntitySystem
         {
             AppliedTick = msg.AppliedTick, AppliedAgeSeconds = msg.AppliedAgeSeconds,
             BufferedStates = msg.BufferedStates, TargetBuffer = msg.TargetBuffer, AverageFps = msg.AverageFps,
+            ApplicableStates = msg.ApplicableStates, EntityCount = msg.EntityCount, CachedServerEntities = msg.CachedServerEntities,
         };
         if (_ticker.RunLevel == GameRunLevel.InRound && !_timing.Paused &&
             msg.AppliedTick != GameTick.Zero && msg.AppliedAgeSeconds >= 10 &&
@@ -382,7 +397,8 @@ public sealed class CMUClientStateDiagnosticsSystem : EntitySystem
             $"clientAppliedState=client-reported clientAppliedTick={health.AppliedTick} ",
             $"clientAppliedAgeSeconds={health.AppliedAgeSeconds:F2} clientAppliedLagTicks={Math.Max(0, (long)_timing.CurTick.Value - health.AppliedTick.Value)} ",
             $"healthReportAgeSeconds={Age(now, trace.HealthAt)} bufferedStates={health.BufferedStates} ",
-            $"targetBuffer={health.TargetBuffer} clientAvgFps={health.AverageFps:F2}");
+            $"applicableStates={health.ApplicableStates} targetBuffer={health.TargetBuffer} clientAvgFps={health.AverageFps:F2} ",
+            $"clientEntities={health.EntityCount} clientCachedServerEntities={health.CachedServerEntities}");
     }
 
     private void WriteRecentErrors(TimeSpan now)

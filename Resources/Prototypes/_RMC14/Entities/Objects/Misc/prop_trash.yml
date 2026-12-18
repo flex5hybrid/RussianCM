@@ -7,3 +7,23 @@
   - type: Sprite
     sprite: _RMC14/Objects/Misc/prop_trash.rsi
     state: ztrashbag
+
+# cmu edit start
+- type: entity
+  parent: RMCPropTrashFull
+  id: RMCPropCuppaJoeLidStack
+  name: The Daily Grind coffee cup lid stack
+  description: A stack of coffee cup lids from The Daily Grind.
+  components:
+  - type: Sprite
+    state: coffeecuppajoelidstack
+
+- type: entity
+  parent: RMCPropTrashFull
+  id: RMCPropCuppaJoeNoLidStack
+  name: empty The Daily Grind cup stack
+  description: A stack of empty disposable coffee cups from The Daily Grind.
+  components:
+  - type: Sprite
+    state: coffeecuppajoestacknolid
+# cmu edit end

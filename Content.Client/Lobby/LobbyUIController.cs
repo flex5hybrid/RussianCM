@@ -7,6 +7,7 @@ using Content.Client.Inventory;
 using Content.Client.Lobby.UI;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Shared._RMC14.Armor;
+using Content.Shared._RMC14.UniformAccessories; // CMU14
 using Content.Shared.CMU14.Allegiance;
 using Content.Shared.CMU14.Origin;
 using Content.Shared.CMU14.Threats;
@@ -360,6 +361,10 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         {
             lobbyGui.SwitchState(LobbyGui.LobbyGuiState.Default);
         }
+
+        // cmu edit start: observers can open character setup from the escape menu mid-round
+        CloseInGameCharacterSetup();
+        // cmu edit end
     }
 
     private void OpenSavePanel()
@@ -470,11 +475,12 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         GiveDummyJobClothes(dummy, profile, job);
 
         var (key, proto) = LoadoutSystem.GetJobLoadoutInfo(job.ID, _prototypeManager);
-        if (proto != null)
-        {
-            var loadout = profile.GetLoadoutOrDefault(key, _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager);
-            GiveDummyLoadout(dummy, loadout);
-        }
+        // CMU14: finish job and global equipment before attaching their accessories.
+        var loadout = proto != null
+            ? profile.GetLoadoutOrDefault(key, _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager)
+            : null;
+        GiveDummyLoadout(dummy, loadout, profile.GetLoadoutOrDefault(HumanoidCharacterProfile.GlobalLoadoutId,
+            _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager));
     }
 
     /// <summary>
@@ -491,23 +497,50 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         return _prototypeManager.Index<JobPrototype>(highPriorityJob.Id ?? SharedGameTicker.FallbackOverflowJob);
     }
 
-    public void GiveDummyLoadout(EntityUid uid, RoleLoadout? roleLoadout)
+    // CMU14: only wearable in-hand accessories belong on the clothing preview.
+    public void GiveDummyLoadout(EntityUid uid, params RoleLoadout?[] roleLoadouts)
     {
-        if (roleLoadout == null)
-            return;
+        var accessories = new List<EntProtoId>();
 
-        foreach (var group in roleLoadout.SelectedLoadouts.Values)
+        foreach (var roleLoadout in roleLoadouts)
         {
-            foreach (var loadout in group)
+            // CMU14: spawn gives earlier groups first choice of an equipment slot.
+            // if (roleLoadout == null)
+            if (roleLoadout == null || !_prototypeManager.TryIndex(roleLoadout.Role, out var role))
+                continue;
+
+            // CMU14: the preview replaces items, so apply higher-priority groups last.
+            // foreach (var group in roleLoadout.SelectedLoadouts.Values)
+            foreach (var (_, group) in roleLoadout.SelectedLoadouts.OrderByDescending(pair => role.Groups.IndexOf(pair.Key)))
             {
-                if (!_prototypeManager.TryIndex(loadout.Prototype, out var loadoutProto))
-                    continue;
+                foreach (var loadout in group)
+                {
+                    if (!_prototypeManager.TryIndex(loadout.Prototype, out var loadoutProto))
+                        continue;
 
-                if (_prototypeManager.TryIndex(loadoutProto.StartingGear, out var startingGear))
-                    GiveDummyEquipmentLoadout(uid, startingGear);
+                    if (_prototypeManager.TryIndex(loadoutProto.StartingGear, out var startingGear))
+                    {
+                        GiveDummyEquipmentLoadout(uid, startingGear);
+                        accessories.AddRange(startingGear.Inhand);
+                    }
 
-                GiveDummyEquipmentLoadout(uid, loadoutProto);
+                    GiveDummyEquipmentLoadout(uid, loadoutProto);
+                    accessories.AddRange(loadoutProto.Inhand);
+                }
             }
+        }
+
+        var accessorySystem = EntityManager.System<SharedUniformAccessorySystem>();
+        foreach (var accessoryPrototype in accessories)
+        {
+            if (!_prototypeManager.TryIndex(accessoryPrototype, out var prototype)
+                || !prototype.HasComp<UniformAccessoryComponent>(EntityManager.ComponentFactory))
+                continue;
+
+            var accessory = EntityManager.SpawnEntity(accessoryPrototype, MapCoordinates.Nullspace);
+            MarkPreviewEntity(accessory);
+            if (!accessorySystem.TryInsertToValidSlot(accessory, uid))
+                EntityManager.DeleteEntity(accessory);
         }
     }
 
@@ -519,8 +552,8 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             return;
         }
 
-        // Preview dummies only need visible equipment. In-hand and storage loadouts can fire
-        // real pickup/fill behavior, including sounds, every time the preview refreshes.
+        // Preview dummies only need visible equipment. In-hand accessories attach after all
+        // clothing is final; other in-hand and storage items would fire pickup/fill behavior.
         foreach (var slot in slots)
         {
             var itemType = loadout.GetGear(slot.Name);
@@ -546,58 +579,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         if (!_inventory.TryGetSlots(dummy, out var slots))
             return;
 
-        // Apply loadout
-        var (key, _) = LoadoutSystem.GetJobLoadoutInfo(job.ID, _prototypeManager);
-        if (profile.Loadouts.TryGetValue(key, out var jobLoadout))
-        {
-            foreach (var loadouts in jobLoadout.SelectedLoadouts.Values)
-            {
-                foreach (var loadout in loadouts)
-                {
-                    if (!_prototypeManager.TryIndex(loadout.Prototype, out var loadoutProto))
-                        continue;
-
-                    // TODO: Need some way to apply starting gear to an entity and replace existing stuff coz holy fucking shit dude.
-                    foreach (var slot in slots)
-                    {
-                        // Try startinggear first
-                        if (_prototypeManager.TryIndex(loadoutProto.StartingGear, out var loadoutGear))
-                        {
-                            var itemType = ((IEquipmentLoadout)loadoutGear).GetGear(slot.Name);
-
-                            if (_inventory.TryUnequip(dummy, slot.Name, out var unequippedItem, silent: true, force: true, reparent: false))
-                            {
-                                EntityManager.DeleteEntity(unequippedItem.Value);
-                            }
-
-                            if (itemType != string.Empty)
-                            {
-                                var item = EntityManager.SpawnEntity(itemType, MapCoordinates.Nullspace);
-                                MarkPreviewEntity(item);
-                                _inventory.TryEquip(dummy, item, slot.Name, true, true);
-                            }
-                        }
-                        else
-                        {
-                            var itemType = ((IEquipmentLoadout)loadoutProto).GetGear(slot.Name);
-
-                            if (_inventory.TryUnequip(dummy, slot.Name, out var unequippedItem, silent: true, force: true, reparent: false))
-                            {
-                                EntityManager.DeleteEntity(unequippedItem.Value);
-                            }
-
-                            if (itemType != string.Empty)
-                            {
-                                var item = EntityManager.SpawnEntity(itemType, MapCoordinates.Nullspace);
-                                MarkPreviewEntity(item);
-                                _inventory.TryEquip(dummy, item, slot.Name, true, true);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
+        // CMU14: apply base clothing once; the caller then overlays the selected loadout.
         if (!_prototypeManager.TryIndex(job.StartingGear, out var gear))
             return;
 
@@ -656,7 +638,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             // Special type like borg or AI, do not spawn a human just spawn the entity.
             dummyEnt = EntityManager.SpawnEntity(previewEntity, MapCoordinates.Nullspace);
             MarkPreviewEntity(dummyEnt);
-            return dummyEnt;
+            // CMU14: custom job bodies must also display their selected loadout below.
         }
         else if (humanoid is not null)
         {
@@ -670,7 +652,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             MarkPreviewEntity(dummyEnt);
         }
 
-        if (humanoid is not null)
+        if (humanoid is not null && previewEntity == null) // CMU14: retain the custom body's appearance.
         {
             _visualBody.ApplyProfileTo(dummyEnt, humanoid);
             _humanoidProfile.ApplyProfileTo(dummyEnt, humanoid);
@@ -680,14 +662,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         {
             DebugTools.Assert(job != null);
 
-            GiveDummyJobClothes(dummyEnt, humanoid, job);
-
-            var (key, proto) = LoadoutSystem.GetJobLoadoutInfo(job.ID, _prototypeManager);
-            if (proto != null)
-            {
-                var loadout = humanoid.GetLoadoutOrDefault(key, _playerManager.LocalSession, humanoid.Species, EntityManager, _prototypeManager);
-                GiveDummyLoadout(dummyEnt, loadout);
-            }
+            GiveDummyJobClothesLoadout(dummyEnt, job, humanoid); // CMU14: share the final equipment/accessory pass.
         }
 
         return dummyEnt;

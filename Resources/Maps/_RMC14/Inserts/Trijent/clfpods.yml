@@ -1503,7 +1503,9 @@ entities:
     - type: Transform
       pos: 12.5,-0.5
       parent: 1
-- proto: RMCBannerCLFWorn
+# cmu edit start: RMC banner swapped for AU14 flag
+- proto: AU14WallFlagCLFWorn
+# cmu edit end
   entities:
   - uid: 123
     components:
@@ -1529,7 +1531,7 @@ entities:
     - type: Transform
       pos: 12.508661,-10.358597
       parent: 1
-- proto: RMCCableCoil20
+- proto: CMUCableThinLVStack20 # CMU14: replaced RMCCableCoil20, thin LV cable
   entities:
   - uid: 150
     components:

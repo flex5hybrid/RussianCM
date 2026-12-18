@@ -28,6 +28,7 @@
     carrierWhitelist:
       components:
       - Synth
+      - Yautja # CMU14: Yautja may carry this caste too - CM-SS13's grab gate reaches MOB_SIZE_XENO (mob_grab.dm:82-89).
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -161,14 +162,19 @@
   parent: CMXenoRunnerBase
   id: CMXenoRunner
   components:
+  - type: DamageEvasion # CMU14
+    damageThreshold: 120
+    damageWindow: 3
+    evasionBonus: 75
+    evasionDuration: 4
   - type: GuideHelp
     guides:
     - RMCGuideRoleRunner
   - type: MobThresholds
-    thresholds:
+    thresholds: # CMU14
       0: Alive
-      230: Critical
-      330: Dead
+      270: Critical
+      360: Dead
   - type: Xeno
     actionIds:
     - ActionXenoRest
@@ -230,6 +236,7 @@
     - ActionXenoDevolve
   - type: XenoStrain
     name: rmc-xeno-acider-name
+    baseCaste: CMXenoRunner # CMU14: allow returning to the unstrained caste.
     description: rmc-xeno-acider-description
     popup: rmc-xeno-acider-popup
   - type: CMArmor

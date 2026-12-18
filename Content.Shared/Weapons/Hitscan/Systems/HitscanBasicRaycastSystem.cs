@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.CMU14.Weapons.Hitscan; // CMU14: opt-in fixture raycasts.
 using Content.Shared.Administration.Logs;
 using Content.Shared.Damage.Components;
 using Content.Shared.Database;
@@ -16,6 +17,7 @@ namespace Content.Shared.Weapons.Hitscan.Systems;
 
 public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 {
+    [Dependency] private CMUFixtureHitscanSystem _cmuHitscan = default!; // CMU14
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private ISharedAdminLogManager _log = default!;
@@ -35,7 +37,11 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
         var shooter = args.Shooter ?? args.Gun;
         var mapCords = _transform.ToMapCoordinates(args.FromCoordinates);
         var ray = new CollisionRay(mapCords.Position, args.ShotDirection, (int) ent.Comp.CollisionMask);
-        var rayCastResults = _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
+        // CMU14 Begin: only opted-in weapons use the fixture geometry policy.
+        var rayCastResults = HasComp<CMUFixtureHitscanComponent>(ent)
+            ? _cmuHitscan.Cast(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter)
+            : _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
+        // CMU14 End
 
         var target = args.Target;
         // If you are in a container, use the raycast result
@@ -53,13 +59,14 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
         // If more stuff gets added here, it should probably be turned into an event.
         FireEffects(args.FromCoordinates, distanceTried, args.ShotDirection.ToAngle(), ent.Owner);
 
+        // CMU14: log once after the ray resolves.
         // Admin logging
-        if (result?.HitEntity != null)
-        {
-            _log.Add(LogType.HitScanHit,
-                $"{ToPrettyString(shooter):user} hit {ToPrettyString(result.Value.HitEntity):target}"
-                + $" using {ToPrettyString(args.Gun):entity}.");
-        }
+        // if (result?.HitEntity != null)
+        // {
+        //     _log.Add(LogType.HitScanHit,
+        //         $"{ToPrettyString(shooter):user} hit {ToPrettyString(result.Value.HitEntity):target}"
+        //         + $" using {ToPrettyString(args.Gun):entity}.");
+        // }
 
         var data = new HitscanRaycastFiredData
         {
@@ -81,6 +88,10 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 
         if (data.HitEntity != null)
         {
+            // CMU14: distinguish actual damage from a blocked hit.
+            _log.Add(LogType.HitScanHit,
+                $"{ToPrettyString(shooter):user} hit {ToPrettyString(data.HitEntity):target} using {ToPrettyString(args.Gun):entity} and dealt {hitEvent.CMUDamage:damage} damage.");
+
             var strikeEvent = new HitscanRaycastStrikeEvent { Data = data };
             RaiseLocalEvent(data.HitEntity.Value, ref strikeEvent);
         }
@@ -93,7 +104,8 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     /// <param name="distance">Distance of the hitscan shot.</param>
     /// <param name="shotAngle">Angle of the shot.</param>
     /// <param name="hitscanUid">The hitscan entity itself.</param>
-    private void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, EntityUid hitscanUid)
+    /// <param name="muzzleFlash">CMU14: whether to draw the muzzle flash, off for ricochet legs after the first.</param>
+    public void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, EntityUid hitscanUid, bool muzzleFlash = true) // CMU14: public, muzzleFlash
     {
         if (distance == 0 || !_visualsQuery.TryComp(hitscanUid, out var vizComp))
             return;
@@ -119,7 +131,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
 
         if (distance >= 1f)
         {
-            if (vizComp.MuzzleFlash != null)
+            if (muzzleFlash && vizComp.MuzzleFlash != null) // CMU14: muzzleFlash
             {
                 var coords = fromCoordinates.Offset(shotAngle.ToVec().Normalized() / 2);
                 var netCoords = GetNetCoordinates(coords);

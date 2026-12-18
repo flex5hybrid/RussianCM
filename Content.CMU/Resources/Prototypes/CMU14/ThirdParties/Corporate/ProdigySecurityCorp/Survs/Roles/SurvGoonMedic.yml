@@ -1,6 +1,10 @@
 - type: job
   parent: CMU14JobCivilianProdigyGuardBase
   id: CMU14JobCivilianProdigyGuardMedicSurv
+  chevrons:
+    AU14RankPrDEnforcer:
+      entity: AU14ChevronPrDEnforcer
+      requirements: []
   roundSide: Civilian
   roundForce: PSC
   roundRole: CivilianProdigyGuardMedicSurv
@@ -35,7 +39,7 @@
       tags:
       - CMU14SquadProdigy
 
-  name: Combat Medic
+  name: cmu-job-name-combat-medic
   description: au14-job-description-wyguard
   setPreference: true
   ranks:
@@ -66,9 +70,14 @@
     inverted: true
     traits:
     - Epilepsy
+    - CMUHeartCondition
+    - CMUHemophilia
+    - CMUHardOfHearing
+    - CMUClaustrophobic
+    - CMUFearOfBlood
   joinNotifyCrew: false
   supervisors: au14-job-supervisors-wy
-  spawnMenuRoleName: Prodigy Corporate Combat Medic (CMU, Surv)
+  spawnMenuRoleName: cmu-spawn-role-prodigy-corporate-combat-medic-cmu-surv
   accessGroups:
   - auprodigy
   - AUPrisonStaff
@@ -100,7 +109,7 @@
     - CMU14StandardAidKitFilledBurn
     - CMU14StandardAidKitFilledBrute
     back:
-    - CMMRE #TODO prodigy one
+    - CMUMREFSR
     - CMCanteen
     - RMCRadioHandheldColony
     - CMSurgicalCaseFilled

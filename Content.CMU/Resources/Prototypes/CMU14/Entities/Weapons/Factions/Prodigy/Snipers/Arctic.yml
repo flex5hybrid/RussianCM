@@ -1,0 +1,238 @@
+- type: entity
+  parent: RMCBaseWeaponSniperRifle
+  id: CMUProdigySniperSpec
+  name: PSX 'Arctic' scoped rifle
+  description: "A heavy sniper rifle. It has a scope system and fires armor penetrating rounds out of a 10-round magazine.
+    'Peace Through Superior Firepower'"
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/arctic/icon.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Item
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/arctic/32x32.rsi
+    size: Large
+  - type: Clothing
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/Guns/WS/arctic/32x32.rsi
+  - type: Tag
+    tags:
+    - CMUProdigySniperSpec
+  - type: GunUserWhitelist # CMU14
+    whitelist:
+      components:
+      - SniperWhitelist
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 12
+  - type: Gun
+    shotsPerBurst: 1
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_sniper.ogg
+  - type: RMCSelectiveFire
+    recoilWielded: 1
+    scatterWielded: 0
+    baseFireRate: 0.667
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 3
+  - type: WieldDelay
+    baseDelay: 1.2
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMUMagazineSniperProdigy
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mar40_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMUMagazineSniperProdigy
+          - CMUMagazineSniperProdigyFlak
+          - CMUMagazineSniperProdigyIncendiary
+  - type: GunRequiresWield
+  - type: Corrodible
+    isCorrodible: false
+  - type: GunIFF
+    enabled: false # true
+  - type: RMCNameItemOnVend
+    item: PrimaryGun
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-rail:
+        locked: true
+        startingAttachable: CMUArcticIntegratedOptic
+        whitelist:
+          tags:
+          - CMUArcticIntegratedOptic
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBipod
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-rail: 1, 1
+      rmc-aslot-underbarrel: 0.21875, -0.343
+  - type: RMCGunChamber
+    enabled: false
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+      - CMUPathogenWalker
+
+- type: entity
+  parent: BaseItem
+  id: CMUMagazineSniperProdigy
+  name: "PSX marksman magazine (10x28mm)"
+  description: A magazine of sniper rifle ammo. An aimed shot with it will deal significant damage.
+  components:
+  - type: Tag
+    tags:
+    - CMUMagazineSniperProdigy
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - CMCartridgeSniper10x28mm
+    proto: CMCartridgeSniper10x28mm
+    capacity: 10
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/arcticmag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 2
+    zeroVisible: false
+    zeroOnlyOnEmpty: true
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: Appearance
+  - type: Clothing
+    slots:
+    - suitStorage
+
+- type: entity
+  parent: CMMagazineSniperM96S
+  id: CMUMagazineSniperProdigyIncendiary
+  name: "PSX incendiary magazine (10x28mm)"
+  description: A magazine of sniper rifle ammo. An aimed shot with it will temporarily blind the targe and kindle the blaze further.
+  components:
+  - type: Tag
+    tags:
+    - CMUMagazineSniperProdigy
+    - CMUMagazineSniperProdigyIncendiary
+  - type: BallisticAmmoProvider
+    proto: CMCartridgeSniper10x28mmIncendiary
+    capacity: 10
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/arcticmag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#9C2219"
+
+- type: entity
+  parent: CMMagazineSniperM96S
+  id: CMUMagazineSniperProdigyFlak
+  name: "PSX flak magazine (10x28mm)"
+  description: A magazine of sniper rifle ammo. An aimed shot with it will temporarily slow the target and minimize the backlash.
+  components:
+  - type: Tag
+    tags:
+    - CMUMagazineSniperProdigy
+    - CMUMagazineSniperProdigyFlak
+  - type: BallisticAmmoProvider
+    proto: CMCartridgeSniper10x28mmFlak
+    capacity: 10
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/AMMO/arcticmag.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#7866FF"
+
+- type: Tag
+  id: CMUProdigySniperSpec
+
+- type: Tag
+  id: CMUMagazineSniperProdigy
+
+- type: entity
+  parent: RMCAttachmentScopeBase
+  id: CMUArcticIntegratedOptic
+  name: PSX integrated scope
+  description: Uh, I think you broke it? Yep, thats coming off your paycheck.
+  components:
+  - type: Sprite
+    sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/attachments/arcticoptic.rsi
+    state: arcticscope
+  - type: Tag
+    tags:
+    - RMCAttachmentRail
+    - CMUArcticIntegratedOptic
+  - type: AttachableToggleable
+    breakOnMove: false
+    actionsToRelayWhitelist:
+      tags:
+      - RMCActionCycleZoomLevel
+    icon:
+      sprite: CMU14/Weapons/PRODIGY_REDUX/GUNS/attachments/arcticoptic.rsi
+      state: arcticscope
+    actionName: Look through Optic
+    actionDesc: Lets you see further with night vision. # CMU14
+  # CMU14: inherited integrated optics provide night vision without a battery.
+  - type: NightVisionItem
+    actionId: null
+    toggleable: false
+    enableOnEquip: false
+    green: true
+    restorePreviousState: true
+  - type: AttachableSpeedMods
+    modifiers:
+    - conditions:
+        activeOnly: true
+      walk: -0.31
+      sprint: -0.448
+  - type: AttachableWeaponRangedMods
+    modifiers:
+    - fireDelayFlat: 0.1
+    - conditions:
+        activeOnly: true
+      fireDelayFlat: 0.25
+      accuracyAddMult: 0.35
+      damageFalloffAddMult: -0.4
+    - conditions:
+        wieldedOnly: true
+        inactiveOnly: true
+      accuracyAddMult: -0.05
+  - type: Scope
+    canUseNightVision: true # CMU14: the optic restores the wearer's active night vision on exit.
+    zoomLevels:
+    - name: 4x
+      zoom: 1.6
+      offset: 14
+      allowMovement: false
+      doAfter: 0
+    - name: 2x
+      zoom: 1
+      offset: 14
+      allowMovement: true
+      doAfter: 0
+

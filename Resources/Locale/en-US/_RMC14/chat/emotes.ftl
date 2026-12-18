@@ -34,3 +34,10 @@ rmc-hands-emotes-get-closer = Get closer.
 rmc-patting-success-generic = You pat {$target} on the back.
 rmc-patting-success-generic-others = {$user} pats {$target} on the back.
 rmc-patting-success-generic-target = {$user} pats you on the back.
+
+# CMU14
+rmc-hands-emotes-handshake-attempt-self = You extend your hand out for a handshake from {$target}.
+rmc-hands-emotes-handshake-attempt = {$ent} extends {POSS-ADJ($ent)} hand out for a handshake from {$target}.
+rmc-hands-emotes-handshake-self = You shake {$target}'s hand!
+rmc-hands-emotes-handshake = {$ent} shakes {$target}'s hand!
+rmc-hands-emotes-handshake-perform = Perform a handshake

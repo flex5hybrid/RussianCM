@@ -51,7 +51,7 @@
 - type: entity
   parent: SquadBase
   id: AU14SquadTD
-  name: Territorial Defense
+  name: UPP TD
   components:
   - type: SquadTeam
     color: "#ed7e57"
@@ -280,7 +280,7 @@
 - type: entity
   parent: SquadBase
   id: SquadPARTY
-  name: Prodigy Armed Repair Team Yankee # PARTY
+  name: PART Yankee
   components:
   - type: SquadTeam
     color: "#92969A"
@@ -308,7 +308,7 @@
 - type: entity
   parent: SquadBase
   id: SquadPARTS
-  name: Prodigy Armed Repair Team Sierra # PARTS
+  name: PART Sierra
   components:
   - type: SquadTeam
     color: "#92969A"
@@ -336,7 +336,7 @@
 - type: entity
   parent: SquadBase
   id: SquadPET
-  name: Prodigy Extraction Team # PET
+  name: Prodigy PET
   components:
   - type: SquadTeam
     color: "#92969A"
@@ -364,7 +364,7 @@
 - type: entity
   parent: SquadBase
   id: SquadTARS
-  name: Prodigy Tactical Assault and Rescue Squad # TARS
+  name: Prodigy TARS
   components:
   - type: SquadTeam
     color: "#92969A"
@@ -538,6 +538,84 @@
 - type: Tag
   id: AU14SquadTD
 
+- type: entity
+  parent: SquadBase
+  id: CMUSquadUPPLine
+  name: UPP Line
+  components:
+  - type: SquadTeam
+    color: "#b02e26"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_spp
+    leaderIcon:
+      sprite: _RMC14/Interface/cm_job_icons.rsi
+      state: upp_lt
+    canSupplyDrop: false
+    group: UPPLine
+  - type: Tag
+    tags:
+    - CMUSquadUPPLine
+
+- type: entity
+  parent: SquadBase
+  id: CMUSquadParamarines
+  name: IASF Para
+  components:
+  - type: SquadTeam
+    color: "#1c4f9c"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_para
+    leaderIcon:
+      sprite: _RMC14/Interface/cm_job_icons.rsi
+      state: para_teamleader_alt
+    canSupplyDrop: false
+    group: CMUParamarines
+  - type: Tag
+    tags:
+    - CMUSquadParamarines
+
+- type: entity
+  parent: SquadBase
+  id: CMUSquadSAS
+  name: SAS
+  components:
+  - type: SquadTeam
+    color: "#1c4f9c"
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: Colony
+    minimapBackground:
+      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      state: background_para
+    leaderIcon:
+      sprite: _RMC14/Interface/cm_job_icons.rsi
+      state: para_teamleader_alt
+    canSupplyDrop: false
+    group: CMUSAS
+  - type: Tag
+    tags:
+    - CMUSquadSAS
+
+- type: Tag
+  id: CMUSquadUPPLine
+
 - type: Tag
   id: AU14SquadUSArmy
 
@@ -570,3 +648,9 @@
   
 - type: Tag
   id: AU14SquadUNISC
+
+- type: Tag
+  id: CMUSquadParamarines
+
+- type: Tag
+  id: CMUSquadSAS

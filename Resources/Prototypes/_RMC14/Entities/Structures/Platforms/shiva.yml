@@ -17,6 +17,9 @@
   name: destroyed ice rock edge
   description: A solid chunk of desolate rocks and ice. Looks like you could climb it with some difficulty. It has been destroyed.
   components:
+  # CMU14: fallback for wreckage placed directly on a map.
+  - type: RMCRepairableReplace
+    prototype: RMCPlatformShivaRock
   - type: Sprite
     state: strata_platform_broken
   - type: Construction

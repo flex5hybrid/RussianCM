@@ -43,7 +43,8 @@ public sealed partial class RMCServerMegaphoneSystem : EntitySystem
             return;
 
         var user = GetEntity(ev.Actor);
-        EnsureComp<RMCSpeechBubbleSpecificStyleComponent>(user);
+        // CMU14: the active megaphone supplies its speech style for this transmission.
+        // EnsureComp<RMCSpeechBubbleSpecificStyleComponent>(user);
         var userComp = EnsureComp<RMCMegaphoneUserComponent>(user);
 
         if (TryComp<SpeechComponent>(user, out var speech))
@@ -119,7 +120,8 @@ public sealed partial class RMCServerMegaphoneSystem : EntitySystem
         if (HasComp<RMCMegaphoneUserComponent>(user))
             RemComp<RMCMegaphoneUserComponent>(user);
 
-        if (HasComp<RMCSpeechBubbleSpecificStyleComponent>(user))
-            RemComp<RMCSpeechBubbleSpecificStyleComponent>(user);
+        // CMU14: the speaker owns their persistent speech style.
+        // if (HasComp<RMCSpeechBubbleSpecificStyleComponent>(user))
+        //     RemComp<RMCSpeechBubbleSpecificStyleComponent>(user);
     }
 }

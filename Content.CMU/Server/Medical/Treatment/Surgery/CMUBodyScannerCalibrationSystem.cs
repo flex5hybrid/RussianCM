@@ -538,7 +538,9 @@ public sealed partial class CMUBodyScannerCalibrationSystem : EntitySystem
                 AddPuzzleSignal(
                     signals,
                     $"fracture:{part}",
-                    Loc.GetString("cmu-body-scanner-signal-fracture", ("part", partName), ("severity", fracture.Severity)),
+                    Loc.GetString("cmu-body-scanner-signal-fracture",
+                        ("part", partName),
+                        ("severity", fracture.Severity.GetLocalizedName())),
                     Loc.GetString("cmu-body-scanner-slice-detail-fracture"),
                     SliceSkeleton,
                     3);

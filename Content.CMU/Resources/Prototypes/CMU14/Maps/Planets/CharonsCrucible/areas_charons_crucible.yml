@@ -1,0 +1,1908 @@
+- type: entity
+  parent: RMCAreaBase
+  id: CMUAreaCharonsCrucible
+  name: "Charon's Crucible"
+  suffix: Charon's Crucible Area
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: cliff_blocked
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    buildSpecial: true
+    powerNet: ground
+    minimapColor: '#6C6767D8'
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucible
+  id: CMUAreaCharonsCrucibleExterior
+  name: "Charon's Crucible - Exterior"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: cliff_blocked
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#4E6D67AE'
+
+- type: entity
+  parent: CMUAreaCharonsCrucible
+  id: CMUAreaCharonsCrucibleInterior
+  name: "Charon's Crucible - Interior"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorClearing
+  name: "Charon's Crucible - Clearing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorCliff
+  name: "Basalt Cliffs"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: cliff_blocked
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: false
+    minimapColor: '#3A3A3A'
+    resinAllowed: false
+    noTunnel: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorContainerYard
+  name: "Old Seegson - Aerodrome - Container Yard"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: green
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz1
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorHangar
+  name: "Lasalle Bionational - Hangar"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: landing_pad_ext
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz2
+    weatherEnabled: true
+
+- type: entity
+  parent: RMCAreaShuttleDrop1
+  id: CMUAreaCharonsCrucibleExteriorLandingPad
+  name: "Old Seegson - Aerodrome - Landing Pad"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: landing_pad
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    buildSpecial: true
+    powerNet: ground
+    minimapColor: '#EBE5E5E3'
+    linkedLz: dropship_lz1
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorLandingPadExternal
+  name: "Old Seegson - Aerodrome - Landing Valley"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#4E6D67AE'
+    linkedLz: dropship_lz1
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorLavaBridge
+  name: "Colony Central - Lava Transit Bridge"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: red
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorTcomms
+  name: "Charon's Crucible - Exterior"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: blueold
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#00B3FFE7'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorUnderground
+  name: "Charon's Crucible - Exterior Underground"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_down
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+    minimapColor: '#272525EF'
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExterior
+  id: CMUAreaCharonsCrucibleExteriorValley
+  name: "Basalt Cliffs Valley"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorBar
+  name: "The Lava Lamp - Bar"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: bar
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz1
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorDisposals
+  name: "Old Seegson - Disposals Unit"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: disposal
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#997102E7'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorDorms
+  name: "Old Seegson - Habitation Complex"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorEpsilonFacility
+  name: "Lasalle Bionational - Epsilon Facility"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: purple
+  - type: Area
+    lasing: true
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: true
+    mortarFire: false
+    CAS: true
+    OB: true
+    minimapColor: '#812DA2EE'
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorExcavation
+  name: "Lasalle Bionational - Excavation Outpost"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: mining_outpost
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorHangar
+  name: "Old Seegson - Aerodrome - Hangar"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hangar
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+    linkedLz: dropship_lz1
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorHydroponics
+  name: "Lasalle Bionational - Xenoflora Research Complex"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hydro
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorMining
+  name: "Old Seegson - South Western Valleys - Old Mining Outpost - Power"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: mining_production
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#4D3619E7'
+    linkedLz: dropship_lz2
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorMiningGarage
+  name: "Old Seegson - South Western Valleys - Old Mining Outpost - Garage"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: mining_production
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#4D3619E7'
+    linkedLz: dropship_lz2
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorMiningNorthWest
+  name: "Old Seegson - North Eastern Clearing - Old Mining Outpost"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: mining_production
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#4D3619E7'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorOmicronFacility
+  name: "Lasalle Bionational - Omicron Facility"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: green
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+    linkedLz: dropship_lz2
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorSeegson
+  name: "Old Seegson"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#997102E7'
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInterior
+  id: CMUAreaCharonsCrucibleInteriorStorageUnit
+  name: "Storage Unit"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: storage
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#4D3619E7'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorClearing
+  id: CMUAreaCharonsCrucibleExteriorClearingNorth
+  name: "Colony Northern Clearing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorClearing
+  id: CMUAreaCharonsCrucibleExteriorClearingNorthEast
+  name: "Colony North Eastern Clearing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorClearing
+  id: CMUAreaCharonsCrucibleExteriorClearingPass
+  name: "Colony Central Valley"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorClearing
+  id: CMUAreaCharonsCrucibleExteriorClearingSouth
+  name: "Colony Southern Clearing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz1
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorClearing
+  id: CMUAreaCharonsCrucibleExteriorClearingSouthWest
+  name: "Colony South Western Clearing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz2
+
+- type: entity
+  parent: RMCAreaShuttleDrop2
+  id: CMUAreaCharonsCrucibleExteriorHangarLandingPad
+  name: "Lasalle Bionational - Hangar"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: landing_pad_ext
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    buildSpecial: true
+    powerNet: ground
+    minimapColor: '#EBE5E5E3'
+    linkedLz: dropship_lz2
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorTcomms
+  id: CMUAreaCharonsCrucibleExteriorTcommsContainerOne
+  name: "Old Seegson - Aerodrome - Container Yard - Colony Telecommunications"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: blueold
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz1
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorTcomms
+  id: CMUAreaCharonsCrucibleExteriorTcommsContainerTwo
+  name: "Old Seegson - Aerodrome - Container Yard - Colony Telecommunications"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: blueold
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz1
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorTcomms
+  id: CMUAreaCharonsCrucibleExteriorTcommsLz1
+  name: "Old Seegson - South Bar - Colony Telecommunications"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: blueold
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz1
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorTcomms
+  id: CMUAreaCharonsCrucibleExteriorTcommsLz2
+  name: "Lasalle Bionational - Omicron Facility - Colony Telecommunications"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: blueold
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz1
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUnderground
+  id: CMUAreaCharonsCrucibleExteriorUndergroundCaves
+  name: "Underground Caves"
+  components:
+  - type: CMUCasShelter
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_down
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUnderground
+  id: CMUAreaCharonsCrucibleExteriorUndergroundExcavation
+  name: "Charon's Crucible - Exterior Underground"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_down
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorValley
+  id: CMUAreaCharonsCrucibleExteriorValleyNorth
+  name: "Northern Valleys"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorValley
+  id: CMUAreaCharonsCrucibleExteriorValleyNortheast
+  name: "North Eastern Valleys"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorValley
+  id: CMUAreaCharonsCrucibleExteriorValleyNorthwest
+  name: "North Western Valleys"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorValley
+  id: CMUAreaCharonsCrucibleExteriorValleySoutheast
+  name: "Eastern Valleys"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorValley
+  id: CMUAreaCharonsCrucibleExteriorValleySouthwest
+  name: "South Western Valleys"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz2
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorValley
+  id: CMUAreaCharonsCrucibleExteriorValleyWest
+  name: "Western Valleys"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: clear_pass
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorBar
+  id: CMUAreaCharonsCrucibleInteriorBarCanteen
+  name: "The Lava Lamp - Canteen"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: bar
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorDorms
+  id: CMUAreaCharonsCrucibleInteriorDormsDormsF
+  name: "Old Seegson - Habitation Complex - Female Accommodation Wing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorDorms
+  id: CMUAreaCharonsCrucibleInteriorDormsDormsM
+  name: "Old Seegson - Habitation Complex - Male Accommodation Wing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorDorms
+  id: CMUAreaCharonsCrucibleInteriorDormsDormsP
+  name: "Old Seegson - Habitation Complex - Private Accommodation Units"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorDorms
+  id: CMUAreaCharonsCrucibleInteriorDormsNorth
+  name: "Old Seegson - Habitation Complex - North"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorDorms
+  id: CMUAreaCharonsCrucibleInteriorDormsOffices
+  name: "Old Seegson - Habitation Complex - Management Offices"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorDorms
+  id: CMUAreaCharonsCrucibleInteriorDormsRelaxation
+  name: "Old Seegson - Habitation Complex - Relaxation Module"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorDorms
+  id: CMUAreaCharonsCrucibleInteriorDormsSouth
+  name: "Old Seegson - Habitation Complex - South"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_evac
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorEpsilonFacility
+  id: CMUAreaCharonsCrucibleInteriorEpsilonFacilityContainment
+  name: "Lasalle Bionational - Epsilon Facility - Secure Containment Annex"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: purple
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorExcavation
+  id: CMUAreaCharonsCrucibleInteriorExcavationStorage
+  name: "Lasalle Bionational - Excavation Outpost External Storage"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: mining_storage
+  - type: Area
+    lasing: true
+    mortarPlacement: true
+    medevac: true
+    paradropping: true
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarAlpha
+  name: "Old Seegson - Aerodrome - Hangar - 'Alpha'"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hangar_alpha
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarBeta
+  name: "Old Seegson - Aerodrome - Hangar - 'Beta'"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hangar_beta
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarBrokenDropship
+  name: "Old Seegson - Aerodrome - Hangar - 'Beta' - Broken Dropship"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: green
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+  name: "Old Seegson - Aerodrome - Hangar - Seegson Security Facility - Checkpoint"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: security
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#A22D2DEE'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarFlightControl
+  name: "Lasalle Bionational - Hangar - Flight Control Office"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: landing_pad_ext
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarGarage
+  name: "Lasalle Bionational - Hangar - Garage"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: landing_pad_ext
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarHallway
+  name: "Old Seegson - Aerodrome - Hangar - Hallway"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hangar
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarHallwayNorth
+  name: "Old Seegson - Aerodrome - Hangar - Hallway"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hangar
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarLbDropship
+  name: "Old Seegson - Aerodrome - Hangar - 'Alpha' - UD2-LB 'Remedy'"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: green
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangar
+  id: CMUAreaCharonsCrucibleInteriorHangarSecurity
+  name: "Old Seegson - Aerodrome - Hangar - Seegson Security Facility"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: security
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#A22D2DEE'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHydroponics
+  id: CMUAreaCharonsCrucibleInteriorHydroponicsLobby
+  name: "Lasalle Bionational - Xenoflora Research Complex - Relaxation Module"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: garden
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHydroponics
+  id: CMUAreaCharonsCrucibleInteriorHydroponicsNorth
+  name: "Lasalle Bionational - Xenoflora Research Complex - Greenhouse - North Wing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hydro_north
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHydroponics
+  id: CMUAreaCharonsCrucibleInteriorHydroponicsScience
+  name: "Lasalle Bionational - Xenoflora Research Complex - Science Module"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: garden
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#812DA2EE'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHydroponics
+  id: CMUAreaCharonsCrucibleInteriorHydroponicsSouth
+  name: "Lasalle Bionational - Xenoflora Research Complex - Greenhouse - South Wing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: hydro_south
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorOmicronFacility
+  id: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+  name: "Lasalle Bionational - Omicron Facility - Hospital"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: medbay3
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#3DBF75EE'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorOmicronFacility
+  id: CMUAreaCharonsCrucibleInteriorOmicronFacilityLobby
+  name: "Lasalle Bionational - Omicron Facility - Departure Lounge"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: bluenew
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorOmicronFacility
+  id: CMUAreaCharonsCrucibleInteriorOmicronFacilityPassthrough
+  name: "Lasalle Bionational - Omicron Facility - Facility Passthrough"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: bluenew
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegson
+  id: CMUAreaCharonsCrucibleInteriorSeegsonAiCore
+  name: "Old Seegson - Synthetic Control Mainframe"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_ready
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegson
+  id: CMUAreaCharonsCrucibleInteriorSeegsonEngineering
+  name: "Old Seegson - Power Management Center"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#C19504E7'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegson
+  id: CMUAreaCharonsCrucibleInteriorSeegsonOperations
+  name: "Old Seegson - Synthetic Operations"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegson
+  id: CMUAreaCharonsCrucibleInteriorSeegsonSmelting
+  name: "Old Seegson - Refinement & Production"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegson
+  id: CMUAreaCharonsCrucibleInteriorSeegsonSyntheticStorage
+  name: "Old Seegson - Synthetic Storage Facility"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorStorageUnit
+  id: CMUAreaCharonsCrucibleInteriorStorageUnitEValley
+  name: "Storage Unit - Eastern Valley"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: storage
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorStorageUnit
+  id: CMUAreaCharonsCrucibleInteriorStorageUnitEValley1
+  name: "Storage Unit - Eastern Valley"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: storage
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorStorageUnit
+  id: CMUAreaCharonsCrucibleInteriorStorageUnitNCaves
+  name: "Storage Unit - North Caves"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: storage
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorStorageUnit
+  id: CMUAreaCharonsCrucibleInteriorStorageUnitSCaves
+  name: "Storage Unit - South Excavation Caves"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: storage
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorStorageUnit
+  id: CMUAreaCharonsCrucibleInteriorStorageUnitSwValley
+  name: "Storage Unit - South Western Valley"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: storage
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    linkedLz: dropship_lz2
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorStorageUnit
+  id: CMUAreaCharonsCrucibleInteriorStorageUnitTCommsStorage
+  name: "Telecommunications - Storage Unit - Southern Clearing"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: storage
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#6C6767D8'
+    linkedLz: dropship_lz1
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUndergroundCaves
+  id: CMUAreaCharonsCrucibleExteriorUndergroundCavesNorthWest
+  name: "Underground Caves"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_down
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUndergroundCaves
+  id: CMUAreaCharonsCrucibleExteriorUndergroundCavesSouthWest
+  name: "Underground Caves"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_down
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUndergroundExcavation
+  id: CMUAreaCharonsCrucibleExteriorUndergroundExcavationNorth
+  name: "North Eastern Valleys - Excavation Site"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_down
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUndergroundExcavation
+  id: CMUAreaCharonsCrucibleExteriorUndergroundExcavationSouth
+  name: "Southern Valleys - Excavation Site"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_down
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangarCheckpoint
+  id: CMUAreaCharonsCrucibleInteriorHangarCheckpointExcavation
+  name: "Old Seegson - Aerodrome - Landing Pad - Excavation Checkpoint"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: security
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    minimapColor: '#A22D2DEE'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorHangarSecurity
+  id: CMUAreaCharonsCrucibleInteriorHangarSecurityArmory
+  name: "Old Seegson - Aerodrome - Hangar - Seegson Security Facility - Armory"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: security
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospital
+  id: CMUAreaCharonsCrucibleInteriorOmicronFacilityHospitalStorage
+  name: "Lasalle Bionational - Omicron Facility - Hospital Storage"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: medbay3
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegsonAiCore
+  id: CMUAreaCharonsCrucibleInteriorSeegsonAiCoreLobby
+  name: "Old Seegson - Synthetic Control - Lobby"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: alarm_ready
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+    weatherEnabled: false
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegsonEngineering
+  id: CMUAreaCharonsCrucibleInteriorSeegsonEngineeringElectricStorage
+  name: "Old Seegson - Power Management Center - Electric Storage"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegsonEngineering
+  id: CMUAreaCharonsCrucibleInteriorSeegsonEngineeringGeneratorRoom
+  name: "Old Seegson - Power Management Center - Generator Room"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleInteriorSeegsonEngineering
+  id: CMUAreaCharonsCrucibleInteriorSeegsonEngineeringToolStorage
+  name: "Old Seegson - Power Management Center - Tool Storage"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: dk_yellow
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: true
+    supplyDrop: true
+    mortarFire: true
+    CAS: true
+    OB: true
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUndergroundExcavationNorth
+  id: CMUAreaCharonsCrucibleExteriorUndergroundExcavationNorthExcavation
+  name: "North Eastern Valleys - Excavation Site - Checkpoint"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: security
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+    minimapColor: '#A22D2DEE'
+
+- type: entity
+  parent: CMUAreaCharonsCrucibleExteriorUndergroundExcavationSouth
+  id: CMUAreaCharonsCrucibleExteriorUndergroundExcavationSouthExcavation
+  name: "Southern Valleys - Excavation Site - Checkpoint"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: security
+  - type: Area
+    lasing: false
+    mortarPlacement: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    mortarFire: false
+    CAS: false
+    OB: true
+    minimapColor: '#A22D2DEE'
+
+- type: entity
+  parent: RMCAreaNone
+  id: CMUAreaCharonsCrucibleSky
+  name: Charon's Crucible - Sky
+  suffix: Charon's Crucible Area
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas.rsi
+    state: cliff_blocked
+  - type: Area
+    ceilingGraded: false
+    minimapColor: '#3A3A3A'
+    resinAllowed: false
+    noTunnel: true

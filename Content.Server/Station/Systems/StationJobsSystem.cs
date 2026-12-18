@@ -63,7 +63,8 @@ public sealed partial class StationJobsSystem : EntitySystem
         }
     }
 
-    private void OnStationDeletion(EntityUid uid, StationJobsComponent component, ComponentShutdown args)
+    // CMU14: private void OnStationDeletion(EntityUid uid, StationJobsComponent component, ComponentShutdown args)
+    private void OnStationDeletion(EntityUid uid, StationJobsComponent component, ref ComponentShutdown args)
     {
         UpdateJobsAvailable(); // we no longer exist so the jobs list is changed.
     }
@@ -217,6 +218,26 @@ public sealed partial class StationJobsSystem : EntitySystem
             return false;
 
         return jobsComponent.PlayerJobs.Remove(userId);
+    }
+
+    /// <summary>
+    /// Refunds every job slot a player currently holds across all stations and clears their
+    /// record. Death never frees slots, so without this each respawn cycle permanently
+    /// consumes one slot of the player's old role (a dead commander stays closed forever).
+    /// </summary>
+    public void RefundPlayerJobs(NetUserId userId) // CMU14 Method
+    {
+        var query = EntityQueryEnumerator<StationJobsComponent>();
+        while (query.MoveNext(out var station, out var stationJobs))
+        {
+            if (!stationJobs.PlayerJobs.TryGetValue(userId, out var jobs))
+                continue;
+
+            foreach (var job in jobs)
+                TryAdjustJobSlot(station, job, 1, clamp: true, stationJobs: stationJobs);
+
+            stationJobs.PlayerJobs.Remove(userId);
+        }
     }
 
     /// <inheritdoc cref="TrySetJobSlot(Robust.Shared.GameObjects.EntityUid,string,int,bool,Content.Server.Station.Components.StationJobsComponent?)"/>

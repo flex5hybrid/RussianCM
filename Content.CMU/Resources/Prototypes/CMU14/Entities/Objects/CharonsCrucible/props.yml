@@ -1,0 +1,208 @@
+# LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal1
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  suffix: "1"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal1.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal2
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  suffix: "2"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal2.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal3
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  suffix: "3"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal3.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal4
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  suffix: "4"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal4.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal5
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  suffix: "5"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal5.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal6
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  suffix: "6"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal6.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumCrystal7
+  name: "Pyrotrinium Crystal"
+  description: "It is a giant pyrotrinium crystal cluster."
+  suffix: "7"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumCrystal7.rsi
+    state: icon
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTrayEmpty
+  name: "Pyrotrinium Tray"
+  description: "An empty tray for pyrotrinium crystals."
+  suffix: "Empty"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTrayEmpty.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTray1
+  name: "Pyrotrinium Tray"
+  description: "A tray filled with dark red, clustered pyrotrinium crystals."
+  suffix: "1"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTray1.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTray2
+  name: "Pyrotrinium Tray"
+  description: "A tray filled with dark red, clustered pyrotrinium crystals."
+  suffix: "2"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTray2.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTray3
+  name: "Pyrotrinium Tray"
+  description: "A tray filled with dark red, clustered pyrotrinium crystals."
+  suffix: "3"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTray3.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTray4
+  name: "Pyrotrinium Tray"
+  description: "A tray filled with dark red, clustered pyrotrinium crystals."
+  suffix: "4"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTray4.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTray5
+  name: "Pyrotrinium Tray"
+  description: "A tray filled with dark red, clustered pyrotrinium crystals."
+  suffix: "5"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTray5.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTray6
+  name: "Pyrotrinium Tray"
+  description: "A tray filled with dark red, clustered pyrotrinium crystals."
+  suffix: "6"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTray6.rsi
+    state: icon
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseItem
+  id: CMUPyrotriniumTray7
+  name: "Pyrotrinium Tray"
+  description: "A tray filled with dark red, clustered pyrotrinium crystals."
+  suffix: "7"
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/CharonsCrucible/CMUPyrotriniumTray7.rsi
+    state: icon
+  - type: Item
+    size: Ginormous

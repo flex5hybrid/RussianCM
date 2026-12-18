@@ -1,0 +1,1885 @@
+meta:
+  format: 7
+  category: Grid
+  engineVersion: 295.0.2
+  forkId: ""
+  forkVersion: ""
+  time: 11/22/2026 00:00:00
+  entityCount: 145
+maps: []
+grids:
+- 1
+orphans:
+- 1
+nullspace: []
+tilemap:
+  0: Space
+  1: CMFloorPlating
+  2: CMUCharonsCrucibleAsteroidDirections
+  3: CMUCharonsCrucibleAsteroidDirectionsEast
+  4: CMUCharonsCrucibleAsteroidDirectionsNorth
+  5: CMUCharonsCrucibleAsteroidDirectionsNortheast
+  6: CMUCharonsCrucibleAsteroidDirectionsNorthwest
+  7: CMUCharonsCrucibleAsteroidDirectionsSoutheast
+  8: CMUCharonsCrucibleAsteroidDirectionsSouthwest
+  9: CMUCharonsCrucibleAsteroidDirectionsWest
+  10: CMUCharonsCrucibleBasaltBasalt0
+  11: CMUCharonsCrucibleBasaltBasalt10
+  12: CMUCharonsCrucibleBasaltBasalt11
+  13: CMUCharonsCrucibleBasaltBasalt12
+  14: CMUCharonsCrucibleBasaltBasalt4
+  15: CMUCharonsCrucibleBasaltBasalt6
+  16: CMUCharonsCrucibleBasaltBasalt7
+  17: CMUCharonsCrucibleBasaltBasalt8
+  18: CMUCharonsCrucibleBasaltBasaltDug
+  19: CMUCharonsCrucibleBasaltCaveWest
+  20: CMUCharonsCrucibleBrock
+  21: CMUCharonsCrucibleDirt
+  22: CMUCharonsCrucibleSand
+  23: CMUFloorCharonsCrucible
+  24: CMUFloorPlatingCharonsCrucibleWarnplate
+  25: CMUFloorPlatingCharonsCrucibleWarnplateEast
+  26: CMUFloorPlatingCharonsCrucibleWarnplateNorth
+  27: CMUFloorPlatingCharonsCrucibleWarnplateWest
+  28: CMUFloorPlatingCorsatCharonsCrucible
+entities:
+- proto: ""
+  entities:
+  - uid: 1
+    components:
+    - type: MetaData
+      name: grid
+    - type: Transform
+      parent: invalid
+    - type: MapGrid
+      chunks:
+        0,0:
+          ind: 0,0
+          tiles: CgAAAAAAABQAAAAAAAAOAAAAAAAAFQAAAAAAAA8AAAAAAAAOAAAAAAAAFAAAAAAAABQAAAAAAAAKAAAAAAAAFAAAAAAAAAoAAAAAAAAKAAAAAAAACwAAAAAAABQAAAAAAAAUAAAAAAAAFAAAAAAAABQAAAAAAAARAAAAAAAAFQAAAAAAABUAAAAAAAARAAAAAAAACgAAAAAAAA4AAAAAAAAUAAAAAAAAFAAAAAAAABIAAAAAAAAUAAAAAAAAEQAAAAAAABQAAAAAAAAUAAAAAAAAEQAAAAAAAA4AAAAAAAAUAAAAAAAAFAAAAAAAABUAAAAAAAAVAAAAAAAAEQAAAAAAABUAAAAAAAAVAAAAAAAAEQAAAAAAABQAAAAAAAAUAAAAAAAADQAAAAAAAA4AAAAAAAAVAAAAAAAACgAAAAAAABUAAAAAAAANAAAAAAAAFAAAAAAAAA8AAAAAAAAVAAAAAAAAFQAAAAAAABUAAAAAAAAKAAAAAAAAEQAAAAAAABUAAAAAAAAKAAAAAAAACgAAAAAAABEAAAAAAAAVAAAAAAAAEQAAAAAAABQAAAAAAAAKAAAAAAAADwAAAAAAAAoAAAAAAAAVAAAAAAAAFQAAAAAAAA4AAAAAAAAPAAAAAAAAAQAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAAAEAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAABAAAAAAAAFQAAAAAAABQAAAAAAAAUAAAAAAAAEQAAAAAAABUAAAAAAAAUAAAAAAAAFAAAAAAAABsAAAAAAAAIAAAAAAAAAgAAAAAAAAcAAAAAAAAXAAAAAAAACAAAAAAAAAIAAAAAAAAHAAAAAAAAGQAAAAAAABUAAAAAAAAVAAAAAAAADQAAAAAAABUAAAAAAAAMAAAAAAAACgAAAAAAABQAAAAAAAAbAAAAAAAACQAAAAAAABwAAAAAAAADAAAAAAAAFwAAAAAAAAkAAAAAAAAcAAAAAAAAAwAAAAAAABkAAAAAAAAVAAAAAAAAEQAAAAAAAAoAAAAAAAAOAAAAAAAAFAAAAAAAABQAAAAAAAAUAAAAAAAAGwAAAAAAAAkAAAAAAAAcAAAAAAAAAwAAAAAAABcAAAAAAAAJAAAAAAAAHAAAAAAAAAMAAAAAAAAZAAAAAAAAFAAAAAAAABQAAAAAAAARAAAAAAAAFQAAAAAAABQAAAAAAAAUAAAAAAAAFAAAAAAAABsAAAAAAAAJAAAAAAAAHAAAAAAAAAMAAAAAAAAXAAAAAAAACQAAAAAAABwAAAAAAAADAAAAAAAAGQAAAAAAAA4AAAAAAAAVAAAAAAAAFQAAAAAAABUAAAAAAAARAAAAAAAAFAAAAAAAAA0AAAAAAAAbAAAAAAAACQAAAAAAABwAAAAAAAADAAAAAAAAFwAAAAAAAAkAAAAAAAAcAAAAAAAAAwAAAAAAABkAAAAAAAAVAAAAAAAAFQAAAAAAABUAAAAAAAAVAAAAAAAADQAAAAAAAAoAAAAAAAAPAAAAAAAAGwAAAAAAAAYAAAAAAAAEAAAAAAAABQAAAAAAABcAAAAAAAAGAAAAAAAABAAAAAAAAAUAAAAAAAAZAAAAAAAAFQAAAAAAAA0AAAAAAAAPAAAAAAAAFQAAAAAAAAsAAAAAAAAUAAAAAAAAFAAAAAAAAAEAAAAAAAAaAAAAAAAAGgAAAAAAABoAAAAAAAABAAAAAAAAGgAAAAAAABoAAAAAAAAaAAAAAAAAAQAAAAAAABUAAAAAAAAOAAAAAAAADAAAAAAAABUAAAAAAAAVAAAAAAAACgAAAAAAABQAAAAAAAAUAAAAAAAACwAAAAAAABUAAAAAAAARAAAAAAAAFAAAAAAAAAsAAAAAAAAVAAAAAAAAFQAAAAAAABQAAAAAAAAPAAAAAAAAFQAAAAAAABEAAAAAAAAKAAAAAAAAFAAAAAAAAA8AAAAAAAAVAAAAAAAAFAAAAAAAABUAAAAAAAAVAAAAAAAAFQAAAAAAAAoAAAAAAAAVAAAAAAAAFQAAAAAAAAoAAAAAAAAKAAAAAAAAEQAAAAAAABQAAAAAAAAMAAAAAAAAFAAAAAAAABQAAAAAAAARAAAAAAAAFgAAAAAAABUAAAAAAAARAAAAAAAAFQAAAAAAABUAAAAAAAAVAAAAAAAADgAAAAAAABQAAAAAAAARAAAAAAAAFAAAAAAAABQAAAAAAAAOAAAAAAAADQAAAAAAAA4AAAAAAAAWAAAAAAAAFQAAAAAAABUAAAAAAAAPAAAAAAAADgAAAAAAABQAAAAAAAAVAAAAAAAADwAAAAAAAAoAAAAAAAAUAAAAAAAAFAAAAAAAAAoAAAAAAAAKAAAAAAAAFAAAAAAAAA==
+          version: 7
+        0,1:
+          ind: 0,1
+          tiles: DwAAAAAAABUAAAAAAAAWAAAAAAAACgAAAAAAABUAAAAAAAAUAAAAAAAAFAAAAAAAABQAAAAAAAAKAAAAAAAAFAAAAAAAABQAAAAAAAAKAAAAAAAAFAAAAAAAAAoAAAAAAAAUAAAAAAAACgAAAAAAABUAAAAAAAAVAAAAAAAAFQAAAAAAABUAAAAAAAAUAAAAAAAAFAAAAAAAAAoAAAAAAAAUAAAAAAAAFQAAAAAAABUAAAAAAAAKAAAAAAAAFAAAAAAAABQAAAAAAAAKAAAAAAAACgAAAAAAAA4AAAAAAAAWAAAAAAAAFQAAAAAAABUAAAAAAAARAAAAAAAAFQAAAAAAAA4AAAAAAAAKAAAAAAAAFAAAAAAAABQAAAAAAAAVAAAAAAAAEQAAAAAAAAoAAAAAAAAKAAAAAAAADQAAAAAAABUAAAAAAAAMAAAAAAAAFQAAAAAAABUAAAAAAAAOAAAAAAAAFQAAAAAAAAoAAAAAAAAVAAAAAAAAEQAAAAAAABUAAAAAAAAKAAAAAAAACgAAAAAAABUAAAAAAAARAAAAAAAADgAAAAAAABMAAAAAAAAKAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        1,0:
+          ind: 1,0
+          tiles: DgAAAAAAABQAAAAAAAAVAAAAAAAAFAAAAAAAAAwAAAAAAAAKAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUAAAAAAAAUAAAAAAAADQAAAAAAABEAAAAAAAAKAAAAAAAACgAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAFQAAAAAAABYAAAAAAAAOAAAAAAAACgAAAAAAABQAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQAAAAAAABUAAAAAAAAVAAAAAAAAFQAAAAAAAAoAAAAAAAAUAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEAAAAAAAATAAAAAAAAFQAAAAAAABYAAAAAAAAUAAAAAAAAFAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAFQAAAAAAABYAAAAAAAAVAAAAAAAAFAAAAAAAABQAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAABUAAAAAAAAVAAAAAAAAFgAAAAAAAA0AAAAAAAAUAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUAAAAAAAAWAAAAAAAAFQAAAAAAABQAAAAAAAAUAAAAAAAACgAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVAAAAAAAAFQAAAAAAABUAAAAAAAAUAAAAAAAAFAAAAAAAABQAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAA4AAAAAAAAVAAAAAAAAFgAAAAAAAAoAAAAAAAAUAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAKAAAAAAAAEwAAAAAAABUAAAAAAAAOAAAAAAAAFAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARAAAAAAAAFQAAAAAAABUAAAAAAAAVAAAAAAAAFgAAAAAAABUAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQAAAAAAABQAAAAAAAAPAAAAAAAADgAAAAAAABUAAAAAAAAWAAAAAAAAFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAARAAAAAAAAFQAAAAAAAAoAAAAAAAAKAAAAAAAAFQAAAAAAABUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAADQAAAAAAABQAAAAAAAAUAAAAAAAACgAAAAAAAAoAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEwAAAAAAAA0AAAAAAAAKAAAAAAAACgAAAAAAAAoAAAAAAAAUAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        1,1:
+          ind: 1,1
+          tiles: EQAAAAAAAAsAAAAAAAAKAAAAAAAACgAAAAAAAAoAAAAAAAAKAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUAAAAAAAAUAAAAAAAACgAAAAAAAAoAAAAAAAASAAAAAAAACgAAAAAAAAoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAFAAAAAAAABQAAAAAAAAKAAAAAAAACgAAAAAAAAoAAAAAAAAKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAABQAAAAAAAAUAAAAAAAAFAAAAAAAAAoAAAAAAAAKAAAAAAAACgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: Broadphase
+    - type: Physics
+      bodyStatus: InAir
+      fixedRotation: False
+      bodyType: Dynamic
+    - type: Fixtures
+      fixtures: {}
+    - type: OccluderTree
+    - type: SpreaderGrid
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: GridPathfinding
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+      inherent: True
+      enabled: True
+    - type: DecalGrid
+      chunkCollection:
+        version: 2
+        nodes:
+        - node:
+            id: CMUHybrisaDecalHybrisaDirt
+            color: '#FFFFFFFF'
+          decals:
+            406: 6,4
+            407: 7,4
+            408: 8,4
+            409: 8,4
+            410: 11,4
+            411: 11,4
+            412: 12,4
+            413: 5,5
+            414: 6,5
+            415: 7,5
+            416: 7,5
+            417: 8,5
+            418: 8,5
+            419: 9,5
+            420: 9,5
+            421: 10,5
+            422: 11,5
+            423: 12,5
+            424: 12,5
+            425: 13,5
+            426: 5,6
+            427: 6,6
+            428: 7,6
+            429: 8,6
+            430: 8,6
+            431: 9,6
+            432: 9,6
+            433: 10,6
+            434: 12,6
+            435: 13,6
+            436: 13,6
+            437: 5,7
+            438: 6,7
+            439: 6,7
+            440: 6,7
+            441: 7,7
+            442: 8,7
+            443: 9,7
+            444: 9,7
+            445: 10,7
+            446: 11,7
+            447: 12,7
+            448: 12,7
+            449: 13,7
+            450: 13,7
+            451: 6,8
+            452: 6,8
+            453: 7,8
+            454: 7,8
+            455: 8,8
+            456: 8,8
+            457: 9,8
+            458: 9,8
+            459: 10,8
+            460: 10,8
+            461: 12,8
+            462: 12,8
+            463: 5,9
+            464: 6,9
+            465: 6,9
+            466: 6,9
+            467: 7,9
+            468: 8,9
+            469: 8,9
+            470: 8,9
+            471: 9,9
+            472: 9,9
+            473: 10,9
+            474: 12,9
+            475: 12,9
+            476: 12,9
+            477: 5,10
+            478: 6,10
+            479: 6,10
+            480: 6,10
+            481: 6,10
+            482: 7,10
+            483: 7,10
+            484: 8,10
+            485: 8,10
+            486: 9,10
+            487: 9,10
+            488: 10,10
+            489: 11,10
+            490: 6,11
+            491: 7,11
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceEast
+          decals:
+            0: 0,0
+            1: 0,6
+            2: 0,10
+            3: 1,4
+            4: 1,8
+            5: 1,12
+            6: 1,15
+            7: 1,16
+            8: 2,1
+            9: 2,2
+            10: 2,10
+            11: 2,15
+            12: 3,0
+            13: 3,14
+            14: 3,17
+            15: 3,19
+            16: 4,1
+            17: 5,0
+            18: 5,2
+            19: 5,18
+            20: 6,0
+            21: 6,12
+            22: 6,17
+            23: 7,3
+            24: 7,18
+            25: 8,14
+            26: 8,17
+            27: 9,0
+            28: 9,13
+            29: 10,2
+            30: 10,12
+            31: 10,18
+            32: 11,16
+            33: 12,13
+            34: 12,18
+            35: 13,17
+            36: 13,19
+            37: 14,2
+            38: 14,4
+            39: 14,12
+            40: 15,13
+            41: 15,16
+            42: 16,7
+            43: 16,11
+            44: 16,15
+            45: 17,1
+            46: 17,4
+            47: 17,5
+            48: 17,10
+            49: 17,11
+            50: 18,4
+            51: 18,10
+            52: 18,15
+            53: 19,0
+            54: 19,7
+            55: 19,11
+            56: 20,14
+            57: 21,9
+            58: 22,2
+            59: 22,8
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceSouth
+          decals:
+            60: 0,1
+            61: 0,5
+            62: 0,8
+            63: 0,9
+            64: 0,14
+            65: 1,4
+            66: 1,6
+            67: 1,11
+            68: 2,5
+            69: 2,11
+            70: 3,2
+            71: 3,3
+            72: 3,6
+            73: 4,5
+            74: 4,7
+            75: 5,2
+            76: 5,3
+            77: 5,13
+            78: 6,13
+            79: 7,13
+            80: 7,14
+            81: 7,15
+            82: 8,0
+            83: 8,2
+            84: 8,15
+            85: 9,1
+            86: 9,18
+            87: 10,0
+            88: 10,13
+            89: 10,19
+            90: 11,1
+            91: 11,13
+            92: 12,2
+            93: 14,0
+            94: 14,3
+            95: 14,15
+            96: 14,18
+            97: 15,6
+            98: 15,12
+            99: 15,18
+            100: 16,3
+            101: 16,9
+            102: 17,2
+            103: 17,3
+            104: 18,5
+            105: 18,9
+            106: 19,2
+            107: 19,4
+            108: 19,8
+            109: 19,11
+            110: 19,13
+            111: 20,7
+            112: 20,11
+            113: 20,12
+            114: 21,10
+            115: 21,13
+            116: 22,3
+            117: 22,9
+            118: 22,15
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockNorth
+          decals:
+            119: 0,9
+            120: 0,17
+            121: 1,8
+            122: 2,1
+            123: 2,12
+            124: 2,18
+            125: 3,15
+            126: 4,3
+            127: 5,19
+            128: 6,2
+            129: 7,19
+            130: 9,14
+            131: 10,19
+            132: 11,3
+            133: 15,5
+            134: 15,8
+            135: 15,12
+            136: 16,1
+            137: 16,17
+            138: 17,2
+            139: 17,3
+            140: 17,11
+            141: 18,0
+            142: 18,2
+            143: 18,6
+            144: 18,11
+            145: 18,13
+            146: 20,11
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockWest
+          decals:
+            147: 0,10
+            148: 0,17
+            149: 1,8
+            150: 1,11
+            151: 2,12
+            152: 2,18
+            153: 3,0
+            154: 3,1
+            155: 3,2
+            156: 3,19
+            157: 4,3
+            158: 5,19
+            159: 6,2
+            160: 7,12
+            161: 8,15
+            162: 9,18
+            163: 10,19
+            164: 11,3
+            165: 11,13
+            166: 14,10
+            167: 15,5
+            168: 16,1
+            169: 16,17
+            170: 17,5
+            171: 18,0
+            172: 18,2
+            173: 18,4
+            174: 18,7
+            175: 18,8
+            176: 18,13
+            177: 19,4
+            178: 19,11
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceWest
+          decals:
+            179: 0,10
+            180: 0,16
+            181: 1,9
+            182: 1,12
+            183: 1,13
+            184: 1,19
+            185: 2,3
+            186: 2,5
+            187: 2,6
+            188: 2,7
+            189: 2,17
+            190: 3,5
+            191: 3,11
+            192: 3,17
+            193: 4,0
+            194: 4,4
+            195: 4,10
+            196: 4,16
+            197: 6,3
+            198: 6,15
+            199: 6,18
+            200: 7,3
+            201: 7,19
+            202: 8,13
+            203: 9,2
+            204: 9,14
+            205: 9,15
+            206: 10,1
+            207: 10,15
+            208: 10,17
+            209: 12,3
+            210: 12,14
+            211: 13,0
+            212: 13,2
+            213: 13,16
+            214: 13,19
+            215: 13,19
+            216: 14,2
+            217: 14,6
+            218: 14,11
+            219: 14,13
+            220: 14,17
+            221: 15,9
+            222: 16,0
+            223: 16,2
+            224: 16,5
+            225: 16,15
+            226: 16,18
+            227: 17,4
+            228: 17,15
+            229: 18,3
+            230: 18,10
+            231: 18,11
+            232: 19,6
+            233: 19,10
+            234: 19,17
+            235: 20,3
+            236: 20,8
+            237: 20,15
+            238: 20,17
+            239: 21,0
+            240: 21,2
+            241: 21,5
+            242: 21,7
+            243: 22,1
+            244: 22,3
+            245: 22,10
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockNorth
+          decals:
+            246: 0,17
+            247: 0,18
+            248: 2,4
+            249: 3,1
+            250: 4,15
+            251: 9,17
+            252: 18,2
+            253: 18,6
+            254: 18,8
+            255: 19,5
+            256: 19,9
+            257: 20,11
+            258: 21,11
+            259: 21,12
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockSouth
+          decals:
+            260: 0,18
+            261: 4,14
+            262: 7,13
+            263: 11,12
+            264: 14,5
+            265: 17,6
+            266: 17,8
+            267: 18,5
+            268: 18,9
+            269: 21,12
+            270: 21,13
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockWest
+          decals:
+            271: 0,18
+            272: 1,9
+            273: 2,4
+            274: 3,1
+            275: 3,2
+            276: 16,8
+            277: 18,3
+            278: 18,8
+            279: 19,6
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockSouth
+          decals:
+            280: 0,19
+            281: 1,17
+            282: 2,1
+            283: 2,12
+            284: 2,15
+            285: 2,18
+            286: 3,15
+            287: 3,19
+            288: 4,3
+            289: 4,14
+            290: 4,18
+            291: 5,14
+            292: 5,19
+            293: 6,2
+            294: 8,3
+            295: 8,17
+            296: 9,3
+            297: 11,3
+            298: 11,14
+            299: 12,12
+            300: 15,5
+            301: 16,1
+            302: 16,8
+            303: 16,12
+            304: 16,17
+            305: 17,6
+            306: 17,8
+            307: 17,11
+            308: 18,0
+            309: 18,13
+            310: 19,15
+            311: 22,12
+            312: 22,13
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltSideRockEast
+          decals:
+            313: 0,19
+            314: 1,10
+            315: 1,17
+            316: 2,3
+            317: 2,12
+            318: 2,18
+            319: 4,3
+            320: 4,13
+            321: 4,14
+            322: 4,16
+            323: 4,18
+            324: 5,19
+            325: 7,12
+            326: 7,19
+            327: 11,3
+            328: 11,12
+            329: 14,5
+            330: 14,6
+            331: 14,9
+            332: 14,10
+            333: 14,11
+            334: 15,8
+            335: 15,9
+            336: 16,1
+            337: 16,17
+            338: 17,6
+            339: 18,0
+            340: 18,7
+            341: 18,13
+            342: 19,3
+            343: 19,10
+            344: 21,12
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltLPieceNorth
+          decals:
+            345: 1,6
+            346: 1,7
+            347: 1,10
+            348: 1,18
+            349: 2,2
+            350: 2,4
+            351: 2,9
+            352: 2,16
+            353: 3,3
+            354: 3,17
+            355: 4,9
+            356: 4,12
+            357: 4,13
+            358: 4,15
+            359: 4,18
+            360: 5,14
+            361: 6,1
+            362: 6,13
+            363: 6,17
+            364: 7,2
+            365: 7,14
+            366: 8,12
+            367: 8,13
+            368: 8,16
+            369: 9,17
+            370: 9,19
+            371: 10,13
+            372: 11,18
+            373: 12,1
+            374: 12,2
+            375: 12,12
+            376: 13,13
+            377: 14,4
+            378: 14,8
+            379: 14,9
+            380: 14,18
+            381: 14,19
+            382: 16,3
+            383: 16,12
+            384: 17,7
+            385: 17,14
+            386: 19,3
+            387: 19,5
+            388: 19,9
+            389: 19,16
+            390: 20,5
+            391: 20,12
+            392: 20,13
+            393: 21,1
+            394: 21,11
+            395: 21,14
+            396: 22,6
+            397: 22,12
+            398: 22,13
+        - node:
+            color: '#FFFFFFFF'
+            id: CMUCharonsCrucibleDecalLavaEdgesBasaltCornerRockEast
+          decals:
+            399: 2,4
+            400: 8,14
+            401: 11,12
+            402: 14,5
+            403: 15,8
+            404: 18,6
+            405: 21,12
+    - type: RadiationGridResistance
+    - type: GridAtmosphere
+      version: 2
+      data:
+        chunkSize: 4
+    - type: GasTileOverlay
+    - type: AreaGrid
+      labels: {}
+      areaEntities: {}
+      colors: {}
+      areas:
+        0,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        1,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        2,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        3,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        4,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        5,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        6,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        7,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        8,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        9,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        10,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        11,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        12,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        13,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        14,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        15,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        16,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        17,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        18,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        19,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        20,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        21,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        22,0: CMUAreaCharonsCrucibleExteriorClearingNorth
+        0,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        1,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        2,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        3,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        4,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        5,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        6,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        7,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        8,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        9,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        10,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        11,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        12,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        13,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        14,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        15,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        16,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        17,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        18,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        19,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        20,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        21,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        22,1: CMUAreaCharonsCrucibleExteriorClearingNorth
+        0,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,2: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,2: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,3: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,3: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,4: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,4: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,5: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,5: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,6: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,6: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,7: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,7: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,8: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,8: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,9: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,9: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,10: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,10: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,11: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,11: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,12: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,12: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,13: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,13: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,14: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,14: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,15: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        19,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        22,15: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        0,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,16: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,16: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,16: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,16: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,16: CMUAreaCharonsCrucibleExteriorCliff
+        19,16: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,16: CMUAreaCharonsCrucibleExteriorCliff
+        21,16: CMUAreaCharonsCrucibleExteriorCliff
+        22,16: CMUAreaCharonsCrucibleExteriorCliff
+        0,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,17: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,17: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,17: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,17: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,17: CMUAreaCharonsCrucibleExteriorCliff
+        19,17: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        20,17: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        21,17: CMUAreaCharonsCrucibleExteriorCliff
+        22,17: CMUAreaCharonsCrucibleExteriorCliff
+        0,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,18: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,18: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,18: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,18: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,18: CMUAreaCharonsCrucibleExteriorCliff
+        19,18: CMUAreaCharonsCrucibleExteriorCliff
+        20,18: CMUAreaCharonsCrucibleExteriorCliff
+        21,18: CMUAreaCharonsCrucibleExteriorCliff
+        22,18: CMUAreaCharonsCrucibleExteriorCliff
+        0,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        1,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        2,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        3,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        4,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        5,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        6,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        7,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        8,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        9,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        10,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        11,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        12,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        13,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        14,19: CMUAreaCharonsCrucibleExteriorValleyNorth
+        15,19: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        16,19: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        17,19: CMUAreaCharonsCrucibleExteriorValleyNortheast
+        18,19: CMUAreaCharonsCrucibleExteriorCliff
+        19,19: CMUAreaCharonsCrucibleExteriorCliff
+        20,19: CMUAreaCharonsCrucibleExteriorCliff
+        21,19: CMUAreaCharonsCrucibleExteriorCliff
+        22,19: CMUAreaCharonsCrucibleExteriorCliff
+- proto: CMSemioticWater
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      pos: 5.75,4.4375
+      parent: 1
+  - uid: 3
+    components:
+    - type: Transform
+      pos: 13.75,4.4375
+      parent: 1
+- proto: CMUBosenmoriFunctional03494948b3921f7a
+  entities:
+  - uid: 4
+    components:
+    - type: Transform
+      pos: 13.5,6.5
+      parent: 1
+  - uid: 5
+    components:
+    - type: Transform
+      pos: 5.5,9.5
+      parent: 1
+- proto: CMUFenceSlimBlueDoor
+  entities:
+  - uid: 6
+    components:
+    - type: Transform
+      pos: 7.5,4.5
+      parent: 1
+  - uid: 7
+    components:
+    - type: Transform
+      pos: 11.5,4.5
+      parent: 1
+  - uid: 8
+    components:
+    - type: Transform
+      pos: 7.5,11.5
+      parent: 1
+  - uid: 9
+    components:
+    - type: Transform
+      pos: 11.5,11.5
+      parent: 1
+- proto: CMUCharonsCrucibleFiltrationMachine32x64Destructible
+  entities:
+  - uid: 10
+    components:
+    - type: Transform
+      pos: 7.5,6.5
+      parent: 1
+  - uid: 11
+    components:
+    - type: Transform
+      pos: 11.5,6.5
+      parent: 1
+  - uid: 12
+    components:
+    - type: Transform
+      pos: 7.5,8.5
+      parent: 1
+  - uid: 13
+    components:
+    - type: Transform
+      pos: 11.5,8.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienBluegrass3
+  entities:
+  - uid: 14
+    components:
+    - type: Transform
+      pos: 22.875,4.53125
+      parent: 1
+  - uid: 15
+    components:
+    - type: Transform
+      pos: 17.125,19.3125
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienChilliBush1
+  entities:
+  - uid: 16
+    components:
+    - type: Transform
+      pos: 4.625,7.5625
+      parent: 1
+  - uid: 17
+    components:
+    - type: Transform
+      pos: 15.5625,19.96875
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienChilliBushNoLight
+  entities:
+  - uid: 18
+    components:
+    - type: Transform
+      pos: 4.625,5.53125
+      parent: 1
+  - uid: 19
+    components:
+    - type: Transform
+      pos: 2.34375,7.5625
+      parent: 1
+  - uid: 20
+    components:
+    - type: Transform
+      pos: 11.25,16.03125
+      parent: 1
+  - uid: 21
+    components:
+    - type: Transform
+      pos: 6.40625,16.875
+      parent: 1
+  - uid: 22
+    components:
+    - type: Transform
+      pos: 17.5625,17.8125
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienChilliBushNoLightChilliBush1
+  entities:
+  - uid: 23
+    components:
+    - type: Transform
+      pos: 4.625,8.90625
+      parent: 1
+  - uid: 24
+    components:
+    - type: Transform
+      pos: 5.6875,17.90625
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienFullgrass1
+  entities:
+  - uid: 25
+    components:
+    - type: Transform
+      pos: 17.5,19.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienSparsegrass1
+  entities:
+  - uid: 26
+    components:
+    - type: Transform
+      pos: 1.5,0.5
+      parent: 1
+  - uid: 27
+    components:
+    - type: Transform
+      pos: 17.5,0.5
+      parent: 1
+  - uid: 28
+    components:
+    - type: Transform
+      pos: 7.5,0.625
+      parent: 1
+  - uid: 29
+    components:
+    - type: Transform
+      pos: 8.53125,1.375
+      parent: 1
+  - uid: 30
+    components:
+    - type: Transform
+      pos: 0.5,2.5
+      parent: 1
+  - uid: 31
+    components:
+    - type: Transform
+      pos: 0.5,3.5
+      parent: 1
+  - uid: 32
+    components:
+    - type: Transform
+      pos: 13.5,3.5
+      parent: 1
+  - uid: 33
+    components:
+    - type: Transform
+      pos: 21.5,3.5
+      parent: 1
+  - uid: 34
+    components:
+    - type: Transform
+      pos: 15.5,4.5
+      parent: 1
+  - uid: 35
+    components:
+    - type: Transform
+      pos: 22.5,4.5
+      parent: 1
+  - uid: 36
+    components:
+    - type: Transform
+      pos: 22.5,5.5
+      parent: 1
+  - uid: 37
+    components:
+    - type: Transform
+      pos: 4.25,6.40625
+      parent: 1
+  - uid: 38
+    components:
+    - type: Transform
+      pos: 21.5,6.5
+      parent: 1
+  - uid: 39
+    components:
+    - type: Transform
+      pos: 3.46875,7.46875
+      parent: 1
+  - uid: 40
+    components:
+    - type: Transform
+      pos: 22.5,7.5
+      parent: 1
+  - uid: 41
+    components:
+    - type: Transform
+      pos: 2.5,8.5
+      parent: 1
+  - uid: 42
+    components:
+    - type: Transform
+      pos: 21.5,8.5
+      parent: 1
+  - uid: 43
+    components:
+    - type: Transform
+      pos: 3.40625,9.1875
+      parent: 1
+  - uid: 44
+    components:
+    - type: Transform
+      pos: 16.5,10.5
+      parent: 1
+  - uid: 45
+    components:
+    - type: Transform
+      pos: 5.34375,12.46875
+      parent: 1
+  - uid: 46
+    components:
+    - type: Transform
+      pos: 9.5,12.5
+      parent: 1
+  - uid: 47
+    components:
+    - type: Transform
+      pos: 13.5,12.5
+      parent: 1
+  - uid: 48
+    components:
+    - type: Transform
+      pos: 17.5,12.5
+      parent: 1
+  - uid: 49
+    components:
+    - type: Transform
+      pos: 2.5,13.5
+      parent: 1
+  - uid: 50
+    components:
+    - type: Transform
+      pos: 14.5,14.5
+      parent: 1
+  - uid: 51
+    components:
+    - type: Transform
+      pos: 12.5,15.5
+      parent: 1
+  - uid: 52
+    components:
+    - type: Transform
+      pos: 21.5,15.5
+      parent: 1
+  - uid: 53
+    components:
+    - type: Transform
+      pos: 9.5,16.5
+      parent: 1
+  - uid: 54
+    components:
+    - type: Transform
+      pos: 14.5,16.5
+      parent: 1
+  - uid: 55
+    components:
+    - type: Transform
+      pos: 7.5,17.5
+      parent: 1
+  - uid: 56
+    components:
+    - type: Transform
+      pos: 12.65625,17.71875
+      parent: 1
+  - uid: 57
+    components:
+    - type: Transform
+      pos: 8.5,18.5
+      parent: 1
+  - uid: 58
+    components:
+    - type: Transform
+      pos: 17.5,18.5
+      parent: 1
+  - uid: 59
+    components:
+    - type: Transform
+      pos: 16.5,19.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienSparsegrass2
+  entities:
+  - uid: 60
+    components:
+    - type: Transform
+      pos: 22.5,0.5
+      parent: 1
+  - uid: 61
+    components:
+    - type: Transform
+      pos: 10.5,16.5
+      parent: 1
+  - uid: 62
+    components:
+    - type: Transform
+      pos: 12.5,16.71875
+      parent: 1
+- proto: CMUCharonsCrucibleFloraAlienSparsegrass3
+  entities:
+  - uid: 63
+    components:
+    - type: Transform
+      pos: 7.59375,1.59375
+      parent: 1
+  - uid: 64
+    components:
+    - type: Transform
+      pos: 0.6875,5.3125
+      parent: 1
+  - uid: 65
+    components:
+    - type: Transform
+      pos: 4.625,11.5625
+      parent: 1
+  - uid: 66
+    components:
+    - type: Transform
+      pos: 13.5,14.5
+      parent: 1
+  - uid: 67
+    components:
+    - type: Transform
+      pos: 19.6875,14.78125
+      parent: 1
+  - uid: 68
+    components:
+    - type: Transform
+      pos: 5.75,16.59375
+      parent: 1
+  - uid: 69
+    components:
+    - type: Transform
+      pos: 11.5,17.5
+      parent: 1
+  - uid: 70
+    components:
+    - type: Transform
+      pos: 4.34375,17.625
+      parent: 1
+- proto: CMUCharonsCrucibleFloraTreeAlienTree2
+  entities:
+  - uid: 71
+    components:
+    - type: Transform
+      pos: 9.5,2.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraTreeAlienTree3
+  entities:
+  - uid: 72
+    components:
+    - type: Transform
+      pos: 21.5,4.5
+      parent: 1
+  - uid: 73
+    components:
+    - type: Transform
+      pos: 5.5,17.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraTreeAlienTree4
+  entities:
+  - uid: 74
+    components:
+    - type: Transform
+      pos: 12.5,16.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraTreeAlienTree5
+  entities:
+  - uid: 75
+    components:
+    - type: Transform
+      pos: 4.5,8.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraTreeAlienTree6
+  entities:
+  - uid: 76
+    components:
+    - type: Transform
+      pos: 20.5,8.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraTreeAlienTree7
+  entities:
+  - uid: 77
+    components:
+    - type: Transform
+      pos: 16.53125,13.8125
+      parent: 1
+  - uid: 78
+    components:
+    - type: Transform
+      pos: 19.5,14.5
+      parent: 1
+- proto: CMUCharonsCrucibleFloraTreeAlienTree8
+  entities:
+  - uid: 79
+    components:
+    - type: Transform
+      pos: 15.4375,7.71875
+      parent: 1
+  - uid: 80
+    components:
+    - type: Transform
+      pos: 22.4375,10.4375
+      parent: 1
+  - uid: 81
+    components:
+    - type: Transform
+      pos: 2.4375,14.4375
+      parent: 1
+  - uid: 82
+    components:
+    - type: Transform
+      pos: 7.4375,16.4375
+      parent: 1
+- proto: CMUMachineryWeatherSiren
+  entities:
+  - uid: 83
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 0.25,1.25
+      parent: 1
+- proto: CMUWallCharonsCrucible
+  entities:
+  - uid: 170
+    components:
+    - type: Transform
+      pos: 5.5,4.5
+      parent: 1
+  - uid: 171
+    components:
+    - type: Transform
+      pos: 9.5,4.5
+      parent: 1
+  - uid: 172
+    components:
+    - type: Transform
+      pos: 13.5,4.5
+      parent: 1
+  - uid: 173
+    components:
+    - type: Transform
+      pos: 5.5,11.5
+      parent: 1
+  - uid: 174
+    components:
+    - type: Transform
+      pos: 9.5,11.5
+      parent: 1
+  - uid: 175
+    components:
+    - type: Transform
+      pos: 13.5,11.5
+      parent: 1
+- proto: CMUWallCharonsCrucibleRock
+  entities:
+  - uid: 176
+    components:
+    - type: Transform
+      pos: 18.5,16.5
+      parent: 1
+  - uid: 177
+    components:
+    - type: Transform
+      pos: 20.5,16.5
+      parent: 1
+  - uid: 178
+    components:
+    - type: Transform
+      pos: 21.5,16.5
+      parent: 1
+  - uid: 179
+    components:
+    - type: Transform
+      pos: 22.5,16.5
+      parent: 1
+  - uid: 180
+    components:
+    - type: Transform
+      pos: 18.5,17.5
+      parent: 1
+  - uid: 181
+    components:
+    - type: Transform
+      pos: 21.5,17.5
+      parent: 1
+  - uid: 182
+    components:
+    - type: Transform
+      pos: 22.5,17.5
+      parent: 1
+  - uid: 183
+    components:
+    - type: Transform
+      pos: 18.5,18.5
+      parent: 1
+  - uid: 184
+    components:
+    - type: Transform
+      pos: 19.5,18.5
+      parent: 1
+  - uid: 185
+    components:
+    - type: Transform
+      pos: 20.5,18.5
+      parent: 1
+  - uid: 186
+    components:
+    - type: Transform
+      pos: 21.5,18.5
+      parent: 1
+  - uid: 187
+    components:
+    - type: Transform
+      pos: 22.5,18.5
+      parent: 1
+  - uid: 188
+    components:
+    - type: Transform
+      pos: 18.5,19.5
+      parent: 1
+  - uid: 189
+    components:
+    - type: Transform
+      pos: 19.5,19.5
+      parent: 1
+  - uid: 190
+    components:
+    - type: Transform
+      pos: 20.5,19.5
+      parent: 1
+  - uid: 191
+    components:
+    - type: Transform
+      pos: 21.5,19.5
+      parent: 1
+  - uid: 192
+    components:
+    - type: Transform
+      pos: 22.5,19.5
+      parent: 1
+- proto: CMUWarningConeBlue
+  entities:
+  - uid: 193
+    components:
+    - type: Transform
+      pos: 5.65625,3.625
+      parent: 1
+  - uid: 194
+    components:
+    - type: Transform
+      pos: 9.6875,3.78125
+      parent: 1
+  - uid: 195
+    components:
+    - type: Transform
+      pos: 8.0625,10.59375
+      parent: 1
+  - uid: 196
+    components:
+    - type: Transform
+      pos: 8.5625,10.75
+      parent: 1
+- proto: RMCBucket
+  entities:
+  - uid: 197
+    components:
+    - type: Transform
+      pos: 10.78125,8.34375
+      parent: 1
+  - uid: 198
+    components:
+    - type: Transform
+      pos: 10.8125,8.6875
+      parent: 1
+  - uid: 199
+    components:
+    - type: Transform
+      pos: 6.25,10.71875
+      parent: 1
+- proto: RMCLampTripodGrey
+  entities:
+  - uid: 226
+    components:
+    - type: Transform
+      pos: 10.5,3.5
+      parent: 1
+  - uid: 227
+    components:
+    - type: Transform
+      pos: 12.5,10.5
+      parent: 1
+  - uid: 228
+    components:
+    - type: Transform
+      pos: 6.5,12.5
+      parent: 1
+- proto: RMCSpawnMobNeaera
+  entities:
+  - uid: 229
+    components:
+    - type: Transform
+      pos: 12.5,5.5
+      parent: 1
+  - uid: 230
+    components:
+    - type: Transform
+      pos: 3.5,16.5
+      parent: 1
+- proto: XenoTunnel
+  entities:
+  - uid: 231
+    components:
+    - type: Transform
+      pos: 20.5,17.5
+      parent: 1
+- proto: CMUFenceSlimBlue
+  entities:
+  - uid: 200
+    components:
+    - type: Transform
+      pos: 6.5,4.5
+      parent: 1
+  - uid: 201
+    components:
+    - type: Transform
+      pos: 8.5,4.5
+      parent: 1
+  - uid: 202
+    components:
+    - type: Transform
+      pos: 10.5,4.5
+      parent: 1
+  - uid: 203
+    components:
+    - type: Transform
+      pos: 12.5,4.5
+      parent: 1
+  - uid: 204
+    components:
+    - type: Transform
+      pos: 5.5,5.5
+      parent: 1
+  - uid: 205
+    components:
+    - type: Transform
+      pos: 9.5,5.5
+      parent: 1
+  - uid: 206
+    components:
+    - type: Transform
+      pos: 13.5,5.5
+      parent: 1
+  - uid: 207
+    components:
+    - type: Transform
+      pos: 5.5,6.5
+      parent: 1
+  - uid: 208
+    components:
+    - type: Transform
+      pos: 9.5,6.5
+      parent: 1
+  - uid: 209
+    components:
+    - type: Transform
+      pos: 13.5,6.5
+      parent: 1
+  - uid: 210
+    components:
+    - type: Transform
+      pos: 5.5,7.5
+      parent: 1
+  - uid: 211
+    components:
+    - type: Transform
+      pos: 9.5,7.5
+      parent: 1
+  - uid: 212
+    components:
+    - type: Transform
+      pos: 13.5,7.5
+      parent: 1
+  - uid: 213
+    components:
+    - type: Transform
+      pos: 5.5,8.5
+      parent: 1
+  - uid: 214
+    components:
+    - type: Transform
+      pos: 9.5,8.5
+      parent: 1
+  - uid: 215
+    components:
+    - type: Transform
+      pos: 13.5,8.5
+      parent: 1
+  - uid: 216
+    components:
+    - type: Transform
+      pos: 5.5,9.5
+      parent: 1
+  - uid: 217
+    components:
+    - type: Transform
+      pos: 9.5,9.5
+      parent: 1
+  - uid: 218
+    components:
+    - type: Transform
+      pos: 13.5,9.5
+      parent: 1
+  - uid: 219
+    components:
+    - type: Transform
+      pos: 5.5,10.5
+      parent: 1
+  - uid: 220
+    components:
+    - type: Transform
+      pos: 9.5,10.5
+      parent: 1
+  - uid: 221
+    components:
+    - type: Transform
+      pos: 13.5,10.5
+      parent: 1
+  - uid: 222
+    components:
+    - type: Transform
+      pos: 6.5,11.5
+      parent: 1
+  - uid: 223
+    components:
+    - type: Transform
+      pos: 8.5,11.5
+      parent: 1
+  - uid: 224
+    components:
+    - type: Transform
+      pos: 10.5,11.5
+      parent: 1
+  - uid: 225
+    components:
+    - type: Transform
+      pos: 12.5,11.5
+      parent: 1
+...

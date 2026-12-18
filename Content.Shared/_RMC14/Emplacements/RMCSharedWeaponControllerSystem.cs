@@ -40,6 +40,11 @@ public abstract partial class RMCSharedWeaponControllerSystem : EntitySystem
 
     private void OnDismountAction(Entity<WeaponControllerComponent> ent, ref DismountActionEvent args)
     {
+        // CMU14: a door gunner must move back into the doorway before a voluntary dismount.
+        if (TryComp<Content.Shared.Buckle.Components.BuckleComponent>(ent, out var buckle) &&
+            HasComp<Content.Shared.CMU14.Dropship.AttachmentPoint.GunshipDoorGunnerHangingOutComponent>(buckle.BuckledTo))
+            return;
+
         _buckle.Unbuckle(ent.Owner, ent);
     }
 

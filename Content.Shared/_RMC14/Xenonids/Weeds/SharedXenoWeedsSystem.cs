@@ -18,6 +18,7 @@ using Content.Shared._RMC14.Xenonids.ManageHive.Boons;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared.Climbing.Components;
+using Content.Shared.CMU14.Xenomorphs.Pathogen.Popper; // CMU14
 using Content.Shared.Coordinates;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
@@ -74,6 +75,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     private readonly HashSet<EntityUid> _toUpdate = new();
     private readonly HashSet<EntityUid> _intersecting = new();
+    private readonly List<Entity<MapGridComponent>> _weedBlockingGrids = new();
 
     private EntityQuery<AffectableByWeedsComponent> _affectedQuery;
     private EntityQuery<XenoWeedsComponent> _weedsQuery;
@@ -248,6 +250,15 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
     private void OnWallWeedsRemove<T>(Entity<XenoWallWeedsComponent> ent, ref T args)
     {
+        // CMU14: the covering can disappear independently of the wall or window it covers.
+        if (_net.IsServer &&
+            ent.Comp.Weedable is { } owner && !TerminatingOrDeleted(owner) &&
+            TryComp<XenoWeedableComponent>(owner, out var weedable) && weedable.Entity == ent.Owner)
+        {
+            weedable.Entity = null;
+            Dirty(owner, weedable);
+        }
+
         if (ent.Comp.Weeds is not { } weedsUid ||
             !TryComp(weedsUid, out XenoWeedsComponent? weeds))
             return;
@@ -260,7 +271,11 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     private void OnWeedableAnchorStateChanged(Entity<XenoWeedableComponent> weedable, ref AnchorStateChangedEvent args)
     {
         if (_net.IsServer && !args.Anchored)
+        { // CMU14: release the reference before deferred deletion and state serialization.
             QueueDel(weedable.Comp.Entity);
+            weedable.Comp.Entity = null;
+            Dirty(weedable);
+        }
     }
 
     private void OnWeedableRemove<T>(Entity<XenoWeedableComponent> weedable, ref T args)
@@ -299,6 +314,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var anySlowResin = false;
         var anyFastResin = false;
         var friendlyWeeds = false;
+        var alliedContact = false; // CMU14
         var entriesResin = 0;
         var entriesWeeds = 0;
 
@@ -314,15 +330,24 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 _intersecting.Add(anchored);
             }
         }
-        Entity<HiveComponent>? contactHive;
         foreach (var contacting in _intersecting)
         {
-            contactHive = _hive.GetHive(contacting);
+            // CMU14: clients can receive the contact before the hive and its alliances.
+            if (!_slowResinQuery.HasComp(contacting) && !_fastResinQuery.HasComp(contacting) &&
+                !_weedsQuery.HasComp(contacting))
+                continue;
+            var contactHive = _hive.GetHive(contacting);
+            var allied = _net.IsClient && contactHive == null
+                ? ent.Comp.CMUAlliedContact
+                : _hive.IsAllyOfHive(ent, contactHive);
+            alliedContact |= allied;
+            // CMU14 end
             if (_slowResinQuery.TryComp(contacting, out var slowResin))
             {
-                if (!ignoreWeedSlowdown && (stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !_hive.IsAllyOfHive(ent, contactHive))
+                // CMU14: CMUIgnoreResinSlowdown skips sticky resin's outsider slow (always < 1). fast resin below is untouched
+                if (!ignoreWeedSlowdown && !HasComp<Content.Shared.CMU14.Xenos.CMUIgnoreResinSlowdownComponent>(ent) && (stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !allied) // CMU14
                 {
-                    if (HasComp<RMCArmorSpeedTierUserComponent>(contacting))
+                    if (HasComp<RMCArmorSpeedTierUserComponent>(ent)) // CMU14: the wearer sets the tier.
                         speedResin += slowResin.OutsiderSpeedModifierArmor;
                     else
                         speedResin += slowResin.OutsiderSpeedModifier;
@@ -335,8 +360,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
             if (_fastResinQuery.TryComp(contacting, out var fastResin))
             {
-                if (isXeno && stepperHive != null && (_hive.IsMember(contacting, stepperHive.Hive) | _hive.IsAllyOfHive(ent,
-                    contactHive)))
+                if (isXeno && stepperHive != null && (_hive.IsMember(contacting, stepperHive.Hive) || allied)) // CMU14
                 {
                     speedResin += fastResin.HiveSpeedModifier;
                     entriesResin++;
@@ -356,11 +380,11 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 friendlyWeeds = true;
                 entriesWeeds++;
             }
-            else if ((stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !_hive.IsAllyOfHive(ent, contactHive))
+            else if ((stepperHive == null || !_hive.IsMember(contacting, stepperHive.Hive)) && !allied) // CMU14
             {
                 if (!ignoreWeedSlowdown)
                 {
-                    if (HasComp<RMCArmorSpeedTierUserComponent>(contacting))
+                    if (HasComp<RMCArmorSpeedTierUserComponent>(ent)) // CMU14: the wearer sets the tier.
                         speedWeeds += weeds.SpeedMultiplierOutsiderArmor;
                     else
                         speedWeeds += weeds.SpeedMultiplierOutsider;
@@ -396,6 +420,8 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
         ent.Comp.OnXenoWeeds = anyWeeds;
         ent.Comp.OnFriendlyWeeds = friendlyWeeds;
+        if (_net.IsServer) // CMU14
+            ent.Comp.CMUAlliedContact = alliedContact;
         ent.Comp.OnXenoSlowResin = anySlowResin;
         ent.Comp.OnXenoFastResin = anyFastResin;
         Dirty(ent);
@@ -433,7 +459,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         // Some structures produce hive weed and act like a hive weed source, but they themselves are not hiveweeds.
         // For the purposes of this function, those structures are hive weed sources.
         return _prototype.TryIndex(weedComp.Spawns, out var spawns) &&
-               spawns.HasComponent<HiveWeedsComponent>();
+               spawns.HasComp<HiveWeedsComponent>(Factory);
     }
 
     public bool IsOnWeeds(Entity<MapGridComponent> grid, EntityCoordinates coordinates, bool sourceOnly = false)
@@ -444,7 +470,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
     public Entity<XenoWeedsComponent>? GetWeedsOnFloor(Entity<MapGridComponent> grid, EntityCoordinates coordinates, bool sourceOnly = false)
     {
         var position = _mapSystem.LocalToTile(grid, grid, coordinates);
-        var enumerator = _mapSystem.GetAnchoredEntitiesEnumerator(grid, grid, position);
+        var enumerator = _mapSystem.GetAnchoredEntities(grid, grid, position);
 
         while (enumerator.MoveNext(out var anchored))
         {
@@ -566,18 +592,26 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         {
             var originPos = _transform.GetMoverCoordinates(spreadOrigin).Position;
             var direction = (tile - originPos).Normalized();
-            if (_directionBlocker.IsDirectionBlocked(spreadOrigin, direction))
+            // CMU14: barricades only, like natural spreading. the default mask also hit a closed
+            // resin door standing on the origin weeds, so nothing could be expanded out of a door tile
+            if (_directionBlocker.IsDirectionBlocked(spreadOrigin, direction, collisionGroup: CollisionGroup.BarricadeImpassable))
                 return false;
         }
 
-        var targetTileAnchored = _mapSystem.GetAnchoredEntitiesEnumerator(grid, grid, tileIndex);
-        while (targetTileAnchored.MoveNext(out var uid))
+        if (HasWeedBlocker(grid, tileIndex))
         {
-            if (_blockWeedsQuery.HasComp(uid))
-                return false;
+            GenericPopup();
+            return false;
+        }
 
-            if (source && HasComp<XenoResinHoleComponent>(uid))
-                return false;
+        if (source)
+        {
+            var targetTileAnchored = _mapSystem.GetAnchoredEntities(grid, grid, tileIndex);
+            while (targetTileAnchored.MoveNext(out var uid))
+            {
+                if (HasComp<XenoResinHoleComponent>(uid))
+                    return false;
+            }
         }
 
         return true;
@@ -588,7 +622,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 return;
 
             var msg = Loc.GetString("cm-xeno-construction-failed-weeds");
-            _popup.PopupClient(msg, user.Value, user.Value, PopupType.SmallCaution);
+            _popup.PopupEntity(msg, user.Value, user.Value, PopupType.SmallCaution);
         }
     }
 
@@ -598,17 +632,24 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         bool limitDistance,
         EntityCoordinates? popupAt = null)
     {
+        if (HasWeedBlocker(grid, _mapSystem.LocalToTile(grid, grid, coordinates)))
+        {
+            _popup.PopupCoordinates(Loc.GetString("rmc-xeno-weeds-blocked"),
+                popupAt ?? xeno.ToCoordinates(), xeno, PopupType.SmallCaution);
+            return false;
+        }
+
         if (_rmcMap.HasAnchoredEntityEnumerator<XenoWeedsComponent>(coordinates, out var oldWeeds))
         {
             if (oldWeeds.Comp.IsSource)
             {
-                _popup.PopupClient("There's a pod here already!", oldWeeds, xeno, PopupType.SmallCaution);
+                _popup.PopupEntity("There's a pod here already!", oldWeeds, xeno, PopupType.SmallCaution);
                 return false;
             }
 
             if (oldWeeds.Comp.BlockOtherWeeds)
             {
-                _popup.PopupClient("These weeds are too strong to plant a node on!",
+                _popup.PopupEntity("These weeds are too strong to plant a node on!",
                     oldWeeds,
                     xeno,
                     PopupType.SmallCaution);
@@ -618,7 +659,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
 
         if (limitDistance && !HasWeedsNearby(grid, coordinates))
         {
-            _popup.PopupClient("We can only plant weed nodes near other weed nodes our hive owns!",
+            _popup.PopupCoordinates("We can only plant weed nodes near other weed nodes our hive owns!",
                 popupAt ?? xeno.ToCoordinates(),
                 xeno,
                 PopupType.SmallCaution);
@@ -634,7 +675,7 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                     _tags.HasTag(entity, PlatformTag))
                     continue;
 
-                _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-blocked"),
+                _popup.PopupCoordinates(Loc.GetString("rmc-xeno-weeds-blocked"),
                     popupAt ?? xeno.ToCoordinates(),
                     xeno,
                     PopupType.SmallCaution);
@@ -643,6 +684,44 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         }
 
         return true;
+    }
+
+    private bool HasWeedBlocker(Entity<MapGridComponent> grid, Vector2i tile)
+    {
+        if (HasBlocker(grid, tile))
+            return true;
+
+        // CMU: boarding ramps overlap the landing site's grid. Check the same
+        // world position on every grid so ground weeds cannot grow through them.
+        var coordinates = _transform.ToMapCoordinates(_mapSystem.GridTileToLocal(grid, grid, tile));
+        // CMU14: weedkiller rocket fallout keeps the treated area clear.
+        if (EntityManager.System<Content.Shared.CMU14.Dropship.Cas.CMUCasFalloutSystem>().IsWeedKilled(coordinates))
+            return true;
+
+        _weedBlockingGrids.Clear();
+        var grids = _weedBlockingGrids;
+        _mapSystem.FindGridsIntersecting(coordinates.MapId,
+            Box2.CenteredAround(coordinates.Position, new Vector2(0.01f)), ref grids, approx: true, includeMap: true);
+        foreach (var other in grids)
+        {
+            if (other.Owner != grid.Owner &&
+                HasBlocker(other, _mapSystem.WorldToTile(other, other, coordinates.Position)))
+                return true;
+        }
+
+        return false;
+
+        bool HasBlocker(Entity<MapGridComponent> owner, Vector2i indices)
+        {
+            var anchored = _mapSystem.GetAnchoredEntities(owner, owner, indices);
+            while (anchored.MoveNext(out var uid))
+            {
+                if (_blockWeedsQuery.HasComp(uid))
+                    return true;
+            }
+
+            return false;
+        }
     }
 
     public void UpdateQueued(EntityUid update)
@@ -734,7 +813,10 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         var query = EntityQueryEnumerator<DamageOffWeedsComponent, DamageableComponent>();
         while (query.MoveNext(out var uid, out var damage, out var damageable))
         {
-            if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds) ||
+            // CMU14: Popper decay samples the floor tile on its damage interval, including when contacts are stale.
+            // if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds) ||
+            if ((TryComp(uid, out AffectableByWeedsComponent? affected) && affected.OnXenoWeeds &&
+                 !HasComp<CMUPathogenPopperComponent>(uid)) ||
                 HasComp<InXenoTunnelComponent>(uid))
             {
                 if (damage.DamageAt != null)
@@ -756,6 +838,10 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                 continue;
 
             damage.DamageAt = time + damage.Every;
+
+            // CMU14: the Popper's small collision fixture need not touch the weed fixture on its tile.
+            if (HasComp<CMUPathogenPopperComponent>(uid) && IsOnWeeds(uid))
+                continue;
 
             if (_container.TryGetContainingContainer((uid, null), out var container) &&
                 _xenoQuery.HasComp(container.Owner))

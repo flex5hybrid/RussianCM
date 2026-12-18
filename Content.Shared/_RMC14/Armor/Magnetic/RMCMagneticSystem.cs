@@ -25,6 +25,8 @@ public sealed partial class RMCMagneticSystem : EntitySystem
     {
         SubscribeLocalEvent<RMCMagneticItemComponent, DroppedEvent>(OnMagneticItemDropped);
         SubscribeLocalEvent<RMCMagneticItemComponent, RMCDroppedEvent>(OnMagneticItemRMCDropped);
+        // CMU14: a handoff can complete between the drop event and the sling's return tick.
+        SubscribeLocalEvent<RMCReturnToInventoryComponent, GotEquippedHandEvent>(OnPendingReturnEquipped);
         SubscribeLocalEvent<RMCMagneticItemComponent, ThrownEvent>(OnMagneticItemThrown);
         SubscribeLocalEvent<RMCMagneticItemComponent, DropAttemptEvent>(OnMagneticItemDropAttempt);
 
@@ -32,6 +34,9 @@ public sealed partial class RMCMagneticSystem : EntitySystem
 
         SubscribeLocalEvent<InventoryComponent, RMCMagnetizeItemEvent>(_inventory.RelayEvent);
 
+        // CMU14: unlink both ends when the pouch or the tethered item leaves the world.
+        SubscribeLocalEvent<RMCSlingPouchComponent, ComponentShutdown>(OnSlingShutdown);
+        SubscribeLocalEvent<RMCSlingPouchItemComponent, ComponentShutdown>(OnSlingItemShutdown);
         SubscribeLocalEvent<RMCSlingPouchComponent, EntInsertedIntoContainerMessage>(OnSlingStore);
         SubscribeLocalEvent<RMCSlingPouchComponent, GetVerbsEvent<AlternativeVerb>>(OnSlingGetVerbs);
         SubscribeLocalEvent<RMCSlingPouchComponent, InventoryRelayedEvent<RMCMagnetizeItemEvent>>(OnSlingDrop);
@@ -122,10 +127,21 @@ public sealed partial class RMCMagneticSystem : EntitySystem
         receivingItem = ev.ReceivingItem;
         receivingContainer = ev.ReceivingContainer;
 
-        // CMU14: receivers must see the event even without a magnetic field, or the broiler never reclaims a dropped flamer.
-        // A regular sling falls back to the wearer when no receiver handled it.
+        // CMU14 Sling Return Begin: receivers must see the event even without a magnetic field.
+        // A regular sling can fall back to the wearer only while its destination is free.
         if (!ent.Comp.NeedsMagneticField && magnetizer == default)
-            magnetizer = user;
+        {
+            var slots = _inventory.GetSlotEnumerator(user, ent.Comp.MagnetizeToSlots & SlotFlags.SUITSTORAGE);
+            while (slots.MoveNext(out var slot))
+            {
+                if (slot.Count > 0)
+                    continue;
+
+                magnetizer = user;
+                break;
+            }
+        }
+        // CMU14 End
 
         return magnetizer != default;
     }
@@ -198,7 +214,7 @@ public sealed partial class RMCMagneticSystem : EntitySystem
             return;
 
         var popup = Loc.GetString("rmc-sling-link", ("item", args.Entity), ("pouch", ent.Owner));
-        _popup.PopupClient(popup, args.OldParent, args.OldParent, PopupType.Medium);
+        _popup.PopupEntity(popup, args.OldParent, args.OldParent, PopupType.Medium);
 
         if (_net.IsClient)
             return;
@@ -252,7 +268,7 @@ public sealed partial class RMCMagneticSystem : EntitySystem
                 Dirty(ent);
 
                 var popup = Loc.GetString("rmc-sling-unlink", ("item", item), ("pouch", ent.Owner));
-                _popup.PopupClient(popup, user, user, PopupType.Medium);
+                _popup.PopupEntity(popup, user, user, PopupType.Medium);
             }
         });
     }
@@ -279,7 +295,7 @@ public sealed partial class RMCMagneticSystem : EntitySystem
                 RemComp<RMCSlingPouchItemComponent>(ent);
 
                 var popup = Loc.GetString("rmc-sling-unlink", ("item", ent.Owner), ("pouch", pouch));
-                _popup.PopupClient(popup, user, user, PopupType.Medium);
+                _popup.PopupEntity(popup, user, user, PopupType.Medium);
             }
         });
     }
@@ -299,38 +315,45 @@ public sealed partial class RMCMagneticSystem : EntitySystem
 
             var user = comp.User;
             var magnetizer = comp.Magnetizer;
-            if (!TerminatingOrDeleted(user) && !TerminatingOrDeleted(magnetizer))
+            // CMU14: dead references can never receive the item, and while they last they
+            // spam PVS resolve errors on every state send.
+            if (TerminatingOrDeleted(user)
+                || TerminatingOrDeleted(magnetizer)
+                || (comp.ReceivingItem is { } receiving && TerminatingOrDeleted(receiving)))
             {
-                if (comp.ReceivingItem is { } insertInto)
+                RemCompDeferred<RMCReturnToInventoryComponent>(uid);
+                continue;
+            }
+
+            if (comp.ReceivingItem is { } insertInto)
+            {
+                if (_container.TryGetContainer(insertInto, comp.ReceivingContainer, out var container) &&
+                    _container.Insert(uid, container, force: true))
                 {
-                    if (_container.TryGetContainer(insertInto, comp.ReceivingContainer, out var container) &&
-                        _container.Insert(uid, container, force: true))
+                    var popup = Loc.GetString("rmc-magnetize-return",
+                        ("item", uid),
+                        ("magnetizer", insertInto));
+                    _popup.PopupEntity(popup, user, user, PopupType.Medium);
+
+                    comp.Returned = true;
+                    Dirty(uid, comp);
+                }
+            }
+            else
+            {
+                var slots = _inventory.GetSlotEnumerator(user, SlotFlags.SUITSTORAGE);
+                while (slots.MoveNext(out var slot))
+                {
+                    if (_inventory.TryEquip(user, uid, slot.ID, silent: true, force: true)) // CMU14: a failed automatic return should not spam equip errors.
                     {
                         var popup = Loc.GetString("rmc-magnetize-return",
                             ("item", uid),
-                            ("magnetizer", insertInto));
-                        _popup.PopupClient(popup, user, user, PopupType.Medium);
+                            ("magnetizer", magnetizer));
+                        _popup.PopupEntity(popup, user, user, PopupType.Medium);
 
                         comp.Returned = true;
                         Dirty(uid, comp);
-                    }
-                }
-                else
-                {
-                    var slots = _inventory.GetSlotEnumerator(user, SlotFlags.SUITSTORAGE);
-                    while (slots.MoveNext(out var slot))
-                    {
-                        if (_inventory.TryEquip(user, uid, slot.ID, force: true))
-                        {
-                            var popup = Loc.GetString("rmc-magnetize-return",
-                                ("item", uid),
-                                ("magnetizer", magnetizer));
-                            _popup.PopupClient(popup, user, user, PopupType.Medium);
-
-                            comp.Returned = true;
-                            Dirty(uid, comp);
-                            break;
-                        }
+                        break;
                     }
                 }
             }

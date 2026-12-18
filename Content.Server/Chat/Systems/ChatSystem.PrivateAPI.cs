@@ -1,3 +1,6 @@
+using Content.Server._RMC14.Chat.Chat;
+using Content.Server.Administration.Logs; // CMU14
+using Content.Server.CMU14.Chat; // CMU14
 using System.Linq;
 using Content.Shared._RMC14.Stun;
 using Content.Shared.Chat;
@@ -57,7 +60,9 @@ public sealed partial class ChatSystem
             ("fontSize", speech.FontSize),
             ("message", FormattedMessage.EscapeText(message)));
 
-        SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range);
+        // CMU14: SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range);
+        var heard = new List<string>();
+        SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range, heard: heard);
 
         var ev = new EntitySpokeEvent(source, message, null, null);
         RaiseLocalEvent(source, ev, true);
@@ -67,22 +72,29 @@ public sealed partial class ChatSystem
         if (!HasComp<ActorComponent>(source) || hideLog)
             return;
 
-        if (originalMessage == message)
-        {
-            if (name != Name(source))
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {source} as {name}: {originalMessage}.");
-            else
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {source}: {originalMessage}.");
-        }
-        else
-        {
-            if (name != Name(source))
-                _adminLogger.Add(LogType.Chat, LogImpact.Low,
-                    $"Say from {source} as {name}, original: {originalMessage}, transformed: {message}.");
-            else
-                _adminLogger.Add(LogType.Chat, LogImpact.Low,
-                    $"Say from {source}, original: {originalMessage}, transformed: {message}.");
-        }
+        // CMU14: preserve original speech and audience in a single log.
+        // if (originalMessage == message)
+        // {
+        // if (name != Name(source))
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {source} as {name}: {originalMessage}.");
+        // else
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {source}: {originalMessage}.");
+        // }
+        // else
+        // {
+        // if (name != Name(source))
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low,
+        // $"Say from {source} as {name}, original: {originalMessage}, transformed: {message}.");
+        // else
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low,
+        // $"Say from {source}, original: {originalMessage}, transformed: {message}.");
+        // }
+        CMUCheckSpeech(source, originalMessage);
+        var alias = name != Name(source) ? $" as {name}" : "";
+        var text = originalMessage == message ? message : $"original: {originalMessage}, transformed: {message}";
+        _adminLogger.Add(LogType.Chat, LogImpact.Low,
+            // CMU14: $"Say from {source}{alias}: {text}. | Heard by: {string.Join(", ", heard):listeners}");
+            $"Say from {source:user}{alias}: {new CMULogSpeech(text, message, EntityManager.GetSpeechBubbleStyle(source)):spoken}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     private void SendEntityWhisper(
@@ -105,7 +117,8 @@ public sealed partial class ChatSystem
         var obfuscatedMessage = ObfuscateMessageReadability(message, 0.2f);
 
         // get the entity's name by visual identity (if no override provided).
-        string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
+        // CMU14: string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? Identity.Name(source, EntityManager));
+        string nameIdentity = FormattedMessage.EscapeText(nameOverride ?? _maskedVoice.GetMaskedName(source) ?? Identity.Name(source, EntityManager).Name);
         // get the entity's name by voice (if no override provided).
         string name;
         if (nameOverride != null)
@@ -130,7 +143,8 @@ public sealed partial class ChatSystem
             ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
 
 
-        foreach (var (session, data) in GetRecipients(source, WhisperMuffledRange))
+        var heard = new List<string>(); // CMU14
+        foreach (var (session, data) in GetRecipients(source, WhisperMuffledRange, ChatRecipientPurpose.Speech))
         {
             EntityUid listener;
 
@@ -140,6 +154,12 @@ public sealed partial class ChatSystem
 
             if (MessageRangeCheck(session, data, range) != MessageRangeCheckResult.Full)
                 continue; // Won't get logged to chat, and ghosts are too far away to see the pop-up, so we just won't send it to them.
+
+            // CMU14
+            if (CMUMutedTv(source, session))
+                continue;
+            if (listener != source)
+                heard.Add(session.Name + (data.Observer ? " (observer)" : data.Range > WhisperClearRange ? " (muffled)" : ""));
 
             if (data.Range <= WhisperClearRange || data.Observer)
                 _chatManager.ChatMessageToOne(ChatChannel.Whisper, message, wrappedMessage, source, false, session.Channel);
@@ -155,23 +175,32 @@ public sealed partial class ChatSystem
 
         var ev = new EntitySpokeEvent(source, message, channel, obfuscatedMessage);
         RaiseLocalEvent(source, ev, true);
-        if (!hideLog)
-            if (originalMessage == message)
-            {
-                if (name != Name(source))
-                    _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {source} as {name}: {originalMessage}.");
-                else
-                    _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {source}: {originalMessage}.");
-            }
-            else
-            {
-                if (name != Name(source))
-                    _adminLogger.Add(LogType.Chat, LogImpact.Low,
-                    $"Whisper from {source} as {name}, original: {originalMessage}, transformed: {message}.");
-                else
-                    _adminLogger.Add(LogType.Chat, LogImpact.Low,
-                    $"Whisper from {source}, original: {originalMessage}, transformed: {message}.");
-            }
+        // CMU14: include listeners in the original entry.
+        // if (!hideLog)
+        // if (originalMessage == message)
+        // {
+        // if (name != Name(source))
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {source} as {name}: {originalMessage}.");
+        // else
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {source}: {originalMessage}.");
+        // }
+        // else
+        // {
+        // if (name != Name(source))
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low,
+        // $"Whisper from {source} as {name}, original: {originalMessage}, transformed: {message}.");
+        // else
+        // _adminLogger.Add(LogType.Chat, LogImpact.Low,
+        // $"Whisper from {source}, original: {originalMessage}, transformed: {message}.");
+        // }
+        if (hideLog)
+            return;
+        CMUCheckSpeech(source, originalMessage);
+        var alias = name != Name(source) ? $" as {name}" : string.Empty;
+        var text = originalMessage == message ? originalMessage : $"original: {originalMessage}, transformed: {message}";
+        _adminLogger.Add(LogType.Chat, LogImpact.Low,
+            // CMU14: $"Whisper from {source}{alias}: {text}. | Heard by: {string.Join(", ", heard):listeners}");
+            $"Whisper from {source:user}{alias}: {new CMULogSpeech(text, message, EntityManager.GetSpeechBubbleStyle(source)):spoken}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     protected override void SendEntityEmote(
@@ -215,11 +244,19 @@ public sealed partial class ChatSystem
             range,
             author,
             speechStyleClass);
+        // cmu edit start: let boom mics hear emotes
+        var cmuEmoted = new Content.Server.CMU14.Chat.CMUEntityEmotedEvent(source, action);
+        RaiseLocalEvent(ref cmuEmoted);
+        if (!hideLog) // CMU14
+            CMUCheckSpeech(source, action);
+        // cmu edit end
         if (!hideLog)
             if (name != Name(source))
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");
+                // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {new CMULogSpeech(action, speechBubbleMessage, speechStyleClass):spoken}");
             else
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {action}");
+                // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {new CMULogSpeech(action, speechBubbleMessage, speechStyleClass):spoken}");
     }
 
     // ReSharper disable once InconsistentNaming
@@ -258,12 +295,13 @@ public sealed partial class ChatSystem
             ("message", FormattedMessage.EscapeText(message)));
 
         SendInVoiceRange(ChatChannel.LOOC, message, wrappedMessage, source, hideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal, player.UserId);
+        CMUCheckSpeech(source, message); // CMU14
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"LOOC from {player:Player}: {message}");
     }
 
     private void SendDeadChat(EntityUid source, ICommonSession player, string message, bool hideChat)
     {
-        if (!_adminManager.IsAdmin(player) && !_deadChatEnabled)
+        if (!_adminManager.HasAdminFlag(player, Content.Shared.Administration.AdminFlags.GhostSenses) && !_deadChatEnabled) // cmu edit
             return;
 
         if (_rmcChatBans.IsChatBanned(player.UserId, ChatType.Dead))

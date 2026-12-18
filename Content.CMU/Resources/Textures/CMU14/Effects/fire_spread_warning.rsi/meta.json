@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original fire spread warning drawn for CMU14.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "embers",
+      "delays": [
+        [
+          0.12,
+          0.16,
+          0.12,
+          0.2
+        ]
+      ]
+    }
+  ]
+}
