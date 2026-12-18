@@ -131,6 +131,52 @@ class PublishTests(unittest.TestCase):
         with patch.object(sys, "argv", ["publish", *args]), contextlib.redirect_stdout(io.StringIO()):
             publisher.main()
 
+    def test_standard_upload_rejects_missing_duplicate_and_invalid_archives_before_sending(self):
+        client = self.root / "SS14.Client.zip"
+        server = self.root / "SS14.Server_linux-x64.zip"
+        server.write_bytes(b"truncated")
+        for packages in ([client], [client, client], [client, server]):
+            with self.subTest(packages=packages), patch.object(
+                sys, "argv", ["publish", "upload", "--package", "standard", *map(str, packages)]
+            ), self.assertRaises(ValueError):
+                publisher.main()
+        self.assertEqual(self.upload_attempts, [])
+
+    def test_standard_upload_accepts_both_archives_in_any_order(self):
+        names = ["SS14.Server_linux-x64.zip", "SS14.Client.zip"]
+        files = [str(self.root / name) for name in names]
+        with patch.object(sys, "argv", ["publish", "--upload-workers", "1", "upload", "--package", "standard", *files]):
+            publisher.main()
+        self.assertEqual(self.uploads, {name: self.expected[name] for name in names})
+        self.assertEqual(self.finishes, 0)
+
+    def test_corrupt_server_contents_stop_upload_before_sending_client(self):
+        server = self.root / "SS14.Server_linux-x64.zip"
+        server.write_bytes(server.read_bytes().replace(b"fixturefixture", b"broken!fixture", 1))
+        self.assertTrue(zipfile.is_zipfile(server))
+        with self.assertRaisesRegex(ValueError, "corrupt ZIP"):
+            publisher.publish_files([self.root / "SS14.Client.zip", server], "test", 1)
+        self.assertEqual(self.upload_attempts, [])
+
+    def test_fast_jobs_only_accept_their_own_platform(self):
+        for job, name in zip(("client", "server-linux-x64", "server-win-x64"), self.expected):
+            with self.subTest(job=job):
+                wrong = next(other for other in self.expected if other != name)
+                with self.assertRaises(ValueError):
+                    self.run_publish("upload", "--package", job, str(self.root / wrong))
+                self.run_publish("upload", "--package", job, str(self.root / name))
+        self.assertEqual(self.uploads, self.expected)
+        self.assertEqual(self.upload_attempts, list(self.expected))
+        self.assertEqual(self.finishes, 0)
+
+    def test_serial_upload_stops_after_first_failed_file(self):
+        self.upload_status = 503
+        files = [str(self.root / name) for name in self.expected]
+        with self.assertRaises(publisher.PublishError):
+            publisher.publish_files(files, "test", 1)
+        self.assertEqual(self.upload_attempts, ["SS14.Client.zip"])
+        self.assertEqual(self.finishes, 0)
+
     def test_interrupted_upload_restarts_transaction_and_reuses_exact_packages(self):
         self.disconnects = 1
         self.run_publish()

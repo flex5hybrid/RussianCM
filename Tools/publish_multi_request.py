@@ -69,6 +69,15 @@ def main():
         "upload", help="Upload files to an existing publish operation."
     )
     upload_parser.add_argument("files", nargs="+")
+    # CMU14 Begin: check the expected contents of each workflow job.
+    packages = {
+        "standard": {"SS14.Client.zip", "SS14.Server_linux-x64.zip"},
+        "client": {"SS14.Client.zip"},
+        "server-linux-x64": {"SS14.Server_linux-x64.zip"},
+        "server-win-x64": {"SS14.Server_win-x64.zip"},
+    }
+    upload_parser.add_argument("--package", choices=packages, help="Expected upload from the packaging job.")
+    # CMU14 End
     subparsers.add_parser("finish", help="Finish a publish operation.")
 
     args = parser.parse_args()
@@ -89,6 +98,12 @@ def main():
         return
 
     if args.command == "upload":
+        # CMU14 Begin: reject incomplete or mismatched downloads before uploading anything.
+        if args.package:
+            expected = packages[args.package]
+            if len(args.files) != len(expected) or {Path(f).name for f in args.files} != expected:
+                raise ValueError(f"Expected exactly these packages: {sorted(expected)}")
+        # CMU14 End
         publish_files(args.files, fork_id, upload_workers)
         return
 
@@ -181,6 +196,23 @@ def publish_files(files: Iterable[str], fork_id: str, upload_workers: int):
         if not os.path.isfile(file):
             raise FileNotFoundError(file)
 
+        # CMU14 Begin: check content and CRC, not just the ZIP directory.
+        try:
+            with zipfile.ZipFile(file) as archive:
+                if not any(not entry.is_dir() for entry in archive.infolist()) or archive.testzip() is not None:
+                    raise ValueError(f"Empty or corrupt ZIP package: {file}")
+        except zipfile.BadZipFile as error:
+            raise ValueError(f"Invalid ZIP package: {file}") from error
+        # CMU14 End
+
+    # CMU14 Begin: sequential uploads must stop at the first incomplete file.
+    if upload_workers == 1:
+        for file in files:
+            publish_file(file, fork_id)
+        print("Successfully pushed files.")
+        return
+    # CMU14 End
+
     with concurrent.futures.ThreadPoolExecutor(
         max_workers=min(upload_workers, len(files))
     ) as executor:
@@ -229,7 +261,9 @@ def publish_file(file: str, fork_id: str):
         config = "header = " + json.dumps(f"Authorization: Bearer {PUBLISH_TOKEN}") + "\n"
         result = subprocess.run(
             ["curl", "--config", "-", "--silent", "--show-error", "--fail-with-body",
-             "--http1.1", "--expect100-timeout", "10", "--connect-timeout", "30", "--max-time", "600",
+             "--http1.1", "--expect100-timeout", "10", "--connect-timeout", "30",
+             # CMU14: tolerate slow transfers but stop a stalled connection.
+             "--max-time", "3600", "--speed-limit", "1024", "--speed-time", "120",
              "--request", "POST", "--header", "Expect: 100-continue",
              "--header", "Content-Type: application/octet-stream",
              "--header", f"Robust-Cdn-Publish-File: {os.path.basename(file)}",
