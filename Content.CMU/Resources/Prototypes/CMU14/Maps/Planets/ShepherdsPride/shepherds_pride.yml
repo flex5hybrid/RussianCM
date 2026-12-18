@@ -99,7 +99,7 @@
   - /Maps/CMU14/Planets/ShepherdsPride/SheperdsMultiZ2.yml
   - /Maps/CMU14/Planets/ShepherdsPride/SheperdsMultiZ3.yml
   minPlayers: 0
-  maxPlayers: 75
+  maxPlayers: 175
   maxRandomOffset: 0
   randomRotation: false
   stations:
