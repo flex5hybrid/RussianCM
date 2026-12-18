@@ -330,6 +330,9 @@ public sealed partial class CMUZLevelProjectedLightingSystem
 
     internal int CleanupAllProjectedLights()
     {
+        _lastProjectionEye = null;
+        _lastLightView = null;
+        _idleUntil = TimeSpan.Zero;
         var removed = 0;
         foreach (var uid in _projectedLights.Values)
         {

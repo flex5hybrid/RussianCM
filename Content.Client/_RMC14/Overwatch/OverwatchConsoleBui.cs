@@ -37,6 +37,8 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
     private readonly Dictionary<NetEntity, PanelContainer> _squads = new();
     private readonly Dictionary<NetEntity, Dictionary<NetEntity, OverwatchRow>> _rows = new();
     private readonly Dictionary<NetEntity, List<OverwatchMarine>> _marines = new();
+    private OverwatchTextInputWindow? _messageWindow; // RMC14
+    private bool _messagePending; // RMC14
     private SquadObjectivesWindow? _objectivesWindow;
 
     public OverwatchConsoleBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
@@ -67,6 +69,24 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
     {
         if (state is OverwatchConsoleBuiState s)
             RefreshState(s);
+    }
+
+    // RMC14: the squad message window stays open until the server confirms the send.
+    protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+    {
+        base.ReceiveMessage(message);
+
+        if (message is not OverwatchConsoleSendMessageResultBuiMsg result)
+            return;
+
+        _messagePending = false;
+        if (_messageWindow is not { Disposed: false } window)
+            return;
+
+        window.OkButton.Disabled = false;
+        window.CancelButton.Disabled = false;
+        if (result.Sent)
+            window.Close();
     }
 
     private void RefreshState(OverwatchConsoleBuiState s)
@@ -269,17 +289,32 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
 
                 monitor.MessageSquadButton.OnPressed += _ =>
                 {
+                    // RMC14: one pending squad message at a time
+                    if (_messagePending || _messageWindow is { Disposed: false, IsOpen: true })
+                        return;
+
                     var window = new OverwatchTextInputWindow();
+                    _messageWindow = window;
 
                     void SendSquadMessage()
                     {
+                        if (_messagePending)
+                            return;
+
+                        _messagePending = true;
+                        window.OkButton.Disabled = true;
+                        window.CancelButton.Disabled = true;
                         SendPredictedMessage(new OverwatchConsoleSendMessageBuiMsg(window.MessageBox.Text));
-                        window.Close();
                     }
 
                     window.MessageBox.OnTextEntered += _ => SendSquadMessage();
                     window.OkButton.OnPressed += _ => SendSquadMessage();
                     window.CancelButton.OnPressed += _ => window.Close();
+                    window.OnClose += () =>
+                    {
+                        if (_messageWindow == window)
+                            _messageWindow = null;
+                    };
                     window.OpenCentered();
                 };
 
@@ -1126,6 +1161,18 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
     {
         if (State is OverwatchConsoleBuiState s)
             RefreshState(s);
+    }
+
+    protected override void Dispose(bool disposing) // RMC14
+    {
+        if (disposing)
+        {
+            _messageWindow?.Close();
+            _messageWindow = null;
+            _messagePending = false;
+        }
+
+        base.Dispose(disposing);
     }
 
     private readonly record struct OverwatchRow(

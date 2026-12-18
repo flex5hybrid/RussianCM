@@ -18,7 +18,7 @@
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
-    baseFireRate: 1
+    baseFireRate: 0.8125
     recoilWielded: 2
     recoilUnwielded: 4
     scatterWielded: 8

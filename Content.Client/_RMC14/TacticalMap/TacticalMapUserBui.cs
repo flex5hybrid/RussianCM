@@ -199,7 +199,8 @@ public sealed partial class TacticalMapUserBui(EntityUid owner, Enum uiKey) : CM
         // CMU14 Begin: custom tactical-map channels.
         var totalCount = user.MarineBlips.Count + user.XenoBlips.Count + user.XenoStructureBlips.Count
             + user.OpforBlips.Count + user.GovforBlips.Count + user.ClfBlips.Count
-            + user.WeYuBlips.Count + user.AbominationBlips.Count + user.YautjaBlips.Count;
+            + user.WeYuBlips.Count + user.AbominationBlips.Count + user.YautjaBlips.Count
+            + user.LasalleBlips.Count;
         // CMU14 End
         var blips = new TacticalMapBlip[totalCount];
         var entityIds = new int[totalCount];
@@ -263,6 +264,13 @@ public sealed partial class TacticalMapUserBui(EntityUid owner, Enum uiKey) : CM
 
         // CMU14 Begin: hunters and temporarily trapped prey.
         foreach (var (entityId, blip) in user.YautjaBlips)
+        {
+            blips[i] = blip;
+            entityIds[i] = entityId;
+            i++;
+        }
+
+        foreach (var (entityId, blip) in user.LasalleBlips)
         {
             blips[i] = blip;
             entityIds[i] = entityId;

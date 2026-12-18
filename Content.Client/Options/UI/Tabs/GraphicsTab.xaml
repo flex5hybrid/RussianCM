@@ -20,11 +20,16 @@
 
                 <cmu:CmuOptionSection Title="{Loc 'ui-options-quality-label'}">
                     <ui:OptionDropDown Name="DropDownLightingQuality" Title="{Loc 'ui-options-lighting-label'}" />
+                    <!-- CMU14: particle quality -->
+                    <ui:OptionDropDown Name="DropDownParticleQuality" Title="{Loc 'ui-options-particles-label'}" />
                     <CheckBox Name="ViewportLowResCheckBox" Text="{Loc 'ui-options-vp-low-res'}" />
                     <CheckBox Name="ParallaxLowQualityCheckBox" Text="{Loc 'ui-options-parallax-low-quality'}" />
                     <CheckBox Name="AmbientOcclusionCheckBox" Text="{Loc 'ui-options-ambient-occlusion'}" />
                     <ui:OptionSlider Name="SharpnessSlider" Title="{Loc 'ui-options-sharpness'}" />
                 </cmu:CmuOptionSection>
+
+                <!-- CMU14: Keep multi-Z display settings alongside other graphics settings. -->
+                <cmu:CmuZGraphicsOptions Name="ZGraphics" />
 
                 <cmu:CmuOptionSection Title="{Loc 'ui-options-interface-label'}">
                     <ui:OptionDropDown Name="DropDownUIScale" Title="{Loc 'ui-options-scale-label'}" />

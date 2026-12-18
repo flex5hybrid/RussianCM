@@ -1,7 +1,34 @@
 # LV-376 Charon's Crucible, ported from cmss13-devs/cmss13#12741.
+- type: entity
+  abstract: true
+  id: CMUCharonsCrucibleFloraAlienBase
+  name: grass
+  components:
+  - type: SpriteFade
+  - type: Clickable
+  - type: Sprite
+    noRot: true
+    sprite: Decals/Flora/flora_grass.rsi
+    drawdepth: FloorObjects
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: ResinClearable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienChilliBushNoLightChilliBush1
   name: "Plant"
   components:
@@ -12,7 +39,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienFullgrass1
   name: "Plant"
   components:
@@ -23,7 +50,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienBluegrass2
   name: "Plant"
   components:
@@ -34,7 +61,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienSparsegrass1
   name: "Plant"
   components:
@@ -45,7 +72,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienSparsegrass2
   name: "Plant"
   components:
@@ -56,7 +83,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienChilliBush2
   name: "Plant"
   components:
@@ -71,7 +98,7 @@
     color: "#00F4FF"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom5
   name: "Plant"
   components:
@@ -82,7 +109,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienChilliBushNoLight
   name: "Plant"
   components:
@@ -93,7 +120,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienChilliBush4
   name: "Plant"
   components:
@@ -108,7 +135,7 @@
     color: "#00F4FF"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom8
   name: "Plant"
   components:
@@ -140,7 +167,7 @@
         - WallLayer
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienFullgrass3
   name: "Plant"
   components:
@@ -172,7 +199,7 @@
         - WallLayer
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienFullgrass2
   name: "Plant"
   components:
@@ -183,7 +210,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienBluegrass3
   name: "Plant"
   components:
@@ -194,7 +221,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienSparsegrass3
   name: "Plant"
   components:
@@ -205,7 +232,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienChilliBush3
   name: "Plant"
   components:
@@ -220,7 +247,7 @@
     color: "#00F4FF"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienRedBulb1
   name: "Plant"
   components:
@@ -235,7 +262,7 @@
     color: "#794AA4"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom1
   name: "Plant"
   components:
@@ -246,7 +273,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom3
   name: "Plant"
   components:
@@ -278,7 +305,7 @@
         - WallLayer
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienRedBulb5
   name: "Plant"
   components:
@@ -293,7 +320,7 @@
     color: "#794AA4"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienBluegrass4
   name: "Plant"
   components:
@@ -304,7 +331,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienRedBulb4
   name: "Plant"
   components:
@@ -319,7 +346,7 @@
     color: "#794AA4"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom7
   name: "Plant"
   components:
@@ -330,7 +357,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienRedBulb6
   name: "Plant"
   components:
@@ -366,7 +393,7 @@
         - WallLayer
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienOrangeMushroom7
   name: "Plant"
   components:
@@ -377,7 +404,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom4
   name: "Plant"
   components:
@@ -388,7 +415,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienChilliBush1
   name: "Plant"
   components:
@@ -403,7 +430,7 @@
     color: "#00F4FF"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienRedBulb3
   name: "Plant"
   components:
@@ -418,7 +445,7 @@
     color: "#794AA4"
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienRedBulb2
   name: "Plant"
   components:
@@ -454,7 +481,7 @@
         - WallLayer
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienBluegrass1
   name: "Plant"
   components:
@@ -465,7 +492,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom6
   name: "Plant"
   components:
@@ -476,7 +503,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienLeafyBush1
   name: "Plant"
   components:
@@ -487,7 +514,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienPurpleMushroom2
   name: "Plant"
   components:
@@ -540,7 +567,7 @@
         - WallLayer
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienCupPlant1
   name: "Plant"
   components:
@@ -551,7 +578,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienLeafyBush3
   name: "Plant"
   components:
@@ -562,7 +589,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienLeafyBush2
   name: "Plant"
   components:
@@ -573,7 +600,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienOrangeMushroom1
   name: "Plant"
   components:
@@ -584,7 +611,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienOrangeMushroom6
   name: "Plant"
   components:
@@ -595,7 +622,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienOrangeMushroom3
   name: "Plant"
   components:
@@ -606,7 +633,7 @@
     offset: 0,0
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienCupPlant2
   name: "Plant"
   components:
@@ -638,7 +665,7 @@
         - WallLayer
 
 - type: entity
-  parent: RMCBaseGrass
+  parent: CMUCharonsCrucibleFloraAlienBase
   id: CMUCharonsCrucibleFloraAlienOrangeMushroom4
   name: "Plant"
   components:

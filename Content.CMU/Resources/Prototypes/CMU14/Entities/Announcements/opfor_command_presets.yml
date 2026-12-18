@@ -1,0 +1,226 @@
+# CMU14: OPFOR command's signed announcement card (MarineAnnounceSystem.AnnounceSignedUi), the Marine Command card
+# in red. Listed in the Accessibility announcement options like the rest.
+
+- type: announcementPreset
+  id: OpforCommand
+  name: "OPFOR Command"
+  description: "Signed announcements from OPFOR command"
+  target: Marines
+  defaultVariant: OpforCommandDefault
+  simplifiedVariant: OpforCommandSimplified
+  style:
+    animation:
+      animation: Typewriter
+      printSpeed: 0.025
+      holdDuration: 10
+      flickerChance: 0
+      glitchChance: 0.01
+      animationEnhancements:
+        slideDuration: 1.0
+        slideFrom: Top
+        zoomStartScale: 0.1
+        zoomDuration: 1.0
+        bounceCount: 3
+        bounceHeight: 15
+        enableCRT: true
+        cRTSettings:
+          glowColor: "#ff4a4a"
+    layout:
+      position: TopLeft
+      speakerNamePosition: Below
+      spritePosition: Left
+      spriteSpacing: 0
+      spriteDisplayMode: TopHalf
+      uIScale: 3
+      titlePosition: Above
+    background:
+      showBackground: false
+      backgroundAlpha: 0.7
+      backgroundColor: "#2d0a0a"
+    text:
+      primaryColor: "#ffb0a8"
+      font: "Cozette"
+      fontSize: 18
+      lineHeight: 42
+      showSpeakerName: true
+      speakerNameColor: "#ffffff"
+      speakerNameFontSize: 12
+    sprite:
+      showSpriteBox: true
+      spriteBoxColor: "#2d0a0a"
+      spriteBoxBorderColor: "#ff4a4a"
+      spriteBoxBorderThickness: 2
+      spriteBoxPadding: 18
+      spriteGlow: true
+      spriteGlowColor: "#ff4a4a"
+      spriteGlowIntensity: 0.6
+      spriteScale: 1
+    title:
+      showTitle: true
+      title: ">> COMMAND <<"
+      titleColor: "#ff4a4a"
+      titleFontSize: 30
+      titleFont: "CozetteBold"
+      titleUnderline: true
+      titleUnderlineThickness: 2
+    scaling:
+      responsiveScaleFactor: 1.15
+  sound:
+    path: "/Audio/_RMC14/Announcements/Marine/notice2.ogg"
+  soundVolume: 1.0
+  priority: 8
+  canInterrupt: true
+  canBeInterrupted: false
+
+- type: announcementPreset
+  id: OpforCommandDefault
+  name: "OPFOR Command (Default)"
+  description: "Standard OPFOR announcements"
+  target: Marines
+  style:
+    animation:
+      animation: Typewriter
+      printSpeed: 0.025
+      holdDuration: 10
+      flickerChance: 0
+      glitchChance: 0.01
+      animationEnhancements:
+        slideDuration: 1.0
+        slideFrom: Top
+        zoomStartScale: 0.1
+        zoomDuration: 1.0
+        bounceCount: 3
+        bounceHeight: 15
+        enableCRT: false
+    layout:
+      position: TopLeft
+      speakerNamePosition: Below
+      spritePosition: Left
+      spriteSpacing: 0
+      spriteDisplayMode: TopHalf
+      uIScale: 3
+      titlePosition: Above
+    background:
+      showBackground: false
+      backgroundAlpha: 0.7
+      backgroundColor: "#2d0a0a"
+    text:
+      primaryColor: "#ffb0a8"
+      font: "Cozette"
+      fontSize: 18
+      lineHeight: 42
+      showSpeakerName: true
+      speakerNameColor: "#ffffff"
+      speakerNameFontSize: 12
+    sprite:
+      showSpriteBox: true
+      spriteBoxColor: "#2d0a0a"
+      spriteBoxBorderColor: "#ff4a4a"
+      spriteBoxBorderThickness: 2
+      spriteBoxPadding: 18
+      spriteBoxShader: CMUOpforAnnouncementGrid
+      spriteGlow: false
+      spriteGlowColor: "#ff4a4a"
+      spriteGlowIntensity: 0.6
+      spriteScale: 1
+    title:
+      showTitle: true
+      title: ">> COMMAND <<"
+      titleColor: "#ff4a4a"
+      titleFontSize: 30
+      titleFont: "CozetteBold"
+      titleUnderline: true
+      titleUnderlineThickness: 2
+    scaling:
+      responsiveScaleFactor: 1.15
+  sound:
+    path: "/Audio/_RMC14/Announcements/Marine/notice2.ogg"
+  soundVolume: 1.0
+  priority: 8
+  canInterrupt: true
+  canBeInterrupted: false
+
+- type: announcementPreset
+  id: OpforCommandSimplified
+  name: "OPFOR Command (Simplified)"
+  description: "Clean, low-effect OPFOR announcements"
+  target: Marines
+  showSprite: false
+  style:
+    animation:
+      animation: None
+      printSpeed: 0.02
+      holdDuration: 8
+      flickerChance: 0
+      glitchChance: 0
+      animationEnhancements:
+        enableCRT: false
+    layout:
+      position: TopLeft
+      spritePosition: Left
+      spriteDisplayMode: FullSprite
+      uIScale: 2
+      titlePosition: Above
+    background:
+      showBackground: false
+      backgroundAlpha: 0.35
+      backgroundColor: "#200d0d"
+    text:
+      primaryColor: "#ffb0a8"
+      font: "Cozette"
+      fontSize: 18
+      lineHeight: 42
+      showSpeakerName: false
+    sprite:
+      showSpriteBox: false
+      spriteScale: 0.85
+    title:
+      showTitle: true
+      title: ">> COMMAND <<"
+      titleColor: "#ff4a4a"
+      titleFontSize: 30
+      titleFont: "CozetteBold"
+      titleUnderline: true
+      titleUnderlineThickness: 2
+    scaling:
+      responsiveScaleFactor: 1.15
+  sound:
+    path: "/Audio/_RMC14/Announcements/Marine/notice2.ogg"
+  soundVolume: 0.8
+  priority: 8
+  canInterrupt: true
+  canBeInterrupted: false
+
+- type: shader
+  id: CMUOpforAnnouncementGrid
+  kind: source
+  path: "/Textures/_RMC14/Shaders/marine_announce_grid.swsl"
+  params:
+    tile_size: 3, 3
+    line_thickness: 0.5
+    grid_color: "#FF4A4A66"
+    scroll_speed: 12.0
+
+# OPFOR's on-screen overlay cards (tactical map updated, automatic LZ notices): Marine Command's, in red.
+- type: entity
+  parent: CMUAnnouncementMarineCommand
+  id: CMUAnnouncementOpforCommand
+  name: OPFOR Command
+  components:
+  - type: CMUAnnouncementPreset
+    textColor: "#FFB0A8"
+    accentColor: "#FF4A4A"
+    portraitBackgroundColor: "#2D0A0A"
+    portraitShader: CMUOpforAnnouncementGrid
+
+- type: entity
+  parent: CMUAnnouncementOpforCommand
+  id: CMUAnnouncementOpforCommandNoPortrait
+  name: OPFOR Command
+  components:
+  - type: CMUAnnouncementPreset
+    template: Banner
+    showSpeakerName: false
+    settingsGroup: CMUAnnouncementOpforCommand
+    showInLayoutEditor: false
+    fadeOut: 0.5

@@ -56,7 +56,8 @@
       params:
         volume: -6
     impactEffects:
-    - RMCEffectExplosionParticle
+    # - RMCEffectExplosionParticle
+    - CMUEffectGauImpact # CMU14: particle explosions
   - type: DropshipFabricatorPrintable
     category: Ammo
     cost: 400
@@ -149,6 +150,7 @@
         layer:
         - MachineLayer
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFalling # CMU14: particle explosions
     rounds: 1
     maxRounds: 1
     roundsPerShot: 1
@@ -209,6 +211,7 @@
     - state: paveway
       map: [ "enum.DropshipAmmoVisuals.Fill"]
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingKeeper # CMU14: particle explosions
     travelTime: 2
     #cmu start
     # CMU14: zLevelPenetration: 2
@@ -240,6 +243,7 @@
     - state: napalm
       map: [ "enum.DropshipAmmoVisuals.Fill"]
   - type: DropshipAmmo # TODO RMC14 not usable in fire mission, only direct bombardment
+    fallEffect: CMUDropshipRocketFallingNapalm # CMU14: particle explosions
     travelTime: 6
     #cmu start
     # CMU14: zLevelPenetration: 2
@@ -276,6 +280,7 @@
     - state: harpoon
       map: [ "enum.DropshipAmmoVisuals.Fill"]
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingHarpoon # CMU14: particle explosions
     travelTime: 5
     #cmu start
     # CMU14: zLevelPenetration: 2
@@ -307,6 +312,7 @@
     - state: fatty
       map: [ "enum.DropshipAmmoVisuals.Fill"]
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingThermobaric # CMU14: particle explosions
     travelTime: 5
     #cmu start
     # CMU14: zLevelPenetration: 2
@@ -344,6 +350,7 @@
     - state: banshee
       map: [ "enum.DropshipAmmoVisuals.Fill"]
   - type: DropshipAmmo
+    fallEffect: CMUDropshipRocketFallingBanshee # CMU14: particle explosions
     markerDuration: 8
     travelTime: 6
     #cmu start
@@ -380,6 +387,7 @@
     message: Strikes the first exposed surface.
   #cmu end
   - type: DropshipAmmo
+    fallEffect: CMUDropshipMiniRocketFalling # CMU14: particle explosions
     rounds: 6
     maxRounds: 6
     roundsPerShot: 1
@@ -410,7 +418,8 @@
       slope: 8
       max: 40
     impactEffects:
-    - RMCEffectExplosionParticle
+    # - RMCEffectExplosionParticle
+    - CMUEffectGauImpact # CMU14: particle explosions
     - RMCSmokeExplosionProofSmall
   - type: DropshipFabricatorPrintable
     category: Ammo
@@ -427,6 +436,7 @@
     - state: minirocket_inc_6
       map: [ "enum.DropshipAmmoVisuals.Fill" ]
   - type: DropshipAmmo
+    fallEffect: CMUDropshipMiniRocketFallingIncendiary # CMU14: particle explosions
     # CMU14: a three-shot pod with a bounded fire patch.
     rounds: 3
     maxRounds: 3
@@ -565,7 +575,8 @@
       slope: 6
       max: 5.5
     impactEffects:
-    - RMCEffectExplosionParticle
+    # - RMCEffectExplosionParticle
+    - CMUEffectGauImpact # CMU14: particle explosions
     - RMCSmokeExplosionProofSmall
     fire:
       type: CMUTileFireCASIncendiary

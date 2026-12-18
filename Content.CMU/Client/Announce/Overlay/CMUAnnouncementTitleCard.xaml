@@ -1,0 +1,8 @@
+<BoxContainer xmlns="https://spacestation14.io" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Content.Client.CMU14.Announce.Overlay.CMUAnnouncementTitleCard"
+              xmlns:announce="clr-namespace:Content.Client.CMU14.Announce.Overlay"
+              Orientation="Vertical"
+              SeparationOverride="4"
+              MouseFilter="Ignore">
+    <announce:CMUAnnouncementTextLabel Name="TitleLabel" Visible="False"/>
+    <announce:CMUAnnouncementTextLabel Name="BodyLabel"/>
+</BoxContainer>

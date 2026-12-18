@@ -1,0 +1,62 @@
+# The Lasalle board's orders to the Charon's Crucible HIG, printed by the LBV Vigilance's fax shortly after the ship
+# loads (CMUBriefingFax on CMUFaxLasalleVigilance). Laid out like the AEGIS high command fax, on Lasalle letterhead.
+- type: entity
+  parent: CMUPaperLASELLE
+  id: CMUPaperLasalleHIGDirective
+  name: Executive Directive 376-CS
+  description: A fax from the Lasalle Bionational Executive Board. The header reads BOARD EYES ONLY.
+  components:
+  - type: Paper
+    stampState: paper_stamp-circle
+    stampedBy:
+    - stampedColor: '#43799EFF'
+      stampedName: stamp-component-stamped-name-cmu-lasalle-board
+    content: |
+      [color=#B01414][bold]BOARD EYES ONLY  //  DESTROY AFTER READING[/bold][/color]
+      [head=2][color=#1F4E6E]EXECUTIVE DIRECTIVE 376-CS[/color][/head]
+      [italic][color=#43799E]Operation CLEAN SLATE - The Charon's Crucible Incident[/color][/italic]
+      [color=#43799E]▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬[/color]
+      [bold]To:[/bold] Hazard Intervention Group, element OBSIDIAN - LBV Vigilance
+      [bold]Attn:[/bold] Vigilance Overwatch Officer
+      [bold]From:[/bold] Office of the Executive Board, Lasalle Bionational
+      [color=#43799E]▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬[/color]
+
+      [bold][color=#1F4E6E]SITUATION[/color][/bold]
+      Contact with the Ecological Research Site on LV-376 was lost following a containment failure within a restricted biological program. A distress signal has since been broadcast from the surface. Outside responders are inbound and will reach the site.
+
+      [bold][color=#1F4E6E]WHAT IS AT STAKE[/color][/bold]
+      The unsanctioned biological and xenobiological research conducted at Charon's Crucible by our Bio-Weapons Division. Could warrant an ICC criminal prosecution of Lasalle Bionational. With potential seizure or destruction of company assets, public relation damages, and the likely crash of company stock. As such we have tasked you with the following objectives:
+
+      [bold][color=#1F4E6E]OBJECTIVES[/color][/bold]
+        1. Liquidate every active biological asset.
+        2. Recover all salvageable project data. Destroy what cannot be retrieved.
+        3. Secure inert or recoverable specimens for transport.
+        4. Eliminate every potential intelligence leak.
+
+      [bold][color=#1F4E6E]RULES OF ENGAGEMENT[/color][/bold]
+      Every person on the surface is a witness. Site staff, security, contractors and the site Liaison included - regardless of rank, position or service record. You are not there to evacuate anyone. [bold]Liquidate and erase.[/bold] No survivors are to be extracted.
+
+      Any outside third party that attempts to respond to the distress signal, tries to recover evidence, or speaks to a witness from the surface. Are to be handled with extreme prejudice. Do not identify yourselves on open communications or attempt diplomacy.
+
+      [color=#B01414][bold]STANDING ORDER - VIGILANCE OVERWATCH OFFICER[/bold][/color]
+      The Remedy is [bold]NOT[/bold] to be recalled until every objective is confirmed complete. Requests for early extraction are to be denied. Should the team's life signs be lost, immediately set course for company space.
+      [color=#43799E]▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬[/color]
+      On behalf of the Executive Board,
+      [bold][color=#1F4E6E]M. Thorne, Deputy-Director of Risk Containment[/color][/bold]
+      [color=#43799E]▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬[/color]
+      [color=#888888][italic]This directive does not exist. Lasalle Bionational holds no record of it and will deny its contents. Disclosure, in whole or in part, is a breach of your employment contract and of the non-disclosure terms you signed on enlistment.[/italic][/color]
+
+# The Vigilance's fax: prints the board's directive half a minute after the ship loads.
+- type: entity
+  parent: CMFax
+  id: CMUFaxLasalleVigilance
+  name: LBV Vigilance fax machine
+  suffix: Lasalle, HIG directive
+  components:
+  - type: FaxMachine
+    name: "LBV Vigilance"
+    printPaperId: CMUPaperLASELLE
+    printOfficePaperId: CMUPaperLASELLE
+  - type: CMUBriefingFax
+    paper: CMUPaperLasalleHIGDirective
+    sender: cmu-briefing-fax-sender-lasalle-board

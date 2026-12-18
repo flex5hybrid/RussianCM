@@ -1,0 +1,19 @@
+# LBV Vigilance decals: the Lasalle Bionational logo and its symbol.
+
+- type: decal
+  id: CMUDecalLasalleLogo
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Lasalle/lasalle_logo.rsi
+    state: lasalle_logo
+
+- type: decal
+  id: CMUDecalLasalleLogoSymbol
+  parent: CMDecalBase
+  tags: ["station", "markings"]
+  defaultCustomColor: true
+  sprite:
+    sprite: CMU14/Decals/Lasalle/lasalle_logo.rsi
+    state: lasalle_logo_symbol

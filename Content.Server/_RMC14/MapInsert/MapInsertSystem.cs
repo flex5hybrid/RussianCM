@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Rules;
 using Content.Shared.GameTicking;
 using Robust.Server.Physics;
+using Robust.Server.Player; // CMU14
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -34,6 +35,7 @@ public sealed partial class MapInsertSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
     [Dependency] private CMUForcedNightmareSystem _cmuForcedNightmare = default!; // CMU14: forcenightmare
+    [Dependency] private IPlayerManager _cmuPlayers = default!; // CMU14: nightmare minimum population
 
     private float _mergeOffset = 999f;
 
@@ -57,6 +59,9 @@ public sealed partial class MapInsertSystem : EntitySystem
         foreach (var scenario in scenarioList)
         {
             if (scenario.ScenarioProbability <= 0f) // CMU14: zero-probability scenarios require forcenightmare.
+                continue;
+
+            if (_cmuPlayers.PlayerCount < scenario.MinPlayers) // CMU14: too few players for this scenario.
                 continue;
 
             cumulativeProbability += scenario.ScenarioProbability;

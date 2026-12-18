@@ -47,6 +47,7 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         component.ExplosionType = state.ExplosionType;
         component.SpaceMatrix = state.SpaceMatrix;
         component.SpaceTileSize = state.SpaceTileSize;
+        CMUHandleState(component, state); // CMU14: particle explosions
     }
 
     private void OnCompRemove(EntityUid uid, ExplosionVisualsComponent component, ComponentRemove args)
@@ -81,11 +82,12 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
 
         textures.FireColor = type.FireColor;
         textures.IntensityPerState = type.IntensityPerState;
+        CMUInitTextures(uid, textures, type); // CMU14: particle explosions
 
         var fireRsi = _resCache.GetResource<RSIResource>(type.TexturePath).RSI;
         foreach (var state in fireRsi)
         {
-            textures.FireFrames.Add(state.GetFrames(RsiDirection.South));
+            textures.FireFrames.Add(CMUFireFrames(type, fireRsi, state)); // CMU14: smooth frames for particle explosions
             if (textures.FireFrames.Count == type.FireStates)
                 break;
         }

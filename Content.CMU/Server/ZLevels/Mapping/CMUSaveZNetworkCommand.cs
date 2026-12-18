@@ -3,6 +3,7 @@ using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.Administration;
 using Robust.Server.GameObjects;
 using Robust.Shared.Console;
+using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -89,18 +90,18 @@ public sealed partial class CMUSaveZNetworkCommand : LocalizedEntityCommands
 
             // no saving null space
             if (mapId == MapId.Nullspace)
-                return;
+                continue;
 
             if (!_map.MapExists(mapId))
             {
                 shell.WriteError($"Map {mapId} doesnt exist!");
-                return;
+                continue;
             }
 
             if (_map.IsInitialized(mapId))
             {
                 shell.WriteError($"Map {mapId} is already initialized, cannot save initialized maps!");
-                return;
+                continue;
             }
 
             ResPath savePath;
@@ -120,7 +121,11 @@ public sealed partial class CMUSaveZNetworkCommand : LocalizedEntityCommands
             }
 
             shell.WriteLine(Loc.GetString("cmd-savemap-attempt", ("mapId", mapId), ("path", savePath)));
-            if (_mapLoader.TrySaveMap(mapId, savePath))
+            // Runtime entities in nullspace (a squad an overwatch console or tablet has picked, minds, ...) don't belong
+            // in a map file, and some can't be written at all (a squad's fireteam roster). Drop those references with a
+            // logged error instead of auto-including the entity and failing the whole save.
+            var options = SerializationOptions.Default with { MissingEntityBehaviour = MissingEntityBehaviour.Error };
+            if (_mapLoader.TrySaveMap(mapId, savePath, options))
             {
                 shell.WriteLine(Loc.GetString("cmd-savemap-success"));
             }

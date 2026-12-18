@@ -274,7 +274,7 @@
     state: 5_14
   - type: Icon
     state: 5_14
-  - type: Occluder
+  - type: Occluder # see-through
     enabled: false
 
 - type: entity
@@ -294,7 +294,7 @@
     state: 3_14
   - type: Icon
     state: 3_14
-  - type: Occluder
+  - type: Occluder # see-through
     enabled: false
 
 - type: entity
@@ -314,8 +314,6 @@
     state: 2_12
   - type: Icon
     state: 2_12
-  - type: Occluder
-    enabled: false
 
 - type: entity
   parent: CMUWallDropshipRemedyBase
@@ -345,6 +343,8 @@
     state: 5_13
   - type: Icon
     state: 5_13
+  - type: Occluder # see-through
+    enabled: false
 
 - type: entity
   parent: CMUWallDropshipRemedyBase
@@ -410,6 +410,8 @@
     state: 3_13
   - type: Icon
     state: 3_13
+  - type: Occluder # see-through
+    enabled: false
 
 - type: entity
   parent: CMUWallDropshipRemedyBase

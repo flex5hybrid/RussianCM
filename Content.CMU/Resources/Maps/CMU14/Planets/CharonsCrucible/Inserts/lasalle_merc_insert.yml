@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/30/2026 07:28:44
-  entityCount: 452
+  entityCount: 453
 maps: []
 grids:
 - 1
@@ -579,6 +579,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,14.75
+- proto: CMUDropshipDestinationSeegsonAerodrome
+  entities:
+  - uid: 640
+    components:
+    - type: Transform
+      pos: 8,11
+      parent: 1
 - proto: CMUSpawnerLasalleHIGOperationsCommander
   entities:
   - uid: 639
@@ -2535,6 +2542,13 @@ entities:
       pos: 12.5,3.5
     - type: RMCPodDoor
       id: hangar_ice_1
+- proto: CMUSpawnerLasalleVigilanceLoader
+  entities:
+  - uid: 641
+    components:
+    - type: Transform
+      pos: 12.5,16.5
+      parent: 1
 - proto: CMUWallCharonsCrucible
   entities:
   - uid: 447
@@ -3290,16 +3304,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 12.5,19.5
-- proto: RMCBackpackRTO
-  entities:
-  - uid: 530
-    components:
-    - type: MetaData
-      name: HIG Radio Telephone Pack
-      desc: A heavy-duty pack, used for telecommunications between central command. Commonly carried by RTOs. This one is set up to serve the Lasalle Bionational - Hazard Intervention Group (HIG) operative team.
-    - type: Transform
-      parent: 1
-      pos: 12.5,18.21875
 - proto: RMCBlackSensorComputer3
   entities:
   - uid: 531

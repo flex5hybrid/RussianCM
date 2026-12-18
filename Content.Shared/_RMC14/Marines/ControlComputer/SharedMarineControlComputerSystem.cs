@@ -320,7 +320,8 @@ public abstract partial class SharedMarineControlComputerSystem : EntitySystem
             sound: SharedMarineAnnounceSystem.AresAnnouncementSound,
             filter: Filter.BroadcastMap(map).RemoveWhereAttachedEntity(e => !IsShipAnnouncementRecipient(e, faction)),
             excludeSurvivors: false,
-            faction: faction
+            faction: faction,
+            overlay: ent.Comp.ShipAnnouncementOverlay // RMC14
         );
 
         _core.CreateARESLog(ent, LogCat, (string) $"{Name(user)} sent a Warship Announcement: {args.Message}");
@@ -546,6 +547,9 @@ public abstract partial class SharedMarineControlComputerSystem : EntitySystem
 
     private void OnMarineCommunicationsToggleEvacuation(Entity<MarineCommunicationsComputerComponent> ent, ref MarineControlComputerToggleEvacuationMsg args)
     {
+        if (!ent.Comp.CanInitiateEvac) // CMU14: RMC-14#11337
+            return;
+
         if (TryComp<MarineControlComputerComponent>(ent.Owner, out var controlComp))
         {
             OnToggleEvacuationMsg(new Entity<MarineControlComputerComponent>(ent.Owner, controlComp), ref args);

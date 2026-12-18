@@ -1,0 +1,20 @@
+# The UD2-LB 'Remedy', Lasalle Bionational's dropship, comes in two versions:
+# - Charon's Crucible (/Maps/CMU14/Dropships/lasalle_remedy.yml): parked in the LBV Vigilance's hangar. Only the HIG can fly it,
+#   it lists only its own faction's pads and only the Vigilance can recall it (Maps/Ships/Vigilance/vigilance.yml).
+# - Generic (/Maps/CMU14/Dropships/lasalle_remedy_thirdparty.yml): an ordinary third-party dropship for call-ins. Point a
+#   third party's dropshippath at it; it flies and returns like any other third-party shuttle.
+
+- type: entity
+  parent: CMComputerDropshipNavigationThirdParty
+  id: CMUComputerDropshipNavigationLasalleRemedyThirdParty
+  name: Dropship Navigation Computer
+  suffix: Lasalle Remedy, Third Party
+  description: The UD2-LB's flight computer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/hybrisa_computer_props.rsi
+    layers:
+    - state: blacksensor_comp3_off
+    - state: blacksensor_comp3
+  - type: WallMount
+    arc: 360

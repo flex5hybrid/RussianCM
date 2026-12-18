@@ -39,6 +39,9 @@ public sealed partial class GeneralAnnounceUIController : UIController, IOnState
 
     public void ShowAnnouncement(AnnouncementNetData announcement)
     {
+        if (CMUWaitForOverlay(announcement)) // CMU14: an observer's HIG card is up
+            return;
+
         var screen = UIManager.ActiveScreen;
         if (screen == null)
         {

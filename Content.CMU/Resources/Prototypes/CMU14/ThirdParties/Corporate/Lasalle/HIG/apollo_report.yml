@@ -1,0 +1,31 @@
+# The GOVFOR CIC's warning in a nightmare round on Charon's Crucible: faxed by the warship's APOLLO sensor suite five minutes after the HIG spawn
+- type: entity
+  parent: CMUPaperUSCM
+  id: CMUPaperApolloReportHIG
+  name: APOLLO report
+  description: A sensor report printed by the ship's APOLLO system. The header reads PRIORITY - COMMAND STAFF.
+  components:
+  - type: Paper
+    content: |
+      [color=#B01414][bold]PRIORITY  //  COMMAND STAFF[/bold][/color]
+      [head=2][color=#134975]APOLLO REPORT[/color][/head]
+      [italic][color=#4A6B8A]Automated sensor contact report - LV-376 orbit[/color][/italic]
+      [color=#134975]▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬[/color]
+      [bold]To:[/bold] Combat Information Center
+      [bold]Attn:[/bold] Commanding Officer, Executive Officer, Staff Officers
+      [bold]From:[/bold] APOLLO Sensor Suite
+      [color=#134975]▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬[/color]
+
+      [bold][color=#134975]CONTACT[/color][/bold]
+      The long-range sensor array has picked up a heat emission signature from an unknown vessel in the vicinity of LV-376. The contact is not broadcasting a transponder code and does not match any registered traffic for this system.
+
+      [bold][color=#134975]ASSESSMENT[/color][/bold]
+      The signature is consistent with a small, privately operated vessel holding position under minimal power. Its origin, crew and purpose are unknown. Potential third-party operators may be within the vicinity of the area of operations, with unknown intentions. Any such force may already be on, or moving to, the surface.
+
+      [bold][color=#134975]RECOMMENDATION[/color][/bold]
+        1. Keep all personnel on alert, aboard ship and planetside.
+        2. Treat unidentified armed personnel with caution until their affiliation is confirmed.
+        3. Report any further contact, transmission or sighting to the CIC.
+
+      [color=#134975]▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬[/color]
+      [color=#888888][italic]APOLLO will continue to monitor the contact and will update the CIC if its status changes.[/italic][/color]

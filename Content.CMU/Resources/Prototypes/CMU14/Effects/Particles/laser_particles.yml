@@ -1,0 +1,141 @@
+# Laser beam heat particles, drawn by the CMU particle system (Content.CMU/Client/Particles).
+# Beam particles are spawned by CMULaserBeamSystem.Particles.cs; the sparks off walls and mobs (CMUEnergyImpact*) by
+# StructureDebrisParticleSystem and DamageBloodParticleSystem.
+
+# Heat motes that drift up off the beam as it passes and burn out.
+- type: particleEffect
+  id: CMULaserHeatMotes
+  sprites:
+  - sprite: CMU14/Particles/generic.rsi
+    state: soft_dot
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFF2C8FF"
+    - time: 0.25
+      color: "#FFA040E0"
+    - time: 0.7
+      color: "#FF3A1080"
+    - time: 1.0
+      color: "#C0100000"
+  sizeOverLifetime:
+    - time: 0.0
+      value: 1.0
+    - time: 1.0
+      value: 0.4
+  lifetime: 0.7
+  lifetimeVariance: 0.3
+  speed: 0.25
+  speedVariance: 0.2
+  particleSize: 0.14
+  sizeVariance: 0.4
+  emissionRate: 0
+  maxCount: 6
+  burst: true
+  gravity: -0.6
+  drag: 0.9
+  noiseStrength: 0.35
+  noiseFrequency: 1.4
+  spreadAngle: 360
+  shape:
+    type: CircleFill
+    radius: 0.08
+
+# Molten embers spat back off a wall or object the beam burns into.
+- type: particleEffect
+  id: CMULaserImpactEmbers
+  sprites:
+  - sprite: CMU14/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFFFFFFF"
+    - time: 0.2
+      color: "#FFC060FF"
+    - time: 0.7
+      color: "#FF4A10A0"
+    - time: 1.0
+      color: "#A0100000"
+  lifetime: 0.45
+  lifetimeVariance: 0.2
+  speed: 2.4
+  speedVariance: 1.2
+  particleSize: 0.12
+  sizeVariance: 0.4
+  stretchFactor: 0.4
+  emissionRate: 0
+  maxCount: 12
+  burst: true
+  gravity: 2.5
+  drag: 0.9
+  spreadAngle: 150
+  shape:
+    type: CircleFill
+    radius: 0.06
+
+# CMUEnergyImpactSparks: hot sparks thrown off a wall, cade or window an energy shot hits (StructureDebrisParticleSystem), in place of
+# bullet debris, and off a mob it burns (DamageBloodParticleSystem).
+- type: particleEffect
+  id: CMUEnergyImpactSparks
+  sprites:
+  - sprite: CMU14/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFFFFFFF"
+    - time: 0.25
+      color: "#FFD070FF"
+    - time: 0.7
+      color: "#FF6A18C0"
+    - time: 1.0
+      color: "#C0200000"
+  lifetime: 0.3
+  lifetimeVariance: 0.12
+  speed: 3.6
+  speedVariance: 1.6
+  particleSize: 0.07
+  sizeVariance: 0.35
+  stretchFactor: 0.6
+  emissionRate: 0
+  maxCount: 8
+  burst: true
+  gravity: 1.8
+  drag: 0.88
+  spreadAngle: 110
+  shape:
+    type: Point
+
+# CMUEnergyImpactSparksBlue: hot sparks thrown off a wall, cade or window an energy shot hits (StructureDebrisParticleSystem), in place of
+# bullet debris, and off a mob it burns (DamageBloodParticleSystem).
+- type: particleEffect
+  id: CMUEnergyImpactSparksBlue
+  sprites:
+  - sprite: CMU14/Particles/generic.rsi
+    state: dot
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFFFFFFF"
+    - time: 0.25
+      color: "#B8E4FFFF"
+    - time: 0.7
+      color: "#4AA0FFC0"
+    - time: 1.0
+      color: "#1040C000"
+  lifetime: 0.3
+  lifetimeVariance: 0.12
+  speed: 3.6
+  speedVariance: 1.6
+  particleSize: 0.07
+  sizeVariance: 0.35
+  stretchFactor: 0.6
+  emissionRate: 0
+  maxCount: 8
+  burst: true
+  gravity: 1.8
+  drag: 0.88
+  spreadAngle: 110
+  shape:
+    type: Point

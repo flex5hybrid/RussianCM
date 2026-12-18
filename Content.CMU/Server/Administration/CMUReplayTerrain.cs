@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Numerics;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Doors.Components;
+using Content.Shared.CMU14.ZLevels.Core.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.SubFloor;
@@ -56,6 +57,7 @@ public sealed partial class CMUIncidentSceneSystem
     private void ClearTerrain()
     {
         _terrain.Clear();
+        _levelHistory.Clear();
         _mapRegions.Clear();
         _nearbyRegions.Clear();
         _occupiedRegions.Clear();
@@ -139,6 +141,7 @@ public sealed partial class CMUIncidentSceneSystem
         if (now < _nextGridCheck)
             return;
         _nextGridCheck = now.AddSeconds(2);
+        CaptureLevels(now);
         var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
         while (grids.MoveNext(out var uid, out var grid, out var xform))
         {
@@ -217,6 +220,51 @@ public sealed partial class CMUIncidentSceneSystem
             if (++count >= 12 || Stopwatch.GetElapsedTime(start).TotalMilliseconds >= 1.5)
                 break;
         }
+    }
+
+    // Save membership with the terrain. Map ids need not be consecutive, and the
+    // live network may have changed or been deleted by the time a log is reviewed.
+    private readonly record struct LevelState(DateTime At, EntityUid Network, int Depth);
+    private readonly Dictionary<int, List<LevelState>> _levelHistory = new();
+
+    private void CaptureLevels(DateTime now)
+    {
+        var present = new HashSet<int>();
+        var maps = EntityQueryEnumerator<CMUZLevelMapComponent, MapComponent>();
+        while (maps.MoveNext(out _, out var level, out var map))
+        {
+            if (!level.NetworkUid.IsValid() || map.MapId == MapId.Nullspace)
+                continue;
+            var key = (int) map.MapId;
+            present.Add(key);
+            if (!_levelHistory.TryGetValue(key, out var history))
+                _levelHistory.Add(key, history = new());
+            if (history.Count == 0 || history[^1].Network != level.NetworkUid || history[^1].Depth != level.Depth)
+                history.Add(new(now, level.NetworkUid, level.Depth));
+        }
+        foreach (var (id, history) in _levelHistory)
+        {
+            if (!present.Contains(id) && history[^1].Network.IsValid())
+                history.Add(new(now, EntityUid.Invalid, 0));
+        }
+    }
+
+    internal CMUReplayLevel[]? RecordedLevels(int round, CMULogPoint origin, DateTime at)
+    {
+        if (round != _historyRound || !_levelHistory.TryGetValue(origin.Map, out var current))
+            return null;
+        var network = current.FindLast(state => state.At <= at).Network;
+        if (!network.IsValid())
+            return null;
+        var levels = new List<CMUReplayLevel>();
+        foreach (var (map, history) in _levelHistory)
+        {
+            var level = history.FindLast(state => state.At <= at);
+            if (level.Network == network && (map == origin.Map || HasTerrain(round, origin with { Map = map }, at)))
+                levels.Add(new(map, level.Depth));
+        }
+        levels.Sort(static (a, b) => a.Depth.CompareTo(b.Depth));
+        return levels.Count < 2 ? null : levels.ToArray();
     }
 
     private static bool SameTerrain(CMUIncidentScene a, CMUIncidentScene b) =>

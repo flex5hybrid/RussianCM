@@ -1,0 +1,176 @@
+# Ported from RMC-14 (https://github.com/RMC-14/RMC-14/pull/11402). MIT.
+- type: entity
+  abstract: true
+  id: CMUFallingOrdnanceBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+  - type: CMUSpriteDescent
+    startOffset: 0, 15
+    duration: 1
+  - type: ParticleEmitter
+    effects:
+    - CMUFallingOrdnanceTrail
+  - type: TimedDespawn
+    lifetime: 1
+
+# Mortar
+
+- type: entity
+  abstract: true
+  parent: CMUFallingOrdnanceBase
+  id: CMUMortarShellFallingBase
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/mortar.rsi
+    state: mortar_ammo_he
+    rotation: 180
+  - type: CMUSpriteDescent
+    startOffset: 0, 10
+    duration: 0.8
+  - type: TimedDespawn
+    lifetime: 0.8
+
+- type: entity
+  parent: CMUMortarShellFallingBase
+  id: CMUMortarShellFallingHE
+
+- type: entity
+  parent: CMUMortarShellFallingBase
+  id: CMUMortarShellFallingFrag
+  components:
+  - type: Sprite
+    state: mortar_ammo_frag
+
+- type: entity
+  parent: CMUMortarShellFallingBase
+  id: CMUMortarShellFallingIncendiary
+  components:
+  - type: Sprite
+    state: mortar_ammo_inc
+
+# OB
+
+- type: entity
+  abstract: true
+  parent: CMUFallingOrdnanceBase
+  id: CMUOrbitalCannonWarheadFallingBase
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/almayer_props.rsi
+    state: ob_warhead_1
+    rotation: 90
+    scale: 1.5, 1.5
+  - type: ParticleEmitter
+    intensity: 2
+
+- type: entity
+  parent: CMUOrbitalCannonWarheadFallingBase
+  id: CMUOrbitalCannonWarheadFallingExplosive
+
+- type: entity
+  parent: CMUOrbitalCannonWarheadFallingBase
+  id: CMUOrbitalCannonWarheadFallingIncendiary
+  components:
+  - type: Sprite
+    state: ob_warhead_2
+
+- type: entity
+  parent: CMUOrbitalCannonWarheadFallingBase
+  id: CMUOrbitalCannonWarheadFallingAegis
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/ob_warhead_aegis.rsi
+    state: ob_warhead_aegis
+
+- type: entity
+  parent: CMUFallingOrdnanceBase
+  id: CMUOrbitalCannonClusterSubmunitionFalling
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/almayer_props.rsi
+    state: ob_warhead_3
+    rotation: 90
+    scale: 0.5, 0.5
+  - type: CMUSpriteDescent
+    startOffset: 0, 8
+    duration: 0.4
+  - type: ParticleEmitter
+    intensity: 0.5
+  - type: TimedDespawn
+    lifetime: 0.4
+
+# Dropship rockets
+
+- type: entity
+  abstract: true
+  parent: CMUFallingOrdnanceBase
+  id: CMUDropshipRocketFallingBase
+  components:
+  - type: Sprite
+    sprite: CMU14/Effects/dropship_rocket_falling.rsi
+    state: single
+  - type: CMUSpriteDescent
+    duration: 0.7
+  - type: ParticleEmitter
+    intensity: 1.5
+  - type: TimedDespawn
+    lifetime: 0.7
+
+- type: entity
+  parent: CMUDropshipRocketFallingBase
+  id: CMUDropshipRocketFalling
+
+- type: entity
+  parent: CMUDropshipRocketFallingBase
+  id: CMUDropshipRocketFallingKeeper
+  components:
+  - type: Sprite
+    state: paveway
+
+- type: entity
+  parent: CMUDropshipRocketFallingBase
+  id: CMUDropshipRocketFallingNapalm
+  components:
+  - type: Sprite
+    state: napalm
+
+- type: entity
+  parent: CMUDropshipRocketFallingBase
+  id: CMUDropshipRocketFallingHarpoon
+  components:
+  - type: Sprite
+    state: harpoon
+
+- type: entity
+  parent: CMUDropshipRocketFallingBase
+  id: CMUDropshipRocketFallingThermobaric
+  components:
+  - type: Sprite
+    state: fatty
+
+- type: entity
+  parent: CMUDropshipRocketFallingBase
+  id: CMUDropshipRocketFallingBanshee
+  components:
+  - type: Sprite
+    state: banshee
+
+- type: entity
+  parent: CMUDropshipRocketFallingBase
+  id: CMUDropshipMiniRocketFalling
+  components:
+  - type: Sprite
+    state: minirocket
+    scale: 1.5, 1.5
+  - type: ParticleEmitter
+    intensity: 0.75
+
+- type: entity
+  parent: CMUDropshipMiniRocketFalling
+  id: CMUDropshipMiniRocketFallingIncendiary
+  components:
+  - type: Sprite
+    state: minirocket_inc

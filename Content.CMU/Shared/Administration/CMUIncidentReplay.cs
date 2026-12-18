@@ -33,11 +33,18 @@ public sealed class CMUReplayReply(int round, int id, CMUIncidentReplay replay, 
 // Page offsets are relative to the original log. Samples and actions are relative to the page centre.
 [Serializable, NetSerializable]
 public sealed record CMUReplayWindow(long Center, long First, long Last, CMULogPoint Origin,
-    CMUIncidentScene? Scene, short? SceneAt, bool Live, bool ReferenceTerrain = false)
+    CMUIncidentScene? Scene, short? SceneAt, bool Live, bool ReferenceTerrain = false,
+    CMUReplayLevel[]? Levels = null, CMUMapChange[]? Crossings = null)
 {
     public int Start => (int) Math.Max(-CMUIncidentReplay.RadiusMs, First - Center);
     public int End => (int) Math.Min(CMUIncidentReplay.RadiusMs, Last - Center);
 }
+
+[Serializable, NetSerializable]
+public readonly record struct CMUReplayLevel(int Map, int Depth);
+
+[Serializable, NetSerializable]
+public readonly record struct CMUMapChange(short Last, short First, int From, int To);
 
 // Time relative to the page centre. Coordinates are 1/32 of a tile from the southwest corner.
 [Serializable, NetSerializable]
@@ -73,8 +80,12 @@ public readonly record struct CMUFlightSample(short Millis, short X, short Y, by
 public sealed record CMUFlight(string Prototype, CMUFlightSample[] Samples);
 
 [Serializable, NetSerializable]
+public readonly record struct CMUMuzzleFlash(short Millis, string Prototype, int Shooter, Vector2 Position,
+    Vector2 Offset, float Rotation);
+
+[Serializable, NetSerializable]
 public sealed record CMUIncidentReplay(CMUReplayTrack[] Tracks, CMUReplayCue[] Cues, bool Limited, CMUReplayWindow? Window = null, bool Failed = false, CMUFlight[]? Flights = null,
-    CMUListening? Listening = null, CMUFloorItem[]? Ground = null)
+    CMUListening? Listening = null, CMUFloorItem[]? Ground = null, CMUMuzzleFlash[]? Flashes = null)
 {
     public const int MapRadius = 13;
     public const int MapWidth = MapRadius * 2 + 1;

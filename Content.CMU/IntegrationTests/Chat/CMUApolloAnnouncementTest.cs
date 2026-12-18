@@ -76,7 +76,10 @@ public sealed class CMUApolloAnnouncementTest : GameTest
             await Server.WaitAssertion(() =>
             {
                 var announce = Server.System<MarineAnnounceSystem>();
+                var radio = SEntMan.GetComponent<ActiveRadioComponent>(listener);
+                radio.Channels.Remove("radioOpforCommand"); // An OPFOR channel is a captured headset: it would listen in.
                 announce.AnnounceARES(core, message, faction: "opfor"); // Outside the audience.
+                radio.Channels.Add("radioOpforCommand");
                 announce.AnnounceARES(core, message); // GOVFOR hears Mandarin.
                 SEntMan.GetComponent<MarineComponent>(listener).Faction = "opfor";
                 announce.AnnounceARES(core, message); // Same broadcast on the OPFOR feed.

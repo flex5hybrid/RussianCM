@@ -7,6 +7,8 @@ using Content.Shared._RMC14.CCVar;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
+using Content.Client.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Client.Options.UI.Tabs;
 
@@ -26,6 +28,70 @@ public sealed partial class AccessibilityTab
 
         Control.AddOptionDropDown(RMCCVars.RMCAnnouncementStyle, AnnouncementStyleDropDown, announcementEntries);
         AddPerAnnouncementOverrides();
+        AddOverlayStyleOverrides(); // CMU14
+        AddOverlayOptions();
+    }
+
+    /// <summary>
+    /// CMU14: layout and count options for the RMC-14 announcement overlay cards (the Lasalle H.I.G), placed under
+    /// the legacy per-announcement overrides.
+    /// </summary>
+    private void AddOverlayOptions()
+    {
+        if (AnnouncementPresetOverridesContainer.Parent is not { } section)
+            return;
+
+        var options = new CMUAnnouncementOptions();
+        section.AddChild(options);
+        options.Register(Control);
+    }
+
+    /// <summary>
+    /// CMU14: a style choice for every announcement overlay card (the H.I.G, marine command, alert levels...), one
+    /// per settings group, in the same list as the RMC announcements. Simplified turns the card's effects off and
+    /// Disabled hides it.
+    /// </summary>
+    private void AddOverlayStyleOverrides()
+    {
+        var factory = IoCManager.Resolve<IComponentFactory>();
+        var groups = new Dictionary<string, string>();
+        foreach (var prototype in _prototypeManager.EnumeratePrototypes<EntityPrototype>())
+        {
+            if (prototype.Abstract ||
+                !prototype.TryGetComponent(out CMUAnnouncementPresetComponent? preset, factory) ||
+                !preset.ShowInLayoutEditor)
+            {
+                continue;
+            }
+
+            var group = CMUAnnouncementUIController.GetSettingsKey(prototype.ID, preset);
+            var name = _prototypeManager.TryIndex<EntityPrototype>(group, out var groupPrototype)
+                ? groupPrototype.Name
+                : prototype.Name;
+            groups.TryAdd(group, name);
+        }
+
+        if (groups.Count == 0)
+            return;
+
+        AnnouncementPresetOverridesLabel.Visible = true;
+        var preferences = new List<AnnouncementDisplayPreference>
+        {
+            AnnouncementDisplayPreference.Stylized,
+            AnnouncementDisplayPreference.Simplified,
+            AnnouncementDisplayPreference.Disabled,
+        };
+
+        foreach (var (group, name) in groups.OrderBy(pair => pair.Value))
+        {
+            var dropDown = new OptionDropDown
+            {
+                Title = Loc.GetString("cmu-ui-options-announcements-overlay-suffix", ("name", name)),
+            };
+
+            AnnouncementPresetOverridesContainer.AddChild(dropDown);
+            Control.AddOption(new AnnouncementPresetOverrideOption(Control, _cfg, dropDown, group, preferences));
+        }
     }
 
     private void AddPerAnnouncementOverrides()

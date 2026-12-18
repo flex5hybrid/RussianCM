@@ -30,6 +30,40 @@ public sealed class CMUZVisibilityMask
     public CMUZVisibility Visibility { get; private set; }
     public bool DynamicOnly { get; private set; }
 
+    /// <summary>
+    /// Lower-floor culling is optional. A nearly open view saves little and a fragmented one
+    /// can cost more in per-sprite bounds tests than simply drawing the sprites. Stair previews
+    /// keep their stricter inclusion policy. Overlapping bounds can only make us skip an optimization.
+    /// </summary>
+    internal bool WorthCulling(Box2 view)
+    {
+        if (!DynamicOnly)
+            return !CoversWorldBounds;
+
+        if (_bounds.Count > 64)
+            return false;
+
+        var remaining = view.Width * view.Height * 0.75f;
+        foreach (var opening in _bounds)
+        {
+            if (!opening.Intersects(view))
+                continue;
+
+            var overlap = opening.Intersect(view);
+            remaining -= overlap.Width * overlap.Height;
+            if (remaining <= 0f)
+                return false;
+        }
+
+        return true;
+    }
+
+    internal bool WorthTestingCandidates(int count)
+        => !DynamicOnly || count >= 12 && !ExceedsCandidateBudget(count);
+
+    internal bool ExceedsCandidateBudget(int count)
+        => DynamicOnly && (long) count * _bounds.Count > 32768;
+
     /// <summary>One retained region admits the whole view, so sprite culling cannot save visible work.</summary>
     public bool CoversWorldBounds
     {
@@ -64,8 +98,8 @@ public sealed class CMUZVisibilityMask
             return;
         }
 
-        foreach (var opening in openings)
-            AddBounds(opening);
+        for (var i = 0; i < openings.Count; i++)
+            AddBounds(openings[i]);
     }
 
     /// <summary>
@@ -95,8 +129,9 @@ public sealed class CMUZVisibilityMask
         _intersectionScratch.Clear();
         foreach (var bounds in _bounds)
         {
-            foreach (var opening in openings)
+            for (var i = 0; i < openings.Count; i++)
             {
+                var opening = openings[i];
                 if (!bounds.Intersects(opening))
                     continue;
 

@@ -10,7 +10,17 @@
   spawnTogether: true
 
 - type: thirdParty
-  parent: CLFCellReinforcementsIntel
+  # CMU14 Begin: retain RuCM tank call-in settings after removal of CLFCellReinforcementsIntel.
+  startingCash: null
+  allowSavedCharacters: true
+  announceAsSurvivors: true
+  entrymethod: shuttle
+  weight: 1
+  minplayers: 0
+  maxplayers: 600
+  ghostsNeeded: 600
+  roundstart: false
+  # CMU14 End
   id: RuMCCLFTankReinforcements
   displayName: rumc-clf-tank-party-name
   partyspawn: RuMCCLFTankSpawn

@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
 using Content.Shared._RMC14.Doors;
@@ -20,6 +21,7 @@ using Robust.Shared.Map.Components; // CMU14: MapComponent moved namespaces upst
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Content.Shared.CMU14.Announce.Overlay; // CMU14
 
 namespace Content.Shared._RMC14.AlertLevel;
 
@@ -133,6 +135,23 @@ public sealed partial class RMCAlertLevelSystem : EntitySystem
         return (uid, comp);
     }
 
+    public EntProtoId<CMUAnnouncementPresetComponent> GetOverlay(RMCAlertLevels level, EntityUid? context = null) // RMC14
+    {
+        return GetOverlay(EnsureAlertLevel(context), level);
+    }
+
+    private static EntProtoId<CMUAnnouncementPresetComponent> GetOverlay(Entity<RMCAlertLevelComponent> alert, RMCAlertLevels level) // RMC14
+    {
+        return level switch
+        {
+            RMCAlertLevels.Blue => alert.Comp.BlueOverlay,
+            RMCAlertLevels.Red => alert.Comp.RedOverlay,
+            RMCAlertLevels.Black => alert.Comp.BlackOverlay, // CMU14: darkened ship
+            RMCAlertLevels.Delta => alert.Comp.DeltaOverlay,
+            _ => alert.Comp.GreenOverlay,
+        };
+    }
+
     public RMCAlertLevels? Get(EntityUid? context = null)
     {
         if (!TryGetAlertLevel(context, out var alert))
@@ -211,8 +230,7 @@ public sealed partial class RMCAlertLevelSystem : EntitySystem
             if (locId != null)
             {
                 var text = Loc.GetString(locId.Value);
-                _marineAnnounce.AnnounceToMarines(text, filter: filter);
-                _marineAnnounce.AnnounceAlertLevel(level, text, filter);
+                _marineAnnounce.AnnounceToMarines(text, filter: filter, overlay: new CMUAnnouncementOverlay(GetOverlay(ent, level), text)); // RMC14
             }
         }
 
