@@ -6,6 +6,8 @@ using Content.Shared.Hands.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Body;
 using Content.Shared.Item;
+using Content.Shared.Wieldable;
+using Content.Shared.Wieldable.Components;
 using Content.Server.GameTicking;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
@@ -46,7 +48,8 @@ public sealed partial class CMUIncidentSceneSystem
 
     internal readonly record struct MotionPose(int Key, int Map, Vector2 Position, byte Facing, bool Prone);
     internal sealed record MotionFrame(DateTime At, MotionPoint[] People, ProjectilePoint[]? Projectiles = null,
-        Delivery[]? Heard = null, MotionPose[]? Poses = null);
+        Delivery[]? Heard = null, MotionPose[]? Poses = null, HandPoint? Hand = null, FlashPoint[]? Flashes = null);
+    internal sealed record HandPoint(int Key, CMUSceneGear[] Items);
     internal readonly record struct MotionPoint(int Key, int Map, Vector2 Position, byte Facing, bool Prone,
         string Name, string Prototype, string? Doll, CMUSceneGear[]? Hands = null, byte Progress = 0, bool Vehicle = false,
         CMUReplayBody? Body = null, CMURadioState? Radio = null, CMURadioState? Pack = null, int Outfit = -1,
@@ -134,6 +137,11 @@ public sealed partial class CMUIncidentSceneSystem
         _nextFrame = now.AddMilliseconds(SampleMs);
         _nextPose = now.AddMilliseconds(SampleMs / 4);
         var frame = CaptureMotion(now) with { Projectiles = _projectiles.ToArray(), Heard = _heard.Count == 0 ? null : _heard.ToArray() };
+        if (_flashes.Count > 0)
+        {
+            frame = frame with { Flashes = _flashes.ToArray() };
+            _flashes.Clear();
+        }
         _heard.Clear();
         QueueTerrain(frame);
         RecordMotion(_ticker.RoundId, frame);
@@ -231,6 +239,24 @@ public sealed partial class CMUIncidentSceneSystem
         }
     }
 
+    private void Wielded(Entity<TransformComponent> weapon, ref ItemWieldedEvent args) => RecordHands(args.User);
+    private void Lowered(Entity<TransformComponent> weapon, ref ItemUnwieldedEvent args) => RecordHands(args.User);
+
+    // A weapon can be raised, fired and lowered between two inventory snapshots.
+    private void RecordHands(EntityUid user)
+    {
+        if (_historyRound == 0 || _ticker.RoundId != _historyRound || !_trackedActors.Contains(user) ||
+            !_config.GetCVar(CCVars.AdminLogsEnabled) || TerminatingOrDeleted(user))
+            return;
+        RecordMotion(_historyRound, new(DateTime.UtcNow, [], Hand: new(GetNetEntity(user).Id, CaptureHands(user))));
+    }
+
+    private CMUSceneGear HeldVisual(EntityUid item, string id, string prototype, string? prefix, byte location)
+    {
+        var wielded = TryComp<WieldableComponent>(item, out var wieldable) && wieldable.Wielded;
+        return new(id, prototype, prefix, location, wielded);
+    }
+
     private CMUSceneGear[] CaptureHands(EntityUid uid)
     {
         if (!TryComp<HandsComponent>(uid, out var hands) || !hands.ShowInHands)
@@ -240,7 +266,7 @@ public sealed partial class CMUIncidentSceneSystem
         {
             if (_hands.TryGetHeldItem((uid, hands), id, out var held, true) &&
                 TryComp<ItemComponent>(held, out var item) && MetaData(held.Value).EntityPrototype is { } proto)
-                (items ??= new(2)).Add(new(id, proto.ID, item.HeldPrefix, (byte) hand.Location));
+                (items ??= new(2)).Add(HeldVisual(held.Value, id, proto.ID, item.HeldPrefix, (byte) hand.Location));
             if (items?.Count >= 4)
                 break;
         }
@@ -257,6 +283,7 @@ public sealed partial class CMUIncidentSceneSystem
     private void ResetHistory()
     {
         _history.Clear();
+        _flashes.Clear();
         _trackedActors.Clear();
         _movedActors.Clear();
         _nextFrame = default;
@@ -289,7 +316,7 @@ public sealed partial class CMUIncidentSceneSystem
             _history.Clear();
         }
         if (frame.People.Length > 0 || frame.Projectiles is { Length: > 0 } || frame.Heard is { Length: > 0 } ||
-            frame.Poses is { Length: > 0 })
+            frame.Poses is { Length: > 0 } || frame.Hand != null || frame.Flashes is { Length: > 0 })
             _history.Add(frame);
     }
 
@@ -338,6 +365,9 @@ public sealed partial class CMUIncidentSceneSystem
                 continue;
             if (millis > RadiusMs + SampleMs * 2)
                 break;
+            if (frame.Hand is { } change && tracks.TryGetValue(change.Key, out var held) &&
+                (held.Hands.Count == 0 || !held.Hands[^1].Items.AsSpan().SequenceEqual(change.Items)))
+                held.Hands.Add(new((short) Math.Round(millis), change.Items));
             if (frame.Poses != null)
             {
                 foreach (var pose in frame.Poses)

@@ -309,7 +309,7 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
             {
                 if (gear.Count < 20 && _hands.TryGetHeldItem((uid, hands), id, out var held, true) &&
                     TryComp<ItemComponent>(held, out var item) && MetaData(held.Value).EntityPrototype is { } proto)
-                    gear.Add(new CMUSceneGear(id, proto.ID, item.HeldPrefix, (byte) hand.Location));
+                    gear.Add(HeldVisual(held.Value, id, proto.ID, item.HeldPrefix, (byte) hand.Location));
             }
         }
         var track = RecordsMovement(uid) ? GetNetEntity(uid).Id : 0;

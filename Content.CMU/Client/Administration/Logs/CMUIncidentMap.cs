@@ -26,6 +26,8 @@ internal sealed partial class CMUIncidentMap : Control
     private bool _dragging;
     internal event Action? Panned;
     internal event Action<Vector2>? PanReleased;
+    internal event Action<Vector2>? PanApproachingEdge;
+    internal bool Dragging => _press != null && _dragging;
     private bool _showSubfloor;
     internal bool ShowSubfloor
     {
@@ -218,8 +220,11 @@ internal sealed partial class CMUIncidentMap : Control
                 if (held.Length == 0)
                     continue;
                 var prototypes = IoCManager.Resolve<IPrototypeManager>();
-                var items = string.Join(", ", held.Select(item => prototypes.TryIndex<EntityPrototype>(item.Prototype, out var proto)
-                    ? proto.Name : item.Prototype));
+                var items = string.Join(", ", held.Select(item =>
+                {
+                    var name = prototypes.TryIndex<EntityPrototype>(item.Prototype, out var proto) ? proto.Name : item.Prototype;
+                    return item.Wielded ? Loc.GetString("cmu-logs-wielded", ("item", name)) : name;
+                }));
                 contents += " · " + Loc.GetString("cmu-logs-holding", ("name", actor.Track.Name), ("items", items));
             }
         }
@@ -256,8 +261,25 @@ internal sealed partial class CMUIncidentMap : Control
     }
 
     private float TileSize => MathF.Floor(Math.Min(PixelSize.X, PixelSize.Y) / (float) ViewSize);
-    internal Vector2 ViewCenter => Vector2.Clamp(_camera ?? _pan ?? new Vector2(Side / 2f),
-        new Vector2(ViewSize / 2f), new Vector2(Side - ViewSize / 2f));
+    internal Vector2 ViewCenter
+    {
+        get
+        {
+            var middle = new Vector2(Side / 2f);
+            // On a pannable recording the loaded square is a buffer, not the edge of
+            // the world. Keep the tile under the pointer even while crossing its edge.
+            if (_camera == null && _pan is { } pan && PanReleased != null)
+                return Vector2.Clamp(pan, middle - new Vector2(Side), middle + new Vector2(Side));
+            return Vector2.Clamp(_camera ?? _pan ?? middle,
+                new Vector2(ViewSize / 2f), new Vector2(Side - ViewSize / 2f));
+        }
+    }
+
+    internal bool NeedsScenery(Vector2 shift)
+    {
+        var margin = Math.Max(0.5f, (Side - ViewSize) * 0.5f - 1);
+        return Math.Abs(shift.X) >= margin || Math.Abs(shift.Y) >= margin;
+    }
     private Vector2 Corner => new Vector2(PixelSize.X, PixelSize.Y) / 2f - ViewCenter * TileSize;
 
     private int? CellAt(Vector2 position)
@@ -326,6 +348,9 @@ internal sealed partial class CMUIncidentMap : Control
     {
         _pan = center;
         _pan = ViewCenter;
+        var shift = ViewCenter - new Vector2(Side * 0.5f);
+        if (NeedsScenery(shift))
+            PanApproachingEdge?.Invoke(shift);
         SyncBubbles();
     }
 
@@ -344,9 +369,10 @@ internal sealed partial class CMUIncidentMap : Control
         if (_dragging && TileSize >= 1)
         {
             var delta = (Vector2) args.RelativePixelPosition - press;
-            var desired = _dragCenter - delta / TileSize;
-            if (Vector2.DistanceSquared(desired, ViewCenter) >= 0.25f)
-                PanReleased?.Invoke(desired - new Vector2(Side * 0.5f));
+            PanTo(_dragCenter - delta / TileSize);
+            var shift = ViewCenter - new Vector2(Side * 0.5f);
+            if (NeedsScenery(shift))
+                PanReleased?.Invoke(shift);
         }
         else
         {
