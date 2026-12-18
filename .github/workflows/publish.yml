@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       use_changelog:
-        description: Assemble changelog before packaging
+        description: Require a merged, up-to-date changelog before publishing
         type: boolean
         default: false
   # schedule:
@@ -22,19 +22,19 @@ env:
 jobs:
   changelog:
     uses: ./.github/workflows/update-changelog.yml
-    if: inputs.use_changelog == true
-    secrets: inherit
+    if: inputs.use_changelog == true && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     permissions:
       contents: write
-      pull-requests: read
+      pull-requests: write
 
   publish_start:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Start publish
     # CMU14 Begin: pin the entire release to the assembled changelog commit.
     needs: changelog
     if: >-
-      !cancelled() &&
-      (needs.changelog.result == 'success' || needs.changelog.result == 'skipped')
+      !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (needs.changelog.result == 'success' || (!inputs.use_changelog && needs.changelog.result == 'skipped'))
     # CMU14 End
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -148,6 +148,7 @@ jobs:
           compression-level: 0
 
   publish_upload:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Upload packages to Robust.Cdn
     needs: [publish_start, package]
     if: >-
@@ -156,7 +157,7 @@ jobs:
       needs.publish_start.outputs.already-published != 'true' &&
       needs.package.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 130 # CMU14: two sequential uploads and artifact download.
     steps:
       - uses: actions/checkout@v7
         with:
@@ -172,15 +173,18 @@ jobs:
           merge-multiple: true
 
       - name: Upload all packages to Robust.Cdn
-        run: python3 Tools/publish_multi_request.py --upload-workers 1 upload release/*.zip
+        run: python3 Tools/publish_multi_request.py --upload-workers 1 upload --package standard release/*.zip # CMU14: require both packages.
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
 
+  # CMU14: only commit a complete transaction. The next start resets interrupted uploads.
   publish_finish:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Finish publish
     if: >-
-      always() &&
+      !cancelled() &&
+      needs.package.result == 'success' && needs.publish_upload.result == 'success' &&
       needs.publish_start.result == 'success' &&
       needs.publish_start.outputs.already-published != 'true'
     runs-on: ubuntu-latest
@@ -218,10 +222,12 @@ jobs:
           script: |
             await require('./.github/scripts/test_merge.js').endAll({github, context, core});
 
-      - name: Abort incomplete publish
-        if: needs.package.result != 'success' || needs.publish_upload.result != 'success'
-        continue-on-error: true
-        run: python3 Tools/publish_multi_request.py finish
-        env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-          PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 Begin: finish is not an abort endpoint. Never commit incomplete uploads.
+      # - name: Abort incomplete publish
+      #   if: needs.package.result != 'success' || needs.publish_upload.result != 'success'
+      #   continue-on-error: true
+      #   run: python3 Tools/publish_multi_request.py finish
+      #   env:
+      #     PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+      #     PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 End

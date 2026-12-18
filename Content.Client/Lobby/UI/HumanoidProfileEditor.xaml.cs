@@ -57,6 +57,10 @@ namespace Content.Client.Lobby.UI
             {
                 if (_yautjaTab != null)
                 {
+                    // CMU14: select a valid page before the entitlement removes the current one.
+                    if (TabContainer.CurrentTab == _yautjaTab.GetPositionInParent())
+                        TabContainer.CurrentTab = IdentitySheet.GetPositionInParent();
+
                     TabContainer.RemoveChild(_yautjaTab);
                     _yautjaTab = null;
                 }
@@ -102,6 +106,7 @@ namespace Content.Client.Lobby.UI
         private Direction _previewRotation = Direction.North;
 
         private bool _isDirty;
+        private HumanoidCharacterProfile? _loadedProfile; // CMU14: normalized saved slot, never an import or a roll.
 
         public bool IsDirty
         {
@@ -250,6 +255,7 @@ namespace Content.Client.Lobby.UI
             #region Gender
 
             // CMU14: one loadout selection shared by every job.
+            /* CMU14: the desktop and this button now use OpenGlobalLoadout.
             GlobalLoadoutButton.OnPressed += _ =>
             {
                 if (Profile == null)
@@ -260,6 +266,8 @@ namespace Content.Client.Lobby.UI
                 OpenLoadout(null, loadout, _prototypeManager.Index<RoleLoadoutPrototype>(HumanoidCharacterProfile.GlobalLoadoutId),
                     HumanoidCharacterProfile.GlobalLoadoutId, Loc.GetString("cmu-global-loadout-button"));
             };
+            */
+            GlobalLoadoutButton.OnPressed += _ => OpenGlobalLoadout(); // CMU14
 
             PronounsButton.AddItem(Loc.GetString("humanoid-profile-editor-pronouns-male-text"), (int)Gender.Male);
             PronounsButton.AddItem(Loc.GetString("humanoid-profile-editor-pronouns-female-text"), (int)Gender.Female);
@@ -392,18 +400,51 @@ namespace Content.Client.Lobby.UI
             SpeciesInfoButton.OnPressed += OnSpeciesInfoButtonPressed;
 
             UpdateSpeciesGuidebookIcon();
+            InitializePersonnel(); // CMU14: all permanent and optional pages are now registered.
             IsDirty = false;
+        }
+
+        // CMU14 method: the desktop and the native editor share one global loadout entry point.
+        internal void OpenGlobalLoadout()
+        {
+            if (Profile == null || !_preferencesManager.ServerDataLoaded || _playerManager.LocalSession is not { } session ||
+                !GlobalLoadoutButton.VisibleInTree || GlobalLoadoutButton.Disabled ||
+                !_prototypeManager.TryIndex<RoleLoadoutPrototype>(HumanoidCharacterProfile.GlobalLoadoutId, out var prototype))
+                return;
+
+            var loadout = Profile.GetLoadoutOrDefault(HumanoidCharacterProfile.GlobalLoadoutId,
+                session, Profile.Species, _entManager, _prototypeManager).Clone();
+            OpenLoadout(null, loadout, prototype, HumanoidCharacterProfile.GlobalLoadoutId,
+                Loc.GetString("cmu-global-loadout-button"));
+        }
+
+        // CMU14 method: the ticker supplies a localized title. Unknown presets keep the regular editor.
+        internal void SelectAssignmentTab(string? title)
+        {
+            if (Profile == null || !_preferencesManager.ServerDataLoaded || string.IsNullOrWhiteSpace(title))
+                return;
+
+            bool Matches(string id, string key) =>
+                string.Equals(title, id, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(title, key, StringComparison.Ordinal) ||
+                string.Equals(title, Loc.GetString(key), StringComparison.OrdinalIgnoreCase);
+
+            var tab = Matches(GamemodeInsurgency, "cmu-gamemode-insurgency-name") ? InsurgencyTabIndex
+                : Matches(GamemodeColonyFall, "cmu-gamemode-colonyfall-name") ? ColonyFallTabIndex
+                : Matches(GamemodeDistressSignal, "cmu-gamemode-distresssignal-name") ? DistressSignalTabIndex
+                : Matches(GamemodeForceOnForce, "cmu-gamemode-forceonforce-name") ? ForceOnForceTabIndex
+                : -1;
+
+            if (tab >= 0 && tab < TabContainer.ChildCount && TabContainer.GetTabVisible(tab))
+                TabContainer.CurrentTab = tab;
         }
 
         private void SetDirty()
         {
-            if (Profile == null || _preferencesManager.Preferences?.SelectedCharacter.MemberwiseEquals(Profile) == true)
-            {
-                IsDirty = false;
-                return;
-            }
-
-            IsDirty = true;
+            // CMU14: the editor normalizes saved appearances and markings when binding a slot.
+            // Compare with what the player actually opened, including when they undo their last edit.
+            var original = _loadedProfile ?? _preferencesManager.Preferences?.SelectedCharacter;
+            IsDirty = Profile != null && original?.MemberwiseEquals(Profile) != true;
         }
 
         /// <summary>
@@ -418,12 +459,14 @@ namespace Content.Client.Lobby.UI
                 return;
             }
 
+            UpdateFileCard(); // CMU14: synchronise mutations from sliders and randomization.
             var previewEntry = GetCurrentPreviewJob();
             var previewJob = JobOverride ?? previewEntry?.Job;
             var previewProfile = GetPreviewProfile(Profile);
 
             SpriteView.ClearPreview();
-            var previewDummy = _controller.LoadProfileEntity(previewProfile, previewJob, ShowClothes.Pressed);
+            // CMU14: the fitting window shows the selected job even in portrait mode.
+            var previewDummy = _controller.LoadProfileEntity(previewProfile, previewJob, ShowClothes.Pressed || JobOverride != null);
             SpriteView.PreviewDummy = previewDummy;
             SpriteView.SetEntity(previewDummy);
             SpriteView.SetName(previewProfile.Name);
@@ -449,7 +492,12 @@ namespace Content.Client.Lobby.UI
         public void SetProfile(HumanoidCharacterProfile? profile, int? slot)
         {
             Profile = profile is null ? null : profile.WithBuild(profile.Build); // CMU14: sync older saved appearances with records Build.
+            // CMU14 Begin
+            var switched = CharacterSlot != slot;
             CharacterSlot = slot;
+            if (switched && VisibleInTree)
+                ScanPortrait();
+            // CMU14 End
             IsDirty = false;
             JobOverride = null;
 
@@ -475,6 +523,11 @@ namespace Content.Client.Lobby.UI
             RefreshFlavorText();
             _donorCapeTab.SetProfile(Profile);
             RefreshYautjaTab();
+            RefreshPersonnelPages(); // CMU14: use only currently available tabs.
+            // CMU14 Begin: imported and randomized profiles also go through SetProfile.
+            if (profile == null || ReferenceEquals(profile, _preferencesManager.Preferences?.SelectedCharacter))
+                _loadedProfile = Profile;
+            // CMU14 End
             ReloadPreview();
 
             if (Profile != null)
@@ -499,6 +552,7 @@ namespace Content.Client.Lobby.UI
         protected override void Dispose(bool disposing)
         {
             _requirements.Updated -= RefreshRoleRequirements; // CMU14
+            CloseJobWindows(); // CMU14
             base.Dispose(disposing);
             if (!disposing)
                 return;
@@ -513,6 +567,8 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
+            if (VisibleInTree) // CMU14: the editor is usually attached behind the desktop.
+                ScanPortrait();
             ReloadPreview();
         }
 
@@ -524,6 +580,10 @@ namespace Content.Client.Lobby.UI
                 SaveButton.Disabled = true;
             // cmu edit end
             ResetButton.Disabled = Profile is null || !IsDirty;
+            // CMU14 Begin: one validation path for the header and slot switch prompt.
+            UpdateFileCard();
+            DraftChanged?.Invoke();
+            // CMU14 End
         }
 
         private void SetPreviewRotation(Direction direction)

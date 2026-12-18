@@ -3,13 +3,16 @@ using System.Numerics;
 using Content.Shared.CCVar;
 using Content.Shared.CMU14.Lobby;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Timing;
 
 namespace Content.Client.CMU14.Lobby;
 
 public sealed partial class LobbyLineupPanel
 {
     private LobbyPartyShowControl? _partyShow;
+    [Dependency] private IGameTiming _showTiming = default!;
     private LobbyPartyShowEvent? _pendingShow;
+    private TimeSpan _showReceivedAt;
     private float _showCooldown;
     private float _nextShowcaseShow = 20;
     private LobbyPartyShow _nextShowcaseKind;
@@ -69,6 +72,7 @@ public sealed partial class LobbyLineupPanel
         if (ev.Automatic && !Ambient.Pressed)
             return;
         // A single pending routine waits for arrival. Never create competing owners of a preview sprite.
+        _showReceivedAt = _showTiming.RealTime;
         _pendingShow = ev;
         UpdateActions();
     }
@@ -90,12 +94,23 @@ public sealed partial class LobbyLineupPanel
         if (_partyShow == null && _pendingShow is { } pending)
         {
             _pendingShow = null;
+            // A network show may have been queued behind a preview arrival. Local previews
+            // have no peers to keep pace with and always start at the first frame.
+            var received = _showReceivedAt;
+            var networked = _showcase == null;
+            var reduced = _configuration.GetCVar(CCVars.ReducedMotion);
+            if (networked && (_showTiming.RealTime - received).TotalSeconds >=
+                LobbyPartyChoreography.Duration(pending.Show, reduced))
+            {
+                UpdateActions();
+                return;
+            }
             var cast = pending.Participants.Where(_cards.ContainsKey).Select(id => _cards[id]).ToArray();
             if (cast.Length > 0)
             {
                 _interactions.Clear();
                 _partyShow = new LobbyPartyShowControl(pending, cast,
-                    _configuration.GetCVar(CCVars.ReducedMotion), PartySounds.Pressed);
+                    reduced, PartySounds.Pressed);
                 var show = _partyShow;
                 UserInterfaceManager.DeferAction(() =>
                 {
@@ -107,7 +122,9 @@ public sealed partial class LobbyLineupPanel
                     show.Measure(root.Size);
                     show.Arrange(new UIBox2(Vector2.Zero, root.Size));
                     show.Visible = VisibleInTree;
-                    show.Advance(0);
+                    // Layout must finish first because the flight path depends on the viewport.
+                    var queued = networked ? (float) (_showTiming.RealTime - received).TotalSeconds : 0f;
+                    show.StartAt(queued);
                 });
                 UpdateActions();
             }

@@ -5,7 +5,7 @@ module.exports = async ({github, context, core}) => {
   const messages = [];
   const maintainer = ['MEMBER', 'OWNER'].includes(pr.author_association);
 
-  // template defaults or a missing :cl: in the PR description
+  // Template defaults, missing changelog headers and malformed changelog lines.
   const description = pr.body || '';
   if (!maintainer && description.trim() !== '') {
     const template = [];
@@ -17,7 +17,16 @@ module.exports = async ({github, context, core}) => {
       'fix: Fixed fun!',
       'map: Mapped fun!',
       'admin: Admin related change!',
-      'code: Code related change for contributors!'
+      'code: Code related change for contributors!',
+      // CMU14 Begin: placeholders from the RussianCM PR template.
+      'add: Добавлено что-то новое!',
+      'remove: Удалено что-то лишнее!',
+      'tweak: Изменено что-то существующее!',
+      'fix: Исправлено что-то сломанное!',
+      'map: Изменена карта!',
+      'admin: Изменение для администраторов!',
+      'code: Изменение в коде для разработчиков!'
+      // CMU14 End
     ];
 
     const found = defaults.filter(line => description.includes(line));
@@ -27,12 +36,34 @@ module.exports = async ({github, context, core}) => {
         `Please replace it with your actual changelog entries, or remove them entirely.`);
     }
 
-    if (!description.includes(':cl:')) {
-      template.push(`You are missing the required \`:cl:\` emoji-tag for the changelog bot.\n\n` +
+    const withoutComments = description.replace(/<!--[\s\S]*?-->/g, '');
+    const headerRegex = /^[ \t]*(?::cl:|🆑)[ \t]*[^\r\n]*\r?$/im; // CMU14
+    const header = headerRegex.exec(withoutComments);
+
+    if (!header) {
+      template.push(`You are missing the required \`:cl:\`/\`🆑\` changelog header.\n\n` +
         `Please add a changelog section in your PR description detailing major changes, like:\n\n` +
         `\`\`\`\n:cl:\n- add: New feature added\n- fix: Resolved a bug\n\`\`\`\n\n` +
         `If your change does not need a changelog, you can add an empty one:\n\n` +
         `\`\`\`\n:cl:\n\`\`\``);
+    } else {
+      const afterHeader = withoutComments.slice(header.index + header[0].length);
+      const nextHeading = afterHeader.search(/^[ \t]*(?:#{1,6}[ \t]+|:cl:|🆑)/im); // CMU14
+      const block = (nextHeading >= 0 ? afterHeader.slice(0, nextHeading) : afterHeader).trim();
+      const validLine = /^\s*[-*]?\s*(add|remove|tweak|fix|map|code|admin):\s*\S.*$/i;
+      const candidateLine = /^\s*[-*]?\s*[a-z]+\s*:/i;
+      const lines = block.split(/\r?\n/).filter(line => line.trim() !== '');
+      const invalid = lines.filter(line => candidateLine.test(line) && !validLine.test(line));
+      const valid = lines.filter(line => validLine.test(line));
+
+      if (invalid.length > 0) {
+        template.push(`Your changelog contains unsupported or malformed entries:\n\n` +
+          `${invalid.map(l => `- \`${l.trim()}\``).join('\n')}\n\n` +
+          `Allowed types are \`add\`, \`remove\`, \`tweak\`, \`fix\`, \`map\`, \`code\`, and \`admin\`.`);
+      } else if (block !== '' && valid.length === 0) {
+        template.push(`A changelog header was found, but the block is not empty and contains no valid changelog entries. ` +
+          `Use lines such as \`- fix: Description\`, or leave the block empty if no changelog is needed.`);
+      }
     }
 
     if (template.length > 0)
@@ -74,7 +105,7 @@ module.exports = async ({github, context, core}) => {
 
   // submodule pointers are maintainer territory
   const submodules = maintainer ? {} : {
-    'RobustToolbox': { owner: 'space-wizards', repo: 'RobustToolbox' },
+    'RobustToolbox': { owner: 'cmss13-devs', repo: 'RobustToolbox' },
     'RSI.NET': { owner: 'space-wizards', repo: 'RSI.NET' }
   };
 

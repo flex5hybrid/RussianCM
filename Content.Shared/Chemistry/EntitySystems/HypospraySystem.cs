@@ -179,13 +179,18 @@ public sealed partial class HypospraySystem : EntitySystem
 
         if (!targetSolution.CanAddSolution(removedSolution))
             return true;
+        // CMU14: inspect the dose before any reaction or solution transfer.
+        var cmuSensitive = Content.Shared.CMU14.Medical.CMUResearchAlerts.SensitiveReagent(removedSolution);
         _reactiveSystem.DoEntityReaction(target, removedSolution, ReactionMethod.Injection);
         _solutionContainers.TryAddSolution(targetSoln.Value, removedSolution);
 
         _forensics.TransferDna(uid, target);
 
         // same LogType as syringes...
-        _adminLogger.Add(LogType.ForceFeed, $"{ToPrettyString(user):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(uid):using}");
+        // CMU14: _adminLogger.Add(LogType.ForceFeed, $"{ToPrettyString(user):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(uid):using}");
+        _adminLogger.Add(LogType.ForceFeed,
+            cmuSensitive != null ? LogImpact.Extreme : LogImpact.High,
+            $"{ToPrettyString(user):user} injected {ToPrettyString(target):target} with a solution {SharedSolutionContainerSystem.ToPrettyString(removedSolution):removedSolution} using a {ToPrettyString(uid):using}");
 
         return true;
     }

@@ -99,6 +99,14 @@ public abstract partial class SharedCrematoriumSystem : EntitySystem
         if (HasComp<ActiveCrematoriumComponent>(ent))
             return false;
 
+        // CMU14: guard all start paths, including direct calls to Cremate.
+        if (CMUProtectedOccupant(ent.Owner))
+        {
+            if (user is { } operatorUid)
+                Popup.PopupEntity(Loc.GetString("cmu-cremation-rejected"), ent.Owner, operatorUid);
+            return false;
+        }
+
         _audio.PlayPredicted(ent.Comp.CremateStartSound, ent.Owner, user);
         _audio.PlayPredicted(ent.Comp.CrematingSound, ent.Owner, user);
         _appearance.SetData(ent.Owner, CrematoriumVisuals.Burning, true);
@@ -135,6 +143,13 @@ public abstract partial class SharedCrematoriumSystem : EntitySystem
 
         _appearance.SetData(ent.Owner, CrematoriumVisuals.Burning, false);
         RemComp<ActiveCrematoriumComponent>(ent);
+
+        // CMU14: a body or bag may have been added or revived during the cycle.
+        if (CMUProtectedOccupant(ent.Owner))
+        {
+            EntityStorage.OpenStorage((ent.Owner, ent.Comp2));
+            return;
+        }
 
         if (ent.Comp2.Contents.ContainedEntities.Count > 0)
         {

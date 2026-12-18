@@ -1,0 +1,367 @@
+// RuCM navigational display. The surface is illustrative and contains no map data.
+// CC0-1.0
+light_mode unshaded;
+
+uniform highp vec2 aspect;
+uniform highp vec2 spin;
+uniform highp vec2 tilt;
+// Biome, stable map phase, waterline, relief. The contours are schematic.
+uniform highp vec4 surface;
+uniform highp vec3 phosphor;
+uniform highp float pixel;
+uniform highp float strength;
+uniform highp float warmup;
+uniform highp float sweep;
+
+// Seconds (zero for reduced motion), axial angle, activity, incident light from left (-1) to right.
+uniform highp vec4 climate;
+// Fraction of the disc acquired from the top, interference, signal, optional calibration time.
+uniform highp vec4 acquisition;
+
+// Four lattice corners per plane. Sampling a 3-D field avoids a seam at the date line.
+highp vec4 corners(highp float base) {
+    highp vec4 n = fract(base + vec4(0.0, 0.1031, 0.13787, 0.24097));
+    n *= n + 33.33;
+    return fract(n * (n + n));
+}
+
+highp float terrainNoise(highp vec3 point) {
+    highp float base = dot(floor(point), vec3(0.1031, 0.13787, 0.21353));
+    highp vec3 f = fract(point);
+    f = f * f * (3.0 - 2.0 * f);
+    highp vec4 plane = mix(corners(base), corners(base + 0.21353), f.z);
+    highp vec2 pair = mix(plane.xy, plane.zw, f.y);
+    return 2.0 * mix(pair.x, pair.y, f.x) - 1.0;
+}
+
+highp float trace(highp float distanceToLine, highp float width) {
+    return 1.0 - smoothstep(0.0, width, abs(distanceToLine));
+}
+
+highp vec2 rotatePair(highp vec2 point, highp float angle) {
+    highp float c = cos(angle);
+    highp float s = sin(angle);
+    return vec2(c * point.x - s * point.y, s * point.x + c * point.y);
+}
+
+// Independent low cloud and cirrus decks, sheared by latitude. A pair of cyclones on
+// opposite sides of the globe share a tangent plane with a clear eye at its origin.
+highp float weather(highp vec3 sphere, highp float biome) {
+    highp float t = climate.x;
+    highp float seed = surface.y;
+    highp float drift = 0.023 * t + 0.35 * sin(6.0 * sphere.y + seed + 0.12 * t);
+    highp vec2 low = rotatePair(sphere.xz, drift);
+    highp vec2 high = rotatePair(sphere.xz, 0.053 * t + seed);
+    highp float bank = terrainNoise(vec3(low * 4.8, 9.0 * sphere.y + seed));
+    highp float wisp = terrainNoise(vec3(high * 11.0, 27.0 * sphere.y + bank));
+    highp float cover = smoothstep(0.23, 0.75, bank + 0.39 * wisp);
+    highp float cirrus = smoothstep(0.44, 0.84, wisp - 0.25 * bank);
+    if (biome == 2.0) {
+        // Wind-blown bands of dust with scalloped leading edges.
+        highp float sand = sin(12.0 * sphere.y + 1.8 * low.y + bank + 0.18 * t);
+        return smoothstep(0.6, 1.16, sand + 0.33 * wisp) * (0.13 + 0.32 * cover);
+    }
+    if (biome == 1.0 || biome == 4.0) {
+        highp vec2 axis = rotatePair(sphere.xz, 0.52 + 0.21 * cos(seed) + t * 0.018);
+        highp vec2 eye = vec2(axis.x, 0.94 * sphere.y - 0.341 * axis.y);
+        highp float r = length(eye);
+        if (r < 0.51) {
+            highp float arms = sin(3.0 * atan(eye.y, eye.x + 0.00001) + 29.0 * r - t * 0.62 + wisp);
+            highp float swirl = smoothstep(-0.28, 0.81, arms + bank + 0.56 - 2.4 * r);
+            highp float wall = trace(r - 0.062, 0.028);
+            cover = mix(cover, max(wall, swirl) * smoothstep(0.022, 0.062, r), trace(r, 0.51));
+        }
+    }
+    return 0.47 * cover + 0.19 * cirrus;
+}
+
+highp float geography(highp vec3 sphere, highp float day, highp float stipple) {
+    highp float biome = surface.x;
+    highp float seed = surface.y;
+    highp float t = climate.x;
+    highp vec3 base = sphere * (2.62 * surface.w) + seed * vec3(0.95, 1.83, 0.27);
+    highp float plate = terrainNoise(base);
+    highp float fold = terrainNoise(base.zxy * 2.31 + plate * 0.63);
+    highp float ridge = terrainNoise(base.yzx * 5.18 + fold * 0.76);
+    highp float grit = terrainNoise(base * 11.43 + ridge * 0.62);
+    highp float h = 1.94 * plate + 1.05 * fold + 0.54 * ridge + 0.23 * grit;
+    highp float relief = h - surface.z;
+    highp float shades = 0.0;
+    highp float emission = 0.0;
+    highp float coast = 0.19;
+    highp float cloud = 0.0;
+    highp float latitude = sphere.y;
+
+    if (biome == 1.0) {
+        // Lowland river deltas, with darker cuts through the forest canopy.
+        highp float river = trace(fold + 0.38 * ridge + 0.09 * grit, 0.11);
+        relief -= river * 1.65;
+        shades = 0.29 * smoothstep(-0.1, 0.5, ridge + grit) - 0.23 * river;
+        coast = 0.24;
+    } else if (biome == 2.0) {
+        // Narrow mesa shadows and parallel dunes broken by rock outcrops.
+        highp float sand = sin(73.0 * latitude + 19.0 * sphere.z + 7.0 * plate + 2.3 * fold);
+        shades = 0.37 * sand - 0.2 * smoothstep(0.3, 0.7, ridge);
+        relief = 0.58 * relief + 0.18 * sand;
+        coast = 0.09;
+    } else if (biome == 3.0) {
+        highp float shelf = smoothstep(0.24, 0.57, abs(latitude) + 0.16 * h);
+        highp float crack = trace(ridge + 0.2 * grit, 0.08) * shelf;
+        relief += 1.3 * shelf - 0.8;
+        shades = 0.42 * shelf - 0.87 * crack;
+        // Curtains of light follow a slightly offset magnetic pole.
+        highp float pole = abs(latitude + 0.104 * sphere.x + 0.064 * sin(8.0 * sphere.z + 0.49 * t));
+        highp float ray = 0.5 + 0.5 * sin(81.0 * sphere.x + 13.0 * sphere.z - 1.7 * t);
+        highp float bow = pole - 0.795 + 0.023 * sin(17.0 * sphere.x - 0.56 * t);
+        emission = climate.z * (0.42 * trace(bow, 0.033) + 0.38 * ray * trace(bow - 0.055, 0.12));
+    } else if (biome == 4.0) {
+        // Chains of islands surrounded by two depths of shallow reef.
+        relief += 0.46 * ridge + 0.17 * grit;
+        coast = 0.43;
+        shades = 0.32 * trace(relief + 0.29, 0.26);
+    } else if (biome == 5.0) {
+        highp float vent = length(vec2(0.92 * sphere.x - 0.392 * sphere.z,
+            0.94 * latitude + 0.341 * sphere.z));
+        highp float pulse = 0.5 + 0.5 * sin(2.2 * t - 37.0 * vent + fold);
+        highp float faults = trace(fold + 0.46 * plate + 0.18 * ridge + 0.04 * grit, 0.092);
+        highp float flow = max(trace(vent, 0.44), smoothstep(-0.39, 0.44, plate));
+        relief += 0.6 * ridge - 0.17;
+        coast = 0.05;
+        emission = faults * flow * (0.51 + climate.z * 0.39 * pulse)
+            + trace(vent - 0.081 - 0.024 * ridge, 0.047) * 0.74
+            + trace(vent, 0.21) * (0.14 + 0.47 * climate.z * pulse);
+    } else if (biome == 6.0) {
+        // Industrial districts, arterial roads and lights visible across the terminator.
+        highp vec2 blocks = vec2(sphere.x + 0.49 * sphere.z, latitude - 0.21 * sphere.x) * 12.0 + seed;
+        highp vec2 curb = abs(fract(blocks + 0.5) - 0.5);
+        highp float road = trace(min(curb.x, curb.y), 0.089);
+        highp float window = step(0.58, fract(dot(floor(blocks * 3.0), vec2(0.721, 0.493))));
+        highp float city = smoothstep(-0.19, 0.51, h - 0.56 * fold);
+        shades = -0.23 * city;
+        emission = city * (0.51 * road + window * (0.61 - 0.32 * day) * stipple);
+    } else if (biome == 7.0) {
+        // Scarps and eroded, raised crater rims.
+        highp vec2 axis = rotatePair(sphere.xz, 0.61 * seed + 0.3);
+        highp float crater = length(vec2(axis.x, 0.91 * latitude - 0.41 * axis.y)) + 0.036 * ridge;
+        highp float basin = length(vec2(axis.y, 0.86 * latitude + 0.51 * axis.x)) + 0.02 * grit;
+        relief -= 1.15 * trace(crater, 0.33) + 0.93 * trace(basin, 0.22);
+        shades = 0.36 * ridge + 0.19 * grit;
+        coast = 0.078;
+        emission = 0.34 * trace(crater - 0.27, 0.034) + 0.27 * trace(basin - 0.17, 0.025);
+    }
+
+    if (climate.z > 0.0 && biome != 5.0 && biome != 7.0) {
+        highp float density = (biome == 1.0 || biome == 4.0) ? 1.0 : 0.55;
+        cloud = weather(sphere, biome) * density * climate.z;
+    }
+    highp float land = smoothstep(-0.12, 0.17, relief);
+    highp float elevation = clamp(0.54 + 0.15 * h + shades, 0.07, 1.0);
+    highp float water = 0.043 + 0.091 * trace(relief, 0.68) + max(0.0, shades * 0.41);
+    highp float terrain = mix(water, elevation, land) * (0.042 + 0.958 * stipple);
+    terrain += coast * trace(relief, 0.131) * (0.67 + 0.33 * stipple);
+    return day * (terrain + cloud * (0.33 + 0.57 * stipple)) + emission;
+}
+
+// An orbital yard in elevation. The inclined bearing carries eight open trusses and
+// 32 berths around an axial pressure hull. Draw the near half in front of the mast.
+highp float station(highp vec2 q) {
+    highp float aa = max(pixel * 1.45, 0.004);
+    highp float clock = climate.x * climate.z;
+    highp float pitch = 0.32 + 0.37 * abs(0.8 * tilt.x + 0.6 * tilt.y);
+    highp vec2 disc = vec2(q.x, q.y / pitch);
+    highp vec2 deck = vec2(disc.x * spin.x - disc.y * spin.y, disc.y * spin.x + disc.x * spin.y);
+    highp float r = length(deck);
+    highp float sector = atan(deck.y, deck.x + 0.00001) * 5.092958;
+    highp float joint = abs(fract(sector + 0.5) - 0.5);
+    highp float pier = 1.0 - smoothstep(0.27, 0.33, abs(fract(sector * 0.25 + 0.5) - 0.5) * 4.0);
+    highp float width = 0.078 + 0.065 * pier;
+    highp float rim = abs(r - 0.775) - width;
+    highp float face = 1.0 - smoothstep(0.0, aa, rim);
+    highp float steel = 0.13 + 0.15 * pier - 0.11 * trace(joint, 0.11);
+    highp float rail = trace(rim, 1.55 * aa) + trace(r - 0.736, aa);
+    highp float panes = step(0.28, fract(sector * 4.0)) * trace(r - 0.799, 0.017);
+    highp float chase = trace(fract(sector * 0.125 - 0.31 * clock) - 0.5, 0.116);
+    highp float dock = face * steel + 0.54 * rail + 0.55 * panes
+        + trace(r - 0.836, 0.022) * (0.16 + 0.83 * chase);
+    // Underside of the rotating ring, with lit service hatches.
+    highp float lower = length(vec2(q.x, (q.y - 0.064) / pitch));
+    dock += (1.0 - face) * (0.32 * trace(lower - 0.855, aa)
+        + (0.083 + 0.18 * trace(joint, 0.11)) * trace(lower - 0.814, 0.052));
+
+    highp vec2 spoke = abs(deck);
+    highp float beam = min(min(spoke.x, spoke.y), 0.7071 * abs(spoke.x - spoke.y));
+    highp float brace = abs(fract(r * 9.0) - 0.5) * 0.088;
+    highp float truss = 0.51 * trace(beam - 0.045, aa) + 0.28 * trace(beam - brace, aa);
+    truss += 0.13 * trace(beam, 0.032) + 0.47 * trace(beam - 0.066, aa) * trace(r - 0.54, 0.12);
+    dock += truss * (1.0 - smoothstep(0.64, 0.71, r));
+
+    highp vec2 a = abs(q);
+    highp float mast = 0.57 * trace(q.x, aa) * (1.0 - step(0.95, a.y));
+    // Twin banks of radiators carried on outriggers at either end of the shaft.
+    highp vec2 panel = abs(a - vec2(0.318, 0.664)) - vec2(0.16, 0.082);
+    highp float edge = max(panel.x, panel.y);
+    highp float fins = trace(fract(a.x * 23.0) - 0.5, 0.28);
+    mast += 0.48 * trace(a.y - 0.664, aa) * (1.0 - step(0.51, a.x))
+        + (0.059 + 0.22 * fins) * (1.0 - step(0.0, edge)) + 0.39 * trace(edge, aa);
+
+    highp float collar = 1.0 - smoothstep(0.023, 0.032, abs(a.y - 0.642));
+    highp float hull = 0.064 + 0.097 * (1.0 - step(0.257, a.y))
+        + 0.043 * (1.0 - step(0.46, a.y)) + 0.067 * collar;
+    highp float side = a.x - hull;
+    highp float skin = max(side, a.y - 0.805);
+    highp float level = trace(fract(q.y * 19.0) - 0.5, 0.21);
+    highp float windows = step(0.4, fract(q.x * 31.0)) * level;
+    highp float hub = 0.14 + 0.08 * q.x / hull * climate.w + 0.23 * collar + 0.51 * windows;
+    mast = mix(mast, hub, 1.0 - smoothstep(0.0, aa, skin)) + 0.61 * trace(skin, aa);
+    highp float lamp = length(vec2(q.x, a.y - 0.944));
+    mast += (0.77 + 0.22 * sin(3.5 * clock)) * (trace(lamp, 0.027) + 0.22 * trace(lamp, 0.078));
+    highp float front = step(0.0, q.y) * face;
+    highp float occlusion = 1.0 - smoothstep(0.0, aa, skin);
+    return dock * (1.0 - occlusion * (1.0 - front)) + mast * (1.0 - front);
+}
+
+// Operator-requested range calibration only. This synthetic target is never
+// associated with a server map, ship or tactical contact.
+highp float calibration(highp vec2 p, highp float time) {
+    highp vec2 q = rotatePair(p, 0.31);
+    highp float radius = length(q);
+    highp float ink = 0.005 + 0.056 * trace(abs(q.x), pixel) + 0.056 * trace(abs(q.y), pixel);
+    highp float phase = 0.41 * time - 0.71;
+    highp vec2 moon = vec2(1.67 * cos(phase), 0.91 * sin(phase));
+    if (radius < 1.0) {
+        highp float z = sqrt(max(0.0, 1.0 - radius * radius));
+        highp float day = smoothstep(-0.71, 0.74, -q.x - 0.28*q.y + 0.38*z);
+        highp vec2 wind = rotatePair(vec2(q.x, z), 0.23 * time + 0.25*sin(11.0*q.y));
+        highp float tide = terrainNoise(vec3(wind*3.4, q.y*18.0));
+        highp float bands = q.y + tide*0.025 + 0.024*sin(wind.x*12.0 + 5.0*q.y);
+        highp float density = 0.43 + 0.14*sin(bands * 26.0) + 0.086*cos(bands * 103.0);
+        highp vec2 dotGrid = fract(p / (pixel * 3.24)) - 0.5;
+        ink = (0.09 + 0.91*day) * density * (0.14 + trace(length(dotGrid), 0.54));
+        ink += 0.54 * trace(radius - 1.0, pixel * 2.3);
+        if (sin(phase) > 0.0)
+            ink *= 1.0 - 0.78 * trace(length(q - moon - vec2(0.16, 0.07)), 0.142);
+    }
+    // Only the near half of the equatorial plane can cross the visible limb.
+    highp vec2 plane = vec2(q.x, q.y / 0.265);
+    highp float d = length(plane);
+    if (radius >= 1.0 || q.y > 0.0) {
+        highp float rings = smoothstep(1.11, 1.16, d) * (1.0 - smoothstep(1.62, 1.67, d));
+        rings *= 1.0 - trace(d - 1.478, 0.035);
+        highp float bands = 0.41 + 0.095*cos(d*82.0) + 0.088*sin(173.0*d);
+        highp float shade = q.x > 0.0 && q.y < 0.0 ? 0.43 : 1.0;
+        ink = mix(ink, bands * shade, rings);
+        ink += 0.43 * trace(d - 1.69, 0.021);
+    }
+    // Discrete rocks in three lanes, with slower motion on the outer orbits.
+    highp vec2 belt = vec2(q.x, q.y / 0.42);
+    highp float dist = length(belt);
+    if ((radius > 1.0 || q.y > 0.0) && dist > 1.76 && dist < 2.27) {
+        highp float lane = floor((dist - 1.76) * 6.0);
+        highp float a = atan(belt.y, belt.x + 0.00001) * 0.159155 - time * (0.021 - 0.003 * lane);
+        highp float arc = fract(a) * 83.0;
+        highp vec4 random = corners(floor(arc)*0.3023 + lane*0.1831);
+        highp vec2 offset = vec2((fract(arc)-0.5)*0.153, dist - 1.84 - lane*0.166 - (random.y-0.5)*0.12);
+        offset.y *= 0.67 + 0.4 * random.x;
+        highp float rock = length(offset) - 0.006 - random.z*random.z*0.027;
+        ink += (0.34 + 0.45*random.w) * (1.0 - smoothstep(0.0, pixel*1.6, rock));
+    }
+    highp vec2 m = (q - moon) / 0.139;
+    if (length(m) < 1.0 && (sin(phase) > 0.0 || radius > 1.0)) {
+        highp float light = smoothstep(-0.12, 0.8, -m.x - 0.24*m.y);
+        ink = 0.016 + light * (0.53 + 0.25 * terrainNoise(vec3(m*4.0, time*0.14)));
+        ink += 0.49 * trace(length(m) - 1.0, 0.123);
+    }
+    return ink;
+}
+
+void fragment() {
+    // DrawTextureScreen flips texture Y. Keep the globe, orbital trace and HUD in screen space.
+    highp vec2 p = (UV * 2.0 - 1.0) * vec2(1.0, -1.0) * aspect;
+    highp float radius = length(p);
+    highp vec2 grid = abs(fract(p / (pixel * 40.0) + 0.5) - 0.5);
+    highp float ink = 0.005 + 0.021 * (1.0 - smoothstep(0.0, 0.026, min(grid.x, grid.y)));
+    highp vec2 orbit = vec2(0.909*p.x - 0.417*p.y, 0.417*p.x + 0.909*p.y);
+    highp float path = abs(length(orbit * vec2(0.54348, 1.96078)) - 1.0);
+    highp float wire = 1.0 - smoothstep(0.0, pixel * 1.55, path);
+    highp float biome = surface.x;
+    highp float haze = 0.055;
+    if (biome == 1.0 || biome == 4.0) haze = 0.107;
+    if (biome == 3.0) haze = 0.146;
+    if (biome == 7.0) haze = 0.009;
+
+    highp float sun = p.x * climate.w - p.y * 0.31;
+    highp float front = 2.0 * acquisition.x - 1.0 - p.y;
+    highp float visible = (acquisition.x >= 1.0 ? 1.0 : smoothstep(-pixel, pixel, front)) * acquisition.z;
+    if (radius < 1.0) {
+        // Exact inverse of CmuOrbitPlot.TryProjectPoint. Neither wind nor interference
+        // changes the projection shared by the surface dots and the survey markers.
+        highp vec2 q = rotatePair(p, climate.y);
+        highp float z = sqrt(max(0.0, 1.0 - dot(q, q)));
+        highp float lat = abs(fract((q.y - 0.13*z) / 0.21 + 0.5) - 0.5)*0.21;
+        highp float lon = abs(fract(atan(q.x, z + 0.00001)/0.325 + 0.5) - 0.5)*0.325;
+        highp float lines = trace(min(lat, lon), pixel*1.2);
+        highp float body = 0.0;
+        if (biome == 0.0) {
+            // No map selected. Leave the coordinate cage on the instrument grid.
+            body = ink + 0.13 * lines;
+        } else if (biome == 8.0) {
+            body = station(q) + 0.054 * lines;
+        } else {
+            highp float y = q.y * tilt.x - z * tilt.y;
+            highp float v = z * tilt.x + q.y * tilt.y;
+            highp float x = q.x * spin.x - v * spin.y;
+            highp float w = v * spin.x + q.x * spin.y;
+            highp float rows = clamp(0.36 / pixel, 22.0, 80.0);
+            highp float row = asin(clamp(y, -1.0, 1.0)) * rows;
+            highp float cols = max(1.0, floor(6.283185 * rows * cos(floor(row + 0.5) / rows) + 0.5));
+            highp vec2 dots = fract(vec2(atan(w, x + 0.00001)*0.159155*cols, row) + 0.5) - 0.5;
+            highp float stipple = 1.0 - smoothstep(0.14, 0.36, max(abs(dots.x), abs(dots.y)));
+            highp float day = 0.21 + 0.79 * smoothstep(-0.44, 0.79, sun + 0.52 * z);
+            body = 0.006 + 0.094 * lines + geography(vec3(x,y,w), day, stipple);
+        }
+        ink = mix(ink, body, visible);
+
+        // Confine acquisition snow and broken horizontal dropouts to the receiving disc.
+        if (acquisition.y > 0.0 || acquisition.x < 1.0) {
+            highp vec2 cell = floor(p / pixel);
+            highp float frame = floor(climate.x * 19.0);
+            highp float band = fract(0.723 * cell.y + frame * 0.31);
+            highp float snow = fract(dot(cell, vec2(0.75488, 0.56984)) + band * band * 17.0 + frame * 0.61);
+            highp float streak = step(0.951, band);
+            ink *= 1.0 - 0.55 * acquisition.y * streak;
+            ink += acquisition.y * (0.019 + 0.11 * streak) * snow;
+            highp float scan = smoothstep(0.0, 0.026, min(acquisition.x, 1.0 - acquisition.x));
+            ink += scan * (trace(front, pixel * 2.1) * (0.71 + 0.31 * snow)
+                + trace(front - 0.031, 0.084) * (0.071 + 0.21 * snow));
+        }
+    } else if (radius < 1.23) {
+        highp float rings = min(abs(radius-1.15), abs(radius-1.032));
+        ink += 0.105 * (1.0 - smoothstep(0.0, pixel*1.3, rings));
+        if (radius > 1.13) {
+            highp float tickIndex = atan(p.y, p.x)*19.09859;
+            highp float tick = abs(fract(tickIndex + 0.5) - 0.5);
+            highp float major = 1.0 - step(0.1, abs(fract(tickIndex * 0.2 + 0.5) - 0.5));
+            ink += (0.18 + 0.23*major) * (1.0 - smoothstep(0.0, 0.001 + pixel*21.0, tick))
+                * (1.0 - smoothstep(1.164 + major*0.04, 1.17 + major*0.04, radius));
+        }
+    }
+    if (orbit.y > 0.0 || radius >= 1.0 || biome == 0.0)
+        ink += (orbit.y > 0.0 ? 0.62 : 0.17) * wire;
+    highp float limb = abs(1.0 - radius);
+    highp float daylight = smoothstep(-0.73, 0.62, sun);
+    highp float rim = 0.32 + 0.48 * daylight;
+    if (biome == 0.0 || biome == 8.0) {
+        rim = biome == 0.0 ? 0.19 : 0.079;
+        haze = 0.0;
+    }
+    ink += visible * (rim * trace(limb, pixel * 1.5)
+        + strength * haze * (0.39 + 0.94 * daylight) * trace(limb, 0.049 + 0.44 * haze));
+    if (acquisition.w > 0.0)
+        ink = calibration(p, acquisition.w);
+    highp float beam = abs(1.0 - UV.y - sweep);
+    ink += strength * (0.034 + 0.25*ink) * (1.0 - smoothstep(0.0, 0.055, beam));
+    highp float edge = abs(UV.y - 0.5) - 0.52 * warmup * warmup;
+    ink *= 1.0 - smoothstep(0.0, 0.018, edge);
+    ink += (1.0 - warmup) * (1.0 - smoothstep(0.0, 0.012, abs(edge)));
+    COLOR = vec4(phosphor * ink, 1.0);
+}

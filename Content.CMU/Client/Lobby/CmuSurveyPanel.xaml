@@ -1,0 +1,65 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:survey="clr-namespace:Content.Client.CMU14.Lobby"
+              Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True"
+              SeparationOverride="6" Margin="10">
+    <BoxContainer Orientation="Horizontal" SeparationOverride="5" MinHeight="32">
+        <Label Name="Planet" StyleClasses="CrtHeading" ClipText="True" VAlign="Center" HorizontalExpand="True" />
+        <Button Name="ZoomOut" Text="−" MinWidth="38" ToolTip="{Loc 'cmu-survey-minus'}" StyleClasses="CrtCommandCell" />
+        <Button Name="FitMap" Text="1.0×" MinWidth="78" ToolTip="{Loc 'cmu-survey-reset'}" StyleClasses="CrtCommandCell" />
+        <Button Name="ZoomIn" Text="+" MinWidth="38" ToolTip="{Loc 'cmu-survey-plus'}" StyleClasses="CrtCommandCell" />
+        <Button Name="ShowGrid" ToggleMode="True" Text="{Loc 'cmu-survey-grid'}" StyleClasses="CrtCommandCell" />
+        <Button Name="ShowLabels" ToggleMode="True" Text="{Loc 'cmu-survey-labels'}" StyleClasses="CrtCommandCell" />
+        <Button Name="Navigator" ToggleMode="True" Text="{Loc 'cmu-tac-nav'}" ToolTip="{Loc 'cmu-tac-nav-hint'}" StyleClasses="CrtCommandCell" />
+        <Button Name="Ruler" ToggleMode="True" Text="{Loc 'cmu-survey-measure'}" ToolTip="{Loc 'cmu-survey-measure-hint'}" StyleClasses="CrtCommandCell" />
+        <Button Name="RouteMode" ToggleMode="True" Text="{Loc 'cmu-tac-route'}" ToolTip="{Loc 'cmu-tac-route-hint'}" StyleClasses="CrtCommandCell" />
+        <Button Name="Undo" Text="{Loc 'cmu-tac-undo'}" ToolTip="{Loc 'cmu-tac-undo-hint'}" StyleClasses="CrtCommandCell" />
+        <Button Name="Erase" Text="{Loc 'cmu-survey-clear'}" StyleClasses="CrtCommandCell" />
+    </BoxContainer>
+    <BoxContainer Orientation="Horizontal" SeparationOverride="10" VerticalExpand="True">
+        <BoxContainer Orientation="Vertical" SeparationOverride="5" HorizontalExpand="True">
+            <survey:CmuSurfacePlot Name="Surface" HorizontalExpand="True" VerticalExpand="True" />
+            <BoxContainer Orientation="Horizontal" SeparationOverride="8" MinHeight="42">
+                <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True" SeparationOverride="3">
+                    <Label Name="SiteTitle" StyleClasses="CrtHeadingSmall" ClipText="True" />
+                    <Label Name="SiteInfo" ClipText="True" />
+                </BoxContainer>
+                <Button Name="ScopeRoute" Text="{Loc 'cmu-tac-frame'}" StyleClasses="CrtCommandCell" Visible="False" />
+                <Button Name="Cross" StyleClasses="CrtCommandCell" Visible="False" />
+            </BoxContainer>
+        </BoxContainer>
+        <BoxContainer Name="Rail" Orientation="Vertical" SetWidth="302" SeparationOverride="5">
+            <BoxContainer Name="Floors" Orientation="Horizontal" MinHeight="31" SeparationOverride="4">
+                <Button Name="Down" Text="Z−" MinWidth="48" ToolTip="{Loc 'cmu-tac-down'}" StyleClasses="CrtCommandCell" />
+                <Button Name="Deck" HorizontalExpand="True" ClipText="True" ToolTip="{Loc 'cmu-tac-surface-hint'}" StyleClasses="CrtCommandCell" />
+                <Button Name="Up" Text="Z+" MinWidth="48" ToolTip="{Loc 'cmu-tac-up'}" StyleClasses="CrtCommandCell" />
+            </BoxContainer>
+            <Button Name="Gov" StyleClasses="CrtCommandCell" MinHeight="30" ClipText="True" />
+            <Label Name="GovLocation" ClipText="True" Margin="8 0" />
+            <Button Name="Op" StyleClasses="CrtCommandCell" MinHeight="30" ClipText="True" />
+            <Label Name="OpLocation" ClipText="True" Margin="8 0" />
+            <Label Name="NoSides" Text="{Loc 'cmu-survey-await'}" StyleClasses="CrtHeadingSmall" ClipText="True" />
+            <PanelContainer StyleClasses="CrtDivider" />
+            <BoxContainer Orientation="Horizontal" SeparationOverride="3" MinHeight="30">
+                <Button Name="Objects" HorizontalExpand="True" Text="{Loc 'cmu-survey-labels'}" StyleClasses="CrtCommandCell" ToggleMode="True" ClipText="True" />
+                <Button Name="Key" HorizontalExpand="True" Text="{Loc 'cmu-tac-key'}" StyleClasses="CrtCommandCell" ToggleMode="True" ClipText="True" />
+                <Button Name="Stops" HorizontalExpand="True" StyleClasses="CrtCommandCell" ToggleMode="True" ClipText="True" />
+            </BoxContainer>
+            <BoxContainer Name="Find" Orientation="Horizontal" SeparationOverride="3">
+                <LineEdit Name="Filter" PlaceHolder="{Loc 'cmu-survey-search'}" MinHeight="30" HorizontalExpand="True" />
+                <Button Name="Reset" Text="×" MinWidth="34" ToolTip="{Loc 'cmu-tac-reset'}" StyleClasses="CrtCommandCell" />
+            </BoxContainer>
+            <Label Name="ListHeading" StyleClasses="CrtHeadingSmall" ClipText="True" Margin="3 2 0 1" />
+            <ScrollContainer Name="SiteScroll" HScrollEnabled="False" VerticalExpand="True">
+                <BoxContainer Name="SiteList" Orientation="Vertical" SeparationOverride="3" HorizontalExpand="True" />
+            </ScrollContainer>
+            <Button Name="Locate" Text="{Loc 'cmu-survey-track'}" StyleClasses="CrtCommandCell" MinHeight="32" />
+        </BoxContainer>
+    </BoxContainer>
+    <PanelContainer StyleClasses="CrtDivider" />
+    <BoxContainer Orientation="Horizontal" MinHeight="23" SeparationOverride="8">
+        <Label Name="Sector" StyleClasses="CrtHeadingSmall" VAlign="Center" />
+        <Label Name="Status" HorizontalExpand="True" ClipText="True" VAlign="Center" />
+        <Label Name="Distance" StyleClasses="CrtHeadingSmall" VAlign="Center" />
+    </BoxContainer>
+</BoxContainer>

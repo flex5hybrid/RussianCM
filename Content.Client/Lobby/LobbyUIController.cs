@@ -186,6 +186,7 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     public void OnStateExited(LobbyState state)
     {
         PreviewPanel?.SetLoaded(false);
+        _savePanel?.Close(); // CMU14: a modal draft prompt must not survive the lobby.
         _characterSetup?.Shutdown();
         _profileEditor?.Orphan();
         _characterSetup?.Orphan();
@@ -333,27 +334,24 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         _profileEditor?.RefreshRMC(_linkAccount.Tier);
     }
 
+    // CMU14 Personnel Begin: keep a rejected draft in the editor.
     private void SaveProfile()
     {
-        DebugTools.Assert(EditedProfile != null);
-
-        if (EditedProfile == null || EditedSlot == null)
+        if (!TrySaveDraft())
             return;
 
-        var selected = _preferencesManager.Preferences?.SelectedCharacterIndex;
-
-        if (selected == null)
-            return;
-
-        _preferencesManager.UpdateCharacter(EditedProfile, EditedSlot.Value);
         ReloadCharacterSetup();
+        _characterSetup?.MarkSent();
+        PersonnelTone(true);
     }
+    // CMU14 End
 
     private void CloseProfileEditor()
     {
         if (_profileEditor == null)
             return;
 
+        _profileEditor.CloseJobWindows(); // CMU14: do not leave job dialogs bound to a discarded profile.
         _profileEditor.SetProfile(null, null);
         _profileEditor.Visible = false;
 
@@ -367,31 +365,9 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         // cmu edit end
     }
 
-    private void OpenSavePanel()
-    {
-        if (_savePanel is { IsOpen: true })
-            return;
-
-        _savePanel = new CharacterSetupGuiSavePanel();
-
-        _savePanel.SaveButton.OnPressed += _ =>
-        {
-            SaveProfile();
-
-            _savePanel.Close();
-
-            CloseProfileEditor();
-        };
-
-        _savePanel.NoSaveButton.OnPressed += _ =>
-        {
-            _savePanel.Close();
-
-            CloseProfileEditor();
-        };
-
-        _savePanel.OpenCentered();
-    }
+    // CMU14 Personnel Begin: share the desktop close action with the observer window.
+    private void OpenSavePanel() => OpenSavePanel("cmu-files-leave", CloseProfileEditor);
+    // CMU14 End
 
     private (CharacterSetupGui, HumanoidProfileEditor) EnsureGui()
     {
@@ -418,43 +394,10 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
         _characterSetup = new CharacterSetupGui(_profileEditor);
 
-        _characterSetup.CloseButton.OnPressed += _ =>
-        {
-            // Open the save panel if we have unsaved changes.
-            if (_profileEditor.Profile != null && _profileEditor.IsDirty)
-            {
-                OpenSavePanel();
-
-                return;
-            }
-
-            // Reset sliders etc.
-            CloseProfileEditor();
-        };
-
+        // CMU14 Personnel Begin: changing the file must use the same confirmation as closing.
+        BindPersonnel(_characterSetup);
         _profileEditor.Save += SaveProfile;
-
-        _characterSetup.SelectCharacter += args =>
-        {
-            _preferencesManager.SelectCharacter(args);
-            ReloadCharacterSetup();
-        };
-
-        _characterSetup.DeleteCharacter += args =>
-        {
-            _preferencesManager.DeleteCharacter(args);
-
-            // Reload everything
-            if (EditedSlot == args)
-            {
-                ReloadCharacterSetup();
-            }
-            else
-            {
-                // Only need to reload character pickers
-                _characterSetup?.ReloadCharacterPickers();
-            }
-        };
+        // CMU14 End
 
         if (_stateManager.CurrentState is LobbyState lobby)
         {

@@ -41,6 +41,7 @@ internal sealed class CmuUiFonts(IResourceCache resources, ISystemFontManager sy
             !(primaryPath.StartsWith("/Fonts/NotoSans", StringComparison.Ordinal) ||
               primaryPath.StartsWith("/EngineFonts/NotoSans/", StringComparison.Ordinal) ||
               primaryPath.StartsWith("/Fonts/UAVOSD/", StringComparison.Ordinal) ||
+              primaryPath.StartsWith("/Fonts/PTSansNarrow/", StringComparison.Ordinal) ||
               primaryPath.StartsWith("/Fonts/RobotoMono/", StringComparison.Ordinal) ||
               primaryPath.StartsWith("/Fonts/Cozette/", StringComparison.Ordinal)))
             return original;

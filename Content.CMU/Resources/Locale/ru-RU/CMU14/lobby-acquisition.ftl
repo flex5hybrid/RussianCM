@@ -1,0 +1,11 @@
+cmu-orbit-rescan = Скан
+cmu-orbit-tooltip = Повторить поиск и сканирование цели
+cmu-orbit-track = СОПРОВОЖДЕНИЕ
+cmu-orbit-break = ПОТЕРЯ ЦЕЛИ
+cmu-orbit-search = ПОИСК ЦЕЛИ
+cmu-orbit-survey = СКАНИРОВАНИЕ
+cmu-orbit-lock = ЦЕЛЬ ЗАХВАЧЕНА
+cmu-orbit-relay = РЕТРАНСЛЯТОР
+cmu-orbit-sim = КАЛИБРОВКА  /  СИМУЛЯЦИЯ
+cmu-orbit-stop = ЛКМ  /  ВЕРНУТЬСЯ К ОБЗОРУ
+cmu-orbit-training = ПКМ — калибровка орбитального дисплея

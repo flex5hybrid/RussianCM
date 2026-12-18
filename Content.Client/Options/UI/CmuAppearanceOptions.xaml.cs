@@ -31,6 +31,15 @@ public sealed partial class CmuAppearanceOptions : BoxContainer
             new OptionDropDownCVar<string>.ValueOption(CCVars.CMUUiFontNotoSansDisplay, Loc.GetString("cmu-ui-font-noto-display")),
         ]);
         controller.AddOptionCheckBox(CCVars.CMUCrtMenuEffect, CrtMenuEffectCheckBox);
+        // CMU14: the lobby has its own terminal mode and signal strength.
+        controller.AddOptionCheckBox(CCVars.CMULobbyTerminal, LobbyTerminalCheckBox);
+        controller.AddOptionDropDown(CCVars.CMULobbySignal, LobbySignalDropDown,
+        [
+            new OptionDropDownCVar<int>.ValueOption(-1, Loc.GetString("cmu-os-auto")),
+            new OptionDropDownCVar<int>.ValueOption(100, Loc.GetString("cmu-lobby-profile-authentic")),
+            new OptionDropDownCVar<int>.ValueOption(60, Loc.GetString("cmu-lobby-profile-standard")),
+            new OptionDropDownCVar<int>.ValueOption(0, Loc.GetString("cmu-lobby-profile-clean")),
+        ]);
         controller.AddOptionPercentSlider(CCVars.CMUCrtEffectIntensity, CrtIntensitySlider);
         // CMU14: client-only display sampling, independent of gameplay and input bindings.
         controller.AddOptionCheckBox(CCVars.CMUCrtDisplayEffect, CrtDisplayEffectCheckBox);

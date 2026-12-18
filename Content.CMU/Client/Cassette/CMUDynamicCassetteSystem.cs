@@ -100,15 +100,18 @@ public sealed class CMUDynamicCassetteSystem : EntitySystem
         RememberTrack(message.TrackId);
     }
 
-    internal void OnTrackCacheRequest(CMUCassetteTrackCacheRequestMsg message)
+    internal static CMUCassetteTrackCacheMsg TrackCacheReply(
+        IEntitySystemManager systems, CMUCassetteTrackCacheRequestMsg request)
     {
-        var trackIds = new Guid[_knownTracks.Count];
-        _knownTracks.CopyTo(trackIds);
-        _net.ClientSendMessage(new CMUCassetteTrackCacheMsg
+        // A server can request the cache before the client starts entity systems.
+        // The cache belongs to this session, so there are no tracks to advertise yet.
+        var reply = new CMUCassetteTrackCacheMsg { RequestId = request.RequestId };
+        if (systems.TryGetEntitySystem<CMUDynamicCassetteSystem>(out var cassette))
         {
-            RequestId = message.RequestId,
-            TrackIds = trackIds,
-        });
+            reply.TrackIds = new Guid[cassette._knownTracks.Count];
+            cassette._knownTracks.CopyTo(reply.TrackIds);
+        }
+        return reply;
     }
 
     internal void OnUploadResult(CMUCassetteUploadResultMsg message)

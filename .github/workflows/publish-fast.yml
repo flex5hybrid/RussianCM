@@ -10,7 +10,7 @@ on:
   # - cron: '0 10 * * *'
     inputs:
       use_changelog:
-        description: Assemble changelog before packaging
+        description: Require a merged, up-to-date changelog before publishing
         type: boolean
         default: false
 
@@ -22,21 +22,21 @@ env:
 jobs:
   changelog:
     uses: ./.github/workflows/update-changelog.yml
-    if: inputs.use_changelog == true
-    secrets: inherit
+    if: inputs.use_changelog == true && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     permissions:
       contents: write
-      pull-requests: read
+      pull-requests: write
 
   publish_start:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Start publish
     # CMU14 Begin: pin the entire release to the assembled changelog commit.
     needs: changelog
     if: >-
-      !cancelled() &&
-      (needs.changelog.result == 'success' || needs.changelog.result == 'skipped')
+      !cancelled() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (needs.changelog.result == 'success' || (!inputs.use_changelog && needs.changelog.result == 'skipped'))
     # CMU14 End
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       already-published: ${{ steps.start.outputs.already-published }}
@@ -67,14 +67,15 @@ jobs:
           PUBLISH_VERSION: ${{ steps.checkout.outputs.commit }} # CMU14
 
   package:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Package ${{ matrix.name }}
     needs: publish_start
     if: >-
       always() &&
       needs.publish_start.result == 'success' &&
       needs.publish_start.outputs.already-published != 'true'
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 90 # CMU14: allow packaging plus a one-hour upload.
     strategy:
       fail-fast: false
       matrix:
@@ -84,15 +85,12 @@ jobs:
             restore: |
               dotnet restore Content.Packaging/Content.Packaging.csproj
               dotnet restore Content.Client/Content.Client.csproj
-            runner: blacksmith-8vcpu-ubuntu-2404
           - name: server-win-x64
             command: server --platform win-x64
             restore: dotnet restore Content.Server/Content.Server.csproj --runtime win-x64 /p:TargetOs=Windows
-            runner: blacksmith-4vcpu-ubuntu-2404
           - name: server-linux-x64
             command: server --platform linux-x64
             restore: dotnet restore Content.Server/Content.Server.csproj --runtime linux-x64 /p:TargetOs=Linux
-            runner: blacksmith-4vcpu-ubuntu-2404
 
     steps:
       - uses: actions/checkout@v7
@@ -153,18 +151,21 @@ jobs:
           compression-level: 0
 
       - name: Upload ${{ matrix.name }} to Robust.Cdn
-        run: python3 Tools/publish_multi_request.py upload release/*.zip
+        run: python3 Tools/publish_multi_request.py upload --package ${{ matrix.name }} release/*.zip # CMU14
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
 
+  # CMU14: only commit a complete transaction. The next start resets interrupted uploads.
   publish_finish:
+    environment: production # CMU14: restrict to the default branch in repository settings.
     name: Finish publish
     if: >-
-      always() &&
+      !cancelled() &&
+      needs.package.result == 'success' &&
       needs.publish_start.result == 'success' &&
       needs.publish_start.outputs.already-published != 'true'
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -198,10 +199,12 @@ jobs:
           script: |
             await require('./.github/scripts/test_merge.js').endAll({github, context, core});
 
-      - name: Abort incomplete publish
-        if: needs.package.result != 'success'
-        continue-on-error: true
-        run: python3 Tools/publish_multi_request.py finish
-        env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-          PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 Begin: finish is not an abort endpoint. Never commit incomplete uploads.
+      # - name: Abort incomplete publish
+      #   if: needs.package.result != 'success'
+      #   continue-on-error: true
+      #   run: python3 Tools/publish_multi_request.py finish
+      #   env:
+      #     PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+      #     PUBLISH_VERSION: ${{ needs.publish_start.outputs.ref }} # CMU14
+      # CMU14 End

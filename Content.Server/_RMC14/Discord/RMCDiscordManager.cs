@@ -43,6 +43,7 @@ public sealed partial class RMCDiscordManager
             }
 
             InitializeAccountLinking(); // CMU14: account linking lives in the game bot.
+            InitializeBanPanel(); // CMU14
             _discordThread = Task.Run(async () =>
             {
                 try { await DiscordThreadMain(); }
@@ -93,6 +94,7 @@ public sealed partial class RMCDiscordManager
         _client.Ready += OnDiscordReady;
         _client.ButtonExecuted += OnAccountLinkButton; // CMU14
         _client.ModalSubmitted += OnAccountLinkModal; // CMU14
+        _banPanel?.Connect(_client); // CMU14
 
         await _client.LoginAsync(TokenType.Bot, _config.GetCVar(RMCCVars.RMCDiscordToken));
         await _client.StartAsync();

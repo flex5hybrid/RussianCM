@@ -190,7 +190,7 @@ public sealed partial class ChatSystem
             RaiseLocalEvent(source, new EntitySpokeEvent(source, string.Join(' ', spoken), null, null, language), true);
 
         if (!hideLog)
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} in {language}: {action}");
+            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} in {language}: {action:spoken}");
 
         return true;
     }

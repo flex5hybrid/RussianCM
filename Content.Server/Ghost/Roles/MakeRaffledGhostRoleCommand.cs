@@ -48,17 +48,18 @@ namespace Content.Server.Ghost.Roles
                 return;
             }
 
-            if (_entManager.TryGetComponent(uid, out GhostRoleComponent? ghostRole))
-            {
-                shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostRoleComponent)}");
-                return;
-            }
+            // CMU14: reuse vacant roles after validating the full request.
+            // if (_entManager.TryGetComponent(uid, out GhostRoleComponent? ghostRole))
+            // {
+            //     shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostRoleComponent)}");
+            //     return;
+            // }
 
-            if (_entManager.HasComponent<GhostTakeoverAvailableComponent>(uid))
-            {
-                shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostTakeoverAvailableComponent)}");
-                return;
-            }
+            // if (_entManager.HasComponent<GhostTakeoverAvailableComponent>(uid))
+            // {
+            //     shell.WriteLine($"Entity {metaData.EntityName} with id {uid} already has a {nameof(GhostTakeoverAvailableComponent)}");
+            //     return;
+            // }
 
             var name = args[1];
             var description = args[2];
@@ -114,8 +115,14 @@ namespace Content.Server.Ghost.Roles
                 };
             }
 
-            ghostRole = _entManager.AddComponent<GhostRoleComponent>(uid.Value);
-            _entManager.AddComponent<GhostTakeoverAvailableComponent>(uid.Value);
+            // CMU14: retain role restrictions and refuse occupied or reserved bodies.
+            // ghostRole = _entManager.AddComponent<GhostRoleComponent>(uid.Value);
+            // _entManager.AddComponent<GhostTakeoverAvailableComponent>(uid.Value);
+            if (!_entManager.System<GhostRoleSystem>().CMUTryReoffer(uid.Value, out var ghostRole))
+            {
+                shell.WriteLine(Loc.GetString("cmu-ghost-role-reserved"));
+                return;
+            }
             ghostRole.RoleName = name;
             ghostRole.RoleDescription = description;
             ghostRole.RoleRules = rules;

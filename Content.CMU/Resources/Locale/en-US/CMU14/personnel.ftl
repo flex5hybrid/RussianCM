@@ -1,0 +1,17 @@
+cmu-personnel-file = File
+cmu-personnel-form = Profile
+cmu-personnel-look = Appearance
+cmu-personnel-jobs = Assignments
+cmu-personnel-special = Special
+cmu-personnel-kit = Loadout
+cmu-personnel-civilian = Out of uniform
+cmu-personnel-side-help = How teams and fallback choices work
+cmu-personnel-preview = Preview
+cmu-personnel-face = Face
+cmu-personnel-left = Rotate left
+cmu-personnel-right = Rotate right
+cmu-personnel-uniform = Show uniform
+cmu-personnel-age = Age · { $age }
+cmu-personnel-identity = Identity
+cmu-personnel-service = Service preferences
+cmu-personnel-transfer = Import and export

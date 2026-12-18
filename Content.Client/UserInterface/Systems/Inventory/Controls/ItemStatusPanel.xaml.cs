@@ -43,8 +43,9 @@ public sealed partial class ItemStatusPanel : Control
         _legacyHighlight ??= (StyleBoxTexture) HighlightPanel.PanelOverride!;
         if (Theme.ID == "SS14DefaultTheme")
         {
-            Panel.PanelOverride = new CmuHudStyleBox { OutlineOnly = true }; // CMU14: world visibility.
-            HighlightPanel.PanelOverride = new CmuHudStyleBox { Selected = true, OutlineOnly = true };
+            // CMU14: paint the selected side in the same area, below every item-specific control.
+            Panel.PanelOverride = new CmuHandPlate(location, false);
+            HighlightPanel.PanelOverride = new CmuHandPlate(location, true);
             Contents.Margin = new Thickness(6, 5, 6, 4);
             _side = location;
             return;

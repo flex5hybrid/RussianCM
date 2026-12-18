@@ -629,6 +629,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("uuid")
                         .HasColumnName("banning_admin");
 
+                    b.Property<string>("CMUAdminNickname") // CMU14
+                        .HasColumnType("text")
+                        .HasColumnName("cmu_admin_nickname");
+
                     b.Property<int>("ExemptFlags")
                         .HasColumnType("integer")
                         .HasColumnName("exempt_flags");
@@ -2515,6 +2519,14 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("uuid")
                         .HasColumnName("banning_admin_id");
 
+                    b.Property<string>("CMUUnbanAdminNickname") // CMU14
+                        .HasColumnType("text")
+                        .HasColumnName("cmu_unban_admin_nickname");
+
+                    b.Property<string>("CMUUnbanReason")
+                        .HasColumnType("text")
+                        .HasColumnName("cmu_unban_reason");
+
                     b.Property<DateTime?>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
@@ -2545,6 +2557,7 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnName("type");
 
                     b.Property<DateTime?>("UnbannedAt")
+                        .IsConcurrencyToken() // CMU14
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("unbanned_at");
 
@@ -3126,6 +3139,14 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.Property<int>("BanId")
                         .HasColumnType("integer")
                         .HasColumnName("ban_id");
+
+                    b.Property<string>("CMUUnbanAdminNickname") // CMU14
+                        .HasColumnType("text")
+                        .HasColumnName("cmu_unban_admin_nickname");
+
+                    b.Property<string>("CMUUnbanReason")
+                        .HasColumnType("text")
+                        .HasColumnName("cmu_unban_reason");
 
                     b.Property<DateTime>("UnbanTime")
                         .HasColumnType("timestamp with time zone")

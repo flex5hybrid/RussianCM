@@ -61,6 +61,8 @@ public sealed partial class CrtScreenControl : Control
 
     public float? Vignette { get; set; }
 
+    public float? LocalIntensity { get; set; }
+
     /// <summary>
     ///     Seconds between roll bars; null falls through to the cvar. Overridable for the same reason
     ///     as the two above: the shipped 19s is right for a surface being used and far too slow for
@@ -133,7 +135,7 @@ public sealed partial class CrtScreenControl : Control
         && Visible
         && PixelSize.X > 0 && PixelSize.Y > 0
         && (Force || StyleNano.CrtUiEnabled)
-        && _cfg.GetCVar(CCVars.CMUCrtEffectIntensity) > 0f
+        && (LocalIntensity ?? _cfg.GetCVar(CCVars.CMUCrtEffectIntensity)) > 0f
         && _cfg.GetCVar(CCVars.CMUCrtMenuEffect);
 
     public CrtScreenControl()
@@ -161,7 +163,7 @@ public sealed partial class CrtScreenControl : Control
     {
         if (Source == null || !Drawing)
             return;
-        LastError = _cmuCapture.Draw(Source, renderHandle, true, false, 1)
+        LastError = _cmuCapture.Draw(Source, renderHandle, true, false, 1, LocalIntensity)
             ? null : "CRT capture unavailable";
     }
 

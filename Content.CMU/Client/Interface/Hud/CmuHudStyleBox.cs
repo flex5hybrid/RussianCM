@@ -42,11 +42,34 @@ public sealed class CmuHudStyleBox : StyleBox
         }
 
         var edge = Selected ? CmuHudStyle.SelectionColor : CmuHudStyle.EdgeColor;
-        // Resting HUD cells retain their transparent fill and a quiet, complete perimeter.
+        // Outline-only overlays must leave the slot artwork unobscured.
         if (OutlineOnly && !Selected)
             edge = edge.WithAlpha(0.35f);
 
-        // Whole rectangular rules describe table/window boundaries without decorative brackets.
+        if (!OutlineOnly && box.Width > 12 * line && box.Height > 8 * line)
+        {
+            var key = Selected && Inverse ? CmuHudStyle.InverseTextColor : CmuHudStyle.SelectionColor;
+            if (Selected || Tone is CmuHudTone.Hover or CmuHudTone.Header)
+            {
+                var thickness = (Tone == CmuHudTone.Header ? 3 : 2) * line;
+                CmuCrtWindowsUIController.DrawFill(handle,
+                    new UIBox2(box.Left, box.Top, box.Left + thickness, box.Bottom),
+                    key.WithAlpha(Opacity));
+            }
+
+            // A narrow bank of phosphor ticks on header strips, beneath their contents.
+            if (Tone == CmuHudTone.Header && box.Width >= 140 * uiScale)
+            {
+                for (var i = 0; i < 8; i++)
+                {
+                    var x = box.Right - (i * 6 + 8) * line;
+                    CmuCrtWindowsUIController.DrawFill(handle,
+                        new UIBox2(x - 3 * line, box.Top + 2 * line, x, box.Top + 4 * line),
+                        key.WithAlpha(Opacity * (0.68f - i * 0.065f)));
+                }
+            }
+        }
+
         CmuCrtWindowsUIController.DrawFill(handle, new UIBox2(box.Left, box.Top, box.Right, box.Top + line), edge);
         CmuCrtWindowsUIController.DrawFill(handle, new UIBox2(box.Left, box.Bottom - line, box.Right, box.Bottom), edge);
         CmuCrtWindowsUIController.DrawFill(handle, new UIBox2(box.Left, box.Top + line, box.Left + line, box.Bottom - line), edge);
