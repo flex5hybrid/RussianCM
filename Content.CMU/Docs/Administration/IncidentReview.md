@@ -12,21 +12,28 @@ Start in Admin Logs or right-click a player and choose **View Logs**. The genera
 
 ## Review a mini replay
 
-Select an event with a position and press **Mini replay**. The clip includes up to six seconds on either side of the event. It draws nearby actions from all severities in the same 9 × 9 area. It also includes unpositioned entries involving the original participants. **Back to logs** restores the list where you left it.
+Select an event with a position and press **Mini replay**. The first view opens just before the event. **Back to logs** restores the search and selected entry.
 
-- Drag the slider to pause and scrub. Click an action time or use **Previous** and **Next** to inspect individual entries, including those with identical timestamps. The gold mark indicates the selected incident. **Jump to incident** returns to that exact entry.
-- Choose 0.5×, 1×, 2× or 4×. Playback holds briefly at the incident. Gold squares mark recorded action locations. The order of actions is taken from log timestamps and IDs.
-- Right-click a player or use **Follow** to zoom in. A cyan ring and short trail identify them. Choose **Whole scene** to zoom out. **Names** toggles name labels.
-- The server samples player characters five times a second and keeps up to ten minutes or 450,000 positions in memory for the current round. The viewer interpolates short movements and leaves gaps for missing samples and sudden relocations. The map and outfits come from the selected event. A player who was absent at that moment can appear with a basic sprite.
-- Older entries can still show an action timeline without movement. In busy scenes the clip can include up to 40 tracks and the closest 48 matching actions sampled from up to 512 entries on each side. If you opened a live incident immediately, reopening it after six seconds can show more of the aftermath.
+- The top slider spans the recorded round. Drag it to a time or use the one- and five-minute buttons repeatedly in either direction. **Latest** fetches the newest available time. **Jump to incident** returns to the selected log.
+- The lower slider scrubs the loaded seconds. Playback loads the next section automatically. Choose a speed from 0.25× to 8×. Click a time in the event list or use **Previous** and **Next** to distinguish events with the same timestamp.
+- The three rows above the lower slider show speech, combat and other actions. Click a marker to pause on that event. Gold marks the original incident. The list includes nearby events of all severities and unpositioned entries involving the original participants.
+- Right-click a character or the body of a vehicle to follow it. A cyan ring and trail show the tracked movement. The **Follow** menu also works when several people or vehicles overlap. Select **Whole scene** to stop following.
+- Use the mouse wheel over a point to zoom there, **Fit** to see the recorded area, or switch off **Events** to give the map more room. The viewer remembers the zoom level when loading another time.
+- **Chat** shows local speech, whispers and emotes using your bubble settings. Radio and subtle emotes are labeled. When the game chooses a line for a scream or pain emote, the popup shows that line and the list keeps the original action. A bubble identifies the source. It does not prove a particular person heard or understood the message.
+- On a medical body, the sprite shows visible wounds, burns, bandages, splints and casts. A missing limb disappears with its markings and treatment. Rewind to see the change. These layers show what an observer could see. A hit may cause damage below the threshold for a visible wound.
+- **Actions** shows visible progress bars, weapon use, projectiles and hit markers. A muzzle flash shows aim. Trails follow sampled projectile positions. A hit marker identifies a recorded impact. Numbers show logged damage after mitigation when available. Hover a character to check held items.
 
 ## Read the scene
 
-When an event has a position, the server records a 9 × 9 area at that moment. The white outline marks the event tile. Hover over a tile to see coordinates, the floor, door states and objects, including stacked items. Click to pin the readout and click the same tile again to release it.
+A positioned event saves a 9 × 9 snapshot. **Smaller** and **Larger** resize that preview. Click a tile to pin its contents. **Subfloor** reveals covered utilities. The replay can combine nearby snapshots in a 15 × 15 view. The timestamp identifies the main snapshot. In quiet intervals the viewer can use the original terrain as a reference. Blank areas can mean missing coverage.
 
-The preview uses the game's layered sprites and floor textures. New scenes record position within each tile, facing, floor variants, open or closed doors, and character details including posture, visible clothing and held items. Walls connect to other recorded walls in the scene. Older scenes use default appearances where those details are missing. Entries recorded before scene capture may have only positions or no location at all.
+Scenes use the game’s sprites and floor textures. New snapshots can include 128 objects and 48 decals, with priority for characters and vehicles. Clothing, loose objects, walls, doors and floor markings come from snapshots. They can change between sections. Pockets and storage contents are excluded. Lighting, sight lines, custom equipment and animations can differ from a player's view.
 
-A scene can show up to 80 objects, prioritizing people and nearby objects. It excludes the contents of pockets and containers and covered subfloor equipment. Treat it as a reconstruction. Lighting, sight lines, animation frames, custom changes to equipment and movement between entries can differ from what a player saw.
+The camera tracks vehicle position and facing even when a vehicle is empty. This includes jeeps, trucks, APCs, tanks, mechs and power loaders. A vehicle’s separate interior is a different location. To review it, open an event inside the vehicle. Exterior sprites can differ in paint, damage and attachments.
+
+With admin logging on, the server samples visible hands, timed actions, player characters, medical bodies and vehicles five times a second. A patient can still be tracked while their player is a ghost. Projectile positions come from launch, simulation updates and collision. Short movements are interpolated. The server stores compressed movement pages in a temporary file for the current round and clears them on round change, logging shutdown or server shutdown. Earlier rounds still have their stored events and snapshots. Missing motion cannot be reconstructed.
+
+Busy sections can show a selection of events and tracks. A section includes up to 40 tracks, 96 events and 160 projectile paths with a combined limit of 2,400 projectile samples. Check the full log if the viewer reports a limit.
 
 Right-click the summary or open **Actions** to teleport to a recorded tile in the current round. Normal teleport permissions apply. **Follow live** follows the selected event’s participant in the current round. When several people are involved, choose one. **Follow fight** targets the latest recorded combatant when no participant is selected. Both require an admin ghost. Replay camera controls never move your live character.
 

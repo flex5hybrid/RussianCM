@@ -32,6 +32,7 @@ public sealed partial class AdminLogsControl
     private readonly Label _range = new() { VerticalAlignment = VAlignment.Center, FontColorOverride = Color.FromHex("#A2BCD3") };
     private readonly List<SharedAdminLog> _sequence = new();
     private readonly CMUIncidentMap _map = new();
+    private float _previewScale = 1f;
     private readonly RichTextLabel _eventTitle = new() { HorizontalExpand = true };
     private readonly RichTextLabel _location = new() { HorizontalExpand = true };
     private readonly RichTextLabel _nearby = new() { HorizontalExpand = true };
@@ -126,6 +127,22 @@ public sealed partial class AdminLogsControl
         };
         details.AddChild(_raw);
         details.AddChild(_location);
+        var sizing = new WrapContainer { SeparationOverride = 4 };
+        void ResizePreview(float factor)
+        {
+            _previewScale = Math.Clamp(_previewScale * factor, 0.5f, 2f);
+            _map.SetHeight = Math.Clamp(_layoutSize.Y * 0.39f, 198, 432) * _previewScale;
+        }
+        sizing.AddChild(ActionButton("cmu-logs-smaller", () => ResizePreview(0.8f)));
+        sizing.AddChild(ActionButton("cmu-logs-larger", () => ResizePreview(1.25f)));
+        sizing.AddChild(ActionButton("cmu-logs-zoom-out", () => _map.Zoom(-1)));
+        sizing.AddChild(ActionButton("cmu-logs-zoom-in", () => _map.Zoom(1)));
+        sizing.AddChild(ActionButton("cmu-logs-fit", () => { _map.SetZoom(0); _previewScale = 1; ResizePreview(1); }));
+        var utilities = new Button { Text = Loc.GetString("cmu-logs-utilities"), ToggleMode = true };
+        utilities.OnToggled += args => _map.ShowSubfloor = args.Pressed;
+        sizing.AddChild(utilities);
+        _map.OnVisibilityChanged += _ => sizing.Visible = _map.Visible;
+        details.AddChild(sizing);
         details.AddChild(_map);
         details.AddChild(_nearby);
         _map.Describe += text => _nearby.SetMessage(text, Color.FromHex("#ABC5DB"));
@@ -178,7 +195,7 @@ public sealed partial class AdminLogsControl
     {
         _layoutSize = size;
         var width = size.X > 0 ? size.X : 1200;
-        _map.SetHeight = Math.Clamp(size.Y * 0.39f, 198, 432);
+        _map.SetHeight = Math.Clamp(size.Y * 0.39f, 198, 432) * _previewScale;
         CMUSidebar.Visible = CMUFilterToggle.Pressed;
         CMUTypePanel.Visible = CMUAdvanced.Pressed;
         CMUPlayerPanel.Visible = !CMUAdvanced.Pressed || size.Y >= 680;

@@ -9,6 +9,10 @@ public sealed partial class AdminLogsControl
     private readonly Button _replay = new() { Text = Loc.GetString("cmu-logs-mini") };
     private CMUReplayPanel? _clip;
     private int? _pendingReplay;
+    private int _nextReplaySerial;
+    private int _pendingSerial;
+    private bool _resumeReplay;
+    private long? _resumeTime;
 
     internal void RequestReplay()
     {
@@ -17,20 +21,45 @@ public sealed partial class AdminLogsControl
             return;
 
         SetPlaying(false);
+        FetchReplay(0, true, null, 0);
+    }
+
+    private void FetchReplay(long offset, bool resume, long? at, int follow)
+    {
+        if (_showingRound is not { } round || _sequence.Count == 0)
+            return;
         _pendingReplay = _sequence[_index].Id;
+        _pendingSerial = _nextReplaySerial++;
+        _resumeReplay = resume;
+        _resumeTime = at;
         _replay.Disabled = true;
         _replay.Text = Loc.GetString("cmu-logs-buffer");
-        CMURequestReplay?.Invoke(new CMUReplayRequest(round, _pendingReplay.Value));
+        CMURequestReplay?.Invoke(new CMUReplayRequest(round, _pendingReplay.Value, offset, _pendingSerial, follow));
     }
 
     internal void CMUReceiveReplay(CMUReplayReply reply)
     {
-        if (_pendingReplay != reply.Id || _showingRound != reply.Round || _sequence.Count == 0 ||
-            _sequence[_index].Id != reply.Id || reply.Replay.Cues.Length == 0)
+        if (_pendingReplay != reply.Id || reply.Serial != _pendingSerial || _showingRound != reply.Round ||
+            _sequence.Count == 0 || _sequence[_index].Id != reply.Id)
             return;
         _pendingReplay = null;
+        if (reply.Replay.Failed || reply.Replay.Cues.Length == 0 && reply.Replay.Window == null)
+        {
+            _clip?.LoadFailed();
+            _replay.Disabled = false;
+            _replay.Text = Loc.GetString("cmu-logs-retry");
+            return;
+        }
         _menu?.Close();
-        _clip = new CMUReplayPanel(_sequence[_index], _map.Scene, reply.Replay, CloseClip);
+        var settings = _clip?.Settings;
+        if (_clip != null)
+        {
+            _clip.Release();
+            _clip.Orphan();
+        }
+        _clip = new CMUReplayPanel(_sequence[_index], _map.Scene, reply.Replay, CloseClip,
+            settings, _resumeTime, _resumeReplay);
+        _clip.PageRequested += FetchReplay;
         CMUReplayHost.AddChild(_clip);
         CMUReplayHost.Visible = true;
         CMUBrowser.Visible = false;

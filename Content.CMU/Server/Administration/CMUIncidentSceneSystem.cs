@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Linq;
+using Content.Shared.Decals;
 using Content.Shared._RMC14.Areas;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body;
@@ -16,6 +18,8 @@ using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.SubFloor;
 using Content.Shared.Wall;
+using Content.Shared.Wires;
+using Content.Server.Power.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -30,6 +34,8 @@ namespace Content.Server.Administration.Logs;
 /// <summary>Capture only nearby world objects. Never enter inventories, or query live state on playback.</summary>
 public sealed partial class CMUIncidentSceneSystem : EntitySystem
 {
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedDecalSystem _decals = default!;
     [Dependency] private AreaSystem _areas = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MapSystem _maps = default!;
@@ -48,6 +54,7 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
         var tiles = new byte[Width * Width];
         byte[]? variants = null;
         var area = string.Empty;
+        CMUSceneDecal[]? decals = null;
         if (_maps.TryFindGridAt(origin, out var uid, out var grid))
         {
             var tile = _maps.TileIndicesFor(uid, grid, origin);
@@ -55,6 +62,29 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 area = prototype.Name;
             else
                 area = Name(uid);
+
+            // Painted grates, cable decals and floor markings are grid data, not entities.
+            // Coordinates are in 1/32 tiles measured from the southwest corner of this scene.
+            var local = Vector2.Transform(origin.Position, _transform.GetInvWorldMatrix(uid));
+            var stamps = _decals.GetDecalsIntersecting(uid, Box2.CenteredAround(local, new Vector2(Width + 2)));
+            if (stamps.Count > 0)
+            {
+                var matrix = _transform.GetWorldMatrix(uid);
+                var rotation = _transform.GetWorldRotation(uid);
+                var corner = origin.Position - new Vector2(Width * 0.5f);
+                var recorded = new List<CMUSceneDecal>();
+                foreach (var (_, stamp) in stamps.OrderBy(s => s.Decal.ZIndex))
+                {
+                    var start = Vector2.Transform(stamp.Coordinates + new Vector2(0.5f), matrix) - corner;
+                    if (start.X < 0 || start.Y < 0 || start.X >= Width || start.Y >= Width)
+                        continue;
+                    recorded.Add(new(stamp.Id, (short) (start.X * 32), (short) (start.Y * 32),
+                        (float) (stamp.Angle + rotation).Theta, stamp.Color?.ToHex()));
+                    if (recorded.Count == 48)
+                        break;
+                }
+                decals = recorded.ToArray();
+            }
 
             // Sample world tile centres, including on translated or rotated ship grids.
             for (var cell = 0; cell < tiles.Length; cell++)
@@ -83,8 +113,8 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 !TryComp(entity, out TransformComponent? xform) || xform.MapID != origin.MapId ||
                 TerminatingOrDeleted(entity) || HasComp<MapGridComponent>(entity) || HasComp<MapComponent>(entity) ||
                 HasComp<GhostComponent>(entity) || HasComp<AreaComponent>(entity) ||
-                _containers.IsEntityInContainer(entity) ||
-                TryComp<SubFloorHideComponent>(entity, out var hidden) && hidden.IsUnderCover)
+                IsVehicleMarker(entity) ||
+                _containers.IsEntityInContainer(entity))
                 continue;
 
             var pos = _transform.GetWorldPosition(entity);
@@ -94,7 +124,16 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 continue;
 
             CMUSceneKind kind;
-            if (HasComp<MobStateComponent>(entity))
+            byte? cable = null;
+            if (HasComp<CableVisComponent>(entity) &&
+                _appearance.TryGetData<WireVisDirFlags>(entity, WireVisVisuals.ConnectedMask, out var mask))
+                cable = (byte) mask;
+
+            if (TryComp<SubFloorHideComponent>(entity, out var hidden) && hidden.IsUnderCover)
+                kind = CMUSceneKind.Subfloor;
+            else if (IsVehicle(entity))
+                kind = CMUSceneKind.Vehicle;
+            else if (HasComp<MobStateComponent>(entity))
                 kind = CMUSceneKind.Mob;
             else if (TryComp<DoorComponent>(entity, out var door))
                 kind = door.State == DoorState.Open ? CMUSceneKind.OpenDoor : CMUSceneKind.Door;
@@ -102,7 +141,8 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 kind = CMUSceneKind.Wall;
             else if (HasComp<ItemComponent>(entity))
                 kind = CMUSceneKind.Item;
-            else if (TryComp<PhysicsComponent>(entity, out var physics) && (physics.CanCollide || xform.Anchored))
+            // Catwalks, grates and decorative cable runs often have a transform but no physics body.
+            else if (xform.Anchored || TryComp<PhysicsComponent>(entity, out var physics) && physics.CanCollide)
                 kind = CMUSceneKind.Structure;
             else
                 continue;
@@ -111,13 +151,14 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
             if (name.Length > 80)
                 name = name[..80];
             candidates.Add(((byte) ((y + Radius) * Width + x + Radius), x * x + y * y,
-                new CMUSceneSymbol(prototype.ID, name, kind), entity, pos));
+                new CMUSceneSymbol(prototype.ID, name, kind, cable), entity, pos));
         }
 
         // Retain people and nearby objects first, even on tiles with large piles of discarded gear.
         candidates.Sort(static (a, b) =>
         {
-            var mob = (b.Symbol.Kind == CMUSceneKind.Mob).CompareTo(a.Symbol.Kind == CMUSceneKind.Mob);
+            var mob = (b.Symbol.Kind is CMUSceneKind.Mob or CMUSceneKind.Vehicle)
+                .CompareTo(a.Symbol.Kind is CMUSceneKind.Mob or CMUSceneKind.Vehicle);
             if (mob != 0)
                 return mob;
             var distance = a.Distance.CompareTo(b.Distance);
@@ -142,12 +183,15 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
             poses[3 * i + 1] = (byte) ((entry.Position.Y - MathF.Floor(entry.Position.Y)) * 32);
             var radians = _transform.GetWorldRotation(entry.Uid).Theta;
             poses[3 * i + 2] = unchecked((byte) (int) Math.Round(radians * 256 / Math.Tau));
-            if (entry.Symbol.Kind == CMUSceneKind.Mob && CaptureActor(entry.Uid, (byte) i) is { } actor)
+            if (entry.Symbol.Kind == CMUSceneKind.Vehicle)
+                (actors ??= new List<CMUSceneActor>()).Add(new((byte) i, null, false, 0, null, null,
+                    [], [], GetNetEntity(entry.Uid).Id));
+            else if (entry.Symbol.Kind == CMUSceneKind.Mob && CaptureActor(entry.Uid, (byte) i) is { } actor)
                 (actors ??= new List<CMUSceneActor>()).Add(actor);
         }
 
         return new CMUIncidentScene(area, floors.ToArray(), tiles, symbols.ToArray(), objects,
-            candidates.Count > MaxObjects, poses, variants, actors?.ToArray());
+            candidates.Count > MaxObjects, poses, variants, actors?.ToArray(), decals);
     }
 
     private CMUSceneActor? CaptureActor(EntityUid uid, byte index)
@@ -208,9 +252,10 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                     gear.Add(new CMUSceneGear(id, proto.ID, item.HeldPrefix, (byte) hand.Location));
             }
         }
-        var track = HasComp<ActorComponent>(uid) ? GetNetEntity(uid).Id : 0;
+        var track = RecordsMovement(uid) ? GetNetEntity(uid).Id : 0;
         if (track == 0 && doll == null && gear.Count == 0 && !prone)
             return null;
-        return new CMUSceneActor(index, doll, prone, sex, skin, eyes, marks.ToArray(), gear.ToArray(), track);
+        return new CMUSceneActor(index, doll, prone, sex, skin, eyes, marks.ToArray(), gear.ToArray(), track,
+            CaptureBody(uid));
     }
 }

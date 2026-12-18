@@ -1,4 +1,6 @@
 using Content.Server._RMC14.Chat.Chat;
+using Content.Server.Administration.Logs; // CMU14
+using Content.Server.CMU14.Chat; // CMU14
 using System.Linq;
 using Content.Shared._RMC14.Stun;
 using Content.Shared.Chat;
@@ -91,7 +93,8 @@ public sealed partial class ChatSystem
         var alias = name != Name(source) ? $" as {name}" : "";
         var text = originalMessage == message ? message : $"original: {originalMessage}, transformed: {message}";
         _adminLogger.Add(LogType.Chat, LogImpact.Low,
-            $"Say from {source}{alias}: {text}. | Heard by: {string.Join(", ", heard):listeners}");
+            // CMU14: $"Say from {source}{alias}: {text}. | Heard by: {string.Join(", ", heard):listeners}");
+            $"Say from {source:user}{alias}: {new CMULogSpeech(text, message, EntityManager.GetSpeechBubbleStyle(source)):spoken}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     private void SendEntityWhisper(
@@ -196,7 +199,8 @@ public sealed partial class ChatSystem
         var alias = name != Name(source) ? $" as {name}" : string.Empty;
         var text = originalMessage == message ? originalMessage : $"original: {originalMessage}, transformed: {message}";
         _adminLogger.Add(LogType.Chat, LogImpact.Low,
-            $"Whisper from {source}{alias}: {text}. | Heard by: {string.Join(", ", heard):listeners}");
+            // CMU14: $"Whisper from {source}{alias}: {text}. | Heard by: {string.Join(", ", heard):listeners}");
+            $"Whisper from {source:user}{alias}: {new CMULogSpeech(text, message, EntityManager.GetSpeechBubbleStyle(source)):spoken}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     protected override void SendEntityEmote(
@@ -248,9 +252,11 @@ public sealed partial class ChatSystem
         // cmu edit end
         if (!hideLog)
             if (name != Name(source))
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");
+                // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {new CMULogSpeech(action, speechBubbleMessage, speechStyleClass):spoken}");
             else
-                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {action}");
+                // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {action}");
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user}: {new CMULogSpeech(action, speechBubbleMessage, speechStyleClass):spoken}");
     }
 
     // ReSharper disable once InconsistentNaming

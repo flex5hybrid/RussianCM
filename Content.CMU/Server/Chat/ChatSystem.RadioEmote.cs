@@ -81,7 +81,7 @@ public sealed partial class ChatSystem
             true);
 
         if (!hideLog)
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio emote from {ToPrettyString(source):user} on {channel.ID} in {language}: {body}");
+            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio emote from {ToPrettyString(source):user} on {channel.ID} in {language}: {body:spoken}");
 
         return true;
     }
