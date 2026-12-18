@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Content.Client.CMU14.Interface;
 using Content.Client.CMU14.Lobby;
 using Content.Client.GameTicking.Managers;
@@ -15,6 +16,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
 using Robust.Shared.Input;
+using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.CMU14.Lobby;
 
@@ -166,6 +168,83 @@ public sealed class CmuLobbyConsoleTest : GameTest
         Assert.That(CmuWatchPanel.Resolve(false, false, true, false, 8, true), Is.EqualTo(CmuWatchPhase.Loading));
         Assert.That(CmuWatchPanel.Resolve(true, false, false, false, 8, true), Is.EqualTo(CmuWatchPhase.Live));
     }
+
+    [Test]
+    public Task HoverKeepsTerminalAndGameControlsInPlace() => WithConsole(async lobby =>
+    {
+        var ui = Client.ResolveDependency<IUserInterfaceManager>();
+        var styles = Client.ResolveDependency<IStylesheetManager>();
+        await Client.WaitAssertion(() =>
+        {
+            var previous = ui.CurrentlyHovered;
+            try
+            {
+                Check(lobby.FindControl<Button>("TerminalMode"));
+                Check(lobby.FindControl<Button>("ResetOrbit"));
+                using var game = new BoxContainer { Stylesheet = styles.SheetNano };
+                foreach (var style in new[] { StyleNano.StyleClassCrtCommandCell, StyleNano.StyleClassCrtButton,
+                             StyleNano.StyleClassCrtChatTab, StyleNano.StyleClassCrtChatChannelChip,
+                             Content.Client.CMU14.Interface.Hud.CmuHudStyle.Command })
+                {
+                    var key = new Button { Name = style, Text = "Test", StyleClasses = { style } };
+                    game.AddChild(key);
+                    Check(key);
+                    var rest = Geometry(key);
+                    key.Pressed = true;
+                    Assert.That(Geometry(key), Is.EqualTo(rest), key.Name);
+                    key.Pressed = false;
+                    key.Disabled = true;
+                    Assert.That(Geometry(key), Is.EqualTo(rest), key.Name);
+                }
+            }
+            finally
+            {
+                ui.SetHovered(previous);
+            }
+
+            void Check(Button button)
+            {
+                ui.SetHovered(null);
+                var rest = Geometry(button);
+                ui.SetHovered(button);
+                Assert.That(button.IsHovered, Is.True, button.Name);
+                Assert.That(Geometry(button), Is.EqualTo(rest), button.Name);
+                ui.SetHovered(null);
+                Assert.That(Geometry(button), Is.EqualTo(rest), button.Name);
+            }
+
+            static (Vector2, UIBox2) Geometry(Button button)
+            {
+                button.DoStyleUpdate();
+                Assert.That(button.TryGetStyleProperty<StyleBox>(ContainerButton.StylePropertyStyleBox, out var style));
+                var box = button.StyleBoxOverride ?? style!;
+                return (box.MinimumSize, box.GetContentBox(new UIBox2(0, 0, 160, 42), 1));
+            }
+        });
+    });
+
+    [Test]
+    public Task CreditsMoveIntoAudioAndReturnWithTheClassicLayout() => WithConsole(async lobby =>
+    {
+        var config = Client.ResolveDependency<IConfigurationManager>();
+        var credits = lobby.FindControl<BoxContainer>("Credits");
+        var input = lobby.FindControl<HistoryLineEdit>("OsInput");
+        var workspace = lobby.FindControl<CmuDesktopWorkspace>("DesktopWindows");
+        await Client.WaitPost(() => Submit(input, "audio"));
+        await Pair.RunTicksSync(2);
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(credits.Visible, Is.False);
+            Assert.That(workspace.Active?.Id, Is.EqualTo("audio"));
+            var body = workspace.Active!.Body;
+            Assert.That(body.Children.OfType<DevInfoBanner>().Single().VisibleInTree, Is.True);
+            Assert.That(body.Children.OfType<RichTextLabel>().Any(label => label.Text == lobby.LobbyBackground.Text), Is.True);
+            config.SetCVar(CCVars.CMULobbyTerminal, false);
+            Assert.That(credits.Visible, Is.True);
+            config.SetCVar(CCVars.CMULobbyTerminal, true);
+            Assert.That(credits.Visible, Is.False);
+        });
+    });
 
     [Test]
     public Task ArchiveKeepsItsOwnQueryAndErrorsNeverEchoInputIntoTheLog() => WithConsole(async lobby =>

@@ -1,5 +1,7 @@
 using Content.Client.CMU14.Lobby;
+using Content.Client.Gameplay;
 using Content.Client.Launcher;
+using Content.Client.MainMenu;
 using Content.Client.Lobby;
 using Content.Client.Lobby.UI;
 using Content.Client.MainMenu.UI;
@@ -18,6 +20,34 @@ namespace Content.IntegrationTests.CMU14.Lobby;
 [TestFixture]
 public sealed class CmuTransitConnectionTest
 {
+    [Test]
+    public void ALongLoadCannotSkipTheFirstVisibleFrames()
+    {
+        var clock = new CmuTransitClock();
+        var first = TimeSpan.FromMinutes(1);
+        Assert.That(clock.Present(first), Is.Zero);
+        var afterStall = clock.Present(first + TimeSpan.FromSeconds(8));
+        Assert.That(afterStall, Is.GreaterThan(0).And.LessThan(0.1f));
+        Assert.That(clock.Present(first + TimeSpan.FromSeconds(8)), Is.EqualTo(afterStall));
+        for (var i = 1; i <= 160; i++)
+            clock.Present(first + TimeSpan.FromSeconds(8) + TimeSpan.FromMilliseconds(i * 20));
+        Assert.That(clock.Age, Is.GreaterThan(3f));
+    }
+
+    [TestCase(typeof(LauncherConnecting))]
+    [TestCase(typeof(MainScreen))]
+    public void ReconnectingToTheRoundDoesNotRequireAPreviousLobby(Type connection)
+    {
+        Assert.That(CmuLobbyDeploymentUIController.Route(connection, typeof(GameplayState)),
+            Is.EqualTo(CmuTransitPass.Rejoin));
+        Assert.That(CmuLobbyDeploymentUIController.Route(typeof(GameplayState), connection),
+            Is.EqualTo(CmuTransitPass.Disconnect));
+        Assert.That(CmuLobbyDeploymentUIController.Route(typeof(LobbyState), connection),
+            Is.EqualTo(CmuTransitPass.Disconnect));
+        Assert.That(CmuLobbyDeploymentUIController.Route(connection, typeof(LobbyState)), Is.Null,
+            "The cold boot must own this transition without a second overlay.");
+    }
+
     [TestCase(ClientConnectionState.NotConnecting, -1, false)]
     [TestCase(ClientConnectionState.ResolvingHost, 0, true)]
     [TestCase(ClientConnectionState.EstablishingConnection, 1, true)]

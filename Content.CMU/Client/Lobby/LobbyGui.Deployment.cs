@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Client.CMU14.Lobby;
 using Content.Client.Gameplay;
+using Content.Client.Launcher;
+using Content.Client.MainMenu;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Stylesheets;
 using Content.Shared.CCVar;
@@ -11,6 +13,8 @@ using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Configuration;
+using Robust.Shared.Input;
 using Robust.Shared.IoC;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
@@ -35,11 +39,13 @@ public sealed partial class LobbyGui
         return (int) left.TotalSeconds;
     }
 
-    internal float DeploymentStrength()
+    internal float DeploymentStrength() => DeploymentStrength(_cfg);
+
+    internal static float DeploymentStrength(IConfigurationManager cfg)
     {
-        if (!_cfg.GetCVar(CCVars.CMULobbyTerminal) || _cfg.GetCVar(CCVars.ReducedMotion))
+        if (!cfg.GetCVar(CCVars.CMULobbyTerminal) || cfg.GetCVar(CCVars.ReducedMotion))
             return 0;
-        return SignalStrength();
+        return CmuTransitConsole.SignalStrength(cfg);
     }
 
     internal void BeginDeployment(bool returning)
@@ -54,62 +60,79 @@ public sealed partial class LobbyGui
     }
 }
 
-/// <summary>
-/// Play the hand-off only after an actual lobby/game state change, including spectating.
-/// Ready requests and unconfirmed late joins never start the effect or wait on it.
-/// </summary>
+/// <summary>One layer per confirmed change of screen. Joining a running round can bypass the lobby entirely.</summary>
 public sealed partial class CmuLobbyDeploymentUIController : UIController,
-    IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>, IOnStateExited<GameplayState>
+    IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>, IOnStateExited<GameplayState>,
+    IOnStateExited<LauncherConnecting>, IOnStateExited<MainScreen>
 {
     [Dependency] private IStateManager _states = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
     private LobbyGui? _lobby;
     private CmuDeploymentSweep? _sweep;
 
-    public void OnStateEntered(LobbyState state)
-    {
-        _lobby = UIManager.ActiveScreen as LobbyGui;
-    }
+    public void OnStateEntered(LobbyState state) => _lobby = UIManager.ActiveScreen as LobbyGui;
+    public void OnStateExited(LobbyState state) => Change(state);
+    public void OnStateExited(GameplayState state) => Change(state);
+    public void OnStateExited(LauncherConnecting state) => Change(state);
+    public void OnStateExited(MainScreen state) => Change(state);
 
-    public void OnStateExited(LobbyState state)
+    internal static CmuTransitPass? Route(Type from, Type to)
     {
-        Stop();
-        // Robust has already shut down the old state (including state.Lobby) and
-        // installed the new screen when it invokes the exit callbacks.
-        if (_states.CurrentState.GetType() == typeof(GameplayState))
-            Start(false);
-        if (_sweep == null)
-            _lobby = null;
-    }
-
-    public void OnStateExited(GameplayState state)
-    {
-        Stop();
-        _lobby = null;
-        if (state.GetType() != typeof(GameplayState) || UIManager.ActiveScreen is not LobbyGui lobby)
-            return;
-        _lobby = lobby;
-        Start(true);
-    }
-
-    private void Start(bool returning)
-    {
-        if (_lobby == null || UIManager.ActiveScreen is not { } screen)
-            return;
-        var strength = _lobby.DeploymentStrength();
-        if (strength <= 0)
-            return;
-
-        var caption = Loc.GetString(returning ? "cmu-deployment-lobby" : "cmu-deployment-live");
-        if (!returning && EntitySystemManager.TryGetEntitySystem<ClientGameTicker>(out var ticker)
-            && !string.IsNullOrWhiteSpace(ticker.CurrentMapName))
+        if (to == typeof(GameplayState))
         {
-            caption = Loc.GetString("cmu-deployment-live-map", ("map", ticker.CurrentMapName.ToUpperInvariant()));
+            if (from == typeof(LobbyState))
+                return CmuTransitPass.Deploy;
+            if (from == typeof(LauncherConnecting) || from == typeof(MainScreen))
+                return CmuTransitPass.Rejoin;
         }
 
-        _lobby.BeginDeployment(returning);
-        _sweep = new CmuDeploymentSweep(returning, caption, strength);
+        if (from == typeof(GameplayState) && to == typeof(LobbyState))
+            return CmuTransitPass.Return;
+
+        if ((from == typeof(GameplayState) || from == typeof(LobbyState))
+            && (to == typeof(LauncherConnecting) || to == typeof(MainScreen)))
+            return CmuTransitPass.Disconnect;
+
+        // A cold lobby connection already owns the power-on sequence.
+        return null;
+    }
+
+    private void Change(Robust.Client.State.State previous)
+    {
+        Stop();
+        var oldLobby = _lobby;
+        _lobby = UIManager.ActiveScreen as LobbyGui;
+        if (Route(previous.GetType(), _states.CurrentState.GetType()) is not { } pass)
+            return;
+
+        // The connection forms live directly under StateRoot. Game and lobby use screens.
+        var host = pass == CmuTransitPass.Disconnect ? UIManager.StateRoot : (Control?) UIManager.ActiveScreen;
+        var strength = LobbyGui.DeploymentStrength(_cfg);
+        if (host == null || strength <= 0)
+            return;
+
+        string caption;
+        switch (pass)
+        {
+            case CmuTransitPass.Return:
+                _lobby?.BeginDeployment(true);
+                caption = Loc.GetString("cmu-deployment-lobby");
+                break;
+            case CmuTransitPass.Disconnect:
+                caption = Loc.GetString("cmu-transit-console");
+                break;
+            default:
+                oldLobby?.BeginDeployment(false);
+                caption = EntitySystemManager.TryGetEntitySystem<ClientGameTicker>(out var ticker)
+                    && !string.IsNullOrWhiteSpace(ticker.CurrentMapName)
+                    ? Loc.GetString("cmu-deployment-live-map", ("map", ticker.CurrentMapName.ToUpperInvariant()))
+                    : Loc.GetString("cmu-deployment-live");
+                break;
+        }
+
+        _sweep = new CmuDeploymentSweep(pass, caption, strength);
         LayoutContainer.SetAnchorPreset(_sweep, LayoutContainer.LayoutPreset.Wide);
-        screen.AddChild(_sweep);
+        host.AddChild(_sweep);
     }
 
     public override void FrameUpdate(FrameEventArgs args)
@@ -118,15 +141,9 @@ public sealed partial class CmuLobbyDeploymentUIController : UIController,
         if (_sweep == null)
             return;
 
-        // This runs outside the UI tree's recursive update. A screen reload,
-        // disconnect or live change of accessibility settings ends the sweep too.
-        if (!_sweep.VisibleInTree || _sweep.Parent != UIManager.ActiveScreen
-            || _lobby == null || _lobby.DeploymentStrength() <= 0)
-        {
+        if (!_sweep.VisibleInTree || _sweep.Parent != UIManager.StateRoot && _sweep.Parent != UIManager.ActiveScreen
+            || LobbyGui.DeploymentStrength(_cfg) <= 0)
             Stop();
-            if (_lobby != UIManager.ActiveScreen)
-                _lobby = null;
-        }
     }
 
     private void Stop()
@@ -136,10 +153,14 @@ public sealed partial class CmuLobbyDeploymentUIController : UIController,
     }
 }
 
-/// <summary>Peripheral phosphor trace. It never occludes the central play area or consumes input.</summary>
+internal enum CmuTransitPass { Deploy, Rejoin, Return, Disconnect }
+
 internal sealed class CmuDeploymentSweep : Control
 {
-    private const float Lifetime = 1.08f;
+    private readonly float _lifetime;
+    private readonly float _opening;
+    private readonly Color _beam;
+    private bool _clearView;
     private readonly Font _code = CmuLobbyFonts.Code(IoCManager.Resolve<IResourceCache>(), 10);
     private readonly string _action;
     private readonly IInputManager _input = IoCManager.Resolve<IInputManager>();
@@ -148,19 +169,28 @@ internal sealed class CmuDeploymentSweep : Control
     private readonly bool _returning;
     private readonly string _caption;
     private readonly float _strength;
-    private TimeSpan? _start;
-    private float _age;
+    private CmuTransitClock _clock;
+    internal float Age => _clock.Age;
     private string _line = string.Empty;
     private int _width;
     private float _scale;
 
-    public CmuDeploymentSweep(bool returning, string caption, float strength)
+    public CmuDeploymentSweep(CmuTransitPass pass, string caption, float strength)
     {
         MouseFilter = MouseFilterMode.Ignore;
         CanKeyboardFocus = false;
-        _returning = returning;
+        _returning = pass is CmuTransitPass.Return or CmuTransitPass.Disconnect;
+        _lifetime = pass == CmuTransitPass.Disconnect ? 1.25f : 2.15f;
+        _opening = pass == CmuTransitPass.Disconnect ? 0.56f : _returning ? 0.95f : 0.78f;
+        _beam = _returning ? Ink.Accent : Ink.Caution;
         _caption = caption;
-        _action = Loc.GetString(returning ? "cmu-transit-return" : "cmu-transit-live");
+        _action = Loc.GetString(pass switch
+        {
+            CmuTransitPass.Rejoin => "cmu-transit-rejoin",
+            CmuTransitPass.Deploy => "cmu-transit-deploy",
+            CmuTransitPass.Disconnect => "cmu-transit-offline",
+            _ => "cmu-transit-return",
+        });
         _strength = strength;
     }
 
@@ -178,7 +208,12 @@ internal sealed class CmuDeploymentSweep : Control
 
     private void Dismiss(KeyEventArgs args, KeyEventType type)
     {
-        if (type == KeyEventType.Down)
+        if (type != KeyEventType.Down)
+            return;
+        // A movement key clears the aperture immediately, without cancelling the
+        // edge animation. Never consume the original key, even when skipping.
+        _clearView = true;
+        if (args.Key is Keyboard.Key.Escape or Keyboard.Key.MouseLeft or Keyboard.Key.MouseRight)
             Skip();
     }
 
@@ -187,10 +222,7 @@ internal sealed class CmuDeploymentSweep : Control
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        var now = _timing.RealTime;
-        _start ??= now;
-        _age = (float) (now - _start.Value).TotalSeconds;
-        if (_age >= Lifetime)
+        if (Age >= _lifetime)
             Skip();
     }
 
@@ -201,15 +233,19 @@ internal sealed class CmuDeploymentSweep : Control
         var width = (float) PixelWidth;
         var height = (float) PixelHeight;
         var scale = Math.Clamp(UIScale, 0.5f, 2f);
-        var fade = _strength * Math.Clamp((Lifetime - _age) / 0.28f, 0f, 1f);
-        var t = Math.Clamp(_age / 0.76f, 0f, 1f);
-        var sweep = t * t * (3f - 2f * t);
+        var age = _clock.Present(_timing.RealTime);
+        var fade = _strength * CmuTransitClock.Ease((_lifetime - age) / 0.52f);
+        var t = Math.Clamp(age / _opening, 0, 1);
+        var sweep = CmuTransitClock.Ease(t);
+        if (!_clearView)
+            CmuRaster.Reveal(handle, new Vector2(width, height), scale, t, _strength, _beam);
         var middle = new Vector2(width, height) * 0.5f;
-        var accent = Ink.Accent;
+        var accent = _beam;
 
         // Accelerating range marks and the two short exposure bars stay at the
         // periphery. Leave the viewport, target and all input coordinates intact.
-        var lift = _returning ? 1f - sweep : sweep;
+        var travel = CmuTransitClock.Ease(age / _lifetime);
+        var lift = _returning ? 1f - travel : travel;
         var depth = MathF.Round(MathF.Min(22 * scale, height * 0.035f) * (1f - sweep));
         var gate = Ink.Void.WithAlpha(fade * 0.65f);
         handle.DrawRect(new UIBox2(0, 0, width, depth), gate);
@@ -239,28 +275,18 @@ internal sealed class CmuDeploymentSweep : Control
             handle.DrawLine(pointer, pointer - new Vector2(9 * side, -6) * scale, lockColor);
         }
 
-        // Deflection collapses into the centre on the way out. On return the
-        // same two fronts unfold from the midline to the edges of the glass.
-        var reach = (_returning ? sweep : 1 - sweep) * middle.Y;
-        var direction = _returning ? 1 : -1;
-        for (var i = 0; i < 2; i++)
+        // Short-lived horizontal telemetry tracks the edge of the opening.
+        var reach = middle.Y * (0.94f - 0.09f * travel);
+        var span = middle.X * (0.44f + 0.52f * sweep);
+        for (var side = -1; side <= 1; side += 2)
         {
-            var side = i == 0 ? -1 : 1;
-            var y = MathF.Round(middle.Y + side * reach);
-            var power = fade * (1 - t * t);
-            var length = (0.12f + 0.18f * (1 - sweep)) * width;
-            for (var j = 0; j < 5; j++)
-            {
-                var lineY = y - side * direction * MathF.Round(j * (j + 2) * scale);
-                var span = length * (1f - j * 0.15f);
-                var light = accent.WithAlpha(power * (j == 0 ? 0.65f : 0.30f / j));
-                handle.DrawLine(new Vector2(0, lineY), new Vector2(span, lineY), light);
-                handle.DrawLine(new Vector2(width - span, lineY), new Vector2(width, lineY), light);
-            }
-            var dot = Math.Max(2, MathF.Round(4 * scale));
-            var core = Ink.TextBright.WithAlpha(0.91f * power);
-            handle.DrawRect(new UIBox2(length - dot, y - dot, length, y + dot), core);
-            handle.DrawRect(new UIBox2(width - length, y - dot, width - length + dot, y + dot), core);
+            var y = middle.Y + side * reach;
+            var start = new Vector2(middle.X - span, y);
+            var end = new Vector2(middle.X + span, y);
+            handle.DrawLine(start, end, accent.WithAlpha(0.48f * fade));
+            var mark = Vector2.Lerp(start, end, side == 1 ? lift : 1f - lift);
+            var size = new Vector2(12, 2) * scale;
+            handle.DrawRect(new UIBox2(mark - size, mark + size), accent.WithAlpha(fade));
         }
 
         if (width < 260 * scale || height < 170 * scale)
@@ -274,7 +300,8 @@ internal sealed class CmuDeploymentSweep : Control
 
         var glyphs = handle.GetDimensions(_font, _line, scale);
         var pad = MathF.Round(9 * scale);
-        var top = MathF.Round(height * 0.145f);
+        var settle = CmuTransitClock.Ease((age - 0.15f) / (_opening + 0.22f));
+        var top = MathF.Round(height * (0.145f + (_clearView ? 0 : 0.18f * (1 - settle))));
         var left = MathF.Round(middle.X - glyphs.X * 0.5f) - pad;
         var right = width - left;
         var bottom = top + glyphs.Y + pad * 2;
@@ -290,6 +317,14 @@ internal sealed class CmuDeploymentSweep : Control
             handle.DrawRect(UIBox2.FromDimensions(from - new Vector2(5, 2) * scale,
                 tag + new Vector2(10, 4) * scale), Ink.Void.WithAlpha(0.78f * fade));
             handle.DrawString(_code, from, _action, scale, Ink.Text.WithAlpha(fade));
+        }
+        var pitchCode = (right - left) / 28;
+        for (var i = 0; i < 28; i++)
+        {
+            var x = left + i * pitchCode;
+            var power = (_returning ? 27 - i : i) < travel * 28 ? 0.86f : 0.22f;
+            handle.DrawRect(new UIBox2(x, bottom + pad, x + pitchCode * 0.8f, bottom + pad + scale * 3),
+                accent.WithAlpha(power * fade));
         }
         var spot = left + (right - left - pad * 2) * lift;
         handle.DrawRect(new UIBox2(spot, bottom - scale, spot + pad * 2, bottom + scale), Ink.Text.WithAlpha(fade));

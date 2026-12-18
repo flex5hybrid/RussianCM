@@ -53,6 +53,7 @@ public sealed partial class LobbyGui
         EditorComms.OnPressed += _ => ShowEditorChat(!RightSide.Visible);
         LeftSideTop.OnResized += UpdatePlot;
         VoteContainer.OnResized += UpdatePlot;
+        LobbyMessageLabel.OnResized += UpdatePlot;
         Lineup.OnVisibilityChanged += _ => UpdatePlot();
         OsPrev.OnPressed += _ => _music?.StepLobbyTrack(-1);
         OsNext.OnPressed += _ => _music?.StepLobbyTrack(1);
@@ -256,6 +257,7 @@ public sealed partial class LobbyGui
     private void ApplyTerminal()
     {
         _terminal = _cfg.GetCVar(CCVars.CMULobbyTerminal);
+        Credits.Visible = !_terminal;
         TerminalMode.Text = Loc.GetString(_terminal ? "cmu-os-legacy" : "cmu-os-enable");
         SignalMode.Visible = _terminal;
 
@@ -292,9 +294,21 @@ public sealed partial class LobbyGui
 
     private void UpdatePlot()
     {
+        // The desktop keeps credits inside Audio. A hidden control still has
+        // its previous size when switching from the classic layout.
+        // This is a separate, optional server announcement. Its empty frame must
+        // not cover a program icon once the credits have moved out of the way.
+        var message = LobbyMessageLabel.Parent!;
+        var hasMessage = LobbyMessageLabel.Height > 0;
+        message.Margin = _terminal ? default : new Thickness(0, 75);
+        if (hasMessage || !_terminal)
+            message.AddStyleClass(StyleNano.StyleClassCrtPanel);
+        else
+            message.RemoveStyleClass(StyleNano.StyleClassCrtPanel);
+        var footer = _terminal ? (hasMessage ? message.Height + 10 : 10) : MathF.Max(FooterAllowance, Credits.Height + 24);
         var column = _terminal ? MathF.Max(MenuWidth, LeftSideTop.Width) : CmuPanelMetrics.LobbyActionColumnWidth;
         Content.Client.Voting.UI.VotePopup.FitInLobby(VoteContainer, _terminal && StyleNano.CrtUiEnabled, column,
-            LeftSide.Height - LeftSideTop.Height - MathF.Max(FooterAllowance, Credits.Height + 24) - 16);
+            LeftSide.Height - LeftSideTop.Height - footer - 16);
         var inset = MathF.Max(column, VoteContainer.Width) + PlotGap;
         var compact = LeftSide.Width < column + PlotGap + MinimumPlotWidth || LeftSide.Height < 480;
         var available = Lineup.Visible;
@@ -305,12 +319,11 @@ public sealed partial class LobbyGui
         var visibleWidth = MainContainer.Width - (RightSide.Visible ? RightSide.Width : 0);
         var plotFits = MathF.Min(LeftSide.Width, visibleWidth) - inset >= MinimumPlotWidth;
         // Wrapped credits can grow when the title, language or typeface changes.
-        var creditHeight = MathF.Max(PlotBottom, Credits.Height - DevInfoBanner.Height + 8);
+        var creditHeight = _terminal ? footer : MathF.Max(PlotBottom, Credits.Height - DevInfoBanner.Height + 8);
         OrbitPanel.Margin = new Thickness(inset, 0, 12, creditHeight);
         LineupHost.Visible = !orbit || compact || !plotFits;
-        // Reserve the footer for credits, the banner and rating even during a vote.
         var freeHeight = LeftSide.Height - LeftSideTop.Height - VoteContainer.Height;
-        var space = freeHeight - MathF.Max(FooterAllowance, Credits.Height + 24);
+        var space = freeHeight - footer;
         Programs.Visible = orbit && space > 210 && (!available || (!compact && plotFits));
         Programs.SetHeight = Math.Clamp(space, 210, 628);
         FitProgramRows(space);
@@ -418,7 +431,7 @@ public sealed partial class LobbyGui
         base.FrameUpdate(args);
         var oldSecond = _second;
         DesktopTick();
-        BootAudio(args.DeltaSeconds);
+        BootAudio();
         JournalTick(args.DeltaSeconds);
         if (oldSecond != _second)
         {

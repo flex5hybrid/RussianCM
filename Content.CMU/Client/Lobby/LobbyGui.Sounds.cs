@@ -101,7 +101,7 @@ public sealed partial class LobbyGui
         RefreshHum();
     }
 
-    private void BootAudio(float elapsed)
+    private void BootAudio()
     {
         if (!_bootPlaying && DesktopBoot.Active)
         {
@@ -111,7 +111,7 @@ public sealed partial class LobbyGui
         _bootPlaying = DesktopBoot.Active;
         if (!_bootPlaying || _powerAge >= 0.46f)
             return;
-        _powerAge += elapsed;
+        _powerAge = DesktopBoot.Age;
         if (_powerAge >= 0.46f)
             PlayOsTone(OsTone.Bios);
     }

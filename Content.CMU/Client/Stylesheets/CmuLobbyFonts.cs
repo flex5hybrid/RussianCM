@@ -28,8 +28,8 @@ public static class CmuLobbyFonts
     public static Font Code(IResourceCache cache, int size = 11) => StyleNano.GetCrtChatFont(cache, size);
     public static Font Prose(IResourceCache cache, int size = 12) => cache.NotoStack(size: size, display: true);
 
-    // Only the two temporary lobby sheets include these rules. The same controls can outlive
-    // the lobby (settings, AHelp) or be reused by the HUD without carrying a font override.
+    // Shared by the terminal and the CRT game sheet. Native chat and named
+    // accessibility classes still take priority over the generic text selectors.
     internal static void AddRules(List<StyleRule> rules, IResourceCache cache, Font title)
     {
         var body = Body(cache);

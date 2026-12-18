@@ -1666,7 +1666,8 @@ namespace Content.Client.Stylesheets
                     .Prop(TextureButton.StylePropertyTexture, resCache.GetTexture("/Textures/Interface/Radial/back_hover.png")),
             // CRT theme rules go here, in this exact slot - Stylesheet breaks specificity ties by
             // insertion order, so moving the block changes which rule wins with no compile error.
-            }).Concat(crtRules).Concat(new StyleRule[]
+            }).Concat(CmuHudStyle.BuildButtonRules()) // CMU14: specialised cells win every draw mode.
+              .Concat(crtRules).Concat(new StyleRule[]
             {
 
                 //PDA - Backgrounds

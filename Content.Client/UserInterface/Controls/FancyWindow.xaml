@@ -8,7 +8,8 @@
     <BoxContainer Orientation="Vertical">
         <Control>
             <PanelContainer StyleClasses="WindowHeadingBackground" Name="WindowHeader" />
-            <BoxContainer Margin="4 2 4 0" Orientation="Horizontal">
+            <!-- CMU14: scope inverse icon colours to this title row. -->
+            <BoxContainer Margin="4 2 4 0" Orientation="Horizontal" StyleClasses="CmuTitleActions">
                 <Label Name="WindowTitle"
                        HorizontalExpand="True" VAlign="Center" StyleClasses="FancyWindowTitle" ClipText="true" />
                 <TextureButton Name="HelpButton" StyleClasses="windowHelpButton" VerticalAlignment="Center" Disabled="True" Visible="False" Access="Public" />

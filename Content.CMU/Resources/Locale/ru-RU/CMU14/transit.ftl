@@ -19,3 +19,6 @@ cmu-transit-live = НА СВЯЗИ
 cmu-transit-bad-port = Проверьте номер порта.
 cmu-transit-bad-host = Проверьте адрес сервера.
 cmu-transit-wait = Повтор через { $seconds } с
+cmu-transit-deploy = ВХОД В РАУНД
+cmu-transit-rejoin = ВОССТАНОВЛЕНИЕ СВЯЗИ
+cmu-transit-offline = КАНАЛ ЗАКРЫТ

@@ -258,7 +258,10 @@ public sealed class CmuTransitMeter : Control
     {
         var current = Step(State);
         var scale = UIScale;
+        // A disconnect can paint the launcher before its first layout pass.
         var cell = PixelWidth / 4f;
+        if (cell <= 4 * scale || PixelHeight < 3 * scale)
+            return;
         for (var i = 0; i < 4; i++)
         {
             var x = MathF.Round(cell * i);

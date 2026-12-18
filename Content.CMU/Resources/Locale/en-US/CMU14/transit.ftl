@@ -19,3 +19,6 @@ cmu-transit-live = ONLINE
 cmu-transit-bad-port = Check the port number.
 cmu-transit-bad-host = Check the server address.
 cmu-transit-wait = Retry in { $seconds } s
+cmu-transit-deploy = DEPLOYMENT
+cmu-transit-rejoin = RECONNECTING
+cmu-transit-offline = CHANNEL CLOSED

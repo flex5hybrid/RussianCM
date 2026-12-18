@@ -218,7 +218,7 @@ public sealed partial class LobbyGui
                 "archive" => new Vector2(795, 590),
                 "log" => new Vector2(720, 500),
                 "power" => new Vector2(476, 186),
-                "audio" => new Vector2(550, 435),
+                "audio" => new Vector2(550, 546),
                 "terminal" => new Vector2(710, 455),
                 "programs" => new Vector2(366, 490),
                 _ => new Vector2(640, 430),
@@ -367,6 +367,9 @@ public sealed partial class LobbyGui
                 };
                 body.AddChild(volume);
                 AddToneControls(body, volume);
+                // Keep the original links, including the optional server bug tracker.
+                body.AddChild(new Content.Client.Info.DevInfoBanner());
+                body.AddChild(new RichTextLabel { Text = LobbyBackground.Text, HorizontalExpand = true });
                 break;
             case "terminal":
                 Line(Caption("revision"), true);
@@ -464,6 +467,7 @@ public sealed partial class LobbyGui
         SignalMode.MinHeight = TerminalMode.MinHeight = desk ? 36 : 0;
         Programs.SetWidth = LeftSideTop.SetWidth = ActionStack.MinWidth = desk ? MenuWidth : CmuPanelMetrics.LobbyActionColumnWidth;
         PositionBalanceRatingContainer();
+        FitBoot();
         UpdatePlot();
     }
 
@@ -521,6 +525,27 @@ public sealed partial class LobbyGui
         FitDesktop();
     }
 
+    private void FitBoot()
+    {
+        if (!DesktopBoot.Active)
+            return;
+        if (!Glass.Motion || !Glass.Visible)
+        {
+            DesktopBoot.Skip();
+            return;
+        }
+
+        // An active ballot can arrive before the first arrange. Zero dimensions
+        // mean "not measured", not a compact monitor. Reserve the column up front.
+        var voting = VoteContainer.ChildCount > 0;
+        var pad = _wideDesk ? 22 : 10;
+        var inset = MathF.Max(MenuWidth, VoteContainer.Width) + pad + PlotGap;
+        if (voting && Width > 0 && Height > 0 && (Width - inset - pad < 560 || Height < 560))
+            DesktopBoot.Skip();
+        else
+            DesktopBoot.Margin = voting ? new Thickness(inset, _wideDesk ? 99 : 62, pad, _wideDesk ? 156 : 125) : default;
+    }
+
     private void DesktopTick()
     {
         if (!_terminal || !DefaultState.Visible)
@@ -532,17 +557,7 @@ public sealed partial class LobbyGui
         if (TerminalHint.Visible)
             space -= TerminalHint.Width;
         DesktopWindows.Sync(Glass.Motion && Glass.Visible ? Glass.Strength : 0, space);
-        if (DesktopBoot.Active)
-        {
-            // Keep the voting column and the join controls usable during a cold start.
-            var voting = VoteContainer.ChildCount > 0;
-            var pad = _wideDesk ? 22 : 10;
-            var inset = MathF.Max(MenuWidth, VoteContainer.Width) + pad + PlotGap;
-            if (!Glass.Motion || !Glass.Visible || voting && (Width - inset - pad < 560 || Height < 560))
-                DesktopBoot.Skip();
-            else
-                DesktopBoot.Margin = voting ? new Thickness(inset, _wideDesk ? 99 : 62, pad, _wideDesk ? 156 : 125) : default;
-        }
+        FitBoot();
         var now = DateTime.Now;
         if (now.Second != _second)
         {

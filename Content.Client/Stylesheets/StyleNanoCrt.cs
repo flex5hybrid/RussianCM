@@ -1680,6 +1680,12 @@ namespace Content.Client.Stylesheets
                     .Prop(ContainerButton.StylePropertyStyleBox, crtChatTab)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
+                // CMU14: a disabled chat control must reserve the same space as a live one.
+                Element<ContainerButton>().Class(StyleClassCrtChatTab)
+                    .Pseudo(ContainerButton.StylePseudoClassDisabled)
+                    .Prop(ContainerButton.StylePropertyStyleBox, crtChatTab)
+                    .Prop(Control.StylePropertyModulateSelf, Color.White.WithAlpha(0.45f)),
+
                 Element<ContainerButton>().Class(StyleClassCrtChatTab)
                     .Pseudo(ContainerButton.StylePseudoClassHover)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtChatTabHover)
@@ -1713,6 +1719,12 @@ namespace Content.Client.Stylesheets
                     .Prop(ContainerButton.StylePropertyStyleBox, crtChatTabSelected)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
 
+                // CMU14: a disabled chat control must reserve the same space as a live one.
+                Element<ContainerButton>().Class(StyleClassCrtChatTabSelected)
+                    .Pseudo(ContainerButton.StylePseudoClassDisabled)
+                    .Prop(ContainerButton.StylePropertyStyleBox, crtChatTabSelected)
+                    .Prop(Control.StylePropertyModulateSelf, Color.White.WithAlpha(0.45f)),
+
                 // CMU14: ChatTabButton uses inverse ink, so its selected fill must win over the HUD button.
                 // Element<ContainerButton>().Class(StyleClassCrtChatTabSelected)
                 Element<ChatTabButton>().Class(StyleClassCrtChatTab).Class(StyleClassCrtChatTabSelected)
@@ -1731,6 +1743,12 @@ namespace Content.Client.Stylesheets
                     .Pseudo(ContainerButton.StylePseudoClassNormal)
                     .Prop(ContainerButton.StylePropertyStyleBox, crtChatChannelChip)
                     .Prop(Control.StylePropertyModulateSelf, Color.White),
+
+                // CMU14: a disabled chat control must reserve the same space as a live one.
+                Element<ContainerButton>().Class(StyleClassCrtChatChannelChip)
+                    .Pseudo(ContainerButton.StylePseudoClassDisabled)
+                    .Prop(ContainerButton.StylePropertyStyleBox, crtChatChannelChip)
+                    .Prop(Control.StylePropertyModulateSelf, Color.White.WithAlpha(0.45f)),
 
                 Element<ContainerButton>().Class(StyleClassCrtChatChannelChip)
                     .Pseudo(ContainerButton.StylePseudoClassHover)

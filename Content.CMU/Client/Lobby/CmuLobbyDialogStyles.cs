@@ -36,6 +36,90 @@ internal static class CmuLobbyDialogStyles
         var edge = Ink.Line;
         var accent = Ink.Accent;
         var body = Ink.Surface0;
+        AddFields(rules);
+
+        // Identical content margins for every draw mode keep the label stationary.
+        // Use an edge on press: custom role and vote labels may supply their own ink.
+        ButtonMode(ContainerButton.StylePseudoClassNormal, Ink.Surface2, edge, 1);
+        ButtonMode(ContainerButton.StylePseudoClassHover, Ink.Surface3, text, 2);
+        ButtonMode(ContainerButton.StylePseudoClassPressed, Ink.Surface4, accent, 4);
+        ButtonMode(ContainerButton.StylePseudoClassDisabled, body, Ink.Surface2, 1);
+        rules.Add(Child().Parent(Element<Button>().Class(StyleNano.StyleClassCrtButton)
+                .Pseudo(ContainerButton.StylePseudoClassDisabled))
+            .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, Ink.TextDim));
+        rules.Add(Element<Button>().Class(StyleNano.StyleClassRedTopButton).Class(ContainerButton.StyleClassButton)
+            .Prop(ContainerButton.StylePropertyStyleBox, Box(Ink.Surface1, Ink.Alert, new Thickness(3, 1, 1, 1), 7, 4)));
+
+        // Only the active folder in the personnel editor inverts its ink.
+        rules.Add(Element<Button>().Class("CmuPersonnelTab").Class(StyleNano.StyleClassCrtButton)
+            .Pseudo(ContainerButton.StylePseudoClassPressed)
+            .Prop(ContainerButton.StylePropertyStyleBox, Box(text, bright, new Thickness(1), 7, 4)));
+        rules.Add(Child().Parent(Element<Button>().Class("CmuPersonnelTab").Class(StyleNano.StyleClassCrtButton)
+                .Pseudo(ContainerButton.StylePseudoClassPressed))
+            .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, dark));
+
+        CmuPersonnelStyles.AddRules(rules, cache);
+        var content = new Stylesheet(rules.ToArray());
+
+        // The vote picker has an ordinary close icon over a dark panel. Only actual
+        // DefaultWindow/FancyWindow controls put theirs on the inverse header.
+        var window = Box(body, text, new Thickness(2), 0, 0);
+        Panel(DefaultWindow.StyleClassWindowPanel, window);
+        Panel(StyleNano.StyleClassBorderedWindowPanel, window);
+        rules.Add(Child().Parent(Element<DefaultWindow>().Class(StyleNano.StyleClassCrtWindow))
+            .Child(Element<PanelContainer>().Class(DefaultWindow.StyleClassWindowPanel))
+            .Prop(PanelContainer.StylePropertyPanel, window));
+        rules.Add(Child().Parent(Element<FancyWindow>())
+            .Child(Element<PanelContainer>().Class("BackgroundPanel"))
+            .Prop(PanelContainer.StylePropertyPanel, window));
+        // The existing window capture can become the immediate parent of the frame.
+        Panel("BackgroundPanel", Box(Ink.Surface1, edge, new Thickness(1), 4, 4));
+        rules.Add(Child().Parent(Element<CmuCrtWindowSurface>())
+            .Child(Element<PanelContainer>().Class("BackgroundPanel"))
+            .Prop(PanelContainer.StylePropertyPanel, window));
+        AddTitleBars(rules, title);
+        foreach (var name in new[] { DefaultWindow.StyleClassWindowCloseButton, FancyWindow.StyleClassWindowHelpButton })
+        {
+            rules.Add(Element<TextureButton>().Class(name).Prop(Control.StylePropertyModulateSelf, dark));
+            foreach (var mode in new[] { ContainerButton.StylePseudoClassNormal,
+                         ContainerButton.StylePseudoClassHover, ContainerButton.StylePseudoClassPressed })
+            {
+                var tint = mode == ContainerButton.StylePseudoClassNormal ? dark : Ink.Surface4;
+                rules.Add(Element<TextureButton>().Class(name).Pseudo(mode)
+                    .Prop(Control.StylePropertyModulateSelf, tint));
+            }
+        }
+
+        return (content, new Stylesheet(rules));
+
+        void Panel(string name, StyleBox box)
+        {
+            rules.Add(Element<PanelContainer>().Class(name)
+                .Prop(PanelContainer.StylePropertyPanel, box)
+                .Prop(Control.StylePropertyModulateSelf, Color.White));
+        }
+
+        void ButtonMode(string mode, Color fill, Color border, int weight)
+        {
+            var box = Box(fill, border, new Thickness(weight, 1, 1, 1), 7, 4);
+            rules.Add(Element<ContainerButton>().Class(StyleNano.StyleClassCrtButton).Pseudo(mode)
+                .Prop(ContainerButton.StylePropertyStyleBox, box)
+                .Prop(Control.StylePropertyModulateSelf, Color.White));
+            // Keep the command cells, chat tabs and Ready toggle above the fallback
+            // for unclassified buttons supplied by stock code (including loadouts).
+            rules.Insert(0, Element<ContainerButton>().Class(ContainerButton.StyleClassButton).Pseudo(mode)
+                .Prop(ContainerButton.StylePropertyStyleBox, box));
+        }
+    }
+
+    internal static void AddFields(List<StyleRule> rules)
+    {
+        var text = Ink.Text;
+        var bright = Ink.TextBright;
+        var dark = Ink.Void;
+        var edge = Ink.Line;
+        var accent = Ink.Accent;
+        var body = Ink.Surface0;
         var inset = Box(dark, edge, new Thickness(1), 4, 3);
         var tip = Box(body, text, new Thickness(3, 1, 1, 1), 10, 6);
         var field = Box(dark, Ink.TextDim, new Thickness(0, 0, 0, 1), 5, 3);
@@ -80,87 +164,31 @@ internal static class CmuLobbyDialogStyles
                 .Prop(TabContainer.StylePropertyTabFontColorInactive, text));
         }
 
-        // Identical content margins for every draw mode keep the label stationary.
-        // Use an edge on press: custom role and vote labels may supply their own ink.
-        ButtonMode(ContainerButton.StylePseudoClassNormal, Ink.Surface2, edge, 1);
-        ButtonMode(ContainerButton.StylePseudoClassHover, Ink.Surface3, text, 2);
-        ButtonMode(ContainerButton.StylePseudoClassPressed, Ink.Surface4, accent, 4);
-        ButtonMode(ContainerButton.StylePseudoClassDisabled, body, Ink.Surface2, 1);
-        rules.Add(Child().Parent(Element<Button>().Class(StyleNano.StyleClassCrtButton)
-                .Pseudo(ContainerButton.StylePseudoClassDisabled))
-            .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, Ink.TextDim));
-        rules.Add(Element<Button>().Class(StyleNano.StyleClassRedTopButton).Class(ContainerButton.StyleClassButton)
-            .Prop(ContainerButton.StylePropertyStyleBox, Box(Ink.Surface1, Ink.Alert, new Thickness(3, 1, 1, 1), 7, 4)));
-
-        // Only the active folder in the personnel editor inverts its ink.
-        rules.Add(Element<Button>().Class("CmuPersonnelTab").Class(StyleNano.StyleClassCrtButton)
-            .Pseudo(ContainerButton.StylePseudoClassPressed)
-            .Prop(ContainerButton.StylePropertyStyleBox, Box(text, bright, new Thickness(1), 7, 4)));
-        rules.Add(Child().Parent(Element<Button>().Class("CmuPersonnelTab").Class(StyleNano.StyleClassCrtButton)
-                .Pseudo(ContainerButton.StylePseudoClassPressed))
-            .Child(Element<Label>()).Prop(Label.StylePropertyFontColor, dark));
-
-        CmuPersonnelStyles.AddRules(rules, cache);
-        var content = new Stylesheet(rules.ToArray());
-
-        // The vote picker has an ordinary close icon over a dark panel. Only actual
-        // DefaultWindow/FancyWindow controls put theirs on the inverse header.
-        var window = Box(body, text, new Thickness(2), 0, 0);
-        Panel(DefaultWindow.StyleClassWindowPanel, window);
-        Panel(StyleNano.StyleClassBorderedWindowPanel, window);
-        rules.Add(Child().Parent(Element<DefaultWindow>().Class(StyleNano.StyleClassCrtWindow))
-            .Child(Element<PanelContainer>().Class(DefaultWindow.StyleClassWindowPanel))
-            .Prop(PanelContainer.StylePropertyPanel, window));
-        rules.Add(Child().Parent(Element<FancyWindow>())
-            .Child(Element<PanelContainer>().Class("BackgroundPanel"))
-            .Prop(PanelContainer.StylePropertyPanel, window));
-        // The existing window capture can become the immediate parent of the frame.
-        Panel("BackgroundPanel", Box(Ink.Surface1, edge, new Thickness(1), 4, 4));
-        rules.Add(Child().Parent(Element<CmuCrtWindowSurface>())
-            .Child(Element<PanelContainer>().Class("BackgroundPanel"))
-            .Prop(PanelContainer.StylePropertyPanel, window));
-        var header = new HeaderStrip(text, dark, true);
-        Panel(DefaultWindow.StyleClassWindowHeader, header);
-        Panel(StyleNano.StyleClassCrtWindowHeader, header);
-        Panel("WindowHeadingBackground", new HeaderStrip(text, dark, false));
-        foreach (var name in new[] { DefaultWindow.StyleClassWindowTitle, StyleNano.StyleClassCrtWindowTitle, "FancyWindowTitle" })
-        {
-            rules.Add(Element<Label>().Class(name)
-                .Prop(Label.StylePropertyFont, title)
-                .Prop(Label.StylePropertyFontColor, dark));
-        }
-
-        foreach (var name in new[] { DefaultWindow.StyleClassWindowCloseButton, FancyWindow.StyleClassWindowHelpButton })
-        {
-            rules.Add(Element<TextureButton>().Class(name).Prop(Control.StylePropertyModulateSelf, dark));
-            foreach (var mode in new[] { ContainerButton.StylePseudoClassNormal,
-                         ContainerButton.StylePseudoClassHover, ContainerButton.StylePseudoClassPressed })
-            {
-                var tint = mode == ContainerButton.StylePseudoClassNormal ? dark : Ink.Surface4;
-                rules.Add(Element<TextureButton>().Class(name).Pseudo(mode)
-                    .Prop(Control.StylePropertyModulateSelf, tint));
-            }
-        }
-
-        return (content, new Stylesheet(rules));
-
         void Panel(string name, StyleBox box)
         {
             rules.Add(Element<PanelContainer>().Class(name)
                 .Prop(PanelContainer.StylePropertyPanel, box)
                 .Prop(Control.StylePropertyModulateSelf, Color.White));
         }
+    }
 
-        void ButtonMode(string mode, Color fill, Color border, int weight)
+    internal static void AddTitleBars(List<StyleRule> rules, Font title)
+    {
+        var header = new HeaderStrip(Ink.Text, Ink.Void, true);
+        foreach (var name in new[] { DefaultWindow.StyleClassWindowHeader, StyleNano.StyleClassCrtWindowHeader,
+                     "WindowHeadingBackground", "WindowHeadingBackgroundLight" })
         {
-            var box = Box(fill, border, new Thickness(weight, 1, 1, 1), 7, 4);
-            rules.Add(Element<ContainerButton>().Class(StyleNano.StyleClassCrtButton).Pseudo(mode)
-                .Prop(ContainerButton.StylePropertyStyleBox, box)
+            var strip = name.StartsWith("WindowHeading", StringComparison.Ordinal)
+                ? new HeaderStrip(Ink.Text, Ink.Void, false) : header;
+            rules.Add(Element<PanelContainer>().Class(name)
+                .Prop(PanelContainer.StylePropertyPanel, strip)
                 .Prop(Control.StylePropertyModulateSelf, Color.White));
-            // Keep the command cells, chat tabs and Ready toggle above the fallback
-            // for unclassified buttons supplied by stock code (including loadouts).
-            rules.Insert(0, Element<ContainerButton>().Class(ContainerButton.StyleClassButton).Pseudo(mode)
-                .Prop(ContainerButton.StylePropertyStyleBox, box));
+        }
+        foreach (var name in new[] { DefaultWindow.StyleClassWindowTitle, StyleNano.StyleClassCrtWindowTitle, "FancyWindowTitle" })
+        {
+            rules.Add(Element<Label>().Class(name)
+                .Prop(Label.StylePropertyFont, title)
+                .Prop(Label.StylePropertyFontColor, Ink.Void));
         }
     }
 
