@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client.IconSmoothing;
+using Content.Client.CMU14.Medical.Presentation.Visuals;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body;
 using Content.Shared.Clothing.Components;
@@ -11,6 +12,8 @@ using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
+using Content.Shared.Decals;
+using Content.Shared.Wires;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Containers;
@@ -26,10 +29,11 @@ namespace Content.Client.Administration.UI.Logs;
 /// </summary>
 internal sealed partial class CMUIncidentMap
 {
-    private readonly record struct PlacedSprite(EntityUid Uid, int Cell, Vector2 Offset, Angle Facing, int Depth, int Track);
+    private readonly record struct PlacedSprite(EntityUid Uid, int Cell, Vector2 Offset, Angle Facing, int Depth, int Track, bool Covered = false);
 
     private readonly List<PlacedSprite> _drawOrder = new();
     private readonly List<EntityUid> _previews = new();
+    private readonly List<(Texture Texture, Vector2 Center, float Angle, Color Tint)> _decals = new();
 
     internal int PlacedCount => _drawOrder.Count;
     internal EntityUid PreviewAt(int cell) => _drawOrder.Find(entry => entry.Cell == cell).Uid;
@@ -37,7 +41,9 @@ internal sealed partial class CMUIncidentMap
     internal void ClearSprites()
     {
         _drawOrder.Clear();
+        _decals.Clear();
         _moving.Clear();
+        ClearBubbles();
         if (_previews.Count == 0)
             return;
 
@@ -65,6 +71,18 @@ internal sealed partial class CMUIncidentMap
         var sprites = entities.System<SpriteSystem>();
         var appearance = entities.System<AppearanceSystem>();
         var smoothing = entities.System<IconSmoothSystem>();
+        if (scene.Decals != null)
+        {
+            foreach (var stamp in scene.Decals)
+            {
+                if (!prototypes.TryIndex<DecalPrototype>(stamp.Prototype, out var proto))
+                    continue;
+                var texture = sprites.Frame0(proto.Sprite);
+                var center = new Vector2(stamp.X / 32f, Side - stamp.Y / 32f);
+                _decals.Add((texture, center, stamp.Angle,
+                    stamp.Tint == null ? Color.White : Color.FromHex(stamp.Tint, Color.White)));
+            }
+        }
         var instances = new Dictionary<int, EntityUid>();
         var neighbors = new Dictionary<int, List<EntityUid>>();
 
@@ -97,6 +115,8 @@ internal sealed partial class CMUIncidentMap
                         symbol.Kind == CMUSceneKind.OpenDoor ? DoorState.Open : DoorState.Closed);
                 }
 
+                if (symbol.CableMask is { } mask && entities.HasComponent<AppearanceComponent>(uid))
+                    appearance.SetData(uid, WireVisVisuals.ConnectedMask, (WireVisDirFlags) mask);
                 if (actor != null)
                     DressPreview(entities, prototypes, uid, actor);
                 if (entities.TryGetComponent(uid, out AppearanceComponent? app))
@@ -115,7 +135,7 @@ internal sealed partial class CMUIncidentMap
                 offset = new Vector2(poses[pose] / 32f - 0.5f, 0.5f - poses[pose + 1] / 32f);
                 facing = new Angle(poses[pose + 2] * (Math.Tau / 256));
             }
-            _drawOrder.Add(new PlacedSprite(uid, cell, offset, facing, component.DrawDepth, actor?.Track ?? 0));
+            _drawOrder.Add(new PlacedSprite(uid, cell, offset, facing, component.DrawDepth, actor?.Track ?? 0, symbol.Kind == CMUSceneKind.Subfloor));
             if (entities.HasComponent<IconSmoothComponent>(uid))
             {
                 if (!neighbors.TryGetValue(cell, out var stack))
@@ -135,7 +155,7 @@ internal sealed partial class CMUIncidentMap
 
     private void SortSprites()
     {
-        _drawOrder.Sort(static (a, b) =>
+        _drawOrder.Sort((a, b) =>
         {
             var depth = a.Depth.CompareTo(b.Depth);
             if (depth != 0)
@@ -174,10 +194,19 @@ internal sealed partial class CMUIncidentMap
             body.ApplyMarkings(uid, marks);
         }
 
+        EquipPreview(entities, prototypes, uid, actor.Gear);
+        if (actor.Body != null)
+            entities.System<CMUMedicalOverlayVisualsSystem>().SetReplayBody(uid, actor.Body);
+        if (actor.Prone)
+            entities.System<SpriteSystem>().SetRotation(uid, Angle.FromDegrees(90));
+    }
+
+    private void EquipPreview(IEntityManager entities, IPrototypeManager prototypes, EntityUid uid, CMUSceneGear[] gear)
+    {
         var inventory = entities.System<InventorySystem>();
         var hands = entities.System<SharedHandsSystem>();
         var containers = entities.System<SharedContainerSystem>();
-        foreach (var part in actor.Gear)
+        foreach (var part in gear)
         {
             if (!prototypes.HasIndex<EntityPrototype>(part.Prototype))
                 continue;
@@ -201,17 +230,42 @@ internal sealed partial class CMUIncidentMap
                 inventory.TryEquip(uid, item, part.Slot, silent: true, force: true);
             }
         }
-        if (actor.Prone)
-            entities.System<SpriteSystem>().SetRotation(uid, Angle.FromDegrees(90));
+    }
+
+    private void ReplaceHands(EntityUid uid, CMUSceneGear[] gear)
+    {
+        var entities = IoCManager.Resolve<IEntityManager>();
+        if (!entities.TryGetComponent(uid, out HandsComponent? hands))
+            return;
+        var system = entities.System<SharedHandsSystem>();
+        foreach (var (id, _) in system.EnumerateHandsInSortedOrder((uid, hands)))
+        {
+            if (system.TryGetHeldItem((uid, hands), id, out var item) && _previews.Remove(item.Value))
+                entities.DeleteEntity(item.Value);
+        }
+        EquipPreview(entities, IoCManager.Resolve<IPrototypeManager>(), uid, gear);
+        entities.System<SpriteSystem>().ForceUpdate(uid);
     }
 
     private void DrawSprites(DrawingHandleScreen handle, Vector2 corner, float size)
     {
         var entities = IoCManager.Resolve<IEntityManager>();
         var scale = new Vector2(size / EyeManager.PixelsPerMeter);
+        if (_decals.Count > 0)
+        {
+            var original = handle.GetTransform();
+            foreach (var (texture, center, angle, tint) in _decals)
+            {
+                var dimensions = new Vector2(texture.Width, texture.Height) * scale;
+                var pivot = corner + center * size + (dimensions - new Vector2(size)) * new Vector2(0.5f, -0.5f);
+                handle.SetTransform(Matrix3x2.CreateRotation(-angle, pivot) * original);
+                handle.DrawTextureRect(texture, UIBox2.FromDimensions(pivot - dimensions / 2, dimensions), tint);
+            }
+            handle.SetTransform(original);
+        }
         foreach (var entry in _drawOrder)
         {
-            if (entry.Cell < 0 || !entities.TryGetComponent(entry.Uid, out SpriteComponent? sprite))
+            if (entry.Cell < 0 || entry.Covered && !ShowSubfloor || !entities.TryGetComponent(entry.Uid, out SpriteComponent? sprite))
                 continue;
             var center = new Vector2(entry.Cell % Side + 0.5f, Side - 0.5f - entry.Cell / Side);
             var point = corner + (center + entry.Offset) * size;

@@ -186,7 +186,8 @@ public sealed partial class GunSystem : SharedGunSystem
         Logs.Add(
             LogType.RMCGunShot,
             LogImpact.Low,
-            $"{ToPrettyString(user)} shot {ToPrettyString(gun)} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates)}.");
+            // CMU14: $"{ToPrettyString(user)} shot {ToPrettyString(gun)} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates)}.");
+            $"{ToPrettyString(user):user} shot {ToPrettyString(gun):tool} with {shotProjectiles.Count} projectiles aiming at {TransformSystem.ToMapCoordinates(toCoordinates):aim}.");
 
         return shotProjectiles;
 

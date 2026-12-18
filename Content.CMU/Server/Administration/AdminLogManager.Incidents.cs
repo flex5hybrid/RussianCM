@@ -9,8 +9,16 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Player;
 
 namespace Content.Server.Administration.Logs;
+
+// The interpolated log keeps its original wording. The speaker's actual line and style
+// are recorded separately so playback never has to guess the text of an emote.
+internal readonly record struct CMULogSpeech(string Log, string? Shown, string? Style = null, string? LanguageIcon = null)
+{
+    public override string ToString() => Log;
+}
 
 public sealed partial class AdminLogManager
 {
@@ -88,6 +96,13 @@ public sealed partial class AdminLogManager
         List<CMULogPoint>? points = null;
         var combat = CMUCombatDamage(type) && (HasDamage(values) || type == LogType.ExplosionHit);
         var best = -1;
+        float? damage = values.GetValueOrDefault("damage") switch
+        {
+            FixedPoint2 d => d.Float(),
+            int d => d,
+            float d when float.IsFinite(d) => d,
+            _ => null,
+        };
         if (values.GetValueOrDefault("position") is Vector2i tile &&
             values.GetValueOrDefault("grid") is EntityStringRepresentation { Deleted: false } grid &&
             _entMan.TryGetComponent<MapGridComponent>(grid.Uid, out var gridComp) &&
@@ -102,9 +117,32 @@ public sealed partial class AdminLogManager
             }
         }
 
+        CMURecordedSpeech? speech = null;
+        if (type == LogType.Chat && values.TryGetValue("spoken", out var spoken))
+        {
+            if (spoken is CMULogSpeech line)
+            {
+                speech = new(CMUSpokenText(line.Shown ?? line.Log), line.Style, line.LanguageIcon);
+                values["spoken"] = line.Log;
+            }
+            else if (spoken is string action)
+                speech = new(CMUSpokenText(action));
+        }
+
         foreach (var (key, value) in values)
         {
-            var rank = key is "target" or "subject" ? 1 : 0;
+            var role = key switch
+            {
+                "source" when type == LogType.BulletHit => CMUPointRole.Actor,
+                "user" or "actor" or "shooter" or "attacker" => CMUPointRole.Actor,
+                "target" or "subject" => CMUPointRole.Target,
+                "entity" when type is LogType.Pickup or LogType.Drop or LogType.Throw or LogType.HitScanHit => CMUPointRole.Tool,
+                "tool" or "weapon" or "gun" => CMUPointRole.Tool,
+                "aim" => CMUPointRole.Aim,
+                _ => CMUPointRole.Other,
+            };
+            var rank = role == CMUPointRole.Target ? 1 : 0;
+            var track = 0;
             MapCoordinates coordinates;
             Guid? player = null;
             var name = string.Empty;
@@ -117,6 +155,8 @@ public sealed partial class AdminLogManager
                         continue;
                     coordinates = xform.GetMapCoordinates(entity.Uid, transform);
                     player = entity.Session?.UserId.UserId;
+                    if (_entMan.HasComponent<ActorComponent>(entity.Uid))
+                        track = _entMan.GetNetEntity(entity.Uid).Id;
                     if (combat && player != null)
                         CMULastCombatant = entity.Uid;
                     name = entity.Name ?? string.Empty;
@@ -125,6 +165,7 @@ public sealed partial class AdminLogManager
                     when _entMan.TryGetComponent<TransformComponent>(uid, out var attached):
                     coordinates = xform.GetMapCoordinates(uid, attached);
                     player = session.UserId;
+                    track = _entMan.GetNetEntity(uid).Id;
                     name = session.Name ?? string.Empty;
                     break;
                 case EntityCoordinates local when local.IsValid(_entMan):
@@ -143,7 +184,9 @@ public sealed partial class AdminLogManager
                 continue;
 
             var point = new CMULogPoint((int) coordinates.MapId, (int) MathF.Floor(coordinates.X),
-                (int) MathF.Floor(coordinates.Y), name.Length > 64 ? name[..64] : name, player);
+                (int) MathF.Floor(coordinates.Y), name.Length > 64 ? name[..64] : name, player, track, role,
+                role == CMUPointRole.Actor ? speech : null,
+                role == CMUPointRole.Target && CMUCombatDamage(type) ? damage : null);
             points ??= new List<CMULogPoint>(2);
             if (rank > best)
             {
@@ -159,6 +202,9 @@ public sealed partial class AdminLogManager
 
         return points?.ToArray();
     }
+
+    private static string CMUSpokenText(string text) =>
+        text.Length <= 480 ? text : text[..(char.IsHighSurrogate(text[479]) ? 479 : 480)] + "…";
 
     internal static CMULogPoint[]? CMUReadPoints(JsonDocument? json)
     {

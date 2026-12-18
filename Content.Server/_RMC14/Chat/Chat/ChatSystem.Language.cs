@@ -1,4 +1,5 @@
 using Content.Server.Chat.Managers;
+using Content.Server.Administration.Logs; // CMU14
 using Content.Server.Players;
 using Content.Server._RMC14.Chat.Chat;
 using Content.Shared.CMU14.Yautja;
@@ -174,7 +175,8 @@ public sealed partial class ChatSystem
         var logName = name != Name(source) ? $" as {name}" : string.Empty;
         // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {ToPrettyString(source):user}{logName} in {language}: {logMessage}.");
         CMUCheckSpeech(source, originalMessage);
-        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {ToPrettyString(source):user}{logName} in {language}: {logMessage}. | Heard by: {string.Join(", ", heard):listeners}");
+        // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {ToPrettyString(source):user}{logName} in {language}: {logMessage}. | Heard by: {string.Join(", ", heard):listeners}");
+        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Say from {ToPrettyString(source):user}{logName} in {language}: {new CMULogSpeech(logMessage, speakerProcessedMessage, EntityManager.GetSpeechBubbleStyle(source), languageIcon):spoken}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     // CMU14 method: MobState cancels CanSpeak for crit, which would also kill whispering.
@@ -407,7 +409,8 @@ public sealed partial class ChatSystem
         var logName = name != Name(source) ? $" as {name}" : string.Empty;
         // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user}{logName} in {language}: {logMessage}.");
         CMUCheckSpeech(source, originalMessage);
-        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user}{logName} in {language}: {logMessage}. | Heard by: {string.Join(", ", heard):listeners}");
+        // CMU14: _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user}{logName} in {language}: {logMessage}. | Heard by: {string.Join(", ", heard):listeners}");
+        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Whisper from {ToPrettyString(source):user}{logName} in {language}: {new CMULogSpeech(logMessage, speakerMessage, EntityManager.GetSpeechBubbleStyle(source), languageIcon):spoken}. | Heard by: {string.Join(", ", heard):listeners}");
     }
 
     public void SendRadioSpeakerWhisperWithLanguage(

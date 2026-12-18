@@ -1,6 +1,8 @@
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using Content.Client.Damage;
+using Content.Client.Body;
+using Content.Shared.Administration.Logs;
 using Content.Shared.CMU14.Medical.Core;
 using Content.Shared.CMU14.Medical.Presentation.Visuals;
 using Content.Shared.Body;
@@ -15,6 +17,12 @@ using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 
 namespace Content.Client.CMU14.Medical.Presentation.Visuals;
+
+[RegisterComponent]
+internal sealed partial class CMUReplayBodyComponent : Component
+{
+    public CMUReplayBody? State;
+}
 
 public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
 {
@@ -158,8 +166,28 @@ public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
         _queuedBodies.Add(body);
     }
 
+    internal void SetReplayBody(EntityUid doll, CMUReplayBody? body)
+    {
+        if (!TryComp<VisualBodyComponent>(doll, out _))
+            return;
+        var preview = EnsureComp<CMUReplayBodyComponent>(doll);
+        var previous = preview.State;
+        if (CMUReplayBody.Same(previous, body))
+            return;
+        preview.State = body;
+        EntityManager.System<VisualBodySystem>().SetReplayLimbs(doll, previous?.Missing ?? 0, body?.Missing ?? 0);
+        UpdateBody(doll);
+    }
+
     private void UpdateBody(EntityUid body)
     {
+        if (TryComp<CMUReplayBodyComponent>(body, out var replay))
+        {
+            if (TryComp<SpriteComponent>(body, out var preview))
+                RenderParts((body, preview), replay.State?.Parts ?? [], replay.State);
+            return;
+        }
+
         var ownsVisuals = _medicalEnabled && TryComp<CMUHumanMedicalComponent>(body, out var medical) &&
                          medical.LifeStage <= ComponentLifeStage.Running &&
                          HasComp<VisualBodyComponent>(body) && HasComp<CMUMedicalOverlayVisualsComponent>(body);
@@ -167,29 +195,32 @@ public sealed partial class CMUMedicalOverlayVisualsSystem : EntitySystem
         if (!TryComp<SpriteComponent>(body, out var sprite))
             return;
 
-        Entity<SpriteComponent> bodySprite = (body, sprite);
-        _desiredOverlays.Clear();
-        _desiredOverlayKeys.Clear();
-
-        if (!ownsVisuals)
+        if (!ownsVisuals || !TryComp<CMUMedicalOverlayVisualsComponent>(body, out var visuals))
         {
-            RemoveStaleOverlayLayers(bodySprite);
+            _desiredOverlayKeys.Clear();
+            RemoveStaleOverlayLayers((body, sprite));
             return;
         }
 
+        RenderParts((body, sprite), visuals.Parts);
+    }
+
+    private void RenderParts(Entity<SpriteComponent> bodySprite, IReadOnlyList<CMUMedicalOverlayPartVisual> parts,
+        CMUReplayBody? replay = null)
+    {
+        _desiredOverlays.Clear();
+        _desiredOverlayKeys.Clear();
         DisableAggregateDamageVisuals(bodySprite);
-
-        if (TryComp<CMUMedicalOverlayVisualsComponent>(body, out var medicalVisuals))
+        var bruteColor = replay?.BloodColor is { } hex
+            ? Color.FromHex(hex, BruteDamageColor) : GetBruteDamageColor(bodySprite.Owner);
+        for (var i = 0; i < parts.Count; i++)
         {
-            var bruteColor = GetBruteDamageColor(body);
-            foreach (var part in medicalVisuals.Parts)
-            {
-                if (!_sprite.LayerMapTryGet(bodySprite.AsNullable(), part.Layer, out _, false))
-                    continue;
+            var part = parts[i];
+            if (replay?.IsMissing(part.Layer) == true || !_sprite.LayerMapTryGet(bodySprite.AsNullable(), part.Layer, out _, false))
+                continue;
 
-                AddDamageOverlays(part, bruteColor);
-                AddTreatmentOverlays(part);
-            }
+            AddDamageOverlays(part, bruteColor);
+            AddTreatmentOverlays(part);
         }
 
         RemoveStaleOverlayLayers(bodySprite);
