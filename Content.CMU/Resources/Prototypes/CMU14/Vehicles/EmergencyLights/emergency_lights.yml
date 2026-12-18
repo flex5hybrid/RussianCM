@@ -76,3 +76,47 @@
       colors:
       - "#FF1A1A"
       - "#1A3CFF"
+
+
+- type: entity
+  id: CMUBlueLightbarBase
+  abstract: true
+  name: blue lightbar
+  categories: [ HideSpawnMenu ]
+  save: false
+  components:
+  - type: PointLight
+    radius: 5
+    energy: 3
+    softness: 1
+    color: "#1A3CFF"
+
+- type: entity
+  parent: CMUBlueLightbarBase
+  id: CMUBlueLightbarSlow
+  components:
+  - type: LightBehaviour
+    behaviours:
+    - !type:ColorCycleBehaviour
+      interpolate: Nearest
+      maxDuration: 1.2
+      isLooped: true
+      enabled: true
+      colors:
+      - "#1A3CFF"
+      - "#000000"  
+
+- type: entity
+  parent: CMUBlueLightbarBase
+  id: CMUBlueLightbarFast
+  components:
+  - type: LightBehaviour
+    behaviours:
+    - !type:ColorCycleBehaviour
+      interpolate: Nearest
+      maxDuration: 0.3
+      isLooped: true
+      enabled: true
+      colors:
+      - "#1A3CFF"
+      - "#000000"

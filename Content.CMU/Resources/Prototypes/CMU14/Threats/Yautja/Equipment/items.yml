@@ -537,6 +537,9 @@
   description: A recovered Yautja hivebreaker, its alien interlocks cut out and rewired by Weyland-Yutani. Breaks a serpent's link to the Hivemind and binds it to whoever holds the device.
   suffix: WeYu
   components:
+  - type: CMUExperiment
+  - type: Contraband
+    severity: GrandTheft
   - type: Sprite
     sprite: CMU14/Yautja/yautja_items.rsi
     state: emitter-xeno
@@ -717,6 +720,8 @@
   - type: Fixtures
     fixtures:
       fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
         hard: false
   - type: Clothing
     slots:
@@ -753,6 +758,8 @@
   - type: Fixtures
     fixtures:
       fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
         hard: false
   - type: YautjaTechItem
     damageMultiplier: 1

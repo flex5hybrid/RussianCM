@@ -3,7 +3,7 @@
 ## Shared Prodigy call-in text
 cmu-prodigy-callin-greeting = Your Prodigy team has been contracted to support the operation. Check in with the Prodigy command on the ground and get to work.
 cmu-prodigy-callin-supervisors = the Prodigy command on the ground
-cmu-prodigy-callin-rules = You are a Prodigy Security Corporation contractor. You are ALLIED to Prodigy, NEUTRAL to civilians and HOSTILE to Prodigy's enemies.
+cmu-prodigy-callin-rules = You are a Prodigy Security Corporation contractor. You are friendly to Prodigy, neutral to civilians. You have poor or tense relations with Prodigy's enemies.
 
 ## Prodigy security guard detail
 cmu-job-title-prodigy-guard-lead = Senior Guard
