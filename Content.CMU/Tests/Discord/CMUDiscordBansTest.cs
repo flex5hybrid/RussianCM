@@ -78,7 +78,8 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
             Assert.That(cards.Form(button.CustomId).CustomId, Is.EqualTo(button.CustomId));
         var inputs = cards.Form(CMUBanCards.Issue).Component.Components.OfType<ActionRowComponent>()
             .SelectMany(row => row.Components).OfType<TextInputComponent>().ToDictionary(field => field.CustomId);
-        Assert.That(inputs["admin_nickname"].Required, Is.True);
+        Assert.That(inputs.Keys, Is.EquivalentTo(new[] { "query", "duration", "reason" }));
+        Assert.That(inputs.Values.All(f => f.Required == true), Is.True);
         Assert.That(inputs["duration"].Label, Does.Contain(language == "ru-RU" ? "12ч" : "12h").And.Contain("0"));
         Assert.That(panel.Embed.Description, Does.Contain(language == "ru-RU" ? "7д" : "7d"));
 
@@ -149,20 +150,24 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
     }
 
     [Test]
-    public void RegistryKeepsSignatureSeparateFromVerifiedAccount()
+    public void RegistryShowsVerifiedIssuerAndPreservesLegacyAndPardonSignatures()
     {
         LoadCards("ru-RU");
         var admin = Guid.NewGuid();
         var accounts = new Dictionary<Guid, RuMCModerationAccount> { [admin] = new("RealAccount", null) };
         var record = new RuMCModerationRecord(RuMCModerationKind.ServerBan, [], admin, "Reason",
-            DateTime.UtcNow, null, [], AdminNickname: "Мод_Лис");
+            DateTime.UtcNow, null, []);
         var card = RuMCModerationEmbed.Build(record, Guid.NewGuid(), accounts, "RuCM",
             IoCManager.Resolve<ILocalizationManager>()).Embeds!.Single();
         Assert.That(card.Fields.Single(f => f.Name == "Выдал").Value, Does.Contain("RealAccount"));
-        Assert.That(card.Fields.Single(f => f.Name == "Ник администратора").Value, Is.EqualTo(@"Мод\_Лис"));
-        Assert.That(card.Description, Does.Not.Contain("Мод"));
+        Assert.That(card.Fields.Any(f => f.Name == "Ник администратора"), Is.False);
 
-        var lift = RuMCModerationEmbed.Build(record with { PardonedBanId = 42, Reason = "Апелляция" },
+        var legacy = RuMCModerationEmbed.Build(record with { AdminNickname = "Мод_Лис" }, Guid.NewGuid(), accounts,
+            "RuCM", IoCManager.Resolve<ILocalizationManager>()).Embeds!.Single();
+        Assert.That(legacy.Fields.Single(f => f.Name == "Выдал").Value, Does.Contain("RealAccount"));
+        Assert.That(legacy.Fields.Single(f => f.Name == "Ник администратора").Value, Is.EqualTo(@"Мод\_Лис"));
+
+        var lift = RuMCModerationEmbed.Build(record with { PardonedBanId = 42, Reason = "Апелляция", AdminNickname = "Мод_Лис" },
             Guid.NewGuid(), accounts, "RuCM", IoCManager.Resolve<ILocalizationManager>()).Embeds!.Single();
         Assert.That(lift.Title, Does.Contain("Бан снят").And.Contain("#42"));
         Assert.That(lift.Description, Does.Contain("Причина разбана").And.Contain("Апелляция"));
@@ -177,14 +182,14 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
         var cards = LoadCards("ru-RU");
         var db = new Mock<IServerDbManager>();
         var bans = new Mock<IBanManager>();
-        var admin = Guid.NewGuid();
+        var admin = new CMUBanModerator(Guid.NewGuid(), "Moderator");
         var player = Guid.NewGuid();
         var now = DateTime.UtcNow;
         var server = new CMUBanEntry(8, BanType.Server, "Admin", now, null, null, "Server", "", PlayerCount: 2);
         var chat = new CMUBanEntry(8, null, "Admin", now, null, null, "Spam", "Ooc");
         var page = new CMUBanPage("Pilot", [server, chat], false);
         db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(admin);
-        db.Setup(d => d.GetCMUBanModerator(2)).ReturnsAsync(Guid.NewGuid());
+        db.Setup(d => d.GetCMUBanModerator(2)).ReturnsAsync(new CMUBanModerator(Guid.NewGuid(), "Other"));
         db.Setup(d => d.GetCMUBanHistory(player, 1)).ReturnsAsync(page);
         var actions = new CMUDiscordBans(db.Object, bans.Object, cards, CancellationToken.None);
         var history = await actions.Execute(1, $"cmu-ban:page:{player:N}:1");
@@ -203,14 +208,14 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
         Assert.That(preview.Embed.Description, Does.Contain("Spam").And.Contain("Ooc"));
         var confirm = Buttons(preview).First().CustomId;
         await actions.Execute(2, confirm);
-        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync((Guid?) null);
+        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync((CMUBanModerator?) null);
         await actions.Execute(1, confirm);
         db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(admin);
         await actions.Execute(1, Buttons(preview).Last().CustomId);
         await actions.Execute(1, confirm);
         bans.Verify(b => b.TryCMUPardonAsync(It.IsAny<CMUPardonRequest>()), Times.Never);
 
-        var request = new CMUPardonRequest(player, chat, admin, "Fox", "Appeal");
+        var request = new CMUPardonRequest(player, chat, admin.Id, "Fox", "Appeal");
         bans.Setup(b => b.TryCMUPardonAsync(request)).ReturnsAsync(CMUPardonResult.Queued);
         confirm = Buttons(await Preview()).First().CustomId;
         var result = await actions.Execute(1, confirm);
@@ -231,15 +236,14 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
     [TestCase("<@123>")]
     [TestCase("@everyone")]
     [TestCase("123456789012345678901234567890123")]
-    public async Task RejectsInvalidSignature(string nickname)
+    public async Task PardonRejectsInvalidSignature(string nickname)
     {
         var cards = LoadCards("ru-RU");
         var db = new Mock<IServerDbManager>();
-        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(Guid.NewGuid());
-        db.Setup(d => d.FindCMUBanPlayers("Pilot", false))
-            .ReturnsAsync([new CMUBanPlayer(Guid.NewGuid(), "Pilot", null, DateTime.UtcNow, false)]);
+        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(new CMUBanModerator(Guid.NewGuid(), "Moderator"));
         var actions = new CMUDiscordBans(db.Object, Mock.Of<IBanManager>(), cards, CancellationToken.None);
-        var response = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "2ч", "Test", nickname);
+        var action = new CMULiftTarget(Guid.NewGuid(), BanType.Server, 7, 0).CustomId;
+        var response = await actions.Execute(1, action, reason: "Test", adminNickname: nickname);
         Assert.That(response.Buttons, Is.Null);
         Assert.That(response.Embed.Description, Does.Contain("ник администратора"));
     }
@@ -248,31 +252,36 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
     public async Task RechecksAuthorityConsumesOnceAndAwaitsTheGameBan()
     {
         var cards = LoadCards("ru-RU");
-        var admin = Guid.NewGuid();
+        var admin = new CMUBanModerator(Guid.NewGuid(), "ModLynx");
         var target = new CMUBanPlayer(Guid.NewGuid(), "Pilot", null, DateTime.UtcNow, false);
         var db = new Mock<IServerDbManager>();
-        var bans = new Mock<IBanManager>();
-        var saved = new TaskCompletionSource<BanDef>();
-        bans.Setup(b => b.CreateServerBanAsync(It.IsAny<CreateServerBanInfo>())).Returns(saved.Task);
+        var bans = new Mock<IBanManager>(MockBehavior.Strict);
         db.Setup(d => d.FindCMUBanPlayers("Pilot", false)).ReturnsAsync([target]);
         var actions = new CMUDiscordBans(db.Object, bans.Object, cards, CancellationToken.None);
 
         await actions.Execute(1, CMUBanCards.Ckey, "Pilot");
         db.Verify(d => d.FindCMUBanPlayers(It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
         db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(admin);
-        db.Setup(d => d.GetCMUBanModerator(2)).ReturnsAsync(Guid.NewGuid());
-        var preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "2ч", "Test", "  ModLynx  ");
-        Assert.That(preview.Embed.Fields.Single(f => f.Name == "Ник администратора").Value, Is.EqualTo("ModLynx"));
+        db.Setup(d => d.GetCMUBanModerator(2)).ReturnsAsync(new CMUBanModerator(Guid.NewGuid(), "Other"));
+        var preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "2ч", "Test");
+        Assert.That(preview.Embed.Fields.Single(f => f.Name == "От имени").Value, Is.EqualTo(admin.Ckey));
         var confirm = Buttons(preview).First().CustomId;
         await actions.Execute(2, confirm);
-        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync((Guid?) null);
+        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync((CMUBanModerator?) null);
+        await actions.Execute(1, confirm);
+        // A newly linked admin with an identical display name cannot confirm the old draft.
+        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(admin with { Id = Guid.NewGuid() });
         await actions.Execute(1, confirm);
         db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(admin);
         await actions.Execute(1, Buttons(preview).Last().CustomId);
         await actions.Execute(1, confirm);
         bans.Verify(b => b.CreateServerBanAsync(It.IsAny<CreateServerBanInfo>()), Times.Never);
 
-        preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "2ч", "Test", "ModLynx");
+        var saved = new TaskCompletionSource<BanDef>();
+        bans.Setup(b => b.CreateServerBanAsync(It.IsAny<CreateServerBanInfo>())).Returns(saved.Task);
+        preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "2ч", "Test", "ForgedName");
+        Assert.That(preview.Embed.Fields.Single(f => f.Name == "От имени").Value, Is.EqualTo(admin.Ckey));
+        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(admin with { Ckey = "RenamedMod" });
         confirm = Buttons(preview).First().CustomId;
         var issuing = actions.Execute(1, confirm);
         Assert.That(issuing.IsCompleted, Is.False);
@@ -280,10 +289,11 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
         bans.Verify(b => b.CreateServerBanAsync(It.IsAny<CreateServerBanInfo>()), Times.Once);
         var now = DateTime.UtcNow;
         saved.SetResult(new BanDef(42, BanType.Server, [new NetUserId(target.Id)], [], [],
-            now, now.AddHours(2), [], TimeSpan.Zero, "Test", NoteSeverity.High, new NetUserId(admin), null));
+            now, now.AddHours(2), [], TimeSpan.Zero, "Test", NoteSeverity.High, new NetUserId(admin.Id), null));
         var result = (await issuing).Embed;
         Assert.That(result.Footer!.Value.Text, Does.Contain("#42"));
-        Assert.That(result.Fields.Single(f => f.Name == "Ник администратора").Value, Is.EqualTo("ModLynx"));
+        Assert.That(result.Fields.Single(f => f.Name == "Выдал").Value, Is.EqualTo("RenamedMod"));
+        Assert.That(result.Fields.Any(f => f.Name == "Ник администратора"), Is.False);
     }
 
     [Test]
@@ -341,7 +351,7 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
         var db = new Mock<IServerDbManager>();
         var config = new Mock<IConfigurationManager>();
         config.Setup(c => c.GetCVar(CCVars.ServerBanDefaultSeverity)).Returns("High");
-        var admin = Guid.NewGuid();
+        var admin = new CMUBanModerator(Guid.NewGuid(), "RealAdmin");
         var target = new CMUBanPlayer(Guid.NewGuid(), "Pilot", null, DateTime.UtcNow, false);
         db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(admin);
         db.Setup(d => d.FindCMUBanPlayers("Pilot", false)).ReturnsAsync([target]);
@@ -356,11 +366,11 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
         Set("_cfg", config.Object);
         Set("_systems", Mock.Of<IEntitySystemManager>());
         var actions = new CMUDiscordBans(db.Object, manager, LoadCards("ru-RU"), CancellationToken.None);
-        var preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "2ч", "Test", "ModLynx");
+        var preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "2ч", "Test", "ForgedName");
         var confirm = Buttons(preview).First().CustomId;
         Assert.ThrowsAsync<IOException>(() => actions.Execute(1, confirm));
-        Assert.That(write!.BanningAdmin, Is.EqualTo(new NetUserId(admin)));
-        Assert.That(write.CMUAdminNickname, Is.EqualTo("ModLynx"));
+        Assert.That(write!.BanningAdmin, Is.EqualTo(new NetUserId(admin.Id)));
+        Assert.That(write.CMUAdminNickname, Is.Null);
         Assert.That(write.UserIds.Single(), Is.EqualTo(new NetUserId(target.Id)));
         Assert.That(write.HWIds, Is.Empty);
         Assert.That(write.Addresses, Is.Empty);
@@ -377,16 +387,16 @@ public sealed class CMUDiscordBansTest : ContentUnitTest
         var db = new Mock<IServerDbManager>();
         var bans = new Mock<IBanManager>();
         var actions = new CMUDiscordBans(db.Object, bans.Object, cards, CancellationToken.None);
-        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(Guid.NewGuid());
+        db.Setup(d => d.GetCMUBanModerator(1)).ReturnsAsync(new CMUBanModerator(Guid.NewGuid(), "Moderator"));
         db.Setup(d => d.FindCMUBanPlayers("Vega", true)).ReturnsAsync([first, second]);
         db.Setup(d => d.FindCMUBanPlayers("Pilot", false)).ReturnsAsync([first, second]);
         Assert.That(Buttons(await actions.Execute(1, CMUBanCards.Character, "Vega")), Has.Length.EqualTo(2));
-        Assert.That((await actions.Execute(1, CMUBanCards.Issue, "Pilot", "0", "Test", "ModLynx")).Buttons, Is.Null);
+        Assert.That((await actions.Execute(1, CMUBanCards.Issue, "Pilot", "0", "Test")).Buttons, Is.Null);
 
         foreach (var changed in new[] { second, first with { AlreadyBanned = true } })
         {
             db.Setup(d => d.FindCMUBanPlayers("Pilot", false)).ReturnsAsync([first]);
-            var preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "0", "Test", "ModLynx");
+            var preview = await actions.Execute(1, CMUBanCards.Issue, "Pilot", "0", "Test");
             db.Setup(d => d.FindCMUBanPlayers("Pilot", false)).ReturnsAsync([changed]);
             await actions.Execute(1, Buttons(preview).First().CustomId);
         }

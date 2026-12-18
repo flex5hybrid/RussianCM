@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Content.Server.Database;
 
+public sealed record CMUBanModerator(Guid Id, string Ckey);
+
 public sealed record CMUBanPlayer(Guid Id, string Ckey, string? Character, DateTime LastSeen, bool AlreadyBanned);
 
 public sealed record CMUBanEntry(int Id, BanType? Type, string? Admin, DateTime Issued, DateTime? Expires,
@@ -24,14 +26,14 @@ public sealed record CMUBanPage(string Ckey, CMUBanEntry[] Entries, bool More)
 
 public partial interface IServerDbManager
 {
-    Task<Guid?> GetCMUBanModerator(ulong discordId);
+    Task<CMUBanModerator?> GetCMUBanModerator(ulong discordId);
     Task<CMUBanPlayer[]> FindCMUBanPlayers(string query, bool character);
     Task<CMUBanPage?> GetCMUBanHistory(Guid player, int page);
 }
 
 public sealed partial class ServerDbManager
 {
-    public Task<Guid?> GetCMUBanModerator(ulong discordId) =>
+    public Task<CMUBanModerator?> GetCMUBanModerator(ulong discordId) =>
         RunDbCommand(() => _db.GetCMUBanModerator(discordId));
 
     public Task<CMUBanPlayer[]> FindCMUBanPlayers(string query, bool character) =>
@@ -43,7 +45,7 @@ public sealed partial class ServerDbManager
 
 public abstract partial class ServerDbBase
 {
-    internal async Task<Guid?> GetCMUBanModerator(ulong discordId)
+    internal async Task<CMUBanModerator?> GetCMUBanModerator(ulong discordId)
     {
         await using var guard = await GetDb();
         var db = guard.DbContext;
@@ -55,7 +57,7 @@ public abstract partial class ServerDbBase
                           && !admin.Flags.Any(f => f.Flag == ban && f.Negative)
                           && (admin.Flags.Any(f => f.Flag == ban && !f.Negative)
                               || admin.AdminRank != null && admin.AdminRank.Flags.Any(f => f.Flag == ban))
-                      select (Guid?) admin.UserId).SingleOrDefaultAsync();
+                      select new CMUBanModerator(admin.UserId, link.Player.LastSeenUserName)).SingleOrDefaultAsync();
     }
 
     internal async Task<CMUBanPlayer[]> FindCMUBanPlayers(string query, bool character)

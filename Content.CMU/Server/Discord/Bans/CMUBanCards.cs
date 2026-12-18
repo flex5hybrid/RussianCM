@@ -49,9 +49,7 @@ internal sealed class CMUBanCards(ILocalizationManager loc)
                 minLength: character ? 2 : 1, maxLength: 80, required: true);
         if (issue)
         {
-            form.AddTextInput(Text("admin-nickname"), "admin_nickname", placeholder: Text("admin-example"),
-                    minLength: 1, maxLength: CMUDiscordBans.NicknameLimit, required: true)
-                .AddTextInput(Text("duration"), "duration", placeholder: Text("duration-example"),
+            form.AddTextInput(Text("duration"), "duration", placeholder: Text("duration-example"),
                     minLength: 1, maxLength: 16, required: true)
                 .AddTextInput(Registry("reason"), "reason", TextInputStyle.Paragraph,
                     placeholder: Text("reason-hint"), minLength: 1, maxLength: 450, required: true);
@@ -116,7 +114,7 @@ internal sealed class CMUBanCards(ILocalizationManager loc)
     private MessageComponent OpenHistory(Guid player) => new ComponentBuilder()
         .WithButton(Text("history"), HistoryId(player, 0), ButtonStyle.Secondary).Build();
 
-    internal CMUBanCard Preview(CMUBanDraft draft)
+    internal CMUBanCard Preview(CMUBanDraft draft, string issuerCkey)
     {
         var duration = draft.Minutes switch
         {
@@ -130,7 +128,7 @@ internal sealed class CMUBanCards(ILocalizationManager loc)
             .AddField(Text("ckey"), PlainText(draft.Player.Ckey, 160), true)
             .AddField(Text("length"), duration, true)
             .AddField(Text("last-seen"), Time(draft.Player.LastSeen), true)
-            .AddField(Text("admin-nickname"), PlainText(draft.AdminNickname, 80))
+            .AddField(Text("issuer"), PlainText(issuerCkey, 160))
             .WithFooter(Text("confirmation-hint")).Build();
         return new(card, Confirmation(draft, draft.Minutes == 0 ? "confirm-permanent" : "confirm", ButtonStyle.Danger));
     }
@@ -139,10 +137,10 @@ internal sealed class CMUBanCards(ILocalizationManager loc)
         new ComponentBuilder().WithButton(Text(label), $"{Prefix}yes:{draft.Id:N}", style)
             .WithButton(Text("cancel"), $"{Prefix}no:{draft.Id:N}", ButtonStyle.Secondary).Build();
 
-    internal CMUBanCard Success(CMUBanDraft draft, BanDef ban) => new(
+    internal CMUBanCard Success(CMUBanDraft draft, BanDef ban, string issuerCkey) => new(
         Card("success", Green).WithDescription(PlainText(draft.Reason, 1000))
             .AddField(Text("ckey"), PlainText(draft.Player.Ckey, 160), true)
-            .AddField(Text("admin-nickname"), PlainText(draft.AdminNickname, 80), true)
+            .AddField(Registry("admin"), PlainText(issuerCkey, 160), true)
             .AddField(Registry("expires"),
                 ban.ExpirationTime is { } end ? Time(end.UtcDateTime) : Registry("permanent"), true)
             .WithFooter($"{Registry("server-ban")}  ·  #{ban.Id}").Build(), OpenHistory(draft.Player.Id));
