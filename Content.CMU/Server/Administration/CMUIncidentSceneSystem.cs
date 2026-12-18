@@ -1,6 +1,8 @@
 using System.Numerics;
 using System.Linq;
 using Content.Shared.Decals;
+using Content.Shared.CMU14.Cables;
+using Content.Shared.Maps;
 using Content.Shared._RMC14.Areas;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body;
@@ -46,6 +48,21 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedVisualBodySystem _bodies = default!;
+
+    private bool UnderFloor(EntityUid uid, TransformComponent transform)
+    {
+        if (!transform.Anchored || TryComp<CableLayerComponent>(uid, out var cable) && !cable.Buried)
+            return false;
+        // The same rule as SharedSubFloorHideSystem. A pipe-shaped object can
+        // also be a surface fixture and has no SubFloorHide in that case.
+        if (!TryComp<SubFloorHideComponent>(uid, out var hide))
+            return false;
+        if (transform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var component) ||
+            !_maps.TryGetTileRef(grid, component, _transform.GetWorldPosition(uid), out var floor))
+            return hide.IsUnderCover;
+        return !floor.Tile.IsEmpty && _tiles[floor.Tile.TypeId] is ContentTileDefinition
+            { IsSubFloor: false, CMUShowsSubfloor: false };
+    }
 
     internal CMUIncidentScene Capture(CMULogPoint point, bool terrainOnly = false)
     {
@@ -132,9 +149,9 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 _containers.IsEntityInContainer(entity))
                 continue;
 
-            // Background coverage is only a reference for the route. Never freeze players,
-            // vehicles, projectiles, or dropped items onto the floor.
-            if (terrainOnly && (!xform.Anchored || HasComp<ItemComponent>(entity) ||
+            // Installed items, including pipes, belong to the map. Loose objects and
+            // actors have their own timed records and must not be frozen onto the floor.
+            if (terrainOnly && (!xform.Anchored ||
                 HasComp<MobStateComponent>(entity) || IsVehicle(entity)))
                 continue;
             var pos = _transform.GetWorldPosition(entity);
@@ -149,7 +166,7 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 _appearance.TryGetData<WireVisDirFlags>(entity, WireVisVisuals.ConnectedMask, out var mask))
                 cable = (byte) mask;
 
-            if (TryComp<SubFloorHideComponent>(entity, out var hidden) && hidden.IsUnderCover)
+            if (UnderFloor(entity, xform))
                 kind = CMUSceneKind.Subfloor;
             else if (IsVehicle(entity))
                 kind = CMUSceneKind.Vehicle;
@@ -159,14 +176,16 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 kind = door.State == DoorState.Open ? CMUSceneKind.OpenDoor : CMUSceneKind.Door;
             else if (HasComp<WallComponent>(entity))
                 kind = CMUSceneKind.Wall;
-            else if (HasComp<ItemComponent>(entity))
+            else if (!xform.Anchored && (HasComp<ItemComponent>(entity) || HasComp<PhysicsComponent>(entity)))
                 kind = CMUSceneKind.Item;
             // Catwalks, grates and decorative cable runs often have a transform but no physics body.
-            else if (xform.Anchored || TryComp<PhysicsComponent>(entity, out var physics) && physics.CanCollide)
+            else if (xform.Anchored)
                 kind = CMUSceneKind.Structure;
             else
                 continue;
 
+            if (terrainOnly)
+                _fixtures[entity] = Region.At(point.Map, pos.X, pos.Y);
             var name = meta.EntityName;
             if (name.Length > 80)
                 name = name[..80];
@@ -189,7 +208,11 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
             return distance != 0 ? distance : a.Cell.CompareTo(b.Cell);
         });
         var symbols = new List<CMUSceneSymbol>();
-        var objects = new byte[2 * Math.Min(MaxObjects, candidates.Count)];
+        // A full map region can contain several layers on every tile. The compact
+        // event snapshot format only needs a byte, the map can use both bytes for IDs.
+        var count = terrainOnly ? candidates.Count : Math.Min(MaxObjects, candidates.Count);
+        var objects = new byte[2 * count];
+        var replayCells = terrainOnly ? new ushort[count] : null;
         var poses = new byte[3 * (objects.Length / 2)];
         List<CMUSceneActor>? actors = null;
         for (var i = 0; i < objects.Length / 2; i++)
@@ -201,7 +224,9 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
                 index = symbols.Count;
                 symbols.Add(entry.Symbol);
             }
-            objects[2 * i] = entry.Cell;
+            if (replayCells != null)
+                replayCells[i] = entry.Cell;
+            objects[2 * i] = replayCells == null ? entry.Cell : (byte) (index >> 8);
             objects[2 * i + 1] = (byte) index;
             poses[3 * i] = (byte) ((entry.Position.X - MathF.Floor(entry.Position.X)) * 32);
             poses[3 * i + 1] = (byte) ((entry.Position.Y - MathF.Floor(entry.Position.Y)) * 32);
@@ -215,7 +240,7 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
         }
 
         return new CMUIncidentScene(area, floors.ToArray(), tiles, symbols.ToArray(), objects,
-            candidates.Count > MaxObjects, poses, variants, actors?.ToArray(), decals);
+            candidates.Count > count, poses, variants, actors?.ToArray(), decals, replayCells);
     }
 
     private void CaptureWorn(EntityUid uid, List<CMUSceneGear> gear)
@@ -233,9 +258,8 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
         }
     }
 
-    private CMUSceneActor? CaptureActor(EntityUid uid, byte index)
+    private CMUSceneActor CapturePortrait(EntityUid uid)
     {
-        var prone = TryComp<StandingStateComponent>(uid, out var standing) && !standing.Standing;
         string? doll = null;
         string? skin = null;
         string? eyes = null;
@@ -269,6 +293,13 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
             }
         }
 
+        return new(0, doll, false, sex, skin, eyes, marks.ToArray(), []);
+    }
+
+    private CMUSceneActor? CaptureActor(EntityUid uid, byte index)
+    {
+        var prone = TryComp<StandingStateComponent>(uid, out var standing) && !standing.Standing;
+        var portrait = CapturePortrait(uid);
         var gear = new List<CMUSceneGear>();
         CaptureWorn(uid, gear);
 
@@ -282,9 +313,11 @@ public sealed partial class CMUIncidentSceneSystem : EntitySystem
             }
         }
         var track = RecordsMovement(uid) ? GetNetEntity(uid).Id : 0;
-        if (track == 0 && doll == null && gear.Count == 0 && !prone)
+        if (track == 0 && portrait.Doll == null && gear.Count == 0 && !prone)
             return null;
-        return new CMUSceneActor(index, doll, prone, sex, skin, eyes, marks.ToArray(), gear.ToArray(), track,
-            CaptureBody(uid));
+        return portrait with
+        {
+            ObjectIndex = index, Prone = prone, Gear = gear.ToArray(), Track = track, Body = CaptureBody(uid),
+        };
     }
 }

@@ -1,13 +1,18 @@
+using System.Diagnostics;
+using System.Numerics;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Doors.Components;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Projectiles;
+using Content.Shared.SubFloor;
+using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using static Content.Shared.Administration.Logs.CMUIncidentScene;
 
 namespace Content.Server.Administration.Logs;
 
 public sealed partial class CMUIncidentSceneSystem
 {
-    // Keep a bounded, round-local reference for routes between logged incidents. All map
-    // queries happen during recording. Opening a replay never inspects the present world.
-    private const int MaxTerrain = 2048;
     private readonly record struct Region(int Map, int X, int Y)
     {
         public CMULogPoint Center => new(Map, X * Width + Radius, Y * Width + Radius, "", null);
@@ -15,23 +20,153 @@ public sealed partial class CMUIncidentSceneSystem
             new(map, (int) MathF.Floor(x / Width), (int) MathF.Floor(y / Width));
     }
 
-    private readonly Dictionary<Region, (DateTime At, CMUIncidentScene Scene)> _terrain = new();
+    // The whole round shares one spatial history. Only the requested viewport goes on
+    // the wire. Neither the time page nor the selection of nearby logs owns the map.
+    private readonly Dictionary<Region, List<(DateTime At, CMUIncidentScene Scene)>> _terrain = new();
+    private readonly Queue<Region> _mapRegions = new();
     private readonly Queue<Region> _nearbyRegions = new();
-    private readonly Queue<Region> _outerRegions = new();
     private readonly Queue<Region> _occupiedRegions = new();
     private readonly HashSet<Region> _queuedRegions = new();
+    private readonly HashSet<Region> _priority = new();
     private readonly HashSet<Region> _sampledCenters = new();
-    private DateTime _nextTerrain;
+    private readonly HashSet<Region> _dirtyRegions = new();
+    private readonly HashSet<Region> _pendingRefresh = new();
+    private readonly Dictionary<EntityUid, Region> _fixtures = new();
+    private readonly Dictionary<EntityUid, (int Map, Matrix3x2 Transform, HashSet<Region> Regions)> _grids = new();
+    private DateTime _nextGridCheck;
+
+    private void InitializeTerrain()
+    {
+        SubscribeLocalEvent<TileChangedEvent>(TilesChanged);
+        SubscribeLocalEvent<AnchorStateChangedEvent>(ChangedAnchor);
+        EntityManager.EntityInitialized += AddedToMap;
+        EntityManager.EntityDeleted += RemovedFromMap;
+        EntityManager.EntityDirtied += FixtureChanged;
+        _transform.OnGlobalMoveEvent += MovedOnMap;
+    }
+
+    private void ShutdownTerrain()
+    {
+        EntityManager.EntityInitialized -= AddedToMap;
+        EntityManager.EntityDeleted -= RemovedFromMap;
+        EntityManager.EntityDirtied -= FixtureChanged;
+        _transform.OnGlobalMoveEvent -= MovedOnMap;
+    }
 
     private void ClearTerrain()
     {
         _terrain.Clear();
+        _mapRegions.Clear();
         _nearbyRegions.Clear();
-        _outerRegions.Clear();
         _occupiedRegions.Clear();
         _queuedRegions.Clear();
+        _priority.Clear();
         _sampledCenters.Clear();
-        _nextTerrain = default;
+        _dirtyRegions.Clear();
+        _pendingRefresh.Clear();
+        _fixtures.Clear();
+        _grids.Clear();
+        _nextGridCheck = default;
+    }
+
+    private void TilesChanged(ref TileChangedEvent args)
+    {
+        if (_historyRound == 0)
+            return;
+        foreach (var change in args.Changes)
+        {
+            var world = _maps.GridTileToWorld(args.Entity.Owner, args.Entity.Comp, change.GridIndices);
+            var key = Region.At((int) world.MapId, world.X, world.Y);
+            if (_terrain.ContainsKey(key))
+                _dirtyRegions.Add(key);
+            else if (_queuedRegions.Add(key))
+                _mapRegions.Enqueue(key);
+        }
+    }
+
+    private void ChangedAnchor(ref AnchorStateChangedEvent args)
+    {
+        if (_historyRound == 0)
+            return;
+        // Bolting or unbolting a fixture in place does not always move it.
+        if (_fixtures.Remove(args.Entity, out var key))
+            _dirtyRegions.Add(key);
+        _changedItems.Add(args.Entity);
+    }
+
+    private void AddedToMap(Entity<MetaDataComponent> entity)
+    {
+        if (_historyRound != 0)
+            _changedItems.Add(entity.Owner);
+    }
+
+    private void RemovedFromMap(Entity<MetaDataComponent> entity)
+    {
+        if (_fixtures.Remove(entity.Owner, out var key))
+            _dirtyRegions.Add(key);
+        if (_onGround.ContainsKey(entity.Owner))
+            _changedItems.Add(entity.Owner);
+        if (_grids.Remove(entity.Owner, out var grid))
+            _dirtyRegions.UnionWith(grid.Regions);
+    }
+
+    private void FixtureChanged(Entity<MetaDataComponent> entity)
+    {
+        // Only re-sample recorded fixtures with changing visual state. A machine's
+        // power usage, for example, must not produce a map snapshot on every tick.
+        if (_fixtures.TryGetValue(entity.Owner, out var key) &&
+            (HasComp<DoorComponent>(entity.Owner) || HasComp<SubFloorHideComponent>(entity.Owner)))
+            _dirtyRegions.Add(key);
+    }
+
+    private void MovedOnMap(ref MoveEvent args)
+    {
+        if (_historyRound == 0)
+            return;
+        if (_trackedActors.Contains(args.Sender))
+            _movedActors.Add(args.Sender);
+        if (_fixtures.Remove(args.Sender, out var old))
+            _dirtyRegions.Add(old);
+        if (!HasComp<MobStateComponent>(args.Sender) &&
+            !HasComp<ProjectileComponent>(args.Sender))
+            _changedItems.Add(args.Sender);
+    }
+
+    // Scan the actual tile set once per new/stopped grid, including rooms that have
+    // never had a player or an incident. No rectangular scans across empty space.
+    private void IndexGrids(DateTime now)
+    {
+        if (now < _nextGridCheck)
+            return;
+        _nextGridCheck = now.AddSeconds(2);
+        var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        while (grids.MoveNext(out var uid, out var grid, out var xform))
+        {
+            if (xform.MapID == MapId.Nullspace || grid.ChunkCount == 0)
+                continue;
+            var matrix = _transform.GetWorldMatrix(uid);
+            var map = (int) xform.MapID;
+            if (_grids.TryGetValue(uid, out var old))
+            {
+                if (old.Map == map && old.Transform == matrix)
+                    continue;
+                _dirtyRegions.UnionWith(old.Regions);
+            }
+            var keys = new HashSet<Region>();
+            foreach (var tile in _maps.GetAllTiles(uid, grid))
+            {
+                var pos = Vector2.Transform((new Vector2(tile.GridIndices.X, tile.GridIndices.Y) +
+                    new Vector2(0.5f)) * grid.TileSize, matrix);
+                var key = Region.At(map, pos.X, pos.Y);
+                if (!keys.Add(key))
+                    continue;
+                if (_terrain.ContainsKey(key))
+                    _dirtyRegions.Add(key);
+                else if (_queuedRegions.Add(key))
+                    _mapRegions.Enqueue(key);
+            }
+            _grids[uid] = (map, matrix, keys);
+        }
     }
 
     internal void QueueTerrain(MotionFrame frame)
@@ -39,41 +174,63 @@ public sealed partial class CMUIncidentSceneSystem
         foreach (var actor in frame.People)
         {
             var key = Region.At(actor.Map, actor.Position.X, actor.Position.Y);
-            if (_sampledCenters.Count >= MaxTerrain || !_sampledCenters.Add(key))
+            if (!_sampledCenters.Add(key))
                 continue;
             if (!_terrain.ContainsKey(key))
                 _occupiedRegions.Enqueue(key);
-            if (_terrain.Count >= MaxTerrain)
-                break;
             for (var x = -2; x <= 2; x++)
             for (var y = -2; y <= 2; y++)
             {
                 var near = new Region(key.Map, key.X + x, key.Y + y);
-                if (_queuedRegions.Count < MaxTerrain && !_terrain.ContainsKey(near) && _queuedRegions.Add(near))
-                    (Math.Abs(x) <= 1 && Math.Abs(y) <= 1 ? _nearbyRegions : _outerRegions).Enqueue(near);
+                if (!_terrain.ContainsKey(near) && _priority.Add(near))
+                    _nearbyRegions.Enqueue(near);
             }
         }
     }
 
     internal void SampleTerrain(DateTime now)
     {
-        if (now < _nextTerrain || _terrain.Count >= MaxTerrain)
-            return;
-        // Bound work even at round start, when every occupied room is new.
-        while (_occupiedRegions.TryDequeue(out var key) || _nearbyRegions.TryDequeue(out key) ||
-               _outerRegions.TryDequeue(out key))
+        IndexGrids(now);
+        foreach (var dirty in _dirtyRegions)
         {
+            if (_pendingRefresh.Add(dirty))
+                _occupiedRegions.Enqueue(dirty);
+        }
+        _dirtyRegions.Clear();
+        var start = Stopwatch.GetTimestamp();
+        // Keep the main thread responsive during round start and mass destruction.
+        var count = 0;
+        while (_occupiedRegions.TryDequeue(out var key) || _nearbyRegions.TryDequeue(out key) ||
+               _mapRegions.TryDequeue(out key))
+        {
+            var refresh = _pendingRefresh.Remove(key);
             _queuedRegions.Remove(key);
-            if (_terrain.ContainsKey(key) || !_maps.MapExists(new Robust.Shared.Map.MapId(key.Map)))
+            _priority.Remove(key);
+            if ((!refresh && _terrain.ContainsKey(key)) || !_maps.MapExists(new MapId(key.Map)))
                 continue;
-            _nextTerrain = now.AddMilliseconds(40);
+
             var scene = Capture(key.Center, terrainOnly: true);
-            _terrain.Add(key, (now, scene));
-            return;
+            if (!_terrain.TryGetValue(key, out var history))
+                _terrain.Add(key, history = new());
+            if (history.Count == 0 || !SameTerrain(history[^1].Scene, scene))
+                history.Add((now, scene));
+            if (++count >= 12 || Stopwatch.GetElapsedTime(start).TotalMilliseconds >= 1.5)
+                break;
         }
     }
 
-    internal void AddTerrain(int round, CMULogPoint origin, DateTime at, List<AdminLogsEui.Scenery> parts)
+    private static bool SameTerrain(CMUIncidentScene a, CMUIncidentScene b) =>
+        a.Tiles.AsSpan().SequenceEqual(b.Tiles) && a.Variants.AsSpan().SequenceEqual(b.Variants) &&
+        a.Floors.AsSpan().SequenceEqual(b.Floors) && a.Objects.AsSpan().SequenceEqual(b.Objects) &&
+        a.Poses.AsSpan().SequenceEqual(b.Poses) && a.Symbols.AsSpan().SequenceEqual(b.Symbols) &&
+        a.Decals.AsSpan().SequenceEqual(b.Decals);
+
+    internal bool HasTerrain(int round, CMULogPoint point, DateTime at) =>
+        round == _historyRound && _terrain.TryGetValue(Region.At(point.Map, point.X, point.Y), out var parts) &&
+        parts.Count != 0 && parts[0].At <= at;
+
+    internal void AddTerrain(int round, CMULogPoint origin, DateTime at, List<AdminLogsEui.Scenery> parts,
+        DateTime? page = null)
     {
         if (round != _historyRound)
             return;
@@ -89,9 +246,115 @@ public sealed partial class CMUIncidentSceneSystem
             var key = new Region(origin.Map, center.X + x, center.Y + y);
             var p = key.Center;
             if (Math.Abs(p.X - origin.X) > distance || Math.Abs(p.Y - origin.Y) > distance ||
-                !_terrain.TryGetValue(key, out var part) || part.At > at)
+                !_terrain.TryGetValue(key, out var history))
                 continue;
-            parts.Add(new(p, part.Scene, null));
+            var index = history.FindLastIndex(part => part.At <= at);
+            if (index >= 0)
+                parts.Add(new(p, page == null ? history[index].Scene :
+                    TimedFixtures(history, page.Value, history[index].Scene), null, true));
         }
+    }
+
+    private readonly record struct Fixture(int Cell, CMUSceneSymbol Symbol, byte X, byte Y, byte Facing);
+
+    // One 9×9 region can change several times during a page. Keep one placement
+    // per distinct layer and transmit only its visibility transitions. Counts keep
+    // identical objects stacked at the same position distinct.
+    internal static CMUIncidentScene TimedFixtures(List<(DateTime At, CMUIncidentScene Scene)> history,
+        DateTime center, CMUIncidentScene reference)
+    {
+        var start = center.AddMilliseconds(-CMUIncidentReplay.RadiusMs);
+        var end = center.AddMilliseconds(CMUIncidentReplay.RadiusMs);
+        var first = Math.Max(0, history.FindLastIndex(p => p.At <= start));
+        if (first + 1 >= history.Count || history[first + 1].At > end)
+            return reference;
+
+        var tileChanges = new List<CMUTileChange>();
+        var changedTiles = new HashSet<ushort>();
+        var counts = new Dictionary<Fixture, int>();
+        var active = new HashSet<(Fixture, int)>();
+        var next = new HashSet<(Fixture, int)>();
+        var states = new Dictionary<(Fixture Placement, int Copy), (bool Initial, List<short> Changes)>();
+        for (var i = first; i < history.Count && history[i].At <= end; i++)
+        {
+            var (time, scene) = history[i];
+            var millis = (short) Math.Clamp(Math.Round((time - center).TotalMilliseconds),
+                -CMUIncidentReplay.RadiusMs, CMUIncidentReplay.RadiusMs);
+            if (i > first)
+            {
+                var previous = history[i - 1].Scene;
+                for (ushort cell = 0; cell < scene.Tiles.Length; cell++)
+                {
+                    var before = FloorAt(previous, cell);
+                    var after = FloorAt(scene, cell);
+                    if (before == after)
+                        continue;
+                    if (changedTiles.Add(cell))
+                        tileChanges.Add(new(cell, -CMUIncidentReplay.RadiusMs, before.Floor, before.Variant));
+                    tileChanges.Add(new(cell, millis, after.Floor, after.Variant));
+                }
+            }
+
+            counts.Clear();
+            next.Clear();
+            for (var j = 0; j < scene.Objects.Length / 2; j++)
+            {
+                var symbol = scene.Symbols[scene.SymbolAt(j)];
+                var p = j * 3;
+                var fixture = scene.Poses is { } poses && p + 2 < poses.Length
+                    ? new Fixture(scene.CellAt(j), symbol, poses[p], poses[p + 1], poses[p + 2])
+                    : new Fixture(scene.CellAt(j), symbol, 16, 16, 0);
+                var copy = counts.GetValueOrDefault(fixture);
+                counts[fixture] = copy + 1;
+                var key = (fixture, copy);
+                next.Add(key);
+                if (!states.TryGetValue(key, out var state))
+                    states.Add(key, state = (i == first, new()));
+                if (i != first && !active.Contains(key))
+                    state.Changes.Add(millis);
+            }
+            foreach (var old in active)
+            {
+                if (!next.Contains(old))
+                    states[old].Changes.Add(millis);
+            }
+            (active, next) = (next, active);
+        }
+
+        var symbols = new Dictionary<CMUSceneSymbol, int>();
+        var cells = new List<ushort>();
+        var objects = new List<byte>();
+        var positions = new List<byte>();
+        var timings = new List<CMUFixtureTiming>();
+        foreach (var (key, state) in states)
+        {
+            var placement = key.Placement;
+            if (state.Changes.Count > 0)
+                timings.Add(new(cells.Count, state.Initial, state.Changes.ToArray()));
+            if (!symbols.TryGetValue(placement.Symbol, out var id))
+                symbols.Add(placement.Symbol, id = symbols.Count);
+            cells.Add((ushort) placement.Cell);
+            objects.Add((byte) (id >> 8));
+            objects.Add((byte) id);
+            positions.AddRange([placement.X, placement.Y, placement.Facing]);
+        }
+        if (tileChanges.Count > 0)
+            reference = reference with { TileChanges = tileChanges.ToArray() };
+        if (timings.Count == 0)
+            return reference;
+        var palette = new CMUSceneSymbol[symbols.Count];
+        foreach (var (symbol, id) in symbols)
+            palette[id] = symbol;
+        return reference with
+        {
+            Symbols = palette, Objects = objects.ToArray(), ReplayCells = cells.ToArray(),
+            Poses = positions.ToArray(), Fixtures = timings.ToArray(),
+        };
+    }
+
+    private static (string? Floor, byte Variant) FloorAt(CMUIncidentScene scene, int cell)
+    {
+        var index = scene.Tiles[cell] - 1;
+        return (index < 0 ? null : scene.Floors[index], scene.Variants?[cell] ?? 0);
     }
 }

@@ -88,7 +88,7 @@ internal sealed partial class CMUIncidentMap
         _visibleSpeech.Clear();
         if (ShowSpeech && TileSize >= 1)
         {
-            for (var i = _cues.Length - 1; i >= 0 && _visibleSpeech.Count < 10; i--)
+            for (var i = _cues.Length - 1; i >= 0 && _visibleSpeech.Count < (_busyFight ? 3 : 10); i--)
             {
                 var cue = _cues[i];
                 var age = _millis - cue.Millis;
