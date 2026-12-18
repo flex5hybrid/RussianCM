@@ -103,6 +103,8 @@
         stockReplenishAmount: 1
       - cost: 250
         crate: CMUCrateBoxMagazineRifleL90
+      - cost: 950
+        crate: RMCBoxMagazineRifleL90AP
       - cost: 500
         crate: CMUBoxBulletsPistol9MMSH
       - cost: 80

@@ -16,8 +16,8 @@
     clothingVisuals:
       outerClothing:
       - state: equipped-OUTERCLOTHING
-    equipDelay: 2
-    unequipDelay: 2
+    equipDelay: 4
+    unequipDelay: 9999
   - type: CMArmor
     melee: 50
     bullet: 45

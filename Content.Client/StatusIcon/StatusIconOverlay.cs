@@ -21,13 +21,16 @@ public sealed partial class StatusIconOverlay : Overlay
     [Dependency] private IGameTiming _timing = default!;
 
     private readonly SpriteSystem _sprite;
-    private readonly TransformSystem _transform;
+    // CMU14: The viewport supplies geometry.
+    // private readonly TransformSystem _transform;
     private readonly StatusIconSystem _statusIcon;
     private readonly ShaderInstance _unshadedShader;
     private readonly ShaderInstance _shadedShader; // CMU14: HUD lighting.
     private readonly List<StatusIconData> _icons = new();
-    private readonly EntityLookupSystem _lookup;
-    private readonly HashSet<Entity<StatusIconComponent>> _statusCandidates = new();
+    // CMU14: Reuse icon frames only within this draw.
+    // private readonly EntityLookupSystem _lookup;
+    // private readonly HashSet<Entity<StatusIconComponent>> _statusCandidates = new();
+    private readonly Dictionary<Robust.Shared.Utility.SpriteSpecifier, Texture> _cmuFrames = new();
 
     // CMU14: medical HUD icons must be covered by foliage like the mobs they identify.
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
@@ -39,9 +42,11 @@ public sealed partial class StatusIconOverlay : Overlay
         ZIndex = (int) Content.Shared.DrawDepth.DrawDepth.OverMobs; // CMU14: below foliage.
 
         _sprite = _entity.System<SpriteSystem>();
-        _transform = _entity.System<TransformSystem>();
+        // CMU14: The viewport supplies geometry.
+        // _transform = _entity.System<TransformSystem>();
         _statusIcon = _entity.System<StatusIconSystem>();
-        _lookup = _entity.System<EntityLookupSystem>();
+        // CMU14: The viewport supplies geometry.
+        // _lookup = _entity.System<EntityLookupSystem>();
         _unshadedShader = _prototype.Index(UnshadedShader).Instance();
         _shadedShader = _prototype.Index(ShadedShader).Instance(); // CMU14: HUD lighting.
     }
@@ -52,39 +57,47 @@ public sealed partial class StatusIconOverlay : Overlay
 
         var eyeRot = args.Viewport.Eye?.Rotation ?? default;
 
-        var xformQuery = _entity.GetEntityQuery<TransformComponent>();
-        var spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
+        // CMU14: The shared status list provides sprites and positions.
+        // var xformQuery = _entity.GetEntityQuery<TransformComponent>();
+        // var spriteQuery = _entity.GetEntityQuery<SpriteComponent>();
         var metaQuery = _entity.GetEntityQuery<MetaDataComponent>();
         var scaleMatrix = Matrix3Helpers.CreateScale(new Vector2(1, 1));
         var rotationMatrix = Matrix3Helpers.CreateRotation(-eyeRot);
         var curTime = _timing.RealTime;
 
-        _statusCandidates.Clear();
-        _lookup.GetEntitiesIntersecting(
-            args.MapId,
-            args.WorldAABB,
-            _statusCandidates,
-            LookupFlags.Uncontained);
+        // CMU14: Share exact bounds for this draw while checking icon visibility independently.
+        // _statusCandidates.Clear();
+        // _lookup.GetEntitiesIntersecting(
+        //     args.MapId,
+        //     args.WorldAABB,
+        //     _statusCandidates,
+        //     LookupFlags.Uncontained);
 
-        foreach (var candidate in _statusCandidates)
+        // foreach (var candidate in _statusCandidates)
+        // {
+        //     var uid = candidate.Owner;
+        //     var comp = candidate.Comp;
+        //     if (!spriteQuery.TryGetComponent(uid, out var sprite) ||
+        //         !xformQuery.TryGetComponent(uid, out var xform) ||
+        //         !metaQuery.TryGetComponent(uid, out var meta))
+        //     {
+        //         continue;
+        //     }
+
+        //     if (xform.MapID != args.MapId || !sprite.Visible)
+        //         continue;
+
+        //     var bounds = comp.Bounds ?? _sprite.GetLocalBounds((uid, sprite));
+
+        //     var worldPos = _transform.GetWorldPosition(xform, xformQuery);
+
+        //     if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+        //         continue;
+        _cmuFrames.Clear();
+        var hud = _entity.System<Content.Client.CMU14.ZLevels.Core.CMUClientZLevelsSystem>();
+        foreach (var (uid, sprite, bounds, worldPos) in hud.HudTargets(args))
         {
-            var uid = candidate.Owner;
-            var comp = candidate.Comp;
-            if (!spriteQuery.TryGetComponent(uid, out var sprite) ||
-                !xformQuery.TryGetComponent(uid, out var xform) ||
-                !metaQuery.TryGetComponent(uid, out var meta))
-            {
-                continue;
-            }
-
-            if (xform.MapID != args.MapId || !sprite.Visible)
-                continue;
-
-            var bounds = comp.Bounds ?? _sprite.GetLocalBounds((uid, sprite));
-
-            var worldPos = _transform.GetWorldPosition(xform, xformQuery);
-
-            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+            if (!sprite.Visible || !metaQuery.TryGetComponent(uid, out var meta))
                 continue;
 
             _statusIcon.GetStatusIcons(uid, _icons, meta);
@@ -108,7 +121,10 @@ public sealed partial class StatusIconOverlay : Overlay
                 if (!_statusIcon.IsVisible((uid, meta), proto))
                     continue;
 
-                var texture = _sprite.GetFrame(proto.Icon, curTime);
+                // CMU14: Resolve a shared icon once at this timestamp.
+                // var texture = _sprite.GetFrame(proto.Icon, curTime);
+                if (!_cmuFrames.TryGetValue(proto.Icon, out var texture))
+                    _cmuFrames[proto.Icon] = texture = _sprite.GetFrame(proto.Icon, curTime);
 
                 float yOffset;
                 float xOffset;

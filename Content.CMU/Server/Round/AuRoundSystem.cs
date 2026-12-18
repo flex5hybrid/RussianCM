@@ -8,6 +8,8 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Configuration;
 using System.Linq;
 using Content.Server.CMU14.Threats;
+using Content.Server.CMU14.Round.Nightmare;
+using Content.Server._RMC14.MapInsert;
 using Content.Server.GameTicking.Presets;
 using Content.Shared.Maps;
 using Content.Server.Voting;
@@ -75,6 +77,8 @@ namespace Content.Server.CMU14.Round
         [Dependency] private ItemCamouflageSystem _camo = default!;
         [Dependency] private IChatManager _chatManager = default!;
         [Dependency] private GameTicker _gameTicker = default!;
+        [Dependency] private MapInsertSystem _mapInsert = default!;
+        [Dependency] private CMUForcedNightmareSystem _forcedNightmare = default!;
 
         [ViewVariables]
         public string? SelectedPlanetMapName => SelectedPlanetMap?.Announcement;
@@ -180,6 +184,8 @@ namespace Content.Server.CMU14.Round
 
         private List<ThirdPartyPrototype> _selectedThirdParties => _state.SelectedThirdParties;
         public IReadOnlyList<ThirdPartyPrototype> SelectedThirdParties => _state.SelectedThirdParties;
+        /// <summary>HIG announced in the lobby alongside the locked survivors.</summary>
+        public int DistressSignalHIGCount => _state.DistressSignalHIGCount;
 
         private HashSet<ThirdPartyPrototype> _spawnedThirdParties => _state.SpawnedThirdParties;
         public IReadOnlySet<ThirdPartyPrototype> SpawnedThirdParties => _spawnedThirdParties;
@@ -786,7 +792,7 @@ namespace Content.Server.CMU14.Round
 
         /// <summary>
         ///     Locks a safe Distress Signal third-party roster before the post-roundstart threat vote.
-        ///     Revalidation at round start replaces a roster that no longer fits the ready population.
+        ///     Revalidation at round start replaces a roster that no longer fits the population.
         /// </summary>
         public bool TryLockDistressSignalThirdParties(out int survivorCount, bool revalidate = false)
         {
@@ -800,8 +806,8 @@ namespace Content.Server.CMU14.Round
                 return false;
             }
 
-            // Threat voting and spawning use ready profiles, not everyone connected to the server.
-            var playerCount = _gameTicker.ReadyPlayerCount();
+            // Everyone connected, like the rest of round selection (survivor brackets go by server population).
+            var playerCount = _playerManager.PlayerCount;
             var platoonSpawnRule = _entityManager.EntitySysManager.GetEntitySystem<PlatoonSpawnRuleSystem>();
             var govforId = platoonSpawnRule.SelectedGovforPlatoon?.ID;
             var opforId = platoonSpawnRule.SelectedOpforPlatoon?.ID;
@@ -902,6 +908,7 @@ namespace Content.Server.CMU14.Round
 
             survivorCount = CalculateAnnouncedSurvivorCount(selected, party => bodyCounts[party]);
             _state.DistressSignalSurvivorCount = survivorCount;
+            _state.DistressSignalHIGCount = CalculateLobbyHIGCount(selected); // only on a nightmare round
             _state.DistressSignalThirdPartiesLocked = true;
             _state.DistressSignalThirdPartyFillCompleted = false;
             LockVehiclePopulation(_playerManager.PlayerCount);
@@ -929,6 +936,79 @@ namespace Content.Server.CMU14.Round
             return (
                 threatLimits.Min(limit => Math.Max(0, limit.MaxThirdParties)),
                 threatLimits.Min(limit => Math.Max(0, limit.BodyBudget)));
+        }
+
+        /// <summary>The HIG the announced survivor parties bring with them (their <c>lobbyHIGGroups</c>).</summary>
+        internal static int CalculateAnnouncedHIGCount(IEnumerable<ThirdPartyPrototype> selected)
+        {
+            return selected
+                .Where(party => party.RoundStart && party.AnnounceAsSurvivors)
+                .Sum(party => party.ScaledSpawns
+                    .Where(group => party.LobbyHIGGroups.Contains(group.Key))
+                    .Sum(group => Math.Max(0, group.Value)));
+        }
+
+        // The lobby survivor count includes a nightmare's HIG only on a round that will be a nightmare. The planet's
+        // nightmare is normally rolled when the map loads, after the lobby count goes out, so it is rolled here
+        // instead and held for round start (where MapInsertSystem.SelectMapScenario takes it back).
+
+        /// <summary>
+        ///     This round's nightmare scenario on the selected planet: an admin's <c>forcenightmare</c>, or a roll kept for
+        ///     round start. Empty for no nightmare.
+        /// </summary>
+        private string RollLobbyNightmare()
+        {
+            if (_selectedPlanet?.NightmareScenarios is not { Count: > 0 } scenarios)
+                return string.Empty;
+
+            // already forced or rolled for this planet (an empty one means no nightmare)
+            if (_forcedNightmare.Forced is { } held &&
+                (held.Length == 0 || scenarios.Exists(s => s.ScenarioName == held)))
+            {
+                return held;
+            }
+
+            var rolled = _mapInsert.SelectMapScenario(scenarios);
+            _forcedNightmare.Force(rolled, _forcedNightmare.ForcedSurvivorParty);
+            return rolled;
+        }
+
+        /// <summary>
+        ///     The HIG this round brings: the scaled spawns of the selected survivor parties that are the nightmare's
+        ///     brackets, or, if none is, the bracket the nightmare falls back to for the player count. None without a
+        ///     nightmare.
+        /// </summary>
+        internal int CalculateLobbyHIGCount(IReadOnlyCollection<ThirdPartyPrototype> selected)
+        {
+            var nightmare = RollLobbyNightmare();
+            if (nightmare.Length == 0 ||
+                _selectedPlanet?.NightmareScenarios?.FirstOrDefault(s => s.ScenarioName == nightmare) is not { } scenario ||
+                scenario.Brackets.Count == 0)
+            {
+                return 0;
+            }
+
+            var brackets = scenario.Brackets.Values
+                .Select(id => _prototypeManager.TryIndex(id, out var party) ? party : null)
+                .OfType<ThirdPartyPrototype>()
+                .OrderBy(party => party.MinPlayers)
+                .ToList();
+
+            var bracketIds = brackets.Select(party => party.ID).ToHashSet();
+            var fromParties = selected.Where(party => bracketIds.Contains(party.ID)).ToList();
+            if (fromParties.Count > 0)
+                return CalculateAnnouncedHIGCount(fromParties);
+
+            if (brackets.Count == 0)
+                return 0;
+
+            // no bracket party rolled: CMUSurvivorScaledSpawnSystem spawns the player count's bracket on its own
+            var players = _playerManager.PlayerCount;
+            var fallback = brackets.FirstOrDefault(party => players >= party.MinPlayers && players <= party.MaxPlayers) ??
+                           (players < brackets[0].MinPlayers ? brackets[0] : brackets[^1]);
+            return fallback.ScaledSpawns
+                .Where(group => fallback.LobbyHIGGroups.Contains(group.Key))
+                .Sum(group => Math.Max(0, group.Value));
         }
 
         internal static int CalculateAnnouncedSurvivorCount(

@@ -74,8 +74,6 @@
   - type: BallisticAmmoProvider
     proto: RMCRocketHJRA12AT
   - type: CMUBackblast
-    nearEffect: CMUBackblastSmokeNear
-    farEffect: CMUBackblastSmokeFar
   - type: CMUExpeditionWeaponRole
     priority: 45
     rocket: true

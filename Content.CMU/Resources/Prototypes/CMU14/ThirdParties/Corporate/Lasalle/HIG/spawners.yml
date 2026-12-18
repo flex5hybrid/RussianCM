@@ -1,4 +1,9 @@
-# Nightmare markers replace up to half the declared Lasalle roster, lowest priority first.
+# Nightmare HIG spawn points (Charon's Crucible lasalle_merc inserts). Nothing spawns here at round start: when the
+# Lasalle survivors spawn, their party's scaledSpawns (Survivors/third_party.yml) says how many HIG ghost roles to
+# spawn (Small 4, Medium 6, Large 9, all aboard the Vigilance), lowest priority first: 0 Operations Commander, 1 Team Leader, 2 Medical
+# Specialist, 3 Technical Specialist, 4 Operator, 5 Support Synthetic (Medium and Large only). The large party spawns
+# one of every role before any doubles up (scaledSpawnsEveryRole). The survivors they spawn alongside are warned
+# through character-menu objectives (Survivors/objectives.yml).
 
 - type: entity
   parent: MarkerBase
@@ -54,7 +59,7 @@
     prototype: CMUJobLasalleHIGOperator
     group: HIG
     survivorObjectives: *hig_survivor_warning
-    priority: 3
+    priority: 4
 
 - type: entity
   parent: CMUSpawnerLasalleHIGBase
@@ -76,4 +81,85 @@
     prototype: CMUJobLasalleHIGSupportSynthetic
     group: HIG
     survivorObjectives: *hig_survivor_warning
+    priority: 5
+    minimumCount: 7 # not in the small team
+
+# Large party: the same team, waking aboard the LBV Vigilance (mapped in its hypersleep bay, loaded by the insert's
+# CMUSpawnerLasalleVigilanceLoader), each waking in a hypersleep chamber. Same priorities as above.
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleVigilanceHIGOperationsCommander
+  name: HIG Operations Commander Hypersleep Spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleVigilanceHIGOperationsCommander
+    group: HIGVigilance
+    survivorObjectives: *hig_survivor_warning
+    priority: 0
+    hyperSleep: true
+    unclaimedDespawnDelay: 600 # gone from the pod after 10 minutes untaken, or once the Remedy takes off
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleVigilanceHIGTeamLeader
+  name: HIG Team Leader Hypersleep Spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleVigilanceHIGTeamLeader
+    group: HIGVigilance
+    survivorObjectives: *hig_survivor_warning
+    priority: 1
+    hyperSleep: true
+    unclaimedDespawnDelay: 600 # gone from the pod after 10 minutes untaken, or once the Remedy takes off
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleVigilanceHIGMedicalSpecialist
+  name: HIG Medical Specialist Hypersleep Spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleVigilanceHIGMedicalSpecialist
+    group: HIGVigilance
+    survivorObjectives: *hig_survivor_warning
+    priority: 2
+    hyperSleep: true
+    unclaimedDespawnDelay: 600 # gone from the pod after 10 minutes untaken, or once the Remedy takes off
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleVigilanceHIGOperator
+  name: HIG Operator Hypersleep Spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleVigilanceHIGOperator
+    group: HIGVigilance
+    survivorObjectives: *hig_survivor_warning
     priority: 4
+    hyperSleep: true
+    unclaimedDespawnDelay: 600 # gone from the pod after 10 minutes untaken, or once the Remedy takes off
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleVigilanceHIGTechnicalSpecialist
+  name: HIG Technical Specialist Hypersleep Spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleVigilanceHIGTechnicalSpecialist
+    group: HIGVigilance
+    survivorObjectives: *hig_survivor_warning
+    priority: 3
+    hyperSleep: true
+    unclaimedDespawnDelay: 600 # gone from the pod after 10 minutes untaken, or once the Remedy takes off
+
+- type: entity
+  parent: CMUSpawnerLasalleHIGBase
+  id: CMUSpawnerLasalleVigilanceHIGSupportSynthetic
+  name: HIG Support Synthetic Hypersleep Spawner
+  components:
+  - type: CMUSurvivorScaledSpawner
+    prototype: CMUJobLasalleVigilanceHIGSupportSynthetic
+    group: HIGVigilance
+    survivorObjectives: *hig_survivor_warning
+    priority: 5
+    minimumCount: 7 # not in the small team

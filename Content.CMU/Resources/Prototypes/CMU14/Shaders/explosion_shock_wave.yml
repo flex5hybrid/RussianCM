@@ -1,0 +1,5 @@
+# Screen distortion rings for particle explosions (CMUExplosionShockWaveOverlay).
+- type: shader
+  id: CMUShockWave
+  kind: source
+  path: "/Textures/CMU14/Shaders/explosion_shock_wave.swsl"

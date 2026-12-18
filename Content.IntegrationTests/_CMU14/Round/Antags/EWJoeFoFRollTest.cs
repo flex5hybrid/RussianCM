@@ -19,7 +19,8 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests._CMU14.Round.Antags;
 
 /// <summary>
-/// Early Warning Joe rolls naturally in Colony Fall, Distress Signal and Force on Force. The Force on Force variant offers
+/// Early Warning Joe rolls naturally only in Colony Fall; Distress Signal and Force on Force no longer roll it, but an admin
+/// can still start their ghost-role rule. The Force on Force variant offers
 /// 1-2 ghost-role Joes scaled by player count, never more than 2 (ARCH-01). The ghost role is gated by the
 /// synthetic whitelist only and previews a Working Joe (COUPLING-01).
 /// </summary>
@@ -47,7 +48,7 @@ public sealed class EWJoeFoFRollTest
         """;
 
     [Test]
-    public async Task NaturalRollsIncludeJoeAndFoFRollsCapAtTwo()
+    public async Task OnlyColonyFallRollsJoeAndFoFRuleCapsAtTwo()
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
         var server = pair.Server;
@@ -104,7 +105,7 @@ public sealed class EWJoeFoFRollTest
                 }
             });
 
-            // a table entry that always wins adds the FoF rule
+            // a table entry that always wins still selects nobody outside Colony Fall (#2817): the rule ends itself
             cfg.SetCVar(CCVars.CMUEWJoeEnabled, true);
             var ticker = entities.System<GameTicker>();
             List<EntityUid> FoFRules() => ticker.GetAddedGameRules()

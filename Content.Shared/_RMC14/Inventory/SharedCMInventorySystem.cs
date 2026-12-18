@@ -462,6 +462,7 @@ public abstract partial class SharedCMInventorySystem : EntitySystem
         }
 
         _appearance.SetData(ent, CMHolsterLayers.Fill, visuals);
+        UpdateHolsterEquippedPrefix(ent); // CMU14
     }
 
     private bool SlotCanInteract(EntityUid user, EntityUid holster, [NotNullWhen(true)] out ItemSlotsComponent? itemSlots)

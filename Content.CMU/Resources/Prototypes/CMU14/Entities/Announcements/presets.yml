@@ -1,0 +1,13 @@
+# CMU14: on-screen announcement presets for CMU-only alerts (see overlay_presets.yml).
+- type: entity
+  parent: CMUAnnouncementAlertBase
+  id: CMUAnnouncementAlertBlack
+  name: Black Alert
+  components:
+  - type: CMUAnnouncementPreset
+    accentColor: "#696969"
+    title: cmu-announcement-title-alert-level-black
+    pulseDuration: 4
+    decal:
+      sprite: _RMC14/Structures/Machines/status_display.rsi
+      state: redalert

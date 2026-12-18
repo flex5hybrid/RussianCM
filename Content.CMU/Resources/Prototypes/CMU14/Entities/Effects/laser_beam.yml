@@ -1,0 +1,33 @@
+# Client-side effects for CMULaserBeam hitscan shots (CMULaserBeamSystem).
+
+# One of the lights strung along a beam while it is drawn.
+- type: entity
+  id: CMULaserBeamLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    radius: 2.5
+    energy: 1.6
+    softness: 1
+    color: "#ff3b3b"
+  - type: TimedDespawn
+    lifetime: 1
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+# The mark a beam burns where it hits a wall or object; fades out after a while.
+- type: entity
+  id: CMULaserScorchEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: WallMountedItems
+    sprite: CMU14/Effects/laser_scorch.rsi
+    state: scorch1
+  - type: TimedDespawn
+    lifetime: 15
+  - type: AnimationPlayer
+  - type: Tag
+    tags:
+    - HideContextMenu

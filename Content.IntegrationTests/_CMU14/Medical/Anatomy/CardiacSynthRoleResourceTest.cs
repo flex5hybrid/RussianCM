@@ -24,6 +24,8 @@ using Content.Shared.Roles.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Content.Server.GameTicking;
+using Content.Server.GameTicking.Presets;
 
 namespace Content.IntegrationTests.CMU14.Medical.Anatomy;
 
@@ -45,6 +47,9 @@ public sealed class CardiacSynthRoleResourceTest
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true }); // RuMC edit
         var map = await pair.CreateTestMap();
+        // Joes are protected outside Colony Fall (#2817); the integration ticker ignores SetGamePreset.
+        await pair.Server.WaitPost(() => typeof(GameTicker).GetProperty(nameof(GameTicker.CurrentPreset))!
+            .SetValue(pair.Server.System<GameTicker>(), pair.Server.ResolveDependency<IPrototypeManager>().Index<GamePresetPrototype>("ColonyFall")));
         var entities = pair.Server.EntMan;
         EntityUid patient = default, user = default, mind = default, first = default, second = default, reset = default;
         string[] transmit = [], receive = [];

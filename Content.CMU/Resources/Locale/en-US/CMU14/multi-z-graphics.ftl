@@ -1,0 +1,33 @@
+cmu-graphics-z-title = Multi-Z graphics
+cmu-graphics-z-preset = Quality preset
+cmu-graphics-z-preset-tip = Choose a preset, then adjust any setting below. Advanced settings stay unchanged.
+cmu-graphics-z-default = Default
+cmu-graphics-z-combat = Combat
+cmu-graphics-z-performance = Performance
+cmu-graphics-z-balanced = Balanced
+cmu-graphics-z-ultra = Ultra
+cmu-graphics-z-custom = Custom
+
+cmu-graphics-z-main = Main view resolution
+cmu-graphics-z-normal = Use viewport settings
+cmu-graphics-z-auto = Automatic
+cmu-graphics-z-cap = Limit to 1×
+cmu-graphics-z-main-tip = Automatic lowers resolution during slow, crowded fights and restores it as the crowd clears. A 1× limit can soften the image without changing your field of view.
+cmu-graphics-z-resolution = Other floors’ resolution
+cmu-graphics-z-resolution-tip = Lower values draw fewer pixels on lower floors, stair previews and the faint upper floor.
+cmu-graphics-z-depth = Maximum floors below
+cmu-graphics-z-depth-tip = Limits how many floors you can see through openings. The server may set a lower limit.
+cmu-graphics-z-lights = Projected lights per floor
+cmu-graphics-z-lights-tip = Limits lights that shine between floors. Set to zero to disable them.
+cmu-graphics-z-blur = Blur other floors
+cmu-graphics-z-weather = Show weather on lower floors
+cmu-graphics-z-adaptive = Refresh lower floors less often
+cmu-graphics-z-adaptive-tip = Reuse the view two or more floors below you for up to 67 ms, even during fights. Motion there may look less smooth.
+
+cmu-graphics-z-advanced = Advanced rendering
+cmu-graphics-z-crop = Limit drawing to visible openings
+cmu-graphics-z-crop-tip = Draw only the area around openings instead of the whole lower floor.
+cmu-graphics-z-split = Draw distant openings separately
+cmu-graphics-z-split-tip = Skip the space between distant openings when this saves pixels. Requires limiting drawing to visible openings.
+cmu-graphics-z-cache = Reuse unchanged scenery
+cmu-graphics-z-cache-tip = Keep a short-lived copy of still scenery so it can be drawn again without rendering it from scratch.

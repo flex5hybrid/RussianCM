@@ -92,7 +92,7 @@
   partyspawn: ProfessorVonBandolierSpawn
   entrymethod: shuttle
   weight: 1
-  minplayers: 50
+  minplayers: 0 # a lone hunter, any population (like the other solo one-offs)
   maxplayers: 400
   ghostsNeeded: 0
   roundstart: true

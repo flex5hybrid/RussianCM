@@ -116,6 +116,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        InitializeForcedNightmare();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -1184,6 +1185,7 @@ public sealed partial class ThirdPartySystem : EntitySystem
     {
         _currentThreat = threat;
         _thirdPartyList = _auRoundSystem.SelectedThirdParties.ToList();
+        ApplyForcedSurvivorParty(_thirdPartyList);
         _nextThirdPartyIndex = 0;
         _spawnTimer = 0f;
         _spawnInterval = TimeSpan.FromSeconds(Math.Max(1, intervalSeconds));

@@ -1,7 +1,10 @@
 using System.Numerics;
+using Content.Client.CMU14.Explosion; // CMU14
+using Content.Client.CMU14.Timing; // CMU14
 using Content.Shared.Explosion.Components;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
+using Robust.Client.Timing; // CMU14
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -18,6 +21,7 @@ public sealed partial class ExplosionOverlay : Overlay
     [Dependency] private IRobustRandom _robustRandom = default!;
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IClientGameTiming _timing = default!; // CMU14: particle explosions
     private readonly SharedTransformSystem _transformSystem;
     private SharedAppearanceSystem _appearance;
 
@@ -51,6 +55,7 @@ public sealed partial class ExplosionOverlay : Overlay
 
             index = Math.Min(index, visuals.Intensity.Count - 1);
             DrawExplosion(drawHandle, args.WorldBounds, visuals, index, xforms, textures);
+            CMUExplosionSmokeRenderer.DrawSparkStreaks(drawHandle, visuals, textures, _timing.LastRealTime()); // CMU14: particle explosions, once per explosion, not per grid
         }
 
         drawHandle.SetTransform(Matrix3x2.Identity);
@@ -77,7 +82,7 @@ public sealed partial class ExplosionOverlay : Overlay
             gridBounds = invWorldMatrix.TransformBox(worldBounds).Enlarged(grid.TileSize * 2);
             drawHandle.SetTransform(worldMatrix);
 
-            DrawTiles(drawHandle, gridBounds, index, tiles, visuals, grid.TileSize, textures);
+            DrawTiles(drawHandle, gridBounds, index, tiles, visuals, grid.TileSize, textures, Vector2.Transform(visuals.Epicenter.Position, invWorldMatrix)); // CMU14: particle explosions
         }
 
         if (visuals.SpaceTiles == null)
@@ -87,7 +92,7 @@ public sealed partial class ExplosionOverlay : Overlay
         gridBounds = invSpace.TransformBox(worldBounds).Enlarged(2);
         drawHandle.SetTransform(visuals.SpaceMatrix);
 
-        DrawTiles(drawHandle, gridBounds, index, visuals.SpaceTiles, visuals, visuals.SpaceTileSize, textures);
+        DrawTiles(drawHandle, gridBounds, index, visuals.SpaceTiles, visuals, visuals.SpaceTileSize, textures, Vector2.Transform(visuals.Epicenter.Position, invSpace)); // CMU14: particle explosions
     }
 
     private void DrawTiles(
@@ -97,8 +102,22 @@ public sealed partial class ExplosionOverlay : Overlay
         Dictionary<int, List<Vector2i>> tileSets,
         ExplosionVisualsComponent visuals,
         ushort tileSize,
-        ExplosionVisualsTexturesComponent textures)
+        ExplosionVisualsTexturesComponent textures,
+        Vector2 cmuEpicenter = default) // CMU14: particle explosions
     {
+        // CMU14: particle explosions
+        // particle explosions replace the vanilla fire tiles with the smoke wave
+        // cmuEpicenter is in the same local space as the tiles, used for drift direction
+        if (textures.CMUType is { PowerPerIntensity: > 0 })
+        {
+            // smoke takes world lighting
+            drawHandle.UseShader(null);
+            CMUExplosionSmokeRenderer.DrawSmokeWave(drawHandle, gridBounds, tileSets, visuals, tileSize, textures, cmuEpicenter, _timing.LastRealTime());
+            drawHandle.UseShader(_shader);
+            return;
+        }
+        // CMU14
+
         for (var j = 0; j <= index; j++)
         {
             if (!tileSets.TryGetValue(j, out var tiles))

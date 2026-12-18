@@ -8,12 +8,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.CMU14.ZLevels.Core;
 
-public sealed class CMUZLevelOpeningCache
+public sealed partial class CMUZLevelOpeningCache
 {
     public const int DefaultChunkSize = 8;
 
     private readonly Dictionary<EntityUid, GridOpeningCache> _gridCaches = new();
     private readonly int _chunkSize;
+    private uint _revision;
+    public uint Revision => _revision;
+
+    private uint _epoch;
+
+    public uint GridRevision(EntityUid grid)
+        => _gridCaches.TryGetValue(grid, out var cached) ? cached.Revision : 0;
 
     public CMUZLevelOpeningCache(int chunkSize = DefaultChunkSize)
     {
@@ -27,19 +34,25 @@ public sealed class CMUZLevelOpeningCache
 
     public void Clear()
     {
+        _revision++;
+        _epoch++;
         _gridCaches.Clear();
     }
 
     public void RemoveGrid(EntityUid grid)
     {
+        _revision++;
+        _epoch++;
         _gridCaches.Remove(grid);
     }
 
     public void InvalidateTiles(Entity<MapGridComponent> grid, ReadOnlySpan<TileChangedEntry> changes)
     {
+        _revision++;
         if (!_gridCaches.TryGetValue(grid.Owner, out var cache))
             return;
 
+        cache.Revision++;
         cache.LastTileModifiedTick = grid.Comp.LastTileModifiedTick;
 
         if (changes.Length == 0)
@@ -222,10 +235,11 @@ public sealed class CMUZLevelOpeningCache
         SharedMapSystem map,
         SharedTransformSystem transform,
         ITileDefinitionManager tileDefinition,
-        bool edgeOnly = true)
+        bool edgeOnly = true,
+        int maxOpenings = int.MaxValue)
     {
         FindOpeningsNear(mapId, sourcePosition, searchRadius, null, portals, gridScratch,
-            map, transform, tileDefinition, edgeOnly, int.MaxValue);
+            map, transform, tileDefinition, edgeOnly, maxOpenings);
     }
 
     private void FindOpeningsNear(
@@ -837,6 +851,7 @@ public sealed class CMUZLevelOpeningCache
 
     private sealed class GridOpeningCache
     {
+        public uint Revision;
         public GameTick LastTileModifiedTick;
         public readonly Dictionary<Vector2i, CachedChunk> Chunks = new();
     }

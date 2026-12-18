@@ -1,0 +1,103 @@
+light_mode unshaded;
+
+// The announcement portrait CRT (announcement_portrait_crt.swsl) with two random interruptions: a VHS tracking glitch
+// where a few rows slip sideways, and a rarer RGB split where the colour channels pull apart. Each is decided per time
+// slot from a hash, so they land at random moments rather than on a beat.
+
+uniform highp vec2 size;
+// screen pixels per sprite pixel
+uniform highp float pixelSize;
+// 0..1 power on progress
+uniform highp float power;
+uniform highp vec4 tint;
+uniform highp float tintStrength;
+uniform highp float scanlineStrength;
+uniform highp float chromaPixels;
+uniform highp float bloomStrength;
+uniform highp float bloomThreshold;
+uniform highp float grain;
+uniform highp float flicker;
+uniform highp float tearStrength;
+
+// VHS glitch: each glitchPeriod seconds has a glitchChance of one glitch lasting glitchLength seconds, slipping some
+// sprite rows sideways by up to glitchPixels sprite pixels
+uniform highp float glitchPeriod;
+uniform highp float glitchChance;
+uniform highp float glitchLength;
+uniform highp float glitchPixels;
+
+// RGB split: the same, rarer, pulling red and blue a further splitPixels sprite pixels apart
+uniform highp float splitPeriod;
+uniform highp float splitChance;
+uniform highp float splitLength;
+uniform highp float splitPixels;
+
+// cheap pseudo random 0..1
+highp float hash(highp vec2 point)
+{
+    return fract(sin(dot(point, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+// 0..1 envelope of a randomly placed event in the current time slot
+highp float randomEvent(highp float now, highp float period, highp float chance, highp float duration, highp float seed)
+{
+    highp float slotLength = max(period, duration + 0.1);
+    highp float slot = floor(now / slotLength);
+    highp float elapsed = now - slot * slotLength;
+    highp float happens = step(hash(vec2(slot, seed)), chance);
+    highp float start = hash(vec2(slot, seed + 17.0)) * (slotLength - duration);
+    highp float t = (elapsed - start) / max(duration, 0.001);
+    highp float envelope = smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.85, 1.0, t));
+    return happens * envelope;
+}
+
+void fragment()
+{
+    highp vec2 texel = 1.0 / size;
+    highp float spritePixel = max(pixelSize, 1.0);
+    highp vec2 uv = UV;
+    highp float row = floor(uv.y * size.y / spritePixel);
+
+    // horizontal tearing per sprite row while powering on
+    uv.x += (hash(vec2(row, floor(TIME * 30.0))) - 0.5) * tearStrength * (1.0 - power);
+
+    // VHS tracking glitch: a few rows slip sideways, the slip re-rolled a few times a second
+    highp float glitch = randomEvent(TIME, glitchPeriod, glitchChance, glitchLength, 3.0);
+    highp float frame = floor(TIME * 12.0);
+    highp float slipping = step(0.72, hash(vec2(floor(row / 2.0), frame + 5.0)));
+    uv.x += (hash(vec2(row, frame)) - 0.5) * 2.0 * glitchPixels * spritePixel * texel.x * slipping * glitch;
+
+    // chromatic aberration: red & blue shifted sideways, much further during an RGB split
+    highp float split = randomEvent(TIME, splitPeriod, splitChance, splitLength, 41.0);
+    highp vec2 chroma = vec2((chromaPixels + splitPixels * spritePixel * split) * texel.x, 0.0);
+    highp vec4 base = zTexture(uv);
+    highp vec4 red = zTexture(uv + chroma);
+    highp vec4 blue = zTexture(uv - chroma);
+    highp vec3 color = vec3(red.r, base.g, blue.b);
+    highp float alpha = max(base.a, max(red.a, blue.a) * 0.6);
+
+    // bloom from neighbouring sprite pixels above threshold
+    highp vec2 neighbour = texel * spritePixel;
+    highp vec3 around = zTexture(uv + vec2(neighbour.x, 0.0)).rgb
+        + zTexture(uv - vec2(neighbour.x, 0.0)).rgb
+        + zTexture(uv + vec2(0.0, neighbour.y)).rgb
+        + zTexture(uv - vec2(0.0, neighbour.y)).rgb;
+    highp vec3 glow = max(around * 0.25 - vec3(bloomThreshold), vec3(0.0)) * bloomStrength * tint.rgb;
+    color += glow;
+    alpha = max(alpha, clamp(dot(glow, vec3(0.333)), 0.0, 1.0));
+
+    // one scanline per sprite pixel row
+    highp float scanline = fract(uv.y * size.y / spritePixel);
+    color *= 1.0 - scanlineStrength * smoothstep(0.55, 1.0, scanline);
+
+    // a faint tracking noise line across the slipped rows
+    color += vec3(hash(vec2(UV.x * size.x, frame)) - 0.5) * 0.12 * slipping * glitch;
+
+    // tint, flicker, grain, then overbright while powering on
+    color = mix(color, color * (vec3(0.6) + tint.rgb * 0.6), tintStrength);
+    color *= 1.0 + sin(TIME * 47.0) * flicker;
+    color += vec3(hash(UV * size + vec2(TIME * 61.0, TIME * 17.0)) - 0.5) * grain;
+    color *= 1.0 + (1.0 - power) * 1.5;
+
+    COLOR = vec4(clamp(color, 0.0, 1.0), alpha);
+}

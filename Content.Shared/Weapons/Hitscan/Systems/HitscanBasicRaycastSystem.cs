@@ -41,6 +41,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
         var rayCastResults = HasComp<CMUFixtureHitscanComponent>(ent)
             ? _cmuHitscan.Cast(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter)
             : _physics.IntersectRay(mapCords.MapId, ray, ent.Comp.MaxDistance, shooter, false);
+        rayCastResults = CMULagCompensate(rayCastResults, args, shooter, mapCords, ray, ent.Comp.MaxDistance);
         // CMU14 End
 
         var target = args.Target;
@@ -52,12 +53,13 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             ? rayCastResults.FirstOrNull()
             : rayCastResults.FirstOrNull(hit => hit.HitEntity == target
                                                 || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true);
+        result = CMUBarricadeIntercept(result, mapCords, args.ShotDirection, ent.Comp.MaxDistance, shooter, args.Gun); // CMU14: barricades block rays like bullets
 
         var distanceTried = result?.Distance ?? ent.Comp.MaxDistance;
 
         // Do visuals without an event. They should always happen and putting it on the attempt event is weird!
         // If more stuff gets added here, it should probably be turned into an event.
-        FireEffects(args.FromCoordinates, distanceTried, args.ShotDirection.ToAngle(), ent.Owner);
+        FireEffects(args.FromCoordinates, distanceTried, args.ShotDirection.ToAngle(), ent.Owner, hitEntity: result?.HitEntity, cmuPredictedBy: CMUPredictingShooter(args)); // CMU14: hitEntity, cmuPredictedBy
 
         // CMU14: log once after the ray resolves.
         // Admin logging
@@ -105,12 +107,34 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
     /// <param name="shotAngle">Angle of the shot.</param>
     /// <param name="hitscanUid">The hitscan entity itself.</param>
     /// <param name="muzzleFlash">CMU14: whether to draw the muzzle flash, off for ricochet legs after the first.</param>
-    public void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, EntityUid hitscanUid, bool muzzleFlash = true) // CMU14: public, muzzleFlash
+    /// <param name="cmuPredictedBy">CMU14: a shooter whose client already drew this beam itself.</param>
+    public void FireEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, EntityUid hitscanUid, bool muzzleFlash = true, EntityUid? hitEntity = null, EntityUid? cmuPredictedBy = null) // CMU14: public, muzzleFlash, hitEntity, cmuPredictedBy
     {
-        if (distance == 0 || !_visualsQuery.TryComp(hitscanUid, out var vizComp))
+        // CMU14 Begin: build the effects separately so the shooter's client can predict them.
+        if (CMUBuildEffects(fromCoordinates, distance, shotAngle, hitscanUid, muzzleFlash, hitEntity) is not { } ev)
             return;
 
+        // The shooter's client already drew this beam; tagging it lets that client keep its own copy
+        // or replace it if this one disagrees.
+        if (ev.CMUBeam is { } beam && cmuPredictedBy is { } predictedBy)
+            ev.CMUBeam = beam with { PredictedBy = GetNetEntity(predictedBy) };
+
+        RaiseNetworkEvent(ev, Filter.Pvs(fromCoordinates, entityMan: EntityManager));
+    }
+
+    /// <summary>CMU14: the effects <see cref="FireEffects"/> sends, without sending them.</summary>
+    public SharedGunSystem.HitscanEvent? CMUBuildEffects(EntityCoordinates fromCoordinates, float distance, Angle shotAngle, EntityUid hitscanUid, bool muzzleFlash = true, EntityUid? hitEntity = null)
+    {
+        if (distance == 0 || !_visualsQuery.TryComp(hitscanUid, out var vizComp))
+            return null;
+        // CMU14 End
+
         var sprites = new List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier sprite, float scale)>();
+        // CMU14: laser beam
+        int muzzleIndex = -1, travelIndex = -1, impactIndex = -1;
+        var cmuFrom = _transform.ToMapCoordinates(fromCoordinates);
+        var cmuAngle = shotAngle;
+        // CMU14
         var fromXform = Transform(fromCoordinates.EntityId);
 
         // We'll get the effects relative to the grid / map of the firer
@@ -136,6 +160,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
                 var coords = fromCoordinates.Offset(shotAngle.ToVec().Normalized() / 2);
                 var netCoords = GetNetCoordinates(coords);
 
+                muzzleIndex = sprites.Count; // CMU14: laser beam
                 sprites.Add((netCoords, shotAngle, vizComp.MuzzleFlash, 1f));
             }
 
@@ -144,6 +169,7 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
                 var coords = fromCoordinates.Offset(shotAngle.ToVec() * (distance + 0.5f) / 2);
                 var netCoords = GetNetCoordinates(coords);
 
+                travelIndex = sprites.Count; // CMU14: laser beam
                 sprites.Add((netCoords, shotAngle, vizComp.TravelFlash, distance - 1.5f));
             }
         }
@@ -153,15 +179,19 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             var coords = fromCoordinates.Offset(shotAngle.ToVec() * distance);
             var netCoords = GetNetCoordinates(coords);
 
+            impactIndex = sprites.Count; // CMU14: laser beam
             sprites.Add((netCoords, shotAngle.FlipPositive(), vizComp.ImpactFlash, 1f));
         }
 
-        if (sprites.Count > 0)
+        // CMU14 Begin: returned for FireEffects to send.
+        if (sprites.Count == 0)
+            return null;
+
+        return new SharedGunSystem.HitscanEvent
         {
-            RaiseNetworkEvent(new SharedGunSystem.HitscanEvent
-            {
-                Sprites = sprites,
-            }, Filter.Pvs(fromCoordinates, entityMan: EntityManager));
-        }
+            Sprites = sprites,
+            CMUBeam = CMUBuildBeam(hitscanUid, cmuFrom, cmuAngle, distance, muzzleIndex, travelIndex, impactIndex, hitEntity),
+        };
+        // CMU14 End
     }
 }

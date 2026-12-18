@@ -1,0 +1,1416 @@
+meta:
+  format: 7
+  category: Map
+  engineVersion: v290.0.0
+  forkId: ""
+  forkVersion: ""
+  time: 12/08/2026 20:39:11
+  entityCount: 110
+maps:
+- 1
+grids:
+- 1
+orphans: []
+nullspace:
+- 110
+tilemap:
+  0: Space
+  1: CMFloorPlating
+  2: CMFloorSteel
+  3: CMFloorTest0
+  4: RMCFloorAlmayerEdgeSmooth1
+  5: RMCFloorAlmayerEdgeSmooth2
+  6: RMCFloorAlmayerEdgeSmooth3
+  7: RMCFloorAlmayerEdgeSmooth4
+  8: RMCFloorAlmayerEdgeSmoothCorner1
+  9: RMCFloorAlmayerEdgeSmoothCorner2
+  10: RMCFloorAlmayerEdgeSmoothCorner3
+  11: RMCFloorAlmayerEdgeSmoothCorner4
+  12: RMCFloorPlatingCorsat
+entities:
+- proto: ""
+  entities:
+  - uid: 1
+    components:
+    - type: MetaData
+      name: Mapping LBV Vigilance [-1]
+    - type: Transform
+    - type: Map
+      mapPaused: True
+    - type: GridTree
+    - type: Parallax
+      parallax: CMUParallaxSpace
+    - type: OccluderTree
+    - type: MapGrid
+      chunks:
+        0,-2:
+          ind: 0,-2
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAIAAAAAAAAKAAAAAAAABQAAAAAAAAUAAAAAAAAJAAAAAAAAAgAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAABgAAAAAAAAEAAAAAAAABAAAAAAAABwAAAAAAAAIAAAAAAAABAAAAAAAAAAAAAAAAAA==
+          version: 7
+        0,-1:
+          ind: 0,-1
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAABgAAAAAAAAEAAAAAAAABAAAAAAAABwAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAEAAAAAAAAHAAAAAAAAAgAAAAAAAAYAAAAAAAABAAAAAAAAAQAAAAAAAAcAAAAAAAACAAAAAAAABgAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAACAAAAAAAABwAAAAAAAAIAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAALAAAAAAAAAgAAAAAAAAYAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAgAAAAAAAAcAAAAAAAACAAAAAAAACgAAAAAAAAUAAAAAAAAFAAAAAAAACQAAAAAAAAIAAAAAAAAGAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAIAAAAAAAAHAAAAAAAAAgAAAAAAAAYAAAAAAAABAAAAAAAAAQAAAAAAAAcAAAAAAAACAAAAAAAABgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAACAAAAAAAABwAAAAAAAAIAAAAAAAAGAAAAAAAAAQAAAAAAAAEAAAAAAAAHAAAAAAAAAgAAAAAAAAYAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAABgAAAAAAAAEAAAAAAAABAAAAAAAABwAAAAAAAAIAAAAAAAAGAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAgAAAAAAAAEAAAAAAAABAAAAAAAAAsAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAwAAAAAAAAEAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAQAAAAAAAAMAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAAQAAAAAAAA==
+          version: 7
+        0,0:
+          ind: 0,0
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        1,-1:
+          ind: 1,-1
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: Broadphase
+    - type: SpreaderGrid
+    - type: GridPathfinding
+    - type: Gravity
+      inherent: True
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+      enabled: True
+    - type: ExplosionAirtightGrid
+    - type: BecomesStation
+      id: CMULBVVigilance
+    - type: MapLight
+    - type: Roof
+      data:
+        0,-3: 9259542123265392640
+        1,-3: 9187201950427381760
+        0,-2: 13898355706515480768
+        0,-1: 4629771061636939968
+        1,-2: 18446744073709551615
+        1,-1: 9259542123273846783
+        0,0: 192
+        1,0: 255
+        2,-2: 282578800148736
+    - type: MapAtmosphere
+      space: False
+      mixture:
+        temperature: 293.15
+        volume: 2500
+        moles:
+          Oxygen: 21.8124
+          Nitrogen: 81.1594
+        immutable: True
+    - type: RadiationGridResistance
+    - type: AreaGrid
+      labels: {}
+      colors: {}
+      areas:
+        5,-15: CMUAreaVigilanceCargoHold
+        5,-14: CMUAreaVigilanceCargoHold
+        5,-13: CMUAreaVigilanceCargoHold
+        5,-12: CMUAreaVigilanceCargoHold
+        5,-11: CMUAreaVigilanceCargoHold
+        5,-10: CMUAreaVigilanceCargoHold
+        6,-16: CMUAreaVigilanceCargoHold
+        6,-15: CMUAreaVigilanceCargoHold
+        6,-14: CMUAreaVigilanceCargoHold
+        6,-13: CMUAreaVigilanceCargoHold
+        6,-12: CMUAreaVigilanceCargoHold
+        6,-11: CMUAreaVigilanceCargoHold
+        6,-10: CMUAreaVigilanceCargoHold
+        6,-9: CMUAreaVigilanceCargoHold
+        6,-8: CMUAreaVigilanceCargoHold
+        6,-7: CMUAreaVigilanceCargoLift
+        6,-6: CMUAreaVigilanceCargoLift
+        6,-5: CMUAreaVigilanceCargoLift
+        6,-4: CMUAreaVigilanceCargoLift
+        6,-3: CMUAreaVigilanceCargoLift
+        6,-2: CMUAreaVigilanceCargoLift
+        6,-1: CMUAreaVigilanceCargoLift
+        6,0: CMUAreaVigilanceCargoLift
+        7,-21: CMUAreaVigilanceCargoHold
+        7,-20: CMUAreaVigilanceCargoHold
+        7,-19: CMUAreaVigilanceCargoHold
+        7,-18: CMUAreaVigilanceCargoHold
+        7,-17: CMUAreaVigilanceCargoHold
+        7,-16: CMUAreaVigilanceCargoHold
+        7,-15: CMUAreaVigilanceCargoHold
+        7,-14: CMUAreaVigilanceCargoHold
+        7,-13: CMUAreaVigilanceCargoHold
+        7,-12: CMUAreaVigilanceCargoHold
+        7,-11: CMUAreaVigilanceCargoHold
+        7,-10: CMUAreaVigilanceCargoHold
+        7,-9: CMUAreaVigilanceCargoHold
+        7,-8: CMUAreaVigilanceCargoHold
+        7,-7: CMUAreaVigilanceCargoLift
+        7,-6: CMUAreaVigilanceCargoLift
+        7,-5: CMUAreaVigilanceCargoLift
+        7,-4: CMUAreaVigilanceCargoLift
+        7,-3: CMUAreaVigilanceCargoLift
+        7,-2: CMUAreaVigilanceCargoLift
+        7,-1: CMUAreaVigilanceCargoLift
+        7,0: CMUAreaVigilanceCargoLift
+        8,-21: CMUAreaVigilanceCargoHold
+        8,-20: CMUAreaVigilanceCargoHold
+        8,-19: CMUAreaVigilanceCargoHold
+        8,-18: CMUAreaVigilanceCargoHold
+        8,-17: CMUAreaVigilanceCargoHold
+        8,-16: CMUAreaVigilanceCargoHold
+        8,-15: CMUAreaVigilanceCargoHold
+        8,-14: CMUAreaVigilanceCargoHold
+        8,-13: CMUAreaVigilanceCargoHold
+        8,-12: CMUAreaVigilanceCargoHold
+        8,-11: CMUAreaVigilanceCargoHold
+        8,-10: CMUAreaVigilanceCargoHold
+        8,-9: CMUAreaVigilanceCargoHold
+        8,-8: CMUAreaVigilanceCargoHold
+        8,-7: CMUAreaVigilanceCargoLift
+        8,-6: CMUAreaVigilanceCargoLift
+        8,-5: CMUAreaVigilanceCargoLift
+        8,-4: CMUAreaVigilanceCargoLift
+        8,-3: CMUAreaVigilanceCargoLift
+        8,-2: CMUAreaVigilanceCargoLift
+        8,-1: CMUAreaVigilanceCargoLift
+        8,0: CMUAreaVigilanceCargoLift
+        9,-21: CMUAreaVigilanceCargoHold
+        9,-20: CMUAreaVigilanceCargoHold
+        9,-19: CMUAreaVigilanceCargoHold
+        9,-18: CMUAreaVigilanceCargoHold
+        9,-17: CMUAreaVigilanceCargoHold
+        9,-16: CMUAreaVigilanceCargoHold
+        9,-15: CMUAreaVigilanceCargoHold
+        9,-14: CMUAreaVigilanceCargoHold
+        9,-13: CMUAreaVigilanceCargoHold
+        9,-12: CMUAreaVigilanceCargoHold
+        9,-11: CMUAreaVigilanceCargoHold
+        9,-10: CMUAreaVigilanceCargoHold
+        9,-9: CMUAreaVigilanceCargoHold
+        9,-8: CMUAreaVigilanceCargoHold
+        9,-7: CMUAreaVigilanceCargoLift
+        9,-6: CMUAreaVigilanceCargoLift
+        9,-5: CMUAreaVigilanceCargoLift
+        9,-4: CMUAreaVigilanceCargoLift
+        9,-3: CMUAreaVigilanceCargoLift
+        9,-2: CMUAreaVigilanceCargoLift
+        9,-1: CMUAreaVigilanceCargoLift
+        9,0: CMUAreaVigilanceCargoLift
+        10,-21: CMUAreaVigilanceCargoHold
+        10,-20: CMUAreaVigilanceCargoHold
+        10,-19: CMUAreaVigilanceCargoHold
+        10,-18: CMUAreaVigilanceCargoHold
+        10,-17: CMUAreaVigilanceCargoHold
+        10,-16: CMUAreaVigilanceCargoHold
+        10,-15: CMUAreaVigilanceCargoHold
+        10,-14: CMUAreaVigilanceCargoHold
+        10,-13: CMUAreaVigilanceCargoHold
+        10,-12: CMUAreaVigilanceCargoHold
+        10,-11: CMUAreaVigilanceCargoHold
+        10,-10: CMUAreaVigilanceCargoHold
+        10,-9: CMUAreaVigilanceCargoHold
+        10,-8: CMUAreaVigilanceCargoHold
+        10,-7: CMUAreaVigilanceCargoLift
+        10,-6: CMUAreaVigilanceCargoLift
+        10,-5: CMUAreaVigilanceCargoLift
+        10,-4: CMUAreaVigilanceCargoLift
+        10,-3: CMUAreaVigilanceCargoLift
+        10,-2: CMUAreaVigilanceCargoLift
+        10,-1: CMUAreaVigilanceCargoLift
+        10,0: CMUAreaVigilanceCargoLift
+        11,-21: CMUAreaVigilanceCargoHold
+        11,-20: CMUAreaVigilanceCargoHold
+        11,-19: CMUAreaVigilanceCargoHold
+        11,-18: CMUAreaVigilanceCargoHold
+        11,-17: CMUAreaVigilanceCargoHold
+        11,-16: CMUAreaVigilanceCargoHold
+        11,-15: CMUAreaVigilanceCargoHold
+        11,-14: CMUAreaVigilanceCargoHold
+        11,-13: CMUAreaVigilanceCargoHold
+        11,-12: CMUAreaVigilanceCargoHold
+        11,-11: CMUAreaVigilanceCargoHold
+        11,-10: CMUAreaVigilanceCargoHold
+        11,-9: CMUAreaVigilanceCargoHold
+        11,-8: CMUAreaVigilanceCargoHold
+        11,-7: CMUAreaVigilanceCargoLift
+        11,-6: CMUAreaVigilanceCargoLift
+        11,-5: CMUAreaVigilanceCargoLift
+        11,-4: CMUAreaVigilanceCargoLift
+        11,-3: CMUAreaVigilanceCargoLift
+        11,-2: CMUAreaVigilanceCargoLift
+        11,-1: CMUAreaVigilanceCargoLift
+        11,0: CMUAreaVigilanceCargoLift
+        12,-21: CMUAreaVigilanceCargoHold
+        12,-20: CMUAreaVigilanceCargoHold
+        12,-19: CMUAreaVigilanceCargoHold
+        12,-18: CMUAreaVigilanceCargoHold
+        12,-17: CMUAreaVigilanceCargoHold
+        12,-16: CMUAreaVigilanceCargoHold
+        12,-15: CMUAreaVigilanceCargoHold
+        12,-14: CMUAreaVigilanceCargoHold
+        12,-13: CMUAreaVigilanceCargoHold
+        12,-12: CMUAreaVigilanceCargoHold
+        12,-11: CMUAreaVigilanceCargoHold
+        12,-10: CMUAreaVigilanceCargoHold
+        12,-9: CMUAreaVigilanceCargoHold
+        12,-8: CMUAreaVigilanceCargoHold
+        12,-7: CMUAreaVigilanceCargoLift
+        12,-6: CMUAreaVigilanceCargoLift
+        12,-5: CMUAreaVigilanceCargoLift
+        12,-4: CMUAreaVigilanceCargoLift
+        12,-3: CMUAreaVigilanceCargoLift
+        12,-2: CMUAreaVigilanceCargoLift
+        12,-1: CMUAreaVigilanceCargoLift
+        12,0: CMUAreaVigilanceCargoLift
+        13,-21: CMUAreaVigilanceCargoHold
+        13,-20: CMUAreaVigilanceCargoHold
+        13,-19: CMUAreaVigilanceCargoHold
+        13,-18: CMUAreaVigilanceCargoHold
+        13,-17: CMUAreaVigilanceCargoHold
+        13,-16: CMUAreaVigilanceCargoHold
+        13,-15: CMUAreaVigilanceCargoHold
+        13,-14: CMUAreaVigilanceCargoHold
+        13,-13: CMUAreaVigilanceCargoHold
+        13,-12: CMUAreaVigilanceCargoHold
+        13,-11: CMUAreaVigilanceCargoHold
+        13,-10: CMUAreaVigilanceCargoHold
+        13,-9: CMUAreaVigilanceCargoHold
+        13,-8: CMUAreaVigilanceCargoHold
+        13,-7: CMUAreaVigilanceCargoLift
+        13,-6: CMUAreaVigilanceCargoLift
+        13,-5: CMUAreaVigilanceCargoLift
+        13,-4: CMUAreaVigilanceCargoLift
+        13,-3: CMUAreaVigilanceCargoLift
+        13,-2: CMUAreaVigilanceCargoLift
+        13,-1: CMUAreaVigilanceCargoLift
+        13,0: CMUAreaVigilanceCargoLift
+        14,-21: CMUAreaVigilanceCargoHold
+        14,-20: CMUAreaVigilanceCargoHold
+        14,-19: CMUAreaVigilanceCargoHold
+        14,-18: CMUAreaVigilanceCargoHold
+        14,-17: CMUAreaVigilanceCargoHold
+        14,-16: CMUAreaVigilanceCargoHold
+        14,-15: CMUAreaVigilanceCargoHold
+        14,-14: CMUAreaVigilanceCargoHold
+        14,-13: CMUAreaVigilanceCargoHold
+        14,-12: CMUAreaVigilanceCargoHold
+        14,-11: CMUAreaVigilanceCargoHold
+        14,-10: CMUAreaVigilanceCargoHold
+        14,-9: CMUAreaVigilanceCargoHold
+        14,-8: CMUAreaVigilanceCargoHold
+        14,-7: CMUAreaVigilanceCargoLift
+        14,-6: CMUAreaVigilanceCargoLift
+        14,-5: CMUAreaVigilanceCargoLift
+        14,-4: CMUAreaVigilanceCargoLift
+        14,-3: CMUAreaVigilanceCargoLift
+        14,-2: CMUAreaVigilanceCargoLift
+        14,-1: CMUAreaVigilanceCargoLift
+        14,0: CMUAreaVigilanceCargoLift
+        15,-16: CMUAreaVigilanceCargoHold
+        15,-15: CMUAreaVigilanceCargoHold
+        15,-14: CMUAreaVigilanceCargoHold
+        15,-13: CMUAreaVigilanceCargoHold
+        15,-12: CMUAreaVigilanceCargoHold
+        15,-11: CMUAreaVigilanceCargoHold
+        15,-10: CMUAreaVigilanceCargoHold
+        15,-9: CMUAreaVigilanceCargoHold
+        15,-8: CMUAreaVigilanceCargoHold
+        15,-7: CMUAreaVigilanceCargoLift
+        15,-6: CMUAreaVigilanceCargoLift
+        15,-5: CMUAreaVigilanceCargoLift
+        15,-4: CMUAreaVigilanceCargoLift
+        15,-3: CMUAreaVigilanceCargoLift
+        15,-2: CMUAreaVigilanceCargoLift
+        15,-1: CMUAreaVigilanceCargoLift
+        15,0: CMUAreaVigilanceCargoLift
+        16,-15: CMUAreaVigilanceCargoHold
+        16,-14: CMUAreaVigilanceCargoHold
+        16,-13: CMUAreaVigilanceCargoHold
+        16,-12: CMUAreaVigilanceCargoHold
+        16,-11: CMUAreaVigilanceCargoHold
+        16,-10: CMUAreaVigilanceCargoHold
+      areaEntities: {}
+    - type: ChunkContainer
+      chunkEntities:
+      - 110
+    - type: ZBuildableMap
+      stoneWater:
+        threshold: 0.72
+        seedOffset: 2
+        octaves: 2
+        frequency: 0.035
+      stoneOreVeins:
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallIron
+        chancePerChunk: 0.15
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallCopper
+        chancePerChunk: 0.12
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: CMURockWallZinc
+        chancePerChunk: 0.12
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallAluminum
+        chancePerChunk: 0.1
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallLead
+        chancePerChunk: 0.08
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallSilver
+        chancePerChunk: 0.02
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallGold
+        chancePerChunk: 0.02
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallChrome
+        chancePerChunk: 0.05
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallCobalt
+        chancePerChunk: 0.05
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallTungsten
+        chancePerChunk: 0.04
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallCokeCoal
+        chancePerChunk: 0.1
+      - radius: 3
+        minGroupSize: 4
+        maxGroupSize: 8
+        entity: RUMCRockWallPlatinum
+        chancePerChunk: 0.015
+      - radius: 0
+        minGroupSize: 1
+        maxGroupSize: 1
+        entity: RUMCRockWallRawDiamond
+        chancePerChunk: 0.004
+      - radius: 0
+        minGroupSize: 1
+        maxGroupSize: 1
+        entity: RUMCRockWallEmerald
+        chancePerChunk: 0.005
+      - radius: 0
+        minGroupSize: 1
+        maxGroupSize: 1
+        entity: RUMCRockWallRuby
+        chancePerChunk: 0.005
+      - radius: 0
+        minGroupSize: 1
+        maxGroupSize: 1
+        entity: RUMCRockWallAlexandrite
+        chancePerChunk: 0.004
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallQuartz
+        chancePerChunk: 0.05
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallSaltpeter
+        chancePerChunk: 0.04
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallCinnabar
+        chancePerChunk: 0.03
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallAsbestos
+        chancePerChunk: 0.03
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallFluorite
+        chancePerChunk: 0.03
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallBeryllium
+        chancePerChunk: 0.03
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallColtan
+        chancePerChunk: 0.03
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallPhosphorus
+        chancePerChunk: 0.03
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallTrimorid
+        chancePerChunk: 0.02
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallLaxanite
+        chancePerChunk: 0.02
+      - radius: 2
+        minGroupSize: 2
+        maxGroupSize: 4
+        entity: RUMCRockWallLaytoite
+        chancePerChunk: 0.02
+      stoneFloorTiles:
+      - FloorBasalt
+      stoneDeposits:
+      - entity: RUMCOreDepositStone
+        chancePerChunk: 0.35
+      - entity: RUMCOilDeposit
+        chancePerChunk: 0.12
+      stoneCaves:
+        threshold: 0.47
+        seedOffset: 1
+        frequency: 0.05
+      stoneCaveDecor:
+      - entity: RMCRock07
+      - entity: RUMCOilDeposit
+        chance: 0.02
+      requiredDigTool:
+        tags:
+        - Pickaxe
+      enabled: False
+      depthBiomes:
+      - stoneRockEntity: RUMCClayWall
+        stoneFloorTiles:
+        - FloorPlanetDirt
+        requiredEntryTool:
+          components:
+          - Shovel
+          - RMCShovel
+        requiredDigTool:
+          components:
+          - Shovel
+          - RMCShovel
+        oreVeins:
+        - entity: RUMCClayWallCoal
+          chancePerChunk: 0.3
+        - entity: RUMCClayWallCokeCoal
+          chancePerChunk: 0.2
+        name: Clay Layer
+        dungeonConfigs: []
+        depthTo: -2
+        depthFrom: -1
+        deposits: []
+        caves:
+          threshold: 0.55
+          seedOffset: 1
+          frequency: 0.08
+        caveDecor:
+        - entity: RUMCOilDeposit
+          chance: 0.01
+      - waterEntity: RUMCCaveLava
+        water:
+          threshold: 0.68
+          seedOffset: 2
+          octaves: 2
+          frequency: 0.035
+        stoneRockEntity: RUMCBlackRockWall
+        stoneFloorTiles:
+        - RUMCFloorBlackBasalt
+        requiredEntryTool:
+          tags:
+          - Jackhammer
+        requiredDigTool:
+          tags:
+          - Jackhammer
+        oreVeins:
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallSilver
+          chancePerChunk: 0.12
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallGold
+          chancePerChunk: 0.1
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallTitanium
+          chancePerChunk: 0.12
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallPlatinum
+          chancePerChunk: 0.08
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallUranium
+          chancePerChunk: 0.08
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallIron
+          chancePerChunk: 0.1
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallCopper
+          chancePerChunk: 0.08
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: CMUBlackRockWallZinc
+          chancePerChunk: 0.08
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallAluminum
+          chancePerChunk: 0.07
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallLead
+          chancePerChunk: 0.05
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallChrome
+          chancePerChunk: 0.04
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallCobalt
+          chancePerChunk: 0.04
+        - radius: 3
+          minGroupSize: 4
+          maxGroupSize: 8
+          entity: RUMCBlackRockWallTungsten
+          chancePerChunk: 0.03
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallQuartz
+          chancePerChunk: 0.04
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallSaltpeter
+          chancePerChunk: 0.03
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallCinnabar
+          chancePerChunk: 0.02
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallAsbestos
+          chancePerChunk: 0.02
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallFluorite
+          chancePerChunk: 0.02
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallBeryllium
+          chancePerChunk: 0.02
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallColtan
+          chancePerChunk: 0.02
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallPhosphorus
+          chancePerChunk: 0.02
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallTrimorid
+          chancePerChunk: 0.015
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallLaxanite
+          chancePerChunk: 0.015
+        - radius: 2
+          minGroupSize: 2
+          maxGroupSize: 4
+          entity: RUMCBlackRockWallLaytoite
+          chancePerChunk: 0.015
+        - radius: 0
+          minGroupSize: 1
+          maxGroupSize: 1
+          entity: RUMCBlackRockWallRawDiamond
+          chancePerChunk: 0.15
+        - radius: 0
+          minGroupSize: 1
+          maxGroupSize: 1
+          entity: RUMCBlackRockWallEmerald
+          chancePerChunk: 0.2
+        - radius: 0
+          minGroupSize: 1
+          maxGroupSize: 1
+          entity: RUMCBlackRockWallRuby
+          chancePerChunk: 0.2
+        - radius: 0
+          minGroupSize: 1
+          maxGroupSize: 1
+          entity: RUMCBlackRockWallAlexandrite
+          chancePerChunk: 0.15
+        name: Black Stone Layer
+        dungeonConfigs: []
+        depthTo: -2147483648
+        depthFrom: -10
+        deposits:
+        - entity: RUMCOreDepositDarkStone
+          chancePerChunk: 0.35
+        - entity: RUMCOilDeposit
+          chancePerChunk: 0.15
+        caves:
+          threshold: 0.42
+          seedOffset: 1
+          frequency: 0.05
+        caveDecor:
+        - entity: RUMCOilDeposit
+          chance: 0.03
+      collapseResources:
+        RUMCClayWall: RUMCClayLump
+        RUMCBlackRockWall: RUMCBlackStoneItem
+      caverns: {}
+- proto: ActionToggleLight
+  entities:
+  - uid: 87
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 40
+    - type: Action
+      container: 40
+  - uid: 108
+    mapInit: true
+    paused: true
+    components:
+    - type: Transform
+      parent: 72
+    - type: Action
+      container: 72
+- proto: ChunkEntity
+  entities:
+  - uid: 110
+    components:
+    - type: ChunkEntity
+      root: 1
+      chunk: 0,-1
+    - type: DecalChunk
+      maxDecalId: 546
+      decals:
+        version: 1
+        nodes:
+        - node:
+            id: CMDecalCargo
+            color: '#FFFFFFFF'
+          decals:
+            420: 7,-14
+            421: 7,-13
+            422: 7,-12
+            423: 7,-11
+            434: 8,-14
+            435: 8,-13
+            436: 8,-12
+            437: 8,-11
+            501: 13,-14
+            502: 13,-13
+            503: 13,-11
+            504: 13,-10
+            523: 14,-14
+            524: 14,-13
+            525: 14,-11
+            526: 14,-10
+        - node:
+            id: CMUCharonsCrucibleDecalLasalleBioWorn
+            color: '#FFFFFFFF'
+          decals:
+            447: 9,-4
+        - node:
+            id: CMUDecalWarningStripesE
+            color: '#FFFFFFFF'
+          decals:
+            478: 12,-14
+            479: 12,-13
+            480: 12,-12
+            481: 12,-11
+            482: 12,-10
+            484: 12,-9
+        - node:
+            id: CMUDecalWarningStripesN
+            color: '#FFFFFFFF'
+          decals:
+            419: 7,-15
+            425: 7,-9
+            433: 8,-15
+            448: 9,-9
+            454: 10,-9
+            468: 11,-9
+            483: 12,-9
+            500: 13,-15
+            522: 14,-15
+        - node:
+            id: CMUDecalWarningStripesNEOut
+            color: '#FFFFFFFF'
+          decals:
+            477: 12,-15
+        - node:
+            id: CMUDecalWarningStripesNWOut
+            color: '#FFFFFFFF'
+          decals:
+            442: 9,-15
+        - node:
+            id: CMUDecalWarningStripesS
+            color: '#FFFFFFFF'
+          decals:
+            424: 7,-10
+            438: 8,-10
+            450: 9,-7
+            455: 10,-7
+            469: 11,-7
+            485: 12,-7
+        - node:
+            id: CMUDecalWarningStripesW
+            color: '#FFFFFFFF'
+          decals:
+            443: 9,-14
+            444: 9,-13
+            445: 9,-12
+            449: 9,-9
+        - node:
+            id: RMCDecalHybrisaWarningStripesAngledCorner4
+            color: '#FFFFFFFF'
+          decals:
+            446: 9,-10
+        - node:
+            id: RMCDecalHybrisaWarningWest
+            color: '#FFFFFFFF'
+          decals:
+            0: 9,-11
+- proto: CMApc
+  entities:
+  - uid: 109
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 14.5,-9.5
+- proto: CMCatwalk
+  entities:
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-16.5
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-15.5
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-14.5
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-11.5
+  - uid: 50
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-10.5
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-9.5
+  - uid: 56
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-16.5
+  - uid: 57
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-15.5
+  - uid: 58
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-14.5
+  - uid: 59
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-11.5
+  - uid: 60
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-10.5
+  - uid: 61
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-9.5
+- proto: CMUZLevelLadderThroughUp3
+  entities:
+  - uid: 107
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-7.5
+    - type: Fixtures
+      fixtures: {}
+- proto: CMWallReinforcedHeavyAlmayer
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-15.5
+  - uid: 3
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-14.5
+  - uid: 9
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-8.5
+  - uid: 10
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-7.5
+  - uid: 11
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-6.5
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-5.5
+  - uid: 13
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-4.5
+  - uid: 14
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-3.5
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-2.5
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-1.5
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,-0.5
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,0.5
+  - uid: 19
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-20.5
+  - uid: 20
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-19.5
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-18.5
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-17.5
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-16.5
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-15.5
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,-20.5
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,-18.5
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,-8.5
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,-7.5
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,-6.5
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,0.5
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,0.5
+  - uid: 63
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,0.5
+  - uid: 68
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,0.5
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,-20.5
+  - uid: 70
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,-18.5
+  - uid: 73
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,-8.5
+  - uid: 74
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,-7.5
+  - uid: 75
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,-6.5
+  - uid: 76
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,0.5
+  - uid: 77
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-20.5
+  - uid: 78
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-19.5
+  - uid: 79
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-18.5
+  - uid: 80
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-17.5
+  - uid: 81
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-16.5
+  - uid: 82
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-15.5
+  - uid: 86
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-8.5
+  - uid: 90
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-15.5
+  - uid: 91
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-14.5
+  - uid: 97
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-8.5
+  - uid: 98
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-7.5
+  - uid: 99
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-6.5
+  - uid: 100
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-5.5
+  - uid: 101
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-4.5
+  - uid: 102
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-3.5
+  - uid: 103
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-2.5
+  - uid: 104
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-1.5
+  - uid: 105
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-0.5
+  - uid: 106
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,0.5
+- proto: RMCBarrelGreen
+  entities:
+  - uid: 85
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-12.5
+- proto: RMCLampTripodGrey
+  entities:
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.293625,-14.409728
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      toggleActionEntity: 87
+      activated: True
+    - type: ActionsContainer
+    - type: ContainerContainer
+      containers:
+        actions: !type:Container
+          ents:
+          - 87
+    - type: CMULastHolder
+  - uid: 72
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.774907,-9.8984585
+    - type: PointLight
+      enabled: True
+    - type: HandheldLight
+      toggleActionEntity: 108
+      activated: True
+    - type: ActionsContainer
+    - type: ContainerContainer
+      containers:
+        actions: !type:Container
+          ents:
+          - 108
+    - type: CMULastHolder
+- proto: RMCLightFixtureBlueDoubleAlwaysPowered
+  entities:
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 7.5,-14.5
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 8.5,-17.5
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 9.5,-8.5
+  - uid: 66
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 12.5,-8.5
+  - uid: 71
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,-17.5
+  - uid: 83
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,-14.5
+- proto: RMCPodDoorAlmayerLocked
+  entities:
+  - uid: 4
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-13.5
+  - uid: 5
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-12.5
+  - uid: 6
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-11.5
+  - uid: 7
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-10.5
+  - uid: 8
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-9.5
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,-20.5
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,-18.5
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,-7.5
+    - type: RMCPodDoor
+      id: lowercargolocks
+  - uid: 44
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-20.5
+  - uid: 45
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-18.5
+  - uid: 52
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,-7.5
+    - type: RMCPodDoor
+      id: lowercargolocks
+  - uid: 54
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-20.5
+  - uid: 55
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-18.5
+  - uid: 62
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,-7.5
+    - type: RMCPodDoor
+      id: lowercargolocks
+  - uid: 64
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,-20.5
+  - uid: 65
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,-18.5
+  - uid: 67
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,-7.5
+    - type: RMCPodDoor
+      id: lowercargolocks
+  - uid: 92
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,-13.5
+  - uid: 93
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,-12.5
+  - uid: 94
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,-11.5
+  - uid: 95
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,-10.5
+  - uid: 96
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,-9.5
+- proto: RMCSecureCase
+  entities:
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,-12.5
+- proto: RMCSecureCaseSmall
+  entities:
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,-13.5
+- proto: RMCSecureCaseStrappedMRE
+  entities:
+  - uid: 84
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-13.5
+- proto: RMCSecureCaseStrappedWater
+  entities:
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-12.5
+- proto: RMCWallAlmayerReinforcedHeavyDecoElevator
+  entities:
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,-6.5
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,0.5
+  - uid: 88
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,-6.5
+  - uid: 89
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,0.5
+- proto: RMCWallAlmayerReinforcedHeavyDecoFreight
+  entities:
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,0.5
+...

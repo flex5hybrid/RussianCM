@@ -35,6 +35,10 @@ au14-job-description-clfcellleader = Lead your men and take over the colony. Pus
 au14-job-prefix-clfcellleader = CIV
 AU14JobCLFCellLeader = CLF Cell Leader
 
+au14-job-prefix-clfkommissar = KOMM
+au14-job-prefix-clfcombatlifesaver = CLS
+au14-job-prefix-clfrifleman = GRL
+
 au14-clfsurv-greeting = Your cell has had no choice but to expose itself after the horrors of the last few days.
 
     Out of supplies and low on manpower, this is your final stand.

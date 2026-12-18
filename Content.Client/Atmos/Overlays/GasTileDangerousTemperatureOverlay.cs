@@ -198,7 +198,9 @@ public sealed partial class GasTileDangerousTemperatureOverlay : Overlay
                         (int)MathF.Ceiling(floatBounds.Right),
                         (int)MathF.Ceiling(floatBounds.Top));
 
-                    foreach (var chunk in comp.Chunks.Values)
+                    // CMU14: Skip off-screen chunks before reading their tiles.
+                    // foreach (var chunk in comp.Chunks.Values)
+                    foreach (var chunk in new CMUVisibleGasChunks(comp, localBounds))
                     {
                         var enumerator = new GasChunkEnumerator(chunk);
                         while (enumerator.MoveNext(out var tileGas))

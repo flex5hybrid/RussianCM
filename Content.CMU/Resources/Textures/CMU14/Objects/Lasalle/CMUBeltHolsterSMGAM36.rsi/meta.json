@@ -1,0 +1,42 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Belt art taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/168c8a79a3d858a8c531ff7ed0bc3033e47d1d16/icons/obj/items/clothing/belts.dmi, worn states from icons/mob/humans/onmob/clothing/belts/belts.dmi (m39_holster, m39_holster_full); a_m36 underlay made from the A-M36 icon (cmss13-devs/cmss13#12741)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "weapon"
+        },
+        {
+            "name": "half"
+        },
+        {
+            "name": "full"
+        },
+        {
+            "name": "a_m36"
+        },
+        {
+            "name": "equipped-BELT",
+            "directions": 4
+        },
+        {
+            "name": "full-equipped-BELT",
+            "directions": 4
+        },
+        {
+            "name": "equipped-SUITSTORAGE",
+            "directions": 4
+        },
+        {
+            "name": "full-equipped-SUITSTORAGE",
+            "directions": 4
+        }
+    ]
+}

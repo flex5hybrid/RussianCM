@@ -18,6 +18,20 @@
     - Colony
     defaultChannel: CMULasalle
 
+# The HIG's key: their own net (.h, the default), the Lasalle corporate net (.1) and the colony net.
+- type: entity
+  parent: CMUEncryptionKeyLasalleCombined
+  id: CMUEncryptionKeyLasalleHIG
+  name: "HIG Encryption Key"
+  description: "A Lasalle Bionational - Hazard Intervention Group encryption key for a radio headset. Carries the HIG tactical net, the Lasalle corporate net and the colony net."
+  components:
+  - type: EncryptionKey
+    channels:
+    - CMULasalleHIG
+    - CMULasalle
+    - Colony
+    defaultChannel: CMULasalleHIG
+
 - type: entity
   parent: CMHeadsetColony
   id: CMUHeadsetDistressLasalle
@@ -52,7 +66,7 @@
   - type: ContainerFill
     containers:
       key_slots:
-      - CMUEncryptionKeyLasalleCombined
+      - CMUEncryptionKeyLasalleHIG
 
 - type: entity
   parent: AU14IDCardBaseCivilianNoIFF
@@ -84,6 +98,49 @@
     sprite: CMU14/Objects/Lasalle/CMUBeltHolsterPistolLasalle.rsi
   - type: Clothing
     sprite: CMU14/Objects/Lasalle/CMUBeltHolsterPistolLasalle.rsi
+  - type: CMHolster
+    fullEquippedPrefix: full # cm13 wy_holster_g while a pistol is holstered
+
+- type: entity
+  parent: RMCBeltHolsterSMGPouch
+  id: CMUBeltHolsterSMGAM36
+  name: "LB-TM893 Pattern A-M36 Holster Rig"
+  description: "A Lasalle Bionational take on the M276 SMG rig, reworked to holster an A-M36 Experimental and two spare charge packs."
+  components:
+  - type: Sprite
+    sprite: CMU14/Objects/Lasalle/CMUBeltHolsterSMGAM36.rsi
+    layers:
+    - state: icon
+    - state: a_m36
+      offset: -0.34375, 0.0
+      map: [ "enum.CMHolsterLayers.Fill" ]
+      visible: false
+    - state: weapon
+    - state: half
+      map: [ "openLayer" ]
+    - state: full
+      map: [ "closedLayer" ]
+  - type: Clothing
+    sprite: CMU14/Objects/Lasalle/CMUBeltHolsterSMGAM36.rsi
+  - type: Storage
+    maxItemSize: Huge
+    grid:
+    - 0,0,5,1 # 3 slots
+    whitelist:
+      tags:
+      - CMUWeaponSMGAM36
+      - CMUMagazineSMGAM36
+
+- type: entity
+  parent: CMUBeltHolsterSMGAM36
+  id: CMUBeltHolsterSMGAM36Filled
+  suffix: "Filled, A-M36"
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMUMagazineSMGAM36
+      amount: 2
+    - id: CMUWeaponSMGAM36
 
 - type: entity
   parent: RMCBeltMedicBagPMC

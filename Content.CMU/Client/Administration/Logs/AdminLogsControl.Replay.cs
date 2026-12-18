@@ -18,11 +18,23 @@ public sealed partial class AdminLogsControl
 
     private void Prefetch(long offset, int follow)
     {
+        if (_clip != null)
+            BufferReplay(offset, follow, _clip.Camera, _clip.EntryTime(offset));
+    }
+
+    private void PrefetchPan(long offset, int follow, CMUReplayCamera camera)
+    {
+        if (_clip != null)
+            BufferReplay(offset, follow, camera, _clip.AbsoluteMillis);
+    }
+
+    private void BufferReplay(long offset, int follow, CMUReplayCamera? camera, long at)
+    {
         if (_clip == null || _pendingReplay != null && _prefetch == null)
             return;
         _ready = null;
-        _prefetch = (offset, follow, _clip.Camera);
-        SendReplay(offset, follow, _clip.EntryTime(offset));
+        _prefetch = (offset, follow, camera);
+        SendReplay(offset, follow, at, camera);
     }
 
     private void CancelReplayRequest()
@@ -56,10 +68,10 @@ public sealed partial class AdminLogsControl
                 CMUReceiveReplay(ready);
             return;
         }
-        SendReplay(offset, follow, at);
+        SendReplay(offset, follow, at, _clip?.Camera);
     }
 
-    private void SendReplay(long offset, int follow, long? at)
+    private void SendReplay(long offset, int follow, long? at, CMUReplayCamera? camera)
     {
         if (_showingRound is not { } round || _sequence.Count == 0)
             return;
@@ -67,7 +79,7 @@ public sealed partial class AdminLogsControl
         _pendingSerial = _nextReplaySerial++;
         _replay.Disabled = true;
         _replay.Text = Loc.GetString("cmu-logs-buffer");
-        CMURequestReplay?.Invoke(new CMUReplayRequest(round, _pendingReplay.Value, offset, _pendingSerial, follow, _clip?.Camera, at));
+        CMURequestReplay?.Invoke(new CMUReplayRequest(round, _pendingReplay.Value, offset, _pendingSerial, follow, camera, at));
     }
 
     internal void CMUReceiveReplay(CMUReplayReply reply)
@@ -96,6 +108,7 @@ public sealed partial class AdminLogsControl
         previous?.Orphan();
         _clip.PageRequested += FetchReplay;
         _clip.PrefetchRequested += Prefetch;
+        _clip.PanPrefetchRequested += PrefetchPan;
         _clip.CancelRequested += CancelReplayRequest;
         CMUReplayHost.AddChild(_clip);
         CMUReplayHost.Visible = true;

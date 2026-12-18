@@ -2,6 +2,7 @@
 
 ## Radio
 chat-radio-lasalle = Lasalle
+chat-radio-lasalle-hig = HIG
 
 ## Jobs
 cmu-job-supervisors-lasalle = Lasalle Bionational
@@ -47,3 +48,13 @@ cmu-antag-lasalle-hig-objective = Liquidate the biological assets, recover the p
 cmu-role-subtype-lasalle-hig = Lasalle HIG (Hostile Survivor Antagonist)
 cmu-objective-issuer-lasalle-hig = LBV Vigilance Handler
 cmu-objective-issuer-lasalle-survivor = Survival Instinct
+
+## Lasalle Bionational Strike Team
+cmu-job-name-lasalle-strike-team-leader = Lasalle Strike Team Squad Leader
+cmu-job-name-lasalle-strike-team-medic = Lasalle Strike Team Medical Specialist
+cmu-job-name-lasalle-strike-team-engineer = Lasalle Strike Team Engineer
+cmu-job-name-lasalle-strike-team-operator = Lasalle Strike Team Operator
+cmu-lasalle-strike-team-description = A Lasalle Bionational strike team sent into the AO to capture a WY facility or extract intel.
+cmu-lasalle-strike-team-rules = You are a Lasalle Bionational contractor called in by your superiors. An unknown agent in the area has revealed intel about a local Weyland-Yutani facility containing high value targets. Either get the facility to join Lasalle or incapacitate their staff and take research data.
+cmu-lasalle-strike-team-greeting = You are part of Lasalle Bionational's Delta-9 Strike team. A local asset in the area has pointed out a WY facility that has a treasure trove of information. Either get their Liaison to turn coats, or incapacitate and steal their research. Remember, collateral is a bad look on the company. Try not to kill their staff.
+cmu-lasalle-strike-team-primer = Lassale Bionational often time calls in black ops teams to sabotage rival corporation's operations.

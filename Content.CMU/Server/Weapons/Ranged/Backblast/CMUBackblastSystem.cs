@@ -62,8 +62,10 @@ public sealed partial class CMUBackblastSystem : EntitySystem
         var nearCoordinates = new MapCoordinates(shooter.Position + rearDirection.ToVec(), shooter.MapId);
         var farCoordinates = new MapCoordinates(shooter.Position + rearDirection.ToVec() * 2, shooter.MapId);
 
-        Spawn(launcher.Comp.NearEffect, nearCoordinates);
-        Spawn(launcher.Comp.FarEffect, farCoordinates);
+        if (launcher.Comp.NearEffect is { } near)
+            Spawn(near, nearCoordinates);
+        if (launcher.Comp.FarEffect is { } far)
+            Spawn(far, farCoordinates);
 
         _processed.Clear();
         ApplyBackblast(nearCoordinates, shooter, args.User, launcher.Comp);

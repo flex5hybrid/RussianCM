@@ -59,8 +59,10 @@ public sealed partial class GameTicker
             return true;
 
         _announcedDistressSignalSurvivorCount = survivorCount;
-        var message = survivorCount > 0
-            ? Loc.GetString("cmu-distress-signal-survivors-spawning", ("count", survivorCount))
+        // a nightmare round's HIG are counted as survivors in the lobby, without naming them
+        var announced = survivorCount + _auRoundSystem.DistressSignalHIGCount;
+        var message = announced > 0
+            ? Loc.GetString("cmu-distress-signal-survivors-spawning", ("count", announced))
             : Loc.GetString("cmu-distress-signal-no-survivors");
         _chatManager.DispatchServerAnnouncement(message);
         return true;

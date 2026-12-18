@@ -1,8 +1,8 @@
 - type: entity
   parent: RMCMarineHelmetBase
   id: CMU14WYPMCM5XHelmet
-  name: M5X helmet
-  description: A fully enclosed armored helmet built to integrate with the M5-X exoskeleton. The inside of the helmet smells like a hospital.
+  name: M5-X Powered Combat Sight
+  description: A fully enclosed armored helmet built to integrate with the M5-X exoskeleton. It features a heads up display that allows you to activate its advanced thermal imaging system.
   components:
   - type: Item
     size: Normal
@@ -40,6 +40,13 @@
     - FacialHair
   - type: ItemTogglePointLight
   - type: RMCSuitLight
+  - type: NightVisionItem
+    actionId: RMCActionToggleSmartGunSight
+    enableOnEquip: false
+    slotFlags: HEAD
+    green: true
+    defaultState: Full
+    blockScopes: true
   - type: PointLight
     enabled: false
     radius: 5

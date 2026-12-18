@@ -289,6 +289,38 @@ public sealed class CMUAdminSafeguardTest : GameTest
     }
 
     [Test]
+    public async Task DragAndFloorChangesKeepTheSameFractionalWorldPoint()
+    {
+        await Client.WaitAssertion(() =>
+        {
+            var point = new CMULogPoint(7, 120, -50, "", null);
+            var log = new SharedAdminLog(1, LogType.Chat, LogImpact.Low, DateTime.UtcNow, "speech", [], [point]);
+            var window = new CMUReplayWindow(0, -60000, 60000, point, null, null, true,
+                Levels: [new(7, -1), new(31, 0)]);
+            var clip = new CMUIncidentReplay([], [], false, window);
+            using var panel = new CMUReplayPanel(log, null, clip, () => { }, at: 777, play: false);
+            var map = Find<CMUIncidentMap>(panel)!;
+            var shift = new Vector2(10.25f, -8.125f);
+            var middle = new Vector2(CMUIncidentReplay.MapWidth / 2f);
+            map.PanTo(middle + shift);
+            Assert.That(map.ViewCenter, Is.EqualTo(middle + shift));
+            panel.MoveCamera(shift);
+            var moved = window with { Origin = point with { X = 130, Y = -42 } };
+            using var next = new CMUReplayPanel(log, null, clip with { Window = moved }, () => { },
+                panel.Settings, 777, false, panel);
+            var center = Find<CMUIncidentMap>(next)!.ViewCenter;
+            Assert.That(center, Is.EqualTo(middle + new Vector2(0.25f, -0.125f)));
+            next.SelectLevel(99);
+            Assert.That(next.Camera!.Value.Map, Is.EqualTo(7));
+            next.SelectLevel(31);
+            Assert.That(next.Camera, Is.EqualTo(new CMUReplayCamera(31, 130, -42)));
+            Assert.That(next.Settings.Pan, Is.EqualTo(center));
+            Assert.That(next.AbsoluteMillis, Is.EqualTo(777));
+            Assert.That(next.Playing, Is.False);
+        });
+    }
+
+    [Test]
     public async Task FollowPrefetchesBeforeLeavingTheRecordedArea()
     {
         await Client.WaitAssertion(() =>

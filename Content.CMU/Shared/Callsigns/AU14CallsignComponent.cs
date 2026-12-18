@@ -30,6 +30,11 @@ public sealed partial class AU14CallsignComponent : Component
     [DataField]
     public bool RoleSuffix;
 
+    // set by CMUFixedCallsignComponent: the callsign was hand-picked, squad and fireteam changes leave it alone
+    // and it masks the speaker on its own faction's nets even though that faction runs no automatic callsigns
+    [DataField]
+    public bool Fixed;
+
     // custom callsign group word set from the directory console, overrides the
     // squad/command element word while set
     [DataField]

@@ -112,3 +112,35 @@
     faction: weyu
   - type: AccessReader
     access: [ [ "AU14AccessCorporateWEYULiaison" ], [ "AU14AccessCorporateWEYU" ] ]
+
+# ├──[ LASALLE HIG ]─────────────────────────────────────────────────┤
+# Show the private Lasalle map: the Hazard Intervention Group and their handler (LasalleMapTracked).
+- type: entity
+  parent: CMUTacticalMapTableGovfor
+  id: CMUTacticalMapTableLasalleHIG
+  suffix: Lasalle HIG
+  components:
+  - type: AccessReader
+    access: []
+  - type: TacticalMapComputer
+    faction: LASALLE
+
+- type: entity
+  parent: CMUTacticalMapTableLargeGovfor
+  id: CMUTacticalMapTableLargeLasalleHIG
+  suffix: Lasalle HIG, Large
+  components:
+  - type: AccessReader
+    access: []
+  - type: TacticalMapComputer
+    faction: LASALLE
+
+- type: entity
+  parent: CMUTacticalMapTableLargeRotatedGovfor
+  id: CMUTacticalMapTableLargeRotatedLasalleHIG
+  suffix: Lasalle HIG, Rotated
+  components:
+  - type: AccessReader
+    access: []
+  - type: TacticalMapComputer
+    faction: LASALLE
