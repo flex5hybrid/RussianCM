@@ -42,7 +42,7 @@ public sealed partial class DoAfter
     public bool Completed;
 
     [DataField] // RuCM changes — CFB-03
-    public bool RuMCWalkingPenaltyApplied; // RuCM changes — CFB-03
+    public TimeSpan? RuMCStationaryDelay; // RuCM changes — CFB-03
 
     /// <summary>
     ///     Whether the do after has been canceled.
@@ -110,7 +110,7 @@ public sealed partial class DoAfter
         StartTime = other.StartTime;
         CancelledTime = other.CancelledTime;
         Completed = other.Completed;
-        RuMCWalkingPenaltyApplied = other.RuMCWalkingPenaltyApplied; // RuCM changes — CFB-03
+        RuMCStationaryDelay = other.RuMCStationaryDelay; // RuCM changes — CFB-03
         UserPosition = other.UserPosition;
         TargetDistance = other.TargetDistance;
         InitialHand = other.InitialHand;

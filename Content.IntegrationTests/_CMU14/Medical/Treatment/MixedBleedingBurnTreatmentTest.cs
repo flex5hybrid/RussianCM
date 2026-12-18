@@ -202,8 +202,14 @@ public sealed class MixedBleedingBurnTreatmentTest
                 Assert.That(Bleeding(em, rig.Part), Is.EqualTo(ExternalBleedTier.Arterial));
                 Assert.That(Count(em, rig.Tool), Is.EqualTo(10));
                 trauma = HeldTool(em, rig.Medic, "CMTraumaKit10");
-                Interact(em, rig, trauma);
-                // Medical skill 2 makes the shipped trauma kit immediate.
+                Interact(em, rig, trauma); // RuCM changes
+                Assert.That(Bleeding(em, rig.Part), Is.EqualTo(ExternalBleedTier.Arterial)); // RuCM changes
+                Assert.That(Count(em, trauma), Is.EqualTo(10)); // RuCM changes
+            }); // RuCM changes
+            await pair.RunSeconds(0.45f); // RuCM changes
+            await pair.Server.WaitAssertion(() => // RuCM changes
+            { // RuCM changes
+                // Skill skips the search delay, but the field treatment minimum still applies. // RuCM changes
                 Assert.That(Bleeding(em, rig.Part), Is.EqualTo(ExternalBleedTier.None));
                 Assert.That(Count(em, trauma), Is.EqualTo(9));
             });

@@ -64,12 +64,12 @@ public abstract partial class SharedDoAfterSystem
         if (motion == TreatmentMotion.Blocked || args.Target != args.User && motion != TreatmentMotion.Stationary)
             return false;
 
-        if (motion == TreatmentMotion.Walking && !after.RuMCWalkingPenaltyApplied)
+        if (motion == TreatmentMotion.Walking && after.RuMCStationaryDelay == null)
         {
             var multiplier = _fieldConfig.GetCVar(
                 Content.Shared._RuMC14.Medical.RuMCFieldTreatmentCVars.WalkingMultiplier);
+            after.RuMCStationaryDelay = args.Delay;
             args.Delay *= float.IsFinite(multiplier) ? Math.Clamp(multiplier, 1f, 4f) : 1.5f;
-            after.RuMCWalkingPenaltyApplied = true;
             dirty = true;
         }
 
