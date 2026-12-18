@@ -400,5 +400,7 @@
       amount: 2
     - id: RMCPouchMagazineLarge
       amount: 1
+    - id: CMBeltMarine
+      amount: 1
     - id: AU14HelmetUSArmy
     - id: RMCArmorM3HeavyPadded
