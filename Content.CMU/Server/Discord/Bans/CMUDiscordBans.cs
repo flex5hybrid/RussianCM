@@ -23,7 +23,7 @@ internal abstract record CMUModerationDraft(Guid Admin, Guid Target)
     public DateTime Deadline { get; } = DateTime.UtcNow.AddMinutes(2);
 }
 
-internal sealed record CMUBanDraft(Guid Admin, string AdminNickname, CMUBanPlayer Player, int Minutes, string Reason)
+internal sealed record CMUBanDraft(Guid Admin, CMUBanPlayer Player, int Minutes, string Reason)
     : CMUModerationDraft(Admin, Player.Id);
 
 internal sealed record CMULiftDraft(string Ckey, CMUPardonRequest Request)
@@ -89,18 +89,13 @@ internal sealed class CMUDiscordBans(IServerDbManager db, IBanManager bans, CMUB
         string duration = "", string reason = "", string adminNickname = "")
     {
         stop.ThrowIfCancellationRequested();
-        if (await db.GetCMUBanModerator(author) is not { } admin)
+        if (await db.GetCMUBanModerator(author) is not { } moderator)
             return cards.Notice("denied");
 
+        var admin = moderator.Id;
         var lifting = CMULiftTarget.TryParse(action, out var lift);
         if (action == CMUBanCards.Issue || lifting)
         {
-            adminNickname = adminNickname.Trim();
-            if (adminNickname.Length is 0 or > NicknameLimit || !adminNickname.Any(char.IsLetterOrDigit)
-                || adminNickname.Any(c => c is '@' or '<' or '>' || char.IsControl(c)
-                    || char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.LineSeparator
-                        or UnicodeCategory.ParagraphSeparator))
-                return cards.Notice("bad-admin");
             reason = reason.Trim();
             if (reason.Length is 0 or > 450 || reason.Any(c => char.IsControl(c) && c != '\n'))
                 return cards.Notice("bad-reason");
@@ -112,6 +107,12 @@ internal sealed class CMUDiscordBans(IServerDbManager db, IBanManager bans, CMUB
 
         if (lifting)
         {
+            adminNickname = adminNickname.Trim();
+            if (adminNickname.Length is 0 or > NicknameLimit || !adminNickname.Any(char.IsLetterOrDigit)
+                || adminNickname.Any(c => c is '@' or '<' or '>' || char.IsControl(c)
+                    || char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.LineSeparator
+                        or UnicodeCategory.ParagraphSeparator))
+                return cards.Notice("bad-admin");
             if (lift.Player == admin)
                 return cards.Notice("self");
             var history = await db.GetCMUBanHistory(lift.Player, lift.Page);
@@ -149,9 +150,9 @@ internal sealed class CMUDiscordBans(IServerDbManager db, IBanManager bans, CMUB
                 return cards.Duplicate(player.Id);
             if (!TryMinutes(duration, out var minutes))
                 return cards.Notice("bad-duration");
-            var draft = new CMUBanDraft(admin, adminNickname, player, minutes, reason);
+            var draft = new CMUBanDraft(admin, player, minutes, reason);
             _drafts[author] = draft;
-            return cards.Preview(draft);
+            return cards.Preview(draft, moderator.Ckey);
         }
 
         var parts = action.Split(':');
@@ -181,7 +182,7 @@ internal sealed class CMUDiscordBans(IServerDbManager db, IBanManager bans, CMUB
                     ? cards.Stale(pardon.Target)
                     : cards.LiftSuccess(pardon, result);
             }
-            return await Issue((CMUBanDraft) pending);
+            return await Issue((CMUBanDraft) pending, moderator);
         }
         finally
         {
@@ -189,7 +190,7 @@ internal sealed class CMUDiscordBans(IServerDbManager db, IBanManager bans, CMUB
         }
     }
 
-    private async Task<CMUBanCard> Issue(CMUBanDraft pending)
+    private async Task<CMUBanCard> Issue(CMUBanDraft pending, CMUBanModerator moderator)
     {
         var current = await db.FindCMUBanPlayers(pending.Player.Ckey, false);
         if (current.Length != 1 || current[0].Id != pending.Player.Id)
@@ -198,13 +199,13 @@ internal sealed class CMUDiscordBans(IServerDbManager db, IBanManager bans, CMUB
             return cards.Duplicate(pending.Player.Id);
 
         stop.ThrowIfCancellationRequested();
-        var info = new CreateServerBanInfo(pending.Reason, pending.AdminNickname);
-        info.WithBanningAdmin(new NetUserId(pending.Admin));
+        var info = new CreateServerBanInfo(pending.Reason);
+        info.WithBanningAdmin(new NetUserId(moderator.Id));
         info.AddUser(new NetUserId(pending.Player.Id), pending.Player.Ckey);
         if (pending.Minutes > 0)
             info.WithMinutes(pending.Minutes);
         var saved = await bans.CreateServerBanAsync(info);
-        return cards.Success(pending, saved);
+        return cards.Success(pending, saved, moderator.Ckey);
     }
 
     private async Task<CMUBanCard> History(Guid player, int page, string? character = null)

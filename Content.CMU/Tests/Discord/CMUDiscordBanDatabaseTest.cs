@@ -65,7 +65,8 @@ public sealed class CMUDiscordBanDatabaseTest : ContentUnitTest
         });
         await context.SaveChangesAsync();
 
-        Assert.That(await db.GetCMUBanModerator(discord), Is.EqualTo(moderator.UserId));
+        var linked = new CMUBanModerator(moderator.UserId, "Moderator");
+        Assert.That(await db.GetCMUBanModerator(discord), Is.EqualTo(linked));
         Assert.That(await db.GetCMUBanModerator(discord + 1), Is.Null);
         admin.Flags.Add(new AdminFlag { Flag = "BAN", Negative = true });
         await context.SaveChangesAsync();
@@ -73,7 +74,7 @@ public sealed class CMUDiscordBanDatabaseTest : ContentUnitTest
         admin.Flags.Single().Negative = false;
         admin.AdminRank = null;
         await context.SaveChangesAsync();
-        Assert.That(await db.GetCMUBanModerator(discord), Is.EqualTo(moderator.UserId));
+        Assert.That(await db.GetCMUBanModerator(discord), Is.EqualTo(linked));
         admin.Suspended = true;
         await context.SaveChangesAsync();
         Assert.That(await db.GetCMUBanModerator(discord), Is.Null);
@@ -107,9 +108,12 @@ public sealed class CMUDiscordBanDatabaseTest : ContentUnitTest
             now.AddDays(-3), null, [], TimeSpan.Zero, "active", NoteSeverity.High, moderator, null)
             { CMUAdminNickname = "МодЛис" });
         Assert.That((await db.GetBanAsync(saved.Id!.Value))!.CMUAdminNickname, Is.EqualTo("МодЛис"));
-        var queued = (await context.Set<RuMCModerationOutbox>().AsNoTracking().ToArrayAsync())
-            .Select(r => JsonSerializer.Deserialize<RuMCModerationRecord>(r.Payload)!)
-            .Single(r => r.AdminNickname == "МодЛис");
+        var records = (await context.Set<RuMCModerationOutbox>().AsNoTracking().ToArrayAsync())
+            .Select(r => JsonSerializer.Deserialize<RuMCModerationRecord>(r.Payload)!).ToArray();
+        var unsigned = records.Single(r => r.Reason == "lifted");
+        Assert.That(unsigned.Admin, Is.EqualTo(linked.Id));
+        Assert.That(unsigned.AdminNickname, Is.Null);
+        var queued = records.Single(r => r.AdminNickname == "МодЛис");
         Assert.That(queued.Admin, Is.EqualTo(moderator.UserId));
         Assert.That(queued.Reason, Is.EqualTo("active"));
         Assert.That((await db.FindCMUBanPlayers("Frost_Pilot", false)).Single().AlreadyBanned, Is.True);
